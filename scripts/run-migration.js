@@ -1,50 +1,12 @@
 #!/usr/bin/env node
 const fs = require('fs');
 const path = require('path');
-const { Client } = require('pg');
 const { loadEnvLocal } = require('../lib/env');
+const { connectPg } = require('../lib/pg');
 
 loadEnvLocal();
 
 const MIGRATIONS_DIR = path.join(__dirname, '..', 'migrations');
-
-function connectionString() {
-  if (process.env.SUPABASE_DB_URL) return process.env.SUPABASE_DB_URL;
-  const url = process.env.SUPABASE_URL;
-  const password = process.env.SUPABASE_DB_PASSWORD;
-  if (!url || !password) throw new Error('Missing SUPABASE_URL / SUPABASE_DB_PASSWORD');
-  const ref = new URL(url).hostname.split('.')[0];
-  return `postgresql://postgres:${encodeURIComponent(password)}@db.${ref}.supabase.co:5432/postgres`;
-}
-
-function poolerConnectionStrings() {
-  const url = process.env.SUPABASE_URL;
-  const password = process.env.SUPABASE_DB_PASSWORD;
-  const region = process.env.SUPABASE_REGION || 'us-west-2';
-  const ref = new URL(url).hostname.split('.')[0];
-  return ['aws-1', 'aws-0'].map(
-    (cluster) =>
-      `postgresql://postgres.${ref}:${encodeURIComponent(password)}@${cluster}-${region}.pooler.supabase.com:5432/postgres`
-  );
-}
-
-async function connect() {
-  const candidates = process.env.SUPABASE_DB_URL
-    ? [process.env.SUPABASE_DB_URL]
-    : [connectionString(), ...poolerConnectionStrings()];
-  let lastErr;
-  for (const cs of candidates) {
-    const client = new Client({ connectionString: cs, ssl: { rejectUnauthorized: false } });
-    try {
-      await client.connect();
-      return client;
-    } catch (err) {
-      lastErr = err;
-      await client.end().catch(() => {});
-    }
-  }
-  throw lastErr;
-}
 
 async function main() {
   const only = process.argv[2];
@@ -53,7 +15,7 @@ async function main() {
     .filter((f) => f.endsWith('.sql'))
     .sort();
 
-  const client = await connect();
+  const client = await connectPg();
   try {
     await client.query(`
       create table if not exists schema_migrations (
