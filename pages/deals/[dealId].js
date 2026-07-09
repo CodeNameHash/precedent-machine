@@ -23,7 +23,7 @@ export async function getServerSideProps({ params, query }) {
     buildConflicts,
     buildDocumentation,
     buildKeyTermsRows,
-    buildPartiesView,
+    buildPartiesMatrix,
     storylinesFreshness,
   } = require('../../lib/ui/deal-view');
   const { sectionMarks } = require('../../lib/ui/timeline');
@@ -35,8 +35,9 @@ export async function getServerSideProps({ params, query }) {
   const view = buildDealView(bundle);
 
   const validBidders = new Set(view.bidders.map((b) => b.id));
+  const noneSelected = query.bidders === 'none';
   const selectedBidders =
-    typeof query.bidders === 'string'
+    typeof query.bidders === 'string' && !noneSelected
       ? query.bidders.split(',').filter((id) => validBidders.has(id))
       : [];
 
@@ -79,13 +80,14 @@ export async function getServerSideProps({ params, query }) {
     bundle,
     tab,
     selectedBidders,
+    noneSelected,
     view,
     stats: headerStats(bundle, view),
     shape: processShape(view, bundle.events),
     conflicts: buildConflicts(bundle),
     docs: buildDocumentation(bundle.events),
     keyTerms: buildKeyTermsRows(bundle),
-    partiesView: buildPartiesView(bundle, view),
+    partiesMatrix: buildPartiesMatrix(bundle, view),
     storylineFreshness: storylinesFreshness(bundle.deal, bundle.events),
     backgroundMarkIds,
     sectionView,
@@ -158,13 +160,14 @@ export default function DealPage({
   bundle,
   tab,
   selectedBidders,
+  noneSelected,
   view,
   stats,
   shape,
   conflicts,
   docs,
   keyTerms,
-  partiesView,
+  partiesMatrix,
   storylineFreshness,
   backgroundMarkIds,
   sectionView,
@@ -174,8 +177,8 @@ export default function DealPage({
     bundle;
   const dealId = deal.deal_id;
   const markIdSet = new Set(backgroundMarkIds);
-  const selectedSet = selectedBidders.length ? new Set(selectedBidders) : null;
-  const biddersQ = selectedBidders.length ? `&bidders=${selectedBidders.join(',')}` : '';
+  const selectedSet = noneSelected ? new Set() : selectedBidders.length ? new Set(selectedBidders) : null;
+  const biddersQ = noneSelected ? '&bidders=none' : selectedBidders.length ? `&bidders=${selectedBidders.join(',')}` : '';
 
   const filingByVersion = {};
   for (const f of filings) for (const v of f.filing_versions || []) filingByVersion[v.id] = f;
@@ -234,12 +237,26 @@ export default function DealPage({
 
       {/* persistent header strip */}
       <div className="headstrip">
+        <Stat k="Deal value" v={stats.dealValue} title="equity value per Precedent Machine" />
         <Stat k="Structure" v={stats.structure} />
-        <Stat k="Price" v={stats.bump || stats.finalPrice || stats.firstPrice} title="first offer → final" />
-        <Stat k="Termination fee" v={stats.terminationFee} />
-        {stats.reverseFee && <Stat k="Reverse fee" v={stats.reverseFee} />}
-        <Stat k="Target advisors" v={stats.targetAdvisors.slice(0, 2).join(', ') || null} title={stats.targetAdvisors.join(', ')} />
-        <Stat k="Bidders" v={stats.bidderCount ? String(stats.bidderCount) : null} />
+        <Stat k="Signed price" v={stats.finalPrice} title={stats.bump ? `moved ${stats.bump}` : 'no movement extracted'} />
+        {stats.bump && <Stat k="First → final" v={stats.bump} />}
+        <Stat
+          k="Termination fee"
+          v={stats.terminationFee}
+          title={stats.terminationFeeFirst ? `first drafted at ${stats.terminationFeeFirst}` : undefined}
+        />
+        {stats.terminationFeeFirst && <Stat k="Fee (first draft)" v={stats.terminationFeeFirst} />}
+        <Stat
+          k="Reverse fee"
+          v={stats.reverseFee}
+          title={stats.reverseFeeFirst ? `first drafted at ${stats.reverseFeeFirst}` : undefined}
+        />
+        <Stat
+          k="Bidders"
+          v={stats.bidderCount ? String(stats.bidderCount) : null}
+          title={`${stats.bidderCount} made a bid or indication · ${stats.contactedCount} contacted in total (see Parties tab)`}
+        />
         <Stat k="Filings" v={stats.formTypes.join(', ')} />
         <Stat
           k="Data quality"
@@ -259,13 +276,7 @@ export default function DealPage({
           </span>
         </div>
       ) : (
-        <ProcessChart
-          view={view}
-          deal={deal}
-          activeTab={tab}
-          selectedBidders={selectedSet}
-          storylineByEvent={storylineByEvent}
-        />
+        <ProcessChart view={view} deal={deal} activeTab={tab} selectedBidders={selectedSet} storylineByEvent={storylineByEvent} />
       )}
 
       {/* tab bar */}
@@ -286,6 +297,7 @@ export default function DealPage({
           storylines={storylines}
           freshness={storylineFreshness}
           deal={deal}
+          events={events}
           cite={cite}
           eventById={eventById}
           tabHref={tabHref}
@@ -298,7 +310,9 @@ export default function DealPage({
         <ConflictsTab conflicts={conflicts} actorsById={actorsById} contingentArrangements={contingentArrangements} cite={cite} eventById={eventById} />
       )}
       {tab === 'documentation' && <DocumentationTab docs={docs} cite={cite} deal={deal} />}
-      {tab === 'parties' && <PartiesTab partiesView={partiesView} view={view} actorsById={actorsById} dealId={dealId} tab={tab} selectedBidders={selectedBidders} />}
+      {tab === 'parties' && (
+        <PartiesTab matrix={partiesMatrix} stats={stats} dealId={dealId} tab={tab} selectedBidders={selectedBidders} />
+      )}
       {tab === 'background' && <BackgroundTab sectionView={sectionView} marks={marks} deal={deal} />}
     </Layout>
   );
@@ -312,10 +326,15 @@ function storylineTab(ruleName) {
   return 'documentation';
 }
 
-function OverviewTab({ overview, shape, storylines, freshness, deal, cite, eventById, tabHref }) {
+function OverviewTab({ overview, shape, storylines, freshness, deal, events, cite, eventById, tabHref }) {
   const citedIds = overview
     ? [...new Set((overview.takeaways || []).flatMap((t) => t.event_ids || []))].filter((id) => eventById[id])
     : [];
+  const citeIndex = new Map(citedIds.map((id, i) => [id, i + 1]));
+  const litigation = events
+    .filter((e) => ['litigation_filed', 'activist_opposition_filed', 'counter_proxy_filed', 'activist_position_disclosed'].includes(e.event_type))
+    .sort((a, b) => (a.date_start || '9999').localeCompare(b.date_start || '9999'));
+
   return (
     <div>
       {shape && (
@@ -325,7 +344,7 @@ function OverviewTab({ overview, shape, storylines, freshness, deal, cite, event
             <div className="v">{shape.durationDays !== null ? `${shape.durationDays} days` : 'n/a'}</div>
           </div>
           <div className="m">
-            <div className="k">Bidders in process</div>
+            <div className="k">Bidders</div>
             <div className="v">{shape.bidderCount}</div>
           </div>
           <div className="m">
@@ -335,7 +354,7 @@ function OverviewTab({ overview, shape, storylines, freshness, deal, cite, event
           <div className="m">
             <div className="k">Process window</div>
             <div className="v" style={{ fontSize: 13.5 }}>
-              {shape.eventSpan[0]} → {shape.eventSpan[1]}
+              {shape.processWindow ? `${shape.processWindow[0]} → ${shape.processWindow[1]}` : 'n/a'}
             </div>
           </div>
         </div>
@@ -352,34 +371,36 @@ function OverviewTab({ overview, shape, storylines, freshness, deal, cite, event
         </div>
       ) : (
         <>
-          <div className="panel">
+          <ol className="takeaways">
             {(overview.takeaways || []).map((t, i) => (
-              <div className="takeaway" key={i}>
-                <span className="n">{String(i + 1).padStart(2, '0')}</span>
-                <div>
-                  <div className="t">{t.text}</div>
-                  {t.event_ids && t.event_ids.length > 0 && (
-                    <div className="cites">
-                      {t.event_ids.map((id) =>
-                        eventById[id] ? (
-                          <a key={id} href={`#cite-${id}`}>
-                            {eventById[id].date_start || 'undated'} · {eventById[id].event_type.replace(/_/g, ' ')}
-                          </a>
-                        ) : null
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
+              <li key={i}>
+                {t.text}
+                {(t.event_ids || [])
+                  .filter((id) => citeIndex.has(id))
+                  .map((id) => (
+                    <a key={id} href={`#cite-${id}`} className="cite-sup" title={`${eventById[id].date_start || 'undated'} · ${eventById[id].event_type.replace(/_/g, ' ')}`}>
+                      {citeIndex.get(id)}
+                    </a>
+                  ))}
+              </li>
             ))}
-            <div className="sub" style={{ marginTop: 10 }}>
-              Generated by {overview.model} on {String(overview.generated_at).slice(0, 10)} from {overview.event_count}{' '}
-              events. Verify against the cited spans below.
-            </div>
+          </ol>
+          <div className="sub" style={{ margin: '10px 0 0' }}>
+            Generated by {overview.model}, {String(overview.generated_at).slice(0, 10)}, from {overview.event_count}{' '}
+            extracted events. Superscripts cite the spans below.
           </div>
           {citedIds.length > 0 && (
-            <div style={{ marginTop: 14 }}>{citedIds.map((id) => cite(eventById[id], { anchorId: `cite-${id}` }))}</div>
+            <div style={{ marginTop: 14 }}>
+              {citedIds.map((id) => cite(eventById[id], { anchorId: `cite-${id}`, label: `[${citeIndex.get(id)}]` }))}
+            </div>
           )}
+        </>
+      )}
+
+      {litigation.length > 0 && (
+        <>
+          <h2>Litigation & outside pressure</h2>
+          {litigation.map((e) => cite(e))}
         </>
       )}
 
@@ -442,6 +463,12 @@ function KeyTermsTab({ stats, priceTerms, terminationFees, keyTerms, eventById, 
             <div className="k">Price moves extracted</div>
             <div className="v">{stats.priceMoves}</div>
           </div>
+          {stats.dealValue && (
+            <div className="m">
+              <div className="k">Deal value</div>
+              <div className="v">{stats.dealValue}</div>
+            </div>
+          )}
         </div>
       )}
 
@@ -472,7 +499,7 @@ function KeyTermsTab({ stats, priceTerms, terminationFees, keyTerms, eventById, 
             <div className="k">CVR</div>
             <div className={`v${priceTerms && priceTerms.cvr_present ? '' : ' empty'}`}>
               {priceTerms && priceTerms.cvr_present
-                ? `yes${priceTerms.cvr_max_value ? ` (max $${Number(priceTerms.cvr_max_value)})` : ''}`
+                ? `contingent, up to ${priceTerms.cvr_max_value ? `$${Number(priceTerms.cvr_max_value)}` : 'an unstated cap'} — never summed into the headline price`
                 : 'none extracted'}
             </div>
           </div>
@@ -502,9 +529,9 @@ function KeyTermsTab({ stats, priceTerms, terminationFees, keyTerms, eventById, 
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Price / consideration</th>
-                <th>Termination fee</th>
-                <th>Reverse fee</th>
+                <th className="num">Price / consideration</th>
+                <th className="num">Termination fee</th>
+                <th className="num">Reverse fee</th>
                 <th>Exclusivity</th>
                 <th>Citation</th>
               </tr>
@@ -516,9 +543,9 @@ function KeyTermsTab({ stats, priceTerms, terminationFees, keyTerms, eventById, 
                 return (
                   <tr key={i}>
                     <td className="c-date">{row.date || 'undated'}</td>
-                    <td className={col === 'price' ? 'c-strong' : ''}>{col === 'price' ? val : ''}</td>
-                    <td>{col === 'fee' ? val : ''}</td>
-                    <td>{col === 'reverse' ? val : ''}</td>
+                    <td className={`num${col === 'price' ? ' c-strong' : ''}`}>{col === 'price' ? val : ''}</td>
+                    <td className="num">{col === 'fee' ? val : ''}</td>
+                    <td className="num">{col === 'reverse' ? val : ''}</td>
                     <td>{col === 'exclusivity' ? row.term : ''}</td>
                     <td>
                       {row.eventId && eventById[row.eventId] ? (
@@ -538,17 +565,17 @@ function KeyTermsTab({ stats, priceTerms, terminationFees, keyTerms, eventById, 
               {(priceTerms || stats.terminationFee) && (
                 <tr className="signed">
                   <td className="c-date">signed</td>
-                  <td className="c-strong">
+                  <td className="num c-strong">
                     {[
                       priceTerms && priceTerms.per_share_cash ? `$${Number(priceTerms.per_share_cash).toFixed(2)}` : null,
                       priceTerms && priceTerms.per_share_stock_ratio ? `${Number(priceTerms.per_share_stock_ratio)}x stock` : null,
-                      priceTerms && priceTerms.cvr_present ? '+CVR' : null,
+                      priceTerms && priceTerms.cvr_present ? '+ CVR (contingent)' : null,
                     ]
                       .filter(Boolean)
                       .join(' ') || '—'}
                   </td>
-                  <td>{stats.terminationFee || '—'}</td>
-                  <td>{stats.reverseFee || '—'}</td>
+                  <td className="num">{stats.terminationFee || '—'}</td>
+                  <td className="num">{stats.reverseFee || '—'}</td>
                   <td>—</td>
                   <td>
                     <span className="sub">price_terms / termination_fees</span>
@@ -702,160 +729,96 @@ function DocumentationTab({ docs, cite, deal }) {
   );
 }
 
-/* ---------- Parties & Advisors (two columns) ---------- */
+/* ---------- Parties & Advisors: matrix (one column per bidder) ---------- */
 
-function PartyEntry({ rec, actorsById }) {
-  return (
-    <div className="r">
-      <div className="who">
-        {rec.actor.canonical_name}
-        {rec.actor.is_pseudonym && (
-          <span className="chip" style={{ marginLeft: 6 }}>
-            pseudonym
-          </span>
-        )}
-        {rec.conflict && (
-          <span className="side-flag" style={{ marginLeft: 6 }} title={`role votes — target: ${rec.votes.target}, buyer: ${rec.votes.buyer}, other: ${rec.votes.other}`}>
-            mixed-side roles
-          </span>
-        )}
-      </div>
-      <div className="role">{rec.roles.map((r) => r.replace(/_/g, ' ')).join(' · ')}</div>
-      {rec.affiliatedWith && actorsById && (
-        <div className="notes">
-          acts for {actorsById[rec.affiliatedWith] ? actorsById[rec.affiliatedWith].canonical_name : 'affiliated entity'}
-        </div>
-      )}
-      {rec.notes.length > 0 && <div className="notes">&ldquo;{rec.notes.slice(0, 3).join('” · “')}&rdquo;</div>}
-    </div>
-  );
-}
-
-function PartiesTab({ partiesView, view, actorsById, dealId, tab, selectedBidders }) {
-  const { columns } = partiesView;
-  // actorsById may lack event-only actors; build a name map from parties records
-  const nameMap = { ...actorsById };
-  for (const col of Object.values(columns)) {
-    for (const list of [col.advisors, col.people, col.entities]) {
-      for (const rec of list) nameMap[rec.actor.id] = rec.actor;
-    }
-  }
-  const renderCol = (key, label) => {
-    const col = columns[key];
-    const empty = !col.advisors.length && !col.people.length && !col.entities.length;
+function PartiesTab({ matrix, stats, dealId, tab, selectedBidders }) {
+  const { columns, rows, cells, other } = matrix;
+  if (!rows.length) {
     return (
-      <div className={`side-col ${key}`}>
-        <div className="side-head">{label}</div>
-        {empty ? (
-          <div className="empty">
-            No actors attributed to this side.
-            <span className="why">Side attribution comes from event_actors roles; nothing voted {label.toLowerCase()}.</span>
-          </div>
-        ) : (
-          <>
-            {col.entities.length > 0 && (
-              <>
-                <div className="mono-k" style={{ margin: '6px 0' }}>
-                  Entities
-                </div>
-                <div className="roster" style={{ gridTemplateColumns: '1fr' }}>
-                  {col.entities.map((rec) => (
-                    <PartyEntry key={rec.actor.id} rec={rec} actorsById={nameMap} />
-                  ))}
-                </div>
-              </>
-            )}
-            {col.advisors.length > 0 && (
-              <>
-                <div className="mono-k" style={{ margin: '6px 0' }}>
-                  Advisors & counsel
-                </div>
-                <div className="roster" style={{ gridTemplateColumns: '1fr' }}>
-                  {col.advisors.map((rec) => (
-                    <PartyEntry key={rec.actor.id} rec={rec} actorsById={nameMap} />
-                  ))}
-                </div>
-              </>
-            )}
-            {col.people.length > 0 && (
-              <>
-                <div className="mono-k" style={{ margin: '6px 0' }}>
-                  Key people
-                </div>
-                <div className="roster" style={{ gridTemplateColumns: '1fr' }}>
-                  {col.people.map((rec) => (
-                    <PartyEntry key={rec.actor.id} rec={rec} actorsById={nameMap} />
-                  ))}
-                </div>
-              </>
-            )}
-          </>
-        )}
+      <div className="empty">
+        No party attributions extracted yet.
+        <span className="why">Actors and roles appear once event extraction has attached them.</span>
       </div>
     );
-  };
-
+  }
   return (
     <div>
-      <SectHead title="Bidders in process" count={view.bidders.length} />
-      {view.bidders.length === 0 ? (
-        <div className="empty">
-          No bidder entities extracted.
-          <span className="why">Bidders (including Party A/B/C pseudonyms) appear once events attach actors with the bidder role.</span>
-        </div>
-      ) : (
-        <div className="table-scroll" style={{ marginBottom: 20 }}>
-          <table className="ptable">
-            <thead>
-              <tr>
-                <th>Bidder</th>
-                <th>In process</th>
-                <th>Events</th>
-                <th>Outcome</th>
-                <th>Filter</th>
-              </tr>
-            </thead>
-            <tbody>
-              {view.bidders.map((b) => (
-                <tr key={b.id}>
-                  <td className="c-strong">
-                    {b.name}
-                    {b.pseudonym && (
-                      <span className="chip" style={{ marginLeft: 6 }}>
-                        pseudonym
-                      </span>
-                    )}
-                  </td>
-                  <td className="c-date">
-                    {b.start || '?'} → {b.end || '?'}
-                  </td>
-                  <td>{b.eventCount}</td>
-                  <td>{b.isWinner ? 'acquirer' : 'exited / passed'}</td>
-                  <td>
-                    <Link href={`/deals/${dealId}?tab=${tab}&bidders=${b.id}`}>
-                      {selectedBidders.includes(b.id) ? 'filtering' : 'filter to this bidder'}
-                    </Link>
-                  </td>
-                </tr>
+      <p className="sub" style={{ margin: '0 0 14px' }}>
+        {stats.bidderCount} part{stats.bidderCount === 1 ? 'y' : 'ies'} made a bid or indication ·{' '}
+        {stats.contactedCount} contacted in total. Column assignment: side vote over event roles, affiliation
+        override, then co-occurrence; ambiguity lands in an explicit unassigned column, never guessed.
+      </p>
+      <div className="table-scroll">
+        <table className="ptable matrix">
+          <thead>
+            <tr>
+              <th />
+              {columns.map((c) => (
+                <th key={c.id} className={c.kind === 'target' ? 'col-target' : c.isWinner ? 'col-winner' : undefined}>
+                  {c.name}
+                  {c.kind === 'target' && <span className="mono-k"> · target</span>}
+                  {c.isWinner && <span className="mono-k"> · acquirer</span>}
+                  {c.kind === 'bidder' && !c.isWinner && (
+                    <span className="mono-k"> · {c.madeBid ? 'bid' : 'contacted'}</span>
+                  )}
+                </th>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <div className="sides">
-        {renderCol('target', 'Target side')}
-        {renderCol('buyer', 'Buyer side')}
-      </div>
-      {(columns.other.advisors.length || columns.other.people.length || columns.other.entities.length) > 0 && (
-        <div style={{ marginTop: 20 }}>
-          <SectHead title="Unattributed / other" />
-          <div className="roster">
-            {[...columns.other.entities, ...columns.other.advisors, ...columns.other.people].map((rec) => (
-              <PartyEntry key={rec.actor.id} rec={rec} actorsById={nameMap} />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r}>
+                <td className="rowhead">{r}</td>
+                {columns.map((c) => {
+                  const entries = cells[`${r}|${c.id}`] || [];
+                  return (
+                    <td key={c.id}>
+                      {entries.length === 0 ? (
+                        <span className="cell-none">—</span>
+                      ) : (
+                        entries.map((en) => (
+                          <div key={en.actorId} className="cell-entry">
+                            <span className="nm">{en.name}</span>
+                            {en.pseudonym && <span className="chip">pseudonym</span>}
+                            {en.conflict && (
+                              <span
+                                className="side-flag"
+                                title={`role votes — target: ${en.votes.target}, buyer: ${en.votes.buyer}, other: ${en.votes.other}`}
+                              >
+                                mixed
+                              </span>
+                            )}
+                            {en.notes.length > 0 && <div className="cell-note">{en.notes.join(' · ')}</div>}
+                          </div>
+                        ))
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
             ))}
+          </tbody>
+        </table>
+      </div>
+      {other.length > 0 && (
+        <>
+          <SectHead title="Other parties (regulators, litigants, unattributed)" count={other.length} />
+          <div className="roster">
+            {other
+              .sort((a, b) => a.actor.canonical_name.localeCompare(b.actor.canonical_name))
+              .map((rec) => (
+                <div className="r" key={rec.actor.id}>
+                  <div className="who">{rec.actor.canonical_name}</div>
+                  <div className="role">{rec.roles.map((x) => x.replace(/_/g, ' ')).join(' · ')}</div>
+                </div>
+              ))}
           </div>
-        </div>
+        </>
+      )}
+      {selectedBidders.length > 0 && (
+        <p className="sub" style={{ marginTop: 12 }}>
+          Bidder filter active — <Link href={`/deals/${dealId}?tab=${tab}`}>clear</Link>.
+        </p>
       )}
     </div>
   );

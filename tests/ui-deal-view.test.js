@@ -19,7 +19,8 @@ const {
   storylinesFreshness,
   buildAdvisorCoverage,
   buildDocumentation,
-  buildPartiesView,
+  buildPartiesMatrix,
+  parseBidComponents,
 } = require('../lib/ui/deal-view');
 
 const rocket = { id: 'R', canonical_name: 'Rocket Companies, Inc.', actor_type: 'company', is_pseudonym: false };
@@ -167,9 +168,11 @@ test('headerStats + freshness', () => {
   const view = buildDealView(bundle);
   const s = headerStats(bundle, view);
   assert.equal(s.structure, 'All cash');
-  assert.equal(s.terminationFee, '$5,000,000 (3.2%)');
+  assert.equal(s.terminationFee, '$5m (3.2%)');
   assert.equal(s.verifiedPct, 50);
+  assert.equal(s.bidderCount, 1); // Rocket made a bid
   assert.equal(structureLabel(null, [{ form_type: 'S-4/A' }]), 'Stock-for-stock');
+  assert.equal(structureLabel({ per_share_cash: 10, cvr_present: true }, []), 'All cash + CVR');
   // rules ran before the latest extraction -> stale, named as such
   assert.equal(storylinesFreshness(bundle.deal, bundle.events), 'stale');
   assert.equal(storylinesFreshness({ storylines_last_run_at: null }, bundle.events), 'never_ran');
@@ -190,17 +193,45 @@ test('advisor coverage: every advisor gets an explicit state, absence included',
   assert.equal(cv.state, 'nothing_on_record'); // the absence is the information
 });
 
-test('parties view: two-column side split via role votes', () => {
+test('parties matrix: one column per bidder, buy-side counsel assigned, firm variants merged', () => {
   const fenwick = { id: 'FW', canonical_name: 'Fenwick & West LLP', actor_type: 'company', is_pseudonym: false };
+  const pw = { id: 'PW', canonical_name: 'Paul, Weiss', actor_type: 'company', is_pseudonym: false };
+  const pwLong = { id: 'PW2', canonical_name: 'Paul, Weiss, Rifkind, Wharton & Garrison LLP', actor_type: 'company', is_pseudonym: false };
   const events = [
-    ev({ id: 'q1', date_start: '2024-01-01', actors: [[goldman, 'target_financial_advisor'], [fenwick, 'target_legal_counsel'], [rocket, 'bidder']] }),
+    ev({ id: 'q1', event_type: 'indication_received', verbatim_span: '$10.00 per share', date_start: '2024-01-01', actors: [[goldman, 'target_financial_advisor'], [fenwick, 'target_legal_counsel'], [rocket, 'bidder']] }),
+    ev({ id: 'q2', date_start: '2024-01-05', actors: [[pw, 'bidder_legal_counsel'], [rocket, 'bidder']] }),
+    ev({ id: 'q3', date_start: '2024-01-06', actors: [[pwLong, 'bidder_legal_counsel'], [rocket, 'bidder']] }),
   ];
-  const bundle = { deal: { pm_acquirer: 'Rocket Companies, Inc.', pm_announce_date: '2024-06-01' }, events, relationships: [], actorsById: {}, priceTerms: null, terminationFees: [] };
+  const bundle = { deal: { pm_target: 'T Inc.', pm_acquirer: 'Rocket Companies, Inc.', pm_announce_date: '2024-06-01' }, events, relationships: [], actorsById: {}, priceTerms: null, terminationFees: [] };
   const view = buildDealView(bundle);
-  const pv = buildPartiesView(bundle, view);
-  assert.ok(pv.columns.target.advisors.some((r) => r.actor.id === 'GS'));
-  assert.ok(pv.columns.target.advisors.some((r) => r.actor.id === 'FW'));
-  assert.ok(pv.columns.buyer.entities.some((r) => r.actor.id === 'R'));
+  const m = buildPartiesMatrix(bundle, view);
+  assert.ok(m.columns.some((c) => c.id === 'target'));
+  assert.ok(m.columns.some((c) => c.id === 'R'));
+  assert.ok((m.cells['Financial advisors|target'] || []).some((e) => e.actorId === 'GS'));
+  assert.ok((m.cells['Legal counsel|target'] || []).some((e) => e.actorId === 'FW'));
+  const rocketCounsel = m.cells['Legal counsel|R'] || [];
+  assert.equal(rocketCounsel.length, 1); // firm variants display-merged
+  assert.equal(rocketCounsel[0].name, 'Paul, Weiss, Rifkind, Wharton & Garrison LLP');
+});
+
+test('parseBidComponents: CVR never sums into the line; fee context never prices a bid', () => {
+  const p = parseBidComponents(
+    'a revised binding proposal to acquire Metsera for up to $86.25 per share of Metsera common stock, consisting of (i) $65.60 in cash, plus (ii) one non-tradeable CVR representing the right to receive up to $20.65 in cash'
+  );
+  assert.equal(p.value, 65.6);
+  assert.equal(p.cvrTop, 86.25);
+  assert.ok(p.cvrLabel.includes('20.65'));
+  const q = parseBidComponents('representing an implied value of approximately $82.10 per share including the CVR');
+  assert.equal(q.value, 82.1);
+  assert.ok(q.label.includes('incl. CVR'));
+  assert.notEqual(
+    bidKind(ev({ event_type: 'negotiation_meeting', verbatim_span: 'the Company Termination Fee would be only $0.65 per share higher on a per share basis than before' })),
+    'priced'
+  );
+  assert.equal(
+    bidKind(ev({ event_type: 'outreach_by_bidder', verbatim_span: 'a revised proposal which included a $500 million regulatory break fee payable to Metsera' })),
+    null
+  );
 });
 
 test('key terms rows + documentation grouping', () => {
