@@ -163,3 +163,16 @@ test('actorMatchesSpan: surname fallback verifies honorific-cited individuals', 
   // Generic tokens never match on their own.
   assert.equal(actorMatchesSpan('The Special Committee', normalizeForMatch('the committee met')), false);
 });
+
+test('locateSpan: curly-vs-straight punctuation folds without shifting offsets', () => {
+  const source = 'On March 2, 2015, the Company’s counsel reviewed Brookfield’s request — including the “no-shop” provision.';
+  // Model transcribed with straight quotes and a plain dash.
+  const span = "the Company's counsel reviewed Brookfield's request - including the \"no-shop\" provision.";
+  const loc = locateSpan(source, 5000, span);
+  assert.ok(loc, 'folded match should locate');
+  assert.equal(loc.exact, false);
+  assert.equal(loc.char_start, 5000 + source.indexOf('the Company'));
+  assert.equal(loc.char_end - loc.char_start, span.length);
+  // Verbatim citation still required: paraphrase must NOT match.
+  assert.equal(locateSpan(source, 0, 'counsel examined the no-shop clause'), null);
+});

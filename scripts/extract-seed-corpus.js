@@ -2,15 +2,26 @@
 // Run the WP3 extractor over the seed corpus Backgrounds.
 // Deal names below are DATA (seed corpus references), not code constants —
 // same convention as scripts/ingest-seed-corpus.js.
-// Usage: node scripts/extract-seed-corpus.js [--only <target-substring>] [--priority]
+// Usage: node scripts/extract-seed-corpus.js [--only <target-substring>] [--priority] [--wipe]
 //   --priority  extract in MVP-gate order (Redfin, SecureWorks, Dyax, Covance first)
+//   --wipe      delete previously extracted events for the selected deal(s)
+//               before re-extracting. Requires --only (refuses to wipe the
+//               whole corpus). Used for prompt-version revalidation.
+//
+// Crash recovery: runs checkpoint per batch into .extract-runs/. Re-running
+// the same command resumes where the previous run stopped (completed batches
+// are skipped; quarantined batches are retried). Monitor with
+// scripts/extract-status.js.
 
 const { loadEnvLocal } = require('../lib/env');
 loadEnvLocal();
 
 const { getLocalClient } = require('../lib/db');
+const { connectPg } = require('../lib/pg');
 const { createLlmBackend } = require('../lib/extract/llm');
 const { extractFilingVersion } = require('../lib/extract/extractor');
+const { createRunLedger } = require('../lib/extract/ledger');
+const { EXTRACTOR_VERSION } = require('../lib/extract/constants');
 
 // accession -> deal context hints (target/acquirer names help the extractor
 // assign target_* vs bidder_* roles; they are corpus data, not embedded logic).
@@ -29,19 +40,49 @@ const SEED_CONTEXT = [
 ];
 
 function parseArgs(argv) {
-  const args = { only: null, priority: false };
+  const args = { only: null, priority: false, wipe: false };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--only') args.only = argv[++i];
     else if (argv[i] === '--priority') args.priority = true;
+    else if (argv[i] === '--wipe') args.wipe = true;
+  }
+  if (args.wipe && !args.only) {
+    console.error('--wipe requires --only <target-substring>; refusing to wipe the whole corpus.');
+    process.exit(1);
   }
   return args;
+}
+
+/** Delete one filing version's extracted rows (events + children) in one tx. */
+async function wipeFilingVersion(filingVersionId) {
+  const c = await connectPg();
+  try {
+    await c.query('begin');
+    const del = async (sql) => (await c.query(sql, [filingVersionId])).rowCount;
+    const counts = {
+      actor_relationships: await del(`delete from actor_relationships where source_event_id in (select id from events where filing_version_id=$1)`),
+      termination_fees: await del(`delete from termination_fees where source_event_id in (select id from events where filing_version_id=$1)`),
+      contingent_arrangements: await del(`delete from contingent_arrangements where disclosed_in_event_id in (select id from events where filing_version_id=$1)`),
+      price_terms: await del(`delete from price_terms where _source_event_id in (select id from events where filing_version_id=$1)`),
+      events: await del(`delete from events where filing_version_id=$1`), // event_actors cascade
+    };
+    await c.query('commit');
+    return counts;
+  } catch (err) {
+    await c.query('rollback').catch(() => {});
+    throw err;
+  } finally {
+    await c.end();
+  }
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const client = getLocalClient();
   const backend = createLlmBackend();
-  console.log(`LLM backend: ${backend.name} (model: ${backend.model})`);
+  const ledger = createRunLedger({ extractorVersion: EXTRACTOR_VERSION });
+  console.log(`LLM backend: ${backend.name} (model: ${backend.model}, concurrency: ${backend.concurrency}, batching: ${JSON.stringify(backend.batching)})`);
+  console.log(`Run ledger: ${ledger.dir}/ (watch with: node scripts/extract-status.js)`);
 
   const seeds = [...SEED_CONTEXT].sort((a, b) => (args.priority ? a.priority - b.priority : 0));
   const report = [];
@@ -75,11 +116,17 @@ async function main() {
     }
 
     console.log(`\n=== ${seed.target} (${filing.form_type}, fv=${fv.id}) ===`);
+    if (args.wipe) {
+      const wiped = await wipeFilingVersion(fv.id);
+      ledger.clearCheckpoint(fv.id);
+      console.log(`  wiped: ${JSON.stringify(wiped)}`);
+    }
     const started = Date.now();
     try {
       const stats = await extractFilingVersion({
         client,
         backend,
+        ledger,
         filingVersionId: fv.id,
         ctx: {
           dealId: filing.deal_id,
@@ -101,6 +148,26 @@ async function main() {
 
   console.log('\n===== EXTRACTION REPORT =====');
   console.log(JSON.stringify(report, null, 2));
+
+  const ok = report.filter((r) => !('error' in r));
+  const sum = (k) => ok.reduce((n, r) => n + (r[k] || 0), 0);
+  console.log('\n===== TOTALS =====');
+  console.log(JSON.stringify({
+    deals: ok.length,
+    wall_s: sum('seconds'),
+    llm_calls: sum('llm_calls'),
+    llm_s_cumulative: Math.round(sum('llm_ms') / 1000),
+    db_s: Math.round(sum('db_ms') / 1000),
+    events_stored: sum('events_stored'),
+    events_duplicate: sum('events_duplicate'),
+    verified: sum('verified'),
+    unverified: sum('unverified'),
+    batches_skipped: sum('batches_skipped'),
+    batches_quarantined: sum('batches_quarantined'),
+  }, null, 2));
+  if (sum('batches_quarantined') > 0) {
+    console.log('\nQuarantined batches recorded in .extract-runs/retry-queue.jsonl — re-run the same command to retry them.');
+  }
 }
 
 main().catch((err) => {
