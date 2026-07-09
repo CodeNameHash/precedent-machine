@@ -36,13 +36,14 @@
   --font-mono: 'Spline Sans Mono', ui-monospace, 'SF Mono', monospace;
 }
 
-* {
-  box-sizing: border-box;
-}
-html,
-body {
-  margin: 0;
-  padding: 0;
+/* Legacy (classic + attorney tool) pages all render inside .shell. Element
+   defaults are scoped there so the Precedent IQ Tailwind layer owns the rest
+   of the app (html/body defaults now live in styles/tailwind.css). */
+
+/* ---------- shell ---------- */
+
+.shell {
+  min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -51,18 +52,12 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-a {
+.shell a {
   color: var(--accent);
   text-decoration: none;
 }
-a:hover {
+.shell a:hover {
   text-decoration: underline;
-}
-
-/* ---------- shell ---------- */
-
-.shell {
-  min-height: 100vh;
 }
 .topbar {
   position: sticky;
@@ -126,25 +121,25 @@ a:hover {
 
 /* ---------- type ---------- */
 
-h1 {
+.shell h1 {
   font-weight: 500;
   font-size: 32px;
   line-height: 1.1;
   letter-spacing: -0.015em;
   margin: 0 0 4px;
 }
-h1 .vs {
+.shell h1 .vs {
   color: var(--ink-faint);
   font-style: italic;
   font-weight: 400;
 }
-h2 {
+.shell h2 {
   font-weight: 500;
   font-size: 20px;
   letter-spacing: -0.01em;
   margin: 30px 0 12px;
 }
-h3 {
+.shell h3 {
   font-size: 15px;
   font-weight: 600;
   margin: 0 0 8px;

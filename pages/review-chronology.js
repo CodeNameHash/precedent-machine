@@ -325,7 +325,7 @@ export default function ReviewChronologyPage({ deals, preload, dbDown }) {
                           <div key={c.event_id}>
                             <blockquote className="qspan">{c.verbatim_span}</blockquote>
                             <div className="sub">
-                              <Link href={`/deals/${c.deal_id}?tab=background#mk-${c.event_id}`}>
+                              <Link href={`/deals/${c.deal_id}/background?event=${c.event_id}#mk-${c.event_id}`}>
                                 {c.target} / {c.acquirer}
                               </Link>{' '}
                               · {c.date_start || 'undated'} · chars {c.char_start}–{c.char_end}

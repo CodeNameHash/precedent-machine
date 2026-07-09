@@ -5,7 +5,7 @@
 export function eventDeepLink(dealId, event, backgroundMarkIds, bidderId) {
   const q = bidderId ? `&bidder=${bidderId}` : '';
   if (backgroundMarkIds && backgroundMarkIds.has(event.id)) {
-    return `/deals/${dealId}?tab=background${q}#mk-${event.id}`;
+    return `/classic/${dealId}?tab=background${q}#mk-${event.id}`;
   }
   return null;
 }

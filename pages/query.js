@@ -127,7 +127,7 @@ export default function QueryPage({ rules, rule, eventType, actorRole, result })
                             {typeof s.char_end === 'number' ? s.char_end.toLocaleString() : s.char_end}
                           </span>{' '}
                           {!s.hallucination_check_passed && <span className="unv-flag">UNVERIFIED </span>}
-                          <Link href={`/deals/${deal.deal_id}?tab=background#mk-${s.id}`}>open in deal</Link>
+                          <Link href={`/deals/${deal.deal_id}/background?event=${s.id}#mk-${s.id}`}>open in deal</Link>
                         </div>
                       </div>
                     ))}
