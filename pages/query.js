@@ -20,13 +20,9 @@ export async function getServerSideProps({ query }) {
   // Validate filters against known vocabularies before querying.
   const rule = typeof query.rule === 'string' && rules.includes(query.rule) ? query.rule : null;
   const eventType =
-    typeof query.event_type === 'string' && EVENT_TYPES.includes(query.event_type)
-      ? query.event_type
-      : null;
+    typeof query.event_type === 'string' && EVENT_TYPES.includes(query.event_type) ? query.event_type : null;
   const actorRole =
-    typeof query.actor_role === 'string' && ACTOR_ROLES.includes(query.actor_role)
-      ? query.actor_role
-      : null;
+    typeof query.actor_role === 'string' && ACTOR_ROLES.includes(query.actor_role) ? query.actor_role : null;
 
   const result = await runCrossDealQuery({ rule, eventType, actorRole });
   return { props: { rules, rule, eventType, actorRole, result } };
@@ -35,14 +31,15 @@ export async function getServerSideProps({ query }) {
 export default function QueryPage({ rules, rule, eventType, actorRole, result }) {
   return (
     <Layout title="Cross-deal query">
+      <div className="eyebrow">Corpus mining</div>
       <h1>Cross-deal query</h1>
       <p className="sub">
-        Filter the corpus by fired storyline rule, event type, and actor role. Filters combine as
-        AND. The generated SQL is shown for review before you trust the results — every hit quotes
-        its verbatim trigger span.
+        Filter the corpus by fired storyline rule, event type, and actor role. Filters combine as AND. The
+        generated SQL is shown for review before you trust the results — every hit quotes its verbatim trigger
+        span.
       </p>
 
-      <form method="get" className="queryform panel">
+      <form method="get" className="queryform panel" style={{ marginTop: 16 }}>
         <label>
           Storyline rule
           <select name="rule" defaultValue={rule || ''}>
@@ -96,9 +93,9 @@ export default function QueryPage({ rules, rule, eventType, actorRole, result })
             <div className="empty">
               No deals matched.
               <span className="why">
-                The query ran against all {result.dealCount} deals in the corpus and returned zero
-                hits. Either the pattern genuinely does not occur here, or the relevant events have
-                not been extracted yet — check per-deal extraction status on the deal pages.
+                The query ran against all {result.dealCount} deals in the corpus and returned zero hits. Either
+                the pattern genuinely does not occur here, or the relevant events have not been extracted yet —
+                check per-deal extraction status on the deal pages.
               </span>
             </div>
           ) : (
@@ -106,7 +103,7 @@ export default function QueryPage({ rules, rule, eventType, actorRole, result })
               <div className="result-deal" key={deal.deal_id}>
                 <h3>
                   <Link href={`/deals/${deal.deal_id}`}>
-                    {deal.pm_target} <span className="sub">← {deal.pm_acquirer}</span>
+                    {deal.pm_target} <span className="vs">←</span> {deal.pm_acquirer}
                   </Link>{' '}
                   <span className="sub">
                     {deal.pm_announce_date} · {deal.pm_sector}
@@ -120,19 +117,17 @@ export default function QueryPage({ rules, rule, eventType, actorRole, result })
                     </div>
                     {m.detail && <div className="sub">{m.detail}</div>}
                     {m.spans.map((s, j) => (
-                      <div className="evcard" style={{ marginTop: 6 }} key={j}>
-                        <div className="evhead">
-                          <span className="evdate">{s.date_start || 'undated'}</span>
-                          <span className="chip">{eventTypeLabel(s.event_type)}</span>
-                          {!s.hallucination_check_passed && (
-                            <span className="unv-flag">UNVERIFIED</span>
-                          )}
-                        </div>
-                        <blockquote>{s.verbatim_span}</blockquote>
-                        <div className="provenance">
-                          chars {s.char_start?.toLocaleString?.() || s.char_start}–
-                          {s.char_end?.toLocaleString?.() || s.char_end} ·{' '}
-                          <Link href={`/deals/${deal.deal_id}#ev-${s.id}`}>open in deal timeline</Link>
+                      <div key={j}>
+                        <blockquote className="qspan">{s.verbatim_span}</blockquote>
+                        <div className="sub">
+                          <span className="chip">{eventTypeLabel(s.event_type)}</span>{' '}
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11 }}>
+                            {s.date_start || 'undated'} · chars{' '}
+                            {typeof s.char_start === 'number' ? s.char_start.toLocaleString() : s.char_start}–
+                            {typeof s.char_end === 'number' ? s.char_end.toLocaleString() : s.char_end}
+                          </span>{' '}
+                          {!s.hallucination_check_passed && <span className="unv-flag">UNVERIFIED </span>}
+                          <Link href={`/deals/${deal.deal_id}?tab=background#mk-${s.id}`}>open in deal</Link>
                         </div>
                       </div>
                     ))}
