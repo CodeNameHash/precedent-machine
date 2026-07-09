@@ -1,0 +1,879 @@
+{
+ "deal_id": "eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+ "pmDealUrl": "https://precedent-machine.vercel.app/deals/eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+ "storylinesDealUrl": "https://deal-storylines.vercel.app/deals/eee4f270-4f7b-48b8-a66d-4d1a0ddc82d7",
+ "target": "Prometheus Biosciences, Inc.",
+ "targetTicker": null,
+ "acquirer": "Merck & Co., Inc.",
+ "acquirerTicker": "NYSE: MRK",
+ "competingBidder": "Party W",
+ "announcementDate": "2023-04-15",
+ "sector": "Biopharma",
+ "signingDate": null,
+ "firstContactDate": "2022-10-01",
+ "perSharePrice": 200,
+ "enterpriseValue": "11B",
+ "unaffectedPrice": null,
+ "premium": null,
+ "status": "Announced",
+ "bidders": [
+  "Merck & Co., Inc.",
+  "Party W"
+ ],
+ "cvrs": {
+  "present": false,
+  "maxValuePerShare": null,
+  "impliedValueInclCvr": null,
+  "triggerDescription": null
+ },
+ "metrics": {
+  "daysFirstContactToSigning": null,
+  "totalBidRounds": 2,
+  "bidders": 2,
+  "initialHighBid": 150,
+  "finalPrice": 200,
+  "priceIncrease": 50,
+  "priceIncreasePct": 33.3,
+  "premium": null,
+  "unaffectedPrice": null,
+  "terminationFeePct": 4.25,
+  "terminationFeeValue": null,
+  "matchingPeriodDays": null,
+  "enterpriseValue": "11B"
+ },
+ "bidHistory": [
+  {
+   "bidder": "Merck & Co., Inc.",
+   "round": "First-round IOI",
+   "date": "2023-03-31",
+   "price": 150
+  },
+  {
+   "bidder": "Merck & Co., Inc.",
+   "round": "Exclusivity raise",
+   "date": "2023-03-31",
+   "price": 150
+  },
+  {
+   "bidder": "Party W",
+   "round": "First-round IOI",
+   "date": "2023-04-12",
+   "price": 167.5
+  },
+  {
+   "bidder": "Merck & Co., Inc.",
+   "round": "Exclusivity raise",
+   "date": "2023-04-14",
+   "price": 200
+  },
+  {
+   "bidder": "Merck & Co., Inc.",
+   "round": "Exclusivity raise",
+   "date": "2023-04-14",
+   "price": 200
+  }
+ ],
+ "events": [
+  {
+   "id": 1,
+   "date": "2022-05-19",
+   "category": "board",
+   "title": "Prometheus board meets",
+   "description": "The Prometheus Board met with management, Goldman Sachs and Latham & Watkins to review biopharmaceutical capital markets and M&A conditions and financing windows.",
+   "disclosure": "As part of that review, on May 19, 2022, the Board held a meeting, with members of Prometheus management and representatives of Goldman Sachs, financial advisor to Prometheus, and Latham & Watkins LLP (“Latham”), legal advisor to Prometheus, in attendance, during which representatives of Goldman Sachs presented to the Board regarding the current environment of biopharmaceutical capital markets and M&A transactions and considerations associated therewith, including the current regulatory environment, as well as potential financing windows for Prometheus."
+  },
+  {
+   "id": 2,
+   "date": "2022-05-19",
+   "category": "other",
+   "title": "Latham & Watkins engaged as legal counsel",
+   "description": "Latham & Watkins LLP is identified as Prometheus's legal advisor attending the Board meeting.",
+   "disclosure": "As part of that review, on May 19, 2022, the Board held a meeting, with members of Prometheus management and representatives of Goldman Sachs, financial advisor to Prometheus, and Latham & Watkins LLP (“Latham”), legal advisor to Prometheus, in attendance, during which representatives of Goldman Sachs presented to the Board regarding the current environment of biopharmaceutical capital markets and M&A transactions and considerations associated therewith, including the current regulatory environment, as well as potential financing windows for Prometheus."
+  },
+  {
+   "id": 3,
+   "date": "2022-08-11",
+   "category": "board",
+   "title": "Prometheus board meets",
+   "description": "The Board met with management, Goldman Sachs and Latham to discuss capital markets and M&A considerations and strategic partnering/financing process and timeline.",
+   "disclosure": "On August 11, 2022, the Board held a meeting, with members of Prometheus management and representatives of Goldman Sachs and Latham in attendance, during which representatives of Goldman Sachs discussed current biopharmaceutical capital markets and M&A considerations, including recently announced transactions, and reviewed process and timeline considerations related to strategic partnering and financing opportunities for Prometheus."
+  },
+  {
+   "id": 4,
+   "date": "2022-08-11",
+   "category": "other",
+   "title": "Goldman Sachs engaged as financial advisor",
+   "description": "The Board authorized Prometheus to engage Goldman Sachs as its financial advisor to explore strategic partnering and financing opportunities.",
+   "disclosure": "On August 11, 2022, the Board held a meeting, with members of Prometheus management and representatives of Goldman Sachs and Latham in attendance, during which representatives of Goldman Sachs discussed current biopharmaceutical capital markets and M&A considerations, including recently announced transactions, and reviewed process and timeline considerations related to strategic partnering and financing opportunities for Prometheus. After the discussion, the Board authorized Prometheus to (i) explore potential strategic partnering and financing opportunities and (ii) taking into account a number of factors, including its familiarity with Prometheus, its reputation as an internationally recognized investment banking firm, and its substantial experience with respect to the pharmaceutical and biotechnology industries, engage Goldman Sachs as its financial advisor in connection with this review of strategic alternatives."
+  },
+  {
+   "id": 5,
+   "date": "2022-09-27",
+   "category": "other",
+   "title": "Goldman Sachs engaged as financial advisor",
+   "description": "Prometheus formally engaged Goldman Sachs pursuant to an engagement letter to explore strategic opportunities.",
+   "disclosure": "On September 27, 2022, Prometheus entered into an engagement letter with Goldman Sachs to explore potential strategic opportunities."
+  },
+  {
+   "id": 6,
+   "date": "2022-10-01",
+   "category": "other",
+   "title": "Prometheus contacts Merck",
+   "description": "From October to early December 2022, Prometheus management, assisted by Goldman Sachs, conducted outreach to seventeen potential partners including Merck and pseudonymous Parties V through Z regarding a PRA023 partnership.",
+   "disclosure": "From October 2022 to early December 2022, Prometheus management, with the assistance of representatives of Goldman Sachs, identified potential parties for a partnership with respect to PRA023, including to co-develop and co-commercialize PRA023 worldwide, and, at the direction of Prometheus management, representatives of Goldman Sachs conducted outreach to seventeen parties, comprised of large and mid-cap pharmaceutical companies, including Merck, Party V, Party W, Party X, Party Y and Party Z, to discuss such opportunities."
+  },
+  {
+   "id": 7,
+   "date": "2022-11-10",
+   "category": "board",
+   "title": "Prometheus board meets",
+   "description": "The Prometheus Board met with management, Goldman Sachs and Latham to discuss potential strategic opportunities ahead of upcoming Phase 2 study results.",
+   "disclosure": "On November 10, 2022, the Board held a meeting, with members of Prometheus management and representatives of Goldman Sachs and Latham in attendance, during which Goldman Sachs presented on and discussed with the Board strategic opportunities that might become available to Prometheus following the planned release of results of its ARTEMIS-UC Phase 2 and APOLLO-CD Phase 2a studies and in the context of the broader financial markets."
+  },
+  {
+   "id": 8,
+   "date": "2022-11-30",
+   "category": "other",
+   "title": "Centerview engaged as financial advisor",
+   "description": "Prometheus management met with Centerview representatives to discuss market conditions and potential strategic opportunities.",
+   "disclosure": "On November 30, 2022, members of Prometheus management met with representatives of Centerview to discuss market conditions, industry transactions, and potential strategic opportunities."
+  },
+  {
+   "id": 9,
+   "date": "2022-12-01",
+   "category": "other",
+   "title": "Prometheus contacts Merck",
+   "description": "Prometheus management and its advisors maintained regular communications with several previously contacted parties including Merck, providing business updates.",
+   "disclosure": "From December 2022 until late March 2023, members of Prometheus management and representatives of Goldman Sachs and Centerview had regular communications with a number of the previously contacted parties, including Merck, Party V, Party W, Party X, Party Y and Party Z, in order to respond to questions and provide regular updates regarding Prometheus’ business"
+  },
+  {
+   "id": 10,
+   "date": "2022-12-06",
+   "category": "board",
+   "title": "Prometheus board meets",
+   "description": "The Board met to review positive Phase 2 study results and authorized creation of a pricing committee, composed of Mark McKenna, Joseph Papa and Martin Hendrix, to oversee a potential equity offering.",
+   "disclosure": "On December 6, 2022, the Board held a meeting, with members of Prometheus management and representatives of Latham in attendance, to discuss Prometheus’ ARTEMIS-UC Phase 2 and APOLLO-CD Phase 2a study results. Members of Prometheus management presented to the Board regarding the positive trial results and discussed the expected market reaction to the trial results announcement in the context of a potential financing. Taking into account the positive trial results and cash runway considerations, the Board then determined it was in the best interests of Prometheus and its stockholders to prepare for a potential equity financing, and the Board authorized the creation of a pricing committee of the Board, composed of Mark McKenna, Chairman of the Board and Chief Executive Officer at Prometheus, Joseph Papa and Martin Hendrix, both members of the Board, and delegated to the pricing committee the authority to determine and approve the aggregate number of shares to be sold and the price per share for a common stock equity capital raise."
+  },
+  {
+   "id": 11,
+   "date": "2022-12-07",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "Prometheus publicly announced positive top-line Phase 2 and Phase 2a results for PRA023 and its intention to advance the drug into further study.",
+   "disclosure": "On December 7, 2022, Prometheus publicly announced (i) positive top line results for PRA023 in both its ARTEMIS-UC Phase 2 study and its APOLLO-CD Phase 2a study and its intention to advance PRA023 into"
+  },
+  {
+   "id": 12,
+   "date": "2022-12-08",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "Following pricing committee approval, Prometheus announced the pricing of an upsized $550 million common stock offering at $110.00 per share.",
+   "disclosure": "On December 8, 2022, after approval of the pricing committee of the Board, Prometheus announced the pricing of an upsized common stock offering for gross proceeds, after exercise in full of the underwriters’ over-allotment option, of $550 million at a price of $110.00 per share."
+  },
+  {
+   "id": 13,
+   "date": "2022-12-10",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Mr. McKenna informed previously interested parties that Prometheus was pausing the formal partnership process and closing the virtual data room.",
+   "disclosure": "between December 10, 2022 and December 11, 2022, Mr. McKenna contacted each of the previously interested parties to inform them that Prometheus was no longer moving forward with a formal process for potential partnership opportunities and would be shutting down access to the virtual data room."
+  },
+  {
+   "id": 14,
+   "date": "2023-01-01",
+   "category": "other",
+   "title": "Prometheus and Merck meet",
+   "description": "Senior Prometheus management met with representatives of Merck and several other interested parties at the J.P. Morgan Healthcare Conference and separately with Party Z.",
+   "disclosure": "members of senior Prometheus management met in person at the J.P. Morgan Annual Healthcare Conference in January 2023 with representatives of Merck, Party V, Party W, Party X and Party Y and subsequently met with Party Z."
+  },
+  {
+   "id": 15,
+   "date": "2023-01-12",
+   "category": "other",
+   "title": "Process resumes",
+   "description": "Merck's access to the virtual data room was restored on January 12, 2023.",
+   "disclosure": "with Merck receiving access on January 12, 2023"
+  },
+  {
+   "id": 16,
+   "date": "2023-01-19",
+   "category": "other",
+   "title": "Merck contacts Prometheus",
+   "description": "Merck's Sunil Patel called Mr. McKenna to reaffirm interest in Prometheus and requested diligence materials.",
+   "disclosure": "on January 19, 2023, Sunil Patel, Senior Vice President and Head of Corporate Development & Licensing at Merck, called Mr. McKenna to express continued interest in Prometheus and requested access to certain diligence materials which were subsequently provided by Prometheus to Merck."
+  },
+  {
+   "id": 17,
+   "date": "2023-01-23",
+   "category": "other",
+   "title": "Process resumes",
+   "description": "Party W's access to the virtual data room was restored on January 23, 2023.",
+   "disclosure": "Party W receiving access on January 23, 2023"
+  },
+  {
+   "id": 18,
+   "date": "2023-02-09",
+   "category": "other",
+   "title": "Merck contacts Prometheus",
+   "description": "Mr. Patel again spoke with Mr. McKenna to express Merck's significant interest in a potential transaction.",
+   "disclosure": "On February 9, 2023, Mr. Patel again spoke with Mr. McKenna and expressed Merck’s significant interest in a potential strategic transaction between the two companies."
+  },
+  {
+   "id": 19,
+   "date": "2023-03-06",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Party V informed Goldman Sachs it was ending its evaluation of a potential transaction with Prometheus.",
+   "disclosure": "On March 6, 2023, representatives of Goldman Sachs spoke to a representative of Party V who advised that Party V was stopping further evaluation of a potential strategic transaction with Prometheus."
+  },
+  {
+   "id": 20,
+   "date": "2023-03-07",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Party Z indicated to Mr. McKenna that it was unlikely to pursue an acquisition of Prometheus.",
+   "disclosure": "On March 7, 2023, Mr. McKenna met with a representative of Party Z, who indicated that Party Z was unlikely to move forward with a potential acquisition of Prometheus."
+  },
+  {
+   "id": 21,
+   "date": "2023-03-07",
+   "category": "other",
+   "title": "Prometheus and Merck meet",
+   "description": "Senior Prometheus management met with Merck representatives on March 7, 2023 to further discuss Merck's interest in a transaction.",
+   "disclosure": "On the same day, members of the senior management of Prometheus met with representatives of Merck and further discussed Merck’s interest in the transaction."
+  },
+  {
+   "id": 22,
+   "date": "2023-03-14",
+   "category": "other",
+   "title": "Process resumes",
+   "description": "Party X's access to the virtual data room was restored on March 14, 2023.",
+   "disclosure": "Party X receiving access on March 14, 2023"
+  },
+  {
+   "id": 23,
+   "date": "2023-03-27",
+   "category": "board",
+   "title": "Prometheus board meets",
+   "description": "The Prometheus Board met with management, Centerview and Latham to discuss the M&A environment and capital raise opportunities.",
+   "disclosure": "On March 27, 2023, the Board held a meeting with members of Prometheus management and representatives of Centerview and Latham in attendance."
+  },
+  {
+   "id": 24,
+   "date": "2023-03-31",
+   "category": "bid",
+   "title": "Merck contacts Prometheus",
+   "description": "Merck executives Patel and Davis called Prometheus's McKenna to inform him Merck would submit a $150.00 per share offer and wanted to move quickly to signing.",
+   "disclosure": "On March 31, 2023, Mr. Patel and Rob Davis, Chairman of the Board and Chief Executive Officer at Merck, called Mr. McKenna to inform him that Merck would submit an offer to acquire all of the outstanding Company Shares at $150.00 per share and expressed that Merck wished to move quickly towards executing transaction documents.",
+   "bidder": "Merck & Co., Inc.",
+   "price": 150
+  },
+  {
+   "id": 25,
+   "date": "2023-03-31",
+   "category": "bid",
+   "title": "Merck offer: $150/share",
+   "description": "Merck submitted a written non-binding indication of interest to acquire all Prometheus shares at $150.00 per share in cash, targeting an April 21, 2023 signing.",
+   "disclosure": "Later that day, Merck submitted a written non-binding indication of interest to acquire all outstanding Company Shares at $150.00 per share in cash (the “March 31 Offer”), with a targeted signing date of April 21, 2023.",
+   "bidder": "Merck & Co., Inc.",
+   "price": 150
+  },
+  {
+   "id": 26,
+   "date": "2023-03-31",
+   "category": "board",
+   "title": "Prometheus board meets",
+   "description": "The Prometheus Board met with management and its advisors to review and discuss the March 31 Offer from Merck.",
+   "disclosure": "Later on March 31, 2023, the Board met, with members of Prometheus management and representatives of Goldman Sachs, Centerview and Latham in attendance, to review and discuss the March 31 Offer."
+  },
+  {
+   "id": 27,
+   "date": "2023-03-31",
+   "category": "other",
+   "title": "Prometheus contacts Party",
+   "description": "At the Board's direction, McKenna informed Party W, Party X and Party Y that an offer to acquire Prometheus had been received.",
+   "disclosure": "Also on March 31, 2023, Mr. McKenna, at the direction of the Board, spoke to representatives of Party W, Party X, and Party Y to inform them that an offer to acquire Prometheus had been received."
+  },
+  {
+   "id": 28,
+   "date": "2023-04-02",
+   "category": "board",
+   "title": "Prometheus board meets",
+   "description": "The Prometheus Board met again with management and advisors to further discuss the March 31 Offer.",
+   "disclosure": "On April 2, 2023, the Board met again, with members of Prometheus management and representatives of Goldman Sachs, Centerview and Latham in attendance, to further discuss the March 31 Offer."
+  },
+  {
+   "id": 29,
+   "date": "2023-04-02",
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "Prometheus management and its advisors reviewed preliminary Unaudited Prospective Financial Information and precedent transaction/market analyses with the Board.",
+   "disclosure": "On April 2, 2023, the Board met again, with members of Prometheus management and representatives of Goldman Sachs, Centerview and Latham in attendance, to further discuss the March 31 Offer. Representatives of Prometheus management, Centerview and Goldman Sachs reviewed and discussed with the Board Prometheus management’s preliminary Unaudited Prospective Financial Information, including the material assumptions included therein, and then representatives of each of Centerview and Goldman Sachs presented to the Board regarding selected precedent transactions, public market perspectives and their preliminary illustrative financial analyses."
+  },
+  {
+   "id": 30,
+   "date": "2023-04-02",
+   "category": "other",
+   "title": "Prometheus contacts Party",
+   "description": "McKenna, directed by the Board, urged Party X to submit an offer quickly if interested in a transaction with Prometheus.",
+   "disclosure": "Later in the day on April 2, 2023, at the direction of the Board, Mr. McKenna spoke with representatives of Party X to encourage Party X to submit an offer quickly if it was interested in pursuing a potential transaction with Prometheus."
+  },
+  {
+   "id": 31,
+   "date": "2023-04-03",
+   "category": "other",
+   "title": "Centerview engaged as financial advisor",
+   "description": "Prometheus formally executed an engagement letter with Centerview.",
+   "disclosure": "On April 3, 2023, Prometheus executed an engagement letter with Centerview."
+  },
+  {
+   "id": 32,
+   "date": "2023-04-03",
+   "category": "other",
+   "title": "Prometheus contacts Party",
+   "description": "McKenna, directed by the Board, encouraged Party W to submit an offer quickly if interested in pursuing a transaction with Prometheus.",
+   "disclosure": "Also on April 3, 2023, at the direction of the Board, Mr. McKenna spoke with representatives of Party W to encourage Party W to submit an offer quickly if it was interested in pursuing a potential transaction with Prometheus."
+  },
+  {
+   "id": 33,
+   "date": "2023-04-04",
+   "category": "other",
+   "title": "Prometheus and Party meet",
+   "description": "Mr. McKenna of Prometheus discussed diligence items, including drug candidates and business potential, with representatives of Party Y.",
+   "disclosure": "On April 4, 2023, Mr. McKenna spoke with representatives of Party Y regarding various diligence items, including Prometheus’ drug candidates and the overall business potential."
+  },
+  {
+   "id": 34,
+   "date": "2023-04-04",
+   "category": "other",
+   "title": "Prometheus contacts Party",
+   "description": "Mr. McKenna encouraged Party Y to submit an offer quickly if it was interested in a transaction with Prometheus.",
+   "disclosure": "On April 4, 2023, Mr. McKenna spoke with representatives of Party Y regarding various diligence items, including Prometheus’ drug candidates and the overall business potential. At this meeting, Mr. McKenna encouraged Party Y to submit an offer quickly if it was interested in pursuing a potential transaction with Prometheus"
+  },
+  {
+   "id": 35,
+   "date": "2023-04-05",
+   "category": "other",
+   "title": "Prometheus and Party meet",
+   "description": "Mr. McKenna met with Party X in person, who reaffirmed interest in a strategic transaction and said an acquisition proposal would be submitted the week of April 10.",
+   "disclosure": "On April 5, 2023, Mr. McKenna met in person with representatives of Party X who conveyed that they remained very interested in a potential strategic transaction with Prometheus and indicated that an acquisition proposal would be submitted to Prometheus early the week of April 10."
+  },
+  {
+   "id": 36,
+   "date": "2023-04-06",
+   "category": "other",
+   "title": "Prometheus and Party meet",
+   "description": "Mr. McKenna held calls with Party W, which confirmed its intent to submit a formal offer.",
+   "disclosure": "On April 6, 2023, Mr. McKenna had calls with representatives of Party W to further discuss their interest in a potential transaction. During the call, representatives of Party W confirmed that they intended to submit a formal offer."
+  },
+  {
+   "id": 37,
+   "date": "2023-04-06",
+   "category": "other",
+   "title": "Prometheus and Party meet",
+   "description": "Prometheus management met with Party X, which reported significant diligence progress and its focus on submitting a formal offer.",
+   "disclosure": "Also on April 6, 2023, representatives of Prometheus management held a meeting with representatives of Party X. During the meeting, representatives of Party X conveyed to Prometheus management that they had made significant progress on their diligence review and were focused on submitting a formal offer."
+  },
+  {
+   "id": 38,
+   "date": "2023-04-06",
+   "category": "other",
+   "title": "Prometheus and Merck meet",
+   "description": "Prometheus management held numerous diligence calls with Merck and Party X over multiple weeks covering IP, tax, clinical, HR, licensing, finance, commercial, and legal topics.",
+   "disclosure": "From April 6, 2023 through April 14, 2023, at Merck’s and Party X’s request, members of Prometheus management held numerous diligence calls with representatives of Merck and Party X on topics including intellectual property, tax, clinical results and feedback, human resources, license agreements, finance and accounting, commercial launch and legal due diligence."
+  },
+  {
+   "id": 39,
+   "date": "2023-04-07",
+   "category": "other",
+   "title": "Prometheus and Party meet",
+   "description": "Goldman Sachs, acting at the Board's direction, told Party W and Party X they needed to make competitive offers quickly, emphasizing price and closing certainty including regulatory approvals.",
+   "disclosure": "Also on April 7, 2023, representatives of Goldman Sachs had calls with representatives of Party W and Party X during which Goldman Sachs, at the direction of the Board, expressed to the bidders that they would need to make competitive offers quickly and highlighted that Prometheus was focused on all aspects of an offer, including price and the level of closing certainty, including with respect to required regulatory approvals."
+  },
+  {
+   "id": 40,
+   "date": "2023-04-08",
+   "category": "other",
+   "title": "Prometheus and Party meet",
+   "description": "Mr. McKenna spoke with Party W representatives, who confirmed intent to submit an offer and requested in-person meetings.",
+   "disclosure": "On April 8, 2023, Mr. McKenna spoke with representatives of Party W during which they confirmed that they intended to submit an offer on April 12, 2023 and requested in-person meetings on April 13 and April 14, 2023."
+  },
+  {
+   "id": 41,
+   "date": "2023-04-10",
+   "category": "other",
+   "title": "Prometheus and Party meet",
+   "description": "Mr. McKenna spoke with Party W, Party X, and Party Y to discuss their interest, address diligence questions, and encourage prompt bids.",
+   "disclosure": "On April 10, 2023, Mr. McKenna spoke with representatives of Party W, Party X and Party Y to further discuss their interest in a potential transaction, to respond to certain diligence questions and to encourage each of them to make a bid expeditiously."
+  },
+  {
+   "id": 42,
+   "date": "2023-04-10",
+   "category": "board",
+   "title": "Prometheus board meets",
+   "description": "The Prometheus Board met with management and advisors to review the status of discussions with Merck, Party W, Party X, and Party Y.",
+   "disclosure": "Also on April 10, 2023, the Board met, with members of Prometheus management and representatives of Goldman Sachs, Centerview and Latham in attendance, to discuss the status of discussions with Merck, Party W, Party X and Party Y, including the indication from Party X that they would not be able to submit an offer without obtaining approval from their board of directors and the lack of indication that Party Y was likely to make a bid."
+  },
+  {
+   "id": 43,
+   "date": "2023-04-12",
+   "category": "bid",
+   "title": "Party offer: $167.50/share",
+   "description": "Party W submitted a non-binding letter of interest offering $167.50 per share in cash and requested an in-person meeting with Prometheus management.",
+   "disclosure": "On April 12, 2023, Party W submitted a non-binding letter of interest to acquire all of the outstanding Company Shares for $167.50 per share, in cash (the “April 12 Offer”), and requested to meet in person with Prometheus management to discuss the terms of the April 12 Offer and a potential transaction.",
+   "bidder": "Party W",
+   "price": 167.5
+  },
+  {
+   "id": 44,
+   "date": "2023-04-13",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Prometheus management sent an initial draft Merger Agreement to Merck, Party W, and Party X containing seller-friendly terms including a proposed 2.0% termination fee and no outside date.",
+   "disclosure": "On April 13 and 14, 2023, representatives of Prometheus management provided an initial draft of the Merger Agreement for review to each of Merck, Party W and Party X, which initial draft, among other things, (1) included seller-friendly provisions with respect to representations, warranties and covenants, (2) proposed a “hell or high water” standard for regulatory efforts with no reverse termination fee, (3) proposed a termination fee of 2.0% of the enterprise value of the potential transaction and (4) did not propose an outside date for a potential transaction."
+  },
+  {
+   "id": 45,
+   "date": "2023-04-13",
+   "category": "other",
+   "title": "Prometheus and Party meet",
+   "description": "Later on April 13, 2023, Prometheus management met in person with Party W to discuss the April 12 Offer and Party W's continued acquisition interest.",
+   "disclosure": "On April 13, 2023, members of Prometheus management attended an end-of-Phase 2 meeting with the FDA to discuss the results and conclusions of the Phase 2 clinical trials for PRA023 and its future clinical development, which meeting was productive. Later in the day, Prometheus management met with representatives of Party W in person to discuss their April 12 Offer and Party W’s continued interest in a potential acquisition of Prometheus."
+  },
+  {
+   "id": 46,
+   "date": "2023-04-13",
+   "category": "other",
+   "title": "Prometheus contacts Merck",
+   "description": "At Prometheus management's direction, Centerview informed Merck and Party X that Prometheus had received a materially higher competing proposal.",
+   "disclosure": "Also on April 13, 2023, at the direction of Prometheus management, representatives of Centerview contacted representatives of Merck and Party X to inform them that Prometheus had received another proposal to acquire Prometheus at a significantly higher value than the March 31 Offer."
+  },
+  {
+   "id": 47,
+   "date": "2023-04-13",
+   "category": "exclusivity",
+   "title": "Merck requests exclusivity",
+   "description": "Merck told Centerview it would only continue engaging if Prometheus provided guidance on exclusivity terms and moved quickly to definitive documents.",
+   "disclosure": "Also on April 13, 2023, at the direction of Prometheus management, representatives of Centerview contacted representatives of Merck and Party X to inform them that Prometheus had received another proposal to acquire Prometheus at a significantly higher value than the March 31 Offer. Later in the day, representatives of Merck informed representatives of Centerview that Merck had substantially completed its diligence review and would only continue to engage with Prometheus regarding a potential acquisition if Prometheus provided specific guidance on the terms at which Prometheus would be willing to enter into exclusivity with Merck and move quickly to enter into definitive transaction documents."
+  },
+  {
+   "id": 48,
+   "date": "2023-04-14",
+   "category": "other",
+   "title": "Prometheus and Party meet",
+   "description": "Prometheus management, Goldman Sachs and Centerview held diligence calls with Party W and its financial advisors.",
+   "disclosure": "On April 14, 2023, members of Prometheus management and representatives of Goldman Sachs and Centerview held diligence calls with representatives of Party W and its financial advisors."
+  },
+  {
+   "id": 49,
+   "date": "2023-04-14",
+   "category": "board",
+   "title": "Prometheus board meets",
+   "description": "The Prometheus Board met with management and Latham to discuss the April 12 Offer and McKenna's April 13 conversation with Merck.",
+   "disclosure": "Also on April 14, 2023, the Board met, with members of Prometheus management and representatives of Latham in attendance, to discuss the April 12 Offer and Mr. McKenna’s conversation with representatives of Merck on April 13, 2023."
+  },
+  {
+   "id": 50,
+   "date": "2023-04-14",
+   "category": "bid",
+   "title": "Prometheus contacts Merck",
+   "description": "McKenna called Patel to convey that the Board would proceed on a non-exclusive, expedited basis at $200.00 per share in cash.",
+   "disclosure": "Later in the day on April 14, 2023, Mr. McKenna called Mr. Patel to inform him that the Board was willing to proceed to negotiate definitive transaction agreements with Merck on an expedited but non-exclusive basis with a purchase price of $200.00 per Company Share in cash.",
+   "bidder": "Merck & Co., Inc.",
+   "price": 200
+  },
+  {
+   "id": 51,
+   "date": "2023-04-14",
+   "category": "bid",
+   "title": "Merck offer: $200/share",
+   "description": "Patel confirmed Merck's willingness to transact at $200.00 per share in cash, describing it as Merck's best and final, time-limited offer.",
+   "disclosure": "Later in the day on April 14, 2023, Mr. McKenna called Mr. Patel to inform him that the Board was willing to proceed to negotiate definitive transaction agreements with Merck on an expedited but non-exclusive basis with a purchase price of $200.00 per Company Share in cash. Mr. Patel subsequently confirmed that Merck was willing to enter into a transaction at $200.00 per Company Share in cash, however, $200.00 per Company Share represented Merck’s “best and final” time-limited offer.",
+   "bidder": "Merck & Co., Inc.",
+   "price": 200
+  },
+  {
+   "id": 52,
+   "date": "2023-04-14",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul Weiss, identified as Merck's outside legal counsel, provided Latham with a revised draft merger agreement.",
+   "disclosure": "Later in the day on April 14, 2023, representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul Weiss”), outside legal counsel to Merck, provided representatives of Latham a revised draft of the Merger Agreement."
+  },
+  {
+   "id": 53,
+   "date": "2023-04-14",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Latham and Paul Weiss held a call to discuss remaining open issues in the Merger Agreement.",
+   "disclosure": "Later in the evening on April 14, 2023, representatives of Latham and Paul Weiss held a call to discuss the material open issues in the Merger Agreement"
+  },
+  {
+   "id": 54,
+   "date": "2023-04-15",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Latham sent Paul Weiss a revised draft Merger Agreement reflecting terms approved by Prometheus management, plus initial drafts of related documents.",
+   "disclosure": "early in the morning on April 15, 2023, Latham sent a revised draft of the Merger Agreement to Paul Weiss reflecting the terms approved by Prometheus management, as well as initial drafts of certain related transaction documents."
+  },
+  {
+   "id": 55,
+   "date": "2023-04-15",
+   "category": "other",
+   "title": "Prometheus contacts Party",
+   "description": "Mr. McKenna informed a senior representative of Party X that a transaction with another party could close later that day, and Party X reiterated its interest but did not make an offer.",
+   "disclosure": "On April 15, 2023, Mr. McKenna spoke to a senior representative of Party X and informed him that a transaction with another party could be executed later that day. The representative of Party X reiterated Party X’s interest in Prometheus. Party X did not make an offer to acquire Prometheus."
+  },
+  {
+   "id": 56,
+   "date": "2023-04-15",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Paul Weiss and Latham exchanged drafts of the Merger Agreement and ancillary documents and negotiated remaining open points throughout April 15, 2023.",
+   "disclosure": "Throughout the day on April 15, 2023, Paul Weiss and Latham traded additional drafts of the Merger Agreement and related ancillary materials and negotiated the material open points."
+  },
+  {
+   "id": 57,
+   "date": "2023-04-15",
+   "category": "board",
+   "title": "Prometheus board meets",
+   "description": "The Prometheus Board met with management and representatives of Goldman Sachs, Centerview and Latham to consider the proposed merger.",
+   "disclosure": "Later on April 15, 2023, the Board convened along with Prometheus management and representatives of Goldman Sachs, Centerview and Latham."
+  },
+  {
+   "id": 58,
+   "date": "2023-04-15",
+   "category": "document",
+   "title": "Centerview delivers fairness opinion",
+   "description": "Centerview and Goldman Sachs delivered oral (later confirmed written) fairness opinions to the Board that the Merger Consideration was fair, from a financial point of view, to Prometheus stockholders.",
+   "disclosure": "At the request of the Board, representatives of Centerview and Goldman Sachs then rendered to the Board oral opinions, which were subsequently confirmed by delivery of written opinions dated April 15, 2023, that, as of such date and based upon and subject to various assumptions made, procedures followed, matters considered, and qualifications and limitations upon the review undertaken in preparing their opinions, the Merger Consideration to be paid to the holders of Company Shares (other than as specified in such opinions) pursuant to the Merger Agreement was fair, from a financial point of view, to such holders."
+  },
+  {
+   "id": 59,
+   "date": "2023-04-16",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "Merck and Prometheus jointly announced via press release that they had entered into the Merger Agreement.",
+   "disclosure": "On April 16, 2023, Merck and Prometheus issued a joint press release announcing the entry into the Merger Agreement."
+  },
+  {
+   "id": 60,
+   "date": null,
+   "category": "document",
+   "title": "Confidentiality agreement signed",
+   "description": "Sixteen of the seventeen contacted parties each had, or entered into, a non-disclosure agreement with Prometheus in connection with the outreach.",
+   "disclosure": "All but one of the parties contacted expressed interest in exploring a partnership with Prometheus and of those sixteen potential counterparties, each either had an existing non-disclosure agreement in place with Prometheus from a prior business opportunity or entered into a new non-disclosure agreement in connection with this outreach."
+  },
+  {
+   "id": 61,
+   "date": null,
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "Prometheus announced a proposed $250 million public offering of common stock with Goldman Sachs acting as a joint bookrunning manager.",
+   "disclosure": "Phase 3 for ulcerative colitis and Crohn’s disease indications and (ii) a proposed $250 million public offering of common stock, with Goldman Sachs, among others, acting as joint bookrunning manager for the offering."
+  },
+  {
+   "id": 62,
+   "date": null,
+   "category": "other",
+   "title": "Centerview engaged as financial advisor",
+   "description": "The Board formally approved engaging Centerview as a financial advisor to Prometheus.",
+   "disclosure": "In addition, the Board discussed and ultimately determined to formally approve the engagement of Centerview as financial advisor due to its familiarity with Prometheus, its reputation as an internationally recognized investment banking firm and its substantial experience in transactions similar to the Merger."
+  },
+  {
+   "id": 63,
+   "date": null,
+   "category": "other",
+   "title": "Prometheus and Merck meet",
+   "description": "McKenna told Patel that Prometheus would provide additional diligence access but that Merck needed to significantly raise its offer price.",
+   "disclosure": "Following the meeting, Mr. McKenna reached out to Mr. Patel to inform him that Prometheus was willing to provide Merck access to additional diligence materials, but that Merck would need to significantly increase its offer price before Prometheus would be willing to enter into a potential strategic transaction."
+  },
+  {
+   "id": 64,
+   "date": null,
+   "category": "document",
+   "title": "Centerview delivers relationship disclosure letter",
+   "description": "The Board reviewed relationship disclosures from Centerview and Goldman Sachs regarding their dealings with Merck, Party W, and Party X.",
+   "disclosure": "Following discussion on these topics, the Board reviewed the financial advisor relationships disclosure of each of Centerview and Goldman Sachs with respect to each of Merck, Party W and Party X."
+  },
+  {
+   "id": 65,
+   "date": null,
+   "category": "bid",
+   "title": "Prometheus and Merck meet: $200/share",
+   "description": "Merck and Mr. McKenna discussed a $200.00 per share price, an April 15 timeline for documents, and Merck's desire for exclusivity.",
+   "disclosure": "Representatives of Merck and Mr. McKenna then discussed a path to negotiate transaction documents by April 15, 2023, a transaction price of $200.00 per Company Share and Merck’s desire for exclusivity. Mr. McKenna agreed to discuss these topics with the Board.",
+   "bidder": "Merck & Co., Inc.",
+   "price": 200
+  },
+  {
+   "id": 66,
+   "date": null,
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "The Board approved management's projections and directed management to tell Merck Prometheus would agree to $200.00 per share in cash without exclusivity.",
+   "disclosure": "The Board also discussed the Unaudited Prospective Financial Information prepared by Prometheus management. Following these discussions, the Board approved the Unaudited Prospective Financial Information and directed Prometheus management to inform Merck that Prometheus would agree to a transaction at $200.00 per Company Share, in cash, and that Prometheus was not willing to enter into an exclusivity agreement, but that Prometheus would be willing to move rapidly to negotiate transaction documents at such a price."
+  },
+  {
+   "id": 67,
+   "date": null,
+   "category": "other",
+   "title": "Prometheus and Merck meet",
+   "description": "Latham met with Prometheus management to discuss open merger agreement issues, including a possible reverse break fee and Merck's proposed 4.25% Prometheus termination fee.",
+   "disclosure": "Shortly thereafter, representatives of Latham met with Prometheus management to discuss the key issues in the revised Merger Agreement, including, among other things, (i) the request that specified Prometheus stockholders execute agreements to vote in favor of the transaction at signing, (ii) the efforts required by Merck to obtain required regulatory approvals, (iii) whether to request from Merck a reverse break fee in connection with the potential failure to obtain required regulatory approvals and the size of any such reverse break fee, (iv) the size of the Prometheus termination fee, which Merck had proposed at 4.25% of the equity value of the potential transaction"
+  },
+  {
+   "id": 68,
+   "date": null,
+   "category": "document",
+   "title": "Definitive merger agreement executed",
+   "description": "The Prometheus Board unanimously determined the Merger Agreement was advisable and fair, and approved its execution and delivery by Prometheus.",
+   "disclosure": "the Board unanimously (i) determined that the Merger Agreement and the transactions contemplated thereby, including the Merger, were advisable, fair to and in the best interests of Prometheus and its stockholders, and declared it advisable for Prometheus to enter into the Merger Agreement, (ii) approved and declared advisable the execution and delivery by Prometheus of the Merger Agreement, the performance by Prometheus of its covenants and agreements contained in the Merger Agreement and the consummation of the Merger and the other transactions contemplated by the Merger Agreement"
+  }
+ ],
+ "parties": [
+  {
+   "name": "Prometheus Biosciences, Inc.",
+   "role": "Target",
+   "financialAdvisor": {
+    "firm": "Centerview / Goldman Sachs & Co. LLC",
+    "people": []
+   },
+   "legalCounsel": {
+    "firm": "Latham & Watkins LLP",
+    "people": []
+   },
+   "individuals": [
+    {
+     "name": "Board (Prometheus)",
+     "title": null
+    },
+    {
+     "name": "Joseph Papa",
+     "title": null
+    },
+    {
+     "name": "Mark McKenna",
+     "title": null
+    },
+    {
+     "name": "Martin Hendrix",
+     "title": null
+    },
+    {
+     "name": "Prometheus management",
+     "title": null
+    }
+   ]
+  },
+  {
+   "name": "Merck & Co., Inc.",
+   "role": "Acquirer (Selected)",
+   "financialAdvisor": null,
+   "legalCounsel": {
+    "firm": "Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+    "people": []
+   },
+   "financing": []
+  },
+  {
+   "name": "Party W",
+   "role": "Competing Bidder",
+   "financialAdvisor": null,
+   "legalCounsel": null,
+   "financing": []
+  }
+ ],
+ "conflicts": [],
+ "documents": [
+  {
+   "id": 1,
+   "date": "2023-04-13",
+   "name": "Initial Merger Agreement Draft",
+   "type": "Draft",
+   "from": null,
+   "to": null,
+   "openTerms": [
+    "No reverse termination fee (hell or high water)",
+    "Termination fee (2.0% of EV)"
+   ],
+   "eventId": 44
+  },
+  {
+   "id": 2,
+   "date": "2023-04-14",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss (Merck)",
+   "to": "Prometheus",
+   "openTerms": [
+    "Termination fee (4.25%)",
+    "Deal structure (merger vs tender offer)"
+   ],
+   "eventId": 52
+  },
+  {
+   "id": 3,
+   "date": "2023-04-15",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Latham & Watkins (Prometheus)",
+   "to": null,
+   "openTerms": [
+    "Termination fee (4.25% to 3.0%)",
+    "Deal structure (one-step merger)"
+   ],
+   "eventId": 54
+  },
+  {
+   "id": 4,
+   "date": null,
+   "name": "Confidentiality Agreement",
+   "type": "NDA",
+   "from": "Prometheus",
+   "to": null,
+   "openTerms": [],
+   "eventId": 60
+  },
+  {
+   "id": 5,
+   "date": null,
+   "name": "Relationship Disclosure Letter (Centerview)",
+   "type": "Disclosure Letter",
+   "from": "Centerview",
+   "to": "Prometheus",
+   "openTerms": [],
+   "eventId": 64
+  },
+  {
+   "id": 6,
+   "date": null,
+   "name": "Definitive Merger Agreement",
+   "type": "Definitive Agreement",
+   "from": "All parties",
+   "to": "Executed",
+   "openTerms": [],
+   "eventId": 68
+  }
+ ],
+ "funnel": [
+  {
+   "stage": "Parties contacted",
+   "count": 17
+  },
+  {
+   "stage": "Confidentiality agreements / CIM",
+   "count": 16
+  },
+  {
+   "stage": "Indications of interest received",
+   "count": 2
+  },
+  {
+   "stage": "Final offers submitted",
+   "count": 1
+  },
+  {
+   "stage": "Selected bidder",
+   "count": 1
+  }
+ ],
+ "termsEvolution": {
+  "dates": [
+   "2023-04-13",
+   "2023-04-14",
+   "2023-04-15",
+   "2023-04-15"
+  ],
+  "drafts": [
+   "Initial draft",
+   "Revised draft",
+   "Revised draft",
+   "Definitive agreement"
+  ],
+  "terms": [
+   {
+    "term": "Termination fee",
+    "values": [
+     "—",
+     "—",
+     "—",
+     "4.25%"
+    ]
+   },
+   {
+    "term": "Consideration",
+    "values": [
+     "$167.50/share",
+     "$200/share",
+     "$200/share",
+     "$200/share"
+    ]
+   },
+   {
+    "term": "Exclusivity",
+    "values": [
+     "Requested (Merck desired exclusivity)",
+     "Declined — no exclusivity granted",
+     "—",
+     "—"
+    ]
+   }
+  ]
+ },
+ "_provenance": {
+  "perSharePrice": {
+   "source": "last priced bid event (per-share value; consideration includes stock)"
+  },
+  "signingDate": {
+   "nullReason": "no dated agreement_signed event extracted"
+  },
+  "targetTicker": {
+   "nullReason": "not in SEC company_tickers_exchange.json (likely delisted)"
+  },
+  "unaffectedPrice": {
+   "nullReason": "not stated in the Background section"
+  },
+  "premium": {
+   "nullReason": "not stated in the Background section"
+  },
+  "matchingPeriodDays": {
+   "nullReason": "not stated in the Background section"
+  },
+  "funnel.parties_contacted": {
+   "filing_version_id": "865df0c8-a30c-4a34-b831-23b2d4581cb3",
+   "char_start": 169906,
+   "char_end": 170131
+  },
+  "funnel.nda_cim": {
+   "filing_version_id": "865df0c8-a30c-4a34-b831-23b2d4581cb3",
+   "char_start": 170236,
+   "char_end": 170470
+  },
+  "documents[1].openTerms": {
+   "filing_version_id": "865df0c8-a30c-4a34-b831-23b2d4581cb3",
+   "char_start": 186788,
+   "char_end": 186980
+  },
+  "documents[2].openTerms": {
+   "filing_version_id": "865df0c8-a30c-4a34-b831-23b2d4581cb3",
+   "char_start": 191194,
+   "char_end": 191485
+  },
+  "documents[3].openTerms": {
+   "filing_version_id": "865df0c8-a30c-4a34-b831-23b2d4581cb3",
+   "char_start": 192030,
+   "char_end": 192258
+  },
+  "termsEvolution.Exclusivity[0]": {
+   "filing_version_id": "865df0c8-a30c-4a34-b831-23b2d4581cb3",
+   "char_start": 188313,
+   "char_end": 188396
+  },
+  "termsEvolution.Exclusivity[1]": {
+   "filing_version_id": "865df0c8-a30c-4a34-b831-23b2d4581cb3",
+   "char_start": 189756,
+   "char_end": 189910
+  }
+ }
+}

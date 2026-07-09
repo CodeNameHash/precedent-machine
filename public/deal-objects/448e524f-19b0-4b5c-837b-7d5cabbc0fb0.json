@@ -1,0 +1,779 @@
+{
+ "deal_id": "448e524f-19b0-4b5c-837b-7d5cabbc0fb0",
+ "pmDealUrl": "https://precedent-machine.vercel.app/deals/448e524f-19b0-4b5c-837b-7d5cabbc0fb0",
+ "storylinesDealUrl": "https://deal-storylines.vercel.app/deals/448e524f-19b0-4b5c-837b-7d5cabbc0fb0",
+ "target": "Dyax Corp.",
+ "targetTicker": null,
+ "acquirer": "Shire plc",
+ "acquirerTicker": null,
+ "competingBidder": null,
+ "announcementDate": "2015-11-02",
+ "sector": "Biopharma",
+ "signingDate": "2015-11-02",
+ "firstContactDate": "2015-09-10",
+ "perSharePrice": 33.3,
+ "enterpriseValue": "5.9B",
+ "unaffectedPrice": null,
+ "premium": 69,
+ "status": "Signed — Announced",
+ "bidders": [
+  "Shire plc"
+ ],
+ "cvrs": {
+  "present": true,
+  "maxValuePerShare": 4,
+  "impliedValueInclCvr": null,
+  "triggerDescription": "FDA approval of DX-2930"
+ },
+ "metrics": {
+  "daysFirstContactToSigning": 53,
+  "totalBidRounds": 2,
+  "bidders": 1,
+  "initialHighBid": 33.5,
+  "finalPrice": 33.3,
+  "priceIncrease": -0.2,
+  "priceIncreasePct": -0.6,
+  "premium": 69,
+  "unaffectedPrice": null,
+  "terminationFeePct": null,
+  "terminationFeeValue": null,
+  "matchingPeriodDays": null,
+  "enterpriseValue": "5.9B"
+ },
+ "bidHistory": [
+  {
+   "bidder": "Shire plc",
+   "round": "First-round IOI",
+   "date": "2015-09-10",
+   "price": 33.5
+  },
+  {
+   "bidder": "Shire plc",
+   "round": "Revised offer",
+   "date": "2015-09-10",
+   "price": 33.5
+  },
+  {
+   "bidder": "Shire plc",
+   "round": "Revised offer",
+   "date": "2015-10-19",
+   "price": 37
+  },
+  {
+   "bidder": "Shire plc",
+   "round": "Final offer",
+   "date": "2015-10-22",
+   "price": 33.3
+  }
+ ],
+ "events": [
+  {
+   "id": 1,
+   "date": "2015-06-24",
+   "category": "other",
+   "title": "Centerview engaged as financial advisor",
+   "description": "Dyax formally engaged Centerview as its financial advisor to support the board's ongoing review of strategic opportunities.",
+   "disclosure": "On June 24, 2015, Dyax entered into a formal engagement letter with Centerview to provide financial advisory services in support of the board of directors’ ongoing evaluation and review of strategic opportunities conducted on a regular basis to maximize stockholder value, in light of Centerview’s reputation and substantial knowledge and expertise with respect to the pharmaceutical industry and mergers and acquisitions transactions generally."
+  },
+  {
+   "id": 2,
+   "date": "2015-09-10",
+   "category": "bid",
+   "title": "Shire contacts Dyax",
+   "description": "Shire's Head of Corporate Development telephoned Dyax's CEO with an unsolicited indication of interest to acquire Dyax for $33.50 per share in cash.",
+   "disclosure": "On September 10, 2015, Mr. Mark J. Enyedy, Head of Corporate Development of Shire, telephoned Mr. Gustav Christensen, President and Chief Executive Officer of Dyax, to provide an unsolicited non-binding indication of interest to acquire 100% of the shares of Dyax for $33.50 per share in cash, which we refer to as the $33.50 proposal.",
+   "bidder": "Shire plc",
+   "price": 33.5
+  },
+  {
+   "id": 3,
+   "date": "2015-09-10",
+   "category": "bid",
+   "title": "Shire offer: $33.50/share",
+   "description": "Following the phone call, Dyax received a written non-binding indication of interest from Shire confirming the $33.50 per share proposal.",
+   "disclosure": "On September 10, 2015, Mr. Mark J. Enyedy, Head of Corporate Development of Shire, telephoned Mr. Gustav Christensen, President and Chief Executive Officer of Dyax, to provide an unsolicited non-binding indication of interest to acquire 100% of the shares of Dyax for $33.50 per share in cash, which we refer to as the $33.50 proposal. This represented a premium of 52% over Dyax’s closing share price on September 9, 2015 and a premium of 48% over Dyax’s volume-weighted average closing share price for the 30 calendar days prior to the date Shire made the $33.50 proposal. On the same day, following the call, Dyax received a written non-binding indication of interest from Shire confirming the $33.50 proposal.",
+   "bidder": "Shire plc",
+   "price": 33.5
+  },
+  {
+   "id": 4,
+   "date": "2015-09-13",
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "Dyax's board met by teleconference with management, Centerview, and Locke Lord to discuss Shire's $33.50 proposal.",
+   "disclosure": "On September 13, 2015, the board of directors held a meeting by teleconference to discuss the $33.50 proposal. Members of senior management of Dyax and representatives of Centerview and Locke Lord LLP, Dyax’s external corporate counsel, whom we refer to as Locke Lord, attended the meeting at the request of the board of directors."
+  },
+  {
+   "id": 5,
+   "date": "2015-09-13",
+   "category": "other",
+   "title": "Legal counsel engaged",
+   "description": "Locke Lord LLP is identified as Dyax's external corporate counsel, attending the board meeting on the company's behalf.",
+   "disclosure": "On September 13, 2015, the board of directors held a meeting by teleconference to discuss the $33.50 proposal. Members of senior management of Dyax and representatives of Centerview and Locke Lord LLP, Dyax’s external corporate counsel, whom we refer to as Locke Lord, attended the meeting at the request of the board of directors."
+  },
+  {
+   "id": 6,
+   "date": "2015-09-17",
+   "category": "other",
+   "title": "Sullivan & Cromwell engaged as legal counsel",
+   "description": "Dyax engaged Sullivan & Cromwell LLP as its external M&A counsel to assist in considering a potential transaction with Shire and other strategic alternatives.",
+   "disclosure": "On September 17, 2015, Dyax engaged Sullivan & Cromwell LLP, whom we refer to as Sullivan & Cromwell, as its external mergers and acquisitions counsel to assist Dyax in considering a potential transaction with Shire as well as to assist it in evaluating strategic alternatives more generally."
+  },
+  {
+   "id": 7,
+   "date": "2015-09-21",
+   "category": "other",
+   "title": "Dyax contacts Shire",
+   "description": "Dyax's Christensen told Shire's Enyedy that Dyax was not interested in pursuing a transaction based on the $33.50 per share proposal.",
+   "disclosure": "On September 21, 2015, Mr. Christensen contacted Mr. Enyedy of Shire to inform him that Dyax was not interested in discussing the potential transaction reflected in the $33.50 proposal."
+  },
+  {
+   "id": 8,
+   "date": "2015-09-22",
+   "category": "other",
+   "title": "Shire contacts Dyax",
+   "description": "Shire's Enyedy invited Dyax's Christensen to meet with Shire CEO Dr. Ornskov.",
+   "disclosure": "On September 22, 2015, Mr. Enyedy contacted Mr. Christensen to invite him to meet with Dr. Flemming Ornskov, Chief Executive Officer of Shire, as an opportunity for the two executives to become better acquainted."
+  },
+  {
+   "id": 9,
+   "date": "2015-09-23",
+   "category": "board",
+   "title": "Special committee meets",
+   "description": "The Dyax committee met with senior management, Centerview, Locke Lord and Sullivan & Cromwell and decided Christensen should meet Dr. Ornskov but reiterate that the $33.50 proposal was insufficient.",
+   "disclosure": "On September 23, 2015, the committee held a meeting by teleconference. Members of senior management and representatives from Centerview, Locke Lord and Sullivan & Cromwell attended the meeting at the request of the board of directors. Following discussions among the members of the committee regarding the invitation for a meeting between Mr. Christensen and Dr. Ornskov, the committee determined that Mr. Christensen should accept the invitation to meet but that Mr. Christensen should reiterate to Dr. Ornskov that Dyax was not interested in a potential transaction with Shire based on the $33.50 proposal."
+  },
+  {
+   "id": 10,
+   "date": "2015-09-30",
+   "category": "other",
+   "title": "Dyax and Shire meet",
+   "description": "Christensen and Dr. Ornskov met and Christensen reiterated that the $33.50 proposal was insufficient.",
+   "disclosure": "On September 30, 2015, Mr. Christensen and Dr. Ornskov met, and Mr. Christensen again told Dr. Ornskov that the $33.50 proposal was insufficient to warrant further discussions regarding a potential transaction between Dyax and Shire."
+  },
+  {
+   "id": 11,
+   "date": "2015-10-01",
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "At Dyax's regular quarterly board meeting, Christensen updated directors that he had reiterated to Dr. Ornskov that the $33.50 proposal was insufficient.",
+   "disclosure": "On October 1, 2015, the board of directors held a regularly scheduled quarterly meeting at Dyax’s headquarters. Members of senior management and representatives from Centerview, Locke Lord and Sullivan & Cromwell attended the meeting at the request of the board of directors. The board of directors and the senior management generally discussed matters relating to Dyax’s business during the meeting. Mr. Christensen updated the board of directors on his discussion with Dr. Ornskov and reported that he had reiterated to Dr. Ornskov that the $33.50 proposal was insufficient to warrant further discussions regarding a potential transaction between Dyax and Shire."
+  },
+  {
+   "id": 12,
+   "date": "2015-10-02",
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "The Dyax board of directors met by teleconference with management, Centerview, Locke Lord and Sullivan & Cromwell to discuss whether to allow Shire to conduct due diligence and whether to contact other potential parties.",
+   "disclosure": "On October 2, 2015, the board of directors held a meeting by teleconference. Members of senior management and representatives from Centerview, Locke Lord and Sullivan & Cromwell attended the meeting at the request of the board of directors."
+  },
+  {
+   "id": 13,
+   "date": "2015-10-04",
+   "category": "bid",
+   "title": "Negotiation meeting: $36/share",
+   "description": "Mr. Christensen told Dr. Ornskov that Shire's revised $36.00 nonbinding proposal was still insufficient but that Dyax would allow targeted due diligence to support an improved offer.",
+   "disclosure": "On October 4, 2015, Mr. Christensen telephoned Dr. Ornskov and informed him that while the revised nonbinding proposal of $36.00 was still insufficient, Dyax would permit Shire to conduct targeted due diligence of Dyax in order to enable Shire to submit an improved nonbinding proposal.",
+   "price": 36
+  },
+  {
+   "id": 14,
+   "date": "2015-10-05",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Sullivan & Cromwell and Ropes & Gray, external counsel for Shire, negotiated the terms of a confidentiality agreement between Dyax and Shire.",
+   "disclosure": "On October 5, 2015, a representative of Dyax sent a representative of Shire a draft confidentiality agreement. From that date through October 9, 2015, senior management of Dyax and Shire, together with representatives of Sullivan & Cromwell and representatives of Ropes & Gray LLP, external counsel for Shire, whom we refer to as Ropes & Gray, negotiated the terms of a confidentiality agreement."
+  },
+  {
+   "id": 15,
+   "date": "2015-10-09",
+   "category": "document",
+   "title": "Confidentiality agreement signed with Shire",
+   "description": "Dyax and Shire entered into a final confidentiality agreement on October 9, 2015 that included a twelve-month standstill provision.",
+   "disclosure": "The final confidentiality agreement, which was entered into by Dyax and Shire on October 9, 2015, included a twelve-month standstill provision pursuant to which Shire would be prohibited from taking certain actions with respect to Dyax during such period, which by its terms would terminate upon Dyax entering into a definitive agreement with a third party providing for a change of control of Dyax."
+  },
+  {
+   "id": 16,
+   "date": "2015-10-13",
+   "category": "other",
+   "title": "Party contacts Dyax",
+   "description": "A representative of Party A, an unnamed large pharmaceutical company, contacted Mr. Christensen to request a meeting to discuss potential collaboration opportunities.",
+   "disclosure": "On October 13, 2015, a representative of a pharmaceutical company with a large market capitalization, which we refer to as Party A, contacted Mr. Christensen, requesting a meeting to discuss general opportunities to collaborate."
+  },
+  {
+   "id": 17,
+   "date": "2015-10-14",
+   "category": "other",
+   "title": "Dyax and Party meet",
+   "description": "Mr. Christensen and a representative of Party A discussed Party A's general interest in Dyax's rare disease pipeline and a potential collaboration, though Party A did not express interest in a strategic transaction.",
+   "disclosure": "On October 14, 2015, Mr. Christensen and a representative of Party A had a telephone call, during which the representative of Party A expressed a general interest in Dyax’s rare disease pipeline and inquired whether Dyax would be willing to consider a collaboration with Party A."
+  },
+  {
+   "id": 18,
+   "date": "2015-10-16",
+   "category": "other",
+   "title": "Dyax and Shire meet",
+   "description": "Shire representatives met with Dyax senior management and Centerview representatives to discuss Dyax's business and operations.",
+   "disclosure": "On October 16, 2015, representatives of Shire participated in meetings with senior management of Dyax, as well as representatives of Centerview, to discuss Dyax’s business and operations."
+  },
+  {
+   "id": 19,
+   "date": "2015-10-19",
+   "category": "bid",
+   "title": "Shire contacts Dyax",
+   "description": "Shire's CEO Dr. Ornskov called Dyax's Mr. Christensen with a revised proposal to acquire Dyax for $37.00 per share in cash plus a contingent value right.",
+   "disclosure": "On October 19, 2015, Dr. Ornskov telephoned Mr. Christensen with a revised nonbinding proposal to acquire 100% of the issued and outstanding shares of Dyax for (i) $37.00 per share in cash and (ii) one",
+   "bidder": "Shire plc",
+   "price": 37
+  },
+  {
+   "id": 20,
+   "date": "2015-10-22",
+   "category": "bid",
+   "title": "Shire offer: $33.30/share",
+   "description": "Dr. Ornskov orally delivered Shire's characterized best and final proposal of $37.30 per share in cash plus a $4.00 per share CVR upon FDA approval of DX-2930.",
+   "disclosure": "On October 22, 2015, following several discussions during the course of October 21st and 22nd between Mr. Christensen and Dr. Ornskov, Dr. Ornskov orally gave Mr. Christensen a proposal that he characterized as Shire’s best and final proposal of (i) $37.30 per share in cash and (ii) one contingent value right, representing the right to receive $4.00 per share in cash upon the FDA approval of DX-2930,",
+   "bidder": "Shire plc",
+   "price": 33.3
+  },
+  {
+   "id": 21,
+   "date": "2015-10-22",
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "Dyax's board of directors held a teleconference meeting on October 22, 2015, attended by senior management and representatives of Centerview, Locke Lord, and Sullivan & Cromwell.",
+   "disclosure": "On October 22, 2015, the board of directors held a meeting by teleconference. Members of senior management and representatives from Centerview, Locke Lord and Sullivan & Cromwell attended the meeting at"
+  },
+  {
+   "id": 22,
+   "date": "2015-10-23",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Sullivan & Cromwell sent an initial draft CVR agreement to Ropes & Gray.",
+   "disclosure": "On October 23, 2015, representatives of Sullivan & Cromwell sent an initial draft form of the CVR agreement to representatives of Ropes & Gray."
+  },
+  {
+   "id": 23,
+   "date": "2015-10-25",
+   "category": "other",
+   "title": "Dyax and Shire meet",
+   "description": "Ropes & Gray sent Shire's comments on the merger agreement and CVR agreement to Sullivan & Cromwell.",
+   "disclosure": "On October 25, 2015, representatives of Ropes & Gray sent representatives of Sullivan & Cromwell Shire’s comments to the merger agreement and the CVR agreement."
+  },
+  {
+   "id": 24,
+   "date": "2015-10-29",
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "The Dyax board held a teleconference meeting attended by senior management, Centerview, Locke Lord, and Sullivan & Cromwell to discuss the status of negotiations with Shire.",
+   "disclosure": "On October 29, 2015, the board of directors held a meeting by teleconference. Members of senior management and representatives from Centerview, Locke Lord and Sullivan & Cromwell attended the meeting at the request of the board of directors."
+  },
+  {
+   "id": 25,
+   "date": "2015-10-30",
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "The Dyax board met with senior management, Centerview, Locke Lord and Sullivan & Cromwell to review the current state of transaction document negotiations.",
+   "disclosure": "On October 30, 2015, the board of directors held a meeting. Members of senior management and representatives from Centerview, Locke Lord and Sullivan & Cromwell attended the meeting."
+  },
+  {
+   "id": 26,
+   "date": "2015-10-31",
+   "category": "other",
+   "title": "Dyax and Shire meet",
+   "description": "Senior management representatives of Dyax and Shire continued negotiating the transaction documents, finalizing them on October 31, 2015.",
+   "disclosure": "Later that same day, in the context of the input received from the board of directors, a representative of senior management of Dyax continued negotiations on the transaction documents with a representative of senior management of Shire. These negotiations continued and were finalized on October 31, 2015."
+  },
+  {
+   "id": 27,
+   "date": "2015-11-01",
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "The Dyax board held a teleconference meeting attended by senior management and representatives of Centerview, Locke Lord and Sullivan & Cromwell.",
+   "disclosure": "On November 1, 2015, the board of directors held a meeting by teleconference. Members of senior management and representatives of Centerview, Locke Lord and Sullivan & Cromwell attended the meeting at the request of the board of directors."
+  },
+  {
+   "id": 28,
+   "date": "2015-11-01",
+   "category": "document",
+   "title": "Centerview delivers fairness opinion",
+   "description": "Centerview delivered an oral fairness opinion to the Dyax board, subsequently confirmed in writing on November 1, 2015, that the per share merger consideration was fair to Dyax stockholders from a financial point of view.",
+   "disclosure": "Representatives of Centerview reviewed with the board of directors Centerview’s financial analysis of the per share merger consideration, and rendered to the board of directors an oral opinion, which was subsequently confirmed by delivery of a written opinion dated November 1, 2015 that, as of such date and based upon and subject to various assumptions made, procedures followed, matters considered, and qualifications and limitations upon the review undertaken in preparing its opinion, the per share merger consideration to be paid to the holders of Dyax shares (other than as specified in such opinion) pursuant to the merger agreement was fair, from a financial point of view, to such holders."
+  },
+  {
+   "id": 29,
+   "date": "2015-11-02",
+   "category": "document",
+   "title": "Definitive merger agreement executed",
+   "description": "On November 2, 2015, Mr. Christensen and Dr. Ornskov confirmed agreement to the merger and CVR agreement terms by email, and Shire, SPI, Merger Sub and Dyax executed the merger agreement.",
+   "disclosure": "On November 2, 2015, prior to the opening of trading on NASDAQ, Mr. Christensen and Dr. Ornskov exchanged e-mails confirming their agreement to the terms of the merger agreement and CVR agreement, and Shire, SPI, Merger Sub and Dyax executed the merger agreement."
+  },
+  {
+   "id": 30,
+   "date": null,
+   "category": "conflict",
+   "title": "Director conflict cleared",
+   "description": "The Dyax board discussed potential conflicts of interest and determined that no director had a conflict preventing them from fulfilling their fiduciary duties.",
+   "disclosure": "A representative of Locke Lord reviewed with the members of the board of directors their fiduciary duties. The board of directors discussed potential conflicts of interest and noted no director had any conflict that would prevent him or her from fulfilling his or her fiduciary duties."
+  },
+  {
+   "id": 31,
+   "date": null,
+   "category": "conflict",
+   "title": "Director ownership disclosed",
+   "description": "The board disclosed that one director had an ownership interest in a company previously acquired by Shire, more than two years before the meeting.",
+   "disclosure": "The board of directors was aware that one director had an ownership interest in a corporation that had been acquired by Shire more than two years prior to the date of this meeting of the board of directors and concluded that such ownership and the transaction did not raise any conflicts of interest as the board of directors did not believe such transaction or ownership interest was material."
+  },
+  {
+   "id": 32,
+   "date": null,
+   "category": "conflict",
+   "title": "Director conflict cleared",
+   "description": "The board concluded that the director's ownership interest and the prior Shire acquisition did not constitute a material conflict of interest.",
+   "disclosure": "The board of directors was aware that one director had an ownership interest in a corporation that had been acquired by Shire more than two years prior to the date of this meeting of the board of directors and concluded that such ownership and the transaction did not raise any conflicts of interest as the board of directors did not believe such transaction or ownership interest was material."
+  },
+  {
+   "id": 33,
+   "date": null,
+   "category": "board",
+   "title": "Special committee formed",
+   "description": "The Dyax board formed a special committee, comprised of Blair, Christensen, Kozin, McLachlan and Pucci, to assist in assessing a potential Shire proposal and other strategic alternatives.",
+   "disclosure": "The board of directors also determined to form a special committee, which we refer to as the committee, to assist in the assessment of Shire’s acquisition proposal if Shire were to make another proposal and potential strategic alternatives generally. The board of directors noted that the committee was being formed as a matter of convenience to permit a subset of the members of the board of directors to be able to meet and make decisions on an expedited basis and not to address any potential conflicts of interests among the members of the board of directors or management. The board of directors appointed Messrs. Blair, Christensen, Marc Kozin, David McLachlan and Paolo Pucci as the members of the committee."
+  },
+  {
+   "id": 34,
+   "date": null,
+   "category": "other",
+   "title": "Dyax contacts Shire",
+   "description": "Christensen told Enyedy he would meet Dr. Ornskov but reiterated that Dyax viewed the $33.50 proposal as insufficient.",
+   "disclosure": "Following this meeting, Mr. Christensen communicated to Mr. Enyedy his acceptance of the invitation to meet but reiterated Dyax’s views that the $33.50 proposal was insufficient to warrant discussions regarding a potential transaction between Dyax and Shire."
+  },
+  {
+   "id": 35,
+   "date": null,
+   "category": "bid",
+   "title": "Shire offer: $36/share",
+   "description": "Dr. Ornskov told Christensen that Shire was prepared to raise its nonbinding proposal from $33.50 to $36.00 per share in cash.",
+   "disclosure": "Following this telephone call and on the same day, Dr. Ornskov called Mr. Christensen again and indicated that Shire was prepared to increase its nonbinding proposal from $33.50 per share in cash to $36.00 per share in cash, which we refer to as the $36.00 proposal, which represented a premium of 63% over Dyax’s closing share price on September 9, 2015, the date immediately prior to the $33.50 proposal, and a premium of 59% over Dyax’s volume-weighted average closing share price for the 30 calendar days prior to the date Shire made the $33.50 proposal, and a premium of 89% over Dyax’s closing share price on October 1, 2015.",
+   "bidder": "Shire plc",
+   "price": 36
+  },
+  {
+   "id": 36,
+   "date": null,
+   "category": "other",
+   "title": "Shire contacts Dyax",
+   "description": "Dr. Ornskov requested that Dyax permit Shire to conduct a targeted due diligence investigation.",
+   "disclosure": "Dr. Ornskov further requested that Dyax allow Shire to conduct a targeted due diligence investigation of Dyax."
+  },
+  {
+   "id": 37,
+   "date": null,
+   "category": "bid",
+   "title": "Shire offer: $36/share",
+   "description": "Dyax received a revised written non-binding indication of interest from Shire confirming the $36.00 per share proposal.",
+   "disclosure": "On the same day, following the conversations between Mr. Christensen and Dr. Ornskov, Dyax received a revised written non-binding indication of interest from Shire confirming the $36.00 proposal.",
+   "bidder": "Shire plc",
+   "price": 36
+  },
+  {
+   "id": 38,
+   "date": null,
+   "category": "conflict",
+   "title": "Contingent payout disclosed",
+   "description": "The CVR portion of Shire's October 19 revised proposal would pay Dyax shareholders $3.00 per share upon FDA approval of DX-2930, with the cash portion representing significant premiums to prior Dyax share prices.",
+   "disclosure": "contingent value right, representing the right to receive $3.00 per share in cash upon the FDA approval of DX-2930. The upfront cash portion represented a premium of 67% over Dyax’s closing share price on September 9, 2015, the date immediately prior to the $33.50 proposal, and a premium of 64% over Dyax’s volume-weighted average closing share price for the 30 calendar days prior to the date Shire made the $33.50 proposal, and a premium of 32% over Dyax’s closing share price on October 16, 2015."
+  },
+  {
+   "id": 39,
+   "date": null,
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "At a board meeting, Mr. Christensen updated Dyax's board on recent meetings with Shire and Shire's revised proposal, and recounted that a Party A representative had not expressed interest in a transaction during a prior call.",
+   "disclosure": "At the meeting, Mr. Christensen updated the board of directors on the meetings between representatives of the parties that took place on October 16, 2015. Mr. Christensen also informed the board of directors of the revised proposal received from Shire immediately prior to the meeting. Mr. Christensen also briefed the board of directors on the telephone conversation he had with a representative of Party A the previous week, and the directors noted that even though there was sufficient opportunity for the representative of Party A to express interest in discussing a potential strategic transaction, the representative of Party A did not do so, which was an indication that Party A was most likely not interested in pursuing a strategic transaction with Dyax."
+  },
+  {
+   "id": 40,
+   "date": null,
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "Dyax's board discussed its view that Shire was a more natural strategic fit and could offer higher value than other potential parties, including Party A.",
+   "disclosure": "The board of directors also discussed their views that Shire was a more natural fit for a potential strategic transaction and could offer a higher value than others, including Party A, given Shire’s deep interest and understanding of DX-2930 and HAE."
+  },
+  {
+   "id": 41,
+   "date": null,
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "Centerview and Dyax's board discussed potential CVR terms and reached a consensus that the CVR should be non-transferable and unregistered.",
+   "disclosure": "Representatives of Centerview and the board of directors also discussed the potential terms of a contingent value right. While noting that the terms of the contingent value rights would need to be further negotiated, it was the consensus of the board of directors that the contingent value rights be non-transferable and unregistered, becauses the costs of having contingent value rights consideration that would be transferable and registered under the federal securities laws, including the delay in closing, outweighed the potential benefits of having contingent value rights be tansferable and registered."
+  },
+  {
+   "id": 42,
+   "date": null,
+   "category": "bid",
+   "title": "Dyax board meets",
+   "description": "Dyax's board directed Mr. Christensen to make a nonbinding counter-proposal to Shire of $38.00 per share in cash plus a $3.00 per share CVR upon FDA approval of DX-2930.",
+   "disclosure": "The board of directors directed Mr. Christensen to provide a nonbinding counter-proposal to Shire of (i) $38.00 per share in cash and (ii) one contingent value right, representing the right to receive $3.00 per share in cash upon the FDA approval of DX-2930.",
+   "bidder": "Shire plc",
+   "price": 38
+  },
+  {
+   "id": 43,
+   "date": null,
+   "category": "other",
+   "title": "Dyax contacts Shire",
+   "description": "Mr. Christensen called Dr. Ornskov to convey Dyax's counter-proposal as directed by the board.",
+   "disclosure": "On the same day following Dyax’s board meeting, Mr. Christensen called Dr. Ornskov to communicate Dyax’s counter-proposal, as instructed by the board of directors."
+  },
+  {
+   "id": 44,
+   "date": null,
+   "category": "bid",
+   "title": "Shire offer: terms indicated",
+   "description": "Dyax received Shire's written best and final proposal confirming the terms orally communicated earlier by Dr. Ornskov.",
+   "disclosure": "Dyax received a written proposal that Shire presented as its best and final proposal, which confirmed the proposal that was orally communicated earlier by Dr. Ornskov.",
+   "bidder": "Shire plc"
+  },
+  {
+   "id": 45,
+   "date": null,
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "The Dyax board discussed whether to contact other potential counterparties and concluded Shire was best positioned to offer the greatest value.",
+   "disclosure": "At the meeting, the board of directors discussed whether Dyax should contact other potentially interested counterparties with respect to a strategic transaction. The board of directors noted that they believed that Shire, based on the directors’ knowledge of the industry and discussions with management and representatives of Centerview, was the party that would be able to offer the greatest value for Dyax given its deep interest and understanding of DX-2930 and HAE and its existing product portfolio."
+  },
+  {
+   "id": 46,
+   "date": null,
+   "category": "conflict",
+   "title": "Director conflict cleared",
+   "description": "The Dyax board reconfirmed that no director had a conflict of interest that would prevent fulfillment of fiduciary duties.",
+   "disclosure": "Also at the meeting, the board of directors confirmed again that there were no conflicts of interest among the directors that would prevent any director from complying with his or her fiduciary duties."
+  },
+  {
+   "id": 47,
+   "date": null,
+   "category": "conflict",
+   "title": "Centerview conflict cleared",
+   "description": "Centerview confirmed to the board that it had done no prior or current work for Shire, clearing a potential conflict.",
+   "disclosure": "A representative of Centerview confirmed for the board of directors that it had done no prior work for Shire and was not engaged on any current assignment for Shire."
+  },
+  {
+   "id": 48,
+   "date": null,
+   "category": "conflict",
+   "title": "Centerview conflict cleared",
+   "description": "Centerview reviewed its prior relationships with other potentially interested parties and confirmed no ownership of securities in Dyax, Shire, or those parties.",
+   "disclosure": "In addition, a representative of Centerview reviewed its prior relationships and work for the other parties who had been identified as potentially interested parties in a transaction with Dyax, and confirmed that neither Centerview nor any of the members of the Centerview team working with Dyax owned any securities in Dyax, Shire or the other identified parties."
+  },
+  {
+   "id": 49,
+   "date": null,
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Mr. Christensen informed Dr. Ornskov of Shire that Dyax's board would proceed with discussions, and Sullivan & Cromwell sent Ropes & Gray an initial draft merger agreement.",
+   "disclosure": "On the same day following Dyax’s board meeting, Mr. Christensen called Dr. Ornskov of Shire to convey the decision of Dyax’s board of directors to proceed with discussions with Shire, and representatives of Sullivan & Cromwell sent an initial draft of the merger agreement to representatives of Ropes & Gray."
+  },
+  {
+   "id": 50,
+   "date": null,
+   "category": "other",
+   "title": "Dyax and Shire meet",
+   "description": "Dyax and Shire negotiated significant merger agreement terms including a target termination fee for accepting a superior proposal and a reverse termination fee payable by Shire if regulatory approval is not obtained.",
+   "disclosure": "From this date until November 1, the parties and their respective advisors negotiated the terms of the proposed transaction, and significant issues that were discussed and resolved between the parties included: (i) a termination fee disbursable by Dyax, in certain circumstances under the merger agreement, including the termination of the merger agreement with Shire to accept a superior proposal; (ii) the limits on the actions Shire would be required to take to obtain regulatory approval required for the consummation of the merger; (iii) Shire’s proposal to pay Dyax a termination fee, if the merger agreement is terminated due to failure to obtain regulatory approval for the consummation of the merger;"
+  },
+  {
+   "id": 51,
+   "date": null,
+   "category": "other",
+   "title": "Dyax and Shire meet",
+   "description": "Christensen reported that Shire refused a hell-or-high-water regulatory obligation but agreed to divest certain products and pay Dyax a termination fee if regulatory approval is not obtained.",
+   "disclosure": "Mr. Christensen noted that Shire had been steadfast during the negotiations that it would not agree to a “hell-or-high-water” obligation to obtain regulatory approval but was willing to divest certain products of Dyax and to pay Dyax a termination fee if regulatory approval is not obtained."
+  },
+  {
+   "id": 52,
+   "date": null,
+   "category": "conflict",
+   "title": "Contingent payout disclosed",
+   "description": "The Dyax board approved a change-in-control severance policy providing payments and benefits to non-executive employees upon qualifying terminations within two years of a change in control.",
+   "disclosure": "Following such discussion, the board of directors unanimously resolved to approve a change-in-control severance policy that provides for certain payments and benefits to non-executive employees upon qualifying terminations of employment that occur within the two-year period following a change in control of Dyax."
+  },
+  {
+   "id": 53,
+   "date": null,
+   "category": "board",
+   "title": "Dyax board meets",
+   "description": "The Dyax board unanimously approved and declared advisable the merger agreement and resolved to recommend that stockholders approve its adoption.",
+   "disclosure": "Following consideration of the merger agreement and the transactions contemplated by the merger agreement, the board of directors unanimously approved and declared advisable the merger agreement and the transactions contemplated by the merger agreement, including the merger, determined that the merger agreement and such transactions are fair to, and in the best interests of, Dyax and its stockholders (other than Shire, SPI and their subsidiaries) and resolved to recommend that Dyax’s stockholders approve the adoption of the merger agreement."
+  },
+  {
+   "id": 54,
+   "date": null,
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "Dyax and Shire issued a joint press release announcing execution of the merger agreement.",
+   "disclosure": "Dyax and Shire subsequently issued a joint press release announcing the execution of the merger agreement."
+  }
+ ],
+ "parties": [
+  {
+   "name": "Dyax Corp.",
+   "role": "Target",
+   "financialAdvisor": {
+    "firm": "Centerview",
+    "people": []
+   },
+   "legalCounsel": {
+    "firm": "Locke Lord LLP / Sullivan & Cromwell LLP",
+    "people": []
+   },
+   "individuals": [
+    {
+     "name": "Mr. Gustav Christensen",
+     "title": "President and Chief Executive Officer"
+    },
+    {
+     "name": "Board (Dyax)",
+     "title": null
+    },
+    {
+     "name": "David McLachlan",
+     "title": null
+    },
+    {
+     "name": "Director (unnamed, Dyax)",
+     "title": null
+    },
+    {
+     "name": "Marc Kozin",
+     "title": null
+    },
+    {
+     "name": "Mr. Henry Blair",
+     "title": null
+    },
+    {
+     "name": "Paolo Pucci",
+     "title": null
+    }
+   ]
+  },
+  {
+   "name": "Shire plc",
+   "role": "Acquirer (Selected)",
+   "financialAdvisor": null,
+   "legalCounsel": {
+    "firm": "Ropes & Gray LLP",
+    "people": []
+   },
+   "financing": []
+  }
+ ],
+ "conflicts": [
+  {
+   "id": 1,
+   "date": null,
+   "party": "Board (Dyax) / Locke Lord LLP",
+   "status": "Cleared",
+   "description": "The Dyax board discussed potential conflicts of interest and determined that no director had a conflict preventing them from fulfilling their fiduciary duties."
+  },
+  {
+   "id": 2,
+   "date": null,
+   "party": "Director (unnamed, Dyax)",
+   "status": "Disclosed",
+   "description": "The board disclosed that one director had an ownership interest in a company previously acquired by Shire, more than two years before the meeting."
+  },
+  {
+   "id": 3,
+   "date": null,
+   "party": "Director (unnamed, Dyax)",
+   "status": "Cleared",
+   "description": "The board concluded that the director's ownership interest and the prior Shire acquisition did not constitute a material conflict of interest."
+  },
+  {
+   "id": 4,
+   "date": null,
+   "party": "Dyax / Shire",
+   "status": "Disclosed",
+   "description": "The CVR portion of Shire's October 19 revised proposal would pay Dyax shareholders $3.00 per share upon FDA approval of DX-2930, with the cash portion representing significant premiums to prior Dyax share prices."
+  },
+  {
+   "id": 5,
+   "date": null,
+   "party": "Board (Dyax)",
+   "status": "Cleared",
+   "description": "The Dyax board reconfirmed that no director had a conflict of interest that would prevent fulfillment of fiduciary duties."
+  },
+  {
+   "id": 6,
+   "date": null,
+   "party": "Centerview",
+   "status": "Cleared",
+   "description": "Centerview confirmed to the board that it had done no prior or current work for Shire, clearing a potential conflict."
+  },
+  {
+   "id": 7,
+   "date": null,
+   "party": "Centerview",
+   "status": "Cleared",
+   "description": "Centerview reviewed its prior relationships with other potentially interested parties and confirmed no ownership of securities in Dyax, Shire, or those parties."
+  },
+  {
+   "id": 8,
+   "date": null,
+   "party": "Board (Dyax)",
+   "status": "Disclosed",
+   "description": "The Dyax board approved a change-in-control severance policy providing payments and benefits to non-executive employees upon qualifying terminations within two years of a change in control."
+  }
+ ],
+ "documents": [
+  {
+   "id": 1,
+   "date": "2015-10-05",
+   "name": "Initial Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Sullivan & Cromwell (Dyax)",
+   "to": null,
+   "openTerms": [],
+   "eventId": 14
+  },
+  {
+   "id": 2,
+   "date": "2015-10-09",
+   "name": "Confidentiality Agreement",
+   "type": "NDA",
+   "from": "Dyax",
+   "to": "Shire",
+   "openTerms": [],
+   "eventId": 15
+  },
+  {
+   "id": 3,
+   "date": "2015-10-23",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Sullivan & Cromwell (Dyax)",
+   "to": null,
+   "openTerms": [
+    "Termination fee for reg. approval failure",
+    "MAC definition & risk allocation",
+    "CVR payment deadline/conditions"
+   ],
+   "eventId": 22
+  },
+  {
+   "id": 4,
+   "date": "2015-11-02",
+   "name": "Definitive Merger Agreement",
+   "type": "Definitive Agreement",
+   "from": "All parties",
+   "to": "Executed",
+   "openTerms": [],
+   "eventId": 29
+  },
+  {
+   "id": 5,
+   "date": null,
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Sullivan & Cromwell (Dyax)",
+   "to": null,
+   "openTerms": [
+    "No 'hell-or-high-water' regulatory obligation",
+    "Termination fee if reg. approval not obtained"
+   ],
+   "eventId": 49
+  }
+ ],
+ "funnel": [
+  {
+   "stage": "Parties in the process",
+   "count": 3
+  },
+  {
+   "stage": "Confidentiality agreements signed",
+   "count": 1
+  },
+  {
+   "stage": "Indications of interest received",
+   "count": 1
+  },
+  {
+   "stage": "Final offers submitted",
+   "count": 1
+  },
+  {
+   "stage": "Selected bidder",
+   "count": 1
+  }
+ ],
+ "termsEvolution": {
+  "dates": [
+   "2015-10-05",
+   "2015-10-23",
+   "2015-11-02"
+  ],
+  "drafts": [
+   "Initial draft",
+   "Revised draft",
+   "Definitive agreement"
+  ],
+  "terms": [
+   {
+    "term": "Consideration",
+    "values": [
+     "$33.50/share",
+     "$33.30/share",
+     "$33.30/share"
+    ]
+   },
+   {
+    "term": "MAC / financing condition",
+    "values": [
+     "—",
+     "MAC definition being negotiated",
+     "—"
+    ]
+   }
+  ]
+ },
+ "_provenance": {
+  "perSharePrice": {
+   "source": "last priced bid event (per-share value; consideration includes stock)"
+  },
+  "targetTicker": {
+   "nullReason": "not in SEC company_tickers_exchange.json (likely delisted)"
+  },
+  "acquirerTicker": {
+   "nullReason": "no CIK on file and no unambiguous SEC name match (private, foreign, or delisted)"
+  },
+  "unaffectedPrice": {
+   "nullReason": "not stated in the Background section"
+  },
+  "premium": {
+   "filing_version_id": "a7b67a5c-9142-4d15-9f8c-2a67c0623c21",
+   "char_start": 149994,
+   "char_end": 150160
+  },
+  "matchingPeriodDays": {
+   "nullReason": "not stated in the Background section"
+  },
+  "documents[3].openTerms": {
+   "filing_version_id": "a7b67a5c-9142-4d15-9f8c-2a67c0623c21",
+   "char_start": 155092,
+   "char_end": 156007
+  },
+  "documents[5].openTerms": {
+   "filing_version_id": "a7b67a5c-9142-4d15-9f8c-2a67c0623c21",
+   "char_start": 156497,
+   "char_end": 156788
+  },
+  "termsEvolution.MAC / financing condition[1]": {
+   "filing_version_id": "a7b67a5c-9142-4d15-9f8c-2a67c0623c21",
+   "char_start": 155678,
+   "char_end": 155839
+  }
+ }
+}

@@ -1,0 +1,1363 @@
+{
+ "deal_id": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+ "pmDealUrl": "https://precedent-machine.vercel.app/deals/b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+ "storylinesDealUrl": "https://deal-storylines.vercel.app/deals/b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+ "target": "Redfin Corporation",
+ "targetTicker": null,
+ "acquirer": "Rocket Companies, Inc.",
+ "acquirerTicker": "NYSE: RKT",
+ "competingBidder": "Party A",
+ "announcementDate": "2025-03-09",
+ "sector": "Real Estate",
+ "signingDate": "2025-03-09",
+ "firstContactDate": "2024-10-31",
+ "perSharePrice": 12.5,
+ "enterpriseValue": "1.8B",
+ "unaffectedPrice": null,
+ "premium": 46,
+ "status": "Signed — Announced",
+ "bidders": [
+  "Rocket Companies, Inc.",
+  "Party A",
+  "Party C"
+ ],
+ "cvrs": {
+  "present": false,
+  "maxValuePerShare": null,
+  "impliedValueInclCvr": null,
+  "triggerDescription": null
+ },
+ "metrics": {
+  "daysFirstContactToSigning": 129,
+  "totalBidRounds": 5,
+  "bidders": 3,
+  "initialHighBid": 10.45,
+  "finalPrice": 12.5,
+  "priceIncrease": 2.05,
+  "priceIncreasePct": 19.6,
+  "premium": 46,
+  "unaffectedPrice": null,
+  "terminationFeePct": 3.75,
+  "terminationFeeValue": null,
+  "matchingPeriodDays": null,
+  "enterpriseValue": "1.8B"
+ },
+ "bidHistory": [
+  {
+   "bidder": "Rocket Companies, Inc.",
+   "round": "First-round IOI",
+   "date": "2025-01-16",
+   "price": 10.45
+  },
+  {
+   "bidder": "Rocket Companies, Inc.",
+   "round": "Revised offer",
+   "date": "2025-01-31",
+   "price": 13
+  },
+  {
+   "bidder": "Rocket Companies, Inc.",
+   "round": "Revised offer",
+   "date": "2025-01-31",
+   "price": 11.47
+  },
+  {
+   "bidder": "Rocket Companies, Inc.",
+   "round": "Revised offer",
+   "date": "2025-02-13",
+   "price": 12.5
+  },
+  {
+   "bidder": "Rocket Companies, Inc.",
+   "round": "Revised offer",
+   "date": "2025-02-13",
+   "price": 12.5
+  },
+  {
+   "bidder": "Rocket Companies, Inc.",
+   "round": "Revised offer",
+   "date": "2025-03-04",
+   "price": 12.5
+  },
+  {
+   "bidder": "Rocket Companies, Inc.",
+   "round": "Final offer",
+   "date": "2025-03-08",
+   "price": 12.5
+  }
+ ],
+ "events": [
+  {
+   "id": 1,
+   "date": "2022-01-01",
+   "category": "document",
+   "title": "Confidentiality agreement signed with Rocket",
+   "description": "Redfin entered into a non-disclosure agreement with Rocket in 2022.",
+   "disclosure": "Redfin entered into a non-disclosure agreement with Rocket in 2022, and with each of Party A and Party B in 2023."
+  },
+  {
+   "id": 2,
+   "date": "2024-10-31",
+   "category": "other",
+   "title": "Party contacts Redfin",
+   "description": "A representative of Party A called Redfin CEO Glenn Kelman to inquire about a possible acquisition of Redfin.",
+   "disclosure": "On October 31, 2024, a representative of Party A called Glenn Kelman, Redfin’s Chief Executive Officer, and inquired whether Redfin would be open to discussing an acquisition by Party A."
+  },
+  {
+   "id": 3,
+   "date": "2024-11-11",
+   "category": "other",
+   "title": "Party contacts Redfin",
+   "description": "A representative of Party B contacted Glenn Kelman to propose discussions about a potential strategic transaction.",
+   "disclosure": "On November 11, 2024, a representative of Party B reached out to Mr. Kelman to propose initiating discussions regarding a potential strategic transaction."
+  },
+  {
+   "id": 4,
+   "date": "2024-11-15",
+   "category": "other",
+   "title": "Rocket contacts Redfin",
+   "description": "Rocket CEO Varun Krishna met with Glenn Kelman and expressed Rocket's interest in acquiring Redfin, citing strategic synergies.",
+   "disclosure": "On November 15, 2024, Mr. Kelman met with Varun Krishna, the Chief Executive Officer of Rocket, at Mr. Krishna’s suggestion. During the meeting, Mr. Krishna told Mr. Kelman that Rocket was interested in exploring a potential acquisition of Redfin and outlined the potential strategic benefits of such a transaction, including, among other things, the potential synergies between Redfin’s real estate platform, network of real estate agents and Rocket’s mortgage lending capabilities."
+  },
+  {
+   "id": 5,
+   "date": "2024-11-20",
+   "category": "other",
+   "title": "Redfin and Party meet",
+   "description": "Glenn Kelman met with senior executives of Party B who reiterated their interest in acquiring Redfin.",
+   "disclosure": "On November 20, 2024, Mr. Kelman met with senior executives of Party B to discuss a potential transaction. During the meeting, the senior executives informed Mr. Kelman that Party B was interested in discussing an acquisition of Redfin."
+  },
+  {
+   "id": 6,
+   "date": "2024-11-29",
+   "category": "other",
+   "title": "Party contacts Redfin",
+   "description": "A senior executive of Party A called Mr. Kelman and suggested he visit Party A's offices to explore a potential transaction.",
+   "disclosure": "On November 29, 2024, Mr. Kelman spoke by phone with a senior executive of Party A. During this call, such representative of Party A suggested that Mr. Kelman visit Party A’s offices and meet with Party A’s Chief Executive Officer to explore a potential transaction."
+  },
+  {
+   "id": 7,
+   "date": "2024-12-04",
+   "category": "board",
+   "title": "Redfin board meets",
+   "description": "The Redfin Board met with senior management to review the 2025 financial plan, discuss headcount reductions and the rentals business, and hear Mr. Kelman's report on strategic inquiries from Rocket, Party A and Party B.",
+   "disclosure": "On December 4, 2024, the Redfin Board held a meeting joined by members of senior management. At this meeting, the Redfin Board reviewed an updated financial plan for 2025, which incorporated assumptions regarding the potential impact of more challenging macroeconomic conditions than previously anticipated. The Redfin Board and members of senior management then discussed plans for reduction in headcount and the potential exploration of a strategic commercial relationship involving Redfin’s rentals business. Mr. Kelman then provided a report on the strategic inquiries Redfin had received and his discussions with representatives of Rocket, Party A and Party B."
+  },
+  {
+   "id": 8,
+   "date": "2024-12-09",
+   "category": "other",
+   "title": "Goldman Sachs engaged as financial advisor",
+   "description": "Redfin contacted Goldman Sachs, its longstanding financial advisor, to discuss advising it on the recent unsolicited expressions of interest.",
+   "disclosure": "On December 9, 2024, a representative of Redfin contacted Goldman Sachs, who had previously provided financial advisory services to Redfin, including in connection with its initial public offering and other capital markets transactions, to discuss the possibility of Goldman Sachs advising Redfin with respect to the recent unsolicited expressions of interest that Redfin had received."
+  },
+  {
+   "id": 9,
+   "date": "2024-12-10",
+   "category": "other",
+   "title": "Redfin and Party meet",
+   "description": "Mr. Kelman met with Party A's CEO and other representatives at Party A's headquarters.",
+   "disclosure": "On December 10, 2024, Mr. Kelman met with the Chief Executive Officer and other representatives of Party A at Party A’s headquarters."
+  },
+  {
+   "id": 10,
+   "date": "2024-12-10",
+   "category": "bid",
+   "title": "Party offer: terms indicated",
+   "description": "Party A's CEO confirmed Party A's interest in acquiring Redfin and proposed discussing acquisition terms.",
+   "disclosure": "On December 10, 2024, Mr. Kelman met with the Chief Executive Officer and other representatives of Party A at Party A’s headquarters. During the meeting, the Chief Executive Officer of Party A confirmed Party A’s interest in acquiring Redfin and proposed discussing acquisition terms.",
+   "bidder": "Party A"
+  },
+  {
+   "id": 11,
+   "date": "2024-12-12",
+   "category": "board",
+   "title": "Special committee formed",
+   "description": "The Redfin Board formed the Strategic Matters Committee, made up of independent directors David Lissy, Bradley Singer and James Slavet.",
+   "disclosure": "On December 12, 2024, the Redfin Board established a committee of independent directors (the “Strategic Matters Committee”), comprised of David Lissy, Bradley Singer and James Slavet."
+  },
+  {
+   "id": 12,
+   "date": "2024-12-13",
+   "category": "board",
+   "title": "Special committee meets",
+   "description": "Redfin's Strategic Matters Committee met with senior management and Goldman Sachs to discuss handling inbound strategic interest and the potential engagement of Goldman Sachs as financial advisor.",
+   "disclosure": "On December 13, 2024, the Strategic Matters Committee met, with members of Redfin’s senior management and representatives of Goldman Sachs in attendance."
+  },
+  {
+   "id": 13,
+   "date": "2024-12-16",
+   "category": "other",
+   "title": "Redfin contacts Rocket",
+   "description": "Redfin's Kelman informed Krishna of interest from multiple parties and Redfin's planned diligence process, and Krishna expressed interest in pursuing a transaction.",
+   "disclosure": "On December 16, 2024, Mr. Kelman spoke with Mr. Krishna by phone. During this call, Mr. Kelman informed Mr. Krishna that multiple parties had expressed interest in acquiring Redfin and that Redfin planned to begin sharing the same business information with potential acquirers in January 2025, followed by management meetings. Mr. Krishna expressed interest in pursuing a potential transaction."
+  },
+  {
+   "id": 14,
+   "date": "2024-12-17",
+   "category": "other",
+   "title": "Redfin contacts Party",
+   "description": "Kelman met with a Party B representative to discuss a possible strategic transaction and informed them of the upcoming diligence process; Party B reiterated its interest.",
+   "disclosure": "On December 17, 2024, Mr. Kelman met with a representative of Party B to discuss the possibility of a strategic transaction. During the meeting, Mr. Kelman informed the representative of Party B that in January 2025, a financial advisor would begin sharing the same business information regarding Redfin with potential acquirers and facilitate subsequent meetings. The representative of Party B reiterated Party B’s interest in a potential transaction with Redfin."
+  },
+  {
+   "id": 15,
+   "date": "2024-12-19",
+   "category": "board",
+   "title": "Special committee meets",
+   "description": "The Strategic Matters Committee met with Kelman and other Redfin executives to receive updates on discussions with interested parties and continue discussing the strategic process.",
+   "disclosure": "On December 19, 2024, the Strategic Matters Committee met, with Mr. Kelman and Redfin’s Chief Financial Officer and Chief of Legal Affairs and Digital Revenue in attendance."
+  },
+  {
+   "id": 16,
+   "date": "2024-12-21",
+   "category": "other",
+   "title": "Redfin contacts Party",
+   "description": "Goldman Sachs, on behalf of the Redfin Board, contacted Party B to discuss diligence process, management access, and the timeline for submitting an indication of interest.",
+   "disclosure": "On December 21, 2024, representatives of Goldman Sachs, at the direction of the Redfin Board, reached out to representatives of Party B to discuss the due diligence process, access to Redfin management and the timing of submission of an indication of interest."
+  },
+  {
+   "id": 17,
+   "date": "2024-12-23",
+   "category": "other",
+   "title": "Party contacts Redfin",
+   "description": "Party B sent Redfin a preliminary due diligence question list as part of its initial review.",
+   "disclosure": "On December 23, 2024, Party B provided Redfin through email with a preliminary list of financial, operational, and strategic questions as part of its initial due diligence review."
+  },
+  {
+   "id": 18,
+   "date": "2025-01-01",
+   "category": "document",
+   "title": "Confidentiality agreement signed with Rocket",
+   "description": "Redfin and Rocket amended their existing non-disclosure agreement, extending the standstill provision for 12 months.",
+   "disclosure": "On January 1, 2025, Redfin and Rocket entered into an amendment to a previously executed non-disclosure agreement, which had originally been entered into in connection with Rocket’s earlier expression of strategic interest in Redfin."
+  },
+  {
+   "id": 19,
+   "date": "2025-01-06",
+   "category": "bid",
+   "title": "Party offer: terms indicated",
+   "description": "Party A informed Redfin's Mr. Kelman that it was not interested in pursuing an acquisition of Redfin at that time.",
+   "disclosure": "On January 6, 2025, a representative of Party A informed Mr. Kelman that, after evaluating the opportunity, Party A was not interested in pursuing an acquisition of Redfin at such time.",
+   "bidder": "Party A"
+  },
+  {
+   "id": 20,
+   "date": "2025-01-08",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Redfin and Rocket management teams, along with Goldman Sachs representatives, met to discuss Redfin's financial outlook and strategic direction.",
+   "disclosure": "On January 8, 2025, Redfin and Rocket held a management meeting, attended by Mr. Kelman, Redfin’s Chief Officer of Legal Affairs and Digital Revenue, Chief Financial Officer, and Chief Growth Officer, as well as Rocket’s Chief Executive Officer, Chief Financial Officer and other senior executives, and representatives of Goldman Sachs."
+  },
+  {
+   "id": 21,
+   "date": "2025-01-09",
+   "category": "other",
+   "title": "Redfin and Party meet",
+   "description": "Redfin CEO Kelman met with a senior executive of Party B to discuss a possible strategic transaction, but Party B indicated it was not interested in acquiring Redfin.",
+   "disclosure": "On January 9, 2025, Mr. Kelman met with a senior executive of Party B to discuss the possibility of a strategic transaction. During the meeting, the senior executive of Party B informed Mr. Kelman that Party B was not interested in acquiring Redfin."
+  },
+  {
+   "id": 22,
+   "date": "2025-01-16",
+   "category": "other",
+   "title": "Rocket contacts Redfin",
+   "description": "Rocket's Mr. Krishna contacted Redfin's Mr. Kelman to indicate Rocket intended to submit an acquisition proposal for Redfin.",
+   "disclosure": "On January 16, 2025, Mr. Krishna contacted Mr. Kelman to indicate that Rocket intended to submit a proposal for an acquisition of Redfin."
+  },
+  {
+   "id": 23,
+   "date": "2025-01-16",
+   "category": "bid",
+   "title": "Rocket offer: $10.45/share",
+   "description": "Rocket submitted a non-binding stock-for-stock proposal to acquire Redfin at an exchange ratio of 0.890, implying $10.45 per Redfin share based on January 16 closing prices.",
+   "disclosure": "On January 16, 2025, Mr. Krishna contacted Mr. Kelman to indicate that Rocket intended to submit a proposal for an acquisition of Redfin. Later that same day, Rocket submitted a non-binding proposal (the “January 16 Proposal”) to acquire all outstanding shares of Redfin common stock in exchange for Rocket Class A common stock, at an exchange ratio of 0.890 shares of Rocket Class A common stock per share of Redfin common stock. Based on the closing prices of Redfin and Rocket on January 16, the proposal represented an implied value of $10.45 per share of Redfin common stock,",
+   "bidder": "Rocket Companies, Inc.",
+   "price": 10.45
+  },
+  {
+   "id": 24,
+   "date": "2025-01-17",
+   "category": "board",
+   "title": "Special committee meets",
+   "description": "Redfin's Strategic Matters Committee met with senior management and Goldman Sachs to discuss the January 16 Proposal.",
+   "disclosure": "On January 17, 2025, Redfin’s Strategic Matters Committee met to discuss the proposal, with members of Redfin’s senior management and representatives of Goldman Sachs in attendance."
+  },
+  {
+   "id": 25,
+   "date": "2025-01-17",
+   "category": "other",
+   "title": "Morgan Stanley engaged as financial advisor",
+   "description": "Morgan Stanley is identified as Rocket's financial advisor for the proposed transaction, and Redfin's Strategic Matters Committee directed Goldman Sachs to communicate with Morgan Stanley about the January 16 Proposal.",
+   "disclosure": "On January 17, 2025, Redfin’s Strategic Matters Committee met to discuss the proposal, with members of Redfin’s senior management and representatives of Goldman Sachs in attendance. The Strategic Matters Committee reviewed the outcome of respective discussions with Party A and Party B, each of which had recently declined to proceed with a potential transaction. The Strategic Matters Committee then reviewed the key terms of the January 16 Proposal and instructed the representatives of Goldman Sachs to inform Morgan Stanley, Rocket’s financial advisor in connection with the proposed transaction, that the proposal would be discussed at the upcoming January 22, 2025, meeting of the Redfin Board."
+  },
+  {
+   "id": 26,
+   "date": "2025-01-17",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "A Goldman Sachs representative spoke with a Morgan Stanley representative to convey Redfin's feedback that the January 16 Proposal did not meet expectations.",
+   "disclosure": "Following this meeting, on January 17, 2025, a representative of Goldman Sachs spoke with a representative of Morgan Stanley and conveyed this feedback."
+  },
+  {
+   "id": 27,
+   "date": "2025-01-21",
+   "category": "conflict",
+   "title": "Goldman Sachs conflict disclosed",
+   "description": "Goldman Sachs disclosed to Redfin management materials on how the announcement and consummation of the merger could affect the Capped Call Transactions for which Goldman Sachs is a counterparty, highlighting a financial interest.",
+   "disclosure": "On January 21, 2025, representatives of Goldman Sachs provided to management of Redfin materials that summarized, based on theoretical models, the potential effects of the announcement and of the consummation of the Merger on the Capped Call Transactions to which Goldman Sachs is a counterparty."
+  },
+  {
+   "id": 28,
+   "date": "2025-01-22",
+   "category": "board",
+   "title": "Redfin board meets",
+   "description": "The Redfin Board met with senior management, outside counsel Fenwick & West, and Goldman Sachs to discuss the January 16 Proposal and related matters.",
+   "disclosure": "On January 22, 2025, the Redfin Board met, with members of senior management, representatives of Fenwick & West LLP, Redfin’s outside counsel (“Fenwick”), and representatives of Goldman Sachs in attendance."
+  },
+  {
+   "id": 29,
+   "date": "2025-01-22",
+   "category": "other",
+   "title": "Fenwick & West engaged as legal counsel",
+   "description": "Fenwick & West LLP is identified as Redfin's outside counsel attending the January 22 Board meeting.",
+   "disclosure": "On January 22, 2025, the Redfin Board met, with members of senior management, representatives of Fenwick & West LLP, Redfin’s outside counsel (“Fenwick”), and representatives of Goldman Sachs in attendance."
+  },
+  {
+   "id": 30,
+   "date": "2025-01-23",
+   "category": "bid",
+   "title": "Party offer: terms indicated",
+   "description": "Party C indicated interest to Goldman Sachs and was sent a form confidentiality agreement.",
+   "disclosure": "On January 23, 2025, Party C indicated interest to Goldman Sachs, and the form of confidentiality agreement was sent to Party C.",
+   "bidder": "Party C"
+  },
+  {
+   "id": 31,
+   "date": "2025-01-25",
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "Goldman Sachs provided Rocket with due diligence materials on Redfin, including five-year projections.",
+   "disclosure": "On January 25, 2025, representatives of Goldman Sachs provided to representatives of Rocket due diligence information regarding Redfin, including five-year projections that constituted a subset of the Projections."
+  },
+  {
+   "id": 32,
+   "date": "2025-01-27",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Representatives of Rocket and Redfin, including Mr. Kelman, met to discuss Redfin's financial plan and projections.",
+   "disclosure": "On January 27, 2025, representatives of Rocket and Redfin, including Mr. Kelman, Redfin’s Chief Financial Officer and Chief Growth Officer and Rocket’s Chief Financial Officer and Treasurer met to discuss Redfin’s financial plan and projections in connection with the ongoing transaction discussions."
+  },
+  {
+   "id": 33,
+   "date": "2025-01-30",
+   "category": "document",
+   "title": "Confidentiality agreement signed with Party",
+   "description": "Redfin signed a confidentiality agreement with Party C to enable information exchange about a potential strategic transaction.",
+   "disclosure": "On January 30, 2025, Redfin entered into a confidentiality agreement with Party C to facilitate the exchange of information in connection with discussions regarding a potential strategic transaction."
+  },
+  {
+   "id": 34,
+   "date": "2025-01-30",
+   "category": "other",
+   "title": "Goldman Sachs engaged as financial advisor",
+   "description": "Following approval by the Strategic Matters Committee, Redfin entered into an engagement letter with Goldman Sachs, dated January 30, 2025, to act as its financial advisor for a potential sale.",
+   "disclosure": "On the same day, following approval of the terms by the members of the Strategic Matters Committee, Redfin entered into an engagement letter with Goldman Sachs dated January 30, 2025 to serve as its financial advisor in connection with a potential sale transaction."
+  },
+  {
+   "id": 35,
+   "date": "2025-01-31",
+   "category": "bid",
+   "title": "Redfin and Rocket meet: $13/share",
+   "description": "Rocket's Mr. Krishna and Redfin's Mr. Kelman held a call negotiating price, with Rocket indicating it would not exceed $13 per share and Redfin seeking $13.50-$14.",
+   "disclosure": "On January 31, 2025, Mr. Krishna contacted Mr. Kelman to discuss a revised offer. On the call, Mr. Kelman indicated that Redfin was looking for a price of between $13.50 to $14 per share. Mr. Krishna responded that Rocket was willing to increase its offer, but would not exceed $13 per share of Redfin common stock. Mr. Kelman then responded that he could not confirm whether the Redfin Board would be willing to engage in further discussions or consider a potential transaction at a price below $13 per share of Redfin common stock. Mr. Krishna then inquired about the price at which Redfin would be willing to engage, and Mr. Kelman stated that Redfin would not propose a price at that time.",
+   "bidder": "Rocket Companies, Inc.",
+   "price": 13
+  },
+  {
+   "id": 36,
+   "date": "2025-01-31",
+   "category": "bid",
+   "title": "Rocket offer: $11.47/share",
+   "description": "Rocket submitted the January 31 Proposal, a revised non-binding indication of interest at an exchange ratio of 0.91, implying a value of $11.47 per Redfin share.",
+   "disclosure": "Later that same day, Rocket submitted a revised non-binding indication of interest (the “January 31 Proposal”), increasing its offer to 0.91 shares of Rocket Class A common stock per share of Redfin common stock. Based on the closing prices of Redfin and Rocket on January 31, the revised proposal represented a 43% premium to the exchange ratio implied by Redfin and Rocket’s closing stock prices on that day, a 47% premium to the 180-day average exchange ratio, and an implied value of $11.47 per share of Redfin common stock, which was a 10% increase from the January 16 Proposal.",
+   "bidder": "Rocket Companies, Inc.",
+   "price": 11.47
+  },
+  {
+   "id": 37,
+   "date": "2025-02-01",
+   "category": "board",
+   "title": "Special committee meets",
+   "description": "Redfin's Strategic Matters Committee met with senior management, Fenwick, and Goldman Sachs to review Rocket's January 31 Proposal.",
+   "disclosure": "On February 1, 2025, the Strategic Matters Committee met, with members of Redfin’s senior management and representatives of Fenwick and Goldman Sachs in attendance, to discuss the January 31 Proposal. Representatives of Goldman Sachs discussed financial aspects of the January 31 Proposal."
+  },
+  {
+   "id": 38,
+   "date": "2025-02-02",
+   "category": "board",
+   "title": "Special committee meets",
+   "description": "The Strategic Matters Committee met again with Goldman Sachs to finalize its response strategy for the January 31 Proposal.",
+   "disclosure": "On February 2, 2025, the Strategic Matters Committee met, with members of Redfin’s senior management and representatives of Goldman Sachs in attendance. At the meeting, the Strategic Matters Committee continued its review of the January 31 Proposal, discussed potential responses, and considered next steps in the process, ultimately concluding to confirm its preliminary conclusion of the prior day’s meeting."
+  },
+  {
+   "id": 39,
+   "date": "2025-02-02",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Goldman Sachs, on behalf of Redfin's Strategic Matters Committee, delivered the February 2 Counterproposal to Rocket, proposing a valuation range of $13.50 to $14.00 per share with an implied exchange ratio of approximately 1.1.",
+   "disclosure": "Later on the same day, with the authorization of the Strategic Matters Committee, a representative of Goldman Sachs communicated to a representative of Rocket Redfin’s response to the January 31 Proposal, proposing a valuation range of $13.50 to $14.00 per share of Redfin common stock, which implied an exchange ratio of approximately 1.1 (the “February 2 Counterproposal”)."
+  },
+  {
+   "id": 40,
+   "date": "2025-02-04",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "A Goldman Sachs representative spoke with Rocket's CFO Brian Brown, who indicated Rocket could not significantly raise its proposed valuation and any change would be incremental pending further diligence.",
+   "disclosure": "On February 4, 2025, a representative of Goldman Sachs spoke with Brian Brown, the Chief Financial Officer of Rocket, who informed the representative of Goldman Sachs that Rocket would not be able to significantly increase its proposed valuation, and that any potential adjustment would be incremental and subject to further due diligence."
+  },
+  {
+   "id": 41,
+   "date": "2025-02-05",
+   "category": "bid",
+   "title": "Negotiation meeting: $11.47/share",
+   "description": "Mr. Krishna discussed the January 31 Proposal with Mr. Kelman, who reiterated the Redfin Board's unwillingness to negotiate at $11.47 per share because the increase was driven by stock price movement rather than a better exchange ratio.",
+   "disclosure": "On February 5, 2025, Mr. Krishna contacted Mr. Kelman to discuss the January 31 Proposal. Mr. Kelman reiterated that the Redfin Board was not willing to engage in negotiations at the price of $11.47 per share of Redfin common stock, noting that the proposed price increase was primarily due to an increase in Redfin’s stock price, while the exchange ratio had not materially changed.",
+   "price": 11.47
+  },
+  {
+   "id": 42,
+   "date": "2025-02-06",
+   "category": "bid",
+   "title": "Negotiation meeting: $13/share",
+   "description": "Krishna and Kelman discussed the implied exchange-ratio price, with Krishna probing whether Redfin's board would consider an offer below $13 per share; Kelman said the board wanted more than an incremental increase, and Krishna said Rocket would send an updated proposal the next day.",
+   "disclosure": "On February 6, 2025, Mr. Krishna and Mr. Kelman had multiple discussions regarding the implied price that would be used to calculate the exchange ratio. During such discussions, Mr. Krishna asked Mr. Kelman whether the Redfin Board would be open to considering an offer below $13 per share of Redfin common stock. Mr. Kelman responded that while the Redfin Board would carefully review any offer, the Redfin Board was looking for more than a modest incremental price increase, and reiterated the terms set forth in the February 2 Proposal. Mr. Krishna informed Mr. Kelman that Rocket would send an updated proposal the next day.",
+   "price": 13
+  },
+  {
+   "id": 43,
+   "date": "2025-02-07",
+   "category": "bid",
+   "title": "Negotiation meeting: $13/share",
+   "description": "Krishna told Kelman he needed time to determine whether Gilbert would support presenting a $13 per share valuation to the Rocket board, while doubting Rocket could actually offer that price.",
+   "disclosure": "On February 7, 2025, Mr. Krishna informed Mr. Kelman that he needed until Tuesday, February 11, to discuss with Mr. Gilbert whether Mr. Gilbert would be supportive of a valuation of $13 per share, and of presenting such a valuation to the Rocket board, but that he did not expect Rocket would be able to offer $13 per share of Redfin common stock.",
+   "price": 13
+  },
+  {
+   "id": 44,
+   "date": "2025-02-10",
+   "category": "other",
+   "title": "Redfin and Party meet",
+   "description": "A management meeting between Redfin and Party C was scheduled for February 10, 2025 concurrent with signing the confidentiality agreement.",
+   "disclosure": "On January 30, 2025, Redfin entered into a confidentiality agreement with Party C to facilitate the exchange of information in connection with discussions regarding a potential strategic transaction. The confidentiality agreement included, among other things, a customary standstill provision that would expire upon the Redfin’s entry into a definitive agreement for a sale of Redfin, and did not include a “don’t ask — don’t waive” provision. Concurrently, a management meeting was scheduled for February 10, 2025."
+  },
+  {
+   "id": 45,
+   "date": "2025-02-10",
+   "category": "other",
+   "title": "Redfin and Party meet",
+   "description": "Redfin and Party C held a management meeting attended by Kelman and other Redfin senior executives.",
+   "disclosure": "On February 10, 2025, Redfin and Party C held a management meeting, attended by Mr. Kelman, Redfin’s Chief of Legal Affairs and Digital Revenue, Redfin’s Chief Financial Officer and Chief Growth"
+  },
+  {
+   "id": 46,
+   "date": "2025-02-12",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Rocket and Redfin executives, along with Morgan Stanley and Goldman Sachs representatives, met to discuss the newly announced Zillow commercial partnership.",
+   "disclosure": "On February 12, 2025, Mr. Krishna, Mr. Kelman, Rocket’s Chief Financial Officer, Redfin’s Chief Financial Officer and Chief Growth Officer, Redfin’s Chief of Legal Affairs and Digital Revenue, other senior executives from Rocket and Redfin and representatives of Morgan Stanley and Goldman Sachs met to discuss the commercial partnership with Zillow."
+  },
+  {
+   "id": 47,
+   "date": "2025-02-13",
+   "category": "bid",
+   "title": "Rocket contacts Redfin",
+   "description": "Rocket's Mr. Krishna contacted Redfin's Mr. Kelman with a final offer valuing Redfin at $12.50 per share via a fixed exchange ratio of Rocket stock.",
+   "disclosure": "On February 13, 2025, Mr. Krishna contacted Mr. Kelman and proposed a valuation of $12.50 per share of Redfin common stock based on a fixed exchange ratio of Rocket stock, indicating that this was Rocket’s final offer.",
+   "bidder": "Rocket Companies, Inc.",
+   "price": 12.5
+  },
+  {
+   "id": 48,
+   "date": "2025-02-13",
+   "category": "bid",
+   "title": "Rocket offer: $12.50/share",
+   "description": "Rocket delivered a written, non-binding proposal to Redfin (the February 13 Proposal) reflecting a valuation of $12.50 per share.",
+   "disclosure": "On February 13, 2025, Mr. Krishna contacted Mr. Kelman and proposed a valuation of $12.50 per share of Redfin common stock based on a fixed exchange ratio of Rocket stock, indicating that this was Rocket’s final offer. Later that same day, Rocket provided Redfin with a written, non-binding proposal reflecting this valuation (the “February 13 Proposal”).",
+   "bidder": "Rocket Companies, Inc.",
+   "price": 12.5
+  },
+  {
+   "id": 49,
+   "date": "2025-02-13",
+   "category": "board",
+   "title": "Special committee meets",
+   "description": "Redfin's Strategic Matters Committee met with management, Fenwick, and Goldman Sachs to review the February 13 Proposal and directed management to schedule a Board meeting to discuss proceeding.",
+   "disclosure": "On February 13, 2025, the Strategic Matters Committee met, with members of Redfin’s senior management and representatives of Fenwick and Goldman Sachs in attendance. At this meeting, representatives of Goldman Sachs summarized the key terms of the February 13 Proposal and discussed financial aspects of such proposal. After discussion, the Strategic Matters Committee instructed senior management to schedule a meeting with the Redfin Board to discuss Redfin’s willingness to proceed with negotiation of a definitive agreement on the basis of the February 13 Proposal."
+  },
+  {
+   "id": 50,
+   "date": "2025-02-14",
+   "category": "board",
+   "title": "Redfin board meets",
+   "description": "The Redfin Board met with senior management to discuss the February 13 Proposal.",
+   "disclosure": "On February 14, 2025, the Redfin Board met, with Mr. Kelman, Redfin’s Chief Financial Officer, Redfin’s Chief of Legal Affairs and Digital Revenue, and Redfin’s Chief Growth Officer in attendance, to discuss the February 13 Proposal."
+  },
+  {
+   "id": 51,
+   "date": "2025-02-16",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Rocket representatives Krishna and Brown spoke with Redfin's Kelman and its Chief of Legal Affairs about transaction timing and due diligence status.",
+   "disclosure": "On February 16, 2025, Mr. Krishna and Mr. Brown spoke with Mr. Kelman and Redfin’s Chief of Legal Affairs and Digital Revenue, to discuss transaction timing."
+  },
+  {
+   "id": 52,
+   "date": "2025-02-17",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Kelman and Krishna discussed the transaction process and timeline toward signing.",
+   "disclosure": "On February 17, 2025, Mr. Kelman spoke with Mr. Krishna. During the call, they discussed the transaction process and the timeline to transaction signing."
+  },
+  {
+   "id": 53,
+   "date": "2025-02-19",
+   "category": "document",
+   "title": "Goldman Sachs delivers relationship disclosure letter",
+   "description": "Goldman Sachs delivered a customary disclosure letter to Redfin covering its relationships with Rocket and other relevant parties.",
+   "disclosure": "On February 19, 2025, representatives of Goldman Sachs sent Redfin a customary disclosure letter regarding its relationships with Rocket and other relevant parties."
+  },
+  {
+   "id": 54,
+   "date": "2025-02-20",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Kelman met with Krishna and Gilbert to discuss the potential transaction.",
+   "disclosure": "On February 20, 2025, Mr. Kelman met with Mr. Krishna and Mr. Gilbert to discuss the potential transaction."
+  },
+  {
+   "id": 55,
+   "date": "2025-02-20",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul, Weiss delivered a revised Merger Agreement draft to Fenwick proposing an increase in the Redfin termination fee to 3.75% of implied fully diluted equity value and requiring completion of Rocket's Up-C structure collapse before closing.",
+   "disclosure": "On February 20, 2025, representatives of Paul, Weiss delivered to representatives of Fenwick a revised draft of the Merger Agreement, proposing, among other terms, (i) increasing the Redfin Termination Fee to 3.75% of the implied fully diluted equity value of the contemplated transaction, and (ii) providing that the collapse of Rocket’s “Up-C” structure would be completed prior to closing pursuant to a Transaction Agreement that would be entered into by Rocket prior to signing of the Merger Agreement."
+  },
+  {
+   "id": 56,
+   "date": "2025-02-23",
+   "category": "bid",
+   "title": "Special committee meets",
+   "description": "Redfin's Strategic Matters Committee met with Fenwick and Goldman Sachs to review open Merger Agreement points and discuss a proposed exchange ratio structure with a floating ratio based on an implied value of $12.50 per share.",
+   "disclosure": "On February 23, 2025, Redfin’s Strategic Matters Committee met, with members of Redfin’s senior management and representatives of Fenwick and Goldman Sachs in attendance. During the meeting, a representative of Fenwick reviewed with the committee the open points in the draft Merger Agreement. Representatives of Goldman Sachs also led a discussion with the Redfin Board on the merits and risks of proposing an exchange ratio with fixed values at upper and lower price thresholds, and a floating exchange ratio within that range based on an implied value of $12.50 per share of Redfin common stock.",
+   "price": 12.5
+  },
+  {
+   "id": 57,
+   "date": "2025-02-24",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Representatives of Redfin management, Goldman Sachs, Rocket and Morgan Stanley met to review Redfin's upcoming Q4 2024 earnings announcement and 2025 financial outlook.",
+   "disclosure": "On February 24, 2025, representatives of Redfin, including Mr. Kelman, Redfin’s Chief of Legal Affairs and Digital Revenue, and Redfin’s Chief Financial Officer, Goldman Sachs, Rocket, and Morgan Stanley met to review Redfin’s upcoming announcement of its financial results for the fourth quarter of 2024."
+  },
+  {
+   "id": 58,
+   "date": "2025-02-24",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Representatives of Redfin, Fenwick, Goldman Sachs, Rocket, Paul Weiss and Morgan Stanley held a call to discuss the structure and steps of the Up-C Collapse.",
+   "disclosure": "Also on February 24, 2025, representatives of Redfin, Fenwick, Goldman Sachs, Rocket, Paul, Weiss and Morgan Stanley held a call to discuss the proposed structure and key steps of the Up-C Collapse."
+  },
+  {
+   "id": 59,
+   "date": "2025-02-25",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Redfin and Rocket executives, including Kelman and Krishna, met to discuss Rocket's post-transaction strategic plans and financial outlook.",
+   "disclosure": "On February 25, 2025, representatives of Redfin and Rocket, including Mr. Kelman and Mr. Krishna and other senior executives, met to discuss Rocket’s strategic plans for the combined business post-transaction, Rocket’s financial position and business strategy, and Rocket’s fourth quarter results and future outlook."
+  },
+  {
+   "id": 60,
+   "date": "2025-02-26",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Kelman and Krishna reviewed the upcoming earnings announcements scheduled for both companies.",
+   "disclosure": "On February 26, 2025, Mr. Kelman and Mr. Krishna reviewed the upcoming earnings announcements that both companies were scheduled to make on February 27, 2025."
+  },
+  {
+   "id": 61,
+   "date": "2025-03-03",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Krishna called Kelman to discuss potentially revisiting the deal price given Redfin's stock decline, but Kelman refused to renegotiate.",
+   "disclosure": "On March 3, 2025, Mr. Krishna contacted Mr. Kelman to discuss the potential transaction on the phone. During the call, Mr. Krishna discussed the increase in the transaction’s implied premium resulting from Redfin’s recent stock price decline, and said it might be appropriate for Rocket to revisit the price to be paid to Redfin stockholders. Mr. Kelman reaffirmed that Redfin would not agree to a price renegotiation."
+  },
+  {
+   "id": 62,
+   "date": "2025-03-04",
+   "category": "bid",
+   "title": "Redfin and Rocket meet: $12.50/share",
+   "description": "Rocket's Mr. Krishna confirmed to Redfin's Mr. Kelman that Rocket would proceed on the $12.50 per share valuation from the February 13 Proposal.",
+   "disclosure": "On March 4, 2025, Mr. Krishna contacted Mr. Kelman to confirm that Rocket would proceed based on the $12.50 per share valuation set forth in the February 13 Proposal.",
+   "bidder": "Rocket Companies, Inc.",
+   "price": 12.5
+  },
+  {
+   "id": 63,
+   "date": "2025-03-05",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul, Weiss delivered a revised Merger Agreement draft to Fenwick adjusting the Redfin Termination Fee to 3.75% of implied fully diluted equity value and rejecting the collar concept.",
+   "disclosure": "On March 5, 2025, representatives of Paul, Weiss delivered to representatives of Fenwick a revised draft of the Merger Agreement, which, among other changes, (i) adjusted the Redfin Termination Fee to 3.75% of the implied, fully diluted equity value of the contemplated transaction (calculated without using the treasury stock method) and (ii) rejected the collar concept."
+  },
+  {
+   "id": 64,
+   "date": "2025-03-05",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul, Weiss delivered to Fenwick a draft transaction agreement for the Up-C Collapse providing for a special cash dividend to Class A holders prior to the Effective Time.",
+   "disclosure": "Also on March 5, 2025, representatives of Paul, Weiss delivered to representatives of Fenwick a draft of the transaction agreement for the Up-C Collapse, which among other things provided for a special cash dividend to holders of its Class A common stock as part of the Up-C Collapse prior to the Effective Time."
+  },
+  {
+   "id": 65,
+   "date": "2025-03-05",
+   "category": "board",
+   "title": "Special committee meets",
+   "description": "The Strategic Matters Committee met with Redfin management, Fenwick and Goldman Sachs to review deal status, discuss the Merger Agreement and Up-C Collapse, and direct Fenwick on open issues.",
+   "disclosure": "Subsequently on March 5, 2025, the Strategic Matters Committee met, with members of Redfin’s senior management and representatives of Fenwick and Goldman Sachs in attendance. During the meeting, the Strategic Matters Committee reviewed the status of discussions between Rocket and Redfin, discussed the Merger Agreement and Rocket’s planned Up-C Collapse, and gave direction to representatives of Fenwick regarding outstanding issues."
+  },
+  {
+   "id": 66,
+   "date": "2025-03-05",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "The Strategic Matters Committee decided not to pursue further inclusion of the collar concept in later drafts after Rocket rejected it.",
+   "disclosure": "During the meeting, the Strategic Matters Committee also discussed Rocket’s rejection of the collar concept in the March 5 draft of the Merger Agreement and, after consideration, determined not to pursue further inclusion of the collar concept in subsequent drafts."
+  },
+  {
+   "id": 67,
+   "date": "2025-03-05",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Fenwick delivered a revised Merger Agreement draft to Paul, Weiss clarifying the 3.75% Redfin Termination Fee calculation method and reflecting Redfin's acceptance of a fixed exchange ratio.",
+   "disclosure": "Later on March 5, 2025, representatives of Fenwick delivered a revised draft of the Merger Agreement to Paul, Weiss, which, among other changes, (i) clarified that the 3.75% Redfin Termination Fee would be calculated based on the implied fully diluted equity value of the contemplated transaction using the treasury stock method, and (ii) reflected Redfin’s acceptance of the fixed exchange ratio structure."
+  },
+  {
+   "id": 68,
+   "date": "2025-03-05",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Fenwick and Paul, Weiss continued exchanging drafts and discussing open issues in the Merger Agreement between March 5 and March 9, 2025.",
+   "disclosure": "During the period beginning on March 5, 2025 and ending on March 9, 2025, representatives of Fenwick and Paul, Weiss continued to exchange drafts of, and discuss open issues in, the Merger Agreement."
+  },
+  {
+   "id": 69,
+   "date": "2025-03-06",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "At Rocket's direction, Morgan Stanley shared an Up-C Collapse transaction steps presentation with Goldman Sachs, which was then passed to Redfin and Fenwick.",
+   "disclosure": "On March 6, 2025, at the direction of Rocket, a representative of Morgan Stanley shared an Up-C Collapse transaction steps presentation with Goldman Sachs, who then shared the presentation with Redfin and Fenwick."
+  },
+  {
+   "id": 70,
+   "date": "2025-03-06",
+   "category": "other",
+   "title": "Redfin contacts Party",
+   "description": "At Redfin's direction, Goldman Sachs contacted Party C to gauge its interest in further discussions regarding acquiring Redfin.",
+   "disclosure": "Also on March 6, 2025, at the direction of Redfin, a representative of Goldman Sachs contacted a representative of Party C to ascertain its interest in further discussions regarding an acquisition of Redfin."
+  },
+  {
+   "id": 71,
+   "date": "2025-03-06",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Redfin and Rocket, with their financial and legal advisors, held a follow-up meeting to further review Rocket's planned Up-C Collapse in connection with the proposed transaction.",
+   "disclosure": "Also on March 6, 2025, Redfin and Rocket, along with their respective financial and legal advisors, held a follow-up meeting to further review Rocket’s Up-C Collapse in connection with the proposed transaction."
+  },
+  {
+   "id": 72,
+   "date": "2025-03-07",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul, Weiss delivered a revised draft of the Merger Agreement to Fenwick that added a nine-month Outside Date termination provision.",
+   "disclosure": "On March 7, 2025, representatives of Paul, Weiss delivered to representatives of Fenwick a revised draft of the Merger Agreement, which, among other changes, added an “Outside Date” ​(by which either party could terminate the Merger Agreement if the Merger had not then been consummated) of nine-months following execution of the Merger Agreement."
+  },
+  {
+   "id": 73,
+   "date": "2025-03-07",
+   "category": "bid",
+   "title": "Rocket offer: $12.50/share",
+   "description": "Morgan Stanley, on behalf of Rocket, proposed a fixed exchange ratio of 0.7926 Rocket Class A shares per Redfin share, valued at $12.50 per Redfin share based on March 7, 2025 closing prices.",
+   "disclosure": "Later that same day, after the close of trading, representatives of Goldman Sachs and Morgan Stanley discussed the exchange ratio to be reflected in the Merger Agreement, and the representatives of Morgan Stanley proposed a fixed exchange ratio of 0.7926 shares of Rocket Class A common stock per share of Redfin common stock (reflecting a value of $12.50 per share of Redfin common stock based on the closing prices of the parties’ respective shares on March 7, 2025).",
+   "bidder": "Rocket Companies, Inc.",
+   "price": 12.5
+  },
+  {
+   "id": 74,
+   "date": "2025-03-07",
+   "category": "board",
+   "title": "Special committee meets",
+   "description": "The Strategic Matters Committee met with Redfin management, Fenwick, and Goldman Sachs to review the proposed exchange ratio and Rocket's proposed dividend.",
+   "disclosure": "Subsequently on March 7, 2025, the Strategic Matters Committee met, with members of Redfin’s senior management and representatives of Fenwick and Goldman Sachs in attendance, to review the proposed exchange ratio and the proposed dividend to be paid by Rocket on its shares of Class A common stock."
+  },
+  {
+   "id": 75,
+   "date": "2025-03-07",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Fenwick delivered a revised draft of the Merger Agreement to Paul, Weiss including a provision to adjust the exchange ratio if Rocket declared a special dividend.",
+   "disclosure": "On March 7, 2025, representatives of Fenwick delivered a revised draft of the Merger Agreement to Paul, Weiss, which, among other things, included a provision adjusting the exchange ratio in the event that Rocket declared a special dividend as part of its Up-C Collapse prior to the Effective Time."
+  },
+  {
+   "id": 76,
+   "date": "2025-03-08",
+   "category": "bid",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul, Weiss delivered a revised Merger Agreement draft to Fenwick setting an exchange ratio of 0.7926 Rocket shares per Redfin share (valuing Redfin at $12.50 per share) and rejecting Redfin's requested dividend adjustment.",
+   "disclosure": "On March 8, 2025, representatives of Paul, Weiss delivered a revised draft of the Merger Agreement to Fenwick. The revised draft provided for an exchange ratio of 0.7926 shares of Rocket Class A common stock per share of Redfin common stock (reflecting a value of $12.50 per share of Redfin common stock based on the closing prices of the parties’ shares on March 7, 2025), and rejected Redfin’s proposed adjustment for the planned Rocket dividend, given the high value (including premium relative to Redfin’s trading price) already represented by Rocket’s offer price at that time.",
+   "bidder": "Rocket Companies, Inc.",
+   "price": 12.5
+  },
+  {
+   "id": 77,
+   "date": "2025-03-08",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Redfin's Chief of Legal Affairs discussed Rocket's rejection of the dividend adjustment with Mr. Brown and the Strategic Matters Committee, which decided to drop the dividend adjustment request and proceed with the proposed exchange ratio.",
+   "disclosure": "Later on March 8, 2025, Redfin’s Chief of Legal Affairs and Digital Revenue discussed Rocket’s rejection of the dividend adjustment to the proposed exchange ratio with Mr. Brown and subsequently reviewed the matter with a member of the Strategic Matters Committee, which, after consideration, determined not to pursue its request for a dividend adjustment and to proceed on the basis of the proposed exchange ratio."
+  },
+  {
+   "id": 78,
+   "date": "2025-03-08",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Fenwick and Paul, Weiss finalized the form of the Merger Agreement.",
+   "disclosure": "Later that same day, representatives of Fenwick and Paul, Weiss finalized the form of the Merger Agreement."
+  },
+  {
+   "id": 79,
+   "date": "2025-03-09",
+   "category": "other",
+   "title": "Redfin and Rocket meet",
+   "description": "Fenwick and Paul, Weiss finalized the disclosure letter, and Rocket delivered a final version of the Transaction Agreement and related documents.",
+   "disclosure": "On March 9, 2025, representatives of Fenwick and Paul, Weiss finalized the disclosure letter, and Rocket delivered a final version of the Transaction Agreement and related documents."
+  },
+  {
+   "id": 80,
+   "date": "2025-03-09",
+   "category": "board",
+   "title": "Redfin board meets",
+   "description": "The Redfin Board met with senior management, Fenwick, and Goldman Sachs, during which Fenwick reviewed the board's fiduciary duties and the material terms of the Merger Agreement.",
+   "disclosure": "Also on March 9, 2025, the Redfin Board met, with members of Redfin’s senior management and representatives of Fenwick and Goldman Sachs in attendance. During the meeting, a representative of Fenwick reviewed with the members of Redfin Board their fiduciary duties in the context of a potential acquisition. The representative also reviewed with the Redfin Board the material terms of the Merger"
+  },
+  {
+   "id": 81,
+   "date": "2025-03-09",
+   "category": "document",
+   "title": "Goldman Sachs delivers fairness opinion",
+   "description": "Goldman Sachs delivered its oral opinion, later confirmed in writing, that the exchange ratio was fair from a financial perspective to Redfin's stockholders.",
+   "disclosure": "A representative of Goldman Sachs then reviewed its financial analysis of the exchange ratio and then delivered its oral opinion, subsequently confirmed in writing, that, as of March 9, 2025 and subject to the assumptions, qualifications, and limitations outlined in its written opinion, the exchange ratio pursuant to the Merger Agreement was fair from a financial perspective to the holders (other than Rocket and its affiliates) of shares of Redfin common stock"
+  },
+  {
+   "id": 82,
+   "date": "2025-03-09",
+   "category": "document",
+   "title": "Definitive merger agreement executed",
+   "description": "Redfin and Rocket executed the Merger Agreement, and Rocket also executed the transaction agreement for the Up-C collapse.",
+   "disclosure": "Later on March 9, 2025, Redfin and Rocket executed the Merger Agreement, and Rocket executed the transaction agreement for the Up-C collapse."
+  },
+  {
+   "id": 83,
+   "date": "2025-03-10",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "Redfin and Rocket issued a press release announcing the signing of the Merger Agreement.",
+   "disclosure": "On March 10, 2025, before the opening of trading on Nasdaq, Redfin and Rocket issued a press release announcing their entry into the Merger Agreement on March 9, 2025."
+  },
+  {
+   "id": 84,
+   "date": null,
+   "category": "conflict",
+   "title": "Director conflict cleared",
+   "description": "Directors Lissy, Singer and Slavet each confirmed to the other directors that they had no conflicting relationships with Rocket, Party A or Party B.",
+   "disclosure": "Messrs. Lissy, Singer and Slavet had each informed the other directors that they did not have any conflicting relationships with Rocket, Party A or Party B."
+  },
+  {
+   "id": 85,
+   "date": null,
+   "category": "document",
+   "title": "Confidentiality agreement signed with Party",
+   "description": "Redfin entered into a non-disclosure agreement with Party B containing a standstill that would expire upon signing a definitive sale agreement.",
+   "disclosure": "On the same day, Redfin also entered into a non-disclosure agreement with Party B, which included a customary standstill provision that expired upon Redfin’s entry into a definitive agreement for a sale of Redfin and other terms designed to facilitate a strategic review process, and did not include a “don’t ask — don’t waive” provision."
+  },
+  {
+   "id": 86,
+   "date": null,
+   "category": "other",
+   "title": "Redfin contacts Rocket",
+   "description": "Redfin requested that Rocket submit a proposal to acquire Redfin by January 16, 2025, a request reiterated by Goldman Sachs.",
+   "disclosure": "During this meeting, representatives of Redfin requested that, to the extent Rocket intended to pursue an acquisition of Redfin, that Rocket provide a proposal for an acquisition of Redfin by January 16, 2025 (and representatives of Goldman Sachs reiterated this request to representatives of Rocket later that same day)."
+  },
+  {
+   "id": 87,
+   "date": null,
+   "category": "other",
+   "title": "Redfin and Party meet",
+   "description": "Redfin's senior management met with Party B's senior executives to discuss a potential strategic transaction.",
+   "disclosure": "Later that same day, these members of Redfin’s senior management also met in person with senior executives of Party B to discuss a potential strategic transaction, during which meeting representatives of Redfin requested that Party B provide a proposal for an acquisition of Redfin by January 16, 2025."
+  },
+  {
+   "id": 88,
+   "date": null,
+   "category": "other",
+   "title": "Redfin contacts Party",
+   "description": "Redfin requested that Party B submit a proposal to acquire Redfin by January 16, 2025.",
+   "disclosure": "during which meeting representatives of Redfin requested that Party B provide a proposal for an acquisition of Redfin by January 16, 2025."
+  },
+  {
+   "id": 89,
+   "date": null,
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "The Redfin Board reviewed management-prepared long-term Projections and approved their use by Goldman Sachs in its financial analyses of proposals.",
+   "disclosure": "The Redfin Board then reviewed a forecast of Redfin’s operating results through December 31, 2035, that had been prepared based on five-year projections prepared by Redfin’s management and an extrapolation of such projections through 2034 (the “Projections”), and approved the use of the Projections by Goldman Sachs in their financial analyses of any proposals."
+  },
+  {
+   "id": 90,
+   "date": null,
+   "category": "other",
+   "title": "Redfin contacts Party",
+   "description": "The Redfin Board directed Goldman Sachs to contact Party C to discuss a potential transaction involving Redfin.",
+   "disclosure": "The Redfin Board then discussed whether to contact other parties that might be interested in acquiring Redfin, and after discussion, directed representatives of Goldman Sachs to contact representatives of Party C to discuss a potential transaction involving Redfin."
+  },
+  {
+   "id": 91,
+   "date": null,
+   "category": "other",
+   "title": "Redfin contacts Party",
+   "description": "At the direction of the Redfin Board, Goldman Sachs contacted Party C to inform it that Redfin had received inbound interest and was assessing alternatives.",
+   "disclosure": "On the same day, at the direction of the Redfin Board, representatives of Goldman Sachs contacted Party C because of Party C’s strategic assets in the space to inform Party C that Redfin had received inbound indications of interest and was assessing its alternatives."
+  },
+  {
+   "id": 92,
+   "date": null,
+   "category": "board",
+   "title": "Special committee meets",
+   "description": "The Strategic Matters Committee concluded it would direct Redfin management to reject the $11.47 implied price but signal willingness to engage at $13.50-$14.00 per share.",
+   "disclosure": "discussion, the Strategic Matters Committee reached a preliminary conclusion that it would direct Redfin’s senior management to respond to the January 31 Proposal by indicating that the Redfin Board was not willing to engage in negotiations at the implied price of $11.47 per share of Redfin common stock, and that the Redfin Board would be willing to engage in discussions at a valuation range of $13.50 to $14.00 per share of Redfin common stock, which implied an exchange ratio of approximately 1:1 based on then-current trading prices of the common stock of Redfin and Rocket."
+  },
+  {
+   "id": 93,
+   "date": null,
+   "category": "board",
+   "title": "Redfin board meets",
+   "description": "The Redfin Board met with senior management, Goldman Sachs and Fenwick, reviewed Rocket's proposal, and directed Goldman Sachs to tell Rocket that Redfin could not continue discussions given only modest incremental price adjustments.",
+   "disclosure": "Later that same day, the Redfin Board met, with members of senior management and representatives of Goldman Sachs and Fenwick in attendance. During the meeting, Mr. Kelman updated the Redfin Board on his discussions with Mr. Krishna, and the Redfin Board further considered the merits of Rocket’s proposal. After such discussion, the Redfin Board directed representatives of Goldman Sachs to inform Rocket that Redfin was unable to continue discussions regarding the proposal based on the prospect of modest incremental price adjustments."
+  },
+  {
+   "id": 94,
+   "date": null,
+   "category": "bid",
+   "title": "Negotiation meeting: $11.47/share",
+   "description": "Mr. Krishna asked Mr. Kelman for a specific acceptable price, and Mr. Kelman pointed to the February 2 Counterproposal while again rejecting negotiation at $11.47 per share.",
+   "disclosure": "Later that same day, Mr. Krishna contacted Mr. Kelman to inquire whether Redfin had a specific price that it would be willing to accept. Mr. Kelman responded that Redfin had delivered the February 2 Counterproposal and he hoped a valuation within the range of that proposal would be acceptable to Rocket. Mr. Kelman also reiterated that Redfin Board was not willing to engage in negotiations at the price of $11.47 per share of Redfin common stock.",
+   "price": 11.47
+  },
+  {
+   "id": 95,
+   "date": null,
+   "category": "other",
+   "title": "Redfin and Party meet",
+   "description": "Continuing the same meeting, Party C's executives and Goldman Sachs representatives discussed Redfin's financial outlook, 2025 financial plan, operational metrics and market positioning.",
+   "disclosure": "Officer, Party C’s Chief Executive Officer, Chief Financial Officer and other senior executives, and representatives of Goldman Sachs. During this meeting, the parties discussed Redfin’s financial outlook and strategic direction, including Redfin’s 2025 financial plan, operational metrics, market positioning."
+  },
+  {
+   "id": 96,
+   "date": null,
+   "category": "other",
+   "title": "Process paused",
+   "description": "Morgan Stanley told Goldman Sachs that Rocket needed to assess the Zillow partnership before it could propose a revised valuation, delaying the process.",
+   "disclosure": "On the same day, a representative of Morgan Stanley contacted a representative of Goldman Sachs and indicated that Rocket would need to assess the commercial partnership with Zillow and accordingly would not be able to propose a revised valuation until after February 12, 2025."
+  },
+  {
+   "id": 97,
+   "date": null,
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Fenwick and Paul, Weiss met to discuss the process for negotiating the Merger Agreement.",
+   "disclosure": "Later that same day, representatives of Fenwick met with representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), outside counsel to Rocket, to discuss the process for negotiations of the Merger Agreement."
+  },
+  {
+   "id": 98,
+   "date": null,
+   "category": "other",
+   "title": "Paul, Weiss engaged as legal counsel",
+   "description": "Paul, Weiss is identified as Rocket's outside counsel in the negotiation process.",
+   "disclosure": "Later that same day, representatives of Fenwick met with representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), outside counsel to Rocket, to discuss the process for negotiations of the Merger Agreement."
+  },
+  {
+   "id": 99,
+   "date": null,
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Fenwick delivered an initial draft Merger Agreement to Paul, Weiss including a 2.5% target termination fee, an antitrust-related covenant for Rocket, and a tax-free reorganization structure.",
+   "disclosure": "Later that same evening, representatives of Fenwick delivered an initial draft of the Merger Agreement to representatives of Paul, Weiss, which, among other provisions, included (i) a termination fee payable by Redfin under certain circumstances equal to 2.5% of the implied equity value of the transaction (the “Redfin Termination Fee”), (ii) an affirmative obligation for Rocket to refrain from engaging in any transaction that would reasonably be expected to impair, materially delay or prevent the obtaining of required antitrust approvals, and (iii) a provision stating that the transaction will be structured as a reorganization under Section 368(a) of the Code."
+  },
+  {
+   "id": 100,
+   "date": null,
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Fenwick sent Paul, Weiss a revised Merger Agreement draft adjusting the Redfin termination fee to 2.85% of implied fully diluted equity value and flagging further exchange ratio discussion.",
+   "disclosure": "Later that same day, representatives of Fenwick delivered a revised draft of the Merger Agreement to representatives of Paul, Weiss, which, among other changes, (i) adjusted the Redfin Termination Fee to 2.85% of the implied fully diluted equity value of the transaction, calculated using the treasury stock method and (ii) indicated that Redfin expected to discuss the exchange ratio structure."
+  },
+  {
+   "id": 101,
+   "date": null,
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul, Weiss delivered a revised merger agreement draft to Fenwick that adjusted the Redfin Termination Fee to 3.75% of implied equity value.",
+   "disclosure": "Later on the same day, representatives of Paul, Weiss delivered a revised draft of the Merger Agreement to representatives of Fenwick, which, among other changes, adjusted the Redfin Termination Fee to 3.75% of the implied, fully diluted equity value of the contemplated transaction (calculated without using the treasury stock method)."
+  },
+  {
+   "id": 102,
+   "date": null,
+   "category": "bid",
+   "title": "Merger agreement draft exchanged",
+   "description": "Fenwick delivered a revised merger agreement draft to Paul, Weiss adjusting the termination fee to 2.85% and proposing a collar on the exchange ratio based on an implied $12.50 per share value for Redfin.",
+   "disclosure": "On the same day, representatives of Fenwick delivered a revised draft of the Merger Agreement to representatives of Paul, Weiss, which, among other changes, (i) adjusted the Redfin Termination Fee to 2.85% of the implied, fully diluted equity value of the contemplated transaction, calculated using the treasury stock method, and (ii) included provision for the exchange ratio to be subject to a collar, such that it would float within an upper and lower threshold of a volume weighted average trading price of Rocket common stock prior to closing of the transaction, based on an implied value of $12.50 per share of Redfin common stock, subject to a fixed exchange ratio above and below such collar.",
+   "price": 12.5
+  },
+  {
+   "id": 103,
+   "date": null,
+   "category": "conflict",
+   "title": "Director conflict cleared",
+   "description": "The Redfin Board confirmed that none of its members had relationships with Rocket that would impair their objectivity in evaluating the transaction.",
+   "disclosure": "The members of the Redfin Board confirmed that none of them had any relationships with Rocket or its affiliates that would impair their ability to evaluate the transaction objectively."
+  },
+  {
+   "id": 104,
+   "date": null,
+   "category": "board",
+   "title": "Redfin board meets",
+   "description": "The Redfin Board unanimously determined the Merger was fair and advisable, approved the Merger Agreement, and resolved to recommend stockholder approval.",
+   "disclosure": "Following these discussions, the Redfin Board unanimously (i) determined that the Merger and the other transactions contemplated by the Merger Agreement, taken together, are on terms that are fair to, advisable and in the best interests of Redfin and its stockholders, (ii) approved and declared advisable the Merger Agreement, the Merger and the other transactions contemplated thereby, (iii) directed that the adoption of the Merger Agreement be submitted to the stockholders of Redfin at the Company Stockholder Meeting for approval, and (iv) resolved to recommend that the stockholders of Redfin approve and adopt the Merger Agreement."
+  }
+ ],
+ "parties": [
+  {
+   "name": "Redfin Corporation",
+   "role": "Target",
+   "financialAdvisor": {
+    "firm": "Goldman Sachs & Co. LLC",
+    "people": []
+   },
+   "legalCounsel": {
+    "firm": "Fenwick & West LLP",
+    "people": []
+   },
+   "individuals": [
+    {
+     "name": "Redfin's Chief of Legal Affairs and Digital Revenue",
+     "title": "Chief"
+    },
+    {
+     "name": "Bradley Singer",
+     "title": null
+    },
+    {
+     "name": "David Lissy",
+     "title": null
+    },
+    {
+     "name": "James Slavet",
+     "title": null
+    },
+    {
+     "name": "Strategic Matters Committee",
+     "title": null
+    },
+    {
+     "name": "Strategic Matters Committee (Redfin)",
+     "title": null
+    }
+   ]
+  },
+  {
+   "name": "Rocket Companies, Inc.",
+   "role": "Acquirer (Selected)",
+   "financialAdvisor": {
+    "firm": "Morgan Stanley",
+    "people": []
+   },
+   "legalCounsel": {
+    "firm": "Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+    "people": []
+   },
+   "financing": []
+  },
+  {
+   "name": "Party A",
+   "role": "Competing Bidder",
+   "financialAdvisor": null,
+   "legalCounsel": null,
+   "financing": []
+  },
+  {
+   "name": "Party C",
+   "role": "Competing Bidder",
+   "financialAdvisor": null,
+   "legalCounsel": null,
+   "financing": []
+  }
+ ],
+ "conflicts": [
+  {
+   "id": 1,
+   "date": "2025-01-21",
+   "party": "Goldman Sachs & Co. LLC",
+   "status": "Disclosed",
+   "description": "Goldman Sachs disclosed to Redfin management materials on how the announcement and consummation of the merger could affect the Capped Call Transactions for which Goldman Sachs is a counterparty, highlighting a financial interest."
+  },
+  {
+   "id": 2,
+   "date": null,
+   "party": "David Lissy / Bradley Singer / James Slavet",
+   "status": "Cleared",
+   "description": "Directors Lissy, Singer and Slavet each confirmed to the other directors that they had no conflicting relationships with Rocket, Party A or Party B."
+  },
+  {
+   "id": 3,
+   "date": null,
+   "party": "Board (Redfin) / Rocket",
+   "status": "Cleared",
+   "description": "The Redfin Board confirmed that none of its members had relationships with Rocket that would impair their objectivity in evaluating the transaction."
+  }
+ ],
+ "documents": [
+  {
+   "id": 1,
+   "date": "2022-01-01",
+   "name": "Confidentiality Agreement",
+   "type": "NDA",
+   "from": "Redfin",
+   "to": "Rocket",
+   "openTerms": [],
+   "eventId": 1
+  },
+  {
+   "id": 2,
+   "date": "2025-01-01",
+   "name": "Confidentiality Agreement",
+   "type": "NDA",
+   "from": "Redfin",
+   "to": "Rocket",
+   "openTerms": [],
+   "eventId": 18
+  },
+  {
+   "id": 3,
+   "date": "2025-01-30",
+   "name": "Confidentiality Agreement",
+   "type": "NDA",
+   "from": "Redfin",
+   "to": "Party",
+   "openTerms": [],
+   "eventId": 33
+  },
+  {
+   "id": 4,
+   "date": "2025-02-10",
+   "name": "Confidentiality Agreement",
+   "type": "NDA",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "eventId": 44
+  },
+  {
+   "id": 5,
+   "date": "2025-02-19",
+   "name": "Relationship Disclosure Letter (Goldman Sachs)",
+   "type": "Disclosure Letter",
+   "from": "Goldman Sachs",
+   "to": "Redfin",
+   "openTerms": [],
+   "eventId": 53
+  },
+  {
+   "id": 6,
+   "date": "2025-02-20",
+   "name": "Initial Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss",
+   "to": "Redfin",
+   "openTerms": [
+    "Termination fee increased to 3.75%"
+   ],
+   "eventId": 55
+  },
+  {
+   "id": 7,
+   "date": "2025-03-05",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss",
+   "to": "Redfin",
+   "openTerms": [
+    "Termination fee 3.75% (no treasury method)",
+    "Collar concept rejected"
+   ],
+   "eventId": 63
+  },
+  {
+   "id": 8,
+   "date": "2025-03-05",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss",
+   "to": "Redfin",
+   "openTerms": [
+    "Special cash dividend as part of Up-C Collapse"
+   ],
+   "eventId": 64
+  },
+  {
+   "id": 9,
+   "date": "2025-03-05",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": null,
+   "to": null,
+   "openTerms": [
+    "Termination fee 3.75% via treasury stock method",
+    "Fixed exchange ratio accepted"
+   ],
+   "eventId": 66
+  },
+  {
+   "id": 10,
+   "date": "2025-03-05",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Fenwick & West (Redfin)",
+   "to": null,
+   "openTerms": [],
+   "eventId": 67
+  },
+  {
+   "id": 11,
+   "date": "2025-03-05",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Fenwick & West (Redfin)",
+   "to": null,
+   "openTerms": [],
+   "eventId": 68
+  },
+  {
+   "id": 12,
+   "date": "2025-03-07",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss",
+   "to": "Redfin",
+   "openTerms": [],
+   "eventId": 72
+  },
+  {
+   "id": 13,
+   "date": "2025-03-07",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Fenwick & West (Redfin)",
+   "to": "Rocket",
+   "openTerms": [
+    "Exchange ratio adjustment for Rocket dividend"
+   ],
+   "eventId": 75
+  },
+  {
+   "id": 14,
+   "date": "2025-03-08",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss (Rocket)",
+   "to": "Redfin",
+   "openTerms": [
+    "Rejected dividend adjustment request"
+   ],
+   "eventId": 76
+  },
+  {
+   "id": 15,
+   "date": "2025-03-09",
+   "name": "Definitive Merger Agreement",
+   "type": "Definitive Agreement",
+   "from": "All parties",
+   "to": "Executed",
+   "openTerms": [],
+   "eventId": 82
+  },
+  {
+   "id": 16,
+   "date": null,
+   "name": "Confidentiality Agreement",
+   "type": "NDA",
+   "from": "Redfin",
+   "to": "Party",
+   "openTerms": [],
+   "eventId": 85
+  },
+  {
+   "id": 17,
+   "date": null,
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Fenwick & West (Redfin)",
+   "to": "Rocket",
+   "openTerms": [],
+   "eventId": 99
+  },
+  {
+   "id": 18,
+   "date": null,
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Fenwick & West (Redfin)",
+   "to": null,
+   "openTerms": [],
+   "eventId": 100
+  },
+  {
+   "id": 19,
+   "date": null,
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss",
+   "to": "Redfin",
+   "openTerms": [],
+   "eventId": 101
+  },
+  {
+   "id": 20,
+   "date": null,
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Fenwick & West (Redfin)",
+   "to": null,
+   "openTerms": [],
+   "eventId": 102
+  }
+ ],
+ "funnel": [
+  {
+   "stage": "Parties in the process",
+   "count": 4
+  },
+  {
+   "stage": "Confidentiality agreements signed",
+   "count": 3
+  },
+  {
+   "stage": "Indications of interest received",
+   "count": 3
+  },
+  {
+   "stage": "Final offers submitted",
+   "count": 1
+  },
+  {
+   "stage": "Selected bidder",
+   "count": 1
+  }
+ ],
+ "termsEvolution": {
+  "dates": [
+   "2025-02-20",
+   "2025-03-05",
+   "2025-03-07",
+   "2025-03-08",
+   "2025-03-09"
+  ],
+  "drafts": [
+   "Initial draft",
+   "Revised draft",
+   "Revised draft",
+   "Revised draft",
+   "Definitive agreement"
+  ],
+  "terms": [
+   {
+    "term": "Termination fee",
+    "values": [
+     "3.75%",
+     "3.75%",
+     "3.75%",
+     "3.75%",
+     "3.75%"
+    ]
+   },
+   {
+    "term": "Consideration",
+    "values": [
+     "$12.50/share",
+     "$12.50/share",
+     "$12.50/share",
+     "$12.50/share",
+     "0.7926x stock"
+    ]
+   }
+  ]
+ },
+ "_provenance": {
+  "perSharePrice": {
+   "source": "last priced bid event (per-share value; consideration includes stock)"
+  },
+  "targetTicker": {
+   "nullReason": "not in SEC company_tickers_exchange.json (likely delisted)"
+  },
+  "unaffectedPrice": {
+   "nullReason": "not stated in the Background section"
+  },
+  "premium": {
+   "filing_version_id": "a23c3bf2-5039-4866-a0c4-c2ba8ef7b1c9",
+   "char_start": 220581,
+   "char_end": 220638
+  },
+  "matchingPeriodDays": {
+   "nullReason": "not stated in the Background section"
+  },
+  "documents[6].openTerms": {
+   "filing_version_id": "a23c3bf2-5039-4866-a0c4-c2ba8ef7b1c9",
+   "char_start": 225267,
+   "char_end": 225387
+  },
+  "documents[7].openTerms": {
+   "filing_version_id": "a23c3bf2-5039-4866-a0c4-c2ba8ef7b1c9",
+   "char_start": 230496,
+   "char_end": 230706
+  },
+  "documents[8].openTerms": {
+   "filing_version_id": "a23c3bf2-5039-4866-a0c4-c2ba8ef7b1c9",
+   "char_start": 230886,
+   "char_end": 231019
+  },
+  "documents[9].openTerms": {
+   "filing_version_id": "a23c3bf2-5039-4866-a0c4-c2ba8ef7b1c9",
+   "char_start": 231872,
+   "char_end": 232130
+  },
+  "documents[13].openTerms": {
+   "filing_version_id": "a23c3bf2-5039-4866-a0c4-c2ba8ef7b1c9",
+   "char_start": 235392,
+   "char_end": 235552
+  },
+  "documents[14].openTerms": {
+   "filing_version_id": "a23c3bf2-5039-4866-a0c4-c2ba8ef7b1c9",
+   "char_start": 235932,
+   "char_end": 236136
+  }
+ }
+}

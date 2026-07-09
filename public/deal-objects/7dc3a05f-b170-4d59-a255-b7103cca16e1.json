@@ -1,0 +1,871 @@
+{
+ "deal_id": "7dc3a05f-b170-4d59-a255-b7103cca16e1",
+ "pmDealUrl": "https://precedent-machine.vercel.app/deals/7dc3a05f-b170-4d59-a255-b7103cca16e1",
+ "storylinesDealUrl": "https://deal-storylines.vercel.app/deals/7dc3a05f-b170-4d59-a255-b7103cca16e1",
+ "target": "TopBuild Corp.",
+ "targetTicker": "NYSE: BLD",
+ "acquirer": "QXO, Inc.",
+ "acquirerTicker": "NYSE: QXO",
+ "competingBidder": null,
+ "announcementDate": "2026-04-18",
+ "sector": "Building Products",
+ "signingDate": "2026-04-18",
+ "firstContactDate": "2025-05-13",
+ "perSharePrice": 505,
+ "enterpriseValue": null,
+ "unaffectedPrice": null,
+ "premium": null,
+ "status": "Signed — Announced",
+ "bidders": [
+  "QXO, Inc."
+ ],
+ "cvrs": {
+  "present": false,
+  "maxValuePerShare": null,
+  "impliedValueInclCvr": null,
+  "triggerDescription": null
+ },
+ "metrics": {
+  "daysFirstContactToSigning": 340,
+  "totalBidRounds": 5,
+  "bidders": 1,
+  "initialHighBid": 390,
+  "finalPrice": 505,
+  "priceIncrease": 115,
+  "priceIncreasePct": 29.5,
+  "premium": null,
+  "unaffectedPrice": null,
+  "terminationFeePct": 5,
+  "terminationFeeValue": null,
+  "matchingPeriodDays": null,
+  "enterpriseValue": null
+ },
+ "bidHistory": [
+  {
+   "bidder": "QXO, Inc.",
+   "round": "First-round IOI",
+   "date": "2025-07-18",
+   "price": 390
+  },
+  {
+   "bidder": "QXO, Inc.",
+   "round": "Revised offer",
+   "date": "2026-01-23",
+   "price": 500
+  },
+  {
+   "bidder": "QXO, Inc.",
+   "round": "Revised offer",
+   "date": "2026-01-29",
+   "price": 505
+  },
+  {
+   "bidder": "QXO, Inc.",
+   "round": "Exclusivity raise",
+   "date": "2026-03-03",
+   "price": 505
+  },
+  {
+   "bidder": "QXO, Inc.",
+   "round": "Exclusivity raise",
+   "date": "2026-04-17",
+   "price": 505
+  }
+ ],
+ "events": [
+  {
+   "id": 1,
+   "date": "2025-05-13",
+   "category": "other",
+   "title": "QXO contacts TopBuild",
+   "description": "QXO's CFO Ihsan Essaid contacted TopBuild's CEO Robert Buck for an introductory in-person meeting.",
+   "disclosure": "Ihsan Essaid, QXO’s Chief Financial Officer, contacted Robert Buck, TopBuild’s Chief Executive Officer, for an introductory meeting and the two met in person on May 13, 2025."
+  },
+  {
+   "id": 2,
+   "date": "2025-06-01",
+   "category": "other",
+   "title": "Goldman Sachs engaged as financial advisor",
+   "description": "TopBuild engaged Goldman Sachs and RBCCM as co-financial advisors in response to QXO's outreach.",
+   "disclosure": "In connection with this outreach from QXO and in light of QXO’s historical approaches to acquisition targets, in June 2025, TopBuild engaged both Goldman Sachs and RBCCM to advise as co-financial advisors to TopBuild."
+  },
+  {
+   "id": 3,
+   "date": "2025-06-10",
+   "category": "other",
+   "title": "QXO contacts TopBuild",
+   "description": "Essaid contacted Buck to arrange an introductory meeting with QXO's Chairman and CEO Brad Jacobs.",
+   "disclosure": "On June 10, 2025, Mr. Essaid contacted Mr. Buck to arrange an introductory meeting for him with Brad Jacobs, QXO’s Chairman and CEO."
+  },
+  {
+   "id": 4,
+   "date": "2025-07-02",
+   "category": "other",
+   "title": "TopBuild and QXO meet",
+   "description": "QXO's Jacobs and Essaid met with TopBuild's Buck and Kuhns to discuss the industry and QXO's strategy, with QXO expressing possible interest in an opportunity.",
+   "disclosure": "On July 2, 2025, Messrs. Jacobs, Essaid and Buck and Robert Kuhns, TopBuild’s Vice President and CFO, met in person."
+  },
+  {
+   "id": 5,
+   "date": "2025-07-18",
+   "category": "bid",
+   "title": "QXO offer: $390/share",
+   "description": "Essaid presented a preliminary, non-binding all-stock proposal valuing TopBuild at $390 per share.",
+   "disclosure": "Messrs. Buck, Kuhns and Essaid had a follow-up meeting on July 18, 2025 in which Mr. Essaid indicated QXO’s interest in pursuing a potential acquisition of TopBuild and presented a preliminary, non-binding proposal (the “July 18 Proposal”) to TopBuild for an all-stock transaction valuing TopBuild at $390 per share.",
+   "bidder": "QXO, Inc.",
+   "price": 390
+  },
+  {
+   "id": 6,
+   "date": "2025-07-28",
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "TopBuild's board reviewed the July 18 Proposal at a regularly scheduled meeting with management and its advisors Goldman Sachs, RBCCM and Jones Day, ultimately deeming the proposal inadequate.",
+   "disclosure": "The TopBuild board reviewed the July 18 Proposal at a regularly scheduled meeting on July 28-29, 2025. In addition to senior management (which as used in this discussion includes TopBuild’s chief executive, financial and legal officers), representatives of Goldman Sachs, RBCCM and Jones Day, counsel to TopBuild, attended the meeting."
+  },
+  {
+   "id": 7,
+   "date": "2025-07-28",
+   "category": "other",
+   "title": "Jones Day engaged as legal counsel",
+   "description": "Jones Day is identified as counsel to TopBuild attending the board meeting, marking its engagement as deal counsel.",
+   "disclosure": "The TopBuild board reviewed the July 18 Proposal at a regularly scheduled meeting on July 28-29, 2025. In addition to senior management (which as used in this discussion includes TopBuild’s chief executive, financial and legal officers), representatives of Goldman Sachs, RBCCM and Jones Day, counsel to TopBuild, attended the meeting."
+  },
+  {
+   "id": 8,
+   "date": "2026-01-01",
+   "category": "other",
+   "title": "QXO contacts TopBuild",
+   "description": "QXO's Mr. Essaid reached out to TopBuild's Mr. Buck to request an in-person meeting.",
+   "disclosure": "In early January 2026, Mr. Essaid contacted Mr. Buck requesting a meeting."
+  },
+  {
+   "id": 9,
+   "date": "2026-01-09",
+   "category": "other",
+   "title": "TopBuild and QXO meet",
+   "description": "Buck and Essaid met in person, with Essaid proposing to re-engage in dialogue about a potential QXO-TopBuild transaction, citing TopBuild's improved share price.",
+   "disclosure": "Messrs. Buck and Essaid met in person on January 9, 2026 (the “January 9 Meeting”). Mr. Essaid proposed to re-engage in dialogue regarding a potential transaction between QXO and TopBuild and noted that, since July 2025, TopBuild’s share price had increased significantly, reflecting the successful integration of Progressive Roofing, the completion of the Specialty Products and Insulation acquisition and strong earnings."
+  },
+  {
+   "id": 10,
+   "date": "2026-01-23",
+   "category": "bid",
+   "title": "QXO offer: $500/share",
+   "description": "QXO submitted a revised non-binding written proposal to acquire TopBuild for $500 per share, split between $175 cash and $325 in QXO stock.",
+   "disclosure": "Messrs. Essaid and Buck spoke on January 22 and 23, 2026 about the possibility of QXO submitting a revised proposal for TopBuild. Following a January 23, 2026 call in which Mr. Essaid informed Mr. Buck that QXO would be sending TopBuild a revised non-binding written proposal, QXO submitted a revised non-binding, written proposal (the “January 23 Proposal”) with a headline purchase price of $500 per share, composed of $175 per share in cash and $325 per share in QXO shares.",
+   "bidder": "QXO, Inc.",
+   "price": 500
+  },
+  {
+   "id": 11,
+   "date": "2026-01-27",
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "The TopBuild board met with management and its advisors Goldman Sachs, RBCCM and Jones Day to discuss the January 23 Proposal.",
+   "disclosure": "The TopBuild board met to discuss the January 23 Proposal on January 27, 2026. In addition to senior management, representatives of Goldman Sachs, RBCCM and Jones Day participated in the meeting."
+  },
+  {
+   "id": 12,
+   "date": "2026-01-29",
+   "category": "bid",
+   "title": "QXO offer: $505/share",
+   "description": "QXO submitted a revised non-binding proposal raising the total price to $505 per share and the cash component to $192 per share.",
+   "disclosure": "QXO submitted a further revised non-binding written proposal on January 29, 2026 (the “January 29 Proposal”), which increased the nominal price to $505 per TopBuild share from $500 per share in the January 23 Proposal and increased the amount of cash consideration from $175 per share to $192 per share.",
+   "bidder": "QXO, Inc.",
+   "price": 505
+  },
+  {
+   "id": 13,
+   "date": "2026-02-02",
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "The TopBuild board met with senior management, Goldman Sachs, RBCCM and Jones Day to review the January 29 Proposal and determined it remained inadequate while authorizing management and advisors to exchange confidential information with QXO.",
+   "disclosure": "The TopBuild board met in respect of the January 29 Proposal on February 2, 2026. In addition to senior management, representatives of Goldman Sachs, RBCCM and Jones Day participated in the meeting."
+  },
+  {
+   "id": 14,
+   "date": "2026-02-02",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Buck and Mr. Essaid held several calls to discuss the January 29 Proposal, with Buck communicating the board's view that the cash component should be increased.",
+   "disclosure": "In connection with the discussions authorized by the TopBuild board at its February 2, 2026 meeting, Messrs. Buck and Essaid spoke several times between February 2, 2026 and February 4, 2026."
+  },
+  {
+   "id": 15,
+   "date": "2026-02-05",
+   "category": "bid",
+   "title": "Indication of interest received: $505/share",
+   "description": "Essaid told Buck that QXO would be willing to raise the cash component of its proposal to $227.25 per share, representing 45% of the $505 total consideration.",
+   "disclosure": "On February 5, 2026, Mr. Essaid indicated to Mr. Buck that QXO would be willing to increase the cash component of the January 29 Proposal to $227.25 per share, or 45% of the total consideration of $505 per share.",
+   "price": 505
+  },
+  {
+   "id": 16,
+   "date": "2026-02-06",
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "The TopBuild board met to review recent discussions with QXO regarding an increased cash component and to determine next steps, with senior management, Goldman Sachs, RBCCM and Jones Day present.",
+   "disclosure": "The TopBuild board met on February 6, 2026 to review discussions with QXO over the prior several days and determine the actions, if any, to take in respect of the willingness of QXO to increase the cash component of the January 29 Proposal. In addition to senior management, representatives of Goldman Sachs, RBCCM and Jones Day participated in the meeting."
+  },
+  {
+   "id": 17,
+   "date": "2026-02-06",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Jones Day delivered an initial draft confidentiality agreement to Paul, Weiss, identified as counsel to QXO.",
+   "disclosure": "Later on February 6, 2026, Jones Day delivered an initial draft of a confidentiality agreement to Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), counsel to QXO."
+  },
+  {
+   "id": 18,
+   "date": "2026-02-09",
+   "category": "document",
+   "title": "Confidentiality agreement signed with QXO",
+   "description": "TopBuild and QXO executed a mutual confidentiality agreement without a standstill provision.",
+   "disclosure": "The parties and their respective outside counsel negotiated, and the parties executed, a mutual confidentiality agreement on February 9, 2026, which did not include a ‘standstill’ or similar restriction limiting the ability of either party to make a proposal regarding a potential transaction."
+  },
+  {
+   "id": 19,
+   "date": "2026-02-11",
+   "category": "bid",
+   "title": "Negotiation meeting: $505/share",
+   "description": "QXO representatives presented a proposal to acquire TopBuild for $505 per share ($227.25 cash and $277.75 in QXO stock) at a meeting with TopBuild representatives.",
+   "disclosure": "Later on February 11, 2026, Messrs. Buck, Kuhns, Essaid and Matt Fassler, QXO’s Chief Strategy Officer, held a meeting (the “February 11 Meeting”). Messrs. Essaid and Fassler provided a presentation of QXO’s business and future plans for TopBuild should a transaction be consummated, as well as provided an illustration of the proposed acquisition of TopBuild for $505 per share, composed of $227.25 in cash per share and $277.75 per share in QXO common stock.",
+   "price": 505
+  },
+  {
+   "id": 20,
+   "date": "2026-02-11",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul, Weiss delivered an initial draft merger agreement and key legal terms to Jones Day.",
+   "disclosure": "Also on February 11, 2026, Paul, Weiss delivered to Jones Day an initial draft of the merger agreement (the “February 11 Draft Merger Agreement”) and a list of key legal terms of the draft merger agreement upon which the January 29 Proposal was conditioned (the “Key Legal Terms”)."
+  },
+  {
+   "id": 21,
+   "date": "2026-02-11",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul, Weiss is shown acting as QXO's counsel in exchanging the draft merger agreement with Jones Day, TopBuild's counsel.",
+   "disclosure": "Also on February 11, 2026, Paul, Weiss delivered to Jones Day an initial draft of the merger agreement (the “February 11 Draft Merger Agreement”) and a list of key legal terms of the draft merger agreement upon which the January 29 Proposal was conditioned (the “Key Legal Terms”)."
+  },
+  {
+   "id": 22,
+   "date": "2026-02-19",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Buck told Essaid that after briefing the TopBuild board, TopBuild was not yet prepared to proceed with the transaction.",
+   "disclosure": "On February 19, 2026, Mr. Buck spoke to Mr. Essaid and informed him that he had briefed the TopBuild board and that, while the February 11 Meeting was productive, TopBuild was not prepared to proceed at that time."
+  },
+  {
+   "id": 23,
+   "date": "2026-02-27",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Essaid and Buck discussed QXO's continued interest, with Buck asking about a higher price or cash component and Essaid indicating QXO would submit a written proposal at previously discussed terms.",
+   "disclosure": "On February 27, 2026, Messrs. Essaid and Buck spoke by telephone with Mr. Essaid indicating a continued interest on QXO’s part in pursuing the combination on the previously discussed terms. Mr. Buck asked if QXO would consider raising its price or the cash component of the consideration. Mr. Essaid said QXO was prepared to transact at the previously discussed terms and would be willing to submit a letter for the TopBuild board’s consideration to that effect."
+  },
+  {
+   "id": 24,
+   "date": "2026-03-01",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Buck and Essaid discussed how the February 27 Proposal's implied price was actually below $505 per share because QXO's closing stock price was lower than the VWAP used.",
+   "disclosure": "Messrs. Buck and Essaid spoke on March 1, 2026 about the February 27 Proposal. Mr. Buck noted that the February 27 Proposal implied a headline purchase price that was less than $505 per share based on the closing share price of QXO’s stock on February 27, 2026, which was less than the ten-day VWAP described in the February 27 Proposal."
+  },
+  {
+   "id": 25,
+   "date": "2026-03-01",
+   "category": "other",
+   "title": "TopBuild initiates outreach",
+   "description": "TopBuild's financial advisors held confidential, unnamed high-level conversations with potential alternative counterparties at the board's direction.",
+   "disclosure": "Representatives of TopBuild’s financial advisors also indicated that they had held, at the direction of the TopBuild board, confidential high-level conversations in late February and March 2026 with certain parties viewed as the most likely potential counterparties without mentioning TopBuild by name."
+  },
+  {
+   "id": 26,
+   "date": "2026-03-02",
+   "category": "other",
+   "title": "TopBuild initiates outreach",
+   "description": "TopBuild's financial advisors, Goldman Sachs and RBCCM, contacted Essaid to discuss QXO submitting a revised proposal.",
+   "disclosure": "On March 2, 2026, Mr. Essaid was contacted, on behalf and at the direction of TopBuild, by representatives from Goldman Sachs and RBCCM to discuss QXO submitting a revised proposal."
+  },
+  {
+   "id": 27,
+   "date": "2026-03-03",
+   "category": "bid",
+   "title": "QXO offer: $505/share",
+   "description": "QXO submitted a revised written non-binding proposal to acquire TopBuild for $505 per share in cash and stock, proposing to fix the stock exchange ratio closer to signing.",
+   "disclosure": "On March 3, 2026, QXO submitted a revised non-binding, written proposal (the “March 3 Proposal”) in which the headline price and the mix of consideration remained unchanged at $505 per share, composed of $227.25 in cash and $277.75 in QXO common stock, with a proposal to set the fixed exchange ratio of the stock component closer to signing a definitive agreement.",
+   "bidder": "QXO, Inc.",
+   "price": 505
+  },
+  {
+   "id": 28,
+   "date": "2026-03-05",
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "The TopBuild board met to assess the March 3 Proposal with senior management and representatives of Goldman Sachs, RBCCM and Jones Day.",
+   "disclosure": "The TopBuild board met on March 5, 2026 to assess the action, if any, to take in light of the March 3 Proposal. In addition to senior management, representatives of Goldman Sachs, RBCCM and Jones Day participated in the meeting."
+  },
+  {
+   "id": 29,
+   "date": "2026-03-06",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Jones Day and Paul, Weiss held a call to discuss the draft merger agreement and key legal terms.",
+   "disclosure": "Representatives of Jones Day and Paul, Weiss held a call on March 6, 2026 to discuss the terms of the February 11 Draft Merger Agreement and the Key Legal Terms."
+  },
+  {
+   "id": 30,
+   "date": "2026-03-06",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Jones Day sent a revised draft merger agreement to Paul, Weiss rejecting a proposed 5.0% reciprocal termination fee and adding a reverse termination fee payable by QXO for regulatory failure.",
+   "disclosure": "Later on March 6, 2026, Jones Day sent a revised draft of the merger agreement to Paul, Weiss. Among other things, the revised draft proposed (i) a rejection of the reciprocal termination fee of 5.0% proposed in Paul, Weiss’s initial draft; (ii) the addition of a reverse termination fee payable by QXO in the event of a failure to obtain required regulatory approvals;"
+  },
+  {
+   "id": 31,
+   "date": "2026-03-10",
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "At the TopBuild board's instruction, Goldman Sachs and RBCCM shared TopBuild's financial forecast with QXO and Morgan Stanley.",
+   "disclosure": "On March 10, 2026, at the instruction of the TopBuild board, representatives of Goldman Sachs and RBCCM shared TopBuild’s forecast with QXO and Morgan Stanley."
+  },
+  {
+   "id": 32,
+   "date": "2026-03-11",
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "The TopBuild board met to review the status of discussions on QXO's revised proposal with management and its financial and legal advisors.",
+   "disclosure": "The TopBuild board met on March 11, 2026 to review the status of the discussions since the TopBuild board’s March 5, 2026 meeting regarding the specific terms of QXO’s revised proposal. In addition to senior management, representatives of Goldman Sachs, RBCCM and Jones Day participated in the meeting."
+  },
+  {
+   "id": 33,
+   "date": "2026-03-12",
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "The QXO board met via videoconference to review the status of discussions with TopBuild, with senior management, Morgan Stanley and Paul, Weiss present.",
+   "disclosure": "The QXO board met via videoconference on March 12, 2026 to review the status of discussions with TopBuild regarding the potential transaction. In addition to QXO’s senior management, representatives of Morgan Stanley and Paul, Weiss participated in the meeting."
+  },
+  {
+   "id": 34,
+   "date": "2026-03-12",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Jones Day and Paul, Weiss representatives held a call to negotiate non-financial terms of the draft merger agreement.",
+   "disclosure": "Representatives of Jones Day and Paul, Weiss held a call on March 12, 2026 to negotiate non-financial terms in the draft merger agreement."
+  },
+  {
+   "id": 35,
+   "date": "2026-03-13",
+   "category": "document",
+   "title": "Merger agreement mark-up exchanged",
+   "description": "Jones Day delivered a revised markup of the draft merger agreement to Paul, Weiss.",
+   "disclosure": "Jones Day delivered a markup of the draft merger agreement to Paul, Weiss on March 13, 2026."
+  },
+  {
+   "id": 36,
+   "date": "2026-03-13",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Jones Day and Paul, Weiss continued negotiating open merger agreement terms, disclosure schedules, the voting agreement, and QXO's financing commitment letter over the following week.",
+   "disclosure": "Over the course of the week following delivery of the revised draft on March 13, 2026, representatives of Jones Day and Paul, Weiss had various discussions and exchanged further drafts of the merger agreement to address open terms as well as the disclosure schedules, the voting agreement to be entered into by a certain shareholder affiliated with Mr. Jacobs and QXO’s financing commitment letter for the transaction."
+  },
+  {
+   "id": 37,
+   "date": "2026-03-18",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Buck and Mr. Essaid spoke by telephone, with Essaid confirming QXO's willingness to proceed on the terms of the March 3 Proposal.",
+   "disclosure": "Messrs. Buck and Essaid spoke by telephone on or about March 18, 2026. During the call, Mr. Essaid confirmed TopBuild’s understanding of the March 3 Proposal and QXO’s willingness to proceed on the terms of the March 3 Proposal."
+  },
+  {
+   "id": 38,
+   "date": "2026-03-19",
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "The TopBuild board met with senior management, Goldman Sachs, RBCCM and Jones Day to review the status of negotiations on the March 3 Proposal.",
+   "disclosure": "The TopBuild board met via videoconference on March 19, 2026 to review the results of ongoing negotiations of terms of the March 3 Proposal. In addition to senior management, representatives of Goldman Sachs, RBCCM and Jones Day participated in the meeting."
+  },
+  {
+   "id": 39,
+   "date": "2026-03-19",
+   "category": "other",
+   "title": "TopBuild and QXO meet",
+   "description": "The TopBuild board directed management and advisors to continue engaging with QXO and its advisors.",
+   "disclosure": "The TopBuild board directed TopBuild’s management and advisors to continue to engage with QXO and its advisors, including through meetings between the operating managements of the companies"
+  },
+  {
+   "id": 40,
+   "date": "2026-03-21",
+   "category": "other",
+   "title": "TopBuild and QXO meet",
+   "description": "TopBuild and QXO legal counsel held calls regarding legal matters while advisors exchanged documents through virtual data rooms.",
+   "disclosure": "Over the course of the following week, representatives of TopBuild and QXO and their respective advisors exchanged documents and other materials through their respective virtual data rooms. During this period, TopBuild, QXO and their respective legal counsel participated in calls regarding legal matters"
+  },
+  {
+   "id": 41,
+   "date": "2026-03-21",
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "Goldman Sachs, RBCCM and Morgan Stanley held calls regarding QXO management's financial projections on behalf of TopBuild and QXO.",
+   "disclosure": "In addition, on behalf and at the direction of TopBuild and QXO, representatives of Goldman Sachs, RBCCM and Morgan Stanley held a series of calls regarding QXO management’s financial projections."
+  },
+  {
+   "id": 42,
+   "date": "2026-03-26",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Jacobs met with Mr. Buck and Mr. Covington to discuss his rationale for acquiring TopBuild and his vision for the combined company.",
+   "disclosure": "Mr. Jacobs met with Messrs. Buck and Covington on March 26, 2026. Mr. Jacobs and Mr. Buck attended the meeting in person, while Mr. Covington joined via videoconference. During the call, Mr. Jacobs discussed, among other things, his rationale for pursuing a potential acquisition of TopBuild, QXO’s strategic objectives in the building products distribution industry and his vision for the combined company."
+  },
+  {
+   "id": 43,
+   "date": "2026-03-26",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "QXO executives Jacobs, Fassler and Berisha met in person with TopBuild executives including Buck and Kuhns to discuss the proposed transaction.",
+   "disclosure": "Also on March 26, 2026 and continuing on March 27, 2026, Mr. Jacobs, Mr. Fassler and Ms. Josephine Berisha, QXO’s Chief Human Resources Officer, held a series of in-person meetings with certain members of TopBuild’s executive and operating management, including Messrs. Buck and Kuhns."
+  },
+  {
+   "id": 44,
+   "date": "2026-03-26",
+   "category": "document",
+   "title": "Goldman Sachs delivers relationship disclosure letter",
+   "description": "Goldman Sachs delivered a customary material relationships disclosure letter to the TopBuild board.",
+   "disclosure": "On March 26, 2026, representatives of Goldman Sachs provided a customary material relationships disclosure letter to the TopBuild board."
+  },
+  {
+   "id": 45,
+   "date": "2026-03-27",
+   "category": "other",
+   "title": "Process paused",
+   "description": "QXO's Jacobs and Essaid told TopBuild's Buck that QXO would pause the transaction discussions due to stock price and market volatility.",
+   "disclosure": "Subsequent to the completion of the in-person management meetings, on March 27, 2026, Messrs. Jacobs and Essaid called Mr. Buck to inform him that QXO had determined not to proceed with a transaction at that time given volatility in the trading prices for QXO shares and the capital markets and that discussions would need to be paused (the “March 27 QXO Communication”)."
+  },
+  {
+   "id": 46,
+   "date": "2026-03-27",
+   "category": "document",
+   "title": "RBCCM delivers relationship disclosure letter",
+   "description": "RBCCM delivered a customary material relationships disclosure to the TopBuild board.",
+   "disclosure": "On March 27, 2026, representatives of RBCCM provided a customary material relationships disclosure to the TopBuild board."
+  },
+  {
+   "id": 47,
+   "date": "2026-03-28",
+   "category": "other",
+   "title": "Jones Day engaged as legal counsel",
+   "description": "The TopBuild board, working with its counsel Jones Day, instructed management to inform QXO that TopBuild was terminating the discussions.",
+   "disclosure": "The TopBuild board convened a conference call on March 28, 2026 with Mr. Buck to review the status of discussions with QXO. Mr. Buck described the meetings between the two companies’ respective management teams and the status of the definitive transaction documentation. He then discussed the March 27 QXO Communication. Following discussion, the TopBuild board instructed management, working with Jones Day, to inform QXO that TopBuild was terminating further discussions of a potential strategic transaction with QXO, which message was relayed later that day by a representative of Jones Day."
+  },
+  {
+   "id": 48,
+   "date": "2026-03-28",
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "The TopBuild board held a conference call with Buck to review the status of discussions with QXO.",
+   "disclosure": "The TopBuild board convened a conference call on March 28, 2026 with Mr. Buck to review the status of discussions with QXO."
+  },
+  {
+   "id": 49,
+   "date": "2026-03-29",
+   "category": "other",
+   "title": "Bidder outreach to TopBuild",
+   "description": "After Buck confirmed the formal termination of discussions, QXO's Jacobs expressed interest in speaking with TopBuild's Covington.",
+   "disclosure": "On March 29, 2026, Messrs. Buck and Jacobs spoke by telephone. Mr. Buck confirmed formal termination of the discussions. Mr. Jacobs indicated interest in having a conversation with Mr. Covington."
+  },
+  {
+   "id": 50,
+   "date": "2026-03-31",
+   "category": "other",
+   "title": "Bidder outreach to TopBuild",
+   "description": "Over several weeks, QXO's Jacobs and TopBuild director Covington discussed the terminated discussions and the possibility of a future transaction.",
+   "disclosure": "Between March 31, 2026 and April 17, 2026, Messrs. Jacobs and Covington discussed on several occasions regarding the termination of discussions and the possibility of a transaction."
+  },
+  {
+   "id": 51,
+   "date": "2026-04-17",
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "The QXO board held a special meeting to consider the proposed transaction and offer to be made to TopBuild, receiving presentations from management and Morgan Stanley.",
+   "disclosure": "During the afternoon of April 17, 2026, following a meeting between Messrs. Jacobs and Covington, the QXO board held a special meeting via videoconference to consider the proposed transaction and offer to be submitted to TopBuild."
+  },
+  {
+   "id": 52,
+   "date": "2026-04-17",
+   "category": "bid",
+   "title": "QXO contacts TopBuild",
+   "description": "QXO submitted a final written proposal, the April 17 Proposal, to acquire TopBuild for $505 per share consisting of cash and QXO stock.",
+   "disclosure": "Further on April 17, 2026, QXO submitted a final written proposal (the “April 17 Proposal”) to acquire TopBuild for $505 per share, composed of $227.25 in cash per share and 11.110 shares of QXO common stock, which implied a value of $277.75 per share in QXO common stock based on the closing price of QXO’s common stock on April 17, 2026.",
+   "bidder": "QXO, Inc.",
+   "price": 505
+  },
+  {
+   "id": 53,
+   "date": "2026-04-18",
+   "category": "document",
+   "title": "Morgan Stanley delivers fairness opinion",
+   "description": "Morgan Stanley delivered its written fairness opinion to the QXO board dated April 18, 2026.",
+   "disclosure": "Morgan Stanley subsequently delivered to the QXO board its written opinion, dated April 18, 2026, to the effect that, as of that date, and based upon"
+  },
+  {
+   "id": 54,
+   "date": "2026-04-18",
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "The TopBuild board met to consider QXO's April 17 Proposal, ultimately unanimously approving and adopting the merger agreement and recommending stockholder approval.",
+   "disclosure": "The TopBuild board met via videoconference on the evening of April 18, 2026 following discussions with each board member regarding QXO’s April 17 Proposal."
+  },
+  {
+   "id": 55,
+   "date": "2026-04-18",
+   "category": "document",
+   "title": "Goldman Sachs delivers fairness opinion",
+   "description": "Goldman Sachs and RBCCM each delivered oral and written fairness opinions to the TopBuild board dated April 18, 2026, opining the per share merger consideration was fair to TopBuild stockholders.",
+   "disclosure": "At the request of the TopBuild board, each of Goldman Sachs and RBCCM then separately rendered to the TopBuild board an oral opinion, confirmed by delivery of a written opinion dated April 18, 2026, to the effect that, as of such date and based upon and subject to the various assumptions made, procedures followed, matters considered and qualifications and limitations on the review undertaken in preparing such opinions, the per share merger consideration to be paid to holders of TopBuild shares (other than in the case of Goldman Sachs’ opinion, QXO and its affiliates and, in the case of RBCCM’s opinion, QXO, Titanium Merger Sub, Forward Merger Sub and their respective affiliates) pursuant to the merger agreement was fair, from a financial point of view, to such holders."
+  },
+  {
+   "id": 56,
+   "date": "2026-04-18",
+   "category": "document",
+   "title": "Definitive merger agreement executed",
+   "description": "TopBuild and QXO executed the merger agreement and voting agreement following the TopBuild board meeting.",
+   "disclosure": "Following the TopBuild board meeting, the parties executed the merger agreement and voting agreement on April 18, 2026."
+  },
+  {
+   "id": 57,
+   "date": "2026-04-19",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "TopBuild and QXO issued a joint press release announcing the proposed mergers.",
+   "disclosure": "On April 19, 2026, TopBuild and QXO issued a joint press release announcing the proposed mergers."
+  },
+  {
+   "id": 58,
+   "date": null,
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "After Goldman Sachs and RBCCM reviewed the financial terms of the January 23 Proposal, the TopBuild board deemed the price inadequate and instructed management to seek a higher cash proportion.",
+   "disclosure": "Goldman Sachs and RBCCM representatives then reviewed financial terms of the January 23 Proposal and preliminary financial information relating to TopBuild, QXO and the January 23 Proposal. The TopBuild board instructed management to communicate to QXO that the TopBuild board viewed the price contained in the January 23 Proposal as inadequate and that for discussions to proceed, the TopBuild board’s suggestion was to increase the proportion of cash consideration."
+  },
+  {
+   "id": 59,
+   "date": null,
+   "category": "board",
+   "title": "TopBuild board meets",
+   "description": "The TopBuild board directed management and advisors to engage further with QXO in order to better understand terms and potentially improve the proposal.",
+   "disclosure": "Accordingly, the TopBuild board directed senior management and the advisors to seek to engage with QXO for this purpose."
+  },
+  {
+   "id": 60,
+   "date": null,
+   "category": "other",
+   "title": "TopBuild and QXO meet",
+   "description": "The draft merger agreement's key legal terms included reciprocal force-the-vote provisions and a reciprocal termination fee equal to 5.0% of each party's implied equity value.",
+   "disclosure": "(ii) reciprocal “force the vote” provisions requiring that, in the case of TopBuild, TopBuild submit the adoption of the merger agreement or, in the case of QXO, QXO submit the QXO share issuance proposal, to its stockholders notwithstanding any change in recommendation by the TopBuild board or the QXO board, as applicable; and (iii) a reciprocal termination fee equal to 5.0% of each party’s implied equity value in the transaction."
+  },
+  {
+   "id": 61,
+   "date": null,
+   "category": "other",
+   "title": "TopBuild and QXO meet",
+   "description": "The draft merger agreement also provided for rollover of TopBuild equity awards into QXO awards and regulatory best-efforts obligations with no reverse termination fee for QXO.",
+   "disclosure": "The February 11 Draft Merger Agreement also included, among other things: (i) the rollover of TopBuild equity awards into corresponding equity awards of QXO and (ii) a requirement that each party use reasonable best efforts to obtain required regulatory approvals, with no reverse termination fee payable by QXO in the event of a failure to obtain such approvals."
+  },
+  {
+   "id": 62,
+   "date": null,
+   "category": "bid",
+   "title": "QXO offer: $505/share",
+   "description": "QXO submitted a revised written non-binding proposal to acquire TopBuild for $505 per share, made up of $227.25 cash and 10.703 QXO shares per TopBuild share based on QXO's ten-day VWAP.",
+   "disclosure": "Later that day, QXO submitted a revised non-binding, written proposal (the “February 27 Proposal”) to acquire TopBuild for $505 per share, composed of $227.25 in cash per share and 10.703 QXO shares for each TopBuild share, based on QXO’s volume-weighted average price (“VWAP”) of $25.95 for the ten trading days ended February 26, 2026.",
+   "bidder": "QXO, Inc.",
+   "price": 505
+  },
+  {
+   "id": 63,
+   "date": null,
+   "category": "document",
+   "title": "Goldman Sachs delivers relationship disclosure letter",
+   "description": "Goldman Sachs and RBCCM each delivered customary material relationships disclosure letters to the TopBuild board.",
+   "disclosure": "Goldman Sachs and RBCCM had also delivered customary material relationships disclosures to the TopBuild board prior to this meeting."
+  }
+ ],
+ "parties": [
+  {
+   "name": "TopBuild Corp.",
+   "role": "Target",
+   "financialAdvisor": {
+    "firm": "Goldman Sachs & Co. LLC / RBCCM",
+    "people": []
+   },
+   "legalCounsel": {
+    "firm": "Jones Day",
+    "people": []
+   },
+   "individuals": [
+    {
+     "name": "Robert Buck",
+     "title": "Chief Executive Officer"
+    },
+    {
+     "name": "Robert Kuhns",
+     "title": "Vice President and CFO"
+    },
+    {
+     "name": "Mr. Covington",
+     "title": null
+    }
+   ]
+  },
+  {
+   "name": "QXO, Inc.",
+   "role": "Acquirer (Selected)",
+   "financialAdvisor": {
+    "firm": "Morgan Stanley",
+    "people": []
+   },
+   "legalCounsel": {
+    "firm": "Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+    "people": []
+   },
+   "financing": []
+  }
+ ],
+ "conflicts": [],
+ "documents": [
+  {
+   "id": 1,
+   "date": "2026-02-06",
+   "name": "Initial Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Jones Day (TopBuild)",
+   "to": null,
+   "openTerms": [],
+   "eventId": 17
+  },
+  {
+   "id": 2,
+   "date": "2026-02-09",
+   "name": "Confidentiality Agreement",
+   "type": "NDA",
+   "from": "TopBuild",
+   "to": "QXO",
+   "openTerms": [],
+   "eventId": 18
+  },
+  {
+   "id": 3,
+   "date": "2026-02-11",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss",
+   "to": "TopBuild",
+   "openTerms": [
+    "Equity award rollover",
+    "Reasonable best efforts standard",
+    "No reverse termination fee for QXO"
+   ],
+   "eventId": 20
+  },
+  {
+   "id": 4,
+   "date": "2026-02-11",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss",
+   "to": "TopBuild",
+   "openTerms": [
+    "Equity award rollover",
+    "Reasonable best efforts standard",
+    "No reverse termination fee for QXO"
+   ],
+   "eventId": 21
+  },
+  {
+   "id": 5,
+   "date": "2026-03-06",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Jones Day (TopBuild)",
+   "to": "QXO",
+   "openTerms": [
+    "Rejected 5.0% termination fee",
+    "Reverse termination fee for QXO"
+   ],
+   "eventId": 30
+  },
+  {
+   "id": 6,
+   "date": "2026-03-13",
+   "name": "Merger Agreement Mark-up",
+   "type": "Mark-up",
+   "from": "Jones Day (TopBuild)",
+   "to": null,
+   "openTerms": [],
+   "eventId": 35
+  },
+  {
+   "id": 7,
+   "date": "2026-03-13",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Jones Day (TopBuild)",
+   "to": null,
+   "openTerms": [
+    "Amount of reciprocal termination fee",
+    "Reverse termination fee for QXO",
+    "Regulatory efforts required"
+   ],
+   "eventId": 36
+  },
+  {
+   "id": 8,
+   "date": "2026-03-26",
+   "name": "Relationship Disclosure Letter (Goldman Sachs)",
+   "type": "Disclosure Letter",
+   "from": "Goldman Sachs",
+   "to": "TopBuild",
+   "openTerms": [],
+   "eventId": 44
+  },
+  {
+   "id": 9,
+   "date": "2026-03-27",
+   "name": "Relationship Disclosure Letter (RBCCM)",
+   "type": "Disclosure Letter",
+   "from": "RBCCM",
+   "to": "TopBuild",
+   "openTerms": [],
+   "eventId": 46
+  },
+  {
+   "id": 10,
+   "date": "2026-04-18",
+   "name": "Definitive Merger Agreement",
+   "type": "Definitive Agreement",
+   "from": "All parties",
+   "to": "Executed",
+   "openTerms": [],
+   "eventId": 56
+  },
+  {
+   "id": 11,
+   "date": null,
+   "name": "Relationship Disclosure Letter (Goldman Sachs)",
+   "type": "Disclosure Letter",
+   "from": "Goldman Sachs",
+   "to": "TopBuild",
+   "openTerms": [],
+   "eventId": 63
+  }
+ ],
+ "funnel": [
+  {
+   "stage": "Parties in the process",
+   "count": 1
+  },
+  {
+   "stage": "Confidentiality agreements signed",
+   "count": 1
+  },
+  {
+   "stage": "Indications of interest received",
+   "count": 1
+  },
+  {
+   "stage": "Final offers submitted",
+   "count": 1
+  },
+  {
+   "stage": "Selected bidder",
+   "count": 1
+  }
+ ],
+ "termsEvolution": {
+  "dates": [
+   "2026-02-06",
+   "2026-02-11",
+   "2026-03-06",
+   "2026-03-13",
+   "2026-04-18"
+  ],
+  "drafts": [
+   "Initial draft",
+   "Revised draft",
+   "Revised draft",
+   "Mark-up",
+   "Definitive agreement"
+  ],
+  "terms": [
+   {
+    "term": "Termination fee",
+    "values": [
+     "—",
+     "—",
+     "5%",
+     "5%",
+     "5%"
+    ]
+   },
+   {
+    "term": "Reverse termination fee",
+    "values": [
+     "—",
+     "—",
+     "—",
+     "—",
+     "5%"
+    ]
+   },
+   {
+    "term": "Consideration",
+    "values": [
+     "$505/share",
+     "$505/share",
+     "$505/share",
+     "$505/share",
+     "$227.25/share cash + 11.11x stock"
+    ]
+   }
+  ]
+ },
+ "_provenance": {
+  "perSharePrice": {
+   "source": "last priced bid event (per-share value; consideration includes stock)"
+  },
+  "enterpriseValue": {
+   "nullReason": "PM deals.value_usd is null (WP6 deal-value source); enrichment may fill from a stated figure"
+  },
+  "unaffectedPrice": {
+   "nullReason": "not stated in the Background section"
+  },
+  "premium": {
+   "nullReason": "not stated in the Background section"
+  },
+  "matchingPeriodDays": {
+   "nullReason": "not stated in the Background section"
+  },
+  "documents[3].openTerms": {
+   "filing_version_id": "40dbde7e-9616-406e-bf45-5bc6725e8082",
+   "char_start": 292435,
+   "char_end": 292668
+  },
+  "documents[4].openTerms": {
+   "filing_version_id": "40dbde7e-9616-406e-bf45-5bc6725e8082",
+   "char_start": 292435,
+   "char_end": 292668
+  },
+  "documents[5].openTerms": {
+   "filing_version_id": "40dbde7e-9616-406e-bf45-5bc6725e8082",
+   "char_start": 296190,
+   "char_end": 296412
+  },
+  "documents[7].openTerms": {
+   "filing_version_id": "40dbde7e-9616-406e-bf45-5bc6725e8082",
+   "char_start": 301810,
+   "char_end": 302056
+  }
+ }
+}

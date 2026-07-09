@@ -1,0 +1,1774 @@
+{
+ "deal_id": "885edae5-49e8-464a-9f33-edd229119d7c",
+ "pmDealUrl": "https://precedent-machine.vercel.app/deals/885edae5-49e8-464a-9f33-edd229119d7c",
+ "storylinesDealUrl": "https://deal-storylines.vercel.app/deals/885edae5-49e8-464a-9f33-edd229119d7c",
+ "target": "Metsera, Inc.",
+ "targetTicker": null,
+ "acquirer": "Pfizer Inc.",
+ "acquirerTicker": "NYSE: PFE",
+ "competingBidder": "Novo Nordisk",
+ "announcementDate": "2025-09-21",
+ "sector": "Biopharma",
+ "signingDate": "2025-09-21",
+ "firstContactDate": "2025-01-24",
+ "perSharePrice": 65.6,
+ "enterpriseValue": "7B",
+ "unaffectedPrice": null,
+ "premium": null,
+ "status": "Signed — Announced",
+ "bidders": [
+  "Pfizer Inc.",
+  "Novo Nordisk",
+  "Party 2"
+ ],
+ "cvrs": {
+  "present": true,
+  "maxValuePerShare": 20.65,
+  "impliedValueInclCvr": null,
+  "triggerDescription": "achievement of CVR milestones, subject to certain exceptions and fallaway provisions"
+ },
+ "metrics": {
+  "daysFirstContactToSigning": 240,
+  "totalBidRounds": 9,
+  "bidders": 3,
+  "initialHighBid": 21.13,
+  "finalPrice": 65.6,
+  "priceIncrease": 44.47,
+  "priceIncreasePct": 210.5,
+  "premium": null,
+  "unaffectedPrice": null,
+  "terminationFeePct": null,
+  "terminationFeeValue": 242,
+  "matchingPeriodDays": 4,
+  "enterpriseValue": "7B"
+ },
+ "bidHistory": [
+  {
+   "bidder": "Novo Nordisk",
+   "round": "First-round IOI",
+   "date": "2025-01-23",
+   "price": 21.13
+  },
+  {
+   "bidder": "Pfizer Inc.",
+   "round": "First-round IOI",
+   "date": "2025-06-02",
+   "price": 30
+  },
+  {
+   "bidder": "Party 2",
+   "round": "First-round IOI",
+   "date": "2025-08-11",
+   "price": 45
+  },
+  {
+   "bidder": "Pfizer Inc.",
+   "round": "Exclusivity raise",
+   "date": "2025-08-11",
+   "price": 34
+  },
+  {
+   "bidder": "Novo Nordisk",
+   "round": "Exclusivity raise",
+   "date": "2025-08-15",
+   "price": 39.51
+  },
+  {
+   "bidder": "Novo Nordisk",
+   "round": "Exclusivity raise",
+   "date": "2025-08-17",
+   "price": 86.68
+  },
+  {
+   "bidder": "Pfizer Inc.",
+   "round": "Exclusivity raise",
+   "date": "2025-09-10",
+   "price": 45
+  },
+  {
+   "bidder": "Pfizer Inc.",
+   "round": "Exclusivity raise",
+   "date": "2025-09-14",
+   "price": 47.5
+  },
+  {
+   "bidder": "Pfizer Inc.",
+   "round": "Exclusivity raise",
+   "date": "2025-09-14",
+   "price": 45
+  },
+  {
+   "bidder": "Novo Nordisk",
+   "round": "Exclusivity raise",
+   "date": "2025-09-20",
+   "price": 87
+  },
+  {
+   "bidder": "Novo Nordisk",
+   "round": "Exclusivity raise",
+   "date": "2025-09-20",
+   "price": 50
+  },
+  {
+   "bidder": "Novo Nordisk",
+   "round": "Exclusivity raise",
+   "date": "2025-09-20",
+   "price": 13
+  },
+  {
+   "bidder": "Pfizer Inc.",
+   "round": "Exclusivity raise",
+   "date": "2025-09-21",
+   "price": 47.5
+  },
+  {
+   "bidder": "Novo Nordisk",
+   "round": "Exclusivity raise",
+   "date": "2025-10-25",
+   "price": 56.5
+  },
+  {
+   "bidder": "Pfizer Inc.",
+   "round": "Exclusivity raise",
+   "date": "2025-11-03",
+   "price": 60
+  },
+  {
+   "bidder": "Novo Nordisk",
+   "round": "Exclusivity raise",
+   "date": "2025-11-04",
+   "price": 62.2
+  },
+  {
+   "bidder": "Pfizer Inc.",
+   "round": "Exclusivity raise",
+   "date": "2025-11-04",
+   "price": 60
+  },
+  {
+   "bidder": "Pfizer Inc.",
+   "round": "Exclusivity raise",
+   "date": "2025-11-05",
+   "price": 62.2
+  },
+  {
+   "bidder": "Novo Nordisk",
+   "round": "Exclusivity raise",
+   "date": "2025-11-06",
+   "price": 65.6
+  },
+  {
+   "bidder": "Pfizer Inc.",
+   "round": "Exclusivity raise",
+   "date": "2025-11-07",
+   "price": 65.6
+  }
+ ],
+ "events": [
+  {
+   "id": 1,
+   "date": "2024-04-22",
+   "category": "document",
+   "title": "Confidentiality agreement signed with Pfizer",
+   "description": "Metsera and Pfizer entered into a confidentiality agreement on April 22, 2024, giving Pfizer access to due diligence materials.",
+   "disclosure": "In connection with these discussions, Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024, and following the execution of each, the counterparties were provided access to certain due diligence materials."
+  },
+  {
+   "id": 2,
+   "date": "2025-01-23",
+   "category": "bid",
+   "title": "Novo offer: $21.13/share",
+   "description": "Party 1 submitted a non-binding proposal to acquire Metsera for $2.0 billion, or $21.13 per share, in cash.",
+   "disclosure": "On January 23, 2025, Party 1 sent to Metsera a non-binding proposal (the “January 23 Party 1 Proposal”) to acquire Metsera for $2.0 billion in cash, representing a price of $21.13 per share of Metsera common stock.",
+   "bidder": "Novo Nordisk",
+   "price": 21.13
+  },
+  {
+   "id": 3,
+   "date": "2025-01-23",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met on January 23, 2025 to review the Party 1 proposal in light of the pending IPO and regulatory risks of a Party 1 deal.",
+   "disclosure": "Later on January 23, 2025, the Board held a meeting at which members of Metsera management were present. At the meeting, the Board reviewed the January 23 Party 1 Proposal, in the context of, among other things: (i) Metsera’s impending initial public offering, which was scheduled for early February 2025 and was expected to value Metsera at approximately $1.8 billion, and (ii) the potential regulatory concerns associated with a transaction with Party 1, including, among other things, the time that it may take to obtain regulatory clearance and the possibility that regulatory clearance may not be obtained."
+  },
+  {
+   "id": 4,
+   "date": "2025-01-24",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Party 1 informed Metsera it did not intend to submit a revised proposal, effectively pausing discussions.",
+   "disclosure": "On January 24, 2025, representatives of Party 1 advised representatives of Metsera that it did not intend to submit a revised proposal at that time."
+  },
+  {
+   "id": 5,
+   "date": "2025-01-24",
+   "category": "other",
+   "title": "Metsera contacts Pfizer",
+   "description": "Metsera granted Pfizer access to its virtual data room on January 24, 2025.",
+   "disclosure": "Also on January 24, 2025, Pfizer was granted access to Metsera’s virtual data room."
+  },
+  {
+   "id": 6,
+   "date": "2025-04-24",
+   "category": "other",
+   "title": "Metsera and Party meet",
+   "description": "Metsera management presented information on the company's product candidates to representatives of potential acquirer Party 3.",
+   "disclosure": "On April 24, 2025, members of Metsera management provided a management presentation regarding Metsera’s product candidates to representatives from Party 3."
+  },
+  {
+   "id": 7,
+   "date": "2025-05-16",
+   "category": "other",
+   "title": "Metsera contacts Party",
+   "description": "Metsera granted Party 3 access to its virtual data room and the parties continued diligence conversations through mid-August 2025.",
+   "disclosure": "On May 16, 2025, Party 3 was granted access to Metsera’s virtual data room and the parties engaged in conversations through August 17, 2025."
+  },
+  {
+   "id": 8,
+   "date": "2025-06-01",
+   "category": "other",
+   "title": "Metsera contacts Novo",
+   "description": "Over the summer of 2025, Metsera held discussions and began further due diligence with potential acquirers Party 1, Party 2 and Party 5 regarding a possible strategic transaction.",
+   "disclosure": "In the summer of 2025, representatives of Metsera had various discussions with Party 1, Party 2 and Party 5 regarding a potential strategic transaction with Metsera and, alongside such discussions, began further due diligence of Metsera."
+  },
+  {
+   "id": 9,
+   "date": "2025-06-02",
+   "category": "bid",
+   "title": "Pfizer offer: $30/share",
+   "description": "Pfizer submitted a non-binding proposal to acquire Metsera for $30.00 per share in cash.",
+   "disclosure": "On June 2, 2025, Pfizer sent to Metsera a non-binding proposal (the “June 2 Pfizer Proposal”) to acquire Metsera for $30.00 per share of Metsera common stock in cash.",
+   "bidder": "Pfizer Inc.",
+   "price": 30
+  },
+  {
+   "id": 10,
+   "date": "2025-06-03",
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "Metsera conducted extensive due diligence meetings and teleconferences with Pfizer through June 3, 2025.",
+   "disclosure": "Following that time and through June 3, 2025, Metsera responded to numerous due diligence requests from, and conducted numerous due diligence meetings and teleconferences with, representatives of Pfizer."
+  },
+  {
+   "id": 11,
+   "date": "2025-06-03",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera board met to review Pfizer's June 2 proposal and decided it was insufficient, resolving to continue engaging with Pfizer and exploring other strategic options.",
+   "disclosure": "On June 3, 2025, the Board held a meeting at which members of Metsera management were present. At the meeting, the Board reviewed the June 2 Pfizer Proposal. Following discussion, the Board determined to (i) communicate to Pfizer that the June 2 Pfizer Proposal was insufficient, (ii) continue to engage with Pfizer with a view to improving Pfizer’s proposal and (iii) continue to assess opportunities for strategic transactions."
+  },
+  {
+   "id": 12,
+   "date": "2025-08-04",
+   "category": "bid",
+   "title": "Party offer: terms indicated",
+   "description": "During the week of August 4, 2025, Party 2 informed Metsera that it intended to submit a proposal to acquire the company.",
+   "disclosure": "During the week of August 4, 2025, in a series of conversations, representatives of Party 2 indicated to representatives of Metsera that Party 2 intended to make a proposal to acquire Metsera.",
+   "bidder": "Party 2"
+  },
+  {
+   "id": 13,
+   "date": "2025-08-11",
+   "category": "bid",
+   "title": "Pfizer offer: terms indicated",
+   "description": "Pfizer and Party 2 each submitted non-binding acquisition proposals to Metsera on the same day.",
+   "disclosure": "On August 11, 2025, both Pfizer and Party 2 sent non-binding proposals to acquire Metsera on the following terms:",
+   "bidder": "Pfizer Inc."
+  },
+  {
+   "id": 14,
+   "date": "2025-08-11",
+   "category": "bid",
+   "title": "Pfizer offer: $34/share",
+   "description": "Pfizer proposed to acquire Metsera for up to $39.00 per share, comprising $34.00 in cash plus a CVR worth up to $5.00.",
+   "disclosure": "Pfizer proposed (the “August 11 Pfizer Proposal”) to acquire Metsera for up to $39.00 per share of Metsera common stock, consisting of (i) $34.00 in cash plus (ii) one non-tradeable contingent value right (“CVR”) representing the right to receive up to $5.00 in cash upon the achievement of certain milestones by specified deadlines.",
+   "bidder": "Pfizer Inc.",
+   "price": 34
+  },
+  {
+   "id": 15,
+   "date": "2025-08-11",
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "Pfizer representatives told Metsera that Pfizer had limited room to increase the value of its offer.",
+   "disclosure": "In conversations between representatives of Metsera and Pfizer in connection with the submission of the August 11 Pfizer Proposal, the representatives of Pfizer expressed that Pfizer would be significantly constrained in the amount of any additional value that could be offered for Metsera."
+  },
+  {
+   "id": 16,
+   "date": "2025-08-11",
+   "category": "bid",
+   "title": "Party offer: $45/share",
+   "description": "Party 2 proposed to acquire Metsera for up to $90.00 per share, comprising $45.00 in stock/cash plus a CVR worth up to $45.00.",
+   "disclosure": "Party 2 proposed (the “August 11 Party 2 Proposal,” and together with the August 11 Pfizer Proposal, the “August 11 Proposals”) to acquire Metsera for up to $90.00 per share of Metsera common stock, consisting of (i) $45.00 in an unspecified mix of Party 2 stock and cash, plus (ii) one non-tradeable CVR representing the right to receive up to $45.00 in an unspecified mix of Party 2 stock and cash payable upon the achievement of certain clinical development milestones with no specific deadlines.",
+   "bidder": "Party 2",
+   "price": 45
+  },
+  {
+   "id": 17,
+   "date": "2025-08-11",
+   "category": "exclusivity",
+   "title": "Party requests exclusivity",
+   "description": "Party 2 included a draft exclusivity agreement in its proposal requesting exclusivity through September 15, 2025.",
+   "disclosure": "The August 11 Party 2 Proposal also (a) included a draft exclusivity agreement that provided for exclusivity through 9:00 a.m. Eastern Time on September 15, 2025, and (b) specified various legal and other terms, including that Metsera would remain a free-standing business unit within Party 2 post-closing."
+  },
+  {
+   "id": 18,
+   "date": "2025-08-11",
+   "category": "other",
+   "title": "Metsera and Party meet",
+   "description": "Party 2 told Metsera its proposal was meant to pre-empt other bids, would not meaningfully improve, and required a quick transaction.",
+   "disclosure": "In conversations between representatives of Metsera and Party 2 in connection with the submission of the August 11 Party 2 Proposal, the representatives of Party 2 expressed that its proposal was intended to “pre-empt” any other potential proposals, Party 2 did not expect to meaningfully improve the terms of its proposal and was only willing to engage with Metsera if Metsera was willing to execute a transaction within a short timeframe."
+  },
+  {
+   "id": 19,
+   "date": "2025-08-12",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met on August 12, 2025 with management and Paul, Weiss to discuss the August 11 proposals.",
+   "disclosure": "On August 12, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), legal counsel to the Company, were present."
+  },
+  {
+   "id": 20,
+   "date": "2025-08-12",
+   "category": "other",
+   "title": "Paul, Weiss engaged as legal counsel",
+   "description": "Paul, Weiss is identified as legal counsel to Metsera in connection with the deal process.",
+   "disclosure": "On August 12, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), legal counsel to the Company, were present."
+  },
+  {
+   "id": 21,
+   "date": "2025-08-13",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management, Paul, Weiss and Goldman Sachs to review projections and discuss the competing Pfizer and Party 2 proposals.",
+   "disclosure": "On August 13, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss and Goldman Sachs were present."
+  },
+  {
+   "id": 22,
+   "date": "2025-08-13",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Metsera management and Goldman Sachs presented a draft of management's financial projections (the Forecasts), prepared at the Board's request, for the Board's review.",
+   "disclosure": "On August 13, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss and Goldman Sachs were present. At the meeting, members of Metsera management and the Board and representatives of Goldman Sachs reviewed a draft version of Metsera management’s projections for Metsera (the “Forecasts”), including the assumptions underlying the same, which were prepared at the Board’s request"
+  },
+  {
+   "id": 23,
+   "date": "2025-08-14",
+   "category": "other",
+   "title": "Metsera and Party meet",
+   "description": "Metsera and its advisors held discussions with Party 2 and its advisors to resolve open items and progress tax structuring and economic terms of Party 2's proposal.",
+   "disclosure": "On August 14, 2025, representatives of Metsera and its advisors had various discussions with representatives of Party 2 and its advisors to seek to resolve the August 11 Party 2 Open Items and make progress on the tax structuring of a potential transaction and the economic terms of the August 11 Party 2 Proposal."
+  },
+  {
+   "id": 24,
+   "date": "2025-08-15",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Board met, was updated on discussions with Party 2, and decided to continue those discussions.",
+   "disclosure": "On August 15, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, the Board was, among other things, updated on the discussions with representatives of Party 2 and, following discussion, determined to continue discussions with Party 2."
+  },
+  {
+   "id": 25,
+   "date": "2025-08-15",
+   "category": "other",
+   "title": "Novo contacts Metsera",
+   "description": "Party 1 contacted Metsera by phone to express interest in acquiring the company for approximately $4.5 billion in cash.",
+   "disclosure": "Following the Board meeting on August 15, 2025, a representative of Party 1 informed a representative of Metsera during a phone conversation (the “August 15 Party 1 Call”) that Party 1 was interested in acquiring Metsera for approximately $4.5 billion in cash (representing $39.51 per share of Metsera common stock)."
+  },
+  {
+   "id": 26,
+   "date": "2025-08-15",
+   "category": "bid",
+   "title": "Novo offer: $39.51/share",
+   "description": "Party 1 indicated interest in acquiring Metsera for approximately $4.5 billion in cash, equating to $39.51 per share.",
+   "disclosure": "Following the Board meeting on August 15, 2025, a representative of Party 1 informed a representative of Metsera during a phone conversation (the “August 15 Party 1 Call”) that Party 1 was interested in acquiring Metsera for approximately $4.5 billion in cash (representing $39.51 per share of Metsera common stock).",
+   "bidder": "Novo Nordisk",
+   "price": 39.51
+  },
+  {
+   "id": 27,
+   "date": "2025-08-15",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Board met again on August 15, concluded Party 1's proposal was insufficient, and instructed management to inform Party 1.",
+   "disclosure": "Later on August 15, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, the Board was, among other things, updated on the August 15 Party 1 Call and noted that the proposal made during the August 15 Party 1 Call was insufficient and instructed members of Metsera management to so inform Party 1."
+  },
+  {
+   "id": 28,
+   "date": "2025-08-15",
+   "category": "other",
+   "title": "Metsera and Party meet",
+   "description": "Metsera and Party 2 representatives and advisors discussed and resolved many open items relating to the August 15 Party 2 Proposal.",
+   "disclosure": "Later still on August 15, 2025 and on August 16, 2025, representatives of Metsera and Party 2 and their respective advisors discussed the August 15 Party 2 Proposal, including reaching resolution on a significant number of the August 11 Party 2 Open Items."
+  },
+  {
+   "id": 29,
+   "date": "2025-08-16",
+   "category": "bid",
+   "title": "Party offer: terms indicated",
+   "description": "Party 2 delivered a revised non-binding proposal to acquire Metsera with the same consideration as before but a reduced termination fee and other modified terms.",
+   "disclosure": "On August 16, 2025, Party 2 sent to Metsera a revised non-binding proposal (the “August 16 Party 2 Proposal”) to acquire Metsera that included (i) the same consideration as in the August 15 Party 2 Proposal, (ii) no commitment as to the efforts to be expended to cause the payments under the CVR to become payable, (iii) a reduced termination fee of 3.7% of Metsera’s fully diluted equity value (based on the upfront consideration to be paid at closing) to be paid by Metsera in customary circumstances and (iv) a statement that, subject to the completion of confirmatory due diligence, Party 2 expected to include an exception from the definition of Company Material Adverse Effect for regulatory matters.",
+   "bidder": "Party 2"
+  },
+  {
+   "id": 30,
+   "date": "2025-08-16",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul, Weiss to discuss the August 16 Party 2 Proposal and regulatory risks of a Party 1 transaction.",
+   "disclosure": "Later on August 16, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present."
+  },
+  {
+   "id": 31,
+   "date": "2025-08-16",
+   "category": "other",
+   "title": "Metsera and Party meet",
+   "description": "Metsera and its advisors conveyed the Board's directed messages to Party 2 and Party 1 and their advisors.",
+   "disclosure": "Later on August 16, 2025, representatives of Metsera and its advisors had various conversations with representatives of Party 2 and Party 1 and their respective advisors to communicate the messages as directed by the Board."
+  },
+  {
+   "id": 32,
+   "date": "2025-08-17",
+   "category": "other",
+   "title": "Party contacts Metsera",
+   "description": "Party 2 sent Metsera a revised non-binding proposal updating CVR milestone terms and shortening the exclusivity period.",
+   "disclosure": "On August 17, 2025, Party 2 sent to Metsera a revised non-binding proposal (the “August 17 Party 2 Proposal”) that included the same terms as the August 16 Party 2 Proposal other than (i) agreeing to changes to the CVR milestones as discussed at the August 16 Board meeting"
+  },
+  {
+   "id": 33,
+   "date": "2025-08-17",
+   "category": "bid",
+   "title": "Novo offer: $86.68/share",
+   "description": "A Party 1 representative verbally indicated interest in acquiring Metsera for up to $10.5 billion (about $90.68 per share), including cash and a CVR, with a $500 million regulatory reverse termination fee.",
+   "disclosure": "Also on August 17, 2025, a representative of Party 1 verbally indicated to a representative of Metsera that Party 1 was interested in acquiring Metsera for up to $10.5 billion (representing approximately $90.68 per share of Metsera common stock), consisting of up to $6.5 billion consideration payable in cash at closing, plus a non-tradable CVR representing the right to receive up to $4 billion based on unspecified milestones, and that it would agree to a regulatory reverse termination fee of $500 million.",
+   "bidder": "Novo Nordisk",
+   "price": 86.68
+  },
+  {
+   "id": 34,
+   "date": "2025-08-17",
+   "category": "exclusivity",
+   "title": "Exclusivity granted to Party",
+   "description": "Metsera and Party 2 entered into an exclusivity agreement to negotiate exclusively through September 8, 2025.",
+   "disclosure": "Later on August 17, 2025, given the developments of that day and the Board’s prior direction on the terms of a Party 1 proposal, Metsera and Party 2 entered into an exclusivity agreement, pursuant to which the parties agreed to negotiate on an exclusive basis through 9:00 a.m. Eastern Time on September 8, 2025."
+  },
+  {
+   "id": 35,
+   "date": "2025-08-17",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Metsera and Party 2 and their advisors held ongoing negotiations, due diligence exchanges, and document drafting over a several-week period.",
+   "disclosure": "Between August 17, 2025 and September 3, 2025, representatives of Metsera and Party 2 and their respective advisors engaged in various conversations regarding transaction terms and due diligence, shared due diligence information and exchanged drafts of definitive transaction documents."
+  },
+  {
+   "id": 36,
+   "date": "2025-08-20",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board held a regularly scheduled meeting where management updated it on Party 2 discussions, clinical data, and financial performance.",
+   "disclosure": "On August 20, 2025, the Board held a regularly scheduled meeting at which members of Metsera management were present. At the meeting, members of Metsera management provided an update to the Board regarding ongoing discussions with Party 2, clinical data (including Vesper 1 emerging data), potential value catalysts for the rest of the calendar year and Metsera’s financial performance (including updates regarding Metsera’s budget)."
+  },
+  {
+   "id": 37,
+   "date": "2025-09-02",
+   "category": "other",
+   "title": "Party contacts Metsera",
+   "description": "A Party 2 representative contacted Metsera to suggest a status update call, expressing optimism about announcing a deal before exclusivity ended.",
+   "disclosure": "On September 2, 2025, a representative of Party 2 contacted a representative of Metsera to suggest a status update call, noting that Party 2 believed that the parties were continuing to make progress that would allow them to announce a transaction by the end of the exclusivity period."
+  },
+  {
+   "id": 38,
+   "date": "2025-09-02",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management, Paul, Weiss and Goldman Sachs to discuss the status of the Party 2 transaction and a requested status call.",
+   "disclosure": "Also on September 2, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss and Goldman Sachs were present."
+  },
+  {
+   "id": 39,
+   "date": "2025-09-03",
+   "category": "exclusivity",
+   "title": "Exclusivity ends",
+   "description": "After Party 2's CEO informed Metsera it could no longer pursue the acquisition due to an internal development, the parties agreed to terminate the Party 2 exclusivity agreement.",
+   "disclosure": "On September 3, 2025, representatives of Metsera and the Chief Executive Officer of Party 2 engaged in a phone conversation to discuss the status of the proposed Party 2 transaction. The Chief Executive Officer of Party 2 stated that Party 2 remained enthusiastic about a transaction with Metsera but that, due solely to an unanticipated recent internal development that made it impossible for Party 2 to enter into a transaction in which it would agree to issue Party 2 stock, Party 2 would not be able to continue to pursue an acquisition of Metsera. Representatives of Metsera and the Chief Executive Officer of Party 2 agreed on the call that the Party 2 exclusivity agreement should be terminated, which occurred promptly following the ending of the call."
+  },
+  {
+   "id": 40,
+   "date": "2025-09-04",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul, Weiss following the Party 2 call and determined to renew discussions with Pfizer and Party 1.",
+   "disclosure": "On September 4, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present."
+  },
+  {
+   "id": 41,
+   "date": "2025-09-04",
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "Metsera and its advisors held ongoing discussions with Pfizer and Party 1 and their advisors about a potential strategic transaction, including new clinical data shared with Pfizer.",
+   "disclosure": "On September 4, 2025 and thereafter through September 21, 2025, representatives of Metsera and its advisors engaged in various conversations with representatives of Pfizer and Party 1 and their respective advisors to discuss a potential strategic transaction with Metsera, including a description of new, non-public, clinical data that could be shared with Pfizer."
+  },
+  {
+   "id": 42,
+   "date": "2025-09-08",
+   "category": "exclusivity",
+   "title": "Exclusivity granted to Novo",
+   "description": "The Board determined that, absent a materially improved competing proposal from Party 1, it would enter into an exclusivity agreement with Party 2 running through 9:00 a.m. Eastern Time on September 8, 2025.",
+   "disclosure": "(iv) unless Party 1 made a revised, detailed proposal at a level above the August 11 Party 2 Proposal and including such a termination fee, to enter into an exclusivity agreement with Party 2 through 9:00 a.m. Eastern Time on September 8, 2025, provided that alignment could be reached on the outstanding CVR milestone items."
+  },
+  {
+   "id": 43,
+   "date": "2025-09-08",
+   "category": "bid",
+   "title": "Pfizer offer: terms indicated",
+   "description": "Both Pfizer and Party 1 submitted revised non-binding proposals to acquire Metsera.",
+   "disclosure": "On September 8, 2025, both Pfizer and Party 1 sent revised non-binding proposals to acquire Metsera on the following terms:",
+   "bidder": "Pfizer Inc."
+  },
+  {
+   "id": 44,
+   "date": "2025-09-08",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Board met with Metsera management and Paul, Weiss to review the Pfizer and Party 1 proposals and an FDA update, and decided to negotiate further with Pfizer and Party 1.",
+   "disclosure": "Later on September 8, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, among other things, members of Metsera management and the Board (i) described the terms of the September 8 Pfizer Proposal and the September 8 Party 1 Proposal and certain related discussions that had occurred with representatives of Pfizer and Party 1 and (ii) provided an update on discussions with the FDA regarding upcoming clinical trials. Following discussion, the Board determined to (a) negotiate with both Pfizer and Party 1 to improve the terms of their proposals and (b) as discussed with Metsera’s financial advisors, to contact Party 3, Party 4, Party 5 and Party 7 to explore their potential interest in a transaction."
+  },
+  {
+   "id": 45,
+   "date": "2025-09-08",
+   "category": "other",
+   "title": "Metsera contacts Party",
+   "description": "The Board decided to have Metsera's financial advisors contact Party 3, Party 4, Party 5 and Party 7 to explore their potential interest in a transaction.",
+   "disclosure": "Later on September 8, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, among other things, members of Metsera management and the Board (i) described the terms of the September 8 Pfizer Proposal and the September 8 Party 1 Proposal and certain related discussions that had occurred with representatives of Pfizer and Party 1 and (ii) provided an update on discussions with the FDA regarding upcoming clinical trials. Following discussion, the Board determined to (a) negotiate with both Pfizer and Party 1 to improve the terms of their proposals and (b) as discussed with Metsera’s financial advisors, to contact Party 3, Party 4, Party 5 and Party 7 to explore their potential interest in a transaction."
+  },
+  {
+   "id": 46,
+   "date": "2025-09-09",
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "Metsera representatives made a counterproposal to Pfizer of $50.00 cash per share plus a CVR with a risk-adjusted net present value of $15.00 to $20.00.",
+   "disclosure": "Also on September 9, 2025, representatives of Metsera had a phone conversation with representatives of Pfizer in which the representatives of Metsera made a counterproposal that Pfizer acquire Metsera for (i) $50.00 in cash plus (ii) one non-tradeable CVR representing the right to receive an amount of cash with a risk-adjusted net present value of between $15.00 to $20.00."
+  },
+  {
+   "id": 47,
+   "date": "2025-09-09",
+   "category": "other",
+   "title": "Metsera and Novo meet",
+   "description": "Paul, Weiss spoke by phone with Party 1 and Party 1's outside counsel, who presented their views on potential regulatory risks of a Metsera-Party 1 transaction.",
+   "disclosure": "Also on September 9, 2025, representatives of Paul, Weiss had a phone conversation with representatives of Party 1 and Party 1’s outside counsel in which the representatives of Party 1 and Party 1’s outside counsel presented their views on the potential regulatory risks associated with a transaction between Metsera and Party 1."
+  },
+  {
+   "id": 48,
+   "date": "2025-09-10",
+   "category": "bid",
+   "title": "Pfizer offer: $45/share",
+   "description": "Pfizer submitted a revised non-binding proposal to acquire Metsera for up to $60.00 per share, comprising $45.00 cash plus a CVR worth up to $15.00 tied to clinical milestones.",
+   "disclosure": "On September 10, 2025, Pfizer sent Metsera a revised non-binding proposal (the “September 10 Pfizer Proposal”) to acquire Metsera for up to $60.00 per share of Metsera common stock, consisting of (i) $45.00 in cash plus (ii) one non-tradeable CVR representing the right to receive up to $15.00 in cash upon the achievement of certain clinical development milestones by specified deadlines.",
+   "bidder": "Pfizer Inc.",
+   "price": 45
+  },
+  {
+   "id": 49,
+   "date": "2025-09-10",
+   "category": "other",
+   "title": "Metsera contacts Party",
+   "description": "Metsera's financial advisors had discussions with Party 3, Party 4, Party 6 and Party 7 about their interest in a potential strategic transaction with Metsera.",
+   "disclosure": "On September 10, 2025, representatives of Metsera’s financial advisors had discussions with each of Party 3, Party 4, Party 6 and Party 7 regarding their interest in exploring a potential strategic transaction with Metsera."
+  },
+  {
+   "id": 50,
+   "date": "2025-09-11",
+   "category": "other",
+   "title": "Metsera contacts Party",
+   "description": "Metsera representatives held discussions with Party 5 about its interest in a potential strategic transaction with Metsera.",
+   "disclosure": "On September 11, 2025, representatives of Metsera had discussions with Party 5 regarding Party 5’s interest in exploring a potential strategic transaction with Metsera."
+  },
+  {
+   "id": 51,
+   "date": "2025-09-11",
+   "category": "bid",
+   "title": "Novo offer: terms indicated",
+   "description": "Party 1 sent Metsera a revised non-binding proposal matching the September 8 proposal's cash and CVR terms, offering a $500 million regulatory reverse termination fee and requesting 14 days of exclusivity.",
+   "disclosure": "Also on September 11, 2025, Party 1 sent to Metsera a revised non-binding proposal (the “September 11 Party 1 Proposal”) to acquire Metsera which included the same cash and CVR amount as set out in the September 8 Party 1 Proposal. The September 11 Party 1 Proposal also (i) indicated Party 1 would agree to pay a $500 million regulatory reverse termination fee and (ii) requested exclusivity for 14 days.",
+   "bidder": "Novo Nordisk"
+  },
+  {
+   "id": 52,
+   "date": "2025-09-11",
+   "category": "exclusivity",
+   "title": "Novo requests exclusivity",
+   "description": "As part of its September 11 proposal, Party 1 requested a 14-day exclusivity period from Metsera.",
+   "disclosure": "Also on September 11, 2025, Party 1 sent to Metsera a revised non-binding proposal (the “September 11 Party 1 Proposal”) to acquire Metsera which included the same cash and CVR amount as set out in the September 8 Party 1 Proposal. The September 11 Party 1 Proposal also (i) indicated Party 1 would agree to pay a $500 million regulatory reverse termination fee and (ii) requested exclusivity for 14 days."
+  },
+  {
+   "id": 53,
+   "date": "2025-09-12",
+   "category": "other",
+   "title": "Metsera and Party meet",
+   "description": "Metsera management met with Party 3 management to discuss a potential transaction, and Party 3 was granted access to Metsera's virtual data room.",
+   "disclosure": "On September 12, 2025, members of Metsera management met with members of Party 3 management to discuss a potential transaction, and Party 3 was granted access to Metsera’s virtual data room."
+  },
+  {
+   "id": 54,
+   "date": "2025-09-13",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul, Weiss to review the status of the Pfizer and Party 1 proposals, noting Party 1's regulatory terms were unchanged.",
+   "disclosure": "On September 13, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, among other things, members of Metsera management and the Board provided updates on discussions with the various parties, including the September 10 Pfizer Proposal and the September 11 Party 1 Proposal, noting that Party 1’s proposal on regulatory matters was the same as on August 17, 2025."
+  },
+  {
+   "id": 55,
+   "date": "2025-09-13",
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "Metsera and its advisors held conversations with Pfizer representatives on September 13-14, 2025 seeking to improve the terms of the September 10 Pfizer Proposal.",
+   "disclosure": "Later, on September 13, 2025 and on September 14, 2025, representatives of Metsera and its advisors had various conversations with (i) representatives of Pfizer in which they sought to improve the terms of the September 10"
+  },
+  {
+   "id": 56,
+   "date": "2025-09-14",
+   "category": "bid",
+   "title": "Metsera contacts Pfizer",
+   "description": "Metsera made a written counterproposal to Pfizer for up to $82.50 per share, consisting of $47.50 cash plus a CVR worth up to $35.00.",
+   "disclosure": "On September 14, 2025, representatives of Metsera made a written counterproposal to representatives of Pfizer that Pfizer acquire Metsera for up to $82.50 per share, consisting of (i) $47.50 in cash plus (ii) one non-tradeable CVR representing the right to receive up to $35.00 in cash.",
+   "bidder": "Pfizer Inc.",
+   "price": 47.5
+  },
+  {
+   "id": 57,
+   "date": "2025-09-14",
+   "category": "bid",
+   "title": "Pfizer offer: $45/share",
+   "description": "Pfizer sent Metsera a revised non-binding proposal to acquire Metsera for up to $65.00 per share, consisting of $45.00 cash plus a milestone-based CVR worth up to $20.00.",
+   "disclosure": "On September 14, 2025, Pfizer sent to Metsera a revised non-binding proposal (the “September 14 Pfizer Proposal”) to acquire Metsera for up to $65.00 per share of Metsera common stock, consisting of (i) $45.00 in cash, plus (ii) one non-tradeable CVR representing the right to receive up to $20.00 in cash as follows: (a) $5.00 upon first dosing of the first human subject in a phase 3 trial for the GLP-1/Amylin injectable fixed dose combo for chronic weight management by December 31, 2027; (b) $7.00 upon FDA approval of the monthly dosed GLP-1 injectable for chronic weight management by June 30, 2029; and (c) $8.00 upon FDA approval of the monthly dosed GLP-1/Amylin injectable fixed dose combo for chronic weight management by September 30, 2030.",
+   "bidder": "Pfizer Inc.",
+   "price": 45
+  },
+  {
+   "id": 58,
+   "date": "2025-09-14",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul, Weiss to review the September 14 Pfizer proposal versus Party 1's proposal and decided to negotiate definitive documents with Pfizer while continuing talks with Party 1, Party 4 and Party 3.",
+   "disclosure": "Later on September 14, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present."
+  },
+  {
+   "id": 59,
+   "date": "2025-09-14",
+   "category": "other",
+   "title": "Metsera contacts Pfizer",
+   "description": "Metsera sent Pfizer a letter agreeing to negotiate definitive documents based on the September 14 Pfizer Proposal, aiming to announce a transaction by September 22, 2025.",
+   "disclosure": "Still later on September 14, 2025, Metsera sent Pfizer a letter indicating its willingness to negotiate definitive documentation for the proposed transaction on the basis of the September 14 Pfizer Proposal with the aim of making an announcement of a transaction on September 22, 2025."
+  },
+  {
+   "id": 60,
+   "date": "2025-09-14",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul, Weiss and Wachtell, Lipton, Rosen & Katz, identified as Pfizer's legal counsel, exchanged drafts and negotiated the Merger Agreement, CVR Agreement and Voting and Support Agreements between September 14 and 21, 2025.",
+   "disclosure": "Between September 14, 2025 and September 21, 2025, representatives of Paul, Weiss and Wachtell, Lipton, Rosen & Katz (“Wachtell Lipton”), legal counsel to Pfizer, exchanged several drafts of, and engaged in numerous discussions and negotiations concerning the terms of, the Merger Agreement, CVR Agreement and the Voting and Support Agreements including, among other things, Pfizer’s initial agreement provisions that (i) it would not make any commitment as to the efforts to be expended to cause the payments under the CVR to become payable,"
+  },
+  {
+   "id": 61,
+   "date": "2025-09-15",
+   "category": "other",
+   "title": "Metsera and Novo meet",
+   "description": "Representatives of Metsera and Party 1, along with their advisors, held multiple meetings between September 15 and 17, 2025 to discuss deal structure and commercial terms.",
+   "disclosure": "Between September 15 and 17, 2025, representatives of Metsera and Party 1 and their respective advisors had various meetings in-person and via videoconference and telephone call to discuss deal structure and commercial terms."
+  },
+  {
+   "id": 62,
+   "date": "2025-09-15",
+   "category": "other",
+   "title": "Metsera and Party meet",
+   "description": "Metsera representatives met with Party 4 to discuss a potential transaction, after which Party 4 was granted access to Metsera's virtual data room.",
+   "disclosure": "On September 15, 2025, representatives of Metsera met with representatives of Party 4 to discuss a potential transaction, following which, Party 4 was granted access to Metsera’s virtual data room."
+  },
+  {
+   "id": 63,
+   "date": "2025-09-15",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul, Weiss to receive updates on discussions with Pfizer, Party 1 and Party 4, review key terms of the Pfizer transaction agreements, and decided to continue discussions with all parties ahead of September 22, 2025.",
+   "disclosure": "On September 15, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, among other things, members of Metsera management and the Board and representative of Paul, Weiss provided updates on discussions with Pfizer, Party 1 and Party 4. A representative of Paul, Weiss reviewed with the Board the key terms of the Pfizer transaction agreements. Following discussion, the Board determined to continue discussions with all parties to maximize the value and terms of the proposals that the Board could consider ahead of September 22, 2025."
+  },
+  {
+   "id": 64,
+   "date": "2025-09-17",
+   "category": "other",
+   "title": "Metsera and Novo meet",
+   "description": "Mr. Bernard and Party 1's CEO discussed the status of the deal, with Party 1 indicating willingness to pursue an alternative structure but at a lower value than its prior proposal.",
+   "disclosure": "On September 17, 2025, Mr. Bernard and the Chief Executive Officer of Party 1 engaged in a conversation to discuss the status of the proposed Party 1 transaction. As part of that discussion the Chief Executive of Party 1 indicated that Party 1 was willing to pursue the alternative transaction structure proposed by Metsera but would only be willing to transact at a lower value than was contained in the September 11 Party 1 Proposal."
+  },
+  {
+   "id": 65,
+   "date": "2025-09-18",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul, Weiss to review discussions with Pfizer and Party 1 and directed the team to continue negotiating with both, aiming for a September 22 announcement.",
+   "disclosure": "On September 18, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, among other things, members of Metsera management and the Board provided updates regarding recent discussions with Pfizer and Party 1, including that, with respect to Party 1, Party 1 continued to be willing to proceed with the alternative transaction structure proposed by Metsera and the parties had begun to discuss potential agreement terms. Following discussion, the Board determined to continue to negotiate with both parties with the goal of announcing a transaction on September 22 and to seek to maximize the upfront value that would be paid by Party 1 in any transaction."
+  },
+  {
+   "id": 66,
+   "date": "2025-09-18",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Paul, Weiss and Party 1's legal counsel exchanged drafts and negotiated terms of the definitive transaction documents for the alternative structure.",
+   "disclosure": "Between September 18, 2025 and September 21, 2025, representatives of Paul, Weiss and representatives of Party 1’s legal counsel exchanged several drafts of, and engaged in numerous discussions and negotiations concerning the terms of the definitive transactions required to implement the proposed alternative transaction structure."
+  },
+  {
+   "id": 67,
+   "date": "2025-09-18",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Party 4 informed Metsera that it was withdrawing from further discussions about a potential transaction.",
+   "disclosure": "Also on September 18, 2025, representatives of Party 4 communicated to representatives of Metsera that Party 4 was declining to participate in further discussions regarding a potential transaction with Metsera."
+  },
+  {
+   "id": 68,
+   "date": "2025-09-19",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Party 3 told Metsera's financial advisors it could not execute a transaction within Metsera's targeted September timeframe.",
+   "disclosure": "On September 19, 2025, representatives of Party 3 communicated to representatives of Metsera’s financial advisors that Party 3 was unable to execute a potential transaction with Metsera within the September timeframe that Metsera was considering."
+  },
+  {
+   "id": 69,
+   "date": "2025-09-20",
+   "category": "bid",
+   "title": "Metsera and Novo meet: $87/share",
+   "description": "Metsera and Party 1 negotiated pricing, with Party 1 proposing approximately $87.00 per share, including $50.00 per share in upfront cash at signing.",
+   "disclosure": "On September 20, 2025, representatives of Metsera had various conversations with representatives of Party 1 in which (i) the representatives of Party 1 stated that they would only be willing to transact at a value of approximately $87.00 per share of Metsera common stock, being approximately $4.00 per share of Metsera common stock lower than the September 11 Party 1 Proposal, (ii) the representatives of Metsera informed the representatives of Party 1 that the upfront cash consideration would need to be at least $50.00 per share in order to be considered for a potential strategic transaction and (iii) following further discussions, the representatives of Party 1 stated that Party 1 would be willing to pay $50.00 of the $87.00 per share of Metsera common stock in cash immediately following signing.",
+   "bidder": "Novo Nordisk",
+   "price": 87
+  },
+  {
+   "id": 70,
+   "date": "2025-09-20",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul, Weiss to review the status of Party 1 and Pfizer negotiations and decided to send Party 1 a term sheet while continuing to finalize the Pfizer deal.",
+   "disclosure": "On September 20, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and Board and representatives of Paul, Weiss provided updates on discussions with Party 1, including that Party 1 (i) was willing to agree to the alternative transaction structure proposed by Metsera, albeit at a lower price than the September 11 Party 1 Proposal, (ii) was willing to agree to pay $50.00 per share in cash in upfront cash consideration,"
+  },
+  {
+   "id": 71,
+   "date": "2025-09-20",
+   "category": "bid",
+   "title": "Novo offer: $50/share",
+   "description": "The Board was updated that Party 1 was willing to pay $50.00 per share in upfront cash consideration, albeit at a lower price than its prior proposal.",
+   "disclosure": "On September 20, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and Board and representatives of Paul, Weiss provided updates on discussions with Party 1, including that Party 1 (i) was willing to agree to the alternative transaction structure proposed by Metsera, albeit at a lower price than the September 11 Party 1 Proposal, (ii) was willing to agree to pay $50.00 per share in cash in upfront cash consideration,",
+   "bidder": "Novo Nordisk",
+   "price": 50
+  },
+  {
+   "id": 72,
+   "date": "2025-09-20",
+   "category": "bid",
+   "title": "Metsera contacts Novo",
+   "description": "Paul, Weiss delivered a detailed term sheet to Party 1's legal counsel proposing $50.00 per share upfront cash plus a $50.00 per share dividend, a CVR of up to $37.00 per share, and a 3.25% termination fee.",
+   "disclosure": "Later on September 20, 2025, representatives of Paul, Weiss sent to representatives of Party 1’s legal counsel the detailed term sheet as directed by the Board that specified that, among other things: (i) immediately following the signing of definitive agreements, Party 1 would pay Metsera $50.00 in cash per share of Metsera common stock and certain other amounts, (ii) promptly following the signing of definitive agreements, without the need to obtain regulatory clearance, Metsera would pay a dividend of $50.00 in cash per share of Metsera common stock,",
+   "bidder": "Novo Nordisk",
+   "price": 13
+  },
+  {
+   "id": 73,
+   "date": "2025-09-20",
+   "category": "other",
+   "title": "Metsera and Novo meet",
+   "description": "Metsera, Party 1 and their advisors negotiated and agreed on CVR milestone terms totaling up to $37.00 per share for the Party 1 proposal.",
+   "disclosure": "Also on September 20, 2025 and on September 21, 2025, representatives of Metsera and Party 1 and their respective advisors had various discussions regarding, and ultimately agreed on, the CVR milestones as follows: (i) $7.50 upon FDA approval of MET-097i for chronic weight management by September 30, 2029; (ii) $7.50 upon FDA approval of the monthly dosed MET-097i for chronic weight management by December 31, 2029;"
+  },
+  {
+   "id": 74,
+   "date": "2025-09-21",
+   "category": "other",
+   "title": "Goldman Sachs engaged as financial advisor",
+   "description": "Metsera formally documented the engagement of Goldman Sachs and Guggenheim Securities as financial advisors via separate engagement letters dated September 21, 2025.",
+   "disclosure": "The engagement of both Goldman Sachs and Guggenheim Securities was documented in separate engagement letters with each financial advisor on September 21, 2025."
+  },
+  {
+   "id": 75,
+   "date": "2025-09-21",
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "Paul, Weiss and Wachtell Lipton exchanged execution versions of the Pfizer transaction documents reflecting Pfizer's $1.5 billion CVR funding commitment, a 3.7% termination fee, and MAE carve-outs.",
+   "disclosure": "Also on September 21, 2025, representatives of Paul, Weiss and representatives of Wachtell Lipton shared execution versions of the Pfizer transaction documents which reflected, among other things: (i) Pfizer’s agreement to spend $1.5 billion towards the achievement of the CVR milestones subject to certain exceptions and fallaway provisions, (ii) Metsera’s agreement to pay, in customary situations, a termination fee of 3.7% of the equity value of Metsera based on the upfront consideration to be paid, including if Metsera changes its recommendation to be adverse to a transaction with Pfizer, and (iii) certain specific exceptions to the definition of Company Material Adverse Effect."
+  },
+  {
+   "id": 76,
+   "date": "2025-09-21",
+   "category": "conflict",
+   "title": "Contingent payout disclosed",
+   "description": "The execution version of the Pfizer transaction documents disclosed Pfizer's commitment to spend up to $1.5 billion toward achieving the CVR milestones.",
+   "disclosure": "Also on September 21, 2025, representatives of Paul, Weiss and representatives of Wachtell Lipton shared execution versions of the Pfizer transaction documents which reflected, among other things: (i) Pfizer’s agreement to spend $1.5 billion towards the achievement of the CVR milestones subject to certain exceptions and fallaway provisions,"
+  },
+  {
+   "id": 77,
+   "date": "2025-09-21",
+   "category": "other",
+   "title": "BofA Securities engaged as financial advisor",
+   "description": "Metsera executed an engagement letter with BofA Securities under which BofA Securities would receive a $10 million fee upon closing, expense reimbursement, and indemnification; BofA Securities was not engaged to render a fairness opinion.",
+   "disclosure": "Additionally on September 21, 2025, the engagement letter with BofA Securities, Inc. (“BofA Securities”) was executed, which provided that BofA Securities would be entitled to receive a fee of $10 million upon the closing of the Merger in addition to reimbursement of out-of-pocket expenses and indemnification for any liabilities incurred in connection with its engagement."
+  },
+  {
+   "id": 78,
+   "date": "2025-09-21",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met in the evening with management and Paul, Weiss to review risk-adjusted net present value calculations by Goldman Sachs and Guggenheim Securities for the Pfizer and Party 1 proposals.",
+   "disclosure": "In the evening of September 21, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and the Board provided updates on the status of negotiations with Pfizer and Party 1, including that, among other things: (i) the risk-adjusted net present value of the September 14 Pfizer Proposal per share of Metsera common stock was $51.64 as calculated by Goldman Sachs and $51.73 as calculated by Guggenheim Securities, (ii) the risk-adjusted net present value of the September 20 Party 1 Proposal per share of Metsera common stock was $59.46 as calculated by Goldman Sachs and $59.62 as calculated by Guggenheim Securities,"
+  },
+  {
+   "id": 79,
+   "date": "2025-09-21",
+   "category": "bid",
+   "title": "Pfizer offer: $47.50/share",
+   "description": "Pfizer conveyed an improved proposal of up to $70.00 per share ($47.50 cash plus a CVR of up to $22.50), with risk-adjusted net present values of $54.66 (Goldman Sachs) and $54.76 (Guggenheim Securities) per share.",
+   "disclosure": "Later in the evening of September 21, 2025, representatives of Metsera contacted representatives of Pfizer and encouraged Pfizer to improve its proposal in light of the competitive dynamics of the proposals being considered by Metsera. Representatives of Pfizer conveyed that Pfizer would increase its proposal to acquire Metsera so that it would pay up to $70.00 per share of Metsera common stock, consisting of (i) $47.50 in cash, plus (ii) one non-tradeable CVR representing the right to receive up to $22.50 in cash; which had a risk-adjusted net present value of $54.66 per share, as calculated by Goldman Sachs, and $54.76, as calculated by Guggenheim Securities.",
+   "bidder": "Pfizer Inc.",
+   "price": 47.5
+  },
+  {
+   "id": 80,
+   "date": "2025-09-21",
+   "category": "other",
+   "title": "Metsera contacts Pfizer",
+   "description": "Metsera representatives contacted Pfizer representatives on the evening of September 21, 2025 urging Pfizer to improve its proposal given competing offers.",
+   "disclosure": "Later in the evening of September 21, 2025, representatives of Metsera contacted representatives of Pfizer and encouraged Pfizer to improve its proposal in light of the competitive dynamics of the proposals being considered by Metsera."
+  },
+  {
+   "id": 81,
+   "date": "2025-09-21",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board held a meeting on the evening of September 21, 2025 with management and representatives of Paul, Weiss, Goldman Sachs, and Guggenheim Securities to discuss the competing proposals.",
+   "disclosure": "Still later in the evening of September 21, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Goldman Sachs and Guggenheim Securities were present."
+  },
+  {
+   "id": 82,
+   "date": "2025-09-21",
+   "category": "document",
+   "title": "Goldman Sachs delivers fairness opinion",
+   "description": "Goldman Sachs delivered a written fairness opinion to the Metsera Board dated September 21, 2025, concluding the Merger Consideration was fair to Metsera stockholders.",
+   "disclosure": "Thereafter, Goldman Sachs rendered an oral opinion, confirmed by delivery of a written opinion dated September 21, 2025, to the Board to the effect that, as of the date of such opinion and based upon and subject to the factors and assumptions set forth therein, the Merger Consideration to be paid to the holders (other than Pfizer and its affiliates) of Metsera common stock pursuant to the Pfizer merger agreement was fair from a financial point of view to such holders of Metsera common stock"
+  },
+  {
+   "id": 83,
+   "date": "2025-09-21",
+   "category": "document",
+   "title": "Guggenheim Securities delivers fairness opinion",
+   "description": "Guggenheim Securities delivered a written fairness opinion to the Metsera Board dated September 21, 2025, concluding the Merger Consideration was fair to Metsera stockholders.",
+   "disclosure": "Guggenheim Securities rendered an oral opinion, confirmed by delivery of a written opinion dated September 21, 2025, to the Board to the effect that, as of that date and based on and subject to the matters considered, the procedures followed, the assumptions made and various limitations of and qualifications to the review undertaken, the Merger Consideration was fair, from a financial point of view, to the holders of Metsera common stock (other than Pfizer and its affiliates)"
+  },
+  {
+   "id": 84,
+   "date": "2025-09-21",
+   "category": "conflict",
+   "title": "Related-party agreement disclosed",
+   "description": "Metsera, Pfizer and certain Metsera stockholder parties executed Voting and Support Agreements in connection with the merger signing.",
+   "disclosure": "Following the conclusion of the September 21 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement and Metsera, Pfizer and the stockholder parties thereto executed and delivered the Voting and Support Agreements."
+  },
+  {
+   "id": 85,
+   "date": "2025-09-21",
+   "category": "document",
+   "title": "Definitive merger agreement executed",
+   "description": "Following the September 21 board meeting, Metsera, Pfizer and Merger Sub executed the Merger Agreement, and Metsera, Pfizer and certain stockholders executed Voting and Support Agreements.",
+   "disclosure": "Following the conclusion of the September 21 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the Merger Agreement and Metsera, Pfizer and the stockholder parties thereto executed and delivered the Voting and Support Agreements."
+  },
+  {
+   "id": 86,
+   "date": "2025-09-22",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "Metsera and Pfizer announced the merger transaction via a joint press release on September 22, 2025.",
+   "disclosure": "On September 22, 2025, prior to the opening of trading on Nasdaq and the New York Stock Exchange, Metsera and Pfizer issued a joint press release announcing the transaction."
+  },
+  {
+   "id": 87,
+   "date": "2025-10-25",
+   "category": "bid",
+   "title": "Novo contacts Metsera",
+   "description": "Novo Nordisk sent Metsera an unsolicited non-binding proposal to acquire Metsera for up to $77.75 per share, structured as a mix of upfront cash, a special dividend, and a CVR.",
+   "disclosure": "On October 25, 2025, Novo Nordisk sent to Metsera an unsolicited non-binding proposal (which we refer to as the “October 25 Novo Nordisk Proposal”) to acquire Metsera for up to $77.75 per share of Metsera common stock in a transaction in which:",
+   "bidder": "Novo Nordisk",
+   "price": 56.5
+  },
+  {
+   "id": 88,
+   "date": "2025-10-25",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul, Weiss to review and compare the October 25 Novo Nordisk Proposal against the Original Merger Agreement and decided to inform Pfizer and seek clarification from Novo Nordisk.",
+   "disclosure": "On October 25, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and the Board and representatives of Paul, Weiss described the October 25 Novo Nordisk Proposal and compared the terms of the October 25 Novo Nordisk Proposal to the terms of the Original Merger Agreement."
+  },
+  {
+   "id": 89,
+   "date": "2025-10-25",
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "Metsera notified Pfizer of the Novo Nordisk proposal and negotiated an executed waiver allowing it to discuss and negotiate with Novo Nordisk.",
+   "disclosure": "Later on October 25, 2025, representatives of Metsera (i) notified Pfizer of the receipt of the October 25 Novo Nordisk Proposal and (ii) negotiated a waiver to participate in discussions and negotiations with Novo Nordisk in respect of the October 25 Novo Nordisk Proposal, which was executed that evening."
+  },
+  {
+   "id": 90,
+   "date": "2025-10-25",
+   "category": "other",
+   "title": "Metsera and Novo meet",
+   "description": "Metsera and Novo Nordisk representatives discussed clarifications to the October 25 Novo Nordisk Proposal.",
+   "disclosure": "Also on October 25, 2025, representatives of Metsera had discussions with representatives of Novo Nordisk to clarify aspects of the October 25 Novo Nordisk Proposal."
+  },
+  {
+   "id": 91,
+   "date": "2025-10-28",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Novo Nordisk's legal counsel exchanged revised drafts of the definitive transaction documents with Paul, Weiss over October 28-30, 2025.",
+   "disclosure": "On October 28, 2025, representatives of Novo Nordisk’s legal counsel provided revised drafts of the definitive transactions required to implement the October 25 Novo Nordisk Proposal to representatives of Paul, Weiss. Representatives of Novo Nordisk’s legal counsel provided further revised drafts on October 29, 2025 and October 30, 2025."
+  },
+  {
+   "id": 92,
+   "date": "2025-10-29",
+   "category": "other",
+   "title": "Pfizer contacts Metsera",
+   "description": "Wachtell Lipton, on behalf of Pfizer, sent a letter to Paul, Weiss disputing the Novo Nordisk proposal's status as superior, alleging violations, and threatening legal action against Metsera, the Board and Novo Nordisk.",
+   "disclosure": "On October 29, 2025, on behalf of Pfizer, representatives of Wachtell Lipton sent a letter (which we refer to as the “October 29 Letter”) to representatives of Paul, Weiss addressed to the Board and the General Counsel of Metsera and the Chief Executive Officer of Novo Nordisk that, among other things (i) stated the view that the October 25 Novo Nordisk Proposal was not a Superior Company Proposal because, among other things, it was illegal under various antitrust laws, (ii) alleged various violations and potential violations of the Merger Agreement, the Board’s fiduciary duties and other laws and (iii) threatened to take legal action against Metsera, the Board and Novo Nordisk."
+  },
+  {
+   "id": 93,
+   "date": "2025-10-29",
+   "category": "bid",
+   "title": "Pfizer offer: terms indicated",
+   "description": "Pfizer indicated willingness to increase upfront cash consideration by $3.00 per share if Metsera publicly rejected the Novo Nordisk proposal as unviable.",
+   "disclosure": "Later on October 29, 2025, a representative of Pfizer informed a representative of Metsera that Pfizer was willing to amend the terms of the Original Merger Agreement to increase the upfront cash consideration by an additional $3.00 per share in cash as compared to the consideration under the Original Merger Agreement if Metsera issued a press release that rejected the Novo Nordisk Proposal and stated that the Novo Nordisk Proposal was unviable.",
+   "bidder": "Pfizer Inc."
+  },
+  {
+   "id": 94,
+   "date": "2025-10-29",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management, Paul Weiss, Goldman Sachs and Guggenheim Securities, and Paul, Weiss discussed the October 29 Letter from Wachtell Lipton.",
+   "disclosure": "Still later on October 29, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Goldman Sachs and Guggenheim Securities were present. Representatives of Paul, Weiss discussed, among other things, the October 29 Letter."
+  },
+  {
+   "id": 95,
+   "date": "2025-10-30",
+   "category": "other",
+   "title": "Novo contacts Metsera",
+   "description": "Novo Nordisk sent Metsera an unsolicited binding proposal on the same terms as its October 25 proposal, set to expire if not accepted by November 6, 2025.",
+   "disclosure": "On October 30, 2025, Novo Nordisk sent to Metsera an unsolicited binding proposal (which we refer to as the “October 30 Novo Nordisk Proposal”) to acquire Metsera on the same terms as the October 25 Novo Nordisk Proposal. The October 30 Novo Nordisk Proposal stated that it would be void if not accepted by November 6, 2025 at 11:59 p.m. Eastern Time."
+  },
+  {
+   "id": 96,
+   "date": "2025-10-30",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul, Weiss to review the October 30 Novo Nordisk Proposal and receive updates on discussions with Novo Nordisk and Pfizer.",
+   "disclosure": "Later on October 30, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and the Board and representatives of Paul, Weiss described the October 30 Novo Nordisk Proposal. Members of Metsera management and the Board provided further updates on discussions with Novo Nordisk and Pfizer."
+  },
+  {
+   "id": 97,
+   "date": "2025-10-31",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "The FTC granted early termination of the HSR waiting period for Pfizer's pending acquisition of Metsera.",
+   "disclosure": "On October 31, 2025, the U.S. Federal Trade Commission (which we refer to as “FTC”) granted early termination (which we refer to as “Early Termination”) of the waiting period under the Hart-Scott-Rodino Antitrust Improvements Act of 1976 (which we refer to as “HSR Act”) with respect to Pfizer’s pending acquisition of Metsera."
+  },
+  {
+   "id": 98,
+   "date": "2025-10-31",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul, Weiss to discuss the Early Termination and the Delaware Chancery Complaint and directed further discussions with Novo Nordisk and preparation of a response to the complaint.",
+   "disclosure": "Later on October 31, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, representatives of Paul, Weiss discussed the granting of the Early Termination and the Delaware Chancery Complaint."
+  },
+  {
+   "id": 99,
+   "date": "2025-11-03",
+   "category": "other",
+   "title": "Litigation filed",
+   "description": "Pfizer filed a Sherman Act and Clayton Act antitrust complaint in the U.S. District Court for the District of Delaware.",
+   "disclosure": "On November 3, 2025, Pfizer filed the Sherman Act and Clayton Act Complaint in the United States District Court for the District of Delaware"
+  },
+  {
+   "id": 100,
+   "date": "2025-11-03",
+   "category": "bid",
+   "title": "Pfizer offer: $60/share",
+   "description": "Pfizer sent Metsera a revised binding proposal to acquire Metsera for up to $70.00 per share, consisting of $60.00 in cash plus a CVR worth up to $10.00 tied to clinical and regulatory milestones.",
+   "disclosure": "Also on November 3, 2025, Pfizer sent to Metsera a revised binding proposal (which we refer to as the “November 3 Pfizer Proposal”) to acquire Metsera for up to $70.00 per share of Metsera common stock, consisting of (i) $60.00 in cash, plus (ii) one non-tradeable CVR representing the right to receive up to $10.00 in cash upon the achievement of certain clinical development and regulatory milestones by specified deadlines.",
+   "bidder": "Pfizer Inc.",
+   "price": 60
+  },
+  {
+   "id": 101,
+   "date": "2025-11-03",
+   "category": "bid",
+   "title": "Pfizer offer: terms indicated",
+   "description": "The November 3 Pfizer Proposal also increased the Company Termination Fee from $190 million to $242 million compared to the Original Merger Agreement.",
+   "disclosure": "The November 3 Pfizer Proposal also (a) increased the Company Termination Fee from $190 million to $242 million as compared to the Company Termination Fee in the Original Merger Agreement,",
+   "bidder": "Pfizer Inc."
+  },
+  {
+   "id": 102,
+   "date": "2025-11-03",
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "Metsera representatives delivered the Board's negotiating feedback on the November 3 Pfizer Proposal to Pfizer.",
+   "disclosure": "Still later on November 3, 2025, representatives of Metsera provided the feedback directed by the Board to Pfizer."
+  },
+  {
+   "id": 103,
+   "date": "2025-11-04",
+   "category": "bid",
+   "title": "Novo offer: $62.20/share",
+   "description": "Novo Nordisk sent Metsera a revised unsolicited binding proposal to acquire it for up to $86.20 per share through a cash payment, a special dividend, and a CVR.",
+   "disclosure": "On November 4, 2025, Novo Nordisk sent to Metsera a revised unsolicited binding proposal (which we refer to as the “November 4 Novo Nordisk Proposal”) to acquire Metsera for up to $86.20 per share of Metsera common stock, in a transaction in which: (i) immediately following the signing of definitive agreements, Novo Nordisk would pay Metsera $62.20 in cash per share of Metsera common stock and certain other amounts in exchange for Metsera issuing non-voting preferred stock to Novo Nordisk that represented 50% of the share capital of Metsera, on a post-issuance basis,",
+   "bidder": "Novo Nordisk",
+   "price": 62.2
+  },
+  {
+   "id": 104,
+   "date": "2025-11-04",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management, Paul Weiss, Goldman Sachs, and Guggenheim Securities to discuss the November 4 Novo Nordisk Proposal and determined it was a Superior Company Proposal.",
+   "disclosure": "Later on November 4, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Goldman Sachs and Guggenheim Securities were present."
+  },
+  {
+   "id": 105,
+   "date": "2025-11-04",
+   "category": "other",
+   "title": "Litigation filed",
+   "description": "Following a Chancery Court hearing, Paul, Weiss received an FTC letter raising HSR Act procedural concerns about the Novo Nordisk proposal's preferred stock structure.",
+   "disclosure": "Following the Chancery Court hearing on November 4, 2025, a representative of Paul, Weiss received a letter from the FTC (which we refer to as the “FTC Letter”) that stated that the FTC had concerns that the structure of the Novo Nordisk proposals may violate the procedural provisions of the HSR Act if the parties consummated the issuance of the preferred stock to Novo Nordisk without first filing for premerger review as the HSR Act required."
+  },
+  {
+   "id": 106,
+   "date": "2025-11-04",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met again with management and Paul, Weiss to receive an update on the Chancery Court hearing and the FTC Letter.",
+   "disclosure": "Later on November 4, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. Representatives of Paul, Weiss provided an update on, among other things, the Chancery Court hearing and the FTC Letter."
+  },
+  {
+   "id": 107,
+   "date": "2025-11-04",
+   "category": "bid",
+   "title": "Pfizer offer: $60/share",
+   "description": "Pfizer sent Metsera a revised binding proposal to acquire it for up to $70.00 per share, consisting of $60.00 cash plus a CVR of up to $10.00.",
+   "disclosure": "Still later on November 4, 2025, Pfizer sent to Metsera a revised binding proposal (the “November 4 Pfizer Proposal”) to acquire Metsera for up to $70.00 per share of Metsera common stock, consisting of (i) $60.00 in cash, plus (ii) one nontradeable CVR representing the right to receive up to $10.00 in cash upon the achievement of certain clinical development and regulatory milestones by specified deadlines.",
+   "bidder": "Pfizer Inc.",
+   "price": 60
+  },
+  {
+   "id": 108,
+   "date": "2025-11-05",
+   "category": "other",
+   "title": "Litigation filed",
+   "description": "The Delaware Chancery Court held a hearing and declined to grant Pfizer's requested restraining order.",
+   "disclosure": "On November 5, 2025, the Chancery Court held a further hearing, and after argument from the parties, ruled that it would not grant the restraining order sought by Pfizer."
+  },
+  {
+   "id": 109,
+   "date": "2025-11-05",
+   "category": "bid",
+   "title": "Pfizer offer: $62.20/share",
+   "description": "Pfizer sent Metsera a revised binding proposal valued at up to $86.20 per share, made up of $62.20 in cash plus a CVR worth up to $24.00.",
+   "disclosure": "Later on November 5, 2025, Pfizer sent to Metsera a revised binding proposal (the “November 5 Pfizer Proposal”) to acquire Metsera for up to $86.20 per share of Metsera common stock, consisting of (i) $62.20 in cash, plus (ii) one non-tradeable CVR representing the right to receive up to $24.00 in cash upon the achievement of certain clinical development and regulatory milestones by specified deadlines.",
+   "bidder": "Pfizer Inc.",
+   "price": 62.2
+  },
+  {
+   "id": 110,
+   "date": "2025-11-05",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul, Weiss to discuss the November 5 Pfizer Proposal.",
+   "disclosure": "Later on November 5, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and the Board and representatives of Paul, Weiss described the November 5 Pfizer Proposal and noted that it included the same"
+  },
+  {
+   "id": 111,
+   "date": "2025-11-06",
+   "category": "bid",
+   "title": "Novo offer: $65.60/share",
+   "description": "Novo Nordisk sent Metsera a revised unsolicited binding proposal valued at up to $86.25 per share.",
+   "disclosure": "Later on November 6, 2025, Novo Nordisk sent to Metsera a revised unsolicited binding proposal (the “November 6 Novo Nordisk Proposal”) to acquire Metsera for up to $86.25 per share of Metsera common stock, in a transaction in which:",
+   "bidder": "Novo Nordisk",
+   "price": 65.6
+  },
+  {
+   "id": 112,
+   "date": "2025-11-06",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management, Paul Weiss, Goldman Sachs and Guggenheim Securities, received financial analysis on the November 6 Novo Nordisk Proposal, and determined it constituted a Superior Company Proposal.",
+   "disclosure": "Still later on November 6, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Goldman Sachs and Guggenheim Securities were present. At the meeting, members of Metsera management and the Board and representatives of Paul, Weiss described the November 6 Novo Nordisk Proposal. Representatives of Goldman Sachs and Guggenheim Securities provided their financial analysis of the November 6 Novo Nordisk proposal. Following discussion and further consultation with Paul, Weiss and its financial advisors, the Board determined that (i) the November 6 Novo Nordisk constituted a Superior Company Proposal (as defined in the Merger Agreement)"
+  },
+  {
+   "id": 113,
+   "date": "2025-11-06",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management, Paul Weiss, Goldman Sachs and Guggenheim Securities to review CVR valuation assumptions and potential trading value scenarios involving Novo Nordisk.",
+   "disclosure": "Still later on November 6, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Goldman Sachs and Guggenheim Securities were present. At the meeting, representative of the financial advisors presented further detail on (i) the impact of adjusting certain assumptions that underlay the valuation of the CVRs and (ii) the potential trading value of Metsera stock in the situation where a transaction with Novo Nordisk is executed, the initial dividend is paid but the merger is not consummated."
+  },
+  {
+   "id": 114,
+   "date": "2025-11-07",
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "Metsera and Pfizer continued various discussions about the competing Novo Nordisk and Pfizer proposals through November 7, 2025.",
+   "disclosure": "Thereafter and until November 7, 2025, representatives of Metsera and Pfizer had various discussions regarding the proposals made by Novo Nordisk and Pfizer as well as other developments in the process described herein."
+  },
+  {
+   "id": 115,
+   "date": "2025-11-07",
+   "category": "other",
+   "title": "Metsera and Novo meet",
+   "description": "Metsera and Novo Nordisk continued discussions on the proposal and Novo Nordisk's regulatory analysis through November 7, 2025.",
+   "disclosure": "Thereafter and until November 7, 2025, representatives of Metsera and Novo Nordisk had various discussions regarding the proposals made by Novo Nordisk, Novo Nordisk’s analysis of potential regulatory concerns associated with a transaction with Novo Nordisk as well as other developments in the process described herein."
+  },
+  {
+   "id": 116,
+   "date": "2025-11-07",
+   "category": "other",
+   "title": "Metsera and Novo meet",
+   "description": "A Novo Nordisk executive told a Metsera representative by phone that Novo Nordisk had little or no ability to raise the economic terms of its November 6 proposal.",
+   "disclosure": "On November 7, 2025, during a phone conversation, a senior executive of Novo Nordisk indicated to a representative of Metsera that Novo Nordisk had little or no ability to increase the economic terms of the November 6 Novo Nordisk Proposal."
+  },
+  {
+   "id": 117,
+   "date": "2025-11-07",
+   "category": "bid",
+   "title": "Pfizer offer: $65.60/share",
+   "description": "Pfizer sent Metsera a revised binding proposal to acquire it for up to $86.25 per share, comprising $65.60 in cash plus a non-tradeable CVR worth up to $20.65 in milestone payments.",
+   "disclosure": "Still later on November 7, 2025, Pfizer sent to Metsera a revised binding proposal (the “November 7 Pfizer Proposal”) to acquire Metsera for up to $86.25 per share of Metsera common stock, consisting of (i) $65.60 in cash, plus (ii) one non-tradeable CVR representing the right to receive up to $20.65 in cash as follows: (a) $4.60 upon first dosing of the first human subject in a phase 3 trial for the GLP-1/Amylin injectable fixed dose combo",
+   "bidder": "Pfizer Inc.",
+   "price": 65.6
+  },
+  {
+   "id": 118,
+   "date": "2025-11-07",
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board met with management and Paul Weiss to review the November 7 Pfizer Proposal, noting it matched the upfront cash and potential CVR cash of the November 6 Novo Nordisk Proposal.",
+   "disclosure": "Still later on November 7, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and the Board and representatives of Paul, Weiss described the terms of the November 7 Pfizer Proposal and noted that it included the same level of upfront cash and potential cash payable under the CVR as the November 6 Novo Nordisk Proposal."
+  },
+  {
+   "id": 119,
+   "date": "2025-11-07",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "The Metsera Board met again on November 7, 2025 with management and its advisors, learning Pfizer would not increase the upfront cash value but had sent a revised amendment with limited changes.",
+   "disclosure": "Later on November 7, 2025, the Board held another meeting at which members of Metsera management and representatives of Paul, Weiss, Goldman Sachs and Guggenheim Securities were present. At the meeting, members of Metsera management and the Board provided an update on discussions with Pfizer noting that Pfizer was not willing to increase the upfront cash value of the November 7 Pfizer Proposal and had sent a revised draft of a merger agreement amendment with the only changes being (i) releases in substantially the form that had been proposed by Metsera on November 4, 2025 effective at the closing of the merger and (ii) an agreed-form press release."
+  },
+  {
+   "id": 120,
+   "date": "2025-11-07",
+   "category": "document",
+   "title": "Goldman Sachs delivers fairness opinion",
+   "description": "Goldman Sachs delivered a written fairness opinion dated November 7, 2025 to the Board that the Amended Merger Consideration was fair to Metsera stockholders.",
+   "disclosure": "Thereafter, Goldman Sachs rendered an oral opinion, confirmed by delivery of a written opinion dated November 7, 2025, to the Board to the effect that, as of the date of such opinion and based upon and subject to the factors and assumptions set forth therein, the Amended Merger Consideration to be paid to the holders (other than Pfizer and its affiliates) of Metsera common stock pursuant to the Pfizer merger agreement was fair from a financial point of view to such holders of Metsera common stock,"
+  },
+  {
+   "id": 121,
+   "date": "2025-11-07",
+   "category": "document",
+   "title": "Guggenheim Securities delivers fairness opinion",
+   "description": "Guggenheim Securities also delivered a written fairness opinion dated November 7, 2025 concluding the Amended Merger Consideration was fair to Metsera stockholders.",
+   "disclosure": "and Guggenheim Securities rendered an oral opinion, confirmed by delivery of a written opinion dated November 7, 2025, to the Board to the effect that, as of that date and based on and subject to the matters considered, the procedures followed, the assumptions made and various limitations of and qualifications to the review undertaken, the Amended Merger Consideration was fair, from a financial point of view, to the holders of"
+  },
+  {
+   "id": 122,
+   "date": "2025-11-07",
+   "category": "document",
+   "title": "Definitive merger agreement executed",
+   "description": "Following the November 7 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the merger agreement Amendment.",
+   "disclosure": "Following the conclusion of the November 7 Board meeting, Metsera, Pfizer and Merger Sub executed and delivered the Amendment."
+  },
+  {
+   "id": 123,
+   "date": "2025-11-08",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "Novo Nordisk publicly announced on November 8 that it did not intend to make an increased offer to acquire Metsera.",
+   "disclosure": "On November 8, Novo Nordisk issued a press release stating, among other things, that it does not intend to make an increased offer to acquire Metsera."
+  },
+  {
+   "id": 124,
+   "date": null,
+   "category": "other",
+   "title": "Metsera and Novo meet",
+   "description": "Novo Nordisk confirmed it would pay the Company Termination Fee on top of the amounts proposed to Metsera and would reuse previously negotiated transaction documents.",
+   "disclosure": "Specifically, representatives of Novo Nordisk confirmed that Novo Nordisk would pay the Company Termination Fee in addition to the amounts proposed to be paid to Metsera and intended to use the transaction documents that Novo Nordisk and Metsera had negotiated prior to the entering into the Original Merger Agreement."
+  },
+  {
+   "id": 125,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board determined that the October 25 Novo Nordisk Proposal was a Superior Company Proposal under the Original Merger Agreement.",
+   "disclosure": "Following discussion and further consultation with Paul, Weiss and its financial advisors, the Board determined that the October 25 Novo Nordisk Proposal constituted a Superior Company Proposal (as defined in the Original Merger Agreement)."
+  },
+  {
+   "id": 126,
+   "date": null,
+   "category": "other",
+   "title": "Metsera contacts Pfizer",
+   "description": "The Metsera Board decided to share preliminary interim clinical data with Pfizer and Novo Nordisk, which Metsera representatives then provided.",
+   "disclosure": "Following discussion, the Board determined to provide Pfizer and Novo Nordisk with an update on preliminary interim data from the ongoing 12-week study of MET-233i + MET-097i administered weekly (the “Data Update”) in the coming days, which representatives of Metsera then did."
+  },
+  {
+   "id": 127,
+   "date": null,
+   "category": "other",
+   "title": "Metsera contacts Pfizer",
+   "description": "Metsera notified Pfizer that the October 30 Novo Nordisk Proposal was determined to be a Superior Company Proposal, triggering a four business day notice period.",
+   "disclosure": "Following the meeting, representatives of Metsera provided notice to Pfizer of the determination that the October 30 Novo Nordisk Proposal constituted a Superior Company Proposal, which commenced a four business day notice period under the Original Merger Agreement."
+  },
+  {
+   "id": 128,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board decided to have Paul, Weiss prepare a response to the antitrust complaint and to negotiate the November 3 Pfizer Proposal by demanding better economic terms, removal of the share-purchase and press-release conditions, and releases for named parties.",
+   "disclosure": "Following discussion, the Board determined (i) that representatives of Paul, Weiss should prepare to respond to the Sherman Act and Clayton Act Complaint and (ii) to negotiate the November 3 Pfizer Proposal by indicating to representatives of Pfizer that Pfizer should (a) improve the economic terms of its proposal, (b) remove the demands for the proposed share purchase and press release and (c) include releases for the Metsera-related parties named in the Delaware Chancery Complaint and the Sherman Act and Clayton Act Complaint."
+  },
+  {
+   "id": 129,
+   "date": null,
+   "category": "other",
+   "title": "Pfizer contacts Metsera",
+   "description": "Pfizer's revised proposal also increased the Company Termination Fee payable by Metsera from $190 million to $252 million.",
+   "disclosure": "The November 5 Pfizer Proposal also increased the Company Termination Fee from $190 million to $252 million as compared to the Company Termination Fee in the Original Merger Agreement."
+  },
+  {
+   "id": 130,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board directed Metsera's representatives to continue negotiating with both Novo Nordisk and Pfizer to try to increase the value of their competing proposals.",
+   "disclosure": "Following discussion, the Board determined that the representatives of Metsera should continue discussions with both Novo Nordisk and Pfizer and seek to increase the value of their proposals."
+  },
+  {
+   "id": 131,
+   "date": null,
+   "category": "other",
+   "title": "Metsera contacts Pfizer",
+   "description": "Metsera notified Pfizer that the November 6 Novo Nordisk Proposal had been determined a Superior Company Proposal, triggering a two-business-day notice period under the Original Merger Agreement.",
+   "disclosure": "Following the meeting, representatives of Metsera provided notice to Pfizer of the determination that the November 6 Novo Nordisk Proposal constituted a Superior Company Proposal, which commenced a two business day notice period under the Original Merger Agreement."
+  },
+  {
+   "id": 132,
+   "date": null,
+   "category": "other",
+   "title": "Pfizer contacts Metsera",
+   "description": "The November 7 Pfizer Proposal increased the target termination fee from $190 million to $265 million and added a covenant to use Commercially Reasonable Efforts to achieve the CVR milestones.",
+   "disclosure": "The November 7 Pfizer Proposal also increased the Company Termination Fee from $190 million to $265 million as compared to Company Termination Fee in the Merger Agreement and included a covenant to use Commercially Reasonable Efforts (as defined in the CVR Agreement) to achieve such Milestone (as defined in the CVR Agreement) prior to the end of, but solely during, the Milestone Period (as defined in the CVR Agreement) for such Milestone."
+  },
+  {
+   "id": 133,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board determined that a transaction with Novo Nordisk carried unacceptably high legal and regulatory risk compared to the proposed Pfizer merger.",
+   "disclosure": "Following discussion, the Board determined that in light of the November 7 FTC Call, the terms of the November 7 Pfizer Proposal being open only until 12:01 a.m. Eastern Time on November 8, 2025 and the prior matters discussed by the Board in respect of the transaction proposed by Novo Nordisk, such a transaction presented unacceptably high legal and regulatory risks to Metsera and its stockholders compared to the proposed merger with Pfizer, including risks that the initial dividend may never be paid or may be subsequently challenged or rescinded."
+  },
+  {
+   "id": 134,
+   "date": null,
+   "category": "other",
+   "title": "Metsera contacts Pfizer",
+   "description": "The Metsera Board directed its representatives to contact Pfizer to seek an improved upfront cash value, which they did shortly after the meeting.",
+   "disclosure": "The Board also determined that representatives of Metsera should contact representatives of Pfizer to understand whether it would be possible to obtain any improvement in the upfront cash value of the November 7 Pfizer Proposal, which the representatives of Metsera did shortly after the end of the Board meeting."
+  },
+  {
+   "id": 135,
+   "date": null,
+   "category": "other",
+   "title": "Metsera contacts Novo",
+   "description": "The Board directed Metsera to tell Party 1 its proposal was insufficient on value and closing certainty, and Metsera representatives conveyed that message to Party 1.",
+   "disclosure": "Following discussion, the Board determined to inform Party 1 that the January 23 Party 1 Proposal was meaningfully insufficient with respect to both value and closing certainty and that unless it was materially improved, Metsera would proceed with its initial public offering. Following the Board meeting, representatives of Metsera held various discussions with representatives of Party 1 during which the representatives of Metsera conveyed the message directed by the Board."
+  },
+  {
+   "id": 136,
+   "date": null,
+   "category": "other",
+   "title": "Metsera contacts Pfizer",
+   "description": "Metsera management sent Pfizer a letter formally rejecting the June 2 proposal as undervaluing the company.",
+   "disclosure": "Following the Board meeting, representatives of Metsera management sent a letter to representatives of Pfizer rejecting the June 2 Pfizer Proposal, noting that the proposal significantly undervalued Metsera."
+  },
+  {
+   "id": 137,
+   "date": null,
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "Pfizer continued conducting due diligence and holding discussions with Metsera representatives during this period.",
+   "disclosure": "During this time, Pfizer continued to undertake further due diligence of, and engaged in various discussions with representatives of, Metsera."
+  },
+  {
+   "id": 138,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Board identified a proposed 3.9% termination fee and month-long exclusivity period in the Party 2 proposal as open issues.",
+   "disclosure": "(e) included a termination fee of 3.9% of Metsera’s “fully diluted equity value to be paid” by Metsera in customary circumstances, including if Metsera changes its recommendation to be adverse to a transaction with Party 2 and (f) included an exclusivity period of over a month (such matters described in clauses (a) to (f), the “August 11 Party 2 Open Items”)."
+  },
+  {
+   "id": 139,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "Paul, Weiss reviewed the Board's fiduciary duties, including with respect to granting exclusivity.",
+   "disclosure": "Representatives of Paul, Weiss also reviewed the Board’s fiduciary duties, including, among other things, in respect of the granting of exclusivity."
+  },
+  {
+   "id": 140,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Board discussed concerns about the large CVR portion of Party 2's proposal and the need for commitments regarding CVR milestone efforts and employee retention.",
+   "disclosure": "Following discussion, the Board (i) noted that the value of the potential payments under the CVR in the August 11 Party 2 Proposal represented a significant portion of the value of the August 11 Party 2 Proposal and also represented a significantly greater portion of the total consideration as compared with other precedent biopharmaceutical transactions, (ii) noted that, given the value of the potential payments under the CVR, it was important to have meaningful commitments from Party 2 as to the efforts to be expended to cause the payments under the CVR to become payable, including the incentivization and retention of Metsera employees given"
+  },
+  {
+   "id": 141,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Board expressed concerns about the termination fee deterring other bidders and the length of exclusivity, and decided to have its financial advisors present preliminary analyses at the next day's meeting.",
+   "disclosure": "Party 2’s proposal that Metsera be operated as a free-standing business unit, (iii) noted that clinical trial-related risk should be minimized, any termination fee must not preclude further bidders emerging following the signing of any merger agreement with Party 2 and that a month long period of exclusivity was longer than it was prepared to agree to if it would agree to exclusivity at all and (iv) determined to direct its financial advisors to provide their preliminary financial analyses relating to Metsera and the August 11 Proposals at a meeting of the Board the next day, following which the Board would determine next steps."
+  },
+  {
+   "id": 142,
+   "date": null,
+   "category": "other",
+   "title": "Metsera contacts Pfizer",
+   "description": "After the board meeting, Metsera representatives told Pfizer that its August 11 proposal was insufficient.",
+   "disclosure": "Following the meeting, representatives of Metsera conveyed to representatives of Pfizer that the August 11 Pfizer Proposal was insufficient."
+  },
+  {
+   "id": 143,
+   "date": null,
+   "category": "other",
+   "title": "Metsera contacts Novo",
+   "description": "Metsera representatives told Party 1 that its proposal from the August 15 call was insufficient.",
+   "disclosure": "Following the meeting, representatives of Metsera informed representatives of Party 1 that the Party 1 proposal made in the August 15 Party 1 Call was insufficient."
+  },
+  {
+   "id": 144,
+   "date": null,
+   "category": "other",
+   "title": "Party contacts Metsera",
+   "description": "Party 2 sent Metsera a revised non-binding proposal to acquire it for up to $95.00 per share, combining upfront stock and a CVR tied to clinical milestones.",
+   "disclosure": "Later on the same day, Party 2 sent to Metsera a revised non-binding proposal (the “August 15 Party 2 Proposal”) to acquire Metsera for up to $95.00 per share of Metsera common stock, consisting of (i) $47.50 in Party 2 stock, plus (ii) one non-tradeable CVR representing the right to receive up to $47.50 in Party 2 stock upon the achievement of certain clinical development milestones by specified deadlines."
+  },
+  {
+   "id": 145,
+   "date": null,
+   "category": "bid",
+   "title": "Party offer: $47.50/share",
+   "description": "Party 2's revised proposal offered up to $95.00 per share, comprising $47.50 in upfront stock and a CVR worth up to $47.50 in stock contingent on clinical milestones.",
+   "disclosure": "Later on the same day, Party 2 sent to Metsera a revised non-binding proposal (the “August 15 Party 2 Proposal”) to acquire Metsera for up to $95.00 per share of Metsera common stock, consisting of (i) $47.50 in Party 2 stock, plus (ii) one non-tradeable CVR representing the right to receive up to $47.50 in Party 2 stock upon the achievement of certain clinical development milestones by specified deadlines.",
+   "bidder": "Party 2",
+   "price": 47.5
+  },
+  {
+   "id": 146,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board discussed the value of the August 16 Party 2 Proposal, noting its significant premium over the prior closing price.",
+   "disclosure": "The Board engaged in discussion regarding, among other things, (i) the value of the August 16 Party 2 Proposal, which was significantly higher than any other proposal to acquire Metsera and the upfront consideration and total nominal value of which represented a 53% and 205% premium, respectively, to the closing price of shares of Metsera common stock on August 15, 2025, the last trading day prior to the August 16 Party 2 Proposal,"
+  },
+  {
+   "id": 147,
+   "date": null,
+   "category": "exclusivity",
+   "title": "Party requests exclusivity",
+   "description": "Party 2 stated it would only continue engaging with Metsera if Metsera agreed to grant it exclusivity to negotiate a bilateral transaction.",
+   "disclosure": "(ii) Party 2’s statements that it was only willing to engage with Metsera if Metsera was willing to enter into exclusivity to allow Party 2 to negotiate and execute a transaction within a short timeframe on a bilateral basis,"
+  },
+  {
+   "id": 148,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Board decided to seek improved CVR milestones from Party 2 and to tell Party 1 it must significantly improve its proposal and agree to a large termination fee tied to failure to obtain regulatory clearance.",
+   "disclosure": "Following that discussion, the Board determined (i) to seek to improve the CVR milestones with Party 2 as discussed, (ii) to communicate to Party 1 that it would need to significantly improve its proposal and agree to pay a very large termination fee if the transaction was terminated due to the failure to obtain regulatory clearance,"
+  },
+  {
+   "id": 149,
+   "date": null,
+   "category": "bid",
+   "title": "Pfizer offer: $40/share",
+   "description": "Pfizer's September 8 Proposal offered up to $50.00 per share for Metsera, consisting of $40.00 in cash plus a CVR worth up to $10.00 upon achieving clinical and commercial milestones.",
+   "disclosure": "Pfizer proposed (the “September 8 Pfizer Proposal”) to acquire Metsera for up to $50.00 per share of Metsera common stock, consisting of (i) $40.00 in cash plus (ii) one non-tradeable CVR representing the right to receive up to $10.00 in cash upon the achievement of certain clinical development and commercial milestones by specified deadlines.",
+   "bidder": "Pfizer Inc.",
+   "price": 40
+  },
+  {
+   "id": 150,
+   "date": null,
+   "category": "conflict",
+   "title": "Related-party agreement disclosed",
+   "description": "Pfizer's proposal conditioned signing on entities affiliated with ARCH Venture Partners and Validae Health, L.P. entering into voting and support agreements.",
+   "disclosure": "The September 8 Pfizer Proposal also indicated that entities affiliated with ARCH Venture Partners and Validae Health, L.P. would be required to enter into voting and support agreements for the proposed transaction as a condition to signing."
+  },
+  {
+   "id": 151,
+   "date": null,
+   "category": "bid",
+   "title": "Novo offer: $56.50/share",
+   "description": "Party 1 submitted a proposal to acquire Metsera for up to $91.00 per share, consisting of $56.50 in cash and a CVR of up to $34.50, and indicated it would pay an unspecified regulatory reverse termination fee.",
+   "disclosure": "Party 1 proposed (the “September 8 Party 1 Proposal”) to acquire Metsera for up to $91.00 per share of Metsera common stock, consisting of (i) 56.50 in cash plus (ii) one non-tradeable CVR representing the right to receive up to $34.50 in cash upon the achievement of unspecified milestones. The September 8 Party 1 Proposal also (a) indicated Party 1 would agree to pay an unspecified regulatory reverse termination fee and (b) requested exclusive access to certain recent clinical data for seven days.",
+   "bidder": "Novo Nordisk",
+   "price": 56.5
+  },
+  {
+   "id": 152,
+   "date": null,
+   "category": "exclusivity",
+   "title": "Novo requests exclusivity",
+   "description": "Party 1 requested exclusive access to certain recent clinical data for seven days as part of its proposal.",
+   "disclosure": "The September 8 Party 1 Proposal also (a) indicated Party 1 would agree to pay an unspecified regulatory reverse termination fee and (b) requested exclusive access to certain recent clinical data for seven days."
+  },
+  {
+   "id": 153,
+   "date": null,
+   "category": "other",
+   "title": "Metsera and Novo meet",
+   "description": "Paul, Weiss updated the Board on its prior conversation with Party 1's legal counsel about regulatory risks and described a potential alternative transaction structure.",
+   "disclosure": "Representatives of Paul, Weiss (i) provided an update on a conversation they had prior to the Board meeting with representatives of Party 1’s legal counsel regarding the potential regulatory risks associated with a transaction with Party 1, (ii) provided Paul, Weiss’ views on such matters and (iii) described to the Board a potential alternative transaction structure"
+  },
+  {
+   "id": 154,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Board decided to push for an announcement by September 22, seek improved proposals from Pfizer and Party 1, continue discussing the alternative structure with Party 1's counsel, and proceed with management meetings with Party 3 and Party 4.",
+   "disclosure": "Following this discussion, the Board determined (i) given Metsera’s September release of its clinical data regarding MET-097i and fundraising plans, to communicate to both Pfizer and Party 1 that Metsera desired to announce a transaction no later than September 22, 2025, (ii) to seek to improve both Pfizer and Party 1’s current proposals, (iii) for representatives of Paul, Weiss to discuss with representatives of Party 1’s legal counsel the potential alternative transaction structure and (iv) to proceed with management meetings with Party 3 and Party 4."
+  },
+  {
+   "id": 155,
+   "date": null,
+   "category": "other",
+   "title": "Metsera and Novo meet",
+   "description": "Metsera and its advisors also spoke with Party 1's representatives seeking to improve the September 11 Party 1 Proposal and explore the alternative transaction structure.",
+   "disclosure": "Pfizer Proposal and (ii) representatives of Party 1 and its advisors in which they sought to improve the terms of the September 11 Party 1 Proposal and to explore the potential alternative transaction structure."
+  },
+  {
+   "id": 156,
+   "date": null,
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "During negotiation of the Merger Agreement, Pfizer's initial provisions included no CVR efforts commitment, a 4% of equity value termination fee payable by Metsera in customary situations, and no regulatory carve-out from the Material Adverse Effect definition.",
+   "disclosure": "the Merger Agreement, CVR Agreement and the Voting and Support Agreements including, among other things, Pfizer’s initial agreement provisions that (i) it would not make any commitment as to the efforts to be expended to cause the payments under the CVR to become payable, (ii) Metsera would pay a termination fee of 4% of equity value of Metsera based on the total value of cash and CVRs to be paid in the transaction in certain customary situations, including if Metsera changes its recommendation to be adverse to a transaction with Pfizer, and (iii) there would not be an exception in the definition of Company Material Adverse Effect for regulatory matters."
+  },
+  {
+   "id": 157,
+   "date": null,
+   "category": "other",
+   "title": "Metsera and Pfizer meet",
+   "description": "Paul, Weiss described the transaction documents for potential deals with Pfizer and Party 1 and noted a transaction could be announced around September 22, 2025.",
+   "disclosure": "Representatives of Paul, Weiss provided a description of the transaction documents with each of Pfizer and Party 1 and explained that a transaction with either party could be announced on or around September 22, 2025."
+  },
+  {
+   "id": 158,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board discussed and compared the Pfizer and Party 1 proposals, weighing the higher nominal value of Party 1's proposal against various risks.",
+   "disclosure": "Thereafter, the Board discussed the two proposals, noting that while the September 20 Party 1 Proposal had a higher cash and nominal value than the Pfizer proposal, a transaction with Party 1 presented a variety of risks."
+  },
+  {
+   "id": 159,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board determined the two proposals were of similar value and decided to contact Pfizer to seek an improved proposal before reconsidering further contact with Party 1.",
+   "disclosure": "Following the discussion, the Board (i) noted that in light of the various factors discussed, the value to the shareholders of each of the Pfizer and Party 1 proposals was similar and (ii) determined to (a) contact Pfizer to understand whether Pfizer would be able to further improve its proposal and (b) reconvene once it had that information to consider whether there would be potential value in contacting Party 1"
+  },
+  {
+   "id": 160,
+   "date": null,
+   "category": "board",
+   "title": "Metsera board meets",
+   "description": "The Metsera Board concluded there was no realistic prospect of Party 1 raising its proposal, and pursuing that risked losing Pfizer's willingness to transact.",
+   "disclosure": "Following discussion, the Board determined that there was no realistic prospect of Party 1 increasing the value of its proposal and, even if there were, the time which it would take to do so would create significant risk that Pfizer would not be willing to execute a transaction with Metsera."
+  }
+ ],
+ "parties": [
+  {
+   "name": "Metsera, Inc.",
+   "role": "Target",
+   "financialAdvisor": {
+    "firm": "BofA Securities / Goldman Sachs & Co. LLC / Guggenheim Securities",
+    "people": []
+   },
+   "legalCounsel": {
+    "firm": "Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+    "people": []
+   },
+   "individuals": [
+    {
+     "name": "Board (Metsera)",
+     "title": null
+    },
+    {
+     "name": "Metsera",
+     "title": null
+    },
+    {
+     "name": "Metsera management",
+     "title": null
+    }
+   ]
+  },
+  {
+   "name": "Pfizer Inc.",
+   "role": "Acquirer (Selected)",
+   "financialAdvisor": null,
+   "legalCounsel": {
+    "firm": "Wachtell, Lipton, Rosen & Katz",
+    "people": []
+   },
+   "financing": []
+  },
+  {
+   "name": "Novo Nordisk",
+   "role": "Competing Bidder",
+   "financialAdvisor": null,
+   "legalCounsel": {
+    "firm": "Novo Nordisk's legal counsel",
+    "people": []
+   },
+   "financing": []
+  },
+  {
+   "name": "Party 2",
+   "role": "Competing Bidder",
+   "financialAdvisor": null,
+   "legalCounsel": null,
+   "financing": []
+  }
+ ],
+ "conflicts": [
+  {
+   "id": 1,
+   "date": "2025-09-21",
+   "party": "Pfizer / Metsera",
+   "status": "Disclosed",
+   "description": "The execution version of the Pfizer transaction documents disclosed Pfizer's commitment to spend up to $1.5 billion toward achieving the CVR milestones."
+  },
+  {
+   "id": 2,
+   "date": "2025-09-21",
+   "party": "Metsera / Pfizer",
+   "status": "Disclosed",
+   "description": "Metsera, Pfizer and certain Metsera stockholder parties executed Voting and Support Agreements in connection with the merger signing."
+  },
+  {
+   "id": 3,
+   "date": null,
+   "party": "Pfizer / ARCH Venture Partners / Validae Health, L.P.",
+   "status": "Disclosed",
+   "description": "Pfizer's proposal conditioned signing on entities affiliated with ARCH Venture Partners and Validae Health, L.P. entering into voting and support agreements."
+  }
+ ],
+ "documents": [
+  {
+   "id": 1,
+   "date": "2024-04-22",
+   "name": "Confidentiality Agreement",
+   "type": "NDA",
+   "from": "Metsera",
+   "to": "Pfizer",
+   "openTerms": [],
+   "eventId": 1
+  },
+  {
+   "id": 2,
+   "date": "2025-08-13",
+   "name": "Initial Merger Agreement Draft",
+   "type": "Draft",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "eventId": 22
+  },
+  {
+   "id": 3,
+   "date": "2025-08-17",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "eventId": 35
+  },
+  {
+   "id": 4,
+   "date": "2025-09-14",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss (Metsera)",
+   "to": "Pfizer",
+   "openTerms": [],
+   "eventId": 60
+  },
+  {
+   "id": 5,
+   "date": "2025-09-18",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss (Metsera)",
+   "to": "Novo",
+   "openTerms": [],
+   "eventId": 66
+  },
+  {
+   "id": 6,
+   "date": "2025-09-21",
+   "name": "Definitive Merger Agreement",
+   "type": "Definitive Agreement",
+   "from": "All parties",
+   "to": "Executed",
+   "openTerms": [],
+   "eventId": 85
+  },
+  {
+   "id": 7,
+   "date": "2025-10-28",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Novo Nordisk's",
+   "to": "Metsera",
+   "openTerms": [],
+   "eventId": 91
+  },
+  {
+   "id": 8,
+   "date": "2025-11-07",
+   "name": "Revised Merger Agreement Draft",
+   "type": "Draft",
+   "from": "Paul, Weiss (Metsera)",
+   "to": "Pfizer",
+   "openTerms": [
+    "Releases for named parties",
+    "Agreed-form press release"
+   ],
+   "eventId": 119
+  },
+  {
+   "id": 9,
+   "date": "2025-11-07",
+   "name": "Definitive Merger Agreement",
+   "type": "Definitive Agreement",
+   "from": "All parties",
+   "to": "Executed",
+   "openTerms": [],
+   "eventId": 122
+  }
+ ],
+ "funnel": [
+  {
+   "stage": "Parties in the process",
+   "count": 8
+  },
+  {
+   "stage": "Confidentiality agreements signed",
+   "count": 1
+  },
+  {
+   "stage": "Indications of interest received",
+   "count": 3
+  },
+  {
+   "stage": "Final offers submitted",
+   "count": 1
+  },
+  {
+   "stage": "Selected bidder",
+   "count": 1
+  }
+ ],
+ "termsEvolution": {
+  "dates": [
+   "2025-08-13",
+   "2025-09-14",
+   "2025-09-18",
+   "2025-10-28",
+   "2025-11-07",
+   "2025-09-21"
+  ],
+  "drafts": [
+   "Initial draft",
+   "Revised draft",
+   "Revised draft",
+   "Revised draft",
+   "Revised draft",
+   "Definitive agreement"
+  ],
+  "terms": [
+   {
+    "term": "Termination fee",
+    "values": [
+     "—",
+     "3.7%",
+     "3.7%",
+     "3.7%",
+     "$242M",
+     "3.25%"
+    ]
+   },
+   {
+    "term": "Reverse termination fee",
+    "values": [
+     "—",
+     "$500M",
+     "$500M",
+     "$500M",
+     "$500M",
+     "$500M"
+    ]
+   },
+   {
+    "term": "Consideration",
+    "values": [
+     "$34/share",
+     "$47.50/share",
+     "$47.50/share",
+     "$56.50/share",
+     "$65.60/share",
+     "+CVR"
+    ]
+   }
+  ]
+ },
+ "_provenance": {
+  "perSharePrice": {
+   "source": "last priced bid event (per-share value; consideration includes stock)"
+  },
+  "targetTicker": {
+   "nullReason": "not in SEC company_tickers_exchange.json (likely delisted)"
+  },
+  "unaffectedPrice": {
+   "nullReason": "not stated in the Background section"
+  },
+  "premium": {
+   "nullReason": "not stated in the Background section"
+  },
+  "matchingPeriodDays": {
+   "filing_version_id": "5767f5a2-89b5-492e-b744-c89ca73b92a5",
+   "char_start": 69090,
+   "char_end": 69175
+  },
+  "documents[8].openTerms": {
+   "filing_version_id": "5767f5a2-89b5-492e-b744-c89ca73b92a5",
+   "char_start": 87484,
+   "char_end": 87739
+  }
+ }
+}
