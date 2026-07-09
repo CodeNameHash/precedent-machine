@@ -245,3 +245,17 @@ UI contract (D6): any financial figure → hover shows formula, inputs, and verb
 | 6. Significant shareholders | D7 | holdings → People tab |
 | 7. CVR on every bidder's bids | D4 | bid_terms + chart decomposition for all bidders |
 | 8. Hover shows basis | D6 | basis objects, mandatory for computed figures |
+
+## 9. Addenda from user review (post-approval, binding on M3)
+
+**Model additions:**
+- `event participants` gain `direction`: initiator | recipient | both | present.
+- Occurrences gain `channel` (call, email, letter, meeting, videoconference, filing, press release) — only when stated.
+- Positions ledger replaces bid_terms + term_positions (pending final user sign-off): open term-key registry seeded from a corpus vocabulary scan; every position carries proposed_by + channel; bundles reproduce "bids".
+- Documentation events re-type to draft_shared / comments_shared / document_agreed × agreement_type (nda_signed becomes document_agreed on an nda). exclusivity_extended added.
+- Taxonomy governance: constrained extraction + "other"+proposed-label escape valve on every enum; candidates from mining L4 + clustered others; human review/approve in the corrections backend; versioned promotion + targeted re-extraction.
+
+**Price trajectory chart (M3):**
+- Bidder exit: X marker at the point a party drops out (withdrawal/process exit event ends their line).
+- Exclusivity shading must identify the HOLDER: tint the region in the exclusive party's line color + small label ("Party 2 exclusivity, Aug 17–Sep 8").
+- Contingent consideration generally (not just CVRs): any milestone/earnout/contingent component renders as the dotted riser + hollow circle above the firm component, labeled with the cap.
