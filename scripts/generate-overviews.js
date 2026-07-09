@@ -95,7 +95,13 @@ async function generateForDeal(c, backend, deal, force) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const raw = await backend.complete({ system: SYSTEM, prompt });
     try {
-      takeaways = parseTakeaways(raw, validIds);
+      const parsed = parseTakeaways(raw, validIds);
+      // Hallucinated ids are filtered by parseTakeaways; if none survive the
+      // overview is fully uncited — treat as a failed attempt and retry.
+      if (!parsed.some((t) => t.event_ids.length > 0)) {
+        throw new Error('no valid event_id citations survived filtering');
+      }
+      takeaways = parsed;
       break;
     } catch (err) {
       lastErr = err;

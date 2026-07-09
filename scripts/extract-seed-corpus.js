@@ -37,6 +37,10 @@ const SEED_CONTEXT = [
   { target: 'Prometheus',  acquirer: 'Merck',            accession: '0001193125-23-146068', priority: 9 },
   { target: 'Forest City', acquirer: 'Brookfield',       accession: '0001193125-18-298438', priority: 10 },
   { target: 'Kraft',       acquirer: 'H.J. Heinz',       accession: '0001193125-15-210645', priority: 11 },
+  // Contested deal: primary DEFM14A + DEFA14A proxy supplement carrying the
+  // "Update to Background of the Merger" (competing-bid period).
+  { target: 'Metsera',     acquirer: 'Pfizer',           accession: '0001193125-25-242494', priority: 12 },
+  { target: 'Metsera',     acquirer: 'Pfizer',           accession: '0001193125-25-273435', priority: 13 },
 ];
 
 function parseArgs(argv) {
