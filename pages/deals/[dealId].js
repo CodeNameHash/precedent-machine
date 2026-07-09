@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import Head from "next/head";
 import Link from "next/link";
-import { Maximize2, Minimize2, BarChart3, Users, AlertTriangle, FileText, Filter, Scale } from "lucide-react";
+import { Maximize2, Minimize2, BarChart3, Users, AlertTriangle, FileText, Filter, Scale, ArrowRight } from "lucide-react";
 import DealHeader from "@/components/merger/DealHeader";
 import Timeline from "@/components/merger/Timeline";
 import CategoryFilter from "@/components/merger/CategoryFilter";
@@ -66,7 +66,15 @@ export default function DealAnalysis({ deal }) {
           {!expanded && (
             <section className="min-w-0 border-b border-foreground/15 lg:border-b-0 lg:border-r">
               <div className="flex h-9 items-center justify-between border-b border-foreground/15 px-5">
-                <span className="font-body text-[10px] font-bold uppercase tracking-[0.2em] text-brand">Background of the Merger</span>
+                <span className="flex items-center gap-3">
+                  <span className="font-body text-[10px] font-bold uppercase tracking-[0.2em] text-brand">Background of the Merger</span>
+                  <Link
+                    href={`/deals/${deal.deal_id}/background`}
+                    className="inline-flex items-center gap-1 font-body text-[10px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:text-brand"
+                  >
+                    Full background <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </span>
                 <span className="font-body text-[10px] tabular-nums text-muted-foreground">{events.length} events</span>
               </div>
               <CategoryFilter

@@ -275,13 +275,15 @@ export default function BackgroundSection({ deal, dealId, sectionView, marks }) 
       <DealHeader deal={deal} />
       <div className="mx-auto max-w-[1400px]">
         <div className="flex h-9 items-center justify-between border-b border-foreground/15 px-5">
-          <Link
-            href={`/deals/${dealId}`}
-            className="inline-flex items-center gap-1.5 font-body text-[10px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="h-3 w-3" /> Back to analysis
-          </Link>
-          <span className="font-body text-[10px] font-bold uppercase tracking-[0.2em] text-brand">Background of the Merger</span>
+          <span className="flex items-center gap-3">
+            <span className="font-body text-[10px] font-bold uppercase tracking-[0.2em] text-brand">Background of the Merger</span>
+            <Link
+              href={`/deals/${dealId}`}
+              className="inline-flex items-center gap-1 font-body text-[10px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:text-brand"
+            >
+              <ArrowLeft className="h-3 w-3" /> Back to analysis
+            </Link>
+          </span>
           <span className="font-body text-[10px] tabular-nums text-muted-foreground">{marks.length} extraction spans</span>
         </div>
 

@@ -77,12 +77,6 @@ export default function DealHeader({ deal }) {
             >
               Deal Repo
             </Link>
-            <Link
-              href={d.deal_id ? `/deals/${d.deal_id}/background` : "/"}
-              className="inline-flex items-center gap-1.5 border border-brand px-2.5 py-1.5 font-body text-[10px] font-bold uppercase tracking-wide text-brand transition-colors hover:bg-brand hover:text-background"
-            >
-              Full background <ArrowRight className="h-3 w-3" />
-            </Link>
           </div>
         </div>
       </div>
