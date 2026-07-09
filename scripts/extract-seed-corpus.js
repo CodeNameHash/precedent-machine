@@ -64,6 +64,18 @@ async function wipeFilingVersion(filingVersionId) {
     await c.query('begin');
     const del = async (sql) => (await c.query(sql, [filingVersionId])).rowCount;
     const counts = {
+      // WP4 storyline citations reference events; drop them first, then any
+      // storyline left uncited (run-rules re-materializes after re-extraction).
+      // Supersede pointers into the uncited set are detached before deleting
+      // so chains (old -> superseded_by -> deleted) can't violate the FK.
+      storyline_events: await del(`delete from storyline_events where event_id in (select id from events where filing_version_id=$1)`),
+      storylines: await (async () => {
+        const uncitedSql = `select s.id from storylines s
+          where s.deal_id in (select f.deal_id from filings f join filing_versions fv on fv.filing_id=f.id where fv.id=$1)
+            and not exists (select 1 from storyline_events se where se.storyline_id = s.id)`;
+        await c.query(`update storylines set superseded_by_id=null where superseded_by_id in (${uncitedSql})`, [filingVersionId]);
+        return (await c.query(`delete from storylines where id in (${uncitedSql})`, [filingVersionId])).rowCount;
+      })(),
       actor_relationships: await del(`delete from actor_relationships where source_event_id in (select id from events where filing_version_id=$1)`),
       termination_fees: await del(`delete from termination_fees where source_event_id in (select id from events where filing_version_id=$1)`),
       contingent_arrangements: await del(`delete from contingent_arrangements where disclosed_in_event_id in (select id from events where filing_version_id=$1)`),
