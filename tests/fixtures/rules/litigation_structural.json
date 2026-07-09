@@ -1,0 +1,31 @@
+{
+  "_source": "Structural fixture: litigation_filed event. No seed-corpus Background section yielded a litigation_filed event; models WP4-rules.md rule 20.",
+  "deal": {
+    "deal_id": "fixture:litigation",
+    "target": "Target Co.",
+    "acquirer": "Acquirer Co.",
+    "announce_date": "2024-06-01"
+  },
+  "events": [
+    {
+      "id": "lit-e1",
+      "event_type": "litigation_filed",
+      "date_start": "2024-07-15",
+      "verbatim_span": "On July 15, 2024, a putative class action complaint was filed against Target Co. and its directors in connection with the merger.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "lit-target",
+          "name": "Target Co.",
+          "role": "litigant"
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

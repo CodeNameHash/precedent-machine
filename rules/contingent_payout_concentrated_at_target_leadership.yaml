@@ -1,0 +1,23 @@
+name: contingent_payout_concentrated_at_target_leadership
+version: 1
+description: |
+  Beneficiaries of contingent arrangements overlap with the target's board
+  or C-suite (the beneficiary actor also appears as director, management or
+  special committee member in the event record).
+severity:
+  base: 0.6
+match:
+  all:
+    - select: contingent_arrangements
+      as: leadership_payout
+      where: { beneficiary_is_target_leadership: true }
+fires_storyline:
+  headline_template: "Contingent payouts in the {target} deal concentrate at target leadership."
+  cite: [leadership_payout]
+tests:
+  positive:
+    - fixture: contingent_leadership_structural
+      expected_severity_min: 0.6
+  negative:
+    - fixture: topbuild_rollover
+      note: "rollover benefits equity award holders broadly, not board/C-suite actors"

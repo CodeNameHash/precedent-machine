@@ -1,0 +1,95 @@
+{
+  "_source": "Live corpus rows from the IonQ / SkyWater deal: S-4/A acquirer-scope filing with real anchor events.",
+  "deal": {
+    "deal_id": "fixture:skywater",
+    "target": "SkyWater Technology, Inc.",
+    "acquirer": "IonQ, Inc.",
+    "announce_date": "2026-01-25"
+  },
+  "events": [
+    {
+      "id": "cb15511c-afa4-4253-8854-830260ad2bc0",
+      "event_type": "agreement_signed",
+      "date_start": "2026-01-25",
+      "date_end": "2026-01-25",
+      "date_expression": "January 25, 2026",
+      "verbatim_span": "Later on January 25, 2026, (1) each of IonQ, SkyWater, Merger Subsidiary 1 and Merger Subsidiary 2 executed and delivered the Merger Agreement, and (2) each of IonQ, SkyWater, Merger Subsidiary 1, Merger Subsidiary 2, Mr. Unterseher and certain of Mr. Unterseher’s affiliates executed and delivered the Voting Agreement.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "1c5e3efd-9256-4fde-970b-cc4cff35aad9",
+          "name": "IonQ",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "6c8aff60-5785-44a5-b51e-4fc0107f8e6a",
+          "name": "SkyWater",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "842a8cfa-47da-4b84-86e3-28b574a63794",
+          "name": "Merger Subsidiary 1",
+          "role": "other",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "cfe17b1c-fee0-498a-b7ed-ebbbba1831d3",
+          "name": "Merger Subsidiary 2",
+          "role": "other",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "9bba17c3-49a7-4780-9e2c-87f5e0673849",
+          "name": "Mr. Unterseher",
+          "role": "director",
+          "is_related_party": true,
+          "related_party_type": "voting agreement signatory",
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "d7ad2668-5776-485b-8a36-d60818338de5",
+      "event_type": "announcement",
+      "date_start": "2026-01-26",
+      "date_end": "2026-01-26",
+      "date_expression": "January 26, 2026",
+      "verbatim_span": "On the morning of January 26, 2026, IonQ and SkyWater issued a press release announcing the execution of the Merger Agreement.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "1c5e3efd-9256-4fde-970b-cc4cff35aad9",
+          "name": "IonQ",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "6c8aff60-5785-44a5-b51e-4fc0107f8e6a",
+          "name": "SkyWater",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "S-4/A",
+      "filing_scope": "acquirer"
+    }
+  ]
+}

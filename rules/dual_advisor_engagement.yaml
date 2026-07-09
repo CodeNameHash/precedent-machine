@@ -1,0 +1,26 @@
+name: dual_advisor_engagement
+version: 1
+description: |
+  Target retains two or more financial advisors on the same side. Tagging
+  rule only — common in larger processes, useful as a comparison feature.
+severity:
+  base: 0.3
+match:
+  all:
+    - select: events
+      as: engagements
+      where: { event_type: financial_advisor_engaged }
+      actor_role_any_of: [target_financial_advisor]
+      distinct_actors_min: 2
+      distinct_actors_roles: [target_financial_advisor]
+fires_storyline:
+  headline_template: "{target} retained multiple financial advisors on its side of the process."
+  cite: [engagements]
+  roles: { engagements: context }
+tests:
+  positive:
+    - fixture: envestnet_dual_advisors
+      expected_severity_min: 0.3
+  negative:
+    - fixture: redfin_conflict_disclosed_uncleared
+      note: "single financial advisor throughout"

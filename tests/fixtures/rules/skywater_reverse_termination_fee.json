@@ -1,0 +1,118 @@
+{
+  "_source": "Live corpus rows from IonQ S-4/A (APPENDIX skywater_reverse_termination_fee): buyer-pays reverse termination fee rows plus target-pays tiers.",
+  "deal": {
+    "deal_id": "fixture:skywater",
+    "target": "SkyWater Technology, Inc.",
+    "acquirer": "IonQ, Inc.",
+    "announce_date": "2026-01-25"
+  },
+  "events": [],
+  "termination_fees": [
+    {
+      "id": "7dc6b36e-4858-4b9a-aceb-02d641129456",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "4",
+      "trigger_description": "Termination by IonQ following a Change of SkyWater Recommendation, by SkyWater to accept a Superior Proposal, or under certain other circumstances after which SkyWater signs an agreement with respect to, or consummates, an acquisition proposal within 12 months of termination.",
+      "source_event_id": "c255bbc5-42c5-4dc3-ab7c-97a3cb41bd8f",
+      "verbatim_span": "Among other terms, the draft Merger Agreement provided for a termination fee of 4.0% of SkyWater’s fully diluted equity value payable by SkyWater if the Merger Agreement was terminated (1) by IonQ following a Change of SkyWater Recommendation, (2) by SkyWater to accept a Superior Proposal, or (3) under certain other circumstances after which SkyWater signs an agreement with respect to, or consummates, an acquisition proposal within 12 months of termination."
+    },
+    {
+      "id": "50d86577-adaa-45a0-8768-a008cb60048f",
+      "direction": "target_pays",
+      "tier": "reduced",
+      "amount_usd": null,
+      "amount_pct_of_equity": "2",
+      "trigger_description": null,
+      "source_event_id": "fca38811-dd99-4559-8270-074c11595839",
+      "verbatim_span": "On January 15, 2026, Foley sent Paul, Weiss a revised draft of the Merger Agreement. Among other terms, the draft Merger Agreement reflected the economic terms from SkyWater’s January 12, 2026 proposal. The draft Merger Agreement lowered the termination fee payable by SkyWater from 4.0% to 2.0% of SkyWater’s fully diluted equity value."
+    },
+    {
+      "id": "3a07decc-3e6a-4193-9817-8a086f6c6fa3",
+      "direction": "buyer_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "7.5",
+      "trigger_description": "failure to obtain regulatory approval",
+      "source_event_id": "e3f77972-9e16-4266-a816-b716e4e33885",
+      "verbatim_span": "The draft Merger Agreement also required that each party use its reasonable best efforts to secure regulatory clearance, and required IonQ to make divestitures, licensing arrangements or similar restrictions and litigate if necessary to clear regulatory approvals. The draft Merger Agreement also provided for a reverse termination fee of 7.5% of SkyWater’s fully diluted equity value payable by IonQ if the Merger Agreement were terminated as a result of a failure to obtain regulatory approval."
+    },
+    {
+      "id": "e0833f6c-e3b0-41b4-9826-6387b3389a26",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "3",
+      "trigger_description": null,
+      "source_event_id": "5a8ca17a-c6a0-4c4b-9565-69a51b809709",
+      "verbatim_span": "On January 15, 2026, Paul, Weiss responded to Foley in a telephone call regarding the revised draft of the Merger Agreement. Paul, Weiss communicated that IonQ would agree to a termination fee payable by SkyWater of 3.0% of SkyWater’s fully diluted equity value, that IonQ would propose a compromise on required efforts to obtain regulatory approvals and that a reverse termination fee payable by IonQ would not be acceptable to IonQ."
+    },
+    {
+      "id": "f9a99ab6-9020-48ea-8f06-08ffb863eec1",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "3",
+      "trigger_description": null,
+      "source_event_id": "d83304e1-dfc6-4532-8e30-05b6f693b97c",
+      "verbatim_span": "On January 18, 2026, Paul, Weiss sent revised drafts of the Merger Agreement and Voting Agreement to Foley and Dorsey. Among other terms, the draft Merger Agreement reflected the economic terms from IonQ’s January 15, 2026 proposal. It also provided for a termination fee of 3.0% of SkyWater’s fully diluted equity value payable by SkyWater."
+    },
+    {
+      "id": "d5ad7e63-faa8-4062-a1b6-e6c1923e918b",
+      "direction": "target_pays",
+      "tier": "reduced",
+      "amount_usd": null,
+      "amount_pct_of_equity": "2.5",
+      "trigger_description": null,
+      "source_event_id": "8269637f-5209-428c-8187-a91f81077df3",
+      "verbatim_span": "On January 19, 2026, Mr. Baxter delivered a written counterproposal to Mr. de Masi. SkyWater agreed to IonQ’s “best and final” offer price and consideration mix, contingent on IonQ’s acceptance of a 25% symmetrical collar based on a 20-day VWAP, a reduced termination fee payable by SkyWater of 2.5% of SkyWater’s fully diluted equity value, and a reverse termination fee payable by IonQ of 6.75% of SkyWater’s fully diluted equity value, as well as completion of SkyWater’s reverse due diligence on IonQ’s business."
+    },
+    {
+      "id": "d9da4026-95e5-4579-b5b8-2632839d198a",
+      "direction": "buyer_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "6.75",
+      "trigger_description": null,
+      "source_event_id": "8269637f-5209-428c-8187-a91f81077df3",
+      "verbatim_span": "On January 19, 2026, Mr. Baxter delivered a written counterproposal to Mr. de Masi. SkyWater agreed to IonQ’s “best and final” offer price and consideration mix, contingent on IonQ’s acceptance of a 25% symmetrical collar based on a 20-day VWAP, a reduced termination fee payable by SkyWater of 2.5% of SkyWater’s fully diluted equity value, and a reverse termination fee payable by IonQ of 6.75% of SkyWater’s fully diluted equity value, as well as completion of SkyWater’s reverse due diligence on IonQ’s business."
+    },
+    {
+      "id": "b1dcc58c-e997-4ed1-99ff-30ffcef16df0",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "2.86",
+      "trigger_description": null,
+      "source_event_id": "eea56d92-6f91-441f-a313-6761531b98dc",
+      "verbatim_span": "On January 20, 2026, Paul, Weiss delivered to Foley in a telephone call the following “package” proposal of IonQ addressing the key open items in the draft Merger Agreement: (1) a collar range of $42.50 to $61.15, or representing an approximately 18% symmetrical collar around a midpoint of IonQ’s 10-day VWAP on January 20, 2026; (2) the termination fee payable by SkyWater of 2.86% of SkyWater’s fully diluted equity value; (3) no reverse termination fee payable by IonQ and (4) in the event of regulatory approval failure, IonQ would purchase $100 million of SkyWater common stock at $35.00 per share."
+    },
+    {
+      "id": "998c0e2b-1152-4b20-87a9-f5dc3418f75e",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "2.86",
+      "trigger_description": null,
+      "source_event_id": "ac63125f-d828-4a1d-b503-9f94dcb2b839",
+      "verbatim_span": "On January 21, Mr. Baxter had a telephone call with Mr. de Masi in which Mr. Baxter noted that he would discuss with the SkyWater Board accepting the termination fee payable by SkyWater at 2.86% of SkyWater’s fully diluted equity value and no reverse termination fee payable by IonQ, but in the event of regulatory approval failure, IonQ would invest $100 million in SkyWater common stock at $35.00 per share. However, with respect to the collar, Mr. Baxter conveyed that SkyWater continued to need a 25% symmetrical collar based on a 20-day VWAP. Mr. de Masi countered with an 18% symmetrical collar and, after discussion, Mr. Baxter agreed he would discuss with the SkyWater Board a 22% symmetrical collar based on a 20-day VWAP."
+    },
+    {
+      "id": "dcaf8bf7-df0a-4b7f-b92e-5062b13257ab",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": "2.86",
+      "trigger_description": null,
+      "source_event_id": "fb842124-f1b1-4e3c-aa09-bd80d2b44182",
+      "verbatim_span": "On January 21, 2026, the SkyWater Board held a special meeting by video conference, together with SkyWater’s management and representatives of Goldman Sachs and Foley, to review IonQ’s most recent proposal."
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "S-4/A",
+      "filing_scope": "acquirer"
+    }
+  ]
+}

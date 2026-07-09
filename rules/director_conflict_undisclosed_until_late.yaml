@@ -1,0 +1,30 @@
+name: director_conflict_undisclosed_until_late
+version: 1
+description: |
+  A director/related-party relationship surfaces late: its source event is
+  more than 30 days after announcement, or more than 60 days after the
+  first negotiation-track event.
+severity:
+  base: 0.5
+match:
+  any:
+    - select: actor_relationships
+      as: late_disclosure
+      where:
+        relationship_type: { any_of: [ownership_interest, family_member, former_employer, board_service_other_company, contingent_financial_interest, affiliated_entity] }
+        disclosed_days_after_announce: { gt: 30 }
+    - select: actor_relationships
+      as: late_disclosure
+      where:
+        relationship_type: { any_of: [ownership_interest, family_member, former_employer, board_service_other_company, contingent_financial_interest, affiliated_entity] }
+        disclosed_days_after_first_negotiation: { gt: 60 }
+fires_storyline:
+  headline_template: "A related-party relationship at {target} was disclosed late in the process."
+  cite: [late_disclosure]
+tests:
+  positive:
+    - fixture: late_conflict_disclosure_structural
+      expected_severity_min: 0.5
+  negative:
+    - fixture: topbuild_early_disclosure
+      note: "relationship disclosed before announcement and within 60 days of first negotiation"

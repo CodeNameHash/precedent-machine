@@ -1,0 +1,154 @@
+{
+  "_source": "Live corpus rows from Covance DEFM14A (APPENDIX covance_goldman_potential_conflict_discussed): conflict disclosed and cleared by the board; plus the real concurrent_financial_advisory relationship row.",
+  "deal": {
+    "deal_id": "fixture:covance",
+    "target": "Covance Inc.",
+    "acquirer": "Laboratory Corporation of America Holdings",
+    "announce_date": "2014-11-02"
+  },
+  "events": [
+    {
+      "id": "62d867c3-2246-4eb6-8a4f-aa4b6478ba8f",
+      "event_type": "financial_advisor_conflict_disclosed",
+      "date_start": null,
+      "date_end": null,
+      "date_expression": null,
+      "verbatim_span": "The Covance board also considered that Goldman Sachs was not acting as an advisor or otherwise working with Company B on any transaction with Covance, but that the other transaction being considered by Company B would not proceed if Company B were to be acquired by Covance. The Covance board discussed that while this could raise a potential conflict of interest for Goldman Sachs, it concluded that Covance was likely to make a decision between a transaction with Company A or Company B relatively quickly and therefore this potential conflict would be eliminated in the very near term.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "f13f185c-94ca-4c6c-8000-6ccad496d309",
+          "name": "Company B",
+          "role": "other",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "potential acquisition target considered by Covance"
+        },
+        {
+          "actor_id": "c8aa2afd-4da9-4c09-aa31-fec5012efa4d",
+          "name": "Board (Covance)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "56f14a41-fab7-4802-bd94-e3176c840246",
+      "event_type": "financial_advisor_conflict_cleared",
+      "date_start": null,
+      "date_end": null,
+      "date_expression": null,
+      "verbatim_span": "After discussion, the Covance board concluded that the work that Goldman Sachs was doing for Company B was not likely to have any notable impact on the advice it would receive from Goldman Sachs, and that these considerations did not outweigh the significant benefits of maintaining Goldman Sachs as financial advisor in discussions with Company A. The Covance board also discussed that it would exclude Goldman Sachs from any meetings or portions of meetings where a transaction with Company B was to be discussed.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "c8aa2afd-4da9-4c09-aa31-fec5012efa4d",
+          "name": "Board (Covance)",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "f769069a-c9fa-4e2d-b22d-d3e848ea6c13",
+      "event_type": "legal_counsel_engaged",
+      "date_start": "2012-12-17",
+      "date_end": "2012-12-18",
+      "date_expression": "December 17-18, 2012",
+      "verbatim_span": "On December 17-18, 2012, the Covance board held a regularly scheduled board meeting. At that meeting, the Covance board discussed the LabCorp oral indication of interest. Also in attendance for the discussion were representatives from Goldman Sachs, Covance’s financial advisor, and Cravath, Swaine & Moore LLP, Covance’s outside legal counsel",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "b4f2f3f5-04e6-42a1-b851-73c0906b7a7b",
+          "name": "Cravath, Swaine & Moore LLP",
+          "role": "target_legal_counsel",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "Covance's outside legal counsel"
+        }
+      ]
+    },
+    {
+      "id": "24eef566-4dfb-4eb0-afc2-74421b76b2d0",
+      "event_type": "legal_counsel_engaged",
+      "date_start": "2014-10-08",
+      "date_end": "2014-10-08",
+      "date_expression": "October 8, 2014",
+      "verbatim_span": "On October 8, 2014, the Covance board met, with senior management and representatives of Cravath participating.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "2cd7603d-7bee-40d1-b9d6-5eb7ff20ad2a",
+          "name": "Cravath",
+          "role": "target_legal_counsel",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "affdc14a-781f-489f-93ab-643d209a81fe",
+      "event_type": "legal_counsel_engaged",
+      "date_start": "2014-10-25",
+      "date_end": "2014-10-25",
+      "date_expression": "October 25, 2014",
+      "verbatim_span": "On October 25, 2014, Cravath sent a draft merger agreement to Sullivan & Cromwell LLP, LabCorp’s outside legal counsel, which we refer to as Sullivan & Cromwell.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "2cd7603d-7bee-40d1-b9d6-5eb7ff20ad2a",
+          "name": "Cravath",
+          "role": "target_legal_counsel",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "c838ff6a-42b5-4478-9b63-804dfe0121f7",
+          "name": "Sullivan & Cromwell",
+          "role": "bidder_legal_counsel",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "LabCorp’s outside legal counsel"
+        }
+      ]
+    }
+  ],
+  "actor_relationships": [
+    {
+      "id": "cov-rel-1",
+      "relationship_type": "concurrent_financial_advisory",
+      "disclosed_status": "disclosed_at_time",
+      "cleared_by": "board",
+      "source_event_id": "62d867c3-2246-4eb6-8a4f-aa4b6478ba8f",
+      "verbatim_span": "The Covance board also considered that Goldman Sachs was not acting as an advisor or otherwise working with Company B on any transaction with Covance, but that the other transaction being considered by Company B would not proceed if Company B were to be acquired by Covance. The Covance board discussed that while this could raise a potential conflict of interest for Goldman Sachs, it concluded that Covance was likely to make a decision between a transaction with Company A or Company B relatively quickly and therefore this potential conflict would be eliminated in the very near term."
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

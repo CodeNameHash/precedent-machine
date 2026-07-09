@@ -1,0 +1,46 @@
+{
+  "_source": "Live corpus rows from Forest City DEFM14A: the family relationship on record is a target-side founding-family director (Mr. James Ratner) — no bidder-side family member.",
+  "deal": {
+    "deal_id": "fixture:forest_city",
+    "target": "Forest City Realty Trust, Inc.",
+    "acquirer": "Antlia Holdings LLC",
+    "announce_date": "2018-07-30"
+  },
+  "events": [
+    {
+      "id": "bb9d01b1-7a05-431d-bbc7-c9b4e55aaa58",
+      "event_type": "family_member_relationship_disclosed",
+      "date_start": null,
+      "date_end": null,
+      "date_expression": null,
+      "verbatim_span": "one director who may be either a Ratner family member or independent under NYSE listing standards (such director being Mr. James Ratner)",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "7e7d8aed-4bd1-42b2-bb78-765a372bd96b",
+          "name": "Mr. James Ratner",
+          "role": "director",
+          "is_related_party": true,
+          "related_party_type": "founding family member",
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "actor_relationships": [
+    {
+      "id": "93a6f796-3cbd-4b4b-ae5a-d535e38e3006",
+      "relationship_type": "family_member",
+      "disclosed_status": "disclosed_at_time",
+      "cleared_by": null,
+      "source_event_id": "bb9d01b1-7a05-431d-bbc7-c9b4e55aaa58",
+      "verbatim_span": "one director who may be either a Ratner family member or independent under NYSE listing standards (such director being Mr. James Ratner)"
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

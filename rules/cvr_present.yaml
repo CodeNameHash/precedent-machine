@@ -1,0 +1,21 @@
+name: cvr_present
+version: 1
+description: |
+  Consideration includes a contingent value right (Dyax pattern).
+severity:
+  base: 0.5
+match:
+  all:
+    - select: price_terms
+      as: cvr
+      where: { cvr_present: true }
+fires_storyline:
+  headline_template: "{target} holders receive a CVR on top of cash consideration."
+  cite: [cvr]
+tests:
+  positive:
+    - fixture: dyax_cvr
+      expected_severity_min: 0.5
+  negative:
+    - fixture: topbuild_early_disclosure
+      note: "APPENDIX topbuild_no_cvr: no CVR discussion in TopBuild"

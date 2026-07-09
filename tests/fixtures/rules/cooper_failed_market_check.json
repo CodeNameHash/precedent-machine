@@ -1,0 +1,122 @@
+{
+  "_source": "Live corpus rows from Cooper Tire DEFM14A: outreach to Party B, Party C and Party D — parties that never returned an indication of interest in the real filing.",
+  "deal": {
+    "deal_id": "fixture:cooper",
+    "target": "Cooper Tire & Rubber Company",
+    "acquirer": "The Goodyear Tire & Rubber Company",
+    "announce_date": "2021-02-22"
+  },
+  "events": [
+    {
+      "id": "26de2645-8ccc-4757-9b4a-bb32348d68e6",
+      "event_type": "outreach_by_target",
+      "date_start": "2021-02-05",
+      "date_end": "2021-02-05",
+      "date_expression": "February 5, 2021",
+      "verbatim_span": "Representatives of Goldman Sachs reached out to Party B on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party B entered into a confidentiality agreement to disclose Cooper Tire’s identity on that same day.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "7bd38423-bdcc-4e74-92a3-2013928ae6bb",
+          "name": "Cooper Tire",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "8172558c-0e1b-4994-b74b-51f7a2b6ff51",
+          "name": "Party B",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "5ab35663-48f6-4c55-a372-927dec77595d",
+      "event_type": "outreach_by_target",
+      "date_start": "2021-02-05",
+      "date_end": "2021-02-05",
+      "date_expression": "February 5, 2021",
+      "verbatim_span": "Representatives of Goldman Sachs reached out to Party C on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party C entered into a confidentiality agreement to disclose Cooper Tire’s identity on that same day.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "62439e75-0d85-4870-94c7-165d0dad35cd",
+          "name": "Party C",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "7bd38423-bdcc-4e74-92a3-2013928ae6bb",
+          "name": "Cooper Tire",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "db8a0dc1-5330-4786-bb4d-7040f9c7c6cb",
+      "event_type": "outreach_by_target",
+      "date_start": "2021-02-05",
+      "date_end": "2021-02-05",
+      "date_expression": "February 5, 2021",
+      "verbatim_span": "Representatives of Goldman Sachs reached out to Party D on February 5, 2021, and Goldman Sachs (on behalf of Cooper Tire) and Party D entered into a confidentiality agreement to disclose Cooper Tire’s identity on February 8, 2021.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "9696934d-0d26-4506-a641-dff896d67484",
+          "name": "Goldman Sachs",
+          "role": "target_financial_advisor",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "7bd38423-bdcc-4e74-92a3-2013928ae6bb",
+          "name": "Cooper Tire",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "d48b6134-16e9-484a-a5ce-9e9cac938b19",
+          "name": "Party D",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

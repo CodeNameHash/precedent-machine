@@ -1,0 +1,65 @@
+{
+  "_source": "Live corpus rows from Dyax DEFM14A (APPENDIX dyax_cvr): price_terms with cvr_present and the real source event; contingent change_in_control_severance row doubles as the management_rollover negative.",
+  "deal": {
+    "deal_id": "fixture:dyax",
+    "target": "Dyax Corp.",
+    "acquirer": "Shire plc",
+    "announce_date": "2015-11-02"
+  },
+  "events": [
+    {
+      "id": "95e6fca9-878b-48d1-a963-c0fe1bc08700",
+      "event_type": "outreach_by_bidder",
+      "date_start": "2015-09-10",
+      "verbatim_span": "On September 10, 2015, Mr. Mark J. Enyedy, Head of Corporate Development of Shire, telephoned Mr. Gustav Christensen, President and Chief Executive Officer of Dyax, to provide an unsolicited non-binding indication of interest to acquire 100% of the shares of Dyax for $33.50 per share in cash, which we refer to as the $33.50 proposal.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "dyax-target",
+          "name": "Dyax",
+          "role": "target"
+        },
+        {
+          "actor_id": "dyax-shire",
+          "name": "Shire",
+          "role": "bidder"
+        }
+      ]
+    }
+  ],
+  "price_terms": [
+    {
+      "deal_id": "448e524f-19b0-4b5c-837b-7d5cabbc0fb0",
+      "per_share_cash": "33.5",
+      "per_share_stock_ratio": null,
+      "reference_price": null,
+      "cvr_present": true,
+      "cvr_max_value": "3",
+      "collar_present": false,
+      "collar_low": null,
+      "collar_high": null,
+      "structure_notes": {
+        "notes": "Unsolicited non-binding indication of interest, $33.50 per share cash, representing 52% premium over prior day's close."
+      },
+      "_source_event_id": "95e6fca9-878b-48d1-a963-c0fe1bc08700",
+      "_extractor_version": "extractor-v0.1.0",
+      "_confidence": "0.97"
+    }
+  ],
+  "contingent_arrangements": [
+    {
+      "id": "2afd0ca7-b3f8-4263-adef-17713a8a1d68",
+      "arrangement_type": "change_in_control_severance",
+      "beneficiary_actor_id": "8f58ca07-80f7-4665-8055-bea2aa19cce5",
+      "beneficiary_name": "non-executive employees of Dyax",
+      "disclosed_in_event_id": "7f8292a3-0e61-4640-b853-2f2eb49a2eb0",
+      "verbatim_span": "Following such discussion, the board of directors unanimously resolved to approve a change-in-control severance policy that provides for certain payments and benefits to non-executive employees upon qualifying terminations of employment that occur within the two-year period following a change in control of Dyax."
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

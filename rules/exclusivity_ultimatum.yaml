@@ -1,0 +1,38 @@
+name: exclusivity_ultimatum
+version: 1
+description: |
+  Bidder conditions further engagement on target's acceptance of a final
+  offer or exclusivity by a hard deadline ("best and final", "unable to
+  devote resources", hard-deadline language) — pressure applied by the
+  bidder, not a mere request.
+severity:
+  base: 0.6
+  boosts:
+    - add: 0.1
+      when: { binding: ultimatum, min_count: 2 }
+match:
+  all:
+    - select: events
+      as: ultimatum
+      where:
+        event_type: { any_of: [indication_received, negotiation_meeting] }
+        verbatim_span:
+          matches_any:
+            - 'best and final'
+            - 'final (offer|proposal)'
+            - 'unless .{0,120}(agree|exclusiv)'
+            - 'unable to (continue|commit|devote) resources'
+            - 'would not be prepared to (continue|proceed)'
+      actor_role_any_of: [bidder]
+fires_storyline:
+  headline_template: "{acquirer} pressed {target} with a final-offer ultimatum on {date:ultimatum}."
+  cite: [ultimatum]
+tests:
+  positive:
+    - fixture: dyax_best_and_final
+      expected_severity_min: 0.6
+  negative:
+    - fixture: prometheus_no_exclusivity
+      note: "target refused exclusivity; no ultimatum imposed by bidder"
+    - fixture: covance_exclusivity_45d
+      note: "a 45-day exclusivity request is not an ultimatum"

@@ -1,0 +1,30 @@
+name: failed_market_check
+version: 1
+description: |
+  Target reaches out to three or more alternative parties and none of the
+  contacted parties proceeds to an indication of interest — the market
+  check comes back empty.
+severity:
+  base: 0.6
+match:
+  all:
+    - select: events
+      as: outreach
+      where: { event_type: outreach_by_target }
+      per_actor:
+        roles_any_of: [bidder, other, financing_source]
+        without:
+          select: events
+          where: { event_type: { any_of: [indication_received] } }
+        min_actors: 3
+        none_proceed: true
+fires_storyline:
+  headline_template: "{target} ran a market check — contacted parties, none proceeded to a bid."
+  cite: [outreach]
+tests:
+  positive:
+    - fixture: cooper_failed_market_check
+      expected_severity_min: 0.6
+  negative:
+    - fixture: prometheus_market_check_ok
+      note: "several contacted parties returned indications of interest"

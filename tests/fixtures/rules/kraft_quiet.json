@@ -1,0 +1,188 @@
+{
+  "_source": "Live corpus rows from Kraft DEFM14A (APPENDIX kraft_no_activist): full + reduced target-pays fee rows (one per draft mention — exercises dedup), no buyer-pays fee, no go-shop tier, no activist or litigation events; real price_terms row without CVR.",
+  "deal": {
+    "deal_id": "fixture:kraft",
+    "target": "Kraft Foods Group, Inc.",
+    "acquirer": "H.J. Heinz Holding Corporation",
+    "announce_date": "2015-03-24"
+  },
+  "events": [
+    {
+      "id": "55ddbc99-8c7e-4e51-b8c9-1c31af26dada",
+      "event_type": "agreement_signed",
+      "date_start": "2015-03-24",
+      "date_end": "2015-03-24",
+      "date_expression": "March 24, 2015",
+      "verbatim_span": "On March 24, 2015, following the Kraft board call, Kraft, Heinz, merger sub I and merger sub II executed the merger agreement.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "771ef6ce-93ae-4361-81b7-1ae4ddb1f35b",
+          "name": "Kraft",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "44c5c7d2-35bb-4bbb-a545-699b9a04b405",
+          "name": "Heinz",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "d35faa0e-2bc3-4097-9a98-ec77ec9b3fbb",
+          "name": "merger sub I",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "870a1d18-f4c5-49e0-a64d-77df6c59918b",
+          "name": "merger sub II",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    },
+    {
+      "id": "9eb8826d-0feb-41fe-af3d-94c3d7239eec",
+      "event_type": "announcement",
+      "date_start": "2015-03-25",
+      "date_end": "2015-03-25",
+      "date_expression": "March 25, 2015",
+      "verbatim_span": "On March 25, 2015, before the opening of trading on NASDAQ, Kraft and Heinz issued a joint press release announcing the execution of the merger agreement.",
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "771ef6ce-93ae-4361-81b7-1ae4ddb1f35b",
+          "name": "Kraft",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "44c5c7d2-35bb-4bbb-a545-699b9a04b405",
+          "name": "Heinz",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "termination_fees": [
+    {
+      "id": "8f4b293b-3612-486e-b60b-ba737b106be4",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": "1850000000",
+      "amount_pct_of_equity": null,
+      "trigger_description": "payable by Kraft upon certain circumstances, in addition to any other remedies available to Heinz",
+      "source_event_id": "ef455384-9ae8-46d3-9034-9f000cbf8fd4",
+      "verbatim_span": "On March 9, 2015, representatives of Lazard sent an initial draft of the merger agreement to Centerview. Among other terms, the draft merger agreement provided for a termination fee of $1.85 billion payable by Kraft upon certain circumstances, which would be in addition to any other remedies available to Heinz, an obligation for Kraft to reimburse an uncapped amount of out of pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction, a “reasonable best efforts” obligation of Heinz to obtain the agreed equity investment from 3G Capital and Berkshire Hathaway and a non-solicitation covenant requiring the Kraft board to determine that failure to take certain actions with respect to alternative or superior acquisition proposals would result in an actual breach of its fiduciary duties before taking any such actions and providing Heinz with a five business day match right, among other restrictions."
+    },
+    {
+      "id": "489482c5-7d16-4efc-af15-88fd51b15e6c",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": "1100000000",
+      "amount_pct_of_equity": null,
+      "trigger_description": "certain circumstances, sole and exclusive remedy of Heinz if paid",
+      "source_event_id": "29da5810-d76d-42ee-aa6b-2d1cdcdbf4cc",
+      "verbatim_span": "Also on March 13, 2015, representatives of Sullivan & Cromwell sent to Cravath a revised draft of the merger agreement. Among other changes from the initial draft received by Kraft on March 9, 2015, the revised draft merger agreement provided for a termination fee of $1.1 billion payable by Kraft upon certain circumstances, which would be the sole and exclusive remedy of Heinz if paid,"
+    },
+    {
+      "id": "b0091764-c28e-4e8a-a17a-8037858d0be9",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": "1500000000",
+      "amount_pct_of_equity": null,
+      "trigger_description": "termination fee payable by Kraft upon certain circumstances",
+      "source_event_id": "568a8698-6792-4fdf-8584-c8e9475673c8",
+      "verbatim_span": "On March 15, 2015, representatives of Sullivan & Cromwell received a further revised draft merger agreement from representatives of Cravath. The March 15, 2015 draft contained certain concessions compared with the initial draft provided on behalf of Heinz on March 9, 2015, including a compromise proposal for a match right period of four business days, but also provided for a termination fee of $1.5 billion payable by Kraft upon certain circumstances, which was still higher than Kraft's proposed amount of $1.1 billion"
+    },
+    {
+      "id": "25e450be-7b82-457e-9550-a6bc9faf605c",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": null,
+      "amount_pct_of_equity": null,
+      "trigger_description": "uncapped reimbursement of reasonable and documented out-of-pocket fees and expenses of Heinz if terminated due to failure of Kraft to obtain shareholder approval",
+      "source_event_id": "568a8698-6792-4fdf-8584-c8e9475673c8",
+      "verbatim_span": "On March 15, 2015, representatives of Sullivan & Cromwell received a further revised draft merger agreement from representatives of Cravath. The March 15, 2015 draft contained certain concessions compared with the initial draft provided on behalf of Heinz on March 9, 2015, including a compromise proposal for a match right period of four business days, but also provided for a termination fee of $1.5 billion payable by Kraft upon certain circumstances, which was still higher than Kraft's proposed amount of $1.1 billion"
+    },
+    {
+      "id": "448a226b-ce96-4808-afa3-af83ba53ff66",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": "1500000000",
+      "amount_pct_of_equity": null,
+      "trigger_description": "certain circumstances",
+      "source_event_id": "a2cbd0ae-bbac-4cda-bb4a-601c801134c6",
+      "verbatim_span": "On March 20, 2015, representatives of Cravath sent a further revised draft of the merger agreement to Sullivan & Cromwell. In the revised draft merger agreement, Heinz accepted an unqualified obligation to obtain the agreed equity investment, but was still proposing a termination fee of $1.5 billion payable by Kraft upon certain circumstances, which would be in addition to any other remedies available to Heinz, and an obligation for Kraft to reimburse reasonable and documented out-of-pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction (now subject to a cap of $20 million)."
+    },
+    {
+      "id": "202c229d-d61d-472f-b678-27b3cb38412b",
+      "direction": "target_pays",
+      "tier": "reduced",
+      "amount_usd": "20000000",
+      "amount_pct_of_equity": null,
+      "trigger_description": "failure of Kraft to obtain shareholder approval for the proposed transaction (expense reimbursement cap)",
+      "source_event_id": "a2cbd0ae-bbac-4cda-bb4a-601c801134c6",
+      "verbatim_span": "On March 20, 2015, representatives of Cravath sent a further revised draft of the merger agreement to Sullivan & Cromwell. In the revised draft merger agreement, Heinz accepted an unqualified obligation to obtain the agreed equity investment, but was still proposing a termination fee of $1.5 billion payable by Kraft upon certain circumstances, which would be in addition to any other remedies available to Heinz, and an obligation for Kraft to reimburse reasonable and documented out-of-pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction (now subject to a cap of $20 million)."
+    },
+    {
+      "id": "e194a012-c76a-4ed2-a97a-c4cf2c262d25",
+      "direction": "target_pays",
+      "tier": "full",
+      "amount_usd": "1200000000",
+      "amount_pct_of_equity": null,
+      "trigger_description": "termination fee to be the sole and exclusive remedy of Heinz if paid",
+      "source_event_id": "a0ac2dd7-eab9-4fdf-b439-d869b021b82f",
+      "verbatim_span": "During such discussions, the parties tentatively agreed, based on the prior direction provided by their respective clients, among other terms, to a termination fee of $1.2 billion, which would be the sole and exclusive remedy for Heinz if paid, and that if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval, Kraft would be obligated to reimburse Heinz for its reasonable and documented out-of-pocket fees and expenses up to a cap of $15 million."
+    },
+    {
+      "id": "7359cdc8-da29-49b9-a455-32a39ec80e66",
+      "direction": "target_pays",
+      "tier": "reduced",
+      "amount_usd": "15000000",
+      "amount_pct_of_equity": null,
+      "trigger_description": "termination due to Kraft's failure to obtain shareholder approval, reimbursement of Heinz's reasonable and documented out-of-pocket fees and expenses up to a cap",
+      "source_event_id": "a0ac2dd7-eab9-4fdf-b439-d869b021b82f",
+      "verbatim_span": "During such discussions, the parties tentatively agreed, based on the prior direction provided by their respective clients, among other terms, to a termination fee of $1.2 billion, which would be the sole and exclusive remedy for Heinz if paid, and that if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval, Kraft would be obligated to reimburse Heinz for its reasonable and documented out-of-pocket fees and expenses up to a cap of $15 million."
+    }
+  ],
+  "price_terms": [
+    {
+      "deal_id": "c7c16365-c9cf-4bfb-93a6-1575084d717c",
+      "per_share_cash": "12.5",
+      "per_share_stock_ratio": null,
+      "reference_price": null,
+      "cvr_present": false,
+      "cvr_max_value": null,
+      "collar_present": false,
+      "collar_low": null,
+      "collar_high": null,
+      "structure_notes": {
+        "notes": "$12.50/share special dividend plus stock-for-stock merger resulting in 47% Kraft / 53% Heinz ownership of combined company; $10 billion additional equity investment by 3G Capital and Berkshire Hathaway in Heinz."
+      },
+      "_source_event_id": "c5b133f4-f0ce-4660-9e48-e673e6d87895",
+      "_extractor_version": "extractor-v0.1.1",
+      "_confidence": "0.85"
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}
