@@ -10,6 +10,8 @@ export function eventDeepLink(dealId, event, backgroundMarkIds, bidderId) {
   return null;
 }
 
+import CorrectEvent from './CorrectEvent';
+
 export default function EventCite({
   dealId,
   event,
@@ -55,6 +57,7 @@ export default function EventCite({
             {filing.form_type} on EDGAR
           </a>
         )}
+        <CorrectEvent event={event} />
       </div>
     </details>
   );

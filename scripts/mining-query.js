@@ -34,7 +34,7 @@ async function withEvent(client, eventType) {
             e.date_start::date::text as date_start, e.verbatim_span,
             e.filing_version_id, e.char_start, e.char_end, e.hallucination_check_passed
      from events e join deals_local d on d.deal_id = e.deal_id
-     where e.event_type = $1::event_type and e.superseded_by_id is null
+     where e.event_type = $1::event_type and e.superseded_by_id is null and e.superseded_at is null
      order by d.pm_target, e.date_start nulls last`,
     [eventType]
   );
@@ -90,14 +90,14 @@ async function advisorCrossover(client, months) {
        from events e
        join event_actors ea on ea.event_id = e.id
        join actors a on a.id = ea.actor_id
-       where e.event_type = 'financial_advisor_conflict_cleared' and e.superseded_by_id is null
+       where e.event_type = 'financial_advisor_conflict_cleared' and e.superseded_by_id is null and e.superseded_at is null
      ),
      bidder_side as (
        select ea.actor_id, e.deal_id, e.date_start, e.id as event_id,
               e.filing_version_id, e.char_start, e.char_end
        from events e
        join event_actors ea on ea.event_id = e.id
-       where ea.role = 'bidder_financial_advisor' and e.superseded_by_id is null
+       where ea.role = 'bidder_financial_advisor' and e.superseded_by_id is null and e.superseded_at is null
      )
      select c.canonical_name, c.deal_id as cleared_deal, b.deal_id as bidder_deal,
             c.date_start::date::text as cleared_date, b.date_start::date::text as bidder_date,

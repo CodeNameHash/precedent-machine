@@ -74,6 +74,7 @@ async function generateForDeal(c, backend, deal, force) {
     .select('id, date_start, event_type, narrative_summary, verbatim_span, hallucination_check_passed')
     .eq('deal_id', deal.deal_id)
     .is('superseded_by_id', null)
+    .is('superseded_at', null)
     .order('date_start', { ascending: true, nullsFirst: false })
     .limit(1000);
   if (eErr) throw new Error(eErr.message);

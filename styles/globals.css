@@ -1658,3 +1658,19 @@ blockquote.qspan {
   stroke-width: 3px;
   stroke-linejoin: round;
 }
+
+/* ---------- WP7 feedback surfaces ---------- */
+.story-chip-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.sfb { display: inline-flex; gap: 3px; }
+.sfb button, .corr-btn, .corr-form button {
+  font: inherit; font-size: 10.5px; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid var(--line, #d5d2c8); background: transparent; color: inherit;
+  cursor: pointer; opacity: 0.7;
+}
+.sfb button:hover, .corr-btn:hover, .corr-form button:hover { opacity: 1; }
+.sfb-done, .corr-done { font-size: 11px; opacity: 0.75; font-style: italic; }
+.corr-form { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.corr-form select, .corr-form input {
+  font: inherit; font-size: 11px; padding: 1px 4px; border: 1px solid var(--line, #d5d2c8);
+  border-radius: 4px; background: transparent; color: inherit; max-width: 240px;
+}

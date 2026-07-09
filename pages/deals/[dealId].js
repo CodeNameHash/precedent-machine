@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Layout from '../../components/Layout';
 import ProcessChart from '../../components/ProcessChart';
 import EventCite from '../../components/EventCite';
+import StorylineFeedback from '../../components/StorylineFeedback';
 
 const TABS = [
   ['overview', 'Overview'],
@@ -423,21 +424,98 @@ function OverviewTab({ overview, shape, storylines, freshness, deal, events, cit
       ) : (
         <div className="story-chips">
           {storylines.map((s) => (
-            <Link
-              key={s.id}
-              href={tabHref(storylineTab(s.rule_name))}
-              className="story-chip"
-              title={`${s.headline} — rule ${s.rule_name} v${s.rule_version}, severity ${s.severity}`}
-            >
-              {s.headline}
-              <span className="sev">
-                <i style={{ width: `${Math.round(Math.min(1, Number(s.severity) || 0) * 100)}%` }} />
-              </span>
-            </Link>
+            <div key={s.id} className="story-chip-wrap">
+              <Link
+                href={tabHref(storylineTab(s.rule_name))}
+                className="story-chip"
+                title={`${s.headline} — rule ${s.rule_name} v${s.rule_version}, severity ${s.severity}`}
+              >
+                {s.headline}
+                <span className="sev">
+                  <i style={{ width: `${Math.round(Math.min(1, Number(s.severity) || 0) * 100)}%` }} />
+                </span>
+              </Link>
+              <StorylineFeedback storylineId={s.id} />
+            </div>
           ))}
         </div>
       )}
+
+      <HistoryPanel dealId={deal.deal_id} eventById={eventById} />
     </div>
+  );
+}
+
+/* ---------- Corrections history (WP7 re-extraction contract, step 5) ---------- */
+
+function HistoryPanel({ dealId, eventById }) {
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState(null);
+
+  async function load() {
+    if (rows !== null) return;
+    try {
+      const res = await fetch(`/api/event-history?dealId=${dealId}`);
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      setRows(body.superseded);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <details className="panel" style={{ marginTop: 18 }} onToggle={(e) => e.currentTarget.open && load()}>
+      <summary style={{ cursor: 'pointer' }}>
+        Superseded rows (corrections &amp; re-extractions)
+      </summary>
+      {error && <div className="unv-flag">{error}</div>}
+      {rows === null && !error && <div className="sub">loading…</div>}
+      {rows && rows.length === 0 && (
+        <div className="empty" style={{ marginTop: 8 }}>
+          No superseded event rows for this deal.
+          <span className="why">Rows appear here when a correction or re-extraction supersedes an event — old rows are kept, never deleted.</span>
+        </div>
+      )}
+      {rows && rows.length > 0 && (
+        <div className="table-scroll" style={{ marginTop: 8 }}>
+          <table className="ptable">
+            <thead>
+              <tr>
+                <th>Superseded</th>
+                <th>Why</th>
+                <th>Type / date (old)</th>
+                <th>Old span</th>
+                <th>Current row</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => {
+                const successor = r.superseded_by_id ? eventById[r.superseded_by_id] : null;
+                return (
+                  <tr key={r.id}>
+                    <td className="c-date">{String(r.superseded_at).slice(0, 10)}</td>
+                    <td>{r.superseded_reason || '—'}</td>
+                    <td>
+                      {r.event_type.replace(/_/g, ' ')} · {r.date_start || 'undated'}
+                      <div className="sub">{r._extractor_version}</div>
+                    </td>
+                    <td title={r.verbatim_span}>{String(r.verbatim_span).slice(0, 120)}…</td>
+                    <td>
+                      {successor
+                        ? `${successor.event_type.replace(/_/g, ' ')} · ${successor.date_start || 'undated'}`
+                        : r.superseded_by_id
+                          ? 'superseded by a non-current row'
+                          : 'retracted (no successor)'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </details>
   );
 }
 

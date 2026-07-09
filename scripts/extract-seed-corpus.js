@@ -2,11 +2,18 @@
 // Run the WP3 extractor over the seed corpus Backgrounds.
 // Deal names below are DATA (seed corpus references), not code constants —
 // same convention as scripts/ingest-seed-corpus.js.
-// Usage: node scripts/extract-seed-corpus.js [--only <target-substring>] [--priority] [--wipe]
-//   --priority  extract in MVP-gate order (Redfin, SecureWorks, Dyax, Covance first)
-//   --wipe      delete previously extracted events for the selected deal(s)
+// Usage: node scripts/extract-seed-corpus.js [--only <target-substring>] [--priority] [--wipe|--supersede]
+//   --priority   extract in MVP-gate order (Redfin, SecureWorks, Dyax, Covance first)
+//   --wipe       delete previously extracted events for the selected deal(s)
 //               before re-extracting. Requires --only (refuses to wipe the
-//               whole corpus). Used for prompt-version revalidation.
+//               whole corpus). Dev-only escape hatch.
+//   --supersede  WP7 re-extraction contract: extract under the current
+//               EXTRACTOR_VERSION, then mark pre-existing current rows
+//               superseded (superseded_by_id -> matched successor, or
+//               superseded_at only). Old rows are preserved for the history
+//               view; run `node scripts/run-rules.js` afterwards to
+//               re-evaluate storylines, and `node scripts/run-eval.js` to
+//               gate the new version against the corrections eval set.
 //
 // Crash recovery: runs checkpoint per batch into .extract-runs/. Re-running
 // the same command resumes where the previous run stopped (completed batches
@@ -22,6 +29,7 @@ const { createLlmBackend } = require('../lib/extract/llm');
 const { extractFilingVersion } = require('../lib/extract/extractor');
 const { createRunLedger } = require('../lib/extract/ledger');
 const { EXTRACTOR_VERSION } = require('../lib/extract/constants');
+const { supersedeReplacedEvents } = require('../lib/feedback/reextract');
 
 // accession -> deal context hints (target/acquirer names help the extractor
 // assign target_* vs bidder_* roles; they are corpus data, not embedded logic).
@@ -44,14 +52,19 @@ const SEED_CONTEXT = [
 ];
 
 function parseArgs(argv) {
-  const args = { only: null, priority: false, wipe: false };
+  const args = { only: null, priority: false, wipe: false, supersede: false };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--only') args.only = argv[++i];
     else if (argv[i] === '--priority') args.priority = true;
     else if (argv[i] === '--wipe') args.wipe = true;
+    else if (argv[i] === '--supersede') args.supersede = true;
   }
   if (args.wipe && !args.only) {
     console.error('--wipe requires --only <target-substring>; refusing to wipe the whole corpus.');
+    process.exit(1);
+  }
+  if (args.wipe && args.supersede) {
+    console.error('--wipe and --supersede are mutually exclusive.');
     process.exit(1);
   }
   return args;
@@ -153,7 +166,21 @@ async function main() {
         },
         onProgress: (msg) => console.log(`  ${seed.target}: ${msg}`),
       });
-      const row = { target: seed.target, seconds: Math.round((Date.now() - started) / 1000), ...stats };
+      let supersession = null;
+      if (args.supersede) {
+        const pg = await connectPg();
+        try {
+          supersession = await supersedeReplacedEvents(pg, fv.id, EXTRACTOR_VERSION);
+        } finally {
+          await pg.end();
+        }
+      }
+      const row = {
+        target: seed.target,
+        seconds: Math.round((Date.now() - started) / 1000),
+        ...stats,
+        ...(supersession ? { supersession } : {}),
+      };
       report.push(row);
       console.log(JSON.stringify(row, null, 2));
     } catch (err) {

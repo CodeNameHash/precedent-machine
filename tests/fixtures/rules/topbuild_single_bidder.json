@@ -1,0 +1,112 @@
+{
+  "_source": "Live corpus rows extracted from TopBuild Corp. DEFM14A (2026), Background of the Merger. Single bidder (acquirer only) — negative fixture for competing_bid.",
+  "deal": {
+    "deal_id": "fixture:topbuild",
+    "target": "TopBuild Corp.",
+    "acquirer": "QXO, Inc.",
+    "announce_date": "2026-04-18"
+  },
+  "events": [
+    {
+      "id": "906bf541-3380-4a03-9666-054206789388",
+      "event_type": "outreach_by_bidder",
+      "date_start": "2025-05-13",
+      "date_end": "2025-05-13",
+      "date_expression": "May 13, 2025",
+      "verbatim_span": "Ihsan Essaid, QXO’s Chief Financial Officer, contacted Robert Buck, TopBuild’s Chief Executive Officer, for an introductory meeting and the two met in person on May 13, 2025.",
+      "price_per_share": null,
+      "price_total_usd": null,
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "460b35e5-0f10-4ddb-bf45-d2fca0bd35c1",
+          "name": "Ihsan Essaid",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "QXO's Chief Financial Officer"
+        },
+        {
+          "actor_id": "8a48e8cc-0b96-4ade-98b4-7829a3be7ce4",
+          "name": "Robert Buck",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "TopBuild's Chief Executive Officer"
+        }
+      ]
+    },
+    {
+      "id": "2bd4c56b-4f92-4a53-b180-e886f878fe58",
+      "event_type": "outreach_by_bidder",
+      "date_start": "2025-06-10",
+      "date_end": "2025-06-10",
+      "date_expression": "June 10, 2025",
+      "verbatim_span": "On June 10, 2025, Mr. Essaid contacted Mr. Buck to arrange an introductory meeting for him with Brad Jacobs, QXO’s Chairman and CEO.",
+      "price_per_share": null,
+      "price_total_usd": null,
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "460b35e5-0f10-4ddb-bf45-d2fca0bd35c1",
+          "name": "Ihsan Essaid",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "8a48e8cc-0b96-4ade-98b4-7829a3be7ce4",
+          "name": "Robert Buck",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "ca01e91b-f7e3-4097-8409-1632366710e9",
+          "name": "Brad Jacobs",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": "QXO's Chairman and CEO"
+        }
+      ]
+    },
+    {
+      "id": "438eb91d-424e-4eac-92ef-769593167512",
+      "event_type": "agreement_signed",
+      "date_start": "2026-04-18",
+      "date_end": "2026-04-18",
+      "date_expression": "April 18, 2026",
+      "verbatim_span": "Following the TopBuild board meeting, the parties executed the merger agreement and voting agreement on April 18, 2026.",
+      "price_per_share": null,
+      "price_total_usd": null,
+      "hallucination_check_passed": true,
+      "actors": [
+        {
+          "actor_id": "8a8c57ca-3acb-4872-aec8-dd332ed78173",
+          "name": "TopBuild",
+          "role": "target",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        },
+        {
+          "actor_id": "93a89d2c-cd9e-4aae-93a5-9905b85b250e",
+          "name": "QXO",
+          "role": "bidder",
+          "is_related_party": false,
+          "related_party_type": null,
+          "role_notes": null
+        }
+      ]
+    }
+  ],
+  "filings": [
+    {
+      "form_type": "DEFM14A",
+      "filing_scope": "target"
+    }
+  ]
+}

@@ -24,9 +24,10 @@ function loadFixture(id) {
 
 const rules = loadRulePack();
 
-test('seed pack loads all 23 rules from WP4-rules.md', () => {
-  assert.equal(rules.length, 23);
+test('rule pack loads all 24 rules (23 WP4 seed + competing_bid from WP7)', () => {
+  assert.equal(rules.length, 24);
   const expected = [
+    'competing_bid',
     'exclusivity_ultimatum',
     'walk_and_return',
     'price_ratchet_by_target',
