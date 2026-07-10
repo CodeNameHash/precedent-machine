@@ -259,3 +259,7 @@ UI contract (D6): any financial figure → hover shows formula, inputs, and verb
 - Bidder exit: X marker at the point a party drops out (withdrawal/process exit event ends their line).
 - Exclusivity shading must identify the HOLDER: tint the region in the exclusive party's line color + small label ("Party 2 exclusivity, Aug 17–Sep 8").
 - Contingent consideration generally (not just CVRs): any milestone/earnout/contingent component renders as the dotted riser + hollow circle above the firm component, labeled with the cap.
+
+**Unresolved-date escalation (binding):** triage residue after deterministic R1: (1) reclassify general-practice narration as mention_kind='background_statement' (off-timeline, still queryable); (2) guarded LLM assist proposing tightest bound with anchor citation, mechanically verified (anchor date verbatim in cited span + narrative-order consistency), recorded as 'assisted+verified'; (3) remainder to the corrections review tray; human answers become eval fixtures.
+
+**Recaps as analysis objects (binding):** event_references gains recapped_in_occurrence_id (the occasion where the retelling happened). Surfaces: per-deal "what the board re-established on the record and when"; corpus-wide recapped-type distribution, recap lag, recap density near approval; mining features (recap_count, lag, type mix) and a candidate storyline rule for pre-approval competitive-history recaps.
