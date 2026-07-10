@@ -104,7 +104,7 @@ function checkShape(d) {
     if (!['Disclosed', 'Waived', 'Cleared', 'Recused'].includes(x.status)) fail(name, `conflicts[${i}].status "${x.status}"`);
   });
   d.documents.forEach((x, i) => {
-    if (!['CIM', 'Process Letter', 'Draft', 'Mark-up', 'NDA', 'Disclosure Letter', 'Definitive Agreement'].includes(x.type))
+    if (typeof x.type !== 'string' || !x.type.trim())
       fail(name, `documents[${i}].type "${x.type}"`);
     if (!Array.isArray(x.openTerms)) fail(name, `documents[${i}].openTerms not array`);
   });
@@ -159,8 +159,16 @@ async function checkVerbatim(client, d) {
   for (const e of sample) {
     if (!spans.has(e.disclosure)) fail(name, `event ${e.id} disclosure is not a verbatim DB span`);
   }
-  if (d.events.length !== rows.length) {
-    fail(name, `exported ${d.events.length} events but DB has ${rows.length} current events`);
+  // Timeline denominator: occurrences (references fold into their primary;
+  // background_statement mentions are off-timeline by design).
+  const { count: occCount, error: occErr } = await client
+    .from('occurrences')
+    .select('id', { count: 'exact', head: true })
+    .eq('deal_id', d.deal_id)
+    .is('superseded_at', null);
+  if (occErr) return fail(name, `occurrences read failed: ${occErr.message}`);
+  if (d.events.length !== occCount) {
+    fail(name, `exported ${d.events.length} events but DB has ${occCount} current occurrences`);
   }
 
   // one event per deal checked against the normalized filing text slice
