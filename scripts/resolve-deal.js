@@ -40,8 +40,12 @@ function summarize(plan) {
     date_kinds: byKind,
     methods: byMethod,
     references: plan.references.length,
+    recapped_in: plan.references.filter((r) => r.recapped_in_occurrence_key).length,
+    background_statements: (plan.backgroundStatements || []).length,
     agreements: plan.agreements.length,
     agreement_versions: plan.agreements.reduce((n, a) => n + a.versions.length, 0),
+    positions: (plan.positions || []).length,
+    postures: (plan.postures || []).length,
     interests: plan.interests.length,
     interests_excluded: plan.interestsExcluded.length,
     holdings: plan.holdings.length,
@@ -71,7 +75,9 @@ async function resolveOne(client, dealId) {
   const s = summarize(plan);
   console.log(
     `${dealId}: ${s.occurrences} occurrences (${Object.entries(s.date_kinds).map(([k, v]) => `${k}:${v}`).join(' ')}), ` +
-      `${s.references} refs, ${s.agreements} agreements/${s.agreement_versions} versions, ` +
+      `${s.references} refs (${s.recapped_in} recapped_in), ${s.background_statements} background, ` +
+      `${s.agreements} agreements/${s.agreement_versions} versions, ` +
+      `${s.positions} positions, ${s.postures} postures, ` +
       `${s.interests} interests (${s.interests_excluded} excluded), ` +
       `${s.holdings} holdings, ${s.flags} flags`
   );

@@ -179,3 +179,129 @@ test('validateEvent passes implied_value_incl_cvr through price_terms', () => {
   }, 1);
   assert.equal(v.event.price_terms.implied_value_incl_cvr, 37.3);
 });
+
+/* ---------------- v0.4.0 positions + posturing layer ---------------- */
+
+const { textInSpan } = require('../lib/extract/parse');
+
+// Verbatim corpus spans (Phase-1 vocabulary scan examples).
+const COVANCE_FEE_SPAN = 'In the morning of November 2, 2014, Mr. Herring sent to Mr. King a letter outlining a proposal to finalize the open terms in the merger agreement. The letter proposed (1) establishing the exchange ratio of 0.2686 LabCorp shares for each Covance share, (4) LabCorp match rights of five business days, with two business days for subsequent matches and (5) an expense reimbursement to LabCorp of 50% of LabCorp’s expenses (up to $40 million).';
+const ROCKET_CEILING_SPAN = 'Mr. Krishna stated that Rocket was willing to increase its offer, but would not exceed $13 per share of Redfin common stock.';
+
+test('textInSpan tolerates curly/straight punctuation + whitespace, rejects paraphrase', () => {
+  assert.equal(textInSpan(COVANCE_FEE_SPAN, "50% of LabCorp's expenses (up to $40 million)"), true); // straight quote vs curly
+  assert.equal(textInSpan(COVANCE_FEE_SPAN, 'match rights of five  business days'), true); // whitespace
+  assert.equal(textInSpan(COVANCE_FEE_SPAN, 'a $40 million expense cap'), false); // paraphrase
+  assert.equal(textInSpan(COVANCE_FEE_SPAN, ''), false);
+  assert.equal(textInSpan(COVANCE_FEE_SPAN, null), false);
+});
+
+test('validateEvent keeps grounded positions, drops ungrounded ones as logged side_rejects', () => {
+  const v = validateEvent({
+    event_type: 'negotiation_meeting',
+    verbatim_span: COVANCE_FEE_SPAN,
+    actors: [{ name: 'LabCorp', role: 'bidder', direction: 'initiator' }],
+    channel: 'letter',
+    positions: [
+      { term_key: 'matching_rights', value_text: 'match rights of five business days, with two business days for subsequent matches', value_numeric: 5, value_unit: 'business_days', proposed_by: 'LabCorp', counterparty: 'LabCorp' },
+      { term_key: 'expense_reimbursement', value_text: 'an expense reimbursement to LabCorp of 50% of LabCorp’s expenses (up to $40 million)', value_numeric: 40000000, value_unit: 'usd', proposed_by: 'LabCorp' },
+      { term_key: 'termination_fee', value_text: 'a termination fee of 3.0% of equity value', proposed_by: 'LabCorp' }, // NOT in span -> reject
+    ],
+  }, 1);
+  assert.equal(v.ok, true);
+  assert.equal(v.event.positions.length, 2);
+  assert.equal(v.event.positions[0].term_key, 'matching_rights');
+  assert.equal(v.event.positions[0].value_numeric, 5);
+  assert.equal(v.event.positions[1].value_numeric, 40000000); // "$40 million" grounded in value_text
+  assert.equal(v.side_rejects.length, 1);
+  assert.equal(v.side_rejects[0].reason, 'value_text_not_in_span');
+  assert.equal(v.event.channel, 'letter');
+  assert.equal(v.event.actors[0].direction, 'initiator');
+});
+
+test('validateEvent routes unknown term_key through the other/proposed_label escape valve', () => {
+  const v = validateEvent({
+    event_type: 'negotiation_meeting',
+    verbatim_span: COVANCE_FEE_SPAN,
+    actors: [{ name: 'LabCorp', role: 'bidder' }],
+    positions: [
+      { term_key: 'exchange_ratio_mechanics', value_text: 'establishing the exchange ratio of 0.2686 LabCorp shares for each Covance share', value_numeric: 0.2686, value_unit: 'ratio' },
+    ],
+  }, 1);
+  assert.equal(v.event.positions.length, 1);
+  assert.equal(v.event.positions[0].term_key, 'other');
+  assert.equal(v.event.positions[0].proposed_label, 'exchange_ratio_mechanics');
+});
+
+test('validateEvent nulls a position value_numeric not locatable in value_text', () => {
+  const v = validateEvent({
+    event_type: 'indication_received',
+    verbatim_span: ROCKET_CEILING_SPAN,
+    actors: [{ name: 'Rocket', role: 'bidder' }],
+    positions: [
+      { term_key: 'price_per_share', value_text: 'would not exceed $13 per share', value_numeric: 14.5 },
+    ],
+  }, 1);
+  assert.equal(v.event.positions[0].value_numeric, null);
+  assert.equal(v.event.positions[0].value_text, 'would not exceed $13 per share');
+});
+
+test('validateEvent keeps grounded postures, rejects paraphrased descriptions', () => {
+  const v = validateEvent({
+    event_type: 'negotiation_meeting',
+    verbatim_span: ROCKET_CEILING_SPAN,
+    actors: [{ name: 'Rocket', role: 'bidder' }],
+    postures: [
+      { posture_type: 'price_ceiling_claim', description: 'would not exceed $13 per share of Redfin common stock', actor: 'Rocket', directed_at: 'Redfin' },
+      { posture_type: 'improved_terms_signal', description: 'Rocket was willing to increase its offer', actor: 'Rocket' },
+      { posture_type: 'walk_away_threat', description: 'Rocket threatened to abandon the deal', actor: 'Rocket' }, // paraphrase -> reject
+      { posture_type: 'brand_new_tactic', description: 'would not exceed $13 per share', actor: 'Rocket' }, // unknown type -> other
+    ],
+  }, 1);
+  assert.equal(v.event.postures.length, 3);
+  assert.equal(v.event.postures[0].posture_type, 'price_ceiling_claim');
+  assert.equal(v.event.postures[2].posture_type, 'other');
+  assert.equal(v.event.postures[2].proposed_label, 'brand_new_tactic');
+  assert.equal(v.side_rejects.length, 1);
+  assert.equal(v.side_rejects[0].reason, 'description_not_in_span');
+});
+
+test('validateEvent handles documentation verbs x agreement_type and background statements', () => {
+  const doc = validateEvent({
+    event_type: 'document_agreed',
+    agreement_type: 'nda',
+    verbatim_span: 'On February 9, 2021, Cooper Tire and Party C entered into a confidentiality agreement.',
+    actors: [{ name: 'Cooper Tire', role: 'target' }, { name: 'Party C', role: 'bidder' }],
+  }, 1);
+  assert.equal(doc.ok, true);
+  assert.equal(doc.event.agreement_type, 'nda');
+
+  // agreement_type is only meaningful on documentation events.
+  const notDoc = validateEvent({
+    event_type: 'board_meeting',
+    agreement_type: 'nda',
+    verbatim_span: 'the board met',
+    actors: [{ name: 'Board (Covance)', role: 'director' }],
+  }, 1);
+  assert.equal(notDoc.event.agreement_type, null);
+
+  const bg = validateEvent({
+    event_type: 'board_meeting',
+    is_background_statement: true,
+    verbatim_span: 'The Covance board regularly reviews strategic alternatives as part of its ongoing oversight.',
+    actors: [{ name: 'Board (Covance)', role: 'director' }],
+  }, 1);
+  assert.equal(bg.event.is_background_statement, true);
+
+  // Bad enum values coerce to null, never to a guess.
+  const junk = validateEvent({
+    event_type: 'draft_shared',
+    agreement_type: 'side_letter',
+    channel: 'carrier_pigeon',
+    verbatim_span: 'Wachtell sent a draft merger agreement.',
+    actors: [{ name: 'Wachtell', role: 'bidder_legal_counsel', direction: 'sideways' }],
+  }, 1);
+  assert.equal(junk.event.agreement_type, null);
+  assert.equal(junk.event.channel, null);
+  assert.equal(junk.event.actors[0].direction, null);
+});

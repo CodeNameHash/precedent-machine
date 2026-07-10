@@ -99,12 +99,12 @@ test('WP1 schema (live DB)', async (t) => {
       assert.equal(rows[0].referenced_table, 'filing_versions');
     });
 
-    await t.test('event_type enum has all 40 values (WP1 + v0.3.0 exclusivity_requested + v2 exclusivity_extended)', async () => {
+    await t.test('event_type enum has all 43 values (WP1 + v0.3.0 exclusivity_requested + v2 exclusivity_extended + v0.4.0 documentation verbs)', async () => {
       const { rows } = await client.query(
         `select unnest(enum_range(null::event_type))::text as v`
       );
       const values = rows.map((r) => r.v);
-      assert.equal(values.length, 40);
+      assert.equal(values.length, 43);
       for (const required of [
         'nda_signed',
         'financial_advisor_conflict_cleared',
@@ -115,6 +115,9 @@ test('WP1 schema (live DB)', async (t) => {
         'contingent_financing_signed',
         'exclusivity_requested',
         'exclusivity_extended',
+        'draft_shared',
+        'comments_shared',
+        'document_agreed',
       ]) {
         assert.ok(values.includes(required), `event_type missing ${required}`);
       }

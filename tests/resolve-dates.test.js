@@ -221,5 +221,5 @@ test('R1 assist hook: same-occasion confirmation inherits the anchor date, marke
   const occ = occFor(res, sub);
   assert.strictEqual(occ.date_kind, 'contained');
   assert.strictEqual(occ.date_start, '2024-06-10');
-  assert.match(occ.resolution.note, /llm-assisted/);
+  assert.match(occ.resolution.note, /assisted\+verified/);
 });

@@ -100,6 +100,38 @@ async function main() {
          where deal_id = $1 and superseded_at is null group by 1`,
         [d.deal_id]
       );
+      const [pos] = await q(
+        `select count(*)::int as positions,
+                count(distinct proposal_group_id)::int as proposal_groups,
+                count(*) filter (where term_key = 'other')::int as escape_valve,
+                count(*) filter (where proposed_by_actor_id is not null)::int as attributed
+         from positions where deal_id = $1 and superseded_at is null`,
+        [d.deal_id]
+      );
+      const [post] = await q(
+        `select count(*)::int as postures,
+                count(*) filter (where posture_type = 'other')::int as escape_valve
+         from postures where deal_id = $1 and superseded_at is null`,
+        [d.deal_id]
+      );
+      const postureKinds = await q(
+        `select posture_type, count(*)::int as n from postures
+         where deal_id = $1 and superseded_at is null group by 1 order by 2 desc`,
+        [d.deal_id]
+      );
+      const [bg] = await q(
+        `select count(*)::int as n from events
+         where deal_id = $1 and superseded_by_id is null and superseded_at is null
+           and mention_kind = 'background_statement'`,
+        [d.deal_id]
+      );
+      const [recapped] = await q(
+        `select count(*)::int as n from event_references er
+         join occurrences o on o.id = er.occurrence_id
+         where o.deal_id = $1 and er.superseded_at is null
+           and er.recapped_in_occurrence_id is not null`,
+        [d.deal_id]
+      );
       out.deals[d.deal_id] = {
         name: names[d.deal_id],
         ...occ,
@@ -108,11 +140,48 @@ async function main() {
         agreements: agr.agreements,
         versions: agr.versions,
         chains,
+        positions: pos.positions,
+        proposal_groups: pos.proposal_groups,
+        positions_escape_valve: pos.escape_valve,
+        positions_attributed: pos.attributed,
+        postures: post.postures,
+        postures_escape_valve: post.escape_valve,
+        postureKinds,
+        background_statements: bg.n,
+        recapped_in_refs: recapped.n,
         interests,
         holdings,
         flags,
       };
     }
+
+    // Positions layer corpus rollups (v2.0.0).
+    out.termKeyTotals = await q(`
+      select term_key, count(*)::int as n from positions
+      where superseded_at is null group by 1 order by 2 desc`);
+    out.postureTypeTotals = await q(`
+      select posture_type, count(*)::int as n from postures
+      where superseded_at is null group by 1 order by 2 desc`);
+    out.positionEscapeLabels = await q(`
+      select proposed_label, count(*)::int as n from positions
+      where superseded_at is null and term_key = 'other' group by 1 order by 2 desc limit 25`);
+    out.postureEscapeLabels = await q(`
+      select proposed_label, count(*)::int as n from postures
+      where superseded_at is null and posture_type = 'other' group by 1 order by 2 desc limit 25`);
+
+    // Recap analysis teaser (§9): what gets re-established on the record.
+    out.recappedTypeDistribution = await q(`
+      select o.event_type::text as recapped_type, count(*)::int as n
+      from event_references er
+      join occurrences o on o.id = er.occurrence_id
+      where er.superseded_at is null and er.recapped_in_occurrence_id is not null
+      group by 1 order by 2 desc`);
+    out.recapHostTypes = await q(`
+      select host.event_type::text as retold_at, count(*)::int as n
+      from event_references er
+      join occurrences host on host.id = er.recapped_in_occurrence_id
+      where er.superseded_at is null
+      group by 1 order by 2 desc`);
 
     // Interests diff vs old conflicts projection.
     const conflictTypes = [...CONFLICT_TYPES];
@@ -161,6 +230,38 @@ async function main() {
       select count(*)::int as n from (
         select primary_mention_id from occurrences where superseded_at is null
         group by 1 having count(*) > 1) d`);
+    // Positions-layer invariants (v2.0.0).
+    [out.invariants.position_other_without_label] = await q(
+      `select count(*)::int as n from positions
+       where superseded_at is null and term_key = 'other' and proposed_label is null`
+    );
+    [out.invariants.posture_other_without_label] = await q(
+      `select count(*)::int as n from postures
+       where superseded_at is null and posture_type = 'other' and proposed_label is null`
+    );
+    // Verbatim guard replay: value_text/description must sit inside the cited
+    // mention span (punctuation-folded, whitespace-collapsed — same tolerance
+    // as extraction). Done in JS; SQL can't fold typography.
+    const fold = (s) => String(s || '')
+      .replace(/[‘’‛]/g, "'").replace(/[“”‟]/g, '"').replace(/[–—−]/g, '-')
+      .replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+    const posRows = await q(`
+      select p.value_text, e.verbatim_span from positions p
+      join events e on e.id = p.mention_id where p.superseded_at is null`);
+    out.invariants.position_value_not_in_span = {
+      n: posRows.filter((r) => !fold(r.verbatim_span).includes(fold(r.value_text))).length,
+    };
+    const postRows = await q(`
+      select p.description, e.verbatim_span from postures p
+      join events e on e.id = p.mention_id where p.superseded_at is null`);
+    out.invariants.posture_description_not_in_span = {
+      n: postRows.filter((r) => !fold(r.verbatim_span).includes(fold(r.description))).length,
+    };
+    // background statements must have no current occurrence
+    [out.invariants.background_statement_with_occurrence] = await q(`
+      select count(*)::int as n from occurrences o
+      join events e on e.id = o.primary_mention_id
+      where o.superseded_at is null and e.mention_kind = 'background_statement'`);
 
     console.log(JSON.stringify(out, null, 1));
   } finally {

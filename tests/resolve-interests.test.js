@@ -155,17 +155,20 @@ test('taxonomy config drives R5: rules live in taxonomy.js, not resolver code', 
       (r) => r.event_type === 'related_party_agreement_disclosed' && r.spanRe instanceof RegExp
     )
   );
-  // term_key seed list matches the §4.1 DDL comment.
-  assert.deepStrictEqual(TERM_KEYS, [
+  // term_key registry (Phase-1 corpus scan) drives TERM_KEYS; the §4.1 core
+  // vocabulary survives the re-cut (some names updated in the consolidation).
+  for (const key of [
     'termination_fee',
-    'reverse_fee',
-    'matching_period',
+    'reverse_termination_fee',
+    'matching_rights',
     'exclusivity',
-    'mac_carveouts',
+    'mac_definition',
     'financing_condition',
-    'efforts_covenant',
+    'antitrust_efforts',
     'go_shop',
     'fiduciary_out',
     'consideration_mix',
-  ]);
+  ]) {
+    assert.ok(TERM_KEYS.includes(key), `TERM_KEYS missing ${key}`);
+  }
 });
