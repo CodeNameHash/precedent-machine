@@ -11,7 +11,7 @@
  "sector": "Food & Beverage",
  "signingDate": "2015-03-24",
  "firstContactDate": "2015-01-20",
- "perSharePrice": null,
+ "perSharePrice": 16.5,
  "enterpriseValue": "46B",
  "unaffectedPrice": null,
  "premium": null,
@@ -28,20 +28,27 @@
  },
  "metrics": {
   "daysFirstContactToSigning": 63,
-  "totalBidRounds": null,
+  "totalBidRounds": 1,
   "bidders": 2,
-  "initialHighBid": null,
-  "finalPrice": null,
-  "priceIncrease": null,
-  "priceIncreasePct": null,
+  "initialHighBid": 16.5,
+  "finalPrice": 16.5,
+  "priceIncrease": 0,
+  "priceIncreasePct": 0,
   "premium": null,
   "unaffectedPrice": null,
   "terminationFeePct": null,
-  "terminationFeeValue": 1500,
-  "matchingPeriodDays": null,
+  "terminationFeeValue": 1200,
+  "matchingPeriodDays": 4,
   "enterpriseValue": "46B"
  },
- "bidHistory": [],
+ "bidHistory": [
+  {
+   "bidder": "H.J. Heinz Holding Corporation",
+   "round": "First-round IOI",
+   "date": "2015-03-06",
+   "price": 16.5
+  }
+ ],
  "events": [
   {
    "id": 1,
@@ -49,7 +56,14 @@
    "category": "other",
    "title": "Bidder outreach to Kraft",
    "description": "Heinz Chairman Alexandre Behring called Kraft CEO John Cahill to arrange a meeting to discuss a possible business combination.",
-   "disclosure": "On January 20, 2015, Mr. Alexandre Behring, the Chairman of the Heinz board and the Managing Partner of 3G Capital, called Mr. John Cahill, the Chief Executive Officer of Kraft and the Chairman of the Kraft board, to arrange a meeting."
+   "disclosure": "On January 20, 2015, Mr. Alexandre Behring, the Chairman of the Heinz board and the Managing Partner of 3G Capital, called Mr. John Cahill, the Chief Executive Officer of Kraft and the Chairman of the Kraft board, to arrange a meeting.",
+   "dateKind": "stated",
+   "occurrenceId": "a3850b85-5dbf-49c1-bec1-59a63ccb0b2d",
+   "mentionId": "5ac2e158-5bac-4162-a16e-0734674a3b03",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 20, 2015"
+   }
   },
   {
    "id": 2,
@@ -57,7 +71,28 @@
    "category": "conflict",
    "title": "Centerview conflict cleared",
    "description": "Cahill confirmed with Centerview that it had no prior financial advisory relationship with 3G Capital or Berkshire Hathaway before involving Centerview in the process.",
-   "disclosure": "Also on January 20, 2015, Mr. Cahill informed a representative of Centerview, which had been providing other financial advisory services to Kraft at such time, about his call with Mr. Behring and confirmed with Centerview that Centerview had not previously provided financial advisory services to either 3G Capital or Berkshire Hathaway."
+   "disclosure": "Also on January 20, 2015, Mr. Cahill informed a representative of Centerview, which had been providing other financial advisory services to Kraft at such time, about his call with Mr. Behring and confirmed with Centerview that Centerview had not previously provided financial advisory services to either 3G Capital or Berkshire Hathaway.",
+   "dateKind": "stated",
+   "occurrenceId": "35fd9fa8-5323-4016-8064-1abf9b4cd1a0",
+   "mentionId": "fb3847f5-d821-4801-9fef-569c417e5dc7",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 20, 2015"
+   },
+   "retellings": [
+    {
+     "kind": "cross_reference",
+     "quote": "The representatives of Centerview also disclosed orally to the Kraft board during the meeting that Centerview had not previously provided financial advisory services to either 3G Capital or Berkshire Hathaway, which information Centerview later confirmed in writing.",
+     "mentionId": "c5f01d2e-f48b-40dd-ab3a-bd7a88c50ed4",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=c5f01d2e-f48b-40dd-ab3a-bd7a88c50ed4#mk-c5f01d2e-f48b-40dd-ab3a-bd7a88c50ed4"
+    },
+    {
+     "kind": "cross_reference",
+     "quote": "The representatives of Centerview also disclosed orally to the Kraft board during the meeting that Centerview had not previously provided financial advisory services to either 3G Capital or Berkshire Hathaway, which information Centerview later confirmed in writing.",
+     "mentionId": "525fd2e6-f006-49d7-b018-a5dfdd4be0d7",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=525fd2e6-f006-49d7-b018-a5dfdd4be0d7#mk-525fd2e6-f006-49d7-b018-a5dfdd4be0d7"
+    }
+   ]
   },
   {
    "id": 3,
@@ -65,590 +100,1075 @@
    "category": "other",
    "title": "Negotiation meeting",
    "description": "Behring and Cahill met in Wheeling, Illinois, where Behring expressed Heinz's desire to pursue a business combination and proposed a mutual confidentiality agreement.",
-   "disclosure": "On January 28, 2015, Mr. Behring and Mr. Cahill met in Wheeling, Illinois. During the meeting, Mr. Behring indicated Heinz’s desire to pursue a business combination of Kraft and Heinz and suggested that the two companies enter into a mutual confidentiality agreement to permit the exchange of non-public information."
+   "disclosure": "On January 28, 2015, Mr. Behring and Mr. Cahill met in Wheeling, Illinois. During the meeting, Mr. Behring indicated Heinz’s desire to pursue a business combination of Kraft and Heinz and suggested that the two companies enter into a mutual confidentiality agreement to permit the exchange of non-public information.",
+   "dateKind": "stated",
+   "occurrenceId": "409a7960-01f8-4f59-a212-a787e7844ad1",
+   "mentionId": "6739b493-0bf4-444c-8a44-d6bf6eec78c6",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 28, 2015"
+   }
   },
   {
    "id": 4,
-   "date": "2015-01-29",
-   "category": "document",
-   "title": "Confidentiality agreement signed with H.J.",
-   "description": "Kraft and Heinz entered into a mutual confidentiality agreement with a standstill obligation to allow exchange of non-public information.",
-   "disclosure": "On January 29, 2015, Kraft and Heinz entered into a mutual confidentiality agreement in order to share certain non-public information about their respective businesses."
+   "date": "2015-01-28",
+   "category": "board",
+   "title": "Kraft board meets",
+   "description": "Cahill informed certain Kraft directors and the general counsel about his meeting with Behring, and they were supportive of sharing limited financial information with Heinz.",
+   "disclosure": "Mr. Cahill informed certain members of the Kraft board, including Mackey McDonald, Terry Lundgren, L. Kevin Cox and John Pope, as well as Ms. Kim K. W. Rucker, the Executive Vice President, Corporate & Legal Affairs, General Counsel and Corporate Secretary of Kraft, of his meeting and conversation with Mr. Behring.",
+   "dateKind": "contained",
+   "occurrenceId": "cbf59790-2bb4-4fb9-a67a-05af362b9dc4",
+   "mentionId": "44471d0c-bd28-4dbd-9a22-c9d3114806a2",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (3) as dated mention"
+   }
   },
   {
    "id": 5,
    "date": "2015-01-29",
-   "category": "other",
-   "title": "Kraft and H.J. meet",
-   "description": "At Cahill's request, Centerview representatives met with Behring in New York, where Behring indicated Heinz and 3G Capital's intention to make a formal business combination proposal.",
-   "disclosure": "Also on January 29, 2015, at Mr. Cahill’s request, representatives of Centerview met with Mr. Behring in New York. During that meeting, Mr. Behring indicated the intention of Heinz and 3G Capital to make a formal proposal for a business combination between Kraft and Heinz."
+   "category": "document",
+   "title": "Confidentiality agreement signed with H.J.",
+   "description": "Kraft and Heinz entered into a mutual confidentiality agreement with a standstill obligation to allow exchange of non-public information.",
+   "disclosure": "On January 29, 2015, Kraft and Heinz entered into a mutual confidentiality agreement in order to share certain non-public information about their respective businesses.",
+   "dateKind": "stated",
+   "occurrenceId": "5f11f268-e4b7-4b6b-a328-3a2a46371dd3",
+   "mentionId": "8d2be186-b132-4e7d-853e-b0423cc1d9a5",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 29, 2015"
+   }
   },
   {
    "id": 6,
+   "date": "2015-01-29",
+   "category": "other",
+   "title": "Kraft and H.J. meet",
+   "description": "At Cahill's request, Centerview representatives met with Behring in New York, where Behring indicated Heinz and 3G Capital's intention to make a formal business combination proposal.",
+   "disclosure": "Also on January 29, 2015, at Mr. Cahill’s request, representatives of Centerview met with Mr. Behring in New York. During that meeting, Mr. Behring indicated the intention of Heinz and 3G Capital to make a formal proposal for a business combination between Kraft and Heinz.",
+   "dateKind": "stated",
+   "occurrenceId": "d3df1e32-5c3d-47ae-9676-5638f034ca81",
+   "mentionId": "d6bc6040-5fa9-4fae-9ba0-c766b4f0d1e4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 29, 2015"
+   }
+  },
+  {
+   "id": 7,
    "date": "2015-01-29",
    "category": "bid",
    "title": "H.J. offer: terms indicated",
    "description": "Behring indicated to Centerview an intention by Heinz and 3G Capital to make a formal proposal for a business combination, which Centerview relayed to Cahill.",
    "disclosure": "Also on January 29, 2015, at Mr. Cahill’s request, representatives of Centerview met with Mr. Behring in New York. During that meeting, Mr. Behring indicated the intention of Heinz and 3G Capital to make a formal proposal for a business combination between Kraft and Heinz. Following the meeting, representatives of Centerview communicated this indication to Mr. Cahill.",
+   "dateKind": "stated",
+   "occurrenceId": "387a0e75-f199-42a6-a60a-44aaf673331e",
+   "mentionId": "971ff4af-16a7-4ff3-ab22-b5a903c84c16",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: January 29, 2015"
+   },
    "bidder": "H.J. Heinz Holding Corporation"
   },
   {
-   "id": 7,
+   "id": 8,
    "date": "2015-02-04",
    "category": "other",
    "title": "Negotiation meeting",
    "description": "Mr. Cahill met in New York with Mr. Behring and representatives of Centerview and Lazard, during which Mr. Behring described 3G Capital's investment track record and operating philosophy.",
-   "disclosure": "On February 4, 2015, Mr. Cahill met with Mr. Behring and representatives of each of Centerview and Lazard Frères & Co. LLC, which we refer to as Lazard, in New York. During the meeting, Mr. Behring reviewed with Mr. Cahill and the representatives of Centerview 3G Capital’s investment track record and operating philosophy."
+   "disclosure": "On February 4, 2015, Mr. Cahill met with Mr. Behring and representatives of each of Centerview and Lazard Frères & Co. LLC, which we refer to as Lazard, in New York. During the meeting, Mr. Behring reviewed with Mr. Cahill and the representatives of Centerview 3G Capital’s investment track record and operating philosophy.",
+   "dateKind": "stated",
+   "occurrenceId": "434dc465-726f-4ca3-8986-7f70522dc893",
+   "mentionId": "2ad25efe-aed4-4f24-8b63-b2e08fefe14e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 4, 2015"
+   }
   },
   {
-   "id": 8,
+   "id": 9,
    "date": "2015-02-08",
    "category": "bid",
    "title": "H.J. offer: terms indicated",
    "description": "Heinz, 3G Capital and Berkshire Hathaway representatives delivered a written preliminary non-binding indication of interest for a combination with Kraft to Centerview.",
    "disclosure": "On February 8, 2015, Mr. Behring (on behalf of Heinz and 3G Capital), Mr. Warren Buffett, Chairman and CEO of Berkshire Hathaway (on behalf of Berkshire Hathaway), and Mr. Jorge Paulo Lemann, Partner and Co-Founder of 3G Capital (on behalf of 3G Capital), provided Centerview with a written proposal addressed to Mr. Cahill setting forth a preliminary non-binding indication of interest for a proposed combination of Kraft and",
+   "dateKind": "stated",
+   "occurrenceId": "59fa142d-3a69-40f7-b8e7-e93bd194b92d",
+   "mentionId": "7d41957c-f05e-41fc-9c7e-3c25efccc605",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 8, 2015"
+   },
    "bidder": "H.J. Heinz Holding Corporation"
   },
   {
-   "id": 9,
+   "id": 10,
+   "date": "2015-02-08",
+   "category": "bid",
+   "title": "3G offer: $12.50/share",
+   "description": "The February 8, 2015 proposal terms included a $10 billion equity investment by 3G Capital and Berkshire Hathaway, a $12.50 per share special dividend to Kraft shareholders, a stock-for-stock merger giving Kraft holders 47% and Heinz holders/management 53%, and governance terms for an 11-member combined board.",
+   "disclosure": "Such proposal included (i) a $10 billion additional equity investment by 3G Capital and Berkshire Hathaway in Heinz, (ii) a cash payment of $12.50 per share to Kraft’s existing shareholders in the form of a special dividend, (iii) a stock-for-stock merger that would result in a 47% ownership interest in the combined entity by the current shareholders of Kraft and a 53% ownership interest by current shareholders and management of Heinz and (iv) certain governance matters, including an 11 member board of directors for the combined company, which would be comprised of three directors designated by 3G Capital, three directors designated by Berkshire Hathaway and five directors designated by the Kraft board.",
+   "dateKind": "interval",
+   "occurrenceId": "12491795-43d2-444b-8bf6-c7005fc01ae7",
+   "mentionId": "8a319c8f-30de-4beb-b8c2-2eb79c879c6f",
+   "dateStart": "2015-02-08",
+   "dateEnd": "2015-02-09",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   },
+   "bidder": "3G Capital",
+   "price": 12.5
+  },
+  {
+   "id": 11,
    "date": "2015-02-09",
    "category": "board",
    "title": "Kraft board meets",
    "description": "The Kraft board met to discuss the preliminary proposal received from Heinz, 3G Capital and Berkshire Hathaway.",
-   "disclosure": "On February 9, 2015, there was a meeting of the Kraft board to discuss the proposal received from Heinz, 3G Capital and Berkshire Hathaway."
+   "disclosure": "On February 9, 2015, there was a meeting of the Kraft board to discuss the proposal received from Heinz, 3G Capital and Berkshire Hathaway.",
+   "dateKind": "stated",
+   "occurrenceId": "0cdc171b-6512-4661-a663-a0f62baba488",
+   "mentionId": "38d1e533-121e-4adf-b958-cbe11dd58ec6",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 9, 2015"
+   }
   },
   {
-   "id": 10,
+   "id": 12,
+   "date": "2015-02-09",
+   "category": "other",
+   "title": "Centerview engaged as financial advisor",
+   "description": "The Kraft board authorized the engagement of Centerview as financial advisor for the potential transaction.",
+   "disclosure": "The Kraft board discussed the selection of advisors and authorized the engagement of Centerview and Sullivan & Cromwell in connection with a potential transaction, including the negotiation of engagement letters with both parties.",
+   "dateKind": "contained",
+   "occurrenceId": "aac6cc88-740d-48c7-bc52-7a769bbe7eda",
+   "mentionId": "f6607b92-5217-41c7-a447-b766b86ac3e8",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (10) as dated mention"
+   }
+  },
+  {
+   "id": 13,
+   "date": "2015-02-09",
+   "category": "other",
+   "title": "Sullivan & Cromwell engaged as legal counsel",
+   "description": "The Kraft board authorized the engagement of Sullivan & Cromwell as outside legal advisor for the potential transaction.",
+   "disclosure": "The Kraft board discussed the selection of advisors and authorized the engagement of Centerview and Sullivan & Cromwell in connection with a potential transaction, including the negotiation of engagement letters with both parties.",
+   "dateKind": "contained",
+   "occurrenceId": "a8cb383e-b2a6-4b06-af15-c4f71bc16e5b",
+   "mentionId": "96dd7fc9-f264-4d17-beef-9d6242a1743d",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (10) as dated mention"
+   }
+  },
+  {
+   "id": 14,
    "date": "2015-02-10",
    "category": "other",
    "title": "Kraft and H.J. meet",
    "description": "At the Kraft board's direction, Centerview called Lazard to tell Heinz's side that its preliminary proposal was insufficient for Kraft to proceed.",
-   "disclosure": "On February 10, 2015, at the direction of the Kraft board, representatives of Centerview called representatives of Lazard to inform them that Heinz’s preliminary, non-binding merger proposal was insufficient as a basis for Kraft to proceed with the exploration of the proposed transaction."
+   "disclosure": "On February 10, 2015, at the direction of the Kraft board, representatives of Centerview called representatives of Lazard to inform them that Heinz’s preliminary, non-binding merger proposal was insufficient as a basis for Kraft to proceed with the exploration of the proposed transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "21aaff76-8e33-413c-8a4b-8a4c13849c60",
+   "mentionId": "578b093f-0a5b-4767-bb3b-42e7a5f03f28",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 10, 2015"
+   }
   },
   {
-   "id": 11,
+   "id": 15,
    "date": "2015-02-11",
    "category": "other",
    "title": "Kraft and 3G meet",
    "description": "Representatives of Centerview, 3G Capital and Lazard met to discuss differing valuations of Heinz and Kraft.",
-   "disclosure": "On February 11, 2015, representatives of each of Centerview, 3G Capital and Lazard met to discuss the differences in their respective valuations for Heinz and Kraft."
+   "disclosure": "On February 11, 2015, representatives of each of Centerview, 3G Capital and Lazard met to discuss the differences in their respective valuations for Heinz and Kraft.",
+   "dateKind": "stated",
+   "occurrenceId": "c77d64c5-74c6-4d3a-855d-ddee106403bb",
+   "mentionId": "2e75b80e-794d-4819-b430-8a85481c0110",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 11, 2015"
+   }
   },
   {
-   "id": 12,
+   "id": 16,
    "date": "2015-02-16",
    "category": "other",
-   "title": "Kraft contacts Company",
+   "title": "Kraft contacts Company A",
    "description": "Mr. Cahill reached out by phone to the CEOs of Company A and Company B to arrange meetings to discuss the industry and potential strategic alternatives.",
-   "disclosure": "During the weeks of February 9 and February 16, 2015, pursuant to the discussion at the February 9, 2015 meeting of the Kraft board, representatives of Centerview and Kraft senior management further reviewed the 2015 Financial Plan, potential sensitivities to it and the financial impact of various scenarios, consideration around industry consolidation, preliminary analyses of a potential transaction with Heinz and perspectives on potential strategic alternatives. During this time, Mr. Cahill also reached out by phone to the CEOs of Company A and Company B to set up meetings."
+   "disclosure": "During the weeks of February 9 and February 16, 2015, pursuant to the discussion at the February 9, 2015 meeting of the Kraft board, representatives of Centerview and Kraft senior management further reviewed the 2015 Financial Plan, potential sensitivities to it and the financial impact of various scenarios, consideration around industry consolidation, preliminary analyses of a potential transaction with Heinz and perspectives on potential strategic alternatives. During this time, Mr. Cahill also reached out by phone to the CEOs of Company A and Company B to set up meetings.",
+   "dateKind": "stated",
+   "occurrenceId": "3bacc328-ec10-4589-91ae-01f8f1222b70",
+   "mentionId": "188324d1-9706-4abe-9e3f-f540229417c6",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: the weeks of February 9 and February 16, 2015"
+   }
   },
   {
-   "id": 13,
+   "id": 17,
    "date": "2015-02-20",
    "category": "other",
    "title": "Kraft and 3G meet",
    "description": "Centerview, 3G Capital and Lazard representatives met to further discuss Heinz's preliminary, non-binding merger proposal and its financial benefits.",
-   "disclosure": "On February 20, 2015, representatives of each of Centerview, 3G Capital and Lazard met to further discuss Heinz’s preliminary, non-binding merger proposal. The representatives of 3G Capital offered their perspectives regarding the financial benefits of the proposed combination of Kraft and Heinz and the representatives of"
+   "disclosure": "On February 20, 2015, representatives of each of Centerview, 3G Capital and Lazard met to further discuss Heinz’s preliminary, non-binding merger proposal. The representatives of 3G Capital offered their perspectives regarding the financial benefits of the proposed combination of Kraft and Heinz and the representatives of",
+   "dateKind": "stated",
+   "occurrenceId": "78fb3a2d-b7ab-4aa3-a21b-b4cf20dd79ec",
+   "mentionId": "a3181708-6def-405c-9460-779646f16cc1",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 20, 2015"
+   }
   },
   {
-   "id": 14,
+   "id": 18,
+   "date": "2015-02-20",
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "Centerview shared Kraft management-prepared financial projections with 3G Capital and Lazard representatives.",
+   "disclosure": "Centerview shared with the representatives of 3G Capital and Lazard certain financial projections for Kraft prepared by Kraft senior management.",
+   "dateKind": "interval",
+   "occurrenceId": "bc765619-9385-411e-a0dc-bd1ef42661fb",
+   "mentionId": "51a21045-8c8e-4f23-86e3-0bf41754fa52",
+   "dateStart": "2015-02-20",
+   "dateEnd": "2015-02-24",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 19,
    "date": "2015-02-24",
    "category": "other",
    "title": "Negotiation meeting",
    "description": "Lazard and Centerview representatives met to discuss the attractiveness of the proposed transaction to Kraft shareholders.",
-   "disclosure": "On February 24, 2015, representatives of Lazard met with representatives of Centerview to share additional perspectives on the attractiveness of the proposed transaction to Kraft shareholders."
+   "disclosure": "On February 24, 2015, representatives of Lazard met with representatives of Centerview to share additional perspectives on the attractiveness of the proposed transaction to Kraft shareholders.",
+   "dateKind": "stated",
+   "occurrenceId": "97e20704-5e51-4253-afb9-d5d29af0c733",
+   "mentionId": "45382cd2-98c9-4b82-9de6-33462f18280c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 24, 2015"
+   }
   },
   {
-   "id": 15,
+   "id": 20,
    "date": "2015-02-24",
    "category": "bid",
    "title": "3G offer: terms indicated",
    "description": "Lazard indicated on behalf of 3G Capital a likely increase in Kraft shareholders' ownership percentage from 47% to 48% or the special dividend from $12.50 to $15.00, which Centerview then relayed to Mr. Cahill.",
    "disclosure": "On February 24, 2015, representatives of Lazard met with representatives of Centerview to share additional perspectives on the attractiveness of the proposed transaction to Kraft shareholders. During this meeting, the representatives of Lazard indicated on behalf of 3G Capital a likelihood of increasing either the proposed ownership percentage of Kraft’s shareholders in the combined company on a fully diluted basis from 47% to 48% or the special dividend from $12.50 to $15.00. Following the meeting, representatives of Centerview communicated the potential for this revised proposal to Mr. Cahill.",
+   "dateKind": "stated",
+   "occurrenceId": "35dcf332-93c7-41ae-8cd4-d9c73454a28e",
+   "mentionId": "85d149b7-a8cf-4a2c-b590-e5dbdd248e4d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 24, 2015"
+   },
    "bidder": "3G Capital"
   },
   {
-   "id": 16,
+   "id": 21,
    "date": "2015-03-02",
    "category": "board",
    "title": "Kraft board meets",
    "description": "The Kraft board met on March 2, 2015 with Ms. Rucker, Centerview, and Sullivan & Cromwell present, and Cahill and Centerview reviewed Kraft's strategy process and the 2015 Financial Plan.",
-   "disclosure": "On March 2, 2015, there was a meeting of the Kraft board which was also attended by Ms. Rucker and representatives of each of Centerview and Sullivan & Cromwell. Mr. Cahill and the representatives of Centerview reviewed with the Kraft board an overview of the process undertaken to date by Kraft in developing Kraft’s strategy going forward and the 2015 Financial Plan."
+   "disclosure": "On March 2, 2015, there was a meeting of the Kraft board which was also attended by Ms. Rucker and representatives of each of Centerview and Sullivan & Cromwell. Mr. Cahill and the representatives of Centerview reviewed with the Kraft board an overview of the process undertaken to date by Kraft in developing Kraft’s strategy going forward and the 2015 Financial Plan.",
+   "dateKind": "stated",
+   "occurrenceId": "53f651e2-1eb0-4d49-a3b9-84b8ec55edcf",
+   "mentionId": "e1366793-ead7-48d2-8be3-3173ae94e30f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 2, 2015"
+   }
   },
   {
-   "id": 17,
+   "id": 22,
+   "date": "2015-03-02",
+   "category": "board",
+   "title": "Kraft board meets",
+   "description": "The Kraft board authorized Cahill and Centerview to tell 3G Capital its revised indication was inadequate while directing continued negotiations with Heinz and 3G Capital.",
+   "disclosure": "After discussion, the Kraft board authorized Mr. Cahill and the representatives of Centerview to communicate to 3G Capital that, although the Kraft board was strategically interested in a potential transaction, 3G Capital’s revised indication was not an adequate basis to proceed and directed them to continue their negotiations with Heinz, 3G Capital and their advisors.",
+   "dateKind": "contained",
+   "occurrenceId": "0b54a655-9fd5-4180-9ad5-8da5262a172f",
+   "mentionId": "5741f323-1cb4-4f92-97ec-f99060aa15bb",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (19) as dated mention"
+   }
+  },
+  {
+   "id": 23,
+   "date": "2015-03-02",
+   "category": "other",
+   "title": "Sullivan & Cromwell engaged as legal counsel",
+   "description": "In executive session, a Sullivan & Cromwell representative reviewed with the Kraft board its directors' fiduciary duties regarding a potential transaction with Heinz.",
+   "disclosure": "After such discussion, the Kraft board met in executive session and a representative of Sullivan & Cromwell reviewed with the Kraft board the directors’ fiduciary duties in connection with their consideration of a transaction with Heinz, or any other strategic transaction.",
+   "dateKind": "contained",
+   "occurrenceId": "1fbd75e0-45a2-4fb1-9743-081db3c2156b",
+   "mentionId": "6a946b87-a09d-455b-8532-50b2f454bef8",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (19) as dated mention"
+   }
+  },
+  {
+   "id": 24,
    "date": "2015-03-03",
    "category": "other",
    "title": "Kraft and 3G meet",
    "description": "Cahill told Behring Kraft's board found Heinz's proposed economic terms inadequate and asked Centerview to meet with 3G Capital and Lazard to discuss valuation perspectives.",
-   "disclosure": "On March 3, 2015, Mr. Cahill called Mr. Behring to inform him that the Kraft board was strategically interested in a potential transaction with Heinz but that the economic terms proposed by Heinz remained inadequate. Mr. Cahill requested that representatives of Centerview meet with representatives of 3G Capital and Lazard to discuss more fully Kraft’s and Heinz’s perspectives on valuations of the two companies."
+   "disclosure": "On March 3, 2015, Mr. Cahill called Mr. Behring to inform him that the Kraft board was strategically interested in a potential transaction with Heinz but that the economic terms proposed by Heinz remained inadequate. Mr. Cahill requested that representatives of Centerview meet with representatives of 3G Capital and Lazard to discuss more fully Kraft’s and Heinz’s perspectives on valuations of the two companies.",
+   "dateKind": "stated",
+   "occurrenceId": "ef1d3aff-eebe-4a63-9011-48e3a4ef5404",
+   "mentionId": "2707d096-d653-4efc-ba23-f9fffa4f6e28",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 3, 2015"
+   }
   },
   {
-   "id": 18,
+   "id": 25,
    "date": "2015-03-04",
    "category": "other",
-   "title": "Kraft contacts Company",
+   "title": "Kraft contacts Company A",
    "description": "Cahill met with the CEO of pseudonymous Company A to discuss the industry and potential collaboration, but no specific transaction or proposal was discussed.",
-   "disclosure": "On March 4, 2015, as discussed at the February 9, 2015 meeting of the Kraft board, Mr. Cahill met with the CEO of Company A to discuss the food and beverages industry generally and ways in which the two companies could work together to create value for their respective shareholders. There were no discussions regarding any specific transaction and no specific proposals were made."
+   "disclosure": "On March 4, 2015, as discussed at the February 9, 2015 meeting of the Kraft board, Mr. Cahill met with the CEO of Company A to discuss the food and beverages industry generally and ways in which the two companies could work together to create value for their respective shareholders. There were no discussions regarding any specific transaction and no specific proposals were made.",
+   "dateKind": "stated",
+   "occurrenceId": "edf451a4-4d8d-4623-98e7-9c3c9a6cdfde",
+   "mentionId": "dc1dd8de-942e-4a27-9e56-516efe159d7d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 4, 2015"
+   }
   },
   {
-   "id": 19,
+   "id": 26,
    "date": "2015-03-04",
    "category": "other",
    "title": "Kraft and 3G meet",
    "description": "Centerview met with representatives of 3G Capital and Lazard on Kraft's behalf to communicate the Kraft board's position, per its earlier direction.",
-   "disclosure": "Also on March 4, 2015, representatives of Centerview met on behalf of Kraft with representatives of 3G Capital and Lazard and, consistent with the Kraft board’s direction, communicated the Kraft board’s willingness"
+   "disclosure": "Also on March 4, 2015, representatives of Centerview met on behalf of Kraft with representatives of 3G Capital and Lazard and, consistent with the Kraft board’s direction, communicated the Kraft board’s willingness",
+   "dateKind": "stated",
+   "occurrenceId": "12f28873-fe1c-4b9d-bbad-4f382e46f26f",
+   "mentionId": "81ade67f-f0de-4bf6-88e2-4d8a94a456bc",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 4, 2015"
+   }
   },
   {
-   "id": 20,
+   "id": 27,
    "date": "2015-03-06",
    "category": "other",
    "title": "Negotiation meeting",
    "description": "Behring called Cahill to say Heinz would deliver a revised 'best and final' offer with no further increase, and proposed a two-week timeline to conduct diligence, negotiate and announce the deal.",
-   "disclosure": "On March 6, 2015, Mr. Cahill received a call from Mr. Behring. During this call, Mr. Behring informed Mr. Cahill that Heinz would provide a revised offer, with the terms of such offer to be communicated by Lazard to Centerview. Mr. Behring made it clear to Mr. Cahill that this was Heinz’s best and final offer and that Heinz would not increase the consideration payable to Kraft’s shareholders any further. Mr. Behring also expressed his views to Mr. Cahill that an expeditious process would be in the best interests of both parties and proposed a two week time period to conduct mutual due diligence, negotiate the merger agreement and announce the transaction."
-  },
-  {
-   "id": 21,
-   "date": "2015-03-08",
-   "category": "other",
-   "title": "Sullivan & Cromwell engaged as legal counsel",
-   "description": "Sullivan & Cromwell attended as Kraft's counsel at the March 8, 2015 board meeting, its first appearance in the Background acting for Kraft.",
-   "disclosure": "On March 8, 2015, there was a meeting of the Kraft board which was also attended by Ms. Rucker and representatives of each of Centerview and Sullivan & Cromwell."
-  },
-  {
-   "id": 22,
-   "date": "2015-03-08",
-   "category": "board",
-   "title": "Kraft board meets",
-   "description": "The Kraft board met with Centerview and Sullivan & Cromwell present and Cahill briefed directors on the status of talks with Heinz, including its March 6 'best and final' offer.",
-   "disclosure": "On March 8, 2015, there was a meeting of the Kraft board which was also attended by Ms. Rucker and representatives of each of Centerview and Sullivan & Cromwell. Mr. Cahill provided the Kraft board with an update on the status of the discussions between Kraft and Heinz since the last Kraft board meeting on March 2, 2015, including Heinz’s “best and final” offer made on March 6, 2015."
-  },
-  {
-   "id": 23,
-   "date": "2015-03-08",
-   "category": "board",
-   "title": "Kraft board meets",
-   "description": "The Kraft board authorized Cahill to continue considering Heinz's 'best and final' offer, negotiate with Heinz and 3G Capital and conduct mutual due diligence.",
-   "disclosure": "After discussion, the Kraft board authorized Mr. Cahill to continue to work with Kraft’s advisors to consider the Heinz proposal based on the Heinz “best and final” offer, have discussions and negotiations with Heinz, 3G Capital and their advisors and engage in detailed mutual due diligence with Heinz."
-  },
-  {
-   "id": 24,
-   "date": "2015-03-09",
-   "category": "document",
-   "title": "Merger agreement draft exchanged",
-   "description": "Lazard sent Centerview an initial draft merger agreement including a $1.85 billion Kraft termination fee and an uncapped expense reimbursement obligation if Kraft failed to obtain shareholder approval.",
-   "disclosure": "On March 9, 2015, representatives of Lazard sent an initial draft of the merger agreement to Centerview. Among other terms, the draft merger agreement provided for a termination fee of $1.85 billion payable by Kraft upon certain circumstances, which would be in addition to any other remedies available to Heinz, an obligation for Kraft to reimburse an uncapped amount of out of pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction"
-  },
-  {
-   "id": 25,
-   "date": "2015-03-09",
-   "category": "document",
-   "title": "Merger agreement draft exchanged",
-   "description": "The March 15 draft included concessions versus the initial draft merger agreement Heinz provided on March 9, 2015.",
-   "disclosure": "The March 15, 2015 draft contained certain concessions compared with the initial draft provided on behalf of Heinz on March 9, 2015, including a compromise proposal for a match right period of four business days"
-  },
-  {
-   "id": 26,
-   "date": "2015-03-10",
-   "category": "other",
-   "title": "Negotiation meeting",
-   "description": "Heinz senior management presented an overview of its business, strategic rationale and financial benefits of the proposed transaction to Kraft executives and advisors.",
-   "disclosure": "Also on March 10, 2015, certain members of Heinz senior management, including Mr. Behring, Mr. Bernardo Hees, Chief Executive Officer of Heinz, and Mr. Paulo Basilio, Chief Financial Officer of Heinz, presented an overview of its business and the strategic rationale as well as the financial benefits of the proposed transaction to Mr. Cahill, Mr. Kehoe and Mr. Kempczinski, and Kraft’s advisors."
-  },
-  {
-   "id": 27,
-   "date": "2015-03-11",
-   "category": "other",
-   "title": "Cravath, Swaine engaged as legal counsel",
-   "description": "Cravath, Swaine & Moore LLP is identified as Heinz's outside legal advisor discussing transaction structure with Kraft's counsel.",
-   "disclosure": "On March 11, 2015, representatives of Sullivan & Cromwell and Cravath, Swaine & Moore LLP, which we refer to as Cravath, outside legal advisor to Heinz, had a discussion regarding Heinz’s proposed structure for the proposed transaction, as set forth in the draft merger agreement provided on March 9, 2015."
+   "disclosure": "On March 6, 2015, Mr. Cahill received a call from Mr. Behring. During this call, Mr. Behring informed Mr. Cahill that Heinz would provide a revised offer, with the terms of such offer to be communicated by Lazard to Centerview. Mr. Behring made it clear to Mr. Cahill that this was Heinz’s best and final offer and that Heinz would not increase the consideration payable to Kraft’s shareholders any further. Mr. Behring also expressed his views to Mr. Cahill that an expeditious process would be in the best interests of both parties and proposed a two week time period to conduct mutual due diligence, negotiate the merger agreement and announce the transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "45ce8bac-0e0a-4931-9eeb-9f85f7e87da9",
+   "mentionId": "c45366e2-56c6-4fb9-9be9-610df4616078",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 6, 2015"
+   }
   },
   {
    "id": 28,
-   "date": "2015-03-11",
-   "category": "other",
-   "title": "Negotiation meeting",
-   "description": "Kraft's and Heinz's legal counsel discussed Heinz's proposed transaction structure and structural alternatives set forth in the March 9 draft merger agreement.",
-   "disclosure": "On March 11, 2015, representatives of Sullivan & Cromwell and Cravath, Swaine & Moore LLP, which we refer to as Cravath, outside legal advisor to Heinz, had a discussion regarding Heinz’s proposed structure for the proposed transaction, as set forth in the draft merger agreement provided on March 9, 2015."
-  },
-  {
-   "id": 29,
-   "date": "2015-03-13",
-   "category": "other",
-   "title": "Kraft and H.J. meet",
-   "description": "Kraft executives presented an overview of Kraft's business, brand portfolio, cost-saving initiatives, growth opportunities and 2015 Financial Plan to Heinz senior management.",
-   "disclosure": "On March 13, 2015, Mr. Cahill, Mr. Kehoe and Mr. Kempczinski, presented an overview of Kraft’s business, including its brand portfolio, cost-saving initiatives since its separation from Mondelēz International, Inc. in 2012, growth opportunities and the 2015 Financial Plan to senior management and representatives of Heinz."
-  },
-  {
-   "id": 30,
-   "date": "2015-03-13",
-   "category": "document",
-   "title": "Merger agreement draft exchanged",
-   "description": "Sullivan & Cromwell sent Cravath a revised draft merger agreement that included a $1.1 billion termination fee payable by Kraft as Heinz's sole and exclusive remedy.",
-   "disclosure": "Also on March 13, 2015, representatives of Sullivan & Cromwell sent to Cravath a revised draft of the merger agreement. Among other changes from the initial draft received by Kraft on March 9, 2015, the revised draft merger agreement provided for a termination fee of $1.1 billion payable by Kraft upon certain circumstances, which would be the sole and exclusive remedy of Heinz if paid,"
-  },
-  {
-   "id": 31,
-   "date": "2015-03-13",
-   "category": "document",
-   "title": "Centerview delivers relationship disclosure letter",
-   "description": "Centerview delivered a written confirmation of its relationships with the parties to allow the Kraft board to assess its independence.",
-   "disclosure": "In addition, on March 13, 2015, representatives of Centerview confirmed in writing to Kraft certain information regarding Centerview’s financial advisory and other relationships with the parties to the transaction and other information to allow the Kraft board to assess Centerview’s independence, including the information previously provided orally to the Kraft board on March 2, 2015, as further described under the section entitled “Opinion of Kraft’s Financial Advisor—General.”"
-  },
-  {
-   "id": 32,
-   "date": "2015-03-15",
-   "category": "document",
-   "title": "Merger agreement draft exchanged",
-   "description": "Sullivan & Cromwell received a revised draft merger agreement from Cravath containing a $1.5 billion termination fee, higher than Kraft's proposed $1.1 billion, among other negotiated terms.",
-   "disclosure": "On March 15, 2015, representatives of Sullivan & Cromwell received a further revised draft merger agreement from representatives of Cravath. The March 15, 2015 draft contained certain concessions compared with the initial draft provided on behalf of Heinz on March 9, 2015, including a compromise proposal for a match right period of four business days, but also provided for a termination fee of $1.5 billion payable by Kraft upon certain circumstances, which was still higher than Kraft’s proposed amount of $1.1 billion"
-  },
-  {
-   "id": 33,
-   "date": "2015-03-15",
-   "category": "board",
-   "title": "Kraft board meets",
-   "description": "The Kraft board met with Centerview and Sullivan & Cromwell present, and Mr. Cahill updated the board on the status of the Heinz transaction discussions.",
-   "disclosure": "Also on March 15, 2015, there was a meeting of the Kraft board which was also attended by Ms. Rucker and representatives of each of Centerview and Sullivan & Cromwell. Mr. Cahill provided the Kraft board with an update on the status of discussions regarding the potential transaction involving Kraft and Heinz since the last Kraft board meeting on March 8, 2015, including the mutual due diligence review and merger agreement negotiations."
-  },
-  {
-   "id": 34,
-   "date": "2015-03-16",
-   "category": "board",
-   "title": "Kraft board meets",
-   "description": "Kraft board members, including Mr. Cahill, held discussions over several days about which Kraft directors would serve on the combined company's board.",
-   "disclosure": "From March 16, 2015 through March 24, 2015, there were discussions among and with various members of the Kraft board, including Mr. Cahill, regarding which Kraft directors would serve on the board of the combined company."
-  },
-  {
-   "id": 35,
-   "date": "2015-03-16",
-   "category": "other",
-   "title": "Negotiation meeting",
-   "description": "Sullivan & Cromwell and Cravath discussed remaining open merger agreement issues including the termination fee, expense reimbursement, and Heinz's equity investment obligation.",
-   "disclosure": "On March 16, 2015, representatives of Sullivan & Cromwell and Cravath discussed the key open issues with respect to the merger agreement, including, among other terms, the amount of the termination fee, whether the termination fee should be the sole and exclusive remedy of Heinz if paid, the requested expense reimbursement payable by Kraft if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval for the proposed transaction, Heinz’s obligation to obtain the equity investment from 3G Capital and Berkshire Hathaway and certain issues relating to employee compensation and benefits matters."
-  },
-  {
-   "id": 36,
-   "date": "2015-03-16",
-   "category": "other",
-   "title": "Kraft and H.J. meet",
-   "description": "Representatives of Kraft, Heinz, Berkshire Hathaway and Lazard met with credit rating agencies to discuss the combined company's potential credit rating.",
-   "disclosure": "Also on March 16, 2015, representatives of each of Kraft, Heinz, Berkshire Hathaway and Lazard met with credit rating agencies in New York City, New York, to discuss the potential credit rating for the combined company."
-  },
-  {
-   "id": 37,
-   "date": "2015-03-17",
-   "category": "other",
-   "title": "Negotiation meeting",
-   "description": "Mr. Cahill met with 3G Capital founding partners Mr. Lemann and Marcel Telles in Munich, with Mr. Behring participating by phone, to discuss the combined company's business and operating strategy.",
-   "disclosure": "On March 17, 2015, Mr. Cahill met Mr. Lemann and Marcel Telles, each one of the founding partners of 3G Capital, in Munich (with Mr. Behring participating by phone for portions of such meeting) to discuss the business and operating strategy for the combined company."
-  },
-  {
-   "id": 38,
-   "date": "2015-03-17",
-   "category": "other",
-   "title": "Kraft and H.J. meet",
-   "description": "Mr. Cahill met in Munich with Messrs. Lemann and Telles to discuss Kraft-Heinz governance topics and the business and operating strategy of the combined company.",
-   "disclosure": "discussion between Kraft and Heinz on governance topics and the business and operating strategy of the combined company, including his meeting in Munich with Messrs. Lemann and Telles on March 17, 2015."
-  },
-  {
-   "id": 39,
-   "date": "2015-03-18",
-   "category": "other",
-   "title": "Negotiation meeting",
-   "description": "Sullivan & Cromwell sent Cravath a revised merger agreement draft.",
-   "disclosure": "On March 18, 2015, representatives of Sullivan & Cromwell sent a revised merger agreement to Cravath. On the same day, members of the Kraft finance, legal, compliance and human resources teams and Kraft’s advisors participated in multiple mutual business and legal due diligence conference calls with Heinz and its advisors."
-  },
-  {
-   "id": 40,
-   "date": "2015-03-19",
-   "category": "other",
-   "title": "Negotiation meeting",
-   "description": "Mr. Zoghbi met with Mr. Behring and Mr. Hees to discuss potential opportunities for the combined company.",
-   "disclosure": "On March 19, 2015, Mr. Zoghbi met with Messrs. Behring and Hees to discuss potential opportunities for the combined company."
-  },
-  {
-   "id": 41,
-   "date": "2015-03-19",
-   "category": "other",
-   "title": "Negotiation meeting",
-   "description": "Mr. Cahill and Mr. Behring held a call to further discuss governance structure and business/operating strategy of the combined company.",
-   "disclosure": "On March 19, 2015, Mr. Zoghbi met with Messrs. Behring and Hees to discuss potential opportunities for the combined company. Additionally, Mr. Cahill and Mr. Behring participated in a conference call to further discuss the governance structure and business and operating strategy of the combined company, consistent with Mr. Cahill’s discussion with Messrs. Lemann and Telles earlier that week."
-  },
-  {
-   "id": 42,
-   "date": "2015-03-19",
-   "category": "document",
-   "title": "Merger agreement draft exchanged",
-   "description": "Cravath provided initial drafts of ancillary transaction documents, including the new Kraft Heinz charter and by-laws.",
-   "disclosure": "Also on March 19, 2015, Cravath provided initial drafts of the documents ancillary to the merger agreement, including the form of the new Kraft Heinz charter and the form of the new Kraft Heinz by-laws, which we collectively refer to as the Ancillary Transaction Documents."
-  },
-  {
-   "id": 43,
-   "date": "2015-03-19",
-   "category": "other",
-   "title": "Kraft and 3G meet",
-   "description": "Representatives of Centerview, Lazard, Sullivan & Cromwell and Cravath discussed and outlined a new operations and strategy committee for the combined company's board, to be led by Mr. Cahill with one member each from 3G Capital and Berkshire Hathaway.",
-   "disclosure": "On March 19, 2015 and March 20, 2015, representatives of Centerview, Lazard, Sullivan & Cromwell and Cravath discussed possible alternatives for a new board committee headed by Mr. Cahill. Based on and consistent with these discussions and further discussions they had with Mr. Cahill, representatives of Centerview and Sullivan & Cromwell outlined the framework for a new operations and strategy committee of the board of the combined company tasked with oversight of the integration process and the future strategy and ongoing operations of the combined company. This committee would be led by Mr. Cahill and include one member each of 3G Capital and Berkshire Hathaway."
-  },
-  {
-   "id": 44,
-   "date": "2015-03-20",
-   "category": "other",
-   "title": "Negotiation meeting",
-   "description": "Mr. Cahill and Mr. Behring had calls discussing the combined company's governance structure, name, and headquarters location.",
-   "disclosure": "Also on March 20, 2015 and March 21, 2015, Messrs. Cahill and Behring had calls during which they discussed the governance structure for the combined company, including the name for the combined company and the location of its headquarters."
-  },
-  {
-   "id": 45,
-   "date": "2015-03-20",
-   "category": "document",
-   "title": "Merger agreement draft exchanged",
-   "description": "Cravath sent a further revised draft merger agreement to Sullivan & Cromwell, with Heinz accepting an unqualified equity-financing obligation while still proposing a $1.5 billion termination fee payable by Kraft and a capped $20 million expense reimbursement.",
-   "disclosure": "On March 20, 2015, representatives of Cravath sent a further revised draft of the merger agreement to Sullivan & Cromwell. In the revised draft merger agreement, Heinz accepted an unqualified obligation to obtain the agreed equity investment, but was still proposing a termination fee of $1.5 billion payable by Kraft upon certain circumstances, which would be in addition to any other remedies available to Heinz, and an obligation for Kraft to reimburse reasonable and documented out-of-pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction (now subject to a cap of $20 million)."
-  },
-  {
-   "id": 46,
-   "date": "2015-03-21",
-   "category": "other",
-   "title": "Negotiation meeting",
-   "description": "Legal counsel for Kraft and Heinz discussed remaining key issues for the merger agreement including termination fee, expense fee, compensation and governance matters.",
-   "disclosure": "On March 21, 2015, representatives of each of Sullivan & Cromwell and Cravath had a number of discussions regarding the key remaining issues for the merger agreement, including, among other terms, the amount of the termination fee, whether such termination fee should be the sole and exclusive remedy of Heinz if paid, the expense fee payable if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval for the proposed transaction with Heinz, certain employee compensation and benefits matters and certain governance matters, including the name and location of headquarters of the combined company."
-  },
-  {
-   "id": 47,
-   "date": "2015-03-22",
-   "category": "other",
-   "title": "Kraft and H.J. meet",
-   "description": "Lazard, representing Heinz's side, told Centerview that the proposed operations and strategy committee framework for the combined board was acceptable to Heinz and 3G Capital.",
-   "disclosure": "On March 22, 2015, a representative of Lazard communicated to a representative of Centerview that the framework proposed for the operations and strategy committee of the combined board was acceptable to Heinz and 3G Capital."
-  },
-  {
-   "id": 48,
-   "date": "2015-03-22",
-   "category": "board",
-   "title": "Kraft board meets",
-   "description": "The Kraft board met with Ms. Rucker, Ms. Johnson May, Centerview and Sullivan & Cromwell in attendance, and Mr. Cahill provided an update on the proposed transaction.",
-   "disclosure": "Also on March 22, 2015, there was a meeting of the Kraft board. Ms. Rucker, Ms. Johnson May and representatives of each of Centerview and Sullivan & Cromwell were in attendance for various portions of the meeting. Mr. Cahill provided the Kraft board with an update on the status of the proposed transaction since the last board meeting on March 15, 2015."
-  },
-  {
-   "id": 49,
-   "date": "2015-03-23",
-   "category": "other",
-   "title": "Negotiation meeting",
-   "description": "Mr. Cahill spoke with Mr. Behring and Mr. Buffett, and Mr. Buffett expressed his views of and commitment to the proposed transaction.",
-   "disclosure": "On March 23, 2015, Mr. Cahill had a discussion with Mr. Behring and Mr. Buffett in which Mr. Buffett expressed to Mr. Cahill his views of, and commitment to, the proposed transaction."
-  },
-  {
-   "id": 50,
-   "date": "2015-03-23",
-   "category": "other",
-   "title": "Centerview engaged as financial advisor",
-   "description": "Kraft and Centerview formally executed an engagement letter.",
-   "disclosure": "Also on March 23, 2015, Kraft and Centerview executed a formal engagement letter."
-  },
-  {
-   "id": 51,
-   "date": "2015-03-24",
-   "category": "document",
-   "title": "Definitive merger agreement executed",
-   "description": "The paragraph references the execution of the merger agreement between Kraft and Heinz on March 24, 2015, after continued mutual due diligence.",
-   "disclosure": "On March 14, 2015, Kraft granted Heinz and its advisors access to an electronic data room for Heinz’s detailed due diligence review involving Kraft’s non-public information. Until the execution of the merger agreement on March 24, 2015, each party and its advisors continued to conduct detailed due diligence with respect to the other party, including through the non-public information that had been made available to it through the other party’s electronic data room."
-  },
-  {
-   "id": 52,
-   "date": "2015-03-24",
-   "category": "document",
-   "title": "Merger agreement draft exchanged",
-   "description": "Sullivan & Cromwell sent a near-final revised draft merger agreement to Cravath, reflecting recent negotiations between the parties' advisors.",
-   "disclosure": "On March 24, 2015, representatives of Sullivan & Cromwell sent a revised draft merger agreement to Cravath, which was in substantially final form, reflecting discussions among Kraft’s and Heinz’s respective advisors during the preceding days."
-  },
-  {
-   "id": 53,
-   "date": "2015-03-24",
-   "category": "document",
-   "title": "Management projections delivered",
-   "description": "Kraft senior management reviewed due diligence findings and shared their views on the Adjusted Heinz Forecasts with Centerview.",
-   "disclosure": "Also on March 24, 2015, the Kraft senior management reviewed the ongoing due diligence process and provided their perspectives on the Adjusted Heinz Forecasts to Centerview."
-  },
-  {
-   "id": 54,
-   "date": "2015-03-24",
-   "category": "board",
-   "title": "Kraft board meets",
-   "description": "The Kraft board met in the afternoon of March 24, 2015, with Ms. Rucker, Centerview and Sullivan & Cromwell present, and Mr. Cahill updated the board on the transaction status.",
-   "disclosure": "In the afternoon on March 24, 2015, there was a meeting of the Kraft board that was also attended by Ms. Rucker and representatives of each of Centerview and Sullivan & Cromwell. Mr. Cahill provided the Kraft board with an update on the status of the proposed transaction since the last Kraft board meeting on March 22, 2015."
-  },
-  {
-   "id": 55,
-   "date": "2015-03-24",
-   "category": "document",
-   "title": "Centerview delivers fairness opinion",
-   "description": "Centerview delivered an oral fairness opinion to the Kraft board, later confirmed in writing, that the merger consideration was fair to Kraft shareholders.",
-   "disclosure": "A representative of Centerview then delivered to the Kraft board Centerview’s oral opinion, which was confirmed in writing later that day, that as of March 24, 2015 and based upon and subject to the various assumptions made, procedures followed, matters considered, and qualifications and limitations set forth in its written opinion, the Consideration is fair, from a financial point of view, to the holders of shares of Kraft’s common stock (other than Excluded Shares)."
-  },
-  {
-   "id": 56,
-   "date": "2015-03-24",
-   "category": "document",
-   "title": "Definitive merger agreement executed",
-   "description": "Kraft, Heinz and the two merger subsidiaries executed the merger agreement following the Kraft board call.",
-   "disclosure": "On March 24, 2015, following the Kraft board call, Kraft, Heinz, merger sub I and merger sub II executed the merger agreement."
-  },
-  {
-   "id": 57,
-   "date": "2015-03-25",
-   "category": "other",
-   "title": "Transaction announced",
-   "description": "Kraft and Heinz jointly announced the execution of the merger agreement via press release before NASDAQ trading opened.",
-   "disclosure": "On March 25, 2015, before the opening of trading on NASDAQ, Kraft and Heinz issued a joint press release announcing the execution of the merger agreement."
-  },
-  {
-   "id": 58,
-   "date": null,
-   "category": "board",
-   "title": "Kraft board meets",
-   "description": "Cahill informed certain Kraft directors and the general counsel about his meeting with Behring, and they were supportive of sharing limited financial information with Heinz.",
-   "disclosure": "Mr. Cahill informed certain members of the Kraft board, including Mackey McDonald, Terry Lundgren, L. Kevin Cox and John Pope, as well as Ms. Kim K. W. Rucker, the Executive Vice President, Corporate & Legal Affairs, General Counsel and Corporate Secretary of Kraft, of his meeting and conversation with Mr. Behring."
-  },
-  {
-   "id": 59,
-   "date": null,
-   "category": "bid",
-   "title": "3G offer: $12.50/share",
-   "description": "The February 8, 2015 proposal terms included a $10 billion equity investment by 3G Capital and Berkshire Hathaway, a $12.50 per share special dividend to Kraft shareholders, a stock-for-stock merger giving Kraft holders 47% and Heinz holders/management 53%, and governance terms for an 11-member combined board.",
-   "disclosure": "Such proposal included (i) a $10 billion additional equity investment by 3G Capital and Berkshire Hathaway in Heinz, (ii) a cash payment of $12.50 per share to Kraft’s existing shareholders in the form of a special dividend, (iii) a stock-for-stock merger that would result in a 47% ownership interest in the combined entity by the current shareholders of Kraft and a 53% ownership interest by current shareholders and management of Heinz and (iv) certain governance matters, including an 11 member board of directors for the combined company, which would be comprised of three directors designated by 3G Capital, three directors designated by Berkshire Hathaway and five directors designated by the Kraft board.",
-   "bidder": "3G Capital",
-   "price": 12.5
-  },
-  {
-   "id": 60,
-   "date": null,
-   "category": "other",
-   "title": "Sullivan & Cromwell engaged as legal counsel",
-   "description": "The Kraft board authorized the engagement of Sullivan & Cromwell as outside legal advisor for the potential transaction.",
-   "disclosure": "The Kraft board discussed the selection of advisors and authorized the engagement of Centerview and Sullivan & Cromwell in connection with a potential transaction, including the negotiation of engagement letters with both parties."
-  },
-  {
-   "id": 61,
-   "date": null,
-   "category": "other",
-   "title": "Centerview engaged as financial advisor",
-   "description": "The Kraft board authorized the engagement of Centerview as financial advisor for the potential transaction.",
-   "disclosure": "The Kraft board discussed the selection of advisors and authorized the engagement of Centerview and Sullivan & Cromwell in connection with a potential transaction, including the negotiation of engagement letters with both parties."
-  },
-  {
-   "id": 62,
-   "date": null,
-   "category": "document",
-   "title": "Management projections delivered",
-   "description": "Centerview shared Kraft management-prepared financial projections with 3G Capital and Lazard representatives.",
-   "disclosure": "Centerview shared with the representatives of 3G Capital and Lazard certain financial projections for Kraft prepared by Kraft senior management."
-  },
-  {
-   "id": 63,
-   "date": null,
-   "category": "board",
-   "title": "Kraft board meets",
-   "description": "The Kraft board authorized Cahill and Centerview to tell 3G Capital its revised indication was inadequate while directing continued negotiations with Heinz and 3G Capital.",
-   "disclosure": "After discussion, the Kraft board authorized Mr. Cahill and the representatives of Centerview to communicate to 3G Capital that, although the Kraft board was strategically interested in a potential transaction, 3G Capital’s revised indication was not an adequate basis to proceed and directed them to continue their negotiations with Heinz, 3G Capital and their advisors."
-  },
-  {
-   "id": 64,
-   "date": null,
-   "category": "document",
-   "title": "Centerview delivers relationship disclosure letter",
-   "description": "Centerview later confirmed in writing its earlier oral disclosure regarding no prior work for 3G Capital or Berkshire Hathaway.",
-   "disclosure": "The representatives of Centerview also disclosed orally to the Kraft board during the meeting that Centerview had not previously provided financial advisory services to either 3G Capital or Berkshire Hathaway, which information Centerview later confirmed in writing."
-  },
-  {
-   "id": 65,
-   "date": null,
-   "category": "conflict",
-   "title": "Centerview conflict cleared",
-   "description": "Centerview orally disclosed to the Kraft board that it had not previously provided financial advisory services to 3G Capital or Berkshire Hathaway.",
-   "disclosure": "The representatives of Centerview also disclosed orally to the Kraft board during the meeting that Centerview had not previously provided financial advisory services to either 3G Capital or Berkshire Hathaway, which information Centerview later confirmed in writing."
-  },
-  {
-   "id": 66,
-   "date": null,
-   "category": "other",
-   "title": "Sullivan & Cromwell engaged as legal counsel",
-   "description": "In executive session, a Sullivan & Cromwell representative reviewed with the Kraft board its directors' fiduciary duties regarding a potential transaction with Heinz.",
-   "disclosure": "After such discussion, the Kraft board met in executive session and a representative of Sullivan & Cromwell reviewed with the Kraft board the directors’ fiduciary duties in connection with their consideration of a transaction with Heinz, or any other strategic transaction."
-  },
-  {
-   "id": 67,
-   "date": null,
+   "date": "2015-03-06",
    "category": "bid",
    "title": "3G offer: $16.50/share",
    "description": "Lazard delivered Heinz's revised offer to Centerview: Kraft shareholders would own 49% of the combined company and receive a $16.50 per share special cash dividend, confirmed by a non-binding letter from Heinz, 3G Capital and Berkshire Hathaway.",
    "disclosure": "Later that day, at the direction of 3G Capital and Heinz, representatives of Lazard communicated to representatives of Centerview a revised offer pursuant to which Kraft shareholders would own 49% of the combined company on a fully diluted basis and receive a pre-closing special cash dividend of $16.50 per share of Kraft common stock and provided Centerview with a non-binding letter from Heinz, 3G Capital and Berkshire Hathaway confirming such proposal to Mr. Cahill.",
+   "dateKind": "contained",
+   "occurrenceId": "87b4bea1-b3d4-4343-875a-d4e121857a4e",
+   "mentionId": "6bb9af27-d2a1-4beb-a2db-07eb0f49266d",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (25) as dated mention"
+   },
    "bidder": "3G Capital",
    "price": 16.5
   },
   {
-   "id": 68,
-   "date": null,
+   "id": 29,
+   "date": "2015-03-08",
+   "category": "board",
+   "title": "Kraft board meets",
+   "description": "The Kraft board met with Centerview and Sullivan & Cromwell present and Cahill briefed directors on the status of talks with Heinz, including its March 6 'best and final' offer.",
+   "disclosure": "On March 8, 2015, there was a meeting of the Kraft board which was also attended by Ms. Rucker and representatives of each of Centerview and Sullivan & Cromwell. Mr. Cahill provided the Kraft board with an update on the status of the discussions between Kraft and Heinz since the last Kraft board meeting on March 2, 2015, including Heinz’s “best and final” offer made on March 6, 2015.",
+   "dateKind": "stated",
+   "occurrenceId": "27971313-dafc-4884-8749-2623c0796e27",
+   "mentionId": "e01a3640-9c68-4dc4-8518-cb3b253e9325",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 8, 2015"
+   }
+  },
+  {
+   "id": 30,
+   "date": "2015-03-08",
+   "category": "other",
+   "title": "Sullivan & Cromwell engaged as legal counsel",
+   "description": "Sullivan & Cromwell attended as Kraft's counsel at the March 8, 2015 board meeting, its first appearance in the Background acting for Kraft.",
+   "disclosure": "On March 8, 2015, there was a meeting of the Kraft board which was also attended by Ms. Rucker and representatives of each of Centerview and Sullivan & Cromwell.",
+   "dateKind": "stated",
+   "occurrenceId": "73011e91-f821-40b7-a2d8-142dc6229f33",
+   "mentionId": "29480e2a-bc4c-4ddf-92f4-b43c89fbea56",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 8, 2015"
+   }
+  },
+  {
+   "id": 31,
+   "date": "2015-03-08",
+   "category": "board",
+   "title": "Kraft board meets",
+   "description": "The Kraft board authorized Cahill to continue considering Heinz's 'best and final' offer, negotiate with Heinz and 3G Capital and conduct mutual due diligence.",
+   "disclosure": "After discussion, the Kraft board authorized Mr. Cahill to continue to work with Kraft’s advisors to consider the Heinz proposal based on the Heinz “best and final” offer, have discussions and negotiations with Heinz, 3G Capital and their advisors and engage in detailed mutual due diligence with Heinz.",
+   "dateKind": "contained",
+   "occurrenceId": "c3cf815d-27aa-491b-add2-3097e8958013",
+   "mentionId": "6699e294-38d0-425e-84a1-3421a0bc2b70",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (26) as dated mention"
+   }
+  },
+  {
+   "id": 32,
+   "date": "2015-03-09",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Lazard sent Centerview an initial draft merger agreement including a $1.85 billion Kraft termination fee and an uncapped expense reimbursement obligation if Kraft failed to obtain shareholder approval.",
+   "disclosure": "On March 9, 2015, representatives of Lazard sent an initial draft of the merger agreement to Centerview. Among other terms, the draft merger agreement provided for a termination fee of $1.85 billion payable by Kraft upon certain circumstances, which would be in addition to any other remedies available to Heinz, an obligation for Kraft to reimburse an uncapped amount of out of pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction",
+   "dateKind": "stated",
+   "occurrenceId": "0e3773a2-91f2-49c9-a5b3-eb68138d0245",
+   "mentionId": "9243633d-c0e9-4259-9d5e-48f48807144a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 9, 2015"
+   }
+  },
+  {
+   "id": 33,
+   "date": "2015-03-09",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "The March 15 draft included concessions versus the initial draft merger agreement Heinz provided on March 9, 2015.",
+   "disclosure": "The March 15, 2015 draft contained certain concessions compared with the initial draft provided on behalf of Heinz on March 9, 2015, including a compromise proposal for a match right period of four business days",
+   "dateKind": "stated",
+   "occurrenceId": "ca3d6ddb-725b-4476-bad7-5e85dd71d4ee",
+   "mentionId": "a94b089f-98c5-44e6-91be-e308f56dccb9",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 9, 2015"
+   }
+  },
+  {
+   "id": 34,
+   "date": "2015-03-10",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Heinz senior management presented an overview of its business, strategic rationale and financial benefits of the proposed transaction to Kraft executives and advisors.",
+   "disclosure": "Also on March 10, 2015, certain members of Heinz senior management, including Mr. Behring, Mr. Bernardo Hees, Chief Executive Officer of Heinz, and Mr. Paulo Basilio, Chief Financial Officer of Heinz, presented an overview of its business and the strategic rationale as well as the financial benefits of the proposed transaction to Mr. Cahill, Mr. Kehoe and Mr. Kempczinski, and Kraft’s advisors.",
+   "dateKind": "stated",
+   "occurrenceId": "b33f2169-bb2d-4605-87b8-8dad98a99dbb",
+   "mentionId": "9a350556-8fb3-4a46-b12d-4b7b6332e988",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 10, 2015"
+   }
+  },
+  {
+   "id": 35,
+   "date": "2015-03-11",
+   "category": "other",
+   "title": "Cravath, Swaine engaged as legal counsel",
+   "description": "Cravath, Swaine & Moore LLP is identified as Heinz's outside legal advisor discussing transaction structure with Kraft's counsel.",
+   "disclosure": "On March 11, 2015, representatives of Sullivan & Cromwell and Cravath, Swaine & Moore LLP, which we refer to as Cravath, outside legal advisor to Heinz, had a discussion regarding Heinz’s proposed structure for the proposed transaction, as set forth in the draft merger agreement provided on March 9, 2015.",
+   "dateKind": "stated",
+   "occurrenceId": "b35d4bf1-629f-42d0-8653-994ec206a732",
+   "mentionId": "8ef39540-f36d-4c92-b307-68619312b5b2",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 11, 2015"
+   }
+  },
+  {
+   "id": 36,
+   "date": "2015-03-11",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Kraft's and Heinz's legal counsel discussed Heinz's proposed transaction structure and structural alternatives set forth in the March 9 draft merger agreement.",
+   "disclosure": "On March 11, 2015, representatives of Sullivan & Cromwell and Cravath, Swaine & Moore LLP, which we refer to as Cravath, outside legal advisor to Heinz, had a discussion regarding Heinz’s proposed structure for the proposed transaction, as set forth in the draft merger agreement provided on March 9, 2015.",
+   "dateKind": "stated",
+   "occurrenceId": "a704a77a-937d-4d60-aaba-7a72e765536d",
+   "mentionId": "e7ac71c0-9bfb-480a-ac20-1cf1fcd3304c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 11, 2015"
+   }
+  },
+  {
+   "id": 37,
+   "date": "2015-03-13",
+   "category": "other",
+   "title": "Kraft and H.J. meet",
+   "description": "Kraft executives presented an overview of Kraft's business, brand portfolio, cost-saving initiatives, growth opportunities and 2015 Financial Plan to Heinz senior management.",
+   "disclosure": "On March 13, 2015, Mr. Cahill, Mr. Kehoe and Mr. Kempczinski, presented an overview of Kraft’s business, including its brand portfolio, cost-saving initiatives since its separation from Mondelēz International, Inc. in 2012, growth opportunities and the 2015 Financial Plan to senior management and representatives of Heinz.",
+   "dateKind": "stated",
+   "occurrenceId": "8734376e-3965-455c-90c8-369f57fcf849",
+   "mentionId": "c22a4e03-286b-489a-87ea-9cc2c7de2021",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 13, 2015"
+   }
+  },
+  {
+   "id": 38,
+   "date": "2015-03-13",
    "category": "other",
    "title": "Negotiation meeting",
    "description": "Cahill, Behring, Centerview and Lazard discussed governance matters including headquarters location and board composition of the combined company.",
-   "disclosure": "Following this meeting, Mr. Cahill, Mr. Behring and representatives of Centerview and Lazard had a discussion regarding key organizational and governance matters, with both sides outlining positions for the other to consider, including (i) the location of the combined company’s headquarters, (ii) 3G Capital’s and Heinz’s proposal that the board of the combined company would be comprised of 11 directors, five of which would be current Kraft directors and six of which would be appointed by 3G Capital and Berkshire Hathaway"
+   "disclosure": "Following this meeting, Mr. Cahill, Mr. Behring and representatives of Centerview and Lazard had a discussion regarding key organizational and governance matters, with both sides outlining positions for the other to consider, including (i) the location of the combined company’s headquarters, (ii) 3G Capital’s and Heinz’s proposal that the board of the combined company would be comprised of 11 directors, five of which would be current Kraft directors and six of which would be appointed by 3G Capital and Berkshire Hathaway",
+   "dateKind": "contained",
+   "occurrenceId": "83a5730e-7d0f-45aa-aa93-4569842a7ef8",
+   "mentionId": "ed95ef4d-c344-4578-96ce-ae66ead3eba7",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (32) as dated mention"
+   }
   },
   {
-   "id": 69,
-   "date": null,
+   "id": 39,
+   "date": "2015-03-13",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Sullivan & Cromwell sent Cravath a revised draft merger agreement that included a $1.1 billion termination fee payable by Kraft as Heinz's sole and exclusive remedy.",
+   "disclosure": "Also on March 13, 2015, representatives of Sullivan & Cromwell sent to Cravath a revised draft of the merger agreement. Among other changes from the initial draft received by Kraft on March 9, 2015, the revised draft merger agreement provided for a termination fee of $1.1 billion payable by Kraft upon certain circumstances, which would be the sole and exclusive remedy of Heinz if paid,",
+   "dateKind": "stated",
+   "occurrenceId": "029663b6-90b4-4b9b-98f5-bdaf0d646b1c",
+   "mentionId": "20e485cc-a186-4eae-8d4c-4770e7670328",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 13, 2015"
+   }
+  },
+  {
+   "id": 40,
+   "date": "2015-03-13",
+   "category": "document",
+   "title": "Centerview delivers relationship disclosure letter",
+   "description": "Centerview delivered a written confirmation of its relationships with the parties to allow the Kraft board to assess its independence.",
+   "disclosure": "In addition, on March 13, 2015, representatives of Centerview confirmed in writing to Kraft certain information regarding Centerview’s financial advisory and other relationships with the parties to the transaction and other information to allow the Kraft board to assess Centerview’s independence, including the information previously provided orally to the Kraft board on March 2, 2015, as further described under the section entitled “Opinion of Kraft’s Financial Advisor—General.”",
+   "dateKind": "stated",
+   "occurrenceId": "49163de6-0aef-42f6-bcaa-c6e0a1da561b",
+   "mentionId": "7bfaf80d-9666-4d48-b8da-1a96cebd6ee4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 13, 2015"
+   }
+  },
+  {
+   "id": 41,
+   "date": "2015-03-15",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Sullivan & Cromwell received a revised draft merger agreement from Cravath containing a $1.5 billion termination fee, higher than Kraft's proposed $1.1 billion, among other negotiated terms.",
+   "disclosure": "On March 15, 2015, representatives of Sullivan & Cromwell received a further revised draft merger agreement from representatives of Cravath. The March 15, 2015 draft contained certain concessions compared with the initial draft provided on behalf of Heinz on March 9, 2015, including a compromise proposal for a match right period of four business days, but also provided for a termination fee of $1.5 billion payable by Kraft upon certain circumstances, which was still higher than Kraft’s proposed amount of $1.1 billion",
+   "dateKind": "stated",
+   "occurrenceId": "01981eba-b7bd-426a-935e-b47323d949c5",
+   "mentionId": "b4902147-1a36-47c2-9f61-5f61be30283c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 15, 2015"
+   }
+  },
+  {
+   "id": 42,
+   "date": "2015-03-15",
+   "category": "board",
+   "title": "Kraft board meets",
+   "description": "The Kraft board met with Centerview and Sullivan & Cromwell present, and Mr. Cahill updated the board on the status of the Heinz transaction discussions.",
+   "disclosure": "Also on March 15, 2015, there was a meeting of the Kraft board which was also attended by Ms. Rucker and representatives of each of Centerview and Sullivan & Cromwell. Mr. Cahill provided the Kraft board with an update on the status of discussions regarding the potential transaction involving Kraft and Heinz since the last Kraft board meeting on March 8, 2015, including the mutual due diligence review and merger agreement negotiations.",
+   "dateKind": "stated",
+   "occurrenceId": "504ffc60-c13b-4ae8-ad31-532c70808fc9",
+   "mentionId": "c4fd2245-f932-4d53-b76d-cd427246b981",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 15, 2015"
+   }
+  },
+  {
+   "id": 43,
+   "date": "2015-03-15",
    "category": "other",
    "title": "Kraft and H.J. meet",
    "description": "Centerview updated the Kraft board on ongoing negotiations between Kraft's and Heinz's advisors regarding the merger agreement, noting open points including governance structure.",
-   "disclosure": "A representative of Centerview then updated the Kraft board on the status of negotiations between Kraft’s and Heinz’s financial and legal advisors on behalf of their respective clients relating to the merger agreement, indicating that good progress had been made but that there remained some key open points, including with respect to the governance structure for the combined company."
+   "disclosure": "A representative of Centerview then updated the Kraft board on the status of negotiations between Kraft’s and Heinz’s financial and legal advisors on behalf of their respective clients relating to the merger agreement, indicating that good progress had been made but that there remained some key open points, including with respect to the governance structure for the combined company.",
+   "dateKind": "contained",
+   "occurrenceId": "f8543afb-da69-401a-80ad-5c679526abf5",
+   "mentionId": "76a83b0f-fada-4fa6-8446-838fb6c9aac4",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (37) as dated mention"
+   }
   },
   {
-   "id": 70,
-   "date": null,
+   "id": 44,
+   "date": "2015-03-16",
+   "category": "board",
+   "title": "Kraft board meets",
+   "description": "Kraft board members, including Mr. Cahill, held discussions over several days about which Kraft directors would serve on the combined company's board.",
+   "disclosure": "From March 16, 2015 through March 24, 2015, there were discussions among and with various members of the Kraft board, including Mr. Cahill, regarding which Kraft directors would serve on the board of the combined company.",
+   "dateKind": "stated",
+   "occurrenceId": "196c84fb-73fb-4303-a39b-91c82517e21d",
+   "mentionId": "c5808807-df90-4990-82ad-3ddcf5074734",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: From March 16, 2015 through March 24, 2015"
+   }
+  },
+  {
+   "id": 45,
+   "date": "2015-03-16",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Sullivan & Cromwell and Cravath discussed remaining open merger agreement issues including the termination fee, expense reimbursement, and Heinz's equity investment obligation.",
+   "disclosure": "On March 16, 2015, representatives of Sullivan & Cromwell and Cravath discussed the key open issues with respect to the merger agreement, including, among other terms, the amount of the termination fee, whether the termination fee should be the sole and exclusive remedy of Heinz if paid, the requested expense reimbursement payable by Kraft if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval for the proposed transaction, Heinz’s obligation to obtain the equity investment from 3G Capital and Berkshire Hathaway and certain issues relating to employee compensation and benefits matters.",
+   "dateKind": "stated",
+   "occurrenceId": "1fd5cbf1-5143-45b1-88af-871e7532eda8",
+   "mentionId": "8adc7cdd-e96e-499c-bc6c-33c4c78c62e7",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 16, 2015"
+   }
+  },
+  {
+   "id": 46,
+   "date": "2015-03-16",
    "category": "other",
    "title": "Kraft and H.J. meet",
-   "description": "Kraft and Heinz tentatively agreed on a $1.2 billion termination fee as Heinz's sole remedy, and a $15 million expense reimbursement cap if the deal failed due to lack of Kraft shareholder approval.",
-   "disclosure": "During such discussions, the parties tentatively agreed, based on the prior direction provided by their respective clients, among other terms, to a termination fee of $1.2 billion, which would be the sole and exclusive remedy for Heinz if paid, and that if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval, Kraft would be obligated to reimburse Heinz for its reasonable and documented out-of-pocket fees and expenses up to a cap of $15 million."
+   "description": "Representatives of Kraft, Heinz, Berkshire Hathaway and Lazard met with credit rating agencies to discuss the combined company's potential credit rating.",
+   "disclosure": "Also on March 16, 2015, representatives of each of Kraft, Heinz, Berkshire Hathaway and Lazard met with credit rating agencies in New York City, New York, to discuss the potential credit rating for the combined company.",
+   "dateKind": "stated",
+   "occurrenceId": "a796d860-c448-4dc1-b25d-82fee94a1039",
+   "mentionId": "196cf034-4412-4ff6-889d-b9ea3e97ede3",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 16, 2015"
+   }
   },
   {
-   "id": 71,
-   "date": null,
+   "id": 47,
+   "date": "2015-03-17",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Cahill met with 3G Capital founding partners Mr. Lemann and Marcel Telles in Munich, with Mr. Behring participating by phone, to discuss the combined company's business and operating strategy.",
+   "disclosure": "On March 17, 2015, Mr. Cahill met Mr. Lemann and Marcel Telles, each one of the founding partners of 3G Capital, in Munich (with Mr. Behring participating by phone for portions of such meeting) to discuss the business and operating strategy for the combined company.",
+   "dateKind": "stated",
+   "occurrenceId": "0b8c8e95-9eaf-45ed-844a-bd4cc7c30d84",
+   "mentionId": "74907d06-eeb7-41d5-aa99-85622ada9de0",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 17, 2015"
+   }
+  },
+  {
+   "id": 48,
+   "date": "2015-03-17",
+   "category": "other",
+   "title": "Kraft and H.J. meet",
+   "description": "Mr. Cahill met in Munich with Messrs. Lemann and Telles to discuss Kraft-Heinz governance topics and the business and operating strategy of the combined company.",
+   "disclosure": "discussion between Kraft and Heinz on governance topics and the business and operating strategy of the combined company, including his meeting in Munich with Messrs. Lemann and Telles on March 17, 2015.",
+   "dateKind": "stated",
+   "occurrenceId": "9999943a-2e3d-4c29-8590-09544404ad7a",
+   "mentionId": "676c6e64-adf4-4d8c-a1e8-7010e1bafe8d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 17, 2015"
+   }
+  },
+  {
+   "id": 49,
+   "date": "2015-03-17",
    "category": "board",
    "title": "Kraft board meets",
    "description": "Centerview reviewed with the Kraft board the proposed governance structure for the combined company, including headquarters and board composition negotiated by Kraft's and Heinz's advisors.",
-   "disclosure": "Representatives of Centerview then reviewed with the Kraft board the proposed governance structure for the combined company and related matters that were being negotiated by Kraft’s and Heinz’s advisors on behalf of their respective clients, including having co-corporate headquarters in Pittsburgh and the Chicago metro area, the makeup of the combined company’s board (five directors appointed by Kraft and three directors appointed by each of 3G Capital and Berkshire Hathaway)."
+   "disclosure": "Representatives of Centerview then reviewed with the Kraft board the proposed governance structure for the combined company and related matters that were being negotiated by Kraft’s and Heinz’s advisors on behalf of their respective clients, including having co-corporate headquarters in Pittsburgh and the Chicago metro area, the makeup of the combined company’s board (five directors appointed by Kraft and three directors appointed by each of 3G Capital and Berkshire Hathaway).",
+   "dateKind": "contained",
+   "occurrenceId": "08f4e2c6-b84e-4005-9fba-2625560062fe",
+   "mentionId": "7cf19c65-0c15-4cea-8775-bc1104fe2d86",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (53) as dated mention"
+   }
   },
   {
-   "id": 72,
-   "date": null,
+   "id": 50,
+   "date": "2015-03-17",
    "category": "document",
    "title": "Management projections delivered",
    "description": "Kraft senior management's 2015 Financial Plan and an Upside Case were reviewed with the Kraft board as the Financial Forecasts.",
-   "disclosure": "He also reviewed with the Kraft board the 2015 Financial Plan and an upside case to such plan developed by Kraft senior management reflecting various cost management initiatives, which we refer to as the Upside Case of the 2015 Financial Plan (the 2015 Financial Plan and the Upside Case of the 2015 Financial Plan being referred to collectively herein as the Financial Forecasts)."
+   "disclosure": "He also reviewed with the Kraft board the 2015 Financial Plan and an upside case to such plan developed by Kraft senior management reflecting various cost management initiatives, which we refer to as the Upside Case of the 2015 Financial Plan (the 2015 Financial Plan and the Upside Case of the 2015 Financial Plan being referred to collectively herein as the Financial Forecasts).",
+   "dateKind": "contained",
+   "occurrenceId": "7c1a7ac5-b670-4152-b471-e7cf0af1337a",
+   "mentionId": "c4a1c9a2-55c3-4928-9d40-e36213158a57",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (53) as dated mention"
+   }
   },
   {
-   "id": 73,
-   "date": null,
+   "id": 51,
+   "date": "2015-03-17",
    "category": "board",
    "title": "Kraft board meets",
    "description": "Sullivan & Cromwell reviewed the merger agreement terms, a possible bylaws amendment, and the Ancillary Transaction Documents with the Kraft board.",
-   "disclosure": "Representatives of Sullivan & Cromwell then reviewed with the Kraft board the terms of the merger agreement, the possible amendment of Kraft’s bylaws to add an exclusive forum provision and the material terms of the Ancillary Transaction Documents."
+   "disclosure": "Representatives of Sullivan & Cromwell then reviewed with the Kraft board the terms of the merger agreement, the possible amendment of Kraft’s bylaws to add an exclusive forum provision and the material terms of the Ancillary Transaction Documents.",
+   "dateKind": "contained",
+   "occurrenceId": "e8afd5fe-656b-4a53-bda2-f18c0f1f6426",
+   "mentionId": "9ea5e8fb-6749-4de4-8d37-ceb5f27a3c77",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (53) as dated mention"
+   }
   },
   {
-   "id": 74,
-   "date": null,
+   "id": 52,
+   "date": "2015-03-17",
    "category": "board",
    "title": "Kraft board meets",
    "description": "The Kraft board met in executive session with Ms. Rucker and Sullivan & Cromwell to discuss their views of the proposed transaction after Mr. Cahill left.",
-   "disclosure": "After Mr. Cahill left the meeting, the Kraft board also met in executive session with Ms. Rucker and representatives of Sullivan & Cromwell to discuss their views of the proposed transaction."
+   "disclosure": "After Mr. Cahill left the meeting, the Kraft board also met in executive session with Ms. Rucker and representatives of Sullivan & Cromwell to discuss their views of the proposed transaction.",
+   "dateKind": "contained",
+   "occurrenceId": "a32e62f3-3305-4bc1-a293-f8a000dc1d51",
+   "mentionId": "f0e55fba-e129-4786-9f1f-b0a2cecc6ef0",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (53) as dated mention"
+   }
   },
   {
-   "id": 75,
-   "date": null,
+   "id": 53,
+   "date": "2015-03-18",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Sullivan & Cromwell sent Cravath a revised merger agreement draft.",
+   "disclosure": "On March 18, 2015, representatives of Sullivan & Cromwell sent a revised merger agreement to Cravath. On the same day, members of the Kraft finance, legal, compliance and human resources teams and Kraft’s advisors participated in multiple mutual business and legal due diligence conference calls with Heinz and its advisors.",
+   "dateKind": "stated",
+   "occurrenceId": "9b51b99f-503c-49e6-8009-918dff59629d",
+   "mentionId": "6a6315c7-5844-4626-84fd-74fbbd630a72",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 18, 2015"
+   }
+  },
+  {
+   "id": 54,
+   "date": "2015-03-19",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Zoghbi met with Mr. Behring and Mr. Hees to discuss potential opportunities for the combined company.",
+   "disclosure": "On March 19, 2015, Mr. Zoghbi met with Messrs. Behring and Hees to discuss potential opportunities for the combined company.",
+   "dateKind": "stated",
+   "occurrenceId": "a91a09f2-1eb1-4bfc-9785-ccd66257e387",
+   "mentionId": "19717edf-092b-460d-9932-5deb8484be2f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 19, 2015"
+   }
+  },
+  {
+   "id": 55,
+   "date": "2015-03-19",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Cahill and Mr. Behring held a call to further discuss governance structure and business/operating strategy of the combined company.",
+   "disclosure": "On March 19, 2015, Mr. Zoghbi met with Messrs. Behring and Hees to discuss potential opportunities for the combined company. Additionally, Mr. Cahill and Mr. Behring participated in a conference call to further discuss the governance structure and business and operating strategy of the combined company, consistent with Mr. Cahill’s discussion with Messrs. Lemann and Telles earlier that week.",
+   "dateKind": "stated",
+   "occurrenceId": "d233df99-aa15-4d77-ab38-55b48833ead7",
+   "mentionId": "761e829c-1bc1-4a7b-8add-fa7cb417fece",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 19, 2015"
+   }
+  },
+  {
+   "id": 56,
+   "date": "2015-03-19",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Cravath provided initial drafts of ancillary transaction documents, including the new Kraft Heinz charter and by-laws.",
+   "disclosure": "Also on March 19, 2015, Cravath provided initial drafts of the documents ancillary to the merger agreement, including the form of the new Kraft Heinz charter and the form of the new Kraft Heinz by-laws, which we collectively refer to as the Ancillary Transaction Documents.",
+   "dateKind": "stated",
+   "occurrenceId": "9207d50a-692a-4b55-839f-085838f91635",
+   "mentionId": "c57df0ad-dcd5-4e94-805a-7e410996fd8a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 19, 2015"
+   }
+  },
+  {
+   "id": 57,
+   "date": "2015-03-19",
+   "category": "other",
+   "title": "Kraft and 3G meet",
+   "description": "Representatives of Centerview, Lazard, Sullivan & Cromwell and Cravath discussed and outlined a new operations and strategy committee for the combined company's board, to be led by Mr. Cahill with one member each from 3G Capital and Berkshire Hathaway.",
+   "disclosure": "On March 19, 2015 and March 20, 2015, representatives of Centerview, Lazard, Sullivan & Cromwell and Cravath discussed possible alternatives for a new board committee headed by Mr. Cahill. Based on and consistent with these discussions and further discussions they had with Mr. Cahill, representatives of Centerview and Sullivan & Cromwell outlined the framework for a new operations and strategy committee of the board of the combined company tasked with oversight of the integration process and the future strategy and ongoing operations of the combined company. This committee would be led by Mr. Cahill and include one member each of 3G Capital and Berkshire Hathaway.",
+   "dateKind": "stated",
+   "occurrenceId": "3c4b0f5b-2a2d-4b50-8c47-e8f190086f0f",
+   "mentionId": "a5b70097-b85d-4d0d-a8a5-c07779e3116b",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 19, 2015 and March 20, 2015"
+   }
+  },
+  {
+   "id": 58,
+   "date": "2015-03-20",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Cahill and Mr. Behring had calls discussing the combined company's governance structure, name, and headquarters location.",
+   "disclosure": "Also on March 20, 2015 and March 21, 2015, Messrs. Cahill and Behring had calls during which they discussed the governance structure for the combined company, including the name for the combined company and the location of its headquarters.",
+   "dateKind": "stated",
+   "occurrenceId": "241359f8-3b72-4929-b13e-5054ac092bed",
+   "mentionId": "240c5709-636c-4fd1-b5da-5ac9f9e5dfb0",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 20, 2015 and March 21, 2015"
+   }
+  },
+  {
+   "id": 59,
+   "date": "2015-03-20",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Cravath sent a further revised draft merger agreement to Sullivan & Cromwell, with Heinz accepting an unqualified equity-financing obligation while still proposing a $1.5 billion termination fee payable by Kraft and a capped $20 million expense reimbursement.",
+   "disclosure": "On March 20, 2015, representatives of Cravath sent a further revised draft of the merger agreement to Sullivan & Cromwell. In the revised draft merger agreement, Heinz accepted an unqualified obligation to obtain the agreed equity investment, but was still proposing a termination fee of $1.5 billion payable by Kraft upon certain circumstances, which would be in addition to any other remedies available to Heinz, and an obligation for Kraft to reimburse reasonable and documented out-of-pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction (now subject to a cap of $20 million).",
+   "dateKind": "stated",
+   "occurrenceId": "5c5f2a4c-0240-48cc-ba96-45eaf0f07dc3",
+   "mentionId": "3281c1d2-5794-4993-a316-701ae51ececf",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 20, 2015"
+   }
+  },
+  {
+   "id": 60,
+   "date": "2015-03-21",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Legal counsel for Kraft and Heinz discussed remaining key issues for the merger agreement including termination fee, expense fee, compensation and governance matters.",
+   "disclosure": "On March 21, 2015, representatives of each of Sullivan & Cromwell and Cravath had a number of discussions regarding the key remaining issues for the merger agreement, including, among other terms, the amount of the termination fee, whether such termination fee should be the sole and exclusive remedy of Heinz if paid, the expense fee payable if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval for the proposed transaction with Heinz, certain employee compensation and benefits matters and certain governance matters, including the name and location of headquarters of the combined company.",
+   "dateKind": "stated",
+   "occurrenceId": "9f039f2f-5693-4806-a539-bd7625fe107d",
+   "mentionId": "6fb05b77-fd55-46da-b9ac-fe1a792efae4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 21, 2015"
+   }
+  },
+  {
+   "id": 61,
+   "date": "2015-03-21",
+   "category": "other",
+   "title": "Kraft and H.J. meet",
+   "description": "Kraft and Heinz tentatively agreed on a $1.2 billion termination fee as Heinz's sole remedy, and a $15 million expense reimbursement cap if the deal failed due to lack of Kraft shareholder approval.",
+   "disclosure": "During such discussions, the parties tentatively agreed, based on the prior direction provided by their respective clients, among other terms, to a termination fee of $1.2 billion, which would be the sole and exclusive remedy for Heinz if paid, and that if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval, Kraft would be obligated to reimburse Heinz for its reasonable and documented out-of-pocket fees and expenses up to a cap of $15 million.",
+   "dateKind": "contained",
+   "occurrenceId": "b15c3201-df98-4807-bf37-e76d5aec0bc0",
+   "mentionId": "2e487532-e827-403c-9fed-107b02e81e0c",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (49) as dated mention"
+   }
+  },
+  {
+   "id": 62,
+   "date": "2015-03-22",
+   "category": "other",
+   "title": "Kraft and H.J. meet",
+   "description": "Lazard, representing Heinz's side, told Centerview that the proposed operations and strategy committee framework for the combined board was acceptable to Heinz and 3G Capital.",
+   "disclosure": "On March 22, 2015, a representative of Lazard communicated to a representative of Centerview that the framework proposed for the operations and strategy committee of the combined board was acceptable to Heinz and 3G Capital.",
+   "dateKind": "stated",
+   "occurrenceId": "7ce47667-3257-48b1-920e-e2244d571f65",
+   "mentionId": "9ef9ffb0-8e31-474c-bf6d-8d4cd33d1a0f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 22, 2015"
+   }
+  },
+  {
+   "id": 63,
+   "date": "2015-03-22",
+   "category": "board",
+   "title": "Kraft board meets",
+   "description": "The Kraft board met with Ms. Rucker, Ms. Johnson May, Centerview and Sullivan & Cromwell in attendance, and Mr. Cahill provided an update on the proposed transaction.",
+   "disclosure": "Also on March 22, 2015, there was a meeting of the Kraft board. Ms. Rucker, Ms. Johnson May and representatives of each of Centerview and Sullivan & Cromwell were in attendance for various portions of the meeting. Mr. Cahill provided the Kraft board with an update on the status of the proposed transaction since the last board meeting on March 15, 2015.",
+   "dateKind": "stated",
+   "occurrenceId": "5ceb7fb1-735b-462f-8c68-819223239892",
+   "mentionId": "140f9935-92f8-450a-b948-49e9fcc611ff",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 22, 2015"
+   }
+  },
+  {
+   "id": 64,
+   "date": "2015-03-23",
+   "category": "other",
+   "title": "Negotiation meeting",
+   "description": "Mr. Cahill spoke with Mr. Behring and Mr. Buffett, and Mr. Buffett expressed his views of and commitment to the proposed transaction.",
+   "disclosure": "On March 23, 2015, Mr. Cahill had a discussion with Mr. Behring and Mr. Buffett in which Mr. Buffett expressed to Mr. Cahill his views of, and commitment to, the proposed transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "91ee728d-32c5-4898-815f-4cdd524696d6",
+   "mentionId": "dd68b3e2-77bb-4efc-a3b5-cf70d8f82c27",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 23, 2015"
+   }
+  },
+  {
+   "id": 65,
+   "date": "2015-03-23",
+   "category": "other",
+   "title": "Centerview engaged as financial advisor",
+   "description": "Kraft and Centerview formally executed an engagement letter.",
+   "disclosure": "Also on March 23, 2015, Kraft and Centerview executed a formal engagement letter.",
+   "dateKind": "stated",
+   "occurrenceId": "a71e7818-52fc-4d41-8318-99eed7c5ebe7",
+   "mentionId": "0df267d6-4c35-454d-a571-39435f2cc385",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 23, 2015"
+   }
+  },
+  {
+   "id": 66,
+   "date": "2015-03-24",
+   "category": "document",
+   "title": "Definitive merger agreement executed",
+   "description": "The paragraph references the execution of the merger agreement between Kraft and Heinz on March 24, 2015, after continued mutual due diligence.",
+   "disclosure": "On March 14, 2015, Kraft granted Heinz and its advisors access to an electronic data room for Heinz’s detailed due diligence review involving Kraft’s non-public information. Until the execution of the merger agreement on March 24, 2015, each party and its advisors continued to conduct detailed due diligence with respect to the other party, including through the non-public information that had been made available to it through the other party’s electronic data room.",
+   "dateKind": "stated",
+   "occurrenceId": "4e48b2e3-ab0f-4fc9-be43-57c7c85f4b93",
+   "mentionId": "3c728543-552f-4a68-ab29-d5b41cb17ea4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 24, 2015"
+   }
+  },
+  {
+   "id": 67,
+   "date": "2015-03-24",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Sullivan & Cromwell sent a near-final revised draft merger agreement to Cravath, reflecting recent negotiations between the parties' advisors.",
+   "disclosure": "On March 24, 2015, representatives of Sullivan & Cromwell sent a revised draft merger agreement to Cravath, which was in substantially final form, reflecting discussions among Kraft’s and Heinz’s respective advisors during the preceding days.",
+   "dateKind": "stated",
+   "occurrenceId": "c4066e7c-6b3c-428e-95eb-c98570cbc261",
+   "mentionId": "b7dc4035-15d0-44ee-8092-01d6f4d7161d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 24, 2015"
+   }
+  },
+  {
+   "id": 68,
+   "date": "2015-03-24",
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "Kraft senior management reviewed due diligence findings and shared their views on the Adjusted Heinz Forecasts with Centerview.",
+   "disclosure": "Also on March 24, 2015, the Kraft senior management reviewed the ongoing due diligence process and provided their perspectives on the Adjusted Heinz Forecasts to Centerview.",
+   "dateKind": "stated",
+   "occurrenceId": "5e39ea93-3ca4-4185-8cd8-d3f23bf58bc5",
+   "mentionId": "d5e78330-3244-4f01-9ee5-7a77ee7dc70c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 24, 2015"
+   }
+  },
+  {
+   "id": 69,
+   "date": "2015-03-24",
+   "category": "board",
+   "title": "Kraft board meets",
+   "description": "The Kraft board met in the afternoon of March 24, 2015, with Ms. Rucker, Centerview and Sullivan & Cromwell present, and Mr. Cahill updated the board on the transaction status.",
+   "disclosure": "In the afternoon on March 24, 2015, there was a meeting of the Kraft board that was also attended by Ms. Rucker and representatives of each of Centerview and Sullivan & Cromwell. Mr. Cahill provided the Kraft board with an update on the status of the proposed transaction since the last Kraft board meeting on March 22, 2015.",
+   "dateKind": "stated",
+   "occurrenceId": "6470c8ff-cd05-40e4-aea3-211917799e6e",
+   "mentionId": "db4bba2e-9ed5-42ce-a688-299545c65058",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 24, 2015"
+   }
+  },
+  {
+   "id": 70,
+   "date": "2015-03-24",
+   "category": "document",
+   "title": "Centerview delivers fairness opinion",
+   "description": "Centerview delivered an oral fairness opinion to the Kraft board, later confirmed in writing, that the merger consideration was fair to Kraft shareholders.",
+   "disclosure": "A representative of Centerview then delivered to the Kraft board Centerview’s oral opinion, which was confirmed in writing later that day, that as of March 24, 2015 and based upon and subject to the various assumptions made, procedures followed, matters considered, and qualifications and limitations set forth in its written opinion, the Consideration is fair, from a financial point of view, to the holders of shares of Kraft’s common stock (other than Excluded Shares).",
+   "dateKind": "stated",
+   "occurrenceId": "59a1eb80-8c95-42a3-b707-1509cdaa3fd6",
+   "mentionId": "d116771d-de42-4d49-877f-9fa4da58f3c4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 24, 2015"
+   }
+  },
+  {
+   "id": 71,
+   "date": "2015-03-24",
    "category": "board",
    "title": "Kraft board meets",
    "description": "The Kraft board unanimously approved and adopted the merger agreement, declaring it fair to and in the best interests of Kraft and its shareholders.",
-   "disclosure": "After discussion, the Kraft board unanimously adopted a resolution concluding that the merger agreement, the merger and the other transactions contemplated by the merger agreement are fair to and in the best interests of Kraft and its shareholders, approving and declaring it advisable that Kraft enter into the merger agreement and adopting the merger agreement, the merger and the transactions contemplated thereby."
+   "disclosure": "After discussion, the Kraft board unanimously adopted a resolution concluding that the merger agreement, the merger and the other transactions contemplated by the merger agreement are fair to and in the best interests of Kraft and its shareholders, approving and declaring it advisable that Kraft enter into the merger agreement and adopting the merger agreement, the merger and the transactions contemplated thereby.",
+   "dateKind": "contained",
+   "occurrenceId": "7047b731-10fc-4513-b1f7-56399ce48e9e",
+   "mentionId": "6b9a1d5e-5f2a-4c9e-b9fa-d0f61df150ed",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (60) as dated mention"
+   }
+  },
+  {
+   "id": 72,
+   "date": "2015-03-24",
+   "category": "document",
+   "title": "Definitive merger agreement executed",
+   "description": "Kraft, Heinz and the two merger subsidiaries executed the merger agreement following the Kraft board call.",
+   "disclosure": "On March 24, 2015, following the Kraft board call, Kraft, Heinz, merger sub I and merger sub II executed the merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "8ace5eac-d72d-4746-821b-29d72964655b",
+   "mentionId": "4732ece3-98e1-445f-81eb-d97f0c47cfee",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 24, 2015"
+   }
+  },
+  {
+   "id": 73,
+   "date": "2015-03-25",
+   "category": "other",
+   "title": "Transaction announced",
+   "description": "Kraft and Heinz jointly announced the execution of the merger agreement via press release before NASDAQ trading opened.",
+   "disclosure": "On March 25, 2015, before the opening of trading on NASDAQ, Kraft and Heinz issued a joint press release announcing the execution of the merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "023a302f-1bae-438e-bfc8-633c0d6a69e9",
+   "mentionId": "6ebc1a9e-1f03-41ff-9db6-4b6ed6087d36",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 25, 2015"
+   }
   }
  ],
  "parties": [
@@ -706,6 +1226,34 @@
      "name": "Terry Lundgren",
      "title": null
     }
+   ],
+   "shareholders": [
+    {
+     "name": "Mr. Jorge Paulo Lemann",
+     "subject": "Mr. Behring",
+     "stakePct": null,
+     "stakeText": null,
+     "kind": "insider",
+     "sources": [
+      {
+       "mentionId": "7d41957c-f05e-41fc-9c7e-3c25efccc605",
+       "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=7d41957c-f05e-41fc-9c7e-3c25efccc605#mk-7d41957c-f05e-41fc-9c7e-3c25efccc605"
+      }
+     ]
+    },
+    {
+     "name": "Mr. Warren Buffett",
+     "subject": "Mr. Behring",
+     "stakePct": null,
+     "stakeText": null,
+     "kind": "insider",
+     "sources": [
+      {
+       "mentionId": "7d41957c-f05e-41fc-9c7e-3c25efccc605",
+       "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=7d41957c-f05e-41fc-9c7e-3c25efccc605#mk-7d41957c-f05e-41fc-9c7e-3c25efccc605"
+      }
+     ]
+    }
    ]
   },
   {
@@ -718,6 +1266,42 @@
    },
    "financing": [
     "Berkshire Hathaway"
+   ],
+   "shareholders": [
+    {
+     "name": "3G Capital",
+     "subject": "Heinz",
+     "stakePct": 49,
+     "stakeText": "holders would own 49%",
+     "kind": "institutional",
+     "sources": [
+      {
+       "mentionId": "9ef9ffb0-8e31-474c-bf6d-8d4cd33d1a0f",
+       "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=9ef9ffb0-8e31-474c-bf6d-8d4cd33d1a0f#mk-9ef9ffb0-8e31-474c-bf6d-8d4cd33d1a0f"
+      },
+      {
+       "mentionId": "7cf19c65-0c15-4cea-8775-bc1104fe2d86",
+       "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=7cf19c65-0c15-4cea-8775-bc1104fe2d86#mk-7cf19c65-0c15-4cea-8775-bc1104fe2d86"
+      }
+     ]
+    },
+    {
+     "name": "Berkshire Hathaway",
+     "subject": "Heinz",
+     "stakePct": 49,
+     "stakeText": "holders would own 49%",
+     "kind": "institutional",
+     "sources": [
+      {
+       "mentionId": "7cf19c65-0c15-4cea-8775-bc1104fe2d86",
+       "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=7cf19c65-0c15-4cea-8775-bc1104fe2d86#mk-7cf19c65-0c15-4cea-8775-bc1104fe2d86"
+      },
+      {
+       "mentionId": "38d1e533-121e-4adf-b958-cbe11dd58ec6",
+       "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=38d1e533-121e-4adf-b958-cbe11dd58ec6#mk-38d1e533-121e-4adf-b958-cbe11dd58ec6"
+      }
+     ]
+    }
    ]
   },
   {
@@ -725,7 +1309,22 @@
    "role": "Competing Bidder",
    "financialAdvisor": null,
    "legalCounsel": null,
-   "financing": []
+   "financing": [],
+   "shareholders": [
+    {
+     "name": "Berkshire Hathaway",
+     "subject": "3G Capital",
+     "stakePct": null,
+     "stakeText": null,
+     "kind": "institutional",
+     "sources": [
+      {
+       "mentionId": "525fd2e6-f006-49d7-b018-a5dfdd4be0d7",
+       "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=525fd2e6-f006-49d7-b018-a5dfdd4be0d7#mk-525fd2e6-f006-49d7-b018-a5dfdd4be0d7"
+      }
+     ]
+    }
+   ]
   }
  ],
  "conflicts": [
@@ -734,167 +1333,275 @@
    "date": "2015-01-20",
    "party": "Centerview",
    "status": "Cleared",
-   "description": "Cahill confirmed with Centerview that it had no prior financial advisory relationship with 3G Capital or Berkshire Hathaway before involving Centerview in the process."
+   "description": "Cahill confirmed with Centerview that it had no prior financial advisory relationship with 3G Capital or Berkshire Hathaway before involving Centerview in the process.",
+   "interestKind": "advisor_prior_engagement",
+   "interestKindLabel": "Advisor — prior engagement",
+   "counterparty": null,
+   "amountUsd": null,
+   "sources": [
+    {
+     "mentionId": "fb3847f5-d821-4801-9fef-569c417e5dc7",
+     "date": "2015-01-20",
+     "quote": "Also on January 20, 2015, Mr. Cahill informed a representative of Centerview, which had been providing other financial advisory services to Kraft at such time, about his call with Mr. Behring and confirmed with Centerview that Centerview h…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=fb3847f5-d821-4801-9fef-569c417e5dc7#mk-fb3847f5-d821-4801-9fef-569c417e5dc7"
+    }
+   ]
   },
   {
    "id": 2,
    "date": null,
    "party": "Centerview",
    "status": "Cleared",
-   "description": "Centerview orally disclosed to the Kraft board that it had not previously provided financial advisory services to 3G Capital or Berkshire Hathaway."
+   "description": "Centerview orally disclosed to the Kraft board that it had not previously provided financial advisory services to 3G Capital or Berkshire Hathaway.",
+   "interestKind": "advisor_prior_engagement",
+   "interestKindLabel": "Advisor — prior engagement",
+   "counterparty": "3G Capital",
+   "amountUsd": null,
+   "sources": [
+    {
+     "mentionId": "525fd2e6-f006-49d7-b018-a5dfdd4be0d7",
+     "date": null,
+     "quote": "The representatives of Centerview also disclosed orally to the Kraft board during the meeting that Centerview had not previously provided financial advisory services to either 3G Capital or Berkshire Hathaway, which information Centerview…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=525fd2e6-f006-49d7-b018-a5dfdd4be0d7#mk-525fd2e6-f006-49d7-b018-a5dfdd4be0d7"
+    }
+   ]
   }
  ],
  "documents": [
   {
    "id": 1,
-   "date": "2015-01-28",
-   "name": "Confidentiality Agreement",
-   "type": "NDA",
+   "date": "2015-01-20",
+   "name": "Disclosure Letter — Execution version",
+   "type": "Disclosure Letter",
    "from": null,
    "to": null,
    "openTerms": [],
-   "eventId": 3
+   "agreementId": "ecd896b5-64a6-4ffc-8444-c791cd8cb4e0",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 1,
+   "chainLength": 2,
+   "mentionId": "c5f01d2e-f48b-40dd-ab3a-bd7a88c50ed4"
   },
   {
    "id": 2,
    "date": "2015-01-29",
-   "name": "Confidentiality Agreement",
+   "name": "NDA (Heinz) — Execution version",
    "type": "NDA",
-   "from": "Kraft",
-   "to": "H.J.",
+   "from": null,
+   "to": null,
    "openTerms": [],
-   "eventId": 4
+   "agreementId": "e94bbf38-01a0-4f85-95b8-1ffe60dacf09",
+   "agreementType": "nda",
+   "counterparty": "Heinz",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 2,
+   "chainLength": 1,
+   "mentionId": "8d2be186-b132-4e7d-853e-b0423cc1d9a5"
   },
   {
    "id": 3,
    "date": "2015-03-09",
-   "name": "Initial Merger Agreement Draft",
-   "type": "Draft",
+   "name": "Merger Agreement (Heinz) — Initial draft",
+   "type": "Merger Agreement",
    "from": null,
    "to": null,
    "openTerms": [
-    "Termination fee ($1.85 billion)",
-    "Uncapped expense reimbursement obligation",
-    "Reasonable best efforts equity commitment",
-    "Fiduciary-out standard for non-solicitation",
-    "Five business day match right"
+    "Termination fee ($1.85B)",
+    "Uncapped expense reimbursement",
+    "Reasonable best efforts (equity)",
+    "5-day match right"
    ],
-   "eventId": 24
+   "agreementId": "efe2b020-186a-4992-b128-a3ef66d86452",
+   "agreementType": "merger_agreement",
+   "counterparty": "Heinz",
+   "versionKind": "initial_draft",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 5,
+   "mentionId": "9243633d-c0e9-4259-9d5e-48f48807144a"
   },
   {
    "id": 4,
-   "date": "2015-03-09",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": null,
+   "date": "2015-03-11",
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Cravath, Swaine",
    "to": null,
    "openTerms": [],
-   "eventId": 25
+   "agreementId": "6c5a1ecd-b684-407e-878d-246c354af9f4",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 4,
+   "mentionId": "8ef39540-f36d-4c92-b307-68619312b5b2"
   },
   {
    "id": 5,
-   "date": "2015-03-13",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Sullivan & Cromwell (Kraft)",
-   "to": null,
-   "openTerms": [
-    "Termination fee ($1.1 billion, sole remedy)",
-    "No expense reimbursement obligation",
-    "Unqualified equity commitment obligation",
-    "Fiduciary-out standard loosened",
-    "Match right reduced to three business days"
-   ],
-   "eventId": 30
+   "date": "2015-03-11",
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Sullivan & Cromwell",
+   "to": "Cravath, Swaine",
+   "openTerms": [],
+   "agreementId": "6c5a1ecd-b684-407e-878d-246c354af9f4",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 4,
+   "mentionId": "e7ac71c0-9bfb-480a-ac20-1cf1fcd3304c"
   },
   {
    "id": 6,
    "date": "2015-03-13",
-   "name": "Relationship Disclosure Letter (Centerview)",
+   "name": "Disclosure Letter — Execution version",
    "type": "Disclosure Letter",
-   "from": "Centerview",
-   "to": "Kraft",
+   "from": null,
+   "to": null,
    "openTerms": [],
-   "eventId": 31
+   "agreementId": "ecd896b5-64a6-4ffc-8444-c791cd8cb4e0",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 1,
+   "chainLength": 2,
+   "mentionId": "7bfaf80d-9666-4d48-b8da-1a96cebd6ee4"
   },
   {
    "id": 7,
-   "date": "2015-03-15",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Sullivan & Cromwell (Kraft)",
-   "to": "H.J.",
+   "date": "2015-03-13",
+   "name": "Merger Agreement — Initial draft",
+   "type": "Merger Agreement",
+   "from": "Sullivan & Cromwell",
+   "to": "Cravath, Swaine",
    "openTerms": [
-    "Match right compromise: four business days",
-    "Termination fee ($1.5 billion, higher than Kraft's ask)",
-    "Uncapped expense reimbursement obligation",
-    "Best efforts equity commitment (not unqualified)"
+    "Termination fee ($1.1B) sole remedy",
+    "No expense reimbursement obligation",
+    "Unqualified equity obligation",
+    "3-day match right (from 5)"
    ],
-   "eventId": 32
+   "agreementId": "6c5a1ecd-b684-407e-878d-246c354af9f4",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "initial_draft",
+   "versionSeq": 3,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 4,
+   "mentionId": "20e485cc-a186-4eae-8d4c-4770e7670328"
   },
   {
    "id": 8,
-   "date": "2015-03-19",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Cravath, Swaine (Kraft)",
-   "to": null,
-   "openTerms": [],
-   "eventId": 42
+   "date": "2015-03-15",
+   "name": "Merger Agreement (Heinz) — Initial draft",
+   "type": "Merger Agreement",
+   "from": "Sullivan & Cromwell",
+   "to": "Cravath, Swaine",
+   "openTerms": [
+    "Match right compromise (4 days)",
+    "Termination fee ($1.5B)",
+    "Uncapped expense reimbursement",
+    "Best efforts (not unqualified) equity obligation"
+   ],
+   "agreementId": "efe2b020-186a-4992-b128-a3ef66d86452",
+   "agreementType": "merger_agreement",
+   "counterparty": "Heinz",
+   "versionKind": "initial_draft",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 5,
+   "mentionId": "b4902147-1a36-47c2-9f61-5f61be30283c"
   },
   {
    "id": 9,
    "date": "2015-03-20",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Cravath, Swaine (Kraft)",
-   "to": "H.J.",
+   "name": "Merger Agreement (Heinz) — Revised draft",
+   "type": "Merger Agreement",
+   "from": "Cravath, Swaine",
+   "to": "Sullivan & Cromwell",
    "openTerms": [
-    "Unqualified equity commitment obligation accepted",
-    "Termination fee ($1.5 billion) still proposed",
-    "Expense reimbursement capped at $20 million"
+    "Unqualified equity obligation (accepted)",
+    "Termination fee ($1.5B)",
+    "Expense reimbursement capped at $20M"
    ],
-   "eventId": 45
+   "agreementId": "efe2b020-186a-4992-b128-a3ef66d86452",
+   "agreementType": "merger_agreement",
+   "counterparty": "Heinz",
+   "versionKind": "revised_draft",
+   "versionSeq": 3,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 5,
+   "mentionId": "3281c1d2-5794-4993-a316-701ae51ececf"
   },
   {
    "id": 10,
    "date": "2015-03-24",
-   "name": "Definitive Merger Agreement",
-   "type": "Definitive Agreement",
-   "from": "All parties",
-   "to": "Executed",
+   "name": "Merger Agreement (Heinz) — Execution version",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
    "openTerms": [],
-   "eventId": 51
+   "agreementId": "efe2b020-186a-4992-b128-a3ef66d86452",
+   "agreementType": "merger_agreement",
+   "counterparty": "Heinz",
+   "versionKind": "execution",
+   "versionSeq": 4,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 5,
+   "mentionId": "3c728543-552f-4a68-ab29-d5b41cb17ea4"
   },
   {
    "id": 11,
    "date": "2015-03-24",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Sullivan & Cromwell (Kraft)",
+   "name": "Merger Agreement (Heinz) — Execution version",
+   "type": "Merger Agreement",
+   "from": null,
    "to": null,
    "openTerms": [],
-   "eventId": 52
+   "agreementId": "efe2b020-186a-4992-b128-a3ef66d86452",
+   "agreementType": "merger_agreement",
+   "counterparty": "Heinz",
+   "versionKind": "execution",
+   "versionSeq": 5,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 5,
+   "mentionId": "4732ece3-98e1-445f-81eb-d97f0c47cfee"
   },
   {
    "id": 12,
    "date": "2015-03-24",
-   "name": "Definitive Merger Agreement",
-   "type": "Definitive Agreement",
-   "from": "All parties",
-   "to": "Executed",
+   "name": "Merger Agreement — Revised draft",
+   "type": "Merger Agreement",
+   "from": "Sullivan & Cromwell",
+   "to": "Cravath, Swaine",
    "openTerms": [],
-   "eventId": 56
-  },
-  {
-   "id": 13,
-   "date": null,
-   "name": "Relationship Disclosure Letter (Centerview)",
-   "type": "Disclosure Letter",
-   "from": "Centerview",
-   "to": "Kraft",
-   "openTerms": [],
-   "eventId": 64
+   "agreementId": "6c5a1ecd-b684-407e-878d-246c354af9f4",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "revised_draft",
+   "versionSeq": 4,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 4,
+   "mentionId": "b7dc4035-15d0-44ee-8092-01d6f4d7161d"
   }
  ],
  "funnel": [
@@ -922,8 +1629,8 @@
  "termsEvolution": {
   "dates": [
    "2015-03-09",
+   "2015-03-13",
    "2015-03-15",
-   "2015-03-19",
    "2015-03-20",
    "2015-03-24",
    "2015-03-24"
@@ -941,19 +1648,30 @@
     "term": "Termination fee",
     "values": [
      "$1850M",
-     "$1500M",
+     "$1100M",
      "$1500M",
      "$20M",
-     "$20M",
+     "$15M",
      "$1200M"
+    ]
+   },
+   {
+    "term": "Consideration",
+    "values": [
+     "$16.50/share",
+     "$16.50/share",
+     "$16.50/share",
+     "$16.50/share",
+     "$16.50/share",
+     "$16.50/share"
     ]
    },
    {
     "term": "Matching period",
     "values": [
      "5 business days",
-     "4 business days (compromise)",
-     "—",
+     "3 business days",
+     "4 business days",
      "—",
      "—",
      "—"
@@ -962,19 +1680,467 @@
    {
     "term": "MAC / financing condition",
     "values": [
-     "Reasonable best efforts (equity)",
-     "Best efforts (no unqualified)",
-     "—",
-     "Unqualified obligation accepted",
+     "Reasonable best efforts",
+     "Unqualified obligation",
+     "Best efforts (not unqualified)",
+     "Unqualified obligation (accepted)",
      "—",
      "—"
     ]
    }
   ]
  },
+ "agreements": [
+  {
+   "id": 1,
+   "agreementId": "ecd896b5-64a6-4ffc-8444-c791cd8cb4e0",
+   "type": "Disclosure Letter",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2015-01-20",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "c5f01d2e-f48b-40dd-ab3a-bd7a88c50ed4",
+     "quote": "The representatives of Centerview also disclosed orally to the Kraft board during the meeting that Centerview had not previously provided financial advisory services to either 3G Capital or Berkshire Hathaway, which information Centerview…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=c5f01d2e-f48b-40dd-ab3a-bd7a88c50ed4#mk-c5f01d2e-f48b-40dd-ab3a-bd7a88c50ed4"
+    },
+    {
+     "date": "2015-03-13",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 2,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "7bfaf80d-9666-4d48-b8da-1a96cebd6ee4",
+     "quote": "In addition, on March 13, 2015, representatives of Centerview confirmed in writing to Kraft certain information regarding Centerview’s financial advisory and other relationships with the parties to the transaction and other information to…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=7bfaf80d-9666-4d48-b8da-1a96cebd6ee4#mk-7bfaf80d-9666-4d48-b8da-1a96cebd6ee4"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "agreementId": "e94bbf38-01a0-4f85-95b8-1ffe60dacf09",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "Heinz",
+   "versions": [
+    {
+     "date": "2015-01-29",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "8d2be186-b132-4e7d-853e-b0423cc1d9a5",
+     "quote": "On January 29, 2015, Kraft and Heinz entered into a mutual confidentiality agreement in order to share certain non-public information about their respective businesses.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=8d2be186-b132-4e7d-853e-b0423cc1d9a5#mk-8d2be186-b132-4e7d-853e-b0423cc1d9a5"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "agreementId": "efe2b020-186a-4992-b128-a3ef66d86452",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": "Heinz",
+   "versions": [
+    {
+     "date": "2015-03-09",
+     "dateKind": "stated",
+     "versionKind": "initial_draft",
+     "versionSeq": 1,
+     "kindLabel": "Initial draft",
+     "from": null,
+     "to": null,
+     "mentionId": "9243633d-c0e9-4259-9d5e-48f48807144a",
+     "quote": "On March 9, 2015, representatives of Lazard sent an initial draft of the merger agreement to Centerview. Among other terms, the draft merger agreement provided for a termination fee of $1.85 billion payable by Kraft upon certain circumstan…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=9243633d-c0e9-4259-9d5e-48f48807144a#mk-9243633d-c0e9-4259-9d5e-48f48807144a"
+    },
+    {
+     "date": "2015-03-15",
+     "dateKind": "stated",
+     "versionKind": "initial_draft",
+     "versionSeq": 2,
+     "kindLabel": "Initial draft",
+     "from": "Sullivan & Cromwell",
+     "to": "Cravath, Swaine",
+     "mentionId": "b4902147-1a36-47c2-9f61-5f61be30283c",
+     "quote": "On March 15, 2015, representatives of Sullivan & Cromwell received a further revised draft merger agreement from representatives of Cravath. The March 15, 2015 draft contained certain concessions compared with the initial draft provided on…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=b4902147-1a36-47c2-9f61-5f61be30283c#mk-b4902147-1a36-47c2-9f61-5f61be30283c"
+    },
+    {
+     "date": "2015-03-20",
+     "dateKind": "stated",
+     "versionKind": "revised_draft",
+     "versionSeq": 3,
+     "kindLabel": "Revised draft",
+     "from": "Cravath, Swaine",
+     "to": "Sullivan & Cromwell",
+     "mentionId": "3281c1d2-5794-4993-a316-701ae51ececf",
+     "quote": "On March 20, 2015, representatives of Cravath sent a further revised draft of the merger agreement to Sullivan & Cromwell. In the revised draft merger agreement, Heinz accepted an unqualified obligation to obtain the agreed equity investme…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=3281c1d2-5794-4993-a316-701ae51ececf#mk-3281c1d2-5794-4993-a316-701ae51ececf"
+    },
+    {
+     "date": "2015-03-24",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 4,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "3c728543-552f-4a68-ab29-d5b41cb17ea4",
+     "quote": "On March 14, 2015, Kraft granted Heinz and its advisors access to an electronic data room for Heinz’s detailed due diligence review involving Kraft’s non-public information. Until the execution of the merger agreement on March 24, 2015, ea…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=3c728543-552f-4a68-ab29-d5b41cb17ea4#mk-3c728543-552f-4a68-ab29-d5b41cb17ea4"
+    },
+    {
+     "date": "2015-03-24",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 5,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "4732ece3-98e1-445f-81eb-d97f0c47cfee",
+     "quote": "On March 24, 2015, following the Kraft board call, Kraft, Heinz, merger sub I and merger sub II executed the merger agreement.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=4732ece3-98e1-445f-81eb-d97f0c47cfee#mk-4732ece3-98e1-445f-81eb-d97f0c47cfee"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "agreementId": "6c5a1ecd-b684-407e-878d-246c354af9f4",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2015-03-11",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 1,
+     "kindLabel": "Version (kind under review)",
+     "from": "Cravath, Swaine",
+     "to": null,
+     "mentionId": "8ef39540-f36d-4c92-b307-68619312b5b2",
+     "quote": "On March 11, 2015, representatives of Sullivan & Cromwell and Cravath, Swaine & Moore LLP, which we refer to as Cravath, outside legal advisor to Heinz, had a discussion regarding Heinz’s proposed structure for the proposed transaction, as…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=8ef39540-f36d-4c92-b307-68619312b5b2#mk-8ef39540-f36d-4c92-b307-68619312b5b2"
+    },
+    {
+     "date": "2015-03-11",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 2,
+     "kindLabel": "Version (kind under review)",
+     "from": "Sullivan & Cromwell",
+     "to": "Cravath, Swaine",
+     "mentionId": "e7ac71c0-9bfb-480a-ac20-1cf1fcd3304c",
+     "quote": "On March 11, 2015, representatives of Sullivan & Cromwell and Cravath, Swaine & Moore LLP, which we refer to as Cravath, outside legal advisor to Heinz, had a discussion regarding Heinz’s proposed structure for the proposed transaction, as…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=e7ac71c0-9bfb-480a-ac20-1cf1fcd3304c#mk-e7ac71c0-9bfb-480a-ac20-1cf1fcd3304c"
+    },
+    {
+     "date": "2015-03-13",
+     "dateKind": "stated",
+     "versionKind": "initial_draft",
+     "versionSeq": 3,
+     "kindLabel": "Initial draft",
+     "from": "Sullivan & Cromwell",
+     "to": "Cravath, Swaine",
+     "mentionId": "20e485cc-a186-4eae-8d4c-4770e7670328",
+     "quote": "Also on March 13, 2015, representatives of Sullivan & Cromwell sent to Cravath a revised draft of the merger agreement. Among other changes from the initial draft received by Kraft on March 9, 2015, the revised draft merger agreement provi…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=20e485cc-a186-4eae-8d4c-4770e7670328#mk-20e485cc-a186-4eae-8d4c-4770e7670328"
+    },
+    {
+     "date": "2015-03-24",
+     "dateKind": "stated",
+     "versionKind": "revised_draft",
+     "versionSeq": 4,
+     "kindLabel": "Revised draft",
+     "from": "Sullivan & Cromwell",
+     "to": "Cravath, Swaine",
+     "mentionId": "b7dc4035-15d0-44ee-8092-01d6f4d7161d",
+     "quote": "On March 24, 2015, representatives of Sullivan & Cromwell sent a revised draft merger agreement to Cravath, which was in substantially final form, reflecting discussions among Kraft’s and Heinz’s respective advisors during the preceding da…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=b7dc4035-15d0-44ee-8092-01d6f4d7161d#mk-b7dc4035-15d0-44ee-8092-01d6f4d7161d"
+    }
+   ]
+  }
+ ],
+ "advisorCoverage": [
+  {
+   "firm": "Cravath, Swaine",
+   "fullName": "Cravath, Swaine & Moore LLP",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "bidder_legal_counsel",
+    "target_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Sullivan & Cromwell",
+   "fullName": "Sullivan & Cromwell LLP",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "target_legal_counsel",
+    "bidder_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Centerview",
+   "fullName": "Centerview",
+   "kind": "financial_advisor",
+   "state": "letter",
+   "roles": [
+    "target_financial_advisor"
+   ],
+   "letters": 1,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 1
+  },
+  {
+   "firm": "Lazard",
+   "fullName": "Lazard",
+   "kind": "financial_advisor",
+   "state": "nothing_on_record",
+   "roles": [
+    "bidder_financial_advisor"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  }
+ ],
+ "priceChart": {
+  "series": [
+   {
+    "bidder": "H.J. Heinz Holding Corporation",
+    "isWinner": true,
+    "points": [
+     {
+      "date": "2015-03-06",
+      "kind": "priced",
+      "cash": 16.5,
+      "label": "$16.50"
+     }
+    ]
+   }
+  ],
+  "exits": [],
+  "exclusivity": []
+ },
+ "termsSource": "fallback",
+ "termThreads": null,
+ "postureMarkers": null,
+ "resolved": {
+  "resolverVersion": "v1.0.0",
+  "occurrences": 73,
+  "references": 2,
+  "retellings": 2,
+  "dateKinds": {
+   "stated": 56,
+   "contained": 15,
+   "interval": 2
+  }
+ },
+ "_basis": {
+  "daysFirstContactToSigning": {
+   "formula": "daysBetween(firstContactDate, signingDate)",
+   "inputs": [
+    {
+     "name": "firstContactDate",
+     "value": "2015-01-20",
+     "source": {
+      "kind": "mention",
+      "mentionId": "5ac2e158-5bac-4162-a16e-0734674a3b03",
+      "quote": "On January 20, 2015, Mr. Alexandre Behring, the Chairman of the Heinz board and the Managing Partner of 3G Capital, called Mr. John Cahill, the Chief Executive Officer of Kraft and the Chairman of the Kraft board, to arrange a meeting.",
+      "citation": {
+       "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+       "char_start": 249613,
+       "char_end": 249848
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=5ac2e158-5bac-4162-a16e-0734674a3b03#mk-5ac2e158-5bac-4162-a16e-0734674a3b03"
+     }
+    },
+    {
+     "name": "signingDate",
+     "value": "2015-03-24",
+     "source": {
+      "kind": "mention",
+      "mentionId": "3c728543-552f-4a68-ab29-d5b41cb17ea4",
+      "quote": "On March 14, 2015, Kraft granted Heinz and its advisors access to an electronic data room for Heinz’s detailed due diligence review involving Kraft’s non-public information. Until the execution of the merger agreement on March 24, 2015, ea…",
+      "citation": {
+       "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+       "char_start": 272134,
+       "char_end": 272603
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=3c728543-552f-4a68-ab29-d5b41cb17ea4#mk-3c728543-552f-4a68-ab29-d5b41cb17ea4"
+     }
+    }
+   ]
+  },
+  "priceIncrease": {
+   "formula": "finalPrice - initialHighBid",
+   "inputs": [
+    {
+     "name": "initialHighBid",
+     "value": 16.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "6bb9af27-d2a1-4beb-a2db-07eb0f49266d",
+      "quote": "Later that day, at the direction of 3G Capital and Heinz, representatives of Lazard communicated to representatives of Centerview a revised offer pursuant to which Kraft shareholders would own 49% of the combined company on a fully diluted…",
+      "citation": {
+       "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+       "char_start": 264811,
+       "char_end": 265282
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=6bb9af27-d2a1-4beb-a2db-07eb0f49266d#mk-6bb9af27-d2a1-4beb-a2db-07eb0f49266d"
+     }
+    },
+    {
+     "name": "finalPrice",
+     "value": 16.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "6bb9af27-d2a1-4beb-a2db-07eb0f49266d",
+      "quote": "Later that day, at the direction of 3G Capital and Heinz, representatives of Lazard communicated to representatives of Centerview a revised offer pursuant to which Kraft shareholders would own 49% of the combined company on a fully diluted…",
+      "citation": {
+       "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+       "char_start": 264811,
+       "char_end": 265282
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=6bb9af27-d2a1-4beb-a2db-07eb0f49266d#mk-6bb9af27-d2a1-4beb-a2db-07eb0f49266d"
+     }
+    }
+   ]
+  },
+  "priceIncreasePct": {
+   "formula": "(finalPrice - initialHighBid) / initialHighBid * 100",
+   "inputs": [
+    {
+     "name": "initialHighBid",
+     "value": 16.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "6bb9af27-d2a1-4beb-a2db-07eb0f49266d",
+      "quote": "Later that day, at the direction of 3G Capital and Heinz, representatives of Lazard communicated to representatives of Centerview a revised offer pursuant to which Kraft shareholders would own 49% of the combined company on a fully diluted…",
+      "citation": {
+       "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+       "char_start": 264811,
+       "char_end": 265282
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=6bb9af27-d2a1-4beb-a2db-07eb0f49266d#mk-6bb9af27-d2a1-4beb-a2db-07eb0f49266d"
+     }
+    },
+    {
+     "name": "finalPrice",
+     "value": 16.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "6bb9af27-d2a1-4beb-a2db-07eb0f49266d",
+      "quote": "Later that day, at the direction of 3G Capital and Heinz, representatives of Lazard communicated to representatives of Centerview a revised offer pursuant to which Kraft shareholders would own 49% of the combined company on a fully diluted…",
+      "citation": {
+       "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+       "char_start": 264811,
+       "char_end": 265282
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=6bb9af27-d2a1-4beb-a2db-07eb0f49266d#mk-6bb9af27-d2a1-4beb-a2db-07eb0f49266d"
+     }
+    }
+   ]
+  },
+  "perSharePrice": {
+   "formula": "stated (no computation)",
+   "inputs": [
+    {
+     "name": "perSharePrice",
+     "value": 16.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "6bb9af27-d2a1-4beb-a2db-07eb0f49266d",
+      "quote": "Later that day, at the direction of 3G Capital and Heinz, representatives of Lazard communicated to representatives of Centerview a revised offer pursuant to which Kraft shareholders would own 49% of the combined company on a fully diluted…",
+      "citation": {
+       "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+       "char_start": 264811,
+       "char_end": 265282
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=6bb9af27-d2a1-4beb-a2db-07eb0f49266d#mk-6bb9af27-d2a1-4beb-a2db-07eb0f49266d"
+     }
+    }
+   ]
+  },
+  "terminationFeePct": {
+   "formula": "stated in filing (no computation)",
+   "inputs": [
+    {
+     "name": "terminationFeeUsd",
+     "value": 15000000,
+     "source": {
+      "kind": "termination_fees",
+      "mentionId": "2e487532-e827-403c-9fed-107b02e81e0c",
+      "quote": "During such discussions, the parties tentatively agreed, based on the prior direction provided by their respective clients, among other terms, to a termination fee of $1.2 billion, which would be the sole and exclusive remedy for Heinz if paid, and that if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval, Kraft would be obligated to reimburse Heinz for its reasonable and documented out-of-pocket fees and expenses up to a cap of $15 million.",
+      "citation": {
+       "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+       "char_start": 280691,
+       "char_end": 281176
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/c7c16365-c9cf-4bfb-93a6-1575084d717c/background?event=2e487532-e827-403c-9fed-107b02e81e0c#mk-2e487532-e827-403c-9fed-107b02e81e0c"
+     }
+    }
+   ]
+  },
+  "enterpriseValue": {
+   "formula": "format(deals.value_usd)",
+   "inputs": [
+    {
+     "name": "dealValueUsd",
+     "value": 46000000000,
+     "source": {
+      "kind": "pm",
+      "quote": null,
+      "citation": null,
+      "deepLink": null,
+      "note": "Precedent Machine deals.value_usd"
+     }
+    }
+   ]
+  },
+  "matchingPeriodDays": {
+   "formula": "stated (no computation)",
+   "inputs": [
+    {
+     "name": "matchingPeriodDays",
+     "value": 4,
+     "source": {
+      "kind": "enriched",
+      "quote": "a compromise proposal for a match right period of four business days",
+      "citation": {
+       "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+       "char_start": 272889,
+       "char_end": 272957
+      },
+      "deepLink": null
+     }
+    }
+   ]
+  }
+ },
  "_provenance": {
   "perSharePrice": {
-   "nullReason": "no per-share cash price in price_terms or any priced bid event"
+   "source": "last priced bid event (per-share value; consideration includes stock)"
   },
   "targetTicker": {
    "nullReason": "not in SEC company_tickers_exchange.json (likely delisted)"
@@ -989,52 +2155,76 @@
    "nullReason": "not stated in the Background section"
   },
   "matchingPeriodDays": {
-   "nullReason": "not stated in the Background section"
+   "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+   "char_start": 272889,
+   "char_end": 272957,
+   "quote": "a compromise proposal for a match right period of four business days"
   },
   "documents[3].openTerms": {
    "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
-   "char_start": 266752,
-   "char_end": 267634
-  },
-  "documents[5].openTerms": {
-   "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
-   "char_start": 270706,
-   "char_end": 271647
+   "char_start": 266733,
+   "char_end": 267634,
+   "quote": "Among other terms, the draft merger agreement provided for a termination fee of $1.85 billion payable by Kraft upon certain circumstances, which would be in addition to any other remedies available to Heinz, an obligation for Kraft to reimburse an uncapped amount of out of pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction, a “reasonable best efforts” obligation of Heinz to obtain the agreed equity investment from 3G Capital and Berkshire Hathaway and a non-solicitation covenant requiring the Kraft board to determine that failure to take certain actions with respect to alternative or superior acquisition proposals would result in an actual breach of its fiduciary duties before taking any such actions and providing Heinz with a five business day match right, among other restrictions."
   },
   "documents[7].openTerms": {
    "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+   "char_start": 270706,
+   "char_end": 271647,
+   "quote": "the revised draft merger agreement provided for a termination fee of $1.1 billion payable by Kraft upon certain circumstances, which would be the sole and exclusive remedy of Heinz if paid, no obligation for Kraft to reimburse Heinz for any of its fees and expenses if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction, an unqualified obligation of Heinz to obtain the agreed equity investment from 3G Capital and Berkshire Hathaway and, with respect to Kraft’s non-solicitation obligation, that the Kraft board would be permitted to take certain actions with respect to alternative or superior acquisition proposals even if it only determined that a failure to do so would reasonably be expected to be inconsistent with the Kraft board’s fiduciary duties and a match right for Heinz of three business days instead of the five business days initially proposed by Heinz."
+  },
+  "documents[8].openTerms": {
+   "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
    "char_start": 272746,
-   "char_end": 273546
+   "char_end": 273546,
+   "quote": "The March 15, 2015 draft contained certain concessions compared with the initial draft provided on behalf of Heinz on March 9, 2015, including a compromise proposal for a match right period of four business days, but also provided for a termination fee of $1.5 billion payable by Kraft upon certain circumstances, which was still higher than Kraft’s proposed amount of $1.1 billion, an obligation for Kraft to reimburse an uncapped amount of reasonable and documented out-of-pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction and a “best efforts” obligation of Heinz to obtain the agreed equity investment from 3G Capital and Berkshire Hathaway (but still no unqualified obligation to do so)."
   },
   "documents[9].openTerms": {
    "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
    "char_start": 279493,
-   "char_end": 280056
+   "char_end": 280056,
+   "quote": "In the revised draft merger agreement, Heinz accepted an unqualified obligation to obtain the agreed equity investment, but was still proposing a termination fee of $1.5 billion payable by Kraft upon certain circumstances, which would be in addition to any other remedies available to Heinz, and an obligation for Kraft to reimburse reasonable and documented out-of-pocket fees and expenses of Heinz if the merger agreement was terminated due to a failure of Kraft to obtain shareholder approval for the proposed transaction (now subject to a cap of $20 million)."
   },
   "termsEvolution.Matching period[0]": {
    "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
    "char_start": 267555,
-   "char_end": 267634
+   "char_end": 267634,
+   "quote": "providing Heinz with a five business day match right, among other restrictions."
   },
   "termsEvolution.Matching period[1]": {
    "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
-   "char_start": 272879,
-   "char_end": 272957
+   "char_start": 271538,
+   "char_end": 271647,
+   "quote": "a match right for Heinz of three business days instead of the five business days initially proposed by Heinz."
+  },
+  "termsEvolution.Matching period[2]": {
+   "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+   "char_start": 272889,
+   "char_end": 272957,
+   "quote": "a compromise proposal for a match right period of four business days"
   },
   "termsEvolution.MAC / financing condition[0]": {
    "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
    "char_start": 267167,
-   "char_end": 267292
+   "char_end": 267292,
+   "quote": "a “reasonable best efforts” obligation of Heinz to obtain the agreed equity investment from 3G Capital and Berkshire Hathaway"
   },
   "termsEvolution.MAC / financing condition[1]": {
    "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
+   "char_start": 271098,
+   "char_end": 271210,
+   "quote": "an unqualified obligation of Heinz to obtain the agreed equity investment from 3G Capital and Berkshire Hathaway"
+  },
+  "termsEvolution.MAC / financing condition[2]": {
+   "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
    "char_start": 273384,
-   "char_end": 273545
+   "char_end": 273545,
+   "quote": "a “best efforts” obligation of Heinz to obtain the agreed equity investment from 3G Capital and Berkshire Hathaway (but still no unqualified obligation to do so)"
   },
   "termsEvolution.MAC / financing condition[3]": {
    "filing_version_id": "908efd3a-c4cc-47ff-af04-f1f9d9838bb8",
    "char_start": 279532,
-   "char_end": 279611
+   "char_end": 279611,
+   "quote": "Heinz accepted an unqualified obligation to obtain the agreed equity investment"
   }
  }
 }

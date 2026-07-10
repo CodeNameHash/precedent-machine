@@ -14,7 +14,7 @@
  "perSharePrice": 8.5,
  "enterpriseValue": null,
  "unaffectedPrice": 7.25,
- "premium": null,
+ "premium": 17.2,
  "status": "Signed — Announced",
  "bidders": [
   "Sophos Inc.",
@@ -38,7 +38,7 @@
   "finalPrice": 8.5,
   "priceIncrease": 1.01,
   "priceIncreasePct": 13.5,
-  "premium": null,
+  "premium": 17.2,
   "unaffectedPrice": 7.25,
   "terminationFeePct": null,
   "terminationFeeValue": null,
@@ -54,13 +54,13 @@
   },
   {
    "bidder": "Party D",
-   "round": "Revised offer",
+   "round": "Exclusivity raise",
    "date": "2024-08-30",
    "price": 9
   },
   {
    "bidder": "Party D",
-   "round": "Final offer",
+   "round": "Exclusivity raise",
    "date": "2024-09-12",
    "price": 9
   },
@@ -78,43 +78,49 @@
   },
   {
    "bidder": "Thoma Bravo/Sophos",
-   "round": "Revised offer",
+   "round": "Exclusivity raise",
    "date": "2024-10-14",
    "price": 8.25
   },
   {
    "bidder": "Thoma Bravo/Sophos",
-   "round": "Revised offer",
+   "round": "Exclusivity raise",
    "date": "2024-10-16",
    "price": 8.35
   },
   {
    "bidder": "Party A",
-   "round": "Revised offer",
+   "round": "Exclusivity raise",
    "date": "2024-10-17",
    "price": 9
   },
   {
    "bidder": "Party A",
-   "round": "Final offer",
+   "round": "Exclusivity raise",
    "date": "2024-10-18",
    "price": 9
   },
   {
    "bidder": "Thoma Bravo/Sophos",
-   "round": "Revised offer",
+   "round": "Exclusivity raise",
    "date": "2024-10-18",
    "price": 8.5
   },
   {
    "bidder": "Thoma Bravo/Sophos",
-   "round": "Revised offer",
+   "round": "Exclusivity raise",
    "date": "2024-10-18",
    "price": 8.5
   },
   {
    "bidder": "Thoma Bravo/Sophos",
-   "round": "Final offer",
+   "round": "Exclusivity raise",
+   "date": "2024-10-18",
+   "price": 8.35
+  },
+  {
+   "bidder": "Thoma Bravo/Sophos",
+   "round": "Exclusivity raise",
    "date": "2024-10-19",
    "price": 8.5
   }
@@ -126,7 +132,14 @@
    "category": "other",
    "title": "Piper Sandler engaged as financial advisor",
    "description": "Piper Sandler began periodically advising SecureWorks senior management and the Board on strategic and financial matters, including review of strategic alternatives.",
-   "disclosure": "Beginning in March 2023, Piper Sandler has, at the Company’s request and from time to time, discussed with the Company’s senior management and the Board regarding various strategic and financial matters, including the Company’s periodic review of potential strategic alternatives."
+   "disclosure": "Beginning in March 2023, Piper Sandler has, at the Company’s request and from time to time, discussed with the Company’s senior management and the Board regarding various strategic and financial matters, including the Company’s periodic review of potential strategic alternatives.",
+   "dateKind": "stated",
+   "occurrenceId": "c4a8331e-dbae-4aca-8bf6-384a06cbf173",
+   "mentionId": "138a992e-53f6-4d83-b308-bb381abc73c4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: Beginning in March 2023"
+   }
   },
   {
    "id": 2,
@@ -134,7 +147,14 @@
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The SecureWorks Board met with senior management, the Dell Board Observer, and Piper Sandler to discuss strategic alternatives.",
-   "disclosure": "On April 17, 2023, the Board held a meeting, with certain members of the Company’s senior management team, a representative of Dell in the capacity of a Board observer (the “Dell Board Observer”) and representatives of Piper Sandler present."
+   "disclosure": "On April 17, 2023, the Board held a meeting, with certain members of the Company’s senior management team, a representative of Dell in the capacity of a Board observer (the “Dell Board Observer”) and representatives of Piper Sandler present.",
+   "dateKind": "stated",
+   "occurrenceId": "9511a1af-961a-4a10-9019-8a5cf53acade",
+   "mentionId": "f74667dc-18d2-40ec-bb77-712c773658d7",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: April 17, 2023"
+   }
   },
   {
    "id": 3,
@@ -142,7 +162,14 @@
    "category": "document",
    "title": "Confidentiality agreement signed",
    "description": "Seven financial sponsors, including Thoma Bravo, signed confidentiality agreements with SecureWorks and met with management to discuss a potential strategic transaction.",
-   "disclosure": "Between May 4, 2023 and June 17, 2023, seven financial sponsors, including Thoma Bravo, executed customary confidentiality agreements with the Company and met with certain members of the Company’s senior management team to discuss interest in a Strategic Transaction."
+   "disclosure": "Between May 4, 2023 and June 17, 2023, seven financial sponsors, including Thoma Bravo, executed customary confidentiality agreements with the Company and met with certain members of the Company’s senior management team to discuss interest in a Strategic Transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "64bf0231-7dee-454c-a2ab-47d47d485970",
+   "mentionId": "39bb65dc-e12c-427e-ae76-ffefa71b939e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: Between May 4, 2023 and June 17, 2023"
+   }
   },
   {
    "id": 4,
@@ -150,745 +177,1338 @@
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The SecureWorks Board met with senior management, the Dell Board Observer, and Piper Sandler to discuss feedback from the financial sponsors.",
-   "disclosure": "On June 23, 2023, the Board held a meeting, with certain members of the Company’s senior management team, the Dell Board Observer and representatives of Piper Sandler present."
+   "disclosure": "On June 23, 2023, the Board held a meeting, with certain members of the Company’s senior management team, the Dell Board Observer and representatives of Piper Sandler present.",
+   "dateKind": "stated",
+   "occurrenceId": "b9ac4a38-eff3-4eed-afb9-c38e5b2cb6e6",
+   "mentionId": "25de4895-283a-4946-a130-6bc79316908e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 23, 2023"
+   }
   },
   {
    "id": 5,
-   "date": "2024-05-19",
+   "date": "2023-06-23",
    "category": "other",
-   "title": "SecureWorks and Party meet",
-   "description": "The Company's representatives held an introductory meeting with representatives of Party A, a portfolio company of a financial sponsor.",
-   "disclosure": "On May 19, 2024, representatives of the Company had an introductory meeting with representatives of a portfolio company of a financial sponsor we refer to as “Party A.”"
+   "title": "Process paused",
+   "description": "The Board decided to suspend further exploration of a strategic transaction to focus on completing the Business Re-Solutioning Program.",
+   "disclosure": "The Board decided to suspend further exploration of a Strategic Transaction and focus on the completion of the Business Re-Solutioning Program.",
+   "dateKind": "contained",
+   "occurrenceId": "1309f033-5e5d-4cbc-8abf-72d51f05c86c",
+   "mentionId": "80f031d2-03b3-4719-9ef2-0729419a57f9",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (5) as dated mention"
+   }
   },
   {
    "id": 6,
-   "date": "2024-05-29",
+   "date": "2024-05-19",
    "category": "other",
-   "title": "Party contacts SecureWorks",
-   "description": "Party A expressed interest to the Company in pursuing a possible Strategic Transaction during a follow-up meeting.",
-   "disclosure": "On May 29, 2024, representatives of the Company had an additional meeting with representatives of Party A, who expressed their interest in the possibility of the parties entering into a Strategic Transaction."
+   "title": "SecureWorks and Party A meet",
+   "description": "The Company's representatives held an introductory meeting with representatives of Party A, a portfolio company of a financial sponsor.",
+   "disclosure": "On May 19, 2024, representatives of the Company had an introductory meeting with representatives of a portfolio company of a financial sponsor we refer to as “Party A.”",
+   "dateKind": "stated",
+   "occurrenceId": "47e870d6-f8e1-4e51-b300-f337ce68256a",
+   "mentionId": "5367b273-623a-4969-b3ac-85599b58b27d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 19, 2024"
+   }
   },
   {
    "id": 7,
-   "date": "2024-06-18",
+   "date": "2024-05-29",
    "category": "other",
-   "title": "SecureWorks and Party meet",
-   "description": "The Company and Party A met to discuss a possible Strategic Transaction and Party A's financing requirements.",
-   "disclosure": "On June 18, 2024, representatives of the Company met with representatives of Party A and discussed the possibility of the parties entering into a Strategic Transaction and Party A’s requirements and process for obtaining financing in support of a Strategic Transaction."
+   "title": "Party A contacts SecureWorks",
+   "description": "Party A expressed interest to the Company in pursuing a possible Strategic Transaction during a follow-up meeting.",
+   "disclosure": "On May 29, 2024, representatives of the Company had an additional meeting with representatives of Party A, who expressed their interest in the possibility of the parties entering into a Strategic Transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "a406bfde-2d08-4d97-856e-48b93108b95d",
+   "mentionId": "3e852d02-c707-4b78-8f90-9378d53fed9a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 29, 2024"
+   }
   },
   {
    "id": 8,
+   "date": "2024-06-18",
+   "category": "other",
+   "title": "SecureWorks and Party A meet",
+   "description": "The Company and Party A met to discuss a possible Strategic Transaction and Party A's financing requirements.",
+   "disclosure": "On June 18, 2024, representatives of the Company met with representatives of Party A and discussed the possibility of the parties entering into a Strategic Transaction and Party A’s requirements and process for obtaining financing in support of a Strategic Transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "f9fdbc96-5ecf-402d-bab2-079f5795f72e",
+   "mentionId": "ec756788-6ed0-4ee7-8449-1b45f010e205",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 18, 2024"
+   }
+  },
+  {
+   "id": 9,
    "date": "2024-06-21",
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The Board met with senior management, the Dell Board Observer and Piper Sandler to receive a cybersecurity market update and discuss potential strategic alternatives.",
-   "disclosure": "On June 21, 2024, the Board held a meeting, with certain members of the Company’s senior management team, the Dell Board Observer and Piper Sandler present. At the meeting, representatives of Piper Sandler provided the Board with a cybersecurity market update."
+   "disclosure": "On June 21, 2024, the Board held a meeting, with certain members of the Company’s senior management team, the Dell Board Observer and Piper Sandler present. At the meeting, representatives of Piper Sandler provided the Board with a cybersecurity market update.",
+   "dateKind": "stated",
+   "occurrenceId": "6d3c0282-da4b-4e72-8b2e-3b9931849996",
+   "mentionId": "0f10dece-fb7c-4280-a9a9-816b3b2e2e7b",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 21, 2024"
+   }
   },
   {
-   "id": 9,
+   "id": 10,
    "date": "2024-06-25",
    "category": "other",
    "title": "Morgan Stanley engaged as financial advisor",
    "description": "The Company engaged Morgan Stanley to provide financial advice regarding strategic and financial matters, including a periodic review of strategic alternatives.",
-   "disclosure": "Beginning on June 25, 2024, at the request of the Company, Morgan Stanley began providing financial advice to the Company regarding various strategic and financial matters, including the Company’s periodic review of its strategic alternatives to enhance stockholder value of the Company."
+   "disclosure": "Beginning on June 25, 2024, at the request of the Company, Morgan Stanley began providing financial advice to the Company regarding various strategic and financial matters, including the Company’s periodic review of its strategic alternatives to enhance stockholder value of the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "715c11a6-19ef-4799-9590-263e4ab04eb0",
+   "mentionId": "5972d228-9577-4d84-85ed-eec25dbf404f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 25, 2024"
+   }
   },
   {
-   "id": 10,
+   "id": 11,
    "date": "2024-07-10",
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The Board met with senior management, the Dell Board Observer, Morgan Stanley and Piper Sandler to discuss the Company's Projections and strategic alternatives.",
-   "disclosure": "On July 10, 2024, the Board held a meeting (the “July 10 Meeting”), with certain members of the Company’s senior management team, the Dell Board Observer and representatives of Morgan Stanley and Piper Sandler present."
+   "disclosure": "On July 10, 2024, the Board held a meeting (the “July 10 Meeting”), with certain members of the Company’s senior management team, the Dell Board Observer and representatives of Morgan Stanley and Piper Sandler present.",
+   "dateKind": "stated",
+   "occurrenceId": "2aeb746d-ee20-4186-822c-b2009f6381a5",
+   "mentionId": "6b84b971-6944-4f55-8c1a-062f2e05b6e9",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 10, 2024"
+   }
   },
   {
-   "id": 11,
+   "id": 12,
+   "date": "2024-07-10",
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "The Board reviewed and authorized use of the Company's management Projections for the strategic alternative process.",
+   "disclosure": "The Board then reviewed, had no comments to, and authorized for use the Projections in connection with the strategic alternative process and a Strategic Transaction.",
+   "dateKind": "interval",
+   "occurrenceId": "f96cf1c0-2e02-49c4-af5e-3896b8a7cc00",
+   "mentionId": "734875ce-5485-4f83-b82d-5e94918be858",
+   "dateStart": "2024-07-10",
+   "dateEnd": "2024-07-12",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 13,
    "date": "2024-07-12",
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The Board resumed its meeting in executive session and authorized Morgan Stanley and Piper Sandler to begin outreach to potential counterparties and to enter into confidentiality agreements.",
-   "disclosure": "On July 12, 2024, the Board resumed the July 10 Meeting in executive session. The Board continued discussing the Company’s Projections and strategic alternatives to the Company’s Projections, including the continued execution of the Company’s business plan as a stand-alone company and the possibility of a Strategic Transaction. Following discussion, the Board authorized Morgan Stanley and Piper Sandler to initiate conversations with potential counterparties in respect of a Strategic Transaction and authorized the Company to enter into confidentiality agreements with such third parties to facilitate these conversations."
+   "disclosure": "On July 12, 2024, the Board resumed the July 10 Meeting in executive session. The Board continued discussing the Company’s Projections and strategic alternatives to the Company’s Projections, including the continued execution of the Company’s business plan as a stand-alone company and the possibility of a Strategic Transaction. Following discussion, the Board authorized Morgan Stanley and Piper Sandler to initiate conversations with potential counterparties in respect of a Strategic Transaction and authorized the Company to enter into confidentiality agreements with such third parties to facilitate these conversations.",
+   "dateKind": "stated",
+   "occurrenceId": "4e791a60-0299-40c9-b904-3307b3d5c145",
+   "mentionId": "af98e264-3a7d-44b7-8784-14f995def7d2",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 12, 2024"
+   }
   },
   {
-   "id": 12,
+   "id": 14,
+   "date": "2024-07-12",
+   "category": "other",
+   "title": "SecureWorks contacts Thoma",
+   "description": "Morgan Stanley and Piper Sandler, on behalf of the Company, contacted 70 potential financial and strategic counterparties, including Thoma Bravo/Sophos and Parties A through D, regarding a Strategic Transaction.",
+   "disclosure": "Morgan Stanley and Piper Sandler contacted 70 potential financial and strategic counterparties for a Strategic Transaction, including (i) collectively, Thoma Bravo/Sophos, (ii) Party A, (iii) a financial sponsor we refer to as “Party B,” ​(iv) a financial sponsor that we refer to as “Party C” and (v) a portfolio company of a financial sponsor we refer to as “Party D.”",
+   "dateKind": "interval",
+   "occurrenceId": "1ae0e6b2-3d84-4e10-a4c8-a2749168aa58",
+   "mentionId": "fd10a785-2c2f-400f-9d09-5eeff0c2a2ca",
+   "dateStart": "2024-07-12",
+   "dateEnd": "2024-07-18",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   },
+   "retellings": [
+    {
+     "kind": "pluperfect_backstory",
+     "quote": "representatives of Morgan Stanley and Piper Sandler had requested Party D to resubmit a revised Initial Party D IOI reflecting an updated price and transaction structure that treats all of the Company’s stockholders equally",
+     "mentionId": "12553f75-f02f-4bf1-b038-fdd64df89893",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=12553f75-f02f-4bf1-b038-fdd64df89893#mk-12553f75-f02f-4bf1-b038-fdd64df89893"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "date": "2024-07-12",
+   "category": "other",
+   "title": "Paul, Weiss engaged as legal counsel",
+   "description": "Paul, Weiss assisted the Company as legal counsel in entering into confidentiality agreements with 33 potential counterparties.",
+   "disclosure": "Following such outreach, the Company, with assistance from representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), entered into customary confidentiality agreements with 33 potential counterparties.",
+   "dateKind": "interval",
+   "occurrenceId": "84275270-1f71-4a73-b476-7cb1c6b95a62",
+   "mentionId": "a40b32b2-b620-421a-9a31-e518d94e7d25",
+   "dateStart": "2024-07-12",
+   "dateEnd": "2024-07-18",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 16,
+   "date": "2024-07-12",
+   "category": "document",
+   "title": "Confidentiality agreement signed",
+   "description": "The confidentiality agreements entered into with potential counterparties did not include standstill provisions and did not prevent competing proposals.",
+   "disclosure": "None of these confidentiality agreements contained a standstill provision or, as of their execution or at this time, prevented the counterparties from making a competing proposal to the Board.",
+   "dateKind": "interval",
+   "occurrenceId": "00b49669-2eb5-484c-b360-8a05f7864b58",
+   "mentionId": "86d84ee3-3660-459a-9c72-7d68b20cc5a2",
+   "dateStart": "2024-07-12",
+   "dateEnd": "2024-07-18",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 17,
    "date": "2024-07-18",
    "category": "other",
    "title": "SecureWorks and Thoma meet",
    "description": "SecureWorks management held virtual presentations with representatives of 28 confidentiality-agreement-bound potential counterparties, including Thoma Bravo/Sophos and Parties A-D, over a several-week period.",
-   "disclosure": "Between July 18, 2024 and August 14, 2024, certain members of the Company’s senior management team held virtual management presentations with representatives of 28 potential counterparties that were subject to confidentiality agreements, including Thoma Bravo/Sophos, Party A, Party B, Party C and Party D."
+   "disclosure": "Between July 18, 2024 and August 14, 2024, certain members of the Company’s senior management team held virtual management presentations with representatives of 28 potential counterparties that were subject to confidentiality agreements, including Thoma Bravo/Sophos, Party A, Party B, Party C and Party D.",
+   "dateKind": "stated",
+   "occurrenceId": "1f204bf4-bb66-4d8a-a655-5662cf2f13e3",
+   "mentionId": "20409ecb-fb64-4a2e-ae3a-3777ab29c61e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: Between July 18, 2024 and August 14, 2024"
+   }
   },
   {
-   "id": 13,
+   "id": 18,
    "date": "2024-07-21",
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The SecureWorks Board met on July 21, 2024 and received a status update from CEO Wendy Thomas on the exploration of a Strategic Transaction.",
-   "disclosure": "On July 21, 2024, the Board held a meeting, with certain members of the Company’s senior management team and the Dell Board Observer present. At the meeting, the Company’s Chief Executive Officer, Ms. Wendy Thomas, provided a status update regarding the Company’s exploration of a Strategic Transaction and noted the steps taken by certain members of the Company’s senior management team."
+   "disclosure": "On July 21, 2024, the Board held a meeting, with certain members of the Company’s senior management team and the Dell Board Observer present. At the meeting, the Company’s Chief Executive Officer, Ms. Wendy Thomas, provided a status update regarding the Company’s exploration of a Strategic Transaction and noted the steps taken by certain members of the Company’s senior management team.",
+   "dateKind": "stated",
+   "occurrenceId": "12a24118-6e68-4877-a6f6-0c40e99e6c6f",
+   "mentionId": "13b76337-010a-45e2-a36e-f30b78f9a113",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 21, 2024"
+   }
   },
   {
-   "id": 14,
-   "date": "2024-07-21",
-   "category": "other",
-   "title": "Negotiation meeting",
-   "description": "Morgan Stanley and Piper Sandler reviewed the status of discussions with potential counterparties with the SecureWorks Board.",
-   "disclosure": "Representatives of Morgan Stanley and Piper Sandler then reviewed with the Board the discussions and interactions to date with each of the potential counterparties with whom the Company had engaged, and the Board discussed and considered such engagements."
-  },
-  {
-   "id": 15,
+   "id": 19,
    "date": "2024-07-26",
    "category": "document",
    "title": "Management projections delivered",
    "description": "Morgan Stanley and Piper Sandler delivered a portion of the Company's fiscal 2025-2027 projections to potential counterparties, including Thoma Bravo/Sophos and Parties A-D.",
-   "disclosure": "On July 26, 2024, at the direction of the Board, representatives of Morgan Stanley and Piper Sandler made available a portion of the Projections with respect to the fiscal years ending 2025, 2026 and 2027 to the potential counterparties that executed a confidentiality agreement in connection with their due diligence review of a Strategic Transaction, including Thoma Bravo/Sophos, Party A, Party B, Party C and Party D."
+   "disclosure": "On July 26, 2024, at the direction of the Board, representatives of Morgan Stanley and Piper Sandler made available a portion of the Projections with respect to the fiscal years ending 2025, 2026 and 2027 to the potential counterparties that executed a confidentiality agreement in connection with their due diligence review of a Strategic Transaction, including Thoma Bravo/Sophos, Party A, Party B, Party C and Party D.",
+   "dateKind": "stated",
+   "occurrenceId": "1d486bce-741c-423b-804d-5ee7aae2b3d7",
+   "mentionId": "184a520b-a577-47ad-9c86-c96eb0a7e506",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 26, 2024"
+   }
   },
   {
-   "id": 16,
+   "id": 20,
    "date": "2024-07-27",
    "category": "other",
    "title": "Morgan Stanley engaged as financial advisor",
    "description": "SecureWorks entered into indemnification letter agreements with Morgan Stanley and Piper Sandler formalizing their roles as the Company's financial advisors.",
-   "disclosure": "On July 27, 2024 and July 29, 2024, the Company entered into customary indemnification letter agreements with each of Morgan Stanley and Piper Sandler, respectively, in connection with Piper Sandler’s and Morgan Stanley’s respective roles as the Company’s financial advisor in connection with the Company’s process to explore a Strategic Transaction."
+   "disclosure": "On July 27, 2024 and July 29, 2024, the Company entered into customary indemnification letter agreements with each of Morgan Stanley and Piper Sandler, respectively, in connection with Piper Sandler’s and Morgan Stanley’s respective roles as the Company’s financial advisor in connection with the Company’s process to explore a Strategic Transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "9b372825-f67b-45d0-bb64-160198cd37d3",
+   "mentionId": "dd3abb93-c86c-4171-bad1-6e39a18533b9",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 27, 2024 and July 29, 2024"
+   }
   },
   {
-   "id": 17,
+   "id": 21,
    "date": "2024-08-02",
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The SecureWorks Board met on August 2, 2024 and received an update from Morgan Stanley and Piper Sandler on the status of the strategic alternative process and counterparty feedback.",
-   "disclosure": "On August 2, 2024, the Board held a meeting, with certain members of the Company’s senior management team, the Dell Board Observer and representatives of Morgan Stanley and Piper Sandler present. At the meeting, representatives of Morgan Stanley and Piper Sandler provided the Board with an update on the status of the strategic alternative process, including the status of contacted counterparties and feedback received from counterparties following the management presentations."
+   "disclosure": "On August 2, 2024, the Board held a meeting, with certain members of the Company’s senior management team, the Dell Board Observer and representatives of Morgan Stanley and Piper Sandler present. At the meeting, representatives of Morgan Stanley and Piper Sandler provided the Board with an update on the status of the strategic alternative process, including the status of contacted counterparties and feedback received from counterparties following the management presentations.",
+   "dateKind": "stated",
+   "occurrenceId": "ee1c4df9-d0e8-4ad6-8056-a62440117e09",
+   "mentionId": "83ba238a-6744-4075-a502-634b4a5ecc61",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 2, 2024"
+   }
   },
   {
-   "id": 18,
+   "id": 22,
    "date": "2024-08-02",
    "category": "other",
    "title": "SecureWorks and Thoma meet",
    "description": "SecureWorks representatives held virtual financial due diligence sessions with 12 potential counterparties, including Thoma Bravo/Sophos and Parties A-D.",
-   "disclosure": "Between August 2, 2024 and August 16, 2024, representatives of the Company held virtual financial due diligence sessions with representatives of 12 potential counterparties, including Thoma Bravo/Sophos, Party A, Party B, Party C and Party D."
+   "disclosure": "Between August 2, 2024 and August 16, 2024, representatives of the Company held virtual financial due diligence sessions with representatives of 12 potential counterparties, including Thoma Bravo/Sophos, Party A, Party B, Party C and Party D.",
+   "dateKind": "stated",
+   "occurrenceId": "bf3ad82c-8222-42a8-a5f1-1daa8443b183",
+   "mentionId": "fb848c0e-f69b-4b53-8397-b03ba7104de3",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: Between August 2, 2024 and August 16, 2024"
+   }
   },
   {
-   "id": 19,
+   "id": 23,
    "date": "2024-08-11",
    "category": "other",
    "title": "SecureWorks initiates outreach",
    "description": "At the Board's direction, Morgan Stanley and Piper Sandler sent a process letter to 21 potential counterparties inviting initial indications of interest by August 20, 2024.",
-   "disclosure": "On August 11, 2024, at the direction of the Board, Morgan Stanley and Piper Sandler distributed to 21 potential counterparties a process letter requesting each counterparty to provide an initial indication of interest (including views on valuation and expected financing arrangements) by August 20, 2024."
+   "disclosure": "On August 11, 2024, at the direction of the Board, Morgan Stanley and Piper Sandler distributed to 21 potential counterparties a process letter requesting each counterparty to provide an initial indication of interest (including views on valuation and expected financing arrangements) by August 20, 2024.",
+   "dateKind": "stated",
+   "occurrenceId": "932820fa-eb40-40fa-80a0-b5b7e18d12a6",
+   "mentionId": "3d1abbf1-4018-42bc-b7a7-746424a0a7c6",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 11, 2024"
+   }
   },
   {
-   "id": 20,
+   "id": 24,
    "date": "2024-08-14",
    "category": "document",
    "title": "Management projections delivered",
    "description": "Morgan Stanley and Piper Sandler provided additional detail on the Company's projections to counterparties that had signed confidentiality agreements.",
-   "disclosure": "On August 14, 2024, after consultation with representatives of the Company, representatives of Morgan Stanley and Piper Sandler provided to the potential counterparties that executed a confidentiality agreement additional detail with respect to a portion of the Projections for the fiscal years ending 2025, 2026 and 2027."
+   "disclosure": "On August 14, 2024, after consultation with representatives of the Company, representatives of Morgan Stanley and Piper Sandler provided to the potential counterparties that executed a confidentiality agreement additional detail with respect to a portion of the Projections for the fiscal years ending 2025, 2026 and 2027.",
+   "dateKind": "stated",
+   "occurrenceId": "20fa3c1b-4ffc-4314-b3a9-9f4f4dfe024c",
+   "mentionId": "b2f935f7-b910-464e-8236-535e740fe2c7",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 14, 2024"
+   }
   },
   {
-   "id": 21,
+   "id": 25,
+   "date": "2024-08-14",
+   "category": "bid",
+   "title": "Party B offer: terms indicated",
+   "description": "Party B submitted a non-binding indication of interest to acquire 100% of the Company for $8.90-$9.65 per share (implying $8.57-$9.29 per share on actual fully diluted shares).",
+   "disclosure": "Party B submitted an indication of interest to acquire 100% of the outstanding shares of the Company for a per share amount in the range of $8.90 to $9.65 per share, which assumed there are approximately 97,300,000 fully diluted shares of the Company outstanding, and which implied a range of $8.57 to $9.29 per share based on the Company’s fully diluted shares outstanding as of the end of the second quarter of the Company’s fiscal year 2025.",
+   "dateKind": "interval",
+   "occurrenceId": "f2c9e9b5-3b0b-4947-9646-24753179c77a",
+   "mentionId": "ab775b45-7479-4fca-9eef-edd95b878fe6",
+   "dateStart": "2024-08-14",
+   "dateEnd": "2024-08-22",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   },
+   "bidder": "Party B"
+  },
+  {
+   "id": 26,
+   "date": "2024-08-14",
+   "category": "bid",
+   "title": "Party A offer: terms indicated",
+   "description": "Party A's initial indication of interest required $100 million of additional committed equity financing, which Party A proposed be funded via equity rollover by Dell and Company management.",
+   "disclosure": "The Initial Party A IOI required Party A to obtain an additional $100 million of committed equity financing to support the proposed purchase price, which had not yet been obtained by Party A. In the Initial Party A IOI, Party A proposed that such equity financing be funded by $100 million of equity rollover by Dell and the Company’s management team.",
+   "dateKind": "interval",
+   "occurrenceId": "93363e1c-cb05-4fe7-a296-ee45bbfd87dc",
+   "mentionId": "4bebd32c-8ea0-46f0-9698-88003dcf24dd",
+   "dateStart": "2024-08-14",
+   "dateEnd": "2024-08-22",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   },
+   "bidder": "Party A"
+  },
+  {
+   "id": 27,
+   "date": "2024-08-14",
+   "category": "bid",
+   "title": "Party C offer: $8.75/share",
+   "description": "Party C submitted a non-binding indication of interest to acquire 100% of the Company for $8.75 per share, implying $8.42 per share based on actual fully diluted shares outstanding.",
+   "disclosure": "Party C submitted an indication of interest to acquire 100% of the outstanding shares of the Company for $8.75 per share, which assumed there are approximately 97,300,000 fully diluted shares of the Company outstanding and a cash balance of the Company of $47,000,000, which implied a purchase price of $8.42 per share based on the Company’s fully diluted shares outstanding as of the end of the second quarter of the Company’s fiscal year 2025.",
+   "dateKind": "interval",
+   "occurrenceId": "68397882-3e78-43cc-b329-4cb632fdb5fa",
+   "mentionId": "5939fc24-884c-4cf5-8881-889014d22581",
+   "dateStart": "2024-08-14",
+   "dateEnd": "2024-08-22",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   },
+   "bidder": "Party C",
+   "price": 8.75
+  },
+  {
+   "id": 28,
    "date": "2024-08-22",
    "category": "bid",
-   "title": "Party offer: $7.49/share",
+   "title": "Party D offer: $7.49/share",
    "description": "Party D submitted a non-binding indication of interest to acquire only the shares of the Company held by Dell for $7.49 per share, excluding non-Dell stockholders.",
    "disclosure": "On August 22, 2024, Party D submitted a non-binding indication of interest to acquire the outstanding shares of the Company held by Dell (but excluding those shares held by non-Dell stockholders) for $7.49 per share (the “Initial Party D IOI”).",
+   "dateKind": "stated",
+   "occurrenceId": "6c3cdbbf-d2c3-4621-b91e-4a53c44f7b0e",
+   "mentionId": "3ae57694-4b92-4a1d-9b92-8f753a97dd39",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 22, 2024"
+   },
    "bidder": "Party D",
    "price": 7.49
   },
   {
-   "id": 22,
+   "id": 29,
    "date": "2024-08-22",
    "category": "other",
-   "title": "SecureWorks and Party meet",
-   "description": "On August 22, 2024, Morgan Stanley and Piper Sandler, on behalf of the Company, connected Party A with additional financing sources to help it close its financing gap.",
-   "disclosure": "On August 22, 2024, in consultation with the Company, representatives of Morgan Stanley and Piper Sandler provided Party A with contact information for, and facilitated introductions and discussions with, equity financing sources, direct lenders and potential counterparties who had dropped out of the strategic alternative process (such equity financing sources, direct lenders and potential counterparties, the “Additional Financing Sources”) to provide Party A with possible alternative sources of financing"
+   "title": "SecureWorks and Party D meet",
+   "description": "Morgan Stanley told Party D, consistent with Board direction, that Dell would not pursue a transaction that treated stockholders unequally.",
+   "disclosure": "Consistent with the direction provided by the Board, representatives of Morgan Stanley subsequently noted to Party D that Dell was not willing to pursue a Strategic Transaction that would not treat all of the Company’s stockholders equally and provide all of the Company’s stockholders with the same consideration in exchange for their shares of the Company.",
+   "dateKind": "contained",
+   "occurrenceId": "985f15fb-fd7f-4900-b34e-4f3eaeef2719",
+   "mentionId": "1cdd1d01-61c9-4357-af3f-0d7dbe0b7a9e",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (38) as dated mention"
+   }
   },
   {
-   "id": 23,
+   "id": 30,
+   "date": "2024-08-22",
+   "category": "other",
+   "title": "SecureWorks and Party A meet",
+   "description": "On August 22, 2024, Morgan Stanley and Piper Sandler, on behalf of the Company, connected Party A with additional financing sources to help it close its financing gap.",
+   "disclosure": "On August 22, 2024, in consultation with the Company, representatives of Morgan Stanley and Piper Sandler provided Party A with contact information for, and facilitated introductions and discussions with, equity financing sources, direct lenders and potential counterparties who had dropped out of the strategic alternative process (such equity financing sources, direct lenders and potential counterparties, the “Additional Financing Sources”) to provide Party A with possible alternative sources of financing",
+   "dateKind": "stated",
+   "occurrenceId": "d4a56ded-245a-4663-8e3e-d8af8f1cc03b",
+   "mentionId": "d31fc2fb-2b98-4079-a322-39341921304a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 22, 2024"
+   }
+  },
+  {
+   "id": 31,
+   "date": "2024-08-22",
+   "category": "other",
+   "title": "SecureWorks and Party A meet",
+   "description": "Morgan Stanley repeatedly warned Party A that its indications of interest could be viewed as uncompetitive if it did not quickly close its financing gap.",
+   "disclosure": "In addition, in response to the Initial Party A IOI and on several occasions throughout the strategic alternative process, representatives of Morgan Stanley indicated to Party A that, if Party A did not quickly close its financing gap, the Company could view Party A’s indications of interest as uncompetitive or unactionable and decide to pursue other strategic options or alternatives.",
+   "dateKind": "contained",
+   "occurrenceId": "a15843f6-1266-42f3-a5cc-f6cd4c5d9565",
+   "mentionId": "a98a3434-ffd6-478a-9694-14ef0d41d839",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (40) as dated mention"
+   }
+  },
+  {
+   "id": 32,
    "date": "2024-08-23",
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The Board met on August 23, 2024 with management, the Dell Board Observer, and representatives of Morgan Stanley, Piper Sandler and Paul, Weiss to review the status of the strategic alternative process.",
-   "disclosure": "On August 23, 2024, the Board held a meeting, with certain members of the Company’s senior management team, the Dell Board Observer and representatives of Morgan Stanley, Piper Sandler and Paul, Weiss present."
+   "disclosure": "On August 23, 2024, the Board held a meeting, with certain members of the Company’s senior management team, the Dell Board Observer and representatives of Morgan Stanley, Piper Sandler and Paul, Weiss present.",
+   "dateKind": "stated",
+   "occurrenceId": "f85b227c-4f67-4927-acb1-d68875326dfc",
+   "mentionId": "c188027f-afa7-4cbc-b030-09c89b8350b8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 23, 2024"
+   }
   },
   {
-   "id": 24,
+   "id": 33,
    "date": "2024-08-26",
    "category": "other",
    "title": "SecureWorks and Thoma meet",
    "description": "Starting August 26, 2024, Company representatives held in-person meetings and further due diligence sessions with Thoma Bravo/Sophos, Party A, Party B and Party C.",
-   "disclosure": "Beginning on August 26, 2024, at the direction of the Board, representatives of the Company participated in in-person meetings and further virtual due diligence sessions with Thoma Bravo/Sophos, Party A, Party B and Party C."
+   "disclosure": "Beginning on August 26, 2024, at the direction of the Board, representatives of the Company participated in in-person meetings and further virtual due diligence sessions with Thoma Bravo/Sophos, Party A, Party B and Party C.",
+   "dateKind": "stated",
+   "occurrenceId": "f11360c1-141a-4e82-945a-3cc8d8ff6529",
+   "mentionId": "7e54b677-5ff8-47b0-bb72-06efb9bea365",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 26, 2024"
+   }
   },
   {
-   "id": 25,
+   "id": 34,
    "date": "2024-08-28",
    "category": "other",
-   "title": "SecureWorks and Party meet",
+   "title": "SecureWorks and Party D meet",
    "description": "On August 28, 2024, Company representatives met with Party D to discuss revising its indication of interest to treat all stockholders equally and to address closing certainty.",
-   "disclosure": "On August 28, 2024, representatives of the Company met with representatives of Party D to discuss revisions to the Initial Party D IOI in order to treat all of the Company’s stockholders equally and the importance to the Company of closing certainty."
+   "disclosure": "On August 28, 2024, representatives of the Company met with representatives of Party D to discuss revisions to the Initial Party D IOI in order to treat all of the Company’s stockholders equally and the importance to the Company of closing certainty.",
+   "dateKind": "stated",
+   "occurrenceId": "bf5838b6-3e4f-4aa2-b8bd-496e606a7607",
+   "mentionId": "f1e4abb0-9380-4bd4-aa43-9bf9df69370a",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 28, 2024"
+   }
   },
   {
-   "id": 26,
+   "id": 35,
    "date": "2024-08-30",
    "category": "bid",
-   "title": "Party offer: $9/share",
+   "title": "Party D offer: $9/share",
    "description": "On August 30, 2024, Party D submitted a revised non-binding indication of interest offering $9.00 per share to purchase Dell's shares and $9.00 per share via tender offer for remaining stockholders.",
    "disclosure": "On August 30, 2024, Party D submitted a non-binding indication of interest to purchase all of the outstanding shares held by Dell for $9.00 per share and separately to provide an offer to acquire the remaining outstanding shares of the Company, by way of a tender offer, for the same price per share of $9.00 (the “Revised Party D IOI”).",
+   "dateKind": "stated",
+   "occurrenceId": "b78d7822-9878-4e6f-8117-0f489c866f16",
+   "mentionId": "6463a585-5e58-45bf-86ac-bb3da23db474",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: August 30, 2024"
+   },
    "bidder": "Party D",
    "price": 9
   },
   {
-   "id": 27,
-   "date": "2024-09-02",
+   "id": 36,
+   "date": "2024-08-30",
    "category": "other",
-   "title": "SecureWorks and Party meet",
-   "description": "Morgan Stanley, on behalf of the Company, told Party D that its revised indication of interest treated stockholders unequally and pushed for changes.",
-   "disclosure": "On September 2, 2024, representatives of Morgan Stanley noted to representatives of Party D that the transaction structure proposed in the Revised Party D IOI did not treat all of the Company’s stockholders equally because, if a stockholder of the Company failed to make an election to tender his or her shares in the tender offer, such stockholder would be forced to receive stock in the combined company following the Strategic Transaction."
+   "title": "SecureWorks and Party D meet",
+   "description": "Party D told Morgan Stanley it wanted to keep the Company publicly listed in order to use it as a vehicle to take Party D public.",
+   "disclosure": "Following its submission of the Revised Party D IOI, representatives of Party D indicated to representatives of Morgan Stanley that Party D sought to retain the Company’s publicly listed status in the Strategic Transaction in order to use the Company as a vehicle to bring Party D public in connection with the Strategic Transaction.",
+   "dateKind": "contained",
+   "occurrenceId": "da97f03c-f72a-4be8-9d5c-e5acc9b85b46",
+   "mentionId": "ac30416a-bb42-4b2d-af0d-5cea3c61501c",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (47) as dated mention"
+   }
   },
   {
-   "id": 28,
+   "id": 37,
+   "date": "2024-09-02",
+   "category": "other",
+   "title": "SecureWorks and Party D meet",
+   "description": "Morgan Stanley, on behalf of the Company, told Party D that its revised indication of interest treated stockholders unequally and pushed for changes.",
+   "disclosure": "On September 2, 2024, representatives of Morgan Stanley noted to representatives of Party D that the transaction structure proposed in the Revised Party D IOI did not treat all of the Company’s stockholders equally because, if a stockholder of the Company failed to make an election to tender his or her shares in the tender offer, such stockholder would be forced to receive stock in the combined company following the Strategic Transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "0aeebe56-2d4b-44fe-8b3d-8462345748fc",
+   "mentionId": "a3258a4d-ac29-4aab-b611-b26872991c5d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 2, 2024"
+   }
+  },
+  {
+   "id": 38,
+   "date": "2024-09-02",
+   "category": "other",
+   "title": "SecureWorks and Party D meet",
+   "description": "Morgan Stanley asked Party D to revise its indication of interest to treat all stockholders equally.",
+   "disclosure": "After consulting with representatives of the Company, representatives of Morgan Stanley asked Party D to revise the Revised Party D IOI such that it treats all of the Company’s stockholders equally and provides all of the Company’s stockholders with the same opportunity to receive cash in exchange for their shares of the Company.",
+   "dateKind": "contained",
+   "occurrenceId": "d87118e5-8571-4dd9-910d-124ac7d3b1a7",
+   "mentionId": "7ee15499-1628-4c2d-b3d7-754fd4dd4c37",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (48) as dated mention"
+   }
+  },
+  {
+   "id": 39,
    "date": "2024-09-05",
    "category": "other",
    "title": "Paul, Weiss engaged as legal counsel",
    "description": "Paul, Weiss prepared and uploaded a draft merger agreement for the Company contemplating a two-step tender offer, including shares held by Dell, to the data room.",
-   "disclosure": "On September 5, 2024, a draft merger agreement prepared by representatives of Paul, Weiss was uploaded to a virtual data room (the “Data Room”). Among other terms, the draft merger agreement contemplated a two-step tender offer structure where the counterparty would launch a tender offer to acquire shares of the Company, including the shares held by Dell, followed by a back-end merger, without a stockholder vote, to acquire any remaining outstanding shares of the Company."
+   "disclosure": "On September 5, 2024, a draft merger agreement prepared by representatives of Paul, Weiss was uploaded to a virtual data room (the “Data Room”). Among other terms, the draft merger agreement contemplated a two-step tender offer structure where the counterparty would launch a tender offer to acquire shares of the Company, including the shares held by Dell, followed by a back-end merger, without a stockholder vote, to acquire any remaining outstanding shares of the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "2aa9efbf-9f25-4c3a-8629-cf7b3da7cb21",
+   "mentionId": "4454abec-68f4-4ec4-8b2e-c7003677ea07",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 5, 2024"
+   }
   },
   {
-   "id": 29,
+   "id": 40,
    "date": "2024-09-10",
    "category": "other",
    "title": "SecureWorks and Thoma meet",
    "description": "On September 10, 2024, the Company granted representatives of Thoma Bravo/Sophos, Party A, Party B and Party C and their counsel/advisors access (paragraph text is cut off).",
-   "disclosure": "On September 10, 2024, representatives of the Company granted representatives of each of Thoma Bravo/​Sophos, Party A, Party B and Party C and their respective counsel, advisors and representatives (including,"
+   "disclosure": "On September 10, 2024, representatives of the Company granted representatives of each of Thoma Bravo/​Sophos, Party A, Party B and Party C and their respective counsel, advisors and representatives (including,",
+   "dateKind": "stated",
+   "occurrenceId": "2276ce38-893f-4787-b940-85729eca69d2",
+   "mentionId": "d5200233-1db9-46c9-88ab-59eaffcccd85",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 10, 2024"
+   }
   },
   {
-   "id": 30,
+   "id": 41,
    "date": "2024-09-10",
    "category": "document",
    "title": "Merger agreement mark-up exchanged",
    "description": "The Board directed Morgan Stanley and Piper Sandler to send a second-round process letter to the four remaining bidders requesting updated indications of interest and a markup of the merger agreement.",
-   "disclosure": "On September 10 and 11, 2024, at the direction of the Board, representatives of Morgan Stanley and Piper Sandler distributed a second-round process letter to Thoma Bravo/Sophos, Party A, Party B and Party C, which requested updated indications of interest by September 25, 2024 and a markup of the draft merger agreement that such counterparties would be prepared to execute."
+   "disclosure": "On September 10 and 11, 2024, at the direction of the Board, representatives of Morgan Stanley and Piper Sandler distributed a second-round process letter to Thoma Bravo/Sophos, Party A, Party B and Party C, which requested updated indications of interest by September 25, 2024 and a markup of the draft merger agreement that such counterparties would be prepared to execute.",
+   "dateKind": "stated",
+   "occurrenceId": "f45e58a8-4cb4-4ad8-bc75-ca8646b1d9b8",
+   "mentionId": "219b9f25-4729-4aee-b165-fbb7d569df11",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 10 and 11, 2024"
+   }
   },
   {
-   "id": 31,
+   "id": 42,
    "date": "2024-09-10",
    "category": "other",
    "title": "SecureWorks and Thoma meet",
    "description": "The Company provided all five remaining counterparties access to confidential information and management for due diligence ahead of the September 25 deadline.",
-   "disclosure": "Between September 10, 2024 and September 25, 2024, representatives of the Company provided Thoma Bravo/Sophos, Party A, Party B, Party C and Party D access to confidential information about the Company, including additional access to the Company’s management team from time to time, in order to allow the counterparties to conduct customary due diligence in advance of the process letter deadline on September 25, 2024."
+   "disclosure": "Between September 10, 2024 and September 25, 2024, representatives of the Company provided Thoma Bravo/Sophos, Party A, Party B, Party C and Party D access to confidential information about the Company, including additional access to the Company’s management team from time to time, in order to allow the counterparties to conduct customary due diligence in advance of the process letter deadline on September 25, 2024.",
+   "dateKind": "stated",
+   "occurrenceId": "13ca2673-dabf-4b42-bc04-180a989e2d90",
+   "mentionId": "a863ada8-557c-4c34-90e1-ff96a9317c44",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: Between September 10, 2024 and September 25, 2024"
+   }
   },
   {
-   "id": 32,
+   "id": 43,
    "date": "2024-09-12",
    "category": "bid",
-   "title": "Party offer: $9/share",
+   "title": "Party D offer: $9/share",
    "description": "Party D submitted a further revised indication of interest offering $9.00 per share in cash for stockholders electing cash or not making a valid election, in a one-step merger with a stock retention election.",
    "disclosure": "On September 12, 2024, Party D submitted a further revised indication of interest to purchase all of the outstanding shares of the Company in a one-step merger structure in which the Company’s stockholders can elect to retain their shares of the Company in the merger and the Company’s stockholders who elect to receive cash consideration (or who do not make a valid election to retain their shares of the Company) will receive $9.00 per share in the merger (the “Second Revised Party D IOI”).",
+   "dateKind": "stated",
+   "occurrenceId": "f0eeab9c-c6bd-4167-89cf-fc6f1a38ba96",
+   "mentionId": "25a55669-3ff1-475a-99db-a4b359bfdcb6",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 12, 2024"
+   },
    "bidder": "Party D",
    "price": 9
   },
   {
-   "id": 33,
+   "id": 44,
+   "date": "2024-09-12",
+   "category": "document",
+   "title": "Merger agreement draft exchanged",
+   "description": "Because the revised proposal treated stockholders equally, Party D was granted access to the data room and draft merger agreement.",
+   "disclosure": "Because the Second Revised Party D IOI treated all of the Company’s stockholders equally and provided all of the Company’s stockholders with an option to elect to receive the same consideration in exchange for their shares of the Company, Party D was provided access to the Data Room, including the draft merger agreement.",
+   "dateKind": "contained",
+   "occurrenceId": "11a56c7a-a9f2-4dec-a555-df570a0216ad",
+   "mentionId": "65447445-6471-44b8-86b1-c2d9b1f27def",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (55) as dated mention"
+   }
+  },
+  {
+   "id": 45,
    "date": "2024-09-17",
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The Board met with senior management and the Dell Board Observer to receive a status update on the strategic alternative process and second-round counterparties.",
-   "disclosure": "On September 17, 2024, the Board held a meeting, with certain members of the Company’s senior management team and the Dell Board Observer present."
+   "disclosure": "On September 17, 2024, the Board held a meeting, with certain members of the Company’s senior management team and the Dell Board Observer present.",
+   "dateKind": "stated",
+   "occurrenceId": "56099f19-f686-46ec-910b-2d82bb0ed5be",
+   "mentionId": "6d379cf1-fd26-4b85-9079-5eb2d120d846",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 17, 2024"
+   }
   },
   {
-   "id": 34,
+   "id": 46,
    "date": "2024-09-19",
    "category": "document",
    "title": "Confidentiality agreement signed with Thoma",
    "description": "Dell entered into joinder agreements to the Company's confidentiality agreements with Thoma Bravo/Sophos, Party B, and Party C.",
-   "disclosure": "Between September 19, 2024 and September 20, 2024, Dell entered into customary joinder agreements to the Company’s confidentiality agreements with each of Thoma Bravo/Sophos, Party B and Party C."
+   "disclosure": "Between September 19, 2024 and September 20, 2024, Dell entered into customary joinder agreements to the Company’s confidentiality agreements with each of Thoma Bravo/Sophos, Party B and Party C.",
+   "dateKind": "stated",
+   "occurrenceId": "7e98036d-178d-4c98-a5dd-f82afc872337",
+   "mentionId": "aefd1a72-c9a4-4f95-8fb2-aa7c26465aaf",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: Between September 19, 2024 and September 20, 2024"
+   }
   },
   {
-   "id": 35,
+   "id": 47,
    "date": "2024-09-19",
    "category": "conflict",
    "title": "Related-party agreement disclosed",
    "description": "Dell uploaded a presentation to the Data Room describing existing intercompany relationships with the Company and proposed transitional services arrangements at fees mirroring pre-transaction arrangements.",
-   "disclosure": "On September 19, 2024, Dell uploaded to the Data Room a presentation outlining the existing intercompany relationships between the Company and Dell. The presentation also indicated certain transitional arrangements that, if requested by the counterparty, Dell was willing to enter into in order to facilitate a Strategic Transaction and the disentanglement of the Company from Dell following the closing, with the services thereunder provided by Dell for fees equal to fees existing between Dell and the Company under similar arrangements prior to the consummation of a Strategic Transaction."
+   "disclosure": "On September 19, 2024, Dell uploaded to the Data Room a presentation outlining the existing intercompany relationships between the Company and Dell. The presentation also indicated certain transitional arrangements that, if requested by the counterparty, Dell was willing to enter into in order to facilitate a Strategic Transaction and the disentanglement of the Company from Dell following the closing, with the services thereunder provided by Dell for fees equal to fees existing between Dell and the Company under similar arrangements prior to the consummation of a Strategic Transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "79f83d01-d71e-48a3-a9c8-e1a3e1417085",
+   "mentionId": "413b73bc-2759-4ef9-81da-ac58665b8f26",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 19, 2024"
+   }
   },
   {
-   "id": 36,
+   "id": 48,
    "date": "2024-09-25",
    "category": "bid",
-   "title": "Party offer: terms indicated",
+   "title": "Party B offer: terms indicated",
    "description": "Party B, Party C, and Party D each informed Morgan Stanley and Piper Sandler that they were no longer interested in pursuing a transaction after further diligence.",
    "disclosure": "On September 25, 2024, the date on which updated indications of interests were requested pursuant to the second round process letter, each of Party B, Party C and Party D indicated to representatives of Morgan Stanley and Piper Sandler that, after further diligence and consideration, it was no longer interested in pursuing a Strategic Transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "5c5a9a36-3ecb-4988-95a6-4413052c0bc5",
+   "mentionId": "d643a006-eac2-4795-b7c3-1f1ffa25c7b8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 25, 2024"
+   },
    "bidder": "Party B"
   },
   {
-   "id": 37,
+   "id": 49,
    "date": "2024-09-25",
    "category": "bid",
    "title": "Thoma offer: $7.50/share",
    "description": "Thoma Bravo/Sophos submitted a revised indication of interest to acquire all outstanding shares of the Company for $7.50 per share, along with a markup of the draft merger agreement.",
    "disclosure": "On September 25, 2024, Thoma Bravo/Sophos submitted a revised indication of interest to acquire 100% of the outstanding shares of the Company for $7.50 per share (the “TB/S Updated IOI”), which included a markup to the draft merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "1486949d-4257-4a8e-817f-a6329a1d9345",
+   "mentionId": "413df9a0-1740-4ada-a119-74262a9bd532",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 25, 2024"
+   },
    "bidder": "Thoma Bravo/Sophos",
    "price": 7.5
   },
   {
-   "id": 38,
+   "id": 50,
    "date": "2024-09-27",
    "category": "bid",
-   "title": "Party offer: $9/share",
+   "title": "Party A offer: $9/share",
    "description": "Party A submitted a revised indication of interest to acquire all outstanding shares of the Company for $9.00 per share.",
    "disclosure": "On September 27, 2024, Party A submitted a revised indication of interest to acquire 100% of the outstanding shares of the Company for $9.00 per share (the “Party A Updated IOI”), which included Party",
+   "dateKind": "stated",
+   "occurrenceId": "a32cb168-01fc-4584-8935-827cb24c8e8f",
+   "mentionId": "c9253295-f604-435b-b156-f215c6e85248",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 27, 2024"
+   },
    "bidder": "Party A",
    "price": 9
   },
   {
-   "id": 39,
+   "id": 51,
+   "date": "2024-09-27",
+   "category": "bid",
+   "title": "Party A offer: terms indicated",
+   "description": "Party A submitted an updated markup of the merger agreement and a debt commitment letter revealing a $150 million financing gap.",
+   "disclosure": "A’s markup to the draft merger agreement and a debt commitment letter (the “Party A Debt Commitment Letter”). The Party A Updated IOI and the Party A Debt Commitment Letter indicated that Party A continued to have a significant financing gap, which was now calculated to be approximately $150 million",
+   "dateKind": "interval",
+   "occurrenceId": "5c6f0edd-e731-439c-9dd0-74266861a574",
+   "mentionId": "f3faded1-9d64-4d70-9a52-9d6eaaa03f5d",
+   "dateStart": "2024-09-27",
+   "dateEnd": "2024-09-30",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   },
+   "bidder": "Party A"
+  },
+  {
+   "id": 52,
    "date": "2024-09-30",
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The Board met with management and its advisors to review the status of the strategic process and the updated indications of interest from Thoma Bravo/Sophos and Party A.",
-   "disclosure": "On September 30, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Morgan Stanley, Piper Sandler and Paul, Weiss present. At the meeting, Morgan Stanley and Piper Sandler updated the Board on the status of the strategic alternative process and provided an overview of the material terms, including the purchase price and financing terms, and of the updated indications of interest from Thoma Bravo/Sophos and Party A."
+   "disclosure": "On September 30, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Morgan Stanley, Piper Sandler and Paul, Weiss present. At the meeting, Morgan Stanley and Piper Sandler updated the Board on the status of the strategic alternative process and provided an overview of the material terms, including the purchase price and financing terms, and of the updated indications of interest from Thoma Bravo/Sophos and Party A.",
+   "dateKind": "stated",
+   "occurrenceId": "e8748262-a407-48fa-99b9-b6dd09631f67",
+   "mentionId": "b6c2e9f9-1547-4c16-bb12-005ad3b00905",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 30, 2024"
+   }
   },
   {
-   "id": 40,
+   "id": 53,
    "date": "2024-10-01",
    "category": "other",
-   "title": "SecureWorks contacts Party",
+   "title": "SecureWorks contacts Party A",
    "description": "At the Board's direction, the Company provided Party A with a preliminary preferred equity term sheet designed to give all stockholders equal participation opportunity.",
-   "disclosure": "On October 1, 2024, at the direction of the Board, representatives of the Company provided Party A with a preliminary term sheet for a potential preferred equity instrument to support a Strategic Transaction that would provide all stockholders of the Company with the same opportunity to participate equally in such preferred equity financing."
+   "disclosure": "On October 1, 2024, at the direction of the Board, representatives of the Company provided Party A with a preliminary term sheet for a potential preferred equity instrument to support a Strategic Transaction that would provide all stockholders of the Company with the same opportunity to participate equally in such preferred equity financing.",
+   "dateKind": "stated",
+   "occurrenceId": "31ffd6f3-2f77-4b2d-800a-83a71f693831",
+   "mentionId": "24310331-5dec-4623-b4ee-11bec3665487",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 1, 2024"
+   }
   },
   {
-   "id": 41,
+   "id": 54,
    "date": "2024-10-04",
    "category": "other",
-   "title": "SecureWorks and Party meet",
+   "title": "SecureWorks and Party A meet",
    "description": "Company representatives met with Party A's financial advisor on three occasions to discuss the structuring of Party A's potential financing.",
-   "disclosure": "representatives of the Company meeting with Party A’s financial advisor on October 1, October 4, 2024 and October 9, 2024 in respect of such potential financing"
+   "disclosure": "representatives of the Company meeting with Party A’s financial advisor on October 1, October 4, 2024 and October 9, 2024 in respect of such potential financing",
+   "dateKind": "stated",
+   "occurrenceId": "b32e14d9-ada5-4720-a835-b8a503db4d4e",
+   "mentionId": "4223e339-e463-4d18-801a-6d22c8e94c70",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 1, October 4, 2024 and October 9, 2024"
+   }
   },
   {
-   "id": 42,
+   "id": 55,
    "date": "2024-10-08",
    "category": "bid",
-   "title": "Party offer: terms indicated",
+   "title": "Party A offer: terms indicated",
    "description": "Party A delivered a revised term sheet proposing a preferred equity financing from Dell to support the transaction.",
    "disclosure": "On October 8, 2024, Party A provided the Company with a revised term sheet contemplating a preferred equity financing provided by Dell to support a Strategic Transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "96ac90f4-cdab-4787-bcde-abff0d97c202",
+   "mentionId": "82d7c39f-75cc-46c8-9cf8-f0ba606f519f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 8, 2024"
+   },
    "bidder": "Party A"
   },
   {
-   "id": 43,
-   "date": "2024-10-09",
+   "id": 56,
+   "date": "2024-10-08",
    "category": "other",
-   "title": "SecureWorks and Party meet",
-   "description": "Paul, Weiss discussed SEC filing requirements, timeline and tax issues with Party A's outside counsel regarding Party A's proposed preferred equity financing.",
-   "disclosure": "On October 9, 2024, representatives of Paul, Weiss discussed with representatives of Party A’s outside legal counsel the required SEC filings, timeline and certain tax issues in connection with Party A’s proposed preferred equity financing structure."
+   "title": "SecureWorks and Party A meet",
+   "description": "Morgan Stanley told Party A that Dell would not support a transaction structure that failed to give all stockholders equal participation.",
+   "disclosure": "In consultation with the Company, representatives of Morgan Stanley reiterated to Party A that Dell was unwilling to pursue a Strategic Transaction that would not provide all of the Company’s stockholders with the same opportunity to participate.",
+   "dateKind": "contained",
+   "occurrenceId": "fa3aee11-808d-482d-8935-36cb5c9d49c8",
+   "mentionId": "8005ba9d-a853-4605-bed1-229c003a0af5",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (70) as dated mention"
+   }
   },
   {
-   "id": 44,
+   "id": 57,
+   "date": "2024-10-09",
+   "category": "other",
+   "title": "SecureWorks and Party A meet",
+   "description": "Paul, Weiss discussed SEC filing requirements, timeline and tax issues with Party A's outside counsel regarding Party A's proposed preferred equity financing.",
+   "disclosure": "On October 9, 2024, representatives of Paul, Weiss discussed with representatives of Party A’s outside legal counsel the required SEC filings, timeline and certain tax issues in connection with Party A’s proposed preferred equity financing structure.",
+   "dateKind": "stated",
+   "occurrenceId": "5f16a4f6-c191-4a89-b7a8-9239de3338b6",
+   "mentionId": "9d3921b3-6741-4cf3-9ecf-17ad5f924b08",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 9, 2024"
+   }
+  },
+  {
+   "id": 58,
    "date": "2024-10-10",
    "category": "document",
    "title": "Merger agreement draft exchanged",
    "description": "Dell's counsel Skadden circulated initial drafts of the transitional services and related agreements to Thoma Bravo/Sophos and Party A at their request.",
-   "disclosure": "On October 10, 2024, at the request of each of Thoma Bravo/Sophos and Party A, Dell’s counsel, Skadden, Arps, Slate, Meagher & Flom LLP (“Skadden”), circulated to Thoma Bravo/Sophos and Party A initial drafts of the TSA, the GESA, the Subcontractor Agreement, the IP Matters Agreement, and the Assignment and Assumption Agreement, pursuant to which, together with the Support Agreement, Dell would provide certain customary transitional arrangements to the Company and the counterparty following the closing of a Strategic Transaction in order to facilitate the disentanglement of the Company from Dell."
+   "disclosure": "On October 10, 2024, at the request of each of Thoma Bravo/Sophos and Party A, Dell’s counsel, Skadden, Arps, Slate, Meagher & Flom LLP (“Skadden”), circulated to Thoma Bravo/Sophos and Party A initial drafts of the TSA, the GESA, the Subcontractor Agreement, the IP Matters Agreement, and the Assignment and Assumption Agreement, pursuant to which, together with the Support Agreement, Dell would provide certain customary transitional arrangements to the Company and the counterparty following the closing of a Strategic Transaction in order to facilitate the disentanglement of the Company from Dell.",
+   "dateKind": "stated",
+   "occurrenceId": "61bf0f12-d724-4ece-be99-96c11e57190e",
+   "mentionId": "7f919308-1835-4913-8629-039f64eaeaeb",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 10, 2024"
+   }
   },
   {
-   "id": 45,
+   "id": 59,
    "date": "2024-10-11",
    "category": "bid",
    "title": "Thoma offer: terms indicated",
    "description": "Thoma Bravo/Sophos verbally revised its offer to $7.50 per share for Dell-owned shares and $9.00 per share for all other shares.",
    "disclosure": "On October 11, 2024, Thoma Bravo/Sophos revised its purchase price, through a verbal offer communicated by Thoma Bravo/Sophos to a representative of Piper Sandler, to $7.50 per share for all shares of the Company owned by Dell and $9.00 per share for all other shares of the Company.",
+   "dateKind": "stated",
+   "occurrenceId": "49859e35-8112-453f-be51-8f44228fa227",
+   "mentionId": "24c0b52e-a133-4592-98d9-23814cd21be8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 11, 2024"
+   },
    "bidder": "Thoma Bravo/Sophos"
   },
   {
-   "id": 46,
+   "id": 60,
    "date": "2024-10-11",
    "category": "other",
    "title": "SecureWorks and Thoma meet",
    "description": "Piper Sandler, on the Board's direction, told Thoma Bravo/Sophos that Dell would not accept a transaction treating stockholders unequally.",
-   "disclosure": "Consistent with the Board’s direction, representatives of Piper Sandler communicated to Thoma Bravo/Sophos that Dell was not willing to pursue a Strategic Transaction that did not treat all of the Company’s stockholders equally."
+   "disclosure": "Consistent with the Board’s direction, representatives of Piper Sandler communicated to Thoma Bravo/Sophos that Dell was not willing to pursue a Strategic Transaction that did not treat all of the Company’s stockholders equally.",
+   "dateKind": "contained",
+   "occurrenceId": "8f23be79-5646-4043-9997-261be91da774",
+   "mentionId": "12038711-4250-45f8-93ed-7873a2a53454",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (74) as dated mention"
+   }
   },
   {
-   "id": 47,
+   "id": 61,
    "date": "2024-10-14",
    "category": "document",
    "title": "Merger agreement draft exchanged",
    "description": "An initial draft of the Support Agreement was shared with both Thoma Bravo/Sophos and Party A at their request.",
-   "disclosure": "On October 14, 2024, as requested by each of Thoma Bravo/Sophos and Party A, an initial draft of the Support Agreement was shared with Thoma Bravo/Sophos and Party A."
+   "disclosure": "On October 14, 2024, as requested by each of Thoma Bravo/Sophos and Party A, an initial draft of the Support Agreement was shared with Thoma Bravo/Sophos and Party A.",
+   "dateKind": "stated",
+   "occurrenceId": "f11363cb-4a71-4449-8c1b-70ae77e47be4",
+   "mentionId": "35ab27c3-1ca5-4205-93d9-69f4bbfa92fa",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 14, 2024"
+   }
   },
   {
-   "id": 48,
+   "id": 62,
    "date": "2024-10-14",
    "category": "bid",
    "title": "Thoma offer: $8.25/share",
    "description": "Thoma Bravo/Sophos verbally revised its offer to $8.25 per share for all shares of the Company.",
    "disclosure": "On October 14, 2024, Thoma Bravo/Sophos submitted a further revised verbal offer price of $8.25 per share for all of the Company’s shares.",
+   "dateKind": "stated",
+   "occurrenceId": "eff40f00-cae9-421c-bb67-cbba7fbad2da",
+   "mentionId": "f437a694-ac81-4f13-8b91-13c8d8bd0cc4",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 14, 2024"
+   },
    "bidder": "Thoma Bravo/Sophos",
    "price": 8.25
   },
   {
-   "id": 49,
+   "id": 63,
+   "date": "2024-10-14",
+   "category": "other",
+   "title": "SecureWorks and Thoma meet",
+   "description": "Piper Sandler continued urging Thoma Bravo/Sophos to raise its offer price, per the Board's direction.",
+   "disclosure": "Consistent with the Board’s direction, representatives of Piper Sandler continued to encourage Thoma Bravo/Sophos to increase its offer price.",
+   "dateKind": "contained",
+   "occurrenceId": "30afe289-18a4-4f3c-a991-4f3cdc8397ce",
+   "mentionId": "dd8be1b9-1160-45c5-9cc8-1a2757bc1f59",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (76) as dated mention"
+   }
+  },
+  {
+   "id": 64,
    "date": "2024-10-14",
    "category": "document",
    "title": "Merger agreement draft exchanged",
    "description": "Paul, Weiss circulated revised merger agreement drafts to Party A's outside legal counsel and to K&E, counsel for Thoma Bravo/Sophos.",
-   "disclosure": "Also on October 14, 2024, representatives of Paul, Weiss sent revised drafts of the merger agreements to representatives of Party A’s outside legal counsel and representatives of outside legal counsel for Thoma Bravo/Sophos, Kirkland & Ellis LLP (“K&E”)."
+   "disclosure": "Also on October 14, 2024, representatives of Paul, Weiss sent revised drafts of the merger agreements to representatives of Party A’s outside legal counsel and representatives of outside legal counsel for Thoma Bravo/Sophos, Kirkland & Ellis LLP (“K&E”).",
+   "dateKind": "stated",
+   "occurrenceId": "8b8861b7-022c-4826-91e2-455795170cd5",
+   "mentionId": "21522d7e-229c-46f1-8cad-bf7e8f24b3b6",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 14, 2024"
+   }
   },
   {
-   "id": 50,
+   "id": 65,
    "date": "2024-10-15",
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The SecureWorks Board met with management, Morgan Stanley, Piper Sandler and Paul, Weiss present to discuss the Strategic Transaction options.",
-   "disclosure": "On October 15, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Morgan Stanley, Piper Sandler and Paul, Weiss present."
+   "disclosure": "On October 15, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Morgan Stanley, Piper Sandler and Paul, Weiss present.",
+   "dateKind": "stated",
+   "occurrenceId": "9adfaaae-bb86-40dc-8c6a-c0424c869732",
+   "mentionId": "0505e0a1-843c-4bec-af87-16c686cb273c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 15, 2024"
+   }
   },
   {
-   "id": 51,
+   "id": 66,
    "date": "2024-10-16",
    "category": "bid",
    "title": "Thoma offer: $8.35/share",
    "description": "Thoma Bravo/Sophos verbally raised its offer price to $8.35 per share, communicated to Piper Sandler.",
    "disclosure": "On October 16, 2024, following further discussions with representatives of Piper Sandler as directed by the Board, Thoma Bravo/Sophos raised its offer price to $8.35 per share through a verbal offer to a representative of Piper Sandler.",
+   "dateKind": "stated",
+   "occurrenceId": "eeb42a05-5e1b-4400-be39-3ff936e16a8a",
+   "mentionId": "6ec86aa3-b6aa-4b3e-8ebf-a3e09586beca",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 16, 2024"
+   },
    "bidder": "Thoma Bravo/Sophos",
    "price": 8.35
   },
   {
-   "id": 52,
+   "id": 67,
    "date": "2024-10-17",
    "category": "bid",
    "title": "Merger agreement draft exchanged",
    "description": "Party A submitted a revised proposal of $9.00 per share, together with a list of items for discussion from Paul, Weiss' revised merger agreement draft.",
    "disclosure": "On October 17, 2024, Party A submitted a revised proposal of $9.00 per share (the “Revised Party A Updated IOI”), which included a list of items for discussion from Paul, Weiss’ revised draft of the merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "ee0383fd-2bb1-42b7-9cbc-8bc911f42720",
+   "mentionId": "2cd713dc-43ec-4605-bcaa-87dd416cad00",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 17, 2024"
+   },
    "bidder": "Party A",
    "price": 9
   },
   {
-   "id": 53,
+   "id": 68,
    "date": "2024-10-18",
    "category": "document",
    "title": "Merger agreement draft exchanged",
    "description": "Paul, Weiss sent K&E an initial draft of SecureWorks' disclosure letter to the merger agreement.",
-   "disclosure": "On October 18, 2024, representatives of Paul, Weiss sent to representatives of K&E an initial draft of the Company’s disclosure letter to the draft merger agreement."
+   "disclosure": "On October 18, 2024, representatives of Paul, Weiss sent to representatives of K&E an initial draft of the Company’s disclosure letter to the draft merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "1486f034-bdb5-428e-9d25-8508da8eb525",
+   "mentionId": "3cb77d5e-9eff-4cfe-94f8-dbf4cb88c08c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 18, 2024"
+   }
   },
   {
-   "id": 54,
-   "date": "2024-10-18",
-   "category": "document",
-   "title": "Merger agreement draft exchanged",
-   "description": "K&E sent Paul, Weiss the Debt Commitment Letter for Sophos' funding, along with a revised merger agreement draft and revised Transitional Agreements drafts.",
-   "disclosure": "Later on October 18, 2024, representatives of K&E sent to representatives of Paul, Weiss the Debt Commitment Letter for Sophos’ funding of the purchase price, a revised draft of the merger agreement and revised drafts of the Transitional Agreements."
-  },
-  {
-   "id": 55,
+   "id": 69,
    "date": "2024-10-18",
    "category": "bid",
    "title": "SecureWorks board meets",
    "description": "The SecureWorks Board met with Morgan Stanley, Piper Sandler and Paul, Weiss to discuss Party A's $9.00 per share updated IOI and the substantial financing uncertainty accompanying it.",
    "disclosure": "Also on October 18, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Morgan Stanley, Piper Sandler and Paul, Weiss present. Representatives of Morgan Stanley provided an update on the Revised Party A Updated IOI, noting that although Party A’s purchase price was $9.00 per share, there was still substantial uncertainty regarding Party A’s financing and this remained a critical outstanding issue in its indication of interest.",
+   "dateKind": "stated",
+   "occurrenceId": "7aa23e98-8b73-44fe-8da3-e54102edb7d1",
+   "mentionId": "489c60eb-389c-4cf2-b25f-aee29c70680d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 18, 2024"
+   },
    "bidder": "Party A",
    "price": 9
   },
   {
-   "id": 56,
+   "id": 70,
+   "date": "2024-10-18",
+   "category": "bid",
+   "title": "SecureWorks board meets",
+   "description": "Piper Sandler informed the Board that Thoma Bravo/Sophos had raised its offer from $8.25 to $8.35 per share and had fully committed financing, with a potential signing as early as October 20.",
+   "disclosure": "At the meeting, representatives of Piper Sandler discussed with the Board that Thoma Bravo/Sophos increased its offer price from $8.25 per share to $8.35 per share, and noted that representatives of Thoma Bravo/Sophos had informed representatives of Piper Sandler that Thoma Bravo/Sophos obtained fully committed financing, continued to make progress on confirmatory due diligence and legal documents and could be ready to sign as early as Sunday, October 20, 2024.",
+   "dateKind": "contained",
+   "occurrenceId": "3b26adce-41a7-48a8-bf85-eb64dec0ea8d",
+   "mentionId": "14510460-342f-4f55-bdf2-dcd7e73d4b99",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "discourse cue; anchor 1 paragraph(s) back"
+   },
+   "bidder": "Thoma Bravo/Sophos",
+   "price": 8.35
+  },
+  {
+   "id": 71,
    "date": "2024-10-18",
    "category": "bid",
    "title": "Thoma offer: $8.50/share",
    "description": "Thoma Bravo/Sophos verbally raised its offer to $8.50 per share, conveyed to a Piper Sandler representative.",
    "disclosure": "Later in the day after the Board meeting, on October 18, 2024, Thoma Bravo/Sophos revised its offer price to $8.50 per share through a verbal offer to a representative of Piper Sandler.",
+   "dateKind": "stated",
+   "occurrenceId": "0eed4c10-0ac3-410c-9fa2-1bdfaf32bab1",
+   "mentionId": "4d10d395-2a42-4cb6-8148-1f548940694e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 18, 2024"
+   },
    "bidder": "Thoma Bravo/Sophos",
    "price": 8.5
   },
   {
-   "id": 57,
+   "id": 72,
    "date": "2024-10-18",
    "category": "bid",
    "title": "SecureWorks and Thoma meet: $8.50/share",
    "description": "Thoma Bravo/Sophos characterized its $8.50 per share offer as best and final, conditioned on full access to information and management to sign and announce before markets opened on October 21, 2024.",
    "disclosure": "Representatives of Thoma Bravo/Sophos noted that the offer price of $8.50 was its best and final offer and assumed that the Company would provide Thoma Bravo/Sophos with full access to the required information and the Company’s management team to finalize the merger agreement and sign and announce a Strategic Transaction prior to the opening of the market on October 21, 2024.",
+   "dateKind": "contained",
+   "occurrenceId": "a48bc3cf-4447-4727-89f3-8e4385fb45cf",
+   "mentionId": "72e6141d-e6c5-4a0e-a861-ed2075d1800c",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (92) as dated mention"
+   },
    "bidder": "Thoma Bravo/Sophos",
    "price": 8.5
   },
   {
-   "id": 58,
+   "id": 73,
    "date": "2024-10-19",
    "category": "document",
    "title": "Merger agreement draft exchanged",
    "description": "Paul, Weiss sent K&E a revised merger agreement draft and updated disclosure letter, while Skadden sent K&E revised drafts of the Transitional Agreements.",
-   "disclosure": "On October 19, 2024, representatives of Paul, Weiss sent to representatives of K&E a revised draft of the merger agreement and an updated draft of the Company’s disclosure letter, and representatives of Skadden sent to representatives of K&E revised drafts of the Transitional Agreements."
+   "disclosure": "On October 19, 2024, representatives of Paul, Weiss sent to representatives of K&E a revised draft of the merger agreement and an updated draft of the Company’s disclosure letter, and representatives of Skadden sent to representatives of K&E revised drafts of the Transitional Agreements.",
+   "dateKind": "stated",
+   "occurrenceId": "f1052527-2dc8-4c42-864c-21653a3e8188",
+   "mentionId": "49a680d5-64b8-4c2e-95d6-1c78521d55eb",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 19, 2024"
+   }
   },
   {
-   "id": 59,
+   "id": 74,
    "date": "2024-10-19",
    "category": "bid",
    "title": "SecureWorks board meets",
    "description": "At an October 19 Board meeting, Piper Sandler reported Thoma Bravo/Sophos raised its offer to $8.50 per share as its best and final offer, with debt financing commitments secured.",
    "disclosure": "Also on October 19, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Morgan Stanley, Piper Sandler and Paul, Weiss present. At the meeting, representatives of Piper Sandler discussed with the Board that Thoma Bravo/Sophos increased its offer price from $8.35 per share to $8.50 per share, and noted that representatives of Thoma Bravo/Sophos had informed representatives of Piper Sandler that this offer price was Thoma Bravo/Sophos’ best and final offer and that Thoma Bravo had obtained debt financing commitments to fund the purchase price.",
+   "dateKind": "stated",
+   "occurrenceId": "47fcec57-c278-4afc-a617-c2bbe27d7e12",
+   "mentionId": "47593f71-9dfc-47e6-96ef-00baa35d1480",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 19, 2024"
+   },
    "bidder": "Thoma Bravo/Sophos",
    "price": 8.5
   },
   {
-   "id": 60,
+   "id": 75,
+   "date": "2024-10-19",
+   "category": "board",
+   "title": "SecureWorks board meets",
+   "description": "Paul, Weiss reviewed the Board's fiduciary duties and the terms of the draft merger agreement, closing timing, and status of negotiations with Thoma Bravo/Sophos.",
+   "disclosure": "At the meeting, representatives of Paul, Weiss reviewed with the Board their fiduciary duties under applicable law in considering the proposed Strategic Transaction with Thoma Bravo/Sophos. Representatives of Paul, Weiss also reviewed with the Board the terms of the then-current draft merger agreement with Thoma Bravo/Sophos, the likelihood and anticipated timing of closing, the status of negotiations with Thoma Bravo/Sophos and the terms of the other transaction documents proposed by Thoma Bravo/​Sophos.",
+   "dateKind": "contained",
+   "occurrenceId": "98774edf-860d-4734-b976-b96156052584",
+   "mentionId": "393ae76e-6a09-4e70-b904-84825e7485c4",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "discourse cue; anchor 2 paragraph(s) back"
+   }
+  },
+  {
+   "id": 76,
+   "date": "2024-10-19",
+   "category": "conflict",
+   "title": "Related-party agreement disclosed",
+   "description": "Paul, Weiss reviewed Transitional Agreements between the Company and Dell requested by Thoma Bravo/Sophos, and the Board noted the amounts payable to Dell were immaterial.",
+   "disclosure": "Representatives of Paul, Weiss also reviewed the terms of the various Transitional Agreements that Thoma Bravo/Sophos requested Dell to provide in order to facilitate a Strategic Transaction and the disentanglement of the Company from Dell following the closing in an orderly and commercial manner. Members of the Board noted that the amounts paid to Dell in respect of the Transitional Agreements were immaterial in the context of the overall value maximization provided by the Strategic Transaction.",
+   "dateKind": "interval",
+   "occurrenceId": "4fa1b922-22b0-4386-a0d7-cb53dc7b46f8",
+   "mentionId": "6f3084be-e4b4-4a38-a362-97b8d90c775d",
+   "dateStart": "2024-10-19",
+   "dateEnd": "2024-10-19",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 77,
+   "date": "2024-10-19",
+   "category": "other",
+   "title": "Morgan Stanley engaged as financial advisor",
+   "description": "In executive session, the Board approved engagement letters formalizing Morgan Stanley and Piper Sandler as financial advisors to the Company, executed the following day.",
+   "disclosure": "At the meeting, in executive session, without representatives of Morgan Stanley and Piper Sandler present, the Board discussed the terms of, and approved entering into, engagement letters with each of Morgan Stanley and Piper Sandler to formalize their engagement as financial advisors to the Company, and such engagement letters were executed with Morgan Stanley and Piper Sandler the following day.",
+   "dateKind": "contained",
+   "occurrenceId": "3eb08777-6948-4b9d-b2b4-cc08d73ce4f3",
+   "mentionId": "1e9d7424-59b3-4066-b57a-52f924b104e7",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "discourse cue; anchor 2 paragraph(s) back"
+   }
+  },
+  {
+   "id": 78,
    "date": "2024-10-19",
    "category": "other",
    "title": "Negotiation meeting",
    "description": "Paul, Weiss and K&E held a regulatory diligence call to align on process, risks and timing for obtaining regulatory clearances for the transaction.",
-   "disclosure": "After the Board meeting on October 19, 2024, representatives of Paul, Weiss and K&E held a regulatory diligence call to align on the process, risks and timing for obtaining necessary regulatory clearances for the proposed Strategic Transaction."
+   "disclosure": "After the Board meeting on October 19, 2024, representatives of Paul, Weiss and K&E held a regulatory diligence call to align on the process, risks and timing for obtaining necessary regulatory clearances for the proposed Strategic Transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "7d12b49a-6598-4d40-a310-271dee7bf0d5",
+   "mentionId": "ecdb6328-9e38-439d-be3d-a0eb74185270",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 19, 2024"
+   }
   },
   {
-   "id": 61,
+   "id": 79,
    "date": "2024-10-19",
    "category": "document",
    "title": "Morgan Stanley delivers relationship disclosure letter",
    "description": "Morgan Stanley and Piper Sandler each delivered a customary relationships disclosure to the Board.",
-   "disclosure": "Also on October 19, 2024, Morgan Stanley and Piper Sandler each provided the Board with a customary relationships disclosure."
+   "disclosure": "Also on October 19, 2024, Morgan Stanley and Piper Sandler each provided the Board with a customary relationships disclosure.",
+   "dateKind": "stated",
+   "occurrenceId": "d4ae1176-6812-4a57-b012-526f547225a1",
+   "mentionId": "82e5bc99-a676-4c72-b335-28485a483902",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 19, 2024"
+   }
   },
   {
-   "id": 62,
-   "date": "2024-10-19",
-   "category": "document",
-   "title": "Merger agreement draft exchanged",
-   "description": "K&E sent Paul, Weiss and Skadden revised drafts of the merger agreement, disclosure letter and Transitional Agreements overnight.",
-   "disclosure": "During the evening of October 19, 2024 and into the morning of October 20, 2024, representatives of K&E sent to representatives of Paul, Weiss and Skadden a revised draft of the merger agreement, a revised draft of the disclosure letter and revised drafts of the Transitional Agreements."
-  },
-  {
-   "id": 63,
+   "id": 80,
    "date": "2024-10-20",
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The Board met with management and its advisors to weigh the Thoma Bravo/Sophos transaction against the competing Party A proposal, citing Party A's incomplete financing and execution risk.",
-   "disclosure": "Also on October 20, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Piper Sandler, Morgan Stanley and Paul, Weiss present. The Board discussed the advantages and disadvantages of the proposed Strategic Transaction with Thoma Bravo/​Sophos as opposed to the one with Party A."
+   "disclosure": "Also on October 20, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Piper Sandler, Morgan Stanley and Paul, Weiss present. The Board discussed the advantages and disadvantages of the proposed Strategic Transaction with Thoma Bravo/​Sophos as opposed to the one with Party A.",
+   "dateKind": "stated",
+   "occurrenceId": "1b02dc79-4aa2-4f68-9a0f-465bcc668ed0",
+   "mentionId": "11939d3d-5060-4345-828e-c882a226e552",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 20, 2024"
+   }
   },
   {
-   "id": 64,
+   "id": 81,
    "date": "2024-10-20",
    "category": "document",
    "title": "Morgan Stanley delivers fairness opinion",
    "description": "Morgan Stanley presented its financial analyses and rendered its oral fairness opinion, later confirmed in writing, that the $8.50 per share cash consideration was fair to Company stockholders.",
-   "disclosure": "At the meeting, representatives of Morgan Stanley also provided Morgan Stanley’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction. At the Board’s request, Morgan Stanley rendered its oral opinion, subsequently confirmed in writing, that, as of October 20, 2024, and based upon and subject to the assumptions made, procedures followed, matters considered and qualifications and limitations on the scope of review undertaken by Morgan Stanley as set forth in the written opinion, the per share consideration of $8.50 in cash to be received by the holders of shares of Company Common Stock"
+   "disclosure": "At the meeting, representatives of Morgan Stanley also provided Morgan Stanley’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction. At the Board’s request, Morgan Stanley rendered its oral opinion, subsequently confirmed in writing, that, as of October 20, 2024, and based upon and subject to the assumptions made, procedures followed, matters considered and qualifications and limitations on the scope of review undertaken by Morgan Stanley as set forth in the written opinion, the per share consideration of $8.50 in cash to be received by the holders of shares of Company Common Stock",
+   "dateKind": "stated",
+   "occurrenceId": "b520aa0b-c3fb-4b1d-8a7a-bf508fc387f6",
+   "mentionId": "aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 20, 2024"
+   }
   },
   {
-   "id": 65,
+   "id": 82,
    "date": "2024-10-20",
    "category": "document",
    "title": "Piper Sandler delivers fairness opinion",
    "description": "Piper Sandler presented its financial analyses and rendered its oral fairness opinion, later confirmed in writing, that the $8.50 per share cash consideration was fair to Class A Common Stock holders.",
-   "disclosure": "At the meeting, representatives of Piper Sandler also provided Piper Sandler’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction. At the Board’s request, Piper Sandler rendered its oral opinion to the Board, which was subsequently confirmed in writing by delivery of its written opinion, to the effect that, as of October 20, 2024 and based upon and subject to the various assumptions and limitations set forth in its written opinion and other factors Piper Sandler considered relevant, the Merger consideration was fair, from a financial point of view, to the holders of Class A Common Stock"
+   "disclosure": "At the meeting, representatives of Piper Sandler also provided Piper Sandler’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction. At the Board’s request, Piper Sandler rendered its oral opinion to the Board, which was subsequently confirmed in writing by delivery of its written opinion, to the effect that, as of October 20, 2024 and based upon and subject to the various assumptions and limitations set forth in its written opinion and other factors Piper Sandler considered relevant, the Merger consideration was fair, from a financial point of view, to the holders of Class A Common Stock",
+   "dateKind": "stated",
+   "occurrenceId": "88777242-854e-4885-8f59-68bc3008cf25",
+   "mentionId": "5b3dedaf-c46f-4369-9b13-eaa784c4d7f9",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 20, 2024"
+   }
   },
   {
-   "id": 66,
+   "id": 83,
    "date": "2024-10-21",
    "category": "document",
    "title": "Definitive merger agreement executed",
    "description": "SecureWorks, Sophos and Merger Sub executed and delivered the Merger Agreement prior to market open on October 21, 2024.",
-   "disclosure": "The Company, Sophos and Merger Sub executed and delivered the Merger Agreement and Sophos, Dell, Merger Sub and the Company executed and delivered the Support Agreement, in each case, prior to the opening of the market on October 21, 2024."
+   "disclosure": "The Company, Sophos and Merger Sub executed and delivered the Merger Agreement and Sophos, Dell, Merger Sub and the Company executed and delivered the Support Agreement, in each case, prior to the opening of the market on October 21, 2024.",
+   "dateKind": "stated",
+   "occurrenceId": "217e3185-9886-420f-9d4c-1f476258df83",
+   "mentionId": "fe7788c6-2cd5-495a-ac29-f482c479c078",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 21, 2024"
+   }
   },
   {
-   "id": 67,
+   "id": 84,
    "date": "2024-10-21",
    "category": "conflict",
    "title": "Related-party agreement disclosed",
    "description": "Dell, along with Sophos, Merger Sub and SecureWorks, executed and delivered the Support Agreement prior to market open on October 21, 2024.",
-   "disclosure": "Sophos, Dell, Merger Sub and the Company executed and delivered the Support Agreement, in each case, prior to the opening of the market on October 21, 2024."
+   "disclosure": "Sophos, Dell, Merger Sub and the Company executed and delivered the Support Agreement, in each case, prior to the opening of the market on October 21, 2024.",
+   "dateKind": "stated",
+   "occurrenceId": "f6e4d92e-9273-4b40-a0a0-5457026988c3",
+   "mentionId": "af7f85b7-a9f6-43e4-a4eb-1f6a34652887",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 21, 2024"
+   }
   },
   {
-   "id": 68,
+   "id": 85,
+   "date": "2024-10-21",
+   "category": "document",
+   "title": "Definitive merger agreement executed",
+   "description": "Following execution of the Merger Agreement and Support Agreement, Dell delivered a written consent adopting the Merger Agreement and approving the merger and related transactions.",
+   "disclosure": "Following the execution of the Merger Agreement and the Support Agreement, Dell delivered the Written Consent adopting the Merger Agreement and approving the Merger and the Transactions.",
+   "dateKind": "contained",
+   "occurrenceId": "4cee6441-d60e-4d68-8f9a-db634c0c7b77",
+   "mentionId": "2e39b7ea-449d-41ae-a62f-6dc85ee55221",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (107) as dated mention"
+   }
+  },
+  {
+   "id": 86,
    "date": "2024-10-21",
    "category": "other",
    "title": "Transaction announced",
    "description": "SecureWorks and Sophos issued a joint press release publicly announcing the transaction early on October 21, 2024.",
-   "disclosure": "Early in the morning on October 21, 2024 and prior to the opening of the market, the Company and Sophos issued a joint press release publicly announcing the transaction."
+   "disclosure": "Early in the morning on October 21, 2024 and prior to the opening of the market, the Company and Sophos issued a joint press release publicly announcing the transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "85d379ff-641a-493d-903d-11151a1b935e",
+   "mentionId": "a6af07f8-86da-4be4-b75e-d044e2e118a0",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 21, 2024"
+   }
   },
   {
-   "id": 69,
+   "id": 87,
    "date": "2024-11-06",
    "category": "board",
    "title": "SecureWorks board meets",
    "description": "The Board ratified by unanimous written consent the final executed Merger Agreement pursuant to Section 147 of the DGCL.",
-   "disclosure": "On November 6, 2024, the Board ratified by unanimous written consent the final executed version of the Merger Agreement pursuant to Section 147 of the DGCL."
-  },
-  {
-   "id": 70,
-   "date": null,
-   "category": "other",
-   "title": "Process paused",
-   "description": "The Board decided to suspend further exploration of a strategic transaction to focus on completing the Business Re-Solutioning Program.",
-   "disclosure": "The Board decided to suspend further exploration of a Strategic Transaction and focus on the completion of the Business Re-Solutioning Program."
-  },
-  {
-   "id": 71,
-   "date": null,
-   "category": "document",
-   "title": "Management projections delivered",
-   "description": "The Board reviewed and authorized use of the Company's management Projections for the strategic alternative process.",
-   "disclosure": "The Board then reviewed, had no comments to, and authorized for use the Projections in connection with the strategic alternative process and a Strategic Transaction."
-  },
-  {
-   "id": 72,
-   "date": null,
-   "category": "other",
-   "title": "SecureWorks contacts Thoma",
-   "description": "Morgan Stanley and Piper Sandler, on behalf of the Company, contacted 70 potential financial and strategic counterparties, including Thoma Bravo/Sophos and Parties A through D, regarding a Strategic Transaction.",
-   "disclosure": "Morgan Stanley and Piper Sandler contacted 70 potential financial and strategic counterparties for a Strategic Transaction, including (i) collectively, Thoma Bravo/Sophos, (ii) Party A, (iii) a financial sponsor we refer to as “Party B,” ​(iv) a financial sponsor that we refer to as “Party C” and (v) a portfolio company of a financial sponsor we refer to as “Party D.”"
-  },
-  {
-   "id": 73,
-   "date": null,
-   "category": "other",
-   "title": "Paul, Weiss engaged as legal counsel",
-   "description": "Paul, Weiss assisted the Company as legal counsel in entering into confidentiality agreements with 33 potential counterparties.",
-   "disclosure": "Following such outreach, the Company, with assistance from representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), entered into customary confidentiality agreements with 33 potential counterparties."
-  },
-  {
-   "id": 74,
-   "date": null,
-   "category": "document",
-   "title": "Confidentiality agreement signed",
-   "description": "The confidentiality agreements entered into with potential counterparties did not include standstill provisions and did not prevent competing proposals.",
-   "disclosure": "None of these confidentiality agreements contained a standstill provision or, as of their execution or at this time, prevented the counterparties from making a competing proposal to the Board."
-  },
-  {
-   "id": 75,
-   "date": null,
-   "category": "bid",
-   "title": "Party offer: terms indicated",
-   "description": "Party B submitted a non-binding indication of interest to acquire 100% of the Company for $8.90-$9.65 per share (implying $8.57-$9.29 per share on actual fully diluted shares).",
-   "disclosure": "Party B submitted an indication of interest to acquire 100% of the outstanding shares of the Company for a per share amount in the range of $8.90 to $9.65 per share, which assumed there are approximately 97,300,000 fully diluted shares of the Company outstanding, and which implied a range of $8.57 to $9.29 per share based on the Company’s fully diluted shares outstanding as of the end of the second quarter of the Company’s fiscal year 2025.",
-   "bidder": "Party B"
-  },
-  {
-   "id": 76,
-   "date": null,
-   "category": "bid",
-   "title": "Party offer: terms indicated",
-   "description": "Party A's initial indication of interest required $100 million of additional committed equity financing, which Party A proposed be funded via equity rollover by Dell and Company management.",
-   "disclosure": "The Initial Party A IOI required Party A to obtain an additional $100 million of committed equity financing to support the proposed purchase price, which had not yet been obtained by Party A. In the Initial Party A IOI, Party A proposed that such equity financing be funded by $100 million of equity rollover by Dell and the Company’s management team.",
-   "bidder": "Party A"
-  },
-  {
-   "id": 77,
-   "date": null,
-   "category": "other",
-   "title": "SecureWorks and Party meet",
-   "description": "Morgan Stanley told Party A that Dell would not pursue a transaction that treated stockholders unequally, insisting all stockholders receive the same consideration.",
-   "disclosure": "Representatives of Morgan Stanley informed Party A that Dell had told the Board that it was not willing to pursue a Strategic Transaction that would not treat all of the Company’s stockholders equally and provide all of the Company’s stockholders with the same consideration in exchange for their shares of the Company."
-  },
-  {
-   "id": 78,
-   "date": null,
-   "category": "bid",
-   "title": "Party offer: $8.75/share",
-   "description": "Party C submitted a non-binding indication of interest to acquire 100% of the Company for $8.75 per share, implying $8.42 per share based on actual fully diluted shares outstanding.",
-   "disclosure": "Party C submitted an indication of interest to acquire 100% of the outstanding shares of the Company for $8.75 per share, which assumed there are approximately 97,300,000 fully diluted shares of the Company outstanding and a cash balance of the Company of $47,000,000, which implied a purchase price of $8.42 per share based on the Company’s fully diluted shares outstanding as of the end of the second quarter of the Company’s fiscal year 2025.",
-   "bidder": "Party C",
-   "price": 8.75
-  },
-  {
-   "id": 79,
-   "date": null,
-   "category": "other",
-   "title": "SecureWorks and Party meet",
-   "description": "Morgan Stanley told Party D, consistent with Board direction, that Dell would not pursue a transaction that treated stockholders unequally.",
-   "disclosure": "Consistent with the direction provided by the Board, representatives of Morgan Stanley subsequently noted to Party D that Dell was not willing to pursue a Strategic Transaction that would not treat all of the Company’s stockholders equally and provide all of the Company’s stockholders with the same consideration in exchange for their shares of the Company."
-  },
-  {
-   "id": 80,
-   "date": null,
-   "category": "other",
-   "title": "SecureWorks and Party meet",
-   "description": "Morgan Stanley repeatedly warned Party A that its indications of interest could be viewed as uncompetitive if it did not quickly close its financing gap.",
-   "disclosure": "In addition, in response to the Initial Party A IOI and on several occasions throughout the strategic alternative process, representatives of Morgan Stanley indicated to Party A that, if Party A did not quickly close its financing gap, the Company could view Party A’s indications of interest as uncompetitive or unactionable and decide to pursue other strategic options or alternatives."
-  },
-  {
-   "id": 81,
-   "date": null,
-   "category": "other",
-   "title": "SecureWorks contacts Party",
-   "description": "Morgan Stanley and Piper Sandler requested that Party D resubmit a revised indication of interest reflecting an updated price and structure treating all stockholders equally.",
-   "disclosure": "representatives of Morgan Stanley and Piper Sandler had requested Party D to resubmit a revised Initial Party D IOI reflecting an updated price and transaction structure that treats all of the Company’s stockholders equally"
-  },
-  {
-   "id": 82,
-   "date": null,
-   "category": "other",
-   "title": "SecureWorks and Party meet",
-   "description": "Party D told Morgan Stanley it wanted to keep the Company publicly listed in order to use it as a vehicle to take Party D public.",
-   "disclosure": "Following its submission of the Revised Party D IOI, representatives of Party D indicated to representatives of Morgan Stanley that Party D sought to retain the Company’s publicly listed status in the Strategic Transaction in order to use the Company as a vehicle to bring Party D public in connection with the Strategic Transaction."
-  },
-  {
-   "id": 83,
-   "date": null,
-   "category": "other",
-   "title": "SecureWorks and Party meet",
-   "description": "Morgan Stanley asked Party D to revise its indication of interest to treat all stockholders equally.",
-   "disclosure": "After consulting with representatives of the Company, representatives of Morgan Stanley asked Party D to revise the Revised Party D IOI such that it treats all of the Company’s stockholders equally and provides all of the Company’s stockholders with the same opportunity to receive cash in exchange for their shares of the Company."
-  },
-  {
-   "id": 84,
-   "date": null,
-   "category": "document",
-   "title": "Merger agreement draft exchanged",
-   "description": "Because the revised proposal treated stockholders equally, Party D was granted access to the data room and draft merger agreement.",
-   "disclosure": "Because the Second Revised Party D IOI treated all of the Company’s stockholders equally and provided all of the Company’s stockholders with an option to elect to receive the same consideration in exchange for their shares of the Company, Party D was provided access to the Data Room, including the draft merger agreement."
-  },
-  {
-   "id": 85,
-   "date": null,
-   "category": "bid",
-   "title": "Party offer: terms indicated",
-   "description": "Party A submitted an updated markup of the merger agreement and a debt commitment letter revealing a $150 million financing gap.",
-   "disclosure": "A’s markup to the draft merger agreement and a debt commitment letter (the “Party A Debt Commitment Letter”). The Party A Updated IOI and the Party A Debt Commitment Letter indicated that Party A continued to have a significant financing gap, which was now calculated to be approximately $150 million",
-   "bidder": "Party A"
-  },
-  {
-   "id": 86,
-   "date": null,
-   "category": "other",
-   "title": "SecureWorks and Party meet",
-   "description": "Morgan Stanley told Party A that Dell would not support a transaction structure that failed to give all stockholders equal participation.",
-   "disclosure": "In consultation with the Company, representatives of Morgan Stanley reiterated to Party A that Dell was unwilling to pursue a Strategic Transaction that would not provide all of the Company’s stockholders with the same opportunity to participate."
-  },
-  {
-   "id": 87,
-   "date": null,
-   "category": "other",
-   "title": "SecureWorks and Thoma meet",
-   "description": "Piper Sandler continued urging Thoma Bravo/Sophos to raise its offer price, per the Board's direction.",
-   "disclosure": "Consistent with the Board’s direction, representatives of Piper Sandler continued to encourage Thoma Bravo/Sophos to increase its offer price."
+   "disclosure": "On November 6, 2024, the Board ratified by unanimous written consent the final executed version of the Merger Agreement pursuant to Section 147 of the DGCL.",
+   "dateKind": "stated",
+   "occurrenceId": "ed019131-8541-436a-bde7-26306ebde6b0",
+   "mentionId": "2f6e8d3f-24a5-499d-be75-afa8ba6dab95",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 6, 2024"
+   }
   },
   {
    "id": 88,
    "date": null,
-   "category": "bid",
-   "title": "SecureWorks board meets",
-   "description": "Piper Sandler informed the Board that Thoma Bravo/Sophos had raised its offer from $8.25 to $8.35 per share and had fully committed financing, with a potential signing as early as October 20.",
-   "disclosure": "At the meeting, representatives of Piper Sandler discussed with the Board that Thoma Bravo/Sophos increased its offer price from $8.25 per share to $8.35 per share, and noted that representatives of Thoma Bravo/Sophos had informed representatives of Piper Sandler that Thoma Bravo/Sophos obtained fully committed financing, continued to make progress on confirmatory due diligence and legal documents and could be ready to sign as early as Sunday, October 20, 2024.",
-   "bidder": "Thoma Bravo/Sophos",
-   "price": 8.35
-  },
-  {
-   "id": 89,
-   "date": null,
-   "category": "board",
-   "title": "SecureWorks board meets",
-   "description": "Paul, Weiss reviewed the Board's fiduciary duties and the terms of the draft merger agreement, closing timing, and status of negotiations with Thoma Bravo/Sophos.",
-   "disclosure": "At the meeting, representatives of Paul, Weiss reviewed with the Board their fiduciary duties under applicable law in considering the proposed Strategic Transaction with Thoma Bravo/Sophos. Representatives of Paul, Weiss also reviewed with the Board the terms of the then-current draft merger agreement with Thoma Bravo/Sophos, the likelihood and anticipated timing of closing, the status of negotiations with Thoma Bravo/Sophos and the terms of the other transaction documents proposed by Thoma Bravo/​Sophos."
-  },
-  {
-   "id": 90,
-   "date": null,
-   "category": "conflict",
-   "title": "Related-party agreement disclosed",
-   "description": "Paul, Weiss reviewed Transitional Agreements between the Company and Dell requested by Thoma Bravo/Sophos, and the Board noted the amounts payable to Dell were immaterial.",
-   "disclosure": "Representatives of Paul, Weiss also reviewed the terms of the various Transitional Agreements that Thoma Bravo/Sophos requested Dell to provide in order to facilitate a Strategic Transaction and the disentanglement of the Company from Dell following the closing in an orderly and commercial manner. Members of the Board noted that the amounts paid to Dell in respect of the Transitional Agreements were immaterial in the context of the overall value maximization provided by the Strategic Transaction."
-  },
-  {
-   "id": 91,
-   "date": null,
    "category": "other",
-   "title": "Morgan Stanley engaged as financial advisor",
-   "description": "In executive session, the Board approved engagement letters formalizing Morgan Stanley and Piper Sandler as financial advisors to the Company, executed the following day.",
-   "disclosure": "At the meeting, in executive session, without representatives of Morgan Stanley and Piper Sandler present, the Board discussed the terms of, and approved entering into, engagement letters with each of Morgan Stanley and Piper Sandler to formalize their engagement as financial advisors to the Company, and such engagement letters were executed with Morgan Stanley and Piper Sandler the following day."
-  },
-  {
-   "id": 92,
-   "date": null,
-   "category": "document",
-   "title": "Definitive merger agreement executed",
-   "description": "Following execution of the Merger Agreement and Support Agreement, Dell delivered a written consent adopting the Merger Agreement and approving the merger and related transactions.",
-   "disclosure": "Following the execution of the Merger Agreement and the Support Agreement, Dell delivered the Written Consent adopting the Merger Agreement and approving the Merger and the Transactions."
+   "title": "Negotiation meeting",
+   "description": "Morgan Stanley and Piper Sandler reviewed the status of discussions with potential counterparties with the SecureWorks Board.",
+   "disclosure": "Representatives of Morgan Stanley and Piper Sandler then reviewed with the Board the discussions and interactions to date with each of the potential counterparties with whom the Company had engaged, and the Board discussed and considered such engagements.",
+   "dateKind": "unresolved",
+   "occurrenceId": "dc1d8688-104a-4a44-875f-b22d044d64e7",
+   "mentionId": "62b740ef-1290-4a67-b8cc-d16052501b28",
+   "retellings": [
+    {
+     "kind": "pluperfect_backstory",
+     "quote": "Representatives of Morgan Stanley informed Party A that Dell had told the Board that it was not willing to pursue a Strategic Transaction that would not treat all of the Company’s stockholders equally and provide all of the Company’s stockholders with the same consideration in exchange for their sh…",
+     "mentionId": "9c5e017b-3e5e-40d8-9a20-1cb68bb63dda",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=9c5e017b-3e5e-40d8-9a20-1cb68bb63dda#mk-9c5e017b-3e5e-40d8-9a20-1cb68bb63dda"
+    }
+   ]
   }
  ],
  "parties": [
@@ -915,6 +1535,25 @@
     {
      "name": "the Company’s management team",
      "title": null
+    }
+   ],
+   "shareholders": [
+    {
+     "name": "Dell",
+     "subject": "Board (SecureWorks)",
+     "stakePct": null,
+     "stakeText": null,
+     "kind": "institutional",
+     "sources": [
+      {
+       "mentionId": "f74667dc-18d2-40ec-bb77-712c773658d7",
+       "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=f74667dc-18d2-40ec-bb77-712c773658d7#mk-f74667dc-18d2-40ec-bb77-712c773658d7"
+      },
+      {
+       "mentionId": "25de4895-283a-4946-a130-6bc79316908e",
+       "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=25de4895-283a-4946-a130-6bc79316908e#mk-25de4895-283a-4946-a130-6bc79316908e"
+      }
+     ]
     }
    ]
   },
@@ -967,246 +1606,376 @@
    "financing": []
   }
  ],
- "conflicts": [
-  {
-   "id": 1,
-   "date": "2024-09-19",
-   "party": "Dell",
-   "status": "Disclosed",
-   "description": "Dell uploaded a presentation to the Data Room describing existing intercompany relationships with the Company and proposed transitional services arrangements at fees mirroring pre-transaction arrangements."
-  },
-  {
-   "id": 2,
-   "date": "2024-10-21",
-   "party": "Dell / Sophos / Merger Sub / SecureWorks",
-   "status": "Disclosed",
-   "description": "Dell, along with Sophos, Merger Sub and SecureWorks, executed and delivered the Support Agreement prior to market open on October 21, 2024."
-  },
-  {
-   "id": 3,
-   "date": null,
-   "party": "Paul, Weiss, Rifkind, Wharton & Garrison LLP",
-   "status": "Disclosed",
-   "description": "Paul, Weiss reviewed Transitional Agreements between the Company and Dell requested by Thoma Bravo/Sophos, and the Board noted the amounts payable to Dell were immaterial."
-  }
- ],
+ "conflicts": [],
  "documents": [
   {
    "id": 1,
    "date": "2023-05-04",
-   "name": "Confidentiality Agreement",
-   "type": "NDA",
-   "from": "SecureWorks",
-   "to": null,
-   "openTerms": [],
-   "eventId": 3
-  },
-  {
-   "id": 2,
-   "date": "2024-07-18",
-   "name": "Confidentiality Agreement",
+   "name": "NDA (Thoma) — Execution version",
    "type": "NDA",
    "from": null,
    "to": null,
    "openTerms": [],
-   "eventId": 12
+   "agreementId": "78e3b614-df39-4542-b751-808f70828e8c",
+   "agreementType": "nda",
+   "counterparty": "Thoma Bravo",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 1,
+   "chainLength": 1,
+   "mentionId": "39bb65dc-e12c-427e-ae76-ffefa71b939e"
+  },
+  {
+   "id": 2,
+   "date": "2024-08-11",
+   "name": "Process Letter — Version (kind under review)",
+   "type": "Process Letter",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "be08b8e7-b486-44ee-bf1c-c7075a8675e1",
+   "agreementType": "process_letter",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 2,
+   "chainLength": 1,
+   "mentionId": "3d1abbf1-4018-42bc-b7a7-746424a0a7c6"
   },
   {
    "id": 3,
-   "date": "2024-08-11",
-   "name": "Process Letter",
-   "type": "Process Letter",
-   "from": "SecureWorks",
-   "to": "Bidders",
+   "date": "2024-09-05",
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Paul, Weiss",
+   "to": null,
    "openTerms": [
-    "Valuation expectations",
-    "Financing arrangements"
+    "Two-step tender offer structure",
+    "Back-end merger w/o stockholder vote"
    ],
-   "eventId": 19
+   "agreementId": "7b105ea8-5b67-41e9-8825-4c940b96cc7e",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 2,
+   "mentionId": "4454abec-68f4-4ec4-8b2e-c7003677ea07"
   },
   {
    "id": 4,
    "date": "2024-09-10",
-   "name": "Process Letter",
-   "type": "Process Letter",
-   "from": "SecureWorks",
-   "to": "Thoma",
-   "openTerms": [
-    "Markup of draft merger agreement requested",
-    "Updated IOI deadline"
-   ],
-   "eventId": 30
+   "name": "Merger Agreement (Thoma) — Mark-up",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "31a59c38-94e5-4b83-943c-c5c0639d242e",
+   "agreementType": "merger_agreement",
+   "counterparty": "Thoma Bravo/Sophos",
+   "versionKind": "markup",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 3,
+   "mentionId": "219b9f25-4729-4aee-b165-fbb7d569df11"
   },
   {
    "id": 5,
-   "date": "2024-09-10",
-   "name": "Process Letter",
-   "type": "Process Letter",
-   "from": "SecureWorks",
-   "to": "Thoma",
-   "openTerms": [
-    "Markup of draft merger agreement requested",
-    "Updated IOI deadline"
-   ],
-   "eventId": 31
+   "date": "2024-09-12",
+   "name": "Merger Agreement (Party D) — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
+   "openTerms": [],
+   "agreementId": "76ce6a85-abd5-4003-ae4a-b2b17a2ce93b",
+   "agreementType": "merger_agreement",
+   "counterparty": "Party D",
+   "versionKind": "unknown",
+   "versionSeq": 1,
+   "dateKind": "contained",
+   "chainId": 5,
+   "chainLength": 1,
+   "mentionId": "65447445-6471-44b8-86b1-c2d9b1f27def"
   },
   {
    "id": 6,
    "date": "2024-09-19",
-   "name": "Confidentiality Agreement",
+   "name": "NDA (Thoma) — Execution version",
    "type": "NDA",
-   "from": "SecureWorks",
-   "to": "Thoma",
+   "from": null,
+   "to": null,
    "openTerms": [],
-   "eventId": 34
+   "agreementId": "e6640e0d-f03b-4fb6-897a-469baa7f1e51",
+   "agreementType": "nda",
+   "counterparty": "Thoma Bravo/Sophos",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 6,
+   "chainLength": 1,
+   "mentionId": "aefd1a72-c9a4-4f95-8fb2-aa7c26465aaf"
   },
   {
    "id": 7,
    "date": "2024-09-25",
-   "name": "Process Letter",
-   "type": "Process Letter",
-   "from": "SecureWorks",
-   "to": "Party",
+   "name": "Merger Agreement (Thoma) — Mark-up",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
    "openTerms": [
-    "Sign and consent structure (one-step merger)"
+    "One-step merger structure",
+    "Sign and consent structure"
    ],
-   "eventId": 36
+   "agreementId": "31a59c38-94e5-4b83-943c-c5c0639d242e",
+   "agreementType": "merger_agreement",
+   "counterparty": "Thoma Bravo/Sophos",
+   "versionKind": "markup",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 3,
+   "mentionId": "413df9a0-1740-4ada-a119-74262a9bd532"
   },
   {
    "id": 8,
-   "date": "2024-10-10",
-   "name": "Initial Merger Agreement Draft",
-   "type": "Draft",
+   "date": "2024-10-14",
+   "name": "Voting & Support (Thoma) — Initial draft",
+   "type": "Voting & Support",
    "from": null,
    "to": null,
    "openTerms": [],
-   "eventId": 44
+   "agreementId": "8ae99165-769b-414f-b82d-c05323da76c1",
+   "agreementType": "voting_support",
+   "counterparty": "Thoma Bravo/Sophos",
+   "versionKind": "initial_draft",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 7,
+   "chainLength": 1,
+   "mentionId": "35ab27c3-1ca5-4205-93d9-69f4bbfa92fa"
   },
   {
    "id": 9,
-   "date": "2024-10-14",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": null,
+   "date": "2024-10-17",
+   "name": "Merger Agreement (Party A) — Revised draft",
+   "type": "Merger Agreement",
+   "from": "Paul, Weiss",
    "to": null,
    "openTerms": [],
-   "eventId": 47
+   "agreementId": "8dc8c93c-ee4c-48e3-93fe-9ae2b31eb32a",
+   "agreementType": "merger_agreement",
+   "counterparty": "Party A",
+   "versionKind": "revised_draft",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 12,
+   "chainLength": 2,
+   "mentionId": "2cd713dc-43ec-4605-bcaa-87dd416cad00"
   },
   {
    "id": 10,
-   "date": "2024-10-14",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Paul, Weiss (SecureWorks)",
-   "to": "Party",
+   "date": "2024-10-18",
+   "name": "Merger Agreement — Revised draft",
+   "type": "Merger Agreement",
+   "from": "Kirkland & Ellis",
+   "to": "Paul, Weiss",
    "openTerms": [],
-   "eventId": 49
+   "agreementId": "7b105ea8-5b67-41e9-8825-4c940b96cc7e",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "revised_draft",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 2,
+   "mentionId": "6e0dd5c9-0d9a-48d7-8152-29876eaf9308"
   },
   {
    "id": 11,
-   "date": "2024-10-17",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Paul, Weiss (SecureWorks)",
-   "to": "Party",
-   "openTerms": [
-    "List of items for discussion re merger agreement"
-   ],
-   "eventId": 52
+   "date": "2024-10-18",
+   "name": "Disclosure Letter — Initial draft",
+   "type": "Disclosure Letter",
+   "from": "Paul, Weiss",
+   "to": "Kirkland & Ellis",
+   "openTerms": [],
+   "agreementId": "24e8dceb-9fc7-4a1c-823a-b9a4c2cf96f0",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "initial_draft",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 8,
+   "chainLength": 4,
+   "mentionId": "3cb77d5e-9eff-4cfe-94f8-dbf4cb88c08c"
   },
   {
    "id": 12,
-   "date": "2024-10-18",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Paul, Weiss (SecureWorks)",
+   "date": "2024-10-19",
+   "name": "Merger Agreement (Thoma) — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Paul, Weiss",
    "to": null,
-   "openTerms": [
-    "Sign and consent structure — no superior proposal"
-   ],
-   "eventId": 53
+   "openTerms": [],
+   "agreementId": "31a59c38-94e5-4b83-943c-c5c0639d242e",
+   "agreementType": "merger_agreement",
+   "counterparty": "Thoma Bravo/Sophos",
+   "versionKind": "unknown",
+   "versionSeq": 3,
+   "dateKind": "contained",
+   "chainId": 4,
+   "chainLength": 3,
+   "mentionId": "393ae76e-6a09-4e70-b904-84825e7485c4"
   },
   {
    "id": 13,
-   "date": "2024-10-18",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Paul, Weiss (SecureWorks)",
-   "to": null,
-   "openTerms": [
-    "Sign and consent structure — no superior proposal"
-   ],
-   "eventId": 54
+   "date": "2024-10-19",
+   "name": "Disclosure Letter — Revised draft",
+   "type": "Disclosure Letter",
+   "from": "Paul, Weiss",
+   "to": "Kirkland & Ellis",
+   "openTerms": [],
+   "agreementId": "24e8dceb-9fc7-4a1c-823a-b9a4c2cf96f0",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "revised_draft",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 8,
+   "chainLength": 4,
+   "mentionId": "49a680d5-64b8-4c2e-95d6-1c78521d55eb"
   },
   {
    "id": 14,
    "date": "2024-10-19",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Paul, Weiss (SecureWorks)",
+   "name": "Disclosure Letter — Execution version",
+   "type": "Disclosure Letter",
+   "from": null,
    "to": null,
    "openTerms": [],
-   "eventId": 58
+   "agreementId": "24e8dceb-9fc7-4a1c-823a-b9a4c2cf96f0",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 3,
+   "dateKind": "stated",
+   "chainId": 8,
+   "chainLength": 4,
+   "mentionId": "82e5bc99-a676-4c72-b335-28485a483902"
   },
   {
    "id": 15,
    "date": "2024-10-19",
-   "name": "Relationship Disclosure Letter (Morgan Stanley)",
+   "name": "Disclosure Letter — Revised draft",
    "type": "Disclosure Letter",
-   "from": "Morgan Stanley",
-   "to": "SecureWorks",
+   "from": "Kirkland & Ellis",
+   "to": "Paul, Weiss",
    "openTerms": [],
-   "eventId": 61
+   "agreementId": "24e8dceb-9fc7-4a1c-823a-b9a4c2cf96f0",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versionKind": "revised_draft",
+   "versionSeq": 4,
+   "dateKind": "stated",
+   "chainId": 8,
+   "chainLength": 4,
+   "mentionId": "da5b99ae-75c7-4d6b-88bb-f534e698b165"
   },
   {
    "id": 16,
-   "date": "2024-10-19",
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Paul, Weiss (SecureWorks)",
+   "date": "2024-10-21",
+   "name": "Voting & Support (Sophos) — Execution version",
+   "type": "Voting & Support",
+   "from": null,
    "to": null,
    "openTerms": [],
-   "eventId": 62
+   "agreementId": "b9838d70-b21b-47a3-9eb6-ca37f6d8fb4d",
+   "agreementType": "voting_support",
+   "counterparty": "Sophos",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 9,
+   "chainLength": 2,
+   "mentionId": "fe7788c6-2cd5-495a-ac29-f482c479c078"
   },
   {
    "id": 17,
    "date": "2024-10-21",
-   "name": "Definitive Merger Agreement",
-   "type": "Definitive Agreement",
-   "from": "All parties",
-   "to": "Executed",
+   "name": "Voting & Support (Sophos) — Execution version",
+   "type": "Voting & Support",
+   "from": null,
+   "to": null,
    "openTerms": [],
-   "eventId": 66
+   "agreementId": "b9838d70-b21b-47a3-9eb6-ca37f6d8fb4d",
+   "agreementType": "voting_support",
+   "counterparty": "Sophos",
+   "versionKind": "execution",
+   "versionSeq": 2,
+   "dateKind": "stated",
+   "chainId": 9,
+   "chainLength": 2,
+   "mentionId": "af7f85b7-a9f6-43e4-a4eb-1f6a34652887"
   },
   {
    "id": 18,
-   "date": null,
-   "name": "Confidentiality Agreement",
-   "type": "NDA",
-   "from": "SecureWorks",
+   "date": "2024-10-21",
+   "name": "Voting & Support — Execution version",
+   "type": "Voting & Support",
+   "from": null,
    "to": null,
    "openTerms": [],
-   "eventId": 74
+   "agreementId": "eaf7f827-0b2d-46c5-8b7a-aad5e499a1db",
+   "agreementType": "voting_support",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "contained",
+   "chainId": 10,
+   "chainLength": 1,
+   "mentionId": "2e39b7ea-449d-41ae-a62f-6dc85ee55221"
   },
   {
    "id": 19,
    "date": null,
-   "name": "Revised Merger Agreement Draft",
-   "type": "Draft",
+   "name": "NDA — Execution version",
+   "type": "NDA",
    "from": null,
    "to": null,
    "openTerms": [],
-   "eventId": 84
+   "agreementId": "91a63caa-45cc-42f7-a4ed-2d1d550c886e",
+   "agreementType": "nda",
+   "counterparty": null,
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "interval",
+   "chainId": 11,
+   "chainLength": 1,
+   "mentionId": "86d84ee3-3660-459a-9c72-7d68b20cc5a2"
   },
   {
    "id": 20,
    "date": null,
-   "name": "Definitive Merger Agreement",
-   "type": "Definitive Agreement",
-   "from": "All parties",
-   "to": "Executed",
-   "openTerms": [],
-   "eventId": 92
+   "name": "Merger Agreement (Party A) — Mark-up",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
+   "openTerms": [
+    "One-step merger structure",
+    "Sign and consent structure"
+   ],
+   "agreementId": "8dc8c93c-ee4c-48e3-93fe-9ae2b31eb32a",
+   "agreementType": "merger_agreement",
+   "counterparty": "Party A",
+   "versionKind": "markup",
+   "versionSeq": 1,
+   "dateKind": "interval",
+   "chainId": 12,
+   "chainLength": 2,
+   "mentionId": "f3faded1-9d64-4d70-9a52-9d6eaaa03f5d"
   }
  ],
  "funnel": [
@@ -1223,8 +1992,12 @@
    "count": 4
   },
   {
+   "stage": "Invited to second round",
+   "count": 4
+  },
+  {
    "stage": "Final offers submitted",
-   "count": 3
+   "count": 1
   },
   {
    "stage": "Selected bidder",
@@ -1233,17 +2006,15 @@
  ],
  "termsEvolution": {
   "dates": [
-   "2024-10-10",
-   "2024-10-14",
+   "2024-09-10",
+   "2024-09-25",
    "2024-10-17",
    "2024-10-18",
-   "2024-10-19",
    "2024-10-21"
   ],
   "drafts": [
    "Initial draft",
-   "Revised draft",
-   "Revised draft",
+   "Mark-up",
    "Revised draft",
    "Revised draft",
    "Definitive agreement"
@@ -1253,14 +2024,751 @@
     "term": "Consideration",
     "values": [
      "$9/share",
-     "$8.25/share",
+     "$7.50/share",
      "$9/share",
      "$9/share",
-     "$8.50/share",
      "$8.50/share cash"
     ]
    }
   ]
+ },
+ "agreements": [
+  {
+   "id": 1,
+   "agreementId": "78e3b614-df39-4542-b751-808f70828e8c",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "Thoma Bravo",
+   "versions": [
+    {
+     "date": "2023-05-04",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "39bb65dc-e12c-427e-ae76-ffefa71b939e",
+     "quote": "Between May 4, 2023 and June 17, 2023, seven financial sponsors, including Thoma Bravo, executed customary confidentiality agreements with the Company and met with certain members of the Company’s senior management team to discuss interest…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=39bb65dc-e12c-427e-ae76-ffefa71b939e#mk-39bb65dc-e12c-427e-ae76-ffefa71b939e"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "agreementId": "be08b8e7-b486-44ee-bf1c-c7075a8675e1",
+   "type": "Process Letter",
+   "agreementType": "process_letter",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2024-08-11",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 1,
+     "kindLabel": "Version (kind under review)",
+     "from": null,
+     "to": null,
+     "mentionId": "3d1abbf1-4018-42bc-b7a7-746424a0a7c6",
+     "quote": "On August 11, 2024, at the direction of the Board, Morgan Stanley and Piper Sandler distributed to 21 potential counterparties a process letter requesting each counterparty to provide an initial indication of interest (including views on v…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=3d1abbf1-4018-42bc-b7a7-746424a0a7c6#mk-3d1abbf1-4018-42bc-b7a7-746424a0a7c6"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "agreementId": "7b105ea8-5b67-41e9-8825-4c940b96cc7e",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2024-09-05",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 1,
+     "kindLabel": "Version (kind under review)",
+     "from": "Paul, Weiss",
+     "to": null,
+     "mentionId": "4454abec-68f4-4ec4-8b2e-c7003677ea07",
+     "quote": "On September 5, 2024, a draft merger agreement prepared by representatives of Paul, Weiss was uploaded to a virtual data room (the “Data Room”). Among other terms, the draft merger agreement contemplated a two-step tender offer structure w…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=4454abec-68f4-4ec4-8b2e-c7003677ea07#mk-4454abec-68f4-4ec4-8b2e-c7003677ea07"
+    },
+    {
+     "date": "2024-10-18",
+     "dateKind": "stated",
+     "versionKind": "revised_draft",
+     "versionSeq": 2,
+     "kindLabel": "Revised draft",
+     "from": "Kirkland & Ellis",
+     "to": "Paul, Weiss",
+     "mentionId": "6e0dd5c9-0d9a-48d7-8152-29876eaf9308",
+     "quote": "Later on October 18, 2024, representatives of K&E sent to representatives of Paul, Weiss the Debt Commitment Letter for Sophos’ funding of the purchase price, a revised draft of the merger agreement and revised drafts of the Transitional A…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=6e0dd5c9-0d9a-48d7-8152-29876eaf9308#mk-6e0dd5c9-0d9a-48d7-8152-29876eaf9308"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "agreementId": "31a59c38-94e5-4b83-943c-c5c0639d242e",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": "Thoma Bravo/Sophos",
+   "versions": [
+    {
+     "date": "2024-09-10",
+     "dateKind": "stated",
+     "versionKind": "markup",
+     "versionSeq": 1,
+     "kindLabel": "Mark-up",
+     "from": null,
+     "to": null,
+     "mentionId": "219b9f25-4729-4aee-b165-fbb7d569df11",
+     "quote": "On September 10 and 11, 2024, at the direction of the Board, representatives of Morgan Stanley and Piper Sandler distributed a second-round process letter to Thoma Bravo/Sophos, Party A, Party B and Party C, which requested updated indicat…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=219b9f25-4729-4aee-b165-fbb7d569df11#mk-219b9f25-4729-4aee-b165-fbb7d569df11"
+    },
+    {
+     "date": "2024-09-25",
+     "dateKind": "stated",
+     "versionKind": "markup",
+     "versionSeq": 2,
+     "kindLabel": "Mark-up",
+     "from": null,
+     "to": null,
+     "mentionId": "413df9a0-1740-4ada-a119-74262a9bd532",
+     "quote": "On September 25, 2024, Thoma Bravo/Sophos submitted a revised indication of interest to acquire 100% of the outstanding shares of the Company for $7.50 per share (the “TB/S Updated IOI”), which included a markup to the draft merger agreeme…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=413df9a0-1740-4ada-a119-74262a9bd532#mk-413df9a0-1740-4ada-a119-74262a9bd532"
+    },
+    {
+     "date": "2024-10-19",
+     "dateKind": "contained",
+     "versionKind": "unknown",
+     "versionSeq": 3,
+     "kindLabel": "Version (kind under review)",
+     "from": "Paul, Weiss",
+     "to": null,
+     "mentionId": "393ae76e-6a09-4e70-b904-84825e7485c4",
+     "quote": "At the meeting, representatives of Paul, Weiss reviewed with the Board their fiduciary duties under applicable law in considering the proposed Strategic Transaction with Thoma Bravo/Sophos. Representatives of Paul, Weiss also reviewed with…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=393ae76e-6a09-4e70-b904-84825e7485c4#mk-393ae76e-6a09-4e70-b904-84825e7485c4"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "agreementId": "76ce6a85-abd5-4003-ae4a-b2b17a2ce93b",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": "Party D",
+   "versions": [
+    {
+     "date": "2024-09-12",
+     "dateKind": "contained",
+     "versionKind": "unknown",
+     "versionSeq": 1,
+     "kindLabel": "Version (kind under review)",
+     "from": null,
+     "to": null,
+     "mentionId": "65447445-6471-44b8-86b1-c2d9b1f27def",
+     "quote": "Because the Second Revised Party D IOI treated all of the Company’s stockholders equally and provided all of the Company’s stockholders with an option to elect to receive the same consideration in exchange for their shares of the Company,…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=65447445-6471-44b8-86b1-c2d9b1f27def#mk-65447445-6471-44b8-86b1-c2d9b1f27def"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "agreementId": "e6640e0d-f03b-4fb6-897a-469baa7f1e51",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "Thoma Bravo/Sophos",
+   "versions": [
+    {
+     "date": "2024-09-19",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "aefd1a72-c9a4-4f95-8fb2-aa7c26465aaf",
+     "quote": "Between September 19, 2024 and September 20, 2024, Dell entered into customary joinder agreements to the Company’s confidentiality agreements with each of Thoma Bravo/Sophos, Party B and Party C.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=aefd1a72-c9a4-4f95-8fb2-aa7c26465aaf#mk-aefd1a72-c9a4-4f95-8fb2-aa7c26465aaf"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "agreementId": "8ae99165-769b-414f-b82d-c05323da76c1",
+   "type": "Voting & Support",
+   "agreementType": "voting_support",
+   "counterparty": "Thoma Bravo/Sophos",
+   "versions": [
+    {
+     "date": "2024-10-14",
+     "dateKind": "stated",
+     "versionKind": "initial_draft",
+     "versionSeq": 1,
+     "kindLabel": "Initial draft",
+     "from": null,
+     "to": null,
+     "mentionId": "35ab27c3-1ca5-4205-93d9-69f4bbfa92fa",
+     "quote": "On October 14, 2024, as requested by each of Thoma Bravo/Sophos and Party A, an initial draft of the Support Agreement was shared with Thoma Bravo/Sophos and Party A.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=35ab27c3-1ca5-4205-93d9-69f4bbfa92fa#mk-35ab27c3-1ca5-4205-93d9-69f4bbfa92fa"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "agreementId": "24e8dceb-9fc7-4a1c-823a-b9a4c2cf96f0",
+   "type": "Disclosure Letter",
+   "agreementType": "disclosure_letter",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2024-10-18",
+     "dateKind": "stated",
+     "versionKind": "initial_draft",
+     "versionSeq": 1,
+     "kindLabel": "Initial draft",
+     "from": "Paul, Weiss",
+     "to": "Kirkland & Ellis",
+     "mentionId": "3cb77d5e-9eff-4cfe-94f8-dbf4cb88c08c",
+     "quote": "On October 18, 2024, representatives of Paul, Weiss sent to representatives of K&E an initial draft of the Company’s disclosure letter to the draft merger agreement.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=3cb77d5e-9eff-4cfe-94f8-dbf4cb88c08c#mk-3cb77d5e-9eff-4cfe-94f8-dbf4cb88c08c"
+    },
+    {
+     "date": "2024-10-19",
+     "dateKind": "stated",
+     "versionKind": "revised_draft",
+     "versionSeq": 2,
+     "kindLabel": "Revised draft",
+     "from": "Paul, Weiss",
+     "to": "Kirkland & Ellis",
+     "mentionId": "49a680d5-64b8-4c2e-95d6-1c78521d55eb",
+     "quote": "On October 19, 2024, representatives of Paul, Weiss sent to representatives of K&E a revised draft of the merger agreement and an updated draft of the Company’s disclosure letter, and representatives of Skadden sent to representatives of K…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=49a680d5-64b8-4c2e-95d6-1c78521d55eb#mk-49a680d5-64b8-4c2e-95d6-1c78521d55eb"
+    },
+    {
+     "date": "2024-10-19",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 3,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "82e5bc99-a676-4c72-b335-28485a483902",
+     "quote": "Also on October 19, 2024, Morgan Stanley and Piper Sandler each provided the Board with a customary relationships disclosure.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=82e5bc99-a676-4c72-b335-28485a483902#mk-82e5bc99-a676-4c72-b335-28485a483902"
+    },
+    {
+     "date": "2024-10-19",
+     "dateKind": "stated",
+     "versionKind": "revised_draft",
+     "versionSeq": 4,
+     "kindLabel": "Revised draft",
+     "from": "Kirkland & Ellis",
+     "to": "Paul, Weiss",
+     "mentionId": "da5b99ae-75c7-4d6b-88bb-f534e698b165",
+     "quote": "During the evening of October 19, 2024 and into the morning of October 20, 2024, representatives of K&E sent to representatives of Paul, Weiss and Skadden a revised draft of the merger agreement, a revised draft of the disclosure letter an…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=da5b99ae-75c7-4d6b-88bb-f534e698b165#mk-da5b99ae-75c7-4d6b-88bb-f534e698b165"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "agreementId": "b9838d70-b21b-47a3-9eb6-ca37f6d8fb4d",
+   "type": "Voting & Support",
+   "agreementType": "voting_support",
+   "counterparty": "Sophos",
+   "versions": [
+    {
+     "date": "2024-10-21",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "fe7788c6-2cd5-495a-ac29-f482c479c078",
+     "quote": "The Company, Sophos and Merger Sub executed and delivered the Merger Agreement and Sophos, Dell, Merger Sub and the Company executed and delivered the Support Agreement, in each case, prior to the opening of the market on October 21, 2024.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=fe7788c6-2cd5-495a-ac29-f482c479c078#mk-fe7788c6-2cd5-495a-ac29-f482c479c078"
+    },
+    {
+     "date": "2024-10-21",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 2,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "af7f85b7-a9f6-43e4-a4eb-1f6a34652887",
+     "quote": "Sophos, Dell, Merger Sub and the Company executed and delivered the Support Agreement, in each case, prior to the opening of the market on October 21, 2024.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=af7f85b7-a9f6-43e4-a4eb-1f6a34652887#mk-af7f85b7-a9f6-43e4-a4eb-1f6a34652887"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "agreementId": "eaf7f827-0b2d-46c5-8b7a-aad5e499a1db",
+   "type": "Voting & Support",
+   "agreementType": "voting_support",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2024-10-21",
+     "dateKind": "contained",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "2e39b7ea-449d-41ae-a62f-6dc85ee55221",
+     "quote": "Following the execution of the Merger Agreement and the Support Agreement, Dell delivered the Written Consent adopting the Merger Agreement and approving the Merger and the Transactions.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=2e39b7ea-449d-41ae-a62f-6dc85ee55221#mk-2e39b7ea-449d-41ae-a62f-6dc85ee55221"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "agreementId": "91a63caa-45cc-42f7-a4ed-2d1d550c886e",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": null,
+     "dateKind": "interval",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "86d84ee3-3660-459a-9c72-7d68b20cc5a2",
+     "quote": "None of these confidentiality agreements contained a standstill provision or, as of their execution or at this time, prevented the counterparties from making a competing proposal to the Board.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=86d84ee3-3660-459a-9c72-7d68b20cc5a2#mk-86d84ee3-3660-459a-9c72-7d68b20cc5a2"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "agreementId": "8dc8c93c-ee4c-48e3-93fe-9ae2b31eb32a",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": "Party A",
+   "versions": [
+    {
+     "date": null,
+     "dateKind": "interval",
+     "versionKind": "markup",
+     "versionSeq": 1,
+     "kindLabel": "Mark-up",
+     "from": null,
+     "to": null,
+     "mentionId": "f3faded1-9d64-4d70-9a52-9d6eaaa03f5d",
+     "quote": "A’s markup to the draft merger agreement and a debt commitment letter (the “Party A Debt Commitment Letter”). The Party A Updated IOI and the Party A Debt Commitment Letter indicated that Party A continued to have a significant financing g…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=f3faded1-9d64-4d70-9a52-9d6eaaa03f5d#mk-f3faded1-9d64-4d70-9a52-9d6eaaa03f5d"
+    },
+    {
+     "date": "2024-10-17",
+     "dateKind": "stated",
+     "versionKind": "revised_draft",
+     "versionSeq": 2,
+     "kindLabel": "Revised draft",
+     "from": "Paul, Weiss",
+     "to": null,
+     "mentionId": "2cd713dc-43ec-4605-bcaa-87dd416cad00",
+     "quote": "On October 17, 2024, Party A submitted a revised proposal of $9.00 per share (the “Revised Party A Updated IOI”), which included a list of items for discussion from Paul, Weiss’ revised draft of the merger agreement.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=2cd713dc-43ec-4605-bcaa-87dd416cad00#mk-2cd713dc-43ec-4605-bcaa-87dd416cad00"
+    }
+   ]
+  }
+ ],
+ "advisorCoverage": [
+  {
+   "firm": "Kirkland & Ellis",
+   "fullName": "Kirkland & Ellis LLP",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "bidder_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Party A's",
+   "fullName": "Party A's outside legal counsel",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "bidder_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Paul, Weiss",
+   "fullName": "Paul, Weiss, Rifkind, Wharton & Garrison LLP",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "target_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Morgan Stanley",
+   "fullName": "Morgan Stanley",
+   "kind": "financial_advisor",
+   "state": "letter",
+   "roles": [
+    "target_financial_advisor"
+   ],
+   "letters": 1,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Piper Sandler",
+   "fullName": "Piper Sandler",
+   "kind": "financial_advisor",
+   "state": "letter",
+   "roles": [
+    "target_financial_advisor"
+   ],
+   "letters": 1,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  }
+ ],
+ "priceChart": {
+  "series": [
+   {
+    "bidder": "Sophos Inc.",
+    "isWinner": true,
+    "points": [
+     {
+      "date": "2024-10-21",
+      "kind": "final",
+      "cash": 8.5,
+      "label": "$8.50"
+     }
+    ]
+   },
+   {
+    "bidder": "Party A",
+    "isWinner": false,
+    "points": [
+     {
+      "date": "2024-09-27",
+      "kind": "priced",
+      "cash": 9,
+      "label": "$9"
+     },
+     {
+      "date": "2024-10-17",
+      "kind": "priced",
+      "cash": 9,
+      "label": "$9"
+     },
+     {
+      "date": "2024-10-18",
+      "kind": "priced",
+      "cash": 9,
+      "label": "$9"
+     }
+    ]
+   },
+   {
+    "bidder": "Thoma Bravo/Sophos",
+    "isWinner": false,
+    "points": [
+     {
+      "date": "2024-09-25",
+      "kind": "priced",
+      "cash": 7.5,
+      "label": "$7.50"
+     },
+     {
+      "date": "2024-10-14",
+      "kind": "priced",
+      "cash": 8.25,
+      "label": "$8.25"
+     },
+     {
+      "date": "2024-10-16",
+      "kind": "priced",
+      "cash": 8.35,
+      "label": "$8.35"
+     },
+     {
+      "date": "2024-10-18",
+      "kind": "priced",
+      "cash": 8.5,
+      "label": "$8.50"
+     },
+     {
+      "date": "2024-10-18",
+      "kind": "priced",
+      "cash": 8.5,
+      "label": "$8.50"
+     },
+     {
+      "date": "2024-10-18",
+      "kind": "priced",
+      "cash": 8.35,
+      "label": "$8.35"
+     },
+     {
+      "date": "2024-10-19",
+      "kind": "priced",
+      "cash": 8.5,
+      "label": "$8.50"
+     }
+    ]
+   },
+   {
+    "bidder": "Party D",
+    "isWinner": false,
+    "points": [
+     {
+      "date": "2024-08-22",
+      "kind": "priced",
+      "cash": 7.49,
+      "label": "$7.49"
+     },
+     {
+      "date": "2024-08-30",
+      "kind": "priced",
+      "cash": 9,
+      "label": "$9"
+     },
+     {
+      "date": "2024-09-12",
+      "kind": "priced",
+      "cash": 9,
+      "label": "$9"
+     }
+    ]
+   }
+  ],
+  "exits": [
+   {
+    "bidder": "Party A",
+    "date": "2024-10-20",
+    "label": "Party A exits"
+   },
+   {
+    "bidder": "Thoma Bravo/Sophos",
+    "date": "2024-10-20",
+    "label": "Thoma exits"
+   },
+   {
+    "bidder": "Party D",
+    "date": "2024-09-25",
+    "label": "Party D exits"
+   }
+  ],
+  "exclusivity": []
+ },
+ "termsSource": "fallback",
+ "termThreads": null,
+ "postureMarkers": null,
+ "resolved": {
+  "resolverVersion": "v1.0.0",
+  "occurrences": 88,
+  "references": 4,
+  "retellings": 2,
+  "dateKinds": {
+   "stated": 64,
+   "contained": 14,
+   "interval": 9,
+   "unresolved": 1
+  }
+ },
+ "_basis": {
+  "daysFirstContactToSigning": {
+   "formula": "daysBetween(firstContactDate, signingDate)",
+   "inputs": [
+    {
+     "name": "firstContactDate",
+     "value": "2024-05-29",
+     "source": {
+      "kind": "mention",
+      "mentionId": "3e852d02-c707-4b78-8f90-9378d53fed9a",
+      "quote": "On May 29, 2024, representatives of the Company had an additional meeting with representatives of Party A, who expressed their interest in the possibility of the parties entering into a Strategic Transaction.",
+      "citation": {
+       "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
+       "char_start": 110911,
+       "char_end": 111119
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=3e852d02-c707-4b78-8f90-9378d53fed9a#mk-3e852d02-c707-4b78-8f90-9378d53fed9a"
+     }
+    },
+    {
+     "name": "signingDate",
+     "value": "2024-10-21",
+     "source": {
+      "kind": "mention",
+      "mentionId": "fe7788c6-2cd5-495a-ac29-f482c479c078",
+      "quote": "The Company, Sophos and Merger Sub executed and delivered the Merger Agreement and Sophos, Dell, Merger Sub and the Company executed and delivered the Support Agreement, in each case, prior to the opening of the market on October 21, 2024.",
+      "citation": {
+       "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
+       "char_start": 161717,
+       "char_end": 161956
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=fe7788c6-2cd5-495a-ac29-f482c479c078#mk-fe7788c6-2cd5-495a-ac29-f482c479c078"
+     }
+    }
+   ]
+  },
+  "priceIncrease": {
+   "formula": "finalPrice - initialHighBid",
+   "inputs": [
+    {
+     "name": "initialHighBid",
+     "value": 7.49,
+     "source": {
+      "kind": "mention",
+      "mentionId": "3ae57694-4b92-4a1d-9b92-8f753a97dd39",
+      "quote": "On August 22, 2024, Party D submitted a non-binding indication of interest to acquire the outstanding shares of the Company held by Dell (but excluding those shares held by non-Dell stockholders) for $7.49 per share (the “Initial Party D I…",
+      "citation": {
+       "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
+       "char_start": 122320,
+       "char_end": 122564
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=3ae57694-4b92-4a1d-9b92-8f753a97dd39#mk-3ae57694-4b92-4a1d-9b92-8f753a97dd39"
+     }
+    },
+    {
+     "name": "finalPrice",
+     "value": 8.5,
+     "source": {
+      "kind": "price_terms",
+      "mentionId": "aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20",
+      "quote": "At the meeting, representatives of Morgan Stanley also provided Morgan Stanley’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction. At the Board’s r…",
+      "citation": {
+       "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
+       "char_start": 157360,
+       "char_end": 158038
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20#mk-aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20"
+     }
+    }
+   ]
+  },
+  "priceIncreasePct": {
+   "formula": "(finalPrice - initialHighBid) / initialHighBid * 100",
+   "inputs": [
+    {
+     "name": "initialHighBid",
+     "value": 7.49,
+     "source": {
+      "kind": "mention",
+      "mentionId": "3ae57694-4b92-4a1d-9b92-8f753a97dd39",
+      "quote": "On August 22, 2024, Party D submitted a non-binding indication of interest to acquire the outstanding shares of the Company held by Dell (but excluding those shares held by non-Dell stockholders) for $7.49 per share (the “Initial Party D I…",
+      "citation": {
+       "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
+       "char_start": 122320,
+       "char_end": 122564
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=3ae57694-4b92-4a1d-9b92-8f753a97dd39#mk-3ae57694-4b92-4a1d-9b92-8f753a97dd39"
+     }
+    },
+    {
+     "name": "finalPrice",
+     "value": 8.5,
+     "source": {
+      "kind": "price_terms",
+      "mentionId": "aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20",
+      "quote": "At the meeting, representatives of Morgan Stanley also provided Morgan Stanley’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction. At the Board’s r…",
+      "citation": {
+       "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
+       "char_start": 157360,
+       "char_end": 158038
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20#mk-aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20"
+     }
+    }
+   ]
+  },
+  "perSharePrice": {
+   "formula": "stated (no computation)",
+   "inputs": [
+    {
+     "name": "perSharePrice",
+     "value": 8.5,
+     "source": {
+      "kind": "price_terms",
+      "mentionId": "aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20",
+      "quote": "At the meeting, representatives of Morgan Stanley also provided Morgan Stanley’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction. At the Board’s r…",
+      "citation": {
+       "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
+       "char_start": 157360,
+       "char_end": 158038
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20#mk-aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20"
+     }
+    }
+   ]
+  },
+  "premium": {
+   "formula": "(finalPrice - unaffectedPrice) / unaffectedPrice * 100",
+   "inputs": [
+    {
+     "name": "finalPrice",
+     "value": 8.5,
+     "source": {
+      "kind": "price_terms",
+      "mentionId": "aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20",
+      "quote": "At the meeting, representatives of Morgan Stanley also provided Morgan Stanley’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction. At the Board’s r…",
+      "citation": {
+       "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
+       "char_start": 157360,
+       "char_end": 158038
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/bf31d586-c0bc-4ed2-8d46-e69451a05756/background?event=aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20#mk-aaacfb6d-3d4d-47b9-9cea-b30daa1c2e20"
+     }
+    },
+    {
+     "name": "unaffectedPrice",
+     "value": 7.25,
+     "source": {
+      "kind": "enriched",
+      "quote": "The closing price of the Company’s shares rose from $7.25 per share on August 28, 2024 (the last trading day prior to when the report of a potential strategic transaction was published)",
+      "citation": {
+       "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
+       "char_start": 127818,
+       "char_end": 128003
+      },
+      "deepLink": null
+     }
+    }
+   ],
+   "computed_value": 17.2
+  },
+  "unaffectedPrice": {
+   "formula": "stated (no computation)",
+   "inputs": [
+    {
+     "name": "unaffectedPrice",
+     "value": 7.25,
+     "source": {
+      "kind": "enriched",
+      "quote": "The closing price of the Company’s shares rose from $7.25 per share on August 28, 2024 (the last trading day prior to when the report of a potential strategic transaction was published)",
+      "citation": {
+       "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
+       "char_start": 127818,
+       "char_end": 128003
+      },
+      "deepLink": null
+     }
+    }
+   ]
+  }
  },
  "_provenance": {
   "perSharePrice": {
@@ -1268,6 +2776,9 @@
   },
   "enterpriseValue": {
    "nullReason": "PM deals.value_usd is null (WP6 deal-value source); enrichment may fill from a stated figure"
+  },
+  "conflicts": {
+   "nullReason": "the v2 interests model resolved no divided-loyalty facts for this deal (deal-mechanic contingencies and voting/support agreements are excluded by design)"
   },
   "targetTicker": {
    "nullReason": "not in SEC company_tickers_exchange.json (likely delisted)"
@@ -1278,7 +2789,8 @@
   "unaffectedPrice": {
    "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
    "char_start": 127818,
-   "char_end": 128003
+   "char_end": 128003,
+   "quote": "The closing price of the Company’s shares rose from $7.25 per share on August 28, 2024 (the last trading day prior to when the report of a potential strategic transaction was published)"
   },
   "premium": {
    "nullReason": "not stated in the Background section"
@@ -1289,52 +2801,44 @@
   "funnel.parties_contacted": {
    "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
    "char_start": 115060,
-   "char_end": 115182
+   "char_end": 115182,
+   "quote": "Morgan Stanley and Piper Sandler contacted 70 potential financial and strategic counterparties for a Strategic Transaction"
   },
   "funnel.nda_cim": {
    "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
    "char_start": 115571,
-   "char_end": 115653
+   "char_end": 115653,
+   "quote": "entered into customary confidentiality agreements with 33 potential counterparties"
   },
   "funnel.first_round_iois": {
    "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
    "char_start": 119645,
-   "char_end": 119767
+   "char_end": 119767,
+   "quote": "the following four counterparties submitted initial indications of interest ranging in value from $7.50 to $9.65 per share"
+  },
+  "funnel.second_round": {
+   "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
+   "char_start": 131397,
+   "char_end": 131613,
+   "quote": "representatives of Morgan Stanley and Piper Sandler distributed a second-round process letter to Thoma Bravo/Sophos, Party A, Party B and Party C, which requested updated indications of interest by September 25, 2024"
   },
   "documents[3].openTerms": {
    "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
-   "char_start": 119079,
-   "char_end": 119298
-  },
-  "documents[4].openTerms": {
-   "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
-   "char_start": 131544,
-   "char_end": 131710
-  },
-  "documents[5].openTerms": {
-   "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
-   "char_start": 131544,
-   "char_end": 131710
+   "char_start": 130243,
+   "char_end": 130574,
+   "quote": "Among other terms, the draft merger agreement contemplated a two-step tender offer structure where the counterparty would launch a tender offer to acquire shares of the Company, including the shares held by Dell, followed by a back-end merger, without a stockholder vote, to acquire any remaining outstanding shares of the Company."
   },
   "documents[7].openTerms": {
    "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
-   "char_start": 135203,
-   "char_end": 135451
+   "char_start": 135098,
+   "char_end": 135452,
+   "quote": "The revised draft merger agreement submitted by Thoma Bravo/Sophos also contemplated, among other terms, a one-step merger with a “sign and consent” structure whereby Dell would provide, in accordance with the DGCL, a written consent approving the merger as the majority stockholder of the Company immediately after the execution of the merger agreement."
   },
-  "documents[11].openTerms": {
+  "documents[20].openTerms": {
    "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
-   "char_start": 146136,
-   "char_end": 146330
-  },
-  "documents[12].openTerms": {
-   "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
-   "char_start": 150739,
-   "char_end": 150878
-  },
-  "documents[13].openTerms": {
-   "filing_version_id": "c054fa04-537c-43f3-bee2-b25285dad96c",
-   "char_start": 150739,
-   "char_end": 150878
+   "char_start": 136330,
+   "char_end": 136669,
+   "quote": "The revised draft merger agreement submitted by Party A contemplated, among other terms, a one-step merger with a “sign and consent” structure in which Dell would provide, in accordance with the DGCL, a written consent approving the merger as the majority stockholder of the Company immediately after the execution of the merger agreement."
   }
  }
 }

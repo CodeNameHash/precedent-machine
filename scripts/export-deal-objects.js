@@ -21,7 +21,10 @@ loadEnvLocal();
 
 const { getLocalClient } = require('../lib/db');
 const { getDealBundle } = require('../lib/ui/data');
+const { getDealL2 } = require('../lib/export/l2');
+const { loadPositions } = require('../lib/export/positions-source');
 const { buildDealObject } = require('../lib/export/deal-object');
+const { finalizeBases } = require('../lib/export/basis');
 const { enrichDealObject } = require('../lib/export/enrich');
 const { fetchTickerTable, resolveTickers } = require('../lib/export/sec-tickers');
 const { createLlmBackend, makeLimiter } = require('../lib/extract/llm');
@@ -103,6 +106,12 @@ async function main() {
           console.error(`  ${row.pm_target}: no bundle, skipped`);
           return;
         }
+        // v2: attach the resolved L2 graph + positions-ledger data (falls
+        // back to the price_terms/termination_fees projection when the
+        // ledger has not landed).
+        bundle.l2 = await getDealL2(row.deal_id);
+        if (!bundle.l2) console.error(`  ${row.pm_target}: no L2 occurrences — v1 raw-mention projection`);
+        bundle.positionsData = await loadPositions(row.deal_id);
         const tickers = tickerTable.length ? resolveTickers(tickerTable, bundle) : { target: null, acquirer: null };
         const { dealObject, documents, gaps } = buildDealObject(bundle, { tickers });
         if (!dealObject.targetTicker) dealObject._provenance.targetTicker = { nullReason: 'not in SEC company_tickers_exchange.json (likely delisted)' };
@@ -116,10 +125,18 @@ async function main() {
             enrich = { applied: [], rejected: [], skipped: `enrichment failed: ${err.message}` };
           }
         }
+        // §4.3/§5.5: computed premium + enriched-scalar bases, stated-vs-
+        // computed disagreement surfaced. Must run AFTER enrichment.
+        finalizeBases({ dealObject });
         results.push({ dealObject, gaps, enrich, ms: Date.now() - t0 });
+        /** @type {Record<string, number>} */
+        const dk = (dealObject.resolved && dealObject.resolved.dateKinds) || {};
         console.log(
           `  ${row.pm_target}: events=${dealObject.events.length} bids=${dealObject.bidHistory.length} ` +
             `parties=${dealObject.parties.length} conflicts=${dealObject.conflicts.length} docs=${dealObject.documents.length} ` +
+            `chains=${dealObject.agreements ? dealObject.agreements.length : 0} ` +
+            `dates[s/c/i/u]=${dk.stated || 0}/${dk.contained || 0}/${dk.interval || 0}/${dk.unresolved || 0} ` +
+            `retold=${dealObject.resolved ? dealObject.resolved.retellings : 0} terms=${dealObject.termsSource} ` +
             `enrich+${enrich.applied.length}/-${enrich.rejected.length}${enrich.skipped ? ` (${enrich.skipped})` : ''} ${Date.now() - t0}ms`
         );
       })

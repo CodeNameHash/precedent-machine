@@ -41,15 +41,29 @@ export default function DealAnalysis({ deal }) {
     setActiveTypes((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
 
   const events = useMemo(() => deal.events || [], [deal.events]);
+  // Undated occurrences (date_kind 'unresolved', or v1 objects with no date)
+  // go to the review tray — never dumped at the timeline end.
+  const dated = useMemo(
+    () => events.filter((e) => (e.dateKind ? e.dateKind !== "unresolved" : e.date != null)),
+    [events]
+  );
+  const undated = useMemo(
+    () => events.filter((e) => (e.dateKind ? e.dateKind === "unresolved" : e.date == null)),
+    [events]
+  );
   const filtered = useMemo(
-    () => events.filter((e) => activeTypes.includes(e.category)),
-    [events, activeTypes]
+    () => dated.filter((e) => activeTypes.includes(e.category)),
+    [dated, activeTypes]
+  );
+  const filteredUndated = useMemo(
+    () => undated.filter((e) => activeTypes.includes(e.category)),
+    [undated, activeTypes]
   );
 
   const has = {
     metrics: Boolean(deal.metrics && Object.values(deal.metrics).some((v) => v != null)),
     people: Boolean(deal.parties?.length),
-    conflicts: Boolean(deal.conflicts?.length),
+    conflicts: Boolean(deal.conflicts?.length || deal.advisorCoverage?.length),
     documents: Boolean(deal.documents?.length),
     process: Boolean(deal.funnel?.length),
     terms: Boolean(deal.termsEvolution?.terms?.length),
@@ -84,7 +98,11 @@ export default function DealAnalysis({ deal }) {
                 total={events.length}
               />
               {events.length ? (
-                <Timeline events={filtered} unaffectedPrice={deal.unaffectedPrice ?? deal.metrics?.unaffectedPrice ?? null} />
+                <Timeline
+                  events={filtered}
+                  undatedEvents={filteredUndated}
+                  unaffectedPrice={deal.unaffectedPrice ?? deal.metrics?.unaffectedPrice ?? null}
+                />
               ) : (
                 <div className="px-5 py-16 text-center font-body text-sm text-muted-foreground">
                   No background events extracted for this deal yet.

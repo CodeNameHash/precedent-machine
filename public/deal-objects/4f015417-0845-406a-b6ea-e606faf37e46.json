@@ -36,7 +36,7 @@
   "priceIncreasePct": 28.1,
   "premium": null,
   "unaffectedPrice": null,
-  "terminationFeePct": 3,
+  "terminationFeePct": 3.25,
   "terminationFeeValue": null,
   "matchingPeriodDays": 5,
   "enterpriseValue": "6.1B"
@@ -92,7 +92,14 @@
    "category": "other",
    "title": "Negotiation meeting",
    "description": "Covance and Company A negotiated for several months in early 2011 over a potential combination involving cash and Covance stock, but talks ultimately failed.",
-   "disclosure": "For several months in the early part of 2011, Covance and Company A engaged in negotiations regarding a potential transaction whereby Covance would combine with Company A for a mix of cash and Covance stock."
+   "disclosure": "For several months in the early part of 2011, Covance and Company A engaged in negotiations regarding a potential transaction whereby Covance would combine with Company A for a mix of cash and Covance stock.",
+   "dateKind": "stated",
+   "occurrenceId": "4ca7e2e4-f6c7-4493-80bd-cb330f5128c1",
+   "mentionId": "56e1ae91-d35b-4c2f-a1fe-f7c545889353",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: early part of 2011"
+   }
   },
   {
    "id": 2,
@@ -100,7 +107,14 @@
    "category": "board",
    "title": "Covance board meets",
    "description": "The Covance board met in May and June 2012 to receive an industry and strategy update and discuss strategic options including acquisitions or a possible sale.",
-   "disclosure": "In meetings during May and June 2012, the Covance board received an industry and strategy update and discussed the overall outlook for the industry and the company."
+   "disclosure": "In meetings during May and June 2012, the Covance board received an industry and strategy update and discussed the overall outlook for the industry and the company.",
+   "dateKind": "stated",
+   "occurrenceId": "32b268a5-2ff3-42ed-952f-99314ab3c12b",
+   "mentionId": "d8f930d6-0444-471e-8e38-a8c81955b155",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May and June 2012"
+   }
   },
   {
    "id": 3,
@@ -108,7 +122,14 @@
    "category": "other",
    "title": "Bidder outreach to Covance",
    "description": "LabCorp's CEO David King told Covance's CEO Joseph Herring in late November 2012 that LabCorp was interested in pursuing a potential acquisition of Covance.",
-   "disclosure": "In late November 2012, Mr. Joseph L. Herring, the Chairman and Chief Executive Officer of Covance, and Mr. David P. King, the Chairman and Chief Executive Officer of LabCorp, had a discussion in the context of the inability of Covance and LabCorp to reach agreement on the contemplated central laboratories acquisition and biomarker cooperation. During the discussion, Mr. King said to Mr. Herring that LabCorp was interested in pursuing a potential acquisition of Covance."
+   "disclosure": "In late November 2012, Mr. Joseph L. Herring, the Chairman and Chief Executive Officer of Covance, and Mr. David P. King, the Chairman and Chief Executive Officer of LabCorp, had a discussion in the context of the inability of Covance and LabCorp to reach agreement on the contemplated central laboratories acquisition and biomarker cooperation. During the discussion, Mr. King said to Mr. Herring that LabCorp was interested in pursuing a potential acquisition of Covance.",
+   "dateKind": "stated",
+   "occurrenceId": "7807354b-f0ff-4f4e-88dc-8bb373e3178b",
+   "mentionId": "cab1e6b9-fa8e-49ed-8c84-ac64dce3d354",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: late November 2012"
+   }
   },
   {
    "id": 4,
@@ -116,7 +137,14 @@
    "category": "board",
    "title": "Covance board meets",
    "description": "The Covance board held a regularly scheduled meeting on December 17-18, 2012 to discuss LabCorp's oral indication of interest in acquiring Covance.",
-   "disclosure": "On December 17-18, 2012, the Covance board held a regularly scheduled board meeting. At that meeting, the Covance board discussed the LabCorp oral indication of interest."
+   "disclosure": "On December 17-18, 2012, the Covance board held a regularly scheduled board meeting. At that meeting, the Covance board discussed the LabCorp oral indication of interest.",
+   "dateKind": "stated",
+   "occurrenceId": "86168314-b8d1-4c25-9e5a-9e5216e8e961",
+   "mentionId": "186be5e2-47f9-4061-9f73-83fe9b9274a8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 17-18, 2012"
+   }
   },
   {
    "id": 5,
@@ -124,7 +152,14 @@
    "category": "other",
    "title": "Cravath, Swaine engaged as legal counsel",
    "description": "Cravath, Swaine & Moore LLP, identified as Covance's outside legal counsel, attended the December 17-18, 2012 board meeting discussing LabCorp's indication of interest.",
-   "disclosure": "On December 17-18, 2012, the Covance board held a regularly scheduled board meeting. At that meeting, the Covance board discussed the LabCorp oral indication of interest. Also in attendance for the discussion were representatives from Goldman Sachs, Covance’s financial advisor, and Cravath, Swaine & Moore LLP, Covance’s outside legal counsel, which we refer to as Cravath."
+   "disclosure": "On December 17-18, 2012, the Covance board held a regularly scheduled board meeting. At that meeting, the Covance board discussed the LabCorp oral indication of interest. Also in attendance for the discussion were representatives from Goldman Sachs, Covance’s financial advisor, and Cravath, Swaine & Moore LLP, Covance’s outside legal counsel, which we refer to as Cravath.",
+   "dateKind": "stated",
+   "occurrenceId": "4ad6c2d9-f906-4af2-ad80-f0ca91fe931a",
+   "mentionId": "9668ecec-d6df-4552-add2-56e6940b2f42",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 17-18, 2012"
+   }
   },
   {
    "id": 6,
@@ -132,688 +167,1298 @@
    "category": "other",
    "title": "Goldman Sachs engaged as financial advisor",
    "description": "Goldman Sachs, identified as Covance's financial advisor, attended the December 17-18, 2012 board meeting and discussed preliminary financial information regarding a potential Covance-LabCorp combination.",
-   "disclosure": "On December 17-18, 2012, the Covance board held a regularly scheduled board meeting. At that meeting, the Covance board discussed the LabCorp oral indication of interest. Also in attendance for the discussion were representatives from Goldman Sachs, Covance’s financial advisor, and Cravath, Swaine & Moore LLP, Covance’s outside legal counsel, which we refer to as Cravath."
+   "disclosure": "On December 17-18, 2012, the Covance board held a regularly scheduled board meeting. At that meeting, the Covance board discussed the LabCorp oral indication of interest. Also in attendance for the discussion were representatives from Goldman Sachs, Covance’s financial advisor, and Cravath, Swaine & Moore LLP, Covance’s outside legal counsel, which we refer to as Cravath.",
+   "dateKind": "stated",
+   "occurrenceId": "4fa49644-6c25-4c31-9a11-30438194a994",
+   "mentionId": "d4c8b4a9-a8b2-428a-a0d7-6e1ff61193f1",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 17-18, 2012"
+   }
   },
   {
    "id": 7,
+   "date": "2012-12-17",
+   "category": "board",
+   "title": "Covance board meets",
+   "description": "The Covance board and management discussed LabCorp's indication of interest and agreed it was worth engaging with if LabCorp put a specific proposal in writing.",
+   "disclosure": "The Covance board and senior management then discussed the indication of interest. The Covance board concluded that the LabCorp expression of interest was worth considering and that, while the Covance board was confident in Covance’s outlook and strategy, it would be worthwhile to engage in discussions if LabCorp would put something specific in writing for the Covance board to consider.",
+   "dateKind": "interval",
+   "occurrenceId": "611dda25-d84d-4fc2-9f19-c6c4edd88c72",
+   "mentionId": "dcf28421-2306-4c84-a0af-06f7c3a5cec6",
+   "dateStart": "2012-12-17",
+   "dateEnd": "2013-02-08",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 8,
+   "date": "2012-12-17",
+   "category": "conflict",
+   "title": "Contingent payout disclosed",
+   "description": "The Covance board discussed change-of-control severance and other benefits that could give management interests misaligned with the company's.",
+   "disclosure": "The Covance board also discussed whether the change of control severance and other benefits that might be implicated in an acquisition of Covance could result in management having interests that were misaligned with those of Covance.",
+   "dateKind": "interval",
+   "occurrenceId": "f7428c23-3cd9-4aa9-b376-2d421d1179e3",
+   "mentionId": "5af3383e-8b68-4789-a286-cab8c0afa620",
+   "dateStart": "2012-12-17",
+   "dateEnd": "2013-02-08",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 9,
+   "date": "2012-12-17",
+   "category": "conflict",
+   "title": "Director conflict cleared",
+   "description": "The Covance board concluded the severance benefits did not present a conflict of interest and that it would oversee any negotiations.",
+   "disclosure": "The Covance board concluded that it was aware of any such benefits and that it did not believe those benefits would pose any conflict of interest, and that any negotiations would occur with the direction and oversight of the Covance board.",
+   "dateKind": "interval",
+   "occurrenceId": "0454003f-1bee-49dd-a03d-55abc804eab6",
+   "mentionId": "aac3463d-653e-4595-bdf7-53d8449a4e75",
+   "dateStart": "2012-12-17",
+   "dateEnd": "2013-02-08",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 10,
+   "date": "2012-12-17",
+   "category": "other",
+   "title": "Covance initiates outreach",
+   "description": "The Covance board directed Mr. Herring to contact LabCorp's Mr. King to convey its response, which he did.",
+   "disclosure": "The Covance board then instructed Mr. Herring to contact Mr. King and convey the response of the Covance board. Mr. Herring then contacted Mr. King and did so.",
+   "dateKind": "interval",
+   "occurrenceId": "8ab14a6f-9b25-4d87-b989-b286672a8289",
+   "mentionId": "82420bb7-f455-4dc8-80d8-bfbab5522b74",
+   "dateStart": "2012-12-17",
+   "dateEnd": "2013-02-08",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 11,
    "date": "2013-02-08",
    "category": "bid",
    "title": "Laboratory offer: $80/share",
    "description": "LabCorp's Mr. King sent a letter to Covance's Mr. Herring proposing a transaction at $80 per share, 85% cash and 15% LabCorp stock.",
    "disclosure": "On February 8, 2013, Mr. King sent a letter to Mr. Herring expressing LabCorp’s interest in pursuing a transaction at a price of $80 per share, with the consideration consisting of 85% cash and 15% LabCorp stock.",
+   "dateKind": "stated",
+   "occurrenceId": "13b45ac2-e482-4406-b35e-7afb885ef1de",
+   "mentionId": "7063f7aa-983c-4898-a94b-28cc54a3924c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 8, 2013"
+   },
    "bidder": "Laboratory Corporation of America Holdings",
    "price": 80
   },
   {
-   "id": 8,
+   "id": 12,
    "date": "2013-02-08",
    "category": "exclusivity",
    "title": "Laboratory requests exclusivity",
    "description": "In its February 8, 2013 letter, LabCorp also requested a 45-day exclusivity period.",
-   "disclosure": "On February 8, 2013, Mr. King sent a letter to Mr. Herring expressing LabCorp’s interest in pursuing a transaction at a price of $80 per share, with the consideration consisting of 85% cash and 15% LabCorp stock. In that letter, LabCorp said that the retention of Covance senior management was of critical importance to it, and that LabCorp would contemplate employment agreements as part of any transaction. LabCorp also requested a 45-day exclusivity period."
+   "disclosure": "On February 8, 2013, Mr. King sent a letter to Mr. Herring expressing LabCorp’s interest in pursuing a transaction at a price of $80 per share, with the consideration consisting of 85% cash and 15% LabCorp stock. In that letter, LabCorp said that the retention of Covance senior management was of critical importance to it, and that LabCorp would contemplate employment agreements as part of any transaction. LabCorp also requested a 45-day exclusivity period.",
+   "dateKind": "stated",
+   "occurrenceId": "e7cbfa10-0b33-4907-8de1-de464b6ead30",
+   "mentionId": "5c72e759-e1cb-44a6-a87a-ea27d3b6d6d0",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 8, 2013"
+   }
   },
   {
-   "id": 9,
+   "id": 13,
    "date": "2013-02-12",
    "category": "board",
    "title": "Covance board meets",
    "description": "On February 12, 2013 the Covance board met with management and representatives of Goldman Sachs and Cravath to discuss LabCorp's proposal and concluded it undervalued Covance.",
-   "disclosure": "On February 12, 2013, the Covance board met to discuss the LabCorp indication of interest. Members of senior management, as well as representatives of Goldman Sachs and Cravath, were present. Mr. Herring outlined the proposal, which had been communicated to the members of the Covance board upon receipt. Representatives of Goldman Sachs discussed with the Covance board updated financial information regarding the proposal and a potential combination of LabCorp and Covance. The Covance board discussed the LabCorp proposal, as well as Covance’s outlook and strategic direction. After discussion, the Covance board concluded that the LabCorp proposal undervalued Covance and that LabCorp would need to move substantially higher on price."
+   "disclosure": "On February 12, 2013, the Covance board met to discuss the LabCorp indication of interest. Members of senior management, as well as representatives of Goldman Sachs and Cravath, were present. Mr. Herring outlined the proposal, which had been communicated to the members of the Covance board upon receipt. Representatives of Goldman Sachs discussed with the Covance board updated financial information regarding the proposal and a potential combination of LabCorp and Covance. The Covance board discussed the LabCorp proposal, as well as Covance’s outlook and strategic direction. After discussion, the Covance board concluded that the LabCorp proposal undervalued Covance and that LabCorp would need to move substantially higher on price.",
+   "dateKind": "stated",
+   "occurrenceId": "74603cd9-6224-4c43-98d7-3400c88bd535",
+   "mentionId": "0a4eb594-58e1-4bf9-8fa7-07294f08244e",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: February 12, 2013"
+   }
   },
   {
-   "id": 10,
+   "id": 14,
+   "date": "2013-02-12",
+   "category": "other",
+   "title": "Covance initiates outreach",
+   "description": "Mr. Herring contacted Mr. King to convey the Covance board's conclusion that the LabCorp proposal undervalued Covance.",
+   "disclosure": "The Covance board instructed Mr. Herring to contact Mr. King to let him know of the Covance board’s conclusion. Mr. Herring then contacted Mr. King to apprise him of the Covance board’s response to the LabCorp proposal.",
+   "dateKind": "contained",
+   "occurrenceId": "34a3110e-475d-487a-a0e6-0aa3b2060735",
+   "mentionId": "1984a761-f3b8-4ddb-a8f8-2a4ae239c432",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (13) as dated mention"
+   }
+  },
+  {
+   "id": 15,
    "date": "2013-03-01",
    "category": "other",
    "title": "Laboratory contacts Covance",
    "description": "LabCorp's Mr. King asked Mr. Herring for nonpublic information to evaluate revising LabCorp's proposal.",
-   "disclosure": "On March 1, 2013, Mr. King sent Mr. Herring a letter asking for certain nonpublic information regarding Covance in order to evaluate whether LabCorp would revise its prior proposal."
+   "disclosure": "On March 1, 2013, Mr. King sent Mr. Herring a letter asking for certain nonpublic information regarding Covance in order to evaluate whether LabCorp would revise its prior proposal.",
+   "dateKind": "stated",
+   "occurrenceId": "a6e716a2-fdbe-42c5-9c4d-28405b410938",
+   "mentionId": "248eefe7-6519-4e77-815e-e00ee9d31673",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 1, 2013"
+   }
   },
   {
-   "id": 11,
+   "id": 16,
    "date": "2013-03-04",
    "category": "other",
    "title": "Covance contacts Laboratory",
    "description": "Mr. Herring declined to provide the requested information unless LabCorp submitted an improved proposal.",
-   "disclosure": "On March 4, 2013, Mr. Herring responded to Mr. King declining to provide such information unless LabCorp submitted an improved proposal."
+   "disclosure": "On March 4, 2013, Mr. Herring responded to Mr. King declining to provide such information unless LabCorp submitted an improved proposal.",
+   "dateKind": "stated",
+   "occurrenceId": "e15ed7a3-44ca-4162-9f9d-0c96e5ef736a",
+   "mentionId": "46edbf01-d2de-4cae-b205-907e8e0b6e13",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 4, 2013"
+   }
   },
   {
-   "id": 12,
+   "id": 17,
    "date": "2013-03-16",
    "category": "other",
    "title": "Covance and Laboratory meet",
    "description": "Mr. Herring and Mr. King met on March 16, 2013, where King urged Herring to provide more nonpublic information to enable an improved LabCorp proposal.",
-   "disclosure": "Mr. Herring and Mr. King met again on March 16, 2013, during which meeting Mr. King urged Mr. Herring to provide additional nonpublic information so as to permit LabCorp to submit an improved proposal."
+   "disclosure": "Mr. Herring and Mr. King met again on March 16, 2013, during which meeting Mr. King urged Mr. Herring to provide additional nonpublic information so as to permit LabCorp to submit an improved proposal.",
+   "dateKind": "stated",
+   "occurrenceId": "dfad9985-9baf-4cca-9f48-1b3de852c050",
+   "mentionId": "b3842c02-f0d9-400c-a814-db970e0d38c8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 16, 2013"
+   }
   },
   {
-   "id": 13,
+   "id": 18,
    "date": "2013-03-18",
    "category": "other",
    "title": "Covance initiates outreach",
    "description": "Mr. Herring provided Mr. King with limited additional nonpublic information.",
-   "disclosure": "On March 18, 2013, Mr. Herring provided Mr. King with limited additional nonpublic information."
+   "disclosure": "On March 18, 2013, Mr. Herring provided Mr. King with limited additional nonpublic information.",
+   "dateKind": "stated",
+   "occurrenceId": "a25dbf45-b47b-46fc-9366-bba21a6b565c",
+   "mentionId": "cc604676-2471-4c84-99a4-971847624044",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: March 18, 2013"
+   }
   },
   {
-   "id": 14,
+   "id": 19,
+   "date": "2013-03-18",
+   "category": "other",
+   "title": "Process paused",
+   "description": "Shortly after the March 18, 2013 exchange, LabCorp and Covance terminated negotiations over an inability to agree on price.",
+   "disclosure": "On March 18, 2013, Mr. Herring provided Mr. King with limited additional nonpublic information. Shortly thereafter the parties terminated negotiations due to an inability to agree on price.",
+   "dateKind": "interval",
+   "occurrenceId": "b18ca99a-82f5-4ccc-8bc5-f8730ca2964f",
+   "mentionId": "ead2431f-dcd7-4367-80a7-cff7a371a3bd",
+   "dateStart": "2013-03-18",
+   "dateEnd": "2013-12-17",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 20,
    "date": "2013-12-16",
    "category": "board",
    "title": "Covance board meets",
    "description": "The Covance board held a regularly scheduled meeting on December 16-17, 2013 to review industry and strategy updates.",
-   "disclosure": "On December 16-17, 2013, the Covance board held a regularly scheduled meeting during which the Covance board received an industry and strategy update and discussed the overall outlook for the industry and the company."
+   "disclosure": "On December 16-17, 2013, the Covance board held a regularly scheduled meeting during which the Covance board received an industry and strategy update and discussed the overall outlook for the industry and the company.",
+   "dateKind": "stated",
+   "occurrenceId": "6d89f30b-d282-40c5-a553-30da52ffb5a6",
+   "mentionId": "28298c50-c9dd-4494-bb3d-571522c5e427",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: December 16-17, 2013"
+   }
   },
   {
-   "id": 15,
+   "id": 21,
    "date": "2014-05-01",
    "category": "other",
-   "title": "Company contacts Covance",
+   "title": "Company A contacts Covance",
    "description": "The CEO of pseudonymous bidder Company A contacted Covance's Mr. Herring to suggest a meeting.",
-   "disclosure": "In May 2014, the chief executive officer of Company A contacted Mr. Herring to suggest a meeting."
+   "disclosure": "In May 2014, the chief executive officer of Company A contacted Mr. Herring to suggest a meeting.",
+   "dateKind": "stated",
+   "occurrenceId": "11d06698-0da3-413a-bfa5-05668e4a5ee0",
+   "mentionId": "4132e7b1-5821-4108-a840-a0b0e0ee588c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 2014"
+   }
   },
   {
-   "id": 16,
+   "id": 22,
    "date": "2014-05-29",
    "category": "other",
-   "title": "Covance and Company meet",
+   "title": "Covance and Company A meet",
    "description": "Mr. Herring met with the CEO of Company A on May 29, 2014, at which Company A expressed interest in combining with Covance but made no specific proposal.",
-   "disclosure": "After discussing it with Dr. Costley, Mr. Herring agreed to meet with the chief executive officer of Company A, which meeting occurred on May 29, 2014. At this meeting, the chief executive officer of Company A expressed an interest in a combination of Company A and Covance."
+   "disclosure": "After discussing it with Dr. Costley, Mr. Herring agreed to meet with the chief executive officer of Company A, which meeting occurred on May 29, 2014. At this meeting, the chief executive officer of Company A expressed an interest in a combination of Company A and Covance.",
+   "dateKind": "stated",
+   "occurrenceId": "705b3677-5d4e-401a-974d-fe5c41ec59db",
+   "mentionId": "b896eff0-ba8b-4cc7-8283-09b9d2a87372",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: May 29, 2014"
+   }
   },
   {
-   "id": 17,
+   "id": 23,
    "date": "2014-06-16",
    "category": "board",
    "title": "Covance board meets",
    "description": "At a regularly scheduled Covance board meeting, Mr. Herring informed the board of his meeting with Company A's CEO and Company A's interest in a potential transaction with Covance.",
-   "disclosure": "On June 16-17, 2014, the Covance board held a regularly scheduled meeting. Members of Covance senior management also participated. At this meeting, Mr. Herring informed the Covance board of his meeting with the chief executive officer of Company A, and that Company A was interested in a potential transaction with Covance."
+   "disclosure": "On June 16-17, 2014, the Covance board held a regularly scheduled meeting. Members of Covance senior management also participated. At this meeting, Mr. Herring informed the Covance board of his meeting with the chief executive officer of Company A, and that Company A was interested in a potential transaction with Covance.",
+   "dateKind": "stated",
+   "occurrenceId": "b3e70c98-30cb-40bb-b328-891d02a42159",
+   "mentionId": "d01a8a6a-8e67-4759-affb-0845e104d20b",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 16-17, 2014"
+   }
   },
   {
-   "id": 18,
+   "id": 24,
+   "date": "2014-06-16",
+   "category": "board",
+   "title": "Covance board meets",
+   "description": "The Covance board received a strategic plan update covering initiatives to address industry dynamics and potential acquisition candidates.",
+   "disclosure": "Also at this meeting, the Covance board received a strategic plan update. Members of senior management discussed various initiatives and steps that Covance was taking to address the market dynamics affecting the industry that had been discussed at the meeting on December 16-17, 2013, as well as potential acquisition candidates.",
+   "dateKind": "interval",
+   "occurrenceId": "186dc840-95dd-4ecb-920f-b2ae3fae9b2b",
+   "mentionId": "5f263af1-d777-45bc-9b55-57335d06e9b2",
+   "dateStart": "2014-06-16",
+   "dateEnd": "2014-06-26",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 25,
    "date": "2014-06-26",
    "category": "bid",
-   "title": "Company offer: $102/share",
+   "title": "Company A offer: $102/share",
    "description": "Company A's CEO made a preliminary offer to acquire Covance for $102 per share, consisting of approximately 56% Company A stock and the remainder cash.",
    "disclosure": "On June 26, 2014, Mr. Herring and the chief executive officer of Company A had another meeting to discuss a potential transaction between the two companies. At the meeting, the chief executive officer of Company A made a preliminary offer to acquire Covance for $102 per share, comprised of approximately 56% in Company A stock and the rest in cash.",
+   "dateKind": "stated",
+   "occurrenceId": "2c010c93-3f76-418a-a808-790079ff0c33",
+   "mentionId": "a7857968-2a95-45c3-96a1-e39ace664ec9",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: June 26, 2014"
+   },
    "bidder": "Company A",
    "price": 102
   },
   {
-   "id": 19,
+   "id": 26,
+   "date": "2014-06-26",
+   "category": "board",
+   "title": "Covance board meets",
+   "description": "The Covance board met with senior management and a Cravath representative, discussed the $102 per share offer from Company A, and concluded it undervalued Covance.",
+   "disclosure": "Later that day, the Covance board held a meeting. Members of senior management, as well as a representative of Cravath, also participated. Mr. Herring provided the Covance board with an overview of his meeting with the chief executive officer of Company A, the proposal that was made to acquire Covance, and Mr. Herring’s response. The Covance board discussed the offer and concluded that $102 per share did not provide sufficient value to Covance",
+   "dateKind": "interval",
+   "occurrenceId": "1c2fe8b5-a9e8-496f-87d1-86e9410a87d8",
+   "mentionId": "1b16ad13-adcc-4fdb-a3c6-4e40b8e6e088",
+   "dateStart": "2014-06-26",
+   "dateEnd": "2014-07-01",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 27,
    "date": "2014-07-01",
    "category": "other",
-   "title": "Company contacts Covance",
+   "title": "Company A contacts Covance",
    "description": "Company A's CEO contacted Mr. Herring to say Company A's board was considering a revised offer and requested a meeting.",
-   "disclosure": "On July 1, 2014, the chief executive officer of Company A contacted Mr. Herring to let him know that the Company A board of directors was considering a potential revised offer. The chief executive officer of Company A subsequently asked Mr. Herring to meet on July 16, 2014."
+   "disclosure": "On July 1, 2014, the chief executive officer of Company A contacted Mr. Herring to let him know that the Company A board of directors was considering a potential revised offer. The chief executive officer of Company A subsequently asked Mr. Herring to meet on July 16, 2014.",
+   "dateKind": "stated",
+   "occurrenceId": "0de4b7ae-a710-4625-be1d-6aed93015c86",
+   "mentionId": "6699e36c-d74b-4f9f-971b-1565baf9bb7f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 1, 2014"
+   }
   },
   {
-   "id": 20,
+   "id": 28,
    "date": "2014-07-15",
    "category": "other",
-   "title": "Company contacts Covance",
+   "title": "Company A contacts Covance",
    "description": "Company A's CEO told Mr. Herring no improved offer was forthcoming, and Herring declined to meet since the board had already rejected the $102 per share offer.",
-   "disclosure": "On July 15, 2014, the chief executive officer of Company A contacted Mr. Herring to let him know that an improved offer was not forthcoming, but that he still wanted to meet with Mr. Herring to discuss potential synergies of a combination and certain matters related to the governance of the combined company. Mr. Herring informed the chief executive officer of Company A that there was no reason to meet in that case, as the Covance board had already rejected the $102 per share offer."
+   "disclosure": "On July 15, 2014, the chief executive officer of Company A contacted Mr. Herring to let him know that an improved offer was not forthcoming, but that he still wanted to meet with Mr. Herring to discuss potential synergies of a combination and certain matters related to the governance of the combined company. Mr. Herring informed the chief executive officer of Company A that there was no reason to meet in that case, as the Covance board had already rejected the $102 per share offer.",
+   "dateKind": "stated",
+   "occurrenceId": "064ed131-9354-4f95-82e4-4a84a448b31e",
+   "mentionId": "ff8b765c-d2a7-4ad3-a128-5c4ca5154c86",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 15, 2014"
+   }
   },
   {
-   "id": 21,
+   "id": 29,
    "date": "2014-07-16",
    "category": "board",
    "title": "Covance board meets",
    "description": "The Covance board met with senior management and Cravath to discuss prior conversations with Company A and confirmed its earlier rejection of Company A's offer.",
-   "disclosure": "On July 16, 2014, the Covance board met. Members of senior management and a representative of Cravath also participated. Mr. Herring provided the Covance board with an overview of his conversations with the chief executive officer of Company A since the last board meeting. The Covance board discussed the potential combination with Company A and its strategic implications, and reviewed their reasons for previously rejecting Company A’s offer. After discussion, the Covance board confirmed the rejection of the previous offer."
+   "disclosure": "On July 16, 2014, the Covance board met. Members of senior management and a representative of Cravath also participated. Mr. Herring provided the Covance board with an overview of his conversations with the chief executive officer of Company A since the last board meeting. The Covance board discussed the potential combination with Company A and its strategic implications, and reviewed their reasons for previously rejecting Company A’s offer. After discussion, the Covance board confirmed the rejection of the previous offer.",
+   "dateKind": "stated",
+   "occurrenceId": "f0667dd4-1226-4520-822b-9f40d38c818e",
+   "mentionId": "7ee7ae55-7970-4492-843b-7ccd6a57e01d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: July 16, 2014"
+   }
   },
   {
-   "id": 22,
+   "id": 30,
    "date": "2014-09-01",
    "category": "other",
-   "title": "Company contacts Covance",
+   "title": "Company A contacts Covance",
    "description": "In early September 2014, Company A's CEO contacted Covance's Mr. Herring to arrange a meeting in New York.",
-   "disclosure": "In early September 2014, the chief executive officer of Company A informed Mr. Herring that he would be in New York on September 8, 2014, and asked if they could meet."
+   "disclosure": "In early September 2014, the chief executive officer of Company A informed Mr. Herring that he would be in New York on September 8, 2014, and asked if they could meet.",
+   "dateKind": "stated",
+   "occurrenceId": "5b8d3730-5080-4cc8-870c-796aeaf837a7",
+   "mentionId": "a3151cee-23d0-4f3c-bc1c-50562d9fc9a1",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: early September 2014"
+   }
   },
   {
-   "id": 23,
+   "id": 31,
    "date": "2014-09-29",
    "category": "board",
    "title": "Covance board meets",
    "description": "The Covance board held a regularly scheduled meeting with senior management to discuss industry dynamics and strategic considerations.",
-   "disclosure": "On September 29 and 30, 2014, the Covance board held a regularly scheduled meeting. Members of Covance senior management also participated. At this meeting, the Covance board and senior management discussed the industry and the various considerations that the Covance board and senior management had been discussing to address changing dynamics in the bio-pharmaceutical, healthcare and clinical services industries."
+   "disclosure": "On September 29 and 30, 2014, the Covance board held a regularly scheduled meeting. Members of Covance senior management also participated. At this meeting, the Covance board and senior management discussed the industry and the various considerations that the Covance board and senior management had been discussing to address changing dynamics in the bio-pharmaceutical, healthcare and clinical services industries.",
+   "dateKind": "stated",
+   "occurrenceId": "f2e9dc02-be71-40eb-b079-7fce6acbaac8",
+   "mentionId": "20a4673c-2cd8-4c17-8e5b-a63a41bce080",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: September 29 and 30, 2014"
+   }
   },
   {
-   "id": 24,
+   "id": 32,
+   "date": "2014-09-29",
+   "category": "other",
+   "title": "Covance and Company A meet",
+   "description": "Mr. Herring reported to the Covance board on his discussion held with Company A's chief executive officer.",
+   "disclosure": "Mr. Herring reported on his discussion with the chief executive officer of Company A on September 8.",
+   "dateKind": "interval",
+   "occurrenceId": "8001f9fe-da32-4151-ac5b-b17bd5f0ffb5",
+   "mentionId": "7f39f247-2aa5-4781-b218-b31a216ce378",
+   "dateStart": "2014-09-29",
+   "dateEnd": "2014-10-01",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 33,
    "date": "2014-10-01",
    "category": "board",
    "title": "Covance board meets",
    "description": "The Covance board met with senior management and Cravath and discussed the need to develop updated financial forecasts for evaluating potential transactions.",
-   "disclosure": "On October 1, 2014, the Covance board met, together with members of Covance senior management and representatives of Cravath. Covance senior management discussed that it would need to develop updated financial forecasts to be utilized in evaluating these transactions, in particular any sale transaction."
+   "disclosure": "On October 1, 2014, the Covance board met, together with members of Covance senior management and representatives of Cravath. Covance senior management discussed that it would need to develop updated financial forecasts to be utilized in evaluating these transactions, in particular any sale transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "6602f25b-3acb-46ec-a7fe-109bb1457507",
+   "mentionId": "00d4d4a6-f2bd-4718-b9ce-17174a5aad15",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 1, 2014"
+   }
   },
   {
-   "id": 25,
+   "id": 34,
+   "date": "2014-10-01",
+   "category": "conflict",
+   "title": "Goldman Sachs conflict disclosed",
+   "description": "The Covance board discussed a potential conflict of interest arising because Goldman Sachs was also working with Company B on a separate transaction that would be affected by a Covance/Company B deal.",
+   "disclosure": "The Covance board also considered that Goldman Sachs was not acting as an advisor or otherwise working with Company B on any transaction with Covance, but that the other transaction being considered by Company B would not proceed if Company B were to be acquired by Covance. The Covance board discussed that while this could raise a potential conflict of interest for Goldman Sachs, it concluded that Covance was likely to make a decision between a transaction with Company A or Company B relatively quickly and therefore this potential conflict would be eliminated in the very near term.",
+   "dateKind": "interval",
+   "occurrenceId": "583b402a-af29-48f1-a924-69bc4839088d",
+   "mentionId": "970aa43b-02f2-4a67-abcf-996d68610dbd",
+   "dateStart": "2014-10-01",
+   "dateEnd": "2014-10-02",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 35,
+   "date": "2014-10-01",
+   "category": "conflict",
+   "title": "Goldman Sachs conflict cleared",
+   "description": "The Covance board concluded Goldman Sachs's work for Company B would not materially affect its advice and decided to keep Goldman Sachs as advisor for the Company A discussions.",
+   "disclosure": "After discussion, the Covance board concluded that the work that Goldman Sachs was doing for Company B was not likely to have any notable impact on the advice it would receive from Goldman Sachs, and that these considerations did not outweigh the significant benefits of maintaining Goldman Sachs as financial advisor in discussions with Company A.",
+   "dateKind": "interval",
+   "occurrenceId": "ea56787a-e36a-4448-a2c2-d37a9f747f99",
+   "mentionId": "d2887379-133e-4eec-85eb-a34134a69012",
+   "dateStart": "2014-10-01",
+   "dateEnd": "2014-10-02",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 36,
    "date": "2014-10-02",
    "category": "other",
-   "title": "Covance contacts Company",
+   "title": "Covance contacts Company A",
    "description": "Covance's Mr. Herring contacted Company A's CEO to gauge continued interest in a transaction, warning that alternative deals could make a deal with Company A infeasible.",
-   "disclosure": "On October 2, 2014, Mr. Herring contacted the chief executive officer of Company A and informed him that Covance was considering potential alternative transactions, and that those alternatives would likely make a transaction with Company A not feasible for the foreseeable future, if at all."
+   "disclosure": "On October 2, 2014, Mr. Herring contacted the chief executive officer of Company A and informed him that Covance was considering potential alternative transactions, and that those alternatives would likely make a transaction with Company A not feasible for the foreseeable future, if at all.",
+   "dateKind": "stated",
+   "occurrenceId": "3ee1fdd6-7c69-4b31-a201-de2225ca5221",
+   "mentionId": "37c87f44-4177-4a11-8023-2507bdc1fc60",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 2, 2014"
+   }
   },
   {
-   "id": 26,
+   "id": 37,
+   "date": "2014-10-03",
+   "category": "other",
+   "title": "Bidder outreach to Covance",
+   "description": "Covance's Dr. Nigel Brown contacted a representative of Company B to explore Covance's potential acquisition of Company B as an alternative transaction.",
+   "disclosure": "Also on that day, Dr. Nigel Brown, the Corporate Vice President, Business Development and Strategy of Covance, contacted a representative of Company B to see if they were interested in having discussions about a potential acquisition of Company B by Covance.",
+   "dateKind": "contained",
+   "occurrenceId": "bd5ee557-1a41-4717-9e58-32526a7a2f3a",
+   "mentionId": "a9225f32-8b57-4e1c-a5de-23d39025a393",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (40) as dated mention"
+   }
+  },
+  {
+   "id": 38,
    "date": "2014-10-03",
    "category": "other",
    "title": "Bidder outreach to Covance",
    "description": "A Citi representative, acting for Covance, contacted another representative of Company B on October 3, 2014 regarding a potential acquisition.",
-   "disclosure": "On the following day, October 3, 2014, a representative of Citi contacted another representative of Company B with the same type of communication."
+   "disclosure": "On the following day, October 3, 2014, a representative of Citi contacted another representative of Company B with the same type of communication.",
+   "dateKind": "stated",
+   "occurrenceId": "2f2501be-315f-4ffc-af4e-b5b743b61427",
+   "mentionId": "ed1827f3-18ed-4ba6-b3df-01c7af4fc0a5",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 3, 2014"
+   }
   },
   {
-   "id": 27,
+   "id": 39,
    "date": "2014-10-04",
    "category": "document",
-   "title": "Confidentiality agreement signed with Company",
+   "title": "Confidentiality agreement signed with Company A",
    "description": "Covance and Company A executed a mutual confidentiality agreement with standstill provisions on October 4, 2014.",
-   "disclosure": "On October 4, 2014, Covance and Company A executed a confidentiality agreement for purposes of any discussions and the sharing of due diligence information. The confidentiality agreement had mutual “standstill” terms, which standstill restrictions lapsed with respect to any party that entered into a change of control transaction."
+   "disclosure": "On October 4, 2014, Covance and Company A executed a confidentiality agreement for purposes of any discussions and the sharing of due diligence information. The confidentiality agreement had mutual “standstill” terms, which standstill restrictions lapsed with respect to any party that entered into a change of control transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "77cdd302-a6a9-4f04-9ebb-04834e84a551",
+   "mentionId": "b5b7697b-45ca-413e-ac96-5fbc33c8bc8d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 4, 2014"
+   }
   },
   {
-   "id": 28,
+   "id": 40,
    "date": "2014-10-08",
    "category": "bid",
-   "title": "Company offer: $95/share",
+   "title": "Company A offer: $95/share",
    "description": "Company A's CEO sent Mr. Herring a non-binding indication of interest to acquire Covance for $95 per share, subject to due diligence.",
    "disclosure": "On October 8, 2014, the chief executive officer of Company A sent Mr. Herring a preliminary non-binding indication of interest for an acquisition of Covance for $95 per share. The indication of interest did not specify the form of consideration (cash or stock, or a mix), and stated that it was conditioned upon Company A conducting a due diligence review of Covance.",
+   "dateKind": "stated",
+   "occurrenceId": "6dbaecd1-f328-48cb-b02d-7af7ce7442ca",
+   "mentionId": "cf34f7d1-55c7-4665-97df-57447a1c2bdb",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 8, 2014"
+   },
    "bidder": "Company A",
    "price": 95
   },
   {
-   "id": 29,
+   "id": 41,
    "date": "2014-10-08",
    "category": "board",
    "title": "Covance board meets",
    "description": "The Covance board met on October 8, 2014 with management and Cravath, and Mr. Herring reviewed Company A's indication of interest.",
-   "disclosure": "On October 8, 2014, the Covance board met, with senior management and representatives of Cravath participating. Mr. Herring provided an overview of the indication of interest submitted by Company A."
+   "disclosure": "On October 8, 2014, the Covance board met, with senior management and representatives of Cravath participating. Mr. Herring provided an overview of the indication of interest submitted by Company A.",
+   "dateKind": "stated",
+   "occurrenceId": "8ef59e2c-045d-4e60-9f63-5bdf95a6853e",
+   "mentionId": "695981db-b3bb-47d5-a1d0-71dfbae1a600",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 8, 2014"
+   }
   },
   {
-   "id": 30,
+   "id": 42,
    "date": "2014-10-08",
    "category": "document",
    "title": "Management projections delivered",
    "description": "Ms. Alison Cornell reviewed updated five-year projections with the Covance board on October 8, 2014 for evaluating potential transactions.",
-   "disclosure": "On October 8, 2014, the Covance board met, with senior management and representatives of Cravath participating. Mr. Herring provided an overview of the indication of interest submitted by Company A. At this point, Ms. Alison Cornell, the Corporate Senior Vice President, Chief Financial Officer of Covance, reviewed with the Covance board the updated set of five-year projections that she and the rest of senior management had prepared for purposes of evaluating the potential transactions."
+   "disclosure": "On October 8, 2014, the Covance board met, with senior management and representatives of Cravath participating. Mr. Herring provided an overview of the indication of interest submitted by Company A. At this point, Ms. Alison Cornell, the Corporate Senior Vice President, Chief Financial Officer of Covance, reviewed with the Covance board the updated set of five-year projections that she and the rest of senior management had prepared for purposes of evaluating the potential transactions.",
+   "dateKind": "stated",
+   "occurrenceId": "11f66555-d161-4156-8d11-b1577ba815b3",
+   "mentionId": "cd5c5d1d-ad23-451e-b9f3-00f93d859c40",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 8, 2014"
+   }
   },
   {
-   "id": 31,
+   "id": 43,
+   "date": "2014-10-08",
+   "category": "board",
+   "title": "Covance board meets",
+   "description": "Goldman Sachs joined the Covance board meeting to discuss financial aspects of Company A's offer.",
+   "disclosure": "Representatives from Goldman Sachs then joined the meeting and discussed with the Covance board various financial information regarding the offer from Company A.",
+   "dateKind": "interval",
+   "occurrenceId": "ad02f4c4-9122-4578-8145-5c6dfb253f79",
+   "mentionId": "9b1c3266-4b3a-4ce5-976b-4d92e3538617",
+   "dateStart": "2014-10-08",
+   "dateEnd": "2014-10-09",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 44,
    "date": "2014-10-09",
    "category": "document",
    "title": "Management projections delivered",
    "description": "Covance delivered its financial projections to Company A and its senior management answered follow-up questions.",
-   "disclosure": "On October 9, 2014, Covance sent the Covance projections to Company A, and Covance senior management spoke with representatives of Company A to review and answer questions regarding the Covance projections."
+   "disclosure": "On October 9, 2014, Covance sent the Covance projections to Company A, and Covance senior management spoke with representatives of Company A to review and answer questions regarding the Covance projections.",
+   "dateKind": "stated",
+   "occurrenceId": "4271972b-0dae-457f-b910-342c1ae019a7",
+   "mentionId": "d7192dc6-2d1e-4ab7-8ee5-3e4597636650",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 9, 2014"
+   }
   },
   {
-   "id": 32,
+   "id": 45,
    "date": "2014-10-09",
    "category": "other",
    "title": "Bidder outreach to Covance",
    "description": "Covance sent a preliminary indication of interest to Company B proposing to acquire Company B.",
-   "disclosure": "On October 9, 2014, Covance sent a preliminary indication of interest to Company B for a potential acquisition of Company B by Covance."
+   "disclosure": "On October 9, 2014, Covance sent a preliminary indication of interest to Company B for a potential acquisition of Company B by Covance.",
+   "dateKind": "stated",
+   "occurrenceId": "3d5e972f-80ae-4ce6-956b-3b7c90baa293",
+   "mentionId": "738d50a1-669b-42ef-9cdd-5621703f84b2",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 9, 2014"
+   }
   },
   {
-   "id": 33,
+   "id": 46,
    "date": "2014-10-09",
    "category": "other",
    "title": "Laboratory contacts Covance",
    "description": "LabCorp's Mr. King contacted Covance's Mr. Herring to propose an in-person meeting.",
-   "disclosure": "Also, on October 9, 2014, Mr. King of LabCorp contacted Mr. Herring to suggest a meeting on October 21, 2014."
+   "disclosure": "Also, on October 9, 2014, Mr. King of LabCorp contacted Mr. Herring to suggest a meeting on October 21, 2014.",
+   "dateKind": "stated",
+   "occurrenceId": "1ae567f6-7215-4dad-ba52-41cd183a2c09",
+   "mentionId": "44f966d3-27d2-4cb5-8a38-e0765cf8a624",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 9, 2014"
+   }
   },
   {
-   "id": 34,
+   "id": 47,
    "date": "2014-10-09",
    "category": "other",
    "title": "Laboratory contacts Covance",
    "description": "LabCorp CEO Mr. King reached out to Covance's Mr. Herring on October 9, 2014.",
-   "disclosure": "Mr. Herring also notified the Covance board that Mr. King had reached out to him on October 9, 2014 and that Mr. Herring had responded on October 10, 2014 to ask Mr. King what he wished to discuss."
+   "disclosure": "Mr. Herring also notified the Covance board that Mr. King had reached out to him on October 9, 2014 and that Mr. Herring had responded on October 10, 2014 to ask Mr. King what he wished to discuss.",
+   "dateKind": "stated",
+   "occurrenceId": "e74bb84a-89dd-4e3f-99ef-c43cb62a22ad",
+   "mentionId": "c2fac27e-05a3-4b7e-af28-8751a9cd527b",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 9, 2014"
+   }
   },
   {
-   "id": 35,
+   "id": 48,
    "date": "2014-10-10",
    "category": "other",
    "title": "Covance contacts Laboratory",
    "description": "Mr. Herring responded to Mr. King on October 10, 2014 to ask what he wished to discuss.",
-   "disclosure": "Mr. Herring also notified the Covance board that Mr. King had reached out to him on October 9, 2014 and that Mr. Herring had responded on October 10, 2014 to ask Mr. King what he wished to discuss."
+   "disclosure": "Mr. Herring also notified the Covance board that Mr. King had reached out to him on October 9, 2014 and that Mr. Herring had responded on October 10, 2014 to ask Mr. King what he wished to discuss.",
+   "dateKind": "stated",
+   "occurrenceId": "bd929a1f-0b5e-435b-82fe-e60a5c065e39",
+   "mentionId": "1273779d-2522-4e7e-937f-5fc6bd0ecb09",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 10, 2014"
+   }
   },
   {
-   "id": 36,
+   "id": 49,
+   "date": "2014-10-10",
+   "category": "board",
+   "title": "Covance board meets",
+   "description": "The Covance board authorized Mr. Herring to respond to Mr. King's outreach, directly or through Goldman Sachs.",
+   "disclosure": "The Covance board authorized Mr. Herring to respond to Mr. King either directly or via a representative from Goldman Sachs to determine the nature of his interest in a meeting.",
+   "dateKind": "interval",
+   "occurrenceId": "19f356d4-ef49-4ddf-84bd-d284e452079d",
+   "mentionId": "8f6f6c14-e5ac-484d-a952-0f812e33e975",
+   "dateStart": "2014-10-10",
+   "dateEnd": "2014-10-14",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 50,
    "date": "2014-10-12",
    "category": "other",
-   "title": "Covance and Company meet",
+   "title": "Covance and Company A meet",
    "description": "Covance and Company A senior management met to discuss diligence items and potential synergies of a combination.",
-   "disclosure": "On October 12, 2014, representatives of Covance senior management met with representatives of Company A senior management. During that meeting, Covance and Company A senior management discussed certain of the diligence items raised by Company A. The parties also discussed the potential synergies that could arise in connection with a potential combination."
+   "disclosure": "On October 12, 2014, representatives of Covance senior management met with representatives of Company A senior management. During that meeting, Covance and Company A senior management discussed certain of the diligence items raised by Company A. The parties also discussed the potential synergies that could arise in connection with a potential combination.",
+   "dateKind": "stated",
+   "occurrenceId": "47a3134b-7681-42a2-9c11-45495eab8626",
+   "mentionId": "ca3b4da6-9c41-4bb1-9045-b4443a4c6d4f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 12, 2014"
+   }
   },
   {
-   "id": 37,
+   "id": 51,
    "date": "2014-10-13",
    "category": "bid",
-   "title": "Company offer: $95/share",
+   "title": "Company A offer: $95/share",
    "description": "Company A's CEO sent Covance another non-binding offer letter that did not increase the $95 per share indicative price and gave no stock/cash allocation.",
    "disclosure": "On October 13, 2014, the chief executive officer of Company A sent a letter to Mr. Herring with another preliminary non-binding offer. The offer did not increase the indicative price from $95 per share, nor did it include any allocation of the consideration between Company A stock and cash.",
+   "dateKind": "stated",
+   "occurrenceId": "682662e9-77fb-455d-a2b9-a909d9e05a74",
+   "mentionId": "3d51eccc-5776-4a7c-9262-1f58f75a3080",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 13, 2014"
+   },
    "bidder": "Company A",
    "price": 95
   },
   {
-   "id": 38,
+   "id": 52,
    "date": "2014-10-13",
    "category": "exclusivity",
-   "title": "Company requests exclusivity",
+   "title": "Company A requests exclusivity",
    "description": "In the same letter, Company A again requested a 30-day exclusivity period from Covance.",
-   "disclosure": "On October 13, 2014, the chief executive officer of Company A sent a letter to Mr. Herring with another preliminary non-binding offer. The offer did not increase the indicative price from $95 per share, nor did it include any allocation of the consideration between Company A stock and cash. The letter again requested a 30-day exclusivity period."
+   "disclosure": "On October 13, 2014, the chief executive officer of Company A sent a letter to Mr. Herring with another preliminary non-binding offer. The offer did not increase the indicative price from $95 per share, nor did it include any allocation of the consideration between Company A stock and cash. The letter again requested a 30-day exclusivity period.",
+   "dateKind": "stated",
+   "occurrenceId": "dbaaa28e-cb92-42de-a702-3f5e26ff17d8",
+   "mentionId": "e022ecc6-631c-428a-ab8e-393b45c29663",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 13, 2014"
+   }
   },
   {
-   "id": 39,
+   "id": 53,
    "date": "2014-10-13",
    "category": "other",
    "title": "Covance initiates outreach",
    "description": "Company B responded to Covance's indication of interest via Citi, demanding a higher offer and stating a price floor below which it would not sell.",
-   "disclosure": "On October 13, 2014, a representative of Company B contacted representatives of Citi to respond to Covance’s indication of interest. The representative said that Company B would not engage in discussions with Covance unless Covance increased its offer and provided a price below which it said Company B would not engage in a sale transaction."
+   "disclosure": "On October 13, 2014, a representative of Company B contacted representatives of Citi to respond to Covance’s indication of interest. The representative said that Company B would not engage in discussions with Covance unless Covance increased its offer and provided a price below which it said Company B would not engage in a sale transaction.",
+   "dateKind": "stated",
+   "occurrenceId": "870a45da-4993-40e3-90f2-668918928514",
+   "mentionId": "fce2e6fa-00af-4723-b863-96190e98d8c5",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 13, 2014"
+   }
   },
   {
-   "id": 40,
+   "id": 54,
    "date": "2014-10-13",
    "category": "exclusivity",
    "title": "Exclusivity requested",
    "description": "Company B's representative told Citi that it would only engage in discussions if Covance agreed to exclusivity precluding Covance from pursuing any other strategic transaction.",
-   "disclosure": "On October 13, 2014, a representative of Company B contacted representatives of Citi to respond to Covance’s indication of interest. The representative said that Company B would not engage in discussions with Covance unless Covance increased its offer and provided a price below which it said Company B would not engage in a sale transaction. The floor price provided was approximately 15% above Covance’s indication of interest. The representative of Company B also said that Company B would only engage in discussions if Covance agreed to exclusivity that would prevent it from engaging in any other strategic transaction in lieu of a transaction with Company B."
+   "disclosure": "On October 13, 2014, a representative of Company B contacted representatives of Citi to respond to Covance’s indication of interest. The representative said that Company B would not engage in discussions with Covance unless Covance increased its offer and provided a price below which it said Company B would not engage in a sale transaction. The floor price provided was approximately 15% above Covance’s indication of interest. The representative of Company B also said that Company B would only engage in discussions if Covance agreed to exclusivity that would prevent it from engaging in any other strategic transaction in lieu of a transaction with Company B.",
+   "dateKind": "stated",
+   "occurrenceId": "fc5b363c-909d-44fa-b949-2863737090a6",
+   "mentionId": "29b7dbf1-cb04-41f7-b659-3975666ae8c8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 13, 2014"
+   }
   },
   {
-   "id": 41,
+   "id": 55,
    "date": "2014-10-14",
    "category": "other",
    "title": "Covance contacts Laboratory",
    "description": "A Goldman Sachs representative on behalf of Covance told Mr. King that LabCorp needed to act promptly to pursue a strategic combination with Covance.",
-   "disclosure": "On October 14, 2014, a representative of Goldman Sachs spoke with Mr. King. The representative informed Mr. King that Covance was considering different strategic alternatives and that, if LabCorp were interested in a strategic combination with Covance, it should act promptly or the opportunity would likely be foreclosed."
+   "disclosure": "On October 14, 2014, a representative of Goldman Sachs spoke with Mr. King. The representative informed Mr. King that Covance was considering different strategic alternatives and that, if LabCorp were interested in a strategic combination with Covance, it should act promptly or the opportunity would likely be foreclosed.",
+   "dateKind": "stated",
+   "occurrenceId": "53a94ab0-7206-4488-a3e0-ee47739d1db3",
+   "mentionId": "ef70df9a-70df-404d-b7b2-9c5dfc92d031",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 14, 2014"
+   }
   },
   {
-   "id": 42,
+   "id": 56,
+   "date": "2014-10-14",
+   "category": "board",
+   "title": "Covance board meets",
+   "description": "Herring consulted with Covance directors Dr. Costley and John McCartney, who agreed Covance should enter a confidentiality agreement with LabCorp and share projections.",
+   "disclosure": "After being updated on this conversation with Mr. King, Mr. Herring consulted with Dr. Costley and John McCartney, another Covance director, who agreed Covance should be willing to enter a confidentiality agreement with LabCorp and provide the Covance projections to LabCorp.",
+   "dateKind": "contained",
+   "occurrenceId": "7ba5d949-1ca2-4e58-9549-fd21b7b18569",
+   "mentionId": "c06d9b6e-f14e-4fd1-83f9-9b70ebb34c60",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (62) as dated mention"
+   }
+  },
+  {
+   "id": 57,
    "date": "2014-10-14",
    "category": "bid",
-   "title": "Covance contacts Company",
+   "title": "Covance contacts Company A",
    "description": "Herring made a counter-offer of $99 per share (50% cash, 50% stock) to Company A's CEO, with no exclusivity period.",
    "disclosure": "On October 14, 2014, Mr. Herring contacted the chief executive officer of Company A by telephone and provided a counter-offer of $99 per share, comprised of 50% cash and 50% Company A stock, with no exclusivity period during negotiations.",
+   "dateKind": "stated",
+   "occurrenceId": "3b6595ee-a53e-4bd5-b046-6891a414a8aa",
+   "mentionId": "cea53dfd-5152-480f-a54f-b061b2579aac",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 14, 2014"
+   },
    "bidder": "Company A",
    "price": 99
   },
   {
-   "id": 43,
+   "id": 58,
    "date": "2014-10-15",
    "category": "other",
-   "title": "Covance and Company meet",
+   "title": "Covance and Company A meet",
    "description": "Company A's CEO declined to counter Herring's proposal in a telephone call.",
-   "disclosure": "On October 15, 2014, the chief executive officer of Company A contacted Mr. Herring by telephone and declined to counter or otherwise reply to Mr. Herring’s proposal."
+   "disclosure": "On October 15, 2014, the chief executive officer of Company A contacted Mr. Herring by telephone and declined to counter or otherwise reply to Mr. Herring’s proposal.",
+   "dateKind": "stated",
+   "occurrenceId": "2f7ee6d5-a11a-419e-a6c2-700429e83df3",
+   "mentionId": "71ca3fa4-2eac-407b-a575-fcab78f9be76",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 15, 2014"
+   }
   },
   {
-   "id": 44,
+   "id": 59,
    "date": "2014-10-15",
    "category": "other",
    "title": "Covance and Laboratory meet",
    "description": "Herring and King spoke by telephone, with King expressing interest in a LabCorp-Covance combination.",
-   "disclosure": "On October 15, 2014, Mr. Herring and Mr. King spoke by telephone. Mr. King expressed his interest in a potential combination of LabCorp and Covance."
+   "disclosure": "On October 15, 2014, Mr. Herring and Mr. King spoke by telephone. Mr. King expressed his interest in a potential combination of LabCorp and Covance.",
+   "dateKind": "stated",
+   "occurrenceId": "b04fdada-4e7e-48be-9fa1-01b04aafe45f",
+   "mentionId": "ddc6cc4b-5a83-44ae-9ba4-f766d6f2e5ce",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 15, 2014"
+   }
   },
   {
-   "id": 45,
+   "id": 60,
    "date": "2014-10-16",
    "category": "board",
    "title": "Covance board meets",
    "description": "The Covance board met with management and Goldman Sachs and was updated by Herring on discussions with LabCorp, Company A and Company B.",
-   "disclosure": "On October 16, 2014, the Covance board held a meeting. Members of senior management, as well as representatives of Goldman Sachs, also participated. Mr. Herring updated the Covance board on the current status of strategic discussions relating to Covance, particularly discussions with LabCorp, Company A and Company B. On the same day, LabCorp and Covance executed a confidentiality agreement."
+   "disclosure": "On October 16, 2014, the Covance board held a meeting. Members of senior management, as well as representatives of Goldman Sachs, also participated. Mr. Herring updated the Covance board on the current status of strategic discussions relating to Covance, particularly discussions with LabCorp, Company A and Company B. On the same day, LabCorp and Covance executed a confidentiality agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "1aeaa3ba-4acf-4e68-9d73-22a49fb89431",
+   "mentionId": "144a5f75-995a-48d0-b8ad-de16ffcf18aa",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 16, 2014"
+   }
   },
   {
-   "id": 46,
+   "id": 61,
    "date": "2014-10-16",
    "category": "document",
    "title": "Confidentiality agreement signed with Laboratory",
    "description": "LabCorp and Covance executed a confidentiality agreement on October 16, 2014.",
-   "disclosure": "On October 16, 2014, the Covance board held a meeting. Members of senior management, as well as representatives of Goldman Sachs, also participated. Mr. Herring updated the Covance board on the current status of strategic discussions relating to Covance, particularly discussions with LabCorp, Company A and Company B. On the same day, LabCorp and Covance executed a confidentiality agreement."
+   "disclosure": "On October 16, 2014, the Covance board held a meeting. Members of senior management, as well as representatives of Goldman Sachs, also participated. Mr. Herring updated the Covance board on the current status of strategic discussions relating to Covance, particularly discussions with LabCorp, Company A and Company B. On the same day, LabCorp and Covance executed a confidentiality agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "dfbda5fe-1928-4f23-b6e9-d33a2f90f4ff",
+   "mentionId": "53473e7e-ff6f-41af-ae1f-1a0db950680c",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 16, 2014"
+   }
   },
   {
-   "id": 47,
+   "id": 62,
+   "date": "2014-10-16",
+   "category": "document",
+   "title": "Management projections delivered",
+   "description": "Covance provided LabCorp with Covance's financial projections and Covance management answered LabCorp's questions about them.",
+   "disclosure": "Later that day, Covance provided LabCorp with the Covance projections, and Covance senior management spoke with representatives of LabCorp to review and answer questions regarding the Covance projections.",
+   "dateKind": "contained",
+   "occurrenceId": "b35aab18-2b8b-40c6-a115-c194f59a088e",
+   "mentionId": "dc168da0-d789-4280-81ae-27465e4649aa",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "discourse cue; anchor 2 paragraph(s) back"
+   }
+  },
+  {
+   "id": 63,
    "date": "2014-10-20",
    "category": "bid",
    "title": "Laboratory offer: terms indicated",
    "description": "LabCorp's Mr. King sent Covance's Mr. Herring a non-binding indication of interest to acquire Covance for $95-$105 per share in a mix of cash and stock.",
    "disclosure": "On October 20, 2014, Mr. King sent a letter to Mr. Herring with a preliminary non-binding indication of interest to acquire Covance for $95 to $105 per share, with the consideration consisting of approximately 75% cash and 25% LabCorp stock. The indication of interest requested a 20-day exclusivity period. The LabCorp indication of interest stated that it wanted to address the retention of key members of management should a transaction proceed.",
+   "dateKind": "stated",
+   "occurrenceId": "0c58aa56-20b3-41c5-b5f7-261121881a77",
+   "mentionId": "b8b22bf3-e72e-466f-ae47-fe4acc024da3",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 20, 2014"
+   },
    "bidder": "Laboratory Corporation of America Holdings"
   },
   {
-   "id": 48,
+   "id": 64,
    "date": "2014-10-20",
    "category": "exclusivity",
    "title": "Laboratory requests exclusivity",
    "description": "LabCorp's indication of interest letter requested a 20-day period of exclusivity with Covance.",
-   "disclosure": "On October 20, 2014, Mr. King sent a letter to Mr. Herring with a preliminary non-binding indication of interest to acquire Covance for $95 to $105 per share, with the consideration consisting of approximately 75% cash and 25% LabCorp stock. The indication of interest requested a 20-day exclusivity period. The LabCorp indication of interest stated that it wanted to address the retention of key members of management should a transaction proceed."
+   "disclosure": "On October 20, 2014, Mr. King sent a letter to Mr. Herring with a preliminary non-binding indication of interest to acquire Covance for $95 to $105 per share, with the consideration consisting of approximately 75% cash and 25% LabCorp stock. The indication of interest requested a 20-day exclusivity period. The LabCorp indication of interest stated that it wanted to address the retention of key members of management should a transaction proceed.",
+   "dateKind": "stated",
+   "occurrenceId": "058ff79d-e833-464b-81ab-2d70532f5bc7",
+   "mentionId": "111e56ae-0def-4352-ba10-903a63f42579",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 20, 2014"
+   }
   },
   {
-   "id": 49,
+   "id": 65,
+   "date": "2014-10-20",
+   "category": "board",
+   "title": "Covance board meets",
+   "description": "The Covance board met with senior management, Goldman Sachs and Cravath, and Mr. Herring updated the board that Company A would not raise its indicative price without further diligence access.",
+   "disclosure": "Later that day, the Covance board held a meeting, which included members of senior management and representatives of Goldman Sachs and Cravath. Mr. Herring provided the Covance board with an update regarding his discussions with Company A, including that Company A was not willing to increase its indicative price without access to additional and competitively sensitive due diligence information.",
+   "dateKind": "interval",
+   "occurrenceId": "c6d9ed18-883c-471a-8516-1370fb2ab963",
+   "mentionId": "c6ce2a32-a316-499e-b2e6-42f49c310949",
+   "dateStart": "2014-10-20",
+   "dateEnd": "2014-10-20",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 66,
    "date": "2014-10-20",
    "category": "other",
    "title": "Covance and Laboratory meet",
    "description": "Following the board meeting, Mr. Herring told LabCorp's Mr. King that LabCorp needed to narrow its price range toward the top, as Covance expected.",
-   "disclosure": "After the Covance board meeting on October 20, 2014, Mr. Herring and Mr. King held a discussion regarding the potential transaction. Mr. Herring told Mr. King that LabCorp would have to tighten its indicative price range and that Covance was expecting a price near the top of that range."
+   "disclosure": "After the Covance board meeting on October 20, 2014, Mr. Herring and Mr. King held a discussion regarding the potential transaction. Mr. Herring told Mr. King that LabCorp would have to tighten its indicative price range and that Covance was expecting a price near the top of that range.",
+   "dateKind": "stated",
+   "occurrenceId": "404b9f3e-ae1f-46b5-bab3-0dd9138b13b3",
+   "mentionId": "65d6c9db-2885-43c1-85ea-fecaa1d1adbe",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 20, 2014"
+   }
   },
   {
-   "id": 50,
+   "id": 67,
    "date": "2014-10-22",
    "category": "bid",
    "title": "Laboratory offer: $102.50/share",
    "description": "Mr. King provided a specific revised proposal of $102.50 per share during a discussion with Mr. Herring.",
    "disclosure": "On October 22, Mr. Herring and Mr. King held another discussion regarding the potential transaction, and Mr. King provided a specific proposal of $102.50 per share.",
+   "dateKind": "stated",
+   "occurrenceId": "d3a25f8c-2cae-4d1d-a3c5-85a39f78577f",
+   "mentionId": "a769eef8-05ee-401f-8d55-609b484b0f15",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 22"
+   },
    "bidder": "Laboratory Corporation of America Holdings",
    "price": 102.5
   },
   {
-   "id": 51,
+   "id": 68,
    "date": "2014-10-23",
    "category": "bid",
    "title": "Covance board meets",
    "description": "The Covance board met with Goldman Sachs and Cravath and was updated by Mr. Herring on LabCorp's revised $102.50 per share offer.",
    "disclosure": "On October 23, 2014, the Covance board met, together with members of senior management and representatives of Goldman Sachs and Cravath. Mr. Herring updated the Covance board on his discussion with Mr. King and the revised offer of $102.50 per share.",
+   "dateKind": "stated",
+   "occurrenceId": "783e14b1-10b4-4da1-a1d9-a355c3609b55",
+   "mentionId": "3197f0f2-06e6-4279-82e7-434eebd36e44",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 23, 2014"
+   },
    "bidder": "Laboratory Corporation of America Holdings",
    "price": 102.5
   },
   {
-   "id": 52,
+   "id": 69,
    "date": "2014-10-23",
    "category": "bid",
    "title": "Negotiation meeting: $104.50/share",
    "description": "Herring and King discussed a $104.50 per share price that the Covance board would support, with King noting LabCorp's investment-grade rating constraint on any price increase.",
    "disclosure": "On October 23, 2014, Mr. Herring and Mr. King had a discussion. During that conversation, Mr. Herring told Mr. King that the Covance board would support a transaction at a price of $104.50. Mr. King said that LabCorp was focused on maintaining its investment grade rating, and any increase in price may require an adjustment to the cash/stock mix.",
+   "dateKind": "stated",
+   "occurrenceId": "0180f213-d72a-4fb0-8542-92604a19fd1f",
+   "mentionId": "582eecce-deb9-4010-8e6a-c33da1778a22",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 23, 2014"
+   },
    "price": 104.5
   },
   {
-   "id": 53,
+   "id": 70,
    "date": "2014-10-24",
    "category": "bid",
    "title": "Indication of interest received: $104.50/share",
    "description": "LabCorp, via Mr. King, told Covance's Mr. Herring it was willing to proceed at $104.50 per share with roughly 72.5% cash and 27.5% stock.",
    "disclosure": "On October 24, 2014, Mr. King contacted Mr. Herring and said that LabCorp was willing to proceed at a price of $104.50, with approximately 72.5% in cash and 27.5% in stock.",
+   "dateKind": "stated",
+   "occurrenceId": "c72ebfc9-70eb-4e66-aa41-9a407aff8b9c",
+   "mentionId": "c18e14a4-a79f-46b6-81c0-dc4453610d79",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 24, 2014"
+   },
    "price": 104.5
   },
   {
-   "id": 54,
+   "id": 71,
    "date": "2014-10-25",
    "category": "document",
    "title": "Merger agreement draft exchanged",
    "description": "Cravath sent a draft merger agreement to Sullivan & Cromwell LLP, identified as LabCorp's outside legal counsel.",
-   "disclosure": "On October 25, 2014, Cravath sent a draft merger agreement to Sullivan & Cromwell LLP, LabCorp’s outside legal counsel, which we refer to as Sullivan & Cromwell."
+   "disclosure": "On October 25, 2014, Cravath sent a draft merger agreement to Sullivan & Cromwell LLP, LabCorp’s outside legal counsel, which we refer to as Sullivan & Cromwell.",
+   "dateKind": "stated",
+   "occurrenceId": "6b46219f-57c6-4f0c-a792-f6f5fa05ed83",
+   "mentionId": "0f178501-4207-4999-b2e1-182aebc73123",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 25, 2014"
+   }
   },
   {
-   "id": 55,
+   "id": 72,
    "date": "2014-10-26",
    "category": "board",
    "title": "Covance board meets",
    "description": "The Covance board met with management, Goldman Sachs and Cravath, where Herring reviewed LabCorp's revised offer and the board concluded $104.50 was an attractive price.",
-   "disclosure": "On October 26, 2014, the Covance board met, together with members of senior management and representatives of Goldman Sachs and Cravath. Mr. Herring reviewed the revised offer from LabCorp."
+   "disclosure": "On October 26, 2014, the Covance board met, together with members of senior management and representatives of Goldman Sachs and Cravath. Mr. Herring reviewed the revised offer from LabCorp.",
+   "dateKind": "stated",
+   "occurrenceId": "b27d3579-3b17-4333-8b07-73e96d6fd6bb",
+   "mentionId": "7a45b354-3261-4d16-98d3-b3628cf2cd20",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 26, 2014"
+   }
   },
   {
-   "id": 56,
+   "id": 73,
    "date": "2014-10-30",
    "category": "board",
    "title": "Covance board meets",
    "description": "The Covance board met with senior management and Goldman Sachs representatives for an update on due diligence and merger agreement negotiations with LabCorp, including open items on exchange ratio mechanics, regulatory efforts, break-up fee and expense reimbursement.",
-   "disclosure": "On October 30, 2014, the Covance board met to receive an update on the discussions and negotiations with LabCorp. Members of senior management and representatives of Goldman Sachs and Covance were also present."
+   "disclosure": "On October 30, 2014, the Covance board met to receive an update on the discussions and negotiations with LabCorp. Members of senior management and representatives of Goldman Sachs and Covance were also present.",
+   "dateKind": "stated",
+   "occurrenceId": "616fd941-2978-4622-a784-9f6a3817d407",
+   "mentionId": "87473b95-da95-4796-842b-25514e98e50f",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 30, 2014"
+   }
   },
   {
-   "id": 57,
+   "id": 74,
    "date": "2014-10-30",
    "category": "other",
    "title": "Covance and Laboratory meet",
    "description": "LabCorp and Covance and their advisors continued negotiating remaining open merger agreement issues over two days.",
-   "disclosure": "On October 30 and 31, 2014, LabCorp and Covance and their advisors continued to negotiate and discuss the remaining open items in the merger agreement."
+   "disclosure": "On October 30 and 31, 2014, LabCorp and Covance and their advisors continued to negotiate and discuss the remaining open items in the merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "be6228c4-35d9-4825-821e-c0b451ce69b0",
+   "mentionId": "950f7642-7c18-4681-ac56-de67773a64e3",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 30 and 31, 2014"
+   }
   },
   {
-   "id": 58,
+   "id": 75,
    "date": "2014-10-31",
    "category": "other",
    "title": "Covance and Laboratory meet",
    "description": "LabCorp sent Covance's Mr. Herring proposed employment agreement terms.",
-   "disclosure": "On October 31, 2014, LabCorp sent to Mr. Herring proposed terms for an employment agreement."
+   "disclosure": "On October 31, 2014, LabCorp sent to Mr. Herring proposed terms for an employment agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "acd90adf-4f9c-4126-bdef-b07f5e033d50",
+   "mentionId": "7859f017-0ba6-457a-a6b0-7856aa570ad8",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: October 31, 2014"
+   }
   },
   {
-   "id": 59,
+   "id": 76,
    "date": "2014-11-01",
    "category": "other",
    "title": "Process paused",
    "description": "Herring suspended discussions of his employment terms with LabCorp until the merger agreement's key open points were resolved.",
-   "disclosure": "Mr. Herring informed Mr. King on November 1, 2014 that he was suspending any discussions with LabCorp over any employment terms until negotiations on the key open points in the merger agreement were complete."
+   "disclosure": "Mr. Herring informed Mr. King on November 1, 2014 that he was suspending any discussions with LabCorp over any employment terms until negotiations on the key open points in the merger agreement were complete.",
+   "dateKind": "stated",
+   "occurrenceId": "fec8ef63-5270-4c24-b653-595b166afa4f",
+   "mentionId": "e73b1896-5e80-4c84-98bd-681c19e156e9",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 1, 2014"
+   }
   },
   {
-   "id": 60,
+   "id": 77,
    "date": "2014-11-01",
    "category": "other",
    "title": "Negotiation meeting",
    "description": "Herring and King, along with their respective financial and legal advisors, discussed the key open points of the merger agreement.",
-   "disclosure": "On November 1, 2014, Mr. Herring and Mr. King engaged in discussions regarding the key open points in the merger agreement. Representatives of Goldman Sachs and Cravath also had discussions with representatives of Lazard, BofA Merrill Lynch and Sullivan & Cromwell on the open issues."
+   "disclosure": "On November 1, 2014, Mr. Herring and Mr. King engaged in discussions regarding the key open points in the merger agreement. Representatives of Goldman Sachs and Cravath also had discussions with representatives of Lazard, BofA Merrill Lynch and Sullivan & Cromwell on the open issues.",
+   "dateKind": "stated",
+   "occurrenceId": "9397c760-0237-4a22-93e8-4b809efcb7d5",
+   "mentionId": "14c79008-3830-4d53-b269-e27e1aff3655",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 1, 2014"
+   }
   },
   {
-   "id": 61,
+   "id": 78,
    "date": "2014-11-02",
    "category": "other",
    "title": "Covance and Laboratory meet",
    "description": "Herring sent King a letter proposing a 0.2686 exchange ratio, a 5% LabCorp regulatory break-up fee, and a 3% Covance break-up fee to finalize open merger agreement terms.",
-   "disclosure": "In the morning of November 2, 2014, Mr. Herring sent to Mr. King a letter outlining a proposal to finalize the open terms in the merger agreement. The letter proposed (1) establishing the exchange ratio of 0.2686 LabCorp shares for each Covance share, (2) a regulatory break-up fee payable by LabCorp under certain circumstances of 5% of the equity value of the transaction, (3) a break-up fee payable by Covance in order to terminate the agreement to take a superior proposal of 3% of equity value,"
+   "disclosure": "In the morning of November 2, 2014, Mr. Herring sent to Mr. King a letter outlining a proposal to finalize the open terms in the merger agreement. The letter proposed (1) establishing the exchange ratio of 0.2686 LabCorp shares for each Covance share, (2) a regulatory break-up fee payable by LabCorp under certain circumstances of 5% of the equity value of the transaction, (3) a break-up fee payable by Covance in order to terminate the agreement to take a superior proposal of 3% of equity value,",
+   "dateKind": "stated",
+   "occurrenceId": "577ce843-393e-4b3c-859a-0c033d1f8e7b",
+   "mentionId": "64b0c2a0-704a-45d1-afee-8af4a2793e21",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 2, 2014"
+   }
   },
   {
-   "id": 62,
+   "id": 79,
+   "date": "2014-11-02",
+   "category": "other",
+   "title": "Covance and Laboratory meet",
+   "description": "Herring's proposal also included LabCorp match rights and an expense reimbursement to LabCorp of up to $40 million upon a failed Covance stockholder vote or Covance breach.",
+   "disclosure": "(4) LabCorp match rights of five business days, with two business days for subsequent matches and (5) an expense reimbursement to LabCorp of 50% of LabCorp’s expenses (up to $40 million) if the merger agreement was terminated due to Covance stockholders not approving the transaction or due to a Covance breach of the agreement.",
+   "dateKind": "contained",
+   "occurrenceId": "fc6b39a9-0595-43d1-870b-bba77fc698b3",
+   "mentionId": "ce010cb5-df1e-4b44-b9e8-981cb415e17a",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "same paragraph (95) as dated mention"
+   }
+  },
+  {
+   "id": 80,
+   "date": "2014-11-02",
+   "category": "other",
+   "title": "Covance and Laboratory meet",
+   "description": "King sent a counter-proposal lowering the exchange ratio to 0.2629, agreeing to the 5% regulatory fee, raising Covance's break-up fee to 3.25%, and seeking a fully Covance-funded $50 million expense reimbursement cap; Herring declined to respond and directed King to present the original proposal to the LabCorp board.",
+   "disclosure": "Later that morning, Mr. King sent a letter to Mr. Herring outlining a counter-proposal of (1) an exchange ratio of 0.2629, (2) agreeing to the 5% regulatory break-up fee, (3) a break-up fee payable by Covance of 3.25%, (4) agreeing to the match right periods and (5) requesting a $50 million expense reimbursement, with Covance responsible for 100% (as opposed to 50%) of expenses up to that cap. Mr. Herring told Mr. King that he was not responding to that proposal and that Mr. King should present Mr. Herring’s original proposal to the LabCorp board, which was scheduled to meet that morning.",
+   "dateKind": "contained",
+   "occurrenceId": "a825dc30-f112-43ea-8cc4-28b089d140f6",
+   "mentionId": "515ed530-0e25-4051-9a21-97d2d668b31f",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "discourse cue; anchor 1 paragraph(s) back"
+   }
+  },
+  {
+   "id": 81,
+   "date": "2014-11-02",
+   "category": "board",
+   "title": "Covance board meets",
+   "description": "The LabCorp board met and supported King's counter-proposal, which King then reported to Herring.",
+   "disclosure": "Later that morning, after the LabCorp board met, Mr. King informed Mr. Herring that the LabCorp board was in support of Mr. King’s counter-proposal to Mr. Herring.",
+   "dateKind": "contained",
+   "occurrenceId": "868911ff-1b0b-4a5f-95b8-361cd4505f07",
+   "mentionId": "f9cada9c-6b39-4317-916d-6b4d8274c22c",
+   "dateResolution": {
+    "method": "contained_in_dated_occasion",
+    "note": "discourse cue; anchor 2 paragraph(s) back"
+   }
+  },
+  {
+   "id": 82,
+   "date": "2014-11-02",
+   "category": "board",
+   "title": "Covance board meets",
+   "description": "The compensation and organization committee of the Covance board, with the full board, management and Cravath present, discussed that Mr. Herring had paused his post-closing employment arrangement negotiations with LabCorp pending finalization of merger agreement terms.",
+   "disclosure": "Later that day, the compensation and organization committee of the Covance board met. All of the directors of the Covance board were also present by invitation, as well as members of Covance senior management and representatives of Cravath. Representatives of Cravath explained that Mr. Herring had suspended discussions on his employment arrangement with LabCorp several days prior due to the fact that key terms of the merger agreement were still being negotiated.",
+   "dateKind": "interval",
+   "occurrenceId": "1f9d6826-3b81-4a5b-acd1-cfe891e20af7",
+   "mentionId": "50236b0b-6cc6-4472-bf36-d9f9c147116b",
+   "dateStart": "2014-11-02",
+   "dateEnd": "2014-11-02",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 83,
+   "date": "2014-11-02",
+   "category": "other",
+   "title": "Goldman Sachs engaged as financial advisor",
+   "description": "The Covance board approved the terms of Goldman Sachs's engagement letter and authorized Mr. Herring to execute it.",
+   "disclosure": "The Covance board then convened a meeting, with members of senior management and Cravath still present. Dr. Brown and Cravath provided an overview of the proposed terms of the engagement letter with Goldman Sachs. The Covance board approved the terms of the engagement letter, and authorized Mr. Herring to execute the engagement letter. Goldman Sachs then joined the meeting.",
+   "dateKind": "interval",
+   "occurrenceId": "426e0a4b-9a32-4eeb-b73a-909aba1684c1",
+   "mentionId": "351deabf-82b2-491c-9c41-05b4d2e90ae0",
+   "dateStart": "2014-11-02",
+   "dateEnd": "2014-11-02",
+   "dateResolution": {
+    "method": "narrative_interval",
+    "note": "bounded by nearest dated occurrences in document order"
+   }
+  },
+  {
+   "id": 84,
    "date": "2014-11-02",
    "category": "board",
    "title": "Covance board meets",
    "description": "The Covance board met with management, Goldman Sachs and Cravath, and Cravath summarized the final negotiated terms of the merger agreement.",
-   "disclosure": "At the end of the day on November 2, 2014, the Covance board met, together with senior management and representatives of Goldman Sachs and Cravath. Representatives of Cravath provided an overview of the final terms of the merger agreement based upon the negotiations during the day."
+   "disclosure": "At the end of the day on November 2, 2014, the Covance board met, together with senior management and representatives of Goldman Sachs and Cravath. Representatives of Cravath provided an overview of the final terms of the merger agreement based upon the negotiations during the day.",
+   "dateKind": "stated",
+   "occurrenceId": "1af7da84-c3d9-480e-b6d5-698f5067e991",
+   "mentionId": "4e83595c-ca75-4030-920e-f822ac1421ee",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 2, 2014"
+   }
   },
   {
-   "id": 63,
+   "id": 85,
    "date": "2014-11-02",
    "category": "document",
    "title": "Goldman Sachs delivers fairness opinion",
    "description": "Goldman Sachs delivered its oral, later written, fairness opinion to the Covance board that the merger consideration of $75.76 cash plus 0.2686 LabCorp shares per Covance share was fair from a financial point of view.",
-   "disclosure": "Goldman Sachs reviewed with the Covance board its financial analysis of the merger consideration provided for in the merger agreement and rendered to the Covance board an oral opinion, subsequently confirmed by delivery of a written opinion dated November 2, 2014, to the effect that, as of that date and based upon and subject to the factors and assumptions set forth in Goldman Sachs’ written opinion, the per share merger consideration consisting of $75.76 in cash without interest and 0.2686 shares of LabCorp common stock to be paid to holders (other than LabCorp and its affiliates) of Covance common stock pursuant to the merger agreement was fair from a financial point of view to such holders."
+   "disclosure": "Goldman Sachs reviewed with the Covance board its financial analysis of the merger consideration provided for in the merger agreement and rendered to the Covance board an oral opinion, subsequently confirmed by delivery of a written opinion dated November 2, 2014, to the effect that, as of that date and based upon and subject to the factors and assumptions set forth in Goldman Sachs’ written opinion, the per share merger consideration consisting of $75.76 in cash without interest and 0.2686 shares of LabCorp common stock to be paid to holders (other than LabCorp and its affiliates) of Covance common stock pursuant to the merger agreement was fair from a financial point of view to such holders.",
+   "dateKind": "stated",
+   "occurrenceId": "22407abc-60b0-48f6-9b87-ef3c0ec10065",
+   "mentionId": "9289727e-91e4-4fab-8d1a-47665eaf8bfd",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 2, 2014"
+   }
   },
   {
-   "id": 64,
+   "id": 86,
    "date": "2014-11-02",
    "category": "document",
    "title": "Definitive merger agreement executed",
    "description": "Covance and LabCorp executed the merger agreement.",
-   "disclosure": "Later on November 2, 2014, Covance and LabCorp executed the merger agreement, and the parties issued a joint press release on the morning of November 3, 2014 announcing the execution of the merger agreement."
+   "disclosure": "Later on November 2, 2014, Covance and LabCorp executed the merger agreement, and the parties issued a joint press release on the morning of November 3, 2014 announcing the execution of the merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "3cb4a426-de89-4881-aebc-5a6eb15fdbe4",
+   "mentionId": "b77eecae-a1c8-4c5a-b28d-cf22bc32edca",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 2, 2014"
+   }
   },
   {
-   "id": 65,
+   "id": 87,
    "date": "2014-11-03",
    "category": "other",
    "title": "Transaction announced",
    "description": "Covance and LabCorp issued a joint press release announcing execution of the merger agreement.",
-   "disclosure": "Later on November 2, 2014, Covance and LabCorp executed the merger agreement, and the parties issued a joint press release on the morning of November 3, 2014 announcing the execution of the merger agreement."
-  },
-  {
-   "id": 66,
-   "date": null,
-   "category": "board",
-   "title": "Covance board meets",
-   "description": "The Covance board decided that a potential combination with the pseudonymous 'Company A' was the most compelling strategic alternative and authorized management to pursue it.",
-   "disclosure": "the Covance board concluded that, from the perspective of Covance’s stockholders, a transaction with a company we refer to in this proxy statement/prospectus as “Company A” was the most compelling and authorized management to pursue a combination with Company A."
-  },
-  {
-   "id": 67,
-   "date": null,
-   "category": "board",
-   "title": "Covance board meets",
-   "description": "The Covance board and management discussed LabCorp's indication of interest and agreed it was worth engaging with if LabCorp put a specific proposal in writing.",
-   "disclosure": "The Covance board and senior management then discussed the indication of interest. The Covance board concluded that the LabCorp expression of interest was worth considering and that, while the Covance board was confident in Covance’s outlook and strategy, it would be worthwhile to engage in discussions if LabCorp would put something specific in writing for the Covance board to consider."
-  },
-  {
-   "id": 68,
-   "date": null,
-   "category": "conflict",
-   "title": "Contingent payout disclosed",
-   "description": "The Covance board discussed change-of-control severance and other benefits that could give management interests misaligned with the company's.",
-   "disclosure": "The Covance board also discussed whether the change of control severance and other benefits that might be implicated in an acquisition of Covance could result in management having interests that were misaligned with those of Covance."
-  },
-  {
-   "id": 69,
-   "date": null,
-   "category": "conflict",
-   "title": "Director conflict cleared",
-   "description": "The Covance board concluded the severance benefits did not present a conflict of interest and that it would oversee any negotiations.",
-   "disclosure": "The Covance board concluded that it was aware of any such benefits and that it did not believe those benefits would pose any conflict of interest, and that any negotiations would occur with the direction and oversight of the Covance board."
-  },
-  {
-   "id": 70,
-   "date": null,
-   "category": "other",
-   "title": "Covance initiates outreach",
-   "description": "The Covance board directed Mr. Herring to contact LabCorp's Mr. King to convey its response, which he did.",
-   "disclosure": "The Covance board then instructed Mr. Herring to contact Mr. King and convey the response of the Covance board. Mr. Herring then contacted Mr. King and did so."
-  },
-  {
-   "id": 71,
-   "date": null,
-   "category": "other",
-   "title": "Covance initiates outreach",
-   "description": "Mr. Herring contacted Mr. King to convey the Covance board's conclusion that the LabCorp proposal undervalued Covance.",
-   "disclosure": "The Covance board instructed Mr. Herring to contact Mr. King to let him know of the Covance board’s conclusion. Mr. Herring then contacted Mr. King to apprise him of the Covance board’s response to the LabCorp proposal."
-  },
-  {
-   "id": 72,
-   "date": null,
-   "category": "other",
-   "title": "Process paused",
-   "description": "Shortly after the March 18, 2013 exchange, LabCorp and Covance terminated negotiations over an inability to agree on price.",
-   "disclosure": "On March 18, 2013, Mr. Herring provided Mr. King with limited additional nonpublic information. Shortly thereafter the parties terminated negotiations due to an inability to agree on price."
-  },
-  {
-   "id": 73,
-   "date": null,
-   "category": "board",
-   "title": "Covance board meets",
-   "description": "The Covance board received a strategic plan update covering initiatives to address industry dynamics and potential acquisition candidates.",
-   "disclosure": "Also at this meeting, the Covance board received a strategic plan update. Members of senior management discussed various initiatives and steps that Covance was taking to address the market dynamics affecting the industry that had been discussed at the meeting on December 16-17, 2013, as well as potential acquisition candidates."
-  },
-  {
-   "id": 74,
-   "date": null,
-   "category": "board",
-   "title": "Covance board meets",
-   "description": "The Covance board met with senior management and a Cravath representative, discussed the $102 per share offer from Company A, and concluded it undervalued Covance.",
-   "disclosure": "Later that day, the Covance board held a meeting. Members of senior management, as well as a representative of Cravath, also participated. Mr. Herring provided the Covance board with an overview of his meeting with the chief executive officer of Company A, the proposal that was made to acquire Covance, and Mr. Herring’s response. The Covance board discussed the offer and concluded that $102 per share did not provide sufficient value to Covance"
-  },
-  {
-   "id": 75,
-   "date": null,
-   "category": "other",
-   "title": "Covance and Company meet",
-   "description": "Mr. Herring reported to the Covance board on his discussion held with Company A's chief executive officer.",
-   "disclosure": "Mr. Herring reported on his discussion with the chief executive officer of Company A on September 8."
-  },
-  {
-   "id": 76,
-   "date": null,
-   "category": "conflict",
-   "title": "Goldman Sachs conflict disclosed",
-   "description": "The Covance board discussed a potential conflict of interest arising because Goldman Sachs was also working with Company B on a separate transaction that would be affected by a Covance/Company B deal.",
-   "disclosure": "The Covance board also considered that Goldman Sachs was not acting as an advisor or otherwise working with Company B on any transaction with Covance, but that the other transaction being considered by Company B would not proceed if Company B were to be acquired by Covance. The Covance board discussed that while this could raise a potential conflict of interest for Goldman Sachs, it concluded that Covance was likely to make a decision between a transaction with Company A or Company B relatively quickly and therefore this potential conflict would be eliminated in the very near term."
-  },
-  {
-   "id": 77,
-   "date": null,
-   "category": "conflict",
-   "title": "Goldman Sachs conflict cleared",
-   "description": "The Covance board concluded Goldman Sachs's work for Company B would not materially affect its advice and decided to keep Goldman Sachs as advisor for the Company A discussions.",
-   "disclosure": "After discussion, the Covance board concluded that the work that Goldman Sachs was doing for Company B was not likely to have any notable impact on the advice it would receive from Goldman Sachs, and that these considerations did not outweigh the significant benefits of maintaining Goldman Sachs as financial advisor in discussions with Company A."
-  },
-  {
-   "id": 78,
-   "date": null,
-   "category": "other",
-   "title": "Bidder outreach to Covance",
-   "description": "Covance's Dr. Nigel Brown contacted a representative of Company B to explore Covance's potential acquisition of Company B as an alternative transaction.",
-   "disclosure": "Also on that day, Dr. Nigel Brown, the Corporate Vice President, Business Development and Strategy of Covance, contacted a representative of Company B to see if they were interested in having discussions about a potential acquisition of Company B by Covance."
-  },
-  {
-   "id": 79,
-   "date": null,
-   "category": "board",
-   "title": "Covance board meets",
-   "description": "Goldman Sachs joined the Covance board meeting to discuss financial aspects of Company A's offer.",
-   "disclosure": "Representatives from Goldman Sachs then joined the meeting and discussed with the Covance board various financial information regarding the offer from Company A."
-  },
-  {
-   "id": 80,
-   "date": null,
-   "category": "board",
-   "title": "Covance board meets",
-   "description": "The Covance board met with senior management, Cravath and Goldman Sachs to review the status of discussions with Company A and Company B.",
-   "disclosure": "Later that day, the Covance board met to review the discussions with Company A and Company B. Representatives of senior management and Cravath also participated. Representatives of Goldman Sachs participated in the discussions concerning Company A."
-  },
-  {
-   "id": 81,
-   "date": null,
-   "category": "board",
-   "title": "Covance board meets",
-   "description": "The Covance board authorized Mr. Herring to respond to Mr. King's outreach, directly or through Goldman Sachs.",
-   "disclosure": "The Covance board authorized Mr. Herring to respond to Mr. King either directly or via a representative from Goldman Sachs to determine the nature of his interest in a meeting."
-  },
-  {
-   "id": 82,
-   "date": null,
-   "category": "board",
-   "title": "Covance board meets",
-   "description": "Herring consulted with Covance directors Dr. Costley and John McCartney, who agreed Covance should enter a confidentiality agreement with LabCorp and share projections.",
-   "disclosure": "After being updated on this conversation with Mr. King, Mr. Herring consulted with Dr. Costley and John McCartney, another Covance director, who agreed Covance should be willing to enter a confidentiality agreement with LabCorp and provide the Covance projections to LabCorp."
-  },
-  {
-   "id": 83,
-   "date": null,
-   "category": "document",
-   "title": "Management projections delivered",
-   "description": "Covance provided LabCorp with Covance's financial projections and Covance management answered LabCorp's questions about them.",
-   "disclosure": "Later that day, Covance provided LabCorp with the Covance projections, and Covance senior management spoke with representatives of LabCorp to review and answer questions regarding the Covance projections."
-  },
-  {
-   "id": 84,
-   "date": null,
-   "category": "board",
-   "title": "Covance board meets",
-   "description": "The Covance board met with senior management, Goldman Sachs and Cravath, and Mr. Herring updated the board that Company A would not raise its indicative price without further diligence access.",
-   "disclosure": "Later that day, the Covance board held a meeting, which included members of senior management and representatives of Goldman Sachs and Cravath. Mr. Herring provided the Covance board with an update regarding his discussions with Company A, including that Company A was not willing to increase its indicative price without access to additional and competitively sensitive due diligence information."
-  },
-  {
-   "id": 85,
-   "date": null,
-   "category": "other",
-   "title": "Covance and Laboratory meet",
-   "description": "Herring's proposal also included LabCorp match rights and an expense reimbursement to LabCorp of up to $40 million upon a failed Covance stockholder vote or Covance breach.",
-   "disclosure": "(4) LabCorp match rights of five business days, with two business days for subsequent matches and (5) an expense reimbursement to LabCorp of 50% of LabCorp’s expenses (up to $40 million) if the merger agreement was terminated due to Covance stockholders not approving the transaction or due to a Covance breach of the agreement."
-  },
-  {
-   "id": 86,
-   "date": null,
-   "category": "other",
-   "title": "Covance and Laboratory meet",
-   "description": "King sent a counter-proposal lowering the exchange ratio to 0.2629, agreeing to the 5% regulatory fee, raising Covance's break-up fee to 3.25%, and seeking a fully Covance-funded $50 million expense reimbursement cap; Herring declined to respond and directed King to present the original proposal to the LabCorp board.",
-   "disclosure": "Later that morning, Mr. King sent a letter to Mr. Herring outlining a counter-proposal of (1) an exchange ratio of 0.2629, (2) agreeing to the 5% regulatory break-up fee, (3) a break-up fee payable by Covance of 3.25%, (4) agreeing to the match right periods and (5) requesting a $50 million expense reimbursement, with Covance responsible for 100% (as opposed to 50%) of expenses up to that cap. Mr. Herring told Mr. King that he was not responding to that proposal and that Mr. King should present Mr. Herring’s original proposal to the LabCorp board, which was scheduled to meet that morning."
-  },
-  {
-   "id": 87,
-   "date": null,
-   "category": "board",
-   "title": "Covance board meets",
-   "description": "The LabCorp board met and supported King's counter-proposal, which King then reported to Herring.",
-   "disclosure": "Later that morning, after the LabCorp board met, Mr. King informed Mr. Herring that the LabCorp board was in support of Mr. King’s counter-proposal to Mr. Herring."
+   "disclosure": "Later on November 2, 2014, Covance and LabCorp executed the merger agreement, and the parties issued a joint press release on the morning of November 3, 2014 announcing the execution of the merger agreement.",
+   "dateKind": "stated",
+   "occurrenceId": "cdadcb94-4dd2-4363-9147-f2fa71c72843",
+   "mentionId": "bb0536a8-7745-4547-9053-88685836f06d",
+   "dateResolution": {
+    "method": "stated_in_span",
+    "note": "date expression: November 3, 2014"
+   }
   },
   {
    "id": 88,
    "date": null,
    "category": "board",
    "title": "Covance board meets",
-   "description": "The compensation and organization committee of the Covance board, with the full board, management and Cravath present, discussed that Mr. Herring had paused his post-closing employment arrangement negotiations with LabCorp pending finalization of merger agreement terms.",
-   "disclosure": "Later that day, the compensation and organization committee of the Covance board met. All of the directors of the Covance board were also present by invitation, as well as members of Covance senior management and representatives of Cravath. Representatives of Cravath explained that Mr. Herring had suspended discussions on his employment arrangement with LabCorp several days prior due to the fact that key terms of the merger agreement were still being negotiated."
+   "description": "The Covance board decided that a potential combination with the pseudonymous 'Company A' was the most compelling strategic alternative and authorized management to pursue it.",
+   "disclosure": "the Covance board concluded that, from the perspective of Covance’s stockholders, a transaction with a company we refer to in this proxy statement/prospectus as “Company A” was the most compelling and authorized management to pursue a combination with Company A.",
+   "dateKind": "unresolved",
+   "occurrenceId": "6e0a1255-a1e9-45c0-add8-5cc759a014e4",
+   "mentionId": "0d54ec8f-a71c-403f-aaab-4cbfe2e364aa"
   },
   {
    "id": 89,
    "date": null,
-   "category": "other",
-   "title": "Goldman Sachs engaged as financial advisor",
-   "description": "The Covance board approved the terms of Goldman Sachs's engagement letter and authorized Mr. Herring to execute it.",
-   "disclosure": "The Covance board then convened a meeting, with members of senior management and Cravath still present. Dr. Brown and Cravath provided an overview of the proposed terms of the engagement letter with Goldman Sachs. The Covance board approved the terms of the engagement letter, and authorized Mr. Herring to execute the engagement letter. Goldman Sachs then joined the meeting."
+   "category": "board",
+   "title": "Covance board meets",
+   "description": "The Covance board met with senior management, Cravath and Goldman Sachs to review the status of discussions with Company A and Company B.",
+   "disclosure": "Later that day, the Covance board met to review the discussions with Company A and Company B. Representatives of senior management and Cravath also participated. Representatives of Goldman Sachs participated in the discussions concerning Company A.",
+   "dateKind": "unresolved",
+   "occurrenceId": "d68fd63e-e8c8-4d8d-be3c-cab64f70d0bd",
+   "mentionId": "dacbc2fc-4102-4e80-bba1-124df95f819b"
   }
  ],
  "parties": [
@@ -878,76 +1523,108 @@
   {
    "id": 1,
    "date": null,
-   "party": "management",
-   "status": "Disclosed",
-   "description": "The Covance board discussed change-of-control severance and other benefits that could give management interests misaligned with the company's."
-  },
-  {
-   "id": 2,
-   "date": null,
-   "party": "Covance board",
-   "status": "Cleared",
-   "description": "The Covance board concluded the severance benefits did not present a conflict of interest and that it would oversee any negotiations."
-  },
-  {
-   "id": 3,
-   "date": null,
-   "party": "Goldman Sachs & Co. LLC",
-   "status": "Disclosed",
-   "description": "The Covance board discussed a potential conflict of interest arising because Goldman Sachs was also working with Company B on a separate transaction that would be affected by a Covance/Company B deal."
-  },
-  {
-   "id": 4,
-   "date": null,
    "party": "Goldman Sachs & Co. LLC",
    "status": "Cleared",
-   "description": "The Covance board concluded Goldman Sachs's work for Company B would not materially affect its advice and decided to keep Goldman Sachs as advisor for the Company A discussions."
+   "description": "The Covance board discussed a potential conflict of interest arising because Goldman Sachs was also working with Company B on a separate transaction that would be affected by a Covance/Company B deal.",
+   "interestKind": "advisor_concurrent_engagement",
+   "interestKindLabel": "Advisor — concurrent engagement",
+   "counterparty": null,
+   "amountUsd": null,
+   "sources": [
+    {
+     "mentionId": "970aa43b-02f2-4a67-abcf-996d68610dbd",
+     "date": null,
+     "quote": "The Covance board also considered that Goldman Sachs was not acting as an advisor or otherwise working with Company B on any transaction with Covance, but that the other transaction being considered by Company B would not proceed if Compan…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=970aa43b-02f2-4a67-abcf-996d68610dbd#mk-970aa43b-02f2-4a67-abcf-996d68610dbd"
+    },
+    {
+     "mentionId": "d2887379-133e-4eec-85eb-a34134a69012",
+     "date": null,
+     "quote": "After discussion, the Covance board concluded that the work that Goldman Sachs was doing for Company B was not likely to have any notable impact on the advice it would receive from Goldman Sachs, and that these considerations did not outwe…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=d2887379-133e-4eec-85eb-a34134a69012#mk-d2887379-133e-4eec-85eb-a34134a69012"
+    }
+   ]
   }
  ],
  "documents": [
   {
    "id": 1,
    "date": "2014-10-04",
-   "name": "Confidentiality Agreement",
+   "name": "NDA (Company A) — Execution version",
    "type": "NDA",
-   "from": "Covance",
-   "to": "Company",
+   "from": null,
+   "to": null,
    "openTerms": [],
-   "eventId": 27
+   "agreementId": "bd84a4ca-8d48-4267-8226-046a988397ef",
+   "agreementType": "nda",
+   "counterparty": "Company A",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 1,
+   "chainLength": 1,
+   "mentionId": "b5b7697b-45ca-413e-ac96-5fbc33c8bc8d"
   },
   {
    "id": 2,
    "date": "2014-10-16",
-   "name": "Confidentiality Agreement",
+   "name": "NDA (LabCorp) — Execution version",
    "type": "NDA",
-   "from": "Covance",
-   "to": "Laboratory",
+   "from": null,
+   "to": null,
    "openTerms": [],
-   "eventId": 46
+   "agreementId": "3cf98bd0-d63a-4bad-b231-82c51baca5fb",
+   "agreementType": "nda",
+   "counterparty": "LabCorp",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 2,
+   "chainLength": 1,
+   "mentionId": "53473e7e-ff6f-41af-ae1f-1a0db950680c"
   },
   {
    "id": 3,
    "date": "2014-10-25",
-   "name": "Initial Merger Agreement Draft",
-   "type": "Draft",
-   "from": "Cravath, Swaine (Covance)",
-   "to": null,
+   "name": "Merger Agreement — Version (kind under review)",
+   "type": "Merger Agreement",
+   "from": "Cravath, Swaine",
+   "to": "Sullivan & Cromwell",
    "openTerms": [
     "Exchange ratio determination method",
-    "Regulatory efforts standard",
-    "Break-up fee size"
+    "Regulatory efforts standard"
    ],
-   "eventId": 54
+   "agreementId": "1500df0b-d4d2-41f4-a694-c47c04386378",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versionKind": "unknown",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 3,
+   "chainLength": 1,
+   "mentionId": "0f178501-4207-4999-b2e1-182aebc73123"
   },
   {
    "id": 4,
    "date": "2014-11-02",
-   "name": "Definitive Merger Agreement",
-   "type": "Definitive Agreement",
-   "from": "All parties",
-   "to": "Executed",
-   "openTerms": [],
-   "eventId": 64
+   "name": "Merger Agreement (LabCorp) — Execution version",
+   "type": "Merger Agreement",
+   "from": null,
+   "to": null,
+   "openTerms": [
+    "Exchange ratio (0.2686)",
+    "Break-up fee (3.25%)",
+    "Expense reimbursement ($50M)"
+   ],
+   "agreementId": "5b947668-3a4c-4e90-a6c4-221b5dc70a7e",
+   "agreementType": "merger_agreement",
+   "counterparty": "LabCorp",
+   "versionKind": "execution",
+   "versionSeq": 1,
+   "dateKind": "stated",
+   "chainId": 4,
+   "chainLength": 1,
+   "mentionId": "b77eecae-a1c8-4c5a-b28d-cf22bc32edca"
   }
  ],
  "funnel": [
@@ -974,43 +1651,463 @@
  ],
  "termsEvolution": {
   "dates": [
-   "2014-10-25",
    "2014-11-02"
   ],
   "drafts": [
-   "Initial draft",
    "Definitive agreement"
   ],
   "terms": [
    {
     "term": "Termination fee",
     "values": [
-     "—",
      "3.25%"
     ]
    },
    {
     "term": "Reverse termination fee",
     "values": [
-     "—",
      "5%"
     ]
    },
    {
     "term": "Consideration",
     "values": [
-     "$102.50/share",
      "$75.76/share cash + 0.2686x stock"
     ]
    },
    {
     "term": "Matching period",
     "values": [
-     "—",
-     "5 days (2 for subsequent)"
+     "5 business days (2 subsequent)"
     ]
    }
   ]
+ },
+ "agreements": [
+  {
+   "id": 1,
+   "agreementId": "bd84a4ca-8d48-4267-8226-046a988397ef",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "Company A",
+   "versions": [
+    {
+     "date": "2014-10-04",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "b5b7697b-45ca-413e-ac96-5fbc33c8bc8d",
+     "quote": "On October 4, 2014, Covance and Company A executed a confidentiality agreement for purposes of any discussions and the sharing of due diligence information. The confidentiality agreement had mutual “standstill” terms, which standstill rest…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=b5b7697b-45ca-413e-ac96-5fbc33c8bc8d#mk-b5b7697b-45ca-413e-ac96-5fbc33c8bc8d"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "agreementId": "3cf98bd0-d63a-4bad-b231-82c51baca5fb",
+   "type": "NDA",
+   "agreementType": "nda",
+   "counterparty": "LabCorp",
+   "versions": [
+    {
+     "date": "2014-10-16",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "53473e7e-ff6f-41af-ae1f-1a0db950680c",
+     "quote": "On October 16, 2014, the Covance board held a meeting. Members of senior management, as well as representatives of Goldman Sachs, also participated. Mr. Herring updated the Covance board on the current status of strategic discussions relat…",
+     "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=53473e7e-ff6f-41af-ae1f-1a0db950680c#mk-53473e7e-ff6f-41af-ae1f-1a0db950680c"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "agreementId": "1500df0b-d4d2-41f4-a694-c47c04386378",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": null,
+   "versions": [
+    {
+     "date": "2014-10-25",
+     "dateKind": "stated",
+     "versionKind": "unknown",
+     "versionSeq": 1,
+     "kindLabel": "Version (kind under review)",
+     "from": "Cravath, Swaine",
+     "to": "Sullivan & Cromwell",
+     "mentionId": "0f178501-4207-4999-b2e1-182aebc73123",
+     "quote": "On October 25, 2014, Cravath sent a draft merger agreement to Sullivan & Cromwell LLP, LabCorp’s outside legal counsel, which we refer to as Sullivan & Cromwell.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=0f178501-4207-4999-b2e1-182aebc73123#mk-0f178501-4207-4999-b2e1-182aebc73123"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "agreementId": "5b947668-3a4c-4e90-a6c4-221b5dc70a7e",
+   "type": "Merger Agreement",
+   "agreementType": "merger_agreement",
+   "counterparty": "LabCorp",
+   "versions": [
+    {
+     "date": "2014-11-02",
+     "dateKind": "stated",
+     "versionKind": "execution",
+     "versionSeq": 1,
+     "kindLabel": "Execution version",
+     "from": null,
+     "to": null,
+     "mentionId": "b77eecae-a1c8-4c5a-b28d-cf22bc32edca",
+     "quote": "Later on November 2, 2014, Covance and LabCorp executed the merger agreement, and the parties issued a joint press release on the morning of November 3, 2014 announcing the execution of the merger agreement.",
+     "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=b77eecae-a1c8-4c5a-b28d-cf22bc32edca#mk-b77eecae-a1c8-4c5a-b28d-cf22bc32edca"
+    }
+   ]
+  }
+ ],
+ "advisorCoverage": [
+  {
+   "firm": "Cravath, Swaine",
+   "fullName": "Cravath, Swaine & Moore LLP",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "target_legal_counsel",
+    "bidder_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Sullivan & Cromwell",
+   "fullName": "Sullivan & Cromwell LLP",
+   "kind": "counsel",
+   "state": "nothing_on_record",
+   "roles": [
+    "bidder_legal_counsel",
+    "target_legal_counsel"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "BofA Securities",
+   "fullName": "BofA Securities",
+   "kind": "financial_advisor",
+   "state": "nothing_on_record",
+   "roles": [
+    "target_financial_advisor"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Citi",
+   "fullName": "Citi",
+   "kind": "financial_advisor",
+   "state": "nothing_on_record",
+   "roles": [
+    "target_financial_advisor"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  },
+  {
+   "firm": "Goldman Sachs",
+   "fullName": "Goldman Sachs & Co. LLC",
+   "kind": "financial_advisor",
+   "state": "conflict_cleared",
+   "roles": [
+    "target_financial_advisor",
+    "bidder_financial_advisor"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 1,
+   "conflictsCleared": 1
+  },
+  {
+   "firm": "Lazard",
+   "fullName": "Lazard",
+   "kind": "financial_advisor",
+   "state": "nothing_on_record",
+   "roles": [
+    "target_financial_advisor"
+   ],
+   "letters": 0,
+   "conflictsDisclosed": 0,
+   "conflictsCleared": 0
+  }
+ ],
+ "priceChart": {
+  "series": [
+   {
+    "bidder": "Laboratory Corporation of America Holdings",
+    "isWinner": true,
+    "points": [
+     {
+      "date": "2013-02-08",
+      "kind": "priced",
+      "cash": 80,
+      "label": "$80"
+     },
+     {
+      "date": "2014-10-22",
+      "kind": "priced",
+      "cash": 102.5,
+      "label": "$102.50"
+     },
+     {
+      "date": "2014-10-23",
+      "kind": "priced",
+      "cash": 102.5,
+      "label": "$102.50"
+     }
+    ]
+   },
+   {
+    "bidder": "Company A",
+    "isWinner": false,
+    "points": [
+     {
+      "date": "2014-06-26",
+      "kind": "priced",
+      "cash": 102,
+      "label": "$102"
+     },
+     {
+      "date": "2014-10-08",
+      "kind": "priced",
+      "cash": 95,
+      "label": "$95"
+     },
+     {
+      "date": "2014-10-13",
+      "kind": "priced",
+      "cash": 95,
+      "label": "$95"
+     },
+     {
+      "date": "2014-10-14",
+      "kind": "priced",
+      "cash": 99,
+      "label": "$99"
+     }
+    ]
+   }
+  ],
+  "exits": [
+   {
+    "bidder": "Company A",
+    "date": "2014-10-16",
+    "label": "Company A exits"
+   }
+  ],
+  "exclusivity": []
+ },
+ "termsSource": "fallback",
+ "termThreads": null,
+ "postureMarkers": null,
+ "resolved": {
+  "resolverVersion": "v1.0.0",
+  "occurrences": 89,
+  "references": 0,
+  "retellings": 0,
+  "dateKinds": {
+   "stated": 65,
+   "interval": 15,
+   "contained": 7,
+   "unresolved": 2
+  }
+ },
+ "_basis": {
+  "daysFirstContactToSigning": {
+   "formula": "daysBetween(firstContactDate, signingDate)",
+   "inputs": [
+    {
+     "name": "firstContactDate",
+     "value": "2012-11-21",
+     "source": {
+      "kind": "mention",
+      "mentionId": "cab1e6b9-fa8e-49ed-8c84-ac64dce3d354",
+      "quote": "In late November 2012, Mr. Joseph L. Herring, the Chairman and Chief Executive Officer of Covance, and Mr. David P. King, the Chairman and Chief Executive Officer of LabCorp, had a discussion in the context of the inability of Covance and…",
+      "citation": {
+       "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
+       "char_start": 270908,
+       "char_end": 271381
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=cab1e6b9-fa8e-49ed-8c84-ac64dce3d354#mk-cab1e6b9-fa8e-49ed-8c84-ac64dce3d354"
+     }
+    },
+    {
+     "name": "signingDate",
+     "value": "2014-11-02",
+     "source": {
+      "kind": "mention",
+      "mentionId": "b77eecae-a1c8-4c5a-b28d-cf22bc32edca",
+      "quote": "Later on November 2, 2014, Covance and LabCorp executed the merger agreement, and the parties issued a joint press release on the morning of November 3, 2014 announcing the execution of the merger agreement.",
+      "citation": {
+       "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
+       "char_start": 327864,
+       "char_end": 328071
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=b77eecae-a1c8-4c5a-b28d-cf22bc32edca#mk-b77eecae-a1c8-4c5a-b28d-cf22bc32edca"
+     }
+    }
+   ]
+  },
+  "priceIncrease": {
+   "formula": "finalPrice - initialHighBid",
+   "inputs": [
+    {
+     "name": "initialHighBid",
+     "value": 80,
+     "source": {
+      "kind": "mention",
+      "mentionId": "7063f7aa-983c-4898-a94b-28cc54a3924c",
+      "quote": "On February 8, 2013, Mr. King sent a letter to Mr. Herring expressing LabCorp’s interest in pursuing a transaction at a price of $80 per share, with the consideration consisting of 85% cash and 15% LabCorp stock.",
+      "citation": {
+       "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
+       "char_start": 273089,
+       "char_end": 273301
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=7063f7aa-983c-4898-a94b-28cc54a3924c#mk-7063f7aa-983c-4898-a94b-28cc54a3924c"
+     }
+    },
+    {
+     "name": "finalPrice",
+     "value": 102.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "3197f0f2-06e6-4279-82e7-434eebd36e44",
+      "quote": "On October 23, 2014, the Covance board met, together with members of senior management and representatives of Goldman Sachs and Cravath. Mr. Herring updated the Covance board on his discussion with Mr. King and the revised offer of $102.50…",
+      "citation": {
+       "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
+       "char_start": 309742,
+       "char_end": 309992
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=3197f0f2-06e6-4279-82e7-434eebd36e44#mk-3197f0f2-06e6-4279-82e7-434eebd36e44"
+     }
+    }
+   ]
+  },
+  "priceIncreasePct": {
+   "formula": "(finalPrice - initialHighBid) / initialHighBid * 100",
+   "inputs": [
+    {
+     "name": "initialHighBid",
+     "value": 80,
+     "source": {
+      "kind": "mention",
+      "mentionId": "7063f7aa-983c-4898-a94b-28cc54a3924c",
+      "quote": "On February 8, 2013, Mr. King sent a letter to Mr. Herring expressing LabCorp’s interest in pursuing a transaction at a price of $80 per share, with the consideration consisting of 85% cash and 15% LabCorp stock.",
+      "citation": {
+       "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
+       "char_start": 273089,
+       "char_end": 273301
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=7063f7aa-983c-4898-a94b-28cc54a3924c#mk-7063f7aa-983c-4898-a94b-28cc54a3924c"
+     }
+    },
+    {
+     "name": "finalPrice",
+     "value": 102.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "3197f0f2-06e6-4279-82e7-434eebd36e44",
+      "quote": "On October 23, 2014, the Covance board met, together with members of senior management and representatives of Goldman Sachs and Cravath. Mr. Herring updated the Covance board on his discussion with Mr. King and the revised offer of $102.50…",
+      "citation": {
+       "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
+       "char_start": 309742,
+       "char_end": 309992
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=3197f0f2-06e6-4279-82e7-434eebd36e44#mk-3197f0f2-06e6-4279-82e7-434eebd36e44"
+     }
+    }
+   ]
+  },
+  "perSharePrice": {
+   "formula": "stated (no computation)",
+   "inputs": [
+    {
+     "name": "perSharePrice",
+     "value": 102.5,
+     "source": {
+      "kind": "mention",
+      "mentionId": "3197f0f2-06e6-4279-82e7-434eebd36e44",
+      "quote": "On October 23, 2014, the Covance board met, together with members of senior management and representatives of Goldman Sachs and Cravath. Mr. Herring updated the Covance board on his discussion with Mr. King and the revised offer of $102.50…",
+      "citation": {
+       "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
+       "char_start": 309742,
+       "char_end": 309992
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=3197f0f2-06e6-4279-82e7-434eebd36e44#mk-3197f0f2-06e6-4279-82e7-434eebd36e44"
+     }
+    }
+   ]
+  },
+  "terminationFeePct": {
+   "formula": "stated in filing (no computation)",
+   "inputs": [
+    {
+     "name": "terminationFeePctOfEquity",
+     "value": 3.25,
+     "source": {
+      "kind": "termination_fees",
+      "mentionId": "515ed530-0e25-4051-9a21-97d2d668b31f",
+      "quote": "Later that morning, Mr. King sent a letter to Mr. Herring outlining a counter-proposal of (1) an exchange ratio of 0.2629, (2) agreeing to the 5% regulatory break-up fee, (3) a break-up fee payable by Covance of 3.25%, (4) agreeing to the match right periods and (5) requesting a $50 million expense reimbursement, with Covance responsible for 100% (as opposed to 50%) of expenses up to that cap. Mr. Herring told Mr. King that he was not responding to that proposal and that Mr. King should present Mr. Herring’s original proposal to the LabCorp board, which was scheduled to meet that morning.",
+      "citation": {
+       "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
+       "char_start": 322365,
+       "char_end": 322960
+      },
+      "deepLink": "https://deal-storylines.vercel.app/deals/4f015417-0845-406a-b6ea-e606faf37e46/background?event=515ed530-0e25-4051-9a21-97d2d668b31f#mk-515ed530-0e25-4051-9a21-97d2d668b31f"
+     }
+    }
+   ]
+  },
+  "enterpriseValue": {
+   "formula": "format(deals.value_usd)",
+   "inputs": [
+    {
+     "name": "dealValueUsd",
+     "value": 6100000000,
+     "source": {
+      "kind": "pm",
+      "quote": null,
+      "citation": null,
+      "deepLink": null,
+      "note": "Precedent Machine deals.value_usd"
+     }
+    }
+   ]
+  },
+  "matchingPeriodDays": {
+   "formula": "stated (no computation)",
+   "inputs": [
+    {
+     "name": "matchingPeriodDays",
+     "value": 5,
+     "source": {
+      "kind": "enriched",
+      "quote": "LabCorp match rights of five business days, with two business days for subsequent matches",
+      "citation": {
+       "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
+       "char_start": 322039,
+       "char_end": 322128
+      },
+      "deepLink": null
+     }
+    }
+   ]
+  }
  },
  "_provenance": {
   "perSharePrice": {
@@ -1031,17 +2128,26 @@
   "matchingPeriodDays": {
    "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
    "char_start": 322039,
-   "char_end": 322128
+   "char_end": 322128,
+   "quote": "LabCorp match rights of five business days, with two business days for subsequent matches"
   },
   "documents[3].openTerms": {
    "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
    "char_start": 319422,
-   "char_end": 319716
+   "char_end": 319668,
+   "quote": "the key items that remained open were the manner in which the exchange ratio for the stock component of the consideration would be determined, the level of efforts each party had to use in order to obtain regulatory approvals for the transaction,"
   },
-  "termsEvolution.Matching period[1]": {
+  "documents[4].openTerms": {
+   "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
+   "char_start": 325421,
+   "char_end": 325669,
+   "quote": "Those negotiations resulted in an exchange ratio of 0.2686, a break-up fee payable by Covance to terminate the agreement to take a superior proposal of 3.25% and an expense reimbursement of $50 million if Covance were to breach the merger agreement"
+  },
+  "termsEvolution.Matching period[0]": {
    "filing_version_id": "28f1b94b-4aae-4c25-9d8d-162accc9a5cc",
    "char_start": 322039,
-   "char_end": 322128
+   "char_end": 322128,
+   "quote": "LabCorp match rights of five business days, with two business days for subsequent matches"
   }
  }
 }

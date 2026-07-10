@@ -1,18 +1,22 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import BasisHover from "./BasisHover";
 
-function Stat({ label, value, accent = null }) {
+function Stat({ label, value, accent = null, basis = null }) {
   return (
     <div className="flex flex-col">
       <span className="font-body text-[9px] font-medium uppercase tracking-[0.16em] text-muted-foreground">{label}</span>
-      <span className={`font-body text-[15px] font-bold tabular-nums leading-tight ${accent ?? "text-foreground"}`}>{value}</span>
+      <span className={`font-body text-[15px] font-bold tabular-nums leading-tight ${accent ?? "text-foreground"}`}>
+        <BasisHover basis={basis} align="left">{value}</BasisHover>
+      </span>
     </div>
   );
 }
 
 export default function DealHeader({ deal }) {
   const d = deal || {};
+  const basis = d._basis || {};
   const price = d.perSharePrice != null ? `$${d.perSharePrice}` : "—";
   const ev = d.enterpriseValue != null ? `$${d.enterpriseValue}` : "—";
   const premium = d.premium != null ? `${d.premium}%` : "—";
@@ -43,13 +47,13 @@ export default function DealHeader({ deal }) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Stat label="Price / Share" value={price} accent="text-brand" />
+            <Stat label="Price / Share" value={price} accent="text-brand" basis={basis.perSharePrice} />
             <span className="hidden h-8 w-px bg-foreground/15 sm:block" />
-            <Stat label="Enterprise Value" value={ev} />
+            <Stat label="Enterprise Value" value={ev} basis={basis.enterpriseValue} />
             <span className="hidden h-8 w-px bg-foreground/15 sm:block" />
-            <Stat label="Premium" value={premium} accent="text-brand" />
+            <Stat label="Premium" value={premium} accent="text-brand" basis={basis.premium} />
             <span className="hidden h-8 w-px bg-foreground/15 sm:block" />
-            <Stat label="Days to Sign" value={days} />
+            <Stat label="Days to Sign" value={days} basis={basis.daysFirstContactToSigning} />
             <span className="hidden h-8 w-px bg-foreground/15 sm:block" />
             <Stat label="Signed" value={signed} />
             <span className="hidden h-8 w-px bg-foreground/15 sm:block" />

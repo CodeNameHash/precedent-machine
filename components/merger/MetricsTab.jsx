@@ -1,6 +1,7 @@
 import React from "react";
 import { format, parseISO } from "date-fns";
 import PriceTrajectoryChart from "./PriceTrajectoryChart";
+import BasisHover from "./BasisHover";
 
 function fmt(d) {
   try {
@@ -27,20 +28,24 @@ function bumpsByBidder(bidHistory) {
   return res;
 }
 
-function MetricCell({ label, value }) {
+function MetricCell({ label, value, basis = null, align = "left" }) {
   return (
     <div className="bg-background px-4 py-4">
       <div className="font-body text-[11px] leading-snug text-[#757575]">{label}</div>
-      <div className="mt-2.5 font-body text-[22px] font-bold tabular-nums leading-none text-foreground">{value}</div>
+      <div className="mt-2.5 font-body text-[22px] font-bold tabular-nums leading-none text-foreground">
+        <BasisHover basis={basis} align={align}>{value}</BasisHover>
+      </div>
     </div>
   );
 }
 
-function Row({ label, value }) {
+function Row({ label, value, basis = null }) {
   return (
     <div className="flex items-center justify-between border-b border-foreground/10 px-3 py-2 last:border-b-0">
       <dt className="font-body text-xs text-muted-foreground">{label}</dt>
-      <dd className="font-body text-xs font-semibold tabular-nums text-foreground">{value}</dd>
+      <dd className="font-body text-xs font-semibold tabular-nums text-foreground">
+        <BasisHover basis={basis}>{value}</BasisHover>
+      </dd>
     </div>
   );
 }
@@ -55,6 +60,7 @@ function terminationFeeLabel(m) {
 
 export default function MetricsTab({ deal, wide = false }) {
   const m = deal.metrics || {};
+  const basis = deal._basis || {};
   const bidHistory = deal.bidHistory || [];
   const bidders = deal.bidders || [];
   const bumps = bumpsByBidder(bidHistory);
@@ -70,12 +76,12 @@ export default function MetricsTab({ deal, wide = false }) {
         <div className="border-t-2 border-foreground" />
         <h4 className="mb-3 mt-2 font-body text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Key Metrics</h4>
         <div className="grid grid-cols-3 gap-px bg-foreground/15">
-          <MetricCell label="Days, first contact to signing" value={m.daysFirstContactToSigning ?? "—"} />
+          <MetricCell label="Days, first contact to signing" value={m.daysFirstContactToSigning ?? "—"} basis={basis.daysFirstContactToSigning} align="left" />
           <MetricCell label="Total price bumps" value={bidHistory.length ? totalBumps : "—"} />
           <MetricCell label="Bidders in process" value={m.bidders ?? (bidders.length || "—")} />
-          <MetricCell label="Premium to unaffected" value={m.premium != null ? `${m.premium}%` : "—"} />
-          <MetricCell label="Final price per share" value={m.finalPrice != null ? `$${Number(m.finalPrice).toFixed(2)}` : "—"} />
-          <MetricCell label="Enterprise value" value={m.enterpriseValue != null ? `$${m.enterpriseValue}` : "—"} />
+          <MetricCell label="Premium to unaffected" value={m.premium != null ? `${m.premium}%` : "—"} basis={basis.premium} align="left" />
+          <MetricCell label="Final price per share" value={m.finalPrice != null ? `$${Number(m.finalPrice).toFixed(2)}` : "—"} basis={basis.perSharePrice} />
+          <MetricCell label="Enterprise value" value={m.enterpriseValue != null ? `$${m.enterpriseValue}` : "—"} basis={basis.enterpriseValue} align="right" />
         </div>
       </div>
 
@@ -91,9 +97,9 @@ export default function MetricsTab({ deal, wide = false }) {
       <div>
         <h4 className="mb-3 font-body text-[13px] font-bold uppercase tracking-[0.14em] text-foreground">Deal Terms</h4>
         <dl className="border border-foreground/15 bg-background">
-          <Row label="Termination fee" value={terminationFeeLabel(m)} />
-          <Row label="Matching period" value={m.matchingPeriodDays != null ? `${m.matchingPeriodDays} business days` : "—"} />
-          <Row label="Per-share consideration" value={consideration} />
+          <Row label="Termination fee" value={terminationFeeLabel(m)} basis={basis.terminationFeePct} />
+          <Row label="Matching period" value={m.matchingPeriodDays != null ? `${m.matchingPeriodDays} business days` : "—"} basis={basis.matchingPeriodDays} />
+          <Row label="Per-share consideration" value={consideration} basis={basis.perSharePrice} />
           <Row label="Financing" value={financing} />
         </dl>
       </div>
