@@ -186,3 +186,54 @@ is decided.
   (Roadmap II.1 term_payload amended accordingly.)
 - F16: Ben asked "what are these?" — explanation returned; decision still
   OPEN on the five F16 types.
+
+## I. Taxonomy v1.2 — APPROVED (Ben, 2026-07-24; proposal adopted verbatim)
+
+Ben approved docs/spec/research/taxonomy-v1.2-proposal.md as written; P1–P4
+are implemented in the v1.2 seeds and the mapping-v1.2.0 pre-labeler (P5 is a
+QA note, not taxonomy). Recorded dispositions:
+
+- **P1 (pause/terminate fragility, solved structurally)**: F10 end-language
+  types gain REQUIRED `firmness {definitive|qualified|soft}` — the utterance
+  captures what was said, never the hindsight outcome. BR-3 STRENGTHENED:
+  `discussions_terminated` only with definitive we're-done language;
+  qualified/soft end-language is `discussions_paused` by firmness, and
+  firmness=soft IS "discussions petered out". Hindsight endedness (a pause
+  never resumed) is a phase-layer derived fact, queryable there, never a
+  relabel of the utterance. New BR-3b: `party_withdrew_from_process` requires
+  deal_facts.formal_process=true (actual formal process running); without one
+  the same utterance routes to terminated/paused by firmness. New pause
+  attribute `reengagement_timeline` (free text, required-if-stated); `cause`
+  stays required-if-stated (item 37 reinforced).
+- **P2 (public-statement subjects)**: `public_statement_issued` gains
+  MULTI-VALUED `statement_subject` {earnings, financing, clinical_results,
+  strategic_review_launched, strategic_review_concluded_no_deal,
+  director_nomination_window, board_election, deal_rumor_response,
+  process_update, other}; `media_report_published` gains `report_kind
+  {deal_rumor|process_detail|other}`. Where a statement's subject is itself a
+  process-relevant corporate event, the mapper ALSO emits
+  `catalyst_event_occurred` — catalyst_kind gains {financing, board_election,
+  nomination_window}. Ben's open question on transaction_announced RESOLVED
+  per the proposal recommendation: **`transaction_announced` stays
+  first-class** (load-bearing phase boundary signed → announced, denominator
+  anchor); the UI groups it with public_statement_issued under one "Public
+  statements & announcements" family.
+- **P3 (process scope)**: actions and tracks gain `process_scope {main_deal|
+  divestiture|other_corporate}`; divestiture-scope actions are excluded from
+  main-deal stats denominators by default and queryable separately (also
+  resolves the round-3 "withdrew from WHICH process" finding).
+- **P4 (board valence)**: `board_determination_made` valence gains
+  `take_no_action`; the crosswalk/mapper prefers it over discussions_paused
+  when the utterance is a board resolution rather than a communication to the
+  counterparty.
+- **P5 (quote-span QA)**: carried as a QA item (span-truncation check +
+  review-UI flag), not a taxonomy change; not part of this seed pass.
+- **Standing process change adopted**: every future review cycle ends with a
+  proactively drafted v1.x expansion proposal for one-tap approval.
+
+Seed/artifact effects: attributes.json, boundary_rules.json, action_types.json
+bumped to vocab v1.2 (additive; relabel-cheap, no re-extraction);
+lib/mapping/prelabel.js is mapping-v1.2.0; the round-2 review artifact is
+db/crosswalk/adjudication-list-v2.json — Ben's 59 round-1 decisions carried
+LOCKED (never re-proposed; non-binding second_look notes only), the 116
+remaining rows re-proposed under the v1.2 rules.

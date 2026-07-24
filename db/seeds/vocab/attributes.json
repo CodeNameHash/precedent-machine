@@ -1,16 +1,18 @@
 {
   "registry": "attribute_registry",
-  "vocab_version": "v1.1",
+  "vocab_version": "v1.2",
   "built_from": [
     "docs/spec/research/taxonomy-report.md §3 (attribute dimensions)",
     "docs/spec/research/taxonomy-v1.1-amendments.md §B (per-type attributes) and §C (attribute amendments)",
+    "docs/spec/research/taxonomy-v1.2-proposal.md P1–P4 (APPROVED by Ben 2026-07-24; recorded in taxonomy-v1.1-amendments.md §I)",
     "lib/resolve/taxonomy.js (37-key term registry and 17-key posture registry, carried per REBUILD-ROADMAP II.1)"
   ],
   "notes": {
     "price_payload": "The v1.0 draft's price_payload dimension is NOT seeded: it is superseded by the consideration-component structure of REBUILD-ROADMAP II.3 (amendments item 18) — components carry form incl. cvr, stock exchange ratio ± collar, and implied values only as derived with value_basis {nominal|npv|implied_at_reference}. This seed points at that schema rather than duplicating it.",
     "posture_count": "taxonomy-report.md §3.4 enumerates 16 posture keys but §1 and §3.4 both reference the '17-key registry'; the seventeenth is exclusivity_demand, present in the corpus scan counts (13 markers) and in boundary rule 7. All 17 are seeded from the resolver registry.",
     "outcome_dimension": "outcome {conducted|forgone|deferred} (market_check_considered) is seeded from amendments §B item 12 even though it is a per-type §B attribute like the others.",
-    "pending_owner": "term_payload carries pending_owner=true per amendments item 22 / §G ([CONFIRM] outstanding). catalyst_kind values are drafted from the item-8 examples plus an 'other' escape valve and inherit the catalyst_event_occurred [CONFIRM]."
+    "pending_owner": "term_payload carries pending_owner=true per amendments item 22 / §G ([CONFIRM] outstanding). catalyst_kind values are drafted from the item-8 examples plus an 'other' escape valve; the catalyst_event_occurred narrow scope was confirmed 2026-07-24 (amendments §H).",
+    "v12_additions": "v1.2 (proposal APPROVED, amendments §I) adds: firmness (REQUIRED on F10 end-language types), reengagement_timeline (free text on pauses), statement_subject (multi on public_statement_issued), report_kind (media_report_published), process_scope (actions and tracks), valence (board_determination_made, incl. take_no_action), and catalyst_kind values financing/board_election/nomination_window. All additive; relabel-cheap per registry-as-data."
   },
   "dimensions": [
     {
@@ -212,6 +214,90 @@
       ]
     },
     {
+      "dimension": "firmness",
+      "definition": "REQUIRED on the F10 end-language types (v1.2 P1): how firm the communicated stop was, as narrated — the utterance captures what was said, not the hindsight outcome. discussions_terminated is only emitted with definitive we're-done language (BR-3 as strengthened); qualified/soft end-language is discussions_paused with firmness recording the softness — firmness=soft IS Ben's 'discussions petered out'. Hindsight endedness (a pause never resumed) is a phase-layer derived fact, never a relabel of the utterance.",
+      "status": "active",
+      "pending_owner": false,
+      "required": true,
+      "applies_to": ["discussions_paused", "discussions_terminated", "party_withdrew_from_process"],
+      "added_in_version": "v1.2",
+      "values": [
+        { "key": "definitive", "display_label": "Definitive (clear we're-done language)" },
+        { "key": "qualified", "display_label": "Qualified (deferral qualifiers, e.g. 'at that time')" },
+        { "key": "soft", "display_label": "Soft (faded / petered out)" }
+      ]
+    },
+    {
+      "dimension": "reengagement_timeline",
+      "definition": "On pauses (v1.2 P1, from Ben's 99679420 comment): the stated timeline or condition for re-engagement, if the narrative gives one — free text, not a closed registry (e.g. 'until negotiations on the key open points in the merger agreement were complete').",
+      "status": "active",
+      "pending_owner": false,
+      "value_type": "text",
+      "applies_to": ["discussions_paused"],
+      "added_in_version": "v1.2",
+      "values": []
+    },
+    {
+      "dimension": "statement_subject",
+      "definition": "MULTI-VALUED on public_statement_issued (v1.2 P2): what the statement is about — one release can carry several subjects (Ben's c2326821 comment). Where a subject is itself a process-relevant corporate event (financing, board election, clinical results), the mapper ALSO emits catalyst_event_occurred with the matching catalyst_kind.",
+      "status": "active",
+      "pending_owner": false,
+      "multi_valued": true,
+      "applies_to": ["public_statement_issued"],
+      "added_in_version": "v1.2",
+      "values": [
+        { "key": "earnings", "display_label": "Earnings release" },
+        { "key": "financing", "display_label": "Financing" },
+        { "key": "clinical_results", "display_label": "Clinical results" },
+        { "key": "strategic_review_launched", "display_label": "Strategic review launched" },
+        { "key": "strategic_review_concluded_no_deal", "display_label": "Strategic review concluded, no deal" },
+        { "key": "director_nomination_window", "display_label": "Director nomination window" },
+        { "key": "board_election", "display_label": "Board election" },
+        { "key": "deal_rumor_response", "display_label": "Response to deal rumor" },
+        { "key": "process_update", "display_label": "Process update" },
+        { "key": "other", "display_label": "Other subject" }
+      ]
+    },
+    {
+      "dimension": "report_kind",
+      "definition": "On media_report_published (v1.2 P2, from Ben's 09f5ee69 comment): what kind of press report — a deal rumor/leak, a report of process detail, or other.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["media_report_published"],
+      "added_in_version": "v1.2",
+      "values": [
+        { "key": "deal_rumor", "display_label": "Deal rumor / leak report" },
+        { "key": "process_detail", "display_label": "Process-detail report" },
+        { "key": "other", "display_label": "Other report" }
+      ]
+    },
+    {
+      "dimension": "process_scope",
+      "definition": "On actions and tracks (v1.2 P3, from Ben's 1d059b1c comment — the Envestnet D&A divestiture running inside the same Background): which process the action belongs to. Divestiture-scope actions are excluded from main-deal stats denominators by default and queryable separately; also resolves the round-3 'withdrew from WHICH process' finding.",
+      "status": "active",
+      "pending_owner": false,
+      "added_in_version": "v1.2",
+      "values": [
+        { "key": "main_deal", "display_label": "Main deal process" },
+        { "key": "divestiture", "display_label": "Divestiture / sub-business process" },
+        { "key": "other_corporate", "display_label": "Other corporate process" }
+      ]
+    },
+    {
+      "dimension": "valence",
+      "definition": "On board_determination_made: the outcome of the board's determination. The superior-proposal values carry the F13 flow (v1.1 item 13); v1.2 P4 adds take_no_action (Ben's 9e77b849 comment: 'this is board saying take no action') — the crosswalk/mapper prefers board_determination_made[valence=take_no_action] over discussions_paused when the utterance is a board resolution rather than a communication to the counterparty.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["board_determination_made"],
+      "added_in_version": "v1.2",
+      "values": [
+        { "key": "could_reasonably_lead", "display_label": "Could reasonably lead to a superior proposal" },
+        { "key": "superior", "display_label": "Superior proposal" },
+        { "key": "not_superior", "display_label": "Not a superior proposal" },
+        { "key": "take_no_action", "display_label": "Take no action", "added_in_version": "v1.2" }
+      ]
+    },
+    {
       "dimension": "publicity",
       "definition": "Whether the action occurred privately or in public view.",
       "status": "active",
@@ -279,15 +365,18 @@
     },
     {
       "dimension": "catalyst_kind",
-      "definition": "On catalyst_event_occurred: the kind of corporate/market catalyst the proxy ties to the process. Values drafted from the amendments item-8 examples plus an 'other' escape valve; inherits the type's [CONFIRM].",
-      "status": "proposed",
-      "pending_owner": true,
+      "definition": "On catalyst_event_occurred: the kind of corporate/market catalyst the proxy ties to the process. Values drafted from the amendments item-8 examples plus an 'other' escape valve; narrow scope confirmed 2026-07-24. v1.2 P2 adds financing, board_election, nomination_window for co-emission alongside public_statement_issued statement_subject values.",
+      "status": "active",
+      "pending_owner": false,
       "applies_to": ["catalyst_event_occurred"],
       "values": [
         { "key": "clinical_data", "display_label": "Clinical data readout" },
         { "key": "earnings", "display_label": "Earnings release" },
         { "key": "guidance_change", "display_label": "Guidance change" },
         { "key": "ceo_transition", "display_label": "CEO transition" },
+        { "key": "financing", "display_label": "Financing", "added_in_version": "v1.2" },
+        { "key": "board_election", "display_label": "Board election", "added_in_version": "v1.2" },
+        { "key": "nomination_window", "display_label": "Director nomination window", "added_in_version": "v1.2" },
         { "key": "other", "display_label": "Other catalyst" }
       ]
     },

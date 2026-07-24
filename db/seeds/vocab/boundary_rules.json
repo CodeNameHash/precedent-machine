@@ -1,9 +1,10 @@
 {
   "registry": "boundary_rules",
-  "vocab_version": "v1.1",
+  "vocab_version": "v1.2",
   "built_from": [
     "docs/spec/research/taxonomy-report.md §5 (ten hardest boundary cases + rules)",
-    "docs/spec/research/taxonomy-v1.1-amendments.md §D (rules 1, 2, 4 rewritten; 5, 6 addenda) and §A (key merges applied to rules 8 and 10)"
+    "docs/spec/research/taxonomy-v1.1-amendments.md §D (rules 1, 2, 4 rewritten; 5, 6 addenda) and §A (key merges applied to rules 8 and 10)",
+    "docs/spec/research/taxonomy-v1.2-proposal.md P1/P4 (BR-3 strengthened, BR-3b added) and P2 (BR-5 addendum) — APPROVED, recorded in taxonomy-v1.1-amendments.md §I"
   ],
   "notes": {
     "corpus_quote": "Verbatim corpus quotes are supplied only where the source documents give one for the rule's scenario (report §5/§2 or the resolver posture registry examples); null means the source states the rule with examples but no verbatim quote — quotes are never invented.",
@@ -24,9 +25,17 @@
     },
     {
       "rule_id": "BR-3",
-      "adjacent_keys": ["discussions_paused", "discussions_terminated", "party_withdrew_from_process"],
-      "rule_text": "Explicit terminate/cease/refusal language = discussions_terminated; deferral qualifiers ('at that time') = discussions_paused; one party exiting a multi-party process = party_withdrew_from_process. Cause is required whenever the narrative states one (v1.1 item 37).",
-      "corpus_quote": "the parties terminated negotiations due to an inability to agree on price"
+      "adjacent_keys": ["discussions_paused", "discussions_terminated", "party_withdrew_from_process", "board_determination_made"],
+      "rule_text": "STRENGTHENED v1.2 (P1): discussions_terminated requires DEFINITIVE we're-done language (firmness=definitive) — a very clear 'WE'RE DONE'. Deferral qualifiers ('at that time', 'for the time being') = discussions_paused[firmness=qualified]; soft end-language (faded, trailed off, unlikely to proceed) = discussions_paused[firmness=soft] — which IS 'discussions petered out'. firmness is REQUIRED on all F10 end-language types; the utterance captures what was said, not the hindsight outcome — hindsight endedness (a pause never resumed → dormant/terminated) is a phase-layer derived fact, never a relabel of the utterance. Cause is required whenever the narrative states one (v1.1 item 37); reengagement_timeline is captured on pauses where stated. P4 addendum: when the utterance is a board RESOLVING to take no action (internal deliberation, not a communication to the counterparty), emit board_determination_made[valence=take_no_action] in preference to discussions_paused.",
+      "corpus_quote": "the parties terminated negotiations due to an inability to agree on price",
+      "amended_in_version": "v1.2"
+    },
+    {
+      "rule_id": "BR-3b",
+      "adjacent_keys": ["party_withdrew_from_process", "discussions_terminated", "discussions_paused"],
+      "rule_text": "NEW v1.2 (P1, Ben's c1d39f4c comment): party_withdrew_from_process requires an ACTUAL formal process running — deal_facts.formal_process=true (auction, process letter, or bid rounds in evidence) — not just discussions with various parties. Without a formal process, the same utterance is discussions_terminated or discussions_paused by firmness. Where a divestiture or other parallel process runs alongside the main deal, process_scope records WHICH process was withdrawn from (P3).",
+      "corpus_quote": "Sponsor C withdrew from the strategic process citing challenges around identifying operational and development upside in our portfolio and encumbrances on our portfolio. Sponsor C did not submit a Round 2 indication.",
+      "added_in_version": "v1.2"
     },
     {
       "rule_id": "BR-4",
@@ -37,8 +46,9 @@
     {
       "rule_id": "BR-5",
       "adjacent_keys": ["transaction_announced", "public_statement_issued", "media_report_published", "unaffected_price_established"],
-      "rule_text": "A deal party issuing a release = transaction_announced or public_statement_issued; a press or third-party report without party authorization = media_report_published (anchoring unaffected-price statistics). ADDENDUM v1.1 (amendments item 26): unaffected_price_established defers to the proxy's own stated unaffected date where one is given.",
-      "corpus_quote": null
+      "rule_text": "A deal party issuing a release = transaction_announced or public_statement_issued; a press or third-party report without party authorization = media_report_published (anchoring unaffected-price statistics). ADDENDUM v1.1 (amendments item 26): unaffected_price_established defers to the proxy's own stated unaffected date where one is given. ADDENDUM v1.2 (P2): public_statement_issued carries multi-valued statement_subject; media_report_published carries report_kind {deal_rumor|process_detail|other}; where a statement's subject is itself a process-relevant corporate event (financing, board election, clinical results, earnings), the mapper ALSO emits catalyst_event_occurred with the matching catalyst_kind. transaction_announced stays first-class (Ben's open question resolved per the proposal recommendation, §I) — a load-bearing phase boundary and denominator anchor — with the UI grouping both under one 'Public statements & announcements' family.",
+      "corpus_quote": null,
+      "amended_in_version": "v1.2"
     },
     {
       "rule_id": "BR-6",

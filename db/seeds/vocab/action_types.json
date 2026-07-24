@@ -1,15 +1,16 @@
 {
   "registry": "action_types",
-  "vocab_version": "v1.1",
+  "vocab_version": "v1.2",
   "built_from": [
     "docs/spec/research/taxonomy-report.md (v1.0 draft, 76 enumerated keys, 16 families)",
-    "docs/spec/research/taxonomy-v1.1-amendments.md (binding amendments, 2026-07-24)"
+    "docs/spec/research/taxonomy-v1.1-amendments.md (binding amendments, 2026-07-24)",
+    "docs/spec/research/taxonomy-v1.2-proposal.md P1-P4 (APPROVED; recorded in taxonomy-v1.1-amendments.md \u00a7I) \u2014 definition sentences carrying the v1.2 firmness/scope language"
   ],
   "notes": {
     "key_count": "78 = 76 enumerated in taxonomy-report.md \u00a72 \u2212 7 dropped/merged per amendments \u00a7A (reengagement_proposed, bid_revised, topping_bid_submitted, merger_agreement_executed, nda_executed, nda_negotiated, advisor_pressure_applied) + 9 added per amendments \u00a7B. Amendments \u00a7G states '\u22124 dropped' while naming six dropped keys and implying a seventh (topping_bid_submitted, collapsed by \u00a7A item 1); \u00a7G's '~80' does not reconcile with its own drop list \u2014 see README for the discrepancy report.",
     "directionality": "B=bilateral, I=internal, M=market-facing, T=third-party, A=advisor-principal. Where the report gives a compound direction (e.g. B/M) the primary letter is seeded; the report's compound is preserved in evidence_note where it matters.",
     "family_f5": "F5 (NDA) is empty after the v1.1 merges: nda_executed \u2192 document_executed[agreement_type=nda]; nda_negotiated \u2192 draft_exchanged[agreement_type=nda]. The family id is reserved, not renumbered.",
-    "status": "active = Ben-approved via the 118-item sign-off; proposed = the 9 new \u00a7B types plus the \u00a7G undecided items. pending_owner=true marks \u00a7G open items awaiting Ben's word (incl. the catalyst_event_occurred [CONFIRM]).",
+    "status": "active = Ben-approved via the 118-item sign-off; proposed = the 9 new \u00a7B types plus the \u00a7G undecided items. pending_owner=true marks \u00a7G open items awaiting Ben's word (the catalyst_event_occurred [CONFIRM] was resolved 2026-07-24, \u00a7H \u2014 now active).",
     "evidence_counts": "\u2248counts are reconstructed per-type counts from taxonomy-report.md \u00a71 (reversed title templates); they are approximate by construction and transcribed, not invented."
   },
   "action_types": [
@@ -467,7 +468,7 @@
         "id": "F7",
         "name": "Board & committee"
       },
-      "definition": "The board or committee makes a formal determination on a proposal or matter, with valence recording the outcome; for superior-proposal matters, topic=superior_proposal with valence in {could_reasonably_lead, superior, not_superior} carries the F13 flow (v1.1 item 13).",
+      "definition": "The board or committee makes a formal determination on a proposal or matter, with valence recording the outcome; for superior-proposal matters, topic=superior_proposal with valence in {could_reasonably_lead, superior, not_superior} carries the F13 flow (v1.1 item 13). v1.2 P4: valence=take_no_action covers a board resolving to take no action \u2014 preferred over discussions_paused when the utterance is a board resolution rather than a communication to the counterparty.",
       "directionality": "I",
       "status": "active",
       "pending_owner": false,
@@ -677,7 +678,7 @@
         "id": "F10",
         "name": "Interruption, termination & resumption"
       },
-      "definition": "Discussions are deferred without being ended, signaled by deferral qualifiers such as 'at that time'; cause is required whenever the narrative states one.",
+      "definition": "Discussions are deferred or fade without definitive we're-done language \u2014 deferral qualifiers ('at that time') are firmness=qualified, soft fade-out language ('petered out') is firmness=soft (v1.2 P1/BR-3); firmness is REQUIRED, reengagement_timeline is captured where stated, and cause is required whenever the narrative states one. Hindsight endedness (a pause never resumed) is a phase-layer derived fact, never a relabel of the utterance.",
       "directionality": "B",
       "status": "active",
       "pending_owner": false,
@@ -691,7 +692,7 @@
         "id": "F10",
         "name": "Interruption, termination & resumption"
       },
-      "definition": "Discussions are explicitly ended \u2014 terminate/cease/refusal language rather than deferral; cause is required whenever the narrative states one.",
+      "definition": "Discussions are explicitly ended with DEFINITIVE we're-done language (firmness=definitive, REQUIRED \u2014 BR-3 as strengthened in v1.2 P1) rather than deferral or soft fade; cause is required whenever the narrative states one. Qualified or soft end-language routes to discussions_paused by firmness; hindsight endedness lives in the phase layer.",
       "directionality": "B",
       "status": "active",
       "pending_owner": false,
@@ -705,7 +706,7 @@
         "id": "F10",
         "name": "Interruption, termination & resumption"
       },
-      "definition": "One party exits a multi-party process while the process itself continues; cause is required whenever the narrative states one, and withdrawals read against the deal-level formal_process flag.",
+      "definition": "One party exits a formal multi-party process while the process itself continues \u2014 requires deal_facts.formal_process=true (auction/process letter/bid rounds in evidence; BR-3b, v1.2 P1): without a formal process the same utterance is discussions_terminated or discussions_paused by firmness. Cause is required whenever the narrative states one, firmness is REQUIRED, and process_scope records which process was exited where parallel tracks run (v1.2 P3).",
       "directionality": "B",
       "status": "active",
       "pending_owner": false,
@@ -733,7 +734,7 @@
         "id": "F11",
         "name": "Leaks & public"
       },
-      "definition": "The press or another third party publishes a report about the process without a deal party's authorization \u2014 a leak or rumor report, which anchors unaffected-price statistics.",
+      "definition": "The press or another third party publishes a report about the process without a deal party's authorization \u2014 a leak or rumor report, which anchors unaffected-price statistics; report_kind {deal_rumor|process_detail|other} records what kind of report (v1.2 P2).",
       "directionality": "T",
       "status": "active",
       "display_label": "Media report published",
@@ -746,7 +747,7 @@
         "id": "F11",
         "name": "Leaks & public"
       },
-      "definition": "A deal party issues a public statement about the process outside a formal transaction announcement.",
+      "definition": "A deal party issues a public statement about the process outside a formal transaction announcement, with multi-valued statement_subject recording what the release covers (v1.2 P2); where a subject is itself a process-relevant corporate event (financing, board election, clinical results, earnings), catalyst_event_occurred is ALSO emitted with the matching catalyst_kind.",
       "directionality": "M",
       "status": "active",
       "pending_owner": false,
@@ -774,13 +775,14 @@
         "id": "F11",
         "name": "Leaks & public"
       },
-      "definition": "A corporate or market catalyst (clinical data, earnings, guidance change, CEO transition) occurs and the proxy itself ties it to the process \u2014 deliberately narrow: emitted only when the proxy narrates the event as process-relevant, with catalyst_kind as an attribute.",
+      "definition": "A corporate or market catalyst (clinical data, earnings, guidance change, CEO transition, financing, board election, nomination window) occurs and the proxy itself ties it to the process \u2014 deliberately narrow: emitted only when the proxy narrates the event as process-relevant, with catalyst_kind as an attribute; co-emitted alongside public_statement_issued where the statement's subject is the catalyst itself (v1.2 P2).",
       "directionality": "M",
-      "status": "proposed",
+      "status": "active",
       "display_label": "Catalyst event occurred",
       "evidence_note": "New in v1.1 (amendments \u00a7B item 8); report direction M/T, primary M; [CONFIRM] pending on the deliberately-narrow scope.",
       "added_in_version": "v1.1",
-      "owner_note": "narrow scope confirmed 2026-07-24: only proxy-linked catalysts"
+      "owner_note": "narrow scope confirmed 2026-07-24: only proxy-linked catalysts",
+      "pending_owner": false
     },
     {
       "key": "draft_exchanged",
@@ -816,7 +818,7 @@
         "id": "F12",
         "name": "Documentation, execution & announcement"
       },
-      "definition": "A deal party publicly announces the transaction (its own release or filing), as distinct from an unauthorized press report.",
+      "definition": "A deal party publicly announces the transaction (its own release or filing), as distinct from an unauthorized press report. Kept FIRST-CLASS in v1.2 (\u00a7I \u2014 Ben's subtype question resolved per the proposal recommendation): a load-bearing phase boundary (signed \u2192 announced) and denominator anchor; the UI groups it with public_statement_issued under one 'Public statements & announcements' family.",
       "directionality": "M",
       "status": "active",
       "pending_owner": false,
