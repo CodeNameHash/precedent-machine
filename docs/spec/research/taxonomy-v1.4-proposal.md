@@ -113,3 +113,26 @@ NEW: diligence_information_provided (type) · reject_but_engage (concept) ·
 session_kind, deadline_subject, withdrawal_mode (attributes) · R-CONTENT +
 co-emission + guidance-routing rules. Everything else is verification tasks
 on already-designed machinery, tracked to the step-8/Phase-3 packets.
+
+## Addendum — context-reasoning pass signals (round 4; strengthens the ask)
+
+Corpus confirmation for the three pending types (16 of the 55 rows):
+process_update_given (10 rows — process-status/competing-offer-receipt
+conveyances, incl. Metsera notifying Pfizer of the Novo topping proposal),
+consortium_permission_conveyed (5 Forest City club-deal rows — plus proposed
+attribute `permission_outcome {granted|denied|proposed}`),
+financing_support_provided (SecureWorks support campaign).
+
+Additional [APPROVE] items surfaced by reasoning over the residue:
+9. `bid_solicited` (F1/F3, B) — target affirmatively urges a party to submit
+   an offer ("encouraged X to submit a proposal quickly") — neither guidance
+   on terms nor a bare approach (Prometheus Parties W/X).
+10. `decline_mode {stated | silent}` attribute on interest_declined_at_outreach
+    — narrated silent non-engagement (Dyax Party A) vs affirmative decline
+    (pairs with withdrawal_mode, Theme 5).
+11. `shareholder_engagement_conducted` (F16, B) — target-initiated
+    solicitation of holder/activist feedback (Starboard/Scopia rows); F16 is
+    currently disclosure-shaped only.
+12. Reverse-direction flag on diligence_request_issued (target→acquirer
+    requests; SkyWater/Cooper reverse diligence), term_key addition
+    `failed_deal_economic_interest` (Metsera Party 1 50% clause).
