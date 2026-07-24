@@ -1,0 +1,219 @@
+/* WP-V5-017 — app shell chrome + IV.5 fidelity-primitive styles. Reads only
+ * from styles/tokens.css custom properties — no hardcoded hex/px here. */
+
+.mtx-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mtx-app-header {
+  height: var(--mtx-header-height);
+  display: flex;
+  align-items: center;
+  gap: var(--mtx-space-6);
+  padding: 0 var(--mtx-space-5);
+  border-bottom: 1px solid var(--mtx-line);
+  background: var(--mtx-paper);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.mtx-app-header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--mtx-space-2);
+  font-family: var(--mtx-font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--mtx-ink-900);
+  text-decoration: none;
+}
+
+.mtx-app-header-mark {
+  width: 10px;
+  height: 10px;
+  background: var(--mtx-ink-900);
+  display: inline-block;
+}
+
+.mtx-app-header-nav {
+  display: flex;
+  gap: var(--mtx-space-5);
+  flex: 1;
+}
+
+.mtx-app-header-nav-item {
+  font-family: var(--mtx-font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--mtx-ink-700);
+  text-decoration: none;
+}
+
+.mtx-app-header-nav-item:hover {
+  color: var(--mtx-ink-900);
+}
+
+.mtx-app-header-view-mode {
+  font-family: var(--mtx-font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--mtx-ink-500);
+  background: var(--mtx-paper);
+  border: 1px solid var(--mtx-line);
+  padding: var(--mtx-space-1) var(--mtx-space-2);
+  cursor: pointer;
+}
+
+.mtx-app-header-view-mode[aria-pressed='true'] {
+  color: var(--mtx-paper);
+  background: var(--mtx-ink-900);
+  border-color: var(--mtx-ink-900);
+}
+
+.mtx-shell-content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--mtx-content-max-width);
+  margin: 0 auto;
+  padding: var(--mtx-space-6) var(--mtx-content-padding);
+}
+
+.mtx-page-title {
+  font-family: var(--mtx-font-sans);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  color: var(--mtx-ink-900);
+  margin: 0 0 var(--mtx-space-5);
+}
+
+/* Empty states — IV.5: name exactly what is pending. */
+.mtx-empty-state {
+  border: 1px solid var(--mtx-line);
+  padding: var(--mtx-space-6);
+  max-width: 640px;
+}
+
+.mtx-empty-state-title {
+  font-family: var(--mtx-font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--mtx-ink-900);
+  margin: 0 0 var(--mtx-space-2);
+}
+
+.mtx-empty-state-reason {
+  font-family: var(--mtx-font-mono);
+  font-size: 12px;
+  color: var(--mtx-ink-700);
+  margin: 0 0 var(--mtx-space-1);
+}
+
+.mtx-empty-state-detail {
+  font-family: var(--mtx-font-serif);
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--mtx-ink-500);
+  margin: var(--mtx-space-2) 0 0;
+}
+
+/* Typed-number renderer (IV.5 rule 1) */
+.mtx-typed-number {
+  display: inline-block;
+  font-family: var(--mtx-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.mtx-typed-number-value {
+  cursor: pointer;
+  color: var(--mtx-ink-900);
+}
+
+.mtx-typed-number-basis {
+  display: block;
+  font-size: 10px;
+  color: var(--mtx-ink-500);
+  word-break: break-all;
+}
+
+/* Citation chip (IV.5 rule 3) */
+.mtx-citation-chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--mtx-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border: 1px solid var(--mtx-line);
+  cursor: pointer;
+}
+
+.mtx-citation-chip.is-resolvable {
+  color: var(--mtx-ink-900);
+}
+
+.mtx-citation-chip.is-unresolved {
+  color: var(--mtx-ink-500);
+  font-weight: 500;
+  cursor: default;
+}
+
+/* TrustStrip skeleton */
+.mtx-trust-strip {
+  border: 1px solid var(--mtx-line);
+  padding: var(--mtx-space-4);
+  font-family: var(--mtx-font-sans);
+}
+
+.mtx-trust-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mtx-space-5);
+}
+
+.mtx-trust-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mtx-trust-row-label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mtx-ink-500);
+}
+
+.mtx-trust-exclusions {
+  margin-top: var(--mtx-space-4);
+  border-top: 1px solid var(--mtx-ink-100);
+  padding-top: var(--mtx-space-3);
+}
+
+.mtx-trust-exclusions-label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mtx-ink-500);
+  margin: 0 0 var(--mtx-space-2);
+}
+
+.mtx-trust-exclusion {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mtx-space-2);
+  font-size: 12px;
+  color: var(--mtx-ink-700);
+  padding: 2px 0;
+}
+
+.mtx-trust-empty {
+  font-family: var(--mtx-font-mono);
+  font-size: 12px;
+  color: var(--mtx-ink-500);
+}

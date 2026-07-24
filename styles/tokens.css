@@ -1,0 +1,62 @@
+/* WP-V5-017 — Mergertrace design tokens, CSS custom-property mirror.
+ *
+ * Hand-kept in parity with components/chrome/tokens.js (the JS source of
+ * truth; tests/ui/tokens.test.js asserts the two agree). Every later chrome/
+ * evidence/deal/phrasebook stylesheet reads these vars — no component file
+ * hardcodes a hex, a px font-size, or a border-radius.
+ *
+ * Mergertrace direction only (REBUILD-ROADMAP Part IV): monochrome ink,
+ * sharp corners forced, self-hosted Tinos/Inter/IBM Plex Mono. The legacy
+ * Corpus skin (styles/globals.css, styles/tailwind.css — Hanken Grotesk,
+ * rounded cards, hsl() shadcn vars) is untouched by this file and is not
+ * consumed by any component under components/chrome/.
+ */
+
+:root {
+  /* fonts */
+  --mtx-font-serif: 'Tinos', Georgia, 'Times New Roman', serif;
+  --mtx-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --mtx-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* ink scale — monochrome, no brand hue on serving surfaces */
+  --mtx-paper: #ffffff;
+  --mtx-ink-900: #1f1f1f;
+  --mtx-ink-700: #3d3d3b;
+  --mtx-ink-500: #6b6b6b;
+  --mtx-ink-300: #9a9a96;
+  --mtx-ink-100: #e0e0e0;
+  --mtx-line: #e0e0e0;
+  --mtx-accent: #1f1f1f;
+  --mtx-buyer: #2f6b43;
+  --mtx-seller: #9a3326;
+
+  /* sharp corners forced — Mergertrace direction, never rounded */
+  --mtx-radius: 0px;
+
+  /* 4px base spacing scale */
+  --mtx-space-1: 4px;
+  --mtx-space-2: 8px;
+  --mtx-space-3: 12px;
+  --mtx-space-4: 16px;
+  --mtx-space-5: 24px;
+  --mtx-space-6: 32px;
+  --mtx-space-7: 48px;
+  --mtx-space-8: 64px;
+
+  /* chrome geometry */
+  --mtx-header-height: 64px;
+  --mtx-content-max-width: 1120px;
+  --mtx-content-padding: 24px;
+}
+
+/* Sharp corners, everywhere, by construction. */
+.mtx-scope,
+.mtx-scope * {
+  border-radius: 0 !important;
+}
+
+.mtx-scope {
+  background: var(--mtx-paper);
+  color: var(--mtx-ink-900);
+  font-family: var(--mtx-font-sans);
+}
