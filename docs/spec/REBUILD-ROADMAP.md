@@ -263,6 +263,62 @@ board-internal share, span-sharing/fan-out rate, positions:actions ratio ≈ 0.4
 
 ---
 
+### II.8 Processing lineage ledger (the end-to-end tie-through)
+
+Every stage of processing is a recorded run, and every stored row names the run
+that produced it. Nothing appears in the database that cannot be walked backward
+to raw EDGAR bytes.
+
+- `pipeline_runs(run_id, stage {fetch|normalize|locate|classify|extract|resolve|
+  overlay_apply|publish}, deal_id nullable, input_refs jsonb, code_version,
+  vocab_version, model_id nullable, prompt_hash nullable, started_at,
+  finished_at, status {ok|failed|partial}, output_counts jsonb, notes)` —
+  `input_refs` names the upstream artifacts (filing_version_ids, upstream
+  run_ids), so runs form an explicit DAG.
+- Every produced row carries `produced_by_run_id` alongside its version stamps.
+- **The chain (each arrow a recorded run):** raw EDGAR bytes (sha256, stored) →
+  `filing_versions` (content_hash, immutable) → normalized text (deterministic,
+  NORMALIZER_VERSION) → section_map (locator version) → paragraphs (classifier
+  version) → mentions (extraction run: model_id, prompt_hash, batch checkpoint
+  refs) → actions/positions/postures/links/tracks (resolver run, lineage keys) →
+  overlays applied (R9 run) → L3 projections (publish run, release_id) → query
+  results (release-stamped) → exports (carry release_id + full citation set).
+- **Determinism boundary, stated honestly:** everything downstream of mentions is
+  deterministic and replayable from stored inputs (same inputs + code_version +
+  vocab_version ⇒ same outputs; invariant-tested). The extraction stage is
+  generative and NOT bit-replayable — so its runs store model_id, prompt_hash,
+  and batch transcript references, and its outputs are only admitted through the
+  deterministic guard (span relocation + three-part check). A mention's
+  generative origin is fully inspectable even though not reproducible.
+- **Walk-back guarantee (invariant-tested):** from any rendered fact, the
+  inspector shows: row → produced_by_run → inputs → … → filing_version
+  content_hash → raw bytes hash. A row whose chain is broken fails the invariant
+  suite; a release cannot publish with broken chains.
+
+### II.9 Cross-deal comparability model (the PM discipline)
+
+Phrasebook examples only need citations; **numbers compared across deals need
+eligibility rules**, or the aggregate lies politely.
+
+- `deal_facts(deal_id, dim, value, basis jsonb)` — normalized cohort dimensions
+  per deal: structure {one_step|tender|consent|stock_for_stock}, consideration
+  form, size_bucket, era, sector, contested flag, filing_path. Every dim carries
+  its derivation basis (PM value, derived-with-formula, or extracted-with-quote).
+- `comparability(deal_id, stat_family, status {comparable|partial|excluded},
+  reason)` — per-stat-family eligibility. **Only `comparable` deals enter a
+  denominator.** Every aggregate displays n, the excluded count, and the reasons
+  (extending `agg_stats.excluded`). A non-comparable deal never suppresses its
+  own independent rows elsewhere (Codex SharedServingRow rule, adopted
+  lightweight).
+- **Normalization rules (binding):** cross-size money comparisons use governed
+  ratios (fee as % of equity value), never raw dollars; durations in days;
+  per-share values comparable only within the same consideration basis; a stat
+  never mixes value_basis (nominal vs npv vs implied) — mixed inputs make the
+  deal `partial` with reason, not a silent participant.
+- Cohort stats stratify by extractor major version and era (already binding);
+  strata below minimum n render as `insufficient_data`, never pooled silently
+  (carried from mining L1 discipline).
+
 ## Part III — Query engine contracts
 
 ### III.0 Query IR (the one language; defined in WP-V5-009 before anything consumes it)
@@ -546,6 +602,11 @@ target ≤1 day of agent work.
   Metsera economics fixtures — $62.20 renders as special dividend component, CVR
   components with milestone schedule, no double-count; Dyax cvr present=true;
   Kraft non-per-share structure represented.
+- WP-V5-013c Deal facts + comparability builder: deal_facts dims with per-dim
+  basis; comparability status per stat family with reasons; feeds agg_stats
+  denominators. Acceptance: 12-deal fixture matrix (e.g. Kraft excluded from
+  per-share stats with reason; SecureWorks partial-stake handling; era/structure
+  dims verified against filings); no aggregate reads a non-comparable deal.
 - WP-V5-013b Rules/storylines adaptation: evaluator core ported to select over
   actions/tracks (matchers, clause tree, binding/citation, severity, idempotent
   materialize — all reused per inventory verdict); 5 seed rules rewritten in the
@@ -644,7 +705,8 @@ concepts, freeze gates, production writes, and the M1 gate.
 
 | Packet(s) | Owns (write access) |
 |---|---|
-| 010 | `migrations/2026*v5*`, `db/seeds/vocab/` (apply only) |
+| 010 | `migrations/2026*v5*` (incl. pipeline_runs lineage ledger), `db/seeds/vocab/` (apply only) |
+| 013c | `lib/resolve/deal-facts.js`, `lib/resolve/comparability.js` |
 | 009 | `lib/query-ir/` (schema, validator, examples) |
 | 011/011b | `lib/mapping/`, `db/crosswalk/`, adjudication seed files |
 | 012 | `lib/resolve/tracks.js`, `lib/resolve/links.js`, phase-transition seed |
