@@ -357,6 +357,35 @@ unresolvable deals reported, never dropped.
 - Cross-links: deal page ↔ PM `/review/{uuid}`; DS actions citing the merger
   agreement link into PM SourceOverlay offsets where derivable.
 
+### IV.5 Rendering fidelity & audit trail (binding — the PM fix, adopted wholesale)
+
+Every value a user sees must be extractable back to its source without UI
+masking or invention:
+
+1. **Numbers travel typed, format at the edge.** Serving payloads carry
+   `{value, unit, basis_ref}` — never preformatted strings. One client-side
+   formatter renders for display; the stored-precision value is always
+   inspectable (hover/click) and exports carry full precision. `toFixed`/
+   `toLocaleString` in a payload builder fails CI (lint rule in the invariant
+   suite). This kills the fmtPrice/62.20-class bugs permanently.
+2. **No unlabeled LLM prose on serving surfaces.** Every rendered string is one
+   of: (a) a verbatim quote (guard-verified, offset-linked); (b) deterministic
+   template output over typed fields (the narrated storyline is rule-engine
+   output + templates + quotes — reproducible from the ledger); (c) a derived
+   value with `_basis`. The current export-enrichment LLM call does not ship in
+   v1 serving; if LLM-assist prose ever ships, it is quote-guarded,
+   labeled AI-generated (PM AIBadge pattern), and excluded from exports by
+   default.
+3. **Every fact inspects.** Every card/row/chip has an inspector affordance:
+   the raw typed record (all fields), its provenance quintuple, its
+   supersession/edit history (overlays + action_type_history), and its
+   verbatim span in context — the same data an export or API consumer gets.
+   The UI is a lens over the ledger, never a translation layer with opinions.
+4. **Round-trip test in the invariant suite:** for a fixture deal, every value
+   rendered on the deal page and in a phrasebook result must be reachable,
+   bit-identical, via the public API/export path — no UI-only values, no
+   API-only omissions.
+
 ---
 
 ## Part V — Pipeline changes
@@ -396,9 +425,11 @@ unresolvable deals reported, never dropped.
 - PM integration prerequisites: **read-only view/policy on PM for deals metadata —
   DS never stores PM's service-role key**; deal resolution + alias + retry-cron
   carried from WP0 unchanged.
-- Ops prerequisites (Phase 0): rotate DS Supabase keys (legacy keys disabled
-  2026-07-22), obtain SUPABASE_DB_URL, SEC_USER_AGENT, ANTHROPIC_API_KEY;
-  pnpm install. Corpus writes remain dry-run-first, Ben-run for production data.
+- Ops prerequisites (Phase 0): restore DS Supabase access — re-enable legacy keys
+  in the dashboard OR issue a new-format secret key (no forced rotation; the
+  legacy keys were platform-disabled, not leaked); obtain SUPABASE_DB_URL,
+  SEC_USER_AGENT, ANTHROPIC_API_KEY; pnpm install. Corpus writes remain
+  dry-run-first, Ben-run for production data.
 - Auto-ingest (built, OFF): EDGAR watcher mirroring PM's deal_candidates cron;
   manual trigger UI; enabling is a config flip post-v1.
 
@@ -454,9 +485,13 @@ vocabulary/registry edits only via WP-V5-002/021 owner decisions. Packet sizes
 target ≤1 day of agent work.
 
 **Phase 0 — Unblock & decide** (serial, blocking)
-- WP-V5-001 Ops unblock [HUMAN: Ben]: rotate keys, env vars, pnpm install, verify
-  DB connectivity + migration runner; **verify the 12-deal L2 corpus is present in
-  Supabase** (WP-V5-011's source is the DB, not the export JSON — the export drops
+- WP-V5-001 Ops unblock [HUMAN: Ben]: restore DB access — **no key cycling
+  required**: either re-enable legacy API keys in the Supabase dashboard
+  (one click; they were platform-disabled 2026-07-22, not compromised) or issue a
+  new-format secret key, Ben's choice; provide `SUPABASE_DB_URL` (or DB password)
+  for the migration runner — that is a missing env var, not a rotation; set
+  SEC_USER_AGENT + LLM backend env; pnpm install; **verify the 12-deal L2 corpus
+  is present in Supabase** (WP-V5-011's source is the DB, not the export JSON — the export drops
   event_type); issue minimal per-person editor keys (env-list, PM EDITOR_KEYS
   pattern) so Phase 2 edit surfaces have real identity. Acceptance:
   scripts/run-migration dry-run OK; L2 row counts match validation reports.
