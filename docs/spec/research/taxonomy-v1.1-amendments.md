@@ -163,3 +163,26 @@ is decided.
   bid_revised, merger_agreement_executed→merged, nda_executed→merged,
   nda_negotiated→merged, advisor_pressure_applied) + 9 added = **~80 active +
   proposed keys**, pending the G items.
+
+## H. Post-sign-off round 2 (Ben, 2026-07-24 afternoon)
+
+- §G arithmetic CORRECTED (seed-builder catch): 7 keys dropped/merged
+  (reengagement_proposed, bid_revised, topping_bid_submitted,
+  merger_agreement_executed, nda_executed, nda_negotiated,
+  advisor_pressure_applied) → net = 76 − 7 + 9 = **78 keys** (63 active, 15
+  proposed).
+- `media_report_published`: APPROVED → active.
+- `catalyst_event_occurred`: narrow scope CONFIRMED (proxy-linked only).
+- `term_payload`: APPROVED with a binding requirement — the term registry
+  must carry, per term_key: (1) a closed taxonomy of what can be included,
+  and (2) a typed `value_schema` of sub-values. Examples set by Ben:
+  termination_fee → {amount, unit ($ | % of equity), trigger, tail, payer};
+  cvr → {milestones[{trigger, amount, deadline}], cap, transferability};
+  exclusivity → {duration, extension_terms, auto_termination_triggers};
+  standstill → {duration, dadw_waiver, fall_away}. An agent drafts
+  value_schemas for the top ~15 term keys for Ben's review alongside the
+  concepts seed; positions store values against their term's schema;
+  extraction prompts and the IR's dotted paths consume the same field names.
+  (Roadmap II.1 term_payload amended accordingly.)
+- F16: Ben asked "what are these?" — explanation returned; decision still
+  OPEN on the five F16 types.

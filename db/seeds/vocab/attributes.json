@@ -1,0 +1,317 @@
+{
+  "registry": "attribute_registry",
+  "vocab_version": "v1.1",
+  "built_from": [
+    "docs/spec/research/taxonomy-report.md §3 (attribute dimensions)",
+    "docs/spec/research/taxonomy-v1.1-amendments.md §B (per-type attributes) and §C (attribute amendments)",
+    "lib/resolve/taxonomy.js (37-key term registry and 17-key posture registry, carried per REBUILD-ROADMAP II.1)"
+  ],
+  "notes": {
+    "price_payload": "The v1.0 draft's price_payload dimension is NOT seeded: it is superseded by the consideration-component structure of REBUILD-ROADMAP II.3 (amendments item 18) — components carry form incl. cvr, stock exchange ratio ± collar, and implied values only as derived with value_basis {nominal|npv|implied_at_reference}. This seed points at that schema rather than duplicating it.",
+    "posture_count": "taxonomy-report.md §3.4 enumerates 16 posture keys but §1 and §3.4 both reference the '17-key registry'; the seventeenth is exclusivity_demand, present in the corpus scan counts (13 markers) and in boundary rule 7. All 17 are seeded from the resolver registry.",
+    "outcome_dimension": "outcome {conducted|forgone|deferred} (market_check_considered) is seeded from amendments §B item 12 even though it is a per-type §B attribute like the others.",
+    "pending_owner": "term_payload carries pending_owner=true per amendments item 22 / §G ([CONFIRM] outstanding). catalyst_kind values are drafted from the item-8 examples plus an 'other' escape valve and inherit the catalyst_event_occurred [CONFIRM]."
+  },
+  "dimensions": [
+    {
+      "dimension": "channel",
+      "definition": "The communication channel through which the action occurred. v1.1 splits the legacy 'filing' value into sec_filing and regulatory_submission (amendments item 15).",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "call", "display_label": "Phone call" },
+        { "key": "email", "display_label": "Email" },
+        { "key": "letter", "display_label": "Letter" },
+        { "key": "meeting", "display_label": "In-person meeting" },
+        { "key": "videoconference", "display_label": "Videoconference" },
+        { "key": "press_release", "display_label": "Press release" },
+        { "key": "sec_filing", "display_label": "SEC filing" },
+        { "key": "regulatory_submission", "display_label": "Regulatory submission" }
+      ]
+    },
+    {
+      "dimension": "actor_direction",
+      "definition": "How a participant relates to the action — who initiated, who received, and who was merely present (existing ACTOR_DIRECTIONS; lets approach_made replace outreach_by_bidder/outreach_by_target).",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "initiator", "display_label": "Initiator" },
+        { "key": "recipient", "display_label": "Recipient" },
+        { "key": "both", "display_label": "Both sides" },
+        { "key": "present", "display_label": "Present" }
+      ]
+    },
+    {
+      "dimension": "response_valence",
+      "definition": "The disposition of a response to a proposal or request. v1.1 adds 'ignored' for an explicit non-response narrated by the proxy (amendments item 16).",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "accept", "display_label": "Accepted" },
+        { "key": "reject", "display_label": "Rejected" },
+        { "key": "counter", "display_label": "Countered" },
+        { "key": "decline_to_respond", "display_label": "Declined to respond" },
+        { "key": "defer", "display_label": "Deferred" },
+        { "key": "conditional_accept", "display_label": "Accepted with conditions" },
+        { "key": "ignored", "display_label": "Ignored (non-response narrated)" }
+      ]
+    },
+    {
+      "dimension": "posture",
+      "definition": "Multi-valued negotiating-move modifiers on an action — leverage, threats, pressure — as opposed to positions on terms; reuses the 17-key posture registry (evidence: a single Envestnet sentence combines a revised bid, best_and_final, and an exclusivity condition).",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "best_and_final", "display_label": "Best-and-final / final-offer claim" },
+        { "key": "deadline_ultimatum", "display_label": "Deadline / expiring-offer ultimatum" },
+        { "key": "walk_away_threat", "display_label": "Threat of terminating discussions / withdrawing" },
+        { "key": "urgency_pressure", "display_label": "Speed / certainty-of-execution pressure" },
+        { "key": "take_it_or_leave_it", "display_label": "Take-it-or-leave-it / package proposal" },
+        { "key": "competing_alternative_leverage", "display_label": "Leverage via competing bidders / alternatives" },
+        { "key": "information_leverage", "display_label": "Withholding / conditioning information access" },
+        { "key": "stalling_tactic", "display_label": "Delay / deferral as tactic" },
+        { "key": "retrade_attempt", "display_label": "Attempt to reprice after terms agreed" },
+        { "key": "litigation_threat", "display_label": "Threat of legal action as pressure" },
+        { "key": "public_pressure", "display_label": "Pressure via public disclosure / leak / open letter" },
+        { "key": "price_floor_demand", "display_label": "Price floor / will-not-engage-below demand" },
+        { "key": "price_ceiling_claim", "display_label": "Price ceiling / cannot-pay-more claim" },
+        { "key": "improved_terms_signal", "display_label": "Signal of willingness to improve terms" },
+        { "key": "closing_certainty_demand", "display_label": "Demand for closing-certainty assurances" },
+        { "key": "bypass_board_threat", "display_label": "Hostile / direct-to-shareholders / proxy-contest threat" },
+        { "key": "exclusivity_demand", "display_label": "Exclusivity as condition of proceeding" }
+      ]
+    },
+    {
+      "dimension": "term_payload",
+      "definition": "The structured term attached to a position: term_key (which term) + value_text/value_numeric + unit, grouped by proposalGroupId — i.e. how 'a 3.25% termination fee' attaches to the action that voiced it (amendments item 22, answered and kept; [CONFIRM] outstanding). Values below are the term_key registry: the 37 keys carried from lib/resolve/taxonomy.js plus dadw_waiver (amendments item 35).",
+      "status": "active",
+      "pending_owner": true,
+      "values": [
+        { "key": "price_per_share", "display_label": "Per-share consideration" },
+        { "key": "aggregate_value", "display_label": "Aggregate deal value" },
+        { "key": "consideration_mix", "display_label": "Cash/stock mix, exchange ratio, election mechanics" },
+        { "key": "cvr", "display_label": "Contingent value right / milestone or earnout consideration" },
+        { "key": "collar", "display_label": "Collar / pricing mechanism on stock consideration" },
+        { "key": "premium", "display_label": "Premium over unaffected price (as bargained)" },
+        { "key": "termination_fee", "display_label": "Company termination / break-up fee" },
+        { "key": "reverse_termination_fee", "display_label": "Reverse / regulatory termination fee" },
+        { "key": "expense_reimbursement", "display_label": "Expense reimbursement (amount, cap, triggers)" },
+        { "key": "ticking_fee", "display_label": "Ticking fee" },
+        { "key": "no_shop", "display_label": "No-shop / non-solicitation covenant" },
+        { "key": "go_shop", "display_label": "Go-shop provision" },
+        { "key": "matching_rights", "display_label": "Matching rights / match period" },
+        { "key": "fiduciary_out", "display_label": "Fiduciary out / superior-proposal termination right" },
+        { "key": "board_recommendation_change", "display_label": "Change-of-recommendation / force-the-vote" },
+        { "key": "exclusivity", "display_label": "Exclusivity period / agreement (length, extensions)" },
+        { "key": "confidentiality_terms", "display_label": "Confidentiality / NDA terms" },
+        { "key": "nda_standstill", "display_label": "Standstill (incl. fall-away)" },
+        { "key": "dadw_waiver", "display_label": "Don't-ask-don't-waive waiver (sought/granted)" },
+        { "key": "due_diligence_scope", "display_label": "Due diligence access / scope / period" },
+        { "key": "reverse_due_diligence", "display_label": "Reverse due diligence on the acquirer" },
+        { "key": "financing_condition", "display_label": "Financing condition (presence/absence, marketing period)" },
+        { "key": "financing_commitment", "display_label": "Financing commitments (debt/equity, commitment letters)" },
+        { "key": "guarantee", "display_label": "Sponsor / parent guarantee" },
+        { "key": "specific_performance", "display_label": "Specific performance / remedies" },
+        { "key": "antitrust_efforts", "display_label": "Antitrust / regulatory efforts covenant (incl. hell-or-high-water)" },
+        { "key": "divestiture_cap", "display_label": "Divestiture / remedy cap" },
+        { "key": "outside_date", "display_label": "Outside / end date" },
+        { "key": "mac_definition", "display_label": "MAC/MAE definition and carveouts" },
+        { "key": "closing_conditions", "display_label": "Closing conditions (consents, minimum tender, majority-of-minority)" },
+        { "key": "stockholder_approval_mechanics", "display_label": "Stockholder approval mechanics (written consent, vote structure)" },
+        { "key": "voting_support", "display_label": "Voting / support agreement terms" },
+        { "key": "rollover", "display_label": "Equity rollover" },
+        { "key": "management_retention", "display_label": "Management retention / employment / severance terms" },
+        { "key": "treatment_of_awards", "display_label": "Treatment of equity awards" },
+        { "key": "dividend_policy", "display_label": "Dividends pending closing / special dividends" },
+        { "key": "interim_operating_covenants", "display_label": "Interim operating covenants (consent rights pending closing)" },
+        { "key": "governance_social_terms", "display_label": "Governance / social terms (board composition, HQ, name)" }
+      ]
+    },
+    {
+      "dimension": "agreement_type",
+      "definition": "Which transaction document an action concerns (on draft_exchanged, document_executed, cites_agreement links); phase transitions key on document_executed[agreement_type=merger_agreement].",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "merger_agreement", "display_label": "Merger agreement" },
+        { "key": "nda", "display_label": "Confidentiality agreement (NDA)" },
+        { "key": "exclusivity", "display_label": "Exclusivity agreement" },
+        { "key": "process_letter", "display_label": "Process letter" },
+        { "key": "disclosure_letter", "display_label": "Disclosure letter" },
+        { "key": "voting_support", "display_label": "Voting / support agreement" },
+        { "key": "financing_commitment", "display_label": "Financing commitment" },
+        { "key": "cvr_agreement", "display_label": "CVR agreement" },
+        { "key": "other", "display_label": "Other agreement" }
+      ]
+    },
+    {
+      "dimension": "document_stage",
+      "definition": "Where a document sits in its drafting lifecycle. v1.1 keeps markup distinct from revised_draft with sharpened definitions (amendments item 20) — proxies narrate both.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "initial_draft", "display_label": "Initial draft", "definition": "The first full draft issued by the drafting side." },
+        { "key": "revised_draft", "display_label": "Revised draft", "definition": "A new full draft issued by the drafting side." },
+        { "key": "markup", "display_label": "Markup", "definition": "Comments or changes returned on the OTHER side's draft." },
+        { "key": "execution", "display_label": "Execution version", "definition": "The version executed by the parties." }
+      ]
+    },
+    {
+      "dimension": "proposal_nature",
+      "definition": "The nature of a proposal — renamed from bindingness_finality in v1.1 (amendments item 17): {binding|non_binding} × {indicative|firm|best_and_final_claimed} × {solicited|unsolicited}. The facet field names which axis each value belongs to.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "binding", "facet": "bindingness", "display_label": "Binding" },
+        { "key": "non_binding", "facet": "bindingness", "display_label": "Non-binding" },
+        { "key": "indicative", "facet": "firmness", "display_label": "Indicative" },
+        { "key": "firm", "facet": "firmness", "display_label": "Firm" },
+        { "key": "best_and_final_claimed", "facet": "firmness", "display_label": "Claimed best-and-final" },
+        { "key": "solicited", "facet": "solicitation", "display_label": "Solicited" },
+        { "key": "unsolicited", "facet": "solicitation", "display_label": "Unsolicited" }
+      ]
+    },
+    {
+      "dimension": "conditionality",
+      "definition": "What an action or proposal is conditioned on (conditioned_on, multi-valued). Confirmed expandable in v1.1 (amendments item 19): registry rows, additions are inserts per Principle 7.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "exclusivity", "display_label": "Conditioned on exclusivity" },
+        { "key": "diligence_access", "display_label": "Conditioned on diligence access" },
+        { "key": "financing", "display_label": "Conditioned on financing" },
+        { "key": "board_approval", "display_label": "Conditioned on board approval" },
+        { "key": "improved_terms", "display_label": "Conditioned on improved terms" },
+        { "key": "signing_deadline", "display_label": "Conditioned on a signing deadline" }
+      ]
+    },
+    {
+      "dimension": "cause",
+      "definition": "The stated reason for a pause, termination, withdrawal, or failure. REQUIRED whenever the narrative states one on F10 types (amendments item 37); threats are postures linked via triggered_by where narrated.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "price_disagreement", "display_label": "Price disagreement" },
+        { "key": "financing", "display_label": "Financing" },
+        { "key": "timeline", "display_label": "Timeline" },
+        { "key": "market_volatility", "display_label": "Market volatility" },
+        { "key": "regulatory", "display_label": "Regulatory" }
+      ]
+    },
+    {
+      "dimension": "publicity",
+      "definition": "Whether the action occurred privately or in public view.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "private", "display_label": "Private" },
+        { "key": "public", "display_label": "Public" }
+      ]
+    },
+    {
+      "dimension": "first_contact",
+      "definition": "On approach_made: whether this is the first-ever contact between the party pair (true) or a re-contact after a break (false) — the v1.1 collapse of reengagement_proposed (amendments item 2).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["approach_made"],
+      "values": [
+        { "key": "true", "display_label": "First contact" },
+        { "key": "false", "display_label": "Re-contact after a break" }
+      ]
+    },
+    {
+      "dimension": "revision",
+      "definition": "On ioi_submitted: whether the instrument is the initial submission or a revision of a prior one (round number derived from the supersedes link chain) — the v1.1 collapse of bid_revised (amendments item 1).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["ioi_submitted"],
+      "values": [
+        { "key": "initial", "display_label": "Initial proposal" },
+        { "key": "revised", "display_label": "Revised proposal" }
+      ]
+    },
+    {
+      "dimension": "context",
+      "definition": "On ioi_submitted: whether the proposal arrives pre-signing or as a topping bid against an executed agreement — the v1.1 collapse of topping_bid_submitted (amendments item 1; 'topping bids' = ioi_submitted[context=topping]).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["ioi_submitted"],
+      "values": [
+        { "key": "pre_signing", "display_label": "Pre-signing" },
+        { "key": "topping", "display_label": "Topping bid (post-signing)" }
+      ]
+    },
+    {
+      "dimension": "check_type",
+      "definition": "On market_check_outreach_made: whether the canvass was a soft check (informal soundings) or a hard check (formal solicitation); timing is the action date, supporting 'check done N months earlier' reasoning (amendments item 12).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["market_check_outreach_made"],
+      "values": [
+        { "key": "soft", "display_label": "Soft market check" },
+        { "key": "hard", "display_label": "Hard market check" }
+      ]
+    },
+    {
+      "dimension": "scope",
+      "definition": "On diligence_access_granted: how much information access was opened — pre-NDA limited sharing is scope=specific_items or limited (boundary rule 4 as revised, amendments item 25).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["diligence_access_granted"],
+      "values": [
+        { "key": "specific_items", "display_label": "Specific items only" },
+        { "key": "limited", "display_label": "Limited access" },
+        { "key": "full", "display_label": "Full access" }
+      ]
+    },
+    {
+      "dimension": "catalyst_kind",
+      "definition": "On catalyst_event_occurred: the kind of corporate/market catalyst the proxy ties to the process. Values drafted from the amendments item-8 examples plus an 'other' escape valve; inherits the type's [CONFIRM].",
+      "status": "proposed",
+      "pending_owner": true,
+      "applies_to": ["catalyst_event_occurred"],
+      "values": [
+        { "key": "clinical_data", "display_label": "Clinical data readout" },
+        { "key": "earnings", "display_label": "Earnings release" },
+        { "key": "guidance_change", "display_label": "Guidance change" },
+        { "key": "ceo_transition", "display_label": "CEO transition" },
+        { "key": "other", "display_label": "Other catalyst" }
+      ]
+    },
+    {
+      "dimension": "disposition",
+      "definition": "On board_reviewed_projections: what the board or committee did with the projections (amendments item 10).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["board_reviewed_projections"],
+      "values": [
+        { "key": "reviewed", "display_label": "Reviewed" },
+        { "key": "approved", "display_label": "Approved" },
+        { "key": "directed_revisions", "display_label": "Directed revisions" }
+      ]
+    },
+    {
+      "dimension": "terms_indicated",
+      "definition": "On approach_made: whether economics or terms were indicated orally during the contact (true routes stated terms to attached positions rather than upgrading the action to ioi_submitted — boundary rule 1 as revised, amendments item 23).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["approach_made"],
+      "values": [
+        { "key": "true", "display_label": "Terms indicated orally" },
+        { "key": "false", "display_label": "No terms indicated" }
+      ]
+    },
+    {
+      "dimension": "outcome",
+      "definition": "On market_check_considered: the outcome of the board's deliberation on whether to canvass the market (amendments item 12).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["market_check_considered"],
+      "values": [
+        { "key": "conducted", "display_label": "Check conducted" },
+        { "key": "forgone", "display_label": "Check forgone" },
+        { "key": "deferred", "display_label": "Decision deferred" }
+      ]
+    }
+  ]
+}
