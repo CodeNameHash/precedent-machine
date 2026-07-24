@@ -1,6 +1,6 @@
 {
   "registry": "attribute_registry",
-  "vocab_version": "v1.2",
+  "vocab_version": "v1.4",
   "built_from": [
     "docs/spec/research/taxonomy-report.md §3 (attribute dimensions)",
     "docs/spec/research/taxonomy-v1.1-amendments.md §B (per-type attributes) and §C (attribute amendments)",
@@ -12,6 +12,7 @@
     "posture_count": "taxonomy-report.md §3.4 enumerates 16 posture keys but §1 and §3.4 both reference the '17-key registry'; the seventeenth is exclusivity_demand, present in the corpus scan counts (13 markers) and in boundary rule 7. All 17 are seeded from the resolver registry.",
     "outcome_dimension": "outcome {conducted|forgone|deferred} (market_check_considered) is seeded from amendments §B item 12 even though it is a per-type §B attribute like the others.",
     "pending_owner": "term_payload carries pending_owner=true per amendments item 22 / §G ([CONFIRM] outstanding). catalyst_kind values are drafted from the item-8 examples plus an 'other' escape valve; the catalyst_event_occurred narrow scope was confirmed 2026-07-24 (amendments §H).",
+    "v14_additions": "v1.4 (taxonomy-v1.4-proposal.md, APPROVED verbatim by Ben 2026-07-24 incl. the round-4 comment additions) adds 11 dimensions — session_kind (diligence_session_held), deadline_subject + deadline_bindingness (deadline_imposed/deadline_lapsed), withdrawal_mode (party_withdrew_from_process/bid_withdrawn), decline_mode (interest_declined_at_outreach), permission_outcome (consortium_permission_conveyed), substance (approach_made), board_impression (free text, board_met/special_committee_met), reverse (diligence_request_issued), plus registry rows for on_behalf_of and deadline_date formalizing the free-text attrs the r3/r4 overlays already write — and 5 values to existing dimensions: statement_subject += commercial_partnership, management_change; cause += capability, partner_unavailable; term_payload += failed_deal_economic_interest. All additive; no value retired, no dimension redefined.",
     "v12_additions": "v1.2 (proposal APPROVED, amendments §I) adds: firmness (REQUIRED on F10 end-language types), reengagement_timeline (free text on pauses), statement_subject (multi on public_statement_issued), report_kind (media_report_published), process_scope (actions and tracks), valence (board_determination_made, incl. take_no_action), and catalyst_kind values financing/board_election/nomination_window. All additive; relabel-cheap per registry-as-data."
   },
   "dimensions": [
@@ -139,7 +140,8 @@
         { "key": "treatment_of_awards", "display_label": "Treatment of equity awards" },
         { "key": "dividend_policy", "display_label": "Dividends pending closing / special dividends" },
         { "key": "interim_operating_covenants", "display_label": "Interim operating covenants (consent rights pending closing)" },
-        { "key": "governance_social_terms", "display_label": "Governance / social terms (board composition, HQ, name)" }
+        { "key": "governance_social_terms", "display_label": "Governance / social terms (board composition, HQ, name)" },
+        { "key": "failed_deal_economic_interest", "display_label": "Failed-deal economic interest / alternative-structure stake (v1.4)" }
       ]
     },
     {
@@ -210,7 +212,9 @@
         { "key": "financing", "display_label": "Financing" },
         { "key": "timeline", "display_label": "Timeline" },
         { "key": "market_volatility", "display_label": "Market volatility" },
-        { "key": "regulatory", "display_label": "Regulatory" }
+        { "key": "regulatory", "display_label": "Regulatory" },
+        { "key": "capability", "display_label": "Capability / fit (v1.4)" },
+        { "key": "partner_unavailable", "display_label": "Partner or consortium member unavailable (v1.4)" }
       ]
     },
     {
@@ -255,6 +259,8 @@
         { "key": "board_election", "display_label": "Board election" },
         { "key": "deal_rumor_response", "display_label": "Response to deal rumor" },
         { "key": "process_update", "display_label": "Process update" },
+        { "key": "commercial_partnership", "display_label": "Commercial partnership / collaboration (v1.4)" },
+        { "key": "management_change", "display_label": "Management change (v1.4)" },
         { "key": "other", "display_label": "Other subject" }
       ]
     },
@@ -414,6 +420,143 @@
         { "key": "forgone", "display_label": "Check forgone" },
         { "key": "deferred", "display_label": "Decision deferred" }
       ]
+    },
+    {
+      "dimension": "session_kind",
+      "definition": "On diligence_session_held (v1.4 Theme 3, Ben bc03fa22 'I'd track if it is a management presentation… common and often important'): what kind of session it was.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["diligence_session_held"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "management_presentation", "display_label": "Management presentation" },
+        { "key": "site_visit", "display_label": "Site visit" },
+        { "key": "expert_session", "display_label": "Expert / specialist session" },
+        { "key": "negotiation_adjacent", "display_label": "Negotiation-adjacent working session" },
+        { "key": "other", "display_label": "Other session kind" }
+      ]
+    },
+    {
+      "dimension": "deadline_subject",
+      "definition": "On deadline_imposed and deadline_lapsed (v1.4 Theme 4, Ben 3c00b41c 'Need to track also a deadline for WHAT'): what the deadline is a deadline FOR. An utterance that both responds and sets a deadline emits both actions linked concurrent_with (BR-8 multi-payload discipline).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["deadline_imposed", "deadline_lapsed"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "revised_proposal", "display_label": "Revised proposal" },
+        { "key": "final_bids", "display_label": "Final bids" },
+        { "key": "ioi", "display_label": "Indication of interest" },
+        { "key": "signing", "display_label": "Signing" },
+        { "key": "response", "display_label": "Response" },
+        { "key": "exclusivity_expiry", "display_label": "Exclusivity expiry" },
+        { "key": "other", "display_label": "Other deadline subject" }
+      ]
+    },
+    {
+      "dimension": "deadline_bindingness",
+      "definition": "On deadline_imposed and deadline_lapsed (v1.4 round-4, Ben's 'a soft one' / 'Also a soft deadline being imposed that we should track' comments): whether the deadline was communicated as a hard date or as soft urging. Distinct from the F10 firmness dimension, which grades end-language.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["deadline_imposed", "deadline_lapsed"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "firm", "display_label": "Firm (hard date or stated cut-off)" },
+        { "key": "soft", "display_label": "Soft (urging without a stated date)" }
+      ]
+    },
+    {
+      "dimension": "withdrawal_mode",
+      "definition": "On party_withdrew_from_process and bid_withdrawn (v1.4 Theme 5, Ben f01e3e9c 'I'd track if they affirmatively say they're out or, like here, just don't bid'): whether the exit was stated or merely lapsed. lapsed pairs with deadline_lapsed via expires links — a no-show at a bid deadline is withdrawal_mode=lapsed with the deadline as evidence anchor.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["party_withdrew_from_process", "bid_withdrawn"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "stated", "display_label": "Stated withdrawal" },
+        { "key": "lapsed", "display_label": "Lapsed (no bid, no statement)" }
+      ]
+    },
+    {
+      "dimension": "decline_mode",
+      "definition": "On interest_declined_at_outreach (v1.4 round-4 addendum item 10): whether the decline was affirmative or narrated silence. Pairs with withdrawal_mode (Theme 5); the Dyax Party A 'never expressed interest' narration is decline_mode=silent.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["interest_declined_at_outreach"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "stated", "display_label": "Stated decline" },
+        { "key": "silent", "display_label": "Silent non-engagement (narrated)" }
+      ]
+    },
+    {
+      "dimension": "permission_outcome",
+      "definition": "On consortium_permission_conveyed (v1.4 round-4 addendum item 7): whether the teaming/club/information-sharing permission was granted, denied, or proposed on conditions. Removes the Forest City note-field workaround; a later reversal is a second action carrying the new outcome, never an edit of the first.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["consortium_permission_conveyed"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "granted", "display_label": "Permission granted" },
+        { "key": "denied", "display_label": "Permission denied" },
+        { "key": "proposed", "display_label": "Permission proposed / conditioned" }
+      ]
+    },
+    {
+      "dimension": "substance",
+      "definition": "On approach_made (v1.4 round-4, Ben baa28c7e 'Very generic conversation as well as no terms - separate coding'): whether the contact carried specific transaction substance or was a generic sounding. Orthogonal to terms_indicated, which records whether economics were voiced.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["approach_made"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "generic", "display_label": "Generic conversation (no specific transaction substance)" },
+        { "key": "specific", "display_label": "Specific transaction substance" }
+      ]
+    },
+    {
+      "dimension": "board_impression",
+      "definition": "On board_met and special_committee_met (v1.4 round-4, Ben 9902a667 'Maybe add impression re:'): the impression or reaction the board/committee recorded, as narrated — free text, not a closed registry (IV.5: the value is the narrated words, never a generated summary).",
+      "status": "active",
+      "pending_owner": false,
+      "value_type": "text",
+      "applies_to": ["board_met", "special_committee_met"],
+      "added_in_version": "v1.4",
+      "values": []
+    },
+    {
+      "dimension": "reverse",
+      "definition": "On diligence_request_issued (v1.4 round-4 addendum item 12): true when the request runs target -> acquirer (reverse diligence on the buyer), false for the ordinary buyer -> target direction. Previously expressible only in free text (SkyWater/Cooper, Forest City Strategic A).",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["diligence_request_issued"],
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "true", "display_label": "Reverse (target requests of acquirer)" },
+        { "key": "false", "display_label": "Ordinary direction (acquirer requests of target)" }
+      ]
+    },
+    {
+      "dimension": "on_behalf_of",
+      "definition": "Whose decision or authority the speaker is conveying when an advisor or officer speaks for a principal. Formalizes the free-text attr used throughout the round-3/round-4 adjudication overlays so it validates against the registry rather than passing as an unregistered attrs key.",
+      "status": "active",
+      "pending_owner": false,
+      "added_in_version": "v1.4",
+      "values": [
+        { "key": "board", "display_label": "On behalf of the board" },
+        { "key": "committee", "display_label": "On behalf of a committee" },
+        { "key": "management", "display_label": "On behalf of management" }
+      ]
+    },
+    {
+      "dimension": "deadline_date",
+      "definition": "The date the deadline falls on, as stated in the narrative — free text preserving the filing's own wording ('May 20, 2024', 'early in the following week'). Formalizes the free-text attr used in the round-3/round-4 overlays. Normalization to a date column is a later derived-facts step, never a rewrite of the narrated words.",
+      "status": "active",
+      "pending_owner": false,
+      "value_type": "text",
+      "applies_to": ["deadline_imposed", "deadline_lapsed"],
+      "added_in_version": "v1.4",
+      "values": []
     }
   ]
 }

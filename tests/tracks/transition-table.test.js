@@ -1,6 +1,7 @@
 // WP-V5-012 — transition-table completeness + validity. The step-8 input is
 // the action-type -> phase-transition seed (db/seeds/vocab/phase-transitions.json),
-// committed for owner review: every one of the 78 signed v1.1 action types
+// committed for owner review: every one of the 84 signed action types (78
+// through v1.2 + 6 added by taxonomy v1.4)
 // must have an EXPLICIT base entry (even if 'none'), and every entry must
 // reference only the II.4 phase sets.
 'use strict';
@@ -24,11 +25,12 @@ const actionTypesDoc = JSON.parse(
 
 const table = loadPhaseTransitions();
 
-test('the signed vocabulary has 78 keys (precondition)', () => {
-  assert.strictEqual(actionTypesDoc.action_types.length, 78);
+test('the signed vocabulary has 84 keys (precondition)', () => {
+  assert.strictEqual(actionTypesDoc.action_types.length, 84,
+    '78 signed through v1.2 + 6 added by taxonomy v1.4');
 });
 
-test('every one of the 78 action types has an explicit base entry', () => {
+test('every one of the 84 action types has an explicit base entry', () => {
   const missing = [];
   for (const t of actionTypesDoc.action_types) {
     const slot = table.byType.get(t.key);
@@ -73,13 +75,14 @@ test('phase/deal-phase declared sets match the migration check lists', () => {
   assert.deepStrictEqual(new Set(table.doc.deal_phase_set), DEAL_PHASES);
 });
 
-test('summary counts: 16 open / 2 close / 60 none base entries; 5 qualified', () => {
+test('summary counts: 16 open / 2 close / 66 none base entries; 5 qualified', () => {
   const bases = table.doc.entries.filter((e) => e.qualifiers == null);
   const qualified = table.doc.entries.filter((e) => e.qualifiers != null);
-  assert.strictEqual(bases.length, 78);
+  assert.strictEqual(bases.length, 84, '78 through v1.2 + 6 added by taxonomy v1.4');
   const byEffect = { open: 0, close: 0, none: 0 };
   for (const e of bases) byEffect[e.effect] += 1;
-  assert.deepStrictEqual(byEffect, { open: 16, close: 2, none: 60 });
+  // all six v1.4 types are conservative 'none' bases — see their rationales.
+  assert.deepStrictEqual(byEffect, { open: 16, close: 2, none: 66 });
   assert.strictEqual(qualified.length, 5);
 });
 

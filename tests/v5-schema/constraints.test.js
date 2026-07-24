@@ -93,12 +93,31 @@ test('registries DDL: status sets are {active, proposed, retired} everywhere', (
 
 // -------------------------------------------------------------- action_types seed
 
-test('action_types seed: 78 unique keys, every family in F1–F16, values within DDL sets', () => {
+test('action_types seed: 84 unique keys, every family in F1–F16, values within DDL sets', () => {
   const sql = readMigration(MIGRATIONS.registries);
   const seed = readSeed('action_types.json');
   const keys = seed.action_types.map((t) => t.key);
   assertUnique(keys, 'action_types key');
-  assert.strictEqual(keys.length, 78, 'seed README/amendments §H fix: 76 − 7 + 9 = 78 keys');
+  assert.strictEqual(keys.length, 84,
+    'seed README/amendments §H fix: 76 − 7 + 9 = 78 keys, + 6 added by taxonomy v1.4 = 84');
+
+  // v1.4 (APPROVED verbatim by Ben 2026-07-24): the six new types, in their
+  // approved families, all active and stamped added_in_version=v1.4.
+  const V14_TYPES = {
+    diligence_information_provided: 'F6',
+    process_update_given: 'F3',
+    consortium_permission_conveyed: 'F9',
+    financing_support_provided: 'F14',
+    bid_solicited: 'F3',
+    shareholder_engagement_conducted: 'F16',
+  };
+  for (const [key, family] of Object.entries(V14_TYPES)) {
+    const t = seed.action_types.find((x) => x.key === key);
+    assert.ok(t, `v1.4 type '${key}' missing from the seed`);
+    assert.strictEqual(t.family.id, family, `v1.4 type '${key}' is in the wrong family`);
+    assert.strictEqual(t.status, 'active', `v1.4 type '${key}' must be active`);
+    assert.strictEqual(t.added_in_version, 'v1.4', `v1.4 type '${key}' must stamp added_in_version`);
+  }
 
   const familySet = checkSet(sql, 'v5_action_types_family_chk');
   const statusSet = checkSet(sql, 'v5_action_types_status_chk');
@@ -188,6 +207,84 @@ test('attributes seed: v1.1 amendment content is present (§C items 15–16, ite
   assert.ok(dim('term_payload').values.some((v) => v.key === 'dadw_waiver'),
     'term registry must include dadw_waiver (item 35)');
   assert.strictEqual(dim('posture').values.length, 17, '17-key posture registry incl. exclusivity_demand');
+});
+
+test('attributes seed: v1.4 additions are present, scoped, and value-complete', () => {
+  const seed = readSeed('attributes.json');
+  const actionKeys = new Set(readSeed('action_types.json').action_types.map((t) => t.key));
+  const dim = (name) => seed.dimensions.find((d) => d.dimension === name);
+
+  // New dimensions: expected value sets and the types they are scoped to.
+  const V14_DIMENSIONS = {
+    session_kind: {
+      values: ['management_presentation', 'site_visit', 'expert_session', 'negotiation_adjacent', 'other'],
+      applies_to: ['diligence_session_held'],
+    },
+    deadline_subject: {
+      values: ['revised_proposal', 'final_bids', 'ioi', 'signing', 'response', 'exclusivity_expiry', 'other'],
+      applies_to: ['deadline_imposed', 'deadline_lapsed'],
+    },
+    deadline_bindingness: { values: ['firm', 'soft'], applies_to: ['deadline_imposed', 'deadline_lapsed'] },
+    withdrawal_mode: { values: ['stated', 'lapsed'], applies_to: ['party_withdrew_from_process', 'bid_withdrawn'] },
+    decline_mode: { values: ['stated', 'silent'], applies_to: ['interest_declined_at_outreach'] },
+    permission_outcome: { values: ['granted', 'denied', 'proposed'], applies_to: ['consortium_permission_conveyed'] },
+    substance: { values: ['generic', 'specific'], applies_to: ['approach_made'] },
+    reverse: { values: ['true', 'false'], applies_to: ['diligence_request_issued'] },
+    on_behalf_of: { values: ['board', 'committee', 'management'], applies_to: null },
+    // free-text dimensions carry no registry keys (reengagement_timeline precedent)
+    board_impression: { values: [], applies_to: ['board_met', 'special_committee_met'] },
+    deadline_date: { values: [], applies_to: ['deadline_imposed', 'deadline_lapsed'] },
+  };
+  for (const [name, spec] of Object.entries(V14_DIMENSIONS)) {
+    const d = dim(name);
+    assert.ok(d, `v1.4 dimension '${name}' missing from the seed`);
+    assert.strictEqual(d.added_in_version, 'v1.4', `dimension '${name}' must stamp added_in_version`);
+    assert.deepStrictEqual(d.values.map((v) => v.key).sort(), spec.values.slice().sort(),
+      `dimension '${name}' value set does not match the approved v1.4 list`);
+    if (spec.values.length === 0) {
+      assert.strictEqual(d.value_type, 'text', `free-text dimension '${name}' must declare value_type=text`);
+    }
+    if (spec.applies_to) {
+      assert.deepStrictEqual(d.applies_to, spec.applies_to, `dimension '${name}' scope mismatch`);
+      for (const k of d.applies_to) {
+        assert.ok(actionKeys.has(k), `dimension '${name}' scoped to unseeded action type '${k}'`);
+      }
+    }
+  }
+
+  // Value additions to existing dimensions.
+  const has = (d, k) => dim(d).values.some((v) => v.key === k);
+  for (const k of ['commercial_partnership', 'management_change']) {
+    assert.ok(has('statement_subject', k), `statement_subject must include v1.4 value '${k}'`);
+  }
+  for (const k of ['capability', 'partner_unavailable']) {
+    assert.ok(has('cause', k), `cause must include v1.4 value '${k}'`);
+  }
+  assert.ok(has('term_payload', 'failed_deal_economic_interest'),
+    'term registry must include failed_deal_economic_interest (v1.4 addendum item 12)');
+
+  // FTC-clearance routing needed no new vocab: the existing type must still be there.
+  assert.ok(actionKeys.has('regulatory_clearance_received'),
+    'FTC clearance routes to the existing regulatory_clearance_received type — it must stay seeded');
+});
+
+test('concepts seed: reject_but_engage is the co-emitted pair, both branches gated', () => {
+  const { validate } = require('../../lib/query-ir/validate.js');
+  const concepts = readSeed('concepts.json').concepts;
+  const c = concepts.find((x) => x.key === 'reject_but_engage');
+  assert.ok(c, 'v1.4 concept reject_but_engage missing from the seed');
+  assert.strictEqual(c.status, 'proposed', 'reject_but_engage ships proposed; activation is an owner step');
+  assert.strictEqual(c.version, 'v1.4');
+  const result = validate(c.compiled_predicate);
+  assert.deepStrictEqual(result.errors, [], 'reject_but_engage predicate must validate clean');
+  assert.strictEqual(result.ok, true);
+  const branches = c.compiled_predicate.select.union;
+  assert.strictEqual(branches.length, 2, 'both sides of the pair are returned');
+  for (const b of branches) {
+    assert.ok(b.requires_prior, 'neither branch may match on its own');
+    assert.strictEqual(b.requires_prior.link_type, 'concurrent_with',
+      'the pair is joined by concurrent_with (co-emission), not responds_to');
+  }
 });
 
 test('§H value_schemas: single dialect from term-value-schemas.json (F14), targeting real term keys', () => {

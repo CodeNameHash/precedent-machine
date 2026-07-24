@@ -1,6 +1,6 @@
 {
   "registry": "term_value_schemas",
-  "vocab_version": "v1.1",
+  "vocab_version": "v1.4",
   "built_from": [
     "docs/spec/research/taxonomy-v1.1-amendments.md §H (term_payload APPROVED with binding value_schema requirement + Ben's four worked examples)",
     "db/seeds/vocab/attributes.json term_payload dimension (the 38-key term registry — only registry keys are schematized)",
@@ -202,6 +202,16 @@
       "fields": [
         { "name": "date", "type": "date", "required": true, "display_label": "Outside date" },
         { "name": "extension_terms", "type": "text", "required": false, "display_label": "Extension mechanics (automatic/elective extensions)" }
+      ]
+    },
+    {
+      "term_key": "failed_deal_economic_interest",
+      "display_label": "Failed-deal economic interest / alternative-structure stake",
+      "selection_evidence": "v1.4 round-4 addendum item 12 (APPROVED): the Metsera Party 1 clause conferring a 50% economic interest if the announced deal failed had no term_payload key and was landing in free text. Observed shape is a percentage stake plus the trigger condition that switches it on.",
+      "fields": [
+        { "name": "share", "type": "numeric", "unit_options": ["pct_of_equity", "pct_of_proceeds"], "required": true, "display_label": "Economic interest conferred" },
+        { "name": "trigger", "type": "text", "required": true, "display_label": "Failure/alternative trigger as stated" },
+        { "name": "structure", "type": "text", "required": false, "display_label": "Instrument or structure carrying the interest" }
       ]
     }
   ]

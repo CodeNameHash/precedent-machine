@@ -1,6 +1,6 @@
 {
   "registry": "concepts",
-  "vocab_version": "v1.1",
+  "vocab_version": "v1.4",
   "built_from": [
     "docs/spec/REBUILD-ROADMAP.md II.1 (concepts registry shape) and III.0 / lib/query-ir/schema.json (predicate dialect)",
     "docs/spec/research/taxonomy-v1.1-amendments.md §E items 28–36 (Ben's concept amendments) and §H (2026-07-24 afternoon round)",
@@ -1258,6 +1258,109 @@
                 }
               ],
               "note": "≈6 formations + ≈38 committee meetings in the corpus (Forest City is the outlier)."
+            }
+          ]
+        },
+        "limit_contract": {
+          "page_size": 25,
+          "per_deal_cap": 3
+        }
+      },
+      "predicate_validation": {
+        "validator": "lib/query-ir/validate.js",
+        "ok": true,
+        "errors": []
+      }
+    },
+    {
+      "key": "reject_but_engage",
+      "label": "Rejected on price but kept engaging",
+      "definition": "The common pattern Ben named in round-3 comment ba4bcbf4: a party says the price is insufficient BUT nevertheless opens or feeds diligence — a proposal_response_given[valence=reject] co-emitted with a diligence_access_granted or diligence_information_provided from the same utterance (or an adjacent one), the two linked concurrent_with. Both sides of the pair are returned so the reject and the engagement surface together.",
+      "status": "proposed",
+      "version": "v1.4",
+      "answers_questions": [],
+      "text_signature": [
+        "not sufficient to warrant",
+        "did not reflect the value",
+        "but was willing to provide",
+        "while indicating that the price",
+        "would nonetheless provide additional information",
+        "although the proposal undervalued"
+      ],
+      "amendment_note": "v1.4 (APPROVED verbatim by Ben 2026-07-24, Theme 2 item 3). Co-emitted PAIR pattern, not a single row: neither branch matches on its own, because each carries a requires_prior over the concurrent_with link to its partner. Seeded status=proposed — activation waits for the concepts activation pass alongside the other proposed concepts (the generator emits every concept as proposed regardless; activation is an owner step, never a seed side effect). The inverse case Ben also cited (Covance information_withheld) is deliberately NOT folded in: withholding is a different move and gets its own concept if he asks for one.",
+      "compiled_predicate": {
+        "kind": "PHRASEBOOK",
+        "level": "track",
+        "note": "Concept `reject_but_engage` — the co-emitted pair. Branch 1 returns the reject; branch 2 returns the diligence action, so a query result shows both spans. concurrent_with is a non-directional co-emission link, so thread closure (the default for every link type except triggered_by) is the correct evaluation mode.",
+        "select": {
+          "union": [
+            {
+              "source": "actions",
+              "where": [
+                {
+                  "field": "action_type",
+                  "op": "eq",
+                  "value": "proposal_response_given"
+                },
+                {
+                  "field": "valence",
+                  "op": "eq",
+                  "value": "reject"
+                }
+              ],
+              "requires_prior": {
+                "link_type": "concurrent_with",
+                "closure": "thread",
+                "selector": {
+                  "source": "actions",
+                  "where": [
+                    {
+                      "field": "action_type",
+                      "op": "in",
+                      "value": [
+                        "diligence_access_granted",
+                        "diligence_information_provided"
+                      ]
+                    }
+                  ]
+                },
+                "note": "The rejection only counts as reject_but_engage if a diligence grant or information delivery sits in the same concurrent_with thread — i.e. was co-emitted from the same or an adjacent utterance."
+              },
+              "note": "Branch 1 (the reject side): 'price insufficient' response that nevertheless travels with a diligence move."
+            },
+            {
+              "source": "actions",
+              "where": [
+                {
+                  "field": "action_type",
+                  "op": "in",
+                  "value": [
+                    "diligence_access_granted",
+                    "diligence_information_provided"
+                  ]
+                }
+              ],
+              "requires_prior": {
+                "link_type": "concurrent_with",
+                "closure": "thread",
+                "selector": {
+                  "source": "actions",
+                  "where": [
+                    {
+                      "field": "action_type",
+                      "op": "eq",
+                      "value": "proposal_response_given"
+                    },
+                    {
+                      "field": "valence",
+                      "op": "eq",
+                      "value": "reject"
+                    }
+                  ]
+                },
+                "note": "Mirror precondition: the diligence move only counts when its concurrent_with thread carries the rejecting response."
+              },
+              "note": "Branch 2 (the engagement side): the access grant or information delivery that rides the rejection, so both spans surface in one result."
             }
           ]
         },

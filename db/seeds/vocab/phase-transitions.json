@@ -1,10 +1,11 @@
 {
   "registry": "phase_transitions",
   "version": "phase-transitions-v1.0",
-  "vocab_version": "v1.1",
+  "vocab_version": "v1.4",
   "built_from": [
     "docs/spec/REBUILD-ROADMAP.md II.4 (13-phase track set; deal_phases overlay; three-valued boundaries) and VII.3 step 8 (family drafting rule: F1/F2 open contacted/bidding; F4 bounds exclusive; F10 dormant/terminated/withdrawn + resumption reopens; F12/F13 signed/topping_period/amended)",
-    "db/seeds/vocab/action_types.json (the 78 signed v1.1 keys — every key has an explicit entry below, 'none' included)",
+    "db/seeds/vocab/action_types.json (the 84 signed keys — 78 through v1.2 plus the 6 added by taxonomy v1.4; every key has an explicit entry below, 'none' included)",
+    "docs/spec/research/taxonomy-v1.4-proposal.md (APPROVED verbatim by Ben 2026-07-24) — the six v1.4 types all take conservative 'none' bases; no existing entry is changed",
     "docs/spec/research/corpus-mapping-report.md phase-state verdict",
     "docs/spec/research/taxonomy-v1.1-amendments.md"
   ],
@@ -149,6 +150,18 @@
     { "action_type": "proxy_contest_threatened", "qualifiers": null, "effect": "none" },
     { "action_type": "shareholder_consent_delivered", "qualifiers": null, "effect": "none" },
     { "action_type": "interest_disclosed", "qualifiers": null, "effect": "none" },
-    { "action_type": "interest_cleared_or_recused", "qualifiers": null, "effect": "none" }
+    { "action_type": "interest_cleared_or_recused", "qualifiers": null, "effect": "none" },
+    { "action_type": "diligence_information_provided", "qualifiers": null, "effect": "none",
+      "rationale": "v1.4 (F6). Deliberately NOT a phase opener, unlike diligence_access_granted: the whole point of the type (Ben 45a37009) is that providing specific materials is weaker than opening access, and boundary rule 4 records pre-NDA limited sharing — same reasoning that keeps projections_delivered at 'none'. nda_diligence still opens on access grants and sessions." },
+    { "action_type": "process_update_given", "qualifiers": null, "effect": "none",
+      "rationale": "v1.4 (F3). Process-status and competing-offer conveyances are negotiation traffic inside whatever phase is open; a status update never itself moves the track (the move is narrated by the action it reports on)." },
+    { "action_type": "consortium_permission_conveyed", "qualifiers": null, "effect": "none",
+      "rationale": "v1.4 (F9). Teaming permission granted or denied shapes WHO may bid, not what phase the track is in — the Forest City club-deal rows all sit inside an already-open bidding phase." },
+    { "action_type": "financing_support_provided", "qualifiers": null, "effect": "none",
+      "rationale": "v1.4 (F14). Matches the rest of F14 (financing_commitment_delivered, financing_introduction_facilitated): financing work runs alongside the courtship phases without bounding them." },
+    { "action_type": "bid_solicited", "qualifiers": null, "effect": "none",
+      "rationale": "v1.4 (F3). Conservative, matching bid_guidance_given and the F4 request-vs-grant discipline: urging someone to bid is an ask, and bidding opens on the instrument that actually arrives (ioi_submitted / counterproposal_made), not on the solicitation." },
+    { "action_type": "shareholder_engagement_conducted", "qualifiers": null, "effect": "none",
+      "rationale": "v1.4 (F16). Same reasoning as activist_position_disclosed: holder engagement attaches to a parallel track and makes no claim on the 13-phase M&A courtship set." }
   ]
 }

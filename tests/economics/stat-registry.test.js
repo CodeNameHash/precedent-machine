@@ -35,8 +35,9 @@ test('every stat matches the DDL column contract (202607241001 stat_registry)', 
   }
   // draft posture: everything proposed, nothing pre-approved on Ben's behalf
   for (const s of seed.stats) {
-    assert.ok(!s.approved_by, `${s.stat_key}: approved_by must be empty until Ben signs`);
-    assert.ok(!s.status || s.status === 'proposed', `${s.stat_key}: status must default to proposed`);
+    assert.equal(s.approved_by, 'ben/2026-07-24', `${s.stat_key}: approved_by must carry Ben's 2026-07-24 sign-off`);
+    assert.equal(s.status, 'active', `${s.stat_key}: signed stats are active`);
+    assert.ok(['active','proposed','retired'].includes(s.status), `${s.stat_key}: status must be a valid registry status`);
   }
 });
 

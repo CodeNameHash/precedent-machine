@@ -1,4 +1,4 @@
-# db/seeds/vocab — registry seed files (v1.1)
+# db/seeds/vocab — registry seed files (v1.4)
 
 Seed data for the II.1 registries (REBUILD-ROADMAP.md), prepared for step 3/5
 (WP-V5-002 Taxonomy & concept sign-off → WP-V5-010 schema DDL).
@@ -19,12 +19,12 @@ per-type approximations.
 
 | File | Contents |
 |---|---|
-| `action_types.json` | 78 action types across 15 populated families (F5 empty after merges) |
-| `attributes.json` | 20 attribute dimensions, 121 values, all with display labels |
+| `action_types.json` | 84 action types across 15 populated families (F5 empty after merges) — 78 through v1.2, +6 in v1.4 |
+| `attributes.json` | 38 attribute dimensions, 195 values, all with display labels |
 | `link_types.json` | 13 link types with target_kind + display labels |
-| `boundary_rules.json` | 10 boundary rules as revised by amendments §D (and §A key merges) |
-| `concepts.json` | 20 concepts (13 signed clean = `active`; 7 tightened per amendments §E items 28–34 = `active_amended` with amendment_note). Every `compiled_predicate` is Query IR, run through `lib/query-ir/validate.js` at build time (result embedded as `predicate_validation`; all 20 pass) |
-| `term-value-schemas.json` | Typed `value_schema` per amendments §H for the top 15 term keys by corpus evidence (fields follow Ben's worked examples: termination_fee, cvr, exclusivity, standstill) |
+| `boundary_rules.json` | 11 boundary rules as revised by amendments §D (and §A key merges) |
+| `concepts.json` | 21 concepts (13 signed clean = `active`; 7 tightened per amendments §E items 28–34 = `active_amended` with amendment_note; `reject_but_engage` = `proposed`, v1.4). Every `compiled_predicate` is Query IR, run through `lib/query-ir/validate.js` at build time (result embedded as `predicate_validation`; all 21 pass) |
+| `term-value-schemas.json` | Typed `value_schema` per amendments §H for the top term keys by corpus evidence (fields follow Ben's worked examples: termination_fee, cvr, exclusivity, standstill), + `failed_deal_economic_interest` in v1.4 |
 
 **Concepts are no longer deferred** — the Query IR (WP-V5-009) landed, so the
 concepts seed is drafted in that IR. **Both `concepts.json` and
@@ -49,7 +49,24 @@ recorded in each file's `notes`.
   deadline_lapsed, board_reviewed_projections, conflict_discussed_by_board,
   market_check_considered, superior_proposal_notice_given,
   regulatory_request_issued, regulatory_resolution_agreed.
-- **Seeded: 76 − 7 + 9 = 78.**
+- **Seeded through v1.2: 76 − 7 + 9 = 78.**
+- v1.4 (`docs/spec/research/taxonomy-v1.4-proposal.md`, APPROVED verbatim by
+  Ben 2026-07-24 including the round-4 addendum) adds **6**:
+  `diligence_information_provided` (F6), `process_update_given` (F3 — the
+  report frames it F1/F3; Ben placed it in F3),
+  `consortium_permission_conveyed` (F9), `financing_support_provided` (F14),
+  `bid_solicited` (F3), `shareholder_engagement_conducted` (F16).
+  **Seeded: 78 + 6 = 84.** FTC-clearance routing needed no new key —
+  `regulatory_clearance_received` already covers it.
+- v1.4 also adds 11 attribute dimensions (`session_kind`, `deadline_subject`,
+  `deadline_bindingness`, `withdrawal_mode`, `decline_mode`,
+  `permission_outcome`, `substance`, `board_impression` (free text),
+  `reverse`, plus registry rows for `on_behalf_of` and `deadline_date`
+  formalizing the free-text attrs the r3/r4 overlays already write), 5 values
+  on existing dimensions (`statement_subject` += commercial_partnership,
+  management_change; `cause` += capability, partner_unavailable;
+  `term_payload` += failed_deal_economic_interest), and one concept,
+  `reject_but_engage` (seeded `proposed`; activation is a later owner step).
 - **Discrepancy (reported, not forced):** §G states "76 − 4 dropped … + 9 added
   = ~80" while itself naming six dropped keys; with the seventh (topping)
   implied by §A item 1, the correct total is 78. The §G arithmetic does not

@@ -1,12 +1,14 @@
 {
   "registry": "action_types",
-  "vocab_version": "v1.2",
+  "vocab_version": "v1.4",
   "built_from": [
     "docs/spec/research/taxonomy-report.md (v1.0 draft, 76 enumerated keys, 16 families)",
     "docs/spec/research/taxonomy-v1.1-amendments.md (binding amendments, 2026-07-24)",
-    "docs/spec/research/taxonomy-v1.2-proposal.md P1-P4 (APPROVED; recorded in taxonomy-v1.1-amendments.md \u00a7I) \u2014 definition sentences carrying the v1.2 firmness/scope language"
+    "docs/spec/research/taxonomy-v1.2-proposal.md P1-P4 (APPROVED; recorded in taxonomy-v1.1-amendments.md \u00a7I) \u2014 definition sentences carrying the v1.2 firmness/scope language",
+    "docs/spec/research/taxonomy-v1.4-proposal.md (APPROVED verbatim by Ben 2026-07-24, all 12 items incl. the round-4 addendum) \u2014 six new types"
   ],
   "notes": {
+    "v14_additions": "v1.4 adds 6 types (78 -> 84), all status=active, added_in_version=v1.4: diligence_information_provided (F6, Theme 2 item 1), process_update_given (F3 \u2014 the report frames it F1/F3; seeded F3 per Ben's placement call), consortium_permission_conveyed (F9), financing_support_provided (F14), bid_solicited (F3, addendum item 9), shareholder_engagement_conducted (F16, addendum item 11). No retirements, no redefinitions of signed keys \u2014 purely additive per Principle 7. FTC-clearance routing needed no new type: regulatory_clearance_received already covers it.",
     "key_count": "78 = 76 enumerated in taxonomy-report.md \u00a72 \u2212 7 dropped/merged per amendments \u00a7A (reengagement_proposed, bid_revised, topping_bid_submitted, merger_agreement_executed, nda_executed, nda_negotiated, advisor_pressure_applied) + 9 added per amendments \u00a7B. Amendments \u00a7G states '\u22124 dropped' while naming six dropped keys and implying a seventh (topping_bid_submitted, collapsed by \u00a7A item 1); \u00a7G's '~80' does not reconcile with its own drop list \u2014 see README for the discrepancy report.",
     "directionality": "B=bilateral, I=internal, M=market-facing, T=third-party, A=advisor-principal. Where the report gives a compound direction (e.g. B/M) the primary letter is seeded; the report's compound is preserved in evidence_note where it matters.",
     "family_f5": "F5 (NDA) is empty after the v1.1 merges: nda_executed \u2192 document_executed[agreement_type=nda]; nda_negotiated \u2192 draft_exchanged[agreement_type=nda]. The family id is reserved, not renumbered.",
@@ -1100,6 +1102,90 @@
       "display_label": "Interest cleared or recused",
       "evidence_note": "\u224812 conflict_cleared. \u00a7G open item: F16 undecided; recommend approve as drafted.",
       "added_in_version": "v1.1"
+    },
+    {
+      "key": "diligence_information_provided",
+      "family": {
+        "id": "F6",
+        "name": "Diligence"
+      },
+      "definition": "A party affirmatively provides specific information, materials or data to a counterparty in response to (or in anticipation of) diligence \u2014 distinct from OPENING access to a data room or diligence process, which stays diligence_access_granted[scope]. Where the narrative records both an access grant and a discrete delivery of materials, both are emitted and linked.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Diligence information provided",
+      "evidence_note": "Ben round-3 comment 45a37009 is the type specimen ('I wouldn't say this is ACCESS this is providing diligence INFO'); Metsera clinical-data shares. Requested-vs-given is then a thread walk: diligence_request_issued -> responds_to -> this action.",
+      "added_in_version": "v1.4"
+    },
+    {
+      "key": "process_update_given",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "A party conveys the status of the process itself to a counterparty \u2014 drafting or workstream status, receipt of a competing or topping offer, timetable or next-step information, or a contractual process notice \u2014 without stating or responding to transaction terms. Where the same utterance also responds to a proposal or sets a deadline, the other action is co-emitted and linked concurrent_with.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Process update given",
+      "evidence_note": "Round-4 context pass: 10 of the 55 open rows are target-side process-status or competing-offer-receipt conveyances (Covance, Redfin, Prometheus, Metsera notifying Pfizer of the Novo topping proposal, Envestnet D&A, SkyWater drafting status). Family is F1/F3 in the report's framing; seeded in F3 because the conveyance is a negotiation-thread move, not an outreach.",
+      "added_in_version": "v1.4"
+    },
+    {
+      "key": "consortium_permission_conveyed",
+      "family": {
+        "id": "F9",
+        "name": "Alternatives & go-shop"
+      },
+      "definition": "The seller or its advisor conveys to a bidder whether it may team, club, share information with, or take equity financing from a named third party \u2014 granted, denied, or proposed on stated conditions. The outcome rides permission_outcome; a later reversal is a second action, not an edit.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Consortium permission conveyed",
+      "evidence_note": "Round-4 context pass: 5 Forest City club-deal rows (permission denied at Round 1, granted at Round 2, denied for info-sharing with a prospective partner, reversed the following day, granted where the partner's role is equity financing). Previously carried only as free-text notes.",
+      "added_in_version": "v1.4"
+    },
+    {
+      "key": "financing_support_provided",
+      "family": {
+        "id": "F14",
+        "name": "Financing"
+      },
+      "definition": "A party provides active, sustained support to a counterparty's financing effort \u2014 working sessions with lenders, diligence support to financing sources, or a campaign to assemble a package \u2014 beyond the one-off introduction captured by financing_introduction_facilitated and short of a delivered commitment (financing_commitment_delivered).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Financing support provided",
+      "evidence_note": "Round-4 context pass: the SecureWorks Sep 30 - Oct 18 support campaign, distinct from the Aug 22 introductions row already typed financing_introduction_facilitated.",
+      "added_in_version": "v1.4"
+    },
+    {
+      "key": "bid_solicited",
+      "family": {
+        "id": "F3",
+        "name": "Responses & price negotiation"
+      },
+      "definition": "A party affirmatively urges a counterparty to submit an offer or a revised offer ('encouraged X to submit a proposal quickly') without guiding its terms and without itself being a fresh outreach \u2014 neither bid_guidance_given (which steers price or structure) nor approach_made (which opens contact).",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Bid solicited",
+      "evidence_note": "Round-4 addendum item 9: Prometheus Parties W/X urged to submit offers quickly; the residue showed no existing type covered solicitation-without-guidance.",
+      "added_in_version": "v1.4"
+    },
+    {
+      "key": "shareholder_engagement_conducted",
+      "family": {
+        "id": "F16",
+        "name": "Shareholders, activists & interests"
+      },
+      "definition": "The target (or its advisor) initiates engagement with holders or activists to solicit their views on the process, a proposal, or strategic alternatives. Target-initiated and inbound-facing, unlike the disclosure-shaped F16 types which record what a holder filed or declared.",
+      "directionality": "B",
+      "status": "active",
+      "pending_owner": false,
+      "display_label": "Shareholder engagement conducted",
+      "evidence_note": "Round-4 addendum item 11: Forest City Starboard/Scopia feedback-solicitation rows; F16 was disclosure-shaped only, so these had no home.",
+      "added_in_version": "v1.4"
     }
   ]
 }
