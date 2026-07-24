@@ -115,9 +115,23 @@ existing rows by **lineage matching** — `(filing_version_id, char_start, char_
 participant-set hash, emission ordinal within span)` — and a matched row KEEPS its
 `id` (fields updated, `row_version` incremented). Unmatched old rows are superseded
 (never deleted); unmatched new rows get new ids. `lineage_key` stores the match
-hash for audit. Same contract applies to positions, postures, tracks, and
-party_relationships. This replaces the replay-delete behavior in
-`lib/resolve/persist.js` and is part of WP-V5-010/011 acceptance.
+hash for audit. Same contract applies to positions, postures, tracks,
+party_relationships, **and action_links**. This replaces the replay-delete
+behavior in `lib/resolve/persist.js` and is part of step-5/6 acceptance.
+
+**Row-content history (binding — id stability is not enough).** Every content
+change to a lineage-matched row appends to `l2_revisions(table_name, row_id,
+row_version, row jsonb, cause {resolver|overlay|promotion}, cause_ref,
+produced_by_run_id, created_at)` — append-only, uncapped, full-row. The live
+table holds the latest state; revisions hold every prior state. This single
+mechanism IS: the edit before/after log (an overlay application appends a
+revision whose predecessor is the pre-edit value, with `cause=overlay` and
+`cause_ref=overlay_id`), the run "snapshot" (the revisions written by a run,
+diffable between any two runs), and the as-of substrate for releases (II.8).
+Invariant: every `row_version` increment has exactly one explaining revision;
+a mismatch fails the suite. Per-deal L2 writes (resolver + R9) execute in ONE
+transaction — a crashed run leaves no half-updated deal, and its stage receipt
+is an integrity witness, not a recovery tool.
 
 - `action_participants(action_id, party_id, role {actor|counterparty|on_behalf_of|
   subject|present}, side, cardinality int default 1, cohort_note)` — cardinality > 1
@@ -250,6 +264,21 @@ Built by a publisher job after extract/resolve/overlay-apply; stamped with
   replacing the committed 2.3 MB JSON. Served from DB with HTTP caching, not git.
   Storyline content comes from the adapted rules engine (WP-V5-013b).
 
+**Publish boundary (binding; resolves the "what does a release stamp actually
+pin" question):** the serving read set = the L3 tables above PLUS `track_phases`
+and the executors' L2 reads through the active release's `deal_watermarks`
+(II.8). Nothing served can drift after publish; a post-publish resolver run
+changes revisions above the watermark and is invisible until the next release.
+L3 is disposable and rebuildable from L2 — a partial publish run is resolved by
+re-running publish (idempotent), verified by its receipt. Serving compares
+`phrase_index.span_hash` against the live span at render; a mismatch flags the
+deal for republish rather than serving a stale quote silently.
+**`deal_summaries` value envelope (enumerated):** every numeric in the payload
+is `{value, unit, basis_ref: {table, id}}` where basis_ref points into
+consideration_packages / actions / positions; `_basis.inputs` MUST be position
+row ids (or action ids), never bare numbers — a `_basis` whose inputs don't
+resolve fails the walk-back invariant.
+
 **Incremental publish (binding).** The publish unit is the deal: extract/resolve/
 overlay changes republish only that deal's rows in phrase_index/coverage_index/
 deal_summaries. Global work (recluster, agg_stats refresh) runs per tranche or on
@@ -271,11 +300,38 @@ to raw EDGAR bytes.
 
 - `pipeline_runs(run_id, stage {fetch|normalize|locate|classify|extract|resolve|
   overlay_apply|publish}, deal_id nullable, input_refs jsonb, code_version,
-  vocab_version, model_id nullable, prompt_hash nullable, started_at,
-  finished_at, status {ok|failed|partial}, output_counts jsonb, notes)` —
-  `input_refs` names the upstream artifacts (filing_version_ids, upstream
-  run_ids), so runs form an explicit DAG.
-- Every produced row carries `produced_by_run_id` alongside its version stamps.
+  git_ref, vocab_version, model_id nullable, prompt_hash nullable, started_at,
+  finished_at, status {ok|failed|partial}, output_counts jsonb,
+  consumed_paragraph_ids jsonb nullable, notes)` — `input_refs` names the
+  upstream artifacts (filing_version_ids, upstream run_ids), so runs form an
+  explicit DAG; extract runs record the paragraph ids they consumed so
+  "examined and empty" is distinguishable from "never examined".
+- **`produced_by_run_id` is a COLUMN, not prose** — enumerated on: events
+  (mentions; added by step-5 migration), actions, positions, postures,
+  action_links, tracks, track_phases, party_relationships,
+  consideration_packages, deal_facts, comparability, phrase_index, agg_stats,
+  deal_summaries, and every l2_revisions row. Step-5 agents build from these
+  enumerations, not from this sentence. **Legacy-run backfill rule:** the
+  12-deal corpus predates this ledger — step 5 mints retroactive
+  `pipeline_runs` rows from `ingest_log` + extractor checkpoint records
+  (`status='ok'`, `notes='backfilled-lineage'`), so the Phase-1 chain is
+  walkable; any mention whose run genuinely cannot be reconstructed is graded
+  `chain_exception='pre-ledger'` — visible in the inspector, tolerated by the
+  invariant, counted in the trust report.
+- **Releases are rows, not stamps:** `releases(release_id, created_at,
+  publish_run_ids[], vocab_version, extractor_versions[], deal_watermarks
+  jsonb)` — `deal_watermarks` maps each deal to the max l2_revision included.
+  **As-of = revisions ≤ watermark.** Query executors read L2 through the
+  active release's watermark, so a post-publish resolver run cannot drift a
+  release-stamped result (drift is invariant-tested). `agg_stats.drill_query`
+  executes against its own release's watermark and MUST return exactly the
+  published `n` rows — a drill that can't reproduce its aggregate marks the
+  release broken.
+- `filing_versions` gains `normalized_text_hash` + `normalizer_version`
+  (step-5 migration): offsets anchor to hashed, versioned text;
+  re-normalization creates a NEW filing_version row, never overwrites the
+  stored object; the walk-back invariant verifies stored hash against the
+  fetched artifact. (PM hashes both layers; DS previously hashed only raw.)
 - **The chain (each arrow a recorded run):** raw EDGAR bytes (sha256, stored) →
   `filing_versions` (content_hash, immutable) → normalized text (deterministic,
   NORMALIZER_VERSION) → section_map (locator version) → paragraphs (classifier
@@ -308,13 +364,18 @@ to raw EDGAR bytes.
   verbatim. Quotes < 12 chars are marked unjudgeable, not counted verified.
   Canonical/normalized values are nullable and NEVER fabricated — null means the
   normalizer left it unresolved.
-- **Trust report endpoint (`/api/trust/report?deal_id=`, PM pattern adopted
-  as-is):** pure read, no LLM. Reports per deal: % quotes verified (+ failing
-  list with stale-source-vs-hallucination triage), % narrative covered by
-  actions (merged intervals, largest uncovered gaps with previews, excluded
-  regions reported alongside raw %), schema conformance counts, open-world +
-  flagged counts ([PROPOSED] surfaced never buried), and the untyped remainder.
-  Feeds the TrustStrip; also runs corpus-wide as a release gate metric.
+- **Trust report endpoint (`/api/trust/report?deal_id=`, PM pattern adapted —
+  not blindly imported):** pure read, no LLM. Per deal: % quotes verified (+
+  failing list with stale-source-vs-hallucination triage); **coverage with a
+  DS-native denominator** — merged action/mention spans ÷ chars of
+  `event_paragraph` + context paragraphs, with boilerplate/interests paragraphs
+  as reported excluded regions (pct AND rawPct, PM pattern), retell spans
+  counting as covered, and per-run consumed-paragraph records splitting
+  "examined and empty" from "never examined" (DS actions are sparse narration,
+  not tiling provisions — the release-gate threshold is calibrated on the
+  12-deal corpus, not imported from PM); schema conformance counts; open-world
+  + flagged + chain-exception counts (surfaced never buried); the untyped
+  remainder. Feeds the TrustStrip; runs corpus-wide as a release gate metric.
 
 ### II.9 Cross-deal comparability model (the PM discipline)
 
@@ -325,6 +386,22 @@ eligibility rules**, or the aggregate lies politely.
   per deal: structure {one_step|tender|consent|stock_for_stock}, consideration
   form, size_bucket, era, sector, contested flag, filing_path. Every dim carries
   its derivation basis (PM value, derived-with-formula, or extracted-with-quote).
+- **`stat_registry(stat_key pk, stat_family, eligibility_rule,
+  applicability_rule, examined_rule, denominator_semantics
+  {prevalence|distribution|median}, normalization, value_basis_policy,
+  status, approved_by)`** — every stat is a signed spec, validator-gated like
+  concepts (this is PM's market-metrics contract translated to actions; the
+  013c builder implements specs, it does not improvise them). DS-native rule
+  vocabulary: `all_deals | outcome_present(signed|terminated|…) |
+  action_family_present(F1..F16) | dates_resolved(a,b) | track_count_known`.
+  `agg_stats.stat_key` and `comparability.stat_family` are FKs into this
+  registry — no free-text stat identities (Principle 7 applies to stats too).
+  **Deal COMPLETE definition (for the cohort gate):** Background section
+  located ∧ extraction run status ok ∧ guard-pass ≥ bar ∧ no unresolved
+  chain exceptions for the stat's required fields. Assignment of
+  comparability status is computed by the 013c builder FROM these specs at
+  publish; humans amend via overlay with reason, never by editing status
+  directly.
 - `comparability(deal_id, stat_family, status {comparable|source_specific|
   missing_basis|excluded}, reason)` — per-stat-family eligibility with **typed
   reason codes borrowed from PM's contract.js**: ambiguous_denominator,
@@ -361,6 +438,12 @@ eligibility rules**, or the aggregate lies politely.
 - Cohort stats stratify by extractor major version and era (already binding);
   strata below minimum n render as `insufficient_data`, never pooled silently
   (carried from mining L1 discipline).
+- **Phrasebook comparability posture (stated decision, not an oversight):**
+  phrasebook results are exempt from the cohort gate — examples need citations,
+  not eligibility. Accepted risk: clusters mix eras and extractor versions.
+  Mitigations: per-deal cap limits any one deal's skew; the inspector shows
+  each quote's extractor_version and era; a cluster whose members are all
+  pre-freeze extractions renders the low-recall banner.
 
 ## Part III — Query engine contracts
 
@@ -652,13 +735,18 @@ Phases 1–2.**
 
 **Step 5 · WP-V5-010 v5 schema DDL ⊕**
 Objective: registries (II.1), actions + participants + links (II.2),
-action_type_history, tracks/track_phases/deal_phases (II.4),
-party_relationships (II.5), edit_overlays + gold_fixtures (II.6), L3 tables
-(II.7), **pipeline_runs lineage ledger + stage receipts (II.8)**, deal_facts +
-comparability (II.9) — with rollback, seeds, FK constraints end-to-end (PM
-lesson: no text-match joins, deterministic lineage keys not random uuids).
+action_type_history + **l2_revisions** (II.2), tracks/track_phases/deal_phases
+(II.4), party_relationships (II.5), edit_overlays + gold_fixtures (II.6), L3
+tables incl. enumerated deal_summaries envelope (II.7), **pipeline_runs +
+stage receipts + releases table + legacy-run backfill + produced_by_run_id on
+every enumerated table incl. events + filing_versions
+normalized_text_hash/normalizer_version (II.8)**, deal_facts + comparability +
+**stat_registry** (II.9) — with rollback, seeds, FK constraints end-to-end (PM
+lesson: no text-match joins, no free-text stat keys, deterministic lineage
+keys not random uuids).
 Gate: migration up/down clean; seeds load; constraint tests; ⊕ invariant suite
-initialized (provenance, supersede, lineage-stability harness).
+initialized (provenance, supersede, lineage-stability, revision-explains-
+row_version, walk-back chain, release-watermark drift harnesses).
 
 **Step 6 · WP-V5-011 Corpus mapping** [source: Supabase L2, not export JSON]
 Objective: three versioned mechanisms — (a) type-level crosswalk (~30 clean
@@ -700,13 +788,18 @@ non-per-share represented. ⊕ authority-order invariant.
 
 **Step 10 · WP-V5-013c Deal facts + comparability ⊕**
 Objective: deal_facts dims with per-dim basis (provenance-locked, PM
-deal-facts envelope); comparability status + typed reasons per stat family;
-**the shared missing-value semantics module** (fill-rate MISSING vs
-NOT_APPLICABLE; null never coerced to zero) that every later executor imports.
+deal-facts envelope); **stat_registry seed for the v1 stat set (drafted by
+agent, signed by Ben — eligibility/applicability/examined rules per II.9's
+vocabulary; the builder implements specs, never improvises them)**;
+comparability status computed from those specs; **the shared missing-value
+semantics module** (fill-rate MISSING vs NOT_APPLICABLE; null never coerced
+to zero) that every later executor imports.
 Gate: 12-deal fixture matrix (Kraft excluded from per-share stats with reason;
-SecureWorks partial-stake; era/structure verified against filings); no
-aggregate can read a non-comparable deal (constraint-tested). ⊕ null-semantics
-invariant.
+SecureWorks partial-stake; era/structure verified against filings); six-count
+denominators computed per spec for "median days first-contact to signing" and
+"exclusivity grant rate" as worked proofs; no aggregate can read a
+non-comparable deal (constraint-tested). ⊕ null-semantics invariant.
+[HUMAN: Ben signs the stat_registry seed — ~30 min, batched with step 7.]
 
 **Step 11 · WP-V5-013b Rules engine port + storylines**
 Objective: evaluator core ported to actions/tracks (matchers, clause tree,
@@ -721,10 +814,13 @@ Objective: phrase_index (MinHash-LSH clustering per II.7 — built new; mining L
 is a scorer, not a clusterer), agg_stats (+six-count denominators + exclusion
 rows), coverage_index (tsvector/GIN), deal_summaries; incremental per-deal
 publish + tranche global refresh; **`/api/trust/report` endpoint (II.8)**.
-Gate: per-deal publish ≤5 s; 12-deal full publish <5 min; serving reads hit L3
-only; skew-calibrated synthetic-5k perf budgets pass; cluster stability across
-two publishes; trust report returns sane numbers for all 12 deals. ⊕ walk-back
-chain integrity + bounded-query instrumentation.
+Gate: per-deal publish ≤5 s; 12-deal full publish <5 min; serving reads only
+the publish boundary (II.7); every drill_query reproduces its published `n`
+exactly at its release watermark; skew-calibrated synthetic-5k perf budgets
+pass; cluster stability across two publishes; span_hash freshness check; trust
+report returns sane numbers for all 12 deals and its coverage threshold is
+calibrated on them. ⊕ walk-back chain integrity + release-drift +
+bounded-query instrumentation.
 
 **GATE G1:** mapping reconciliation report committed (per-deal: rows in → rows
 mapped/merged/adjudicated/open_world; positions attached; trust-report summary).
@@ -908,3 +1004,21 @@ Round-2 adversarial findings and closures (full text: `research/adversarial-revi
 | TEXT_SEARCH in-process BM25 | tsvector/GIN port in WP-V5-015 |
 | NL golden suite self-graded | Committed enumerated suite, owner-reviewable |
 | "Zero orphans" unreachable | Acceptance restated: attached or named-exception (011) |
+
+Round-3 adversarial findings (lineage/comparability deep audit; full text:
+`research/adversarial-review-r3.md`) and closures:
+
+| R3 finding | Closure |
+|---|---|
+| release_id resolved to no table; in-place mutation destroyed as-of | `releases` table + deal_watermarks; `l2_revisions` append-only full-row history; drill must reproduce published n (II.2, II.8) |
+| produced_by_run_id prose-only; legacy corpus chainless | Enumerated per table incl. events; retroactive run backfill + chain_exception grading (II.8) |
+| Offsets anchor to unhashed mutable normalized text | normalized_text_hash + normalizer_version on filing_versions; re-normalize ⇒ new version row (II.8) |
+| Pre-edit values unrecoverable | Overlay application appends revision (cause=overlay); predecessor revision = before value (II.2) |
+| Snapshot contract undefined | Collapsed into l2_revisions (binding, uncapped, invariant: every row_version explained) (II.2) |
+| Comparability had a table but no assignment rules | stat_registry signed specs + DS eligibility vocabulary + deal COMPLETE definition; builder implements, never improvises (II.9, step 10) |
+| Trust coverage denominator undefined/misleading | DS-native denominator (event+context paragraphs, excluded regions, examined-vs-untouched via consumed_paragraph_ids), calibrated on 12 deals (II.8) |
+| Release stamp decorative on L2-serving kinds | Publish boundary declared; executors read through release watermark; drift invariant (II.7) |
+| basis_ref/_basis untyped | Typed {table,id}; _basis.inputs = position/action ids; enumerated deal_summaries envelope (II.7) |
+| Crash under in-place updates unexcludable | Per-deal L2 write = one transaction; L3 disposable + idempotent republish (II.2, II.7) |
+| action_links outside lineage contract | Added to the contract list (II.2) |
+| Span staleness; phrasebook comparability unstated | span_hash check at serving; exemption stated with mitigations (II.7, II.9) |
