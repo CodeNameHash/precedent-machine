@@ -8,6 +8,9 @@ import '../styles/globals.css';
 import '../styles/mtx-fonts.css';
 import '../styles/tokens.css';
 import '../styles/chrome.css';
+// WP-V5-018b/018c (steps 17-18) — deal page styles. Additive, same rule as
+// chrome.css above: reads only styles/tokens.css custom properties.
+import '../styles/deal-page.css';
 
 export default function App({ Component, pageProps }) {
   return <Component {...pageProps} />;

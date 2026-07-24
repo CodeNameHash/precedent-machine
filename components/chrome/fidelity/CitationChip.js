@@ -10,7 +10,16 @@
 'use strict';
 
 const React = require('react');
-const { citationResolvable } = require('../../../lib/query-exec');
+// Import the leaf lib/query-exec/typed.js module directly, NOT the
+// lib/query-exec barrel (index.js) — the barrel re-exports every executor
+// kind (phrasebook, aggregate, ...), which pull in node:fs/node:crypto/
+// node:path for server-side pipeline concerns. citationResolvable() itself
+// is pure and dependency-free; importing it this way keeps this
+// client-bundled primitive from dragging Node builtins into the browser
+// bundle the first time a real page (WP-V5-018b's deal page) renders a
+// CitationChip. lib/query-exec/ itself is untouched — this only changes
+// which file inside it CitationChip.js requires.
+const { citationResolvable } = require('../../../lib/query-exec/typed');
 
 /** Plain-English label for a citation's typed unresolved_reason — a
  * deterministic transform of the code, never invented prose (IV.5 rule 2b). */
