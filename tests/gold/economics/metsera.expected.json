@@ -1,0 +1,106 @@
+{
+  "fixture": "metsera",
+  "deal_id": "metsera",
+  "wp": "WP-V5-013",
+  "source": "docs/spec/research/corpus-mapping-report.md — Economics verdict (the 86.68/90.68 double-count bug case); REBUILD-ROADMAP.md II.3; VII.3 step 9 gate (Metsera: 62.20 as special-dividend component, CVR milestone schedule, no double-count).",
+  "description": "Novo Nov 4 package. The old pipeline stored 62.20 as a naked price, read 'up to $86.20 per share' as a price, and double-counted the CVR (86.68 headline / 90.68 cvrTop). The 62.20 is a COMPANY-PAID special dividend funded by Novo's preferred investment, plus a CVR of up to $24.00 per share on a milestone schedule. Headline must be DERIVED with _basis, never 62.20-stored-as-price, and the CVR must never enter the headline sum.",
+  "id_note": "Expectations reference input positions by {term_key, value_text} because position row ids do not exist yet; the test harness mints synthetic rows from input_positions and resolves these refs to row ids before comparing _basis.inputs.",
+  "proposal_groups": [
+    {
+      "ref": "novo-nov4",
+      "as_of": "2025-11-04",
+      "input_positions": [
+        {
+          "ref": "pos-special-dividend",
+          "term_key": "consideration_mix",
+          "value_text": "US$62.20 per share, payable as a special cash dividend of the Company funded by the proceeds of Novo's preferred equity investment",
+          "value_struct": {
+            "special_dividend_per_share": 62.2,
+            "special_dividend_payer": "target"
+          },
+          "stated_on": "2025-11-04",
+          "date_kind": "stated"
+        },
+        {
+          "ref": "pos-cvr",
+          "term_key": "cvr",
+          "value_text": "a non-tradeable contingent value right entitling holders to receive up to an additional US$24.00 per share upon achievement of specified milestones",
+          "value_struct": {
+            "milestones": [
+              { "trigger": "first specified development milestone", "amount": 7.5, "unit": "usd_per_share", "deadline": "2029-12-31" },
+              { "trigger": "second specified development milestone", "amount": 7.5, "unit": "usd_per_share", "deadline": "2031-12-31" },
+              { "trigger": "specified regulatory approval milestone", "amount": 9.0, "unit": "usd_per_share", "deadline": "2033-12-31" }
+            ],
+            "cap": 24.0,
+            "transferability": "non_transferable"
+          },
+          "stated_on": "2025-11-04",
+          "date_kind": "stated"
+        }
+      ],
+      "expected_package": {
+        "deal_id": "metsera",
+        "components": [
+          {
+            "form": "special_dividend",
+            "amount": 62.2,
+            "unit": "usd_per_share",
+            "per_share_or_aggregate": "per_share",
+            "payer": "target",
+            "contingency": null
+          },
+          {
+            "form": "cvr",
+            "range": { "low": 0, "high": 24.0 },
+            "unit": "usd_per_share",
+            "per_share_or_aggregate": "per_share",
+            "payer": "acquirer",
+            "contingency": {
+              "kind": "milestone_schedule",
+              "milestones": [
+                { "trigger": "first specified development milestone", "amount": 7.5, "unit": "usd_per_share", "deadline": "2029-12-31" },
+                { "trigger": "second specified development milestone", "amount": 7.5, "unit": "usd_per_share", "deadline": "2031-12-31" },
+                { "trigger": "specified regulatory approval milestone", "amount": 9.0, "unit": "usd_per_share", "deadline": "2033-12-31" }
+              ]
+            },
+            "deadline": "2033-12-31"
+          }
+        ],
+        "headline_per_share": 62.2,
+        "value_basis": "nominal",
+        "headline_basis": {
+          "formula": "sum(firm_per_share_components)",
+          "inputs": [
+            { "term_key": "consideration_mix", "value_text": "US$62.20 per share, payable as a special cash dividend of the Company funded by the proceeds of Novo's preferred equity investment" }
+          ],
+          "excluded": [
+            {
+              "input": { "term_key": "cvr", "value_text": "a non-tradeable contingent value right entitling holders to receive up to an additional US$24.00 per share upon achievement of specified milestones" },
+              "reason": "contingent_component_excluded_from_headline"
+            }
+          ]
+        }
+      },
+      "must_not": [
+        {
+          "assertion": "headline_not_in",
+          "values": [86.2, 86.68, 90.68],
+          "note": "86.20 = 62.20 + 24.00 (CVR summed into headline); 86.68/90.68 = the recorded priceChart bug (CVR double-count + $4B-aggregate-confused-with-$4/share). Any of these as headline_per_share reproduces the bug."
+        },
+        {
+          "assertion": "no_component",
+          "form": "cash",
+          "note": "62.20 is a target-paid special dividend, not acquirer cash consideration; representing it as a cash component erases the payer=target structure."
+        },
+        {
+          "assertion": "cvr_not_in_headline_inputs",
+          "note": "No _basis.inputs entry may resolve to the cvr position; the CVR is contingent and appears only in excluded[] with a typed reason."
+        },
+        {
+          "assertion": "no_naked_headline",
+          "note": "headline_per_share non-null requires headline_basis with formula + resolvable inputs (II.3: never stored naked)."
+        }
+      ]
+    }
+  ]
+}
