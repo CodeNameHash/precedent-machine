@@ -406,10 +406,52 @@ unresolvable deals reported, never dropped.
 
 ## Part VII — Completion roadmap (delegable work packets)
 
+### VII.0 Verification doctrine (binding on every packet and every slice)
+
+**Tests are the deliverable, not an accessory.** A packet is not complete when the
+code works; it is complete when its committed proof suite demonstrates it works
+and will keep working.
+
+1. **Proof suite with the packet.** Every packet lands, in the same PR: (a) unit
+   tests for its logic; (b) its acceptance tests encoded as automated tests (the
+   acceptance bullets in this document are the spec for that suite — an agent may
+   not reinterpret or relax them); (c) golden fixtures where the packet touches
+   legal meaning (mapping, phases, links, economics, extraction, compile) — real
+   corpus rows with owner-reviewable expected outputs, committed under
+   `tests/gold/` or the packet's fixture dir.
+2. **Pre-registered where possible.** For packets with owner-visible semantics
+   (011 crosswalk, 012 phases, 013 economics, 016 NL compile, 021 extractor), the
+   fixture expectations are committed and reviewed BEFORE implementation lands —
+   the implementing agent codes to a fixed exam, and may not edit expectations to
+   make tests pass. Expectation changes are integration-owner/Ben decisions.
+3. **Invariant tests are cumulative.** A standing invariant suite grows with each
+   packet and runs on every subsequent PR: provenance completeness (every row
+   cites), guard discipline (flag-never-drop), supersede-never-delete, lineage
+   stability across replay (edit a fixture deal, re-resolve, overlay survives),
+   date sanity (no interval inversion), authority order (economics read from one
+   substrate), bounded-query instrumentation (assert per-request DB call and row
+   counts against the perf budget — any route exceeding budget fails CI).
+4. **Slice release gates.** No slice/phase is "released" — merged to main with its
+   flag enabled — until: full test run green; the cumulative invariant suite
+   green; the phase's named gate artifact produced (Phase 1: mapping
+   reconciliation report; Phase 2: M1 demo checklist + perf report at synthetic
+   5k; Phase 3: eval ledger ≤5% overall AND per boundary family + per-path
+   coverage report; Phase 4: per-tranche guard-pass ≥95% + stop-rule log; Phase
+   5: editorial concurrency tests). Gate artifacts are committed files, reviewable
+   after the fact.
+5. **Independent verification.** The integration owner (main session) — not the
+   implementing agent — runs the gate suite before enabling any slice flag.
+   Anything touching extraction semantics or legal meaning additionally gets a
+   review pass by a separate reviewer agent with the relevant research files.
+6. **No silent capability claims.** A query kind, filing path, or link type is
+   only enabled in the UI when its recall/coverage evidence exists in the eval
+   ledger; enabling is a reviewed config change, not a side effect of merging.
+
 Conventions for every packet: branch from `main`; land behind flags where
-user-visible; `npm test` + packet acceptance tests green before merge; no packet
-touches another packet's authority files; vocabulary/registry edits only via
-WP-V5-002/021 owner decisions. Packet sizes target ≤1 day of agent work.
+user-visible; `npm test` + packet proof suite + cumulative invariant suite green
+before merge; no packet touches another packet's authority files;
+vocabulary/registry edits only via WP-V5-002/021 owner decisions. Packet sizes
+target ≤1 day of agent work.
 
 **Phase 0 — Unblock & decide** (serial, blocking)
 - WP-V5-001 Ops unblock [HUMAN: Ben]: rotate keys, env vars, pnpm install, verify
