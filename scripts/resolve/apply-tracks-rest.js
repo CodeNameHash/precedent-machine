@@ -232,4 +232,85 @@ async function applyDealResolveRest(rest, { dealId, trackPlan, linkPlan, runId, 
   return { counts, revisions: revisions.length, changed };
 }
 
-module.exports = { applyDealResolveRest, trackDbRow, trackContentEqual, phaseId };
+/**
+ * Write the pre-registered co-emission action rows (scripts/resolve/co-emissions.js)
+ * BEFORE any link references them — action_links.from_action_id is a FK.
+ * Lineage-matched on the II.2 key, so a replay inserts nothing.
+ * @returns {{counts, idByLineage: Map}}
+ */
+async function applyCoEmittedActionsRest(rest, coPlan, { runId, causeRef }) {
+  const counts = { co_actions_inserted: 0, co_participants_inserted: 0 };
+  const idByLineage = new Map();
+  if (!coPlan.actions.length) return { counts, idByLineage };
+
+  const keys = coPlan.actions.map((a) => a.lineage_key);
+  const existing = await rest.selectIn('actions', 'lineage_key', keys, `${CURRENT}&select=id,lineage_key`);
+  for (const r of existing) idByLineage.set(r.lineage_key, r.id);
+
+  const revisions = [];
+  for (const a of coPlan.actions) {
+    if (idByLineage.has(a.lineage_key)) continue; // replay: already present
+    const row = {
+      id: a.id,
+      lineage_key: a.lineage_key,
+      deal_id: a.deal_id,
+      action_type: a.action_type,
+      occurred_on: a.occurred_on ?? null,
+      date_kind: a.date_kind || 'unresolved',
+      date_lo: a.date_lo ?? null,
+      date_hi: a.date_hi ?? null,
+      date_method: a.date_method ?? null,
+      channel: a.channel ?? null,
+      agreement_type: a.agreement_type ?? null,
+      attrs: a.attrs || {},
+      filing_version_id: a.filing_version_id,
+      char_start: a.char_start,
+      char_end: a.char_end,
+      context_start: a.context_start ?? null,
+      context_end: a.context_end ?? null,
+      verbatim_span: a.verbatim_span,
+      confidence: a.confidence ?? null,
+      guard_passed: a.guard_passed ?? false,
+      unverified_reason: a.unverified_reason ?? null,
+      extractor_version: a.extractor_version,
+      source_mention_ids: a.source_mention_ids ?? null,
+      produced_by_run_id: runId,
+    };
+    const ins = await rest.insert('actions', [row]);
+    idByLineage.set(a.lineage_key, ins[0].id);
+    revisions.push(revision('actions', ins[0], runId, causeRef));
+    counts.co_actions_inserted += 1;
+
+    const partRows = (a.participants || []).map((p) => ({
+      id: deterministicUuid(`participant:${a.lineage_key}:${p.party_id}:${p.role}`),
+      action_id: ins[0].id,
+      party_id: p.party_id,
+      role: p.role,
+      side: p.side,
+      cardinality: p.cardinality || 1,
+      cohort_note: p.cohort_note ?? null,
+    }));
+    if (partRows.length) {
+      const got = await rest.insert('action_participants', partRows);
+      for (const r of got) revisions.push({ ...revision('action_participants', r, runId, causeRef), row_version: 1 });
+      counts.co_participants_inserted += partRows.length;
+    }
+  }
+
+  if (revisions.length) {
+    await rest.insert('l2_revisions', revisions, {
+      onConflict: 'table_name,row_id,row_version',
+      ignoreDuplicates: true,
+      returning: false,
+    });
+  }
+  return { counts, idByLineage };
+}
+
+module.exports = {
+  applyDealResolveRest,
+  applyCoEmittedActionsRest,
+  trackDbRow,
+  trackContentEqual,
+  phaseId,
+};

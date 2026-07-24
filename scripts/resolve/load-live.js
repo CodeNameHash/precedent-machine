@@ -28,13 +28,35 @@ async function loadLiveLedger(url, key, { expectTotalActions = null } = {}) {
   const rest = new SupabaseRest(url, key);
 
   const totalActionRows = await rest.count('actions', 'select=id');
-  if (expectTotalActions !== null && totalActionRows !== expectTotalActions) {
-    throw new Error(
-      `actions row count ${totalActionRows} != expected ${expectTotalActions} — refusing to run over an unexpected ledger`
-    );
+  if (expectTotalActions !== null) {
+    // Accepts a number or a {min, max} range. The range form exists because
+    // this packet itself may append pre-registered co-emission rows, so the
+    // ledger legitimately grows by a bounded amount between runs.
+    const min = typeof expectTotalActions === 'object' ? expectTotalActions.min : expectTotalActions;
+    const max = typeof expectTotalActions === 'object' ? expectTotalActions.max : expectTotalActions;
+    if (totalActionRows < min || totalActionRows > max) {
+      throw new Error(
+        `actions row count ${totalActionRows} outside the expected ${min}..${max} — refusing to run over an unexpected ledger`
+      );
+    }
   }
 
   const deals = await rest.selectAll('deals_local', 'select=*&order=deal_id');
+  // Actor kind is a track-identity signal (II.4 principal-counterparty test in
+  // lib/resolve/tracks.js): advisors, counsel and individuals are agents, not
+  // counterparties.
+  const actorRows = await rest.selectAll(
+    'actors',
+    'select=id,canonical_name,actor_type,is_pseudonym,deal_id&order=id'
+  );
+  const actorIndex = new Map(
+    actorRows.map((a) => [a.id, {
+      canonical_name: a.canonical_name,
+      actor_type: a.actor_type,
+      is_pseudonym: a.is_pseudonym,
+      deal_id: a.deal_id,
+    }])
+  );
   const actions = await rest.selectAll('actions', `${CURRENT}&select=${ACTION_SELECT}&order=id`);
   const participants = await rest.selectAll(
     'action_participants',
@@ -67,11 +89,13 @@ async function loadLiveLedger(url, key, { expectTotalActions = null } = {}) {
     actions,
     actionsByDeal,
     participantsByAction,
+    actorIndex,
     links,
     totals: {
       action_rows_all: totalActionRows,
       action_rows_current: actions.length,
       participants: participants.length,
+      actors: actorIndex.size,
       links: links.length,
       deals: deals.length,
     },

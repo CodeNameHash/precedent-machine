@@ -20,14 +20,20 @@ const { loadEnvLocal } = require('./env');
 const { loadLiveLedger } = require('./load-live');
 const { loadPhaseTransitions, planTracks, TRACKS_RESOLVER_VERSION } = require('../../lib/resolve/tracks');
 const { planLinks, LINKS_RESOLVER_VERSION } = require('../../lib/resolve/links');
-const { planCoEmissions } = require('./co-emissions');
+const { planCoEmissions, CO_EMISSION_SPECS } = require('./co-emissions');
 const { runLiveGate, formatGate } = require('./gate-live');
-const { applyDealResolveRest } = require('./apply-tracks-rest');
+const { applyDealResolveRest, applyCoEmittedActionsRest } = require('./apply-tracks-rest');
 
-// Ledger-size tripwire: refuse to plan over an unexpected ledger. Raised from
-// 1327 by the step-6/7 enrichment pass (pipeline_runs 66d9560e-edb4-47a4-bacc-fc0d11be69bd),
-// which emitted 17 new actions (endgame types, F10 pause/resume, cohort rows).
+// Ledger-size tripwire: refuse to plan over an unexpected ledger. The baseline
+// was raised 1327 -> 1344 by the step-6/7 enrichment pass (pipeline_runs
+// 66d9560e-edb4-47a4-bacc-fc0d11be69bd), which emitted 17 new actions (endgame
+// types, F10 pause/resume, cohort rows). REVIEWED AND BLESSED for this packet:
+// 1,344 actions / 3,429 participants verified live before the apply.
+// The upper bound is the baseline plus this packet's own pre-registered
+// co-emission rows, which the apply appends — without it, a post-apply re-run
+// would trip its own write.
 const EXPECTED_ACTIONS = Number(process.env.STEP8_EXPECTED_ACTIONS || 1344);
+const LEDGER_BOUNDS = { min: EXPECTED_ACTIONS, max: EXPECTED_ACTIONS + CO_EMISSION_SPECS.length };
 
 function gitRef() {
   try {
@@ -43,7 +49,7 @@ async function main() {
   const doTwice = argv.includes('--twice');
 
   const { url, key } = loadEnvLocal();
-  const ledger = await loadLiveLedger(url, key, { expectTotalActions: EXPECTED_ACTIONS });
+  const ledger = await loadLiveLedger(url, key, { expectTotalActions: LEDGER_BOUNDS });
   const rest = ledger.rest;
   console.log('ledger:', JSON.stringify(ledger.totals));
 
@@ -53,8 +59,9 @@ async function main() {
   /* -------------------------- co-emission fixtures ------------------------- */
   const runId = randomUUID();
   const co = planCoEmissions(ledger.actions, { runId });
-  console.log(`co-emissions: resolved=${co.resolved.length} unresolved=${co.unresolved.length} gaps=${co.gaps.length}`);
+  console.log(`co-emissions: resolved=${co.resolved.length} already_present=${co.already_present.length} unresolved=${co.unresolved.length} gaps=${co.gaps.length}`);
   for (const r of co.resolved) console.log('  +', JSON.stringify(r));
+  for (const r of co.already_present) console.log('  =', JSON.stringify(r));
   for (const u of co.unresolved) console.log('  !', JSON.stringify(u));
   for (const g of co.gaps) console.log('  ?', JSON.stringify(g));
 
@@ -72,7 +79,10 @@ async function main() {
   const unresolvedNotes = [];
 
   for (const [dealId, actions] of augmented) {
-    const trackPlan = planTracks(dealId, actions, table, { runMeta: { runId } });
+    const trackPlan = planTracks(dealId, actions, table, {
+      runMeta: { runId },
+      actorIndex: ledger.actorIndex,
+    });
     const linkPlan = planLinks(dealId, actions, { runMeta: { runId } });
     // The pre-registered co-emission links join the R8 set.
     for (const l of co.links) {
@@ -152,6 +162,10 @@ async function main() {
   async function pass(label) {
     const agg = {};
     let changed = false;
+    // Co-emitted action rows first: action_links.from_action_id is a FK.
+    const coApplied = await applyCoEmittedActionsRest(rest, co, { runId, causeRef });
+    for (const [k, v] of Object.entries(coApplied.counts)) agg[k] = (agg[k] || 0) + v;
+    changed = changed || Object.values(coApplied.counts).some((n) => n > 0);
     for (const [dealId, plans] of plansByDeal) {
       const r = await applyDealResolveRest(rest, { dealId, ...plans, runId, causeRef });
       for (const [k, v] of Object.entries(r.counts)) agg[k] = (agg[k] || 0) + v;

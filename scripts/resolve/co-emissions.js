@@ -109,7 +109,7 @@ function locateSource(spec, actions) {
  * @returns {{actions: Array, links: Array, resolved: Array, unresolved: Array, gaps: Array}}
  */
 function planCoEmissions(actions, { runId = null, specs = CO_EMISSION_SPECS } = {}) {
-  const out = { actions: [], links: [], resolved: [], unresolved: [], gaps: [] };
+  const out = { actions: [], links: [], resolved: [], already_present: [], unresolved: [], gaps: [] };
 
   // Emission ordinals already used per exact span, so a replay never collides.
   const ordinalsBySpan = new Map();
@@ -132,6 +132,32 @@ function planCoEmissions(actions, { runId = null, specs = CO_EMISSION_SPECS } = 
     }
     const src = found.source;
     const spanKey = `${src.filing_version_id}|${src.char_start}|${src.char_end}`;
+
+    // The second payload may ALREADY be in the ledger — the step-6/7
+    // enrichment pass emitted some of these directly. Emitting again would
+    // duplicate the utterance. When an action of the target type already sits
+    // on the exact same span, the fixture is satisfied by that row; R8's
+    // co-emission rule links it concurrent_with the source in the ordinary
+    // pass, so nothing is planned here.
+    const already = actions.find(
+      (a) =>
+        a.id !== src.id &&
+        a.action_type === spec.emit.action_type &&
+        a.filing_version_id === src.filing_version_id &&
+        a.char_start === src.char_start &&
+        a.char_end === src.char_end
+    );
+    if (already) {
+      out.already_present.push({
+        fixture_id: spec.fixture_id,
+        source_action_id: src.id,
+        satisfied_by_action_id: already.id,
+        emitted_type: spec.emit.action_type,
+      });
+      if (spec.vocabulary_gap) out.gaps.push({ fixture_id: spec.fixture_id, ...spec.vocabulary_gap });
+      continue;
+    }
+
     const ordinal = ordinalsBySpan.get(spanKey) || 1;
     ordinalsBySpan.set(spanKey, ordinal + 1);
 
