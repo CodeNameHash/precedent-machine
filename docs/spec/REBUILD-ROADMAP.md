@@ -663,6 +663,11 @@ masking or invention:
    disabled flags; `main` stays deployable after every merge.
 10. **Ben decides:** taxonomy/concepts (step 3), crosswalk adjudication (7),
     M1 (gate G2), taxonomy freeze (22), production writes, and backfill go/no-go.
+11. **Model economy (binding; see CLAUDE.md):** every delegated agent carries an
+    explicit model — sonnet for mechanical packets, opus for drafting/reasoning
+    packets, fable ONLY for adversarial review and legal-semantic gate lanes
+    (rule 5). No default-inherited models; Fable use outside its lanes is a
+    policy violation.
 
 ### VII.2 Step sequence at a glance
 
