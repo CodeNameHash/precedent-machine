@@ -468,7 +468,17 @@ one JSON dialect, schema-validated:
 Worked examples ship with the schema, including the `exclusivity_declined` union
 (actions selector ∪ valence/term selector ∪ position-pattern selector) — the
 two-substrate case every agent must be able to express. A validator library is the
-single entry point; executors reject un-validated IR. **Sequence evaluation
+single entry point; executors reject un-validated IR.
+**As built (WP-V5-009, landed):** `lib/query-ir/{schema.json,validate.js,examples/}`
++ `tests/query-ir/`. Spec resolutions adopted: kind-conditioned inputs
+(`aggregate{stat_key,cohort,drill}` with drill = one nested IR level, `deal_id`,
+`text`); documentation-only `note` fields; selector-level
+`requires_prior {link_type, selector}` (one level, no chaining) expressing
+thread preconditions like "prior exclusivity_requested in the same responds_to
+thread"; dotted field paths = exactly one fixed-FK hop with EXISTS semantics
+(no arbitrary joins); step-level `anchor: start|end` for phase-interval gap
+arithmetic; select/concept_ref mutually exclusive; limit_contract optional with
+executor defaults. **Sequence evaluation
 algorithm (binding):** each step binds to candidate rows per deal/track; date
 constraints evaluate pairwise over `[lo,hi]` intervals — MATCH iff satisfied for
 every assignment (interval arithmetic: `min_days` uses `later.lo − earlier.hi`,

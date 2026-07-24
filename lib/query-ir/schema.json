@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines/query-ir/schema.json",
+  "title": "Deal Storylines Query IR (III.0, WP-V5-009)",
+  "$comment": "The one JSON dialect for compiled queries, concept predicates, and drill_query/saved-query payloads. lib/query-ir/validate.js is the single entry point; executors reject un-validated IR. Constraints the schema language cannot express (gap step-index validity, i<j, drill nesting depth, dotted-field hop discipline) are enforced by the validator and documented in $comment fields here.",
+  "$ref": "#/$defs/query",
+  "$defs": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": ["PHRASEBOOK", "SEQUENCE", "FILTER_LIST", "AGGREGATE", "DEAL_VIEW", "TEXT_SEARCH"]
+        },
+        "level": {
+          "enum": ["deal", "track"],
+          "default": "deal",
+          "$comment": "Optional; executors default to deal and echo the effective level in results (II.4)."
+        },
+        "select": { "$ref": "#/$defs/selectClause" },
+        "concept_ref": {
+          "type": "string",
+          "minLength": 1,
+          "$comment": "Alternative to select: a concepts.key expanded server-side into its owner-approved compiled_predicate at the pinned concept version. Mutually exclusive with select."
+        },
+        "sequence": { "$ref": "#/$defs/sequence" },
+        "deal_filters": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/predicate" },
+          "$comment": "Same predicate shape, evaluated over deal fields (deals/deal_facts/comparability)."
+        },
+        "aggregate": { "$ref": "#/$defs/aggregate" },
+        "deal_id": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 },
+        "limit_contract": { "$ref": "#/$defs/limitContract" },
+        "note": { "type": "string" }
+      },
+      "required": ["kind"],
+      "additionalProperties": false,
+      "allOf": [
+        { "not": { "required": ["select", "concept_ref"] } },
+        {
+          "if": { "properties": { "kind": { "const": "SEQUENCE" } }, "required": ["kind"] },
+          "then": { "required": ["sequence"] },
+          "else": { "not": { "required": ["sequence"] } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "AGGREGATE" } }, "required": ["kind"] },
+          "then": { "required": ["aggregate"] },
+          "else": { "not": { "required": ["aggregate"] } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "DEAL_VIEW" } }, "required": ["kind"] },
+          "then": { "required": ["deal_id"] },
+          "else": { "not": { "required": ["deal_id"] } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "TEXT_SEARCH" } }, "required": ["kind"] },
+          "then": { "required": ["text"] },
+          "else": { "not": { "required": ["text"] } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "PHRASEBOOK" } }, "required": ["kind"] },
+          "then": { "anyOf": [{ "required": ["select"] }, { "required": ["concept_ref"] }] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "FILTER_LIST" } }, "required": ["kind"] },
+          "then": {
+            "anyOf": [
+              { "required": ["select"] },
+              { "required": ["concept_ref"] },
+              { "required": ["deal_filters"] }
+            ]
+          }
+        }
+      ]
+    },
+    "selectClause": {
+      "type": "object",
+      "properties": {
+        "union": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/selector" }
+        },
+        "note": { "type": "string" }
+      },
+      "required": ["union"],
+      "additionalProperties": false,
+      "$comment": "OR of typed selectors."
+    },
+    "selector": {
+      "type": "object",
+      "properties": {
+        "source": { "$ref": "#/$defs/source" },
+        "where": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/predicate" }
+        },
+        "requires_prior": { "$ref": "#/$defs/requiresPrior" },
+        "note": { "type": "string" }
+      },
+      "required": ["source"],
+      "additionalProperties": false
+    },
+    "source": {
+      "enum": ["actions", "positions", "postures", "track_phases"]
+    },
+    "predicate": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1,
+          "$comment": "A column of the selector source, or a single dotted hop across a fixed FK (e.g. positions.term_key from an actions selector = EXISTS over owned positions; action.valence from a positions selector = the owning action). No arbitrary joins."
+        },
+        "op": { "enum": ["eq", "in", "gte", "lte", "contains", "exists", "absent"] },
+        "value": {},
+        "note": { "type": "string" }
+      },
+      "required": ["field", "op"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "op": { "enum": ["exists", "absent"] } }, "required": ["op"] },
+          "then": { "not": { "required": ["value"] } },
+          "else": { "required": ["value"] }
+        },
+        {
+          "if": { "properties": { "op": { "const": "in" } }, "required": ["op"] },
+          "then": { "properties": { "value": { "type": "array", "minItems": 1 } } }
+        }
+      ]
+    },
+    "requiresPrior": {
+      "type": "object",
+      "$comment": "Thread precondition (taxonomy v1.1 item 28 shape): the matched row must belong to an action_links thread of link_type containing an EARLIER row matching selector. One level only; the inner selector may not itself carry requires_prior.",
+      "properties": {
+        "link_type": { "type": "string", "minLength": 1 },
+        "selector": { "$ref": "#/$defs/innerSelector" },
+        "note": { "type": "string" }
+      },
+      "required": ["link_type", "selector"],
+      "additionalProperties": false
+    },
+    "innerSelector": {
+      "type": "object",
+      "properties": {
+        "source": { "$ref": "#/$defs/source" },
+        "where": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/predicate" }
+        },
+        "note": { "type": "string" }
+      },
+      "required": ["source"],
+      "additionalProperties": false
+    },
+    "sequence": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/step" },
+          "$comment": "Ordered. Evaluated per III.0 three-valued interval algorithm: MATCH iff every consistent date assignment satisfies all gaps (min_days: later.lo - earlier.hi; max_days: later.hi - earlier.lo), POSSIBLE iff some but not all (unresolved dates always POSSIBLE), else NO."
+        },
+        "gaps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/gap" }
+        },
+        "note": { "type": "string" }
+      },
+      "required": ["steps"],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "source": { "$ref": "#/$defs/source" },
+        "where": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/predicate" }
+        },
+        "requires_prior": { "$ref": "#/$defs/requiresPrior" },
+        "anchor": {
+          "enum": ["start", "end"],
+          "$comment": "track_phases steps only: which boundary interval ([start_lo,start_hi] or [end_lo,end_hi]) feeds gap arithmetic. Default start. Ignored for point-dated sources (they use [date_lo,date_hi])."
+        },
+        "note": { "type": "string" }
+      },
+      "required": ["source"],
+      "additionalProperties": false
+    },
+    "gap": {
+      "type": "object",
+      "properties": {
+        "between": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "integer", "minimum": 0 }
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "$comment": "[i, j] zero-based step indexes, i < j, both < steps.length (validator-enforced)."
+        },
+        "min_days": { "type": "integer", "minimum": 0 },
+        "max_days": { "type": "integer", "minimum": 0 },
+        "note": { "type": "string" }
+      },
+      "required": ["between"],
+      "anyOf": [{ "required": ["min_days"] }, { "required": ["max_days"] }],
+      "additionalProperties": false
+    },
+    "aggregate": {
+      "type": "object",
+      "properties": {
+        "stat_key": {
+          "type": "string",
+          "minLength": 1,
+          "$comment": "Must resolve in stat_registry (II.9); executor-checked, not schema-checked."
+        },
+        "cohort": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/predicate" },
+          "$comment": "Predicates over deal/comparability fields defining the stat cohort."
+        },
+        "drill": {
+          "$ref": "#/$defs/query",
+          "$comment": "A full nested query IR (the drill_query payload). Must reproduce the published n. May not itself contain an aggregate with a drill (validator-enforced, one level of drill nesting)."
+        },
+        "note": { "type": "string" }
+      },
+      "required": ["stat_key"],
+      "additionalProperties": false
+    },
+    "limitContract": {
+      "type": "object",
+      "properties": {
+        "page_size": { "type": "integer", "minimum": 1 },
+        "per_deal_cap": { "type": "integer", "minimum": 1 },
+        "note": { "type": "string" }
+      },
+      "required": ["page_size"],
+      "additionalProperties": false
+    }
+  }
+}

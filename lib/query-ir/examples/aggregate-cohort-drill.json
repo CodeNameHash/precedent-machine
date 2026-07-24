@@ -1,0 +1,32 @@
+{
+  "kind": "AGGREGATE",
+  "level": "deal",
+  "note": "NL golden suite #15 with an explicit cohort and drill: 'What share of processes granted exclusivity?' over one-step mergers with COMPLETE comparability. The aggregate reads agg_stats; the drill is itself a full Query IR payload (the drill_query) and MUST reproduce the published n (II.8/R3 closure).",
+  "aggregate": {
+    "stat_key": "exclusivity_grant_rate",
+    "cohort": [
+      { "field": "structure", "op": "eq", "value": "one_step_merger" },
+      { "field": "comparability.complete", "op": "eq", "value": true }
+    ],
+    "drill": {
+      "kind": "FILTER_LIST",
+      "level": "deal",
+      "select": {
+        "union": [
+          {
+            "source": "actions",
+            "where": [
+              { "field": "action_type", "op": "eq", "value": "exclusivity_granted" }
+            ]
+          }
+        ]
+      },
+      "deal_filters": [
+        { "field": "structure", "op": "eq", "value": "one_step_merger" },
+        { "field": "comparability.complete", "op": "eq", "value": true }
+      ],
+      "limit_contract": { "page_size": 50 },
+      "note": "Drill: the member deals/actions behind the numerator, same cohort filters, release-stamped identically to the stat."
+    }
+  }
+}
