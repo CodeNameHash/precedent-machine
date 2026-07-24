@@ -37,7 +37,56 @@ test('schema.json parses and matches the validator vocabulary', () => {
   assert.deepEqual(schema.$defs.predicate.properties.op.enum, [
     'eq', 'in', 'gte', 'lte', 'contains', 'exists', 'absent',
   ]);
-  assert.deepEqual(schema.$defs.source.enum, ['actions', 'positions', 'postures', 'track_phases']);
+  assert.deepEqual(schema.$defs.source.enum, ['actions', 'positions', 'postures', 'track_phases', 'deal_phases']);
+  assert.match(schema.$defs.requiresPrior.$comment, /DIRECT link only/,
+    'requires_prior $comment must pin triggered_by as direct-link only (not transitive thread closure)');
+});
+
+test('deal_phases is a valid selector source (phase + date bounds like track_phases)', () => {
+  // FILTER_LIST selector over the deal-level overlay.
+  const filter = {
+    kind: 'FILTER_LIST',
+    select: {
+      union: [{
+        source: 'deal_phases',
+        where: [
+          { field: 'phase', op: 'in', value: ['concluded_standalone', 'terminated'] },
+          { field: 'start_lo', op: 'gte', value: '2020-01-01' },
+        ],
+      }],
+    },
+  };
+  assert.deepEqual(validate(filter), { ok: true, errors: [] });
+  // SEQUENCE step with anchor — deal_phases carries the same lo/hi boundary
+  // pairs as track_phases, so anchor picks the interval for gap arithmetic.
+  const seq = {
+    kind: 'SEQUENCE',
+    sequence: {
+      steps: [
+        { source: 'deal_phases', where: [{ field: 'phase', op: 'eq', value: 'concluded_standalone' }], anchor: 'start' },
+        { source: 'actions', where: [{ field: 'action_type', op: 'eq', value: 'approach_made' }] },
+      ],
+      gaps: [{ between: [0, 1], min_days: 0 }],
+    },
+  };
+  assert.deepEqual(validate(seq), { ok: true, errors: [] });
+});
+
+test('requires_prior triggered_by is direct-link only: thread closure rejected, direct allowed', () => {
+  const base = (rp) => ({ kind: 'PHRASEBOOK', select: { union: [{ source: 'actions', requires_prior: rp }] } });
+  const inner = { source: 'actions', where: [{ field: 'action_type', op: 'eq', value: 'media_report_published' }] };
+  assert.equal(validate(base({ link_type: 'triggered_by', selector: inner })).ok, true);
+  assert.equal(validate(base({ link_type: 'triggered_by', selector: inner, closure: 'direct' })).ok, true);
+  expectErrorAt(
+    validate(base({ link_type: 'triggered_by', selector: inner, closure: 'thread' })),
+    '/requires_prior/closure', 'direct-link only'
+  );
+  expectErrorAt(
+    validate(base({ link_type: 'responds_to', selector: inner, closure: 'sideways' })),
+    '/requires_prior/closure', '"direct" or "thread"'
+  );
+  // other link types may take thread closure explicitly
+  assert.equal(validate(base({ link_type: 'responds_to', selector: inner, closure: 'thread' })).ok, true);
 });
 
 test('all shipped examples validate clean', () => {

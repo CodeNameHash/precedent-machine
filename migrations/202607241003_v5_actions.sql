@@ -46,6 +46,13 @@ create table if not exists actions (
   cause text,
   agreement_type text,
   document_stage text,
+  -- F1 (Fable review fix pass): per-type registry-governed attributes that are
+  -- not first-class columns, as a jsonb map validated at WRITE TIME against
+  -- attribute_dimensions.applies_to + attribute_registry (Principle 7 — never
+  -- a DDL check list). Keys: context, revision, solicited, first_contact,
+  -- check_type, scope, disposition, outcome, terms_indicated, catalyst_kind.
+  -- e.g. ioi_submitted → {"context": "topping", "revision": "revised"}.
+  attrs jsonb not null default '{}',
   -- provenance quintuple (Principle 1)
   filing_version_id uuid not null references filing_versions(id),
   char_start int not null,
@@ -185,6 +192,25 @@ alter table positions add column if not exists action_id uuid references actions
 alter table positions add column if not exists produced_by_run_id uuid references pipeline_runs(run_id);
 alter table positions add column if not exists lineage_key text;
 alter table positions add column if not exists row_version int not null default 1;
+-- F2 (Fable review fix pass): how the stating party holds the term at that
+-- moment. Nullable; validated at WRITE TIME against the attribute registry
+-- dimension 'position_stance' (db/seeds/vocab/attributes.json), values
+-- proposed|countered|rejected|granted|withdrawn — registry rows with
+-- display_labels, never a DDL check list (Principle 7).
+alter table positions add column if not exists stance text;
+-- F3 (Fable review fix pass): structured sub-values of the position, validated
+-- at write time against attribute_registry.value_schema for the position's
+-- term_key (amendments §H: positions store values against their term's typed
+-- schema; extraction prompts and IR dotted paths consume the same field names).
+alter table positions add column if not exists value_struct jsonb;
+-- F4 (Fable review fix pass): drop the v2 positions channel CHECK. The v2
+-- migration (202607101400_v2_positions.sql) declared it as an unnamed inline
+-- column check, which Postgres auto-names positions_channel_check. Channel
+-- validity moves to write-time validation against the 'channel' registry
+-- dimension (Principle 7: vocabularies are rows, not DDL enums/checks) — the
+-- v1.1 seed splits 'filing' into sec_filing/regulatory_submission, which the
+-- frozen v2 check list would reject. Down file restores the v2 list verbatim.
+alter table positions drop constraint if exists positions_channel_check;
 create index if not exists v5_positions_action_idx on positions(action_id);
 
 alter table postures add column if not exists action_id uuid references actions(id);

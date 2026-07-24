@@ -63,11 +63,29 @@ create table if not exists consideration_packages (
   valid_until date,
   conditions jsonb,
   _basis jsonb,                          -- formula + cited input row ids (II.3/II.7)
+  -- F5 (Fable review fix pass): lineage for the projection, following the
+  -- tracks pattern (lineage_key + supersede columns + partial unique current
+  -- index). DETERMINISM RULE: lineage_key is the deterministic hash of
+  -- (deal_id, proposal_group_id, as_of_action_id) — the builder derives it
+  -- from its inputs alone, so a rebuild over unchanged substrate reproduces
+  -- the same lineage_key and supersedes rather than duplicates; exactly one
+  -- current package per (deal_id, proposal_group_id, as_of_action_id).
+  lineage_key text,
+  superseded_by_id uuid references consideration_packages(id),
+  superseded_at timestamptz,
   produced_by_run_id uuid references pipeline_runs(run_id),
   created_at timestamptz default now()
 );
 create index if not exists v5_consideration_packages_deal_idx
   on consideration_packages(deal_id, proposal_group_id);
+-- F5: one CURRENT projection row per builder identity (tracks pattern —
+-- supersede-never-delete keeps history rows out of the unique scope).
+create unique index if not exists v5_consideration_packages_current_uq
+  on consideration_packages(deal_id, proposal_group_id, as_of_action_id)
+  where superseded_by_id is null and superseded_at is null;
+create unique index if not exists v5_consideration_packages_lineage_current_uq
+  on consideration_packages(lineage_key)
+  where lineage_key is not null and superseded_by_id is null and superseded_at is null;
 
 -- 3. deal_facts (II.9): normalized cohort dimensions per deal; every dim
 --    carries its derivation basis (PM value / derived-with-formula /

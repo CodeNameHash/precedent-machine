@@ -11,7 +11,8 @@
     "selection": "Top ~15 term keys by corpus evidence. Counted in the 616-position ledger: price_per_share 142, consideration_mix 70, termination_fee 48, cvr 37, exclusivity 35, reverse_termination_fee 24, nda_standstill 19, collar 14, matching_rights 6. Rounded out on documentary/narrative evidence: financing_commitment (2 executed financing_commitment agreements; SecureWorks debt commitment letter), financing_condition (conditioned_on=financing; Envestnet financing failure), outside_date (validity deadlines observed as pseudo-events), expense_reimbursement (registry-hinted amount/cap/triggers companion to termination_fee), dadw_waiver (v1.1 item 35; Metsera standstill-waiver chain), go_shop (0/12 corpus deals — seeded thin on Ben's go-shop comment and the go_shop_included rule tier).",
     "deviations_from_request": "The requested list named three labels that are not registry keys: 'financing' (seeded as the two registry keys financing_condition and financing_commitment), 'drop_dead_date' (registry key is outside_date), and 'specific_performance' (a registry key, but with no located corpus evidence — omitted rather than schematized without evidence; report, do not invent).",
     "field_types": "type ∈ {numeric, text, date, enum, bool, array}; numeric fields carry unit_options, enum fields carry enum_values. array fields carry item_fields (same field shape) — the shape Ben's cvr example dictates (milestones[{trigger, amount, deadline}]).",
-    "review": "DRAFT awaiting Ben's term-schema review (§H: 'An agent drafts value_schemas for the top ~15 term keys for Ben's review alongside the concepts seed') and Fable legal-semantic review. Field choices are grounded in observed corpus shapes; no exotic fields without evidence."
+    "review": "DRAFT awaiting Ben's term-schema review (§H: 'An agent drafts value_schemas for the top ~15 term keys for Ben's review alongside the concepts seed') and Fable legal-semantic review. Field choices are grounded in observed corpus shapes; no exotic fields without evidence.",
+    "fable_fix_pass": "2026-07-24 Fable review fixes applied: F12 aggregate_value schema added ({amount, amount_high nullable, unit usd, components_note}); F13 special_dividend_payer {target|acquirer|sponsor} added to consideration_mix (Kraft sponsor-funded vs Metsera target-paid dividends were previously indistinguishable); F14 single dialect — THIS FILE is the one source of value_schemas (scripts/load-vocab-seeds.js loads from it; the hardcoded BEN_VALUE_SCHEMAS dialect is deleted), the percent-of-equity unit token is unified to 'pct_of_equity' everywhere, exclusivity.duration is numeric DAYS only (weeks/months stated in a filing are normalized to days at write time), and nda_standstill.dadw_waiver bool semantics are documented on the field."
   },
   "term_value_schemas": [
     {
@@ -27,6 +28,16 @@
       ]
     },
     {
+      "term_key": "aggregate_value",
+      "display_label": "Aggregate deal value",
+      "selection_evidence": "F12 (Fable review): aggregate_value is a seeded term key with no schema — aggregate-framed positions ('a transaction valued at approximately $9.5 billion') had nowhere typed to land and were being shoehorned into price_per_share. Ranges observed in aggregate framings mirror the per-share range shape.",
+      "fields": [
+        { "name": "amount", "type": "numeric", "unit_options": ["usd"], "required": true, "display_label": "Aggregate value (range low if a range)" },
+        { "name": "amount_high", "type": "numeric", "unit_options": ["usd"], "required": false, "display_label": "Range top (nullable; only when proposed as a range)" },
+        { "name": "components_note", "type": "text", "required": false, "display_label": "What the aggregate includes as stated (equity vs enterprise, debt assumed, CVR value counted, ...)" }
+      ]
+    },
+    {
       "term_key": "consideration_mix",
       "display_label": "Cash/stock mix, exchange ratio, election mechanics",
       "selection_evidence": "70 positions. Observed: exchange-ratio consideration where the ratio is the negotiated object (Redfin), stock-for-stock + sponsor-funded special dividend + ownership split (Kraft 47%), target-as-payer special dividend (Metsera $62.20), election mechanics.",
@@ -37,6 +48,7 @@
         { "name": "cash_pct", "type": "numeric", "unit_options": ["pct"], "required": false, "display_label": "Cash share of the package" },
         { "name": "pro_forma_ownership_pct", "type": "numeric", "unit_options": ["pct_ownership"], "required": false, "display_label": "Pro forma ownership split (Kraft 47%)" },
         { "name": "special_dividend_per_share", "type": "numeric", "unit_options": ["usd_per_share"], "required": false, "display_label": "Special dividend component per share" },
+        { "name": "special_dividend_payer", "type": "enum", "enum_values": ["target", "acquirer", "sponsor"], "required": false, "display_label": "Who funds the special dividend (F13: Kraft sponsor-funded vs Metsera target-paid)" },
         { "name": "election_mechanics", "type": "text", "required": false, "display_label": "Election / proration mechanics as stated" }
       ]
     },
@@ -63,7 +75,7 @@
       "display_label": "Company termination / break-up fee",
       "selection_evidence": "48 positions; Metsera fee amended $190M→$242M. Ben's §H worked example: termination_fee → {amount, unit ($ | % of equity), trigger, tail, payer}. Tier evidence: STAAR two-tier pattern, go-shop fee tier (WP4 rules 13/16).",
       "fields": [
-        { "name": "amount", "type": "numeric", "unit_options": ["usd", "pct_equity"], "required": true, "display_label": "Fee amount ($ or % of equity value)" },
+        { "name": "amount", "type": "numeric", "unit_options": ["usd", "pct_of_equity"], "required": true, "display_label": "Fee amount ($ or % of equity value)" },
         { "name": "trigger", "type": "text", "required": false, "display_label": "Payment trigger as stated" },
         { "name": "tail_period", "type": "numeric", "unit_options": ["days", "months"], "required": false, "display_label": "Tail period" },
         { "name": "payer", "type": "enum", "enum_values": ["target", "acquirer"], "required": false, "display_label": "Payer" },
@@ -75,7 +87,7 @@
       "display_label": "Reverse / regulatory termination fee",
       "selection_evidence": "24 positions; '$500M RTF inside a bid' (fees as sweeteners, corpus-mapping economics verdict); Duckhorn buyer_pays pattern (WP4 rule 14).",
       "fields": [
-        { "name": "amount", "type": "numeric", "unit_options": ["usd", "pct_equity"], "required": true, "display_label": "Fee amount ($ or % of equity value)" },
+        { "name": "amount", "type": "numeric", "unit_options": ["usd", "pct_of_equity"], "required": true, "display_label": "Fee amount ($ or % of equity value)" },
         { "name": "trigger", "type": "text", "required": false, "display_label": "Payment trigger (regulatory failure, financing failure, ...)" },
         { "name": "payer", "type": "enum", "enum_values": ["acquirer", "guarantor"], "required": false, "display_label": "Payer" }
       ]
@@ -85,7 +97,7 @@
       "display_label": "Exclusivity period / agreement (length, extensions)",
       "selection_evidence": "35 positions. Ben's §H worked example: exclusivity → {duration, extension_terms, auto_termination_triggers}. Corpus: Envestnet decline-by-shortening 'one week of exclusivity' and auto-termination if Bain cut price; 45-day exclusivity contingency; Forest City 8-version exclusivity chain.",
       "fields": [
-        { "name": "duration", "type": "numeric", "unit_options": ["days", "weeks", "months"], "required": true, "display_label": "Exclusivity duration" },
+        { "name": "duration", "type": "numeric", "unit_options": ["days"], "required": true, "display_label": "Exclusivity duration in days (F14 normalization: single unit — 'one week'/'45 days'/'two months' stated in a filing are converted to days at write time; the verbatim phrasing stays on the position's value_text)" },
         { "name": "end_date", "type": "date", "required": false, "display_label": "Stated end date" },
         { "name": "extension_terms", "type": "text", "required": false, "display_label": "Extension terms" },
         {
@@ -102,7 +114,7 @@
       "selection_evidence": "19 positions. Ben's §H worked example: standstill → {duration, dadw_waiver, fall_away}. Metsera: Novo standstill waiver in the matching-rights chain.",
       "fields": [
         { "name": "duration", "type": "numeric", "unit_options": ["months", "years"], "required": false, "display_label": "Standstill duration" },
-        { "name": "dadw_waiver", "type": "bool", "required": false, "display_label": "Don't-ask-don't-waive provision present / waived" },
+        { "name": "dadw_waiver", "type": "bool", "required": false, "display_label": "Don't-ask-don't-waive provision present in the standstill", "description": "F14 semantics, documented: true = the standstill INCLUDES a don't-ask-don't-waive provision; false = it is stated not to. This field records presence of the clause only. Whether a DADW waiver was later SOUGHT or GRANTED is a separate position under term_key=dadw_waiver (v1.1 item 35), read with its owning action's valence — never overload this bool with the waiver outcome." },
         { "name": "fall_away", "type": "text", "required": false, "display_label": "Fall-away triggers (e.g. on a third-party transaction announcement)" }
       ]
     },
@@ -135,7 +147,7 @@
       "selection_evidence": "THIN: 0/12 corpus deals with a go-shop (taxonomy report §4; no go-shop phase states in v1). Seeded because Ben's go_shop comment (amendments item 12) and the go_shop_included rule tier make it a standing query target; fields follow the standard go-shop shape narrated in proxies, nothing exotic.",
       "fields": [
         { "name": "duration", "type": "numeric", "unit_options": ["days"], "required": false, "display_label": "Go-shop period length" },
-        { "name": "reduced_termination_fee", "type": "numeric", "unit_options": ["usd", "pct_equity"], "required": false, "display_label": "Reduced fee for go-shop-period deals" },
+        { "name": "reduced_termination_fee", "type": "numeric", "unit_options": ["usd", "pct_of_equity"], "required": false, "display_label": "Reduced fee for go-shop-period deals" },
         { "name": "cutoff_date", "type": "date", "required": false, "display_label": "Go-shop cutoff date" }
       ]
     },

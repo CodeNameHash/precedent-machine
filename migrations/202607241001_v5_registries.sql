@@ -109,8 +109,10 @@ create table if not exists boundary_rules (
 
 -- 6. concepts + concept_versions (II.1). Predicates are Query IR (III.0),
 --    validated before sign-off; text_signature is used ONLY for coverage
---    counting, never for answering. concepts.json is deliberately absent from
---    seeds (deferred until concepts are signed) — table ships empty. ---------
+--    counting, never for answering. db/seeds/vocab/concepts.json EXISTS and
+--    seeds this table as status='proposed' (via scripts/gen-vocab-seed-sql.js
+--    / load-vocab-seeds.js); activation to 'active' with approved_by/
+--    approved_at is a later owner step after concept review. ----------------
 create table if not exists concepts (
   key text primary key,
   label text not null,

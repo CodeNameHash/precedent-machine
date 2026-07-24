@@ -74,6 +74,21 @@ create table if not exists l2_revisions (
 create index if not exists v5_l2_revisions_row_idx on l2_revisions(table_name, row_id);
 create index if not exists v5_l2_revisions_run_idx on l2_revisions(produced_by_run_id);
 
+-- Append-only enforced IN-DATABASE (Fable review, minor adopted): the II.2
+-- invariant ("append-only, uncapped") was previously convention-only. A BEFORE
+-- UPDATE OR DELETE trigger raises, so no client — service-role included — can
+-- rewrite or trim revision history. Corrections are new revisions, never edits.
+create or replace function v5_l2_revisions_append_only() returns trigger
+language plpgsql as $fn$
+begin
+  raise exception 'l2_revisions is append-only (II.2): % rejected — write a new revision instead', tg_op;
+end;
+$fn$;
+drop trigger if exists v5_l2_revisions_append_only on l2_revisions;
+create trigger v5_l2_revisions_append_only
+  before update or delete on l2_revisions
+  for each row execute function v5_l2_revisions_append_only();
+
 -- 4. filing_versions: offsets anchor to hashed, versioned normalized text
 --    (II.8). Nullable: legacy rows predate the normalizer hash; the walk-back
 --    invariant grades them, re-normalization creates a NEW filing_version row.

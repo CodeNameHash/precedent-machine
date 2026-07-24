@@ -57,6 +57,19 @@
       ]
     },
     {
+      "dimension": "position_stance",
+      "definition": "How the stating party holds a term at the moment of the position row (positions.stance, added by the Fable review fix pass F2). Write-time validated against this registry dimension — never a DDL check list (Principle 7). Distinct from response_valence, which is the disposition of a whole response action; stance is per-term, per-position.",
+      "status": "active",
+      "pending_owner": false,
+      "values": [
+        { "key": "proposed", "display_label": "Proposed" },
+        { "key": "countered", "display_label": "Countered" },
+        { "key": "rejected", "display_label": "Rejected" },
+        { "key": "granted", "display_label": "Granted" },
+        { "key": "withdrawn", "display_label": "Withdrawn" }
+      ]
+    },
+    {
       "dimension": "posture",
       "definition": "Multi-valued negotiating-move modifiers on an action — leverage, threats, pressure — as opposed to positions on terms; reuses the 17-key posture registry (evidence: a single Envestnet sentence combines a revised bid, best_and_final, and an exclusivity condition).",
       "status": "active",

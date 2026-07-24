@@ -5,13 +5,14 @@
 // hash)). Zero new dependencies: node stdlib + the existing lib/pg client.
 //
 // Registries loaded:
-//   action_types.json   -> action_types
-//   attributes.json     -> attribute_dimensions + attribute_registry
-//   link_types.json     -> link_types
-//   boundary_rules.json -> boundary_rules
+//   action_types.json           -> action_types
+//   attributes.json             -> attribute_dimensions + attribute_registry
+//   term-value-schemas.json     -> attribute_registry.value_schema (term_payload keys; F14 single dialect)
+//   link_types.json             -> link_types
+//   boundary_rules.json         -> boundary_rules
 //
-// concepts.json is deliberately absent (deferred until concepts are signed
-// against the Query IR); stat_registry has no seed yet (drafted in step 10).
+// concepts.json loads via scripts/gen-vocab-seed-sql.js (as status='proposed';
+// activation is a later owner step); stat_registry has no seed yet (step 10).
 //
 // Never deletes: rows absent from the seeds (e.g. the 'open_world' sentinel
 // minted by migration 202607241003) are left untouched — retirements are
@@ -23,61 +24,57 @@ const crypto = require('crypto');
 
 const SEED_DIR = path.join(__dirname, '..', 'db', 'seeds', 'vocab');
 
-// Amendments §H (binding, decided by Ben): per-term-key typed value_schema.
-// These four are Ben's own worked examples, transcribed; drafts for the
-// remaining top ~15 term keys go to Ben for review alongside the concepts
-// seed and are added to the seed files then — not invented here.
-// Note: Ben's "standstill" example maps to the seeded term key
-// 'nda_standstill' (the resolver registry's name for the standstill term).
-const BEN_VALUE_SCHEMAS = {
-  termination_fee: {
-    includes: ['amount', 'unit', 'trigger', 'tail', 'payer'],
-    fields: {
-      amount: { type: 'number' },
-      unit: { type: 'string', enum: ['usd', 'pct_of_equity'] },
-      trigger: { type: 'string' },
-      tail: { type: 'string' },
-      payer: { type: 'string' },
-    },
-  },
-  cvr: {
-    includes: ['milestones', 'cap', 'transferability'],
-    fields: {
-      milestones: {
-        type: 'array',
-        items: {
-          fields: {
-            trigger: { type: 'string' },
-            amount: { type: 'number' },
-            deadline: { type: 'string' },
-          },
-        },
-      },
-      cap: { type: 'number' },
-      transferability: { type: 'string' },
-    },
-  },
-  exclusivity: {
-    includes: ['duration', 'extension_terms', 'auto_termination_triggers'],
-    fields: {
-      duration: { type: 'string' },
-      extension_terms: { type: 'string' },
-      auto_termination_triggers: { type: 'array', items: { type: 'string' } },
-    },
-  },
-  nda_standstill: {
-    includes: ['duration', 'dadw_waiver', 'fall_away'],
-    fields: {
-      duration: { type: 'string' },
-      dadw_waiver: { type: 'string' },
-      fall_away: { type: 'string' },
-    },
-  },
+// F14 (Fable review fix pass) — SINGLE DIALECT: db/seeds/vocab/
+// term-value-schemas.json is THE source of per-term-key value_schemas.
+// The previously hardcoded BEN_VALUE_SCHEMAS object (a second, drifting
+// dialect: string durations, a phantom 'tail'/'unit' spelling) is DELETED;
+// in its place, a transcription assertion checks at load time that Ben's
+// four §H worked examples are present in the file with their required
+// sub-values under the file's field spellings (tail → tail_period; the
+// unit axis rides amount.unit_options = usd | pct_of_equity; Ben's
+// "standstill" example maps to the seeded key 'nda_standstill').
+const BEN_H_EXAMPLE_FIELDS = {
+  termination_fee: ['amount', 'trigger', 'tail_period', 'payer'],
+  cvr: ['milestones', 'cap', 'transferability'],
+  exclusivity: ['duration', 'extension_terms', 'auto_termination_triggers'],
+  nda_standstill: ['duration', 'dadw_waiver', 'fall_away'],
 };
 
 function readSeed(file) {
   const raw = fs.readFileSync(path.join(SEED_DIR, file), 'utf8');
   return { json: JSON.parse(raw), hash: crypto.createHash('sha256').update(raw).digest('hex') };
+}
+
+// Load + verify the one value_schema source. Returns { schemas, json, hash }:
+// schemas maps term_key -> the jsonb payload stored on attribute_registry
+// ({display_label, fields}) — extraction prompts and IR dotted paths consume
+// exactly these field names.
+function loadTermValueSchemas() {
+  const { json, hash } = readSeed('term-value-schemas.json');
+  const schemas = {};
+  for (const entry of json.term_value_schemas) {
+    schemas[entry.term_key] = { display_label: entry.display_label, fields: entry.fields };
+  }
+  // Transcription assertion (replaces the deleted BEN_VALUE_SCHEMAS dialect):
+  // Ben's §H worked examples must survive in the file, typed.
+  for (const [key, requiredFields] of Object.entries(BEN_H_EXAMPLE_FIELDS)) {
+    const schema = schemas[key];
+    if (!schema) throw new Error(`term-value-schemas.json: §H example term key '${key}' missing`);
+    const names = new Set(schema.fields.map((f) => f.name));
+    for (const f of requiredFields) {
+      if (!names.has(f)) throw new Error(`term-value-schemas.json: §H example '${key}' missing field '${f}'`);
+    }
+  }
+  // F14 unit-token unification: the percent-of-equity token is 'pct_of_equity'
+  // everywhere — the old 'pct_equity' spelling must not reappear.
+  for (const [key, schema] of Object.entries(schemas)) {
+    for (const f of schema.fields) {
+      for (const u of f.unit_options || []) {
+        if (u === 'pct_equity') throw new Error(`term-value-schemas.json: '${key}.${f.name}' uses retired unit token 'pct_equity' (use 'pct_of_equity')`);
+      }
+    }
+  }
+  return { schemas, json, hash };
 }
 
 // Stamp vocab_versions once per (kind, content hash); returns the version row
@@ -137,7 +134,9 @@ async function loadActionTypes(client) {
 
 async function loadAttributes(client) {
   const { json, hash } = readSeed('attributes.json');
+  const tvs = loadTermValueSchemas();
   let rowCount = 0;
+  let schemaCount = 0;
   for (const d of json.dimensions) {
     await client.query(
       `insert into attribute_dimensions (dimension, definition, status, pending_owner, applies_to)
@@ -150,12 +149,12 @@ async function loadAttributes(client) {
       [d.dimension, d.definition, d.status, Boolean(d.pending_owner), d.applies_to || null]
     );
     for (const v of d.values) {
-      const valueSchema =
-        d.dimension === 'term_payload' && BEN_VALUE_SCHEMAS[v.key]
-          ? JSON.stringify(BEN_VALUE_SCHEMAS[v.key])
-          : null;
-      // value_schema: stamp Ben's §H schemas where decided; never null out a
-      // schema present in the DB that this seed doesn't carry.
+      const schema = d.dimension === 'term_payload' ? tvs.schemas[v.key] : undefined;
+      const valueSchema = schema ? JSON.stringify(schema) : null;
+      if (schema) schemaCount += 1;
+      // value_schema: stamped from term-value-schemas.json (F14 single
+      // dialect); never null out a schema present in the DB that the term
+      // seed doesn't carry.
       await client.query(
         `insert into attribute_registry (dimension, key, display_label, definition, status, value_schema)
          values ($1,$2,$3,$4,$5,$6)
@@ -171,9 +170,15 @@ async function loadAttributes(client) {
   }
   const stamp = await stampVocabVersion(
     client, 'attributes', json.vocab_version, hash,
-    `seed load: ${json.dimensions.length} dimensions / ${rowCount} keys from db/seeds/vocab/attributes.json (incl. §H value_schemas for ${Object.keys(BEN_VALUE_SCHEMAS).length} term keys)`
+    `seed load: ${json.dimensions.length} dimensions / ${rowCount} keys from db/seeds/vocab/attributes.json (incl. §H value_schemas for ${schemaCount} term keys)`
   );
-  return { count: rowCount, stamp };
+  // The value_schema source gets its own version stamp (F14: one dialect,
+  // independently versioned).
+  const tvsStamp = await stampVocabVersion(
+    client, 'term_value_schemas', tvs.json.vocab_version, tvs.hash,
+    `seed load: ${tvs.json.term_value_schemas.length} term schemas from db/seeds/vocab/term-value-schemas.json`
+  );
+  return { count: rowCount, stamp, tvsStamp };
 }
 
 async function loadLinkTypes(client) {
@@ -256,4 +261,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { BEN_VALUE_SCHEMAS, main };
+module.exports = { loadTermValueSchemas, BEN_H_EXAMPLE_FIELDS, main };

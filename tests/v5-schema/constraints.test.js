@@ -190,23 +190,55 @@ test('attributes seed: v1.1 amendment content is present (§C items 15–16, ite
   assert.strictEqual(dim('posture').values.length, 17, '17-key posture registry incl. exclusivity_demand');
 });
 
-test('§H value_schema stamping targets real seeded term keys', () => {
-  const { BEN_VALUE_SCHEMAS } = require('../../scripts/load-vocab-seeds.js');
+test('§H value_schemas: single dialect from term-value-schemas.json (F14), targeting real term keys', () => {
+  const loader = require('../../scripts/load-vocab-seeds.js');
+  assert.strictEqual(loader.BEN_VALUE_SCHEMAS, undefined,
+    'F14: the hardcoded BEN_VALUE_SCHEMAS dialect must stay deleted — term-value-schemas.json is THE source');
+  const { schemas } = loader.loadTermValueSchemas();
   const seed = readSeed('attributes.json');
   const termKeys = new Set(
     seed.dimensions.find((d) => d.dimension === 'term_payload').values.map((v) => v.key)
   );
-  const expected = ['termination_fee', 'cvr', 'exclusivity', 'nda_standstill'];
-  assert.deepStrictEqual(Object.keys(BEN_VALUE_SCHEMAS).sort(), expected.slice().sort(),
-    "loader stamps exactly Ben's four §H example schemas");
-  for (const [key, schema] of Object.entries(BEN_VALUE_SCHEMAS)) {
-    assert.ok(termKeys.has(key), `§H value_schema key '${key}' is not a seeded term key`);
-    assert.ok(Array.isArray(schema.includes) && schema.includes.length > 0,
-      `§H schema for ${key} must carry a closed 'includes' taxonomy`);
-    for (const field of schema.includes) {
-      assert.ok(schema.fields && schema.fields[field], `§H schema for ${key}: field '${field}' untyped`);
+  // every schematized key is a real seeded term key, with a typed closed field set
+  for (const [key, schema] of Object.entries(schemas)) {
+    assert.ok(termKeys.has(key), `value_schema key '${key}' is not a seeded term key`);
+    assert.ok(Array.isArray(schema.fields) && schema.fields.length > 0,
+      `schema for ${key} must carry a closed, non-empty field set`);
+    for (const f of schema.fields) {
+      assert.ok(f.name && f.type, `schema for ${key}: field '${f.name || '?'}' untyped`);
+      assert.ok(['numeric', 'text', 'date', 'enum', 'bool', 'array'].includes(f.type),
+        `schema for ${key}.${f.name}: unknown type '${f.type}'`);
     }
   }
+  // Ben's four §H worked examples transcribed (loadTermValueSchemas asserts
+  // this at load; re-checked here against the exported field map)
+  for (const [key, fields] of Object.entries(loader.BEN_H_EXAMPLE_FIELDS)) {
+    const names = new Set(schemas[key].fields.map((f) => f.name));
+    for (const f of fields) assert.ok(names.has(f), `§H example ${key} missing field '${f}'`);
+  }
+  // F14: unified percent-of-equity unit token; the retired spelling is banned
+  const rawTvs = fs.readFileSync(path.join(SEED_DIR, 'term-value-schemas.json'), 'utf8');
+  assert.ok(!rawTvs.includes('"pct_equity"'), "retired unit token 'pct_equity' must not reappear");
+  assert.ok(rawTvs.includes('"pct_of_equity"'), "unified unit token 'pct_of_equity' must be present");
+  // F12: aggregate_value schema {amount, amount_high nullable, unit usd, components_note}
+  const agg = schemas.aggregate_value;
+  assert.ok(agg, 'F12: aggregate_value schema must exist');
+  const aggByName = Object.fromEntries(agg.fields.map((f) => [f.name, f]));
+  assert.deepStrictEqual(aggByName.amount.unit_options, ['usd']);
+  assert.strictEqual(aggByName.amount.required, true);
+  assert.strictEqual(aggByName.amount_high.required, false, 'amount_high is nullable');
+  assert.strictEqual(aggByName.components_note.type, 'text');
+  // F13: special dividend payer on consideration_mix
+  const mixPayer = schemas.consideration_mix.fields.find((f) => f.name === 'special_dividend_payer');
+  assert.ok(mixPayer, 'F13: consideration_mix must carry special_dividend_payer');
+  assert.deepStrictEqual(mixPayer.enum_values.slice().sort(), ['acquirer', 'sponsor', 'target']);
+  // F14 normalizations: exclusivity.duration numeric days; dadw_waiver bool documented
+  const exDuration = schemas.exclusivity.fields.find((f) => f.name === 'duration');
+  assert.strictEqual(exDuration.type, 'numeric');
+  assert.deepStrictEqual(exDuration.unit_options, ['days'], 'exclusivity.duration is days-only');
+  const dadw = schemas.nda_standstill.fields.find((f) => f.name === 'dadw_waiver');
+  assert.strictEqual(dadw.type, 'bool');
+  assert.ok(dadw.description && dadw.description.length > 0, 'dadw_waiver bool semantics must be documented');
   assert.match(readMigration(MIGRATIONS.registries), /value_schema jsonb/,
     'attribute_registry must carry value_schema jsonb (amendments §H)');
 });

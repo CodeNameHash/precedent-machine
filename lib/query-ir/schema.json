@@ -105,7 +105,8 @@
       "additionalProperties": false
     },
     "source": {
-      "enum": ["actions", "positions", "postures", "track_phases"]
+      "enum": ["actions", "positions", "postures", "track_phases", "deal_phases"],
+      "$comment": "deal_phases (F10 fix pass): the II.4 thin deal-level overlay as a selector source. Queryable fields: phase, plus the same lo/hi date-bound pairs as track_phases (start_lo/start_hi/end_lo/end_hi, certainty); boundary-interval steps pick the interval via anchor exactly like track_phases."
     },
     "predicate": {
       "type": "object",
@@ -135,10 +136,14 @@
     },
     "requiresPrior": {
       "type": "object",
-      "$comment": "Thread precondition (taxonomy v1.1 item 28 shape): the matched row must belong to an action_links thread of link_type containing an EARLIER row matching selector. One level only; the inner selector may not itself carry requires_prior.",
+      "$comment": "Thread precondition (taxonomy v1.1 item 28 shape): the matched row must belong to an action_links thread of link_type containing an EARLIER row matching selector. One level only; the inner selector may not itself carry requires_prior. BINDING SEMANTICS PIN (fix pass, per F10): link_type=triggered_by is a DIRECT link only — the matched row's OWN action_links row of type triggered_by must point at a row matching selector; it is NEVER evaluated as transitive thread closure. closure='thread' with triggered_by is rejected by the validator; other link types default to thread closure per item 28.",
       "properties": {
         "link_type": { "type": "string", "minLength": 1 },
         "selector": { "$ref": "#/$defs/innerSelector" },
+        "closure": {
+          "enum": ["direct", "thread"],
+          "$comment": "Optional explicit closure mode. Defaults: 'direct' for triggered_by (always — 'thread' is invalid there), 'thread' for all other link types."
+        },
         "note": { "type": "string" }
       },
       "required": ["link_type", "selector"],
@@ -189,7 +194,7 @@
         "requires_prior": { "$ref": "#/$defs/requiresPrior" },
         "anchor": {
           "enum": ["start", "end"],
-          "$comment": "track_phases steps only: which boundary interval ([start_lo,start_hi] or [end_lo,end_hi]) feeds gap arithmetic. Default start. Ignored for point-dated sources (they use [date_lo,date_hi])."
+          "$comment": "Boundary-interval sources (track_phases, deal_phases) only: which boundary interval ([start_lo,start_hi] or [end_lo,end_hi]) feeds gap arithmetic. Default start. Ignored for point-dated sources (they use [date_lo,date_hi])."
         },
         "note": { "type": "string" }
       },

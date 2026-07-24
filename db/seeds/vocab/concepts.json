@@ -12,7 +12,7 @@
     "validation": "Every compiled_predicate was run through lib/query-ir/validate.js at seed-build time; the result is embedded per concept as predicate_validation. Executors re-validate at load — the seed result is documentation, not a bypass.",
     "review": "DRAFT awaiting (1) Fable legal-semantic review of definitions/predicates and (2) Ben’s concept review alongside the term value_schemas (§H). Not yet loaded to the concepts table; approved_by/approved_at are stamped at load after review.",
     "text_signature": "text_signature terms are used ONLY for coverage counting against the open-world pool (II.1) — never for answering.",
-    "substrate_limits": "Two golden-suite refinements are deliberately outside the IR predicates: walk_and_return’s came-back-lower comparison (consideration-package post-filter, Q19) and activist party_relationships (not an IR selector source, Q22). deal_phases (concluded_standalone) is likewise not an IR source; unsolicited_reopen uses the terminated/withdrawn track phases it derives from.",
+    "substrate_limits": "Two golden-suite refinements are deliberately outside the IR predicates: walk_and_return’s came-back-lower comparison (consideration-package post-filter, Q19) and activist party_relationships (not an IR selector source, Q22). deal_phases IS an IR selector source as of the Fable fix pass (phase + track_phases-style date bounds); unsolicited_reopen keys its break step on it directly (F10).",
     "missing_keys": "Reported, not invented: (a) no 'topic' attribute dimension and no superior-proposal valence values (could_reasonably_lead/superior/not_superior) exist in the signed attributes seed — superior_proposal_flow therefore keys on the signed superior_proposal_determined action type instead of board_determination_made[topic=superior_proposal]; (b) track_phases has no 'concluded_standalone' value (it is a deal_phases overlay value)."
   },
   "concepts": [
@@ -33,7 +33,7 @@
         "shortened exclusivity period",
         "without exclusivity"
       ],
-      "amendment_note": "v1.1 item 28 (Ben): 'decline-by-shortening and \"with no exclusivity period\" branches REQUIRE a prior exclusivity_requested in the same responds_to thread. A counter mentioning short/no exclusivity with no request on record does not resolve here.' Enforced by requires_prior{link_type: responds_to, selector: actions[action_type=exclusivity_requested]} on both response-side branches; only the narrated exclusivity_declined action branch is precondition-free (the extractor emits that type only for outright declines).",
+      "amendment_note": "v1.1 item 28 (Ben): 'decline-by-shortening and \"with no exclusivity period\" branches REQUIRE a prior exclusivity_requested in the same responds_to thread. A counter mentioning short/no exclusivity with no request on record does not resolve here.' Fable fix pass (F8) — enforcement, precisely: (a) both response-side branches carry requires_prior{link_type: responds_to, selector: actions[action_type=exclusivity_requested]}; (b) branch 2 additionally constrains the exclusivity position itself to positions.stance ∈ {rejected, countered} via the dotted hop — a reject/counter response that merely RESTATES or GRANTS an exclusivity term (stance proposed/granted) no longer matches; (c) branch 3 keys on the real positions.stance column (F2, registry dimension position_stance) with the same {rejected, countered} set. Only the narrated exclusivity_declined action branch is precondition-free (the extractor emits that type only for outright declines).",
       "compiled_predicate": {
         "kind": "PHRASEBOOK",
         "level": "track",
@@ -72,6 +72,15 @@
                   "op": "eq",
                   "value": "exclusivity",
                   "note": "Dotted hop = EXISTS over the positions owned by this action (positions.action_id join, server-side)."
+                },
+                {
+                  "field": "positions.stance",
+                  "op": "in",
+                  "value": [
+                    "rejected",
+                    "countered"
+                  ],
+                  "note": "F8 fix: the exclusivity position itself must be held rejected/countered (positions.stance, F2 column) — a response that restates or grants the exclusivity term does not decline it."
                 }
               ],
               "requires_prior": {
@@ -102,9 +111,10 @@
                   "field": "stance",
                   "op": "in",
                   "value": [
-                    "counter",
-                    "reject"
-                  ]
+                    "rejected",
+                    "countered"
+                  ],
+                  "note": "The real positions.stance column (F2; registry dimension position_stance: proposed|countered|rejected|granted|withdrawn) — no longer a phantom field."
                 }
               ],
               "requires_prior": {
@@ -139,7 +149,7 @@
     {
       "key": "walk_and_return",
       "label": "Walk and return",
-      "definition": "A counterparty actually walks — the track enters a terminated, withdrawn, or dormant (hard-pause) phase — and discussions later resume after at least 30 days. Soft deferral without a walk phase does not qualify. The Q19 refinement (returned at a LOWER price) is a consideration-package post-filter over the matched instances, not part of the IR predicate.",
+      "definition": "A counterparty actually walks — the track enters a terminated or withdrawn phase — and the SAME track's discussions later resume after at least 30 days. Soft deferral without a walk phase does not qualify, and a dormant phase does not count as a walk (no hard-pause discriminator exists yet). The Q19 refinement (returned at a LOWER price) is a consideration-package post-filter over the matched instances, not part of the IR predicate.",
       "status": "active_amended",
       "version": "v1.1",
       "answers_questions": [
@@ -153,11 +163,11 @@
         "renewed its interest",
         "after a several-month hiatus"
       ],
-      "amendment_note": "v1.1 item 29 (Ben): 'requires an actual walk — a terminated/withdrawn/hard-pause phase — before the return; soft deferral alone doesn't qualify.' Enforced by step 0 matching track_phases with phase in {terminated, withdrawn, dormant} (a discussions_paused action alone never produces one of these phases), before the discussions_resumed step, with min_days 30.",
+      "amendment_note": "v1.1 item 29 (Ben): 'requires an actual walk — a terminated/withdrawn/hard-pause phase — before the return; soft deferral alone doesn't qualify.' Fable fix pass (F6/F7): (a) step-0 phase set is {terminated, withdrawn} ONLY — dormant is REMOVED until a hard-pause discriminator exists in track_phases, because dormant today covers soft lulls as well as hard pauses and would over-match against Ben's binding requirement; (b) level=track so both steps bind to the SAME track — the F7 defect was a deal-level pairing that let counterparty A's walk match counterparty B's resumption. Enforced by track_phases[phase in {terminated, withdrawn}] before discussions_resumed with min_days 30, evaluated per-track.",
       "compiled_predicate": {
         "kind": "SEQUENCE",
-        "level": "deal",
-        "note": "The walk must be a real phase-level break (item 29). Gap arithmetic runs from the walk phase start ([start_lo, start_hi]) to the resumption action per the III.0 three-valued interval algorithm.",
+        "level": "track",
+        "note": "The walk must be a real phase-level break (item 29), and level=track binds the walk phase and the resumption to the same track (F7 fix: no cross-track pairing). Gap arithmetic runs from the walk phase start ([start_lo, start_hi]) to the resumption action per the III.0 three-valued interval algorithm.",
         "sequence": {
           "steps": [
             {
@@ -168,13 +178,12 @@
                   "op": "in",
                   "value": [
                     "terminated",
-                    "withdrawn",
-                    "dormant"
+                    "withdrawn"
                   ]
                 }
               ],
               "anchor": "start",
-              "note": "Step 0 — the walk: an actual terminated/withdrawn/dormant phase. Soft deferral (a paused posture or discussions_paused with no phase consequence) does not match."
+              "note": "Step 0 — the walk: an actual terminated/withdrawn phase on this track. dormant deliberately excluded (F6): without a hard-pause discriminator it also matches soft lulls. Soft deferral (a paused posture or discussions_paused with no phase consequence) does not match."
             },
             {
               "source": "actions",
@@ -275,7 +284,7 @@
         "issued a statement in response",
         "market rumors"
       ],
-      "amendment_note": "v1.1 item 32 (Ben): 'requires causal linkage — triggered_by media_report_published or explicit \"in response to press reports\" language; rumor mentions alone don't qualify.' Enforced by requires_prior{link_type: triggered_by, selector: actions[action_type=media_report_published]} — the extractor writes the triggered_by link only when the narrative states the causal connection, so an unlinked rumor mention can never match.",
+      "amendment_note": "v1.1 item 32 (Ben): 'requires causal linkage — triggered_by media_report_published or explicit \"in response to press reports\" language; rumor mentions alone don't qualify.' Enforced by requires_prior{link_type: triggered_by, selector: actions[action_type=media_report_published]} — the extractor writes the triggered_by link only when the narrative states the causal connection, so an unlinked rumor mention can never match. SEMANTICS PIN (fix pass, per the IR schema requiresPrior $comment): triggered_by here is the DIRECT link only — the matched action's own triggered_by action_links row must point at the media_report_published action; it is never evaluated as transitive thread closure, so an action three causal hops downstream of a leak does not match.",
       "compiled_predicate": {
         "kind": "PHRASEBOOK",
         "level": "deal",
@@ -381,7 +390,7 @@
     {
       "key": "unsolicited_reopen",
       "label": "Unsolicited reopen",
-      "definition": "An approach that reopens a process after a clear break — the track had reached a terminated or withdrawn phase (deal-level concluded_standalone derives from these) before the new approach arrived. A reopen during a mere lull does not qualify.",
+      "definition": "An approach that reopens a process after a clear DEAL-LEVEL break — the deal had entered a concluded_standalone or terminated deal phase before the new approach arrived. A reopen during a mere lull, or after only one counterparty's track ended while the process continued, does not qualify.",
       "status": "active_amended",
       "version": "v1.1",
       "answers_questions": [
@@ -394,7 +403,7 @@
         "renewed unsolicited interest",
         "following termination of discussions"
       ],
-      "amendment_note": "v1.1 item 33 (Ben): 'requires a clear break (concluded_standalone or terminated phase) before the reopen.' Enforced by step 0 matching track_phases with phase in {terminated, withdrawn} strictly before the approach_made step (min_days 0 = strict ordering under the III.0 algorithm). concluded_standalone itself is a deal_phases value and deal_phases is not an IR source; it is derived from terminated/withdrawn tracks, which is the IR-expressible form of the same break (limitation reported to the caller).",
+      "amendment_note": "v1.1 item 33 (Ben): 'requires a clear break (concluded_standalone or terminated phase) before the reopen.' Fable fix pass (F10): step 0 is REKEYED to source deal_phases with phase in {concluded_standalone, terminated} — the IR now supports deal_phases as a selector source, so the concept enforces the DEAL-LEVEL break Ben specified directly, instead of the earlier track_phases proxy that fired when one counterparty's track ended while the process itself continued. The reopening approach is approach_made[first_contact=false] (a re-contact); min_days 0 = strict ordering under the III.0 algorithm.",
       "compiled_predicate": {
         "kind": "SEQUENCE",
         "level": "deal",
@@ -402,19 +411,19 @@
         "sequence": {
           "steps": [
             {
-              "source": "track_phases",
+              "source": "deal_phases",
               "where": [
                 {
                   "field": "phase",
                   "op": "in",
                   "value": [
-                    "terminated",
-                    "withdrawn"
+                    "concluded_standalone",
+                    "terminated"
                   ]
                 }
               ],
               "anchor": "start",
-              "note": "Step 0 — the clear break (item 33). A dormant phase alone is NOT a break for this concept."
+              "note": "Step 0 — the clear DEAL-LEVEL break (item 33, F10 fix): the deal_phases overlay shows the process concluded standalone or terminated. A single track ending, or a dormant lull, is NOT a break for this concept."
             },
             {
               "source": "actions",
@@ -423,9 +432,15 @@
                   "field": "action_type",
                   "op": "eq",
                   "value": "approach_made"
+                },
+                {
+                  "field": "attrs.first_contact",
+                  "op": "eq",
+                  "value": "false",
+                  "note": "Per-type attribute read from actions.attrs (F1 jsonb map): the reopening approach is a re-contact after a break, approach_made[first_contact=false] (v1.1 item 2 collapse)."
                 }
               ],
-              "note": "Step 1 — the reopening approach (a re-contact is approach_made[first_contact=false]; a first-ever contact from a new party also reopens a concluded process)."
+              "note": "Step 1 — the reopening approach: approach_made[first_contact=false]."
             }
           ],
           "gaps": [
@@ -604,7 +619,7 @@
     {
       "key": "dormant_then_resumed",
       "label": "Dormant then resumed",
-      "definition": "A process sits dormant for months and then restarts — a dormant track phase followed at least 60 days later by discussions_resumed, evaluated under the III.0 three-valued interval algorithm over fuzzy dates.",
+      "definition": "A process sits dormant for months and then restarts — a dormant track phase followed at least 60 days later by the SAME track's discussions_resumed, evaluated under the III.0 three-valued interval algorithm over fuzzy dates.",
       "status": "active",
       "version": "v1.1",
       "answers_questions": [
@@ -620,8 +635,8 @@
       ],
       "compiled_predicate": {
         "kind": "SEQUENCE",
-        "level": "deal",
-        "note": "Golden suite #3: 'Find a process that paused for months then restarted.' Same predicate as the WP-V5-009 worked sequence example. Data caveat (taxonomy report): 22 pauses vs 2 resumes — resumption under-extracted today.",
+        "level": "track",
+        "note": "Golden suite #3: 'Find a process that paused for months then restarted.' Fable fix pass: level=track — same cross-track pairing defect as walk_and_return (F7): at deal level, counterparty A's dormancy could match counterparty B's resumption; track level binds both steps to one track. Data caveat kept honest (taxonomy report): 22 pauses vs 2 resumes — resumption under-extracted today, so recall on this concept is LOW until re-extraction under the v1.1 taxonomy.",
         "sequence": {
           "steps": [
             {
@@ -841,7 +856,7 @@
       "compiled_predicate": {
         "kind": "FILTER_LIST",
         "level": "deal",
-        "note": "Golden suite #8: 'Deals where a topping bid arrived after signing' — amendments item 1: 'Concepts preserve query access (\"topping bids\" = ioi_submitted[context=topping])'. Metsera is the corpus exemplar.",
+        "note": "Golden suite #8: 'Deals where a topping bid arrived after signing' — amendments item 1: 'Concepts preserve query access (\"topping bids\" = ioi_submitted[context=topping])'. Metsera is the corpus exemplar. FIXTURE REQUIREMENT (Fable review): the phase-substrate branch depends on the invariant that a topping_period phase only ever opens on a signed deal that is actually contested — a step-8 (⊕ invariant seeds) fixture asserting 'every topping_period track phase co-occurs with a signed deal phase and a context=topping proposal' must be PRE-REGISTERED before this concept is activated; without it the branch could silently drift to matching uncontested signed deals.",
         "select": {
           "union": [
             {
@@ -1129,7 +1144,7 @@
                   ]
                 }
               ],
-              "note": "F16 keys — seeded active but the F16 family decision is still OPEN with Ben (§H); this concept inherits that dependency."
+              "note": "F16 keys — Ben APPROVED the F16 family on 2026-07-24 (all five types active: activist_position_disclosed, proxy_contest_threatened, shareholder_consent_delivered, interest_disclosed, interest_cleared_or_recused); no open dependency remains (stale-note fix, Fable review F11)."
             },
             {
               "source": "postures",
