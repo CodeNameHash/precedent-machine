@@ -294,6 +294,27 @@ to raw EDGAR bytes.
   inspector shows: row → produced_by_run → inputs → … → filing_version
   content_hash → raw bytes hash. A row whose chain is broken fails the invariant
   suite; a release cannot publish with broken chains.
+- **Stage receipts (PM codex concept, lightweight):** each run writes a BEGIN
+  record before touching data and flips to COMPLETE only after its full write
+  batch commits; a crashed run leaves a visible `partial` receipt and its outputs
+  are excluded from publish until resolved. No stage can half-apply silently.
+- **Run reports with code identity (PM run_reports pattern):** every producer run
+  stores `git_ref` and a per-deal output snapshot; `diffSnapshots` between two
+  runs is a first-class tool ("what changed between run A and B" is one query,
+  not archaeology).
+- **Write-time quote discipline (PM verification.js lesson):** verbatim quotes
+  are verified in normalized space at WRITE time; an unverifiable quote is
+  removed/flagged before storage (sanitize-at-write), never stored as if
+  verbatim. Quotes < 12 chars are marked unjudgeable, not counted verified.
+  Canonical/normalized values are nullable and NEVER fabricated — null means the
+  normalizer left it unresolved.
+- **Trust report endpoint (`/api/trust/report?deal_id=`, PM pattern adopted
+  as-is):** pure read, no LLM. Reports per deal: % quotes verified (+ failing
+  list with stale-source-vs-hallucination triage), % narrative covered by
+  actions (merged intervals, largest uncovered gaps with previews, excluded
+  regions reported alongside raw %), schema conformance counts, open-world +
+  flagged counts ([PROPOSED] surfaced never buried), and the untyped remainder.
+  Feeds the TrustStrip; also runs corpus-wide as a release gate metric.
 
 ### II.9 Cross-deal comparability model (the PM discipline)
 
@@ -304,17 +325,39 @@ eligibility rules**, or the aggregate lies politely.
   per deal: structure {one_step|tender|consent|stock_for_stock}, consideration
   form, size_bucket, era, sector, contested flag, filing_path. Every dim carries
   its derivation basis (PM value, derived-with-formula, or extracted-with-quote).
-- `comparability(deal_id, stat_family, status {comparable|partial|excluded},
-  reason)` — per-stat-family eligibility. **Only `comparable` deals enter a
-  denominator.** Every aggregate displays n, the excluded count, and the reasons
-  (extending `agg_stats.excluded`). A non-comparable deal never suppresses its
-  own independent rows elsewhere (Codex SharedServingRow rule, adopted
-  lightweight).
+- `comparability(deal_id, stat_family, status {comparable|source_specific|
+  missing_basis|excluded}, reason)` — per-stat-family eligibility with **typed
+  reason codes borrowed from PM's contract.js**: ambiguous_denominator,
+  ambiguous_time_basis, deal_specific, missing_canonical_identity,
+  not_legally_comparable, unstructured_source (+ DS-specific: mixed_value_basis,
+  thin_extraction, unvalidated_filing_path). **The cohort gate: only rows that
+  are COMPLETE (fully examined) ∧ COMPARABLE enter a market cohort.** A
+  non-comparable deal never suppresses its own independent rows elsewhere, and
+  no generic null-filled row variant exists (SharedServingRow rule, lightweight).
+- **Honest denominators (PM Phase-6 design, adopted):** every aggregate returns
+  the six distinct-deal counts — eligible / applicable / examined / present /
+  comparable / excluded — with reasons; prevalence = present ÷ examined eligible
+  applicable, displayed with that denominator, never "of all deals". Empty
+  metric slots materialize an explicit typed-reason exclusion row (absence is
+  data, not silence).
+- **One shared missing-value module (binding; PM's admitted failure was query
+  kinds disagreeing):** all executors and stats import a single semantics
+  module. Null is classified by fill-rate — ≥80% peer fill ⇒ MISSING (a gap),
+  <20% ⇒ NOT_APPLICABLE — and **null is never coerced to zero** in any numeric
+  predicate; a numeric comparison over null returns unknown, which routes to
+  the coverage footer, not to false.
 - **Normalization rules (binding):** cross-size money comparisons use governed
   ratios (fee as % of equity value), never raw dollars; durations in days;
   per-share values comparable only within the same consideration basis; a stat
-  never mixes value_basis (nominal vs npv vs implied) — mixed inputs make the
-  deal `partial` with reason, not a silent participant.
+  never mixes value_basis (nominal vs npv vs implied) — mixed inputs mark the
+  deal with reason, not a silent participant. Unit aliases + named value
+  normalizers live in a versioned registry (PM normaliseUnit/VALUE_NORMALIZERS
+  pattern), not scattered in code.
+- **Provenance-locked deal facts (PM deal-facts.js, adopted as-is):** every
+  headline deal fact (value, structure, dates) carries {source, quote or
+  formula, method, locked}; locked facts are stripped from any AI patch; human
+  verification of an AI-produced value records the verifier's name (AIBadge:
+  "AI ✓ name" vs dashed "AI generated").
 - Cohort stats stratify by extractor major version and era (already binding);
   strata below minimum n render as `insufficient_data`, never pooled silently
   (carried from mining L1 discipline).
@@ -491,241 +534,339 @@ masking or invention:
 
 ---
 
-## Part VII — Completion roadmap (delegable work packets)
+## Part VII — Execution plan (step-by-step, delegable)
 
-### VII.0 Verification doctrine (binding on every packet and every slice)
+### VII.1 Rules of engagement (bind every step)
 
-**Tests are the deliverable, not an accessory.** A packet is not complete when the
-code works; it is complete when its committed proof suite demonstrates it works
-and will keep working.
+1. **One packet, one agent, one PR.** Each step below is a bounded packet an
+   agent executes from this document + the named research files, with no design
+   decisions left inside it. Packets target ≤1 day; anything bigger is split
+   here, not improvised there.
+2. **Tests are the deliverable.** Every PR lands code AND its proof suite: unit
+   tests; the packet's Gate criteria encoded as automated tests (agents may not
+   reinterpret or relax them); golden fixtures wherever legal meaning is touched.
+3. **Pre-registered exams.** For owner-visible semantics (steps 6, 8, 9, 14, 21)
+   fixture EXPECTATIONS are committed and reviewed before implementation starts;
+   the implementing agent codes to a fixed exam. Changing an expectation is an
+   integration-owner/Ben decision, never the implementer's.
+4. **Cumulative invariant suite.** Grows at the steps marked ⊕ and runs on every
+   later PR: provenance completeness; guard flag-never-drop;
+   supersede-never-delete; lineage/overlay survival across replay; date sanity;
+   economics authority order; walk-back chain integrity; UI/API round-trip
+   fidelity; bounded-query instrumentation (per-request DB call + row counts vs
+   perf budget — exceeding budget fails CI); no-preformatted-numbers lint.
+5. **Gates are executable.** Each phase ends in a GATE with a committed artifact.
+   The integration owner — never the implementing agent — runs the gate suite
+   and enables slice flags. Legal-semantic diffs get a second reviewer agent.
+6. **No silent capability claims.** A query kind, filing path, or link type
+   appears in the UI only when its recall/coverage evidence exists in the eval
+   ledger; enabling is a reviewed config change.
+7. **File ownership is law.** Agents write only inside their manifest row
+   (VII.4). Shared files change only through the integration owner.
+8. **Vocabulary is Ben's.** No agent invents or amends action types, attributes,
+   link types, or concepts; those flow through steps 3 and the open-world
+   promotion path only.
+9. **Branch discipline.** Branch from `main`; user-visible work lands behind
+   disabled flags; `main` stays deployable after every merge.
+10. **Ben decides:** taxonomy/concepts (step 3), crosswalk adjudication (7),
+    M1 (gate G2), taxonomy freeze (22), production writes, and backfill go/no-go.
 
-1. **Proof suite with the packet.** Every packet lands, in the same PR: (a) unit
-   tests for its logic; (b) its acceptance tests encoded as automated tests (the
-   acceptance bullets in this document are the spec for that suite — an agent may
-   not reinterpret or relax them); (c) golden fixtures where the packet touches
-   legal meaning (mapping, phases, links, economics, extraction, compile) — real
-   corpus rows with owner-reviewable expected outputs, committed under
-   `tests/gold/` or the packet's fixture dir.
-2. **Pre-registered where possible.** For packets with owner-visible semantics
-   (011 crosswalk, 012 phases, 013 economics, 016 NL compile, 021 extractor), the
-   fixture expectations are committed and reviewed BEFORE implementation lands —
-   the implementing agent codes to a fixed exam, and may not edit expectations to
-   make tests pass. Expectation changes are integration-owner/Ben decisions.
-3. **Invariant tests are cumulative.** A standing invariant suite grows with each
-   packet and runs on every subsequent PR: provenance completeness (every row
-   cites), guard discipline (flag-never-drop), supersede-never-delete, lineage
-   stability across replay (edit a fixture deal, re-resolve, overlay survives),
-   date sanity (no interval inversion), authority order (economics read from one
-   substrate), bounded-query instrumentation (assert per-request DB call and row
-   counts against the perf budget — any route exceeding budget fails CI).
-4. **Slice release gates.** No slice/phase is "released" — merged to main with its
-   flag enabled — until: full test run green; the cumulative invariant suite
-   green; the phase's named gate artifact produced (Phase 1: mapping
-   reconciliation report; Phase 2: M1 demo checklist + perf report at synthetic
-   5k; Phase 3: eval ledger ≤5% overall AND per boundary family + per-path
-   coverage report; Phase 4: per-tranche guard-pass ≥95% + stop-rule log; Phase
-   5: editorial concurrency tests). Gate artifacts are committed files, reviewable
-   after the fact.
-5. **Independent verification.** The integration owner (main session) — not the
-   implementing agent — runs the gate suite before enabling any slice flag.
-   Anything touching extraction semantics or legal meaning additionally gets a
-   review pass by a separate reviewer agent with the relevant research files.
-6. **No silent capability claims.** A query kind, filing path, or link type is
-   only enabled in the UI when its recall/coverage evidence exists in the eval
-   ledger; enabling is a reviewed config change, not a side effect of merging.
+### VII.2 Step sequence at a glance
 
-Conventions for every packet: branch from `main`; land behind flags where
-user-visible; `npm test` + packet proof suite + cumulative invariant suite green
-before merge; no packet touches another packet's authority files;
-vocabulary/registry edits only via WP-V5-002/021 owner decisions. Packet sizes
-target ≤1 day of agent work.
+| Step | Packet | Title | Depends | Human | Phase gate |
+|---|---|---|---|---|---|
+| 1 | 001 | Ops unblock | — | Ben | |
+| 2 | 009 | Query IR + validator | — | | |
+| 3 | 002 | Taxonomy & concept sign-off | 2 | Ben | |
+| 4 | 003 | PM read-only access | — | Ben (PM side) | gates step 24, not Phase 1–2 |
+| — | | | | | **G0: env green, vocab signed** |
+| 5 | 010 | v5 schema DDL ⊕ | 1,3 | | |
+| 6 | 011 | Corpus mapping (crosswalk + merges) | 5 | | |
+| 7 | 011b | Row-level adjudication | 6 | Ben ~3–4 h | |
+| 8 | 012 | Tracks, phases, links ⊕ | 7 | | |
+| 9 | 013 | Consideration packages ⊕ | 6 | | |
+| 10 | 013c | Deal facts + comparability ⊕ | 6 | | |
+| 11 | 013b | Rules engine port + storylines | 8 | | |
+| 12 | 014 | Publisher + trust report ⊕ | 8–11 | | **G1: mapping reconciliation report** |
+| 13 | 015 | Query executors + coverage ⊕ | 12 | | |
+| 14 | 016 | NL compiler | 13 | | |
+| 15 | 017 | UI shell + PM tokens | — (after 5) | | |
+| 16 | 018 | Query surface + phrasebook | 13,15 | | |
+| 17 | 018b | Deal page + editable banner | 12,15 | | |
+| 18 | 018c | Tracks chart + TrustStrip | 12,15 | | |
+| 19 | 019 | Library, exports, reports | 13 | | **G2 = M1: Ben approval on 12 deals** |
+| 20 | 020 | Gold eval set (new taxonomy) | 3 | Ben ~2–3 h | |
+| 21 | 021 | Extractor v1.0-actions | 20 | | |
+| 22 | 022 | 25-deal pilot | 21 | Ben | **G3: taxonomy FREEZE + per-path report** |
+| 23 | 023 | Link-recall certification | 22 | | |
+| 24 | 030 | Backfill infrastructure | 4,22 | | |
+| 25 | 031 | Review-queue operations | 22 | | |
+| 26 | 032 | Tranches 50→500 | 24,25 | Ben (writes) | **G4 = M2: 500 live, stop-rule log** |
+| 27 | 040 | Editorial hardening | 26 | | |
+| 28 | 041 | Market-stats page + reports | 26 | | |
+| 29 | 042 | PM cross-links both ways | 26 | PM governance | |
+| 30 | 043 | Auto-ingest (flagged off) | 26 | | |
+| 31 | 044 | Debt sweep | 27–30 | | **G5 = M3: v1 complete** |
 
-**Phase 0 — Unblock & decide** (serial, blocking)
-- WP-V5-001 Ops unblock [HUMAN: Ben]: restore DB access — **no key cycling
-  required**: either re-enable legacy API keys in the Supabase dashboard
-  (one click; they were platform-disabled 2026-07-22, not compromised) or issue a
-  new-format secret key, Ben's choice; provide `SUPABASE_DB_URL` (or DB password)
-  for the migration runner — that is a missing env var, not a rotation; set
-  SEC_USER_AGENT + LLM backend env; pnpm install; **verify the 12-deal L2 corpus
-  is present in Supabase** (WP-V5-011's source is the DB, not the export JSON — the export drops
-  event_type); issue minimal per-person editor keys (env-list, PM EDITOR_KEYS
-  pattern) so Phase 2 edit surfaces have real identity. Acceptance:
-  scripts/run-migration dry-run OK; L2 row counts match validation reports.
-- WP-V5-009 Query IR definition [agent]: JSON schema + validator library + 5 worked
-  examples per III.0 (incl. the exclusivity_declined two-substrate union and one
-  SEQUENCE with fuzzy dates showing MATCH/POSSIBLE). Acceptance: schema validates
-  examples; executors and concept seeds are required to import this validator.
-  Blocks WP-V5-002 concept sign-off and WP-V5-015/016.
-- WP-V5-002 Taxonomy & concept sign-off [HUMAN: Ben + agent-prepared materials]:
-  approve/amend 78 action types, link types, attribute registries; approve first
-  20 concepts written in the WP-V5-009 IR with text_signatures (agent drafts from
-  taxonomy report §4 + flagship list). Acceptance: signed registry seed files
-  committed (`db/seeds/vocab/*.json`), all predicates validator-clean.
-- WP-V5-003 PM read-only access [HUMAN: Ben on PM side; agent writes the migration]:
-  read-only view/policy for deals metadata; DS drops PM service key. Acceptance:
-  resolve-deal works against the view with a scoped key. NOTE: PM is under change
-  control (Codex governance) — schedule risk; interim fallback is DS's existing
-  cached `deals_local.pm_*` columns (already populated for the 12 deals), so this
-  packet gates the BACKFILL phase, not Phases 1–2.
+Steps 13–19 parallelize (distinct manifest rows); 20 may start any time after
+step 3, in parallel with Phase 1–2.
 
-**Phase 1 — Schema & mapping (12-deal corpus)** 
-- WP-V5-010 Registry + actions + links + tracks + overlays DDL (migrations, seeds,
-  rollback). Acceptance: migration up/down clean; seeds load; constraint tests.
-- WP-V5-011 Mapping resolver [source: Supabase L2, NOT the export JSON]: three
-  mechanisms, all versioned: (a) type-level crosswalk `event_type →
-  action_type/attrs` for the ~30 clean mappings (agent drafts from taxonomy report
-  §1/§6); (b) **row-merge operation** for fan-in — mentions sharing a span +
-  proposal_group collapse into one action owning the constituent positions
-  (Metsera's decomposed term sheets); (c) **row-level adjudication list** for the
-  types a crosswalk cannot decide: all ~22 `process_paused` rows (pause vs
-  terminated vs withdrew — taxonomy §5 rule 3), all ~148 `outreach_by_target` rows
-  (four-way re-triage), ~27 `announcement` rows (party vs press). Agent pre-labels
-  each with the boundary rules + quote; Ben adjudicates the pre-labeled list
-  [HUMAN: sized ~3–4 hrs, scheduled between 011 and 012]. Acceptance: 12 deals
-  mapped; row counts reconcile; every position/posture either attached to an
-  action or on a named exception list with reason (positions.occurrence_id is
-  nullable by design — "zero orphans" is NOT the bar); retells links preserve
-  occurrence dedup; unmappables → open_world with candidate labels.
-- WP-V5-012 Track/phase builder (R7) + link resolver (R8) on the adjudicated
-  corpus. **Inputs include the action-type→phase-transition table**: which of the
-  78 types open/close which track phases — agent drafts it from taxonomy families
-  (F1/F2 open contacted/bidding; F4 exclusivity bounds exclusive; F10 dormant/
-  terminated/withdrawn + resumption reopens; F12/F13 signed/topping_period/
-  amended), committed as a seed file for owner review with the fixtures.
-  Acceptance: golden fixtures for Metsera (contested endgame incl. topping_period,
-  matching chain), Forest City (cohort outreach WITH the child-track split,
-  terminate→standalone→reopen), TopBuild (two pause/resume cycles — using rows
-  recovered in 011's adjudication), Envestnet (parallel-track). Fuzzy-boundary
-  invariants: no phase interval inverts its date bounds; unresolved-date
-  boundaries carry certainty=open.
-- WP-V5-013 Consideration package builder + authority-order tests. Acceptance:
-  Metsera economics fixtures — $62.20 renders as special dividend component, CVR
-  components with milestone schedule, no double-count; Dyax cvr present=true;
-  Kraft non-per-share structure represented.
-- WP-V5-013c Deal facts + comparability builder: deal_facts dims with per-dim
-  basis; comparability status per stat family with reasons; feeds agg_stats
-  denominators. Acceptance: 12-deal fixture matrix (e.g. Kraft excluded from
-  per-share stats with reason; SecureWorks partial-stake handling; era/structure
-  dims verified against filings); no aggregate reads a non-comparable deal.
-- WP-V5-013b Rules/storylines adaptation: evaluator core ported to select over
-  actions/tracks (matchers, clause tree, binding/citation, severity, idempotent
-  materialize — all reused per inventory verdict); 5 seed rules rewritten in the
-  new vocabulary (walk_and_return, competing_bid, advisor_swap_mid_process,
-  single_bidder_no_market_check, cvr_present); storylines materialized into
-  deal_summaries. Acceptance: 5 rules fire correctly on the mapped corpus against
-  fixture expectations; narrated storyline payload renders for all 12 deals.
-- WP-V5-014 Publisher v1: phrase_index (MinHash-LSH clustering per II.7 — note: no
-  existing machinery does this; mining L3 is a scorer, not a clusterer), agg_stats
-  (+excluded counts), coverage_index (tsvector/GIN), deal_summaries (consuming
-  013b storylines), incremental per-deal publish + tranche global refresh per
-  II.7. Acceptance: per-deal publish ≤ 5 s; 12-deal full publish < 5 min; all
-  serving reads hit L3 only; perf budgets at skew-calibrated synthetic 5k volume
-  (recipe per II.7) pass; cluster-stability test across two publishes.
+### VII.3 Packet specifications
 
-**Phase 2 — Query engine + UI (on 12 deals)**
-- WP-V5-015 Query executors + coverage contract (6 kinds incl. TEXT_SEARCH on
-  tsvector/GIN, pagination, release stamping; executes only validator-clean
-  WP-V5-009 IR; sequence evaluation per III.0 algorithm). Acceptance: contract
-  tests per kind incl. coverage counts per II.7 definitions; skew-calibrated
-  synthetic-scale perf budgets; three-valued sequence tests with enumerated
-  fixtures (Metsera contested endgame → POSSIBLE via unresolved dates; TopBuild
-  pause/resume → MATCH; a constructed all-interval case → POSSIBLE).
-- WP-V5-016 NL compiler (deterministic fast path + concept-constrained LLM compile
-  + 3-outcome contract + cache + echo). Acceptance: the committed golden NL suite
-  `docs/spec/research/nl-golden-suite.md` (30 enumerated questions: 25 answerable
-  incl. the flagships, 5 that MUST refuse to outcome (c)) — owner-reviewable,
-  not agent-invented; replay determinism via cache.
-- WP-V5-017 UI shell + tokens (PM chrome, fonts self-hosted, ViewMode, nav).
-  WP-V5-018 Query surface + phrasebook cards + evidence tiers + coverage footer +
-  low-recall banner. WP-V5-018b Deal page core (masthead + editable banner via
-  overlays with Phase-0 editor keys + narrated storyline from 013b).
-  WP-V5-018c Tracks/phases chart + TrustStrip (fuzzy boundaries render as
-  gradient/hatched interval ends keyed to certainty; unresolved boundaries render
-  open-ended). WP-V5-019 Saved queries/library, exports (copy-with-citations,
-  CSV), report generation (HTML→PDF). Acceptance per packet: visual fixtures,
-  a11y pass, no corpus-proportional route (assert via query-count instrumentation
-  in tests).
-  → **Milestone M1: Ben uses flagship queries on 12 deals. GATE: Ben approval
-  before Phase 3 spend. M1 scope statement (binding): 12 crosswalked deals
-  validate interaction mechanics, citation integrity, coverage honesty, and
-  speed — they do NOT validate recall, aggregate representativeness, or cluster
-  richness (those are Phase 3/4 claims). The gate question is "is this the right
-  product experience," not "are the answers complete."**
+**Phase 0 — Unblock & decide (steps 1–4, gate G0)**
 
-**Phase 3 — Extractor v1.0 + eval + pilot**
-- WP-V5-020 Gold set rebuild: relabel 12-deal corrections corpus + stratified
-  sample under new taxonomy; encode all 10 boundary-case pairs (taxonomy §5) as
-  fixture families; resumption-recall fixtures (the 22-pause/2-resume gap).
-  [HUMAN: Ben adjudicates ~2–3 hrs of prepared disagreements.]
-- WP-V5-021 Extractor v1.0-actions prompt + parser + guard integration + prompt
-  caching. Acceptance: eval ≤5% fail overall AND per boundary family; resumption
-  recall ≥ target set in WP-V5-020; open-world rate within 8–18% band.
-- WP-V5-022 25-deal pilot burn-in (new deals, all four filing paths represented,
-  ≥10 real SC 14D9 among them): run, review queue triage exercise, measure
-  per-path coverage vs DEFM14A baseline. → **GATE: taxonomy v1 FREEZE** (Ben).
-  Post-freeze type additions follow the open-world promotion path only.
-- WP-V5-023 Link-recall measurement; enable link-traversal query kinds only for
-  edge types above the recall bar (others banner-flagged).
+**Step 1 · WP-V5-001 Ops unblock** [HUMAN: Ben]
+Objective: restore DB access — **no key cycling**: re-enable legacy API keys in
+the Supabase dashboard (platform-disabled 2026-07-22, not compromised) OR issue a
+new-format secret key, Ben's choice; provide `SUPABASE_DB_URL` (missing env var,
+not a rotation); set SEC_USER_AGENT + LLM backend env; pnpm install; issue
+minimal per-person editor keys (env-list, PM EDITOR_KEYS pattern).
+Gate: migration runner dry-run OK; **12-deal L2 corpus verified present in
+Supabase with row counts matching the validation reports** (step 6's source is
+the DB — the export JSON drops event_type).
 
-**Phase 4 — Backfill toward 500**
-- WP-V5-030 Backfill infrastructure: shared EDGAR limiter, deal-candidate selection
-  (going back in time), batch orchestration with checkpoints, per-path gates
-  (10-real-filing validation before opening each non-DEFM14A path at volume),
-  extractor-version stratification in stats. Acceptance: 50-deal dry tranche with
-  cost/throughput report (budget: ≤$10/deal, ≥100 deals/day sustainable).
-- WP-V5-031 Review-queue operations: cluster batch-adjudication UI, park/promote
-  flows, unresolved-rate metric. Acceptance: simulated 5k-item queue triaged to
-  tier-1 ≤ 15% with fixtures.
-- WP-V5-032 Incremental tranches 50 → 500 [agent-run pipeline, Ben-run production
-  writes]: publish per tranche; TrustStrip + coverage metrics monitored; stop rule:
-  any tranche with guard-pass < 95% or per-path coverage anomaly halts backfill.
-  → **Milestone M2: 500 deals live.**
+**Step 2 · WP-V5-009 Query IR + validator**
+Objective: the one query language (III.0) — JSON schema, validator library, 5
+worked examples incl. the exclusivity_declined two-substrate union and a fuzzy
+SEQUENCE showing MATCH vs POSSIBLE.
+Gate: examples validate; CI wires the validator as the single IR entry point.
+Blocks step 3 (concepts are written in this IR) and 13–14.
 
-**Phase 5 — Colleagues & polish**
-- WP-V5-040 Per-person editor keys + concurrency + review feed + conflict queue UI.
-- WP-V5-041 Market-stats page (Background-derivable stats only; PM-linked term
-  stats clearly delineated); report templates (process comparison, phrasebook
-  extract) with PDF/email share.
-- WP-V5-042 PM cross-links both ways (DS→PM live; PM→DS = one PR on PM adding a
-  header action, sequenced with PM governance since PM is under change control).
-- WP-V5-043 Auto-ingest watcher behind flag + manual trigger UI.
-- WP-V5-044 Debt sweep: delete legacy pages/classic, Halcyon export projection,
-  committed-JSON path, shadcn token system; docs refresh. → **Milestone M3: v1
-  complete.** v2 candidates (not scheduled): background drafter, chronology
-  reviewer, canon pages, Reasons/Fairness/Interests sections.
+**Step 3 · WP-V5-002 Taxonomy & concept sign-off** [HUMAN: Ben]
+Objective: Ben approves/amends the action types (76 enumerated; header said 78 —
+reconcile in the sign-off UI), attributes, link types, boundary rules, and first
+20 concepts (IR predicates + text_signatures), via the sign-off artifact's
+exported decisions JSON.
+Gate: signed seed files in `db/seeds/vocab/`, predicates validator-clean.
 
-**Standing rules for delegation.** One integration owner (main session) controls
-migrations, registries, and merge sequencing. Agents receive one packet each with
-this document + named research files; they may not invent vocabulary, change
-another packet's schema, or relax an acceptance test. Anything touching extraction
-semantics or legal meaning gets a review pass before merge. Ben decides: taxonomy,
-concepts, freeze gates, production writes, and the M1 gate.
+**Step 4 · WP-V5-003 PM read-only access** [HUMAN: Ben on PM side]
+Objective: read-only view/policy on PM for deals metadata; DS drops PM's
+service-role key. PM is under change control — schedule risk accepted; interim
+fallback is the cached `deals_local.pm_*` columns (populated for the 12 deals).
+Gate: resolve-deal works with a scoped key. **Gates step 24 (backfill), not
+Phases 1–2.**
 
-**File-ownership manifest (authority; agents may not write outside their row):**
+**GATE G0:** env green + vocab signed + IR frozen. Artifact: G0 checklist file.
 
-| Packet(s) | Owns (write access) |
+**Phase 1 — Ledger on the 12-deal corpus (steps 5–12, gate G1)**
+
+**Step 5 · WP-V5-010 v5 schema DDL ⊕**
+Objective: registries (II.1), actions + participants + links (II.2),
+action_type_history, tracks/track_phases/deal_phases (II.4),
+party_relationships (II.5), edit_overlays + gold_fixtures (II.6), L3 tables
+(II.7), **pipeline_runs lineage ledger + stage receipts (II.8)**, deal_facts +
+comparability (II.9) — with rollback, seeds, FK constraints end-to-end (PM
+lesson: no text-match joins, deterministic lineage keys not random uuids).
+Gate: migration up/down clean; seeds load; constraint tests; ⊕ invariant suite
+initialized (provenance, supersede, lineage-stability harness).
+
+**Step 6 · WP-V5-011 Corpus mapping** [source: Supabase L2, not export JSON]
+Objective: three versioned mechanisms — (a) type-level crosswalk (~30 clean
+mappings, drafted from taxonomy report §1/§6); (b) row-merge for fan-in
+(span+proposal_group mentions collapse into one action owning its positions);
+(c) machine pre-labeling of the undecidable rows for step 7: ~22 process_paused
+(pause/terminated/withdrew), ~148 outreach_by_target (4-way), ~27 announcement
+(party vs press). Every mapped row gets produced_by_run_id + input_lineage.
+Gate: 12 deals mapped; counts reconcile; every position/posture attached or on a
+named exception list with reason ("zero orphans" is NOT the bar —
+occurrence_id is nullable by design); retells links preserve dedup; unmappables
+→ open_world with candidate labels; write-time quote sanitization applied.
+
+**Step 7 · WP-V5-011b Row-level adjudication** [HUMAN: Ben, ~3–4 h]
+Objective: Ben adjudicates the pre-labeled list from step 6 in a review UI
+(quote + boundary rule + proposed label per row). Decisions are recorded as
+crosswalk overrides (versioned), not silent edits.
+Gate: adjudication file committed; mapping re-run applies it deterministically.
+
+**Step 8 · WP-V5-012 Tracks, phases, links ⊕**
+Objective: R7 track/phase builder + R8 link resolver on the adjudicated corpus.
+Input: the action-type→phase-transition seed table (drafted from taxonomy
+families: F1/F2 open contacted/bidding; F4 bounds exclusive; F10
+dormant/terminated/withdrawn + resumption reopens; F12/F13
+signed/topping_period/amended), committed for owner review. Cohort split rule
+per II.4.
+Gate (pre-registered fixtures): Metsera contested endgame (topping_period +
+matching chain), Forest City (cohort child-track split;
+terminate→standalone→reopen), TopBuild (two pause/resume cycles from step-7
+recovered rows), Envestnet (parallel tracks). ⊕ date-sanity invariants (no
+inverted intervals; unresolved boundaries certainty=open).
+
+**Step 9 · WP-V5-013 Consideration packages ⊕**
+Objective: deterministic package builder from position rows; authority order
+(agreements > substrate > projection) enforced in one read path.
+Gate (pre-registered): Metsera — 62.20 as special-dividend component, CVR
+milestone schedule, no double-count; Dyax cvr present=true; Kraft
+non-per-share represented. ⊕ authority-order invariant.
+
+**Step 10 · WP-V5-013c Deal facts + comparability ⊕**
+Objective: deal_facts dims with per-dim basis (provenance-locked, PM
+deal-facts envelope); comparability status + typed reasons per stat family;
+**the shared missing-value semantics module** (fill-rate MISSING vs
+NOT_APPLICABLE; null never coerced to zero) that every later executor imports.
+Gate: 12-deal fixture matrix (Kraft excluded from per-share stats with reason;
+SecureWorks partial-stake; era/structure verified against filings); no
+aggregate can read a non-comparable deal (constraint-tested). ⊕ null-semantics
+invariant.
+
+**Step 11 · WP-V5-013b Rules engine port + storylines**
+Objective: evaluator core ported to actions/tracks (matchers, clause tree,
+binding/citation, severity, idempotent materialize — reuse verdicts); 5 seed
+rules (walk_and_return, competing_bid, advisor_swap_mid_process,
+single_bidder_no_market_check, cvr_present); storylines → deal_summaries.
+Gate: 5 rules fire per fixture expectations; narrated storyline renders for all
+12 deals from templates + quotes only (IV.5 rule 2).
+
+**Step 12 · WP-V5-014 Publisher + trust report ⊕**
+Objective: phrase_index (MinHash-LSH clustering per II.7 — built new; mining L3
+is a scorer, not a clusterer), agg_stats (+six-count denominators + exclusion
+rows), coverage_index (tsvector/GIN), deal_summaries; incremental per-deal
+publish + tranche global refresh; **`/api/trust/report` endpoint (II.8)**.
+Gate: per-deal publish ≤5 s; 12-deal full publish <5 min; serving reads hit L3
+only; skew-calibrated synthetic-5k perf budgets pass; cluster stability across
+two publishes; trust report returns sane numbers for all 12 deals. ⊕ walk-back
+chain integrity + bounded-query instrumentation.
+
+**GATE G1:** mapping reconciliation report committed (per-deal: rows in → rows
+mapped/merged/adjudicated/open_world; positions attached; trust-report summary).
+Integration owner signs.
+
+**Phase 2 — Query engine + UI on 12 deals (steps 13–19, gate G2 = M1)**
+
+**Step 13 · WP-V5-015 Query executors + coverage ⊕**
+Objective: 6 kinds per III; validator-gated IR only; sequence algorithm per
+III.0; coverage per II.7; low-recall banner driven by the eval ledger.
+Gate: contract tests per kind incl. coverage counts; perf budgets; enumerated
+three-valued fixtures (Metsera endgame → POSSIBLE; TopBuild → MATCH;
+constructed all-interval → POSSIBLE). ⊕ round-trip fidelity test begins here.
+
+**Step 14 · WP-V5-016 NL compiler**
+Objective: deterministic fast path → concept-constrained LLM compile →
+3-outcome contract; compile cache; compiled-query echo.
+Gate: the committed golden suite `research/nl-golden-suite.md` — 25 answerable
+route to (a)/(b) with correct kind+target, 5 MUST refuse to (c); replay
+determinism via cache.
+
+**Step 15 · WP-V5-017 UI shell + PM tokens** — chrome, self-hosted fonts,
+ViewMode, nav (Storylines/Query/Library/Review); shadcn scheme removed from new
+surfaces. Gate: visual fixtures; a11y pass; token parity checklist vs PM report.
+
+**Step 16 · WP-V5-018 Query surface + phrasebook** — cards grouped by cluster,
+expandable context (stored windows), copy-with-citation, coverage footer +
+banner. Gate: visual fixtures; no corpus-proportional route (instrumented).
+
+**Step 17 · WP-V5-018b Deal page + editable banner** — masthead, advisor chip
+row editing via edit_overlays (never-guess-a-write: edits map to allow-listed
+fields or queue for review), narrated storyline tab, per-fact inspector (IV.5
+rule 3), corrections auto-log (before/after/context/reason).
+Gate: overlay round-trip test (edit → re-resolve → edit survives; contradiction
+→ conflict queue); inspector shows full walk-back chain.
+
+**Step 18 · WP-V5-018c Tracks chart + TrustStrip** — phase chart with
+certainty-keyed rendering (fuzzy = hatched interval ends, unresolved =
+open-ended); TrustStrip fed by /api/trust/report.
+Gate: visual fixtures for the four step-8 golden deals.
+
+**Step 19 · WP-V5-019 Library, exports, reports** — saved queries (compiled IR
+stored; alias-resolved deal ids; unresolvable reported), copy-with-citations,
+CSV, HTML→PDF reports.
+Gate: export fidelity test (full precision, citations complete); link-rot test
+(simulated re-mint resolves via alias).
+
+**GATE G2 = M1** [HUMAN: Ben]: flagship queries live on 12 deals. Artifact: M1
+demo checklist + perf report. **Scope (binding): validates interaction
+mechanics, citation integrity, coverage honesty, speed — NOT recall, aggregate
+representativeness, or cluster richness (Phase 3/4 claims). The question is "is
+this the right product experience."** No Phase-3 LLM spend before this gate.
+
+**Phase 3 — Extractor + eval + pilot (steps 20–23, gate G3)**
+
+**Step 20 · WP-V5-020 Gold eval set** [HUMAN: Ben ~2–3 h] (may run parallel to
+Phase 1–2 any time after step 3)
+Objective: relabel the 12-deal corrections corpus + stratified sample under the
+new taxonomy; all 10 boundary pairs as fixture families; resumption-recall
+fixtures targeting the 22:2 pause/resume gap; set the recall bars.
+Gate: gold set committed; Ben has adjudicated prepared disagreements; eval
+harness runs it.
+
+**Step 21 · WP-V5-021 Extractor v1.0-actions**
+Objective: prompt + parser for action types/attributes/participants/link cues +
+open-world escape valve; guard untouched; prompt caching on; registry-injected
+vocabulary; write-time quote sanitization.
+Gate: eval ≤5% fail overall AND per boundary family; resumption recall ≥ step-20
+bar; open-world rate in the 8–18% band.
+
+**Step 22 · WP-V5-022 25-deal pilot** [HUMAN: Ben freeze decision]
+Objective: 25 new deals, all four filing paths, ≥10 real SC 14D9; review-queue
+triage exercised; per-path coverage vs DEFM14A baseline.
+**GATE G3: taxonomy v1 FREEZE + per-path coverage report.** Post-freeze
+additions go through open-world promotion only.
+
+**Step 23 · WP-V5-023 Link-recall certification** — measure per link type;
+enable traversal kinds only above the bar (others banner-flagged). Gate: eval
+ledger entries per link type.
+
+**Phase 4 — Backfill toward 500 (steps 24–26, gate G4 = M2)**
+
+**Step 24 · WP-V5-030 Backfill infrastructure** (needs step 4)
+Objective: shared EDGAR limiter; candidate selection going back in time; batch
+orchestration with checkpoints + stage receipts; per-path opening gates
+(10-real-filing validation per non-DEFM14A path); version stratification.
+Gate: 50-deal dry tranche report — ≤$10/deal, ≥100 deals/day sustainable,
+guard-pass ≥95%.
+
+**Step 25 · WP-V5-031 Review-queue operations**
+Objective: cluster batch-adjudication UI, park/promote flows (promotion
+checklist per II.2), unresolved-rate metric.
+Gate: simulated 5k-item queue triages to tier-1 ≤15% on fixtures.
+
+**Step 26 · WP-V5-032 Tranches 50→500** [agent pipeline; Ben-run production writes]
+Objective: publish per tranche; trust-report + coverage monitored per tranche.
+Stop rule: guard-pass <95% or per-path coverage anomaly halts the backfill.
+**GATE G4 = M2: 500 deals live; committed stop-rule log + corpus trust report.**
+
+**Phase 5 — Colleagues & polish (steps 27–31, gate G5 = M3)**
+
+**Step 27 · WP-V5-040 Editorial hardening** — full per-person keys, optimistic
+concurrency surfaced in UI, review feed, conflict-queue UI. Gate: concurrent-
+edit tests (version conflict surfaces, no last-write-wins data loss).
+**Step 28 · WP-V5-041 Market-stats page + report templates** — Background-
+derivable stats only, six-count denominators displayed; PM-linked term stats
+delineated. Gate: every stat shows n + exclusions; PDF/email share works.
+**Step 29 · WP-V5-042 PM cross-links both ways** — DS→PM live now; PM→DS is one
+PR on PM sequenced with its governance. Gate: uuid + alias round-trip.
+**Step 30 · WP-V5-043 Auto-ingest** — EDGAR watcher behind a flag (default off)
++ manual trigger UI. Gate: dry-run against a known filing week.
+**Step 31 · WP-V5-044 Debt sweep** — delete legacy /classic pages, Halcyon
+projection, committed-JSON path, shadcn tokens; docs refresh. Gate: dead-code
+scan + full suite green. **GATE G5 = M3: v1 complete.**
+v2 candidates (not scheduled): background drafter, chronology reviewer, canon
+pages, Reasons/Fairness/Interests sections.
+
+### VII.4 File-ownership manifest (authority; agents write only in their row)
+
+| Step/Packet | Owns (write access) |
 |---|---|
-| 010 | `migrations/2026*v5*` (incl. pipeline_runs lineage ledger), `db/seeds/vocab/` (apply only) |
-| 013c | `lib/resolve/deal-facts.js`, `lib/resolve/comparability.js` |
-| 009 | `lib/query-ir/` (schema, validator, examples) |
-| 011/011b | `lib/mapping/`, `db/crosswalk/`, adjudication seed files |
-| 012 | `lib/resolve/tracks.js`, `lib/resolve/links.js`, phase-transition seed |
-| 013 | `lib/resolve/packages.js` |
-| 013b | `lib/rules/*` (evaluator port), `rules-v5/*.yaml` |
-| 014 | `lib/publish/` (clustering, agg, coverage, summaries) |
-| 015 | `lib/query/exec/`, `pages/api/query/` |
-| 016 | `lib/query/compile/`, `pages/api/interpret` |
-| 017 | `styles/`, `components/chrome/`, `pages/_app.js` |
-| 018/018b/018c | `pages/query*`, `pages/deals/`, `components/phrasebook/`, `components/deal/`, `components/evidence/` |
-| 019 | `pages/library*`, `lib/export-citations/`, `lib/reports/` |
-| 020 | `tests/gold/`, `scripts/eval*` |
-| 021 | `lib/extract/*` (prompt, parser only — guard untouched) |
-| 022/023 | `scripts/pilot/`, eval ledger files |
-| 030–032 | `scripts/backfill/`, `lib/edgar.js` (limiter only) |
-| 040–044 | per-packet as named; 044 owns deletions listed in its text |
+| 5 (010) | `migrations/2026*v5*` (incl. pipeline_runs + receipts), `db/seeds/vocab/` (apply only) |
+| 2 (009) | `lib/query-ir/` |
+| 6–7 (011/011b) | `lib/mapping/`, `db/crosswalk/`, adjudication seeds |
+| 8 (012) | `lib/resolve/tracks.js`, `lib/resolve/links.js`, phase-transition seed |
+| 9 (013) | `lib/resolve/packages.js` |
+| 10 (013c) | `lib/resolve/deal-facts.js`, `lib/resolve/comparability.js`, `lib/stats-semantics/` |
+| 11 (013b) | `lib/rules/*` (evaluator port), `rules-v5/*.yaml` |
+| 12 (014) | `lib/publish/`, `pages/api/trust/` |
+| 13 (015) | `lib/query/exec/`, `pages/api/query/` |
+| 14 (016) | `lib/query/compile/`, `pages/api/interpret` |
+| 15 (017) | `styles/`, `components/chrome/`, `pages/_app.js` |
+| 16–18 (018*) | `pages/query*`, `pages/deals/`, `components/phrasebook/`, `components/deal/`, `components/evidence/`, `components/inspector/` |
+| 19 (019) | `pages/library*`, `lib/export-citations/`, `lib/reports/` |
+| 20 (020) | `tests/gold/`, `scripts/eval*` |
+| 21 (021) | `lib/extract/*` (prompt/parser only — guard untouched) |
+| 22–23 (022/023) | `scripts/pilot/`, eval ledger files |
+| 24–26 (030–032) | `scripts/backfill/`, `lib/edgar.js` (limiter only) |
+| 27–31 (040–044) | per-packet as named; 044 owns its listed deletions |
 
-Shared read-only for all: `lib/db.js`, `lib/pg.js`, `lib/storage.js`, guard/parse.
-Cross-cutting changes to shared files go through the integration owner only.
+Shared read-only for all: `lib/db.js`, `lib/pg.js`, `lib/storage.js`,
+guard/parse. Cross-cutting changes go through the integration owner only.
 
 ---
 
