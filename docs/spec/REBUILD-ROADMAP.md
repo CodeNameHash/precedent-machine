@@ -87,21 +87,37 @@ overlays (human edits) + registries (vocabulary).
   approved_by, approved_at, status)` + `concept_versions` history. A concept is an
   owner-approved union of typed predicates over actions/positions/postures/phases
   (e.g. `exclusivity_declined` ∪ `proposal_response_given[valence∈{reject,counter},
-  term=exclusivity]` ∪ position-based decline-by-shortening). **The NL compiler may
-  only answer through concepts or echo-confirmed literal typed queries; otherwise it
-  must say "not answerable from the typed index" and offer text search.**
+  term=exclusivity]` ∪ position-based decline-by-shortening). Each concept also
+  carries an owner-approved `text_signature text[]` (terms/phrases) used ONLY for
+  coverage counting against the open-world pool — never for answering. **The NL
+  compiler may only answer through concepts or echo-confirmed literal typed
+  queries; otherwise it must say "not answerable from the typed index" and offer
+  text search.** Concept predicates are written in the Query IR (Part III.0),
+  defined and validated before any concept is signed.
 - `vocab_versions(id, kind, notes, created_at)` — every registry change is stamped;
   serving projections and stats record the vocab + extractor versions they were
   built under.
 
 ### II.2 Actions ledger (L2; the atomic unit)
 
-`actions(id, deal_id, track_id, action_type → action_types.key, occurred_on,
-date_kind, date_lo, date_hi, date_method, date_anchor_action_id, channel, valence,
-publicity, conditioned_on[], cause, agreement_type, document_stage,
-filing_version_id, char_start, char_end, context_start, context_end, verbatim_span,
-confidence, guard_passed, unverified_reason, extractor_version, superseded_by_id,
-superseded_at, superseded_reason, source_mention_ids[])`
+`actions(id, lineage_key, deal_id, track_id, action_type → action_types.key,
+occurred_on, date_kind, date_lo, date_hi, date_method, date_anchor_action_id,
+channel, valence, publicity, conditioned_on[], cause, agreement_type,
+document_stage, filing_version_id, char_start, char_end, context_start,
+context_end, verbatim_span, confidence, guard_passed, unverified_reason,
+extractor_version, superseded_by_id, superseded_at, superseded_reason,
+source_mention_ids[], row_version int)`
+
+**Stable identity across replays (binding).** The resolver's v2 persistence
+replay-deletes and re-mints UUIDs; that is unacceptable here because overlays and
+external links target rows. Rule: on every persist, new output rows are matched to
+existing rows by **lineage matching** — `(filing_version_id, char_start, char_end,
+participant-set hash, emission ordinal within span)` — and a matched row KEEPS its
+`id` (fields updated, `row_version` incremented). Unmatched old rows are superseded
+(never deleted); unmatched new rows get new ids. `lineage_key` stores the match
+hash for audit. Same contract applies to positions, postures, tracks, and
+party_relationships. This replaces the replay-delete behavior in
+`lib/resolve/persist.js` and is part of WP-V5-010/011 acceptance.
 
 - `action_participants(action_id, party_id, role {actor|counterparty|on_behalf_of|
   subject|present}, side, cardinality int default 1, cohort_note)` — cardinality > 1
@@ -118,8 +134,14 @@ superseded_at, superseded_reason, source_mention_ids[])`
 - Open-world: unmappable extractions land as `actions` rows with
   `action_type = 'open_world'` plus `open_world_candidates(action_id, proposed_label,
   proposed_family, cluster_id, triage {queued|parked|promoted|rejected},
-  reviewed_by, reviewed_at)`. Promotion = UPDATE action_type + registry insert; the
-  span, participants, and attributes are already stored. No re-extraction.
+  reviewed_by, reviewed_at)`. Promotion relabels the stored evidence — no
+  re-extraction — but NOT as naked mutation: each promotion writes
+  `action_type_history(action_id, from_type, to_type, vocab_version, changed_by,
+  changed_at)`; releases pin `vocab_version`, and any historical release is
+  reproducible as-of via the history table. **Promotion checklist (mandatory):** the
+  promotion UI computes text-signature overlap between the new type and existing
+  `concepts` and queues candidate concept memberships for owner review — a promoted
+  type never silently stays outside the concepts it belongs in.
 - Mention→occurrence machinery survives: extractor writes mentions (L1); resolver
   canonicalizes into actions with `retells` links for recaps/pluperfect
   narration/duplicates (prevents double-counting; preserves recap analytics).
@@ -143,7 +165,13 @@ superseded_at, superseded_reason, source_mention_ids[])`
 ### II.4 Phase tracks (derived; the sequence-query substrate)
 
 - `tracks(id, deal_id, counterparty_party_id nullable, is_cohort bool, cardinality,
-  label)` — one per (deal × counterparty); cohort tracks first-class.
+  parent_track_id nullable, label)` — one per (deal × counterparty); cohort tracks
+  first-class. **Cohort split rule:** when part of a cohort progresses differently
+  ("19 of the 44 contacted parties executed confidentiality agreements"), the
+  builder spawns a child cohort track (cardinality 19, `parent_track_id` set,
+  linked `part_of`); the parent's remainder cardinality is annotated. Deal-level
+  phase counts sum over leaf tracks only. Cohort members may be resolved to named
+  parties later by re-parenting without changing action rows.
 - `track_phases(track_id, phase {pre_contact, contacted, nda_diligence,
   bidding, negotiating_documents, exclusive, dormant, withdrawn, declined, signed,
   topping_period, amended, terminated}, round int nullable, start_action_id,
@@ -171,12 +199,23 @@ superseded_at, superseded_reason, source_mention_ids[])`
 
 ### II.6 Overlays (human edits) and eval
 
-- `edit_overlays(id, target_table, target_id, patch jsonb, editor_id, editor_key_id,
-  created_at, base_row_version, status {applied|conflicted|superseded})` — edits are
-  written here, applied into L2/L3 by the resolver/publisher as the LAST step of
-  every run; a regeneration whose output contradicts an overlay marks it
-  `conflicted` and queues it. UI reads post-overlay state. Per-person editor keys;
-  optimistic concurrency via base_row_version.
+- `edit_overlays(id, target_table, target_id, target_lineage_key, patch jsonb,
+  editor_id, editor_key_id, created_at, base_row_version, status
+  {applied|conflicted|superseded})` — edits are written here, applied into L2 by
+  the resolver as the LAST pass (R9) of every run. **Targeting:** overlays bind to
+  the stable row `id` (guaranteed by lineage matching, II.2) with
+  `target_lineage_key` as the recovery key if an id genuinely disappears — in that
+  case status → `conflicted`, never a silent no-op. **Ordering:** multiple overlays
+  on one target apply in `created_at` order, per-field last-write-wins.
+  **Overlayable tables (closed list):** actions, action_participants, positions,
+  postures, party_relationships, tracks (label/parenting), deals_local display
+  fields. Derived tables (consideration_packages, track_phases, phrase_index,
+  agg_stats) are NEVER overlayable — fix the substrate row and the projection
+  rebuilds. A regeneration whose output contradicts an applied overlay marks it
+  `conflicted` and queues it in the Review nav. UI reads post-overlay state.
+  Per-person editor keys (minimal env-list issuance from Phase 0 — PM
+  `EDITOR_KEYS` pattern — upgraded in Phase 5); optimistic concurrency via
+  base_row_version.
 - `gold_fixtures(id, filing_version_id, char_start, char_end, expected jsonb,
   taxonomy_version, source {relabel|boundary_case|new})` — the eval set, rebuilt
   under the new taxonomy BEFORE backfill (WP-V5-020). `scripts/eval` gates extractor
@@ -188,19 +227,72 @@ Built by a publisher job after extract/resolve/overlay-apply; stamped with
 `(vocab_version, extractor_version, release_id)`:
 
 - `phrase_index(action_type, attr_hash, phrase_cluster_id, action_id, deal_id,
-  filing_version_id, span_hash, quality_score)` — phrasing clusters computed at
-  publish (adapt mining L3 machinery, REUSE verdict); phrasebook query = indexed
-  top-K per cluster, deduped on span_hash, ≤2 rows per deal before fill.
-- `agg_stats(stat_key, cohort jsonb, value, n, drill_query jsonb, release_id)` —
-  all market stats precomputed; drill-down = stored bounded query.
-- `coverage_index(deal_id, token/text trigram index over open_world + guard-failed
-  spans)` — powers the coverage footer counts cheaply.
-- `deal_summaries(deal_id, …)` — per-deal header/storyline payloads, replacing the
-  committed 2.3 MB JSON. Served from DB with HTTP caching, not from git.
+  filing_version_id, span_hash, quality_score)` — phrasebook query = indexed top-K
+  per cluster, deduped on span_hash, ≤2 rows per deal before fill.
+  **Clustering method (specified; no similar machinery exists to reuse — mining L3
+  is an anomaly scorer, not a clusterer):** normalize each span (lowercase; replace
+  party names, dates, and numerics with typed placeholders via the participants +
+  positions already attached), shingle into word 3-grams, MinHash-LSH similarity
+  graph, connected components = clusters. Cluster id = span_hash of the medoid;
+  **stability contract:** recluster runs assign ids by maximum-overlap mapping to
+  prior clusters (persisted in `cluster_id_map`), so saved links survive.
+- `agg_stats(stat_key, cohort jsonb, value, n, drill_query jsonb, excluded jsonb,
+  release_id)` — all market stats precomputed WITH their exclusion counts
+  (open-world/guard-failed/date-unknown) baked in at publish; drill-down = stored
+  bounded query.
+- `coverage_index` — tsvector/GIN index over open_world + guard-failed span text.
+  Coverage per query kind: PHRASEBOOK/FILTER = capped tsquery count of the
+  concept's `text_signature` against this index (displayed "500+" beyond cap);
+  SEQUENCE = date_fuzzy count from POSSIBLE-mode evaluation (in the perf budget);
+  AGGREGATE = precomputed `excluded` field. Coverage lookups are index hits, never
+  scans.
+- `deal_summaries(deal_id, …)` — per-deal header/storyline/timeline payloads,
+  replacing the committed 2.3 MB JSON. Served from DB with HTTP caching, not git.
+  Storyline content comes from the adapted rules engine (WP-V5-013b).
+
+**Incremental publish (binding).** The publish unit is the deal: extract/resolve/
+overlay changes republish only that deal's rows in phrase_index/coverage_index/
+deal_summaries. Global work (recluster, agg_stats refresh) runs per tranche or on
+schedule, not per deal, under the cluster-stability contract. Vocab changes
+republish only rows of affected types. Budget: per-deal publish ≤ 5 s; tranche
+global refresh ≤ 10 min per 50 deals; both tested at synthetic 5k scale.
+**Synthetic-scale recipe (binding):** generators derive parameters from measured
+corpus skew (events/deal distribution incl. the Forest City 215-event tail, 24%
+board-internal share, span-sharing/fan-out rate, positions:actions ratio ≈ 0.46)
+— uniform synthetic data is not acceptance-valid.
 
 ---
 
 ## Part III — Query engine contracts
+
+### III.0 Query IR (the one language; defined in WP-V5-009 before anything consumes it)
+
+All compiled queries, concept predicates, and `drill_query`/saved-query payloads are
+one JSON dialect, schema-validated:
+
+```
+{ "kind": "PHRASEBOOK|SEQUENCE|FILTER_LIST|AGGREGATE|DEAL_VIEW|TEXT_SEARCH",
+  "level": "deal|track",
+  "select": { "union": [                       // OR of typed selectors
+    { "source": "actions|positions|postures|track_phases",
+      "where": [ {"field": "...", "op": "eq|in|gte|lte|contains|exists|absent",
+                  "value": ...} ] } ] },
+  "sequence": { "steps": [selector...],        // SEQUENCE only, ordered
+                "gaps": [{"between": [i,j], "min_days": n, "max_days": n}] },
+  "deal_filters": [ ...same predicate shape over deal fields... ],
+  "limit_contract": {"page_size": n, "per_deal_cap": n} }
+```
+
+Worked examples ship with the schema, including the `exclusivity_declined` union
+(actions selector ∪ valence/term selector ∪ position-pattern selector) — the
+two-substrate case every agent must be able to express. A validator library is the
+single entry point; executors reject un-validated IR. **Sequence evaluation
+algorithm (binding):** each step binds to candidate rows per deal/track; date
+constraints evaluate pairwise over `[lo,hi]` intervals — MATCH iff satisfied for
+every assignment (interval arithmetic: `min_days` uses `later.lo − earlier.hi`,
+`max_days` uses `later.hi − earlier.lo`), POSSIBLE iff satisfied for some
+assignment but not all (unresolved dates always POSSIBLE), else NO. Per-deal
+candidate sets are index-bounded; no cross-deal joins at request time.
 
 **Query kinds (all bounded, all paginated, all release-stamped):**
 
@@ -211,7 +303,7 @@ Built by a publisher job after extract/resolve/overlay-apply; stamped with
 | `FILTER_LIST` | deal/action filters → deal or action list | indexed |
 | `AGGREGATE` | stat_key + cohort | agg_stats lookup |
 | `DEAL_VIEW` | deal_id | deal_summaries |
-| `TEXT_SEARCH` | free text | BM25 over verbatim spans (canon machinery) — the explicit fallback lane, labeled "text search, not typed answer" |
+| `TEXT_SEARCH` | free text | Postgres tsvector/GIN over verbatim spans (canon's in-process BM25 is corpus-proportional at request time and is NOT ported) — the explicit fallback lane, labeled "text search, not typed answer" |
 
 **NL front door contract** (adapted from PM `/api/query/interpret`): deterministic
 fast path for recognizable patterns → LLM tool-call compile constrained to concepts
@@ -223,7 +315,11 @@ displayed and shareable; saved queries store the compiled form, never the prose.
 
 **Every result payload carries:** results page + `coverage {matched, open_world_hits,
 guard_failed_hits, date_fuzzy, per_deal_caps_applied}` + `release {release_id,
-vocab_version, extractor_versions[]}` + compiled-query echo.
+vocab_version, extractor_versions[]}` + compiled-query echo. Query kinds whose
+underlying action types have unmeasured or below-bar recall (per the eval ledger —
+notably SEQUENCE over pause/resume until WP-V5-021 proves resumption recall) render
+a **"coverage: low — extraction recall for X not yet certified"** banner. The
+banner is data-driven from the eval ledger, not hardcoded.
 
 **Exports:** copy-with-citations (deal, filing, date, quote — Word/email-clean),
 CSV, and report generation (server-rendered HTML → PDF) reusing the citation
@@ -317,55 +413,106 @@ WP-V5-002/021 owner decisions. Packet sizes target ≤1 day of agent work.
 
 **Phase 0 — Unblock & decide** (serial, blocking)
 - WP-V5-001 Ops unblock [HUMAN: Ben]: rotate keys, env vars, pnpm install, verify
-  DB connectivity + migration runner. Acceptance: scripts/run-migration dry-run OK.
+  DB connectivity + migration runner; **verify the 12-deal L2 corpus is present in
+  Supabase** (WP-V5-011's source is the DB, not the export JSON — the export drops
+  event_type); issue minimal per-person editor keys (env-list, PM EDITOR_KEYS
+  pattern) so Phase 2 edit surfaces have real identity. Acceptance:
+  scripts/run-migration dry-run OK; L2 row counts match validation reports.
+- WP-V5-009 Query IR definition [agent]: JSON schema + validator library + 5 worked
+  examples per III.0 (incl. the exclusivity_declined two-substrate union and one
+  SEQUENCE with fuzzy dates showing MATCH/POSSIBLE). Acceptance: schema validates
+  examples; executors and concept seeds are required to import this validator.
+  Blocks WP-V5-002 concept sign-off and WP-V5-015/016.
 - WP-V5-002 Taxonomy & concept sign-off [HUMAN: Ben + agent-prepared materials]:
   approve/amend 78 action types, link types, attribute registries; approve first
-  20 concepts (agent drafts from taxonomy report §4 + flagship list). Acceptance:
-  signed registry seed files committed (`db/seeds/vocab/*.json`).
+  20 concepts written in the WP-V5-009 IR with text_signatures (agent drafts from
+  taxonomy report §4 + flagship list). Acceptance: signed registry seed files
+  committed (`db/seeds/vocab/*.json`), all predicates validator-clean.
 - WP-V5-003 PM read-only access [HUMAN: Ben on PM side; agent writes the migration]:
   read-only view/policy for deals metadata; DS drops PM service key. Acceptance:
-  resolve-deal works against the view with a scoped key.
+  resolve-deal works against the view with a scoped key. NOTE: PM is under change
+  control (Codex governance) — schedule risk; interim fallback is DS's existing
+  cached `deals_local.pm_*` columns (already populated for the 12 deals), so this
+  packet gates the BACKFILL phase, not Phases 1–2.
 
 **Phase 1 — Schema & mapping (12-deal corpus)** 
 - WP-V5-010 Registry + actions + links + tracks + overlays DDL (migrations, seeds,
   rollback). Acceptance: migration up/down clean; seeds load; constraint tests.
-- WP-V5-011 Mapping resolver: old event/position/posture corpus → actions ledger
-  through a versioned `event_type → action_type/attrs` crosswalk table (agent
-  drafts crosswalk from taxonomy report §1/§6; boundary-rule cases flagged for
-  review rather than force-mapped). Acceptance: 12 deals mapped; row counts
-  reconcile; zero orphan positions/postures; retells links preserve occurrence
-  dedup; report of unmappable rows → open_world.
-- WP-V5-012 Track/phase builder (R7) + link resolver (R8) on mapped corpus.
+- WP-V5-011 Mapping resolver [source: Supabase L2, NOT the export JSON]: three
+  mechanisms, all versioned: (a) type-level crosswalk `event_type →
+  action_type/attrs` for the ~30 clean mappings (agent drafts from taxonomy report
+  §1/§6); (b) **row-merge operation** for fan-in — mentions sharing a span +
+  proposal_group collapse into one action owning the constituent positions
+  (Metsera's decomposed term sheets); (c) **row-level adjudication list** for the
+  types a crosswalk cannot decide: all ~22 `process_paused` rows (pause vs
+  terminated vs withdrew — taxonomy §5 rule 3), all ~148 `outreach_by_target` rows
+  (four-way re-triage), ~27 `announcement` rows (party vs press). Agent pre-labels
+  each with the boundary rules + quote; Ben adjudicates the pre-labeled list
+  [HUMAN: sized ~3–4 hrs, scheduled between 011 and 012]. Acceptance: 12 deals
+  mapped; row counts reconcile; every position/posture either attached to an
+  action or on a named exception list with reason (positions.occurrence_id is
+  nullable by design — "zero orphans" is NOT the bar); retells links preserve
+  occurrence dedup; unmappables → open_world with candidate labels.
+- WP-V5-012 Track/phase builder (R7) + link resolver (R8) on the adjudicated
+  corpus. **Inputs include the action-type→phase-transition table**: which of the
+  78 types open/close which track phases — agent drafts it from taxonomy families
+  (F1/F2 open contacted/bidding; F4 exclusivity bounds exclusive; F10 dormant/
+  terminated/withdrawn + resumption reopens; F12/F13 signed/topping_period/
+  amended), committed as a seed file for owner review with the fixtures.
   Acceptance: golden fixtures for Metsera (contested endgame incl. topping_period,
-  matching chain), Forest City (cohort outreach, terminate→standalone→reopen),
-  TopBuild (two pause/resume cycles), Envestnet (parallel-track). Fuzzy-boundary
-  invariants hold.
+  matching chain), Forest City (cohort outreach WITH the child-track split,
+  terminate→standalone→reopen), TopBuild (two pause/resume cycles — using rows
+  recovered in 011's adjudication), Envestnet (parallel-track). Fuzzy-boundary
+  invariants: no phase interval inverts its date bounds; unresolved-date
+  boundaries carry certainty=open.
 - WP-V5-013 Consideration package builder + authority-order tests. Acceptance:
   Metsera economics fixtures — $62.20 renders as special dividend component, CVR
   components with milestone schedule, no double-count; Dyax cvr present=true;
   Kraft non-per-share structure represented.
-- WP-V5-014 Publisher v1: phrase_index (cluster IDs via adapted L3 machinery),
-  agg_stats, coverage_index, deal_summaries. Acceptance: publish 12 deals < 5 min;
-  all serving reads hit L3 only; perf budget tests with synthetic 5k-deal volume
-  (generated rows) pass.
+- WP-V5-013b Rules/storylines adaptation: evaluator core ported to select over
+  actions/tracks (matchers, clause tree, binding/citation, severity, idempotent
+  materialize — all reused per inventory verdict); 5 seed rules rewritten in the
+  new vocabulary (walk_and_return, competing_bid, advisor_swap_mid_process,
+  single_bidder_no_market_check, cvr_present); storylines materialized into
+  deal_summaries. Acceptance: 5 rules fire correctly on the mapped corpus against
+  fixture expectations; narrated storyline payload renders for all 12 deals.
+- WP-V5-014 Publisher v1: phrase_index (MinHash-LSH clustering per II.7 — note: no
+  existing machinery does this; mining L3 is a scorer, not a clusterer), agg_stats
+  (+excluded counts), coverage_index (tsvector/GIN), deal_summaries (consuming
+  013b storylines), incremental per-deal publish + tranche global refresh per
+  II.7. Acceptance: per-deal publish ≤ 5 s; 12-deal full publish < 5 min; all
+  serving reads hit L3 only; perf budgets at skew-calibrated synthetic 5k volume
+  (recipe per II.7) pass; cluster-stability test across two publishes.
 
 **Phase 2 — Query engine + UI (on 12 deals)**
-- WP-V5-015 Query executors + coverage contract (6 kinds, pagination, release
-  stamping). Acceptance: contract tests per kind incl. coverage counts; synthetic-
-  scale perf budgets; three-valued sequence-date tests.
+- WP-V5-015 Query executors + coverage contract (6 kinds incl. TEXT_SEARCH on
+  tsvector/GIN, pagination, release stamping; executes only validator-clean
+  WP-V5-009 IR; sequence evaluation per III.0 algorithm). Acceptance: contract
+  tests per kind incl. coverage counts per II.7 definitions; skew-calibrated
+  synthetic-scale perf budgets; three-valued sequence tests with enumerated
+  fixtures (Metsera contested endgame → POSSIBLE via unresolved dates; TopBuild
+  pause/resume → MATCH; a constructed all-interval case → POSSIBLE).
 - WP-V5-016 NL compiler (deterministic fast path + concept-constrained LLM compile
-  + 3-outcome contract + cache + echo). Acceptance: golden NL suite — 25 questions
-  incl. the flagships, 5 out-of-taxonomy questions that MUST refuse to (c), replay
-  determinism via cache.
+  + 3-outcome contract + cache + echo). Acceptance: the committed golden NL suite
+  `docs/spec/research/nl-golden-suite.md` (30 enumerated questions: 25 answerable
+  incl. the flagships, 5 that MUST refuse to outcome (c)) — owner-reviewable,
+  not agent-invented; replay determinism via cache.
 - WP-V5-017 UI shell + tokens (PM chrome, fonts self-hosted, ViewMode, nav).
-  WP-V5-018 Query surface + phrasebook cards + evidence tiers + coverage footer.
-  WP-V5-018b Deal page (masthead + editable banner via overlays + narrated
-  storyline + tracks chart + TrustStrip). WP-V5-019 Saved queries/library, exports
-  (copy-with-citations, CSV), report generation (HTML→PDF). Acceptance per packet:
-  visual fixtures, a11y pass, no corpus-proportional route (assert via query-count
-  instrumentation in tests).
+  WP-V5-018 Query surface + phrasebook cards + evidence tiers + coverage footer +
+  low-recall banner. WP-V5-018b Deal page core (masthead + editable banner via
+  overlays with Phase-0 editor keys + narrated storyline from 013b).
+  WP-V5-018c Tracks/phases chart + TrustStrip (fuzzy boundaries render as
+  gradient/hatched interval ends keyed to certainty; unresolved boundaries render
+  open-ended). WP-V5-019 Saved queries/library, exports (copy-with-citations,
+  CSV), report generation (HTML→PDF). Acceptance per packet: visual fixtures,
+  a11y pass, no corpus-proportional route (assert via query-count instrumentation
+  in tests).
   → **Milestone M1: Ben uses flagship queries on 12 deals. GATE: Ben approval
-  before Phase 3 spend.**
+  before Phase 3 spend. M1 scope statement (binding): 12 crosswalked deals
+  validate interaction mechanics, citation integrity, coverage honesty, and
+  speed — they do NOT validate recall, aggregate representativeness, or cluster
+  richness (those are Phase 3/4 claims). The gate question is "is this the right
+  product experience," not "are the answers complete."**
 
 **Phase 3 — Extractor v1.0 + eval + pilot**
 - WP-V5-020 Gold set rebuild: relabel 12-deal corrections corpus + stratified
@@ -416,6 +563,31 @@ another packet's schema, or relax an acceptance test. Anything touching extracti
 semantics or legal meaning gets a review pass before merge. Ben decides: taxonomy,
 concepts, freeze gates, production writes, and the M1 gate.
 
+**File-ownership manifest (authority; agents may not write outside their row):**
+
+| Packet(s) | Owns (write access) |
+|---|---|
+| 010 | `migrations/2026*v5*`, `db/seeds/vocab/` (apply only) |
+| 009 | `lib/query-ir/` (schema, validator, examples) |
+| 011/011b | `lib/mapping/`, `db/crosswalk/`, adjudication seed files |
+| 012 | `lib/resolve/tracks.js`, `lib/resolve/links.js`, phase-transition seed |
+| 013 | `lib/resolve/packages.js` |
+| 013b | `lib/rules/*` (evaluator port), `rules-v5/*.yaml` |
+| 014 | `lib/publish/` (clustering, agg, coverage, summaries) |
+| 015 | `lib/query/exec/`, `pages/api/query/` |
+| 016 | `lib/query/compile/`, `pages/api/interpret` |
+| 017 | `styles/`, `components/chrome/`, `pages/_app.js` |
+| 018/018b/018c | `pages/query*`, `pages/deals/`, `components/phrasebook/`, `components/deal/`, `components/evidence/` |
+| 019 | `pages/library*`, `lib/export-citations/`, `lib/reports/` |
+| 020 | `tests/gold/`, `scripts/eval*` |
+| 021 | `lib/extract/*` (prompt, parser only — guard untouched) |
+| 022/023 | `scripts/pilot/`, eval ledger files |
+| 030–032 | `scripts/backfill/`, `lib/edgar.js` (limiter only) |
+| 040–044 | per-packet as named; 044 owns deletions listed in its text |
+
+Shared read-only for all: `lib/db.js`, `lib/pg.js`, `lib/storage.js`, guard/parse.
+Cross-cutting changes to shared files go through the integration owner only.
+
 ---
 
 ## Part VIII — Risks & mitigations (from adversarial review, addressed)
@@ -435,3 +607,24 @@ concepts, freeze gates, production writes, and the M1 gate.
 | deal_id re-mints break shared links | Run-time alias resolution in saved queries (III) |
 | Unvalidated filing paths skew corpus | Per-path real-filing gates (WP-V5-022/030) |
 | Rebuild re-inherits solved bugs | Resolver adapted-not-rewritten rule; mention→action dedup retained (V) |
+
+Round-2 adversarial findings and closures (full text: `research/adversarial-review-r2.md`):
+
+| R2 finding | Closure |
+|---|---|
+| Overlays dangle on replay (UUID re-mint) | Lineage matching preserves ids; overlay ordering + closed overlayable list (II.2, II.6) |
+| Query IR undefined/unowned | III.0 + WP-V5-009, blocks concept sign-off |
+| Phrase clustering vaporware | MinHash-LSH method + stability contract specified (II.7) |
+| Storylines had no packet | WP-V5-013b added |
+| Crosswalk can't produce fixture data | 011 re-scoped: row-merge op + sized Ben adjudication list (011b); M1 scope statement |
+| Publish corpus-proportional | Incremental per-deal unit + tranche global refresh + budgets (II.7) |
+| Promotion mutates history | action_type_history + as-of releases + concept-membership checklist (II.2) |
+| Coverage uncomputable for typed queries | concepts.text_signature + per-kind coverage definitions + caps (II.1, II.7) |
+| Cohort partial progression | Child-track split rule (II.4) |
+| Editor identity gap Phase 2–4 | Minimal keys issued in WP-V5-001 |
+| Permitted-files missing | Ownership manifest (VII) |
+| Synthetic perf fixtures uniform | Skew-calibrated recipe binding (II.7) |
+| PM governance on critical path | 003 gates backfill only; cached pm_* fallback for Phases 1–2 |
+| TEXT_SEARCH in-process BM25 | tsvector/GIN port in WP-V5-015 |
+| NL golden suite self-graded | Committed enumerated suite, owner-reviewable |
+| "Zero orphans" unreachable | Acceptance restated: attached or named-exception (011) |
