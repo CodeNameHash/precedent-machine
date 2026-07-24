@@ -24,6 +24,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const { loadEnvLocal } = require('../lib/env');
+loadEnvLocal();
 const { connectPg, hasDbCredentials } = require('../lib/pg');
 const { loadCrosswalk } = require('../lib/mapping/crosswalk');
 const { buildAdjudicationList } = require('../lib/mapping/prelabel');
