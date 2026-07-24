@@ -499,7 +499,7 @@
                   "value": "ioi_submitted"
                 },
                 {
-                  "field": "context",
+                  "field": "attrs.context",
                   "op": "eq",
                   "value": "topping"
                 }
@@ -868,7 +868,7 @@
                   "value": "ioi_submitted"
                 },
                 {
-                  "field": "context",
+                  "field": "attrs.context",
                   "op": "eq",
                   "value": "topping"
                 }

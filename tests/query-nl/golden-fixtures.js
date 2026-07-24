@@ -108,7 +108,6 @@ const ANSWERABLE = [
       { field: 'attrs.context', op: 'eq', value: 'topping' },
       { field: 'phase', op: 'eq', value: 'topping_period' },
     ],
-    expect_normalization: { from: 'context', to: 'attrs.context' },
   },
   {
     n: 9,
@@ -289,7 +288,6 @@ const ANSWERABLE = [
     required_predicate_values: [
       { field: 'action_type', op: 'in', contains: 'board_recommendation_changed' },
     ],
-    expect_normalization: { from: 'context', to: 'attrs.context' },
   },
   {
     n: 25,
