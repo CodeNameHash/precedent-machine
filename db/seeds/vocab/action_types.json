@@ -1042,8 +1042,7 @@
       },
       "definition": "An activist investor's position in the target is disclosed.",
       "directionality": "M",
-      "status": "proposed",
-      "pending_owner": true,
+      "status": "active",
       "display_label": "Activist position disclosed",
       "evidence_note": "\u22485 activist_position_disclosed. \u00a7G open item: F16 undecided; recommend approve as drafted.",
       "added_in_version": "v1.1"
@@ -1056,8 +1055,7 @@
       },
       "definition": "A shareholder threatens a proxy contest or other action to replace or bypass the board.",
       "directionality": "T",
-      "status": "proposed",
-      "pending_owner": true,
+      "status": "active",
       "display_label": "Proxy contest threatened",
       "evidence_note": "Evidenced via bypass_board_threat posture (Forest City: Starboard/Scopia). \u00a7G open item: F16 undecided; recommend approve as drafted.",
       "added_in_version": "v1.1"
@@ -1070,8 +1068,7 @@
       },
       "definition": "A controlling or major shareholder delivers a written consent or vote adopting the transaction.",
       "directionality": "T",
-      "status": "proposed",
-      "pending_owner": true,
+      "status": "active",
       "display_label": "Shareholder consent delivered",
       "evidence_note": "SecureWorks/Dell written consent. \u00a7G open item: F16 undecided; recommend approve as drafted.",
       "added_in_version": "v1.1"
@@ -1084,8 +1081,7 @@
       },
       "definition": "A standing interest of a director, officer, or related party is disclosed (ownership, family relationship, side agreement, contingent payout, related-party agreement, or 280G benefits), with kind carried as an attribute \u2014 consolidating seven thin legacy types.",
       "directionality": "I",
-      "status": "proposed",
-      "pending_owner": true,
+      "status": "active",
       "display_label": "Interest disclosed",
       "evidence_note": "Consolidates 7 thin legacy types (director_ownership \u22482, family_member \u22481, contingent_payout \u22482, related_party \u22483, etc.). \u00a7G open item: F16 undecided; recommend approve as drafted.",
       "added_in_version": "v1.1"
@@ -1098,8 +1094,7 @@
       },
       "definition": "A disclosed interest is cleared by the board, or the interested person recuses, closing the disclosed-to-cleared lifecycle.",
       "directionality": "I",
-      "status": "proposed",
-      "pending_owner": true,
+      "status": "active",
       "display_label": "Interest cleared or recused",
       "evidence_note": "\u224812 conflict_cleared. \u00a7G open item: F16 undecided; recommend approve as drafted.",
       "added_in_version": "v1.1"
