@@ -24,7 +24,10 @@ const { planCoEmissions } = require('./co-emissions');
 const { runLiveGate, formatGate } = require('./gate-live');
 const { applyDealResolveRest } = require('./apply-tracks-rest');
 
-const EXPECTED_ACTIONS = 1327;
+// Ledger-size tripwire: refuse to plan over an unexpected ledger. Raised from
+// 1327 by the step-6/7 enrichment pass (pipeline_runs 66d9560e-edb4-47a4-bacc-fc0d11be69bd),
+// which emitted 17 new actions (endgame types, F10 pause/resume, cohort rows).
+const EXPECTED_ACTIONS = Number(process.env.STEP8_EXPECTED_ACTIONS || 1344);
 
 function gitRef() {
   try {
