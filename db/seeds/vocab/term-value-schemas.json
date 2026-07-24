@@ -1,0 +1,196 @@
+{
+  "registry": "term_value_schemas",
+  "vocab_version": "v1.1",
+  "built_from": [
+    "docs/spec/research/taxonomy-v1.1-amendments.md §H (term_payload APPROVED with binding value_schema requirement + Ben's four worked examples)",
+    "db/seeds/vocab/attributes.json term_payload dimension (the 38-key term registry — only registry keys are schematized)",
+    "docs/spec/research/taxonomy-report.md §1 (positions layer: 616 positions, per-key counts) and docs/spec/research/corpus-mapping-report.md Economics verdict (observed component shapes)"
+  ],
+  "notes": {
+    "contract": "Per §H: the term registry carries, per term_key, (1) a closed taxonomy of what can be included — the fields below are that closed set — and (2) a typed value_schema of sub-values. Positions store values against their term's schema; extraction prompts and the IR's dotted single-hop paths consume the same field names.",
+    "selection": "Top ~15 term keys by corpus evidence. Counted in the 616-position ledger: price_per_share 142, consideration_mix 70, termination_fee 48, cvr 37, exclusivity 35, reverse_termination_fee 24, nda_standstill 19, collar 14, matching_rights 6. Rounded out on documentary/narrative evidence: financing_commitment (2 executed financing_commitment agreements; SecureWorks debt commitment letter), financing_condition (conditioned_on=financing; Envestnet financing failure), outside_date (validity deadlines observed as pseudo-events), expense_reimbursement (registry-hinted amount/cap/triggers companion to termination_fee), dadw_waiver (v1.1 item 35; Metsera standstill-waiver chain), go_shop (0/12 corpus deals — seeded thin on Ben's go-shop comment and the go_shop_included rule tier).",
+    "deviations_from_request": "The requested list named three labels that are not registry keys: 'financing' (seeded as the two registry keys financing_condition and financing_commitment), 'drop_dead_date' (registry key is outside_date), and 'specific_performance' (a registry key, but with no located corpus evidence — omitted rather than schematized without evidence; report, do not invent).",
+    "field_types": "type ∈ {numeric, text, date, enum, bool, array}; numeric fields carry unit_options, enum fields carry enum_values. array fields carry item_fields (same field shape) — the shape Ben's cvr example dictates (milestones[{trigger, amount, deadline}]).",
+    "review": "DRAFT awaiting Ben's term-schema review (§H: 'An agent drafts value_schemas for the top ~15 term keys for Ben's review alongside the concepts seed') and Fable legal-semantic review. Field choices are grounded in observed corpus shapes; no exotic fields without evidence."
+  },
+  "term_value_schemas": [
+    {
+      "term_key": "price_per_share",
+      "display_label": "Per-share consideration",
+      "selection_evidence": "142 positions (largest term key). Observed shapes: ranges ('$57.00–$62.00'), premium- and NPV-framed values, implied-at-reference values, validity deadlines on expiring offers (corpus-mapping economics verdict).",
+      "fields": [
+        { "name": "amount", "type": "numeric", "unit_options": ["usd_per_share"], "required": true, "display_label": "Per-share amount (range low if a range)" },
+        { "name": "amount_high", "type": "numeric", "unit_options": ["usd_per_share"], "required": false, "display_label": "Range top (when proposed as a range)" },
+        { "name": "value_basis", "type": "enum", "enum_values": ["nominal", "npv", "implied_at_reference"], "required": false, "display_label": "Value basis (II.3: implied values only as derived)" },
+        { "name": "reference_price", "type": "numeric", "unit_options": ["usd_per_share"], "required": false, "display_label": "Reference/unaffected price (premium- or implied-framed values)" },
+        { "name": "valid_until", "type": "date", "required": false, "display_label": "Offer validity deadline (expiring offers)" }
+      ]
+    },
+    {
+      "term_key": "consideration_mix",
+      "display_label": "Cash/stock mix, exchange ratio, election mechanics",
+      "selection_evidence": "70 positions. Observed: exchange-ratio consideration where the ratio is the negotiated object (Redfin), stock-for-stock + sponsor-funded special dividend + ownership split (Kraft 47%), target-as-payer special dividend (Metsera $62.20), election mechanics.",
+      "fields": [
+        { "name": "cash_per_share", "type": "numeric", "unit_options": ["usd_per_share"], "required": false, "display_label": "Cash component per share" },
+        { "name": "stock_per_share", "type": "numeric", "unit_options": ["usd_per_share"], "required": false, "display_label": "Implied per-share value of stock component" },
+        { "name": "exchange_ratio", "type": "numeric", "unit_options": ["ratio"], "required": false, "display_label": "Exchange ratio" },
+        { "name": "cash_pct", "type": "numeric", "unit_options": ["pct"], "required": false, "display_label": "Cash share of the package" },
+        { "name": "pro_forma_ownership_pct", "type": "numeric", "unit_options": ["pct_ownership"], "required": false, "display_label": "Pro forma ownership split (Kraft 47%)" },
+        { "name": "special_dividend_per_share", "type": "numeric", "unit_options": ["usd_per_share"], "required": false, "display_label": "Special dividend component per share" },
+        { "name": "election_mechanics", "type": "text", "required": false, "display_label": "Election / proration mechanics as stated" }
+      ]
+    },
+    {
+      "term_key": "cvr",
+      "display_label": "Contingent value right / milestone or earnout consideration",
+      "selection_evidence": "37 positions. Ben's §H worked example: cvr → {milestones[{trigger, amount, deadline}], cap, transferability}. Corpus: Novo $7.50/$7.50/$11/$11 dated milestone schedule; Metsera 'CVR up to $24.00'; Dyax $4.00 CVR signature feature; Pfizer $1.5B toward CVR milestones.",
+      "fields": [
+        {
+          "name": "milestones", "type": "array", "required": true, "display_label": "Milestone schedule",
+          "item_fields": [
+            { "name": "trigger", "type": "text", "required": true, "display_label": "Milestone trigger" },
+            { "name": "amount", "type": "numeric", "unit_options": ["usd_per_share", "usd"], "required": true, "display_label": "Milestone payment" },
+            { "name": "deadline", "type": "date", "required": false, "display_label": "Milestone deadline" }
+          ]
+        },
+        { "name": "cap", "type": "numeric", "unit_options": ["usd_per_share", "usd"], "required": false, "display_label": "Aggregate cap ('up to $24.00')" },
+        { "name": "transferability", "type": "enum", "enum_values": ["transferable", "non_transferable"], "required": false, "display_label": "Transferability" },
+        { "name": "support_commitment", "type": "numeric", "unit_options": ["usd"], "required": false, "display_label": "Package-level support toward milestones (Pfizer $1.5B)" }
+      ]
+    },
+    {
+      "term_key": "termination_fee",
+      "display_label": "Company termination / break-up fee",
+      "selection_evidence": "48 positions; Metsera fee amended $190M→$242M. Ben's §H worked example: termination_fee → {amount, unit ($ | % of equity), trigger, tail, payer}. Tier evidence: STAAR two-tier pattern, go-shop fee tier (WP4 rules 13/16).",
+      "fields": [
+        { "name": "amount", "type": "numeric", "unit_options": ["usd", "pct_equity"], "required": true, "display_label": "Fee amount ($ or % of equity value)" },
+        { "name": "trigger", "type": "text", "required": false, "display_label": "Payment trigger as stated" },
+        { "name": "tail_period", "type": "numeric", "unit_options": ["days", "months"], "required": false, "display_label": "Tail period" },
+        { "name": "payer", "type": "enum", "enum_values": ["target", "acquirer"], "required": false, "display_label": "Payer" },
+        { "name": "tier", "type": "enum", "enum_values": ["standard", "go_shop", "two_tier"], "required": false, "display_label": "Fee tier (two-tier / go-shop-reduced structures)" }
+      ]
+    },
+    {
+      "term_key": "reverse_termination_fee",
+      "display_label": "Reverse / regulatory termination fee",
+      "selection_evidence": "24 positions; '$500M RTF inside a bid' (fees as sweeteners, corpus-mapping economics verdict); Duckhorn buyer_pays pattern (WP4 rule 14).",
+      "fields": [
+        { "name": "amount", "type": "numeric", "unit_options": ["usd", "pct_equity"], "required": true, "display_label": "Fee amount ($ or % of equity value)" },
+        { "name": "trigger", "type": "text", "required": false, "display_label": "Payment trigger (regulatory failure, financing failure, ...)" },
+        { "name": "payer", "type": "enum", "enum_values": ["acquirer", "guarantor"], "required": false, "display_label": "Payer" }
+      ]
+    },
+    {
+      "term_key": "exclusivity",
+      "display_label": "Exclusivity period / agreement (length, extensions)",
+      "selection_evidence": "35 positions. Ben's §H worked example: exclusivity → {duration, extension_terms, auto_termination_triggers}. Corpus: Envestnet decline-by-shortening 'one week of exclusivity' and auto-termination if Bain cut price; 45-day exclusivity contingency; Forest City 8-version exclusivity chain.",
+      "fields": [
+        { "name": "duration", "type": "numeric", "unit_options": ["days", "weeks", "months"], "required": true, "display_label": "Exclusivity duration" },
+        { "name": "end_date", "type": "date", "required": false, "display_label": "Stated end date" },
+        { "name": "extension_terms", "type": "text", "required": false, "display_label": "Extension terms" },
+        {
+          "name": "auto_termination_triggers", "type": "array", "required": false, "display_label": "Auto-termination triggers",
+          "item_fields": [
+            { "name": "trigger", "type": "text", "required": true, "display_label": "Trigger (e.g. Envestnet: automatic termination if the bidder cut its price)" }
+          ]
+        }
+      ]
+    },
+    {
+      "term_key": "nda_standstill",
+      "display_label": "Standstill (incl. fall-away)",
+      "selection_evidence": "19 positions. Ben's §H worked example: standstill → {duration, dadw_waiver, fall_away}. Metsera: Novo standstill waiver in the matching-rights chain.",
+      "fields": [
+        { "name": "duration", "type": "numeric", "unit_options": ["months", "years"], "required": false, "display_label": "Standstill duration" },
+        { "name": "dadw_waiver", "type": "bool", "required": false, "display_label": "Don't-ask-don't-waive provision present / waived" },
+        { "name": "fall_away", "type": "text", "required": false, "display_label": "Fall-away triggers (e.g. on a third-party transaction announcement)" }
+      ]
+    },
+    {
+      "term_key": "collar",
+      "display_label": "Collar / pricing mechanism on stock consideration",
+      "selection_evidence": "14 positions. Corpus: '25% symmetrical collar on 20-day VWAP'; VWAP-vs-closing-price reference dispute; SkyWater conditional accept with 25% collar.",
+      "fields": [
+        { "name": "width_pct", "type": "numeric", "unit_options": ["pct"], "required": false, "display_label": "Collar width" },
+        { "name": "structure", "type": "enum", "enum_values": ["symmetrical", "asymmetrical"], "required": false, "display_label": "Collar structure" },
+        { "name": "reference_metric", "type": "enum", "enum_values": ["vwap", "closing_price"], "required": false, "display_label": "Reference price metric (the VWAP-vs-closing dispute)" },
+        { "name": "reference_window_days", "type": "numeric", "unit_options": ["trading_days", "days"], "required": false, "display_label": "Reference measurement window" },
+        { "name": "floor_price", "type": "numeric", "unit_options": ["usd_per_share"], "required": false, "display_label": "Floor price" },
+        { "name": "cap_price", "type": "numeric", "unit_options": ["usd_per_share"], "required": false, "display_label": "Cap price" }
+      ]
+    },
+    {
+      "term_key": "matching_rights",
+      "display_label": "Matching rights / match period",
+      "selection_evidence": "6 positions; Metsera 4-business-day notice sequence fully verbatim-supported. Per v1.1 item 30 the match-period LENGTH lives here (value_schema), not in the matching_rights_exercise concept predicate.",
+      "fields": [
+        { "name": "match_period", "type": "numeric", "unit_options": ["business_days", "days"], "required": false, "display_label": "Match period length" },
+        { "name": "notice_period", "type": "numeric", "unit_options": ["business_days", "days"], "required": false, "display_label": "Notice period before the window opens" },
+        { "name": "repeat_rights", "type": "bool", "required": false, "display_label": "Rights refresh for each revised competing proposal" }
+      ]
+    },
+    {
+      "term_key": "go_shop",
+      "display_label": "Go-shop provision",
+      "selection_evidence": "THIN: 0/12 corpus deals with a go-shop (taxonomy report §4; no go-shop phase states in v1). Seeded because Ben's go_shop comment (amendments item 12) and the go_shop_included rule tier make it a standing query target; fields follow the standard go-shop shape narrated in proxies, nothing exotic.",
+      "fields": [
+        { "name": "duration", "type": "numeric", "unit_options": ["days"], "required": false, "display_label": "Go-shop period length" },
+        { "name": "reduced_termination_fee", "type": "numeric", "unit_options": ["usd", "pct_equity"], "required": false, "display_label": "Reduced fee for go-shop-period deals" },
+        { "name": "cutoff_date", "type": "date", "required": false, "display_label": "Go-shop cutoff date" }
+      ]
+    },
+    {
+      "term_key": "financing_condition",
+      "display_label": "Financing condition (presence/absence, marketing period)",
+      "selection_evidence": "Requested-list 'financing' maps to two registry keys; this one carries presence/absence — conditioned_on=financing is a seeded conditionality value, and financing-certainty bargaining is narrated (Envestnet 'did not have the financing necessary'; closing_certainty_demand postures). Registry display hint fixes the closed field set: presence/absence, marketing period.",
+      "fields": [
+        { "name": "present", "type": "bool", "required": true, "display_label": "Financing condition present (false = no financing condition / no financing out)" },
+        { "name": "marketing_period", "type": "numeric", "unit_options": ["days"], "required": false, "display_label": "Marketing period" }
+      ]
+    },
+    {
+      "term_key": "financing_commitment",
+      "display_label": "Financing commitments (debt/equity, commitment letters)",
+      "selection_evidence": "2 executed financing_commitment agreements in the corpus; SecureWorks Party A debt commitment letter; financing_introduction_facilitated evidence (SecureWorks).",
+      "fields": [
+        { "name": "debt_amount", "type": "numeric", "unit_options": ["usd"], "required": false, "display_label": "Debt commitment amount" },
+        { "name": "equity_amount", "type": "numeric", "unit_options": ["usd"], "required": false, "display_label": "Equity commitment amount" },
+        {
+          "name": "sources", "type": "array", "required": false, "display_label": "Commitment sources",
+          "item_fields": [
+            { "name": "name", "type": "text", "required": true, "display_label": "Lender / sponsor as stated" }
+          ]
+        },
+        { "name": "fully_committed", "type": "bool", "required": false, "display_label": "Financing fully committed as claimed" }
+      ]
+    },
+    {
+      "term_key": "expense_reimbursement",
+      "display_label": "Expense reimbursement (amount, cap, triggers)",
+      "selection_evidence": "Registry display hint fixes the closed field set (amount, cap, triggers); narrated as the termination-fee companion term. No per-key corpus count published (inside the 'other 80' bucket) — fields held to the registry hint only.",
+      "fields": [
+        { "name": "amount", "type": "numeric", "unit_options": ["usd"], "required": false, "display_label": "Reimbursement amount" },
+        { "name": "cap", "type": "numeric", "unit_options": ["usd"], "required": false, "display_label": "Reimbursement cap" },
+        { "name": "trigger", "type": "text", "required": false, "display_label": "Reimbursement trigger as stated" }
+      ]
+    },
+    {
+      "term_key": "dadw_waiver",
+      "display_label": "Don't-ask-don't-waive waiver (sought/granted)",
+      "selection_evidence": "Added to the term registry by v1.1 item 35 (Ben's standstill_negotiation addendum: 'explicitly track don't-ask-don't-waive waiver sought/granted'). Metsera: standstill waiver enabling the Novo topping approach.",
+      "fields": [
+        { "name": "waived", "type": "bool", "required": true, "display_label": "Waiver granted (false = sought/refused, per the owning action's valence)" },
+        { "name": "scope", "type": "text", "required": false, "display_label": "Scope of provisions waived" }
+      ]
+    },
+    {
+      "term_key": "outside_date",
+      "display_label": "Outside / end date",
+      "selection_evidence": "Requested-list 'drop_dead_date' maps to registry key outside_date. Corpus: validity deadlines and expiring offers narrated as pseudo-events dated at the deadline (awkward-case 8); deadline-bounded process letters.",
+      "fields": [
+        { "name": "date", "type": "date", "required": true, "display_label": "Outside date" },
+        { "name": "extension_terms", "type": "text", "required": false, "display_label": "Extension mechanics (automatic/elective extensions)" }
+      ]
+    }
+  ]
+}

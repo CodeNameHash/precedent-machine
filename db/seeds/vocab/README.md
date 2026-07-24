@@ -23,10 +23,19 @@ per-type approximations.
 | `attributes.json` | 20 attribute dimensions, 121 values, all with display labels |
 | `link_types.json` | 13 link types with target_kind + display labels |
 | `boundary_rules.json` | 10 boundary rules as revised by amendments §D (and §A key merges) |
+| `concepts.json` | 20 concepts (13 signed clean = `active`; 7 tightened per amendments §E items 28–34 = `active_amended` with amendment_note). Every `compiled_predicate` is Query IR, run through `lib/query-ir/validate.js` at build time (result embedded as `predicate_validation`; all 20 pass) |
+| `term-value-schemas.json` | Typed `value_schema` per amendments §H for the top 15 term keys by corpus evidence (fields follow Ben's worked examples: termination_fee, cvr, exclusivity, standstill) |
 
-**`concepts.json` is deliberately absent** — the concepts seed is deferred
-until the Query IR (WP-V5-009) lands, since concept predicates are written and
-validated in that IR. Do not draft concepts here.
+**Concepts are no longer deferred** — the Query IR (WP-V5-009) landed, so the
+concepts seed is drafted in that IR. **Both `concepts.json` and
+`term-value-schemas.json` are DRAFTS awaiting (1) Fable legal-semantic review of
+the concept definitions/predicates and (2) Ben's term-schema review (§H: value
+schemas drafted "for Ben's review alongside the concepts seed").** They are not
+loaded to the DB until both reviews clear; `approved_by`/`approved_at` are
+stamped at load. Known substrate limits and missing-key reports (no `topic`
+dimension, no superior-proposal valence values, `concluded_standalone` is
+deal-level only, no corpus evidence located for `specific_performance`) are
+recorded in each file's `notes`.
 
 ## Key arithmetic (and one discrepancy)
 
