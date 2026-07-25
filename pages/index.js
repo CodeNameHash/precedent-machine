@@ -5,6 +5,7 @@ import { format, parseISO } from "date-fns";
 import { Search, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DealTable } from "@/components/legacy/DealTable";
 
 export async function getServerSideProps() {
   const { listDealObjects } = require("../lib/ui/deal-objects");
@@ -126,71 +127,77 @@ export default function Storylines({ deals }) {
           </span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-foreground/15 text-left">
-                <th className="py-2 pr-3 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Target</th>
-                <th className="py-2 pr-3 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Acquirer</th>
-                <th className="py-2 pr-3 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Announced</th>
-                <th className="py-2 pr-3 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Sector</th>
-                <th className="py-2 pr-3 text-right font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Value</th>
-                <th className="py-2 pl-3 text-right font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-foreground/10">
-              {filtered.map((d) => (
-                <tr key={d.deal_id} className="group align-top hover:bg-muted/20">
-                  <td className="py-3 pr-3">
-                    <Link href={`/deals/${d.deal_id}`} className="block">
-                      <span className="block font-body text-[13px] font-bold text-foreground group-hover:text-brand">{d.target}</span>
-                    </Link>
-                  </td>
-                  <td className="py-3 pr-3 font-body text-[12px] text-foreground/80">{d.acquirer}</td>
-                  <td className="py-3 pr-3 font-body text-[12px] tabular-nums text-muted-foreground">
-                    {d.announcementDate ? format(parseISO(d.announcementDate), "MMM yyyy") : "—"}
-                  </td>
-                  <td className="py-3 pr-3 font-body text-[11px] text-muted-foreground">{d.sector}</td>
-                  <td className="py-3 pr-3 text-right font-body text-[12px] tabular-nums text-muted-foreground">
-                    {d.enterpriseValue != null ? `$${d.enterpriseValue}` : "—"}
-                  </td>
-                  <td className="py-3 pl-3 text-right">
-                    <div className="inline-flex items-center gap-1.5">
-                      {d.pmDealUrl ? (
-                        <a
-                          href={d.pmDealUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          title="Merger agreement in Precedent Machine"
-                          className="border border-foreground/20 px-2 py-1 font-body text-[9px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:bg-foreground hover:text-background"
-                        >
-                          MA
-                        </a>
-                      ) : (
-                        <button
-                          type="button"
-                          title="No Precedent Machine deal page on record"
-                          className="border border-foreground/20 px-2 py-1 font-body text-[9px] font-bold uppercase tracking-wide text-muted-foreground cursor-not-allowed"
-                        >
-                          MA
-                        </button>
-                      )}
-                      <Link
-                        href={`/deals/${d.deal_id}`}
-                        className="inline-flex items-center gap-1 border border-brand px-2 py-1 font-body text-[9px] font-bold uppercase tracking-wide text-brand transition-colors hover:bg-brand hover:text-background"
-                      >
-                        Background <ArrowRight className="h-3 w-3" />
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {!filtered.length && (
-            <div className="py-12 text-center font-body text-sm text-muted-foreground">No deals match your filters.</div>
+        <DealTable
+          deals={filtered}
+          hrefFor={(d) => `/deals/${d.deal_id}`}
+          columns={[
+            {
+              key: "target",
+              label: "Target",
+              render: (d) => (
+                <span className="block font-body text-[13px] font-bold text-foreground group-hover:text-brand">{d.target}</span>
+              ),
+            },
+            {
+              key: "acquirer",
+              label: "Acquirer",
+              render: (d) => <span className="font-body text-[12px] text-foreground/80">{d.acquirer}</span>,
+            },
+            {
+              key: "announced",
+              label: "Announced",
+              render: (d) => (
+                <span className="font-body text-[12px] tabular-nums text-muted-foreground">
+                  {d.announcementDate ? format(parseISO(d.announcementDate), "MMM yyyy") : "—"}
+                </span>
+              ),
+            },
+            {
+              key: "sector",
+              label: "Sector",
+              render: (d) => <span className="font-body text-[11px] text-muted-foreground">{d.sector}</span>,
+            },
+            {
+              key: "value",
+              label: "Value",
+              align: "right",
+              render: (d) => (
+                <span className="font-body text-[12px] tabular-nums text-muted-foreground">
+                  {d.enterpriseValue != null ? `$${d.enterpriseValue}` : "—"}
+                </span>
+              ),
+            },
+          ]}
+          renderActions={(d) => (
+            <div className="inline-flex items-center gap-1.5">
+              {d.pmDealUrl ? (
+                <a
+                  href={d.pmDealUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Merger agreement in Precedent Machine"
+                  className="border border-foreground/20 px-2 py-1 font-body text-[9px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:bg-foreground hover:text-background"
+                >
+                  MA
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  title="No Precedent Machine deal page on record"
+                  className="border border-foreground/20 px-2 py-1 font-body text-[9px] font-bold uppercase tracking-wide text-muted-foreground cursor-not-allowed"
+                >
+                  MA
+                </button>
+              )}
+              <Link
+                href={`/deals/${d.deal_id}`}
+                className="inline-flex items-center gap-1 border border-brand px-2 py-1 font-body text-[9px] font-bold uppercase tracking-wide text-brand transition-colors hover:bg-brand hover:text-background"
+              >
+                Background <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
           )}
-        </div>
+        />
       </div>
     </div>
   );

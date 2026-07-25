@@ -139,3 +139,47 @@ html.dark {
   color: var(--mtx-ink-900);
   font-family: var(--mtx-font-sans);
 }
+
+/* Design-polish reversal follow-up (Ben, 2026-07-25): the deals index went
+ * back to the legacy Deal Repo table (components/legacy/DealTable.jsx),
+ * reused wholesale from pages/index.js — which means its cells read the
+ * Tailwind shadcn tokens (--background/--foreground/--muted-foreground/
+ * --brand, styles/tailwind.css), NOT the --mtx-* vars above. Those Tailwind
+ * tokens only flip for dark mode via an explicit `.dark` class (never a
+ * prefers-color-scheme media query), while `.mtx-scope` (every
+ * pages/storylines/* page, including the reworked deals index) DOES follow
+ * the OS preference for its own --mtx-* vars. Nested inside `.mtx-scope`
+ * with no `.dark` class present, that mismatch left the legacy table's
+ * near-black `text-foreground` cells rendering on the mtx-scope's
+ * OS-dark background — illegible. Scoped (not global) parity fix: mirror
+ * styles/tailwind.css's `.dark` values onto the Tailwind tokens only when
+ * nested in `.mtx-scope`, using the same three trigger conditions
+ * `.mtx-scope` itself already uses (OS preference, and both explicit
+ * data-theme overrides) — pages/index.js and the rest of the legacy shell
+ * are untouched, this never applies outside `.mtx-scope`. */
+@media (prefers-color-scheme: dark) {
+  .mtx-scope {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --border: 0 0% 14.9%;
+  }
+}
+
+:root[data-theme='dark'] .mtx-scope,
+html.dark .mtx-scope {
+  --background: 0 0% 3.9%;
+  --foreground: 0 0% 98%;
+  --muted: 0 0% 14.9%;
+  --muted-foreground: 0 0% 63.9%;
+  --border: 0 0% 14.9%;
+}
+
+:root[data-theme='light'] .mtx-scope {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 7%;
+  --muted: 0 0% 96.1%;
+  --muted-foreground: 0 0% 42%;
+  --border: 0 0% 86%;
+}

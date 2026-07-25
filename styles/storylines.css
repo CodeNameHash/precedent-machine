@@ -525,6 +525,99 @@
   color: var(--mtx-ink-300);
 }
 
+/* -------------------------- library page: condensed stats strip ------------------------- */
+/* Design-polish reversal (Ben, 2026-07-25): market stats move above the
+   deals table as a condensed strip/table (components/storylines/library/
+   StatsStrip.js), not the mtx-stat-card grid above — same legacy table
+   typographic language (uppercase sans headers, hairline row dividers) as
+   the deal table itself. */
+
+.mtx-stats-strip-wrap {
+  margin-bottom: var(--mtx-space-6);
+}
+
+.mtx-stats-strip {
+  width: 100%;
+  font-size: 12.5px;
+  border-collapse: collapse;
+}
+
+.mtx-stats-strip thead th {
+  text-align: left;
+  padding: 6px 12px 6px 0;
+  font-family: var(--mtx-font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mtx-ink-500);
+  border-bottom: 1px solid var(--mtx-line);
+}
+
+.mtx-stats-strip-row {
+  border-bottom: 1px solid var(--mtx-ink-100);
+}
+
+.mtx-stats-strip-row:hover {
+  background: color-mix(in srgb, var(--mtx-accent) 4%, transparent);
+}
+
+.mtx-stats-strip-cell {
+  padding: 8px 12px 8px 0;
+  vertical-align: top;
+  color: var(--mtx-ink-700);
+}
+
+.mtx-stats-strip-key {
+  font-family: var(--mtx-font-sans);
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--mtx-ink-900);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.mtx-stats-strip-value .mtx-typed-number-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mtx-ink-900);
+}
+
+.mtx-stats-strip-cohort-cell {
+  min-width: 220px;
+}
+
+.mtx-stats-strip-cohort-sentence {
+  display: block;
+  font-size: 12px;
+  color: var(--mtx-ink-700);
+  margin: 0 0 4px;
+}
+
+.mtx-stats-strip-exclusions {
+  margin: var(--mtx-space-1) 0 0;
+  padding-left: var(--mtx-space-4);
+  font-size: 11px;
+  color: var(--mtx-ink-500);
+}
+
+.mtx-stats-strip-drill {
+  white-space: nowrap;
+}
+
+.mtx-stats-strip-drill a {
+  color: var(--mtx-accent-deep);
+}
+
+.mtx-stats-strip-drill .is-unavailable {
+  color: var(--mtx-ink-300);
+}
+
+.mtx-stats-strip-row.is-unavailable .mtx-stats-strip-cell {
+  color: var(--mtx-ink-300);
+  font-style: italic;
+}
+
 /* --------------------------------- trust report -------------------------------- */
 
 .mtx-trust-report-headline {
