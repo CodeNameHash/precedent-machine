@@ -36,6 +36,16 @@
       "value_text": "$52.50 per share"
     },
     {
+      "position_id": "a24cb473-f674-46ae-962a-e25c4b83530d",
+      "action_id": "ab6730bd-916f-5c58-85c7-8222abfd4487",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "$53.50"
+    },
+    {
       "position_id": "2f2ad606-0542-40f7-83c9-de4cf66a72bc",
       "action_id": "4804da4e-a851-5ff7-9716-243ecc884d35",
       "action_type": "document_executed",
@@ -126,17 +136,6 @@
       "rule": "null.deliberative_no_speech_act",
       "evidence": null,
       "value_text": "$41.75 per share in cash and 0.907 of a share of Goodyear common stock",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "a24cb473-f674-46ae-962a-e25c4b83530d",
-      "action_id": "ab6730bd-916f-5c58-85c7-8222abfd4487",
-      "action_type": "negotiation_session_held",
-      "term_key": "price_per_share",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "$53.50",
       "reason": "deliberative_no_speech_act"
     },
     {

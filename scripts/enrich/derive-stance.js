@@ -30,7 +30,8 @@ function slugify(name) {
 async function loadLive(rest) {
   const positions = await rest.selectAll(
     'positions',
-    'superseded_at=is.null&select=id,deal_id,term_key,value_text,action_id,stance,row_version'
+    'superseded_at=is.null&select=id,deal_id,term_key,value_text,action_id,stance,row_version,' +
+      'proposed_by_actor_id,counterparty_actor_id,directed_at_actor_id,produced_by_run_id'
   );
   const actions = await rest.selectAll(
     'actions',
@@ -56,6 +57,8 @@ function buildPlans({ positions, actions, deals }, overrides) {
         action_type: a ? a.action_type : null,
         valence: a ? a.valence : null,
         value_text: p.value_text,
+        proposed_by_actor_id: p.proposed_by_actor_id,
+        counterparty_actor_id: p.counterparty_actor_id,
       });
     }
     const slug = slugify(dealName.get(p.deal_id) || p.deal_id);

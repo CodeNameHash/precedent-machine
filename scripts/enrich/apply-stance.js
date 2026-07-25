@@ -52,6 +52,7 @@ function loadThreadPlan() {
 async function main() {
   const argv = process.argv.slice(2);
   const dry = argv.includes('--dry');
+  const correct = argv.includes('--correct');
   const onlyDeal = argv.includes('--deal') ? argv[argv.indexOf('--deal') + 1] : null;
 
   const { url, key } = loadEnvLocal();
@@ -59,7 +60,7 @@ async function main() {
   const plans = loadPlans(onlyDeal);
   const thread = onlyDeal ? { links: [], new_positions: [] } : loadThreadPlan();
   const runId = randomUUID();
-  const counts = { stance_set: 0, stance_noop: 0, stance_conflict: 0, position_inserts: 0, link_inserts: 0, link_noop: 0, revisions: 0 };
+  const counts = { stance_set: 0, stance_corrected: 0, stance_noop: 0, stance_conflict: 0, position_inserts: 0, link_inserts: 0, link_noop: 0, lineage_backfills: 0, revisions: 0 };
 
   const before = await rest.count('positions', 'select=id&superseded_at=is.null&stance=not.is.null');
   console.log(`before: positions with stance = ${before}`);
@@ -82,7 +83,9 @@ async function main() {
       git_ref: gitRef(),
       model_id: 'claude-opus-5[1m]',
       status: 'begun',
-      notes: 'positions.stance derivation from source spans + responds_to thread links required by taxonomy v1.1 item 28',
+      notes: correct
+        ? 'positions.stance corrections (M1 adversarial gate review): recital-vs-stance direction rule, Metsera conditional grant, SecureWorks lineage backfill'
+        : 'positions.stance derivation from source spans + responds_to thread links required by taxonomy v1.1 item 28',
     }], { returning: false });
     console.log(`pipeline_runs receipt ${runId} (begun)`);
   }
@@ -105,11 +108,16 @@ async function main() {
       const cur = byId.get(u.position_id);
       if (!cur) throw new Error(`${plan.deal}: position ${u.position_id} not found among current rows`);
       if (cur.stance === u.stance) { counts.stance_noop += 1; continue; }
-      if (cur.stance && cur.stance !== u.stance) {
-        // Someone else's value: report, never silently overwrite.
+      if (cur.stance && cur.stance !== u.stance && !correct) {
+        // A value this pass did not plan: report, never silently overwrite.
+        // Re-run with --correct to apply an adjudicated correction.
         counts.stance_conflict += 1;
-        console.warn(`conflict: ${u.position_id} live='${cur.stance}' planned='${u.stance}' — left as-is`);
+        console.warn(`conflict: ${u.position_id} live='${cur.stance}' planned='${u.stance}' — left as-is (use --correct)`);
         continue;
+      }
+      if (cur.stance && cur.stance !== u.stance) {
+        console.log(`correction: ${u.position_id} ${cur.stance} -> ${u.stance} (${u.rule})`);
+        counts.stance_corrected += 1;
       }
       if (dry) { counts.stance_set += 1; continue; }
       const upd = await rest.patch('positions', `id=eq.${u.position_id}`, {
@@ -189,6 +197,33 @@ async function main() {
     counts.link_inserts += 1;
   }
 
+  /* --- 3b. lineage backfill: rows carrying no produced_by_run_id and no
+     explaining revision at their CURRENT version. row_version is NOT bumped —
+     the row content is unchanged; what was missing is the explanation. --- */
+  const orphans = await rest.selectAll(
+    'positions',
+    'superseded_at=is.null&produced_by_run_id=is.null&select=*'
+  );
+  for (const row of orphans) {
+    const have = await rest.selectAll(
+      'l2_revisions',
+      `table_name=eq.positions&row_id=eq.${row.id}&row_version=eq.${row.row_version}&select=id`
+    );
+    if (have.length) { counts.stance_noop += 1; continue; }
+    if (dry) { counts.lineage_backfills += 1; continue; }
+    const upd = await rest.patch('positions', `id=eq.${row.id}`, { produced_by_run_id: runId });
+    revisions.push({
+      table_name: 'positions',
+      row_id: String(row.id),
+      row_version: upd[0].row_version,
+      row: upd[0],
+      cause: 'resolver',
+      cause_ref: `${CAUSE_REF} — lineage backfill: pre-ledger attachment gap`,
+      produced_by_run_id: runId,
+    });
+    counts.lineage_backfills += 1;
+  }
+
   /* --- 4. lineage: exactly one revision per row_version bump --- */
   if (!dry && revisions.length) {
     await rest.insert('l2_revisions', revisions, {
@@ -257,6 +292,9 @@ async function verifyStance(rest, plans, thread) {
     else mismatches.push({ new_position: `${np.action_id}:${np.term_key}`, want: np.stance, got: rows.map((r) => r.stance) });
   }
   checks.new_positions = { expected: (thread.new_positions || []).length, actual: newPos };
+  const stillOrphan = await rest.count('positions', 'select=id&superseded_at=is.null&produced_by_run_id=is.null');
+  checks.positions_without_run_id = { expected: 0, actual: stillOrphan };
+  if (stillOrphan !== 0) mismatches.push({ lineage: 'positions without produced_by_run_id', count: stillOrphan });
   return { ok: mismatches.length === 0, checks, mismatches };
 }
 

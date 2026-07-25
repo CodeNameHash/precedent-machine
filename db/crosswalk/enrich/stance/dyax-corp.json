@@ -16,6 +16,16 @@
       "value_text": "$36.00 per share in cash"
     },
     {
+      "position_id": "4a3d7268-4fb4-43b1-9ce7-ab84b4e0590e",
+      "action_id": "fa997292-5877-581f-8261-9bb1cdff2c2e",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "$36.00"
+    },
+    {
       "position_id": "c4b3a53c-2eb6-422f-9dac-d5d271608005",
       "action_id": "3cb07cb8-1ca6-5123-b9bb-a6cfca8a5737",
       "action_type": "ioi_submitted",
@@ -116,17 +126,6 @@
       "rule": "null.deliberative_no_speech_act",
       "evidence": null,
       "value_text": "$3.00 per share in cash upon the FDA approval of DX-2930",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "4a3d7268-4fb4-43b1-9ce7-ab84b4e0590e",
-      "action_id": "fa997292-5877-581f-8261-9bb1cdff2c2e",
-      "action_type": "negotiation_session_held",
-      "term_key": "price_per_share",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "$36.00",
       "reason": "deliberative_no_speech_act"
     },
     {

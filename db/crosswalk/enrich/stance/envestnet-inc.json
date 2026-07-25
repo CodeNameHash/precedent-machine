@@ -246,6 +246,36 @@
       "value_text": "an exclusivity period through July 10, 2024"
     },
     {
+      "position_id": "bb91a1b3-a1b6-47fd-907a-e03f62ba77e0",
+      "action_id": "0908d250-1221-52e4-a26c-a9f523374794",
+      "action_type": "board_met",
+      "term_key": "closing_conditions",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "June Bain Proposal (which indicated that the sale of the D&A Business would not be a closing condition)"
+    },
+    {
+      "position_id": "a6127e1f-d066-47ba-94e9-5ab01ee3293d",
+      "action_id": "27d5bfc4-933e-550f-aae6-e81f86916034",
+      "action_type": "negotiation_session_held",
+      "term_key": "closing_conditions",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "Bain’s offer was not contingent on a sale of the D&A Business being consummated prior to the closing of a proposed transaction with the Company"
+    },
+    {
+      "position_id": "cd674a25-8148-4051-a8ed-4354ed8c7b7f",
+      "action_id": "27d5bfc4-933e-550f-aae6-e81f86916034",
+      "action_type": "negotiation_session_held",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "any sale of the D&A Business prior to closing would require Bain’s prior approval"
+    },
+    {
       "position_id": "10e418ce-e8e8-4921-9433-1f75f9b4bac0",
       "action_id": "c88264cc-de3a-5050-bddb-205f528d4240",
       "action_type": "ioi_submitted",
@@ -254,6 +284,16 @@
       "rule": "type.speech_act_proposes",
       "evidence": null,
       "value_text": "representing a premium of 23.8% to the Company’s Unaffected Share Price"
+    },
+    {
+      "position_id": "833b7f0c-f3cc-41fd-ab78-1f3d2224571f",
+      "action_id": "0908d250-1221-52e4-a26c-a9f523374794",
+      "action_type": "board_met",
+      "term_key": "closing_conditions",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "the June Strategic Party A Proposal (which indicated that the sale of the D&A Business would be a closing condition)"
     },
     {
       "position_id": "7de76552-b626-4bde-b734-11cb4ea04083",
@@ -424,20 +464,19 @@
       "rule": "type.speech_act_proposes",
       "evidence": null,
       "value_text": "Strategic Party A envisioned it would fund the proposed aggregate purchase price with a combination of debt financing, preferred equity financing, proceeds from a primary equity raise in Strategic Party A’s equity and strategic rollover inv"
+    },
+    {
+      "position_id": "715041f7-5ee5-5f48-b710-7cb6cfe2f871",
+      "action_id": "1ef0a15a-bd81-5eac-ad40-0a8fa9f23f8d",
+      "action_type": "board_met",
+      "term_key": "exclusivity",
+      "stance": "countered",
+      "rule": "lex.counter_partys_proposal",
+      "evidence": "counter Bain's proposal",
+      "value_text": "counter Bain's proposal with a price of $64.00 per share in cash with one week of exclusivity"
     }
   ],
   "left_null": [
-    {
-      "position_id": "bb91a1b3-a1b6-47fd-907a-e03f62ba77e0",
-      "action_id": "0908d250-1221-52e4-a26c-a9f523374794",
-      "action_type": "board_met",
-      "term_key": "closing_conditions",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "June Bain Proposal (which indicated that the sale of the D&A Business would not be a closing condition)",
-      "reason": "deliberative_no_speech_act"
-    },
     {
       "position_id": "0f986175-6b14-4a1e-8ddf-3c3caebe31cc",
       "action_id": "e83af984-dd95-57fd-bb00-0b64b4fcbe99",
@@ -450,39 +489,6 @@
       "reason": "deliberative_no_speech_act"
     },
     {
-      "position_id": "a6127e1f-d066-47ba-94e9-5ab01ee3293d",
-      "action_id": "27d5bfc4-933e-550f-aae6-e81f86916034",
-      "action_type": "negotiation_session_held",
-      "term_key": "closing_conditions",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "Bain’s offer was not contingent on a sale of the D&A Business being consummated prior to the closing of a proposed transaction with the Company",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "cd674a25-8148-4051-a8ed-4354ed8c7b7f",
-      "action_id": "27d5bfc4-933e-550f-aae6-e81f86916034",
-      "action_type": "negotiation_session_held",
-      "term_key": "other",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "any sale of the D&A Business prior to closing would require Bain’s prior approval",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "833b7f0c-f3cc-41fd-ab78-1f3d2224571f",
-      "action_id": "0908d250-1221-52e4-a26c-a9f523374794",
-      "action_type": "board_met",
-      "term_key": "closing_conditions",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "the June Strategic Party A Proposal (which indicated that the sale of the D&A Business would be a closing condition)",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
       "position_id": "14a1684c-c99d-4902-be0f-d2aee1376f57",
       "action_id": "20a046e4-396c-5f76-83f5-8ab3c9096bfb",
       "action_type": "board_met",
@@ -491,17 +497,6 @@
       "rule": "null.deliberative_no_speech_act",
       "evidence": null,
       "value_text": "$64.00 per share, in cash",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "715041f7-5ee5-5f48-b710-7cb6cfe2f871",
-      "action_id": "1ef0a15a-bd81-5eac-ad40-0a8fa9f23f8d",
-      "action_type": "board_met",
-      "term_key": "exclusivity",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "counter Bain's proposal with a price of $64.00 per share in cash with one week of exclusivity",
       "reason": "deliberative_no_speech_act"
     }
   ]

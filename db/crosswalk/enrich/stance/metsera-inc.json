@@ -36,6 +36,16 @@
       "value_text": "up to $39.00 per share of Metsera common stock"
     },
     {
+      "position_id": "98194773-45d5-436e-b732-b5ff0dc9a92c",
+      "action_id": "6d2f3641-a060-5dc5-9355-4c884bbd0cfb",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "Party 1 would be willing to pay $50.00 of the $87.00 per share of Metsera common stock in cash immediately following signing"
+    },
+    {
       "position_id": "de934e03-c76f-40b8-836d-b62ca052cf6a",
       "action_id": "069434ad-b7b3-566e-a5b2-89aa0a940a5a",
       "action_type": "ioi_submitted",
@@ -136,6 +146,16 @@
       "value_text": "entities affiliated with ARCH Venture Partners and Validae Health, L.P. would be required to enter into voting and support agreements for the proposed transaction as a condition to signing"
     },
     {
+      "position_id": "29111828-c2a3-4e82-a3c0-04ab6365d3ba",
+      "action_id": "4bf63895-85b7-5eb0-8ce6-16e7506c01c0",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "would only be willing to transact at a lower value than was contained in the September 11 Party 1 Proposal"
+    },
+    {
       "position_id": "797d2d0c-6d86-4d21-a327-db461379664d",
       "action_id": "93ccc380-51c1-554e-996f-05485bb479ad",
       "action_type": "ioi_submitted",
@@ -160,9 +180,9 @@
       "action_id": "81c1b558-d2ce-50e0-97a2-7b8df3e02c68",
       "action_type": "board_met",
       "term_key": "cvr",
-      "stance": "countered",
-      "rule": "lex.open_item_deficiency",
-      "evidence": "did not specify",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
       "value_text": "did not specify deadlines for the CVRs"
     },
     {
@@ -180,9 +200,9 @@
       "action_id": "81c1b558-d2ce-50e0-97a2-7b8df3e02c68",
       "action_type": "board_met",
       "term_key": "treatment_of_awards",
-      "stance": "countered",
-      "rule": "lex.open_item_deficiency",
-      "evidence": "did not specify",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
       "value_text": "did not specify the treatment of Metsera’s equity awards"
     },
     {
@@ -190,9 +210,9 @@
       "action_id": "81c1b558-d2ce-50e0-97a2-7b8df3e02c68",
       "action_type": "board_met",
       "term_key": "exclusivity",
-      "stance": "countered",
-      "rule": "override.adjudicated",
-      "evidence": "(f) included an exclusivity period of over a month (such matters described in clauses (a) to (f), the \"August 11 Party 2 Open Items\")",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
       "value_text": "included an exclusivity period of over a month"
     },
     {
@@ -244,6 +264,16 @@
       "rule": "type.speech_act_proposes",
       "evidence": null,
       "value_text": "a regulatory reverse termination fee would not be payable in any circumstance"
+    },
+    {
+      "position_id": "344b1a09-a8ce-49cd-8616-101314cce489",
+      "action_id": "81c1b558-d2ce-50e0-97a2-7b8df3e02c68",
+      "action_type": "board_met",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "included a termination fee of 3.9% of Metsera’s “fully diluted equity value to be paid” by Metsera in customary circumstances, including if Metsera changes its recommendation to be adverse to a transaction with Party 2"
     },
     {
       "position_id": "66069d55-0db7-4fd7-91d1-691f1e8d80b4",
@@ -330,9 +360,9 @@
       "action_id": "dde45cc8-fd14-58a5-8a8f-870bd4eb566c",
       "action_type": "board_met",
       "term_key": "exclusivity",
-      "stance": "countered",
+      "stance": "granted",
       "rule": "override.adjudicated",
-      "evidence": "to enter into an exclusivity agreement with Party 2 through 9:00 a.m. Eastern Time on September 8, 2025, provided that alignment could be reached on the outstanding CVR milestone items",
+      "evidence": "unless Party 1 made a revised, detailed proposal at a level above the August 11 Party 2 Proposal and including such a termination fee, to enter into an exclusivity agreement with Party 2 through 9:00 a.m. Eastern Time on September 8, 2025, provided that alignment could be reached on the outstanding CVR milestone items",
       "value_text": "to enter into an exclusivity agreement with Party 2 through 9:00 a.m. Eastern Time on September 8, 2025, provided that alignment could be reached on the outstanding CVR milestone items"
     },
     {
@@ -374,6 +404,26 @@
       "rule": "type.speech_act_proposes",
       "evidence": null,
       "value_text": "a regulatory reverse termination fee of $500 million"
+    },
+    {
+      "position_id": "04aef9f6-a562-4023-abde-23d5b9d77045",
+      "action_id": "535e2e5e-4e11-57e6-aa63-4a3043a08245",
+      "action_type": "board_met",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "a 53% and 205% premium, respectively, to the closing price of shares of Metsera common stock on August 15, 2025"
+    },
+    {
+      "position_id": "3a5d2a26-655b-4f05-8e84-16e2cb6a2896",
+      "action_id": "ebc22b3e-f8c0-59d2-a6fc-1e60a81c3a7a",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "approximately $87.00 per share of Metsera common stock"
     },
     {
       "position_id": "6f451c25-f6d7-46de-a910-d5d79c2cb00c",
@@ -760,9 +810,9 @@
       "action_id": "81c1b558-d2ce-50e0-97a2-7b8df3e02c68",
       "action_type": "board_met",
       "term_key": "cvr",
-      "stance": "countered",
-      "rule": "lex.open_item_deficiency",
-      "evidence": "did not provide",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
       "value_text": "did not provide any commitment as to the efforts to be expended to cause the payments under the CVR to become payable"
     },
     {
@@ -770,9 +820,9 @@
       "action_id": "81c1b558-d2ce-50e0-97a2-7b8df3e02c68",
       "action_type": "board_met",
       "term_key": "mac_definition",
-      "stance": "countered",
-      "rule": "lex.open_item_deficiency",
-      "evidence": "did not include",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
       "value_text": "did not include an exception in the definition of Company Material Adverse Effect for regulatory matters"
     },
     {
@@ -924,6 +974,16 @@
       "rule": "type.speech_act_proposes",
       "evidence": null,
       "value_text": "consisting of (i) $60.00 in cash, plus (ii) one nontradeable CVR representing the right to receive up to $10.00 in cash upon the achievement of certain clinical development and regulatory milestones by specified deadlines"
+    },
+    {
+      "position_id": "19f5be00-d61d-45f3-9d59-b41ea31559ed",
+      "action_id": "ea67488a-1978-57d8-a95f-12c87cde8b8e",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "was willing to agree to pay $50.00 per share in cash in upfront cash consideration"
     },
     {
       "position_id": "0fd36e09-b969-41dd-961c-6d8159f418b6",
@@ -1128,17 +1188,6 @@
   ],
   "left_null": [
     {
-      "position_id": "98194773-45d5-436e-b732-b5ff0dc9a92c",
-      "action_id": "6d2f3641-a060-5dc5-9355-4c884bbd0cfb",
-      "action_type": "negotiation_session_held",
-      "term_key": "consideration_mix",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "Party 1 would be willing to pay $50.00 of the $87.00 per share of Metsera common stock in cash immediately following signing",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
       "position_id": "0fc2b769-0fc1-4a02-a9fc-f6e489c4fb9d",
       "action_id": "7965a71c-18f3-545d-a5d7-d8b6575d791d",
       "action_type": "negotiation_session_held",
@@ -1147,17 +1196,6 @@
       "rule": "null.deliberative_no_speech_act",
       "evidence": null,
       "value_text": "Party 4 was granted access to Metsera’s virtual data room",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "29111828-c2a3-4e82-a3c0-04ab6365d3ba",
-      "action_id": "4bf63895-85b7-5eb0-8ce6-16e7506c01c0",
-      "action_type": "negotiation_session_held",
-      "term_key": "price_per_share",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "would only be willing to transact at a lower value than was contained in the September 11 Party 1 Proposal",
       "reason": "deliberative_no_speech_act"
     },
     {
@@ -1172,17 +1210,6 @@
       "reason": "deliberative_no_speech_act"
     },
     {
-      "position_id": "344b1a09-a8ce-49cd-8616-101314cce489",
-      "action_id": "81c1b558-d2ce-50e0-97a2-7b8df3e02c68",
-      "action_type": "board_met",
-      "term_key": "termination_fee",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "included a termination fee of 3.9% of Metsera’s “fully diluted equity value to be paid” by Metsera in customary circumstances, including if Metsera changes its recommendation to be adverse to a transaction with Party 2",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
       "position_id": "487194ad-fcce-430a-ac12-bde02719f917",
       "action_id": "3fab886e-185e-51fb-bf4c-cdf6a4f15859",
       "action_type": "board_met",
@@ -1194,17 +1221,6 @@
       "reason": "deliberative_no_speech_act"
     },
     {
-      "position_id": "04aef9f6-a562-4023-abde-23d5b9d77045",
-      "action_id": "535e2e5e-4e11-57e6-aa63-4a3043a08245",
-      "action_type": "board_met",
-      "term_key": "premium",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "a 53% and 205% premium, respectively, to the closing price of shares of Metsera common stock on August 15, 2025",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
       "position_id": "69d66977-f2c3-4467-8310-2352b7af318a",
       "action_id": "dde45cc8-fd14-58a5-8a8f-870bd4eb566c",
       "action_type": "board_met",
@@ -1213,17 +1229,6 @@
       "rule": "null.deliberative_no_speech_act",
       "evidence": null,
       "value_text": "agree to pay a very large termination fee if the transaction was terminated due to the failure to obtain regulatory clearance",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "3a5d2a26-655b-4f05-8e84-16e2cb6a2896",
-      "action_id": "ebc22b3e-f8c0-59d2-a6fc-1e60a81c3a7a",
-      "action_type": "negotiation_session_held",
-      "term_key": "price_per_share",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "approximately $87.00 per share of Metsera common stock",
       "reason": "deliberative_no_speech_act"
     },
     {
@@ -1323,17 +1328,6 @@
       "rule": "null.deliberative_no_speech_act",
       "evidence": null,
       "value_text": "include releases for the Metsera-related parties named in the Delaware Chancery Complaint and the Sherman Act and Clayton Act Complaint",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "19f5be00-d61d-45f3-9d59-b41ea31559ed",
-      "action_id": "ea67488a-1978-57d8-a95f-12c87cde8b8e",
-      "action_type": "board_met",
-      "term_key": "price_per_share",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "was willing to agree to pay $50.00 per share in cash in upfront cash consideration",
       "reason": "deliberative_no_speech_act"
     },
     {

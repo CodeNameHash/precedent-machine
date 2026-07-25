@@ -96,6 +96,16 @@
       "value_text": "reimburse an uncapped amount of out of pocket fees and expenses of Heinz"
     },
     {
+      "position_id": "0a10bcad-ec9e-4b1e-bf9e-5604c9ebc63d",
+      "action_id": "f746fa39-a3fa-516e-a61e-b23b5f9e08d3",
+      "action_type": "negotiation_session_held",
+      "term_key": "expense_reimbursement",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "the requested expense reimbursement payable by Kraft if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval for the proposed transaction"
+    },
+    {
       "position_id": "2b1cfb4f-29a1-4ad4-bde0-d1190d039664",
       "action_id": "f0d10bb2-3e24-52be-a8c6-a57ca631171f",
       "action_type": "draft_exchanged",
@@ -297,17 +307,6 @@
       "rule": "null.deliberative_no_speech_act",
       "evidence": null,
       "value_text": "whether the termination fee should be the sole and exclusive remedy of Heinz if paid",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "0a10bcad-ec9e-4b1e-bf9e-5604c9ebc63d",
-      "action_id": "f746fa39-a3fa-516e-a61e-b23b5f9e08d3",
-      "action_type": "negotiation_session_held",
-      "term_key": "expense_reimbursement",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "the requested expense reimbursement payable by Kraft if the merger agreement was terminated due to Kraft’s failure to obtain shareholder approval for the proposed transaction",
       "reason": "deliberative_no_speech_act"
     },
     {

@@ -111,6 +111,27 @@ test('the plans supply exclusivity positions in the stance set the concept selec
   assert.ok(hits.some((h) => h.startsWith('metsera-inc:countered')));
 });
 
+test('the M1-corrected Metsera rows are OUT of the decline set', () => {
+  // 5363bf4b recites what Party 2's proposal contained (a request, not a
+  // decline); e0107484 is the Board resolving to GRANT exclusivity.
+  const corrected = {
+    '5363bf4b-ada5-41d9-bbfe-cd0b9fde73b1': 'proposed',
+    'e0107484-eadf-4c6d-b0ad-7d608293c065': 'granted',
+  };
+  const planned = new Map();
+  for (const p of plans) for (const r of p.stance_updates) planned.set(r.position_id, r.stance);
+  for (const [id, want] of Object.entries(corrected)) {
+    assert.strictEqual(planned.get(id), want, `${id} must be ${want}`);
+    assert.ok(!['rejected', 'countered'].includes(planned.get(id)), `${id} must not match exclusivity_declined`);
+  }
+});
+
+test('the recital direction rule is actually exercised by the corpus plans', () => {
+  const recitals = plans.flatMap((p) => p.stance_updates.filter((r) => r.rule === 'direction.recital_of_counterparty_term'));
+  assert.ok(recitals.length >= 20, `expected the recital rule to carry real rows, got ${recitals.length}`);
+  for (const r of recitals) assert.strictEqual(r.stance, 'proposed', 'a recital is only ever served as proposed');
+});
+
 test('thread links and new positions are span-cited and well formed', () => {
   for (const l of thread.links) {
     assert.strictEqual(l.link_type, 'responds_to');

@@ -276,6 +276,16 @@
       "value_text": "rejected Redfin’s proposed adjustment for the planned Rocket dividend"
     },
     {
+      "position_id": "f11b93dd-96d9-4be7-842a-55c0dfad6aa0",
+      "action_id": "803f5b50-bc69-5a2d-a660-aed2a99e8261",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "an offer below $13 per share of Redfin common stock"
+    },
+    {
       "position_id": "031b7bd2-aa4c-41ec-b0de-49f00869112c",
       "action_id": "3351dff6-a0a6-50cd-845b-510f19dbdc59",
       "action_type": "draft_exchanged",
@@ -510,17 +520,6 @@
       "rule": "null.deliberative_no_speech_act",
       "evidence": null,
       "value_text": "reflecting a value of $12.50 per share of Redfin common stock based on the closing prices of the parties’ respective shares on March 7, 2025",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "f11b93dd-96d9-4be7-842a-55c0dfad6aa0",
-      "action_id": "803f5b50-bc69-5a2d-a660-aed2a99e8261",
-      "action_type": "negotiation_session_held",
-      "term_key": "price_per_share",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "an offer below $13 per share of Redfin common stock",
       "reason": "deliberative_no_speech_act"
     },
     {

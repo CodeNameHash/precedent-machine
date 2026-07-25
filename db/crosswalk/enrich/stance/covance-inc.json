@@ -226,6 +226,16 @@
       "value_text": "approximately 75% cash and 25% LabCorp stock"
     },
     {
+      "position_id": "94882419-71da-4906-9085-1b200f7a43fd",
+      "action_id": "373c3b68-cc37-5a3e-bf20-46c352eab6e5",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "any increase in price may require an adjustment to the cash/stock mix"
+    },
+    {
       "position_id": "832f3f7e-2a01-4364-a71b-0228d0afb2c2",
       "action_id": "0a95fdf6-94a5-5989-abe5-98a7b3640396",
       "action_type": "ioi_submitted",
@@ -430,17 +440,6 @@
       "evidence": null,
       "value_text": "the per share merger consideration consisting of $75.76 in cash without interest and 0.2686 shares of LabCorp common stock",
       "reason": "advisory_not_a_party_stance"
-    },
-    {
-      "position_id": "94882419-71da-4906-9085-1b200f7a43fd",
-      "action_id": "373c3b68-cc37-5a3e-bf20-46c352eab6e5",
-      "action_type": "negotiation_session_held",
-      "term_key": "consideration_mix",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "any increase in price may require an adjustment to the cash/stock mix",
-      "reason": "deliberative_no_speech_act"
     },
     {
       "position_id": "e7b09ccd-dca5-48f5-b383-601b155d9e02",

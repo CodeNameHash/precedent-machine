@@ -42,10 +42,23 @@ async function main() {
   rows.forEach((r, i) => {
     const c = r.citation || {};
     const span = (c.verbatim_span || '').replace(/\s+/g, ' ');
+    const stated = ((r.record && r.record.value_text) || '').replace(/\s+/g, ' ');
+    // Guard flags travel WITH the quote (M1 review): a served row that failed
+    // the extraction guard must never look like a clean one.
+    const flags = [
+      `guard_passed=${c.guard_passed === undefined ? 'unknown' : c.guard_passed}`,
+      c.unverified_reason ? `unverified_reason=${c.unverified_reason}` : null,
+      r.stale_span ? 'stale_span=true' : null,
+      r.date && r.date.fuzzy ? 'date_fuzzy=true' : null,
+      r.requires_prior && r.requires_prior.satisfied_by_fuzzy_date ? 'prior_satisfied_by_fuzzy_date=true' : null,
+      r.record && r.record.stance ? `stance=${r.record.stance}` : null,
+    ].filter(Boolean).join(' | ');
     console.log(
       `\n[${i + 1}] ${dealNames.get(r.deal_id) || r.deal_id} | ${r.source}:${r.label.dimension}=${r.label.key} | branch ${r.branch}\n` +
+        `    flags: ${flags}\n` +
         `    filing_version ${c.filing_version_id} chars ${c.char_start}-${c.char_end}\n` +
-        `    "${span.slice(0, 120)}${span.length > 120 ? '…' : ''}"`
+        `    stated: "${stated.slice(0, 120)}${stated.length > 120 ? '…' : ''}"\n` +
+        `    span:   "${span.slice(0, 120)}${span.length > 120 ? '…' : ''}"`
     );
   });
   console.log(`\ncoverage: ${JSON.stringify(payload.coverage)}`);

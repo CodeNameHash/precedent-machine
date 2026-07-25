@@ -90,10 +90,72 @@ test('"recommended or accepted such offer" inside a standstill fall-away is not 
   assert.strictEqual(r.rule, 'type.term_in_force', 'should fall through to the executed-document default, not a lexical accept');
 });
 
-test('deliberative open-item deficiencies read as countered, draft descriptions do not', () => {
+// --- M1 adversarial gate review: recital vs stance ------------------------
+// A deliberation that RECITES the counterparty's proposal is not a stance the
+// deliberating party takes on it. The ledger marks a recital by attributing
+// the term to the counterparty itself (proposed_by === counterparty).
+
+test('a counterparty-attributed term inside a deliberation is a recital, served as proposed', () => {
+  const r = deriveStance({
+    action_type: 'board_met',
+    valence: null,
+    value_text: 'included an exclusivity period of over a month',
+    proposed_by_actor_id: 'party-2',
+    counterparty_actor_id: 'party-2',
+  });
+  assert.strictEqual(r.stance, 'proposed');
+  assert.strictEqual(r.rule, 'direction.recital_of_counterparty_term');
+});
+
+test('the same deliberation states a real stance when the deal side is the proposer', () => {
+  const r = deriveStance({
+    action_type: 'board_met',
+    valence: null,
+    value_text: 'a month long period of exclusivity was longer than it was prepared to agree to if it would agree to exclusivity at all',
+    proposed_by_actor_id: 'board',
+    counterparty_actor_id: 'party-2',
+  });
+  assert.strictEqual(r.stance, 'countered');
+});
+
+test('a recital that quotes the counterparty\'s OWN move keeps that move\'s stance', () => {
+  // "Shire … would not agree to a hell-or-high-water obligation" — attributed
+  // to Shire, and it is Shire's refusal: lexical evidence outranks the recital
+  // rule, and the row already names Shire as proposer, so attribution is right.
+  const r = deriveStance({
+    action_type: 'board_met',
+    valence: null,
+    value_text: 'Shire had been steadfast during the negotiations that it would not agree to a "hell-or-high-water" obligation',
+    proposed_by_actor_id: 'shire',
+    counterparty_actor_id: 'shire',
+  });
+  assert.strictEqual(r.stance, 'rejected');
+});
+
+test('recital enumerations of a proposal are not counters (no open-item rule)', () => {
   const text = 'did not include an exception in the definition of Company Material Adverse Effect for regulatory matters';
-  assert.strictEqual(deriveStance({ action_type: 'board_met', valence: null, value_text: text }).stance, 'countered');
+  const recital = deriveStance({
+    action_type: 'board_met', valence: null, value_text: text,
+    proposed_by_actor_id: 'party-2', counterparty_actor_id: 'party-2',
+  });
+  assert.strictEqual(recital.stance, 'proposed', 'a recital of what the proposal lacked is the proposal, not a counter');
+  // the same words in a draft describe the draft's own content
   assert.strictEqual(deriveStance({ action_type: 'draft_exchanged', valence: null, value_text: text }).stance, 'proposed');
+  // and with no actor direction at all it stays a typed null, never a guess
+  const bare = deriveStance({ action_type: 'board_met', valence: null, value_text: text });
+  assert.strictEqual(bare.stance, null);
+  assert.strictEqual(bare.reason, 'deliberative_no_speech_act');
+});
+
+test('"counter <party>\'s proposal with …" reads as countered', () => {
+  const r = deriveStance({
+    action_type: 'board_met',
+    valence: null,
+    value_text: "counter Bain's proposal with a price of $64.00 per share in cash with one week of exclusivity",
+    proposed_by_actor_id: 'board',
+    counterparty_actor_id: 'bain',
+  });
+  assert.strictEqual(r.stance, 'countered');
 });
 
 test('derivation never emits a non-registry stance', () => {

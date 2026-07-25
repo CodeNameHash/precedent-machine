@@ -106,6 +106,16 @@
       "value_text": "a 14.00% paid-in-kind interest rate payable to the holder thereof"
     },
     {
+      "position_id": "d973d9c2-3b21-48dc-8959-e8fc8eb162da",
+      "action_id": "03bdc823-d9eb-5dcd-8e76-cade60b3791e",
+      "action_type": "board_met",
+      "term_key": "financing_commitment",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "the Initial Party A IOI required Party A to obtain $100 million of additional equity financing commitments"
+    },
+    {
       "position_id": "5e6a06f1-c30d-4e6c-a488-8e501bf64e61",
       "action_id": "6e54b583-3fc7-5a16-9b82-712b72fed83f",
       "action_type": "ioi_submitted",
@@ -124,6 +134,26 @@
       "rule": "type.speech_act_proposes",
       "evidence": null,
       "value_text": "acquire 100% of the outstanding shares of the Company for $9.00 per share"
+    },
+    {
+      "position_id": "693e0495-0ba3-462a-99a3-bcd00ed32232",
+      "action_id": "c978ff99-8a17-5508-937c-94fd43706bd1",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "Party A’s purchase price was $9.00 per share"
+    },
+    {
+      "position_id": "827e0d22-1745-4ec8-b42c-52f6dca33632",
+      "action_id": "80e0e78e-97aa-5bfe-aa13-7a82f800a49d",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "increased its offer price from $8.25 per share to $8.35 per share"
     },
     {
       "position_id": "f3573c58-69dc-4c2d-8d4b-583f6f72301c",
@@ -296,6 +326,16 @@
       "value_text": "$7.50 per share for all shares of the Company owned by Dell"
     },
     {
+      "position_id": "1e139064-0eab-4e75-a2b0-30d27b5204a5",
+      "action_id": "ca2d2b83-cd78-5ac3-8266-df96a884695c",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "increased its offer price from $8.35 per share to $8.50 per share"
+    },
+    {
       "position_id": "11a637a9-0fea-4745-bd0b-9afb5bdb5432",
       "action_id": "7c845ac2-69ef-5e61-ba37-e88400bdf96d",
       "action_type": "ioi_submitted",
@@ -317,39 +357,6 @@
     }
   ],
   "left_null": [
-    {
-      "position_id": "d973d9c2-3b21-48dc-8959-e8fc8eb162da",
-      "action_id": "03bdc823-d9eb-5dcd-8e76-cade60b3791e",
-      "action_type": "board_met",
-      "term_key": "financing_commitment",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "the Initial Party A IOI required Party A to obtain $100 million of additional equity financing commitments",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "693e0495-0ba3-462a-99a3-bcd00ed32232",
-      "action_id": "c978ff99-8a17-5508-937c-94fd43706bd1",
-      "action_type": "board_met",
-      "term_key": "price_per_share",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "Party A’s purchase price was $9.00 per share",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "827e0d22-1745-4ec8-b42c-52f6dca33632",
-      "action_id": "80e0e78e-97aa-5bfe-aa13-7a82f800a49d",
-      "action_type": "board_met",
-      "term_key": "price_per_share",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "increased its offer price from $8.25 per share to $8.35 per share",
-      "reason": "deliberative_no_speech_act"
-    },
     {
       "position_id": "8a38eef1-007d-49fc-8100-6638acd085e6",
       "action_id": "70149d15-a11a-58ee-bcf8-d05e6227faf0",
@@ -393,17 +400,6 @@
       "evidence": null,
       "value_text": "$8.50 per share cash consideration",
       "reason": "advisory_not_a_party_stance"
-    },
-    {
-      "position_id": "1e139064-0eab-4e75-a2b0-30d27b5204a5",
-      "action_id": "ca2d2b83-cd78-5ac3-8266-df96a884695c",
-      "action_type": "board_met",
-      "term_key": "price_per_share",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "increased its offer price from $8.35 per share to $8.50 per share",
-      "reason": "deliberative_no_speech_act"
     }
   ]
 }

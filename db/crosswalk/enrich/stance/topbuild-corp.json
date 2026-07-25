@@ -196,6 +196,16 @@
       "value_text": "a requirement that each party use reasonable best efforts to obtain required regulatory approvals"
     },
     {
+      "position_id": "bd660636-ef08-4305-9551-523a7d3146ed",
+      "action_id": "7314e267-08dd-5bd3-8891-53d6b1c157a0",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "$227.25 in cash per share and $277.75 per share in QXO common stock"
+    },
+    {
       "position_id": "2d41aa09-2da3-40df-b2c0-106e9fdfecc1",
       "action_id": "cbed2bbf-3e1f-58d1-af84-b56ee1e83283",
       "action_type": "ioi_submitted",
@@ -314,6 +324,16 @@
       "rule": "type.speech_act_proposes",
       "evidence": null,
       "value_text": "$500 per share"
+    },
+    {
+      "position_id": "b5694701-d3a5-440c-a918-28caa2921321",
+      "action_id": "7314e267-08dd-5bd3-8891-53d6b1c157a0",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "direction.recital_of_counterparty_term",
+      "evidence": null,
+      "value_text": "the proposed acquisition of TopBuild for $505 per share, composed of $227.25 in cash per share and $277.75 per share in QXO common stock"
     }
   ],
   "left_null": [
@@ -326,28 +346,6 @@
       "rule": "null.deliberative_no_speech_act",
       "evidence": null,
       "value_text": "$505 per TopBuild share",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "bd660636-ef08-4305-9551-523a7d3146ed",
-      "action_id": "7314e267-08dd-5bd3-8891-53d6b1c157a0",
-      "action_type": "negotiation_session_held",
-      "term_key": "consideration_mix",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "$227.25 in cash per share and $277.75 per share in QXO common stock",
-      "reason": "deliberative_no_speech_act"
-    },
-    {
-      "position_id": "b5694701-d3a5-440c-a918-28caa2921321",
-      "action_id": "7314e267-08dd-5bd3-8891-53d6b1c157a0",
-      "action_type": "negotiation_session_held",
-      "term_key": "price_per_share",
-      "stance": null,
-      "rule": "null.deliberative_no_speech_act",
-      "evidence": null,
-      "value_text": "the proposed acquisition of TopBuild for $505 per share, composed of $227.25 in cash per share and $277.75 per share in QXO common stock",
       "reason": "deliberative_no_speech_act"
     }
   ]
