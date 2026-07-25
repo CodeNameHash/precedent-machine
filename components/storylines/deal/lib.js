@@ -16,6 +16,8 @@
 
 'use strict';
 
+const { clampContextWindow } = require('../../../lib/storylines/context-clamp');
+
 /** {value, unit, basis_ref, reason?, _basis?} — mirrors query-exec's typedNumber(). */
 function typedNumber(value, unit, basisRef, extra) {
   if (typeof value === 'string') {
@@ -31,6 +33,41 @@ function typedNumber(value, unit, basisRef, extra) {
   if (extra && extra.reason) out.reason = extra.reason;
   if (extra && Array.isArray(extra.inputs)) out._basis = { inputs: extra.inputs };
   return out;
+}
+
+/**
+ * Design-polish follow-up (Ben, 2026-07-25): "TABLE OF CONTENTS" page
+ * furniture was leaking into rendered context windows around spans. This
+ * page never had a live context-window renderer wired up (only the bare,
+ * already-clean verbatim_span) — context_start/context_end have always been
+ * offsets only, with no text attached. If/when a caller starts passing the
+ * full filing text (action.filing_text, out of this packet's reach — that's
+ * lib/server data-loading), this clamps it through the one shared
+ * furniture-avoidance primitive (lib/storylines/context-clamp.js) instead of
+ * a raw substring. Absent filing_text, `context` stays null — never a
+ * fabricated window.
+ */
+function buildContext(action) {
+  if (!action || typeof action.filing_text !== 'string') return null;
+  if (!Number.isInteger(action.context_start) || !Number.isInteger(action.context_end)) return null;
+  if (!Number.isInteger(action.char_start) || !Number.isInteger(action.char_end)) return null;
+  const windowChars = Math.max(action.char_start - action.context_start, action.context_end - action.char_end, 0) || 600;
+  const clamped = clampContextWindow({
+    text: action.filing_text,
+    spanStart: action.char_start,
+    spanEnd: action.char_end,
+    windowChars,
+  });
+  // Renamed to match this codebase's existing char_start/char_end offset
+  // naming (and its no-bare-numbers structural-key allowlist) rather than
+  // the clamp module's generic start/end.
+  return {
+    text: clamped.text,
+    context_start: clamped.start,
+    context_end: clamped.end,
+    truncated_for_furniture: clamped.truncatedForFurniture,
+    trimmed_to_sentence: clamped.trimmedToSentence,
+  };
 }
 
 /** Citation quintuple straight off an action row — mirrors query-exec's citation(). */
@@ -56,6 +93,7 @@ function buildCitation(action, { borrowedFrom = null } = {}) {
     context_start: action.context_start ?? null,
     context_end: action.context_end ?? null,
     verbatim_span: action.verbatim_span ?? null,
+    context: buildContext(action),
     span_hash: null,
     citation_action_id: action.id ?? null,
     borrowed_from: borrowedFrom,
@@ -436,6 +474,7 @@ function buildLocalCoverage({ inspectorVms, tracksVm, unresolvedBoundaryIds = []
 module.exports = {
   typedNumber,
   buildCitation,
+  buildContext,
   humanizeReason,
   actorLabel,
   boundLabel,

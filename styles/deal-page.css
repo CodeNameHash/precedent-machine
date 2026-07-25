@@ -323,6 +323,33 @@
   margin: 0 0 var(--mtx-space-4);
 }
 
+.mtx-inspector-context {
+  margin: 0 0 var(--mtx-space-4);
+  font-size: 11px;
+}
+
+.mtx-inspector-context summary {
+  cursor: pointer;
+  color: var(--mtx-accent-deep);
+  font-family: var(--mtx-font-sans);
+  font-weight: 600;
+}
+
+.mtx-inspector-context-text {
+  font-family: var(--mtx-font-serif);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--mtx-ink-700);
+  margin: var(--mtx-space-2) 0 0;
+}
+
+.mtx-inspector-context-note {
+  font-family: var(--mtx-font-mono);
+  font-size: 10px;
+  color: var(--mtx-ink-500);
+  margin: var(--mtx-space-1) 0 0;
+}
+
 .mtx-inspector-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;

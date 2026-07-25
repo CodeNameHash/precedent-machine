@@ -126,3 +126,35 @@ test('ActionInspector: id is keyed for CSS :target reveal', () => {
 test('ActionInspector: throws without a view model rather than rendering blank', () => {
   assert.throws(() => renderToStaticMarkup(React.createElement(ActionInspector, {})), /requires a view model/);
 });
+
+test('ActionInspector: a surrounding context window, when supplied, is clamped past page furniture before it ever reaches the render', () => {
+  const span = 'the board unanimously approved the transaction';
+  const furniture = '\n12\n<h_synth level=2>Table of Contents</h_synth>';
+  const filingText = `Lead-in prose padded out for width.${furniture}\n${span} and trailing prose padded out too.`;
+  const charStart = filingText.indexOf(span);
+  const charEnd = charStart + span.length;
+  const vm = buildActionInspectorViewModel(
+    {
+      ...BASE_ACTION,
+      guard_passed: true,
+      unverified_reason: null,
+      verbatim_span: span,
+      char_start: charStart,
+      char_end: charEnd,
+      context_start: 0,
+      context_end: filingText.length,
+      filing_text: filingText,
+    },
+    { participants: [], actorsById: new Map(), links: [] }
+  );
+  const html = renderToStaticMarkup(React.createElement(ActionInspector, { vm }));
+  assert.match(html, /data-testid="inspector-context"/);
+  assert.doesNotMatch(html, /Table of Contents/);
+  assert.match(html, /avoid page furniture/);
+});
+
+test('ActionInspector: no filing_text supplied -> no context block, never a fabricated window', () => {
+  const vm = buildActionInspectorViewModel({ ...BASE_ACTION, guard_passed: true, unverified_reason: null }, { participants: [], actorsById: new Map(), links: [] });
+  const html = renderToStaticMarkup(React.createElement(ActionInspector, { vm }));
+  assert.doesNotMatch(html, /data-testid="inspector-context"/);
+});

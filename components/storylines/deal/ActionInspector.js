@@ -88,6 +88,24 @@ function ActionInspector({ vm }) {
       { className: 'mtx-inspector-span' },
       vm.citation.verbatim_span || '(no verbatim span on this row)'
     ),
+    // Design-polish follow-up (Ben, 2026-07-25): a surrounding context
+    // window, when the data layer supplies one, already clamped past page
+    // furniture (lib/storylines/context-clamp.js) — never rendered raw.
+    vm.citation.context
+      ? React.createElement(
+          'details',
+          { className: 'mtx-inspector-context', 'data-testid': 'inspector-context' },
+          React.createElement('summary', null, 'surrounding context'),
+          React.createElement('p', { className: 'mtx-inspector-context-text' }, vm.citation.context.text),
+          vm.citation.context.truncated_for_furniture
+            ? React.createElement(
+                'p',
+                { className: 'mtx-inspector-context-note' },
+                'context trimmed short of the requested window to avoid page furniture (a table-of-contents repeat)'
+              )
+            : null
+        )
+      : null,
     React.createElement(
       'div',
       { className: 'mtx-inspector-fields' },
