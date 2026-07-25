@@ -1,0 +1,471 @@
+/* WP-V5-018c-front-door/019 — phrasebook, library, and trust-report page
+ * styles. Reads only styles/tokens.css custom properties (same discipline as
+ * chrome.css / deal-page.css). Additive: pages/storylines/index.js,
+ * pages/storylines/deals/index.js, pages/storylines/trust.js only. */
+
+/* ------------------------------- question form ------------------------------ */
+
+.mtx-question-form {
+  display: flex;
+  gap: var(--mtx-space-3);
+  margin-bottom: var(--mtx-space-4);
+}
+
+.mtx-question-input {
+  flex: 1;
+  border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius);
+  padding: var(--mtx-space-3);
+  font-family: var(--mtx-font-sans);
+  font-size: 14px;
+  color: var(--mtx-ink-900);
+}
+
+.mtx-question-submit {
+  border: 1px solid var(--mtx-ink-900);
+  background: var(--mtx-ink-900);
+  color: var(--mtx-paper);
+  padding: 0 var(--mtx-space-5);
+  font-family: var(--mtx-font-sans);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* -------------------------------- saved queries ------------------------------ */
+
+.mtx-saved-queries {
+  margin-bottom: var(--mtx-space-5);
+  font-family: var(--mtx-font-sans);
+  font-size: 12px;
+}
+
+.mtx-saved-queries button {
+  border: 1px solid var(--mtx-line);
+  background: var(--mtx-paper);
+  padding: var(--mtx-space-1) var(--mtx-space-3);
+  cursor: pointer;
+}
+
+.mtx-saved-queries-list {
+  list-style: none;
+  margin: var(--mtx-space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mtx-space-3);
+}
+
+.mtx-saved-queries-item {
+  display: flex;
+  align-items: center;
+  gap: var(--mtx-space-2);
+  border: 1px solid var(--mtx-line);
+  padding: var(--mtx-space-1) var(--mtx-space-2);
+}
+
+.mtx-saved-queries-empty {
+  color: var(--mtx-ink-500);
+}
+
+/* ----------------------------- compilation panel ----------------------------- */
+
+.mtx-compilation-panel {
+  border: 1px solid var(--mtx-line);
+  padding: var(--mtx-space-4);
+  margin-bottom: var(--mtx-space-5);
+  font-family: var(--mtx-font-sans);
+  font-size: 13px;
+}
+
+.mtx-compilation-paraphrase {
+  font-weight: 700;
+  color: var(--mtx-ink-900);
+  margin: 0 0 var(--mtx-space-2);
+}
+
+.mtx-compilation-meta {
+  color: var(--mtx-ink-500);
+  font-family: var(--mtx-font-mono);
+  font-size: 11px;
+  margin: 0 0 var(--mtx-space-3);
+}
+
+.mtx-compilation-notice {
+  background: var(--mtx-ink-100);
+  padding: var(--mtx-space-2) var(--mtx-space-3);
+  margin: 0 0 var(--mtx-space-3);
+}
+
+.mtx-compilation-matched {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mtx-space-5);
+  margin-bottom: var(--mtx-space-3);
+}
+
+.mtx-compilation-matched-label {
+  color: var(--mtx-ink-500);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.mtx-compilation-matched-items {
+  margin: var(--mtx-space-1) 0 0;
+  padding-left: var(--mtx-space-4);
+}
+
+.mtx-compilation-unmatched-label {
+  color: var(--mtx-seller);
+  font-weight: 700;
+}
+
+.mtx-compilation-fragment-reason {
+  color: var(--mtx-ink-500);
+}
+
+.mtx-compilation-fragment-note {
+  display: block;
+  color: var(--mtx-ink-500);
+  font-size: 11px;
+}
+
+.mtx-compilation-alternates {
+  margin-top: var(--mtx-space-3);
+  border-top: 1px solid var(--mtx-line);
+  padding-top: var(--mtx-space-3);
+}
+
+.mtx-compilation-alternate-confidence {
+  color: var(--mtx-ink-500);
+}
+
+.mtx-compiled-query-inspector {
+  margin-bottom: var(--mtx-space-5);
+  font-family: var(--mtx-font-mono);
+  font-size: 11px;
+}
+
+.mtx-compiled-query-inspector code {
+  display: block;
+  white-space: pre-wrap;
+  background: var(--mtx-ink-100);
+  padding: var(--mtx-space-3);
+}
+
+.mtx-low-recall-banner {
+  background: var(--mtx-ink-100);
+  border-left: 3px solid var(--mtx-seller);
+  padding: var(--mtx-space-3);
+  margin-bottom: var(--mtx-space-4);
+  font-family: var(--mtx-font-sans);
+  font-size: 13px;
+}
+
+/* --------------------------------- typed failure ------------------------------ */
+
+.mtx-typed-failure {
+  border: 1px solid var(--mtx-seller);
+  padding: var(--mtx-space-4);
+  margin-bottom: var(--mtx-space-5);
+  font-family: var(--mtx-font-sans);
+}
+
+.mtx-typed-failure-title {
+  font-weight: 700;
+  color: var(--mtx-seller);
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.mtx-typed-failure-nearest ul,
+.mtx-typed-failure-nearest {
+  margin: var(--mtx-space-2) 0;
+}
+
+/* ------------------------------ phrasebook results ---------------------------- */
+
+.mtx-phrase-cluster {
+  margin-bottom: var(--mtx-space-6);
+}
+
+.mtx-phrase-cluster-heading {
+  color: var(--mtx-ink-500);
+  font-family: var(--mtx-font-sans);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: var(--mtx-space-2);
+}
+
+.mtx-phrase-card {
+  border: 1px solid var(--mtx-line);
+  padding: var(--mtx-space-4);
+  margin-bottom: var(--mtx-space-3);
+}
+
+.mtx-phrase-card-eyebrow {
+  display: flex;
+  gap: var(--mtx-space-3);
+  font-family: var(--mtx-font-sans);
+  font-size: 11px;
+  color: var(--mtx-ink-500);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-bottom: var(--mtx-space-2);
+}
+
+.mtx-phrase-card-quote {
+  font-family: var(--mtx-font-serif);
+  font-size: 16px;
+  color: var(--mtx-ink-900);
+  margin: 0 0 var(--mtx-space-2);
+  border-left: 3px solid var(--mtx-ink-100);
+  padding-left: var(--mtx-space-3);
+}
+
+.mtx-phrase-card-quote.is-missing {
+  color: var(--mtx-ink-500);
+  font-style: italic;
+}
+
+.mtx-phrase-card-actor-line {
+  color: var(--mtx-ink-500);
+  font-size: 12px;
+  margin: 0 0 var(--mtx-space-2);
+}
+
+.mtx-phrase-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mtx-space-2);
+  margin-bottom: var(--mtx-space-2);
+}
+
+.mtx-phrase-chip {
+  border: 1px solid var(--mtx-line);
+  padding: 2px var(--mtx-space-2);
+  font-family: var(--mtx-font-mono);
+  font-size: 11px;
+}
+
+.mtx-phrase-chip-dim {
+  color: var(--mtx-ink-500);
+}
+
+.mtx-phrase-chip-dim::after {
+  content: ': ';
+}
+
+.mtx-phrase-card-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--mtx-space-3);
+  font-size: 11px;
+}
+
+.mtx-phrase-card-guard-fail {
+  color: var(--mtx-seller);
+  font-weight: 700;
+}
+
+.mtx-phrase-card-stale {
+  color: var(--mtx-seller);
+}
+
+/* ---------------------------------- export panel ------------------------------ */
+
+.mtx-export-panel {
+  border-top: 1px solid var(--mtx-line);
+  padding-top: var(--mtx-space-4);
+  margin-top: var(--mtx-space-5);
+}
+
+.mtx-export-panel-actions {
+  display: flex;
+  gap: var(--mtx-space-3);
+}
+
+.mtx-export-panel-actions button {
+  border: 1px solid var(--mtx-ink-900);
+  background: var(--mtx-paper);
+  padding: var(--mtx-space-2) var(--mtx-space-3);
+  cursor: pointer;
+  font-family: var(--mtx-font-sans);
+  font-size: 12px;
+}
+
+.mtx-export-print-block {
+  display: none;
+}
+
+/* --------------------------------- library page -------------------------------- */
+
+.mtx-library-release-note {
+  color: var(--mtx-ink-500);
+  font-family: var(--mtx-font-mono);
+  font-size: 11px;
+  margin-bottom: var(--mtx-space-5);
+}
+
+.mtx-library-deals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--mtx-space-4);
+  margin-bottom: var(--mtx-space-6);
+}
+
+.mtx-library-deal-card {
+  border: 1px solid var(--mtx-line);
+  padding: var(--mtx-space-4);
+}
+
+.mtx-library-deal-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.mtx-library-deal-parties {
+  font-family: var(--mtx-font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--mtx-ink-900);
+}
+
+.mtx-library-deal-sector {
+  color: var(--mtx-ink-500);
+  font-size: 12px;
+}
+
+.mtx-library-deal-headline.is-missing,
+.mtx-library-deal-phase.is-missing {
+  color: var(--mtx-ink-300);
+  font-style: italic;
+}
+
+.mtx-fuzzy-flag {
+  color: var(--mtx-seller);
+}
+
+.mtx-stats-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--mtx-space-4);
+}
+
+.mtx-stat-card {
+  border: 1px solid var(--mtx-line);
+  padding: var(--mtx-space-3);
+  font-family: var(--mtx-font-sans);
+  font-size: 12px;
+}
+
+.mtx-stat-card-key {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--mtx-ink-500);
+  font-size: 11px;
+}
+
+.mtx-stat-denominators {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mtx-space-2);
+  margin: var(--mtx-space-2) 0;
+  font-size: 10px;
+}
+
+.mtx-stat-denominator {
+  border: 1px solid var(--mtx-line);
+  padding: 2px 4px;
+}
+
+.mtx-stat-denominator-label::after {
+  content: ': ';
+}
+
+.mtx-stat-card-drill {
+  display: inline-block;
+  margin-top: var(--mtx-space-2);
+}
+
+.mtx-stat-card-drill.is-unavailable {
+  color: var(--mtx-ink-300);
+}
+
+/* --------------------------------- trust report -------------------------------- */
+
+.mtx-trust-report-headline {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--mtx-space-3);
+  margin-bottom: var(--mtx-space-6);
+}
+
+.mtx-trust-report-stat {
+  border: 1px solid var(--mtx-line);
+  padding: var(--mtx-space-3);
+}
+
+.mtx-trust-report-stat-label {
+  display: block;
+  color: var(--mtx-ink-500);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.mtx-trust-report-stat-value {
+  display: block;
+  font-family: var(--mtx-font-sans);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--mtx-ink-900);
+}
+
+.mtx-trust-report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.mtx-trust-report-table th,
+.mtx-trust-report-table td {
+  border-bottom: 1px solid var(--mtx-line);
+  padding: var(--mtx-space-2);
+  text-align: left;
+}
+
+.mtx-trust-report-api-note {
+  color: var(--mtx-ink-500);
+  font-family: var(--mtx-font-mono);
+  font-size: 11px;
+  margin-top: var(--mtx-space-5);
+}
+
+/* ------------------------------------ print ------------------------------------ */
+/* Copy/export scope item 4: "a print stylesheet for PDF-via-browser-print. No
+ * server-side PDF dep." The formatted citation block is the ONLY thing shown;
+ * chrome, forms, and interactive controls are hidden. */
+
+@media print {
+  .mtx-shell > header,
+  .mtx-question-form,
+  .mtx-saved-queries,
+  .mtx-export-panel-actions,
+  .mtx-phrase-results,
+  .mtx-compilation-panel,
+  .mtx-compiled-query-inspector,
+  .mtx-trust-strip {
+    display: none !important;
+  }
+
+  .mtx-export-print-block {
+    display: block !important;
+    white-space: pre-wrap;
+    font-family: var(--mtx-font-mono);
+    font-size: 11px;
+  }
+}

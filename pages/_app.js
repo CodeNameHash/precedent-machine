@@ -11,6 +11,9 @@ import '../styles/chrome.css';
 // WP-V5-018b/018c (steps 17-18) — deal page styles. Additive, same rule as
 // chrome.css above: reads only styles/tokens.css custom properties.
 import '../styles/deal-page.css';
+// WP-V5-018c-front-door/019 — phrasebook/library/trust-report page styles.
+// Same additive rule as deal-page.css above.
+import '../styles/storylines.css';
 
 export default function App({ Component, pageProps }) {
   return <Component {...pageProps} />;
