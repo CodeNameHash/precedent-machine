@@ -69,7 +69,8 @@ test('a guard-failed row is served flagged, never silently dropped', async () =>
   const guard = res.rows.find((r) => r.id === 'A-EX-GUARD');
   assert.equal(guard.citation.guard_passed, false);
   assert.equal(guard.citation.unverified_reason, 'span_not_relocated');
-  assert.ok(res.coverage.exclusions.some((e) => e.reason === 'guard_failed_row_served_flagged'));
+  assert.ok(res.coverage.exclusions.some((e) => e.reason === 'served_rows_guard_flagged'));
+  assert.equal(res.coverage.served_rows_guard_flagged.value, 1);
 });
 
 test('phrase_index supplies cluster identity; unindexed rows are labelled, not dropped', async () => {

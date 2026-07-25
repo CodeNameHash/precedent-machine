@@ -109,3 +109,51 @@ test('a query with no coverage signature says so rather than reporting a fake ze
   assert.equal(res.coverage.text_signature_used_for_coverage_only, null);
   assert.ok(!c.calls.some((call) => call.table === 'coverage_index'), 'no signature, no coverage lookup');
 });
+
+/* ---- M1 gate MINOR: the two "guard failed" meanings are named apart ---- */
+
+test('the coverage block names the signature pool and the served rows separately', async () => {
+  const res = await execute(KINDS[0][1], { client: client(), release_id: RELEASE_ID });
+  // signature_guard_failed_hits: guard-failed spans in the OPEN-WORLD pool the
+  // concept's text_signature matched (what the typed answer did NOT reach).
+  assert.equal(res.coverage.signature_guard_failed_hits.value, 1);
+  assert.equal(res.coverage.signature_guard_failed_hits.unit, 'count');
+  // served_rows_guard_flagged: rows IN THIS ANSWER whose guard failed.
+  assert.equal(res.coverage.served_rows_guard_flagged.value, 1);
+  assert.equal(res.coverage.served_rows_guard_flagged.unit, 'count');
+  // They are genuinely different populations: A-GF-1 (pool) vs A-EX-GUARD (served).
+  assert.ok(res.rows.some((r) => r.id === 'A-EX-GUARD'));
+});
+
+test('the exclusion reason matches the served-rows field name', async () => {
+  const res = await execute(KINDS[0][1], { client: client(), release_id: RELEASE_ID });
+  const ex = res.coverage.exclusions.find((e) => e.reason === 'served_rows_guard_flagged');
+  assert.ok(ex, 'the exclusion reason is the disambiguated name');
+  assert.equal(ex.count.value, res.coverage.served_rows_guard_flagged.value);
+  assert.ok(!res.coverage.exclusions.some((e) => e.reason === 'guard_failed_row_served_flagged'));
+});
+
+for (const [name, ir] of KINDS) {
+  test(`${name}: both disambiguated guard fields are present and typed`, async () => {
+    const res = await execute(ir, { client: client(), release_id: RELEASE_ID });
+    for (const key of ['signature_guard_failed_hits', 'served_rows_guard_flagged']) {
+      assert.equal(res.coverage[key].unit, 'count');
+      assert.equal(typeof res.coverage[key].value, 'number');
+    }
+  });
+}
+
+test('guard_failed_hits is retained as a declared deprecated alias of the signature count', async () => {
+  const res = await execute(KINDS[0][1], { client: client(), release_id: RELEASE_ID });
+  // Retained so the already-shipped TrustStrip CORE_ROWS keeps rendering; the
+  // alias is DECLARED in the envelope so the UI owner can migrate and drop it.
+  assert.deepEqual(res.coverage.guard_failed_hits, res.coverage.signature_guard_failed_hits);
+  assert.deepEqual(res.coverage.deprecated_aliases, { guard_failed_hits: 'signature_guard_failed_hits' });
+});
+
+test('a served guard-failed row does not inflate the signature pool count', async () => {
+  const c = client((t) => { t.coverage_index = t.coverage_index.filter((r) => r.reason !== 'guard_failed'); });
+  const res = await execute(KINDS[0][1], { client: c, release_id: RELEASE_ID });
+  assert.equal(res.coverage.signature_guard_failed_hits.value, 0);
+  assert.equal(res.coverage.served_rows_guard_flagged.value, 1, 'the served row is still disclosed');
+});

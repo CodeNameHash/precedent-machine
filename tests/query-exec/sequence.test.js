@@ -164,10 +164,17 @@ test('MATCH sorts before POSSIBLE and verdict counts are typed', async () => {
   assert.equal(res.verdict_counts.no.value, 1);
 });
 
-test('the low-recall banner is driven by the injected eval ledger, not hardcoded', async () => {
+test('with no eval ledger the banner fires by default (M1 gate: uncertified is the default)', async () => {
   const withoutLedger = await execute(PAUSE_RESUME, { client: client(), release_id: RELEASE_ID });
-  assert.equal(withoutLedger.banner, null);
+  assert.equal(withoutLedger.banner.code, 'coverage_low');
+  assert.equal(withoutLedger.banner.source, 'eval_ledger_absent_default_uncertified');
+  assert.deepEqual(
+    withoutLedger.banner.subjects.map((s) => s.key).sort(),
+    ['discussions_paused', 'discussions_resumed']
+  );
+});
 
+test('a ledger entry naming an uncertified type is echoed on the banner', async () => {
   const withLedger = await execute(PAUSE_RESUME, {
     client: client(),
     release_id: RELEASE_ID,
@@ -177,6 +184,21 @@ test('the low-recall banner is driven by the injected eval ledger, not hardcoded
     },
   });
   assert.equal(withLedger.banner.code, 'coverage_low');
+  // discussions_paused is certified and drops out; discussions_resumed stays.
   assert.deepEqual(withLedger.banner.subjects.map((s) => s.key), ['discussions_resumed']);
+  assert.equal(withLedger.banner.subjects[0].note, 'resumption recall not certified until WP-V5-021');
+  assert.deepEqual(withLedger.banner.certified_subjects.map((s) => s.key), ['discussions_paused']);
   assert.equal(withLedger.banner.source, 'eval_ledger');
+});
+
+test('the banner is suppressed only when EVERY subject is certified', async () => {
+  const res = await execute(PAUSE_RESUME, {
+    client: client(),
+    release_id: RELEASE_ID,
+    recall_ledger: {
+      discussions_paused: { recall_class: 'measured' },
+      discussions_resumed: { recall_class: 'measured' },
+    },
+  });
+  assert.equal(res.banner, null);
 });
