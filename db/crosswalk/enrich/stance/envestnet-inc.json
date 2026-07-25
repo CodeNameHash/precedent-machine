@@ -1,0 +1,508 @@
+{
+  "deal": "envestnet-inc",
+  "deal_id": "1f80bec7-294b-4590-b861-2c156e75aadc",
+  "target": "Envestnet, Inc.",
+  "generated_by": "scripts/enrich/derive-stance.js",
+  "deriver_version": "stance-v1.0.0",
+  "stance_updates": [
+    {
+      "position_id": "3467e1b7-b874-424f-ab20-71f2c8f51d97",
+      "action_id": "c92c3c97-19b4-5938-833c-1e1b361f3c43",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a price in the range of $67.00-$71.00 per share, in cash"
+    },
+    {
+      "position_id": "e676fdb7-1e69-4a69-bd4e-9fc120c8e5b5",
+      "action_id": "ba7e9cee-6180-501a-a7c1-7036360af90b",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a price in the range of $70.00-$75.00 per share, in cash"
+    },
+    {
+      "position_id": "f3041c71-92c2-4473-84fb-b00112ace933",
+      "action_id": "7ed8661d-507c-5876-a3de-bf654386f782",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$72.50 per share"
+    },
+    {
+      "position_id": "74d2b232-118b-4c8d-b251-b400e2402ecf",
+      "action_id": "fb73cc8f-267e-5d11-ab32-578541919858",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision"
+    },
+    {
+      "position_id": "336b707b-0583-4f97-8b39-f2fab1eae7cd",
+      "action_id": "e8d42a9f-57c9-596e-ab93-6c44eee93d53",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a price in the range of $62.00-$64.00 per share, in cash"
+    },
+    {
+      "position_id": "61c0011f-ab59-484c-a21e-f2d2648061bf",
+      "action_id": "e5536644-49c1-5ce0-91a6-1672a66e7086",
+      "action_type": "document_executed",
+      "term_key": "other",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "the standstill provision in the January 2022 NDA would not preclude Bain from acquiring beneficial ownership of less than five percent (5%) of the Company’s publicly traded securities"
+    },
+    {
+      "position_id": "8132731b-13af-4613-a9b2-7f684abe3b7b",
+      "action_id": "e8d42a9f-57c9-596e-ab93-6c44eee93d53",
+      "action_type": "ioi_submitted",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "which proposal represented a nine percent (9%) to thirteen percent (13%) premium to the Company’s closing share price of $56.67 on March 22, 2024"
+    },
+    {
+      "position_id": "7a6c69bc-6af5-4d3d-9613-7f35c2e5217b",
+      "action_id": "fcbe6d09-88c7-54c3-a551-cacd292f760e",
+      "action_type": "deadline_imposed",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "final bids would be due by June 19, 2024"
+    },
+    {
+      "position_id": "a4e6b186-1006-4afd-b701-f8003b7ff312",
+      "action_id": "eb6ccbcc-85fe-565d-b3db-f503b6299f29",
+      "action_type": "ioi_submitted",
+      "term_key": "financing_commitment",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the proposed transaction would be funded with a combination of equity from funds advised by Bain and third-party co-investors, and debt financing from third-parties"
+    },
+    {
+      "position_id": "c5740d06-8011-42c2-8aa0-bf1278405ba0",
+      "action_id": "eb6ccbcc-85fe-565d-b3db-f503b6299f29",
+      "action_type": "ioi_submitted",
+      "term_key": "due_diligence_scope",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "identified the remaining open items required by Bain to complete its due diligence"
+    },
+    {
+      "position_id": "da5de3a1-c9f3-480d-9276-c534f382919d",
+      "action_id": "7ed8661d-507c-5876-a3de-bf654386f782",
+      "action_type": "ioi_submitted",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a premium of twenty-eight percent (28%) to the Company’s Unaffected Share Price"
+    },
+    {
+      "position_id": "94d25e50-7c55-4279-acd0-8727d8871be5",
+      "action_id": "8ef1d1e4-c999-5941-8641-710a08f8e4d1",
+      "action_type": "exclusivity_granted",
+      "term_key": "price_per_share",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "$63.15 per share"
+    },
+    {
+      "position_id": "c2783e44-1637-439b-9a94-a5d20f29454b",
+      "action_id": "a41f8d1b-65f8-5420-970c-36423fc53e02",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$71.00 per share"
+    },
+    {
+      "position_id": "70565eae-7930-43cc-9262-6097353ec46b",
+      "action_id": "a41f8d1b-65f8-5420-970c-36423fc53e02",
+      "action_type": "ioi_submitted",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a premium of 25.6% to the Company’s Unaffected Share Price"
+    },
+    {
+      "position_id": "3e9ad6ee-a6d4-4bb3-843d-3817bdb5bcd6",
+      "action_id": "5e50116e-bbde-57b8-a3a7-ec0820a816d9",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$62.75 per share, in cash"
+    },
+    {
+      "position_id": "a66610ee-b0a1-420a-94d6-7b8b065e22ec",
+      "action_id": "354b659b-4fbc-53be-a8db-745f1e98fb37",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision"
+    },
+    {
+      "position_id": "ea708efb-5333-47dd-97a5-20f8a2938219",
+      "action_id": "da70133b-75a2-58be-a57c-5150a80b86b8",
+      "action_type": "ioi_submitted",
+      "term_key": "financing_commitment",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "committed debt and preferred equity financing"
+    },
+    {
+      "position_id": "c1e28b13-1f55-491a-8af6-b7394cf6b1b4",
+      "action_id": "d826be90-ff7d-5892-add4-c3f4fed758aa",
+      "action_type": "ioi_submitted",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a premium of eleven percent (11%) to the Company’s Unaffected Share Price"
+    },
+    {
+      "position_id": "f52438a6-5679-4589-92a4-02d8b70707a0",
+      "action_id": "a8a9321b-b6d4-54f5-9c87-055a9fbbc647",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "provided that the Company agree to an exclusivity period"
+    },
+    {
+      "position_id": "2fdf96cb-70b2-4727-8d78-a5161eb83843",
+      "action_id": "dde54c85-9036-5c34-8b1c-30f534f0e58c",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "requested an exclusivity period of up to four weeks"
+    },
+    {
+      "position_id": "37f9617b-7192-4005-a20d-81c21524f08c",
+      "action_id": "dde54c85-9036-5c34-8b1c-30f534f0e58c",
+      "action_type": "exclusivity_requested",
+      "term_key": "financing_commitment",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "anticipated being able to finalize such financing arrangements within three to four weeks"
+    },
+    {
+      "position_id": "1c242481-015f-4d32-aa32-01fa9f27cd00",
+      "action_id": "dde54c85-9036-5c34-8b1c-30f534f0e58c",
+      "action_type": "exclusivity_requested",
+      "term_key": "closing_conditions",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the consummation of the potential transaction would be subject to the successful sale of the D&A Business"
+    },
+    {
+      "position_id": "a81a890e-bd61-4ba5-bd00-7c47f26322aa",
+      "action_id": "f8211608-0658-5e2a-9fd6-56265abd114f",
+      "action_type": "ioi_submitted",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an exclusivity period through July 10, 2024"
+    },
+    {
+      "position_id": "fe44f002-cbc3-4be0-95e2-f26a849e7dc6",
+      "action_id": "ece5b087-1d72-5941-9dc8-d654762f206b",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an exclusivity period through July 10, 2024"
+    },
+    {
+      "position_id": "10e418ce-e8e8-4921-9433-1f75f9b4bac0",
+      "action_id": "c88264cc-de3a-5050-bddb-205f528d4240",
+      "action_type": "ioi_submitted",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "representing a premium of 23.8% to the Company’s Unaffected Share Price"
+    },
+    {
+      "position_id": "7de76552-b626-4bde-b734-11cb4ea04083",
+      "action_id": "578847a3-aea3-5f05-a2a6-1b4253dc8a14",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$67.50 per share"
+    },
+    {
+      "position_id": "f3af08f8-0a92-49b2-b46d-b38799b36b0d",
+      "action_id": "cf61e047-229b-54c5-81f4-961543ea2400",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an exclusive period with Bain through July 10, 2024"
+    },
+    {
+      "position_id": "7335e0c0-a04d-42ce-8e9b-dbd545b8deef",
+      "action_id": "896cb2ee-0064-5cbc-bc76-42fd9f8cd17a",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "contingent on a successful sale of the D&A Business at a segment enterprise value between $1.7 billion and $2.0 billion"
+    },
+    {
+      "position_id": "008dcb17-781f-4f8a-bbf3-fda3e1cf8c11",
+      "action_id": "eb6ccbcc-85fe-565d-b3db-f503b6299f29",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "Bain could sign definitive transaction documentation in five weeks"
+    },
+    {
+      "position_id": "f0b31312-1f8c-40ff-9720-c5d8daf4e7c1",
+      "action_id": "4a4c224a-c43c-5b78-8ed5-7af1a5925ef6",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "included a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision providing that the standstill obligations would terminate in certain circumstances, including upon the Company ent"
+    },
+    {
+      "position_id": "597f0bf2-b6a9-48d9-8497-76cad3288a59",
+      "action_id": "578847a3-aea3-5f05-a2a6-1b4253dc8a14",
+      "action_type": "ioi_submitted",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a premium of 19.4% to the Company’s Unaffected Share Price"
+    },
+    {
+      "position_id": "536a5f72-7881-434a-9932-1c48ea1b6648",
+      "action_id": "8ef1d1e4-c999-5941-8641-710a08f8e4d1",
+      "action_type": "exclusivity_granted",
+      "term_key": "exclusivity",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "an exclusivity period until July 10, 2024"
+    },
+    {
+      "position_id": "dac31db9-85e3-4230-b768-02484517d25c",
+      "action_id": "da70133b-75a2-58be-a57c-5150a80b86b8",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "approximately $1.8 billion"
+    },
+    {
+      "position_id": "db46de87-05f6-4db9-a727-e8dd47d1b4f1",
+      "action_id": "5e50116e-bbde-57b8-a3a7-ec0820a816d9",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an additional amount, in cash, equal to any consideration received by the Company in respect of the sale of the D&A Business prior to the closing of a transaction with the Company and Bain provided that net proceeds from the sale of the D&A"
+    },
+    {
+      "position_id": "fd058b98-b1e5-42cc-8ca6-f7d7da5defc7",
+      "action_id": "f8211608-0658-5e2a-9fd6-56265abd114f",
+      "action_type": "ioi_submitted",
+      "term_key": "closing_conditions",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the consummation of the potential transaction would not be subject to the successful sale of the D&A Business"
+    },
+    {
+      "position_id": "62fc4349-b0ad-45c5-b137-dfdba7aa7a86",
+      "action_id": "c88264cc-de3a-5050-bddb-205f528d4240",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "to acquire the Company for $70.00 per share, in cash"
+    },
+    {
+      "position_id": "20e731b6-af85-42c5-b97e-60465aaec974",
+      "action_id": "68b5b27a-9b33-5c2c-8067-53b73acecc52",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$63.15 per share"
+    },
+    {
+      "position_id": "27db7218-7638-42d6-896c-9a58aa54f96c",
+      "action_id": "f8211608-0658-5e2a-9fd6-56265abd114f",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an offer price of $63.00 per share in cash"
+    },
+    {
+      "position_id": "2ae89612-623e-45f2-9a9d-c42ec586b8d7",
+      "action_id": "896cb2ee-0064-5cbc-bc76-42fd9f8cd17a",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a price in the range of $57.00-$62.00 per share, in cash"
+    },
+    {
+      "position_id": "ebc39961-b1c9-4b28-bc9e-0885e7b7f50f",
+      "action_id": "5a9fa930-1191-526e-a50d-46b8267486a2",
+      "action_type": "ioi_submitted",
+      "term_key": "aggregate_value",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "valued the D&A Business from $100 million to $220 million"
+    },
+    {
+      "position_id": "7559dba7-2fc3-4d8b-a59c-b7f7b5e29a45",
+      "action_id": "0f919cad-a1e8-57e0-bdd9-889d60ac9110",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "a standstill provision for the benefit of the Company for a period of one year with a customary “fallaway” provision providing that the standstill obligations would terminate in certain circumstances, including upon the Company entering int"
+    },
+    {
+      "position_id": "772a4125-e5c2-4c1d-a8f2-e8f50b773f47",
+      "action_id": "c88264cc-de3a-5050-bddb-205f528d4240",
+      "action_type": "ioi_submitted",
+      "term_key": "financing_commitment",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "Strategic Party A envisioned it would fund the proposed aggregate purchase price with a combination of debt financing, preferred equity financing, proceeds from a primary equity raise in Strategic Party A’s equity and strategic rollover inv"
+    }
+  ],
+  "left_null": [
+    {
+      "position_id": "bb91a1b3-a1b6-47fd-907a-e03f62ba77e0",
+      "action_id": "0908d250-1221-52e4-a26c-a9f523374794",
+      "action_type": "board_met",
+      "term_key": "closing_conditions",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "June Bain Proposal (which indicated that the sale of the D&A Business would not be a closing condition)",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "0f986175-6b14-4a1e-8ddf-3c3caebe31cc",
+      "action_id": "e83af984-dd95-57fd-bb00-0b64b4fcbe99",
+      "action_type": "board_met",
+      "term_key": "financing_condition",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the Board expects any financing to be fully committed at signing",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "a6127e1f-d066-47ba-94e9-5ab01ee3293d",
+      "action_id": "27d5bfc4-933e-550f-aae6-e81f86916034",
+      "action_type": "negotiation_session_held",
+      "term_key": "closing_conditions",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "Bain’s offer was not contingent on a sale of the D&A Business being consummated prior to the closing of a proposed transaction with the Company",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "cd674a25-8148-4051-a8ed-4354ed8c7b7f",
+      "action_id": "27d5bfc4-933e-550f-aae6-e81f86916034",
+      "action_type": "negotiation_session_held",
+      "term_key": "other",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "any sale of the D&A Business prior to closing would require Bain’s prior approval",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "833b7f0c-f3cc-41fd-ab78-1f3d2224571f",
+      "action_id": "0908d250-1221-52e4-a26c-a9f523374794",
+      "action_type": "board_met",
+      "term_key": "closing_conditions",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the June Strategic Party A Proposal (which indicated that the sale of the D&A Business would be a closing condition)",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "14a1684c-c99d-4902-be0f-d2aee1376f57",
+      "action_id": "20a046e4-396c-5f76-83f5-8ab3c9096bfb",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "$64.00 per share, in cash",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "715041f7-5ee5-5f48-b710-7cb6cfe2f871",
+      "action_id": "1ef0a15a-bd81-5eac-ad40-0a8fa9f23f8d",
+      "action_type": "board_met",
+      "term_key": "exclusivity",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "counter Bain's proposal with a price of $64.00 per share in cash with one week of exclusivity",
+      "reason": "deliberative_no_speech_act"
+    }
+  ]
+}

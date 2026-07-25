@@ -1,0 +1,582 @@
+{
+  "deal": "redfin-corporation",
+  "deal_id": "b57d0d65-d9d6-4e77-8e2e-08da4eb58f81",
+  "target": "Redfin Corporation",
+  "generated_by": "scripts/enrich/derive-stance.js",
+  "deriver_version": "stance-v1.0.0",
+  "stance_updates": [
+    {
+      "position_id": "bf3937fe-79bf-414f-8260-c5ca4a416dff",
+      "action_id": "54b4cbb9-9f61-5173-b8db-6d0b190e244d",
+      "action_type": "deadline_imposed",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "Rocket provide a proposal for an acquisition of Redfin by January 16, 2025"
+    },
+    {
+      "position_id": "dbd18a4f-2d56-4b03-b460-b59fe0ca9a7c",
+      "action_id": "51dabf66-ea50-52e2-a134-9f382ffd3758",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "a customary standstill provision that would expire upon the Redfin’s entry into a definitive agreement for a sale of Redfin, and did not include a “don’t ask — don’t waive” provision"
+    },
+    {
+      "position_id": "293984da-83f9-476c-9ffb-47f5addd678d",
+      "action_id": "cdf83e49-c472-522a-a391-6415f17937d7",
+      "action_type": "approach_made",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$12.50 per share of Redfin common stock based on a fixed exchange ratio of Rocket stock"
+    },
+    {
+      "position_id": "799b283c-ba2e-4cc2-a02a-da8ed934a3a4",
+      "action_id": "627695ed-3758-5a8d-a71e-1b2986a2f998",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an implied value of $10.45 per share of Redfin common stock"
+    },
+    {
+      "position_id": "d45e1323-4d43-4957-9e1e-29f1ff28c7a8",
+      "action_id": "0171b676-6068-5d66-a0ec-d996c671581f",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an exchange ratio of 0.972 shares of Rocket Class A common stock per share of Redfin common stock"
+    },
+    {
+      "position_id": "d49d8a36-f971-43b4-a96e-c8fc30598f77",
+      "action_id": "b6d146ed-8536-5cae-8a91-1921d9fb8012",
+      "action_type": "counterproposal_made",
+      "term_key": "consideration_mix",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "which implied an exchange ratio of approximately 1.1"
+    },
+    {
+      "position_id": "e21e4256-d0c5-4a26-acd0-006edc373007",
+      "action_id": "627695ed-3758-5a8d-a71e-1b2986a2f998",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an exchange ratio of 0.890 shares of Rocket Class A common stock per share of Redfin common stock"
+    },
+    {
+      "position_id": "6781aff6-3f0c-46fb-978b-970c2fe2cfa6",
+      "action_id": "d6e3bd2a-ad17-5c44-8844-99aa285d6406",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "the amendment extended the original non-disclosure agreement’s standstill provision, under which Rocket and its controlled affiliates were restricted from taking certain actions, including acquiring Redfin securities, for a period of 12 mon"
+    },
+    {
+      "position_id": "8acaea5d-0ea9-4af9-9e92-875693614e47",
+      "action_id": "d6e3bd2a-ad17-5c44-8844-99aa285d6406",
+      "action_type": "document_executed",
+      "term_key": "other",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "The standstill did not include a “don’t ask — don’t waive” provision."
+    },
+    {
+      "position_id": "db4e7285-addc-4980-87c8-2656a265ac28",
+      "action_id": "b672335e-8cbc-5a37-b616-5040dee684f5",
+      "action_type": "ioi_submitted",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a 43% premium to the exchange ratio implied by Redfin and Rocket’s closing stock prices on that day"
+    },
+    {
+      "position_id": "41f2dfdb-481d-42a9-942d-961420da0254",
+      "action_id": "627695ed-3758-5a8d-a71e-1b2986a2f998",
+      "action_type": "ioi_submitted",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a 35% premium to the exchange ratio implied by Rocket and Redfin’s closing stock prices on that day"
+    },
+    {
+      "position_id": "59b981fe-21f9-4e5b-8ed7-276f20f6cc43",
+      "action_id": "0171b676-6068-5d66-a0ec-d996c671581f",
+      "action_type": "ioi_submitted",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a 46% premium to Redfin’s closing stock price on that day"
+    },
+    {
+      "position_id": "ff24badb-9a88-474c-98d5-8650714d892e",
+      "action_id": "0171b676-6068-5d66-a0ec-d996c671581f",
+      "action_type": "ioi_submitted",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a 55% premium to the 30-day volume-weighted average Redfin stock price"
+    },
+    {
+      "position_id": "178c981f-4691-4444-b8dc-c4255ef4b76f",
+      "action_id": "4ccfd0a7-f59d-53b1-a44b-dc3f02437dc2",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a provision stating that the transaction will be structured as a reorganization under Section 368(a) of the Code"
+    },
+    {
+      "position_id": "4dd3e0f2-16d6-43ce-89e6-38aa5b69c2bd",
+      "action_id": "28b7c8c6-0ea3-53a8-a181-983801e98996",
+      "action_type": "approach_made",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the $12.50 per share valuation set forth in the February 13 Proposal"
+    },
+    {
+      "position_id": "87b46a7a-86af-4bf9-8ec2-939ad10f814b",
+      "action_id": "cf5f4e81-9a2d-5c22-aeb0-7bbe6216635f",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "countered",
+      "rule": "lex.adjusted",
+      "evidence": "adjusted the",
+      "value_text": "adjusted the Redfin Termination Fee to 2.85% of the implied fully diluted equity value of the transaction, calculated using the treasury stock method"
+    },
+    {
+      "position_id": "91fb1abf-f8b1-423c-9a7e-193c2af79fec",
+      "action_id": "087fde67-7c64-5e83-961c-d5c5ea18c22d",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "rejected",
+      "rule": "lex.would_not_agree",
+      "evidence": "would not agree",
+      "value_text": "Mr. Kelman reaffirmed that Redfin would not agree to a price renegotiation."
+    },
+    {
+      "position_id": "c052bd7c-cac3-48a8-8767-831726717812",
+      "action_id": "3ef68e74-abb9-5d3d-a2d8-ceba94e66c77",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "countered",
+      "rule": "lex.adjusted",
+      "evidence": "adjusted the",
+      "value_text": "adjusted the Redfin Termination Fee to 2.85% of the implied, fully diluted equity value of the contemplated transaction, calculated using the treasury stock method"
+    },
+    {
+      "position_id": "dfd157b5-1b5a-4136-a51a-2c15cabdd261",
+      "action_id": "1c214a02-b4fb-5839-b2c9-5cde470ded0c",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "provided for a special cash dividend to holders of its Class A common stock as part of the Up-C Collapse prior to the Effective Time"
+    },
+    {
+      "position_id": "8f819b61-b5ab-4de5-98ad-d360b7575910",
+      "action_id": "1c214a02-b4fb-5839-b2c9-5cde470ded0c",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "clarified that the 3.75% Redfin Termination Fee would be calculated based on the implied fully diluted equity value of the contemplated transaction using the treasury stock method"
+    },
+    {
+      "position_id": "63d32776-c1e6-4526-a8af-9ea9879f33e6",
+      "action_id": "1c214a02-b4fb-5839-b2c9-5cde470ded0c",
+      "action_type": "draft_exchanged",
+      "term_key": "consideration_mix",
+      "stance": "granted",
+      "rule": "lex.accepted",
+      "evidence": "acceptance of the",
+      "value_text": "reflected Redfin’s acceptance of the fixed exchange ratio structure"
+    },
+    {
+      "position_id": "1f4f718b-0040-4f80-a4eb-d1237966045c",
+      "action_id": "5cff11dc-9c6a-5035-bd51-b9806552caa6",
+      "action_type": "special_committee_met",
+      "term_key": "consideration_mix",
+      "stance": "countered",
+      "rule": "lex.seek_improvement",
+      "evidence": "seeking an adjustment",
+      "value_text": "directed representatives of Fenwick and Goldman Sachs to proceed on the basis of the proposed exchange ratio, while also seeking an adjustment to such ratio in the event the proposed dividend was paid"
+    },
+    {
+      "position_id": "5f805910-11c4-4049-8c15-0d4188bb93b1",
+      "action_id": "871eb388-076e-5f6a-87e0-477af5ee0444",
+      "action_type": "special_committee_met",
+      "term_key": "consideration_mix",
+      "stance": "granted",
+      "rule": "lex.proceed_on_basis",
+      "evidence": "prepared to proceed on the basis",
+      "value_text": "the committee would nevertheless be prepared to proceed on the basis of the proposed exchange ratio"
+    },
+    {
+      "position_id": "2955219c-e5ec-4708-8024-19fce598b4d5",
+      "action_id": "90d8548e-302e-5231-831e-389bd7749494",
+      "action_type": "special_committee_met",
+      "term_key": "outside_date",
+      "stance": "granted",
+      "rule": "lex.acceptable",
+      "evidence": "was acceptable",
+      "value_text": "the Strategic Matters Committee determined that the proposed outside date was acceptable"
+    },
+    {
+      "position_id": "17846c04-3db9-4fc5-bc9b-c1eb5704e354",
+      "action_id": "1c214a02-b4fb-5839-b2c9-5cde470ded0c",
+      "action_type": "draft_exchanged",
+      "term_key": "collar",
+      "stance": "rejected",
+      "rule": "lex.rejected",
+      "evidence": "rejected",
+      "value_text": "rejected the collar concept"
+    },
+    {
+      "position_id": "43bc84a0-7e38-46a2-bada-f6b81c37ac54",
+      "action_id": "90f10041-3b6e-52dc-9de7-cefeca0a707b",
+      "action_type": "special_committee_met",
+      "term_key": "collar",
+      "stance": "rejected",
+      "rule": "lex.determined_not_to_pursue",
+      "evidence": "determined not to pursue",
+      "value_text": "determined not to pursue further inclusion of the collar concept in subsequent drafts"
+    },
+    {
+      "position_id": "6ddbffbf-2e5c-4d80-b673-b4e031dbfe69",
+      "action_id": "3351dff6-a0a6-50cd-845b-510f19dbdc59",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "rejected",
+      "rule": "lex.rejected",
+      "evidence": "rejected",
+      "value_text": "rejected Redfin’s proposed adjustment for the planned Rocket dividend"
+    },
+    {
+      "position_id": "031b7bd2-aa4c-41ec-b0de-49f00869112c",
+      "action_id": "3351dff6-a0a6-50cd-845b-510f19dbdc59",
+      "action_type": "draft_exchanged",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$12.50 per share of Redfin common stock"
+    },
+    {
+      "position_id": "08058e11-7daf-4129-a890-d3cb4057bd52",
+      "action_id": "3b8babcb-ee0e-546a-a93d-9f1b56cfa505",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "included a provision adjusting the exchange ratio in the event that Rocket declared a special dividend as part of its Up-C Collapse prior to the Effective Time"
+    },
+    {
+      "position_id": "ee42d29c-e8c1-4f98-a786-ed7018a6c7df",
+      "action_id": "3351dff6-a0a6-50cd-845b-510f19dbdc59",
+      "action_type": "draft_exchanged",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an exchange ratio of 0.7926 shares of Rocket Class A common stock per share of Redfin common stock"
+    },
+    {
+      "position_id": "f58a7811-9582-4f58-b2ba-7b231c415b8d",
+      "action_id": "afaf2fab-8817-586a-9816-0f29e176ba84",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "a customary standstill provision that expired upon Redfin’s entry into a definitive agreement for a sale of Redfin"
+    },
+    {
+      "position_id": "dbad4329-d064-4398-b12b-4728df0d1062",
+      "action_id": "4c1dc5cf-d7f9-5316-b39b-332ac5ce9af0",
+      "action_type": "deadline_imposed",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "Party B provide a proposal for an acquisition of Redfin by January 16, 2025"
+    },
+    {
+      "position_id": "58460cf6-a38f-493c-9ca0-2ddd00128d4f",
+      "action_id": "4ccfd0a7-f59d-53b1-a44b-dc3f02437dc2",
+      "action_type": "draft_exchanged",
+      "term_key": "antitrust_efforts",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an affirmative obligation for Rocket to refrain from engaging in any transaction that would reasonably be expected to impair, materially delay or prevent the obtaining of required antitrust approvals"
+    },
+    {
+      "position_id": "e0a5d7ff-6f12-4f39-9e34-d9ac99b58d0a",
+      "action_id": "09891b1e-dc73-5ca7-a567-e8e01715605a",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "countered",
+      "rule": "lex.increased",
+      "evidence": "increasing the",
+      "value_text": "increasing the Redfin Termination Fee to 3.75% of the implied fully diluted equity value of the contemplated transaction"
+    },
+    {
+      "position_id": "d49655d2-83f1-4dc4-8796-e5443f3a1b66",
+      "action_id": "2e1237eb-fc3e-51fc-9886-97ce9563fb52",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "countered",
+      "rule": "lex.adjusted",
+      "evidence": "adjusted the",
+      "value_text": "adjusted the Redfin Termination Fee to 3.75% of the implied, fully diluted equity value of the contemplated transaction"
+    },
+    {
+      "position_id": "ed1e47cb-fa30-436b-bb36-1713a3fccea6",
+      "action_id": "3ef68e74-abb9-5d3d-a2d8-ceba94e66c77",
+      "action_type": "draft_exchanged",
+      "term_key": "collar",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "included provision for the exchange ratio to be subject to a collar, such that it would float within an upper and lower threshold of a volume weighted average trading price of Rocket common stock prior to closing of the transaction, based o"
+    },
+    {
+      "position_id": "e5adffa8-f6e9-4a13-ab8b-7d113a153552",
+      "action_id": "1c214a02-b4fb-5839-b2c9-5cde470ded0c",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "countered",
+      "rule": "lex.adjusted",
+      "evidence": "adjusted the",
+      "value_text": "adjusted the Redfin Termination Fee to 3.75% of the implied, fully diluted equity value of the contemplated transaction (calculated without using the treasury stock method)"
+    },
+    {
+      "position_id": "37dabc38-1adc-4313-b1c5-9346100e4c2b",
+      "action_id": "8ec8e03a-64fb-5c00-807b-c23514391fa6",
+      "action_type": "draft_exchanged",
+      "term_key": "outside_date",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "added an “Outside Date” ​(by which either party could terminate the Merger Agreement if the Merger had not then been consummated) of nine-months following execution of the Merger Agreement"
+    },
+    {
+      "position_id": "ed4e8f73-8a17-440d-b997-633f0a521eac",
+      "action_id": "a968d826-dfb9-5ce5-9ed9-1fef4a2002f7",
+      "action_type": "special_committee_met",
+      "term_key": "other",
+      "stance": "rejected",
+      "rule": "lex.determined_not_to_pursue",
+      "evidence": "determined not to pursue",
+      "value_text": "determined not to pursue its request for a dividend adjustment and to proceed on the basis of the proposed exchange ratio"
+    },
+    {
+      "position_id": "64a73713-98fd-4ffa-96ea-39e48fafb48e",
+      "action_id": "a4f4444e-5c7a-5d52-b999-fa273b345cdf",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "countered",
+      "rule": "lex.would_not_exceed",
+      "evidence": "would not exceed",
+      "value_text": "Rocket was willing to increase its offer, but would not exceed $13 per share of Redfin common stock"
+    },
+    {
+      "position_id": "1d856f62-26f7-4732-9b7d-6a68ef436263",
+      "action_id": "b6d146ed-8536-5cae-8a91-1921d9fb8012",
+      "action_type": "counterproposal_made",
+      "term_key": "price_per_share",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "proposing a valuation range of $13.50 to $14.00 per share of Redfin common stock"
+    },
+    {
+      "position_id": "212ddfe3-57a3-45bc-bfbf-83593b927849",
+      "action_id": "b672335e-8cbc-5a37-b616-5040dee684f5",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an implied value of $11.47 per share of Redfin common stock"
+    },
+    {
+      "position_id": "14fc2d90-f510-4dda-987c-985ee1c71b44",
+      "action_id": "b672335e-8cbc-5a37-b616-5040dee684f5",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "0.91 shares of Rocket Class A common stock per share of Redfin common stock"
+    },
+    {
+      "position_id": "ca1e5fee-b6a3-4fab-8c6d-611c78e2d5a7",
+      "action_id": "09891b1e-dc73-5ca7-a567-e8e01715605a",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the collapse of Rocket’s “Up-C” structure would be completed prior to closing pursuant to a Transaction Agreement that would be entered into by Rocket prior to signing of the Merger Agreement"
+    },
+    {
+      "position_id": "4fd79e0b-2879-45c9-af6c-05fe95d194ea",
+      "action_id": "4ccfd0a7-f59d-53b1-a44b-dc3f02437dc2",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a termination fee payable by Redfin under certain circumstances equal to 2.5% of the implied equity value of the transaction"
+    }
+  ],
+  "left_null": [
+    {
+      "position_id": "09027988-545d-4371-a1ee-2241d03a7eeb",
+      "action_id": "241ef31a-0282-5512-a12a-9547190ec83a",
+      "action_type": "special_committee_met",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the Redfin Board would be willing to engage in discussions at a valuation range of $13.50 to $14.00 per share of Redfin common stock",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "29d2879e-e875-41d8-bb5c-cf8a0a947145",
+      "action_id": "a4f4444e-5c7a-5d52-b999-fa273b345cdf",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "Redfin was looking for a price of between $13.50 to $14 per share",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "9a410de5-5b1d-4ea6-a377-d9ff9175fad5",
+      "action_id": "7d7a4dbc-18aa-5754-9afd-36490f69a43d",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "a valuation of $13 per share",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "436954ee-5f65-4ff1-9101-58d2c15da893",
+      "action_id": "087fde67-7c64-5e83-961c-d5c5ea18c22d",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "said it might be appropriate for Rocket to revisit the price to be paid to Redfin stockholders",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "481840e4-d25e-4d7f-9a66-e0b2366ede51",
+      "action_id": "4318f070-f5d7-56ca-a653-bcb3dc268274",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "reflecting a value of $12.50 per share of Redfin common stock based on the closing prices of the parties’ respective shares on March 7, 2025",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "f11b93dd-96d9-4be7-842a-55c0dfad6aa0",
+      "action_id": "803f5b50-bc69-5a2d-a660-aed2a99e8261",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "an offer below $13 per share of Redfin common stock",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "a7fc0b68-053a-4f29-8476-4371b2c243b7",
+      "action_id": "9438e384-3d84-59ff-810c-e3630a03ef51",
+      "action_type": "board_met",
+      "term_key": "nda_standstill",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "amendment of the existing non-disclosure agreements with each such party to, among other things, include a customary standstill provision",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "327f2749-4b0e-4f48-8fdc-2370d72b02eb",
+      "action_id": "f64a1ddb-e605-5630-bc46-0586e089161e",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "an implied valuation of $12.50 per share of Redfin common stock based on a fixed exchange ratio of Rocket stock",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "c6145889-a857-4878-b567-4a8b8c324b93",
+      "action_id": "241ef31a-0282-5512-a12a-9547190ec83a",
+      "action_type": "special_committee_met",
+      "term_key": "consideration_mix",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "which implied an exchange ratio of approximately 1:1 based on then-current trading prices of the common stock of Redfin and Rocket",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "32c711b3-9185-4037-b5d4-4d8d00975375",
+      "action_id": "4318f070-f5d7-56ca-a653-bcb3dc268274",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "proposed a fixed exchange ratio of 0.7926 shares of Rocket Class A common stock per share of Redfin common stock",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "3557d0bd-5f01-42c5-a3b0-5dbad61ec1fc",
+      "action_id": "c9f9b6f5-e0a9-561f-8724-9f262d162a0f",
+      "action_type": "special_committee_met",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "an implied value of $12.50 per share of Redfin common stock",
+      "reason": "deliberative_no_speech_act"
+    }
+  ]
+}

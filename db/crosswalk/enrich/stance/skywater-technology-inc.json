@@ -1,0 +1,717 @@
+{
+  "deal": "skywater-technology-inc",
+  "deal_id": "13894e33-b5b6-4412-96bb-940b841d5130",
+  "target": "SkyWater Technology, Inc.",
+  "generated_by": "scripts/enrich/derive-stance.js",
+  "deriver_version": "stance-v1.0.0",
+  "stance_updates": [
+    {
+      "position_id": "844a3d36-87ad-4c58-b3dd-ad02956a21eb",
+      "action_id": "f428083f-62f4-58f4-962b-7c7fa842b017",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$32.50 per share of SkyWater common stock in total"
+    },
+    {
+      "position_id": "7d3d57b4-58a6-4603-848d-f27ceac07806",
+      "action_id": "c2914285-635f-5616-99ba-5d57999f181b",
+      "action_type": "approach_made",
+      "term_key": "collar",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a symmetrical 10% collar based on the IonQ VWAP for the 10 trading days prior to closing"
+    },
+    {
+      "position_id": "871fc201-8ffa-4cd8-8913-924d5730bf54",
+      "action_id": "ee35bed2-5117-59ec-835f-5bc94bc11e03",
+      "action_type": "ioi_submitted",
+      "term_key": "collar",
+      "stance": "countered",
+      "rule": "lex.countered",
+      "evidence": "counterproposal",
+      "value_text": "The counterproposal included a 15% symmetrical collar"
+    },
+    {
+      "position_id": "5ac546a5-1f68-46c6-a4fd-d4168d9ee16f",
+      "action_id": "a60f9419-a954-5c02-ab7c-8a6c1521d1a8",
+      "action_type": "approach_made",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an interest in exploring a broader strategic partnership with SkyWater, including potentially a joint venture with SkyWater, a direct investment in SkyWater, or an acquisition of SkyWater"
+    },
+    {
+      "position_id": "62316d20-ebf7-4e7f-926d-a6a56f954626",
+      "action_id": "26c761cb-6ae2-5923-b053-cbe69e34d4e3",
+      "action_type": "approach_made",
+      "term_key": "due_diligence_scope",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "The proposal was subject to completion of due diligence."
+    },
+    {
+      "position_id": "7794a82e-b2f4-43c8-8c3b-11ac30f83227",
+      "action_id": "26c761cb-6ae2-5923-b053-cbe69e34d4e3",
+      "action_type": "approach_made",
+      "term_key": "financing_condition",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the definitive agreement would not include any financing condition"
+    },
+    {
+      "position_id": "3ded9d4f-d4dd-43d9-9651-f10a110f8fd8",
+      "action_id": "7cbaf8d6-ba87-5350-a2cc-d585f4bd169f",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "IonQ was only prepared to move forward with a transaction on an exclusive basis"
+    },
+    {
+      "position_id": "a29b4247-74e4-4c91-94f7-3756eaee06de",
+      "action_id": "a71f8b7b-9b82-527b-9755-00ae44298b00",
+      "action_type": "document_executed",
+      "term_key": "other",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "The confidentiality agreement did not include a “don’t ask, don’t waive” provision."
+    },
+    {
+      "position_id": "103a8db8-f18d-452b-bdea-6fed8848f712",
+      "action_id": "c8cad7d0-61ef-50d9-b1c5-7b7883a3b8d8",
+      "action_type": "proposal_response_given",
+      "term_key": "price_per_share",
+      "stance": "countered",
+      "rule": "valence.proposal_response_given",
+      "evidence": "counter",
+      "value_text": "IonQ would need to provide an improved proposal with respect to both price and consideration mix after conducting due diligence"
+    },
+    {
+      "position_id": "fb810c9c-e9ea-42e4-9db0-88f1fcfe0fa5",
+      "action_id": "c8cad7d0-61ef-50d9-b1c5-7b7883a3b8d8",
+      "action_type": "proposal_response_given",
+      "term_key": "consideration_mix",
+      "stance": "countered",
+      "rule": "valence.proposal_response_given",
+      "evidence": "counter",
+      "value_text": "IonQ would need to provide an improved proposal with respect to both price and consideration mix after conducting due diligence"
+    },
+    {
+      "position_id": "c0603364-7f23-482c-bc94-035609439354",
+      "action_id": "a5bb0fb4-7135-53de-b18c-48e4e295f3e6",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": "countered",
+      "rule": "lex.would_need_to",
+      "evidence": "would need to",
+      "value_text": "IonQ would need to provide an improved proposal with respect to both price and consideration mix after conducting due diligence"
+    },
+    {
+      "position_id": "5d4913c1-9a44-42f7-a3c8-0f2a87ff0add",
+      "action_id": "a5bb0fb4-7135-53de-b18c-48e4e295f3e6",
+      "action_type": "board_met",
+      "term_key": "consideration_mix",
+      "stance": "countered",
+      "rule": "lex.would_need_to",
+      "evidence": "would need to",
+      "value_text": "IonQ would need to provide an improved proposal with respect to both price and consideration mix after conducting due diligence"
+    },
+    {
+      "position_id": "81c02825-9614-43b5-ba92-b64f321aa496",
+      "action_id": "6bbe7386-0588-5fb7-b2e5-efb71a83f747",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "IonQ was only prepared to move forward with a transaction with SkyWater on an exclusive basis"
+    },
+    {
+      "position_id": "b5348988-17a1-40a7-99cb-7ac67fc3f2e6",
+      "action_id": "21a42ba4-56d8-55af-b46e-208b9d6fe663",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": "countered",
+      "rule": "lex.improved_proposal",
+      "evidence": "improved proposal",
+      "value_text": "an improved proposal with respect to both price and consideration mix"
+    },
+    {
+      "position_id": "8c70cd70-e958-45c6-a7a4-0ee1890bf739",
+      "action_id": "f428083f-62f4-58f4-962b-7c7fa842b017",
+      "action_type": "ioi_submitted",
+      "term_key": "collar",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a wider symmetrical collar of 12%"
+    },
+    {
+      "position_id": "91fdd237-b43d-443c-a4ed-f3528ea1ef10",
+      "action_id": "35d3799c-d86a-5380-a979-33c1d95cc9b0",
+      "action_type": "counterproposal_made",
+      "term_key": "collar",
+      "stance": "countered",
+      "rule": "lex.increased",
+      "evidence": "increased the",
+      "value_text": "increased the symmetrical collar from 12% to 25%, with the collar to be based on a 20-day VWAP"
+    },
+    {
+      "position_id": "033c7f95-6ff2-448d-90cc-15d0df14e38c",
+      "action_id": "f428083f-62f4-58f4-962b-7c7fa842b017",
+      "action_type": "ioi_submitted",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "reiterated IonQ’s position that it was prepared to move forward with a transaction only on an exclusive basis"
+    },
+    {
+      "position_id": "e226bdff-b440-4287-a9bf-5bab418ae094",
+      "action_id": "3f98b237-4023-52e9-ba1c-1e94868813dc",
+      "action_type": "draft_exchanged",
+      "term_key": "antitrust_efforts",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "use its reasonable best efforts to secure regulatory clearances, but disclaimed any IonQ obligation to make any divestitures, licensing arrangements or similar restrictions"
+    },
+    {
+      "position_id": "8e4a45cf-dce9-46af-a1d1-e92e22b8bda5",
+      "action_id": "5323048f-c724-5b1b-bc88-8e43cffdaae8",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a termination fee of 4.0% of SkyWater’s fully diluted equity value payable by SkyWater"
+    },
+    {
+      "position_id": "bc25db4d-45df-400d-b308-4ba054e71f4a",
+      "action_id": "fdc6749c-8827-58bf-adbc-c44a3fa73e6a",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "required to pay to IonQ 90% of any amount in excess of the Merger Consideration paid as to the stockholder parties as a result of any Acquisition Proposal announced or consummated within 12 months of the termination of the Merger Agreement"
+    },
+    {
+      "position_id": "22eae9d2-c0ff-48ac-9922-234dcb6d0b14",
+      "action_id": "25cfd35b-92a2-5b5c-b043-2fc0171813a5",
+      "action_type": "draft_exchanged",
+      "term_key": "antitrust_efforts",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "required that each party use its reasonable best efforts to secure regulatory clearance, and required IonQ to make divestitures, licensing arrangements or similar restrictions and litigate if necessary to clear regulatory approvals"
+    },
+    {
+      "position_id": "0d671152-8a56-438f-84c6-c833a168da17",
+      "action_id": "25cfd35b-92a2-5b5c-b043-2fc0171813a5",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "reverse termination fee of 7.5% of SkyWater’s fully diluted equity value payable by IonQ"
+    },
+    {
+      "position_id": "a9b8273f-5b63-4849-a352-6121b5112217",
+      "action_id": "35d3799c-d86a-5380-a979-33c1d95cc9b0",
+      "action_type": "counterproposal_made",
+      "term_key": "due_diligence_scope",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "SkyWater would require reciprocal due diligence for SkyWater and its advisors to evaluate IonQ’s financial condition, operational capabilities and strategic plans"
+    },
+    {
+      "position_id": "c2524823-1084-4e93-b026-6130f20d0cff",
+      "action_id": "de334a3b-ba68-5469-bfba-bdeabaeb3fc1",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "countered",
+      "rule": "lex.lowered",
+      "evidence": "lowered the",
+      "value_text": "lowered the termination fee payable by SkyWater from 4.0% to 2.0% of SkyWater’s fully diluted equity value"
+    },
+    {
+      "position_id": "36f41f1b-6658-44db-a6c3-335b64eb77e7",
+      "action_id": "de334a3b-ba68-5469-bfba-bdeabaeb3fc1",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "rejected",
+      "rule": "lex.deleted_provision",
+      "evidence": "deleted the",
+      "value_text": "deleted the “clawback” provision"
+    },
+    {
+      "position_id": "ec64a014-4a8d-4a87-96c0-f3c3a5ae7242",
+      "action_id": "c7e21409-623d-51a3-ba4e-3176211ff90b",
+      "action_type": "counterproposal_made",
+      "term_key": "reverse_termination_fee",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "a reverse termination fee payable by IonQ of 6.75% of SkyWater’s fully diluted equity value"
+    },
+    {
+      "position_id": "8c5c3426-2fd3-4732-8856-fd8e80be94df",
+      "action_id": "c7e21409-623d-51a3-ba4e-3176211ff90b",
+      "action_type": "counterproposal_made",
+      "term_key": "collar",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "a 25% symmetrical collar based on a 20-day VWAP"
+    },
+    {
+      "position_id": "dc2b2786-7809-4e4b-b57e-28ab25115441",
+      "action_id": "c7e21409-623d-51a3-ba4e-3176211ff90b",
+      "action_type": "counterproposal_made",
+      "term_key": "reverse_due_diligence",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "completion of SkyWater’s reverse due diligence on IonQ’s business"
+    },
+    {
+      "position_id": "c3806347-aa27-48cd-a74a-b19408e7c902",
+      "action_id": "dd63eb0b-8994-5eb0-bbd0-0c0f4edba29d",
+      "action_type": "approach_made",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the termination fee payable by SkyWater of 2.86% of SkyWater’s fully diluted equity value"
+    },
+    {
+      "position_id": "2b7b60af-de2e-4d91-8837-c91e3f02a8bf",
+      "action_id": "dd63eb0b-8994-5eb0-bbd0-0c0f4edba29d",
+      "action_type": "approach_made",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "in the event of regulatory approval failure, IonQ would purchase $100 million of SkyWater common stock at $35.00 per share"
+    },
+    {
+      "position_id": "975c01c4-aef5-4989-92d1-1260bc9d9f24",
+      "action_id": "85b0a98a-c816-5d66-8d23-74e9e98f8f41",
+      "action_type": "draft_exchanged",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a termination fee of 3.0% of SkyWater’s fully diluted equity value payable by SkyWater"
+    },
+    {
+      "position_id": "4b4c0987-1238-407a-9419-da1ea9a95b64",
+      "action_id": "85b0a98a-c816-5d66-8d23-74e9e98f8f41",
+      "action_type": "draft_exchanged",
+      "term_key": "reverse_termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "The Merger Agreement draft did not include a reverse termination fee payable by IonQ in connection with a failure to obtain regulatory approval"
+    },
+    {
+      "position_id": "f4c09021-dcbf-4744-8a85-4168794ba8b6",
+      "action_id": "0fa24c6f-dfe5-5197-8290-61e3f97bb459",
+      "action_type": "draft_exchanged",
+      "term_key": "board_recommendation_change",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "did not include a termination event upon a change in the recommendation of the SkyWater Board to stockholders with respect to the vote to approve the Merger Agreement and Mergers"
+    },
+    {
+      "position_id": "90b61d8a-7c57-430f-aae7-f8710edb609f",
+      "action_id": "a6e2f053-7742-5e1f-8cd6-2df8d5f08ab8",
+      "action_type": "negotiation_session_held",
+      "term_key": "antitrust_efforts",
+      "stance": "countered",
+      "rule": "lex.compromise",
+      "evidence": "compromise",
+      "value_text": "IonQ would propose a compromise on required efforts to obtain regulatory approvals"
+    },
+    {
+      "position_id": "4b369c02-13ae-4144-b130-02200cf8ce96",
+      "action_id": "ee35bed2-5117-59ec-835f-5bc94bc11e03",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "SkyWater stockholders would receive $35.00 in total for each share of SkyWater common stock"
+    },
+    {
+      "position_id": "e1a44598-8ba3-454e-8bd9-230b536527c6",
+      "action_id": "a71f8b7b-9b82-527b-9755-00ae44298b00",
+      "action_type": "document_executed",
+      "term_key": "confidentiality_terms",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "This confidentiality agreement has a two-year term expiring on December 21, 2027, subject to earlier termination upon closing of the Transactions."
+    },
+    {
+      "position_id": "178ff00c-2b19-4b50-baf8-422085f58f24",
+      "action_id": "a71f8b7b-9b82-527b-9755-00ae44298b00",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "a one-year mutual “standstill” provision with a customary “fall-away” provision that would render the standstill restrictions inapplicable if SkyWater entered into a definitive agreement involving all or a majority of the voting securities "
+    },
+    {
+      "position_id": "2340ba06-2011-4082-9e61-a7f8ed14050e",
+      "action_id": "c2914285-635f-5616-99ba-5d57999f181b",
+      "action_type": "approach_made",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$25 per share of SkyWater stock in total"
+    },
+    {
+      "position_id": "5333b9bc-271a-45ca-8bd2-9f529c243e83",
+      "action_id": "5b2fcf5a-6e7f-5dd6-a27a-0b99206fccee",
+      "action_type": "negotiation_session_held",
+      "term_key": "collar",
+      "stance": "countered",
+      "rule": "lex.countered",
+      "evidence": "countered",
+      "value_text": "Mr. de Masi countered with an 18% symmetrical collar"
+    },
+    {
+      "position_id": "2d6e097c-fde4-46a6-bd38-643cab26f6fd",
+      "action_id": "791ac682-5a63-5619-b67c-c2c9e3930005",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "reiterated IonQ’s position that it was prepared to move forward with a transaction only on an exclusive basis"
+    },
+    {
+      "position_id": "8161b107-2881-4962-b91d-9fed38348169",
+      "action_id": "fdc6749c-8827-58bf-adbc-c44a3fa73e6a",
+      "action_type": "draft_exchanged",
+      "term_key": "voting_support",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the Voting Agreement would not terminate upon a change in the recommendation of the SkyWater Board to stockholders with respect to the vote to approve the Merger Agreement and Mergers"
+    },
+    {
+      "position_id": "57fb4007-2652-48ac-9929-5c0fd73dd43b",
+      "action_id": "de334a3b-ba68-5469-bfba-bdeabaeb3fc1",
+      "action_type": "draft_exchanged",
+      "term_key": "voting_support",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "expanded the events triggering termination of the Voting Agreement to include a change in the recommendation of the SkyWater Board to stockholders"
+    },
+    {
+      "position_id": "19f24c56-2fa6-4ede-b97f-ae2d24af9313",
+      "action_id": "c7e21409-623d-51a3-ba4e-3176211ff90b",
+      "action_type": "counterproposal_made",
+      "term_key": "termination_fee",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "a reduced termination fee payable by SkyWater of 2.5% of SkyWater’s fully diluted equity value"
+    },
+    {
+      "position_id": "0ffe00a3-6e05-450b-ba74-1455b7c85901",
+      "action_id": "dd63eb0b-8994-5eb0-bbd0-0c0f4edba29d",
+      "action_type": "approach_made",
+      "term_key": "reverse_termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "no reverse termination fee payable by IonQ"
+    },
+    {
+      "position_id": "585c315e-a8f8-4ac7-8ac2-cb5f62f31338",
+      "action_id": "c38ca331-c96e-5b40-9936-3daa820d53df",
+      "action_type": "draft_exchanged",
+      "term_key": "other",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "The draft Voting Agreement did not include a termination event upon a change in the recommendation of the SkyWater Board to stockholders with respect to the vote to approve the Merger Agreement and Mergers"
+    },
+    {
+      "position_id": "76cdf065-2f9d-485d-aaaa-3bbd084eb60b",
+      "action_id": "85b0a98a-c816-5d66-8d23-74e9e98f8f41",
+      "action_type": "draft_exchanged",
+      "term_key": "antitrust_efforts",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "each party use its reasonable best efforts to secure regulatory clearance, including an obligation for IonQ to agree to make divestitures of SkyWater’s operations if such divestitures would not have a material adverse effect on SkyWater, Io"
+    },
+    {
+      "position_id": "4eaf637b-ca09-485b-9623-44e59171fe97",
+      "action_id": "f428083f-62f4-58f4-962b-7c7fa842b017",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$14.00 per share in cash (43% of the total) and $18.50 per share in IonQ common stock (57% of the total)"
+    },
+    {
+      "position_id": "30711ad6-0d16-4919-93ae-cb70ea92cf46",
+      "action_id": "35d3799c-d86a-5380-a979-33c1d95cc9b0",
+      "action_type": "counterproposal_made",
+      "term_key": "price_per_share",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "SkyWater stockholders would receive $34.00 in total per share of SkyWater common stock"
+    },
+    {
+      "position_id": "350a8e04-30f9-45a1-bcd0-27a42cfd54a1",
+      "action_id": "ee35bed2-5117-59ec-835f-5bc94bc11e03",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$15.00 per share in cash (approximately 43% of the total) and $20.00 per share in IonQ common stock (approximately 57% of the total)"
+    },
+    {
+      "position_id": "3e6eed09-66ab-44e3-93f1-dfe1205bbc4c",
+      "action_id": "c2914285-635f-5616-99ba-5d57999f181b",
+      "action_type": "approach_made",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "SkyWater stockholders would receive $12.50 per share in cash and $12.50 per share in IonQ common stock"
+    },
+    {
+      "position_id": "f9c7515b-572f-4351-ba20-236b9510dc89",
+      "action_id": "35d3799c-d86a-5380-a979-33c1d95cc9b0",
+      "action_type": "counterproposal_made",
+      "term_key": "consideration_mix",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "consisting of $22.10 per share in cash (65% of the total) and $11.90 per share in IonQ common stock (35% of the total)"
+    },
+    {
+      "position_id": "0ba2467d-f7bf-4ac3-a5c5-c5c81d0766fd",
+      "action_id": "dd63eb0b-8994-5eb0-bbd0-0c0f4edba29d",
+      "action_type": "approach_made",
+      "term_key": "collar",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a collar range of $42.50 to $61.15, or representing an approximately 18% symmetrical collar around a midpoint of IonQ’s 10-day VWAP on January 20, 2026"
+    },
+    {
+      "position_id": "31774e2b-3adb-4279-99ec-fef3c53ff22f",
+      "action_id": "a0a3d18c-2ff1-53f6-a7a5-4254f7371d6e",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": "countered",
+      "rule": "lex.improved_proposal",
+      "evidence": "improved proposal",
+      "value_text": "the SkyWater Board expected IonQ to submit an improved proposal with respect to both price and consideration mix after conducting due diligence"
+    }
+  ],
+  "left_null": [
+    {
+      "position_id": "95c1fdaa-91b8-48b1-a722-bc017506ef38",
+      "action_id": "17c25bff-72d2-54ca-9793-e965b7d01686",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "SkyWater stockholders should find equity consideration consisting of IonQ’s common stock attractive because of the upside growth potential",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "ceb1b484-763e-4c3a-ad21-731433e32886",
+      "action_id": "42d3e01a-a0c1-5cd1-9013-a227f82b2423",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "favored increased cash consideration to provide greater certainty of value to SkyWater’s stockholders",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "6d992ca3-41ac-4cff-a42c-e1ac9d525564",
+      "action_id": "5b2fcf5a-6e7f-5dd6-a27a-0b99206fccee",
+      "action_type": "negotiation_session_held",
+      "term_key": "termination_fee",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "accepting the termination fee payable by SkyWater at 2.86% of SkyWater’s fully diluted equity value",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "f6ef2df2-8e81-4253-8a55-4f440781f78d",
+      "action_id": "5b2fcf5a-6e7f-5dd6-a27a-0b99206fccee",
+      "action_type": "negotiation_session_held",
+      "term_key": "reverse_termination_fee",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "no reverse termination fee payable by IonQ",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "5956d63c-59ef-4936-84d5-eb1138784aa0",
+      "action_id": "99b5befa-acf3-5eeb-9067-35da59955b8d",
+      "action_type": "board_met",
+      "term_key": "consideration_mix",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "$15.00 per share in cash (approximately 43% of the total) and $20.00 per share in IonQ common stock (approximately 57% of the total)",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "9589d02e-3755-4bb4-8ebe-44b2249d31a4",
+      "action_id": "43559456-4c86-52a6-a4d3-4cf533d0c280",
+      "action_type": "negotiation_session_held",
+      "term_key": "collar",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "a collar fixed on January 23, 2026 of $37.99 to $60.13",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "e6d5e7b4-d17f-40a7-bb24-489f88e6bfa4",
+      "action_id": "99b5befa-acf3-5eeb-9067-35da59955b8d",
+      "action_type": "board_met",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "$35.00 in total Merger Consideration for each share of SkyWater common stock",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "2c88274e-ff22-495b-87fb-cceb3edff151",
+      "action_id": "5b2fcf5a-6e7f-5dd6-a27a-0b99206fccee",
+      "action_type": "negotiation_session_held",
+      "term_key": "collar",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "Mr. Baxter agreed he would discuss with the SkyWater Board a 22% symmetrical collar based on a 20-day VWAP",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "2e683606-8e6d-463b-81b2-a8c40ef564a8",
+      "action_id": "aeb78f7d-2ae3-5837-b319-ed520c1e6796",
+      "action_type": "negotiation_session_held",
+      "term_key": "other",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "IonQ agreeing to include a termination event upon a change in the recommendation of the SkyWater Board to stockholders with respect to the vote to approve the Merger Agreement and Mergers",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "167aeee3-7d0f-4bcb-b823-026fce99883d",
+      "action_id": "544555a6-1764-53f7-a45a-25076a93619f",
+      "action_type": "board_met",
+      "term_key": "termination_fee",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the termination fee payable by SkyWater at 2.86% of SkyWater’s fully diluted equity value",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "cf9c88be-d515-47b3-8bd4-4818e418aebb",
+      "action_id": "a6e2f053-7742-5e1f-8cd6-2df8d5f08ab8",
+      "action_type": "negotiation_session_held",
+      "term_key": "termination_fee",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "a termination fee payable by SkyWater of 3.0% of SkyWater’s fully diluted equity value",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "c85b20df-dbd0-411a-ac80-f9e9d9565ea8",
+      "action_id": "a6e2f053-7742-5e1f-8cd6-2df8d5f08ab8",
+      "action_type": "negotiation_session_held",
+      "term_key": "reverse_termination_fee",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "a reverse termination fee payable by IonQ would not be acceptable to IonQ",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "f3ff2aa7-58a9-49ec-b1f7-87b7424d2a84",
+      "action_id": "5b2fcf5a-6e7f-5dd6-a27a-0b99206fccee",
+      "action_type": "negotiation_session_held",
+      "term_key": "other",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "in the event of regulatory approval failure, IonQ would invest $100 million in SkyWater common stock at $35.00 per share",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "0503a786-b35c-482a-a448-6527c88b7b1d",
+      "action_id": "544555a6-1764-53f7-a45a-25076a93619f",
+      "action_type": "board_met",
+      "term_key": "other",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the requirement that IonQ would invest $100 million in SkyWater common stock at $35.00 per share in the event of regulatory approval failure",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "69218fc3-9e89-4a9b-8101-95a345806baa",
+      "action_id": "5b2fcf5a-6e7f-5dd6-a27a-0b99206fccee",
+      "action_type": "negotiation_session_held",
+      "term_key": "collar",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "SkyWater continued to need a 25% symmetrical collar based on a 20-day VWAP",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "e1055e47-4b76-4694-bdc0-20d11bab3d61",
+      "action_id": "99b5befa-acf3-5eeb-9067-35da59955b8d",
+      "action_type": "board_met",
+      "term_key": "collar",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "subject to a 22% symmetrical collar based on 20-day VWAP",
+      "reason": "deliberative_no_speech_act"
+    }
+  ]
+}

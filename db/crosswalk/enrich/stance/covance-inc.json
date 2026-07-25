@@ -1,0 +1,457 @@
+{
+  "deal": "covance-inc",
+  "deal_id": "4f015417-0845-406a-b6ea-e606faf37e46",
+  "target": "Covance Inc.",
+  "generated_by": "scripts/enrich/derive-stance.js",
+  "deriver_version": "stance-v1.0.0",
+  "stance_updates": [
+    {
+      "position_id": "9e6077c7-f2ff-41f0-a04b-f95c838f9a2b",
+      "action_id": "eeb71331-8d9f-5882-9925-ef0de13d2851",
+      "action_type": "approach_made",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "85% cash and 15% LabCorp stock"
+    },
+    {
+      "position_id": "97615229-00f7-483b-8348-43163c6b48d2",
+      "action_id": "0a95fdf6-94a5-5989-abe5-98a7b3640396",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "comprised of approximately 56% in Company A stock and the rest in cash"
+    },
+    {
+      "position_id": "ca4a845c-60e4-480c-927f-463ea4efe22e",
+      "action_id": "045a4472-b7bb-55e5-adce-116f06f9a2a3",
+      "action_type": "document_executed",
+      "term_key": "nda_standstill",
+      "stance": "granted",
+      "rule": "type.term_in_force",
+      "evidence": null,
+      "value_text": "mutual “standstill” terms, which standstill restrictions lapsed with respect to any party that entered into a change of control transaction"
+    },
+    {
+      "position_id": "35e3eee3-e6b6-4aeb-a8b0-074f94c37b26",
+      "action_id": "ad78fc80-967d-5f93-af2e-8c8a20f78005",
+      "action_type": "counterproposal_made",
+      "term_key": "consideration_mix",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "establishing the exchange ratio of 0.2686 LabCorp shares for each Covance share"
+    },
+    {
+      "position_id": "b8b1aee2-f6ed-4361-b3d5-fabb92af030a",
+      "action_id": "d5024405-453c-5bc2-b94c-ee8fb8373c63",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$102.50 per share"
+    },
+    {
+      "position_id": "e35efdf1-329c-4e05-b970-30959ef16ee8",
+      "action_id": "9027c8f7-1f9e-5263-b046-a5eae9658b02",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "approximately 72.5% in cash and 27.5% in stock"
+    },
+    {
+      "position_id": "5286641c-96df-4274-b5a2-19efd53bf77d",
+      "action_id": "1d9cbcda-1d57-5c4d-baf4-6cde02b64d83",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "did not specify the form of consideration (cash or stock, or a mix)"
+    },
+    {
+      "position_id": "0efd2a6b-a1c9-41a4-b24a-8137f7d0b015",
+      "action_id": "377bc9a6-268e-5226-b5f6-b983fc9cac61",
+      "action_type": "approach_made",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an exchange ratio of 0.2629"
+    },
+    {
+      "position_id": "6d78fc7d-630b-479b-ac68-a274a4611142",
+      "action_id": "1d9cbcda-1d57-5c4d-baf4-6cde02b64d83",
+      "action_type": "ioi_submitted",
+      "term_key": "due_diligence_scope",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "conditioned upon Company A conducting a due diligence review of Covance"
+    },
+    {
+      "position_id": "95355222-28da-4fb4-b626-3542156f4089",
+      "action_id": "7233cc32-8843-59a8-bb0d-80c6536605a3",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "requested a 30-day exclusivity period"
+    },
+    {
+      "position_id": "1d91f407-324e-411f-951c-40f4876781c6",
+      "action_id": "1344f5c6-12b6-5dfa-bf16-fe29b1cfcf5c",
+      "action_type": "ioi_submitted",
+      "term_key": "premium",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "The floor price provided was approximately 15% above Covance’s indication of interest."
+    },
+    {
+      "position_id": "392a274f-adce-4daf-8b02-9a364717b010",
+      "action_id": "fb8b382e-5890-53fc-898e-5d625ddc30b7",
+      "action_type": "ioi_submitted",
+      "term_key": "other",
+      "stance": "countered",
+      "rule": "lex.would_need_to",
+      "evidence": "would need to",
+      "value_text": "Covance would need to complete negotiation of any transaction with Company B by November 3, 2014"
+    },
+    {
+      "position_id": "3cd740cd-9424-459c-aafb-0d7725fdc3ca",
+      "action_id": "6c0b684c-c567-5f20-88f6-b3030eca2f50",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "requested a 20-day exclusivity period"
+    },
+    {
+      "position_id": "44d3a25f-7ee4-41f4-b87e-849d041799de",
+      "action_id": "4f6d2a2b-d4b1-5b72-a460-7c881c61d937",
+      "action_type": "ioi_submitted",
+      "term_key": "management_retention",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "wanted to address the retention of key members of management should a transaction proceed"
+    },
+    {
+      "position_id": "b8564c31-85ef-428e-9a3a-bbb7f582336d",
+      "action_id": "377bc9a6-268e-5226-b5f6-b983fc9cac61",
+      "action_type": "approach_made",
+      "term_key": "reverse_termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "agreeing to the 5% regulatory break-up fee"
+    },
+    {
+      "position_id": "2c08316a-5f69-44e9-82a7-a11d0cbfe9c0",
+      "action_id": "377bc9a6-268e-5226-b5f6-b983fc9cac61",
+      "action_type": "approach_made",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a break-up fee payable by Covance of 3.25%"
+    },
+    {
+      "position_id": "23ecde48-2957-47e2-acee-312844797ad4",
+      "action_id": "377bc9a6-268e-5226-b5f6-b983fc9cac61",
+      "action_type": "approach_made",
+      "term_key": "expense_reimbursement",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "requesting a $50 million expense reimbursement, with Covance responsible for 100% (as opposed to 50%) of expenses up to that cap"
+    },
+    {
+      "position_id": "aa124dbc-61eb-4ac8-bfdb-63510776b605",
+      "action_id": "ae7b6fe5-28f8-559d-95eb-996bdccf252e",
+      "action_type": "term_position_stated",
+      "term_key": "matching_rights",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "LabCorp match rights of five business days, with two business days for subsequent matches"
+    },
+    {
+      "position_id": "974200d8-bab7-4384-80ff-9b237cb3a411",
+      "action_id": "0fc02c1f-7d9f-5423-a037-e10d95a6bcc5",
+      "action_type": "approach_made",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "LabCorp was willing to proceed at a price of $104.50"
+    },
+    {
+      "position_id": "8448e72a-debe-438d-961d-4dca5e3e30b0",
+      "action_id": "11cd6936-92fb-55ab-9247-bd832353f6ff",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "requested a 45-day exclusivity period"
+    },
+    {
+      "position_id": "ee4bdeba-de3d-4695-a118-a5cba7a0bfd4",
+      "action_id": "d249920b-3033-530c-a457-bf02f432fd65",
+      "action_type": "proposal_response_given",
+      "term_key": "price_per_share",
+      "stance": "countered",
+      "rule": "valence.proposal_response_given",
+      "evidence": "counter",
+      "value_text": "LabCorp would need to move substantially higher on price in order for Covance to engage in discussions"
+    },
+    {
+      "position_id": "01f1f203-d9ec-4f6f-80ec-9496f6827b87",
+      "action_id": "4f6d2a2b-d4b1-5b72-a460-7c881c61d937",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "approximately 75% cash and 25% LabCorp stock"
+    },
+    {
+      "position_id": "832f3f7e-2a01-4364-a71b-0228d0afb2c2",
+      "action_id": "0a95fdf6-94a5-5989-abe5-98a7b3640396",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$102 per share"
+    },
+    {
+      "position_id": "eee27a19-5d22-4f6e-858e-311209ab3a1c",
+      "action_id": "1d9cbcda-1d57-5c4d-baf4-6cde02b64d83",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$95 per share"
+    },
+    {
+      "position_id": "e7b8c151-1853-4999-ae76-efb2bfbc6098",
+      "action_id": "eeb71331-8d9f-5882-9925-ef0de13d2851",
+      "action_type": "approach_made",
+      "term_key": "management_retention",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "the retention of Covance senior management was of critical importance to it, and that LabCorp would contemplate employment agreements as part of any transaction"
+    },
+    {
+      "position_id": "f1a53f2a-32ea-4459-ac49-fbbbe5ebaf24",
+      "action_id": "c86c4631-60b7-5043-adad-108420081aa1",
+      "action_type": "exclusivity_requested",
+      "term_key": "exclusivity",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "Company B would only engage in discussions if Covance agreed to exclusivity that would prevent it from engaging in any other strategic transaction in lieu of a transaction with Company B"
+    },
+    {
+      "position_id": "9491f98b-8991-42ac-b35c-81ae09b45449",
+      "action_id": "377bc9a6-268e-5226-b5f6-b983fc9cac61",
+      "action_type": "approach_made",
+      "term_key": "matching_rights",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "agreeing to the match right periods"
+    },
+    {
+      "position_id": "8bf5a686-63ae-4b44-bf34-13c0e0eea90c",
+      "action_id": "ad78fc80-967d-5f93-af2e-8c8a20f78005",
+      "action_type": "counterproposal_made",
+      "term_key": "reverse_termination_fee",
+      "stance": "countered",
+      "rule": "type.speech_act_counters",
+      "evidence": null,
+      "value_text": "a regulatory break-up fee payable by LabCorp under certain circumstances of 5% of the equity value of the transaction"
+    },
+    {
+      "position_id": "0cb8bc07-9afd-4ddf-a43c-d765bc5d0092",
+      "action_id": "ae7b6fe5-28f8-559d-95eb-996bdccf252e",
+      "action_type": "term_position_stated",
+      "term_key": "termination_fee",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a break-up fee payable by Covance in order to terminate the agreement to take a superior proposal of 3% of equity value"
+    },
+    {
+      "position_id": "bb0934d5-22eb-4d83-b7b0-73413cb2bab2",
+      "action_id": "ae7b6fe5-28f8-559d-95eb-996bdccf252e",
+      "action_type": "term_position_stated",
+      "term_key": "expense_reimbursement",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "an expense reimbursement to LabCorp of 50% of LabCorp’s expenses (up to $40 million)"
+    },
+    {
+      "position_id": "3b32a0df-8971-431d-8ad5-7a2d7e47974a",
+      "action_id": "089a66e3-5af9-539c-bc59-f6a0b6c1210d",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "did not increase the indicative price from $95 per share"
+    },
+    {
+      "position_id": "676d3cd0-7dbe-4c7a-877b-e2b1cbd09a7c",
+      "action_id": "0fc02c1f-7d9f-5423-a037-e10d95a6bcc5",
+      "action_type": "approach_made",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "approximately 72.5% in cash and 27.5% in stock"
+    },
+    {
+      "position_id": "4e678765-f109-4d9e-ae77-c3b3f7630907",
+      "action_id": "9714384e-3bd2-542d-9ca6-81725ef7e382",
+      "action_type": "ioi_submitted",
+      "term_key": "consideration_mix",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "85% cash and 15% LabCorp stock"
+    },
+    {
+      "position_id": "0f993c19-b21c-4241-afcd-243b1499d3db",
+      "action_id": "eeb71331-8d9f-5882-9925-ef0de13d2851",
+      "action_type": "approach_made",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a price of $80 per share"
+    },
+    {
+      "position_id": "1e54ed4f-d58c-4755-93a0-86518071b467",
+      "action_id": "4f6d2a2b-d4b1-5b72-a460-7c881c61d937",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$95 to $105 per share"
+    },
+    {
+      "position_id": "4d76dda6-c78e-49cf-b4a8-bff0332dadeb",
+      "action_id": "9714384e-3bd2-542d-9ca6-81725ef7e382",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "a price of $80 per share"
+    },
+    {
+      "position_id": "eb8b9101-af96-4a51-ae70-a1e157311492",
+      "action_id": "9027c8f7-1f9e-5263-b046-a5eae9658b02",
+      "action_type": "ioi_submitted",
+      "term_key": "price_per_share",
+      "stance": "proposed",
+      "rule": "type.speech_act_proposes",
+      "evidence": null,
+      "value_text": "$104.50"
+    },
+    {
+      "position_id": "31c9847c-4284-5a89-8d5d-c96a2876333e",
+      "action_id": "c1a6aaa1-60cb-5e06-8124-562d7b5c7c83",
+      "action_type": "negotiation_session_held",
+      "term_key": "exclusivity",
+      "stance": "rejected",
+      "rule": "lex.no_exclusivity_period",
+      "evidence": "with no exclusivity period",
+      "value_text": "with no exclusivity period during negotiations"
+    }
+  ],
+  "left_null": [
+    {
+      "position_id": "deb0ec17-d0b6-4ecf-99c8-168c75f4f479",
+      "action_id": "e843a789-f39d-51b6-b1b7-85d9dfd30e3c",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "a mix of cash and Covance stock",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "a99303a0-c852-48cd-ba19-e1e329be8c49",
+      "action_id": "373c3b68-cc37-5a3e-bf20-46c352eab6e5",
+      "action_type": "negotiation_session_held",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "$104.50",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "f9cf098a-a5e5-4b65-b1c5-77ed59a4a47c",
+      "action_id": "612e4a81-7723-5871-9ef9-febe12f36018",
+      "action_type": "board_met",
+      "term_key": "consideration_mix",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "the Goldman Sachs analyses assumed a 50/50 allocation between stock and cash",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "a99aaf9c-a87b-4993-95ae-e68b8e329a5a",
+      "action_id": "14e2feac-5894-51de-8617-730a85102b26",
+      "action_type": "fairness_opinion_delivered",
+      "term_key": "price_per_share",
+      "stance": null,
+      "rule": "null.advisory_not_a_party_stance",
+      "evidence": null,
+      "value_text": "the per share merger consideration consisting of $75.76 in cash without interest and 0.2686 shares of LabCorp common stock",
+      "reason": "advisory_not_a_party_stance"
+    },
+    {
+      "position_id": "94882419-71da-4906-9085-1b200f7a43fd",
+      "action_id": "373c3b68-cc37-5a3e-bf20-46c352eab6e5",
+      "action_type": "negotiation_session_held",
+      "term_key": "consideration_mix",
+      "stance": null,
+      "rule": "null.deliberative_no_speech_act",
+      "evidence": null,
+      "value_text": "any increase in price may require an adjustment to the cash/stock mix",
+      "reason": "deliberative_no_speech_act"
+    },
+    {
+      "position_id": "e7b09ccd-dca5-48f5-b383-601b155d9e02",
+      "action_id": "14e2feac-5894-51de-8617-730a85102b26",
+      "action_type": "fairness_opinion_delivered",
+      "term_key": "consideration_mix",
+      "stance": null,
+      "rule": "null.advisory_not_a_party_stance",
+      "evidence": null,
+      "value_text": "the per share merger consideration consisting of $75.76 in cash without interest and 0.2686 shares of LabCorp common stock",
+      "reason": "advisory_not_a_party_stance"
+    }
+  ]
+}

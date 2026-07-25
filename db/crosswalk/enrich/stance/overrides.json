@@ -1,0 +1,24 @@
+{
+  "note": "Hand-adjudicated positions.stance decisions the lexical/type deriver (lib/enrich/stance.js) cannot reach from the position's own value_text alone. Each entry cites the span evidence carrying the decision. Registry dimension: position_stance (proposed|countered|rejected|granted|withdrawn).",
+  "adjudicated_by": "stance-enrichment pass; spans re-read verbatim from the live ledger",
+  "positions": {
+    "5363bf4b-ada5-41d9-bbfe-cd0b9fde73b1": {
+      "stance": "countered",
+      "deal": "Metsera, Inc.",
+      "evidence": "(f) included an exclusivity period of over a month (such matters described in clauses (a) to (f), the \"August 11 Party 2 Open Items\")",
+      "why": "The Board enumerates the month-plus exclusivity period among the August 11 Party 2 OPEN ITEMS - terms it is not accepting as proposed. Decline-by-shortening voiced as an open item rather than an outright refusal."
+    },
+    "e0107484-eadf-4c6d-b0ad-7d608293c065": {
+      "stance": "countered",
+      "deal": "Metsera, Inc.",
+      "evidence": "to enter into an exclusivity agreement with Party 2 through 9:00 a.m. Eastern Time on September 8, 2025, provided that alignment could be reached on the outstanding CVR milestone items",
+      "why": "Party 2's August 11 proposal requested exclusivity through September 15, 2025; the Board resolves to grant only through September 8 and conditions it on CVR alignment. Shortened and conditioned = countered, not granted."
+    },
+    "06f04525-ceb9-49f2-be7f-be6f6200e5ff": {
+      "stance": "proposed",
+      "deal": "Prometheus Biosciences, Inc.",
+      "evidence": "Representatives of Merck and Mr. McKenna then discussed a path to negotiate transaction documents by April 15, 2023, a transaction price of $200.00 per Company Share and Merck's desire for exclusivity.",
+      "why": "The session records Merck VOICING the exclusivity term (its desire for it); the term is put forward, not resolved, in this span."
+    }
+  }
+}
