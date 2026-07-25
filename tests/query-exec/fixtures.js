@@ -342,6 +342,55 @@ function build() {
     },
   ];
 
+  agg_stats.push({
+    id: 'AS-SUPPRESSED',
+    stat_key: 'suppressed_stat',
+    cohort: [],
+    // A suppressed stat publishes value=null WITH a typed null_reason, and an
+    // excluded.suppressed block explaining who decides (mirrors the live
+    // exclusivity_declined_rate row cut in release 3).
+    value: {
+      unit: 'rate',
+      value: null,
+      basis_ref: { id: null, table: 'agg_stats' },
+      suppressed: true,
+      null_reason: 'measure_substrate_mismatch_pending_signoff',
+      denominator_semantics: 'prevalence',
+    },
+    n: 1,
+    denominators: { eligible: 6, applicable: 6, examined: 6, present: 1, comparable: 6, excluded: 1 },
+    drill_query: null,
+    excluded: {
+      reasons: { thin_extraction: 1 },
+      open_world: 0,
+      guard_failed: 0,
+      date_unknown: 0,
+      suppressed: {
+        stage: 'measure',
+        note: 'The signed measure names an exclusivity_declined action; the corpus contains none.',
+        raised_by: 'M1 adversarial review, blocker B1',
+        resolution: 'Ben rules on whether the signed measure covers the position substrate.',
+        null_reason: 'measure_substrate_mismatch_pending_signoff',
+        seed_measure: 'exclusivity_declined action present — an ACTION-substrate signal',
+        publisher_measure: "F4 action with attrs.posture='reject_but_engage' OR exclusivity_terminated present",
+      },
+    },
+    release_id: RELEASE_ID,
+  });
+
+  stat_registry.push({
+    stat_key: 'suppressed_stat',
+    stat_family: 'process_prevalence',
+    eligibility_rule: 'all_deals',
+    applicability_rule: null,
+    examined_rule: null,
+    denominator_semantics: 'prevalence',
+    normalization: 'share of comparable deals',
+    value_basis_policy: 'nominal',
+    status: 'active',
+    approved_by: 'ben',
+  });
+
   const comparability = [
     { deal_id: 'D-EX', stat_family: 'process_prevalence', status: 'comparable', reason: null },
     { deal_id: 'D-TOP', stat_family: 'process_prevalence', status: 'comparable', reason: null },

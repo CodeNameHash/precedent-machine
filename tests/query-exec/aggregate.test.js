@@ -157,3 +157,49 @@ test('the aggregate row cites its drill query rather than pretending to have a s
   assert.equal(res.rows[0].value.unit, 'rate');
   assert.equal(res.rows[0].n.unit, 'count');
 });
+
+/* ---- M1 re-verify MINOR: a suppressed stat's typed reason must reach the card ---- */
+
+const SUPPRESSED = { kind: 'AGGREGATE', level: 'deal', aggregate: { stat_key: 'suppressed_stat' } };
+
+test('a suppressed stat serves the PUBLISHED null_reason, not a generic placeholder', async () => {
+  const res = await execute(SUPPRESSED, { client: client(), release_id: RELEASE_ID });
+  const row = res.rows[0];
+  assert.equal(row.value.value, null);
+  assert.equal(row.value.reason, 'measure_substrate_mismatch_pending_signoff');
+  assert.notEqual(row.value.reason, 'no_published_value');
+});
+
+test('the suppression record travels typed, with the note and who resolves it', async () => {
+  const res = await execute(SUPPRESSED, { client: client(), release_id: RELEASE_ID });
+  const s = res.rows[0].suppression;
+  assert.equal(s.suppressed, true);
+  assert.equal(s.null_reason, 'measure_substrate_mismatch_pending_signoff');
+  assert.equal(s.stage, 'measure');
+  assert.match(s.note, /signed measure names an exclusivity_declined action/);
+  assert.equal(s.raised_by, 'M1 adversarial review, blocker B1');
+  assert.match(s.resolution, /Ben rules/);
+  assert.ok(s.seed_measure && s.publisher_measure, 'both readings of the measure are carried');
+  assert.equal(res.suppressed, true, 'and it is visible at the envelope top level');
+});
+
+test('the object-valued suppressed block reaches coverage.exclusions with its typed reason', async () => {
+  const res = await execute(SUPPRESSED, { client: client(), release_id: RELEASE_ID });
+  const ex = res.coverage.exclusions.find((e) => e.reason === 'measure_substrate_mismatch_pending_signoff');
+  assert.ok(ex, 'the suppression is disclosed as a typed exclusion, not skipped');
+  assert.equal(ex.stage, 'measure');
+  assert.equal(ex.count.value, 1);
+  assert.ok(!res.coverage.exclusions.some((e) => e.reason === 'suppressed'), 'never the bare key name');
+});
+
+test('the shipped TypedNumber formatter renders the reason with no UI change', async () => {
+  const { formatTypedNumber } = require('../../components/chrome/fidelity/TypedNumber');
+  const res = await execute(SUPPRESSED, { client: client(), release_id: RELEASE_ID });
+  assert.equal(formatTypedNumber(res.rows[0].value), '— (measure_substrate_mismatch_pending_signoff)');
+});
+
+test('an unsuppressed stat carries no suppression record', async () => {
+  const res = await execute(AGG, { client: client(), release_id: RELEASE_ID });
+  assert.equal(res.rows[0].suppression, null);
+  assert.equal(res.suppressed, false);
+});
