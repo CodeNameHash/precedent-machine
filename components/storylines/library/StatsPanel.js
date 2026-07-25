@@ -26,6 +26,19 @@ function denominatorRow(denominators) {
   );
 }
 
+// Gate-review follow-up (commit 856a752): every query-exec envelope now
+// carries `banner` (low-recall disclosure) on effectively every result — the
+// per-stat AGGREGATE envelope is no exception. Rendered the same way the
+// phrasebook page renders its own top-level banner.message.
+function bannerNote(banner) {
+  if (!banner) return null;
+  return React.createElement(
+    'p',
+    { className: 'mtx-stat-card-banner', 'data-testid': 'stat-card-banner' },
+    banner.message || JSON.stringify(banner)
+  );
+}
+
 function statCard(entry) {
   const row = entry.result.rows[0];
   if (!row) {
@@ -33,7 +46,8 @@ function statCard(entry) {
       'article',
       { className: 'mtx-stat-card is-unavailable', key: entry.ir.aggregate.stat_key },
       React.createElement('p', { className: 'mtx-stat-card-key' }, entry.ir.aggregate.stat_key),
-      React.createElement('p', { className: 'mtx-stat-card-unavailable' }, entry.result.exclusion_reason || 'stat not published')
+      React.createElement('p', { className: 'mtx-stat-card-unavailable' }, entry.result.exclusion_reason || 'stat not published'),
+      bannerNote(entry.result.banner)
     );
   }
   const drill = drillLinkFor(entry);
@@ -52,7 +66,8 @@ function statCard(entry) {
       : null,
     drill.available
       ? React.createElement('a', { className: 'mtx-stat-card-drill', href: drill.url, 'data-testid': 'stat-drill-link' }, 'drill into examples →')
-      : React.createElement('span', { className: 'mtx-stat-card-drill is-unavailable' }, `drill unavailable (${drill.reason})`)
+      : React.createElement('span', { className: 'mtx-stat-card-drill is-unavailable' }, `drill unavailable (${drill.reason})`),
+    bannerNote(entry.result.banner)
   );
 }
 

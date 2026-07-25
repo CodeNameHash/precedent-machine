@@ -58,6 +58,7 @@ export async function getServerSideProps({ query }) {
         shareUrl: buildShareUrl({ ir: decoded.ir, nl }),
         roundTrips: result.roundTrips,
         wallMs: result.wallMs,
+        release: result.release,
       },
     };
   }
@@ -93,6 +94,7 @@ export async function getServerSideProps({ query }) {
       shareUrl,
       roundTrips: result.roundTrips,
       wallMs: result.wallMs,
+      release: result.release,
     },
   };
 }
@@ -165,7 +167,7 @@ export default function PhrasebookPage(props) {
 
           <section className="mtx-deal-page-section">
             <p className="mtx-deal-page-section-title">Trust</p>
-            <TrustStrip coverage={props.execResult.coverage} />
+            <TrustStrip coverage={props.execResult.coverage} release={props.release} banner={props.execResult.banner} />
           </section>
 
           <ExportPanel exportText={props.exportText} shareUrl={props.shareUrl} />

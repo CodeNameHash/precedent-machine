@@ -5,6 +5,7 @@
 
 import Shell from '../../../components/chrome/Shell';
 import EmptyState from '../../../components/chrome/EmptyState';
+import { TrustStrip } from '../../../components/chrome/fidelity/TrustStrip';
 import { DealsGrid } from '../../../components/storylines/library/DealsGrid';
 import { StatsPanel } from '../../../components/storylines/library/StatsPanel';
 import { loadLibraryPage } from '../../../lib/server/library-data';
@@ -19,13 +20,14 @@ export async function getServerSideProps() {
   return {
     props: {
       release: { release_id: result.release.release_id, as_of: result.release.as_of },
+      releaseStamp: result.releaseStamp,
       deals: result.deals,
       stats: result.stats,
     },
   };
 }
 
-export default function DealsLibraryPage({ error, release, deals, stats }) {
+export default function DealsLibraryPage({ error, release, releaseStamp, deals, stats }) {
   if (error) {
     return (
       <Shell title="Deals">
@@ -38,9 +40,7 @@ export default function DealsLibraryPage({ error, release, deals, stats }) {
   return (
     <Shell title="Deals">
       <h1 className="mtx-page-title">Deals</h1>
-      <p className="mtx-library-release-note">
-        release {release.release_id || '(live head)'} · as-of: {release.as_of}
-      </p>
+      <TrustStrip release={releaseStamp} emptyReason="no coverage block on this page — release stamp only" />
 
       {deals && deals.length ? (
         <DealsGrid deals={deals} />

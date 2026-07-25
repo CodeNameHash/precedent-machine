@@ -359,6 +359,39 @@ function buildActionInspectorViewModel(action, { participants = [], actorsById, 
 
 /* -------------------------------- TrustStrip feed --------------------------- */
 
+// Gate-review follow-up (M2 fix + commit 856a752 guard-key rename): the deal
+// page reads L2 directly via lib/server/deal-page-data.js and never calls
+// lib/query-exec's execute() at all (documented at the top of this file), so
+// it has neither a real release watermark to pin to nor a real eval-ledger
+// banner to compute. Rather than silently omit both disclosures — which is
+// exactly the "post-publish drift invisible" / "silence reads as certainty"
+// failure the gate review flagged — this page embeds STATIC, honestly-worded
+// equivalents, in the SAME shape TrustStrip already knows how to render
+// (release: {release_id, as_of, ...}; banner: {code, level, message, ...}).
+// These are constants, not measurements: they say what this view does NOT
+// know, never a fabricated number. lib/server/deal-page-data.js and the deal
+// page itself are out of this edit's file-ownership row, so this is the only
+// place in the deal-page pipeline where the disclosure can be attached.
+const DEAL_PAGE_STATIC_RELEASE = Object.freeze({
+  release_id: null,
+  as_of: 'live_head',
+  ordinal: null,
+  created_at: null,
+  note: 'this view reads L2 directly (lib/server/deal-page-data.js bypasses lib/query-exec) and is not pinned to a release watermark',
+});
+
+const DEAL_PAGE_STATIC_BANNER = Object.freeze({
+  code: 'coverage_low',
+  level: 'warning',
+  message:
+    'coverage: low — extraction recall not yet certified (this view bypasses lib/query-exec, so no eval-ledger banner is computed; treat recall as uncertified here too)',
+  subjects: [],
+  certified_subjects: [],
+  absence_shaped: false,
+  certified: false,
+  source: 'deal_page_static_equivalent',
+});
+
 /**
  * A locally-computed coverage block (components/chrome/fidelity/TrustStrip.js
  * shape) for what this page actually rendered — NOT the full /api/trust/
@@ -370,12 +403,18 @@ function buildActionInspectorViewModel(action, { participants = [], actorsById, 
  */
 function buildLocalCoverage({ inspectorVms, tracksVm, unresolvedBoundaryIds = [] }) {
   const ref = { table: 'actions', id: null };
+  // Gate-review guard-key rename (commit 856a752): this page has no
+  // open-world pool of its own to distinguish from served rows, so both new
+  // keys read the same locally-computed count — but under the NEW names, not
+  // the deprecated `guard_failed_hits` alias (TrustStrip.js's CORE_ROWS no
+  // longer reads that key at all).
   const guardFailed = inspectorVms.filter((v) => v.guard.passed === false).length;
   const fuzzyPhases = (tracksVm.rows || []).reduce((n, r) => n + r.phases.filter((p) => p.isFuzzy).length, 0);
   return {
     matched: typedNumber(inspectorVms.length, 'count', ref),
     open_world_hits: typedNumber(0, 'count', ref),
-    guard_failed_hits: typedNumber(guardFailed, 'count', ref),
+    signature_guard_failed_hits: typedNumber(guardFailed, 'count', ref),
+    served_rows_guard_flagged: typedNumber(guardFailed, 'count', ref),
     date_fuzzy: typedNumber(fuzzyPhases, 'count', { table: 'track_phases', id: null }),
     per_deal_caps_applied: typedNumber(0, 'count', ref),
     capped: false,
@@ -389,6 +428,8 @@ function buildLocalCoverage({ inspectorVms, tracksVm, unresolvedBoundaryIds = []
           },
         ]
       : [],
+    release: DEAL_PAGE_STATIC_RELEASE,
+    banner: DEAL_PAGE_STATIC_BANNER,
   };
 }
 
