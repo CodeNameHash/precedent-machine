@@ -103,8 +103,9 @@ typed loud disclosure, corpus-wide serving verifier added).
    `strategic_review_initiated` (×4), `deadline_lapsed` (×2 — these two
    rest on a documented supersession inference, confidence 0.6; delete
    instead if you prefer silence).
-4. **Your 5 undecided adjudication rows** (BR-10 approach_made: Financial
-   Sponsor / Metsera / Cooper spans) — open, non-blocking.
+4. **Your 5 undecided adjudication rows** (BR-10, pending_adjudication:
+   Envestnet/Financial Sponsor A ×2, TopBuild, Metsera, Forest City) —
+   open, non-blocking.
 5. **Spec-level items from the NL goldens** (all disclosed, none blocking):
    no actor-identity predicate in the IR ("bidders/targets" not filtered),
    party_relationships not a selector source, no GROUP BY (rendering-side),
