@@ -65,18 +65,19 @@ path, the disclosures that must accompany it, and the sign-off queue.
 1. Every answer carries the **low-recall banner**: extraction recall is
    uncertified until Phase 3 — zero results mean "nothing typed in the
    ledger", never "this didn't happen".
-2. The **exclusivity-declined stat is suppressed** (typed null): the signed
-   measure names an action substrate (0 rows exist) while the phrasebook's
-   position substrate shows declines in 4 deals. Needs Ben's ruling (below).
+2. ~~Exclusivity-declined stat suppressed~~ RESOLVED: Ben ruled option A
+   (2026-07-25) — express refusals + counterproposals with a shorter period.
+   Reinstated at release 4: 66.7% (4 of 6), drill cites the decline
+   positions themselves.
 3. **Edit mode saves nothing yet** (overlay write path is a later packet);
    **narrated storylines are not built** (WP-V5-013b); **saved queries are
    browser-local** (share links carry the query).
 4. Serving is **pinned to the latest release** with a rendered stamp; the
    deal page reads L2 directly and is labeled "not pinned".
-5. Final as-of verification matrix (17 concepts × 12 deals × 3 releases via
-   the real serving path) was still printing at package time; the 5 concepts
-   that ever showed a deficit are verified clean, flagship exact at all
-   three releases. Result lands in this doc when the run completes.
+5. ~~As-of matrix pending~~ RESOLVED: both verifiers (per-deal replay and
+   corpus-wide serving path) report ZERO DRIFT across releases 1-4, all 12
+   deals, all 21 concepts (SEQUENCE concepts baselined at release 4).
+   r1/r2/r3 each still answer exactly what they published; r4 == live head.
 6. Minor: stance-correction revisions reuse the pass version string in
    cause_ref (adjudication note lives in the receipt); 4 SEQUENCE concepts
    have no coverage baseline yet (publisher follow-up).
@@ -202,3 +203,17 @@ Ben, in increasing cost:
    furniture marker. Since spans are clean, this removes the entire visible
    symptom without touching data.
 2. **Proper**: normalization fix + re-offset pass + replay, in its own packet.
+
+## M1 CLOSED — 2026-07-25
+
+Release 4 `bd346625` is the M1 release. Final state: 1,344 actions /
+120 current links / pending_adjudication 0; vocabulary v1.5 (41 dims /
+200 keys, notice_basis + information_kind per Ben's rulings); 21/21
+concepts activated live per the signed seed; GIN span indexes applied;
+all 14 stats numeric with drill-reproduces-n (exclusivity_declined_rate
+0.667 n=4 per ruling A, approved_by ben/2026-07-25); both as-of verifiers
+zero-drift r1-r4; typo-tolerant NL front door; UI restyled to the legacy
+design system with dark mode and mobile fixes; deployed to Vercel behind
+Vercel Authentication. npm test 1,128 (0 fail). Ben's sign-off export
+applied in full (receipt 8bf0baac); remaining open items live in
+docs/phase3-backlog.md.
