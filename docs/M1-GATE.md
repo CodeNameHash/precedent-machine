@@ -109,5 +109,5 @@ typed loud disclosure, corpus-wide serving verifier added).
    no actor-identity predicate in the IR ("bidders/targets" not filtered),
    party_relationships not a selector source, no GROUP BY (rendering-side),
    no prior-vs-current attribute on advisor disclosures.
-6. **Board deliberations carry no stance** by design (114 rows typed-null
+6. **Board deliberations carry no stance** by design (77 rows typed-null
    `deliberative_no_speech_act`) — say if you want an owner rule instead.
