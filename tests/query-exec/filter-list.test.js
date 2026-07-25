@@ -84,7 +84,32 @@ test('deal rows carry a citation object that names why it has no span', async ()
   }
 });
 
-test('a dotted single-hop predicate compiles to an !inner embed (EXISTS)', async () => {
+test('a dotted single-hop predicate on an IMMUTABLE column compiles to an !inner embed (EXISTS)', async () => {
+  const ir = {
+    kind: 'FILTER_LIST',
+    select: {
+      union: [
+        {
+          source: 'actions',
+          where: [
+            { field: 'action_type', op: 'eq', value: 'proposal_response_given' },
+            { field: 'positions.term_key', op: 'eq', value: 'exclusivity' },
+          ],
+        },
+      ],
+    },
+    limit_contract: { page_size: 50 },
+  };
+  // Live head: everything pushes down, the hop is an !inner embed.
+  const c = client();
+  const res = await execute(ir, { client: c });
+  const call = c.calls.find((x) => x.table === 'actions');
+  assert.match(call.query, /positions:positions!inner\(/);
+  assert.match(call.query, /positions\.term_key=eq\.exclusivity/);
+  assert.deepEqual(res.rows.map((r) => r.id).sort(), ['A-EX-ORPHAN', 'A-EX-RESP']);
+});
+
+test('under a pinned release the same hop predicate is deferred and re-evaluated as-of', async () => {
   const ir = {
     kind: 'FILTER_LIST',
     select: {
@@ -103,8 +128,12 @@ test('a dotted single-hop predicate compiles to an !inner embed (EXISTS)', async
   const c = client();
   const res = await execute(ir, { client: c, release_id: RELEASE_ID });
   const call = c.calls.find((x) => x.table === 'actions');
-  assert.match(call.query, /positions:positions!inner\(/);
-  assert.match(call.query, /positions\.term_key=eq\.exclusivity/);
+  // term_key is MUTABLE (5 rows changed it in the live corpus), so it is not
+  // pushed; the hop comes back unfiltered so it can be rewound.
+  assert.ok(!/positions:positions!inner/.test(call.query), 'the mutable hop is not pushed as !inner');
+  assert.match(call.query, /positions:positions\(\*\)/);
+  assert.ok(!/positions\.term_key=/.test(call.query));
+  // same answer, reached the correct way
   assert.deepEqual(res.rows.map((r) => r.id).sort(), ['A-EX-ORPHAN', 'A-EX-RESP']);
 });
 

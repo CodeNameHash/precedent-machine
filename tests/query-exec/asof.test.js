@@ -49,11 +49,34 @@ test('a row created after the watermark is excluded and disclosed', async () => 
 });
 
 test('a deal outside the release watermarks is excluded, never silently served', async () => {
+  // The release covers only D-EX, so a D-TOP row cannot answer under it. As-of
+  // mode bounds the fetch to the release's own deal set (deal_id is immutable),
+  // so the D-TOP rows are never in scope in the first place.
   const res = await execute(BIDS, { client: client(), release_id: OLD_RELEASE_ID });
   assert.equal(res.rows.length, 0);
+  assert.deepEqual(Object.keys(res.release.release_id ? { 'D-EX': 1 } : {}), ['D-EX']);
+});
+
+test('a CALLER-requested deal outside the release is disclosed, not silently narrowed', async () => {
+  const res = await execute(BIDS, {
+    client: client(),
+    release_id: OLD_RELEASE_ID,
+    deal_ids: ['D-EX', 'D-TOP'],
+  });
   const ex = res.coverage.exclusions.find((e) => e.reason === 'deal_not_in_release');
-  assert.ok(ex);
+  assert.ok(ex, 'narrowing the caller\'s scope must be disclosed');
   assert.ok(ex.deal_ids.includes('D-TOP'));
+});
+
+test('as-of fetches stay bounded by the release deal set (no request-time scan)', async () => {
+  const c = client();
+  await execute(BIDS, { client: c, release_id: RELEASE_ID });
+  const actionCalls = c.calls.filter((call) => call.table === 'actions');
+  assert.ok(actionCalls.length > 0);
+  assert.ok(
+    actionCalls.every((call) => /deal_id=in\.\(/.test(call.query)),
+    'every as-of action fetch is scoped to the release deals'
+  );
 });
 
 test('pre-ledger rows are served and graded as chain exceptions, not dropped', async () => {

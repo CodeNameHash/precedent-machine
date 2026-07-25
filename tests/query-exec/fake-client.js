@@ -217,6 +217,7 @@ class FakeRest {
         if (mine.length) related = related.filter((t) => mine.every((f) => matchFilter(t, f.col, f.raw)));
         if (e.inner && !related.length) { keep = false; break; }
         const project = (t) => {
+          if (e.cols.length === 1 && e.cols[0] === '*') return { ...t };
           const o = {};
           for (const c of e.cols) o[c] = getColumn(t, c);
           return o;
