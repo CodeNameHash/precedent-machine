@@ -112,3 +112,93 @@ typed loud disclosure, corpus-wide serving verifier added).
    no prior-vs-current attribute on advisor disclosures.
 6. **Board deliberations carry no stance** by design (77 rows typed-null
    `deliberative_no_speech_act`) — say if you want an owner rule instead.
+
+## Sign-off dispositions — Ben, 2026-07-25
+
+Ben's export of 2026-07-25 rules on the queue above. It is the Principle-7
+owner approval for the vocabulary changes below. Applied by
+`scripts/enrich/apply-m1-signoff.js` from the plan document
+`db/crosswalk/m1-signoff-2026-07-25.json`; pipeline_runs receipt
+`8bf0baac-3c1e-4e80-9d38-d346b7682cde` (ok), 14 `l2_revisions` rows, every
+`cause_ref` carrying `ben-signoff-2026-07-25`.
+
+1. **Exclusivity-declined stat substrate** — not in this export; still open.
+2. **`notice_basis`** — ruled **FREE TEXT** (over the enum). Registered in
+   `attributes.json` v1.5 (`value_type: text`, scoped to `process_update_given`,
+   `superior_proposal_notice_given`, `document_executed`) and applied live. Both
+   waiting Metsera rows now carry it: `5293c0e2` = "Metsera’s obligations under
+   the Original Merger Agreement", `f31cd533` = "certain determinations
+   otherwise required by the Original Merger Agreement". The illustrative value
+   `non_solicit` was deliberately **not** written — the filing never uses the
+   word, and a free-text dimension carries the narrated words only (IV.5).
+3. **Proposed types**:
+   - `strategic_review_initiated` — **ACTIVATED** per Ben. His caveat ("redfin
+     is just forming a committee to do the review") was resolved on the row, not
+     the definition: Redfin `3988bbe1` retyped to the existing
+     `special_committee_formed`, because its span is committee *formation*
+     ("the Redfin Board established the Strategic Matters Committee"), not review
+     *initiation*. No `committee_formed` pending-vocab item was needed — the
+     registry already had the faithful type. Type now carries 3 rows.
+   - `deadline_lapsed` — **NOT activated**, per Ben: "these are deadlines being
+     imposed." Both rows were superseded rather than retyped, because
+     `deadline_imposed` rows already existed on the *identical* spans and attrs
+     (`a6b401bf` → `b205b210`, `66d6741a` → `5dd41e53`). The type stays
+     `proposed` with **zero rows**. The 2 `expires` links were retired with
+     them: `link_types.expires` is by definition `deadline_lapsed` → the
+     `deadline_imposed` it expires, so with no lapse rows no faithful expires
+     link exists. This subsumes the earlier review note about repointing one of
+     them to `b205b210`. Zero dangling links corpus-wide, verified.
+4. **The 5 BR-10 adjudication rows** — all decided; `pending_adjudication` is
+   now **0 corpus-wide**.
+   - `f59c7d7b` (Envestnet/FS-A) — Ben: "this is reaching out to them again
+     about a process / diligence matter". Retyped `approach_made` →
+     `process_update_given`.
+   - `61f7e60d` (Envestnet/FS-A) — Ben: "its both". Co-emitted per BR-8:
+     `approach_made` kept (stamped `first_contact=false` per BR-10) plus a new
+     `party_withdrew_from_process` (`f58d0bb9`) on the same span with full
+     provenance, joined `concurrent_with`.
+   - `77f69dd5` (TopBuild) — confirmed `approach_made`; guard cleared.
+   - `0b241769` (Metsera) — confirmed `diligence_information_provided`. Ben:
+     "make sure there is a sub type of new data to be clear on what is being
+     provided" → v1.5 registers `information_kind` (5-key enum, multi-valued)
+     + `information_detail` (free text). Row stamped
+     `["new_data","clinical_data"]` / "new, non-public, clinical data".
+   - `640c9485` (Forest City) — confirmed `approach_made`; guard cleared.
+5. **Spec-level NL items** — all four approved to backlog; see
+   `docs/phase3-backlog.md`.
+6. **Board deliberations** — typed-null stance **kept** (decided, no data
+   change). Ben separately flagged a data-quality bug in the artifact's example
+   spans: "you have a busted 'TABLE OF CONTENTS' in there". See below.
+
+### Data-quality finding: page furniture in context windows
+
+Ben's flag lands on the **Redfin** example — position `09027988`, backing action
+`241ef31a` (`special_committee_met`, 2025-02-01). The Envestnet (`0f986175` /
+`e83af984`) and SkyWater (`95c1fdaa` / `17c25bff`) examples are clean.
+
+Scope of the sweep (whole `actions` table, 1,345 rows at the time):
+
+- **`verbatim_span` contamination: 0 rows.** No stored span contains page
+  furniture. The extraction offsets are sound.
+- **Rendered context-window contamination: 450 rows (33.5%).** The furniture
+  lives in the normalized filing text as
+  `<h_synth level=N>Table of Contents</h_synth>` preceded by a bare page number
+  (e.g. `… Following  43  <h_synth level=4>TABLE OF CONTENTS</h_synth>
+  discussion, the Strategic Matters Committee reached …`). It appears **3,543
+  times across all 26 filings**, so any ±600-char context window that straddles
+  a page break picks it up.
+- Only 17 of 1,345 rows persist `context_start`/`context_end`; the rest have the
+  window derived at render time, which is why this is a *rendering* exposure and
+  not a stored-data one.
+
+**Not fixed here, deliberately.** Rewriting spans or offsets silently is
+exactly the wrong move: the contamination is upstream in normalization, and the
+remediation is a normalization fix (strip page-furniture headers and the bare
+page numbers that precede them) followed by a re-offset pass over every stored
+`char_start`/`char_end` — materially bigger than this packet. Two options for
+Ben, in increasing cost:
+
+1. **Cheap, rendering-only**: have the artifact/UI clamp the context window at a
+   furniture marker. Since spans are clean, this removes the entire visible
+   symptom without touching data.
+2. **Proper**: normalization fix + re-offset pass + replay, in its own packet.

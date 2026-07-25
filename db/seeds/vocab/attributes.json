@@ -1,6 +1,6 @@
 {
   "registry": "attribute_registry",
-  "vocab_version": "v1.4",
+  "vocab_version": "v1.5",
   "built_from": [
     "docs/spec/research/taxonomy-report.md §3 (attribute dimensions)",
     "docs/spec/research/taxonomy-v1.1-amendments.md §B (per-type attributes) and §C (attribute amendments)",
@@ -12,6 +12,7 @@
     "posture_count": "taxonomy-report.md §3.4 enumerates 16 posture keys but §1 and §3.4 both reference the '17-key registry'; the seventeenth is exclusivity_demand, present in the corpus scan counts (13 markers) and in boundary rule 7. All 17 are seeded from the resolver registry.",
     "outcome_dimension": "outcome {conducted|forgone|deferred} (market_check_considered) is seeded from amendments §B item 12 even though it is a per-type §B attribute like the others.",
     "pending_owner": "term_payload carries pending_owner=true per amendments item 22 / §G ([CONFIRM] outstanding). catalyst_kind values are drafted from the item-8 examples plus an 'other' escape valve; the catalyst_event_occurred narrow scope was confirmed 2026-07-24 (amendments §H).",
+    "v15_additions": "v1.5 (Ben's M1 sign-off rulings, his export 2026-07-25 — cause_ref 'ben-signoff-2026-07-25'; the export IS the Principle-7 approval) adds 3 dimensions, all additive, no value retired and no dimension redefined: notice_basis (FREE TEXT — Ben chose free-text over the enum, closing the carried-forward PENDING-VOCAB item; scoped to the notice/waiver types process_update_given, superior_proposal_notice_given, document_executed), and the diligence_information_provided pair information_kind (5-key enum, multi-valued) + information_detail (free text), from Ben's ruling on Metsera 0b241769: \"make sure there is a sub type of new data to be clear on what is being provided\". Also in this pass but outside this file: action_types.strategic_review_initiated flips proposed -> active per Ben's explicit approval; deadline_lapsed deliberately STAYS proposed (Ben: \"these are deadlines being imposed\").",
     "v14_additions": "v1.4 (taxonomy-v1.4-proposal.md, APPROVED verbatim by Ben 2026-07-24 incl. the round-4 comment additions) adds 11 dimensions — session_kind (diligence_session_held), deadline_subject + deadline_bindingness (deadline_imposed/deadline_lapsed), withdrawal_mode (party_withdrew_from_process/bid_withdrawn), decline_mode (interest_declined_at_outreach), permission_outcome (consortium_permission_conveyed), substance (approach_made), board_impression (free text, board_met/special_committee_met), reverse (diligence_request_issued), plus registry rows for on_behalf_of and deadline_date formalizing the free-text attrs the r3/r4 overlays already write — and 5 values to existing dimensions: statement_subject += commercial_partnership, management_change; cause += capability, partner_unavailable; term_payload += failed_deal_economic_interest. All additive; no value retired, no dimension redefined.",
     "v12_additions": "v1.2 (proposal APPROVED, amendments §I) adds: firmness (REQUIRED on F10 end-language types), reengagement_timeline (free text on pauses), statement_subject (multi on public_statement_issued), report_kind (media_report_published), process_scope (actions and tracks), valence (board_determination_made, incl. take_no_action), and catalyst_kind values financing/board_election/nomination_window. All additive; relabel-cheap per registry-as-data."
   },
@@ -556,6 +557,41 @@
       "value_type": "text",
       "applies_to": ["deadline_imposed", "deadline_lapsed"],
       "added_in_version": "v1.4",
+      "values": []
+    },
+    {
+      "dimension": "notice_basis",
+      "definition": "The contractual or process basis a notice was given under, as narrated — free text preserving the filing's own wording ('Metsera’s obligations under the Original Merger Agreement', 'the non-solicitation covenant'), following the deadline_date / board_impression free-text precedent. Ben chose FREE TEXT over a closed enum at the M1 sign-off (ben-signoff-2026-07-25), resolving the carried-forward PENDING-VOCAB item 'notice_basis': the bases named across filings are contract-specific and a closed registry would force the narrated instrument into invented buckets. Normalization to a covenant taxonomy is a later derived-facts step, never a rewrite of the narrated words (IV.5).",
+      "status": "active",
+      "pending_owner": false,
+      "value_type": "text",
+      "applies_to": ["process_update_given", "superior_proposal_notice_given", "document_executed"],
+      "added_in_version": "v1.5",
+      "values": []
+    },
+    {
+      "dimension": "information_kind",
+      "definition": "MULTI-VALUED on diligence_information_provided (v1.5, Ben at the M1 sign-off: \"make sure there is a sub type of new data to be clear on what is being provided\"): what the delivered materials are. Multi-valued on the posture / statement_subject / deadline_subject precedent because one clause routinely states both the novelty facet and the content facet — Metsera 0b241769 \"shared new, non-public, clinical data\" is new_data AND clinical_data, and a single-valued dimension would drop one of them (the failure mode already logged as the proposal_nature_multivalue pending item). Pair with information_detail for the narrated wording.",
+      "status": "active",
+      "pending_owner": false,
+      "applies_to": ["diligence_information_provided"],
+      "added_in_version": "v1.5",
+      "values": [
+        { "key": "new_data", "display_label": "New data not previously shared" },
+        { "key": "previously_shared", "display_label": "Previously shared materials (re-delivery or confirmation)" },
+        { "key": "forecasts", "display_label": "Forecasts / projections / financial model" },
+        { "key": "clinical_data", "display_label": "Clinical or trial data" },
+        { "key": "other", "display_label": "Other materials (see information_detail)" }
+      ]
+    },
+    {
+      "dimension": "information_detail",
+      "definition": "On diligence_information_provided (v1.5, the free-text companion to information_kind): the narrated description of what was provided, in the filing's own words ('new, non-public, clinical data'). Free text, not a closed registry — the enum records the routable facets, this records the wording (IV.5: never a generated summary).",
+      "status": "active",
+      "pending_owner": false,
+      "value_type": "text",
+      "applies_to": ["diligence_information_provided"],
+      "added_in_version": "v1.5",
       "values": []
     }
   ]

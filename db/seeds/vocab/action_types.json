@@ -94,10 +94,10 @@
       },
       "definition": "The board or company initiates a strategic review or sale process as a deliberate corporate step, before or independent of any specific counterparty contact.",
       "directionality": "I",
-      "status": "proposed",
+      "status": "active",
       "pending_owner": false,
       "display_label": "Strategic review initiated",
-      "evidence_note": "New in v1.1 (amendments \u00a7B item 7, from Ben's process_letter comment); report direction I/M, primary I; evidence to accrue.",
+      "evidence_note": "New in v1.1 (amendments \u00a7B item 7, from Ben's process_letter comment); report direction I/M, primary I. ACTIVATED by Ben's M1 sign-off (ben-signoff-2026-07-25): evidence has accrued (3 live rows after the Redfin retype). Ben's caveat on the fourth candidate row \u2014 \"redfin is just forming a committee to do the review\" \u2014 was resolved by retyping Redfin 3988bbe1 to the existing special_committee_formed, not by widening this definition: committee FORMATION is not review INITIATION.",
       "added_in_version": "v1.1"
     },
     {

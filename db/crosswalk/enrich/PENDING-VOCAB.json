@@ -13,7 +13,7 @@
   {
    "id": "notice_basis",
    "kind": "missing_attribute_dimension",
-   "status": "PENDING — carried forward unchanged from the step-8 co-emission gap",
+   "status": "RESOLVED — Ben's M1 sign-off, 2026-07-25 (cause_ref 'ben-signoff-2026-07-25'). Ben chose FREE TEXT over the enum. notice_basis is registered in attributes.json v1.5 with value_type=text, applies_to [process_update_given, superior_proposal_notice_given, document_executed], and applied live. The two Metsera rows that were waiting are stamped: 5293c0e2 = \"Metsera’s obligations under the Original Merger Agreement\", f31cd533 = \"certain determinations otherwise required by the Original Merger Agreement\". Note the illustrative value 'non_solicit' below was NOT written: the filing never uses that word, and a free-text dimension carries the narrated words only (IV.5).",
    "requested": "notice_basis (e.g. non_solicit) on process_update_given / superior_proposal_notice_given",
    "evidence": "Metsera Oct 25: \"representatives of Metsera (i) notified Pfizer of the receipt of the October 25 Novo Nordisk Proposal and (ii) negotiated a waiver to participate in discussions and negotiations with Novo Nordisk … which was executed that evening.\" Ben (round-4 fixture 6c5d235e) asks the row to say the notice was provided UNDER A NON-SOLICIT.",
    "why_not_minted": "v1.4 has no attribute dimension for the contractual basis of a notice. This pass left the rows unattributed rather than inventing one."
