@@ -247,6 +247,7 @@ async function main() {
   /* --------------------------- idempotency proof -------------------------- */
   if (doTwice) {
     console.log('\n=== IDEMPOTENCY PROOF (second publish over unchanged upstream) ===');
+    const releasesBefore = await rest.count('releases', 'select=*');
     const ledger2 = await loadPublishLedger(url, key);
     const prior2 = new Map();
     const priorRows2 = await rest.selectAll('phrase_index', 'select=phrase_cluster_id,span_hash&order=phrase_cluster_id');
@@ -264,9 +265,18 @@ async function main() {
     const runId2 = randomUUID();
     const result2 = await applyPublish(rest, plan2, { runId: runId2, gitRef: gitRef(), notes: 'WP-V5-014 idempotency proof' });
     console.log(`  apply-2: decision=${result2.decision.action} (${result2.decision.reason}) release=${result2.release_id}`);
-    const releaseCount = await rest.count('releases', 'select=*');
-    console.log(`  releases after two publishes: ${releaseCount} (must be 1)`);
-    const drift = releaseCount !== 1 || result2.decision.action !== 'noop' || plan.content_hash !== plan2.content_hash;
+    // The invariant is that the SECOND publish adds nothing — not that the
+    // corpus only ever has one release. Releases are append-only history
+    // (II.8), so after a genuine upstream change the count legitimately goes
+    // up by exactly the one release this run minted, and never again.
+    const releasesAfter = await rest.count('releases', 'select=*');
+    console.log(`  releases before idempotency pass: ${releasesBefore}; after: ${releasesAfter} (must be unchanged)`);
+    console.log(`  release id unchanged: ${result2.release_id === result.release_id}`);
+    const drift =
+      releasesAfter !== releasesBefore ||
+      result2.release_id !== result.release_id ||
+      result2.decision.action !== 'noop' ||
+      plan.content_hash !== plan2.content_hash;
     console.log(`  ZERO DRIFT: ${!drift}`);
     if (drift) process.exitCode = 4;
   }

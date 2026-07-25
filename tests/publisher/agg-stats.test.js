@@ -205,3 +205,23 @@ test('the AGGREGATE executor reads the published row with ZERO untyped reasons',
     assert.equal(res.drill.release_broken, false);
   }
 });
+
+test('exclusivity_declined_rate reads the ACTION substrate only — the signed spec, not the ledger', () => {
+  // PINNED DELIBERATELY (release-2 finding). The seed's `measure` for this stat
+  // names an action-substrate signal. The corpus also carries the decline in the
+  // POSITION substrate (positions.stance in {rejected, countered} on exclusivity
+  // terms), which is what the two-substrate `exclusivity_declined` concept —
+  // and therefore the phrasebook — answers from. The two disagree: at release 2
+  // the phrasebook finds declines in 4 deals while this stat reports 1.
+  //
+  // Widening the measure to positions.stance would be RE-READING A SIGNED SPEC
+  // (II.9: "the builder implements specs, it does not improvise them"), so the
+  // publisher does not do it and this test pins the narrower reading. If Ben
+  // signs the wider measure, update the spec AND this test together — never
+  // just the code.
+  const src = require('node:fs').readFileSync(require.resolve('../../lib/publish/measures.js'), 'utf8');
+  const body = src.slice(src.indexOf('exclusivity_declined_rate:'), src.indexOf('pause_then_resume_rate:'));
+  assert.ok(body.includes("(a.attrs || {}).posture === 'reject_but_engage'"), 'action-attrs branch');
+  assert.ok(body.includes("e.has('exclusivity_terminated')"), 'exclusivity_terminated branch');
+  assert.ok(!body.includes('stance'), 'the position substrate is NOT read by this stat');
+});
