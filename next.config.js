@@ -1,15 +1,21 @@
 /** @type {import('next').NextConfig} */
 module.exports = {
   reactStrictMode: true,
-  // lib/query-nl/registry.js and lib/server/phrasebook-data.js load these at
-  // runtime via a dynamic (non-webpack) require keyed off process.cwd(), so
-  // Next's automatic output file tracing never sees the dependency and drops
-  // db/seeds/vocab/*.json from the deployed serverless bundle (confirmed live
-  // on Vercel: "ENOENT ... /var/task/db/seeds/vocab/action_types.json" on
-  // /storylines). Additive-only include, does not change any runtime path.
+  // lib/server/phrasebook-data.js loads lib/query-nl at runtime via a
+  // dynamic (non-webpack) __non_webpack_require__ keyed off process.cwd(),
+  // so Next's automatic output file tracing never sees anything that module
+  // tree depends on. Two gaps confirmed live on Vercel, both fixed here:
+  //   1. registry.js reads db/seeds/vocab/*.json off disk (ENOENT on
+  //      /storylines: ".../var/task/db/seeds/vocab/action_types.json").
+  //   2. ir.js plain-`require()`s the sibling lib/query-ir/validate.js,
+  //      which — because the whole lib/query-nl tree loads outside
+  //      webpack's view — resolves as a REAL Node require against the
+  //      on-disk bundle instead of an inlined module (MODULE_NOT_FOUND:
+  //      "Cannot find module '../query-ir/validate'").
+  // Additive-only include, does not change any runtime path.
   experimental: {
     outputFileTracingIncludes: {
-      '/**': ['db/seeds/vocab/**'],
+      '/**': ['db/seeds/vocab/**', 'lib/query-ir/validate.js'],
     },
   },
 };
