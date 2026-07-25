@@ -22,8 +22,9 @@
 }
 
 .mtx-question-submit {
-  border: 1px solid var(--mtx-ink-900);
-  background: var(--mtx-ink-900);
+  border: 1px solid var(--mtx-accent);
+  background: var(--mtx-accent);
+  border-radius: var(--mtx-radius-sm);
   color: var(--mtx-paper);
   padding: 0 var(--mtx-space-5);
   font-family: var(--mtx-font-sans);
@@ -41,6 +42,7 @@
 
 .mtx-saved-queries button {
   border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-pill);
   background: var(--mtx-paper);
   padding: var(--mtx-space-1) var(--mtx-space-3);
   cursor: pointer;
@@ -60,6 +62,7 @@
   align-items: center;
   gap: var(--mtx-space-2);
   border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-pill);
   padding: var(--mtx-space-1) var(--mtx-space-2);
 }
 
@@ -71,6 +74,8 @@
 
 .mtx-compilation-panel {
   border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-lg);
+  background: var(--mtx-surface);
   padding: var(--mtx-space-4);
   margin-bottom: var(--mtx-space-5);
   font-family: var(--mtx-font-sans);
@@ -166,6 +171,8 @@
 
 .mtx-typed-failure {
   border: 1px solid var(--mtx-seller);
+  border-radius: var(--mtx-radius-lg);
+  background: var(--mtx-surface);
   padding: var(--mtx-space-4);
   margin-bottom: var(--mtx-space-5);
   font-family: var(--mtx-font-sans);
@@ -201,6 +208,8 @@
 
 .mtx-phrase-card {
   border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-lg);
+  background: var(--mtx-surface);
   padding: var(--mtx-space-4);
   margin-bottom: var(--mtx-space-3);
 }
@@ -245,6 +254,7 @@
 
 .mtx-phrase-chip {
   border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-pill);
   padding: 2px var(--mtx-space-2);
   font-family: var(--mtx-font-mono);
   font-size: 11px;
@@ -312,41 +322,97 @@
 
 .mtx-library-deals-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--mtx-space-4);
   margin-bottom: var(--mtx-space-6);
 }
 
+@media (max-width: 480px) {
+  .mtx-library-deals-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .mtx-library-deal-card {
   border: 1px solid var(--mtx-line);
-  padding: var(--mtx-space-4);
+  border-radius: var(--mtx-radius-lg);
+  background: var(--mtx-surface);
+  padding: var(--mtx-space-4) var(--mtx-space-5);
+  transition: border-color 0.14s, box-shadow 0.14s;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.mtx-library-deal-card:hover {
+  border-color: color-mix(in srgb, var(--mtx-accent) 45%, var(--mtx-line));
+  box-shadow: 0 8px 30px -18px rgba(20, 20, 15, 0.35);
 }
 
 .mtx-library-deal-link {
   text-decoration: none;
   color: inherit;
+  display: block;
 }
 
 .mtx-library-deal-parties {
   font-family: var(--mtx-font-sans);
   font-weight: 700;
-  font-size: 15px;
+  font-size: 16px;
+  letter-spacing: -0.005em;
   color: var(--mtx-ink-900);
+  overflow-wrap: break-word;
 }
 
 .mtx-library-deal-sector {
   color: var(--mtx-ink-500);
   font-size: 12px;
+  margin: 2px 0 var(--mtx-space-3);
 }
 
-.mtx-library-deal-headline.is-missing,
-.mtx-library-deal-phase.is-missing {
+/* headline per-share figure is the card's visual anchor */
+.mtx-library-deal-headline {
+  margin: 0 0 var(--mtx-space-3);
+}
+
+.mtx-library-deal-headline-value .mtx-typed-number-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--mtx-accent-deep);
+}
+
+.mtx-library-deal-headline.is-missing {
   color: var(--mtx-ink-300);
   font-style: italic;
+  font-size: 13px;
+}
+
+.mtx-library-deal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mtx-space-2);
+  margin-top: var(--mtx-space-2);
 }
 
 .mtx-fuzzy-flag {
   color: var(--mtx-seller);
+}
+
+.mtx-stats-panel-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mtx-space-3);
+}
+
+.mtx-stats-panel-banner {
+  font-family: var(--mtx-font-sans);
+  font-size: 12.5px;
+  color: var(--mtx-warn);
+  background: var(--mtx-warn-soft);
+  border-radius: var(--mtx-radius-sm);
+  padding: var(--mtx-space-2) var(--mtx-space-3);
+  margin: 0;
 }
 
 .mtx-stats-panel {
@@ -357,7 +423,9 @@
 
 .mtx-stat-card {
   border: 1px solid var(--mtx-line);
-  padding: var(--mtx-space-3);
+  border-radius: var(--mtx-radius-md);
+  background: var(--mtx-surface);
+  padding: var(--mtx-space-4);
   font-family: var(--mtx-font-sans);
   font-size: 12px;
 }
@@ -369,26 +437,88 @@
   font-size: 11px;
 }
 
+.mtx-stat-card-value {
+  display: block;
+  margin: 4px 0 var(--mtx-space-2);
+}
+
+.mtx-stat-card-value .mtx-typed-number-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--mtx-ink-900);
+}
+
+.mtx-stat-cohort {
+  margin: var(--mtx-space-2) 0;
+}
+
+.mtx-stat-cohort-sentence {
+  font-size: 12.5px;
+  color: var(--mtx-ink-700);
+  margin: 0 0 4px;
+}
+
 .mtx-stat-denominators {
+  font-size: 10.5px;
+  color: var(--mtx-accent-deep);
+  cursor: pointer;
+}
+
+.mtx-stat-denominators summary {
+  list-style: none;
+  font-family: var(--mtx-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.mtx-stat-denominators summary::-webkit-details-marker {
+  display: none;
+}
+
+.mtx-stat-denominators[open] {
   display: flex;
   flex-wrap: wrap;
   gap: var(--mtx-space-2);
-  margin: var(--mtx-space-2) 0;
-  font-size: 10px;
+  align-items: center;
 }
 
 .mtx-stat-denominator {
   border: 1px solid var(--mtx-line);
-  padding: 2px 4px;
+  border-radius: var(--mtx-radius-sm);
+  padding: 2px 6px;
+  font-size: 10px;
 }
 
 .mtx-stat-denominator-label::after {
   content: ': ';
 }
 
+.mtx-stat-card-exclusions {
+  font-size: 11px;
+  color: var(--mtx-ink-500);
+  margin: var(--mtx-space-2) 0;
+}
+
+.mtx-stat-card-exclusions summary {
+  cursor: pointer;
+  color: var(--mtx-accent-deep);
+}
+
+.mtx-stat-card-exclusions-list {
+  margin: var(--mtx-space-1) 0 0;
+  padding-left: var(--mtx-space-4);
+}
+
+.mtx-stat-card-exclusion-status {
+  font-family: var(--mtx-font-mono);
+  color: var(--mtx-ink-700);
+}
+
 .mtx-stat-card-drill {
   display: inline-block;
   margin-top: var(--mtx-space-2);
+  color: var(--mtx-accent-deep);
 }
 
 .mtx-stat-card-drill.is-unavailable {

@@ -78,6 +78,12 @@ function exclusionRow(exclusion, idx) {
  * L2 directly, so components/storylines/deal/lib.js embeds a STATIC,
  * honestly-labeled disclosure rather than a fabricated pin).
  */
+/**
+ * Design-polish pass (Ben, 2026-07-25): a clean release strip, not a debug
+ * line — ordinal, short id, and published date as one quiet sentence (the
+ * words still come straight from formatReleaseLabel, IV.5 rule 2b: no
+ * invented prose), styled as a strip rather than a paragraph.
+ */
 function releaseRow(release) {
   return React.createElement(
     'p',
@@ -117,15 +123,25 @@ function TrustStrip({ coverage = null, release = null, banner = null, emptyReaso
   ];
 
   if (!coverage) {
+    // Design-polish pass (Ben, 2026-07-25): "TrustStrip: no coverage data —
+    // no coverage block on this page — release stamp only" was literal
+    // debug text on every page that only has a release stamp to show. When
+    // there's a release or banner to disclose, that strip speaks for
+    // itself — no narration needed. The named-reason empty state (IV.5:
+    // "'no data' states name their reason") is reserved for when there is
+    // truly nothing to disclose at all.
+    const hasSomethingToShow = Boolean(effectiveRelease || effectiveBanner);
     return React.createElement(
       'div',
       { className: cls, 'data-state': 'no-coverage' },
       ...header,
-      React.createElement(
-        'p',
-        { className: 'mtx-trust-empty' },
-        `TrustStrip: no coverage data — ${emptyReason || 'not computed for this view yet'}`
-      )
+      hasSomethingToShow
+        ? null
+        : React.createElement(
+            'p',
+            { className: 'mtx-trust-empty' },
+            `no coverage data — ${emptyReason || 'not computed for this view yet'}`
+          )
     );
   }
 

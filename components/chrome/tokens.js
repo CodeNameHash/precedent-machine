@@ -1,25 +1,35 @@
-// WP-V5-017 (step 15) — the single Mergertrace design-token module.
+// WP-V5-017 (step 15) — the single design-token module for components/chrome/*
+// and pages/storylines/*.
 //
-// Every surface (chrome now; phrasebook/deal/evidence/inspector in later
-// packets) reads tokens from here — no ad-hoc hex/px values in component
-// files. CSS custom properties in styles/tokens.css are a hand-kept mirror of
-// these same values (parity asserted by tests/ui/tokens.test.js); this file
-// is the source of truth for anything JS needs to reason about (formatters,
-// chart color scales, inline style computation).
+// Every surface (chrome, phrasebook/deal/evidence/inspector) reads tokens
+// from here — no ad-hoc hex/px values in component files. CSS custom
+// properties in styles/tokens.css are a hand-kept mirror of these same
+// values (parity asserted by tests/ui/tokens.test.js); this file is the
+// source of truth for anything JS needs to reason about (formatters, chart
+// color scales, inline style computation).
 //
-// Source: docs/spec/research/pm-design-integration-report.md (PM token audit)
-// + docs/spec/research/design-brief.md. Mergertrace direction only — the
-// Corpus skin (Hanken Grotesk, 13px rounded cards, royal-blue accent) is
-// dropped per REBUILD-ROADMAP Part IV ("consolidate on PM tokens, drop
-// shadcn parallel system").
+// Design-polish reversal (Ben, 2026-07-25): the original "Mergertrace"
+// monochrome/sharp-corner direction below was built from a design brief, not
+// from the app Ben actually uses — when he saw it deployed he asked why
+// /storylines looked like a different product from pages/index.js,
+// pages/deals/[dealId].js, and pages/query.js (the "Corpus" skin,
+// styles/globals.css: paper/ink/accent-blue palette, 10-13px rounded
+// corners, Hanken Grotesk). This module now mirrors THAT palette's hex
+// values and radius instead, so components/chrome/* and the legacy pages
+// read as one product. Fonts stay self-hosted (Tinos/Inter/IBM Plex Mono,
+// styles/mtx-fonts.css) rather than switching to a live Google Fonts
+// @import — that caused a 12.7s render-blocking hang behind this sandbox's
+// proxy previously; Tinos (serif) and Inter (grotesk sans) are close enough
+// analogs to the legacy serif wordmark + Hanken Grotesk body to read as the
+// same family without a new remote dependency.
 
 'use strict';
 
 const TOKENS = Object.freeze({
   meta: Object.freeze({
-    version: 'mtx-tokens-v1',
-    direction: 'mergertrace',
-    source: 'docs/spec/research/pm-design-integration-report.md',
+    version: 'mtx-tokens-v2',
+    direction: 'corpus-parity',
+    source: 'styles/globals.css (legacy Corpus skin — pages/index.js, pages/deals, pages/query.js)',
   }),
 
   // Self-hosted (styles/mtx-fonts.css) — never a Google Fonts @import (that
@@ -30,25 +40,25 @@ const TOKENS = Object.freeze({
     mono: "'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
   }),
 
-  // Monochrome ink scale. No brand/accent hue on serving surfaces (IV.5:
-  // the UI is a lens over the ledger, not an opinionated skin) — buyer/seller
-  // are the only non-neutral colors, and only for role disambiguation.
+  // Mirrors styles/globals.css's --paper/--ink*/--accent/--line/--buyer/
+  // --seller exactly (same hex values), so the two systems share one ink
+  // language instead of two parallel palettes.
   color: Object.freeze({
-    paper: '#FFFFFF',
-    ink900: '#1F1F1F', // primary text, party names, metric values
-    ink700: '#3D3D3B', // secondary text
-    ink500: '#6B6B6B', // meta labels, captions, disabled
-    ink300: '#9A9A96', // faint / structural rules
-    ink100: '#E0E0E0', // hairlines
-    line: '#E0E0E0',
-    accent: '#1F1F1F', // monochrome — chrome accents use ink, not a brand hue
+    paper: '#FAFAF9',
+    ink900: '#1A1A18', // primary text, party names, metric values
+    ink700: '#44423E', // secondary text
+    ink500: '#6D6B66', // meta labels, captions, disabled
+    ink300: '#A6A39D', // faint / structural rules
+    ink100: '#E8E7E3', // hairlines
+    line: '#E8E7E3',
+    accent: '#1B3FA0', // legacy Corpus accent blue — brand hue restored
     buyer: '#2F6B43',
     seller: '#9A3326',
   }),
 
-  // Mergertrace direction forces sharp corners everywhere — never the
-  // Corpus skin's 13px rounded cards.
-  radius: Object.freeze({ none: '0px' }),
+  // Legacy Corpus skin uses rounded 10-13px cards, not the previous
+  // Mergertrace direction's forced sharp corners.
+  radius: Object.freeze({ none: '0px', sm: '6px', md: '10px', lg: '13px', pill: '999px' }),
 
   // 4px base spacing scale.
   space: Object.freeze([0, 4, 8, 12, 16, 24, 32, 48, 64]),

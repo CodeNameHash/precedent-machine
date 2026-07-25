@@ -1,15 +1,19 @@
-/* WP-V5-017 — Mergertrace design tokens, CSS custom-property mirror.
+/* WP-V5-017 — design tokens, CSS custom-property mirror.
  *
  * Hand-kept in parity with components/chrome/tokens.js (the JS source of
- * truth; tests/ui/tokens.test.js asserts the two agree). Every later chrome/
+ * truth; tests/ui/tokens.test.js asserts the two agree). Every chrome/
  * evidence/deal/phrasebook stylesheet reads these vars — no component file
  * hardcodes a hex, a px font-size, or a border-radius.
  *
- * Mergertrace direction only (REBUILD-ROADMAP Part IV): monochrome ink,
- * sharp corners forced, self-hosted Tinos/Inter/IBM Plex Mono. The legacy
- * Corpus skin (styles/globals.css, styles/tailwind.css — Hanken Grotesk,
- * rounded cards, hsl() shadcn vars) is untouched by this file and is not
- * consumed by any component under components/chrome/.
+ * Design-polish reversal (Ben, 2026-07-25): this file used to force a
+ * monochrome, sharp-corner "Mergertrace" look built from a design brief
+ * rather than from the app Ben actually uses. It now mirrors the legacy
+ * Corpus skin's palette (styles/globals.css — paper/ink/accent-blue) and
+ * restores rounded corners, so /storylines reads as the same product as
+ * pages/index.js, pages/deals/[dealId].js, and pages/query.js. Fonts stay
+ * self-hosted (Tinos/Inter/IBM Plex Mono) rather than switching to a live
+ * Google Fonts @import (that caused a render-blocking hang previously) —
+ * they're close analogs to the legacy serif wordmark + Hanken Grotesk body.
  */
 
 :root {
@@ -18,20 +22,30 @@
   --mtx-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   --mtx-font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  /* ink scale — monochrome, no brand hue on serving surfaces */
-  --mtx-paper: #ffffff;
-  --mtx-ink-900: #1f1f1f;
-  --mtx-ink-700: #3d3d3b;
-  --mtx-ink-500: #6b6b6b;
-  --mtx-ink-300: #9a9a96;
-  --mtx-ink-100: #e0e0e0;
-  --mtx-line: #e0e0e0;
-  --mtx-accent: #1f1f1f;
+  /* ink scale + accent — matches styles/globals.css's paper/ink/accent vars
+     exactly (same hex values), one ink language across the whole app */
+  --mtx-paper: #fafaf9;
+  --mtx-surface: #ffffff;
+  --mtx-ink-900: #1a1a18;
+  --mtx-ink-700: #44423e;
+  --mtx-ink-500: #6d6b66;
+  --mtx-ink-300: #a6a39d;
+  --mtx-ink-100: #e8e7e3;
+  --mtx-line: #e8e7e3;
+  --mtx-accent: #1b3fa0;
+  --mtx-accent-deep: #142e78;
+  --mtx-accent-soft: color-mix(in srgb, var(--mtx-accent) 10%, transparent);
   --mtx-buyer: #2f6b43;
   --mtx-seller: #9a3326;
+  --mtx-warn: #b5862e;
+  --mtx-warn-soft: color-mix(in srgb, #b5862e 12%, transparent);
 
-  /* sharp corners forced — Mergertrace direction, never rounded */
-  --mtx-radius: 0px;
+  /* rounded corners, matching the legacy Corpus skin's card/chip radii */
+  --mtx-radius: 10px;
+  --mtx-radius-sm: 6px;
+  --mtx-radius-md: 10px;
+  --mtx-radius-lg: 13px;
+  --mtx-radius-pill: 999px;
 
   /* 4px base spacing scale */
   --mtx-space-1: 4px;
@@ -47,12 +61,77 @@
   --mtx-header-height: 64px;
   --mtx-content-max-width: 1120px;
   --mtx-content-padding: 24px;
+
+  color-scheme: light;
 }
 
-/* Sharp corners, everywhere, by construction. */
-.mtx-scope,
-.mtx-scope * {
-  border-radius: 0 !important;
+/* Dark-mode parity: mirrors the legacy shadcn `.dark` HSL values
+ * (styles/tailwind.css) translated into this file's ink/paper language, so
+ * /storylines is legible whether the OS/browser prefers dark or the app's
+ * own `.dark` class (Tailwind darkMode: 'class') is set on a parent. Every
+ * component under components/chrome/* reads only these custom properties —
+ * never a literal hex — so both themes fall out of this one block. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mtx-paper: #0f0f0e;
+    --mtx-surface: #1a1a18;
+    --mtx-ink-900: #f2f1ee;
+    --mtx-ink-700: #cfcdc7;
+    --mtx-ink-500: #a3a099;
+    --mtx-ink-300: #726f68;
+    --mtx-ink-100: #33322e;
+    --mtx-line: #33322e;
+    --mtx-accent: #7d9dff;
+    --mtx-accent-deep: #a9c0ff;
+    --mtx-accent-soft: color-mix(in srgb, var(--mtx-accent) 16%, transparent);
+    --mtx-buyer: #5fbf83;
+    --mtx-seller: #e08874;
+    --mtx-warn: #dcae5c;
+    --mtx-warn-soft: color-mix(in srgb, #dcae5c 16%, transparent);
+    color-scheme: dark;
+  }
+}
+
+/* Explicit override in either direction — wins over the media query so a
+ * future in-app theme toggle (Tailwind's `.dark` on <html>, or a
+ * data-theme attribute) is respected instead of only following the OS. */
+:root[data-theme='dark'],
+html.dark {
+  --mtx-paper: #0f0f0e;
+  --mtx-surface: #1a1a18;
+  --mtx-ink-900: #f2f1ee;
+  --mtx-ink-700: #cfcdc7;
+  --mtx-ink-500: #a3a099;
+  --mtx-ink-300: #726f68;
+  --mtx-ink-100: #33322e;
+  --mtx-line: #33322e;
+  --mtx-accent: #7d9dff;
+  --mtx-accent-deep: #a9c0ff;
+  --mtx-accent-soft: color-mix(in srgb, var(--mtx-accent) 16%, transparent);
+  --mtx-buyer: #5fbf83;
+  --mtx-seller: #e08874;
+  --mtx-warn: #dcae5c;
+  --mtx-warn-soft: color-mix(in srgb, #dcae5c 16%, transparent);
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --mtx-paper: #fafaf9;
+  --mtx-surface: #ffffff;
+  --mtx-ink-900: #1a1a18;
+  --mtx-ink-700: #44423e;
+  --mtx-ink-500: #6d6b66;
+  --mtx-ink-300: #a6a39d;
+  --mtx-ink-100: #e8e7e3;
+  --mtx-line: #e8e7e3;
+  --mtx-accent: #1b3fa0;
+  --mtx-accent-deep: #142e78;
+  --mtx-accent-soft: color-mix(in srgb, var(--mtx-accent) 10%, transparent);
+  --mtx-buyer: #2f6b43;
+  --mtx-seller: #9a3326;
+  --mtx-warn: #b5862e;
+  --mtx-warn-soft: color-mix(in srgb, #b5862e 12%, transparent);
+  color-scheme: light;
 }
 
 .mtx-scope {

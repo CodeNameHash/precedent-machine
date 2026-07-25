@@ -7,6 +7,8 @@
 
 .mtx-deal-banner {
   border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-lg);
+  background: var(--mtx-surface);
   padding: var(--mtx-space-5);
   margin-bottom: var(--mtx-space-6);
 }
@@ -93,6 +95,7 @@
 
 .mtx-pkg-component {
   border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-md);
   padding: var(--mtx-space-2) var(--mtx-space-3);
   font-family: var(--mtx-font-sans);
   font-size: 12px;
@@ -126,6 +129,8 @@
 
 .mtx-tracks-chart {
   border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-lg);
+  background: var(--mtx-surface);
   padding: var(--mtx-space-5);
   margin-bottom: var(--mtx-space-6);
 }
@@ -346,6 +351,7 @@
   font-size: 11px;
   padding: var(--mtx-space-2) var(--mtx-space-3);
   border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-sm);
   margin-bottom: var(--mtx-space-4);
 }
 
@@ -410,6 +416,8 @@
 
 .mtx-action-list {
   border: 1px solid var(--mtx-line);
+  border-radius: var(--mtx-radius-lg);
+  background: var(--mtx-surface);
   padding: var(--mtx-space-5);
 }
 

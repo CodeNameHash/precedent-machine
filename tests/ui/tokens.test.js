@@ -8,27 +8,27 @@ const path = require('node:path');
 
 const { TOKENS, color, typeStyle } = require('../../components/chrome/tokens');
 
-test('tokens: fixed snapshot of the Mergertrace token set', () => {
-  assert.equal(TOKENS.meta.direction, 'mergertrace');
+test('tokens: fixed snapshot of the token set (Corpus-parity direction, 2026-07-25 reversal)', () => {
+  assert.equal(TOKENS.meta.direction, 'corpus-parity');
   assert.deepEqual(TOKENS.font, {
     serif: "'Tinos', Georgia, 'Times New Roman', serif",
     sans: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif",
     mono: "'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
   });
   assert.deepEqual(TOKENS.color, {
-    paper: '#FFFFFF',
-    ink900: '#1F1F1F',
-    ink700: '#3D3D3B',
-    ink500: '#6B6B6B',
-    ink300: '#9A9A96',
-    ink100: '#E0E0E0',
-    line: '#E0E0E0',
-    accent: '#1F1F1F',
+    paper: '#FAFAF9',
+    ink900: '#1A1A18',
+    ink700: '#44423E',
+    ink500: '#6D6B66',
+    ink300: '#A6A39D',
+    ink100: '#E8E7E3',
+    line: '#E8E7E3',
+    accent: '#1B3FA0',
     buyer: '#2F6B43',
     seller: '#9A3326',
   });
-  // Sharp corners forced, no other radius token exists to accidentally round.
-  assert.deepEqual(TOKENS.radius, { none: '0px' });
+  // Rounded corners restored to match the legacy Corpus skin.
+  assert.deepEqual(TOKENS.radius, { none: '0px', sm: '6px', md: '10px', lg: '13px', pill: '999px' });
   assert.deepEqual(TOKENS.space, [0, 4, 8, 12, 16, 24, 32, 48, 64]);
   assert.equal(TOKENS.layout.headerHeight, '64px');
 });
@@ -42,11 +42,11 @@ test('tokens: object is frozen at every level that matters', () => {
   // exercise it that way so the test doesn't require a TS-unfriendly direct
   // assignment to a statically-known-readonly property.
   assert.equal(Reflect.set(TOKENS.color, 'paper', '#000000'), false);
-  assert.equal(TOKENS.color.paper, '#FFFFFF');
+  assert.equal(TOKENS.color.paper, '#FAFAF9');
 });
 
 test('color(): resolves known tokens, throws on typos', () => {
-  assert.equal(color('ink900'), '#1F1F1F');
+  assert.equal(color('ink900'), '#1A1A18');
   assert.throws(() => color('ink-900'), /unknown color/);
 });
 
@@ -69,7 +69,11 @@ test('tokens.js and styles/tokens.css stay in parity', () => {
     );
   }
   assert.ok(css.includes(TOKENS.layout.headerHeight), 'styles/tokens.css is missing --mtx-header-height parity');
-  assert.ok(css.includes('border-radius: 0'), 'styles/tokens.css must force sharp corners');
+  // 2026-07-25 reversal: rounded corners restored to match the legacy
+  // Corpus skin — tokens.css must carry the --mtx-radius-* scale, not force
+  // border-radius: 0 everywhere.
+  assert.ok(css.includes(TOKENS.radius.md), 'styles/tokens.css is missing the --mtx-radius-md parity value');
+  assert.ok(!/border-radius:\s*0\s*!important/.test(css), 'styles/tokens.css must not force sharp corners anymore');
 });
 
 test('styles/mtx-fonts.css self-hosts all three type families, no Google Fonts @import', () => {

@@ -192,10 +192,21 @@ test('the object-valued suppressed block reaches coverage.exclusions with its ty
   assert.ok(!res.coverage.exclusions.some((e) => e.reason === 'suppressed'), 'never the bare key name');
 });
 
-test('the shipped TypedNumber formatter renders the reason with no UI change', async () => {
-  const { formatTypedNumber } = require('../../components/chrome/fidelity/TypedNumber');
+test('the shipped TypedNumber renders a plain dash in its summary, but the suppression reason still reaches the rendered output via the "why?" reveal (gate-review requirement: suppression reason must not be dropped)', async () => {
+  const { TypedNumber, formatTypedNumber } = require('../../components/chrome/fidelity/TypedNumber');
+  const React = require('react');
+  const { renderToStaticMarkup } = require('react-dom/server');
   const res = await execute(SUPPRESSED, { client: client(), release_id: RELEASE_ID });
-  assert.equal(formatTypedNumber(res.rows[0].value), '— (measure_substrate_mismatch_pending_signoff)');
+
+  // Design-polish pass (2026-07-25): the one-line summary a partner scans is
+  // just an em-dash now — the raw reason code no longer sits inline next to
+  // it (that was the "renders like garbage" complaint). But the reason must
+  // still be machine-findable in the rendered markup, inside the disclosure.
+  assert.equal(formatTypedNumber(res.rows[0].value), '—');
+  const html = renderToStaticMarkup(React.createElement(TypedNumber, { number: res.rows[0].value }));
+  assert.match(html, />—</);
+  assert.match(html, /measure_substrate_mismatch_pending_signoff/);
+  assert.match(html, /why\?/);
 });
 
 test('an unsuppressed stat carries no suppression record', async () => {
