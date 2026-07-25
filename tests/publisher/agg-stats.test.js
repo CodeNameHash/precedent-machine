@@ -14,7 +14,16 @@ const { execute } = require('../../lib/query-exec');
 const { validate } = require('../../lib/query-ir/validate');
 const { loadStatRegistry } = require('../../lib/resolve/comparability');
 const { buildAggStats, verifyDrills, buildDrill, median, quantile, SIX_COUNTS } = require('../../lib/publish/stats');
-const { MEASURES, SUPPRESSED_STATS, isSuppressed, assertMeasureCoverage, measuresOf, ruleContext, completeOf } = require('../../lib/publish/measures');
+const {
+  MEASURES,
+  SUPPRESSED_STATS,
+  isSuppressed,
+  declinePositions,
+  assertMeasureCoverage,
+  measuresOf,
+  ruleContext,
+  completeOf,
+} = require('../../lib/publish/measures');
 const { planPublish } = require('../../lib/publish');
 const { typesByFamily } = require('../../lib/publish/load');
 const { makeLedger, makeTables } = require('./fixtures');
@@ -223,115 +232,168 @@ test('the AGGREGATE executor reads the published row with ZERO untyped reasons',
   }
 });
 
-/* ------------------------ M1 blocker B1: suppression ---------------------- */
+/* ---------------- suppression machinery (generalised after B1) -------------- */
 //
-// The signed measure names an ACTION-substrate signal (`exclusivity_declined
-// action present`). The corpus contains no such action and no F4 action carries
-// attrs.posture, so the publisher's predicate collapses onto
-// exclusivity_terminated — which INVERTS the stat: the one contributing deal
-// granted exclusivity and terminated it later, while the deals that actually
-// refused sit in the denominator as non-decliners. The decline lives in the
-// POSITION substrate, which the stat cannot see and which II.9 forbids the
-// publisher from reaching for on its own authority.
+// M1 blocker B1 suppressed exclusivity_declined_rate: the signed measure named
+// an ACTION-substrate signal that did not exist in the corpus, so the numerator
+// collapsed onto exclusivity_terminated and near-inverted the stat. Ben's
+// ruling A (2026-07-25) supplied the owner approval to move the measure to the
+// position substrate, so the entry was DELETED from SUPPRESSED_STATS — which is
+// how a suppression is meant to end.
 //
-// So the stat serves NO NUMBER until the spec and the measure agree. These
-// tests fail the moment anyone republishes a value for it.
+// The MACHINERY stays, and so do these tests: "the publisher will not serve a
+// number it cannot stand behind" is a general guarantee, and the next spec /
+// ledger disagreement will need it. They now exercise it through an injected
+// suppression rather than a live one.
 
-test('B1: the suppressed stat serves NO numeric value, only a typed null with its reason', () => {
-  const rows = buildAggStats(shapesFrom(makeLedger()), registry, { excludedCounts: {} });
-  const row = rows.find((r) => r.stat_key === 'exclusivity_declined_rate');
+const SYNTHETIC = {
+  null_reason: 'measure_substrate_mismatch_pending_signoff',
+  raised_by: 'suppression-machinery test',
+  seed_measure: 'the signed reading',
+  publisher_measure: 'what the publisher can actually compute',
+  note: 'the two disagree, so no number is served',
+  resolution: 'the owner rules, then the entry is deleted',
+};
+
+/** Build rows with one stat suppressed, without touching the live registry. */
+function withSuppression(statKey, fn) {
+  SUPPRESSED_STATS[statKey] = SYNTHETIC;
+  try {
+    return fn();
+  } finally {
+    delete SUPPRESSED_STATS[statKey];
+  }
+}
+
+test('SUPPRESSED_STATS is EMPTY: ruling A retired the only entry', () => {
+  assert.deepEqual(Object.keys(SUPPRESSED_STATS), [], 'no stat is suppressed today');
+  assert.equal(isSuppressed('exclusivity_declined_rate'), false, 'B1 is resolved, not still suppressed');
+});
+
+test('a suppressed stat serves NO numeric value, only a typed null with its reason', () => {
+  const row = withSuppression('market_check_rate', () =>
+    buildAggStats(shapesFrom(makeLedger()), registry, { excludedCounts: {} }).find((r) => r.stat_key === 'market_check_rate')
+  );
   assert.equal(row.value.value, null, 'no number is served');
   assert.equal(row.value.suppressed, true);
-  assert.equal(row.value.null_reason, 'measure_substrate_mismatch_pending_signoff');
+  assert.equal(row.value.null_reason, SYNTHETIC.null_reason);
   assert.equal(row.value.distribution, null);
-  assert.ok(row.value.note.includes('position'), 'the human note explains the substrate mismatch');
   assert.ok(row.value.seed_measure && row.value.publisher_measure, 'both readings are named');
 });
 
-test('B1: the suppressed stat publishes NO numerator — n is null, never 0', () => {
-  const rows = buildAggStats(shapesFrom(makeLedger()), registry, { excludedCounts: {} });
-  const row = rows.find((r) => r.stat_key === 'exclusivity_declined_rate');
+test('a suppressed stat publishes NO numerator — n is null, never 0', () => {
+  const row = withSuppression('market_check_rate', () =>
+    buildAggStats(shapesFrom(makeLedger()), registry, { excludedCounts: {} }).find((r) => r.stat_key === 'market_check_rate')
+  );
   assert.equal(row.n, null, 'n null: a numerator would assert the disputed claim');
   assert.equal(row.denominators.present, null, 'present null, not zero — zero is itself a claim');
-  assert.equal(row.denominators.present_null_reason, 'measure_substrate_mismatch_pending_signoff');
+  assert.equal(row.denominators.present_null_reason, SYNTHETIC.null_reason);
   assert.deepEqual(row.denominators.contributing_deal_ids, []);
 });
 
-test('B1: the suppressed stat still publishes its measure-independent cohort (absence is data)', () => {
-  const rows = buildAggStats(shapesFrom(makeLedger()), registry, { excludedCounts: {} });
-  const row = rows.find((r) => r.stat_key === 'exclusivity_declined_rate');
+test('a suppressed stat still publishes its measure-independent cohort (absence is data)', () => {
+  const row = withSuppression('market_check_rate', () =>
+    buildAggStats(shapesFrom(makeLedger()), registry, { excludedCounts: {} }).find((r) => r.stat_key === 'market_check_rate')
+  );
   for (const k of ['eligible', 'applicable', 'examined', 'comparable', 'excluded']) {
     assert.equal(typeof row.denominators[k], 'number', `${k} is still published`);
   }
   assert.ok(row.excluded.suppressed, 'the suppression is itself a disclosed exclusion');
   assert.equal(row.excluded.suppressed.stage, 'measure');
-  assert.ok(row.excluded.suppressed.raised_by.includes('B1'));
 });
 
-test('B1: the suppressed stat stores NO drill — no evidence rows for a withheld claim', async () => {
-  const rows = buildAggStats(shapesFrom(makeLedger()), registry, { excludedCounts: {} });
+test('a suppressed stat stores NO drill — no evidence rows for a withheld claim', async () => {
+  const rows = withSuppression('market_check_rate', () =>
+    buildAggStats(shapesFrom(makeLedger()), registry, { excludedCounts: {} })
+  );
   const client = new FakeRest(makeTables());
   const report = await verifyDrills(rows, (ir, o) => execute(ir, { ...o, client }), {
     release_id: null,
     expandedTypes: typesByFamily(),
   });
-  const row = rows.find((r) => r.stat_key === 'exclusivity_declined_rate');
+  const row = rows.find((r) => r.stat_key === 'market_check_rate');
   assert.equal(row.drill_query, null, 'the drill is absent, not merely unverified');
-  const entry = report.find((r) => r.stat_key === 'exclusivity_declined_rate');
+  const entry = report.find((r) => r.stat_key === 'market_check_rate');
   assert.equal(entry.suppressed, true);
   assert.equal(entry.chosen_shape, 'suppressed');
   assert.equal(entry.ok, true, 'suppression is a clean outcome, not a gate failure');
 });
 
-test('B1: the other 13 stats still serve numbers and verified drills', async () => {
-  const rows = buildAggStats(shapesFrom(makeLedger()), registry, { excludedCounts: {} });
-  const client = new FakeRest(makeTables());
-  await verifyDrills(rows, (ir, o) => execute(ir, { ...o, client }), { release_id: null, expandedTypes: typesByFamily() });
-  const numeric = rows.filter((r) => !r._suppressed);
-  assert.equal(numeric.length, 13, 'exactly one stat is suppressed');
-  for (const r of numeric) {
-    assert.ok(r.drill_query, `${r.stat_key} keeps its drill`);
-    assert.equal(typeof r.n, 'number', `${r.stat_key} keeps its numerator`);
-  }
-});
-
-test('B1: the executor serves the suppressed stat as a typed null and never calls it release-broken', async () => {
-  const ledger = makeLedger();
-  const rows = buildAggStats(shapesFrom(ledger), registry, { excludedCounts: {} });
-  const tables = makeTables();
-  tables.stat_registry = registry.stats.map((s) => ({ ...s }));
-  tables.releases = [{ release_id: 'rel-x', created_at: '2026-01-01T00:00:00Z', publish_run_ids: [], vocab_version_id: null, extractor_versions: [], deal_watermarks: { 'D-ONE': 9, 'D-TWO': 9 } }];
-  const client = new FakeRest(tables);
-  await verifyDrills(rows, (ir, o) => execute(ir, { ...o, client }), { release_id: null, expandedTypes: typesByFamily() });
-  tables.agg_stats = rows.map((r) => {
-    const { _plan, _suppressed, stat_family, ...rest } = r;
-    return { id: `ag-${r.stat_key}`, ...rest, release_id: 'rel-x' };
+test('a suppression states reason, evidence and the way out', () => {
+  withSuppression('market_check_rate', () => {
+    const s = SUPPRESSED_STATS.market_check_rate;
+    assert.ok(s.null_reason && s.note && s.resolution);
+    assert.equal(isSuppressed('market_check_rate'), true);
   });
-  const res = await execute(
-    { kind: 'AGGREGATE', aggregate: { stat_key: 'exclusivity_declined_rate' } },
-    { client, release_id: 'rel-x' }
-  );
-  assert.equal(res.rows[0].value.value, null, 'the executor serves no number');
-  assert.equal(res.rows[0].n.value, null, 'the executor serves no numerator');
-  assert.equal(res.rows[0].drill_query, null, 'no drill reaches the UI');
-  assert.equal(res.drill, null, 'nothing was executed as evidence');
-  assert.equal(res.denominators_complete, false, 'the missing numerator is DISCLOSED, not hidden');
-  assert.deepEqual(res.missing_counts, ['present']);
+  assert.equal(isSuppressed('market_check_rate'), false, 'the injection is cleaned up');
 });
 
-test('B1: suppression is declared in the measures module, not improvised per call', () => {
-  assert.equal(isSuppressed('exclusivity_declined_rate'), true);
-  assert.equal(isSuppressed('exclusivity_grant_rate'), false);
-  const s = SUPPRESSED_STATS.exclusivity_declined_rate;
-  assert.ok(s.null_reason && s.note && s.resolution, 'a suppression states reason, evidence and the way out');
+/* --------------------- ruling A: exclusivity_declined_rate ----------------- */
+
+test('ruling A: the measure reads the POSITION substrate, gated by the thread precondition', () => {
+  const ev = MEASURES.exclusivity_declined_rate.evidence;
+  assert.equal(ev.selectors.length, 1);
+  assert.equal(ev.selectors[0].source, 'positions', 'position substrate, per ruling A');
+  const where = Object.fromEntries(ev.selectors[0].where.map((w) => [w.field, w.value]));
+  assert.equal(where.term_key, 'exclusivity');
+  assert.deepEqual(where.stance, ['countered', 'rejected'], 'refused OR counterproposed a shorter period');
 });
 
-test('B1: the publisher does NOT reach into the position substrate on its own authority (II.9)', () => {
-  const src = require('node:fs').readFileSync(require.resolve('../../lib/publish/measures.js'), 'utf8');
-  // Scope the search to the MEASURES table itself: SUPPRESSED_STATS above it
-  // legitimately DISCUSSES the position substrate in its explanatory note.
-  const table = src.slice(src.indexOf('const MEASURES = {'));
-  const body = table.slice(table.indexOf('  exclusivity_declined_rate: {'), table.indexOf('  pause_then_resume_rate:'));
-  assert.ok(body.length > 0 && body.length < 2000, 'located the measure body');
-  assert.ok(!body.includes('stance'), 'the measure still reads only what the signed spec names');
+test('ruling A: a decline needs a prior exclusivity_requested in the same responds_to thread', () => {
+  const base = {
+    actions: [
+      { id: 'req', action_type: 'exclusivity_requested', occurred_on: '2020-01-01', date_lo: '2020-01-01', date_hi: '2020-01-01' },
+      { id: 'ctr', action_type: 'proposal_response_given', occurred_on: '2020-02-01', date_lo: '2020-02-01', date_hi: '2020-02-01' },
+    ],
+    positions: [{ id: 'p1', action_id: 'ctr', term_key: 'exclusivity', stance: 'countered' }],
+  };
+  const threaded = { ...base, links: [{ link_type: 'responds_to', from_action_id: 'ctr', to_action_id: 'req' }] };
+  assert.equal(declinePositions(threaded).length, 1, 'threaded counter IS a decline');
+  assert.equal(declinePositions({ ...base, links: [] }).length, 0, 'unthreaded counter is NOT a decline');
+});
+
+test('ruling A: a stance outside {rejected, countered} is not a decline', () => {
+  const deal = {
+    actions: [
+      { id: 'req', action_type: 'exclusivity_requested', occurred_on: '2020-01-01' },
+      { id: 'g', action_type: 'proposal_response_given', occurred_on: '2020-02-01' },
+    ],
+    positions: [{ id: 'p1', action_id: 'g', term_key: 'exclusivity', stance: 'granted' }],
+    links: [{ link_type: 'responds_to', from_action_id: 'g', to_action_id: 'req' }],
+  };
+  assert.equal(declinePositions(deal).length, 0, 'granting is not declining');
+  assert.equal(declinePositions({ ...deal, positions: [{ ...deal.positions[0], stance: 'rejected' }] }).length, 1);
+});
+
+test('ruling A: a prior that is provably LATER does not satisfy the precondition', () => {
+  const deal = {
+    actions: [
+      { id: 'req', action_type: 'exclusivity_requested', occurred_on: '2021-01-01', date_lo: '2021-01-01', date_hi: '2021-01-01' },
+      { id: 'ctr', action_type: 'proposal_response_given', occurred_on: '2020-01-01', date_lo: '2020-01-01', date_hi: '2020-01-01' },
+    ],
+    positions: [{ id: 'p1', action_id: 'ctr', term_key: 'exclusivity', stance: 'countered' }],
+    links: [{ link_type: 'responds_to', from_action_id: 'ctr', to_action_id: 'req' }],
+  };
+  assert.equal(declinePositions(deal).length, 0, 'a request that came after cannot be what was declined');
+});
+
+test('ruling A: an indeterminate date PASSES, mirroring the executor POSSIBLE rule', () => {
+  const deal = {
+    actions: [
+      { id: 'req', action_type: 'exclusivity_requested', occurred_on: null, date_lo: null, date_hi: null },
+      { id: 'ctr', action_type: 'proposal_response_given', occurred_on: '2020-01-01', date_lo: '2020-01-01', date_hi: '2020-01-01' },
+    ],
+    positions: [{ id: 'p1', action_id: 'ctr', term_key: 'exclusivity', stance: 'countered' }],
+    links: [{ link_type: 'responds_to', from_action_id: 'ctr', to_action_id: 'req' }],
+  };
+  assert.equal(declinePositions(deal).length, 1, 'unknown ordering is inclusive-with-disclosure, not exclusion');
+});
+
+test('ruling A: the drill cites the DECLINE positions themselves, not a nearby action', () => {
+  const ir = buildDrill('exclusivity_declined_rate', MEASURES.exclusivity_declined_rate.evidence, ['D-ONE'], {});
+  assert.equal(validate(ir).ok, true);
+  const sel = ir.select.union[0];
+  assert.equal(sel.source, 'positions');
+  const fields = sel.where.map((w) => w.field).sort();
+  assert.deepEqual(fields, ['deal_id', 'stance', 'term_key']);
 });

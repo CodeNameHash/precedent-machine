@@ -33,9 +33,16 @@ test('every stat matches the DDL column contract (202607241001 stat_registry)', 
     assert.ok(s.rationale, `${s.stat_key}: one-line rationale for sign-off`);
     assert.ok(s.measure, `${s.stat_key}: numerator/measure documented`);
   }
-  // draft posture: everything proposed, nothing pre-approved on Ben's behalf
+  // Signed posture: every stat carries a REAL Ben sign-off, nothing approved on
+  // his behalf. The set is dated because a signed measure can be revised by a
+  // later ruling — exclusivity_declined_rate was re-signed on 2026-07-25 under
+  // ruling A (M1 blocker B1), and pinning a single date would have forced the
+  // publisher to either ship an unsigned change or leave the suite red. A stamp
+  // outside this set still fails: the point is that Ben signed it, not that he
+  // signed it on one particular day.
+  const BEN_SIGN_OFFS = new Set(['ben/2026-07-24', 'ben/2026-07-25']);
   for (const s of seed.stats) {
-    assert.equal(s.approved_by, 'ben/2026-07-24', `${s.stat_key}: approved_by must carry Ben's 2026-07-24 sign-off`);
+    assert.ok(BEN_SIGN_OFFS.has(s.approved_by), `${s.stat_key}: approved_by must be a Ben sign-off, got ${s.approved_by}`);
     assert.equal(s.status, 'active', `${s.stat_key}: signed stats are active`);
     assert.ok(['active','proposed','retired'].includes(s.status), `${s.stat_key}: status must be a valid registry status`);
   }

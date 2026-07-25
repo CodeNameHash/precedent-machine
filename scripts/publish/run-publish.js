@@ -55,7 +55,13 @@ async function matchedByConcept(rest, concepts, release, dealIds) {
     const matched = new Map();
     const fuzzy = new Map();
     const ir = c.compiled_predicate;
+    let mode = 'none';
+
     if (ir && ir.select) {
+      // Selector concepts: count raw union matches, uncapped. This is the
+      // baseline both release verifiers compare against, so it must stay the
+      // publisher's own method.
+      mode = 'union';
       for (const dealId of dealIds) {
         const union = await runUnion(rest, ir.select, { release, dealIds: [dealId], path: '' });
         for (const r of union.rows) {
@@ -64,8 +70,32 @@ async function matchedByConcept(rest, concepts, release, dealIds) {
           if (r.date && (r.date.fuzzy || r.date.unresolved)) fuzzy.set(r.deal_id, (fuzzy.get(r.deal_id) || 0) + 1);
         }
       }
+    } else if (ir && ir.sequence) {
+      // SEQUENCE concepts have no `select` — their answer is the III.0
+      // three-valued interval evaluation over ordered steps, which only the
+      // executor performs. Previously they were skipped, so 4 of 21 concepts
+      // published a silent 0 (the 17-vs-21 gap). They are baselined through
+      // execute(), the public entry point — no executor change needed.
+      //
+      // II.7 pins SEQUENCE coverage to the date_fuzzy count from POSSIBLE-mode
+      // evaluation, which is exactly what the envelope reports, so the fuzzy
+      // figure here is the spec's own quantity rather than a row-level proxy.
+      mode = 'sequence';
+      for (const dealId of dealIds) {
+        const res = await execute(ir, {
+          client: rest,
+          release_id: release.release_id || null,
+          deal_ids: [dealId],
+          span_hash: spanHash,
+        });
+        const rows = res.rows.filter((r) => r.deal_id === dealId);
+        if (rows.length) matched.set(dealId, rows.length);
+        const df = res.coverage && res.coverage.date_fuzzy ? res.coverage.date_fuzzy.value || 0 : 0;
+        if (df) fuzzy.set(dealId, df);
+      }
     }
-    out.set(c.key, { matched, date_fuzzy: fuzzy });
+
+    out.set(c.key, { matched, date_fuzzy: fuzzy, mode });
   }
   return out;
 }
@@ -124,7 +154,13 @@ async function main() {
   const tMatch = Date.now();
   const dealIdsAll = ledger.deals.map((d) => d.deal_id).sort();
   const matched = await matchedByConcept(rest, ledger.concepts, liveHead, dealIdsAll);
-  console.log(`concept match pass: ${ledger.concepts.length} concepts (${Date.now() - tMatch} ms)`);
+  const modes = {};
+  for (const v of matched.values()) modes[v.mode] = (modes[v.mode] || 0) + 1;
+  console.log(
+    `concept match pass: ${ledger.concepts.length} concepts ${JSON.stringify(modes)} (${Date.now() - tMatch} ms)`
+  );
+  const baselined = [...matched.values()].filter((v) => v.mode !== 'none').length;
+  console.log(`  concepts with a coverage baseline: ${baselined}/${ledger.concepts.length}`);
 
   /* ------------------------------- the plan ------------------------------- */
   const tPlan = Date.now();

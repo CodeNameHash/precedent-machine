@@ -96,10 +96,11 @@
       "denominator_semantics": "prevalence",
       "normalization": "none",
       "value_basis_policy": "not_applicable",
-      "measure": "exclusivity_declined action present (the two-substrate flagship query; decline-by-shortening counts only when typed exclusivity_declined)",
-      "rationale": "The mirror of the grant rate and a flagship negotiation-leverage question (Envestnet 'one week of exclusivity' decline-by-shortening).",
+      "measure": "A deal counts as DECLINED when the target expressly refused exclusivity or counterproposed a shorter period: an exclusivity-term position whose stance is 'rejected' (expressly refused) or 'countered' (counterproposed a shorter period), gated by the concept's thread precondition - the position's owning action must sit in a responds_to thread containing a prior exclusivity_requested, so a stray mention of 'no exclusivity' cannot count as refusing a request nobody made. This is the position substrate, mirroring branch 3 of the exclusivity_declined concept predicate.",
+      "rationale": "The mirror of the grant rate and a flagship negotiation-leverage question (Envestnet 'one week of exclusivity' decline-by-shortening). REVISED under Ben's ruling A (2026-07-25): the original action-substrate reading ('exclusivity_declined action present') was near-inverted in practice - no such action exists in the corpus and no F4 action carries attrs.posture, so the numerator collapsed onto exclusivity_terminated, counting Metsera (which GRANTED exclusivity and terminated it later) while the deals that actually refused sat in the denominator as non-decliners. The decline is recorded in the position substrate, which this measure now reads.",
       "status": "active",
-      "approved_by": "ben/2026-07-24"
+      "approved_by": "ben/2026-07-25",
+      "revision_note": "measure changed 2026-07-25 under Principle-7 owner approval (ruling A), replacing the 2026-07-24 action-substrate reading; raised by M1 adversarial review blocker B1."
     },
     {
       "stat_key": "pause_then_resume_rate",
