@@ -1,0 +1,79 @@
+{
+  "fixture": "secureworks",
+  "deal_id": "secureworks",
+  "wp": "WP-V5-013",
+  "source": "Live corpus deal bf31d586 (SecureWorks/Sophos), proposal group 4dd0e055, mention 6c32a1d6. Added after the first live run summed two TIERS of one offer into a headline of 16.50 — a number the deal never contained.",
+  "description": "Tiered / alternative per-share prices are never summed. One mention states '$7.50 per share for all shares of the Company owned by Dell and $9.00 per share for all other shares' — mutually exclusive prices for two share CLASSES, not two legs of one payment. The package carries both prices and reports a TYPED NULL headline; the deal's actual signed price is $8.50, stated separately.",
+  "id_note": "Expectations reference input positions by {term_key, value_text}; the harness resolves them to synthetic row ids. Both rows share one mention_id — that is the discriminator.",
+  "proposal_groups": [
+    {
+      "ref": "dell-two-tier",
+      "as_of": "2024-10-11",
+      "shared_mention_id": "6c32a1d6",
+      "input_positions": [
+        {
+          "ref": "pos-dell",
+          "term_key": "price_per_share",
+          "value_text": "$7.50 per share for all shares of the Company owned by Dell",
+          "value_numeric": 7.5,
+          "value_unit": "usd_per_share",
+          "stated_on": "2024-10-11",
+          "date_kind": "stated"
+        },
+        {
+          "ref": "pos-other",
+          "term_key": "price_per_share",
+          "value_text": "$9.00 per share for all other shares of the Company",
+          "value_numeric": 9.0,
+          "value_unit": "usd_per_share",
+          "stated_on": "2024-10-11",
+          "date_kind": "stated"
+        }
+      ],
+      "expected_package": {
+        "headline_per_share": null,
+        "value_basis": null,
+        "headline_basis": { "null_reason": "tiered_or_alternative_consideration" },
+        "components": [
+          { "form": "cash", "amount": 7.5, "unit": "usd_per_share" },
+          { "form": "cash", "amount": 9.0, "unit": "usd_per_share" }
+        ]
+      },
+      "must_not": [
+        {
+          "assertion": "headline_not_in",
+          "values": [16.5],
+          "note": "16.50 = 7.50 + 9.00, the published defect. The two prices are alternatives; no holder receives both."
+        },
+        {
+          "assertion": "no_naked_null_headline",
+          "note": "The null must carry the typed reason tiered_or_alternative_consideration, never a bare null."
+        },
+        {
+          "assertion": "components_both_present",
+          "note": "Neither tier may be dropped — both prices are real terms of the offer."
+        }
+      ]
+    },
+    {
+      "ref": "signed-price",
+      "as_of": "2024-10-20",
+      "input_positions": [
+        {
+          "ref": "pos-signed",
+          "term_key": "price_per_share",
+          "value_text": "$8.50 per share cash consideration",
+          "value_numeric": 8.5,
+          "value_unit": "usd_per_share",
+          "stated_on": "2024-10-20",
+          "date_kind": "stated"
+        }
+      ],
+      "expected_package": {
+        "headline_per_share": 8.5,
+        "value_basis": "nominal",
+        "headline_basis": { "formula": "sum(firm_per_share_components)" }
+      }
+    }
+  ]
+}

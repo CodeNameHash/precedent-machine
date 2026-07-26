@@ -149,8 +149,18 @@ function measuresOf(deal, tracksOfDeal, phasesByTrack, signingDate, firstContact
 
 /** first→final per-share bump, computed only from nominal firm headlines. */
 function priceBumpPct(packages, positionIndex) {
+  // A bump is a comparison, so both ends must share a value basis (II.9: a
+  // stat never mixes nominal|npv|implied). Whichever basis carries the most
+  // datable headlines is the series; the others are not folded in.
+  const counts = {};
+  for (const p of packages) {
+    if (p.headline_per_share === null || !p.value_basis) continue;
+    counts[p.value_basis] = (counts[p.value_basis] || 0) + 1;
+  }
+  const series = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || (a < b ? -1 : 1))[0];
+  if (!series) return null;
   const nominal = packages
-    .filter((p) => p.headline_per_share !== null && p.value_basis === 'nominal')
+    .filter((p) => p.headline_per_share !== null && p.value_basis === series)
     .map((p) => {
       const dates = (p._basis.inputs || []).map((id) => (positionIndex.get(id) || {}).stated_on).filter(Boolean).sort();
       return { value: p.headline_per_share, date: dates.length ? dates[0] : null };

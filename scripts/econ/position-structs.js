@@ -119,6 +119,8 @@ const DELTA_RE = /\b(an additional|increase(?:d|s)?\s+(?:the\s+)?[\w\s]{0,40}?\b
 // Risk-adjusted / NPV valuations are a different value_basis (II.9: a stat
 // never mixes nominal|npv|implied).
 const NPV_RE = /\b(net present value|risk-adjusted)\b/i;
+// A per-share figure that only exists at a reference market price.
+const IMPLIED_RE = /\b(implied (?:value|valuation)|based on (?:a |the )?(?:fixed )?exchange ratio|based on the closing price|based on [\w’' ]{0,30}then-current share price)\b/i;
 const RANGE_RE = /\$\s*([\d,]+(?:\.\d+)?)\s*(?:to|and|through|–|—|-)\s*\$\s*([\d,]+(?:\.\d+)?)/i;
 
 /* ------------------------- special-dividend detection --------------------- */
@@ -192,6 +194,16 @@ function perShareAmount(row) {
 // a component next to its own CVR is the 86.68/90.68 double-count.
 const NAMES_ITSELF_A_LEG_RE = /\b(in cash|cash consideration|upfront|in stock)\b/i;
 
+// Where a price row stops speaking about ITSELF and starts decomposing the
+// package: "for $505 per share, composed of $227.25 in cash per share and
+// $277.75 per share in QXO common stock". The "in cash" belongs to the LEG,
+// not to the $505 — testing the whole string would read the total as a cash
+// component and then sum it with the very legs it contains.
+const DECOMPOSITION_RE = /\b(composed of|comprised of|consisting of|which (?:consists|consisted) of|,\s*or\b)/i;
+function headSegment(text) {
+  return String(text || '').split(DECOMPOSITION_RE)[0];
+}
+
 const EPS = 1e-6;
 const near = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < EPS;
 
@@ -233,9 +245,20 @@ function parsePricePerShare(row, siblings = []) {
       && (near(parsed.cash_per_share, stated) || near(parsed.special_dividend_per_share, stated));
   });
 
+  // A row only restates the PACKAGE if the package figure is the one it
+  // leads with. "the per share merger consideration consisting of $75.76 in
+  // cash without interest" puts its only number inside the decomposition —
+  // that is Covance's cash LEG (the package was $75.76 plus 0.2686 of a
+  // LabCorp share), and reading it as the total would understate the deal.
+  // "the proposed acquisition of TopBuild for $505 per share, composed of
+  // $227.25 in cash..." leads with the total, so the total is what it states.
+  const head = headSegment(t);
+  const headCarriesTheFigure = head === t || /\$\s*[\d,]/.test(head);
+
   const restatesPackage =
     perShareConsiderationSiblings(siblings).length > 0
-    && (!NAMES_ITSELF_A_LEG_RE.test(t) || decomposedBySibling);
+    && headCarriesTheFigure
+    && (!NAMES_ITSELF_A_LEG_RE.test(head) || decomposedBySibling);
 
   const range = RANGE_RE.exec(t);
   if (range) {
@@ -261,6 +284,13 @@ function parsePricePerShare(row, siblings = []) {
   if (NPV_RE.test(t)) {
     s.value_basis = 'npv';
     notes.push('npv_basis');
+  } else if (IMPLIED_RE.test(t) && Object.keys(s).length) {
+    // "$12.50 per share of Redfin common stock based on a fixed exchange
+    // ratio of Rocket stock" is a stock package priced at a market moment,
+    // not a cash offer — calling it nominal would let it be compared with
+    // cash prices as if the number were guaranteed.
+    s.value_basis = 'implied_at_reference';
+    notes.push('implied_at_reference_basis');
   } else if (Object.keys(s).length) {
     s.value_basis = 'nominal';
   }
@@ -363,6 +393,36 @@ function parseConsiderationMix(row, siblings = []) {
   if (stockLeg) {
     s.stock_per_share = Number(stockLeg[1].replace(/,/g, ''));
     notes.push('stock_leg_implied_value');
+  }
+  // A share COUNT is an exchange ratio: "0.907 of a share of Goodyear common
+  // stock", "11.110 shares of QXO common stock". Without this the stock leg
+  // of a cash-and-stock package vanishes and the deal reads as all-cash
+  // (TopBuild published consideration_form='cash' on a $227.25-plus-11.110-
+  // QXO-shares package).
+  if (s.exchange_ratio === undefined) {
+    const shareCount = /(\d+(?:\.\d+)?)\s+(?:shares? of|of a share of)\s+[\w\s’'.]{0,30}?stock/i.exec(upfront);
+    if (shareCount) {
+      s.exchange_ratio = Number(shareCount[1]);
+      notes.push('exchange_ratio_from_share_count');
+    }
+  }
+  // "increase the cash component ... to $227.25 per share, or 45% of the
+  // total consideration of $505 per share" states a leg AND the package total
+  // in ONE row. The signed consideration_mix schema has no field for a
+  // package total, so the total is represented the only faithful way the
+  // schema allows: as the complementary stock leg (505 − 227.25). Without
+  // this the row published $227.25 as the whole deal.
+  // REPORTED TO BEN: a `total_consideration_per_share` field would let this
+  // row state the $505 directly instead of by subtraction.
+  if (s.stock_per_share === undefined && Number.isFinite(s.cash_per_share)) {
+    const total = /\btotal (?:consideration|purchase price|merger consideration)\s+of\s+\$\s*([\d,]+(?:\.\d+)?)/i.exec(t);
+    if (total) {
+      const totalValue = Number(total[1].replace(/,/g, ''));
+      if (Number.isFinite(totalValue) && totalValue > s.cash_per_share) {
+        s.stock_per_share = Math.round((totalValue - s.cash_per_share) * 10000) / 10000;
+        notes.push('stock_leg_derived_from_stated_total');
+      }
+    }
   }
   if (!Object.keys(s).length) return { struct: null, notes: ['no_parsable_sub_value'] };
   return { struct: assertSignedStruct('consideration_mix', s), notes };
