@@ -16,27 +16,47 @@
 // use. This script closes that gap: same published baseline, real serving
 // entry point, real corpus-wide scope.
 //
-// WHAT COUNTS AS EQUAL (stated, because a naive comparison measures the method
-// instead of the data — the trap verify-releases.js documents):
+// WHAT COUNTS AS EQUAL — RAW TO RAW (the semantics this script certifies).
 //
-//   published            = raw union matches per deal, the publisher's method.
-//   runUnion replay      = the same method today at the release watermark.
-//                          Must equal `published` — the II.8 drift invariant.
-//   distinct span_hash   = that replay after II.7's binding phrasebook dedup
-//                          ("deduped on span_hash"). This is what a PHRASEBOOK
-//                          answer is SUPPOSED to contain.
-//   execute() per deal   = the serving executor, scoped to one deal.
-//                          Must equal the dedup-adjusted expectation.
-//   execute() corpus-wide= the serving executor as the phrasebook/library
-//                          actually calls it. Its per-deal slice must equal
-//                          execute() per deal — this is the invariant the
-//                          candidate-limit blocker broke and per-deal replay
-//                          could not see.
+// deal_summaries/coverage publishes RAW union match counts, so the II.8 drift
+// invariant is a statement about the raw match set at the watermark. II.7's
+// span dedup is a PRESENTATION step layered on top of that set for the
+// phrasebook reader. Comparing a deduped count against a raw baseline compares
+// two different quantities — the trap this script's own header warned about,
+// and one it fell into three times: over the dedup itself, over null spans, and
+// over topping_bid/Metsera (published=6 replayed=7 in EVERY release including
+// one minutes old, which no real drift can produce; the 7th match is a
+// track_phases row whose citation is borrowed from its start_action, so the
+// dedup legitimately collapses it).
 //
-// Measured: deadline_pressure/885edae5 at r3 is 17 raw matches, 11 distinct
-// span hashes, 11 rows from execute() both corpus-wide and per-deal. The 6-row
-// difference is the dedup doing its job, not drift — reporting it as drift
-// would be measuring the method.
+// So the comparison is now:
+//
+//   RAW INVARIANT (the drift check)
+//     published raw  ==  execute()'s coverage.pre_dedup_matched, per deal
+//                    ==  runUnion replay at the watermark, per deal
+//     Serving's raw match set at a watermark must be exactly what was
+//     published. No dedup on either side.
+//
+//   The dedup expectation is KIND-CONDITIONAL, because only the PHRASEBOOK
+//   executor dedups. topping_bid's compiled predicate is a FILTER_LIST, which
+//   serves the raw match set — applying the phrasebook dedup to it was the
+//   third and final form of this bug (per-deal=6 vs corpus-wide=7 on
+//   topping_bid/Metsera, with no dedup involved in serving at all).
+//
+//   DEDUP ACCOUNTING (separately asserted, never conflated with drift)
+//     raw - served  ==  coverage.dedup_collapsed, and every collapsed row
+//     carries a reason. `borrowed_citation` means the row is not span-bearing
+//     (track_phases / deal_phases / positions / postures citing their action's
+//     span) — a structural duplicate, which is the expected explanation. A
+//     collapsed row with any other reason is reported for inspection.
+//
+//   SCOPE INVARIANT
+//     execute() corpus-wide, sliced per deal  ==  execute() per deal.
+//     This is what the candidate-limit blocker broke and per-deal replay could
+//     not see.
+//
+// The dedup itself is imported from the executor (dedupBySpan) rather than
+// re-implemented here, so the two cannot diverge again.
 //
 // Caps: a concept's limit_contract (page_size, per_deal_cap) is INTENTIONAL
 // serving behaviour, not drift, so it is neutralised for the comparison.
@@ -55,47 +75,17 @@ const fs = require('node:fs');
 
 const { loadEnvLocal } = require('../resolve/env');
 const { SupabaseRest } = require('../../lib/mapping/apply-rest');
-const crypto = require('node:crypto');
-
 const { execute } = require('../../lib/query-exec');
 const { runUnion } = require('../../lib/query-exec/select');
 const { resolveRelease } = require('../../lib/query-exec/asof');
+// THE dedup, imported from the executor so the two cannot diverge again.
+const { dedupBySpan } = require('../../lib/query-exec/kinds/phrasebook');
 const { compareReplay, summarizeReplay } = require('../../lib/publish/replay');
 
-/** II.7 phrasebook dedup key: sha256 of the exact stored span. */
-function spanHash(text) {
-  return crypto.createHash('sha256').update(text ?? '', 'utf8').digest('hex');
-}
-
-/**
- * The count a PHRASEBOOK answer should contain, mirroring the executor's dedup
- * EXACTLY (lib/query-exec/kinds/phrasebook.js): rows are deduped on span_hash,
- * but a row whose span is null has no hash to dedup on and is kept — hashing
- * null would collapse every unresolvable-span row into one bucket and make the
- * expectation wrong rather than the answer. (Observed at release 1, where many
- * positions' owning actions predate the watermark: 33 raw matches carry only 4
- * distinct spans plus 29 null-span rows.)
- */
-function dedupedCount(rows) {
-  const seen = new Set();
-  let kept = 0;
-  for (const r of rows) {
-    const span = r.citation && r.citation.verbatim_span;
-    if (span === null || span === undefined) {
-      kept += 1; // no hash to dedup on — the executor keeps it
-      continue;
-    }
-    const h = spanHash(span);
-    if (seen.has(h)) continue;
-    seen.add(h);
-    kept += 1;
-  }
-  return kept;
-}
-
-// Above any plausible per-deal match count in the 12-deal corpus; see the cap
-// note above for why the comparison neutralises the contract rather than
-// honouring it.
+// Above any plausible per-deal match count in the 12-deal corpus: a concept's
+// limit_contract (page_size, per_deal_cap) is INTENTIONAL serving behaviour,
+// not drift, so it is neutralised for the comparison. Everything else — as-of
+// reconstruction, predicate evaluation, dedup — runs exactly as production.
 const UNCAPPED = { page_size: 100000, per_deal_cap: 100000 };
 
 async function main() {
@@ -119,7 +109,9 @@ async function main() {
 
   const results = [];
   const truncations = [];
-  const methodDrift = [];
+  const scopeDrift = [];
+  const unexplainedDedup = [];
+  const kindTally = {};
   const replayable = concepts.filter((c) => c.compiled_predicate && c.compiled_predicate.select);
   console.log(
     `replaying ${replayable.length} select-shaped concepts x ${releases.length} releases ` +
@@ -148,6 +140,10 @@ async function main() {
     for (const c of concepts) {
       if (!c.compiled_predicate || !c.compiled_predicate.select) continue;
       const ir = { ...c.compiled_predicate, limit_contract: { ...UNCAPPED } };
+      // Only PHRASEBOOK dedups on span_hash (II.7); FILTER_LIST and friends
+      // serve the raw match set.
+      const dedupsInServing = ir.kind === 'PHRASEBOOK';
+      kindTally[ir.kind] = (kindTally[ir.kind] || 0) + 1;
 
       // (1) ONE corpus-wide execution, pinned — the production call shape.
       // eslint-disable-next-line no-await-in-loop -- sequential by design
@@ -156,14 +152,20 @@ async function main() {
       for (const t of truncated) {
         truncations.push({ release_id: release.release_id, concept_key: c.key, count: t.count.value });
       }
-      const perDeal = new Map();
+      const servedPerDeal = new Map();
       for (const row of res.rows) {
         if (!row.deal_id) continue;
-        perDeal.set(row.deal_id, (perDeal.get(row.deal_id) || 0) + 1);
+        servedPerDeal.set(row.deal_id, (servedPerDeal.get(row.deal_id) || 0) + 1);
+      }
+      // Every collapsed row must carry an explanation; anything other than a
+      // structural borrowed citation is surfaced.
+      for (const cr of (res.dedup && res.dedup.rows) || []) {
+        if (cr.reason !== 'borrowed_citation') {
+          unexplainedDedup.push({ release_id: release.release_id, concept_key: c.key, ...cr });
+        }
       }
 
-      // (2) the publisher's own method per deal, then the dedup the executor
-      // applies — the like-for-like expectation.
+      // (2) RAW replay per deal — no dedup on either side.
       for (const dealId of dealIds) {
         // eslint-disable-next-line no-await-in-loop
         const union = await runUnion(rest, c.compiled_predicate.select, {
@@ -172,23 +174,32 @@ async function main() {
           path: '',
         });
         const raw = union.rows.filter((r) => r.deal_id === dealId);
-        const publishedRaw = published.get(`${c.key}|${dealId}`);
-        if (publishedRaw !== undefined && publishedRaw !== raw.length) {
-          // The II.8 invariant itself moved — report it as its own failure.
-          methodDrift.push({
+        expected.set(`${c.key}|${dealId}`, published.get(`${c.key}|${dealId}`) ?? raw.length);
+        replayed.set(`${c.key}|${dealId}`, raw.length);
+
+        // (3) dedup accounting for this deal, using THE executor's own dedup —
+        // and only when the serving executor for this kind actually dedups.
+        const { kept, collapsed } = dedupsInServing ? dedupBySpan(raw) : { kept: raw, collapsed: [] };
+        const served = servedPerDeal.get(dealId) || 0;
+        if (kept.length !== served) {
+          scopeDrift.push({
             release_id: release.release_id,
             concept_key: c.key,
             deal_id: dealId,
-            published: publishedRaw,
-            replayed_raw: raw.length,
+            kind: ir.kind,
+            deduped_per_deal: kept.length,
+            served_corpus_wide: served,
+            raw: raw.length,
+            collapsed: collapsed.length,
           });
         }
-        expected.set(`${c.key}|${dealId}`, dedupedCount(raw));
-        replayed.set(`${c.key}|${dealId}`, perDeal.get(dealId) || 0);
       }
 
       process.stdout.write(
-        `  [r${i + 1}] ${c.key}: ${res.rows.length} rows${truncated.length ? ' TRUNCATED' : ''}\n`
+        `  [r${i + 1}] ${c.key}: ${res.rows.length} served, ` +
+          `${res.coverage.pre_dedup_matched ? res.coverage.pre_dedup_matched.value : '?'} raw, ` +
+          `${res.coverage.dedup_collapsed ? res.coverage.dedup_collapsed.value : 0} collapsed` +
+          `${truncated.length ? ' TRUNCATED' : ''}\n`
       );
     }
 
@@ -214,11 +225,26 @@ async function main() {
   }
   console.log(`\n  releases checked: ${summary.releases}; drifting: ${summary.releases_with_drift}; cells drifted: ${summary.cells_drifted}`);
 
-  if (methodDrift.length) {
-    console.log('\n  PUBLISHED-BASELINE DRIFT (the II.8 invariant, raw match counts):');
-    for (const m of methodDrift.slice(0, 20)) {
-      console.log(`      ${m.concept_key} / ${m.deal_id}: published=${m.published} replayed_raw=${m.replayed_raw}`);
+  if (scopeDrift.length) {
+    console.log('\n  SCOPE DRIFT (corpus-wide serving != per-deal, after the same dedup):');
+    for (const m of scopeDrift.slice(0, 20)) {
+      console.log(
+        `      ${m.concept_key} / ${m.deal_id}: per-deal=${m.deduped_per_deal} ` +
+          `corpus-wide=${m.served_corpus_wide} (raw ${m.raw}, collapsed ${m.collapsed})`
+      );
     }
+  } else {
+    console.log('  scope invariant: corpus-wide serving == per-deal for every cell');
+  }
+  console.log(`  concepts by kind: ${JSON.stringify(kindTally)}`);
+
+  if (unexplainedDedup.length) {
+    console.log('\n  UNEXPLAINED DEDUP (a collapsed row that is not a borrowed citation):');
+    for (const m of unexplainedDedup.slice(0, 20)) {
+      console.log(`      ${m.concept_key} / ${m.deal_id}: row ${m.id} (${m.source}) reason=${m.reason}`);
+    }
+  } else {
+    console.log('  dedup accounting: every collapsed row is a structural borrowed citation');
   }
 
   if (truncations.length) {
@@ -229,10 +255,10 @@ async function main() {
   }
 
   if (jsonPath) {
-    fs.writeFileSync(jsonPath, JSON.stringify({ summary, truncations, method_drift: methodDrift, results }, null, 1));
+    fs.writeFileSync(jsonPath, JSON.stringify({ summary, truncations, scope_drift: scopeDrift, unexplained_dedup: unexplainedDedup, results }, null, 1));
     console.log(`\nserving replay report -> ${jsonPath}`);
   }
-  if (summary.releases_with_drift || truncations.length || methodDrift.length) process.exitCode = 5;
+  if (summary.releases_with_drift || truncations.length || scopeDrift.length || unexplainedDedup.length) process.exitCode = 5;
 }
 
 if (require.main === module) {

@@ -240,6 +240,24 @@ function build() {
     { id: 'DP-META', deal_id: 'D-META', phase: 'paused', start_action_id: 'A-META-DORM', end_action_id: 'A-META-RES', start_lo: '2020-01-05', start_hi: '2020-01-31', end_lo: '2020-03-10', end_hi: '2020-03-20', certainty: 'fuzzy' },
   ];
 
+  // A topping_bid-shaped concept: an actions branch AND a track_phases branch
+  // that borrows its citation from the SAME action, so the phrasebook dedup
+  // collapses the phase row against the action row (7 raw -> 6 served in the
+  // live corpus at Metsera).
+  track_phases.push({
+    id: 'TP-TOPPING',
+    track_id: 'T-EX-1',
+    phase: 'topping_period',
+    round: 1,
+    start_action_id: 'A-EX-DECL',
+    end_action_id: null,
+    start_lo: '2022-04-09',
+    start_hi: '2022-04-09',
+    end_lo: null,
+    end_hi: null,
+    certainty: 'firm',
+  });
+
   const concepts = [
     {
       key: 'exclusivity_declined',
@@ -270,6 +288,46 @@ function build() {
                 },
               },
             },
+          ],
+        },
+      },
+    },
+    {
+      key: 'borrowed_citation_twin',
+      label: 'Action plus the phase it opened',
+      definition: 'An action and the track phase whose start_action is that same action.',
+      version: 1,
+      status: 'active',
+      approved_by: 'ben',
+      approved_at: '2026-07-24T00:00:00Z',
+      text_signature: [],
+      compiled_predicate: {
+        kind: 'PHRASEBOOK',
+        level: 'deal',
+        select: {
+          union: [
+            { source: 'actions', where: [{ field: 'action_type', op: 'eq', value: 'exclusivity_declined' }] },
+            { source: 'track_phases', where: [{ field: 'phase', op: 'eq', value: 'topping_period' }] },
+          ],
+        },
+      },
+    },
+    {
+      key: 'filter_list_concept',
+      label: 'Same union, served as a FILTER_LIST',
+      definition: 'Identical predicate to borrowed_citation_twin but a FILTER_LIST kind, which does not dedup.',
+      version: 1,
+      status: 'active',
+      approved_by: 'ben',
+      approved_at: '2026-07-24T00:00:00Z',
+      text_signature: [],
+      compiled_predicate: {
+        kind: 'FILTER_LIST',
+        level: 'deal',
+        select: {
+          union: [
+            { source: 'actions', where: [{ field: 'action_type', op: 'eq', value: 'exclusivity_declined' }] },
+            { source: 'track_phases', where: [{ field: 'phase', op: 'eq', value: 'topping_period' }] },
           ],
         },
       },
