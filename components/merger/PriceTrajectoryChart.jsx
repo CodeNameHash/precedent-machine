@@ -6,7 +6,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ReferenceArea,
   ReferenceDot,
   ReferenceLine,
@@ -217,9 +216,6 @@ export default function PriceTrajectoryChart({ deal }) {
   const colors = useMemo(() => (pc ? bidderColors(pc.series) : {}), [pc]);
   if (!pc || !chart || !chart.rows.length) return null;
 
-  const cvrTrigger = deal.cvrs && deal.cvrs.present ? deal.cvrs.triggerDescription : null;
-  const hasRisers = chart.risers.length > 0;
-
   return (
     <div>
       <ResponsiveContainer width="100%" height={260}>
@@ -241,7 +237,9 @@ export default function PriceTrajectoryChart({ deal }) {
             domain={chart.domain}
             allowDataOverflow={false}
           />
-          {/* exclusivity shading: tinted in the HOLDER's line color + label (§9) */}
+          {/* exclusivity shading: tinted in the HOLDER's line color (§9). Ben
+              2026-07-26: no words on/in the chart itself — band shading and
+              axis ticks stay, the text label on the band is dropped. */}
           {chart.windows.map((w, i) => {
             const color = (w.holder && colors[w.holder]) || "#9a9a9a";
             return (
@@ -254,13 +252,6 @@ export default function PriceTrajectoryChart({ deal }) {
                 stroke={color}
                 strokeOpacity={0.25}
                 strokeDasharray="2 3"
-                label={{
-                  value: `${w.label}, ${fmtLabel(w.start)}–${w.end && !w.openEnded ? fmtLabel(w.end) : "…"}`,
-                  position: i % 2 === 0 ? "insideTopLeft" : "insideBottomLeft",
-                  fontSize: 9,
-                  fill: color,
-                  fontWeight: 700,
-                }}
               />
             );
           })}
@@ -268,7 +259,6 @@ export default function PriceTrajectoryChart({ deal }) {
             content={<ChartTooltip risersByDate={chart.risersByDate} exits={chart.exits} colors={colors} />}
             cursor={{ stroke: "#0A2D6B", strokeDasharray: "3 3" }}
           />
-          <Legend wrapperStyle={{ fontSize: 10, paddingTop: 8 }} iconType="plainline" />
           {pc.series.map((s) => (
             <Line
               key={s.bidder}
@@ -300,17 +290,6 @@ export default function PriceTrajectoryChart({ deal }) {
                 y={r.cvrTop}
                 shape={<HollowCircle color={colors[r.bidder]} />}
                 ifOverflow="extendDomain"
-                label={
-                  r.labelled
-                    ? {
-                        value: `up to $${r.cvrTop}`,
-                        position: r.seriesIndex % 2 === 0 ? "top" : "left",
-                        fontSize: 9,
-                        fill: colors[r.bidder],
-                        fontWeight: 700,
-                      }
-                    : undefined
-                }
               />
             </Fragment>
           ))}
@@ -321,20 +300,10 @@ export default function PriceTrajectoryChart({ deal }) {
               x={x.date}
               y={x.y}
               shape={<ExitX color={colors[x.bidder]} />}
-              label={{ value: x.label, position: "left", fontSize: 9, fill: colors[x.bidder], fontWeight: 700 }}
             />
           ))}
         </LineChart>
       </ResponsiveContainer>
-      <p className="mt-2 font-body text-[10px] leading-snug text-muted-foreground">
-        Solid step lines: firm cash consideration.
-        {hasRisers
-          ? " Dotted risers with hollow circles: contingent consideration ceiling (CVR / milestone cap) — shown for every bidder, never summed into the firm line."
-          : ""}
-        {chart.exits.length ? " ✕ marks a bidder leaving the process." : ""}
-        {chart.windows.length ? " Shaded bands: exclusivity, tinted in the holder's color." : ""}
-        {cvrTrigger ? ` CVR trigger: ${cvrTrigger}.` : ""}
-      </p>
     </div>
   );
 }
