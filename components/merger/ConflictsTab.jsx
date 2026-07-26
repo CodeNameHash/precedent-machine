@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { format, parseISO } from "date-fns";
 import { ChevronDown } from "lucide-react";
+import { usd } from "@/lib/ui/format";
 
 const statusStyle = {
   Waived: "text-[#0f6b5f] border-[#0f6b5f]",
@@ -62,7 +63,7 @@ function ConflictCard({ c }) {
         )}
         {c.amountUsd != null && (
           <span className="font-body text-[11px] font-semibold tabular-nums text-foreground/80">
-            ${c.amountUsd.toLocaleString()}
+            {usd(c.amountUsd)}
           </span>
         )}
       </div>

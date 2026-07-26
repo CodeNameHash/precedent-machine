@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { categories } from "./categories";
 import { format, parseISO } from "date-fns";
 import { ChevronDown, Repeat } from "lucide-react";
+import { usd } from "@/lib/ui/format";
 
 const RESOLUTION_LABELS = {
   stated_in_span: null, // exact date in the span itself — no note needed
@@ -106,7 +107,7 @@ export default function TimelineEvent({ event, unaffectedPrice = null }) {
       )}
       {event.price != null && (
         <div className="mt-0.5 flex items-baseline gap-2">
-          <span className="font-body text-[18px] font-bold tabular-nums leading-none text-brand">${event.price}</span>
+          <span className="font-body text-[18px] font-bold tabular-nums leading-none text-brand">{usd(event.price)}</span>
           {pct != null && <span className="font-body text-[11px] font-semibold tabular-nums text-muted-foreground">+{pct}%</span>}
         </div>
       )}

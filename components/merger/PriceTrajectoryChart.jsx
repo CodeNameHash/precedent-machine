@@ -12,6 +12,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { format, parseISO } from "date-fns";
+import { usd } from "@/lib/ui/format";
 
 // Price trajectory under the DATA-MODEL-V2.md §9 chart rules:
 //  - contingent consideration (CVR / earnout / milestone) renders as a dotted
@@ -57,7 +58,7 @@ function pcFromV1(deal) {
           ...(cvr && b === winner && i === pts.length - 1
             ? {
                 cvrTop: Math.round((x.price + cvr.maxValuePerShare) * 100) / 100,
-                cvrLabel: `+CVR up to $${cvr.maxValuePerShare}`,
+                cvrLabel: `+CVR up to ${usd(cvr.maxValuePerShare)}`,
               }
             : {}),
         })),
@@ -186,11 +187,11 @@ function ChartTooltip({ active = false, payload = null, label = "", risersByDate
                 <span className="font-bold text-foreground">{short(bidder)}</span>
               </div>
               <div className="pl-3.5 text-muted-foreground">
-                Firm cash: <span className="font-semibold tabular-nums text-foreground">${d.cash}</span>
+                Firm cash: <span className="font-semibold tabular-nums text-foreground">{usd(d.cash)}</span>
               </div>
               {riser && (
                 <div className="pl-3.5 text-muted-foreground">
-                  Contingent ceiling: <span className="font-semibold tabular-nums text-foreground">${riser.cvrTop}</span>
+                  Contingent ceiling: <span className="font-semibold tabular-nums text-foreground">{usd(riser.cvrTop)}</span>
                   {riser.cvrLabel && <span className="ml-1 text-[10px]">({riser.cvrLabel})</span>}
                   <div className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-brand">
                     Not guaranteed, not valued at face.
@@ -229,11 +230,13 @@ export default function PriceTrajectoryChart({ deal }) {
             axisLine={{ stroke: "#d9d9d9" }}
           />
           <YAxis
-            width={40}
+            // 40px fitted the old 0-dp ticks; a 2-dp tick on a 3-figure price
+            // ("$227.25") clipped, so the gutter widens just enough to hold it.
+            width={56}
             tick={{ fontSize: 10, fill: "#6e6e6e" }}
             tickLine={false}
             axisLine={{ stroke: "#d9d9d9" }}
-            tickFormatter={(v) => `$${v}`}
+            tickFormatter={(v) => usd(v)}
             domain={chart.domain}
             allowDataOverflow={false}
           />

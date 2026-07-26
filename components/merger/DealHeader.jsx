@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import BasisHover from "./BasisHover";
+import { usd, pct } from "@/lib/ui/format";
 
 function Stat({ label, value, accent = null, basis = null }) {
   return (
@@ -17,9 +18,9 @@ function Stat({ label, value, accent = null, basis = null }) {
 export default function DealHeader({ deal }) {
   const d = deal || {};
   const basis = d._basis || {};
-  const price = d.perSharePrice != null ? `$${d.perSharePrice}` : "—";
-  const ev = d.enterpriseValue != null ? `$${d.enterpriseValue}` : "—";
-  const premium = d.premium != null ? `${d.premium}%` : "—";
+  const price = usd(d.perSharePrice);
+  const ev = usd(d.enterpriseValue);
+  const premium = pct(d.premium);
   const days = d.metrics?.daysFirstContactToSigning != null ? d.metrics.daysFirstContactToSigning : "—";
   const signed = d.signingDate ?? "—";
   const status = d.status ?? (d.announcementDate ? "Announced" : "—");

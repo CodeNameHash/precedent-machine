@@ -2,12 +2,19 @@
 // this - https://deal-storylines.vercel.app/deals/885edae5-49e8-464a-9f33-
 // edd229119d7c - but just with updated data." Production's Merger Brief
 // (pages/deals/[dealId].js + components/merger/*) is lifted wholesale here —
-// same DealHeader/Timeline/CategoryFilter/Tabs markup, same classes — fed by
-// getDealObject() (lib/ui/deal-objects.js, the same committed deal-objects
-// export /deals/[dealId] reads, exports/deal-objects.json — already the
-// updated 12-deal corpus, so no data-mapping layer was needed here; the
-// events/metrics/parties/conflicts/documents/funnel/termsEvolution shapes
-// production's components consume are already what that export carries).
+// same DealHeader/Timeline/CategoryFilter/Tabs markup, same classes.
+//
+// CORRECTION (Ben, same day, caught in one minute): commit ab3d787 wired this
+// page to getDealObject() / exports/deal-objects.json — a STATIC export from
+// the OLD pre-rebuild pipeline. So the brief had production's look with
+// pre-rebuild data: a review tray showing 18 rows of dead workflow state, and
+// a target-paid dividend rendered as an offer price. This page now reads the
+// LIVE v5 ledger through lib/server/merger-brief-adapter.js, which rebuilds
+// exactly the shape components/merger/* consume out of actions /
+// action_participants / actors / positions / consideration_packages /
+// deal_facts / tracks / deal_phases / agreements / holdings / interests. No
+// /storylines route reads exports/deal-objects.json — the legacy /deals routes
+// keep that static file, untouched.
 //
 // Our L2 plumbing (actions/tracks/deal_facts via lib/server/deal-page-data.js)
 // is additive, not a replacement: it renders as a subordinate "Trust &
@@ -43,8 +50,10 @@ import { ActionList } from "@/components/storylines/deal/ActionList";
 import { ActionInspector } from "@/components/storylines/deal/ActionInspector";
 
 export async function getServerSideProps({ params, query }) {
-  const { getDealObject } = require("@/lib/ui/deal-objects");
-  const deal = getDealObject(params.dealId);
+  // Live v5 ledger, server-side only (lib/server/env.js parses .env.local and
+  // refuses any project ref but ngbhshfsnghfwsoemshf).
+  const { loadMergerBrief } = require("@/lib/server/merger-brief-adapter");
+  const deal = await loadMergerBrief(params.dealId);
   if (!deal) return { notFound: true };
 
   // Additive-only: our L2 plumbing strip. Never let its absence or failure
@@ -82,31 +91,34 @@ export default function StorylinesDealPage({ deal, plumbing }) {
   const toggleType = (k) =>
     setActiveTypes((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
 
+  // Every live v5 action renders in the timeline — including the ones whose
+  // date the resolver recorded as unresolved (they carry the timeline's own
+  // "—" date gutter, in narrative order, which is how the adapter already
+  // sorted them). The review tray below the timeline is NOT the undated pile:
+  // it is the v5 ledger's own pending-work queue (unverified_reason
+  // 'pending_adjudication:…'), which is 0 rows in the current release, so the
+  // drawer disappears instead of showing dead workflow state from the old
+  // model (Ben 2026-07-26 complaint (b)).
   const events = useMemo(() => deal.events || [], [deal.events]);
-  const dated = useMemo(
-    () => events.filter((e) => (e.dateKind ? e.dateKind !== "unresolved" : e.date != null)),
-    [events]
-  );
-  const undated = useMemo(
-    () => events.filter((e) => (e.dateKind ? e.dateKind === "unresolved" : e.date == null)),
-    [events]
-  );
+  const reviewTray = useMemo(() => deal.reviewTray || [], [deal.reviewTray]);
   const filtered = useMemo(
-    () => dated.filter((e) => activeTypes.includes(e.category)),
-    [dated, activeTypes]
+    () => events.filter((e) => activeTypes.includes(e.category)),
+    [events, activeTypes]
   );
-  const filteredUndated = useMemo(
-    () => undated.filter((e) => activeTypes.includes(e.category)),
-    [undated, activeTypes]
+  const filteredTray = useMemo(
+    () => reviewTray.filter((e) => activeTypes.includes(e.category)),
+    [reviewTray, activeTypes]
   );
 
   const has = {
     metrics: Boolean(deal.metrics && Object.values(deal.metrics).some((v) => v != null)),
     people: Boolean(deal.parties?.length),
     conflicts: Boolean(deal.conflicts?.length || deal.advisorCoverage?.length),
-    documents: Boolean(deal.documents?.length),
+    documents: Boolean(deal.documents?.length || deal.agreements?.length),
     process: Boolean(deal.funnel?.length),
-    terms: Boolean(deal.termsEvolution?.terms?.length),
+    // v5 has no per-draft term matrix (termsEvolution); the positions ledger
+    // (termThreads) is the truth, so either satisfies the tab.
+    terms: Boolean(deal.termsEvolution?.terms?.length || deal.termThreads?.length),
   };
 
   return (
@@ -123,7 +135,7 @@ export default function StorylinesDealPage({ deal, plumbing }) {
                 <span className="flex items-center gap-3">
                   <span className="font-body text-[10px] font-bold uppercase tracking-[0.2em] text-brand">Background of the Merger</span>
                   <Link
-                    href={`/storylines/deals/${deal.deal_id}/background`}
+                    href={`/deals/${deal.deal_id}/background`}
                     className="inline-flex items-center gap-1 font-body text-[10px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:text-brand"
                   >
                     Full background <ArrowRight className="h-3 w-3" />
@@ -140,7 +152,7 @@ export default function StorylinesDealPage({ deal, plumbing }) {
               {events.length ? (
                 <Timeline
                   events={filtered}
-                  undatedEvents={filteredUndated}
+                  undatedEvents={filteredTray}
                   unaffectedPrice={deal.unaffectedPrice ?? deal.metrics?.unaffectedPrice ?? null}
                 />
               ) : (

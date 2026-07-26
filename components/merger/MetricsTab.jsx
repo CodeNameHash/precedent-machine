@@ -2,6 +2,7 @@ import React from "react";
 import { format, parseISO } from "date-fns";
 import PriceTrajectoryChart from "./PriceTrajectoryChart";
 import BasisHover from "./BasisHover";
+import { usd, usdDelta, usdMillions, pct } from "@/lib/ui/format";
 
 function fmt(d) {
   try {
@@ -52,9 +53,9 @@ function Row({ label, value, basis = null }) {
 
 function terminationFeeLabel(m) {
   if (m.terminationFeePct != null && m.terminationFeeValue != null)
-    return `${m.terminationFeePct}% (~$${m.terminationFeeValue}M)`;
-  if (m.terminationFeePct != null) return `${m.terminationFeePct}%`;
-  if (m.terminationFeeValue != null) return `~$${m.terminationFeeValue}M`;
+    return `${pct(m.terminationFeePct)} (~${usdMillions(m.terminationFeeValue)})`;
+  if (m.terminationFeePct != null) return pct(m.terminationFeePct);
+  if (m.terminationFeeValue != null) return `~${usdMillions(m.terminationFeeValue)}`;
   return "—";
 }
 
@@ -68,7 +69,7 @@ export default function MetricsTab({ deal, wide = false }) {
   const acquirerParty = (deal.parties || []).find((p) => /acquirer/i.test(p.role || ""));
   const financing = acquirerParty && acquirerParty.financing?.length ? `Committed (${acquirerParty.financing.join(", ")})` : "—";
   const consideration =
-    m.finalPrice != null ? `$${m.finalPrice}${deal.cvrs && deal.cvrs.present ? " + CVR" : " (cash)"}` : "—";
+    m.finalPrice != null ? `${usd(m.finalPrice)}${deal.cvrs && deal.cvrs.present ? " + CVR" : " (cash)"}` : "—";
 
   return (
     <div className="space-y-6 p-5">
@@ -79,9 +80,9 @@ export default function MetricsTab({ deal, wide = false }) {
           <MetricCell label="Days, first contact to signing" value={m.daysFirstContactToSigning ?? "—"} basis={basis.daysFirstContactToSigning} align="left" />
           <MetricCell label="Total price bumps" value={bidHistory.length ? totalBumps : "—"} />
           <MetricCell label="Bidders in process" value={m.bidders ?? (bidders.length || "—")} />
-          <MetricCell label="Premium to unaffected" value={m.premium != null ? `${m.premium}%` : "—"} basis={basis.premium} align="left" />
-          <MetricCell label="Final price per share" value={m.finalPrice != null ? `$${Number(m.finalPrice).toFixed(2)}` : "—"} basis={basis.perSharePrice} />
-          <MetricCell label="Enterprise value" value={m.enterpriseValue != null ? `$${m.enterpriseValue}` : "—"} basis={basis.enterpriseValue} align="right" />
+          <MetricCell label="Premium to unaffected" value={pct(m.premium)} basis={basis.premium} align="left" />
+          <MetricCell label="Final price per share" value={usd(m.finalPrice)} basis={basis.perSharePrice} />
+          <MetricCell label="Enterprise value" value={usd(m.enterpriseValue)} basis={basis.enterpriseValue} align="right" />
         </div>
       </div>
 
@@ -127,13 +128,13 @@ export default function MetricsTab({ deal, wide = false }) {
                       <td className="whitespace-nowrap px-3 py-2 font-body text-xs tabular-nums text-muted-foreground">{fmt(b.date)}</td>
                       <td className="px-3 py-2 font-body text-xs text-foreground/90">{shortName(b.bidder)}</td>
                       <td className="px-3 py-2 text-right font-body text-sm font-bold tabular-nums text-foreground">
-                        {b.price != null ? `$${b.price}` : "—"}
+                        {usd(b.price)}
                       </td>
                       <td className="px-3 py-2 text-right font-body text-xs tabular-nums">
                         {delta != null && delta > 0 ? (
-                          <span className="font-semibold text-brand">+{Math.round(delta * 100) / 100}</span>
+                          <span className="font-semibold text-brand">{usdDelta(delta)}</span>
                         ) : delta != null && delta < 0 ? (
-                          <span className="font-semibold text-muted-foreground">{Math.round(delta * 100) / 100}</span>
+                          <span className="font-semibold text-muted-foreground">{usdDelta(delta)}</span>
                         ) : (
                           <span className="text-muted-foreground">—</span>
                         )}
