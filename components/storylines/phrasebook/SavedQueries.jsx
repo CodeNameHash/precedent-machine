@@ -52,27 +52,35 @@ export default function SavedQueries({ currentQuestion, currentUrl }) {
     persist(next);
   }
 
+  // Nothing renders until there is something to render: an empty "no saved
+  // queries yet" line under every search was pure furniture.
+  if (!currentUrl && !saved.length) return null;
+
   return (
-    <section className="mtx-saved-queries" data-testid="saved-queries">
+    <section className="mtx-saved-queries" data-testid="saved-queries" style={{ marginTop: 10 }}>
       {currentUrl ? (
-        <button type="button" onClick={save} data-testid="save-query-button">
-          save this query
+        <button type="button" className="brf-seetext brf-seetext-quiet" onClick={save} data-testid="save-query-button">
+          Save this question
         </button>
       ) : null}
       {saved.length ? (
-        <ul className="mtx-saved-queries-list">
+        <ul className="mtx-saved-queries-list" style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {saved.map((s) => (
             <li key={s.url} className="mtx-saved-queries-item">
-              <a href={s.url}>{s.question}</a>
-              <button type="button" onClick={() => remove(s.url)} aria-label={`remove saved query: ${s.question}`}>
-                remove
+              <a className="brf-suggest" href={s.url}>{s.question}</a>
+              <button
+                type="button"
+                className="brf-seetext brf-seetext-quiet"
+                style={{ marginLeft: 6 }}
+                onClick={() => remove(s.url)}
+                aria-label={`Remove saved question: ${s.question}`}
+              >
+                Remove
               </button>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="mtx-saved-queries-empty">no saved queries yet</p>
-      )}
+      ) : null}
     </section>
   );
 }

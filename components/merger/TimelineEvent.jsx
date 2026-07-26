@@ -1,8 +1,18 @@
+// One event on the Background-of-the-Merger rail.
+//
+// Ben, 2026-07-26: "When things happen all on one day... just have Nov 7 appear
+// once." The date gutter moved OUT of this component and up into
+// components/merger/Timeline.jsx's day header — an event now renders only what
+// distinguishes it from its neighbours on the same day. It is skinned in the
+// brief chrome (styles/brief.css), which is the precedent machine's review-page
+// design language.
+
 import React, { useState } from "react";
 import { categories } from "./categories";
 import { format, parseISO } from "date-fns";
-import { ChevronDown, Repeat } from "lucide-react";
+import { Repeat } from "lucide-react";
 import { usd } from "@/lib/ui/format";
+import SpanDisclosure from "./SpanDisclosure";
 
 const RESOLUTION_LABELS = {
   stated_in_span: null, // exact date in the span itself — no note needed
@@ -28,7 +38,7 @@ function parseDay(iso) {
   return null;
 }
 
-function fmtRange(startIso, endIso) {
+export function fmtRange(startIso, endIso) {
   const s = parseDay(startIso);
   const e = parseDay(endIso);
   if (!s || !e) return null;
@@ -50,17 +60,12 @@ function localHref(deepLink) {
   }
 }
 
-export default function TimelineEvent({ event, unaffectedPrice = null }) {
+export default function TimelineEvent({ event, unaffectedPrice = null, quiet = false }) {
   const cat = categories[event.category] || categories.other;
-  const [open, setOpen] = useState(false);
   const [retellingsOpen, setRetellingsOpen] = useState(false);
 
-  const interval = event.dateKind === "interval" && event.dateStart && event.dateEnd;
-  const d = parseDay(event.date);
-  const day = d ? format(d, "d") : "—";
-  const month = d ? format(d, "MMM") : "";
-  const year = d ? format(d, "yyyy") : "";
-  const rangeLabel = interval ? fmtRange(event.dateStart, event.dateEnd) : null;
+  const approximate = Boolean(event.approximate);
+  const rangeLabel = approximate ? fmtRange(event.dateStart, event.dateEnd) : null;
   const resolutionNote = event.dateResolution ? RESOLUTION_LABELS[event.dateResolution.method] : null;
   const retellings = event.retellings || [];
   const pct =
@@ -69,99 +74,73 @@ export default function TimelineEvent({ event, unaffectedPrice = null }) {
       : null;
 
   return (
-    <li className="relative pl-[88px] pb-4">
-      <div className="absolute left-0 top-0 w-[64px] text-right pr-3" title={resolutionNote || undefined}>
-        <div className="font-body text-[15px] font-bold tabular-nums leading-none text-foreground">
-          {interval ? <span className="font-normal text-muted-foreground">≈&thinsp;</span> : null}
-          {day}
-        </div>
-        <div className="mt-0.5 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{month}</div>
-        <div className="font-body text-[10px] tabular-nums text-muted-foreground">{year}</div>
-      </div>
-      {interval ? (
-        // Approximate marker: hollow, dashed ring — visibly not an exact point.
+    <li className="brf-event" title={resolutionNote || undefined}>
+      <span
+        className={`brf-event-dot${approximate || quiet ? " brf-event-dot-hollow" : ""}`}
+        style={approximate || quiet ? { color: cat.color } : { backgroundColor: cat.color }}
+        aria-hidden="true"
+      />
+      <div className="brf-event-head">
+        <h3 className="brf-event-title">{event.title}</h3>
         <span
-          className="absolute left-[72px] top-[3px] -translate-x-1/2 h-2.5 w-2.5 rounded-full border-[1.5px] border-dashed bg-background ring-[3px] ring-background"
-          style={{ borderColor: cat.color }}
-        />
-      ) : (
-        <span
-          className="absolute left-[72px] top-[3px] -translate-x-1/2 h-2.5 w-2.5 rounded-full ring-[3px] ring-background"
-          style={{ backgroundColor: cat.color }}
-        />
-      )}
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="font-body text-[13.5px] font-bold leading-snug text-foreground">{event.title}</h3>
-        <span
-          className="mt-0.5 shrink-0 border px-1.5 py-0.5 font-body text-[9px] font-bold uppercase tracking-[0.14em]"
-          style={{ color: cat.color, borderColor: cat.color, backgroundColor: cat.color + "14" }}
+          className="brf-event-cat"
+          style={{ color: cat.color, borderColor: cat.color, backgroundColor: `${cat.color}12` }}
         >
           {cat.label}
         </span>
       </div>
-      {interval && rangeLabel && (
-        <div className="mt-0.5 inline-flex items-center gap-1.5 border border-dashed border-foreground/30 px-1.5 py-0.5">
-          <span className="font-body text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Approximate</span>
-          <span className="font-body text-[10px] tabular-nums text-foreground/80">{rangeLabel}</span>
+      {approximate && rangeLabel ? (
+        <div style={{ marginTop: 3 }}>
+          <span className="brf-chip brf-chip-quiet" title="The ledger records a range for this event, not a single day">
+            Approximate · {rangeLabel}
+          </span>
         </div>
-      )}
-      {event.price != null && (
-        <div className="mt-0.5 flex items-baseline gap-2">
-          <span className="font-body text-[18px] font-bold tabular-nums leading-none text-brand">{usd(event.price)}</span>
-          {pct != null && <span className="font-body text-[11px] font-semibold tabular-nums text-muted-foreground">+{pct}%</span>}
+      ) : null}
+      {event.price != null ? (
+        <div className="brf-event-price">
+          <span className="brf-event-price-value">{usd(event.price)}</span>
+          {pct != null ? <span className="brf-event-price-delta">+{pct}%</span> : null}
         </div>
-      )}
-      {event.description && <p className="mt-0.5 font-body text-[12px] leading-snug text-muted-foreground">{event.description}</p>}
-      <div className="mt-1 flex flex-wrap items-center gap-3">
-        {event.disclosure && (
+      ) : null}
+      {event.description ? <p className="brf-event-desc">{event.description}</p> : null}
+      <div className="brf-event-tools">
+        <SpanDisclosure actionId={event.id} span={event.disclosure} />
+        {retellings.length > 0 ? (
           <button
             type="button"
-            onClick={() => setOpen((o) => !o)}
-            className="inline-flex items-center gap-1 font-body text-[10px] font-bold uppercase tracking-[0.14em] text-brand hover:underline"
-          >
-            {open ? "Hide disclosure" : "See disclosure"}
-            <ChevronDown className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`} />
-          </button>
-        )}
-        {retellings.length > 0 && (
-          <button
-            type="button"
+            className="brf-seetext brf-seetext-quiet"
             onClick={() => setRetellingsOpen((o) => !o)}
-            className="inline-flex items-center gap-1 border border-foreground/25 px-1.5 py-0.5 font-body text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:border-brand hover:text-brand"
             title="This happening is narrated more than once in the filings"
           >
-            <Repeat className="h-2.5 w-2.5" />
-            Narrated {retellings.length + 1}×
+            <Repeat style={{ width: 9, height: 9 }} aria-hidden="true" />
+            Narrated {retellings.length + 1}&times;
           </button>
-        )}
+        ) : null}
       </div>
-      {open && event.disclosure && (
-        <div className="mt-1.5 border-l-2 border-brand/40 bg-muted/40 px-3 py-2">
-          <p className="font-heading text-[13px] leading-[1.5] text-foreground/85">{event.disclosure}</p>
-        </div>
-      )}
-      {retellingsOpen && retellings.length > 0 && (
-        <div className="mt-1.5 space-y-1.5 border-l-2 border-foreground/25 bg-muted/30 px-3 py-2">
-          <div className="font-body text-[9px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+      {retellingsOpen && retellings.length > 0 ? (
+        <div className="brf-event-disclosure">
+          <p className="brf-label brf-label-8" style={{ marginBottom: 6 }}>
             Later retellings of this happening
-          </div>
+          </p>
           {retellings.map((r, i) => (
-            <div key={r.mentionId || i}>
-              <div className="flex items-center gap-2">
-                <span className="border border-foreground/25 px-1 py-px font-body text-[8px] font-bold uppercase tracking-wide text-muted-foreground">
-                  {RETELLING_KIND_LABELS[r.kind] || r.kind}
-                </span>
-                {r.deepLink && (
-                  <a href={localHref(r.deepLink)} className="font-body text-[9px] font-bold uppercase tracking-wide text-brand hover:underline">
+            <div key={r.mentionId || i} style={{ marginTop: i ? 8 : 0 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span className="brf-chip brf-chip-quiet">{RETELLING_KIND_LABELS[r.kind] || r.kind}</span>
+                {r.deepLink ? (
+                  <a href={localHref(r.deepLink)} className="brf-seetext">
                     View span
                   </a>
-                )}
+                ) : null}
               </div>
-              {r.quote && <p className="mt-0.5 font-heading text-[12px] leading-[1.45] text-foreground/75">“{r.quote}”</p>}
+              {r.quote ? (
+                <p className="brf-quote brf-quote-corpus" style={{ marginTop: 5 }}>
+                  {r.quote}
+                </p>
+              ) : null}
             </div>
           ))}
         </div>
-      )}
+      ) : null}
     </li>
   );
 }

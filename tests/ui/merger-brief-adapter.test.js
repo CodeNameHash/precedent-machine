@@ -466,16 +466,48 @@ test('(b) a genuinely pending row DOES reach the tray', () => {
   assert.equal(d.resolved.pendingAdjudication, 1);
 });
 
-test('titles come from action_types.display_label, never invented prose', () => {
+// Ben, 2026-07-26: "Don't just say 'Document Executed' say 'Pfizer NDA signed'
+// or similar - don't bury the lede." Titles are now composed by
+// lib/storylines/event-title.js — still from typed fields only, still falling
+// back to action_types.display_label when a template's fields are absent.
+test('titles lead with what happened, and every input is a stored field', () => {
   const d = buildMergerBrief(fixture());
   const byId = new Map(d.events.map((e) => [e.id, e]));
-  assert.equal(byId.get('act-jan23-novo').title, 'Novo Nordisk — Indication of interest submitted');
-  assert.equal(byId.get('act-nov7-pfizer').title, 'Pfizer — Match right exercised');
-  // F7: the bidder is tagged role=actor on a target board meeting, so no name
-  // is asserted — "Board met" already names its actor
-  assert.equal(byId.get('act-board-jan23').title, 'Board met');
-  // two role=actor participants -> ambiguous -> no prefix
+
+  // bidder (action_participants.side + actors.canonical_name) + action type
+  assert.equal(byId.get('act-jan23-novo').title, 'Novo Nordisk submits a proposal');
+  assert.equal(byId.get('act-nov7-pfizer').title, 'Pfizer exercises its match right');
+  // F7 never names an actor: v5 tags the bidder under discussion as
+  // role='actor' on a target board meeting, so "Board meets" is the honest title
+  assert.equal(byId.get('act-board-jan23').title, 'Board meets');
+  // two role=actor participants -> the acting party is ambiguous -> unnamed
   assert.equal(byId.get('act-ftc').title, 'Litigation filed');
+  // agreement_type + the counterparty on the other side of the agreement
+  assert.equal(byId.get('act-nda').title, 'Pfizer NDA signed');
+
+  // Every title traces to a rule id, and no rule can emit a registry key.
+  for (const ev of d.events) {
+    assert.ok(ev.titleRule, `${ev.id} records which rule produced its title`);
+    assert.doesNotMatch(ev.title, /[a-z]+_[a-z]+/, `${ev.id} title carries no raw registry key: ${ev.title}`);
+  }
+});
+
+test('a row whose template fields are absent falls back to the signed display label', () => {
+  const { buildEventTitle } = require('../../lib/storylines/event-title');
+  // document_executed with no agreement_type and no participants: every
+  // template branch declines, so the floor is action_types.display_label.
+  const bare = buildEventTitle({
+    actionType: 'document_executed',
+    family: 'F12',
+    displayLabel: 'Document executed',
+    participants: [],
+  });
+  assert.equal(bare.title, 'Document executed');
+  assert.equal(bare.rule, 'display_label');
+
+  // and an action type with no rule at all still never renders its key
+  const unknown = buildEventTitle({ actionType: 'some_future_type', family: null, displayLabel: null });
+  assert.equal(unknown.title, 'Some future type');
 });
 
 test('descriptions are typed consideration lines or verbatim excerpts — never paraphrase', () => {

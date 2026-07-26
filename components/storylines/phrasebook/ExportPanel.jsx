@@ -24,16 +24,16 @@ export default function ExportPanel({ exportText, shareUrl }) {
   }
 
   return (
-    <section className="mtx-export-panel" data-testid="export-panel">
-      <div className="mtx-export-panel-actions">
-        <button type="button" onClick={() => copy(exportText, setCopiedText)} data-testid="copy-citations-button">
-          {copiedText ? 'copied' : 'copy examples + citations'}
+    <section className="mtx-export-panel" data-testid="export-panel" style={{ marginTop: 22 }}>
+      <div className="mtx-export-panel-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <button type="button" className="brf-btn" onClick={() => copy(exportText, setCopiedText)} data-testid="copy-citations-button">
+          {copiedText ? 'Copied' : 'Copy passages with citations'}
         </button>
-        <button type="button" onClick={() => copy(shareUrl, setCopiedLink)} data-testid="copy-share-link-button">
-          {copiedLink ? 'link copied' : 'copy share link'}
+        <button type="button" className="brf-btn brf-btn-quiet" onClick={() => copy(shareUrl, setCopiedLink)} data-testid="copy-share-link-button">
+          {copiedLink ? 'Link copied' : 'Copy share link'}
         </button>
-        <button type="button" onClick={() => window.print()} data-testid="print-button">
-          print / save as PDF
+        <button type="button" className="brf-btn brf-btn-quiet" onClick={() => window.print()} data-testid="print-button">
+          Print / save as PDF
         </button>
       </div>
       {/* Hidden on screen (styles/storylines.css), shown by the print stylesheet — the

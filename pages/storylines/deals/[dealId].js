@@ -1,39 +1,44 @@
-// Ben 2026-07-26 (urgent scope expansion, verbatim): "It should look like
-// this - https://deal-storylines.vercel.app/deals/885edae5-49e8-464a-9f33-
-// edd229119d7c - but just with updated data." Production's Merger Brief
-// (pages/deals/[dealId].js + components/merger/*) is lifted wholesale here —
-// same DealHeader/Timeline/CategoryFilter/Tabs markup, same classes.
+// The Merger Brief, in the precedent machine's review-page chrome.
 //
-// CORRECTION (Ben, same day, caught in one minute): commit ab3d787 wired this
-// page to getDealObject() / exports/deal-objects.json — a STATIC export from
-// the OLD pre-rebuild pipeline. So the brief had production's look with
-// pre-rebuild data: a review tray showing 18 rows of dead workflow state, and
-// a target-paid dividend rendered as an offer price. This page now reads the
-// LIVE v5 ledger through lib/server/merger-brief-adapter.js, which rebuilds
-// exactly the shape components/merger/* consume out of actions /
-// action_participants / actors / positions / consideration_packages /
-// deal_facts / tracks / deal_phases / agreements / holdings / interests. No
-// /storylines route reads exports/deal-objects.json — the legacy /deals routes
-// keep that static file, untouched.
+// History: commit ab3d787 lifted production's Merger Brief here but fed it a
+// STATIC export from the pre-rebuild pipeline; 9030294 rewired it to the live
+// v5 ledger through lib/server/merger-brief-adapter.js. Ben then reviewed the
+// live page (2026-07-26) and gave six items, all handled here or in the
+// components/lib this page pulls in:
 //
-// Our L2 plumbing (actions/tracks/deal_facts via lib/server/deal-page-data.js)
-// is additive, not a replacement: it renders as a subordinate "Trust &
-// provenance" strip below the lifted brief — TrustStrip + the paginated
-// ActionList + ActionInspector panels (CSS :target, zero client JS) — so the
-// new evidence-tier capability stays reachable without touching production's
-// visual design. If L2 has no row for this deal id, the strip is quietly
-// omitted rather than showing an error on top of a working page.
+//  1. "Why are there so many entries on metsera without dates" — diagnosed
+//     read-only against the ledger. Of Metsera's 22 dateless rows, THREE were
+//     degenerate intervals (date_lo === date_hi: the day is already in the
+//     database) and one a genuine two-day range; the adapter now places all
+//     four. The remaining 18 are genuinely unresolved AND recoverable from the
+//     governing "On August 12, 2025, the Board held a meeting…" sentence — a
+//     resolver change, not a UI one, so it is written up as a recommendation
+//     and not applied here. In the UI they no longer pile up at the end: each
+//     is anchored to the day of the nearest preceding dated row in its own
+//     filing's narrative order and rendered as one quiet collapsed run.
+//  2. "just have Nov 7 appear once" — components/merger/Timeline.jsx groups by
+//     day: one date header, the day's events under it in narrative order.
+//  3. "Deal REPO should be up next to METsera Inc… make them equally prominent
+//     - e.g. Metsera / Pfizer" + "add a banner at the top in the same way" —
+//     components/chrome/brief/BriefMasthead.jsx + BriefBanner.jsx, ported from
+//     PM's review masthead (components/review-v2/DealHeader.jsx).
+//  4. "make it retractable to the right side" — RetractableTray.jsx, which is
+//     PM's own sidebar collapse affordance.
+//  5. "buttons that appear to let you show more before / after the quote" —
+//     components/merger/SpanDisclosure.jsx + /api/storylines/span-context.
+//  6. "Don't just say 'Document Executed' say 'Pfizer NDA signed'" —
+//     lib/storylines/event-title.js, typed fields only.
 //
-// Price trajectory chart (components/merger/PriceTrajectoryChart.jsx): per
-// Ben's follow-up, all in-chart text (exclusivity band labels, CVR-cap
-// labels, exit labels, the chart Legend, the caption paragraph) was removed;
-// only the X/Y axis tick labels remain.
+// The analysis tabs, price chart, metrics and trust strip are unchanged: those
+// Ben signed off earlier and they keep production layout fidelity.
 
 import React, { useState, useMemo } from "react";
 import Head from "next/head";
 import Link from "next/link";
-import { Maximize2, Minimize2, BarChart3, Users, AlertTriangle, FileText, Filter, Scale, ArrowRight } from "lucide-react";
-import DealHeader from "@/components/merger/DealHeader";
+import { BarChart3, Users, AlertTriangle, FileText, Filter, Scale, ArrowRight } from "lucide-react";
+import BriefMasthead from "@/components/chrome/brief/BriefMasthead";
+import BriefBanner, { releaseSentence } from "@/components/chrome/brief/BriefBanner";
+import RetractableTray from "@/components/chrome/brief/RetractableTray";
 import Timeline from "@/components/merger/Timeline";
 import CategoryFilter from "@/components/merger/CategoryFilter";
 import TabPlaceholder from "@/components/merger/TabPlaceholder";
@@ -48,6 +53,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TrustStrip } from "@/components/chrome/fidelity/TrustStrip";
 import { ActionList } from "@/components/storylines/deal/ActionList";
 import { ActionInspector } from "@/components/storylines/deal/ActionInspector";
+import { usd, pct } from "@/lib/ui/format";
+import { format, parseISO } from "date-fns";
+
+/** PM's masthead date voice: "Sep 21, 2025", UTC-pinned so a date-only string
+ *  never shifts a day across timezones (DealHeader.jsx does exactly this). */
+function briefDate(iso) {
+  if (!iso) return null;
+  try {
+    return format(parseISO(`${iso}T00:00:00Z`), "MMM d, yyyy");
+  } catch (_) {
+    return iso;
+  }
+}
 
 export async function getServerSideProps({ params, query }) {
   // Live v5 ledger, server-side only (lib/server/env.js parses .env.local and
@@ -55,6 +73,17 @@ export async function getServerSideProps({ params, query }) {
   const { loadMergerBrief } = require("@/lib/server/merger-brief-adapter");
   const deal = await loadMergerBrief(params.dealId);
   if (!deal) return { notFound: true };
+
+  // The banner's release stamp — resolved dynamically, never hardcoded, so it
+  // tracks whichever release the publisher most recently cut.
+  let release = null;
+  try {
+    const { getServerClient } = require("@/lib/server/data-layer");
+    const { resolveLatestReleaseStamp } = require("@/lib/storylines/release-stamp");
+    release = await resolveLatestReleaseStamp(getServerClient());
+  } catch (_) {
+    release = null;
+  }
 
   // Additive-only: our L2 plumbing strip. Never let its absence or failure
   // block the production-fidelity brief above it from rendering.
@@ -64,7 +93,6 @@ export async function getServerSideProps({ params, query }) {
     const page = Number.parseInt(query.page, 10) > 0 ? Number.parseInt(query.page, 10) : 1;
     const result = await loadDealPage(params.dealId, { page });
     if (result.found) {
-      const { trackById, ...tracksVm } = result.tracksVm;
       plumbing = {
         coverage: result.coverage,
         inspectorVms: result.inspectorVms,
@@ -76,39 +104,29 @@ export async function getServerSideProps({ params, query }) {
     plumbing = { error: err.message || String(err) };
   }
 
-  return { props: { deal, plumbing } };
+  return { props: { deal, plumbing, release } };
 }
 
 const ALL_TYPES = Object.keys(categories);
 
 const tabClass =
-  "inline-flex items-center justify-center gap-1.5 rounded-none bg-background px-2 py-2 font-body text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-foreground data-[state=active]:text-background data-[state=active]:shadow-none";
+  "inline-flex items-center justify-center gap-1.5 rounded-none px-2 py-2 text-[10px] font-bold uppercase tracking-[0.1em] transition-colors";
 
-export default function StorylinesDealPage({ deal, plumbing }) {
+export default function StorylinesDealPage({ deal, plumbing, release }) {
   const [activeTypes, setActiveTypes] = useState(ALL_TYPES);
-  const [expanded, setExpanded] = useState(false);
 
   const toggleType = (k) =>
     setActiveTypes((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
 
-  // Every live v5 action renders in the timeline — including the ones whose
-  // date the resolver recorded as unresolved (they carry the timeline's own
-  // "—" date gutter, in narrative order, which is how the adapter already
-  // sorted them). The review tray below the timeline is NOT the undated pile:
-  // it is the v5 ledger's own pending-work queue (unverified_reason
-  // 'pending_adjudication:…'), which is 0 rows in the current release, so the
-  // drawer disappears instead of showing dead workflow state from the old
-  // model (Ben 2026-07-26 complaint (b)).
   const events = useMemo(() => deal.events || [], [deal.events]);
   const reviewTray = useMemo(() => deal.reviewTray || [], [deal.reviewTray]);
-  const filtered = useMemo(
-    () => events.filter((e) => activeTypes.includes(e.category)),
-    [events, activeTypes]
-  );
+  const filtered = useMemo(() => events.filter((e) => activeTypes.includes(e.category)), [events, activeTypes]);
   const filteredTray = useMemo(
     () => reviewTray.filter((e) => activeTypes.includes(e.category)),
     [reviewTray, activeTypes]
   );
+  const datedCount = useMemo(() => events.filter((e) => !e.undated).length, [events]);
+  const undatedCount = events.length - datedCount;
 
   const has = {
     metrics: Boolean(deal.metrics && Object.values(deal.metrics).some((v) => v != null)),
@@ -116,115 +134,165 @@ export default function StorylinesDealPage({ deal, plumbing }) {
     conflicts: Boolean(deal.conflicts?.length || deal.advisorCoverage?.length),
     documents: Boolean(deal.documents?.length || deal.agreements?.length),
     process: Boolean(deal.funnel?.length),
-    // v5 has no per-draft term matrix (termsEvolution); the positions ledger
-    // (termThreads) is the truth, so either satisfies the tab.
     terms: Boolean(deal.termsEvolution?.terms?.length || deal.termThreads?.length),
   };
 
+  // PM's masthead metric set, with our fields. Anything the v5 ledger does not
+  // carry (premium, enterprise value) is simply absent rather than a row of
+  // dashes — BriefMasthead drops empty metrics, PM-style.
+  const metrics = [
+    { label: "Price / share", value: deal.perSharePrice != null ? usd(deal.perSharePrice) : null },
+    { label: "Signed", value: briefDate(deal.signingDate) },
+    { label: "Days to sign", value: deal.metrics?.daysFirstContactToSigning ?? null, priority: 2 },
+    { label: "Bidders", value: deal.metrics?.bidders ?? null, priority: 2 },
+    { label: "Premium", value: deal.premium != null ? pct(deal.premium) : null, priority: 3 },
+    { label: "Announced", value: briefDate(deal.announcementDate), priority: 3 },
+  ];
+
+  const undatedNote =
+    undatedCount > 0
+      ? `${undatedCount} of ${events.length} entries carry no date in the filing; they are placed by where they appear in the text.`
+      : null;
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="brf" style={{ minHeight: "100vh" }}>
       <Head>
         <title>{`${deal.target} — Merger Brief`}</title>
       </Head>
-      <DealHeader deal={deal} />
-      <div className="mx-auto max-w-[1400px]">
-        <div className={expanded ? "block" : "lg:grid lg:grid-cols-[1.35fr_1fr]"}>
-          {!expanded && (
-            <section className="min-w-0 border-b border-foreground/15 lg:border-b-0 lg:border-r">
-              <div className="flex h-9 items-center justify-between border-b border-foreground/15 px-5">
-                <span className="flex items-center gap-3">
-                  <span className="font-body text-[10px] font-bold uppercase tracking-[0.2em] text-brand">Background of the Merger</span>
-                  <Link
-                    href={`/deals/${deal.deal_id}/background`}
-                    className="inline-flex items-center gap-1 font-body text-[10px] font-bold uppercase tracking-wide text-muted-foreground transition-colors hover:text-brand"
-                  >
-                    Full background <ArrowRight className="h-3 w-3" />
-                  </Link>
-                </span>
-                <span className="font-body text-[10px] tabular-nums text-muted-foreground">{events.length} events</span>
-              </div>
-              <CategoryFilter
-                activeTypes={activeTypes}
-                onToggleType={toggleType}
-                shown={filtered.length}
-                total={events.length}
-              />
-              {events.length ? (
-                <Timeline
-                  events={filtered}
-                  undatedEvents={filteredTray}
-                  unaffectedPrice={deal.unaffectedPrice ?? deal.metrics?.unaffectedPrice ?? null}
-                />
-              ) : (
-                <div className="px-5 py-16 text-center font-body text-sm text-muted-foreground">
-                  No background events extracted for this deal yet.
-                </div>
-              )}
-            </section>
-          )}
 
-          <section className={expanded ? "min-w-0" : "min-w-0 lg:sticky lg:top-[88px] lg:h-[calc(100vh-88px)] lg:overflow-hidden"}>
-            <div className="flex items-center justify-between border-b border-foreground/15 px-5 py-2.5">
-              <span className="font-body text-[10px] font-bold uppercase tracking-[0.2em] text-brand">Analysis</span>
-              <div className="flex items-center gap-2">
-                <Link
-                  href={`/deals/${deal.deal_id}`}
-                  className="inline-flex items-center gap-1.5 border border-foreground/25 px-2 py-1 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Classic view
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setExpanded((e) => !e)}
-                  className="inline-flex items-center gap-1.5 border border-foreground/25 px-2 py-1 font-body text-[10px] font-semibold uppercase tracking-wide text-foreground transition-colors hover:bg-foreground hover:text-background"
-                >
-                  {expanded ? <Minimize2 className="h-3 w-3" /> : <Maximize2 className="h-3 w-3" />}
-                  {expanded ? "Collapse" : "Expand"}
-                </button>
-              </div>
+      <BriefMasthead
+        target={deal.target}
+        acquirer={deal.acquirer}
+        status={deal.status || null}
+        metrics={metrics}
+        actions={
+          deal.pmDealUrl ? (
+            <a className="brf-btn" href={deal.pmDealUrl} target="_blank" rel="noreferrer">
+              Merger Agreement
+            </a>
+          ) : (
+            <span className="brf-btn is-disabled" title="No Precedent Machine deal page on record">
+              Merger Agreement
+            </span>
+          )
+        }
+      />
+
+      <BriefBanner
+        note={
+          <>
+            <strong>Background of the merger</strong>, reconstructed from the filings — {events.length} entries, every one
+            carrying its own verbatim source text. {undatedNote}
+          </>
+        }
+        stamp={releaseSentence(release)}
+      />
+
+      <div className="brf-split">
+        <section className="brf-split-main">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "4px 12px",
+              flexWrap: "wrap",
+              padding: "9px 20px",
+              borderBottom: "1px solid var(--brf-line)",
+            }}
+          >
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
+              <span className="brf-label brf-label-9">Background of the merger</span>
+              <Link
+                href={`/deals/${deal.deal_id}/background`}
+                className="brf-seetext brf-seetext-quiet"
+                style={{ textDecoration: "none" }}
+              >
+                Full background
+                <ArrowRight style={{ width: 9, height: 9 }} aria-hidden="true" />
+              </Link>
+            </span>
+            <span className="brf-label brf-label-9" style={{ fontWeight: 400, letterSpacing: 0, fontSize: 10, textTransform: "none" }}>
+              <span className="brf-num">{datedCount}</span> dated
+              {undatedCount ? (
+                <>
+                  {" · "}
+                  <span className="brf-num">{undatedCount}</span> undated
+                </>
+              ) : null}
+            </span>
+          </div>
+
+          <CategoryFilter activeTypes={activeTypes} onToggleType={toggleType} shown={filtered.length} total={events.length} />
+
+          {events.length ? (
+            <Timeline
+              events={filtered}
+              undatedEvents={filteredTray}
+              unaffectedPrice={deal.unaffectedPrice ?? deal.metrics?.unaffectedPrice ?? null}
+            />
+          ) : (
+            <div style={{ padding: "56px 20px", textAlign: "center", fontSize: 13, color: "var(--brf-ink-faint)" }}>
+              No background events extracted for this deal yet.
             </div>
-            <Tabs defaultValue="metrics" className={expanded ? "" : "flex h-full flex-col"}>
-              <TabsList className="m-3 grid h-auto grid-cols-3 gap-px rounded-none border border-foreground/15 bg-foreground/15 p-0">
-                <TabsTrigger value="metrics" className={tabClass}><BarChart3 className="h-3.5 w-3.5" />Metrics</TabsTrigger>
-                <TabsTrigger value="people" className={tabClass}><Users className="h-3.5 w-3.5" />People</TabsTrigger>
-                <TabsTrigger value="conflicts" className={tabClass}><AlertTriangle className="h-3.5 w-3.5" />Conflicts</TabsTrigger>
-                <TabsTrigger value="documents" className={tabClass}><FileText className="h-3.5 w-3.5" />Documents</TabsTrigger>
-                <TabsTrigger value="process" className={tabClass}><Filter className="h-3.5 w-3.5" />Process</TabsTrigger>
-                <TabsTrigger value="terms" className={tabClass}><Scale className="h-3.5 w-3.5" />Terms</TabsTrigger>
-              </TabsList>
-              <div className={expanded ? "pb-6" : "overflow-y-auto overflow-x-hidden pb-6 lg:flex-1 min-w-0"}>
-                <TabsContent value="metrics" className="mt-0">
-                  {has.metrics ? <MetricsTab deal={deal} wide={expanded} /> : <TabPlaceholder tabKey="metrics" deal={deal} />}
-                </TabsContent>
-                <TabsContent value="people" className="mt-0">
-                  {has.people ? <PeopleTab deal={deal} wide={expanded} /> : <TabPlaceholder tabKey="people" deal={deal} />}
-                </TabsContent>
-                <TabsContent value="conflicts" className="mt-0">
-                  {has.conflicts ? <ConflictsTab deal={deal} /> : <TabPlaceholder tabKey="conflicts" deal={deal} />}
-                </TabsContent>
-                <TabsContent value="documents" className="mt-0">
-                  {has.documents ? <DocumentsTab deal={deal} /> : <TabPlaceholder tabKey="documents" deal={deal} />}
-                </TabsContent>
-                <TabsContent value="process" className="mt-0">
-                  {has.process ? <ProcessTab deal={deal} /> : <TabPlaceholder tabKey="process" deal={deal} />}
-                </TabsContent>
-                <TabsContent value="terms" className="mt-0">
-                  {has.terms ? <TermsTab deal={deal} /> : <TabPlaceholder tabKey="terms" deal={deal} />}
-                </TabsContent>
-              </div>
-            </Tabs>
-          </section>
-        </div>
+          )}
+        </section>
+
+        <RetractableTray label="Analysis">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+              padding: "9px 14px",
+              borderBottom: "1px solid var(--brf-line)",
+            }}
+          >
+            <span className="brf-label brf-label-9">Analysis</span>
+            <Link href={`/deals/${deal.deal_id}`} className="brf-btn brf-btn-quiet" style={{ padding: "5px 9px" }}>
+              Classic view
+            </Link>
+          </div>
+          <Tabs defaultValue="metrics">
+            <TabsList className="m-3 grid h-auto grid-cols-3 gap-px rounded-none border p-0" style={{ borderColor: "var(--brf-line)", background: "var(--brf-line)" }}>
+              <TabsTrigger value="metrics" className={tabClass}><BarChart3 className="h-3.5 w-3.5" />Metrics</TabsTrigger>
+              <TabsTrigger value="people" className={tabClass}><Users className="h-3.5 w-3.5" />People</TabsTrigger>
+              <TabsTrigger value="conflicts" className={tabClass}><AlertTriangle className="h-3.5 w-3.5" />Conflicts</TabsTrigger>
+              <TabsTrigger value="documents" className={tabClass}><FileText className="h-3.5 w-3.5" />Documents</TabsTrigger>
+              <TabsTrigger value="process" className={tabClass}><Filter className="h-3.5 w-3.5" />Process</TabsTrigger>
+              <TabsTrigger value="terms" className={tabClass}><Scale className="h-3.5 w-3.5" />Terms</TabsTrigger>
+            </TabsList>
+            <div style={{ paddingBottom: 24 }}>
+              <TabsContent value="metrics" className="mt-0">
+                {has.metrics ? <MetricsTab deal={deal} /> : <TabPlaceholder tabKey="metrics" deal={deal} />}
+              </TabsContent>
+              <TabsContent value="people" className="mt-0">
+                {has.people ? <PeopleTab deal={deal} /> : <TabPlaceholder tabKey="people" deal={deal} />}
+              </TabsContent>
+              <TabsContent value="conflicts" className="mt-0">
+                {has.conflicts ? <ConflictsTab deal={deal} /> : <TabPlaceholder tabKey="conflicts" deal={deal} />}
+              </TabsContent>
+              <TabsContent value="documents" className="mt-0">
+                {has.documents ? <DocumentsTab deal={deal} /> : <TabPlaceholder tabKey="documents" deal={deal} />}
+              </TabsContent>
+              <TabsContent value="process" className="mt-0">
+                {has.process ? <ProcessTab deal={deal} /> : <TabPlaceholder tabKey="process" deal={deal} />}
+              </TabsContent>
+              <TabsContent value="terms" className="mt-0">
+                {has.terms ? <TermsTab deal={deal} /> : <TabPlaceholder tabKey="terms" deal={deal} />}
+              </TabsContent>
+            </div>
+          </Tabs>
+        </RetractableTray>
       </div>
 
       {plumbing && !plumbing.error ? (
-        <div className="border-t border-foreground/15 bg-muted/10 px-5 py-6">
-          <div className="mx-auto max-w-[1400px]">
-            <p className="mb-3 font-body text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Trust &amp; provenance (L2 plumbing)
-            </p>
+        <details className="brf-quiet-details" style={{ padding: "10px 20px 24px", marginTop: 0 }}>
+          <summary>Trust &amp; provenance</summary>
+          <div className="brf-quiet-body">
             <TrustStrip coverage={plumbing.coverage} />
-            <div className="mt-4">
+            <div style={{ marginTop: 16 }}>
               <ActionList
                 dealId={deal.deal_id}
                 actionVms={plumbing.actionList.vms}
@@ -239,8 +307,13 @@ export default function StorylinesDealPage({ deal, plumbing }) {
               ))}
             </div>
           </div>
-        </div>
+        </details>
       ) : null}
+
+      <footer className="brf-footer">
+        <p className="brf-label brf-label-9">Deal Repo · For internal review · Privileged &amp; confidential</p>
+        <p className="brf-footer-right brf-num">{deal.resolved ? `${deal.resolved.actions} ledger rows` : null}</p>
+      </footer>
     </div>
   );
 }

@@ -1,94 +1,133 @@
-import React, { useState } from "react";
-import TimelineEvent from "./TimelineEvent";
-import { categories } from "./categories";
-import { ChevronDown, Inbox } from "lucide-react";
+// The Background-of-the-Merger rail, grouped by day.
+//
+// Ben, 2026-07-26, verbatim: "When things happen all on one day (e.g. Nov 7 on
+// metsera) - just have Nov 7 appear once." So the date is a DAY HEADER, printed
+// once, and that day's events hang under it in narrative (source-offset) order.
+// Metsera's 7 November alone previously printed "7 NOV 2025" seven times down
+// the gutter.
+//
+// And: "undated events must stop cluttering the timeline — render them attached
+// to their narrative position but visually quiet". The adapter anchors each
+// dateless row to the day of the nearest preceding dated row in its own
+// filing's narrative order (lib/server/merger-brief-adapter.js), so each day
+// can carry a discreet, collapsed "also narrated here, undated" run. They keep
+// their place in the story; they stop competing with dated events for the eye.
 
-/**
- * Genuinely unresolved occurrences never dangle at the timeline end
- * (DATA-MODEL-V2.md §8 point 1): they live in a named review tray. The
- * resolver refused to guess these dates; a human review answer will date
- * them (corrections backend feeds eval fixtures).
- */
-function UndatedTray({ events }) {
+import React, { useMemo, useState } from "react";
+import { format, parseISO } from "date-fns";
+import { ChevronDown } from "lucide-react";
+import TimelineEvent from "./TimelineEvent";
+import { groupByDay } from "@/lib/storylines/timeline-days";
+
+function parseDay(iso) {
+  try {
+    if (iso) {
+      const parsed = parseISO(iso);
+      if (!isNaN(parsed.getTime())) return parsed;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function UndatedRun({ events }) {
   const [open, setOpen] = useState(false);
   if (!events.length) return null;
   return (
-    <div className="mx-5 mb-4 border border-dashed border-foreground/30 bg-muted/20">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left"
-      >
-        <span className="flex items-center gap-2">
-          <Inbox className="h-3.5 w-3.5 text-brand" />
-          <span className="font-body text-[10px] font-bold uppercase tracking-[0.18em] text-brand">Review tray</span>
-          <span className="font-body text-[11px] text-muted-foreground">
-            {events.length} occurrence{events.length === 1 ? "" : "s"} without a resolvable date
-          </span>
-        </span>
-        <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+    <div className="brf-undated-list" data-testid="undated-run">
+      <button type="button" className="brf-undated-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <ChevronDown
+          style={{ width: 11, height: 11, transform: open ? "rotate(180deg)" : "rotate(-90deg)", transition: "transform 120ms ease" }}
+          aria-hidden="true"
+        />
+        {events.length} undated {events.length === 1 ? "entry" : "entries"} narrated here
       </button>
-      {!open && (
-        <p className="px-3.5 pb-2.5 font-body text-[10px] leading-snug text-muted-foreground">
-          The resolver found no anchor to date these against and will not guess. They are queued for human review, not
-          hidden.
-        </p>
-      )}
-      {open && (
-        <ul className="divide-y divide-foreground/10 border-t border-dashed border-foreground/20">
-          {events.map((e) => {
-            const cat = categories[e.category] || categories.other;
-            return (
-              <li key={e.id} className="px-3.5 py-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-start gap-2">
-                    <span
-                      className="mt-1 h-2 w-2 shrink-0 rounded-full border border-dashed bg-background"
-                      style={{ borderColor: cat.color }}
-                    />
-                    <div>
-                      <div className="font-body text-[12.5px] font-bold leading-snug text-foreground">{e.title}</div>
-                      {e.description && (
-                        <p className="mt-0.5 font-body text-[11px] leading-snug text-muted-foreground">{e.description}</p>
-                      )}
-                    </div>
-                  </div>
-                  <span className="mt-0.5 shrink-0 border border-foreground/25 px-1.5 py-0.5 font-body text-[8px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                    Undated
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {open ? (
+        <>
+          <p className="brf-undated-why">
+            The filing narrates these alongside the events above but never gives them a date of their own. They are placed
+            by where they appear in the text, not by a guess at when they happened.
+          </p>
+          <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0 }}>
+            {events.map((e) => (
+              <TimelineEvent key={e.id} event={e} quiet />
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function DayGroup({ day, unaffectedPrice }) {
+  const d = parseDay(day.date);
+  const count = day.events.length + day.undated.length;
+  return (
+    <div className="brf-day" data-testid="timeline-day" data-date={day.date}>
+      <div className="brf-day-head">
+        <div className="brf-day-date">{d ? format(d, "d") : "—"}</div>
+        <div className="brf-day-month">{d ? format(d, "MMM") : ""}</div>
+        <div className="brf-day-year">{d ? format(d, "yyyy") : ""}</div>
+        {count > 1 ? <div className="brf-day-count">{count} events</div> : null}
+      </div>
+      <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        {day.events.map((e) => (
+          <TimelineEvent key={e.id} event={e} unaffectedPrice={unaffectedPrice} />
+        ))}
+      </ul>
+      <UndatedRun events={day.undated} />
     </div>
   );
 }
 
 export default function Timeline({ events, undatedEvents = [], unaffectedPrice = null }) {
-  if (!events.length && !undatedEvents.length) {
+  const { days, orphans } = useMemo(() => groupByDay(events || []), [events]);
+
+  if (!days.length && !orphans.length && !undatedEvents.length) {
     return (
-      <div className="px-5 py-16 text-center font-body text-sm text-muted-foreground">
+      <div style={{ padding: "56px 20px", textAlign: "center", fontSize: 13, color: "var(--brf-ink-faint)" }}>
         No events match the current filters.
       </div>
     );
   }
+
   return (
-    <div>
-      {events.length > 0 && (
-        <div className="px-5 py-3">
-          <div className="relative">
-            <div className="absolute left-[72px] top-1 bottom-1 w-px bg-foreground/20" aria-hidden />
-            <ol className="space-y-0">
-              {events.map((e) => (
-                <TimelineEvent key={e.id} event={e} unaffectedPrice={unaffectedPrice} />
+    <div className="brf-timeline">
+      {days.map((day) => (
+        <DayGroup key={day.date} day={day} unaffectedPrice={unaffectedPrice} />
+      ))}
+
+      {orphans.length ? (
+        <div className="brf-undated" data-testid="undated-orphans">
+          <div className="brf-undated-head">
+            <span className="brf-undated-mark">—</span>
+          </div>
+          <UndatedRun events={orphans} />
+        </div>
+      ) : null}
+
+      {/* The v5 ledger's own pending-work queue (unverified_reason
+          'pending_adjudication:…'), which is a different thing from an undated
+          row: an unresolved date is a recorded finding, this is work owed.
+          0 rows in the current release, so the block disappears. */}
+      {undatedEvents.length ? (
+        <div className="brf-undated" data-testid="review-tray">
+          <div className="brf-undated-head">
+            <span className="brf-undated-mark">?</span>
+          </div>
+          <div className="brf-undated-list">
+            <p className="brf-label brf-label-9">Queued for review</p>
+            <p className="brf-undated-why">
+              {undatedEvents.length} {undatedEvents.length === 1 ? "entry is" : "entries are"} flagged for human
+              adjudication in the ledger. They are shown, not hidden.
+            </p>
+            <ul style={{ listStyle: "none", margin: "8px 0 0", padding: 0 }}>
+              {undatedEvents.map((e) => (
+                <TimelineEvent key={e.id} event={e} quiet />
               ))}
-            </ol>
+            </ul>
           </div>
         </div>
-      )}
-      <UndatedTray events={undatedEvents} />
+      ) : null}
     </div>
   );
 }
