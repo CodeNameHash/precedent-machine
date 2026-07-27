@@ -96,7 +96,13 @@ export default function TimelineEvent({ event, unaffectedPrice = null, quiet = f
           </span>
         </div>
       ) : null}
-      {event.price != null ? (
+      {/* One announcement line per priced event (Ben, 2026-07-27): either the
+          full typed package mix, or a bare price — never both. */}
+      {event.announcement ? (
+        <div className="brf-event-price">
+          <span className="brf-event-price-value">{event.announcement}</span>
+        </div>
+      ) : event.price != null ? (
         <div className="brf-event-price">
           <span className="brf-event-price-value">{usd(event.price)}</span>
           {pct != null ? <span className="brf-event-price-delta">+{pct}%</span> : null}

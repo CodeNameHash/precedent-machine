@@ -408,8 +408,12 @@ test('(a) the Nov 4 Novo proposal is present, labelled a dividend, and carries N
   assert.ok(nov4, 'the dividend-structured proposal is on the timeline');
   assert.equal(nov4.category, 'bid');
   assert.equal(nov4.price, undefined, '$62.20 is a target-paid dividend, not an offer price');
-  assert.match(nov4.description, /special dividend \$62\.20\/share paid by the target/);
-  assert.match(nov4.description, /CVR up to \$24\.00/);
+  // One announcement line per priced event (Ben, 2026-07-27): the typed
+  // package mix renders once, in the price voice, never as a big number
+  // plus a repeating description.
+  assert.match(nov4.announcement, /special dividend \$62\.20\/share paid by the target/);
+  assert.match(nov4.announcement, /CVR up to \$24\.00/);
+  assert.equal(nov4.description, null, 'no second line repeating the package');
   // and it is not on the offer series either
   assert.ok(!d.bidHistory.some((b) => b.price === 62.2), 'no $62.20 point on the offer series');
   for (const s of d.priceChart.series) {

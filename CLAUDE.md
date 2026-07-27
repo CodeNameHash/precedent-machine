@@ -24,6 +24,13 @@ An Agent call with no `model` param is a bug — fix it before launching.
 - DB-writing agents: REST only, never create DB functions/RPC/edge
   functions, never scan for credentials, stop on denial and report.
 
+## UI copy rule (BINDING — Ben, 2026-07-27)
+No unnecessary or duplicative interface copy. If a control's purpose is
+obvious, it gets no explainer sentence; nothing restates what another
+element already says; no marketing-voice standfirsts ("Every answer is a
+passage quoted verbatim…"-style paragraphs are the named offence). Every
+piece of static UI text must earn its place or be deleted.
+
 ## Project law
 - Governing spec: docs/spec/REBUILD-ROADMAP.md (31-step plan, gates G0–G5).
 - Vocabulary changes only via Ben-approved seeds (Principle 7); agents
