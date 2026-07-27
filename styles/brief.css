@@ -1399,14 +1399,9 @@
 .brf-index-dash {
   color: var(--brf-ink-quiet);
 }
-/* On a phone the sector column is the first thing that can go: the parties,
- * the date and the price are what an index is for. */
-@media (max-width: 640px) {
-  .brf-index-sector,
-  .brf-index-table th:nth-child(3) {
-    display: none;
-  }
-}
+/* The old four-column index shed its sector column by position at 640px. The
+ * index is ten columns now and sheds them by NAME in section 10 below — a
+ * positional selector against the new header would hide the acquirer. */
 
 .brf-scroll-thin {
   scrollbar-width: thin;
@@ -1469,4 +1464,360 @@
   --brf-blue: #2f6db5;
   --brf-rose: #b14e63;
   --brf-amber: #a87a2e;
+}
+
+/* ------- 10. the full vocabulary + the deal index's column controls ------- */
+
+/* Ben, 2026-07-27, verbatim: (a) "why do few options - why can't we show the
+ * full suite of options - like board met - offer received with all of the sub
+ * categories?"; (b) "why is the filtering so limited. Why can't we filter by
+ * all the columns available in the table. Btw do the column filters match those
+ * in the precedent machine project and can we add the same extra columns too?"
+ *
+ * (a) reuses section 9 wholesale — .brf-vocab IS .brf-patterns with a second
+ * caption, and a type chip IS .brf-suggest — so the two browse affordances read
+ * as one family rather than as two designs stacked.
+ *
+ * (b) is precedent-machine's DealsTable.js header-control UX (popover, sort
+ * options, checklists, chip row) ported off Tailwind onto these tokens. PM's
+ * rounded corners and shadows do not survive the port: this chrome is hairlines
+ * and ink, and section 1's own note already forbids a reused component leaking
+ * a rounded corner in. */
+
+/* --- the full-vocabulary disclosure --- */
+
+.brf-vocab {
+  margin-top: 10px;
+}
+.brf-vocab .brf-pattern-group + .brf-pattern-group {
+  margin-top: 14px;
+}
+.brf-vocab-note {
+  margin: 14px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--brf-ink-faint);
+  max-width: 62em;
+  text-wrap: pretty;
+}
+/* a drafted, uncertified pattern is shown for what it is — never hidden, never
+ * dressed up as settled */
+.brf-suggest-draft {
+  border-style: dotted;
+  color: var(--brf-ink-light);
+}
+.brf-suggest-on {
+  border-color: var(--brf-ink);
+  background: var(--brf-ink);
+  color: var(--brf-paper);
+}
+.brf-suggest-on:hover {
+  background: var(--brf-ink);
+  color: var(--brf-paper);
+}
+
+/* --- the sub-category row under a type's heading --- */
+
+.brf-subfilters {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--brf-line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.brf-subfilter-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.brf-subfilter-group > .brf-label {
+  color: var(--brf-ink-light);
+  flex: 0 0 auto;
+  min-width: 84px;
+}
+.brf-subfilter-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.brf-subfilter-clear {
+  align-self: flex-start;
+  font-size: 11px;
+  color: var(--brf-ink-light);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--brf-line-strong);
+}
+.brf-subfilter-clear:hover {
+  color: var(--brf-ink);
+  border-bottom-color: var(--brf-ink);
+}
+
+/* --- the index's search box + chip row --- */
+
+.brf-index-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.brf-index-search input {
+  flex: 1 1 260px;
+  max-width: 340px;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 5px 8px;
+  color: var(--brf-ink);
+  background: var(--brf-paper);
+  border: 1px solid var(--brf-line-strong);
+  border-radius: 0;
+}
+.brf-index-search input:focus {
+  outline: none;
+  border-color: var(--brf-ink);
+}
+.brf-index-search > .brf-label {
+  color: var(--brf-ink-faint);
+}
+.brf-index-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.brf-index-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 11px;
+  padding: 3px 8px;
+  color: var(--brf-ink);
+  background: var(--brf-paper);
+  border: 1px solid var(--brf-line-strong);
+  cursor: pointer;
+}
+.brf-index-chip:hover {
+  border-color: var(--brf-ink);
+}
+.brf-index-chip-x {
+  color: var(--brf-ink-faint);
+}
+.brf-index-clearall {
+  font: inherit;
+  font-size: 11px;
+  color: var(--brf-ink-light);
+  background: none;
+  border: 0;
+  border-bottom: 1px dotted var(--brf-line-strong);
+  padding: 0;
+  cursor: pointer;
+}
+.brf-index-clearall:hover {
+  color: var(--brf-ink);
+}
+
+/* --- the header controls --- */
+
+/* Ten columns do not fit a phone, and the table must never widen the page: the
+ * overflow lives here, and the popover is position:fixed precisely so it can
+ * escape this clip (PM's own technique). */
+.brf-index-scroll {
+  overflow-x: auto;
+}
+.brf-index-th {
+  padding: 8px 14px 6px 0;
+  white-space: nowrap;
+}
+.brf-index-thbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--brf-ink-faint);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.brf-index-thbtn:hover,
+.brf-index-thbtn.is-on {
+  color: var(--brf-ink);
+}
+.brf-index-arrow {
+  font-size: 8px;
+}
+.brf-index-caret {
+  font-size: 8px;
+  color: var(--brf-ink-quiet);
+}
+.brf-index-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  font-family: var(--brf-mono);
+  font-size: 9px;
+  letter-spacing: 0;
+  color: var(--brf-paper);
+  background: var(--brf-ink);
+}
+/* the price column reads right-aligned in both the head and the body */
+.brf-col-perShare {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  padding-right: 0;
+}
+.brf-index-empty {
+  padding: 22px 0;
+  font-size: 12.5px;
+  color: var(--brf-ink-light);
+  text-align: center;
+}
+
+.brf-colpop {
+  position: fixed;
+  z-index: 200;
+  width: 260px;
+  background: var(--brf-paper);
+  border: 1px solid var(--brf-ink);
+  font-family: var(--brf-sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+  color: var(--brf-ink);
+}
+.brf-colpop-body {
+  padding: 6px 0;
+}
+.brf-colpop-sorts {
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 6px;
+  border-bottom: 1px solid var(--brf-line);
+}
+.brf-colpop-sort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  text-align: left;
+  color: var(--brf-ink-light);
+  background: none;
+  border: 0;
+  padding: 3px 4px;
+  cursor: pointer;
+}
+.brf-colpop-sort:hover {
+  background: var(--brf-accent-soft);
+  color: var(--brf-ink);
+}
+.brf-colpop-sort.is-on {
+  color: var(--brf-ink);
+  font-weight: 700;
+}
+.brf-colpop-tick {
+  display: inline-block;
+  width: 10px;
+}
+.brf-colpop-range,
+.brf-colpop-list {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.brf-colpop-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.brf-colpop-field > .brf-label {
+  color: var(--brf-ink-faint);
+}
+.brf-colpop-input {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 6px;
+  width: 100%;
+  color: var(--brf-ink);
+  background: var(--brf-paper);
+  border: 1px solid var(--brf-line-strong);
+  border-radius: 0;
+}
+.brf-colpop-input:focus {
+  outline: none;
+  border-color: var(--brf-ink);
+}
+.brf-colpop-actions {
+  display: flex;
+  justify-content: space-between;
+}
+.brf-colpop-actions button {
+  font: inherit;
+  font-size: 11px;
+  color: var(--brf-ink-light);
+  background: none;
+  border: 0;
+  border-bottom: 1px dotted var(--brf-line-strong);
+  padding: 0;
+  cursor: pointer;
+}
+.brf-colpop-actions button:hover {
+  color: var(--brf-ink);
+}
+.brf-colpop-scroll {
+  max-height: 220px;
+  overflow-y: auto;
+}
+.brf-colpop-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 2px;
+  cursor: pointer;
+}
+.brf-colpop-item:hover {
+  background: var(--brf-accent-soft);
+}
+.brf-colpop-item > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brf-colpop-empty {
+  margin: 4px 2px;
+  font-style: italic;
+  color: var(--brf-ink-faint);
+}
+
+/* Priority shedding, as section 1 does it for the masthead: the columns a
+ * reader can most afford to lose go first, and the parties/date/price spine
+ * always survives. */
+@media (max-width: 1100px) {
+  .brf-col-acquirerAdvisors,
+  .brf-col-acquirerCounsel {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .brf-col-targetAdvisors,
+  .brf-col-targetCounsel {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .brf-col-sector,
+  .brf-col-consideration {
+    display: none;
+  }
 }

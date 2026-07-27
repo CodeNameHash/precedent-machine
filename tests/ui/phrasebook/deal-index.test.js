@@ -93,7 +93,13 @@ test('the index renders one row per deal, each linking to its deal page', () => 
   }
 
   const text = visibleText(html);
-  assert.match(text, /Envestnet, Inc\. \/ BCPE Pequod Buyer, Inc\./, 'target / acquirer on one line, target first');
+  // Target and acquirer became columns of their own when the index gained
+  // precedent-machine's per-column filters (Ben, 2026-07-27: "why can't we
+  // filter by all the columns available in the table") — each is filterable and
+  // sortable in its own right, so they are no longer one "Target / Acquirer"
+  // cell. partiesLabel() still exists and is still exercised below.
+  assert.match(text, /Envestnet, Inc\./, 'the target is shown');
+  assert.match(text, /BCPE Pequod Buyer, Inc\./, 'the acquirer is shown');
   assert.match(text, /11 Jul 2024/, 'the announced date reads as a date');
   assert.match(text, /Financial Technology/, 'the sector is shown');
   assert.match(text, /\$63\.15 \/ share/, 'the typed per-share envelope is formatted, not raw');

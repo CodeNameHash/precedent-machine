@@ -58,6 +58,27 @@
 //
 // The masthead's "All deals" button went with the banner: the index it pointed
 // at is on this page now, so the action is an anchor down to it.
+//
+// ---------------------------------------------------------------------------
+// Ben, 2026-07-27, later the same day, two more, verbatim:
+//
+//   4. "why do few options - why can't we show the full suite of options - like
+//      board met - offer received with all of the sub categories?"
+//      -> "Browse by pattern" stays exactly as it was (it browses the 21 seeded
+//         CONCEPTS — the compiled patterns). Under it sits a second,
+//         collapsed-by-default disclosure, "The full vocabulary": all 84 action
+//         types the registry carries, grouped by their own family name, each
+//         running a LITERAL typed PHRASEBOOK query through `?type=<key>`, and
+//         each showing its registry sub-categories as `?attr=<dim>:<value>`
+//         chips once its results are up. See
+//         components/storylines/phrasebook/vocabulary-catalog.js.
+//   5. "why is the filtering so limited. Why can't we filter by all the columns
+//      available in the table. Btw do the column filters match those in the
+//      precedent machine project and can we add the same extra columns too?"
+//      -> the deal index below gained precedent-machine's per-column header
+//         controls and its extra columns (consideration, target/acquirer-side
+//         advisors and counsel), restyled in brief chrome. The page's part is
+//         one option: loadLibraryPage({include_columns: true}).
 
 import React from 'react';
 import Head from 'next/head';
@@ -68,6 +89,7 @@ import { Reading } from '../../components/storylines/phrasebook/Reading';
 import { Refusal } from '../../components/storylines/phrasebook/Refusal';
 import { ResultsList } from '../../components/storylines/phrasebook/ResultsList';
 import { ConceptChips } from '../../components/storylines/phrasebook/ConceptChips';
+import { VocabularyBrowse, SubFilterRow } from '../../components/storylines/phrasebook/VocabularyChips';
 import { DealIndex, indexRow } from '../../components/storylines/library/DealIndex';
 import ExportPanel from '../../components/storylines/phrasebook/ExportPanel';
 import SavedQueries from '../../components/storylines/phrasebook/SavedQueries';
@@ -85,11 +107,17 @@ const EXAMPLES = [
  * is an addition to the phrasebook and must not be able to take it down.
  * `include_stats: false` skips the library page's 14 sequential AGGREGATE
  * executions — the index rows are one read.
+ *
+ * `include_columns: true` buys the filterable columns Ben asked for
+ * (consideration form, target and acquirer-side advisors and counsel) for five
+ * bounded corpus-wide reads — see loadDealColumns() in lib/server/library-data.js
+ * for why that is five reads and not twelve times five. Measured warm against
+ * the live corpus: ~0.65s without, ~1.25s with.
  */
 async function loadDealIndex() {
   try {
     const { loadLibraryPage } = require('../../lib/server/library-data');
-    const { deals } = await loadLibraryPage({ include_stats: false });
+    const { deals } = await loadLibraryPage({ include_stats: false, include_columns: true });
     return { deals: (deals || []).map(indexRow), unavailable: false };
   } catch (_) {
     return { deals: [], unavailable: true };
@@ -99,17 +127,22 @@ async function loadDealIndex() {
 export async function getServerSideProps({ query }) {
   const { loadPhrasebookResult } = require('../../lib/server/phrasebook-data');
   const catalog = require('../../components/storylines/phrasebook/concept-catalog');
+  const vocab = require('../../components/storylines/phrasebook/vocabulary-catalog');
   const nl = typeof query.nl === 'string' && query.nl.trim() ? query.nl.trim() : null;
   const q = typeof query.q === 'string' && query.q.trim() ? query.q.trim() : null;
   const conceptKey = typeof query.concept === 'string' && query.concept.trim() ? query.concept.trim() : null;
+  const typeKey = typeof query.type === 'string' && query.type.trim() ? query.type.trim() : null;
+  const attr = typeKey ? vocab.parseAttrParam(typeof query.attr === 'string' ? query.attr.trim() : null) : null;
 
-  // Built from the seeded registry, shipped as finished strings — the browser
-  // never sees a concept key except inside a chip's href.
+  // Both browse affordances are built from the seeded registries and shipped as
+  // finished strings — the browser never sees a concept or action-type key
+  // except inside a chip's href.
   const conceptGroups = catalog.buildConceptGroups();
+  const vocabGroups = vocab.buildVocabularyGroups();
   const dealIndex = await loadDealIndex();
-  const shared = { conceptGroups, dealIndex };
+  const shared = { conceptGroups, vocabGroups, dealIndex };
 
-  if (!nl && !q && !conceptKey) {
+  if (!nl && !q && !conceptKey && !typeKey) {
     let release = null;
     let dealCount = null;
     try {
@@ -140,6 +173,22 @@ export async function getServerSideProps({ query }) {
     if (!ir) return { props: { mode: 'unknown_pattern', nl: null, ...shared } };
     decodedIr = ir;
     conceptView = catalog.conceptHeading(conceptKey);
+  }
+
+  // A vocabulary chip's query is BUILT here, literally, rather than compiled
+  // from its label: `?type=<action_type_key>` optionally narrowed by
+  // `?attr=<dimension>:<value>`. irForType() validates through
+  // lib/query-ir/validate.js and returns null — never a partial IR — for an
+  // unknown type, a dimension the registry does not scope to that type, or a
+  // value outside that dimension. A hand-edited URL is a typed notice, never a
+  // crash, exactly as an unknown ?concept= is.
+  let subFilters = null;
+  if (!decodedIr && typeKey) {
+    const ir = vocab.irForType(typeKey, attr || {});
+    if (!ir) return { props: { mode: 'unknown_pattern', nl: null, ...shared } };
+    decodedIr = ir;
+    conceptView = vocab.typeHeading(typeKey, attr || {});
+    subFilters = vocab.subFilterView(typeKey, attr || {});
   }
 
   let result;
@@ -184,6 +233,9 @@ export async function getServerSideProps({ query }) {
       // a saved link" case even though it travels the same IR path.
       sharedLink: Boolean(decodedIr) && !conceptView,
       conceptView,
+      // The sub-categories of the action type showing, when one is (null for a
+      // concept chip, a saved link, or a typed question).
+      subFilters,
       presentation: result.presentation,
       compiledQuery: result.execResult.compiled_query || null,
       coverage: result.execResult.coverage || null,
@@ -214,7 +266,7 @@ function AskForm({ defaultValue }) {
 }
 
 export default function PhrasebookPage(props) {
-  const { mode, nl, presentation, release, dealCount, conceptGroups, dealIndex } = props;
+  const { mode, nl, presentation, release, dealCount, conceptGroups, vocabGroups, dealIndex } = props;
   const cards = presentation ? presentation.cards : [];
   const index = dealIndex || { deals: [], unavailable: true };
   const hasIndex = Boolean(index.deals && index.deals.length);
@@ -250,6 +302,11 @@ export default function PhrasebookPage(props) {
 
         <AskForm defaultValue={nl} />
         <ConceptChips groups={conceptGroups} defaultOpen={mode === 'empty'} />
+        {/* Ben: "why do few options - why can't we show the full suite of
+            options". The concepts above are the compiled patterns; this is the
+            vocabulary itself, all 84 of it. Collapsed everywhere — 84 chips
+            open on arrival would bury the ask box. */}
+        <VocabularyBrowse groups={vocabGroups} />
         <SavedQueries currentQuestion={nl} currentUrl={mode === 'result' ? props.shareUrl : null} />
 
         {mode === 'empty' ? (
@@ -295,8 +352,9 @@ export default function PhrasebookPage(props) {
           <section className="brf-notice">
             <p className="brf-notice-title">That pattern isn&rsquo;t in the vocabulary</p>
             <p className="brf-notice-body">
-              The address asked for a recorded pattern that this build does not carry. The patterns it does carry are
-              listed under &ldquo;Browse by pattern&rdquo; above.
+              The address asked for a recorded pattern, action type or sub-category that this build does not carry — or
+              for a sub-category the vocabulary does not record against that action type. Everything it does carry is
+              listed under &ldquo;Browse by pattern&rdquo; and &ldquo;The full vocabulary&rdquo; above.
             </p>
           </section>
         ) : null}
@@ -312,6 +370,9 @@ export default function PhrasebookPage(props) {
                   {props.conceptView.title}
                   {props.conceptView.reading ? ` — ${props.conceptView.reading}` : null}
                 </p>
+                {/* The sub-categories the registry scopes to this action type,
+                    as chips that narrow the same typed query. */}
+                <SubFilterRow view={props.subFilters || null} />
               </section>
             ) : null}
 
