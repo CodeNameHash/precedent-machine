@@ -1,0 +1,212 @@
+# Adversarial review, round 2 — revised Process Intelligence design + plan
+
+Scope: the revised drafts (design citing PM `3a39885`, disposition sections
+for my `383ffee` review and three Sol cold reviews). Two questions, per Ben:
+(1) does the revision hold up adversarially; (2) was too much hardening
+added. Answers: (1) the substance is stronger and my ten findings are
+genuinely fixed in the text, not just acknowledged; (2) yes — five areas are
+now hardened past the point where the armor buys risk reduction, and in two
+of them the armor contradicts the design's own stated principles.
+
+## Part 1 — Disposition verification (prior findings F1–F10)
+
+All ten dispositions are substantive: the participant-to-deal traversal is a
+named WP2 deliverable with a live-vs-pinned equivalence proof (F1); the
+per-deal view became an honestly-named `Exclusivity history` with the general
+timeline deferred and the Storylines Merger Brief kept as labelled read-only
+prototype until a real replacement or express removal (F2 — the best of the
+three options I offered); the consumed-contract freeze manifest and
+divergence gate exist with WP4 blocked until the subset freezes (F3); the
+identity-bridge contract with `NAMED / GOVERNED_BRIDGE_CONFIRMED /
+SOURCE_LOCAL_ONLY / CONFLICTING` states is exactly right, including serving
+as "Party 1 (not publicly identified)" (F4); discovery now has a real second
+enumerator — deterministic lexical for exclusivity — with the structural
+pass explicitly not counted and the disagreement rate retained as evidence
+(F5); drafting-pattern diversification is out of release one (F6); the
+owner-hour budget exists with delegation rules (F7); the ledger snapshot is
+content-addressed (F8); post-activation sampling and drift-triggered
+recertification exist with concrete numbers (F9); adviser sparsity has
+typed states and non-vacuous fixtures (F10). No disposition is cosmetic.
+
+## Part 2 — Over-hardening: where armor now exceeds risk
+
+### O1 — Dual implementation-disjoint SEC *acquisition* paths import redundancy into the wrong layer
+
+Dual enumeration earns its cost in **semantic discovery**, where a model can
+miss silently and correlated priors are the threat. Acquisition from EDGAR
+is a deterministic walk of an authoritative index. Two disjoint
+implementations (submissions-history vs full-index accession traversal) both
+sit on the *same authority*; they do not protect against the real acquisition
+risks (wrong CIK mapping, missed incorporated references, non-SEC sources) —
+and the plan already concedes the point: "common under-inclusive endpoints
+do not prove independence." That sentence is the tell that the mechanism
+doesn't deliver what it costs. Two acquisition enumerators is permanent
+double maintenance for redundancy-theatre.
+
+**Recommendation**: one acquisition path, reconciled against EDGAR's own
+independent count oracle (daily/full index totals vs submissions JSON), plus
+the existing receipt/disposition discipline. Keep dual enumeration where it
+pays: semantic discovery.
+
+### O2 — The clock-expression AST is a v1 abstraction designed before the evidence exists
+
+Anchors, timezones, versioned business-day calendars, earlier-of/later-of
+conditional branches — for exclusivity windows that in proxies are mostly
+"a 30-day exclusivity period" or "through September 15, 2025." The design
+already contains the correct safety valve ("unresolved clock semantics
+remain unresolved; a computed duration cannot replace the stated
+formulation"). Given that valve, freezing a full AST *before observing the
+corpus distribution of clock expressions* is the riskier move: a wrong
+abstraction frozen into a successor bundle is itself a drift source, and
+successor-bundle changes are now maximally expensive (see O4).
+
+**Recommendation**: release-one floor = verbatim stated formulation + a
+coarse typed state (explicit date / stated duration / unresolved), with the
+AST reserved as a named successor slot to be shaped by the observed pilot
+corpus.
+
+### O3 — Whole-release atomicity turns every Process defect into a platform event, contradicting "fails closed and locally"
+
+"Process ships only inside one whole PM successor release" plus the
+containment rule — credible material defect → route kill switch in 15
+minutes → **whole-tuple revocation or rollback within 60 minutes** — means a
+Process semantic error takes down the working Agreement product. The design
+says, in its own words, the system "fails closed and **locally**"; the
+release model now guarantees the largest possible blast radius for the
+newest, least-proven domain. The urgency argument is already discharged by
+the route switch: once Process serving is off, no user is exposed, and the
+60-minute whole-tuple clock protects nobody while forcing an
+Agreement-affecting operation under time pressure — the classic recipe for
+a second incident.
+
+**Recommendation**: keep the 15-minute kill switch (and make it automatic on
+a credible report — a human 15-minute SLA is fiction for this team's
+staffing); replace the 60-minute whole-tuple mandate with "route off
+immediately; canonical resolution (domain-admission revocation if the
+platform gains one, else whole-tuple rollback) within one business day." If
+the canonical model truly cannot revoke one domain's serving admission
+without revoking the tuple, that is a platform gap worth one successor
+contract — cheaper than accepting whole-platform coupling forever.
+
+### O4 — The review process itself has no convergence rule and is already eating the budget
+
+Three cold reviews, three REJECTs, 29 accepted findings, three successor
+roots, no approved root — and each amendment invalidates the prior review
+while WP3A requires a *fresh full-bundle freeze plus re-running both
+vertical slices* per successor pair. There is no scope discipline (a
+reviewer may lawfully demand new machinery each round, growing the root it
+must then re-review), no stopping rule, and no delta-review tier. Note the
+plan's own evidence: WP0's owner budget is 2–4 hours for design
+adjudication; three full-root review cycles have already consumed more than
+that, which under the plan's replanning rule would itself force a written
+replan. The hardening loop is currently the biggest schedule risk in the
+programme — bigger than any technical item.
+
+**Recommendation**: fix the review contract: (a) round N+1 reviews the
+deltas plus regressions of prior dispositions; a full-root cold review
+happens at defined milestones only (pre-freeze, pre-activation); (b) a
+reviewer finding is classified "unsoundness" (must fix) or "scope
+expansion" (goes to Ben as a costed option, not an auto-accepted
+amendment); (c) two-round convergence target per milestone with escalation
+on miss. Without this, the fresh-slice-per-root rule (WP3A) multiplies:
+every review round that touches a contract re-triggers freeze + dual slice
+re-runs.
+
+### O5 — `programme-gates.yaml` as sole authority blockades work that has no authority to abuse
+
+"With an absent, stale or failing status artefact, only specification review
+and emergency containment may proceed" — read literally, a stale YAML halts
+gold reading, sampling-frame pre-registration, and the Storylines snapshot:
+human evidence work that touches no canonical state and *is itself input to
+the specifications*. The plan simultaneously says the evidence lane
+"does not wait for extractor implementation." Both cannot be true.
+
+**Recommendation**: scope the gate rule to work classes that exercise
+authority (writes, extraction, serving, release). The evidence lane — 
+reading frozen sources, sealing golds, exporting the prototype snapshot — 
+proceeds on its own frozen inputs regardless of programme-status health,
+because its outputs are inert artifacts until a gated class consumes them.
+
+## Part 3 — New defects introduced by the revision
+
+### N1 — WP6's gate contradicts the design's own holdout fallback
+
+Design: a holdout failure means "the product may claim only the exact
+enumerated certified corpus and no broader generality" — i.e., shipping
+with enumerated-corpus claims is a defined honest outcome. Plan WP6 gate:
+"All mandatory predicates pass the untouched holdout" — i.e., holdout
+failure blocks the release outright. Pick one. I'd pick the design's
+version: the holdout governs the *generality claim*, not the release; a
+candidate that is perfect on 25 enumerated deals and says only that is a
+shippable, honest product. As written, the plan converts an epistemic
+instrument into a ship-blocker, which (combined with one-shot permanence
+and a finite universe of suitable deals — 2–3 failed candidates exhaust
+the strata) creates the incentive to never run the holdout until
+over-verified. Also state the generation plan up front (a fixed sequence of
+sealed batches) so a failed candidate has a pre-registered path.
+
+### N2 — WP2 quietly absorbs a platform-scale entity-mastering programme
+
+The revision correctly refuses legacy `deals` columns and name maps as
+canonical authority — but the remedy makes *Process* build PM's entire
+entity master: `EntitySubject`, name occurrences, aliases, bridges,
+conflict/supersession, adviser assignment relationships, carriers, writer
+actions, serving projections. That is Canonical-V2-scale infrastructure
+(the 100–180h estimate is optimistic by multiples; entity mastering is
+famously deep), it is not Process-specific (Agreement needs the same
+objects), and putting it inside WP2 hides a platform decision inside a
+domain plan. **Recommendation**: split it out as a PM programme workstream
+with its own plan and owner; Process's WP2 shrinks to the projection, the
+participant traversal, and typed-missing behavior when the upstream isn't
+ready — which the design already specifies ("omit the affected filters
+rather than project legacy strings"). That fallback is good; let it carry
+more weight so entity mastering isn't on Process's critical path at full
+generality.
+
+### N3 — Share links that die on every release change trade a small integrity risk for a large product cost
+
+`RELEASE_NOT_ACTIVE` on any superseded release means every link pasted into
+a memo breaks at the next corpus update. Deferring *durable historical
+serving* is right; a dead link is not the only honest alternative. A link
+that re-compiles the same governed query against the active release, with a
+visible "results may differ from when this was shared" state, preserves
+integrity (nothing is served from a dead release) and utility. Worth one
+line in WP8.
+
+### N4 — Independence roles exceed the available staff
+
+The RACI forbids the same agent acting as ordinary and independent
+enumerator or certifying its own independence — correct — but the actual
+staff is Codex, this reviewer, and Ben. For the mechanical lanes the plan
+already solves this properly (deterministic lexical enumerator). For the
+"independent evidence reader" and "holdout custodian" roles, say
+concretely what independence means (different model family? different
+context with no access to extractor artifacts? a human?) — otherwise two
+prompts on the same model will silently satisfy a requirement written for
+two minds.
+
+## Part 4 — Hardening that is correctly sized (keep, do not prune)
+
+To be explicit that this review is not a general call for softening — the
+following additions all buy more than they cost and should survive any
+pruning pass: the mandatory predicate floor with legally distinct
+`EXPRESS_REFUSAL / COUNTERPROPOSAL / CONDITIONAL_ACCEPTANCE` states; the
+exclusivity-subject dimension (negotiation vs data-access exclusivity is a
+real practitioner distinction and a real confusion risk); the identity-bridge
+states and their serving rules; the frozen utterance suites (cheap, directly
+attacks the known lexicon failure mode); the participant traversal with
+live-vs-pinned proof; the versioned paragraph-segmentation projection; the
+no-padding rule for under-populated result sets; the content-addressed
+snapshot; the post-activation sampling audit with numeric floors; the
+`PROCESS_NARRATION` occurrence identity rules (identity from source
+intervals, never extracted values — this is the deepest correct idea in the
+revision); and the narration-vs-event split itself, which resolves the
+retelling/duplicate tension cleanly.
+
+## Verdict
+
+Adopt with the five prunes (O1–O5) and four corrections (N1–N4). The
+revision's substance is the strongest version of this design yet; its
+process wrapper is now the main threat to it. The single most valuable
+change Ben can make is O4 — a review-convergence contract — because every
+other cost in this document compounds through that loop.
