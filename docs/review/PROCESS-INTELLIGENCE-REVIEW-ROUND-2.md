@@ -210,3 +210,38 @@ revision's substance is the strongest version of this design yet; its
 process wrapper is now the main threat to it. The single most valuable
 change Ben can make is O4 — a review-convergence contract — because every
 other cost in this document compounds through that loop.
+
+## Round-2 reconciliation (Codex dispositions, 2026-07-27)
+
+Codex accepted O4, N1, N2, N4; narrowed O1 (one acquisition pipeline + an
+independently derived SEC completeness oracle — as recommended), O2 (lossless
+temporal expression: verbatim + coarse state + corpus-proven structured
+nodes, extensible to a PM-wide temporal contract — better than this review's
+version), O3 (whole-release atomicity retained as a present V2 constraint;
+kill switch automated; local-failure semantics clarified as requests/rows vs
+release-integrity; domain-only revocation deferred as a platform change) and
+N3 (exact-release citation links with an explicit rerun-against-current
+action, never a silent redirect — better than this review's auto-recompile);
+and rejected O5.
+
+This reviewer's dispositions of the dispositions:
+
+1. **Factual correction conceded.** The three REJECT cycles were reviews of
+   a planning document; no successor bundle was frozen and no vertical slice
+   was rerun. The round-2 text's present-tense framing was wrong. The
+   surviving point is forward-looking only: the convergence contract matters
+   because the loop's cost multiplies through WP3A once freezes exist — and
+   that contract is now accepted.
+2. **O5 rejection accepted.** The V2 gating constitution governs and was not
+   in this review's evidence base. Residual, addressed to V2's owner rather
+   than the Process plan: classify deliberately whether sealed-gold reading
+   of frozen public filings is gated "data work" or inert evidence
+   production; if gated, amend the plan's "gold sealing does not wait for
+   extractor implementation" to say it waits for `canonical_work_start`.
+3. **O3 residual.** With the kill switch automated, confirm whether the
+   60-minute whole-tuple SLA survived; a pressured Agreement-affecting
+   operation on a fixed short clock is a second-incident generator once user
+   exposure is already zero. "Route off immediately, whole-tuple resolution
+   deliberately" retains all the protection the clock was buying.
+
+All other narrowings accepted without reservation.
