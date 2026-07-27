@@ -278,7 +278,13 @@ test('hasAnyActiveFilter sees every kind of filter', () => {
 /* ------------------------------------------------------- the rendered table */
 
 test('the table renders every column, and absent data is an em dash', () => {
-  const html = renderToStaticMarkup(React.createElement(DealIndex, { deals: ROWS.map(indexRow) }));
+  // Ben, 2026-07-27: the four advisor/counsel columns became ADDABLE rather
+  // than always-on (see tests/ui/phrasebook/column-picker.test.js), so this
+  // test — which is about CELL rendering, not about the default set — asks for
+  // the whole table explicitly.
+  const html = renderToStaticMarkup(
+    React.createElement(DealIndex, { deals: ROWS.map(indexRow), initialColumns: F.COLUMNS.map((c) => c.key) })
+  );
 
   for (const col of F.COLUMNS) {
     assert.ok(html.includes(`>${col.label}`), `the ${col.key} column has its heading`);

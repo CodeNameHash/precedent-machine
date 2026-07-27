@@ -93,13 +93,21 @@ side by side."
   filing is byte-exact (opens with the survivor's span, closes with the
   last row's) and the later span contains no new-meeting opener. Applied
   2026-07-27: 33 groups, 37 rows superseded, 71 revisions.
-- `scripts/enrich/inherit-anaphora-dates.js` (in flight at time of writing)
-  — undated rows whose spans open with same-day anaphora ("Later on the
-  same day…", "Following the meeting…") inherit the nearest preceding dated
-  row's day: strong anaphors → `date_method='contained_in_dated_occasion'`
-  (rendered as a normal date), weak anaphors →
-  `date_method='narrative_interval'` (rendered with an approximate marker).
-  Text-triggered only; positional proximity alone never assigns a date.
+- `scripts/enrich/inherit-anaphora-dates.js` — undated rows whose spans
+  open with same-day anaphora ("Later on the same day…", "Following the
+  meeting…") inherit the nearest preceding dated row's day: strong
+  anaphors → `date_method='contained_in_dated_occasion'` (rendered as a
+  normal date), weak anaphors → `date_method='narrative_interval'`
+  (rendered with an approximate marker). Text-triggered only; positional
+  proximity alone never assigns a date. Guards: explicit date in the span
+  blocks inheritance; same filing within 4000 chars. Applied 2026-07-27:
+  3 strong + 5 weak. The continuation-merge machinery gained two further
+  guards for undated fragments at a widened 300-char gap: `intruder_span`
+  (another live action's text inside the newly swallowed gap blocks the
+  merge — caught a real case) and `gap_contains_dateline` ("On <Month>
+  <day>," inside the gap means an unextracted event sits between). One
+  cascade (528-char unextracted gap) is deliberately unapplied, pending
+  the owner.
 
 ### 3.4 Publishing
 - `scripts/publish/*`, `lib/publish/*` — cut releases (`releases` table,
@@ -203,6 +211,15 @@ Honest list; none are secrets:
 11. **NL lexicon recall** is deterministic and threshold-tuned by hand; two
     recall gaps were found and fixed by inspection (projections flow,
     "determines not to accept"); assume more exist.
+12. **Party-side predicates cannot run under a release watermark**:
+    `action_participants` has no `deal_id`, so `rewindHops()` in
+    `lib/query-exec/select.js` excludes every participant hop row as
+    `deal_not_in_release` — a side/role filter compiles, executes, and
+    returns zero under the pinned release the phrasebook always uses
+    (verified: 1 row live, 0 pinned, on an otherwise-identical query).
+    Until participants carry `deal_id` (or the executor joins
+    action→deal), "who does what" filters are label semantics, not
+    predicates. This is the sharpest known modeling gap.
 
 ## 6. What the reviewer should do
 

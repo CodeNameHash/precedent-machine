@@ -88,8 +88,7 @@ import { TrustStrip } from '../../components/chrome/fidelity/TrustStrip';
 import { Reading } from '../../components/storylines/phrasebook/Reading';
 import { Refusal } from '../../components/storylines/phrasebook/Refusal';
 import { ResultsList } from '../../components/storylines/phrasebook/ResultsList';
-import { ConceptChips } from '../../components/storylines/phrasebook/ConceptChips';
-import { VocabularyBrowse, SubFilterRow } from '../../components/storylines/phrasebook/VocabularyChips';
+import { DetailedFilters } from '../../components/storylines/phrasebook/DetailedFilters';
 import { DealIndex, indexRow } from '../../components/storylines/library/DealIndex';
 import ExportPanel from '../../components/storylines/phrasebook/ExportPanel';
 import SavedQueries from '../../components/storylines/phrasebook/SavedQueries';
@@ -134,13 +133,14 @@ export async function getServerSideProps({ query }) {
   const typeKey = typeof query.type === 'string' && query.type.trim() ? query.type.trim() : null;
   const attr = typeKey ? vocab.parseAttrParam(typeof query.attr === 'string' ? query.attr.trim() : null) : null;
 
-  // Both browse affordances are built from the seeded registries and shipped as
-  // finished strings — the browser never sees a concept or action-type key
-  // except inside a chip's href.
-  const conceptGroups = catalog.buildConceptGroups();
-  const vocabGroups = vocab.buildVocabularyGroups();
+  // The whole browse affordance is built from the seeded registries and shipped
+  // as finished strings — the browser never sees a concept or action-type key
+  // except inside an option value, which is a machine surface exactly as an
+  // href is.
+  const cascade = require('../../components/storylines/phrasebook/cascade-catalog');
+  const cascadeModel = cascade.buildCascadeModel({ typeKey, attr, conceptKey });
   const dealIndex = await loadDealIndex();
-  const shared = { conceptGroups, vocabGroups, dealIndex };
+  const shared = { cascadeModel, dealIndex };
 
   if (!nl && !q && !conceptKey && !typeKey) {
     let release = null;
@@ -182,13 +182,14 @@ export async function getServerSideProps({ query }) {
   // unknown type, a dimension the registry does not scope to that type, or a
   // value outside that dimension. A hand-edited URL is a typed notice, never a
   // crash, exactly as an unknown ?concept= is.
-  let subFilters = null;
+  // No sub-filter chip row any more: the sub-categories are the cascade's
+  // second dropdown, and the disclosure opens pre-set to whatever is showing.
+  // One affordance, not two (CLAUDE.md UI copy rule).
   if (!decodedIr && typeKey) {
     const ir = vocab.irForType(typeKey, attr || {});
     if (!ir) return { props: { mode: 'unknown_pattern', nl: null, ...shared } };
     decodedIr = ir;
     conceptView = vocab.typeHeading(typeKey, attr || {});
-    subFilters = vocab.subFilterView(typeKey, attr || {});
   }
 
   let result;
@@ -233,9 +234,6 @@ export async function getServerSideProps({ query }) {
       // a saved link" case even though it travels the same IR path.
       sharedLink: Boolean(decodedIr) && !conceptView,
       conceptView,
-      // The sub-categories of the action type showing, when one is (null for a
-      // concept chip, a saved link, or a typed question).
-      subFilters,
       presentation: result.presentation,
       compiledQuery: result.execResult.compiled_query || null,
       coverage: result.execResult.coverage || null,
@@ -266,7 +264,7 @@ function AskForm({ defaultValue }) {
 }
 
 export default function PhrasebookPage(props) {
-  const { mode, nl, presentation, release, dealCount, conceptGroups, vocabGroups, dealIndex } = props;
+  const { mode, nl, presentation, release, dealCount, cascadeModel, dealIndex } = props;
   const cards = presentation ? presentation.cards : [];
   const index = dealIndex || { deals: [], unavailable: true };
   const hasIndex = Boolean(index.deals && index.deals.length);
@@ -294,29 +292,20 @@ export default function PhrasebookPage(props) {
       />
 
       <main className="brf-page">
-        <h1 className="brf-page-title">Phrasebook</h1>
-        <p className="brf-page-standfirst">
-          Ask how something is worded in practice. Every answer is a passage quoted verbatim from a filing, with the deal
-          and document it came from — nothing here is summarised or paraphrased.
-        </p>
-
+        {/* Ben, 2026-07-27: the ask bar is the FIRST content element. The h1
+            duplicated the masthead title and the standfirst was the named
+            offence behind CLAUDE.md's UI copy rule — both deleted, not
+            relocated. */}
         <AskForm defaultValue={nl} />
-        <ConceptChips groups={conceptGroups} defaultOpen={mode === 'empty'} />
-        {/* Ben: "why do few options - why can't we show the full suite of
-            options". The concepts above are the compiled patterns; this is the
-            vocabulary itself, all 84 of it. Collapsed everywhere — 84 chips
-            open on arrival would bury the ask box. */}
-        <VocabularyBrowse groups={vocabGroups} />
+
+        {/* Ben: "this should be fucking simple." One collapsed disclosure, a
+            cascade of dropdowns. It replaces both chip walls outright. */}
+        <DetailedFilters model={cascadeModel} />
+
         <SavedQueries currentQuestion={nl} currentUrl={mode === 'result' ? props.shareUrl : null} />
 
         {mode === 'empty' ? (
           <section className="brf-notice" data-testid="empty-state">
-            <p className="brf-notice-title">Start with a question</p>
-            <p className="brf-notice-body">
-              The corpus is searched by meaning, not keywords: a question is matched against the patterns the vocabulary
-              records, then run as a typed, cited query. If it can&rsquo;t match your question to something it can
-              evidence, it will tell you so rather than guess.
-            </p>
             <ul className="brf-notice-list">
               {EXAMPLES.map((ex) => (
                 <a className="brf-suggest" href={`/storylines?nl=${encodeURIComponent(ex)}`} key={ex}>
@@ -331,9 +320,8 @@ export default function PhrasebookPage(props) {
           <section className="brf-notice">
             <p className="brf-notice-title">That saved link didn&rsquo;t open</p>
             <p className="brf-notice-body">
-              The link carries its query inside the address, and this one didn&rsquo;t decode — it may have been
-              truncated in transit, or saved from an older version. Asking the question again below will produce a fresh
-              link.
+              The query travels inside the address, and this one didn&rsquo;t decode — it may have been truncated in
+              transit, or saved from an older version.
             </p>
           </section>
         ) : null}
@@ -352,9 +340,8 @@ export default function PhrasebookPage(props) {
           <section className="brf-notice">
             <p className="brf-notice-title">That pattern isn&rsquo;t in the vocabulary</p>
             <p className="brf-notice-body">
-              The address asked for a recorded pattern, action type or sub-category that this build does not carry — or
-              for a sub-category the vocabulary does not record against that action type. Everything it does carry is
-              listed under &ldquo;Browse by pattern&rdquo; and &ldquo;The full vocabulary&rdquo; above.
+              The address asked for a pattern, event type or sub-category this build does not carry. Everything it does
+              carry is under &ldquo;Detailed filters&rdquo; above.
             </p>
           </section>
         ) : null}
@@ -370,16 +357,12 @@ export default function PhrasebookPage(props) {
                   {props.conceptView.title}
                   {props.conceptView.reading ? ` — ${props.conceptView.reading}` : null}
                 </p>
-                {/* The sub-categories the registry scopes to this action type,
-                    as chips that narrow the same typed query. */}
-                <SubFilterRow view={props.subFilters || null} />
               </section>
             ) : null}
 
             {props.sharedLink ? (
-              <p className="brf-page-standfirst" style={{ marginTop: 18, marginBottom: 0 }}>
-                Opened from a saved link — the query below ran exactly as it was saved, without re-reading the question
-                text.
+              <p className="brf-reading-line" style={{ marginTop: 18, marginBottom: 0 }}>
+                Opened from a saved link.
               </p>
             ) : props.conceptView ? null : (
               <Reading reading={presentation.reading} compiledQuery={props.compiledQuery} />

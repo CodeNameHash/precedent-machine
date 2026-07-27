@@ -1803,21 +1803,153 @@
 /* Priority shedding, as section 1 does it for the masthead: the columns a
  * reader can most afford to lose go first, and the parties/date/price spine
  * always survives. */
-@media (max-width: 1100px) {
-  .brf-col-acquirerAdvisors,
-  .brf-col-acquirerCounsel {
-    display: none;
-  }
-}
-@media (max-width: 900px) {
-  .brf-col-targetAdvisors,
-  .brf-col-targetCounsel {
-    display: none;
-  }
-}
+/* The four advisor/counsel columns used to be shed here at 1100px and 900px.
+ * They are now off by default and added deliberately through the section-11
+ * column picker, so shedding them by viewport would silently undo a choice a
+ * reader just made. The rule is kept for the two columns nobody opts into. */
 @media (max-width: 640px) {
   .brf-col-sector,
   .brf-col-consideration {
     display: none;
+  }
+}
+
+/* ---- 11. the detailed-filters cascade + the index's column picker ------- */
+
+/* Ben, 2026-07-27, verbatim: (a) "this should be fucking simple" — on the two
+ * chip walls that used to sit under the ask box, now one collapsed disclosure
+ * of ordinary dropdowns; (b) "In the index page - you should be able to add
+ * columns like in precedent machine".
+ *
+ * (a) reuses section 9's disclosure geometry exactly (.brf-cascade IS
+ * .brf-patterns with selects instead of chips) so the page still reads as one
+ * design rather than a new control panel bolted on. The selects are native
+ * <select>s deliberately: a brief-styled listbox would be a bespoke widget to
+ * maintain and would lose the platform's own keyboard and touch behaviour for
+ * nothing. They are given this chrome's border and type, and nothing else —
+ * the option list is the OS's, as it should be.
+ *
+ * (b) precedent-machine has no column picker to port (its COLUMNS array of ten
+ * is fixed and always fully rendered — see components/DealsTable.js), so this
+ * is new work cut in PM's visual language: the SAME .brf-colpop fixed-position
+ * checklist popover section 10 already ported from its ColumnPopover, with its
+ * "Select all" pair. Nothing new is invented at the pixel level. */
+
+/* --- the cascade --- */
+
+.brf-cascade {
+  margin-top: 14px;
+  border-top: 1px solid var(--brf-line);
+  padding-top: 10px;
+  max-width: 760px;
+}
+.brf-cascade > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.brf-cascade > summary::-webkit-details-marker {
+  display: none;
+}
+.brf-cascade > summary .brf-label {
+  color: var(--brf-ink-light);
+}
+.brf-cascade > summary:hover .brf-label {
+  color: var(--brf-ink);
+}
+.brf-cascade-body {
+  margin-top: 12px;
+}
+.brf-cascade-form + .brf-cascade-form {
+  margin-top: 10px;
+}
+.brf-cascade-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.brf-cascade-row > .brf-label {
+  color: var(--brf-ink-light);
+  flex: 0 0 8.5em;
+}
+.brf-cascade-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+.brf-cascade-select {
+  font: inherit;
+  font-family: var(--brf-sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  padding: 4px 6px;
+  max-width: 17em;
+  color: var(--brf-ink);
+  background: var(--brf-paper);
+  border: 1px solid var(--brf-line-strong);
+  border-radius: 0;
+}
+.brf-cascade-select:focus {
+  outline: none;
+  border-color: var(--brf-ink);
+}
+.brf-cascade-go {
+  flex: 0 0 auto;
+}
+.brf-cascade-note {
+  margin: 14px 0 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--brf-ink-faint);
+  max-width: 62em;
+}
+
+/* --- the index's column picker --- */
+
+.brf-colpick {
+  position: relative;
+  margin-left: auto;
+}
+.brf-colpick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--brf-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  cursor: pointer;
+  color: var(--brf-ink-light);
+  background: transparent;
+  border: 1px solid var(--brf-line-strong);
+  border-radius: 0;
+}
+.brf-colpick-btn:hover,
+.brf-colpick-btn.is-on {
+  color: var(--brf-ink);
+  border-color: var(--brf-ink);
+}
+/* The parties column cannot be unticked — it is the row's only route to the
+ * deal page. Shown as unavailable rather than silently ignoring the click. */
+.brf-colpop-item input:disabled + span {
+  color: var(--brf-ink-quiet);
+}
+.brf-colpop-item:has(input:disabled) {
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .brf-cascade-row > .brf-label {
+    flex: 1 0 100%;
+  }
+  .brf-cascade-select {
+    max-width: 100%;
+    flex: 1 1 100%;
   }
 }

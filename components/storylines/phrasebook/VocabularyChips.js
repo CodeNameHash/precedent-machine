@@ -1,5 +1,13 @@
 // "The full vocabulary" — the browse disclosure and the sub-filter row.
 //
+// RETIRED, 2026-07-27. Ben, verbatim, on the affordance below: "this should be
+// fucking simple" — a wall of 84 chips plus a sub-category row is not. Neither
+// component is rendered by any page any more: ./DetailedFilters.js carries all
+// of it as a cascade of dropdowns, and ./cascade-catalog.js is the model.
+// The file is kept ONLY because tests/ui/phrasebook/vocabulary-browse.test.js
+// exercises vocabulary-catalog.buildVocabularyGroups()/subFilterView() through
+// it and that coverage is still worth having. Do not put it back on a page.
+//
 // Ben, 2026-07-27, verbatim: "why do few options - why can't we show the full
 // suite of options - like board met - offer received with all of the sub
 // categories?"

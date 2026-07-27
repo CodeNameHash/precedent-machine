@@ -9,6 +9,12 @@
 // Plain React.createElement, no JSX, so tests/ui/*.test.js can require() and
 // render it directly under `node --test`.
 
+// RETIRED, 2026-07-27. The 21 concept chips are now the "Curated patterns"
+// dropdown inside ./DetailedFilters.js (model: ./cascade-catalog.js). No page
+// renders this component; it is kept only for the coverage
+// tests/ui/phrasebook/concept-chips.test.js gets over concept-catalog.js
+// through it. Do not put it back on a page.
+
 'use strict';
 
 const React = require('react');

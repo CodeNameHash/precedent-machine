@@ -341,6 +341,72 @@ function FilterableTh({ col, sort, filters, options, openKey, onOpenKey, onSort,
   );
 }
 
+/* ---------------------------------------------------- the column picker --- */
+
+/**
+ * "+ Columns" — a checklist popover in the SAME fixed-position language as the
+ * per-column popover above (see the ADDABLE_KEYS note in ./deal-filters.js for
+ * why this is new work rather than a port: precedent-machine has no column
+ * add/remove affordance at all).
+ *
+ * The button carries the count of what is showing rather than an explainer:
+ * the UI copy rule forbids a sentence telling a reader what "+ Columns" does.
+ */
+function ColumnPicker({ visible, onToggle, onShowAll, onReset, openKey, onOpenKey }) {
+  const anchorRef = useRef(null);
+  const shown = new Set(visible);
+  return h(
+    'div',
+    { className: 'brf-colpick' },
+    h(
+      'button',
+      {
+        ref: anchorRef,
+        type: 'button',
+        className: openKey === '__cols__' ? 'brf-colpick-btn is-on' : 'brf-colpick-btn',
+        onClick: () => onOpenKey(openKey === '__cols__' ? null : '__cols__'),
+        'aria-expanded': openKey === '__cols__',
+        'data-testid': 'deal-index-column-picker',
+      },
+      '+ Columns',
+      h('span', { className: 'brf-index-count' }, `${visible.length}/${F.COLUMNS.length}`)
+    ),
+    h(
+      ColumnPopover,
+      { colKey: '__cols__', label: 'Columns', openKey, onOpenKey, anchorRef },
+      h(
+        'div',
+        { className: 'brf-colpop-body' },
+        h(
+          'div',
+          { className: 'brf-colpop-actions' },
+          h('button', { type: 'button', onClick: onShowAll }, 'Select all'),
+          h('button', { type: 'button', onClick: onReset }, 'Reset')
+        ),
+        h(
+          'div',
+          { className: 'brf-colpop-scroll' },
+          F.COLUMNS.map((col) =>
+            h(
+              'label',
+              { className: 'brf-colpop-item', key: col.key },
+              h('input', {
+                type: 'checkbox',
+                checked: shown.has(col.key),
+                // The parties column is the row's only route to the deal page.
+                disabled: col.key === 'target',
+                onChange: () => onToggle(col.key),
+                'data-testid': `column-toggle-${col.key}`,
+              }),
+              h('span', null, col.label)
+            )
+          )
+        )
+      )
+    )
+  );
+}
+
 /* --------------------------------------------------------------- the row -- */
 
 function cellFor(col, deal) {
@@ -362,11 +428,11 @@ function cellFor(col, deal) {
   return col.get(deal) || h(Dash, null);
 }
 
-function DealRow({ deal }) {
+function DealRow({ deal, columns }) {
   return h(
     'tr',
     { className: 'brf-index-row', 'data-testid': 'deal-index-row' },
-    F.COLUMNS.map((col) =>
+    columns.map((col) =>
       h(
         'td',
         {
@@ -441,8 +507,12 @@ function indexRow(deal) {
  *   indexRow()/shapeDealSummary() rows; `unavailable` renders the one quiet
  *   line the page shows instead of the index when the library read failed — the
  *   phrasebook above it must never break because of this section.
+ *   `initialColumns` is the column set before the URL is read (the picker and
+ *   `idx_cols` take over on hydration); it exists so a caller — and the proof
+ *   suite — can start the table somewhere other than the default six without
+ *   reaching into module state.
  */
-function DealIndex({ deals, unavailable = false }) {
+function DealIndex({ deals, unavailable = false, initialColumns = F.DEFAULT_VISIBLE_KEYS }) {
   const rows = deals || [];
 
   const [ready, setReady] = useState(false);
@@ -450,6 +520,7 @@ function DealIndex({ deals, unavailable = false }) {
   const [filters, setFilters] = useState(F.makeDefaultFilters);
   const [sort, setSort] = useState(F.DEFAULT_SORT);
   const [openKey, setOpenKey] = useState(null);
+  const [visible, setVisible] = useState(() => F.normalizeVisible(initialColumns));
 
   // Hydrate from the URL once. Deliberately AFTER first paint so the server's
   // markup and the client's first render agree — the filtered view then applies
@@ -459,17 +530,24 @@ function DealIndex({ deals, unavailable = false }) {
     setQueryText(F.queryTextFromParams(q));
     setFilters(F.queryParamsToFilters(q));
     setSort(F.parseSortParam(q));
+    setVisible(F.visibleFromParams(q));
     setReady(true);
   }, []);
 
   // One-way sync back to the URL after hydration (state -> URL only, so we
-  // never fight the hydrate effect above).
+  // never fight the hydrate effect above). Column visibility joins the same
+  // `idx_`-namespaced state as `idx_cols`, so a chosen column set is shareable
+  // exactly as a filter or a sort is.
   useEffect(() => {
     if (!ready) return;
-    writeSearchParams(F.filtersToQueryParams(filters, sort, queryText));
-  }, [filters, sort, queryText, ready]);
+    writeSearchParams({
+      ...F.filtersToQueryParams(filters, sort, queryText),
+      ...F.visibleToQueryParams(visible),
+    });
+  }, [filters, sort, queryText, visible, ready]);
 
   const options = useMemo(() => F.facetOptions(rows, filters, queryText), [rows, filters, queryText]);
+  const columns = useMemo(() => F.visibleColumns(visible), [visible]);
   const shown = useMemo(
     () => F.sortRows(F.applyFilters(rows, filters, queryText), sort),
     [rows, filters, queryText, sort]
@@ -546,11 +624,18 @@ function DealIndex({ deals, unavailable = false }) {
         'aria-label': 'Filter the deal index by party or firm name',
         'data-testid': 'deal-index-search',
       }),
-      h(
-        'span',
-        { className: 'brf-label brf-label-9' },
-        'every column heading sorts and filters'
-      )
+      // UI copy rule (CLAUDE.md, binding): the hint that used to sit here —
+      // "every column heading sorts and filters" — explained an obvious
+      // control. The caret on each heading says it. Replaced by a control that
+      // does something.
+      h(ColumnPicker, {
+        visible,
+        openKey,
+        onOpenKey: setOpenKey,
+        onToggle: (key) => setVisible((prev) => F.toggleColumn(prev, key)),
+        onShowAll: () => setVisible(F.COLUMNS.map((c) => c.key)),
+        onReset: () => setVisible(F.DEFAULT_VISIBLE_KEYS),
+      })
     ),
     h(FilterChips, { filters, queryText, onRemove: removeChip, onClearAll: clearAll }),
     h(
@@ -565,7 +650,7 @@ function DealIndex({ deals, unavailable = false }) {
           h(
             'tr',
             null,
-            F.COLUMNS.map((col) =>
+            columns.map((col) =>
               h(FilterableTh, { key: col.key, col, sort, filters, options: options[col.key], openKey, onOpenKey: setOpenKey, onSort, handlers })
             )
           )
@@ -574,11 +659,11 @@ function DealIndex({ deals, unavailable = false }) {
           'tbody',
           null,
           shown.length
-            ? shown.map((deal) => h(DealRow, { deal, key: deal.deal_id }))
+            ? shown.map((deal) => h(DealRow, { deal, columns, key: deal.deal_id }))
             : h(
                 'tr',
                 null,
-                h('td', { colSpan: F.COLUMNS.length, className: 'brf-index-empty' }, 'No deals match these filters.')
+                h('td', { colSpan: columns.length, className: 'brf-index-empty' }, 'No deals match these filters.')
               )
         )
       )

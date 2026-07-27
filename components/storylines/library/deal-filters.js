@@ -121,6 +121,79 @@ const SEARCH_KEYS = ['target', 'acquirer', 'targetAdvisors', 'targetCounsel', 'a
 
 const DEFAULT_SORT = { key: 'announced', dir: 'desc' };
 
+/* ------------------------------------------------- column visibility ------ */
+//
+// Ben, 2026-07-27, verbatim: "In the index page - you should be able to add
+// columns like in precedent machine".
+//
+// PROVENANCE, stated plainly because it matters: precedent-machine has NO
+// column add/remove affordance. Its components/DealsTable.js renders a fixed
+// `COLUMNS` array of ten, every one of them always visible; what its header
+// controls offer is sort + a multi-select value filter per column, which this
+// table already ported. So there was nothing to copy, and the picker below is
+// NEW — built in PM's visual language (the same fixed-position checklist
+// popover its ColumnPopover/ChecklistControl pair uses, with PM's own "Select
+// all"/"Clear" pair) rather than in a language of its own.
+//
+// The default-visible set is the ten columns MINUS the four advisor/counsel
+// columns: those four are the widest, the sparsest, and the first two things
+// the section-10 media queries already drop on a narrow screen, so they are
+// the natural things to make addable rather than always-on.
+const ADDABLE_KEYS = ['targetAdvisors', 'targetCounsel', 'acquirerAdvisors', 'acquirerCounsel'];
+const DEFAULT_VISIBLE_KEYS = COLUMNS.map((c) => c.key).filter((k) => !ADDABLE_KEYS.includes(k));
+
+/** Always in COLUMNS order, never in click order — a table must not reshuffle. */
+function normalizeVisible(keys) {
+  const wanted = new Set(keys || []);
+  return COLUMNS.map((c) => c.key).filter((k) => wanted.has(k));
+}
+
+function isDefaultVisible(keys) {
+  const a = normalizeVisible(keys);
+  return a.length === DEFAULT_VISIBLE_KEYS.length && a.every((k, i) => k === DEFAULT_VISIBLE_KEYS[i]);
+}
+
+/** The column objects to render, in table order. */
+function visibleColumns(keys) {
+  return normalizeVisible(keys).map((k) => COLUMN_BY_KEY.get(k));
+}
+
+/**
+ * Add or remove one column. The parties column is the row's only link to the
+ * deal page, so it is not removable — hiding it would leave a table of
+ * unreachable rows. Removing the last column is likewise refused: an empty
+ * table is a bug, not a view.
+ */
+function toggleColumn(keys, key) {
+  if (!COLUMN_BY_KEY.has(key) || key === 'target') return normalizeVisible(keys);
+  const set = new Set(normalizeVisible(keys));
+  if (set.has(key)) {
+    if (set.size <= 1) return normalizeVisible(keys);
+    set.delete(key);
+  } else {
+    set.add(key);
+  }
+  return normalizeVisible([...set]);
+}
+
+/**
+ * `idx_cols=announced,target,…` -> the visible key list. An absent, empty or
+ * wholly unrecognised param falls back to the default set: a hand-edited URL
+ * degrades to the normal table, never to a blank one.
+ */
+function visibleFromParams(q) {
+  const s = one(q, 'cols');
+  if (!s) return [...DEFAULT_VISIBLE_KEYS];
+  const keys = normalizeVisible(s.split(',').filter(Boolean));
+  return keys.length ? keys : [...DEFAULT_VISIBLE_KEYS];
+}
+
+/** Omitted entirely when the selection is the default — see filtersToQueryParams. */
+function visibleToQueryParams(keys) {
+  if (isDefaultVisible(keys)) return {};
+  return { [`${PARAM_PREFIX}cols`]: normalizeVisible(keys).join(',') };
+}
+
 /** Every value a row contributes to a selectable column (0, 1 or many). */
 function getValues(col, row) {
   if (col.kind === 'multi') return (col.get(row) || []).filter(Boolean);
@@ -387,6 +460,14 @@ module.exports = {
   DATE_KEYS,
   SEARCH_KEYS,
   DEFAULT_SORT,
+  ADDABLE_KEYS,
+  DEFAULT_VISIBLE_KEYS,
+  normalizeVisible,
+  isDefaultVisible,
+  visibleColumns,
+  toggleColumn,
+  visibleFromParams,
+  visibleToQueryParams,
   parseValueShorthand,
   formatValueShort,
   getValues,
