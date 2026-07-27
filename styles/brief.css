@@ -621,7 +621,10 @@
   left: -17px;
   top: 0;
   width: 32px;
-  height: 56px;
+  /* Tall + always-labelled so the tab is findable (Ben couldn't see the old
+   * 56px bare chevron). */
+  height: 132px;
+  flex-direction: column;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1277,6 +1280,132 @@
 }
 .brf-quiet-body {
   margin-top: 12px;
+}
+
+/* ------------------------------- 9. browse by pattern + the deal index */
+
+/* Ben, 2026-07-27: (a) "on the phrasebook I'd have a way to also search by
+ * filters - all looking human text like not machine code"; (b) "/storylines
+ * should have the phrase book at the top then the index below (where has the
+ * index gone)?" — the index having previously lived on /storylines/deals in the
+ * legacy chrome, which he called AWFUL.
+ *
+ * Both are typographic, not decorative: the chips reuse .brf-suggest so a
+ * pattern looks exactly like the suggested questions already on the page, and
+ * the index is one hairline table in the same ink as the deal page. No cards,
+ * no fills, no rounded corners. */
+
+.brf-patterns {
+  margin-top: 14px;
+  border-top: 1px solid var(--brf-line);
+  padding-top: 10px;
+  max-width: 760px;
+}
+.brf-patterns > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.brf-patterns > summary::-webkit-details-marker {
+  display: none;
+}
+.brf-patterns > summary:hover .brf-patterns-hint {
+  color: var(--brf-ink);
+}
+.brf-patterns-hint {
+  font-size: 11px;
+  color: var(--brf-ink-faint);
+}
+.brf-patterns-body {
+  margin-top: 10px;
+}
+.brf-pattern-group + .brf-pattern-group {
+  margin-top: 12px;
+}
+.brf-pattern-group > .brf-label {
+  color: var(--brf-ink-light);
+  margin: 0 0 6px;
+}
+
+/* the corpus caveat, demoted from a banner bar to one quiet line */
+.brf-corpus-note {
+  margin: 26px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--brf-ink-faint);
+  max-width: 62em;
+  text-wrap: pretty;
+}
+.brf-corpus-stamp {
+  color: var(--brf-ink-quiet);
+}
+
+.brf-index {
+  margin-top: 30px;
+  scroll-margin-top: calc(var(--brf-head-h, 108px) + 12px);
+}
+.brf-index-note {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--brf-ink-light);
+  margin: 10px 0 0;
+}
+.brf-index-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 2px;
+}
+.brf-index-table th {
+  text-align: left;
+  padding: 8px 10px 6px 0;
+  border-bottom: 1px solid var(--brf-line);
+  color: var(--brf-ink-faint);
+  white-space: nowrap;
+}
+.brf-index-table td {
+  padding: 9px 10px 9px 0;
+  border-bottom: 1px solid var(--brf-line);
+  font-size: 12.5px;
+  color: var(--brf-ink-light);
+  vertical-align: baseline;
+}
+.brf-index-row:hover td {
+  background: var(--brf-accent-soft);
+}
+.brf-index-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brf-ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.brf-index-link:hover {
+  border-bottom-color: var(--brf-ink);
+}
+.brf-index-date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.brf-index-value,
+.brf-index-table th.brf-index-value {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  padding-right: 0;
+}
+.brf-index-dash {
+  color: var(--brf-ink-quiet);
+}
+/* On a phone the sector column is the first thing that can go: the parties,
+ * the date and the price are what an index is for. */
+@media (max-width: 640px) {
+  .brf-index-sector,
+  .brf-index-table th:nth-child(3) {
+    display: none;
+  }
 }
 
 .brf-scroll-thin {

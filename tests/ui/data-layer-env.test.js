@@ -66,6 +66,32 @@ test('loadServerEnv: aborts when .env.local does not exist', () => {
   assert.throws(() => loadServerEnv('/nonexistent/.env.local'), /not found/);
 });
 
+test('loadServerEnv on Vercel: the SECOND call in a warm process still works after the wipe', () => {
+  // The stale-key wipe deletes SUPABASE_* from process.env, so on Vercel the
+  // fallback must survive repeat calls in one process (page SSR builds the
+  // client, then the span-context API calls loadServerEnv() again — that
+  // second call is exactly the one that broke every "More before/after"
+  // click on the deploy, 2026-07-27).
+  const prev = {};
+  for (const k of ['VERCEL', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) prev[k] = process.env[k];
+  process.env.VERCEL = '1';
+  process.env.SUPABASE_URL = `https://${EXPECTED_PROJECT_REF}.supabase.co`;
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'vercel-key';
+  try {
+    const first = loadServerEnv('/nonexistent/.env.local');
+    assert.equal(first.serviceKey, 'vercel-key');
+    // process.env is wiped now — this call must come from the module snapshot
+    const second = loadServerEnv('/nonexistent/.env.local');
+    assert.equal(second.url, `https://${EXPECTED_PROJECT_REF}.supabase.co`);
+    assert.equal(second.serviceKey, 'vercel-key');
+  } finally {
+    for (const [k, v] of Object.entries(prev)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+});
+
 test('lib/server/data-layer and lib/server/env export the server-only guard consistently', () => {
   assert.equal(typeof dataLayer.getServerClient, 'function');
   assert.equal(typeof dataLayer.runQuery, 'function');

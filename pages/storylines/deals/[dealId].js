@@ -35,9 +35,9 @@
 import React, { useState, useMemo } from "react";
 import Head from "next/head";
 import Link from "next/link";
-import { BarChart3, Users, AlertTriangle, FileText, Filter, Scale, ArrowRight } from "lucide-react";
+import { BarChart3, Users, AlertTriangle, FileText, Filter, Scale } from "lucide-react";
 import BriefMasthead from "@/components/chrome/brief/BriefMasthead";
-import BriefBanner, { releaseSentence } from "@/components/chrome/brief/BriefBanner";
+import { releaseSentence } from "@/components/chrome/brief/BriefBanner";
 import RetractableTray from "@/components/chrome/brief/RetractableTray";
 import Timeline from "@/components/merger/Timeline";
 import CategoryFilter from "@/components/merger/CategoryFilter";
@@ -125,9 +125,6 @@ export default function StorylinesDealPage({ deal, plumbing, release }) {
     () => reviewTray.filter((e) => activeTypes.includes(e.category)),
     [reviewTray, activeTypes]
   );
-  const datedCount = useMemo(() => events.filter((e) => !e.undated).length, [events]);
-  const undatedCount = events.length - datedCount;
-
   const has = {
     metrics: Boolean(deal.metrics && Object.values(deal.metrics).some((v) => v != null)),
     people: Boolean(deal.parties?.length),
@@ -149,11 +146,6 @@ export default function StorylinesDealPage({ deal, plumbing, release }) {
     { label: "Announced", value: briefDate(deal.announcementDate), priority: 3 },
   ];
 
-  const undatedNote =
-    undatedCount > 0
-      ? `${undatedCount} of ${events.length} entries carry no date in the filing; they are placed by where they appear in the text.`
-      : null;
-
   return (
     <div className="brf" style={{ minHeight: "100vh" }}>
       <Head>
@@ -166,61 +158,38 @@ export default function StorylinesDealPage({ deal, plumbing, release }) {
         status={deal.status || null}
         metrics={metrics}
         actions={
-          deal.pmDealUrl ? (
-            <a className="brf-btn" href={deal.pmDealUrl} target="_blank" rel="noreferrer">
-              Merger Agreement
-            </a>
-          ) : (
-            <span className="brf-btn is-disabled" title="No Precedent Machine deal page on record">
-              Merger Agreement
-            </span>
-          )
+          // Ben, 2026-07-27: "put the 'Full background' link in a box directly
+          // below Merger Agreement in the top banner."
+          <span style={{ display: "inline-flex", flexDirection: "column", gap: 6 }}>
+            {deal.pmDealUrl ? (
+              <a className="brf-btn" href={deal.pmDealUrl} target="_blank" rel="noreferrer">
+                Merger Agreement
+              </a>
+            ) : (
+              <span className="brf-btn is-disabled" title="No Precedent Machine deal page on record">
+                Merger Agreement
+              </span>
+            )}
+            <Link href={`/deals/${deal.deal_id}/background`} className="brf-btn">
+              Full background
+            </Link>
+          </span>
         }
-      />
-
-      <BriefBanner
-        note={
-          <>
-            <strong>Background of the merger</strong>, reconstructed from the filings — {events.length} entries, every one
-            carrying its own verbatim source text. {undatedNote}
-          </>
-        }
-        stamp={releaseSentence(release)}
       />
 
       <div className="brf-split">
         <section className="brf-split-main">
+          {/* Ben, 2026-07-27: banner sentence, its bar, and the dated/undated
+              counts are all gone — the timeline speaks for itself. */}
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              justifyContent: "space-between",
-              gap: "4px 12px",
-              flexWrap: "wrap",
               padding: "9px 20px",
               borderBottom: "1px solid var(--brf-line)",
             }}
           >
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
-              <span className="brf-label brf-label-9">Background of the merger</span>
-              <Link
-                href={`/deals/${deal.deal_id}/background`}
-                className="brf-seetext brf-seetext-quiet"
-                style={{ textDecoration: "none" }}
-              >
-                Full background
-                <ArrowRight style={{ width: 9, height: 9 }} aria-hidden="true" />
-              </Link>
-            </span>
-            <span className="brf-label brf-label-9" style={{ fontWeight: 400, letterSpacing: 0, fontSize: 10, textTransform: "none" }}>
-              <span className="brf-num">{datedCount}</span> dated
-              {undatedCount ? (
-                <>
-                  {" · "}
-                  <span className="brf-num">{undatedCount}</span> undated
-                </>
-              ) : null}
-            </span>
+            <span className="brf-label brf-label-9">Background of the merger</span>
           </div>
 
           <CategoryFilter activeTypes={activeTypes} onToggleType={toggleType} shown={filtered.length} total={events.length} />
@@ -312,7 +281,11 @@ export default function StorylinesDealPage({ deal, plumbing, release }) {
 
       <footer className="brf-footer">
         <p className="brf-label brf-label-9">Deal Repo · For internal review · Privileged &amp; confidential</p>
-        <p className="brf-footer-right brf-num">{deal.resolved ? `${deal.resolved.actions} ledger rows` : null}</p>
+        <p className="brf-footer-right brf-num">
+          {[releaseSentence(release), deal.resolved ? `${deal.resolved.actions} ledger rows` : null]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
       </footer>
     </div>
   );

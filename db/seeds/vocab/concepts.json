@@ -1,1379 +1,1403 @@
 {
-  "registry": "concepts",
-  "vocab_version": "v1.4",
-  "built_from": [
-    "docs/spec/REBUILD-ROADMAP.md II.1 (concepts registry shape) and III.0 / lib/query-ir/schema.json (predicate dialect)",
-    "docs/spec/research/taxonomy-v1.1-amendments.md §E items 28–36 (Ben's concept amendments) and §H (2026-07-24 afternoon round)",
-    "docs/spec/research/nl-golden-suite.md (answers_questions ids reference this suite)",
-    "db/seeds/vocab/action_types.json + attributes.json + link_types.json (the only keys referenced)"
-  ],
-  "notes": {
-    "status": "active = signed clean in Ben's 118-item sign-off; active_amended = flagged by Ben and tightened per amendments §E (items 28–34) — each carries an amendment_note quoting his requirement and stating how the predicate enforces it.",
-    "validation": "Every compiled_predicate was run through lib/query-ir/validate.js at seed-build time; the result is embedded per concept as predicate_validation. Executors re-validate at load — the seed result is documentation, not a bypass.",
-    "review": "DRAFT awaiting (1) Fable legal-semantic review of definitions/predicates and (2) Ben’s concept review alongside the term value_schemas (§H). Not yet loaded to the concepts table; approved_by/approved_at are stamped at load after review.",
-    "text_signature": "text_signature terms are used ONLY for coverage counting against the open-world pool (II.1) — never for answering.",
-    "substrate_limits": "Two golden-suite refinements are deliberately outside the IR predicates: walk_and_return’s came-back-lower comparison (consideration-package post-filter, Q19) and activist party_relationships (not an IR selector source, Q22). deal_phases IS an IR selector source as of the Fable fix pass (phase + track_phases-style date bounds); unsolicited_reopen keys its break step on it directly (F10).",
-    "missing_keys": "Reported, not invented: (a) no 'topic' attribute dimension and no superior-proposal valence values (could_reasonably_lead/superior/not_superior) exist in the signed attributes seed — superior_proposal_flow therefore keys on the signed superior_proposal_determined action type instead of board_determination_made[topic=superior_proposal]; (b) track_phases has no 'concluded_standalone' value (it is a deal_phases overlay value)."
-  },
-  "concepts": [
-    {
-      "key": "exclusivity_declined",
-      "label": "Exclusivity declined",
-      "definition": "A party refuses a request for exclusive negotiations — as an outright narrated decline, a reject/counter response carrying an exclusivity term, or a decline-by-shortening/decline-by-omission voiced as a countered exclusivity position. The response branches require a prior exclusivity_requested in the same responds_to thread.",
-      "status": "active_amended",
-      "version": "v1.1",
-      "answers_questions": [
-        1
-      ],
-      "text_signature": [
-        "not willing to enter into an exclusivity agreement",
-        "with no exclusivity period",
-        "declined to grant exclusivity",
-        "would not agree to negotiate exclusively",
-        "shortened exclusivity period",
-        "without exclusivity"
-      ],
-      "amendment_note": "v1.1 item 28 (Ben): 'decline-by-shortening and \"with no exclusivity period\" branches REQUIRE a prior exclusivity_requested in the same responds_to thread. A counter mentioning short/no exclusivity with no request on record does not resolve here.' Fable fix pass (F8) — enforcement, precisely: (a) both response-side branches carry requires_prior{link_type: responds_to, selector: actions[action_type=exclusivity_requested]}; (b) branch 2 additionally constrains the exclusivity position itself to positions.stance ∈ {rejected, countered} via the dotted hop — a reject/counter response that merely RESTATES or GRANTS an exclusivity term (stance proposed/granted) no longer matches; (c) branch 3 keys on the real positions.stance column (F2, registry dimension position_stance) with the same {rejected, countered} set. Only the narrated exclusivity_declined action branch is precondition-free (the extractor emits that type only for outright declines).",
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "track",
-        "note": "Concept `exclusivity_declined` written out in full — the two-substrate union every agent must be able to express (III.0). In production this ships as {concept_ref: 'exclusivity_declined'} and the server expands to exactly this compiled_predicate at the pinned concept version. Branch preconditions per taxonomy v1.1 amendments item 28.",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "exclusivity_declined"
-                }
-              ],
-              "note": "Branch 1 (action substrate): the explicit decline action. No thread precondition — the extractor emits this type only when the proxy narrates an outright decline, so the request is implied by the narration itself."
-            },
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "proposal_response_given"
-                },
-                {
-                  "field": "valence",
-                  "op": "in",
-                  "value": [
-                    "reject",
-                    "counter"
-                  ]
-                },
-                {
-                  "field": "positions.term_key",
-                  "op": "eq",
-                  "value": "exclusivity",
-                  "note": "Dotted hop = EXISTS over the positions owned by this action (positions.action_id join, server-side)."
-                },
-                {
-                  "field": "positions.stance",
-                  "op": "in",
-                  "value": [
-                    "rejected",
-                    "countered"
-                  ],
-                  "note": "F8 fix: the exclusivity position itself must be held rejected/countered (positions.stance, F2 column) — a response that restates or grants the exclusivity term does not decline it."
-                }
-              ],
-              "requires_prior": {
-                "link_type": "responds_to",
-                "selector": {
-                  "source": "actions",
-                  "where": [
-                    {
-                      "field": "action_type",
-                      "op": "eq",
-                      "value": "exclusivity_requested"
-                    }
-                  ]
-                },
-                "note": "Thread precondition (item 28): the reject/counter must sit in a responds_to thread containing a prior exclusivity_requested. A response touching exclusivity terms with no request on record does not resolve here."
-              },
-              "note": "Branch 2 (action substrate via positions join): a proposal response whose valence is reject/counter and which carries an exclusivity term."
-            },
-            {
-              "source": "positions",
-              "where": [
-                {
-                  "field": "term_key",
-                  "op": "eq",
-                  "value": "exclusivity"
-                },
-                {
-                  "field": "stance",
-                  "op": "in",
-                  "value": [
-                    "rejected",
-                    "countered"
-                  ],
-                  "note": "The real positions.stance column (F2; registry dimension position_stance: proposed|countered|rejected|granted|withdrawn) — no longer a phantom field."
-                }
-              ],
-              "requires_prior": {
-                "link_type": "responds_to",
-                "selector": {
-                  "source": "actions",
-                  "where": [
-                    {
-                      "field": "action_type",
-                      "op": "eq",
-                      "value": "exclusivity_requested"
-                    }
-                  ]
-                },
-                "note": "Thread precondition (item 28, binding): decline-by-shortening and 'with no exclusivity period' REQUIRE a prior exclusivity_requested in the same responds_to thread (threaded via the position's owning action). A counter merely mentioning short/no exclusivity with no request on record does not resolve to this concept."
-              },
-              "note": "Branch 3 (position substrate): decline-by-shortening / decline-by-omission voiced as a countered exclusivity term rather than as a narrated decline action."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
+ "registry": "concepts",
+ "vocab_version": "v1.4",
+ "built_from": [
+  "docs/spec/REBUILD-ROADMAP.md II.1 (concepts registry shape) and III.0 / lib/query-ir/schema.json (predicate dialect)",
+  "docs/spec/research/taxonomy-v1.1-amendments.md §E items 28–36 (Ben's concept amendments) and §H (2026-07-24 afternoon round)",
+  "docs/spec/research/nl-golden-suite.md (answers_questions ids reference this suite)",
+  "db/seeds/vocab/action_types.json + attributes.json + link_types.json (the only keys referenced)"
+ ],
+ "notes": {
+  "status": "active = signed clean in Ben's 118-item sign-off; active_amended = flagged by Ben and tightened per amendments §E (items 28–34) — each carries an amendment_note quoting his requirement and stating how the predicate enforces it.",
+  "validation": "Every compiled_predicate was run through lib/query-ir/validate.js at seed-build time; the result is embedded per concept as predicate_validation. Executors re-validate at load — the seed result is documentation, not a bypass.",
+  "review": "DRAFT awaiting (1) Fable legal-semantic review of definitions/predicates and (2) Ben’s concept review alongside the term value_schemas (§H). Not yet loaded to the concepts table; approved_by/approved_at are stamped at load after review.",
+  "text_signature": "text_signature terms are used ONLY for coverage counting against the open-world pool (II.1) — never for answering.",
+  "substrate_limits": "Two golden-suite refinements are deliberately outside the IR predicates: walk_and_return’s came-back-lower comparison (consideration-package post-filter, Q19) and activist party_relationships (not an IR selector source, Q22). deal_phases IS an IR selector source as of the Fable fix pass (phase + track_phases-style date bounds); unsolicited_reopen keys its break step on it directly (F10).",
+  "missing_keys": "Reported, not invented: (a) no 'topic' attribute dimension and no superior-proposal valence values (could_reasonably_lead/superior/not_superior) exist in the signed attributes seed — superior_proposal_flow therefore keys on the signed superior_proposal_determined action type instead of board_determination_made[topic=superior_proposal]; (b) track_phases has no 'concluded_standalone' value (it is a deal_phases overlay value)."
+ },
+ "concepts": [
+  {
+   "key": "exclusivity_declined",
+   "label": "Exclusivity declined",
+   "definition": "A party refuses a request for exclusive negotiations — as an outright narrated decline, a reject/counter response carrying an exclusivity term, or a decline-by-shortening/decline-by-omission voiced as a countered exclusivity position. The response branches require a prior exclusivity_requested in the same responds_to thread.",
+   "status": "active_amended",
+   "version": "v1.1",
+   "answers_questions": [
+    1
+   ],
+   "text_signature": [
+    "not willing to enter into an exclusivity agreement",
+    "with no exclusivity period",
+    "declined to grant exclusivity",
+    "would not agree to negotiate exclusively",
+    "shortened exclusivity period",
+    "without exclusivity"
+   ],
+   "amendment_note": "v1.1 item 28 (Ben): 'decline-by-shortening and \"with no exclusivity period\" branches REQUIRE a prior exclusivity_requested in the same responds_to thread. A counter mentioning short/no exclusivity with no request on record does not resolve here.' Fable fix pass (F8) — enforcement, precisely: (a) both response-side branches carry requires_prior{link_type: responds_to, selector: actions[action_type=exclusivity_requested]}; (b) branch 2 additionally constrains the exclusivity position itself to positions.stance ∈ {rejected, countered} via the dotted hop — a reject/counter response that merely RESTATES or GRANTS an exclusivity term (stance proposed/granted) no longer matches; (c) branch 3 keys on the real positions.stance column (F2, registry dimension position_stance) with the same {rejected, countered} set. Only the narrated exclusivity_declined action branch is precondition-free (the extractor emits that type only for outright declines).",
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "track",
+    "note": "Concept `exclusivity_declined` written out in full — the two-substrate union every agent must be able to express (III.0). In production this ships as {concept_ref: 'exclusivity_declined'} and the server expands to exactly this compiled_predicate at the pinned concept version. Branch preconditions per taxonomy v1.1 amendments item 28.",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "exclusivity_declined"
         }
+       ],
+       "note": "Branch 1 (action substrate): the explicit decline action. No thread precondition — the extractor emits this type only when the proxy narrates an outright decline, so the request is implied by the narration itself."
       },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "proposal_response_given"
+        },
+        {
+         "field": "valence",
+         "op": "in",
+         "value": [
+          "reject",
+          "counter"
+         ]
+        },
+        {
+         "field": "positions.term_key",
+         "op": "eq",
+         "value": "exclusivity",
+         "note": "Dotted hop = EXISTS over the positions owned by this action (positions.action_id join, server-side)."
+        },
+        {
+         "field": "positions.stance",
+         "op": "in",
+         "value": [
+          "rejected",
+          "countered"
+         ],
+         "note": "F8 fix: the exclusivity position itself must be held rejected/countered (positions.stance, F2 column) — a response that restates or grants the exclusivity term does not decline it."
+        }
+       ],
+       "requires_prior": {
+        "link_type": "responds_to",
+        "selector": {
+         "source": "actions",
+         "where": [
+          {
+           "field": "action_type",
+           "op": "eq",
+           "value": "exclusivity_requested"
+          }
+         ]
+        },
+        "note": "Thread precondition (item 28): the reject/counter must sit in a responds_to thread containing a prior exclusivity_requested. A response touching exclusivity terms with no request on record does not resolve here."
+       },
+       "note": "Branch 2 (action substrate via positions join): a proposal response whose valence is reject/counter and which carries an exclusivity term."
+      },
+      {
+       "source": "positions",
+       "where": [
+        {
+         "field": "term_key",
+         "op": "eq",
+         "value": "exclusivity"
+        },
+        {
+         "field": "stance",
+         "op": "in",
+         "value": [
+          "rejected",
+          "countered"
+         ],
+         "note": "The real positions.stance column (F2; registry dimension position_stance: proposed|countered|rejected|granted|withdrawn) — no longer a phantom field."
+        }
+       ],
+       "requires_prior": {
+        "link_type": "responds_to",
+        "selector": {
+         "source": "actions",
+         "where": [
+          {
+           "field": "action_type",
+           "op": "eq",
+           "value": "exclusivity_requested"
+          }
+         ]
+        },
+        "note": "Thread precondition (item 28, binding): decline-by-shortening and 'with no exclusivity period' REQUIRE a prior exclusivity_requested in the same responds_to thread (threaded via the position's owning action). A counter merely mentioning short/no exclusivity with no request on record does not resolve to this concept."
+       },
+       "note": "Branch 3 (position substrate): decline-by-shortening / decline-by-omission voiced as a countered exclusivity term rather than as a narrated decline action."
       }
+     ]
     },
-    {
-      "key": "walk_and_return",
-      "label": "Walk and return",
-      "definition": "A counterparty actually walks — the track enters a terminated or withdrawn phase — and the SAME track's discussions later resume after at least 30 days. Soft deferral without a walk phase does not qualify, and a dormant phase does not count as a walk (no hard-pause discriminator exists yet). The Q19 refinement (returned at a LOWER price) is a consideration-package post-filter over the matched instances, not part of the IR predicate.",
-      "status": "active_amended",
-      "version": "v1.1",
-      "answers_questions": [
-        19
-      ],
-      "text_signature": [
-        "terminated discussions",
-        "proposed to re-engage in dialogue",
-        "resumed discussions",
-        "returned with a revised proposal",
-        "renewed its interest",
-        "after a several-month hiatus"
-      ],
-      "amendment_note": "v1.1 item 29 (Ben): 'requires an actual walk — a terminated/withdrawn/hard-pause phase — before the return; soft deferral alone doesn't qualify.' Fable fix pass (F6/F7): (a) step-0 phase set is {terminated, withdrawn} ONLY — dormant is REMOVED until a hard-pause discriminator exists in track_phases, because dormant today covers soft lulls as well as hard pauses and would over-match against Ben's binding requirement; (b) level=track so both steps bind to the SAME track — the F7 defect was a deal-level pairing that let counterparty A's walk match counterparty B's resumption. Enforced by track_phases[phase in {terminated, withdrawn}] before discussions_resumed with min_days 30, evaluated per-track.",
-      "compiled_predicate": {
-        "kind": "SEQUENCE",
-        "level": "track",
-        "note": "The walk must be a real phase-level break (item 29), and level=track binds the walk phase and the resumption to the same track (F7 fix: no cross-track pairing). Gap arithmetic runs from the walk phase start ([start_lo, start_hi]) to the resumption action per the III.0 three-valued interval algorithm.",
-        "sequence": {
-          "steps": [
-            {
-              "source": "track_phases",
-              "where": [
-                {
-                  "field": "phase",
-                  "op": "in",
-                  "value": [
-                    "terminated",
-                    "withdrawn"
-                  ]
-                }
-              ],
-              "anchor": "start",
-              "note": "Step 0 — the walk: an actual terminated/withdrawn phase on this track. dormant deliberately excluded (F6): without a hard-pause discriminator it also matches soft lulls. Soft deferral (a paused posture or discussions_paused with no phase consequence) does not match."
-            },
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "discussions_resumed"
-                }
-              ],
-              "note": "Step 1 — the return: discussions_resumed (emitted when the counterparty engages with the re-approach; the re-approach itself is approach_made[first_contact=false])."
-            }
-          ],
-          "gaps": [
-            {
-              "between": [
-                0,
-                1
-              ],
-              "min_days": 30,
-              "note": "WP4 walk_and_return shape: at least 30 days between the walk and the return."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 20,
-          "per_deal_cap": 1
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "best_and_final",
-      "label": "Best and final",
-      "definition": "The negotiating term of art only: a party claims its proposal is 'best and final' (or equivalent final-offer phrasing), captured as the best_and_final posture. Statements that a party 'would not further increase' its price are walk_away_threat / price_ceiling_claim postures and are outside this concept.",
-      "status": "active_amended",
-      "version": "v1.1",
-      "answers_questions": [
-        4,
-        23
-      ],
-      "text_signature": [
-        "best and final offer",
-        "best and final proposal",
-        "final offer",
-        "would be its best and final",
-        "last and best offer"
-      ],
-      "amendment_note": "v1.1 item 31 (Ben): 'term of art only — posture best_and_final with the phrase; \"would not further increase\" routes to walk_away/price_ceiling postures and OUT of this concept.' Enforced by compiling to the single postures selector posture_type=best_and_final — the posture registry assigns best_and_final only for the phrase, and walk_away_threat / price_ceiling_claim are distinct keys this predicate never touches.",
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "track",
-        "note": "Golden suite #4 ('best and final' phrasings). Q23's sequence (best_and_final followed by another raise) composes this concept as its step 0.",
-        "select": {
-          "union": [
-            {
-              "source": "postures",
-              "where": [
-                {
-                  "field": "posture_type",
-                  "op": "eq",
-                  "value": "best_and_final"
-                }
-              ],
-              "note": "Term-of-art posture only (item 31). 'Would not further increase' phrasings live under walk_away_threat / price_ceiling_claim and deliberately do not match."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "leak_response",
-      "label": "Leak response",
-      "definition": "An action a deal party takes in causal response to an unauthorized press report — a triggered_by link to a media_report_published action, carrying the proxy's own 'in response to press reports' language. Mere mentions of rumors without narrated causal linkage do not qualify.",
-      "status": "active_amended",
-      "version": "v1.1",
-      "answers_questions": [
-        10
-      ],
-      "text_signature": [
-        "in response to press reports",
-        "media reports regarding a potential transaction",
-        "following the Bloomberg article",
-        "in light of the press report",
-        "issued a statement in response",
-        "market rumors"
-      ],
-      "amendment_note": "v1.1 item 32 (Ben): 'requires causal linkage — triggered_by media_report_published or explicit \"in response to press reports\" language; rumor mentions alone don't qualify.' Enforced by requires_prior{link_type: triggered_by, selector: actions[action_type=media_report_published]} — the extractor writes the triggered_by link only when the narrative states the causal connection, so an unlinked rumor mention can never match. SEMANTICS PIN (fix pass, per the IR schema requiresPrior $comment): triggered_by here is the DIRECT link only — the matched action's own triggered_by action_links row must point at the media_report_published action; it is never evaluated as transitive thread closure, so an action three causal hops downstream of a leak does not match.",
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "deal",
-        "note": "Golden suite #10: 'What do parties do right after a press leak?' — answered by the causally-linked responses. NOTE: media_report_published is a §G/§H item Ben approved to active on 2026-07-24.",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "requires_prior": {
-                "link_type": "triggered_by",
-                "selector": {
-                  "source": "actions",
-                  "where": [
-                    {
-                      "field": "action_type",
-                      "op": "eq",
-                      "value": "media_report_published"
-                    }
-                  ]
-                },
-                "note": "Binding causal precondition (item 32): the matched action must sit in a triggered_by thread containing the earlier media report."
-              },
-              "note": "Any action type qualifies — what defines the concept is the narrated causal link to the leak, not the response shape."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "matching_rights_exercise",
-      "label": "Matching rights exercised",
-      "definition": "The incumbent bidder acts on its matching rights: the exercise action itself, or any responsive action within a match window opened by a superior-proposal notice. The length of the match period is NOT part of the concept — it is a term payload (matching_rights value_schema); a window of any length qualifies.",
-      "status": "active_amended",
-      "version": "v1.1",
-      "answers_questions": [
-        9
-      ],
-      "text_signature": [
-        "exercised its matching rights",
-        "match the superior proposal",
-        "within the match period",
-        "four business day notice period",
-        "delivered a matching proposal",
-        "right to match"
-      ],
-      "amendment_note": "v1.1 item 30 (Ben): 'match-period LENGTH removed from the predicate (it's a term payload); concept = notice given + responsive action within a match window of any length.' Enforced by carrying no gap/duration constraint anywhere in the predicate: branch 1 is the bare match_right_exercised action; branch 2 is any action in a responds_to thread with a prior superior_proposal_notice_given. Period length lives exclusively in the matching_rights term value_schema.",
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "track",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "match_right_exercised"
-                }
-              ],
-              "note": "Branch 1: the explicit exercise action (Metsera: Pfizer Nov 7 match)."
-            },
-            {
-              "source": "actions",
-              "requires_prior": {
-                "link_type": "responds_to",
-                "selector": {
-                  "source": "actions",
-                  "where": [
-                    {
-                      "field": "action_type",
-                      "op": "eq",
-                      "value": "superior_proposal_notice_given"
-                    }
-                  ]
-                },
-                "note": "Branch 2: a responsive action inside the match window the notice opened — any window length (item 30)."
-              },
-              "note": "NOTE: superior_proposal_notice_given is a proposed §B key (item 13); this branch fires only as evidence accrues under it."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "unsolicited_reopen",
-      "label": "Unsolicited reopen",
-      "definition": "An approach that reopens a process after a clear DEAL-LEVEL break — the deal had entered a concluded_standalone or terminated deal phase before the new approach arrived. A reopen during a mere lull, or after only one counterparty's track ended while the process continued, does not qualify.",
-      "status": "active_amended",
-      "version": "v1.1",
-      "answers_questions": [
-        21
-      ],
-      "text_signature": [
-        "unsolicited proposal",
-        "after the process had concluded",
-        "approached the company again",
-        "renewed unsolicited interest",
-        "following termination of discussions"
-      ],
-      "amendment_note": "v1.1 item 33 (Ben): 'requires a clear break (concluded_standalone or terminated phase) before the reopen.' Fable fix pass (F10): step 0 is REKEYED to source deal_phases with phase in {concluded_standalone, terminated} — the IR now supports deal_phases as a selector source, so the concept enforces the DEAL-LEVEL break Ben specified directly, instead of the earlier track_phases proxy that fired when one counterparty's track ended while the process itself continued. The reopening approach is approach_made[first_contact=false] (a re-contact); min_days 0 = strict ordering under the III.0 algorithm.",
-      "compiled_predicate": {
-        "kind": "SEQUENCE",
-        "level": "deal",
-        "note": "Golden suite #21: 'Show unsolicited approaches after a process was concluded.' Forest City exemplar: full process termination → standalone → unsolicited restart at $24.50 vs $25.00.",
-        "sequence": {
-          "steps": [
-            {
-              "source": "deal_phases",
-              "where": [
-                {
-                  "field": "phase",
-                  "op": "in",
-                  "value": [
-                    "concluded_standalone",
-                    "terminated"
-                  ]
-                }
-              ],
-              "anchor": "start",
-              "note": "Step 0 — the clear DEAL-LEVEL break (item 33, F10 fix): the deal_phases overlay shows the process concluded standalone or terminated. A single track ending, or a dormant lull, is NOT a break for this concept."
-            },
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "approach_made"
-                },
-                {
-                  "field": "attrs.first_contact",
-                  "op": "eq",
-                  "value": "false",
-                  "note": "Per-type attribute read from actions.attrs (F1 jsonb map): the reopening approach is a re-contact after a break, approach_made[first_contact=false] (v1.1 item 2 collapse)."
-                }
-              ],
-              "note": "Step 1 — the reopening approach: approach_made[first_contact=false]."
-            }
-          ],
-          "gaps": [
-            {
-              "between": [
-                0,
-                1
-              ],
-              "min_days": 0,
-              "note": "min_days 0 = the approach must fall strictly after the break began under every consistent date assignment."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 20,
-          "per_deal_cap": 2
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "superior_proposal_flow",
-      "label": "Superior proposal flow",
-      "definition": "The full post-signing competing-proposal arc over the expanded F13 suite: a topping proposal (ioi_submitted[context=topping]) → board superior-proposal determination → a downstream consequence (contractual notice, recommendation change, match-right exercise, lapsed match deadline, or an amended/terminated merger agreement).",
-      "status": "active_amended",
-      "version": "v1.1",
-      "answers_questions": [
-        8,
-        24
-      ],
-      "text_signature": [
-        "superior proposal",
-        "could reasonably be expected to lead to a superior proposal",
-        "notice of superior proposal",
-        "change of recommendation",
-        "amended the merger agreement",
-        "matching period"
-      ],
-      "amendment_note": "v1.1 item 34 (Ben): 'rebuilt over the expanded F13 suite (item 13)' — the PM-style flow 'post-signing approach (ioi_submitted[context=topping]) → board review → determination → notice → match window (match_right_exercised / deadline_lapsed) → amended/terminated.' Enforced as an ordered SEQUENCE anchored on the topping context attribute and the superior_proposal_determined determination, with the item-13 consequence set as step 2. board_determination_made[topic=superior_proposal, valence∈{could_reasonably_lead, superior, not_superior}] is the item-13 alternative spelling, but neither a 'topic' dimension nor those valence values exist in the signed attributes seed, so the predicate keys on the signed superior_proposal_determined type (missing keys reported, not invented).",
-      "compiled_predicate": {
-        "kind": "SEQUENCE",
-        "level": "deal",
-        "note": "Metsera exemplar chain (fully verbatim-supported): Novo topping path → SCP determination → 4-business-day notice → Pfizer 9am-expiry counter → Nov 7 match → Amendment.",
-        "sequence": {
-          "steps": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "ioi_submitted"
-                },
-                {
-                  "field": "attrs.context",
-                  "op": "eq",
-                  "value": "topping"
-                }
-              ],
-              "note": "Step 0: the post-signing topping proposal (amendments item 1 collapse)."
-            },
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "superior_proposal_determined"
-                }
-              ],
-              "note": "Step 1: the board determines the proposal is (or could reasonably lead to) a superior proposal."
-            },
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "in",
-                  "value": [
-                    "superior_proposal_notice_given",
-                    "board_recommendation_changed",
-                    "match_right_exercised",
-                    "deadline_lapsed",
-                    "merger_agreement_amended",
-                    "merger_agreement_terminated"
-                  ]
-                }
-              ],
-              "note": "Step 2: the item-13 consequence set — notice, recommendation change, match window outcome (exercise or lapse), amendment, or termination."
-            }
-          ],
-          "gaps": [
-            {
-              "between": [
-                0,
-                1
-              ],
-              "min_days": 0,
-              "note": "Determination strictly after the topping proposal."
-            },
-            {
-              "between": [
-                1,
-                2
-              ],
-              "min_days": 0,
-              "note": "Consequence strictly after the determination."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 20,
-          "per_deal_cap": 2
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "process_ended",
-      "label": "Process ended",
-      "definition": "How a process (or a party’s participation in it) ends: discussions explicitly terminated, a party withdrawing from a multi-party process, or a bidder withdrawing its bid — with the cause attribute carried whenever the narrative states one.",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        2
-      ],
-      "text_signature": [
-        "terminated negotiations",
-        "ceased discussions",
-        "withdrew from the process",
-        "would not be continuing discussions",
-        "ended without a deal",
-        "declined to proceed"
-      ],
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "deal",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "in",
-                  "value": [
-                    "discussions_terminated",
-                    "party_withdrew_from_process",
-                    "bid_withdrawn"
-                  ]
-                }
-              ],
-              "note": "The three F2/F10 ending shapes (golden suite #2 mapping); cause is required-if-stated per amendments item 37."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 20,
-          "per_deal_cap": 2
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "dormant_then_resumed",
-      "label": "Dormant then resumed",
-      "definition": "A process sits dormant for months and then restarts — a dormant track phase followed at least 60 days later by the SAME track's discussions_resumed, evaluated under the III.0 three-valued interval algorithm over fuzzy dates.",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        3
-      ],
-      "text_signature": [
-        "discussions resumed",
-        "re-engaged",
-        "several months later",
-        "renewed discussions",
-        "contacted the company again",
-        "after a pause"
-      ],
-      "compiled_predicate": {
-        "kind": "SEQUENCE",
-        "level": "track",
-        "note": "Golden suite #3: 'Find a process that paused for months then restarted.' Fable fix pass: level=track — same cross-track pairing defect as walk_and_return (F7): at deal level, counterparty A's dormancy could match counterparty B's resumption; track level binds both steps to one track. Data caveat kept honest (taxonomy report): 22 pauses vs 2 resumes — resumption under-extracted today, so recall on this concept is LOW until re-extraction under the v1.1 taxonomy.",
-        "sequence": {
-          "steps": [
-            {
-              "source": "track_phases",
-              "where": [
-                {
-                  "field": "phase",
-                  "op": "eq",
-                  "value": "dormant"
-                }
-              ],
-              "anchor": "start",
-              "note": "anchor=start feeds [start_lo, start_hi] into gap arithmetic — the gap measures how long the process sat dormant."
-            },
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "discussions_resumed"
-                }
-              ]
-            }
-          ],
-          "gaps": [
-            {
-              "between": [
-                0,
-                1
-              ],
-              "min_days": 60
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 20,
-          "per_deal_cap": 1
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "board_rejected_bid",
-      "label": "Board rejected bid",
-      "definition": "The board or committee formally determines not to accept a proposal — board_determination_made with valence=reject (the \"inadequate / undervalues the company\" determinations).",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        5
-      ],
-      "text_signature": [
-        "determined not to accept",
-        "rejected the proposal",
-        "inadequate",
-        "undervalued the company",
-        "not in the best interests of stockholders",
-        "unanimously rejected"
-      ],
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "deal",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "board_determination_made"
-                },
-                {
-                  "field": "valence",
-                  "op": "eq",
-                  "value": "reject"
-                }
-              ],
-              "note": "Golden suite #5 mapping: board_determination_made[valence=reject]; corpus example 'unanimously determined not to accept'."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "deadline_pressure",
-      "label": "Deadline pressure",
-      "definition": "A party imposes a deadline or expiring-offer ultimatum on the other side — the deadline_imposed action or the deadline_ultimatum posture riding another action.",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        6
-      ],
-      "text_signature": [
-        "offer would expire",
-        "by 5:00 p.m.",
-        "unless the parties reached agreement by",
-        "24 hours to respond",
-        "deadline",
-        "expiring at"
-      ],
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "track",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "deadline_imposed"
-                }
-              ],
-              "note": "Action substrate (deadline_ultimatum posture markers: 22)."
-            },
-            {
-              "source": "postures",
-              "where": [
-                {
-                  "field": "posture_type",
-                  "op": "eq",
-                  "value": "deadline_ultimatum"
-                }
-              ],
-              "note": "Posture substrate — the ultimatum riding a bid or response (TopBuild 24-hour take-it-or-leave-it)."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "cvr_proposal",
-      "label": "CVR proposed",
-      "definition": "A contingent value right (or milestone/earnout consideration) is put on the table as a bargained term — positions with term_key=cvr, however voiced (Dyax: CVR invented mid-negotiation; Metsera: CVR up to $24.00).",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        7
-      ],
-      "text_signature": [
-        "contingent value right",
-        "CVR",
-        "per CVR",
-        "milestone payment",
-        "non-tradeable contingent value right",
-        "earnout"
-      ],
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "deal",
-        "select": {
-          "union": [
-            {
-              "source": "positions",
-              "where": [
-                {
-                  "field": "term_key",
-                  "op": "eq",
-                  "value": "cvr"
-                }
-              ],
-              "note": "37 cvr positions in the 12-deal corpus; values store against the cvr term value_schema (§H)."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "topping_bid",
-      "label": "Topping bid",
-      "definition": "A competing proposal arrives after the merger agreement is signed — ioi_submitted[context=topping] (the v1.1 item-1 collapse of topping_bid_submitted) or a track in the topping_period phase.",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        8
-      ],
-      "text_signature": [
-        "topping bid",
-        "unsolicited proposal following announcement",
-        "after the execution of the merger agreement",
-        "competing proposal",
-        "superior proposal"
-      ],
-      "compiled_predicate": {
-        "kind": "FILTER_LIST",
-        "level": "deal",
-        "note": "Golden suite #8: 'Deals where a topping bid arrived after signing' — amendments item 1: 'Concepts preserve query access (\"topping bids\" = ioi_submitted[context=topping])'. Metsera is the corpus exemplar. FIXTURE REQUIREMENT (Fable review): the phase-substrate branch depends on the invariant that a topping_period phase only ever opens on a signed deal that is actually contested — a step-8 (⊕ invariant seeds) fixture asserting 'every topping_period track phase co-occurs with a signed deal phase and a context=topping proposal' must be PRE-REGISTERED before this concept is activated; without it the branch could silently drift to matching uncontested signed deals.",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "ioi_submitted"
-                },
-                {
-                  "field": "attrs.context",
-                  "op": "eq",
-                  "value": "topping"
-                }
-              ]
-            },
-            {
-              "source": "track_phases",
-              "where": [
-                {
-                  "field": "phase",
-                  "op": "eq",
-                  "value": "topping_period"
-                }
-              ],
-              "note": "Phase substrate: the track-level topping_period state (II.4)."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 50
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "standstill_negotiation",
-      "label": "Standstill negotiation",
-      "definition": "Standstill terms bargained on the record — positions with term_key=nda_standstill, plus don't-ask-don't-waive waivers sought or granted (term_key=dadw_waiver, added by v1.1 item 35). Standstill terms are captured as positions when stated; duration/dadw/fall-away sub-values store against the nda_standstill value_schema.",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        12
-      ],
-      "text_signature": [
-        "standstill",
-        "don't ask don't waive",
-        "fall-away",
-        "standstill provisions",
-        "waiver of the standstill",
-        "standstill period"
-      ],
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "track",
-        "select": {
-          "union": [
-            {
-              "source": "positions",
-              "where": [
-                {
-                  "field": "term_key",
-                  "op": "eq",
-                  "value": "nda_standstill"
-                }
-              ],
-              "note": "19 nda_standstill positions in the corpus."
-            },
-            {
-              "source": "positions",
-              "where": [
-                {
-                  "field": "term_key",
-                  "op": "eq",
-                  "value": "dadw_waiver"
-                }
-              ],
-              "note": "Item 35 addendum (Ben): explicitly track dadw waiver sought/granted as its own term key."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "data_room_access",
-      "label": "Data-room access granted",
-      "definition": "A party opens non-public information to the other side — diligence_access_granted, with scope {specific_items|limited|full} carried as an attribute (boundary rule 4 as revised: info-access transfer is never outreach).",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        11
-      ],
-      "text_signature": [
-        "access to a virtual data room",
-        "opened the data room",
-        "granted access to due diligence materials",
-        "VDR",
-        "made available certain non-public information"
-      ],
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "deal",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "diligence_access_granted"
-                }
-              ]
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "termination_fee_negotiation",
-      "label": "Termination fee negotiation",
-      "definition": "Company and reverse termination fees as bargained terms — positions with term_key in {termination_fee, reverse_termination_fee}. Grouping rounds by proposal_group_id (how the fee moved) is presentation-layer over these rows.",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        18
-      ],
-      "text_signature": [
-        "termination fee",
-        "break-up fee",
-        "company termination fee",
-        "reverse termination fee",
-        "% of equity value",
-        "fee of $"
-      ],
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "deal",
-        "select": {
-          "union": [
-            {
-              "source": "positions",
-              "where": [
-                {
-                  "field": "term_key",
-                  "op": "eq",
-                  "value": "termination_fee"
-                }
-              ],
-              "note": "48 termination_fee positions (Metsera fee moved $190M→$242M)."
-            },
-            {
-              "source": "positions",
-              "where": [
-                {
-                  "field": "term_key",
-                  "op": "eq",
-                  "value": "reverse_termination_fee"
-                }
-              ],
-              "note": "24 reverse_termination_fee positions ($500M RTF offered inside a bid)."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "information_refusal",
-      "label": "Information refusal",
-      "definition": "A party refuses to provide, or conditions, requested information — the information_withheld action or the information_leverage posture (Covance: declining to provide unless an improved proposal was submitted).",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        20
-      ],
-      "text_signature": [
-        "declined to provide",
-        "would not provide additional information",
-        "withheld",
-        "unless an improved proposal",
-        "limited the information"
-      ],
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "track",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "information_withheld"
-                }
-              ]
-            },
-            {
-              "source": "postures",
-              "where": [
-                {
-                  "field": "posture_type",
-                  "op": "eq",
-                  "value": "information_leverage"
-                }
-              ],
-              "note": "Withholding/conditioning information access voiced as leverage on another action."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "activist_involvement",
-      "label": "Activist involvement",
-      "definition": "Activist presence during a process — an activist position disclosed, a proxy contest threatened, or a hostile/bypass-board posture (Forest City: Starboard/Scopia parallel track). The party_relationships[kind=activist] half of golden #22 is served by the relationships table, which is not an IR selector source; this concept carries the action/posture substrate.",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        22
-      ],
-      "text_signature": [
-        "activist",
-        "Schedule 13D",
-        "proxy contest",
-        "board seats",
-        "publicly disclosed a position",
-        "settlement agreement"
-      ],
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "deal",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "in",
-                  "value": [
-                    "activist_position_disclosed",
-                    "proxy_contest_threatened"
-                  ]
-                }
-              ],
-              "note": "F16 keys — Ben APPROVED the F16 family on 2026-07-24 (all five types active: activist_position_disclosed, proxy_contest_threatened, shareholder_consent_delivered, interest_disclosed, interest_cleared_or_recused); no open dependency remains (stale-note fix, Fable review F11)."
-            },
-            {
-              "source": "postures",
-              "where": [
-                {
-                  "field": "posture_type",
-                  "op": "eq",
-                  "value": "bypass_board_threat"
-                }
-              ],
-              "note": "Hostile / direct-to-shareholders / proxy-contest threat posture."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "price_floor_push",
-      "label": "Price floor push",
-      "definition": "The sell side pushes a price floor — the price_floor_demand posture (31 markers) or the improvement_demanded action (a will-not-engage-below demand as a condition of engaging or continuing).",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        25
-      ],
-      "text_signature": [
-        "would not engage below",
-        "at least $",
-        "price floor",
-        "not less than",
-        "would support a price of"
-      ],
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "track",
-        "select": {
-          "union": [
-            {
-              "source": "postures",
-              "where": [
-                {
-                  "field": "posture_type",
-                  "op": "eq",
-                  "value": "price_floor_demand"
-                }
-              ]
-            },
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "improvement_demanded"
-                }
-              ]
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "special_committee_process",
-      "label": "Special committee process",
-      "definition": "A special committee is formed and runs (part of) the process — special_committee_formed and special_committee_met actions. Kept provisional per v1.1 item 36 (Ben: 'not sure'); membership and scope may be revisited at concept review.",
-      "status": "active",
-      "version": "v1.1",
-      "answers_questions": [
-        16
-      ],
-      "text_signature": [
-        "special committee",
-        "formed a special committee",
-        "committee of independent directors",
-        "the special committee met",
-        "delegated authority"
-      ],
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "deal",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "in",
-                  "value": [
-                    "special_committee_formed",
-                    "special_committee_met"
-                  ]
-                }
-              ],
-              "note": "≈6 formations + ≈38 committee meetings in the corpus (Forest City is the outlier)."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
-    },
-    {
-      "key": "reject_but_engage",
-      "label": "Rejected on price but kept engaging",
-      "definition": "The common pattern Ben named in round-3 comment ba4bcbf4: a party says the price is insufficient BUT nevertheless opens or feeds diligence — a proposal_response_given[valence=reject] co-emitted with a diligence_access_granted or diligence_information_provided from the same utterance (or an adjacent one), the two linked concurrent_with. Both sides of the pair are returned so the reject and the engagement surface together.",
-      "status": "proposed",
-      "version": "v1.4",
-      "answers_questions": [],
-      "text_signature": [
-        "not sufficient to warrant",
-        "did not reflect the value",
-        "but was willing to provide",
-        "while indicating that the price",
-        "would nonetheless provide additional information",
-        "although the proposal undervalued"
-      ],
-      "amendment_note": "v1.4 (APPROVED verbatim by Ben 2026-07-24, Theme 2 item 3). Co-emitted PAIR pattern, not a single row: neither branch matches on its own, because each carries a requires_prior over the concurrent_with link to its partner. Seeded status=proposed — activation waits for the concepts activation pass alongside the other proposed concepts (the generator emits every concept as proposed regardless; activation is an owner step, never a seed side effect). The inverse case Ben also cited (Covance information_withheld) is deliberately NOT folded in: withholding is a different move and gets its own concept if he asks for one.",
-      "compiled_predicate": {
-        "kind": "PHRASEBOOK",
-        "level": "track",
-        "note": "Concept `reject_but_engage` — the co-emitted pair. Branch 1 returns the reject; branch 2 returns the diligence action, so a query result shows both spans. concurrent_with is a non-directional co-emission link, so thread closure (the default for every link type except triggered_by) is the correct evaluation mode.",
-        "select": {
-          "union": [
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "eq",
-                  "value": "proposal_response_given"
-                },
-                {
-                  "field": "valence",
-                  "op": "eq",
-                  "value": "reject"
-                }
-              ],
-              "requires_prior": {
-                "link_type": "concurrent_with",
-                "closure": "thread",
-                "selector": {
-                  "source": "actions",
-                  "where": [
-                    {
-                      "field": "action_type",
-                      "op": "in",
-                      "value": [
-                        "diligence_access_granted",
-                        "diligence_information_provided"
-                      ]
-                    }
-                  ]
-                },
-                "note": "The rejection only counts as reject_but_engage if a diligence grant or information delivery sits in the same concurrent_with thread — i.e. was co-emitted from the same or an adjacent utterance."
-              },
-              "note": "Branch 1 (the reject side): 'price insufficient' response that nevertheless travels with a diligence move."
-            },
-            {
-              "source": "actions",
-              "where": [
-                {
-                  "field": "action_type",
-                  "op": "in",
-                  "value": [
-                    "diligence_access_granted",
-                    "diligence_information_provided"
-                  ]
-                }
-              ],
-              "requires_prior": {
-                "link_type": "concurrent_with",
-                "closure": "thread",
-                "selector": {
-                  "source": "actions",
-                  "where": [
-                    {
-                      "field": "action_type",
-                      "op": "eq",
-                      "value": "proposal_response_given"
-                    },
-                    {
-                      "field": "valence",
-                      "op": "eq",
-                      "value": "reject"
-                    }
-                  ]
-                },
-                "note": "Mirror precondition: the diligence move only counts when its concurrent_with thread carries the rejecting response."
-              },
-              "note": "Branch 2 (the engagement side): the access grant or information delivery that rides the rejection, so both spans surface in one result."
-            }
-          ]
-        },
-        "limit_contract": {
-          "page_size": 25,
-          "per_deal_cap": 3
-        }
-      },
-      "predicate_validation": {
-        "validator": "lib/query-ir/validate.js",
-        "ok": true,
-        "errors": []
-      }
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
     }
-  ]
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "walk_and_return",
+   "label": "Walk and return",
+   "definition": "A counterparty actually walks — the track enters a terminated or withdrawn phase — and the SAME track's discussions later resume after at least 30 days. Soft deferral without a walk phase does not qualify, and a dormant phase does not count as a walk (no hard-pause discriminator exists yet). The Q19 refinement (returned at a LOWER price) is a consideration-package post-filter over the matched instances, not part of the IR predicate.",
+   "status": "active_amended",
+   "version": "v1.1",
+   "answers_questions": [
+    19
+   ],
+   "text_signature": [
+    "terminated discussions",
+    "proposed to re-engage in dialogue",
+    "resumed discussions",
+    "returned with a revised proposal",
+    "renewed its interest",
+    "after a several-month hiatus"
+   ],
+   "amendment_note": "v1.1 item 29 (Ben): 'requires an actual walk — a terminated/withdrawn/hard-pause phase — before the return; soft deferral alone doesn't qualify.' Fable fix pass (F6/F7): (a) step-0 phase set is {terminated, withdrawn} ONLY — dormant is REMOVED until a hard-pause discriminator exists in track_phases, because dormant today covers soft lulls as well as hard pauses and would over-match against Ben's binding requirement; (b) level=track so both steps bind to the SAME track — the F7 defect was a deal-level pairing that let counterparty A's walk match counterparty B's resumption. Enforced by track_phases[phase in {terminated, withdrawn}] before discussions_resumed with min_days 30, evaluated per-track.",
+   "compiled_predicate": {
+    "kind": "SEQUENCE",
+    "level": "track",
+    "note": "The walk must be a real phase-level break (item 29), and level=track binds the walk phase and the resumption to the same track (F7 fix: no cross-track pairing). Gap arithmetic runs from the walk phase start ([start_lo, start_hi]) to the resumption action per the III.0 three-valued interval algorithm.",
+    "sequence": {
+     "steps": [
+      {
+       "source": "track_phases",
+       "where": [
+        {
+         "field": "phase",
+         "op": "in",
+         "value": [
+          "terminated",
+          "withdrawn"
+         ]
+        }
+       ],
+       "anchor": "start",
+       "note": "Step 0 — the walk: an actual terminated/withdrawn phase on this track. dormant deliberately excluded (F6): without a hard-pause discriminator it also matches soft lulls. Soft deferral (a paused posture or discussions_paused with no phase consequence) does not match."
+      },
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "discussions_resumed"
+        }
+       ],
+       "note": "Step 1 — the return: discussions_resumed (emitted when the counterparty engages with the re-approach; the re-approach itself is approach_made[first_contact=false])."
+      }
+     ],
+     "gaps": [
+      {
+       "between": [
+        0,
+        1
+       ],
+       "min_days": 30,
+       "note": "WP4 walk_and_return shape: at least 30 days between the walk and the return."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 20,
+     "per_deal_cap": 1
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "best_and_final",
+   "label": "Best and final",
+   "definition": "The negotiating term of art only: a party claims its proposal is 'best and final' (or equivalent final-offer phrasing), captured as the best_and_final posture. Statements that a party 'would not further increase' its price are walk_away_threat / price_ceiling_claim postures and are outside this concept.",
+   "status": "active_amended",
+   "version": "v1.1",
+   "answers_questions": [
+    4,
+    23
+   ],
+   "text_signature": [
+    "best and final offer",
+    "best and final proposal",
+    "final offer",
+    "would be its best and final",
+    "last and best offer"
+   ],
+   "amendment_note": "v1.1 item 31 (Ben): 'term of art only — posture best_and_final with the phrase; \"would not further increase\" routes to walk_away/price_ceiling postures and OUT of this concept.' Enforced by compiling to the single postures selector posture_type=best_and_final — the posture registry assigns best_and_final only for the phrase, and walk_away_threat / price_ceiling_claim are distinct keys this predicate never touches.",
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "track",
+    "note": "Golden suite #4 ('best and final' phrasings). Q23's sequence (best_and_final followed by another raise) composes this concept as its step 0.",
+    "select": {
+     "union": [
+      {
+       "source": "postures",
+       "where": [
+        {
+         "field": "posture_type",
+         "op": "eq",
+         "value": "best_and_final"
+        }
+       ],
+       "note": "Term-of-art posture only (item 31). 'Would not further increase' phrasings live under walk_away_threat / price_ceiling_claim and deliberately do not match."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "leak_response",
+   "label": "Leak response",
+   "definition": "An action a deal party takes in causal response to an unauthorized press report — a triggered_by link to a media_report_published action, carrying the proxy's own 'in response to press reports' language. Mere mentions of rumors without narrated causal linkage do not qualify.",
+   "status": "active_amended",
+   "version": "v1.1",
+   "answers_questions": [
+    10
+   ],
+   "text_signature": [
+    "in response to press reports",
+    "media reports regarding a potential transaction",
+    "following the Bloomberg article",
+    "in light of the press report",
+    "issued a statement in response",
+    "market rumors"
+   ],
+   "amendment_note": "v1.1 item 32 (Ben): 'requires causal linkage — triggered_by media_report_published or explicit \"in response to press reports\" language; rumor mentions alone don't qualify.' Enforced by requires_prior{link_type: triggered_by, selector: actions[action_type=media_report_published]} — the extractor writes the triggered_by link only when the narrative states the causal connection, so an unlinked rumor mention can never match. SEMANTICS PIN (fix pass, per the IR schema requiresPrior $comment): triggered_by here is the DIRECT link only — the matched action's own triggered_by action_links row must point at the media_report_published action; it is never evaluated as transitive thread closure, so an action three causal hops downstream of a leak does not match.",
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "deal",
+    "note": "Golden suite #10: 'What do parties do right after a press leak?' — answered by the causally-linked responses. NOTE: media_report_published is a §G/§H item Ben approved to active on 2026-07-24.",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "requires_prior": {
+        "link_type": "triggered_by",
+        "selector": {
+         "source": "actions",
+         "where": [
+          {
+           "field": "action_type",
+           "op": "eq",
+           "value": "media_report_published"
+          }
+         ]
+        },
+        "note": "Binding causal precondition (item 32): the matched action must sit in a triggered_by thread containing the earlier media report."
+       },
+       "note": "Any action type qualifies — what defines the concept is the narrated causal link to the leak, not the response shape."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "matching_rights_exercise",
+   "label": "Matching rights exercised",
+   "definition": "The incumbent bidder acts on its matching rights: the exercise action itself, or any responsive action within a match window opened by a superior-proposal notice. The length of the match period is NOT part of the concept — it is a term payload (matching_rights value_schema); a window of any length qualifies.",
+   "status": "active_amended",
+   "version": "v1.1",
+   "answers_questions": [
+    9
+   ],
+   "text_signature": [
+    "exercised its matching rights",
+    "match the superior proposal",
+    "within the match period",
+    "four business day notice period",
+    "delivered a matching proposal",
+    "right to match"
+   ],
+   "amendment_note": "v1.1 item 30 (Ben): 'match-period LENGTH removed from the predicate (it's a term payload); concept = notice given + responsive action within a match window of any length.' Enforced by carrying no gap/duration constraint anywhere in the predicate: branch 1 is the bare match_right_exercised action; branch 2 is any action in a responds_to thread with a prior superior_proposal_notice_given. Period length lives exclusively in the matching_rights term value_schema.",
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "track",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "match_right_exercised"
+        }
+       ],
+       "note": "Branch 1: the explicit exercise action (Metsera: Pfizer Nov 7 match)."
+      },
+      {
+       "source": "actions",
+       "requires_prior": {
+        "link_type": "responds_to",
+        "selector": {
+         "source": "actions",
+         "where": [
+          {
+           "field": "action_type",
+           "op": "eq",
+           "value": "superior_proposal_notice_given"
+          }
+         ]
+        },
+        "note": "Branch 2: a responsive action inside the match window the notice opened — any window length (item 30)."
+       },
+       "note": "NOTE: superior_proposal_notice_given is a proposed §B key (item 13); this branch fires only as evidence accrues under it."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "unsolicited_reopen",
+   "label": "Unsolicited reopen",
+   "definition": "An approach that reopens a process after a clear DEAL-LEVEL break — the deal had entered a concluded_standalone or terminated deal phase before the new approach arrived. A reopen during a mere lull, or after only one counterparty's track ended while the process continued, does not qualify.",
+   "status": "active_amended",
+   "version": "v1.1",
+   "answers_questions": [
+    21
+   ],
+   "text_signature": [
+    "unsolicited proposal",
+    "after the process had concluded",
+    "approached the company again",
+    "renewed unsolicited interest",
+    "following termination of discussions"
+   ],
+   "amendment_note": "v1.1 item 33 (Ben): 'requires a clear break (concluded_standalone or terminated phase) before the reopen.' Fable fix pass (F10): step 0 is REKEYED to source deal_phases with phase in {concluded_standalone, terminated} — the IR now supports deal_phases as a selector source, so the concept enforces the DEAL-LEVEL break Ben specified directly, instead of the earlier track_phases proxy that fired when one counterparty's track ended while the process itself continued. The reopening approach is approach_made[first_contact=false] (a re-contact); min_days 0 = strict ordering under the III.0 algorithm.",
+   "compiled_predicate": {
+    "kind": "SEQUENCE",
+    "level": "deal",
+    "note": "Golden suite #21: 'Show unsolicited approaches after a process was concluded.' Forest City exemplar: full process termination → standalone → unsolicited restart at $24.50 vs $25.00.",
+    "sequence": {
+     "steps": [
+      {
+       "source": "deal_phases",
+       "where": [
+        {
+         "field": "phase",
+         "op": "in",
+         "value": [
+          "concluded_standalone",
+          "terminated"
+         ]
+        }
+       ],
+       "anchor": "start",
+       "note": "Step 0 — the clear DEAL-LEVEL break (item 33, F10 fix): the deal_phases overlay shows the process concluded standalone or terminated. A single track ending, or a dormant lull, is NOT a break for this concept."
+      },
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "approach_made"
+        },
+        {
+         "field": "attrs.first_contact",
+         "op": "eq",
+         "value": "false",
+         "note": "Per-type attribute read from actions.attrs (F1 jsonb map): the reopening approach is a re-contact after a break, approach_made[first_contact=false] (v1.1 item 2 collapse)."
+        }
+       ],
+       "note": "Step 1 — the reopening approach: approach_made[first_contact=false]."
+      }
+     ],
+     "gaps": [
+      {
+       "between": [
+        0,
+        1
+       ],
+       "min_days": 0,
+       "note": "min_days 0 = the approach must fall strictly after the break began under every consistent date assignment."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 20,
+     "per_deal_cap": 2
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "superior_proposal_flow",
+   "label": "Superior proposal flow",
+   "definition": "The full post-signing competing-proposal arc over the expanded F13 suite: a topping proposal (ioi_submitted[context=topping]) → board superior-proposal determination → a downstream consequence (contractual notice, recommendation change, match-right exercise, lapsed match deadline, or an amended/terminated merger agreement).",
+   "status": "active_amended",
+   "version": "v1.1",
+   "answers_questions": [
+    8,
+    24
+   ],
+   "text_signature": [
+    "superior proposal",
+    "could reasonably be expected to lead to a superior proposal",
+    "notice of superior proposal",
+    "change of recommendation",
+    "amended the merger agreement",
+    "matching period"
+   ],
+   "amendment_note": "v1.1 item 34 (Ben): 'rebuilt over the expanded F13 suite (item 13)' — the PM-style flow 'post-signing approach (ioi_submitted[context=topping]) → board review → determination → notice → match window (match_right_exercised / deadline_lapsed) → amended/terminated.' Enforced as an ordered SEQUENCE anchored on the topping context attribute and the superior_proposal_determined determination, with the item-13 consequence set as step 2. board_determination_made[topic=superior_proposal, valence∈{could_reasonably_lead, superior, not_superior}] is the item-13 alternative spelling, but neither a 'topic' dimension nor those valence values exist in the signed attributes seed, so the predicate keys on the signed superior_proposal_determined type (missing keys reported, not invented).",
+   "compiled_predicate": {
+    "kind": "SEQUENCE",
+    "level": "deal",
+    "note": "Metsera exemplar chain (fully verbatim-supported): Novo topping path → SCP determination → 4-business-day notice → Pfizer 9am-expiry counter → Nov 7 match → Amendment.",
+    "sequence": {
+     "steps": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "ioi_submitted"
+        },
+        {
+         "field": "attrs.context",
+         "op": "eq",
+         "value": "topping"
+        }
+       ],
+       "note": "Step 0: the post-signing topping proposal (amendments item 1 collapse)."
+      },
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "superior_proposal_determined"
+        }
+       ],
+       "note": "Step 1: the board determines the proposal is (or could reasonably lead to) a superior proposal."
+      },
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "in",
+         "value": [
+          "superior_proposal_notice_given",
+          "board_recommendation_changed",
+          "match_right_exercised",
+          "deadline_lapsed",
+          "merger_agreement_amended",
+          "merger_agreement_terminated"
+         ]
+        }
+       ],
+       "note": "Step 2: the item-13 consequence set — notice, recommendation change, match window outcome (exercise or lapse), amendment, or termination."
+      }
+     ],
+     "gaps": [
+      {
+       "between": [
+        0,
+        1
+       ],
+       "min_days": 0,
+       "note": "Determination strictly after the topping proposal."
+      },
+      {
+       "between": [
+        1,
+        2
+       ],
+       "min_days": 0,
+       "note": "Consequence strictly after the determination."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 20,
+     "per_deal_cap": 2
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "process_ended",
+   "label": "Process ended",
+   "definition": "How a process (or a party’s participation in it) ends: discussions explicitly terminated, a party withdrawing from a multi-party process, or a bidder withdrawing its bid — with the cause attribute carried whenever the narrative states one.",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    2
+   ],
+   "text_signature": [
+    "terminated negotiations",
+    "ceased discussions",
+    "withdrew from the process",
+    "would not be continuing discussions",
+    "ended without a deal",
+    "declined to proceed"
+   ],
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "deal",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "in",
+         "value": [
+          "discussions_terminated",
+          "party_withdrew_from_process",
+          "bid_withdrawn"
+         ]
+        }
+       ],
+       "note": "The three F2/F10 ending shapes (golden suite #2 mapping); cause is required-if-stated per amendments item 37."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 20,
+     "per_deal_cap": 2
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "dormant_then_resumed",
+   "label": "Dormant then resumed",
+   "definition": "A process sits dormant for months and then restarts — a dormant track phase followed at least 60 days later by the SAME track's discussions_resumed, evaluated under the III.0 three-valued interval algorithm over fuzzy dates.",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    3
+   ],
+   "text_signature": [
+    "discussions resumed",
+    "re-engaged",
+    "several months later",
+    "renewed discussions",
+    "contacted the company again",
+    "after a pause"
+   ],
+   "compiled_predicate": {
+    "kind": "SEQUENCE",
+    "level": "track",
+    "note": "Golden suite #3: 'Find a process that paused for months then restarted.' Fable fix pass: level=track — same cross-track pairing defect as walk_and_return (F7): at deal level, counterparty A's dormancy could match counterparty B's resumption; track level binds both steps to one track. Data caveat kept honest (taxonomy report): 22 pauses vs 2 resumes — resumption under-extracted today, so recall on this concept is LOW until re-extraction under the v1.1 taxonomy.",
+    "sequence": {
+     "steps": [
+      {
+       "source": "track_phases",
+       "where": [
+        {
+         "field": "phase",
+         "op": "eq",
+         "value": "dormant"
+        }
+       ],
+       "anchor": "start",
+       "note": "anchor=start feeds [start_lo, start_hi] into gap arithmetic — the gap measures how long the process sat dormant."
+      },
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "discussions_resumed"
+        }
+       ]
+      }
+     ],
+     "gaps": [
+      {
+       "between": [
+        0,
+        1
+       ],
+       "min_days": 60
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 20,
+     "per_deal_cap": 1
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "board_rejected_bid",
+   "label": "Board rejected bid",
+   "definition": "The board or committee formally determines not to accept a proposal — board_determination_made with valence=reject, plus proposal_response_given[valence=reject] rows carrying on_behalf_of board/committee (the determination as actually recorded: representatives convey the rejection the board directed).",
+   "status": "active",
+   "version": "v1.2",
+   "answers_questions": [
+    5
+   ],
+   "text_signature": [
+    "determined not to accept",
+    "rejected the proposal",
+    "inadequate",
+    "undervalued the company",
+    "not in the best interests of stockholders",
+    "unanimously rejected"
+   ],
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "deal",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "board_determination_made"
+        },
+        {
+         "field": "valence",
+         "op": "eq",
+         "value": "reject"
+        }
+       ],
+       "note": "Golden suite #5 mapping: board_determination_made[valence=reject]; corpus example 'unanimously determined not to accept'."
+      },
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "proposal_response_given"
+        },
+        {
+         "field": "valence",
+         "op": "eq",
+         "value": "reject"
+        },
+        {
+         "field": "on_behalf_of",
+         "op": "in",
+         "value": [
+          "board",
+          "committee"
+         ]
+        }
+       ],
+       "note": "v1.2 (Ben-approved 2026-07-27): the live ledger records board rejections as directed responses, not board_determination_made[valence=reject] (reject is not in that type's valence enum; 0 rows matched). This branch reaches the 4 recorded board/committee-directed rejections."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "deadline_pressure",
+   "label": "Deadline pressure",
+   "definition": "A party imposes a deadline or expiring-offer ultimatum on the other side — the deadline_imposed action or the deadline_ultimatum posture riding another action.",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    6
+   ],
+   "text_signature": [
+    "offer would expire",
+    "by 5:00 p.m.",
+    "unless the parties reached agreement by",
+    "24 hours to respond",
+    "deadline",
+    "expiring at"
+   ],
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "track",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "deadline_imposed"
+        }
+       ],
+       "note": "Action substrate (deadline_ultimatum posture markers: 22)."
+      },
+      {
+       "source": "postures",
+       "where": [
+        {
+         "field": "posture_type",
+         "op": "eq",
+         "value": "deadline_ultimatum"
+        }
+       ],
+       "note": "Posture substrate — the ultimatum riding a bid or response (TopBuild 24-hour take-it-or-leave-it)."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "cvr_proposal",
+   "label": "CVR proposed",
+   "definition": "A contingent value right (or milestone/earnout consideration) is put on the table as a bargained term — positions with term_key=cvr, however voiced (Dyax: CVR invented mid-negotiation; Metsera: CVR up to $24.00).",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    7
+   ],
+   "text_signature": [
+    "contingent value right",
+    "CVR",
+    "per CVR",
+    "milestone payment",
+    "non-tradeable contingent value right",
+    "earnout"
+   ],
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "deal",
+    "select": {
+     "union": [
+      {
+       "source": "positions",
+       "where": [
+        {
+         "field": "term_key",
+         "op": "eq",
+         "value": "cvr"
+        }
+       ],
+       "note": "37 cvr positions in the 12-deal corpus; values store against the cvr term value_schema (§H)."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "topping_bid",
+   "label": "Topping bid",
+   "definition": "A competing proposal arrives after the merger agreement is signed — ioi_submitted[context=topping] (the v1.1 item-1 collapse of topping_bid_submitted) or a track in the topping_period phase.",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    8
+   ],
+   "text_signature": [
+    "topping bid",
+    "unsolicited proposal following announcement",
+    "after the execution of the merger agreement",
+    "competing proposal",
+    "superior proposal"
+   ],
+   "compiled_predicate": {
+    "kind": "FILTER_LIST",
+    "level": "deal",
+    "note": "Golden suite #8: 'Deals where a topping bid arrived after signing' — amendments item 1: 'Concepts preserve query access (\"topping bids\" = ioi_submitted[context=topping])'. Metsera is the corpus exemplar. FIXTURE REQUIREMENT (Fable review): the phase-substrate branch depends on the invariant that a topping_period phase only ever opens on a signed deal that is actually contested — a step-8 (⊕ invariant seeds) fixture asserting 'every topping_period track phase co-occurs with a signed deal phase and a context=topping proposal' must be PRE-REGISTERED before this concept is activated; without it the branch could silently drift to matching uncontested signed deals.",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "ioi_submitted"
+        },
+        {
+         "field": "attrs.context",
+         "op": "eq",
+         "value": "topping"
+        }
+       ]
+      },
+      {
+       "source": "track_phases",
+       "where": [
+        {
+         "field": "phase",
+         "op": "eq",
+         "value": "topping_period"
+        }
+       ],
+       "note": "Phase substrate: the track-level topping_period state (II.4)."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 50
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "standstill_negotiation",
+   "label": "Standstill negotiation",
+   "definition": "Standstill terms bargained on the record — positions with term_key=nda_standstill, plus don't-ask-don't-waive waivers sought or granted (term_key=dadw_waiver, added by v1.1 item 35). Standstill terms are captured as positions when stated; duration/dadw/fall-away sub-values store against the nda_standstill value_schema.",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    12
+   ],
+   "text_signature": [
+    "standstill",
+    "don't ask don't waive",
+    "fall-away",
+    "standstill provisions",
+    "waiver of the standstill",
+    "standstill period"
+   ],
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "track",
+    "select": {
+     "union": [
+      {
+       "source": "positions",
+       "where": [
+        {
+         "field": "term_key",
+         "op": "eq",
+         "value": "nda_standstill"
+        }
+       ],
+       "note": "19 nda_standstill positions in the corpus."
+      },
+      {
+       "source": "positions",
+       "where": [
+        {
+         "field": "term_key",
+         "op": "eq",
+         "value": "dadw_waiver"
+        }
+       ],
+       "note": "Item 35 addendum (Ben): explicitly track dadw waiver sought/granted as its own term key."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "data_room_access",
+   "label": "Data-room access granted",
+   "definition": "A party opens non-public information to the other side — diligence_access_granted, with scope {specific_items|limited|full} carried as an attribute (boundary rule 4 as revised: info-access transfer is never outreach).",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    11
+   ],
+   "text_signature": [
+    "access to a virtual data room",
+    "opened the data room",
+    "granted access to due diligence materials",
+    "VDR",
+    "made available certain non-public information"
+   ],
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "deal",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "diligence_access_granted"
+        }
+       ]
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "termination_fee_negotiation",
+   "label": "Termination fee negotiation",
+   "definition": "Company and reverse termination fees as bargained terms — positions with term_key in {termination_fee, reverse_termination_fee}. Grouping rounds by proposal_group_id (how the fee moved) is presentation-layer over these rows.",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    18
+   ],
+   "text_signature": [
+    "termination fee",
+    "break-up fee",
+    "company termination fee",
+    "reverse termination fee",
+    "% of equity value",
+    "fee of $"
+   ],
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "deal",
+    "select": {
+     "union": [
+      {
+       "source": "positions",
+       "where": [
+        {
+         "field": "term_key",
+         "op": "eq",
+         "value": "termination_fee"
+        }
+       ],
+       "note": "48 termination_fee positions (Metsera fee moved $190M→$242M)."
+      },
+      {
+       "source": "positions",
+       "where": [
+        {
+         "field": "term_key",
+         "op": "eq",
+         "value": "reverse_termination_fee"
+        }
+       ],
+       "note": "24 reverse_termination_fee positions ($500M RTF offered inside a bid)."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "information_refusal",
+   "label": "Information refusal",
+   "definition": "A party refuses to provide, or conditions, requested information — the information_withheld action or the information_leverage posture (Covance: declining to provide unless an improved proposal was submitted).",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    20
+   ],
+   "text_signature": [
+    "declined to provide",
+    "would not provide additional information",
+    "withheld",
+    "unless an improved proposal",
+    "limited the information"
+   ],
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "track",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "information_withheld"
+        }
+       ]
+      },
+      {
+       "source": "postures",
+       "where": [
+        {
+         "field": "posture_type",
+         "op": "eq",
+         "value": "information_leverage"
+        }
+       ],
+       "note": "Withholding/conditioning information access voiced as leverage on another action."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "activist_involvement",
+   "label": "Activist involvement",
+   "definition": "Activist presence during a process — an activist position disclosed, a proxy contest threatened, or a hostile/bypass-board posture (Forest City: Starboard/Scopia parallel track). The party_relationships[kind=activist] half of golden #22 is served by the relationships table, which is not an IR selector source; this concept carries the action/posture substrate.",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    22
+   ],
+   "text_signature": [
+    "activist",
+    "Schedule 13D",
+    "proxy contest",
+    "board seats",
+    "publicly disclosed a position",
+    "settlement agreement"
+   ],
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "deal",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "in",
+         "value": [
+          "activist_position_disclosed",
+          "proxy_contest_threatened"
+         ]
+        }
+       ],
+       "note": "F16 keys — Ben APPROVED the F16 family on 2026-07-24 (all five types active: activist_position_disclosed, proxy_contest_threatened, shareholder_consent_delivered, interest_disclosed, interest_cleared_or_recused); no open dependency remains (stale-note fix, Fable review F11)."
+      },
+      {
+       "source": "postures",
+       "where": [
+        {
+         "field": "posture_type",
+         "op": "eq",
+         "value": "bypass_board_threat"
+        }
+       ],
+       "note": "Hostile / direct-to-shareholders / proxy-contest threat posture."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "price_floor_push",
+   "label": "Price floor push",
+   "definition": "The sell side pushes a price floor — the price_floor_demand posture (31 markers) or the improvement_demanded action (a will-not-engage-below demand as a condition of engaging or continuing).",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    25
+   ],
+   "text_signature": [
+    "would not engage below",
+    "at least $",
+    "price floor",
+    "not less than",
+    "would support a price of"
+   ],
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "track",
+    "select": {
+     "union": [
+      {
+       "source": "postures",
+       "where": [
+        {
+         "field": "posture_type",
+         "op": "eq",
+         "value": "price_floor_demand"
+        }
+       ]
+      },
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "improvement_demanded"
+        }
+       ]
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "special_committee_process",
+   "label": "Special committee process",
+   "definition": "A special committee is formed and runs (part of) the process — special_committee_formed and special_committee_met actions. Kept provisional per v1.1 item 36 (Ben: 'not sure'); membership and scope may be revisited at concept review.",
+   "status": "active",
+   "version": "v1.1",
+   "answers_questions": [
+    16
+   ],
+   "text_signature": [
+    "special committee",
+    "formed a special committee",
+    "committee of independent directors",
+    "the special committee met",
+    "delegated authority"
+   ],
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "deal",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "in",
+         "value": [
+          "special_committee_formed",
+          "special_committee_met"
+         ]
+        }
+       ],
+       "note": "≈6 formations + ≈38 committee meetings in the corpus (Forest City is the outlier)."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  },
+  {
+   "key": "reject_but_engage",
+   "label": "Rejected on price but kept engaging",
+   "definition": "The common pattern Ben named in round-3 comment ba4bcbf4: a party says the price is insufficient BUT nevertheless opens or feeds diligence — a proposal_response_given[valence=reject] co-emitted with a diligence_access_granted or diligence_information_provided from the same utterance (or an adjacent one), the two linked concurrent_with. Both sides of the pair are returned so the reject and the engagement surface together.",
+   "status": "proposed",
+   "version": "v1.4",
+   "answers_questions": [],
+   "text_signature": [
+    "not sufficient to warrant",
+    "did not reflect the value",
+    "but was willing to provide",
+    "while indicating that the price",
+    "would nonetheless provide additional information",
+    "although the proposal undervalued"
+   ],
+   "amendment_note": "v1.4 (APPROVED verbatim by Ben 2026-07-24, Theme 2 item 3). Co-emitted PAIR pattern, not a single row: neither branch matches on its own, because each carries a requires_prior over the concurrent_with link to its partner. Seeded status=proposed — activation waits for the concepts activation pass alongside the other proposed concepts (the generator emits every concept as proposed regardless; activation is an owner step, never a seed side effect). The inverse case Ben also cited (Covance information_withheld) is deliberately NOT folded in: withholding is a different move and gets its own concept if he asks for one.",
+   "compiled_predicate": {
+    "kind": "PHRASEBOOK",
+    "level": "track",
+    "note": "Concept `reject_but_engage` — the co-emitted pair. Branch 1 returns the reject; branch 2 returns the diligence action, so a query result shows both spans. concurrent_with is a non-directional co-emission link, so thread closure (the default for every link type except triggered_by) is the correct evaluation mode.",
+    "select": {
+     "union": [
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "eq",
+         "value": "proposal_response_given"
+        },
+        {
+         "field": "valence",
+         "op": "eq",
+         "value": "reject"
+        }
+       ],
+       "requires_prior": {
+        "link_type": "concurrent_with",
+        "closure": "thread",
+        "selector": {
+         "source": "actions",
+         "where": [
+          {
+           "field": "action_type",
+           "op": "in",
+           "value": [
+            "diligence_access_granted",
+            "diligence_information_provided"
+           ]
+          }
+         ]
+        },
+        "note": "The rejection only counts as reject_but_engage if a diligence grant or information delivery sits in the same concurrent_with thread — i.e. was co-emitted from the same or an adjacent utterance."
+       },
+       "note": "Branch 1 (the reject side): 'price insufficient' response that nevertheless travels with a diligence move."
+      },
+      {
+       "source": "actions",
+       "where": [
+        {
+         "field": "action_type",
+         "op": "in",
+         "value": [
+          "diligence_access_granted",
+          "diligence_information_provided"
+         ]
+        }
+       ],
+       "requires_prior": {
+        "link_type": "concurrent_with",
+        "closure": "thread",
+        "selector": {
+         "source": "actions",
+         "where": [
+          {
+           "field": "action_type",
+           "op": "eq",
+           "value": "proposal_response_given"
+          },
+          {
+           "field": "valence",
+           "op": "eq",
+           "value": "reject"
+          }
+         ]
+        },
+        "note": "Mirror precondition: the diligence move only counts when its concurrent_with thread carries the rejecting response."
+       },
+       "note": "Branch 2 (the engagement side): the access grant or information delivery that rides the rejection, so both spans surface in one result."
+      }
+     ]
+    },
+    "limit_contract": {
+     "page_size": 25,
+     "per_deal_cap": 3
+    }
+   },
+   "predicate_validation": {
+    "validator": "lib/query-ir/validate.js",
+    "ok": true,
+    "errors": []
+   }
+  }
+ ]
 }

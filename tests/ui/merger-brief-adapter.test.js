@@ -479,7 +479,8 @@ test('titles lead with what happened, and every input is a stored field', () => 
   assert.equal(byId.get('act-nov7-pfizer').title, 'Pfizer exercises its match right');
   // F7 never names an actor: v5 tags the bidder under discussion as
   // role='actor' on a target board meeting, so "Board meets" is the honest title
-  assert.equal(byId.get('act-board-jan23').title, 'Board meets');
+  // Ben, 2026-07-27: board titles name their company — "Metsera board meets".
+  assert.equal(byId.get('act-board-jan23').title, 'Metsera board meets');
   // two role=actor participants -> the acting party is ambiguous -> unnamed
   assert.equal(byId.get('act-ftc').title, 'Litigation filed');
   // agreement_type + the counterparty on the other side of the agreement

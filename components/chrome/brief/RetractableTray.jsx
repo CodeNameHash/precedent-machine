@@ -28,6 +28,10 @@ export default function RetractableTray({ label = 'Analysis', defaultOpen = true
   return (
     <aside className={`brf-tray${open ? '' : ' is-collapsed'}`} data-testid="retractable-tray" data-open={String(open)}>
       <div className="brf-tray-tab" aria-hidden="false">
+        {/* Ben, 2026-07-27: "Where is the retractable side bar? I don't see a
+            button?" — the open-state tab was a bare 56px chevron. It now
+            always carries the vertical label, in both states, at full height,
+            so the affordance reads as a tab rather than a stray glyph. */}
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -35,7 +39,10 @@ export default function RetractableTray({ label = 'Analysis', defaultOpen = true
           title={open ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
         >
           {open ? (
-            <ChevronRight style={{ width: 14, height: 14 }} aria-hidden="true" />
+            <>
+              <ChevronRight style={{ width: 14, height: 14 }} aria-hidden="true" />
+              <span className="brf-tray-tab-label">Hide {label.toLowerCase()}</span>
+            </>
           ) : (
             <>
               <ChevronLeft style={{ width: 14, height: 14 }} aria-hidden="true" />

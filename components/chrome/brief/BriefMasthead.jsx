@@ -79,7 +79,9 @@ export default function BriefMasthead({
   return (
     <header className="brf-masthead" ref={ref}>
       <div className="brf-masthead-row">
-        <Link href="/storylines/deals" className="brf-wordmark">
+        {/* Ben, 2026-07-27: the wordmark goes HOME — /storylines (phrasebook +
+            deal index), not the legacy /storylines/deals table he rejected. */}
+        <Link href="/storylines" className="brf-wordmark">
           <span className="brf-wordmark-mark" aria-hidden="true" />
           Deal Repo
         </Link>

@@ -32,16 +32,43 @@
 // behind a quiet affordance rather than as a titled section.
 //
 // Still server-rendered only (no client data library): speed is a feature.
+//
+// ---------------------------------------------------------------------------
+// Ben, 2026-07-27, three more, verbatim:
+//
+//   1. "/storylines should have the phrase book at the top then the index below
+//      (where has the index gone)?"
+//      -> the deal index is back, ON THIS PAGE, below the phrasebook sections
+//         and on the empty state, cut in the brief language rather than the
+//         legacy Shell/mtx chrome he called AWFUL
+//         (components/storylines/library/DealIndex.js). Same data as the
+//         library page: lib/server/library-data.js -> loadLibraryPage(). It is
+//         load-bearing that this section can NEVER break the phrasebook: the
+//         read is wrapped, and a failure degrades to one quiet line.
+//   2. "on the phrasebook I'd have a way to also search by filters - all
+//      looking human text like not machine code"
+//      -> "Browse by pattern" under the ask box: one chip per seeded concept,
+//         labelled in the registry's own English, each running that concept's
+//         SEEDED compiled_predicate through `?concept=<key>` (see
+//         components/storylines/phrasebook/concept-catalog.js for why the
+//         predicate rather than a re-compiled label).
+//   3. the BriefBanner strip goes. The corpus caveat it carried is a real
+//      caveat, so it survives as one small line at the foot of the answers —
+//      quiet, not a bar across the top.
+//
+// The masthead's "All deals" button went with the banner: the index it pointed
+// at is on this page now, so the action is an anchor down to it.
 
 import React from 'react';
 import Head from 'next/head';
-import Link from 'next/link';
 import BriefMasthead from '../../components/chrome/brief/BriefMasthead';
-import BriefBanner, { releaseSentence, corpusSentence } from '../../components/chrome/brief/BriefBanner';
+import { releaseSentence, corpusSentence } from '../../components/chrome/brief/BriefBanner';
 import { TrustStrip } from '../../components/chrome/fidelity/TrustStrip';
 import { Reading } from '../../components/storylines/phrasebook/Reading';
 import { Refusal } from '../../components/storylines/phrasebook/Refusal';
 import { ResultsList } from '../../components/storylines/phrasebook/ResultsList';
+import { ConceptChips } from '../../components/storylines/phrasebook/ConceptChips';
+import { DealIndex, indexRow } from '../../components/storylines/library/DealIndex';
 import ExportPanel from '../../components/storylines/phrasebook/ExportPanel';
 import SavedQueries from '../../components/storylines/phrasebook/SavedQueries';
 import { decodeIrFromUrl, buildShareUrl } from '../../lib/storylines/ir-url';
@@ -52,12 +79,37 @@ const EXAMPLES = [
   'How is a topping bid described?',
 ];
 
+/**
+ * The deal index for the bottom of the page. Deliberately total: every failure
+ * mode returns `{unavailable: true}` rather than throwing, because this section
+ * is an addition to the phrasebook and must not be able to take it down.
+ * `include_stats: false` skips the library page's 14 sequential AGGREGATE
+ * executions — the index rows are one read.
+ */
+async function loadDealIndex() {
+  try {
+    const { loadLibraryPage } = require('../../lib/server/library-data');
+    const { deals } = await loadLibraryPage({ include_stats: false });
+    return { deals: (deals || []).map(indexRow), unavailable: false };
+  } catch (_) {
+    return { deals: [], unavailable: true };
+  }
+}
+
 export async function getServerSideProps({ query }) {
   const { loadPhrasebookResult } = require('../../lib/server/phrasebook-data');
+  const catalog = require('../../components/storylines/phrasebook/concept-catalog');
   const nl = typeof query.nl === 'string' && query.nl.trim() ? query.nl.trim() : null;
   const q = typeof query.q === 'string' && query.q.trim() ? query.q.trim() : null;
+  const conceptKey = typeof query.concept === 'string' && query.concept.trim() ? query.concept.trim() : null;
 
-  if (!nl && !q) {
+  // Built from the seeded registry, shipped as finished strings — the browser
+  // never sees a concept key except inside a chip's href.
+  const conceptGroups = catalog.buildConceptGroups();
+  const dealIndex = await loadDealIndex();
+  const shared = { conceptGroups, dealIndex };
+
+  if (!nl && !q && !conceptKey) {
     let release = null;
     let dealCount = null;
     try {
@@ -69,21 +121,32 @@ export async function getServerSideProps({ query }) {
     } catch (_) {
       /* the empty state must render even with no database reachable */
     }
-    return { props: { mode: 'empty', release, dealCount } };
+    return { props: { mode: 'empty', release, dealCount, ...shared } };
   }
 
   let decodedIr = null;
   if (q) {
     const decoded = decodeIrFromUrl(q);
-    if (!decoded.ok) return { props: { mode: 'bad_link', nl, reason: decoded.reason } };
+    if (!decoded.ok) return { props: { mode: 'bad_link', nl, reason: decoded.reason, ...shared } };
     decodedIr = decoded.ir;
+  }
+
+  // A chip's query IS the concept's seeded compiled predicate, run through the
+  // same IR door a saved link uses. An unknown key (a hand-edited URL, or a
+  // concept retired from the seed) is a typed notice, never a crash.
+  let conceptView = null;
+  if (!decodedIr && conceptKey) {
+    const ir = catalog.irForConcept(conceptKey);
+    if (!ir) return { props: { mode: 'unknown_pattern', nl: null, ...shared } };
+    decodedIr = ir;
+    conceptView = catalog.conceptHeading(conceptKey);
   }
 
   let result;
   try {
     result = await loadPhrasebookResult(decodedIr ? { ir: decodedIr } : { question: nl });
   } catch (err) {
-    return { props: { mode: 'error', nl, error: err.message || String(err) } };
+    return { props: { mode: 'error', nl, error: err.message || String(err), ...shared } };
   }
 
   if (result.compileResult && !result.compileResult.ok) {
@@ -107,6 +170,7 @@ export async function getServerSideProps({ query }) {
         presentation: result.presentation,
         release: result.release || null,
         dealCount,
+        ...shared,
       },
     };
   }
@@ -116,7 +180,10 @@ export async function getServerSideProps({ query }) {
     props: {
       mode: 'result',
       nl,
-      sharedLink: Boolean(decodedIr),
+      // A chip carries its own heading, so it is not the anonymous "opened from
+      // a saved link" case even though it travels the same IR path.
+      sharedLink: Boolean(decodedIr) && !conceptView,
+      conceptView,
       presentation: result.presentation,
       compiledQuery: result.execResult.compiled_query || null,
       coverage: result.execResult.coverage || null,
@@ -126,6 +193,7 @@ export async function getServerSideProps({ query }) {
       release: result.release,
       dealCount: result.dealCount ?? null,
       wallMs: result.wallMs ?? null,
+      ...shared,
     },
   };
 }
@@ -146,8 +214,10 @@ function AskForm({ defaultValue }) {
 }
 
 export default function PhrasebookPage(props) {
-  const { mode, nl, presentation, release, dealCount } = props;
+  const { mode, nl, presentation, release, dealCount, conceptGroups, dealIndex } = props;
   const cards = presentation ? presentation.cards : [];
+  const index = dealIndex || { deals: [], unavailable: true };
+  const hasIndex = Boolean(index.deals && index.deals.length);
 
   return (
     <div className="brf" style={{ minHeight: '100vh' }}>
@@ -163,13 +233,13 @@ export default function PhrasebookPage(props) {
           { label: 'Passages found', value: mode === 'result' ? cards.length : null },
         ]}
         actions={
-          <Link className="brf-btn brf-btn-quiet" href="/storylines/deals">
-            All deals
-          </Link>
+          hasIndex ? (
+            <a className="brf-btn brf-btn-quiet" href="#deals">
+              Deals ↓
+            </a>
+          ) : null
         }
       />
-
-      <BriefBanner note={corpusSentence(dealCount)} stamp={releaseSentence(release)} />
 
       <main className="brf-page">
         <h1 className="brf-page-title">Phrasebook</h1>
@@ -179,6 +249,7 @@ export default function PhrasebookPage(props) {
         </p>
 
         <AskForm defaultValue={nl} />
+        <ConceptChips groups={conceptGroups} defaultOpen={mode === 'empty'} />
         <SavedQueries currentQuestion={nl} currentUrl={mode === 'result' ? props.shareUrl : null} />
 
         {mode === 'empty' ? (
@@ -220,16 +291,36 @@ export default function PhrasebookPage(props) {
           </section>
         ) : null}
 
+        {mode === 'unknown_pattern' ? (
+          <section className="brf-notice">
+            <p className="brf-notice-title">That pattern isn&rsquo;t in the vocabulary</p>
+            <p className="brf-notice-body">
+              The address asked for a recorded pattern that this build does not carry. The patterns it does carry are
+              listed under &ldquo;Browse by pattern&rdquo; above.
+            </p>
+          </section>
+        ) : null}
+
         {mode === 'refused' ? <Refusal failure={presentation.failure} question={nl} /> : null}
 
         {mode === 'result' ? (
           <>
+            {props.conceptView ? (
+              <section className="brf-reading" data-testid="concept-heading">
+                <p className="brf-reading-line">
+                  <span className="brf-reading-key">Showing: </span>
+                  {props.conceptView.title}
+                  {props.conceptView.reading ? ` — ${props.conceptView.reading}` : null}
+                </p>
+              </section>
+            ) : null}
+
             {props.sharedLink ? (
               <p className="brf-page-standfirst" style={{ marginTop: 18, marginBottom: 0 }}>
                 Opened from a saved link — the query below ran exactly as it was saved, without re-reading the question
                 text.
               </p>
-            ) : (
+            ) : props.conceptView ? null : (
               <Reading reading={presentation.reading} compiledQuery={props.compiledQuery} />
             )}
 
@@ -262,6 +353,18 @@ export default function PhrasebookPage(props) {
             </details>
           </>
         ) : null}
+
+        {/* The banner's caveat, kept — as one small line under the answers
+            rather than as a bar across the top of the page. Both sentences are
+            fixed presentation copy over real fields (the corpus count, the
+            release ordinal and date), per IV.5 rule 2. */}
+        <p className="brf-corpus-note">
+          {corpusSentence(dealCount)} <span className="brf-corpus-stamp">{releaseSentence(release)}</span>
+        </p>
+
+        {/* "the phrase book at the top then the index below" — always below,
+            on the empty state and after answers alike. */}
+        <DealIndex deals={index.deals} unavailable={index.unavailable} />
       </main>
 
       <footer className="brf-footer">

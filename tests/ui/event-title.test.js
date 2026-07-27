@@ -136,3 +136,94 @@ test('an ambiguous actor set is not resolved by guessing — two acting parties 
   });
   assert.equal(out.title, 'Litigation filed');
 });
+
+/* ---- Ben's 2026-07-27 phrasing directives, one test per verbatim ask ---- */
+
+test("approach with a typed package price reads 'Pfizer makes an offer at $30.00 per share in cash'", () => {
+  const out = buildEventTitle({
+    actionType: 'approach_made',
+    family: 'F1',
+    displayLabel: 'Approach made',
+    attrs: { substance: 'specific', terms_indicated: 'true' },
+    participants: [{ name: 'Pfizer', role: 'actor', side: 'bidder', actorType: 'company' }],
+    offer: { price: 30, allCash: true },
+  });
+  assert.equal(out.title, 'Pfizer makes an offer at $30.00 per share in cash');
+  assert.equal(out.rule, 'approach_made:offer_price');
+});
+
+test("approach with terms_indicated=false reads 'Party 2 indicates it will make an offer'", () => {
+  const out = buildEventTitle({
+    actionType: 'approach_made',
+    family: 'F1',
+    displayLabel: 'Approach made',
+    attrs: { terms_indicated: 'false' },
+    participants: [{ name: 'Party 2', role: 'actor', side: 'bidder', actorType: 'company' }],
+  });
+  assert.equal(out.title, 'Party 2 indicates it will make an offer');
+});
+
+test("management presentation names its recipient: 'Party 3 receives management presentation'", () => {
+  const out = buildEventTitle({
+    actionType: 'diligence_session_held',
+    family: 'F6',
+    displayLabel: 'Diligence session held',
+    attrs: { session_kind: 'management_presentation' },
+    participants: [
+      { name: 'Party 3', role: 'counterparty', side: 'bidder', actorType: 'company' },
+      { name: 'Metsera', role: 'actor', side: 'target', actorType: 'company' },
+    ],
+    targetName: 'Metsera, Inc.',
+  });
+  assert.equal(out.title, 'Party 3 receives management presentation');
+});
+
+test("projections delivered at a board sitting reads 'Metsera board meets; management presents projections'", () => {
+  const out = buildEventTitle({
+    actionType: 'projections_delivered',
+    family: 'F6',
+    displayLabel: 'Projections delivered',
+    participants: [
+      { name: 'Board (Metsera)', role: 'present', side: 'target', actorType: 'individual' },
+      { name: 'Metsera management', role: 'present', side: 'target', actorType: 'individual' },
+    ],
+    targetName: 'Metsera, Inc.',
+  });
+  assert.equal(out.title, 'Metsera board meets; management presents projections');
+});
+
+test('the response performer is the recorded target-side actor, with the board as direction-giver only', () => {
+  // Ben, verbatim: "the board didn't respond to Novo - see the text -
+  // representatives of Metsera did." Live row 35d0c086: actor=Metsera
+  // (target side), counterparty=Novo Nordisk (bidder), attrs.on_behalf_of=board.
+  const out = buildEventTitle({
+    actionType: 'proposal_response_given',
+    family: 'F3',
+    displayLabel: 'Response given to proposal',
+    attrs: { on_behalf_of: 'board' },
+    participants: [
+      { name: 'Metsera', role: 'actor', side: 'target', actorType: 'company' },
+      { name: 'Novo Nordisk', role: 'counterparty', side: 'bidder', actorType: 'company' },
+    ],
+    targetName: 'Metsera, Inc.',
+  });
+  assert.equal(out.title, 'Metsera responds to Novo Nordisk, as directed by the board');
+});
+
+test("board titles name their company and proposals carry an article: 'submits a revised non-binding proposal'", () => {
+  const board = buildEventTitle({
+    actionType: 'board_met',
+    family: 'F7',
+    displayLabel: 'Board met',
+    targetName: 'Metsera, Inc.',
+  });
+  assert.equal(board.title, 'Metsera board meets');
+  const ioi = buildEventTitle({
+    actionType: 'ioi_submitted',
+    family: 'F2',
+    displayLabel: 'IOI submitted',
+    attrs: { revision: 'revised', proposal_nature: 'non_binding' },
+    participants: [{ name: 'Pfizer Inc.', role: 'actor', side: 'bidder', actorType: 'company' }],
+  });
+  assert.equal(ioi.title, 'Pfizer submits a revised non-binding proposal');
+});
