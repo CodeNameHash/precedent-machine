@@ -245,3 +245,60 @@ This reviewer's dispositions of the dispositions:
    deliberately" retains all the protection the clock was buying.
 
 All other narrowings accepted without reservation.
+
+## Round 3 — closing verification of the final drafts (2026-07-27)
+
+Verified against the latest pair (design incorporating the fourth Sol PASS
+on root `53bbb31d…`, plan with the review-convergence section). Every
+accepted disposition is faithfully in the text: the convergence contract
+(delta reviews pre-freeze, full-root at WP3A and pre-activation,
+UNSOUNDNESS vs SCOPE_EXPANSION, two-round target with third-round
+escalation); one acquisition path plus an independent SEC completeness
+oracle with exact-membership reconciliation (stronger than the count oracle
+this review proposed — and cheap, since both sides are lists); the
+lossless `TemporalExpression` with four coarse states and a PM-wide node
+registry; the policy-bound canonical-disposition deadline replacing the
+hardcoded 60-minute clock, with the automated no-reenable serving fence;
+the honest surfacing that gold work waits for `canonical_work_start`
+pending a V2 decision; the generality-claim/enumerated-corpus split at the
+WP6 gate and checklist; entity mastering as a separate estimated-elsewhere
+PM workstream with the WP3A "present or expressly removed from scope"
+coupling rule; `RERUN_ON_ACTIVE_RELEASE` as an explicit non-substituting
+action; operational independence definitions ("two prompts to the same
+model family do not satisfy independence"); and the pre-registered finite
+holdout generation schedule. The factual correction is recorded verbatim.
+
+Verdict: converged; no unsoundness. Four notes, none blocking:
+
+1. **Batch the temporal-node admissions.** WP3 admits structured nodes
+   "only for pilot-observed forms," but WP3 freezes before the pilot is
+   extracted, and post-freeze "any changed contract byte" costs a full
+   re-review plus both slices. Either admit nodes at WP3 from the
+   Metsera+tuning gold reading (possible only if that reading precedes the
+   freeze under `canonical_work_start` sequencing), or — cleaner — freeze
+   the empty registry at WP3 and plan ONE post-pilot successor amendment
+   admitting the observed node set as a single batch, so node vocabulary
+   costs one re-review cycle, not one per node. Say which is intended.
+2. **Scope-condition the Metsera acceptance items.** Acceptance 10–11
+   (adviser/economics filters, PM-supplied counsel and equity value) must
+   inherit the WP3A scope decision: if upstream fields are expressly
+   removed from the release scope, the corresponding acceptance items are
+   scoped identically rather than failing an intentionally reduced release.
+   One sentence in WP5.
+3. **The delta review must regress the Sol dispositions where the
+   narrowings touched their mechanisms.** The clearest case: Sol round one
+   accepted "source-universe completeness"; the O1 narrowing changed the
+   completeness *mechanism* (two disjoint paths → one path + oracle). The
+   requirement stands and the new mechanism satisfies it on this review's
+   reading, but the delta reviewer should confirm against Sol's exact
+   finding wording — that is precisely what "regression of prior
+   dispositions" exists for.
+4. **Estimate the upstream entity workstream before WP3A.** It is the one
+   unestimated dependency on the full-featured release's critical path;
+   its bounded plan should exist before the WP3A "present or removed"
+   decision so that choice is informed rather than forced.
+
+Procedural pointer: under the new convergence contract, the amended
+planning root needs a **delta review plus disposition regression** against
+the PASSed root `53bbb31d…` — not a fifth full cold review. The next
+full-root review is at WP3A pre-freeze.
