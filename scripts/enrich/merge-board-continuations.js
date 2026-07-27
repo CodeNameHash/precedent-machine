@@ -31,8 +31,16 @@
 //
 // DRY RUN IS THE DEFAULT. Writes happen only under an explicit --apply.
 //
+// UNDATED FRAGMENTS (--include-undated, Ben 2026-07-27). The same defect also
+// left the bullet-list fragments of a dated meeting as their own UNDATED rows
+// ("(i) the value of the August 16 Party 2 Proposal…"). Under the flag the
+// detector will chain such a row into its DATED survivor; the survivor keeps
+// its date and the fragment is superseded exactly like any other continuation,
+// which is the honest way for it to acquire the date — by ceasing to be a
+// separate action rather than by having one written onto it. Off by default.
+//
 // Usage: node scripts/enrich/merge-board-continuations.js [--apply] [--deal <uuid>]
-//                                                         [--report <path>] [--max-gap N]
+//                                    [--report <path>] [--max-gap N] [--include-undated]
 
 'use strict';
 
@@ -165,6 +173,7 @@ async function main() {
   const onlyDeal = argv.includes('--deal') ? argv[argv.indexOf('--deal') + 1] : null;
   const reportPath = argv.includes('--report') ? argv[argv.indexOf('--report') + 1] : null;
   const maxGap = argv.includes('--max-gap') ? Number(argv[argv.indexOf('--max-gap') + 1]) : MAX_GAP;
+  const includeUndated = argv.includes('--include-undated');
 
   const { url, key } = loadEnvLocal();
   const rest = new SupabaseRest(url, key);
@@ -194,13 +203,14 @@ async function main() {
   /* --- 0. candidates --------------------------------------------------- */
   const typeFilter = `action_type=in.(${MEETING_TYPES.map((t) => `"${t}"`).join(',')})`;
   const dealFilter = onlyDeal ? `&deal_id=eq.${onlyDeal}` : '';
+  const datedFilter = includeUndated ? '' : '&occurred_on=not.is.null';
   const live = await rest.selectAll(
     'actions',
-    `${typeFilter}&superseded_at=is.null&superseded_by_id=is.null&occurred_on=not.is.null${dealFilter}` +
+    `${typeFilter}&superseded_at=is.null&superseded_by_id=is.null${datedFilter}${dealFilter}` +
       `&select=id,deal_id,filing_version_id,occurred_on,action_type,char_start,char_end,verbatim_span,row_version,superseded_at,superseded_by_id`
   );
 
-  const { mergeGroups, dayGroups, candidateCount } = detectMergeGroups(live, { maxGap });
+  const { mergeGroups, dayGroups, candidateCount } = detectMergeGroups(live, { maxGap, includeUndated });
   counts.day_groups = dayGroups.length;
   counts.day_groups_multi_row = dayGroups.filter((g) => g.rowCount > 1).length;
   counts.merge_groups = mergeGroups.length;
@@ -211,7 +221,8 @@ async function main() {
   say(`- generated: ${now}`);
   say(`- git ref: \`${gitRef()}\``);
   say(`- contiguity threshold: ${maxGap} characters`);
-  say(`- live dated \`board_met\`/\`special_committee_met\` rows: **${candidateCount}**`);
+  say(`- undated continuation fragments: ${includeUndated ? '**INCLUDED** (`--include-undated`)' : 'excluded (default)'}`);
+  say(`- live ${includeUndated ? '' : 'dated '}\`board_met\`/\`special_committee_met\` rows: **${candidateCount}**`);
   say(`- day-groups (deal × filing_version × date × type): **${dayGroups.length}**, of which **${counts.day_groups_multi_row}** hold more than one row`);
   say(`- chains of >= 2 rows (merge candidates): **${mergeGroups.length}**`);
   say('');
@@ -455,7 +466,14 @@ async function main() {
       packet: 'board-continuation merge + Aug-4 enrichment',
       script: 'scripts/enrich/merge-board-continuations.js',
       detector: 'lib/enrich/board-merge.js',
-      detector_params: { max_gap: maxGap, action_types: MEETING_TYPES, group_by: ['deal_id', 'filing_version_id', 'occurred_on', 'action_type'] },
+      detector_params: {
+        max_gap: maxGap,
+        action_types: MEETING_TYPES,
+        include_undated: includeUndated,
+        group_by: includeUndated
+          ? ['deal_id', 'filing_version_id', 'action_type']
+          : ['deal_id', 'filing_version_id', 'occurred_on', 'action_type'],
+      },
       span_integrity: 'merged verbatim_span is a ranged read of filing_versions.normalized_text_url, verified to open with the survivor span and close with the last merged span',
       consumed: ['actions', 'action_participants', 'action_links', 'consideration_packages', 'positions', 'filing_versions(normalized text)', 'db/seeds/vocab/attributes.json'],
     },
@@ -604,4 +622,13 @@ async function main() {
   }
 }
 
-main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+// The ranged normalized-text read is the ONE piece of this script the anaphora
+// pass also needs (scripts/enrich/inherit-anaphora-dates.js must prove the same
+// merged ranges byte-for-byte before it reports a fragment as merge-eligible).
+// Exported rather than copied so there is a single implementation of "locate
+// the survivor's span in the filing and take the range from there".
+module.exports = { fetchRange, readMergedRange, gitRef };
+
+if (require.main === module) {
+  main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+}
