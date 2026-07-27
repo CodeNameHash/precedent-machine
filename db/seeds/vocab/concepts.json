@@ -735,7 +735,7 @@
          "value": "reject"
         },
         {
-         "field": "on_behalf_of",
+         "field": "attrs.on_behalf_of",
          "op": "in",
          "value": [
           "board",
