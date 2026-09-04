@@ -2,7 +2,8 @@ import Head from 'next/head';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styles from './programme.module.css';
 const { buildAgentPrompt } = require('../../lib/admin/programme-agent-prompt');
-const { buildProgrammePageProps } = require('../../lib/admin/programme-page-props');
+const { getProgrammeViewCapabilities } = require('../../lib/admin/programme-view-mode');
+const { getPlainEnglishDescription } = require('../../lib/admin/programme-description');
 const {
   countDerivedBlockedExecutables,
   countDerivedBlockedGroups,
@@ -14,7 +15,7 @@ const {
   splitDependencies
 } = require('../../lib/admin/programme-derivation');
 
-const GATES = ['M0', 'M1', 'M2', 'M3'];
+const GATES = ['M0', 'M1', 'M2', 'M3', 'M4'];
 
 const LANE_LABELS = {
   programme: 'Programme design',
@@ -70,7 +71,6 @@ function searchableWorkstreamText(workstream, roadmap) {
   const childText = getChildTasks(workstream).flatMap((child) => [
     child.id,
     child.name,
-    child.summary,
     ...(child.start_after || []),
     ...(child.completion_requires || []),
     ...(child.decision_requires || [])
@@ -169,8 +169,10 @@ function getGeneratedStageLine(workstream, summary) {
   return `Generated work: ${describeGeneratedSummary(summary)}`;
 }
 
-function getStageLabel(workstream) {
-  if (workstream.gate === 'M3' || workstream.lane === 'public_scale') return 'Public launch';
+function getStageLabel(workstream, roadmap) {
+  const milestone = (roadmap?.milestones || []).find((row) => row.id === workstream.gate);
+  if (milestone?.id === 'M4') return 'After launch';
+  if (milestone?.id === 'M3' || workstream.lane === 'public_scale') return 'Public launch';
   return 'Internal proof';
 }
 
@@ -272,7 +274,7 @@ function deriveWorkstreamMeta(roadmap, generatedSummaries, approvalFlowsByWorkst
             : null),
         timingDetails: getTimingDetailLines(workstream, childChain),
         generatedLine: null,
-        stageLabel: getStageLabel(workstream),
+        stageLabel: getStageLabel(workstream, roadmap),
         approvalLine: null
       }];
     }
@@ -284,7 +286,7 @@ function deriveWorkstreamMeta(roadmap, generatedSummaries, approvalFlowsByWorkst
       childChain,
       timingDetails: getTimingDetailLines(workstream, childChain),
       generatedLine: getGeneratedStageLine(workstream, generatedSummaries?.[workstream.id] || null),
-      stageLabel: getStageLabel(workstream),
+      stageLabel: getStageLabel(workstream, roadmap),
       approvalFlow,
       approvalLine: formatApprovalFlow(approvalFlow)
     }];
@@ -500,6 +502,7 @@ function TaskCard({ workstream, roadmap, selected, changed, onSelect, childCount
           <span>{isGroup ? `Programme group · ${STATUS_LABELS[derived.status] || derived.status}` : STATUS_LABELS[derived.status]}</span>
         </span>
         <span className={styles.taskName}>{workstream.name}</span>
+        <span className={styles.taskSummary}>{getPlainEnglishDescription(workstream)}</span>
         <span className={styles.taskDetail}>Stage: {derived.stageLabel}</span>
         <span className={styles.taskTiming}>{isGroup ? childLabel : `Estimate: ${estimateLabel(workstream).replace('days', 'focused days')}`}</span>
         {derived.timingDetails?.map((line) => <span key={line} className={styles.taskDetail}>{line}</span>)}
@@ -719,6 +722,45 @@ function TaskEditor({ workstream, roadmap, note, onChange, onNoteChange, onClose
   );
 }
 
+function TaskDetails({ workstream, roadmap, onClose, derived }) {
+  const dependencies = splitDependencies(workstream, roadmap);
+  const internalStart = dependencies.startAfter.filter((item) => item.kind === 'internal');
+  const internalClose = dependencies.completionRequires.filter((item) => item.kind === 'internal');
+  const externalStart = dependencies.startAfter.filter((item) => item.kind === 'external');
+  const externalClose = dependencies.completionRequires.filter((item) => item.kind === 'external');
+
+  return (
+    <aside className={styles.inspector}>
+      <div className={styles.inspectorHead}>
+        <div>
+          <span className={styles.eyebrow}>{workstream.id} · {workstream.gate} · task details</span>
+          <h2>{workstream.name}</h2>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close task details">Close</button>
+      </div>
+      <div className={styles.readOnlyGrid}>
+        <ReadOnlyField label="What this does" value={getPlainEnglishDescription(workstream)} />
+        <ReadOnlyField label="Status" value={STATUS_LABELS[derived.status] || derived.status} />
+        <ReadOnlyField label="Stage" value={derived.stageLabel} />
+        <ReadOnlyField label="Estimate" value={estimateLabel(workstream)} />
+        <ReadOnlyField label="Start after" value={(workstream.start_after || []).join(', ')} />
+        <ReadOnlyField label="Must finish before this closes" value={(workstream.completion_requires || []).join(', ')} />
+        <ReadOnlyField label="Next available step" value={derived.nextRunnableChild} />
+        <ReadOnlyField label="Close blockers" value={derived.closeBlockerText} />
+      </div>
+      <div className={styles.referenceBlock}>
+        <span>Estimate basis</span>
+        <p>{workstream.estimate_basis}</p>
+        {derived.blocker ? <><span>Blocker reason</span><p>{derived.blocker}</p></> : null}
+        <DependencyList title="Internal start dependencies" values={internalStart} />
+        <DependencyList title="Internal close dependencies" values={internalClose} />
+        <DependencyList title="External input before start" values={externalStart} />
+        <DependencyList title="External input before close" values={externalClose} />
+      </div>
+    </aside>
+  );
+}
+
 function FlowView({ roadmap, initialRoadmap, query, gateFilter, selectedId, setSelectedId, expandedIds, onToggleChildren, onOpenDecisions, derivedMeta }) {
   const visibleWorkstreams = useMemo(() => getVisibleWorkstreams(roadmap), [roadmap]);
   const decisionsById = useMemo(() => new Map((roadmap.decision_gates || []).map((decision) => [decision.id, decision])), [roadmap]);
@@ -785,13 +827,14 @@ function FlowView({ roadmap, initialRoadmap, query, gateFilter, selectedId, setS
                             <button className={`${styles.childCard} ${selectedId === childSelectionId(workstream.id, child.id) ? styles.selectedChild : ''}`} type="button" key={child.id} onClick={() => setSelectedId(childSelectionId(workstream.id, child.id))}>
                               {(() => {
                                 const progress = getChildProgressState(child, roadmap);
-                                return (
-                                  <>
-                                    <strong>{child.id}</strong>
-                                    <span>{child.name}</span>
-                                    <small>{progress.executionLabel}</small>
-                                    <small>{child.min_days !== null && child.max_days !== null ? `${child.min_days}-${child.max_days} focused days` : 'Estimate pending'}</small>
-                                    <small>Start after: {(child.start_after || []).join(', ') || 'None'}</small>
+                              return (
+                                <>
+                                  <strong>{child.id}</strong>
+                                  <span>{child.name}</span>
+                                  <span className={styles.childSummary}>{getPlainEnglishDescription(child)}</span>
+                                  <small>{progress.executionLabel}</small>
+                                  <small>{child.min_days !== null && child.max_days !== null ? `${child.min_days}-${child.max_days} focused days` : 'Estimate pending'}</small>
+                                  <small>Start after: {(child.start_after || []).join(', ') || 'None'}</small>
                                     <small>Close blockers: {[...(child.completion_requires || []), ...(child.decision_requires || [])].join(', ') || 'None'}</small>
                                   </>
                                 );
@@ -1102,6 +1145,25 @@ function FeatureRegister({ features, featureSummary, query, horizon, onHorizon, 
   );
 }
 
+function FeatureSummary({ featureSummary }) {
+  return (
+    <section className={styles.featureLayout}>
+      <div>
+        <div className={styles.featureIntro}>
+          <strong>Feature register summary</strong>
+          <span>The preview shows totals only. Open the local editor to review or propose individual features.</span>
+        </div>
+        <div className={styles.metrics}>
+          <div><strong>{featureSummary?.total || 0}</strong><span>all features</span></div>
+          <div><strong>{featureSummary?.horizonCounts?.proof || 0}</strong><span>internal proof</span></div>
+          <div><strong>{featureSummary?.horizonCounts?.public_scale || 0}</strong><span>public launch</span></div>
+          <div><strong>{featureSummary?.horizonCounts?.future || 0}</strong><span>future</span></div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ChildTaskEditor({ workstream, roadmap, child, brief, briefState, briefLoadError, briefLoading, approvalRecordPath, note, onChange, onNoteChange, onClose, onReset, onCopyPrompt, copied, changed }) {
   const setList = (field, value) => {
     onChange(field, value.split(',').map((item) => item.trim()).filter(Boolean));
@@ -1121,7 +1183,7 @@ function ChildTaskEditor({ workstream, roadmap, child, brief, briefState, briefL
         <span>Parent group</span>
         <p>{workstream.id} · {workstream.name}</p>
         <span>Stage</span>
-        <p>{getStageLabel(workstream)}</p>
+        <p>{getStageLabel(workstream, roadmap)}</p>
         <span>Execution state</span>
         <p>{progress.executionLabel}</p>
       </div>
@@ -1213,8 +1275,34 @@ function ChildTaskEditor({ workstream, roadmap, child, brief, briefState, briefL
   );
 }
 
-export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummary, approvalFlowsByWorkstream, briefOverviewById, generated_summaries, savedProposal, savedProposalStale, savedProposalDigest }) {
-  const restored = useMemo(() => savedProposal && !savedProposalStale ? applySavedProposal(suppliedRoadmap, savedProposal) : { roadmap: clone(suppliedRoadmap), scopeNotes: {}, featureAdditions: [] }, [savedProposal, savedProposalStale, suppliedRoadmap]);
+function ChildTaskDetails({ workstream, roadmap, child, onClose }) {
+  const progress = getChildProgressState(child, roadmap);
+  return (
+    <aside className={styles.inspector}>
+      <div className={styles.inspectorHead}>
+        <div>
+          <span className={styles.eyebrow}>{workstream.id} group · step details</span>
+          <h2>{child.id} · {child.name}</h2>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close step details">Close</button>
+      </div>
+      <div className={styles.readOnlyGrid}>
+        <ReadOnlyField label="What this does" value={getPlainEnglishDescription(child)} />
+        <ReadOnlyField label="Status" value={progress.executionLabel} />
+        <ReadOnlyField label="Stage" value={getStageLabel(workstream, roadmap)} />
+        <ReadOnlyField label="Estimate" value={child.min_days !== null && child.max_days !== null ? `${child.min_days}-${child.max_days} focused days` : 'Estimate pending'} />
+        <ReadOnlyField label="Start after" value={(child.start_after || []).join(', ')} />
+        <ReadOnlyField label="Must finish before this closes" value={[...(child.completion_requires || []), ...(child.decision_requires || [])].join(', ')} />
+        <ReadOnlyField label="Current start blockers" value={progress.startBlockers.map((item) => item.id).join(', ')} />
+        <ReadOnlyField label="Current close blockers" value={progress.closeBlockers.map((item) => item.id).join(', ')} />
+      </div>
+    </aside>
+  );
+}
+
+export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummary, approvalFlowsByWorkstream, generated_summaries, savedProposal, savedProposalStale, savedProposalDigest, viewMode = 'local_editor' }) {
+  const capabilities = getProgrammeViewCapabilities(viewMode);
+  const restored = useMemo(() => capabilities.canEditProposal && savedProposal && !savedProposalStale ? applySavedProposal(suppliedRoadmap, savedProposal) : { roadmap: clone(suppliedRoadmap), scopeNotes: {}, featureAdditions: [] }, [capabilities.canEditProposal, savedProposal, savedProposalStale, suppliedRoadmap]);
   const [roadmap, setRoadmap] = useState(() => restored.roadmap);
   const [view, setView] = useState('flow');
   const [queryInput, setQueryInput] = useState('');
@@ -1266,6 +1354,7 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
   const decisionCounts = useMemo(() => getDecisionStatusCounts(roadmap.decision_gates || []), [roadmap.decision_gates]);
 
   function editSelected(field, value) {
+    if (!capabilities.canEditProposal) return;
     const parsed = parseSelectionId(selectedId);
     if (!parsed || parsed.kind !== 'workstream') return;
     setRoadmap((current) => ({
@@ -1275,6 +1364,7 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
   }
 
   function editSelectedChild(field, value) {
+    if (!capabilities.canEditProposal) return;
     const parsed = parseSelectionId(selectedId);
     if (!parsed || parsed.kind !== 'child') return;
     setRoadmap((current) => ({
@@ -1290,6 +1380,7 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
   }
 
   function resetSelected() {
+    if (!capabilities.canEditProposal) return;
     const parsed = parseSelectionId(selectedId);
     if (!parsed || !originalSelected) return;
     setRoadmap((current) => ({
@@ -1310,7 +1401,13 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
     downloadJson('programme-change-proposal.json', proposalPayload);
   }
 
+  function exportRoadmap() {
+    if (!capabilities.canDownloadRoadmap) return;
+    downloadJson('deal-storylines-roadmap-view.json', suppliedRoadmap);
+  }
+
   async function saveProposal() {
+    if (!capabilities.canSaveProposal) return;
     setSaveState('saving');
     setSaveMessage('Saving local proposal to docs/reports/programme-change-proposal.json. Canonical roadmap remains unchanged.');
     try {
@@ -1336,6 +1433,7 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
   }
 
   const loadBrief = useCallback(async (briefId, { force = false } = {}) => {
+    if (!capabilities.canLoadBriefs) return null;
     if (!briefId || (!force && loadedBriefsRef.current[briefId]) || briefLoadingIdsRef.current[briefId]) return loadedBriefsRef.current[briefId] || null;
     setBriefLoadingIds((current) => ({ ...current, [briefId]: true }));
     setBriefLoadErrors((current) => ({ ...current, [briefId]: null }));
@@ -1352,13 +1450,14 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
     } finally {
       setBriefLoadingIds((current) => ({ ...current, [briefId]: false }));
     }
-  }, []);
+  }, [capabilities.canLoadBriefs]);
 
   useEffect(() => {
-    if (selectedChildId) loadBrief(selectedChildId);
-  }, [selectedChildId, loadBrief]);
+    if (capabilities.canLoadBriefs && selectedChildId) loadBrief(selectedChildId);
+  }, [capabilities.canLoadBriefs, selectedChildId, loadBrief]);
 
   const loadFeatures = useCallback(async () => {
+    if (!capabilities.canLoadFeatures) return null;
     if (featuresLoadingRef.current) return loadedFeaturesRef.current;
     setFeaturesLoading(true);
     setFeaturesLoadError(null);
@@ -1375,13 +1474,14 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
     } finally {
       setFeaturesLoading(false);
     }
-  }, []);
+  }, [capabilities.canLoadFeatures]);
 
   useEffect(() => {
-    if (view === 'features') loadFeatures();
-  }, [view, loadFeatures]);
+    if (capabilities.canLoadFeatures && view === 'features') loadFeatures();
+  }, [capabilities.canLoadFeatures, view, loadFeatures]);
 
   async function copyAgentPrompt(briefId) {
+    if (!capabilities.canCopyAgentPrompt) return;
     const brief = await loadBrief(briefId, { force: true });
     if (!brief) return;
     await navigator.clipboard.writeText(buildAgentPrompt(brief));
@@ -1408,27 +1508,40 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
       <main className={styles.main}>
         <header className={styles.header}>
           <div>
-            <span className={styles.eyebrow}>Product development · local planning view</span>
+            <span className={styles.eyebrow}>{capabilities.readOnly ? 'Product development · read-only preview' : 'Product development · local planning view'}</span>
             <h1>{view === 'features' ? 'Feature register' : view === 'decisions' ? 'Decision register' : 'Programme roadmap'}</h1>
           </div>
           <div className={styles.headerActions}>
-            <button className={styles.exportButton} type="button" onClick={saveProposal} disabled={!proposedChangeCount || saveState === 'saving'}>
-              {saveState === 'saving'
-                ? 'Saving proposal'
-                : proposedChangeCount
-                  ? `Save ${proposedChangeCount} proposed change${proposedChangeCount === 1 ? '' : 's'}`
-                  : 'Save proposal'}
-            </button>
-            <button className={styles.secondaryButton} type="button" onClick={exportProposal} disabled={!proposedChangeCount}>
-              Download export
-            </button>
+            {capabilities.canSaveProposal ? (
+              <>
+                <button className={styles.exportButton} type="button" onClick={saveProposal} disabled={!proposedChangeCount || saveState === 'saving'}>
+                  {saveState === 'saving'
+                    ? 'Saving proposal'
+                    : proposedChangeCount
+                      ? `Save ${proposedChangeCount} proposed change${proposedChangeCount === 1 ? '' : 's'}`
+                      : 'Save proposal'}
+                </button>
+                <button className={styles.secondaryButton} type="button" onClick={exportProposal} disabled={!proposedChangeCount}>
+                  Download export
+                </button>
+              </>
+            ) : capabilities.canDownloadRoadmap ? (
+              <button className={styles.secondaryButton} type="button" onClick={exportRoadmap}>Download roadmap view</button>
+            ) : null}
           </div>
         </header>
 
-        <section className={styles.blocker}>
-          <strong>Local proposal only.</strong>
-          <span>{saveMessage}</span>
-        </section>
+        {capabilities.readOnly ? (
+          <section className={styles.blocker}>
+            <strong>Read-only preview.</strong>
+            <span>This page shows the current programme. Changes are available only in the local editor.</span>
+          </section>
+        ) : (
+          <section className={styles.blocker}>
+            <strong>Local proposal only.</strong>
+            <span>{saveMessage}</span>
+          </section>
+        )}
 
         <section className={styles.metrics}>
           <div><strong>{executableTaskCount}</strong><span>executable tasks</span></div>
@@ -1492,7 +1605,9 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
               <TaskTable roadmap={roadmap} initialRoadmap={suppliedRoadmap} query={query} gateFilter={gateFilter} selectedId={selectedId} setSelectedId={setSelectedId} expandedIds={expandedIds} onToggleChildren={toggleChildren} derivedMeta={derivedMeta} />
             ) : null}
             {view === 'features' ? (
-              <FeatureRegister features={loadedFeatures} featureSummary={featureSummary} query={query} horizon={featureHorizon} onHorizon={setFeatureHorizon} newIdeas={newIdeas} setNewIdeas={setNewIdeas} loading={featuresLoading} loadError={featuresLoadError} />
+              capabilities.canLoadFeatures
+                ? <FeatureRegister features={loadedFeatures} featureSummary={featureSummary} query={query} horizon={featureHorizon} onHorizon={setFeatureHorizon} newIdeas={newIdeas} setNewIdeas={setNewIdeas} loading={featuresLoading} loadError={featuresLoadError} />
+                : <FeatureSummary featureSummary={featureSummary} />
             ) : null}
             {view === 'decisions' ? (
               <DecisionRegister
@@ -1509,7 +1624,7 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
           </section>
           {view !== 'features' && view !== 'decisions' && selected ? (
             selected.kind === 'child' ? (
-              <ChildTaskEditor
+              capabilities.readOnly ? <ChildTaskDetails workstream={selected.workstream} roadmap={roadmap} child={selected.child} onClose={() => setSelectedId(null)} /> : <ChildTaskEditor
                 workstream={selected.workstream}
                 roadmap={roadmap}
                 child={selected.child}
@@ -1531,7 +1646,7 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
                 changed={!same(selected.child, originalSelected?.child) || Boolean(scopeNotes[selectedId])}
               />
             ) : (
-              <TaskEditor
+              capabilities.readOnly ? <TaskDetails workstream={selected.workstream} roadmap={roadmap} onClose={() => setSelectedId(null)} derived={derivedMeta[selected.workstream.id]} /> : <TaskEditor
                 workstream={selected.workstream}
                 roadmap={roadmap}
                 note={scopeNotes[selectedId]}
@@ -1551,6 +1666,6 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
 }
 
 export async function getServerSideProps() {
-  if (process.env.NODE_ENV !== 'development') return { notFound: true };
-  return { props: await buildProgrammePageProps(process.cwd()) };
+  const { getProgrammeServerSideProps } = require('../../lib/admin/programme-server-props');
+  return getProgrammeServerSideProps(process.cwd(), process.env);
 }

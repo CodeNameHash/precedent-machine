@@ -16,6 +16,18 @@ module.exports = {
   experimental: {
     outputFileTracingIncludes: {
       '/**': ['db/seeds/vocab/**', 'lib/query-ir/validate.js'],
+      '/admin/programme': [
+        'docs/core/ROADMAP.json',
+        'docs/core/FEATURES.json',
+        'docs/workstreams/**',
+        'docs/reports/programme-change-proposal.json',
+        'docs/reports/w9-tranche-plan.json',
+        'docs/reports/w9-completion-evidence.json',
+        'docs/reports/w9-tranches/**',
+        'docs/reports/w13-tranche-plan.json',
+        'docs/reports/w13-completion-evidence.json',
+        'docs/reports/w13-tranches/**',
+      ],
     },
   },
 };

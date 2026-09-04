@@ -13,7 +13,9 @@ const {
   validateRecoveryRefCoverage,
   readReferencedArtifactAtCommit,
   normalizeProofCorpusReviewRows,
-  validateFeatures
+  validateFeatures,
+  validatePlainEnglishDescription,
+  validateRoadmap
 } = require('../scripts/validate-programme-registers');
 
 const digest = (bytes) => `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}`;
@@ -106,4 +108,26 @@ test('future-unassigned features cannot name an assigned local producer', () => 
   const feature = hostile.features.find((row) => row.id === 'FUT-001');
   feature.producer = 'W0A assigned local producer';
   assert.throws(() => validateFeatures(hostile, workstreamIds, schema, new Set(['W0A'])), /future-unassigned feature names assigned local producer W0A/);
+});
+
+test('roadmap descriptions are plain, bounded, and single-sentence', () => {
+  assert.doesNotThrow(() => validatePlainEnglishDescription('Shows the work result and why it matters.', 'W1'));
+  assert.throws(() => validatePlainEnglishDescription('', 'W1'), /must be non-empty/);
+  assert.throws(() => validatePlainEnglishDescription('Reads docs/core/ROADMAP.schema.json.', 'W1'), /implementation jargon/);
+  assert.throws(() => validatePlainEnglishDescription('W15 owns the drafting work.', 'W1'), /raw task ID/);
+  assert.throws(() => validatePlainEnglishDescription('Explains one result. Lists another result.', 'W1'), /one sentence/);
+  assert.throws(() => validatePlainEnglishDescription(`${'x'.repeat(240)}.`, 'W1'), /too long/);
+});
+
+test('external Deal Terms rows are exempt from the internal description requirement', () => {
+  const root = path.join(__dirname, '..');
+  const roadmap = JSON.parse(fs.readFileSync(path.join(root, 'docs/core/ROADMAP.json'), 'utf8'));
+  const schema = JSON.parse(fs.readFileSync(path.join(root, 'docs/core/ROADMAP.schema.json'), 'utf8'));
+  const plan = fs.readFileSync(path.join(root, 'docs/PLAN.md'), 'utf8');
+  for (const row of roadmap.workstreams) {
+    if (row.work_type === 'internal') row.plain_english_description = 'Explains the work and its result.';
+    else delete row.plain_english_description;
+    for (const child of row.children || []) child.plain_english_description = 'Explains the work and its result.';
+  }
+  assert.doesNotThrow(() => validateRoadmap(roadmap, plan, schema, root));
 });

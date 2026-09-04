@@ -14,7 +14,8 @@ const {
   getCurrentRoadmapDigest,
   getSavedProposalDigest,
   readSavedProposal,
-  resolveProposalPath
+  resolveProposalPath,
+  validateProposalTargets
 } = require('../lib/admin/programme-proposal');
 
 function writeJson(filePath, value) {
@@ -45,6 +46,7 @@ function makeCanonicalRoadmap() {
           {
             id: 'W8-1A',
             name: 'Freeze',
+            summary: 'Canonical summary',
             status: 'drafted',
             min_days: 1,
             max_days: 2
@@ -489,6 +491,13 @@ test('programme proposal API rejects unknown workstream ids', async (t) => {
     assert.equal(res.statusCode, 400);
     assert.match(res.body.detail, /does not exist in ROADMAP/);
   });
+});
+
+test('programme proposal accepts a compact child before row without its non-editable summary', () => {
+  const root = makeTempRoot();
+  const proposal = makeProposal(root);
+  delete proposal.child_task_changes[0].before.summary;
+  assert.doesNotThrow(() => validateProposalTargets(root, proposal));
 });
 
 test('programme proposal API rejects wrong before state', async (t) => {

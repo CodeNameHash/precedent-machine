@@ -33,10 +33,23 @@ test('admin programme renders derived blocker and timing language without extern
 test('admin programme renders child blocker separation and stage labels', async (t) => {
   if (skipIfCi(t, 'admin programme smoke test')) return;
   const html = visibleHtmlOnly(await fetchHtml());
+  assert.match(html, /class="[^"]*taskSummary[^"]*"/);
+  assert.doesNotMatch(html, /Plain-English summary pending in ROADMAP|summary pending.*workstream/i);
   assert.match(html, /Stage:/);
-  assert.match(html, /Internal proof|Public launch/);
+  assert.match(html, /Internal proof|Public launch|After launch/);
   assert.match(html, /Blocking child chain:/);
   assert.match(html, /View in Decisions/);
+});
+
+test('admin programme renders post-launch stage labels and live roadmap descriptions', async (t) => {
+  if (skipIfCi(t, 'admin programme smoke test')) return;
+  const html = visibleHtmlOnly(await fetchHtml());
+  assert.match(html, /Protects private enterprise documents before any drafting or review feature can use them\.[\s\S]*Stage:\s*(?:<!-- -->)?After launch/);
+  assert.match(html, /Independently tests that private documents stay within the correct client account and do not leak into public data\.[\s\S]*Stage:\s*(?:<!-- -->)?After launch/);
+  assert.match(html, /Drafts Background disclosure and reviews draft chronologies from private client material after public launch\.[\s\S]*Stage:\s*(?:<!-- -->)?After launch/);
+  assert.doesNotMatch(html, /Summary pending\. This item covers W15P\./);
+  assert.doesNotMatch(html, /Summary pending\. This item covers W15V\./);
+  assert.doesNotMatch(html, /Summary pending\. This item covers W15\./);
 });
 
 test('admin programme renders decision task blocks and keeps external rows hidden', async (t) => {

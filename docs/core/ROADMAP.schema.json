@@ -106,10 +106,11 @@
     "child": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "status", "min_days", "max_days", "start_after", "completion_requires", "decision_requires", "brief_path", "owner", "branch", "base_commit", "brief_review_state"],
+      "required": ["id", "name", "plain_english_description", "status", "min_days", "max_days", "start_after", "completion_requires", "decision_requires", "brief_path", "owner", "branch", "base_commit", "brief_review_state"],
       "properties": {
         "id": {"type": "string", "minLength": 1},
         "name": {"type": "string", "minLength": 1},
+        "plain_english_description": {"type": "string", "minLength": 1, "maxLength": 240},
         "summary": {"type": "string"},
         "status": {"enum": ["not_started", "in_progress", "blocked", "complete"]},
         "min_days": {"type": ["integer", "null"], "minimum": 0},
@@ -133,6 +134,7 @@
         "work_type": {"enum": ["internal", "external"]},
         "lane": {"type": "string", "minLength": 1},
         "name": {"type": "string", "minLength": 1},
+        "plain_english_description": {"type": "string", "minLength": 1, "maxLength": 240},
         "estimate_kind": {"enum": ["fixed", "external", "measured", "formula", "staged"]},
         "min_days": {"type": ["integer", "null"], "minimum": 0},
         "max_days": {"type": ["integer", "null"], "minimum": 0},
@@ -174,6 +176,7 @@
             "not": {"anyOf": [{"required": ["children"]}, {"required": ["stages"]}]}
           },
           "else": {
+            "required": ["plain_english_description"],
             "properties": {
               "id": {"not": {"pattern": "^DA-"}},
               "estimate_kind": {"enum": ["fixed", "measured", "formula", "staged"]},

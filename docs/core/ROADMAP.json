@@ -94,7 +94,8 @@
     {
       "id": "W0",
       "lane": "programme",
-      "name": "Baseline repository recovery",
+     "name": "Baseline repository recovery",
+      "plain_english_description": "Restores a known repository starting point so later changes can be checked and recovered.",
       "estimate_kind": "fixed",
       "min_days": 2,
       "max_days": 3,
@@ -116,7 +117,8 @@
     {
       "id": "W0A",
       "lane": "programme",
-      "name": "Baseline code and recovery audit closeout",
+     "name": "Baseline code and recovery audit closeout",
+      "plain_english_description": "Confirms that the current code, access paths and recovery records are safe enough for new work to begin.",
       "estimate_kind": "fixed",
       "min_days": 2,
       "max_days": 3,
@@ -140,7 +142,8 @@
     {
       "id": "W0P",
       "lane": "programme",
-      "name": "Precedent Machine handoff receipt verification",
+     "name": "Precedent Machine handoff receipt verification",
+      "plain_english_description": "Confirms exactly what the external Deal Terms team has delivered and what still blocks Deal Storylines.",
       "estimate_kind": "fixed",
       "min_days": 1,
       "max_days": 1,
@@ -164,7 +167,8 @@
     {
       "id": "W1",
       "lane": "programme",
-      "name": "Product scope and interface lock",
+     "name": "Product scope and interface lock",
+      "plain_english_description": "Sets the product scope and screen designs that the product owner must approve before development expands.",
       "estimate_kind": "fixed",
       "min_days": 5,
       "max_days": 8,
@@ -184,7 +188,8 @@
       "children": [
         {
           "id": "W1-1",
-          "name": "Proof-scope documents and decision lock",
+         "name": "Proof-scope documents and decision lock",
+          "plain_english_description": "Puts the product scope, feature list, proposed 50 transactions and unresolved decisions into one consistent set.",
           "summary": "Align the proof scope, feature register, corpus proposal and open decision record.",
           "status": "not_started",
           "min_days": 1,
@@ -200,7 +205,8 @@
         },
         {
           "id": "W1-2",
-          "name": "Prototype and programme demo surfaces",
+         "name": "Prototype and programme demo surfaces",
+          "plain_english_description": "Gives the product owner a working example of every agreed user task.",
           "summary": "Provide the repository-hosted prototype and Ben-visible programme demo surfaces for the fixed W1 workflow pack.",
           "status": "not_started",
           "min_days": 2,
@@ -216,7 +222,8 @@
         },
         {
           "id": "W1-3",
-          "name": "W1 candidate and validator binding",
+         "name": "W1 candidate and validator binding",
+          "plain_english_description": "Creates one fixed product version for approval whose contents cannot change unnoticed.",
           "summary": "Freeze the demonstrated W1 candidate and bind every required approval case, artefact and proof-feature status by digest.",
           "status": "not_started",
           "min_days": 1,
@@ -232,7 +239,8 @@
         },
         {
           "id": "W1-4",
-          "name": "W1 technical closeout before direct approval",
+         "name": "W1 technical closeout before direct approval",
+          "plain_english_description": "Prevents scope completion until the product owner approves the fixed version and its quality requirements.",
           "summary": "Verify the exact direct W1 approval and the four-case proof-quality policy before closing W1.",
           "status": "not_started",
           "min_days": 1,
@@ -256,7 +264,8 @@
     {
       "id": "W2",
       "lane": "programme",
-      "name": "Shared technical contracts",
+     "name": "Shared technical contracts",
+      "plain_english_description": "Gives every product area the same rules for facts, sources, changes, evidence and availability.",
       "estimate_kind": "fixed",
       "min_days": 13,
       "max_days": 20,
@@ -281,7 +290,8 @@
       "children": [
         {
           "id": "W2-1",
-          "name": "Canonical bytes and identity primitives",
+         "name": "Canonical bytes and identity primitives",
+          "plain_english_description": "Gives every transaction and sale process a stable identity so all product areas refer to the same matter.",
           "summary": "Seal canonical JSON, content-addressed identifiers and shared deal and process-group identity.",
           "status": "not_started",
           "min_days": 2,
@@ -297,7 +307,8 @@
         },
         {
           "id": "W2-2",
-          "name": "Source, document and byte-evidence contracts",
+         "name": "Source, document and byte-evidence contracts",
+          "plain_english_description": "Ensures every displayed fact can point to the exact text in an approved source.",
           "summary": "Seal selection, admission, source-unit and UTF-8 byte-evidence envelopes without implementing intake.",
           "status": "not_started",
           "min_days": 2,
@@ -313,7 +324,8 @@
         },
         {
           "id": "W2-3",
-          "name": "Fact, occurrence, revision and triage contracts",
+         "name": "Fact, occurrence, revision and triage contracts",
+          "plain_english_description": "Keeps fact states, changes and review decisions consistent across the product.",
           "summary": "Seal typed fact states, stable occurrences, append-only revisions and three-way resolution.",
           "status": "not_started",
           "min_days": 2,
@@ -329,7 +341,8 @@
         },
         {
           "id": "W2-4",
-          "name": "Party, person and adviser reference contracts",
+         "name": "Party, person and adviser reference contracts",
+          "plain_english_description": "Keeps organisations and people distinct while preserving aliases, roles and uncertainty.",
           "summary": "Seal identity, source-label, alias, role and ambiguity records for organisations and people.",
           "status": "not_started",
           "min_days": 2,
@@ -345,7 +358,8 @@
         },
         {
           "id": "W2-5",
-          "name": "Correction and replay contracts",
+         "name": "Correction and replay contracts",
+          "plain_english_description": "Keeps accepted corrections when processing runs again and sends uncertain matches back to review.",
           "summary": "Seal occurrence and absence-scope corrections, replay rematch and review-on-mismatch behaviour.",
           "status": "not_started",
           "min_days": 2,
@@ -361,7 +375,8 @@
         },
         {
           "id": "W2-6",
-          "name": "Module release, readiness and version contracts",
+         "name": "Module release, readiness and version contracts",
+          "plain_english_description": "Ensures the product shows only supported versions and clearly explains unavailable sections.",
           "summary": "Seal module manifests, capability readiness, version refusal and the Deal Terms consumer boundary.",
           "status": "not_started",
           "min_days": 2,
@@ -377,7 +392,8 @@
         },
         {
           "id": "W2-7",
-          "name": "Query, evidence-link and status composition contracts",
+         "name": "Query, evidence-link and status composition contracts",
+          "plain_english_description": "Ensures search results retain their evidence, owner and last disclosed deal status.",
           "summary": "Seal owner-preserving query results, evidence links and last-disclosed deal-status observations.",
           "status": "not_started",
           "min_days": 2,
@@ -393,7 +409,8 @@
         },
         {
           "id": "W2-8",
-          "name": "Contract integration and adversarial closeout",
+         "name": "Contract integration and adversarial closeout",
+          "plain_english_description": "Makes the shared rules usable across the product and rejects invalid data before it spreads.",
           "summary": "Publish the contract index, offline validator, refusal codes, integrated fixtures and downstream consumer map.",
           "status": "not_started",
           "min_days": 3,
@@ -415,7 +432,8 @@
     {
       "id": "W2B",
       "lane": "programme",
-      "name": "W2 foundation brief review",
+     "name": "W2 foundation brief review",
+      "plain_english_description": "Confirms that each foundation task has clear instructions before anyone begins it.",
       "estimate_kind": "fixed",
       "min_days": 2,
       "max_days": 3,
@@ -439,7 +457,8 @@
     {
       "id": "W2I",
       "lane": "programme",
-      "name": "Plan, contract and brief integration",
+     "name": "Plan, contract and brief integration",
+      "plain_english_description": "Makes the plan, shared rules and task instructions agree before product work branches out.",
       "estimate_kind": "fixed",
       "min_days": 2,
       "max_days": 3,
@@ -463,7 +482,8 @@
     {
       "id": "W2R",
       "lane": "programme",
-      "name": "Shared-contract structural closeout",
+     "name": "Shared-contract structural closeout",
+      "plain_english_description": "Provides an independent check that the shared rules are complete and safe for later work to use.",
       "estimate_kind": "fixed",
       "min_days": 3,
       "max_days": 5,
@@ -959,7 +979,8 @@
     {
       "id": "W3A",
       "lane": "shared_foundation",
-      "name": "Source admission and UTF-8 byte evidence",
+     "name": "Source admission and UTF-8 byte evidence",
+      "plain_english_description": "Ensures the product uses approved source documents and can open the exact supporting text.",
       "estimate_kind": "fixed",
       "min_days": 9,
       "max_days": 14,
@@ -979,7 +1000,8 @@
       "children": [
         {
           "id": "W3A-1",
-          "name": "Receipt and source-admission contract",
+         "name": "Receipt and source-admission contract",
+          "plain_english_description": "Records where each document came from and whether the product may use it.",
           "summary": "Seal fetch receipts, allowed sources and admitted document identity.",
           "status": "not_started",
           "min_days": 2,
@@ -997,7 +1019,8 @@
         },
         {
           "id": "W3A-2",
-          "name": "Canonical bytes and verified reads",
+         "name": "Canonical bytes and verified reads",
+          "plain_english_description": "Preserves each approved source and gives later work a verified text copy.",
           "summary": "Produce immutable admitted bytes, canonical text and verified downstream reads.",
           "status": "not_started",
           "min_days": 2,
@@ -1015,7 +1038,8 @@
         },
         {
           "id": "W3A-3",
-          "name": "UTF-8 byte coordinates",
+         "name": "UTF-8 byte coordinates",
+          "plain_english_description": "Ensures every cited location opens the intended text even when characters use different byte lengths.",
           "summary": "Prevent character offsets from being stored or served as byte evidence.",
           "status": "not_started",
           "min_days": 2,
@@ -1033,7 +1057,8 @@
         },
         {
           "id": "W3A-4",
-          "name": "Legacy evidence compatibility",
+         "name": "Legacy evidence compatibility",
+          "plain_english_description": "Converts older citations accurately or sends them to review when accuracy cannot be shown.",
           "summary": "Remap old character evidence exactly or send it to review.",
           "status": "not_started",
           "min_days": 2,
@@ -1051,7 +1076,8 @@
         },
         {
           "id": "W3A-5",
-          "name": "Zero-network and hostile fixtures",
+         "name": "Zero-network and hostile fixtures",
+          "plain_english_description": "Tests repeated processing, rejected sources, damaged web pages and accented or non-Latin text.",
           "summary": "Prove replay, allowlist rejection, malformed HTML and non-ASCII cases.",
           "status": "not_started",
           "min_days": 1,
@@ -1075,7 +1101,8 @@
     {
       "id": "W3B",
       "lane": "sale_process",
-      "name": "Sale Process native authoring, revisions and corrections",
+     "name": "Sale Process native authoring, revisions and corrections",
+      "plain_english_description": "Creates the complete text-first Sale Process record used by deal pages, search and comparison.",
       "estimate_kind": "fixed",
       "min_days": 15,
       "max_days": 22,
@@ -1099,7 +1126,8 @@
       "children": [
         {
           "id": "W3B-0",
-          "name": "Sale Process taxonomy candidate and worked passages",
+         "name": "Sale Process taxonomy candidate and worked passages",
+          "plain_english_description": "Sets the approved Sale Process categories and worked examples used to classify disclosure.",
           "summary": "Freeze the versioned Sale Process taxonomy, exact worked source passages and content-addressed approval request before governed classification can publish.",
           "status": "not_started",
           "min_days": 2,
@@ -1115,7 +1143,8 @@
         },
         {
           "id": "W3B-1",
-          "name": "Native occurrence and revision spine",
+         "name": "Native occurrence and revision spine",
+          "plain_english_description": "Stores Sale Process actions, positions and bidder tracks with a complete change history.",
           "summary": "Write Sale Process actions, positions and tracks through the native revision-bearing path.",
           "status": "not_started",
           "min_days": 3,
@@ -1135,7 +1164,8 @@
         },
         {
           "id": "W3B-2",
-          "name": "Correction overlay and replay safety",
+         "name": "Correction overlay and replay safety",
+          "plain_english_description": "Keeps accepted corrections and review decisions when Sale Process extraction runs again.",
           "summary": "Keep accepted corrections and review decisions through re-extraction and replay.",
           "status": "not_started",
           "min_days": 2,
@@ -1153,7 +1183,8 @@
         },
         {
           "id": "W3B-3",
-          "name": "Publish Sale Process outputs",
+         "name": "Publish Sale Process outputs",
+          "plain_english_description": "Makes timelines, bids, prices, exclusivity and deal jumps available to deal pages and search.",
           "summary": "Publish timeline, exact disclosure units, bids, prices, exclusivity, deal jumps and module-owned query inputs.",
           "status": "not_started",
           "min_days": 2,
@@ -1174,7 +1205,8 @@
         },
         {
           "id": "W3B-4",
-          "name": "Legacy bridge retirement",
+         "name": "Legacy bridge retirement",
+          "plain_english_description": "Removes the old data path from normal use and records any limited exception.",
           "summary": "Remove the old bridge from primary authoring and record any bounded remaining use.",
           "status": "not_started",
           "min_days": 2,
@@ -1192,7 +1224,8 @@
         },
         {
           "id": "W3B-5",
-          "name": "Legal review and regression protection",
+         "name": "Legal review and regression protection",
+          "plain_english_description": "Checks the main Sale Process records for legal accuracy and confirms that existing drafting tools still work.",
           "summary": "Run chronology review on native records and prove existing drafting code was not silently broken.",
           "status": "not_started",
           "min_days": 2,
@@ -1213,7 +1246,8 @@
         },
         {
           "id": "W3B-6",
-          "name": "Sale Process serving-adapter proof",
+         "name": "Sale Process serving-adapter proof",
+          "plain_english_description": "Confirms that later pages receive the correct versions, evidence, review states and corrections.",
           "summary": "Prove the module serving adapter preserves native revisions, evidence, review states and corrections for later route adoption.",
           "status": "not_started",
           "min_days": 1,
@@ -1239,7 +1273,8 @@
         },
         {
           "id": "W3B-7",
-          "name": "Party aliases and process-side entity outputs",
+         "name": "Party aliases and process-side entity outputs",
+          "plain_english_description": "Makes contacted parties, bidder states and anonymous party labels available to search.",
           "summary": "Publish contacted parties, bidder-state identities, pseudonymous aliases and entity-search inputs from native Sale Process records.",
           "status": "not_started",
           "min_days": 2,
@@ -1259,7 +1294,8 @@
         },
         {
           "id": "W3B-8",
-          "name": "Text-first disclosure sequence and concept occurrences",
+         "name": "Text-first disclosure sequence and concept occurrences",
+          "plain_english_description": "Preserves the exact disclosure sequence and source locations instead of reducing it to a loose event summary.",
           "summary": "Publish exact sentence and paragraph sequence, source spans and governed concept occurrences without collapsing the disclosure into a loose event summary.",
           "status": "not_started",
           "min_days": 3,
@@ -1282,7 +1318,8 @@
         },
         {
           "id": "W3B-9",
-          "name": "Precedent situations and derived process workings",
+         "name": "Precedent situations and derived process workings",
+          "plain_english_description": "Provides comparable deal situations, exact wording comparisons and explained Sale Process counts.",
           "summary": "Publish precedent-situation inputs, exact disclosure comparisons and derived counts with workings from released text-first Sale Process outputs.",
           "status": "not_started",
           "min_days": 2,
@@ -1312,7 +1349,8 @@
     {
       "id": "W3D",
       "lane": "core_product",
-      "name": "Runtime dependency security baseline",
+     "name": "Runtime dependency security baseline",
+      "plain_english_description": "Removes serious software-package security risks before protected product pages rely on those packages.",
       "estimate_kind": "fixed",
       "min_days": 6,
       "max_days": 10,
@@ -1333,7 +1371,8 @@
       "children": [
         {
           "id": "W3D-1",
-          "name": "Advisory applicability analysis",
+         "name": "Advisory applicability analysis",
+          "plain_english_description": "Determines whether each serious security notice can affect the live product.",
           "summary": "Classify each critical or high production advisory with affected-path evidence.",
           "status": "not_started",
           "min_days": 1,
@@ -1351,7 +1390,8 @@
         },
         {
           "id": "W3D-2",
-          "name": "Runtime dependency remediation",
+         "name": "Runtime dependency remediation",
+          "plain_english_description": "Upgrades or replaces any software package that creates a real product risk.",
           "summary": "Upgrade or replace affected packages within the accepted runtime boundary.",
           "status": "not_started",
           "min_days": 1,
@@ -1369,7 +1409,8 @@
         },
         {
           "id": "W3D-3",
-          "name": "Security, tracing and route regression proof",
+         "name": "Security, tracing and route regression proof",
+          "plain_english_description": "Checks security, diagnostics and page behaviour after package changes and records a safe return point.",
           "summary": "Run the full gate, prove framework tracing and focused route behaviour, and record the rollback point after package changes.",
           "status": "not_started",
           "min_days": 3,
@@ -1387,7 +1428,8 @@
         },
         {
           "id": "W3D-4",
-          "name": "Non-applicability dispositions",
+         "name": "Non-applicability dispositions",
+          "plain_english_description": "Records why any remaining security notice does not apply or remains unresolved.",
           "summary": "Record tested non-applicability or explicit unresolved state for any advisory that remains after proof.",
           "status": "not_started",
           "min_days": 1,
@@ -1411,7 +1453,8 @@
     {
       "id": "W3C",
       "lane": "operations",
-      "name": "Internal auth and bounded serving",
+     "name": "Internal auth and bounded serving",
+      "plain_english_description": "Provides secure internal sign-in and prevents a page request from loading an uncontrolled amount of data.",
       "estimate_kind": "fixed",
       "min_days": 10,
       "max_days": 14,
@@ -1432,7 +1475,8 @@
       "children": [
         {
           "id": "W3C-8",
-          "name": "Internal Supabase SSR sign-in and session provider",
+         "name": "Internal Supabase SSR sign-in and session provider",
+          "plain_english_description": "Provides secure browser sign-in, verified user identity and protection against forged requests.",
           "summary": "Provide pinned internal PKCE and cookie sessions, verified server identity, same-origin and CSRF primitives, and the provider lifecycle.",
           "status": "not_started",
           "min_days": 2,
@@ -1450,7 +1494,8 @@
         },
         {
           "id": "W3C-1",
-          "name": "Fail-closed auth guard layer",
+         "name": "Fail-closed auth guard layer",
+          "plain_english_description": "Applies the same session, role and setup checks across protected product areas.",
           "summary": "Create shared session, role and configuration checks.",
           "status": "not_started",
           "min_days": 1,
@@ -1468,7 +1513,8 @@
         },
         {
           "id": "W3C-2",
-          "name": "Mutation, drafting and cron hardening",
+         "name": "Mutation, drafting and cron hardening",
+          "plain_english_description": "Blocks corrections, feedback, drafting and scheduled actions when credentials are missing or wrong.",
           "summary": "Protect corrections, feedback, drafting pages and APIs, and the GET-only cron route against missing or wrong credentials.",
           "status": "not_started",
           "min_days": 1,
@@ -1486,7 +1532,8 @@
         },
         {
           "id": "W3C-3",
-          "name": "Review and trust route guards",
+         "name": "Review and trust route guards",
+          "plain_english_description": "Limits review tools and trust reports to signed-in users with review permission.",
           "summary": "Guard review tooling and trust reports with typed reviewer-capable access rules.",
           "status": "not_started",
           "min_days": 1,
@@ -1504,7 +1551,8 @@
         },
         {
           "id": "W3C-4",
-          "name": "Private product-read route guards",
+         "name": "Private product-read route guards",
+          "plain_english_description": "Protects or removes private and mixed-data paths before later pages can use them.",
           "summary": "Guard or retire canonical, private-data and legacy mixed-data routes before later route owners adopt the sealed guard seam.",
           "status": "not_started",
           "min_days": 1,
@@ -1523,7 +1571,8 @@
         },
         {
           "id": "W3C-5",
-          "name": "Bounded deal-page serving contract",
+         "name": "Bounded deal-page serving contract",
+          "plain_english_description": "Sets and tests the maximum amount of data that one deal page may load.",
           "summary": "Define and prove the per-deal, per-page bounds contract that the live loader must adopt.",
           "status": "not_started",
           "min_days": 2,
@@ -1541,7 +1590,8 @@
         },
         {
           "id": "W3C-6",
-          "name": "Bounded shared loaders",
+         "name": "Bounded shared loaders",
+          "plain_english_description": "Prevents shared pages from reading too many or overly large records.",
           "summary": "Set explicit fan-out, pagination and cache bounds for shared library and phrasebook loaders.",
           "status": "not_started",
           "min_days": 2,
@@ -1559,7 +1609,8 @@
         },
         {
           "id": "W3C-7",
-          "name": "Private-route inventory and default-deny proof",
+         "name": "Private-route inventory and default-deny proof",
+          "plain_english_description": "Blocks access to every new private path until an explicit access rule is added.",
           "summary": "Classify every private and internal auth route exactly once and fail when a new route is not guarded, disabled or explicitly public.",
           "status": "not_started",
           "min_days": 2,
@@ -1588,7 +1639,8 @@
     {
       "id": "W4",
       "lane": "deal_terms",
-      "name": "Deal Terms release importer",
+     "name": "Deal Terms release importer",
+      "plain_english_description": "Makes verified read-only Deal Terms data available inside Deal Storylines without copying the external system.",
       "estimate_kind": "fixed",
       "min_days": 7,
       "max_days": 12,
@@ -1610,7 +1662,8 @@
       "children": [
         {
           "id": "W4-0",
-          "name": "External delivery receipt and dependency gate",
+         "name": "External delivery receipt and dependency gate",
+          "plain_english_description": "Records exactly what the external producer delivered without depending on its private working files.",
           "summary": "Record a local, content-bound receipt for producer delivery without importing producer internals.",
           "status": "not_started",
           "min_days": 1,
@@ -1626,7 +1679,8 @@
         },
         {
           "id": "W4-1",
-          "name": "Package verifier and contract gate",
+         "name": "Package verifier and contract gate",
+          "plain_english_description": "Rejects damaged, unsupported or incomplete Deal Terms packages before the product reads them.",
           "summary": "Reject corrupt, unsupported or incomplete Deal Terms packages offline.",
           "status": "not_started",
           "min_days": 2,
@@ -1647,7 +1701,8 @@
         },
         {
           "id": "W4-2",
-          "name": "Read-only package importer",
+         "name": "Read-only package importer",
+          "plain_english_description": "Converts verified Deal Terms data for display without changing its legal meaning.",
           "summary": "Map verified contents into the consumer shape without reinterpreting legal meaning.",
           "status": "not_started",
           "min_days": 2,
@@ -1665,7 +1720,8 @@
         },
         {
           "id": "W4-3",
-          "name": "Deal Terms evidence linking",
+         "name": "Deal Terms evidence linking",
+          "plain_english_description": "Links every displayed Deal Terms provision to the exact accepted agreement text.",
           "summary": "Connect provision occurrences to exact admitted agreement evidence.",
           "status": "not_started",
           "min_days": 1,
@@ -1685,7 +1741,8 @@
         },
         {
           "id": "W4-4",
-          "name": "Readiness, failure and rollback",
+         "name": "Readiness, failure and rollback",
+          "plain_english_description": "Rejects stale packages and always selects the same tested prior package if a return is needed.",
           "summary": "Refuse stale or unsupported releases and select a verified rollback deterministically.",
           "status": "not_started",
           "min_days": 1,
@@ -1704,7 +1761,8 @@
         },
         {
           "id": "W4-5",
-          "name": "Deal Terms serving seam",
+         "name": "Deal Terms serving seam",
+          "plain_english_description": "Makes imported Deal Terms facts available to Overview and the full detail section.",
           "summary": "Expose imported facts to Overview and the full module without taking search ownership.",
           "status": "not_started",
           "min_days": 1,
@@ -1724,7 +1782,8 @@
         },
         {
           "id": "W4-6",
-          "name": "Package-boundary behaviour proof",
+         "name": "Package-boundary behaviour proof",
+          "plain_english_description": "Confirms that Deal Storylines can use released Deal Terms packages without hidden producer inputs.",
           "summary": "Run the consumer from released package artefacts alone and refuse prohibited producer inputs.",
           "status": "not_started",
           "min_days": 1,
@@ -1750,7 +1809,8 @@
     {
       "id": "W5A",
       "lane": "core_product",
-      "name": "Core shell and static Overview states",
+     "name": "Core shell and static Overview states",
+      "plain_english_description": "Creates the responsive deal-page frame and clear empty, unavailable and conflict states.",
       "estimate_kind": "fixed",
       "min_days": 6,
       "max_days": 9,
@@ -1770,7 +1830,8 @@
       "children": [
         {
           "id": "W5A-1",
-          "name": "Design tokens and shell frame",
+         "name": "Design tokens and shell frame",
+          "plain_english_description": "Creates a restrained responsive page frame that also respects reduced-motion settings.",
           "summary": "Build the restrained responsive page frame and reduced-motion rules.",
           "status": "not_started",
           "min_days": 1,
@@ -1788,7 +1849,8 @@
         },
         {
           "id": "W5A-2",
-          "name": "Masthead and status line",
+         "name": "Masthead and status line",
+          "plain_english_description": "Gives the target and acquirer equal prominence and shows the key deal dates.",
           "summary": "Build equal target and acquirer prominence with the short deal-date line.",
           "status": "not_started",
           "min_days": 1,
@@ -1806,7 +1868,8 @@
         },
         {
           "id": "W5A-3",
-          "name": "Deal navigation shell",
+         "name": "Deal navigation shell",
+          "plain_english_description": "Makes Overview the starting page and gives each detail section a clear navigation link.",
           "summary": "Build Overview-first navigation and expandable module links.",
           "status": "not_started",
           "min_days": 1,
@@ -1824,7 +1887,8 @@
         },
         {
           "id": "W5A-4",
-          "name": "Overview groups and typed states",
+         "name": "Overview groups and typed states",
+          "plain_english_description": "Shows Economics, Structure and Legal Deal Points with clear known, missing and disputed states.",
           "summary": "Build Economics, Structure and Legal Deal Points with explicit fact states.",
           "status": "not_started",
           "min_days": 2,
@@ -1843,7 +1907,8 @@
         },
         {
           "id": "W5A-5",
-          "name": "Static Detail summaries",
+         "name": "Static Detail summaries",
+          "plain_english_description": "Shows concise Deal Terms and Sale Process summaries that a user can expand.",
           "summary": "Build collapsible Deal Terms and Sale Process summaries from fixtures.",
           "status": "not_started",
           "min_days": 1,
@@ -1862,7 +1927,8 @@
         },
         {
           "id": "W5A-6",
-          "name": "Fixture-only evidence interaction",
+         "name": "Fixture-only evidence interaction",
+          "plain_english_description": "Lets a user open supporting evidence without changing data or contacting an external service.",
           "summary": "Prove the evidence panel interaction without network or writes.",
           "status": "not_started",
           "min_days": 1,
@@ -1880,7 +1946,8 @@
         },
         {
           "id": "W5A-7",
-          "name": "Static deal-route wiring",
+         "name": "Static deal-route wiring",
+          "plain_english_description": "Places the completed page frame on every deal page.",
           "summary": "Wire the shell into deal routes after all static states are ready.",
           "status": "not_started",
           "min_days": 1,
@@ -1908,7 +1975,8 @@
     {
       "id": "W5B",
       "lane": "core_product",
-      "name": "Live evidence, corrections and module integration",
+     "name": "Live evidence, corrections and module integration",
+      "plain_english_description": "Turns the static deal page into the complete evidence-linked internal product.",
       "estimate_kind": "fixed",
       "min_days": 7,
       "max_days": 12,
@@ -1940,7 +2008,8 @@
       "children": [
         {
           "id": "W5B-1",
-          "name": "Overview composition",
+         "name": "Overview composition",
+          "plain_english_description": "Builds Overview from facts owned by each detail section without creating conflicting copies.",
           "summary": "Compose Overview fields from released module facts without copying ownership.",
           "status": "not_started",
           "min_days": 2,
@@ -1966,7 +2035,8 @@
         },
         {
           "id": "W5B-2",
-          "name": "Exact evidence opening",
+         "name": "Exact evidence opening",
+          "plain_english_description": "Opens the exact approved source text for every displayed fact.",
           "summary": "Open the owning module's admitted source location from every rendered fact.",
           "status": "not_started",
           "min_days": 1,
@@ -1987,7 +2057,8 @@
         },
         {
           "id": "W5B-3",
-          "name": "Owner-routed corrections",
+         "name": "Owner-routed corrections",
+          "plain_english_description": "Sends each correction to the product area that owns the fact.",
           "summary": "Send each correction to the fact owner's revision path without editing a copied value.",
           "status": "not_started",
           "min_days": 1,
@@ -2013,7 +2084,8 @@
         },
         {
           "id": "W5B-4",
-          "name": "Readiness, conflict and hide rules",
+         "name": "Readiness, conflict and hide rules",
+          "plain_english_description": "Hides unavailable sections and clearly shows unavailable or conflicting facts.",
           "summary": "Hide unavailable modules and preserve typed unavailable and conflict states.",
           "status": "not_started",
           "min_days": 1,
@@ -2038,7 +2110,8 @@
         },
         {
           "id": "W5B-5",
-          "name": "Permission gating",
+         "name": "Permission gating",
+          "plain_english_description": "Applies the shared access controls to evidence and review actions.",
           "summary": "Apply the W3C access boundary to evidence and review actions.",
           "status": "not_started",
           "min_days": 1,
@@ -2058,7 +2131,8 @@
         },
         {
           "id": "W5B-6",
-          "name": "Combined live-module proof",
+         "name": "Combined live-module proof",
+          "plain_english_description": "Tests the complete five-deal experience across pages, documents, evidence, corrections and permissions.",
           "summary": "Prove the five-deal shell, documents, routes, evidence, corrections, conflicts, availability and permissions together.",
           "status": "not_started",
           "min_days": 1,
@@ -2077,7 +2151,8 @@
         },
         {
           "id": "W5B-7",
-          "name": "Document-set integration and amendment history",
+         "name": "Document-set integration and amendment history",
+          "plain_english_description": "Shows the reviewed documents, amendments, evidence and document corrections in one consistent view.",
           "summary": "Show the reviewed proof document set, amendment history, evidence entry and owner-routed document corrections without inventing a second document model.",
           "status": "not_started",
           "min_days": 1,
@@ -2099,7 +2174,8 @@
         },
         {
           "id": "W5B-8",
-          "name": "Live deal-route composition",
+         "name": "Live deal-route composition",
+          "plain_english_description": "Builds the authorised live deal page with secure sign-in and limits that prevent excessive data loading.",
           "summary": "Compose the authorised live deal route and adopt W3C auth and bounds helpers at the actual page, API and loader boundaries.",
           "status": "not_started",
           "min_days": 1,
@@ -2123,7 +2199,8 @@
         },
         {
           "id": "W5B-9",
-          "name": "Deal Terms module surface",
+         "name": "Deal Terms module surface",
+          "plain_english_description": "Adds the full Deal Terms section and its navigation to the deal-page design.",
           "summary": "Build the full Deal Terms component and submenu destinations from released services for later canonical route composition.",
           "status": "not_started",
           "min_days": 2,
@@ -2145,7 +2222,8 @@
         },
         {
           "id": "W5B-10",
-          "name": "Sale Process module surface",
+         "name": "Sale Process module surface",
+          "plain_english_description": "Adds the full text-first Sale Process section and its navigation to the deal-page design.",
           "summary": "Build the full Sale Process component and submenu destinations from released text-first and structured outputs for later route composition.",
           "status": "not_started",
           "min_days": 2,
@@ -2167,7 +2245,8 @@
         },
         {
           "id": "W5B-11",
-          "name": "Opinions and Projections module surface",
+         "name": "Opinions and Projections module surface",
+          "plain_english_description": "Adds evidence-linked opinions, financial analyses, fees, conflicts and projection versions.",
           "summary": "Build the evidence-linked opinions, analyses, fees, conflicts and projection-version component for later route composition.",
           "status": "not_started",
           "min_days": 2,
@@ -2188,7 +2267,8 @@
         },
         {
           "id": "W5B-12",
-          "name": "Management and Interests module surface",
+         "name": "Management and Interests module surface",
+          "plain_english_description": "Adds evidence-linked people, employment, equity treatment, payments, tax gross-ups and conflicts.",
           "summary": "Build the evidence-linked people, employment, equity treatment, payments, gross-ups and conflicts component for later route composition.",
           "status": "not_started",
           "min_days": 2,
@@ -2209,7 +2289,8 @@
         },
         {
           "id": "W5B-13",
-          "name": "Final specialist-module route composition",
+         "name": "Final specialist-module route composition",
+          "plain_english_description": "Places all six detail sections on the authorised deal page and tests the complete page.",
           "summary": "Mount all six completed detail modules in the canonical authorised deal route and prove final route behaviour.",
           "status": "not_started",
           "min_days": 1,
@@ -2235,7 +2316,8 @@
         },
         {
           "id": "W5B-14",
-          "name": "Closing status module surface",
+         "name": "Closing status module surface",
+          "plain_english_description": "Adds the last disclosed closing stage, filing path and stated closing conditions.",
           "summary": "Build the evidence-linked last-disclosed stage, filing path and narrow closing-condition component for final route composition.",
           "status": "not_started",
           "min_days": 2,
@@ -2256,7 +2338,8 @@
         },
         {
           "id": "W5B-15",
-          "name": "Cross-module correction and review runtime",
+         "name": "Cross-module correction and review runtime",
+          "plain_english_description": "Lets users submit and review corrections while preserving the full history and updating the owning product area.",
           "summary": "Store, dispatch and review append-only corrections through each fact owner's revision and release path.",
           "status": "not_started",
           "min_days": 2,
@@ -2290,7 +2373,8 @@
     {
       "id": "W7",
       "lane": "core_product",
-      "name": "Cross-module search and comparison",
+     "name": "Cross-module search and comparison",
+      "plain_english_description": "Lets users search and compare released deal facts without losing context or evidence.",
       "estimate_kind": "fixed",
       "min_days": 10,
       "max_days": 15,
@@ -2320,7 +2404,8 @@
       "children": [
         {
           "id": "W7-1",
-          "name": "Query and refusal contract",
+         "name": "Query and refusal contract",
+          "plain_english_description": "Sets one clear search format and clear rejection reasons across all released product areas.",
           "summary": "Seal typed queries and typed refusals across released modules.",
           "status": "not_started",
           "min_days": 1,
@@ -2346,7 +2431,8 @@
         },
         {
           "id": "W7-2",
-          "name": "Natural-language compilation",
+         "name": "Natural-language compilation",
+          "plain_english_description": "Turns a lawyer’s question into a structured search without inventing new facts.",
           "summary": "Map lawyer questions into the typed query form without enlarging fact scope.",
           "status": "not_started",
           "min_days": 2,
@@ -2364,7 +2450,8 @@
         },
         {
           "id": "W7-3",
-          "name": "Execution and deterministic ranking",
+         "name": "Execution and deterministic ranking",
+          "plain_english_description": "Ranks search results consistently while preserving evidence and source ownership.",
           "summary": "Read released module indexes, preserve evidence and rank ties deterministically.",
           "status": "not_started",
           "min_days": 2,
@@ -2382,7 +2469,8 @@
         },
         {
           "id": "W7-4",
-          "name": "Deal comparison flows",
+         "name": "Deal comparison flows",
+          "plain_english_description": "Compares Deal Terms and Sale Process facts without treating missing information as zero.",
           "summary": "Compare Deal Terms and Sale Process outputs without treating missing as zero.",
           "status": "not_started",
           "min_days": 2,
@@ -2400,7 +2488,8 @@
         },
         {
           "id": "W7-5",
-          "name": "Company and adviser history",
+         "name": "Company and adviser history",
+          "plain_english_description": "Shows the prior deal history of companies and advisers under consistent identities.",
           "summary": "Build company and adviser deal-history results from shared identities.",
           "status": "not_started",
           "min_days": 1,
@@ -2424,7 +2513,8 @@
         },
         {
           "id": "W7-6",
-          "name": "Search and phrasebook wiring",
+         "name": "Search and phrasebook wiring",
+          "plain_english_description": "Connects cross-product search, the phrasebook and the protected trust report.",
           "summary": "Wire the query layer into the product search surface and phrasebook, then render the guarded trust-report surface.",
           "status": "not_started",
           "min_days": 1,
@@ -2444,7 +2534,8 @@
         },
         {
           "id": "W7-7",
-          "name": "Citation-bearing proof exports",
+         "name": "Citation-bearing proof exports",
+          "plain_english_description": "Exports search and comparison results without losing citations, version identity or access control.",
           "summary": "Export released query, comparison and history results without losing citations, release identity or access control.",
           "status": "not_started",
           "min_days": 2,
@@ -2464,7 +2555,8 @@
         },
         {
           "id": "W7-8",
-          "name": "Saved proof queries and share state",
+         "name": "Saved proof queries and share state",
+          "plain_english_description": "Lets users save and share approved searches and handles changes in the underlying published data.",
           "summary": "Persist and share governed query state with release-drift handling and a narrow alert-subject projection.",
           "status": "not_started",
           "min_days": 2,
@@ -2490,7 +2582,8 @@
     {
       "id": "W6A",
       "lane": "shared_foundation",
-      "name": "Curated 50-deal filing manifest and review",
+     "name": "Curated 50-deal filing manifest and review",
+      "plain_english_description": "Creates the fixed reviewed source set for 50 manually selected transactions.",
       "estimate_kind": "measured",
       "min_days": null,
       "max_days": null,
@@ -2512,7 +2605,8 @@
       "children": [
         {
           "id": "W6A-1",
-          "name": "Manifest schema and validator",
+         "name": "Manifest schema and validator",
+          "plain_english_description": "Sets and tests the rules for the filing document list.",
           "summary": "Define and test the mechanical filing-manifest rules.",
           "status": "not_started",
           "min_days": 1,
@@ -2530,7 +2624,8 @@
         },
         {
           "id": "W6A-2",
-          "name": "Fixed 50-deal selection ledger",
+         "name": "Fixed 50-deal selection ledger",
+          "plain_english_description": "Records the exact 50 transactions before anyone selects their documents.",
           "summary": "Record the stable 50 transactions before selecting documents.",
           "status": "not_started",
           "min_days": 1,
@@ -2549,7 +2644,8 @@
         },
         {
           "id": "W6A-3P",
-          "name": "Five-deal manual-manifest throughput pilot",
+         "name": "Five-deal manual-manifest throughput pilot",
+          "plain_english_description": "Reviews five varied transactions twice and measures the time needed for the remaining 45.",
           "summary": "Complete and second-review five varied deals, retain those rows in the final manifest, and measure operator and reviewer effort for the remaining 45-deal formula.",
           "status": "not_started",
           "min_days": null,
@@ -2568,7 +2664,8 @@
         },
         {
           "id": "W6A-3",
-          "name": "Manual filing and exhibit selection",
+         "name": "Manual filing and exhibit selection",
+          "plain_english_description": "Selects the relevant filings, exhibits and document roles for the remaining 45 transactions.",
           "summary": "Retain the five pilot deals and complete manual filing, exhibit, role and known-relationship selection for the remaining 45 deals.",
           "status": "not_started",
           "min_days": null,
@@ -2586,7 +2683,8 @@
         },
         {
           "id": "W6A-3A",
-          "name": "Admit the selected proof sources",
+         "name": "Admit the selected proof sources",
+          "plain_english_description": "Approves every selected source before document review or extraction starts.",
           "summary": "Run every selected source through the sealed W3A receipt and admission path before document-role review or extraction.",
           "status": "not_started",
           "min_days": 2,
@@ -2605,7 +2703,8 @@
         },
         {
           "id": "W6A-3B",
-          "name": "Proof-source admission repair and closure",
+         "name": "Proof-source admission repair and closure",
+          "plain_english_description": "Resolves source-approval failures through recorded selection changes and final outcomes.",
           "summary": "Resolve typed admission failures through versioned manual selection revisions and seal terminal admission closure.",
           "status": "not_started",
           "min_days": null,
@@ -2623,7 +2722,8 @@
         },
         {
           "id": "W6A-4",
-          "name": "Review outcomes and exclusions",
+         "name": "Review outcomes and exclusions",
+          "plain_english_description": "Independently reviews each source role, exclusion and explained gap for all 50 transactions.",
           "summary": "Review admission-gated source rows and complete independent role, exclusion and typed-gap outcomes for the fixed 50 deals.",
           "status": "not_started",
           "min_days": null,
@@ -2641,7 +2741,8 @@
         },
         {
           "id": "W6A-4A",
-          "name": "Frozen exact-50 corpus approval candidate",
+         "name": "Frozen exact-50 corpus approval candidate",
+          "plain_english_description": "Creates one fixed version of the reviewed 50 transactions and their sources for approval.",
           "summary": "Bind the exact reviewed 50-deal ledger and source manifest into a content-addressed approval candidate without creating Ben approval.",
           "status": "not_started",
           "min_days": 1,
@@ -2657,7 +2758,8 @@
         },
         {
           "id": "W6A-5",
-          "name": "Downstream manifest handshake",
+         "name": "Downstream manifest handshake",
+          "plain_english_description": "Confirms that every extraction area uses the same reviewed sources and approval state.",
           "summary": "Prove every extraction module consumes the same reviewed manifest and released admission state.",
           "status": "not_started",
           "min_days": 1,
@@ -2677,7 +2779,8 @@
         },
         {
           "id": "W6A-6",
-          "name": "Document correction and replay",
+         "name": "Document correction and replay",
+          "plain_english_description": "Lets reviewers correct document inclusion, roles, relationships and source gaps without losing history.",
           "summary": "Apply append-only corrections and exact replay to reviewed document inclusion, role, relationship and typed source gaps.",
           "status": "not_started",
           "min_days": 1,
@@ -2704,7 +2807,8 @@
     {
       "id": "W6F",
       "lane": "public_scale",
-      "name": "Automated SEC discovery and transaction binding",
+     "name": "Automated SEC discovery and transaction binding",
+      "plain_english_description": "Finds public filings and links them to the correct transaction without guessing.",
       "estimate_kind": "fixed",
       "min_days": 17,
       "max_days": 29,
@@ -2726,7 +2830,8 @@
       "children": [
         {
           "id": "W6F-1",
-          "name": "SEC discovery receipts and ledger",
+         "name": "SEC discovery receipts and ledger",
+          "plain_english_description": "Records every filing search, including older filings, with a clear final outcome.",
           "summary": "Record discovered filings and exhibits with terminal discovery states, including exact older-accession recovery.",
           "status": "not_started",
           "min_days": 4,
@@ -2745,7 +2850,8 @@
         },
         {
           "id": "W6F-2",
-          "name": "Transaction candidate generation",
+         "name": "Transaction candidate generation",
+          "plain_english_description": "Finds possible transaction matches from company names, filing roles and known aliases.",
           "summary": "Generate possible deal bindings from issuer, target, registrant and alias evidence.",
           "status": "not_started",
           "min_days": 3,
@@ -2765,7 +2871,8 @@
         },
         {
           "id": "W6F-3",
-          "name": "Candidate binding and refusal",
+         "name": "Candidate binding and refusal",
+          "plain_english_description": "Matches each filing to the correct transaction path or gives a clear rejection reason.",
           "summary": "Bind a filing deterministically across target, issuer and tender paths or return typed refusal states.",
           "status": "not_started",
           "min_days": 3,
@@ -2783,7 +2890,8 @@
         },
         {
           "id": "W6F-4",
-          "name": "Intra-filing document discovery",
+         "name": "Intra-filing document discovery",
+          "plain_english_description": "Finds primary documents and exhibits and reports ambiguous or missing results clearly.",
           "summary": "Discover primary documents and exhibits with typed ambiguous or missing outcomes.",
           "status": "not_started",
           "min_days": 2,
@@ -2802,7 +2910,8 @@
         },
         {
           "id": "W6F-5",
-          "name": "Document-role candidates and review routing",
+         "name": "Document-role candidates and review routing",
+          "plain_english_description": "Gives every document in a filing a supported role or sends it for review.",
           "summary": "Classify every filing member as a supported role candidate or an explicit review-blocking refusal.",
           "status": "not_started",
           "min_days": 2,
@@ -2820,7 +2929,8 @@
         },
         {
           "id": "W6F-6",
-          "name": "Exact-50 automated discovery replay closure",
+         "name": "Exact-50 automated discovery replay closure",
+          "plain_english_description": "Repeats automated discovery over the reviewed 50 and requires no unresolved mismatch or rejection.",
           "summary": "Replay discovery, binding, filing members and roles against the final W6A 50 with zero blocking mismatch or refusal.",
           "status": "not_started",
           "min_days": 3,
@@ -2848,7 +2958,8 @@
     {
       "id": "W6G",
       "lane": "public_scale",
-      "name": "Automated amendments and supersession graph",
+     "name": "Automated amendments and supersession graph",
+      "plain_english_description": "Shows how filings and agreements change over time and which version is current.",
       "estimate_kind": "fixed",
       "min_days": 9,
       "max_days": 15,
@@ -2869,7 +2980,8 @@
       "children": [
         {
           "id": "W6G-1",
-          "name": "Document-history relationship contract",
+         "name": "Document-history relationship contract",
+          "plain_english_description": "Sets the permitted relationships between document versions and how unresolved links appear.",
           "summary": "Seal distinct relationship edge kinds, endpoint identity rules and unresolved states.",
           "status": "not_started",
           "min_days": 1,
@@ -2887,7 +2999,8 @@
         },
         {
           "id": "W6G-2",
-          "name": "Filing amendment and supplement classifier",
+         "name": "Filing amendment and supplement classifier",
+          "plain_english_description": "Classifies later public filings as amendments, supplements or clear non-matches.",
           "summary": "Classify later SEC filings deterministically as amendments, supplements or typed non-matches.",
           "status": "not_started",
           "min_days": 2,
@@ -2905,7 +3018,8 @@
         },
         {
           "id": "W6G-3",
-          "name": "Instrument amendment classifier",
+         "name": "Instrument amendment classifier",
+          "plain_english_description": "Classifies agreements as amendments, restatements or clear non-matches.",
           "summary": "Classify documents deterministically as agreement amendments, restatements or typed non-matches.",
           "status": "not_started",
           "min_days": 2,
@@ -2923,7 +3037,8 @@
         },
         {
           "id": "W6G-4",
-          "name": "Duplicate-byte detection",
+         "name": "Duplicate-byte detection",
+          "plain_english_description": "Distinguishes duplicate filing entries, identical documents and genuinely changed content.",
           "summary": "Distinguish same filing member, identical bytes and distinct amended content deterministically.",
           "status": "not_started",
           "min_days": 1,
@@ -2941,7 +3056,8 @@
         },
         {
           "id": "W6G-5",
-          "name": "Temporal-effect graph assembly",
+         "name": "Temporal-effect graph assembly",
+          "plain_english_description": "Builds a version history with no loops and identifies current and replaced documents.",
           "summary": "Assemble accepted edges into an acyclic graph and traverse current versus superseded nodes.",
           "status": "not_started",
           "min_days": 2,
@@ -2961,7 +3077,8 @@
         },
         {
           "id": "W6G-5A",
-          "name": "Changed-disclosure and fact-effect analysis",
+         "name": "Changed-disclosure and fact-effect analysis",
+          "plain_english_description": "States whether each document change affects facts, changes nothing or blocks later work.",
           "summary": "Bind each accepted version relationship to a scoped changed, no-change or blocking effect result.",
           "status": "not_started",
           "min_days": 2,
@@ -2979,7 +3096,8 @@
         },
         {
           "id": "W6G-6",
-          "name": "Exact-50 document-history replay closure",
+         "name": "Exact-50 document-history replay closure",
+          "plain_english_description": "Compares automated version links with reviewed examples and requires no unresolved publication issue.",
           "summary": "Compare machine relationships and effects with every reviewed proof relationship and seal zero-blocker release evidence.",
           "status": "not_started",
           "min_days": 2,
@@ -3005,7 +3123,8 @@
     {
       "id": "W6H",
       "lane": "shared_foundation",
-      "name": "Section and table extraction foundation",
+     "name": "Section and table extraction foundation",
+      "plain_english_description": "Makes sections and table cells available to every extraction area with exact source text.",
       "estimate_kind": "fixed",
       "min_days": 8,
       "max_days": 13,
@@ -3028,7 +3147,8 @@
       "children": [
         {
           "id": "W6H-1",
-          "name": "Source-unit result contract",
+         "name": "Source-unit result contract",
+          "plain_english_description": "Gives every product area one consistent result for located sections and table cells.",
           "summary": "Seal the shared result shape for located sections and table cells.",
           "status": "not_started",
           "min_days": 1,
@@ -3049,7 +3169,8 @@
         },
         {
           "id": "W6H-2",
-          "name": "SEC section locator",
+         "name": "SEC section locator",
+          "plain_english_description": "Finds named sections in old and modern public filing pages and returns a clear outcome.",
           "summary": "Locate named sections across old and modern SEC HTML with typed outcomes.",
           "status": "not_started",
           "min_days": 3,
@@ -3067,7 +3188,8 @@
         },
         {
           "id": "W6H-3",
-          "name": "Table parser and cell evidence",
+         "name": "Table parser and cell evidence",
+          "plain_english_description": "Extracts table rows, cells, headings and units with exact supporting text.",
           "summary": "Extract rows, cells, headers and units with exact byte evidence.",
           "status": "not_started",
           "min_days": 3,
@@ -3085,7 +3207,8 @@
         },
         {
           "id": "W6H-4",
-          "name": "Proof-format fixture pack",
+         "name": "Proof-format fixture pack",
+          "plain_english_description": "Matches every accepted source to its real format and a supported reading method.",
           "summary": "Bind every admitted W6A source to its actual format, matching fixture and supported parser result.",
           "status": "not_started",
           "min_days": 3,
@@ -3104,7 +3227,8 @@
         },
         {
           "id": "W6H-5",
-          "name": "Module consumer handshakes",
+         "name": "Module consumer handshakes",
+          "plain_english_description": "Confirms that specialist product areas use the shared results instead of separate document readers.",
           "summary": "Prove specialist modules consume the shared envelopes without local parser forks.",
           "status": "not_started",
           "min_days": 1,
@@ -3128,7 +3252,8 @@
     {
       "id": "W6I",
       "lane": "public_scale",
-      "name": "Automated filing completeness, review and live monitor",
+     "name": "Automated filing completeness, review and live monitor",
+      "plain_english_description": "Shows whether the expected public documents are present and keeps that answer current.",
       "estimate_kind": "fixed",
       "min_days": 13,
       "max_days": 21,
@@ -3151,7 +3276,8 @@
       "children": [
         {
           "id": "W6I-1",
-          "name": "Expected-document rule catalogue and approval candidate",
+         "name": "Expected-document rule catalogue and approval candidate",
+          "plain_english_description": "Prepares the expected-document rules for product-owner approval without applying unapproved rules.",
           "summary": "Prepare the versioned rule catalogue and content-addressed candidate without executing unapproved rules.",
           "status": "not_started",
           "min_days": 2,
@@ -3171,7 +3297,8 @@
         },
         {
           "id": "W6I-1A",
-          "name": "Approved expected-document rule engine",
+         "name": "Approved expected-document rule engine",
+          "plain_english_description": "Applies only the exact rules approved by the product owner and reports clear completeness results.",
           "summary": "Verify direct Ben approval for the exact candidate and emit versioned typed coverage results.",
           "status": "not_started",
           "min_days": 2,
@@ -3191,7 +3318,8 @@
         },
         {
           "id": "W6I-2",
-          "name": "Filing review queue",
+         "name": "Filing review queue",
+          "plain_english_description": "Sends gaps, ambiguity, conflicts and failures to review without erasing the automated result.",
           "summary": "Route gaps, ambiguity, conflicts and failures to review without erasing machine state.",
           "status": "not_started",
           "min_days": 1,
@@ -3209,7 +3337,8 @@
         },
         {
           "id": "W6I-3",
-          "name": "Affected-module invalidation",
+         "name": "Affected-module invalidation",
+          "plain_english_description": "Identifies which product areas must refresh when a document changes.",
           "summary": "Mark which modules must replay when document state changes.",
           "status": "not_started",
           "min_days": 1,
@@ -3227,7 +3356,8 @@
         },
         {
           "id": "W6I-4",
-          "name": "Incremental SEC polling",
+         "name": "Incremental SEC polling",
+          "plain_english_description": "Records regular filing checks, expected absences and newly found source versions.",
           "summary": "Record polling receipts, expected-still-absent observations and new immutable source versions.",
           "status": "not_started",
           "min_days": 3,
@@ -3245,7 +3375,8 @@
         },
         {
           "id": "W6I-4A",
-          "name": "Approved official-source monitoring",
+         "name": "Approved official-source monitoring",
+          "plain_english_description": "Monitors approved company and regulator sources and records failed attempts for retry.",
           "summary": "Monitor W3A-approved party and regulator sources with governed receipts and retry state.",
           "status": "not_started",
           "min_days": 2,
@@ -3263,7 +3394,8 @@
         },
         {
           "id": "W6I-5",
-          "name": "Filing-state replay and rollback",
+         "name": "Filing-state replay and rollback",
+          "plain_english_description": "Reproduces completeness, corrections and refresh decisions from recorded filing changes.",
           "summary": "Reproduce coverage, corrected-state and invalidation results from recorded filing sequences.",
           "status": "not_started",
           "min_days": 2,
@@ -3283,7 +3415,8 @@
         },
         {
           "id": "W6I-7",
-          "name": "Review resolution and corrected document state",
+         "name": "Review resolution and corrected document state",
+          "plain_english_description": "Preserves automated results, records reviewer decisions and starts each required refresh.",
           "summary": "Preserve machine state, record reviewer dispositions, apply corrected overlays and trigger invalidation.",
           "status": "not_started",
           "min_days": 2,
@@ -3302,7 +3435,8 @@
         },
         {
           "id": "W6I-6",
-          "name": "Varied-deal completeness proof",
+         "name": "Varied-deal completeness proof",
+          "plain_english_description": "Tests completeness across five different transaction and filing patterns.",
           "summary": "Prove the state model across five different deal and filing patterns.",
           "status": "not_started",
           "min_days": 1,
@@ -3320,7 +3454,8 @@
         },
         {
           "id": "W6I-8",
-          "name": "Exact-50 completeness and monitoring closure",
+         "name": "Exact-50 completeness and monitoring closure",
+          "plain_english_description": "Checks every approved document role across the reviewed 50 and requires no unresolved blocker.",
           "summary": "Replay every governed role across the exact W6A 50 and seal zero-blocker document-operations release evidence.",
           "status": "not_started",
           "min_days": 3,
@@ -3348,7 +3483,8 @@
     {
       "id": "W6B",
       "lane": "closing",
-      "name": "Last-disclosed closing and status feed",
+     "name": "Last-disclosed closing and status feed",
+      "plain_english_description": "Shows the last disclosed closing stage and only the closing conditions stated in approved sources.",
       "estimate_kind": "fixed",
       "min_days": 8,
       "max_days": 14,
@@ -3371,7 +3507,8 @@
       "children": [
         {
           "id": "W6B-1",
-          "name": "Stage and condition contract",
+         "name": "Stage and condition contract",
+          "plain_english_description": "Sets the permitted closing stages, conditions, observation dates, stale states and non-results.",
           "summary": "Seal disclosed stage, condition, observation-time, staleness and non-result states.",
           "status": "not_started",
           "min_days": 1,
@@ -3392,7 +3529,8 @@
         },
         {
           "id": "W6B-2",
-          "name": "Disclosed stage derivation",
+         "name": "Disclosed stage derivation",
+          "plain_english_description": "Derives announced, signed, filed, voted, closed and terminated stages from approved sources.",
           "summary": "Derive announced, signed, filed, voted, closed and terminated stages from approved sources.",
           "status": "not_started",
           "min_days": 2,
@@ -3410,7 +3548,8 @@
         },
         {
           "id": "W6B-3",
-          "name": "Closing-condition derivation",
+         "name": "Closing-condition derivation",
+          "plain_english_description": "Reports only expressly disclosed voting, tender, filing and regulatory conditions without inferring from silence.",
           "summary": "Derive only filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approval states without inferring requirements from silence.",
           "status": "not_started",
           "min_days": 3,
@@ -3428,7 +3567,8 @@
         },
         {
           "id": "W6B-4",
-          "name": "Staleness and ambiguity rules",
+         "name": "Staleness and ambiguity rules",
+          "plain_english_description": "Dates every last disclosed status and preserves conflicting signals for review.",
           "summary": "Keep last-disclosed status dated and preserve conflicting signals.",
           "status": "not_started",
           "min_days": 1,
@@ -3447,7 +3587,8 @@
         },
         {
           "id": "W6B-5",
-          "name": "Closing-status publication",
+         "name": "Closing-status publication",
+          "plain_english_description": "Makes closing status available to Overview without changing its meaning.",
           "summary": "Publish module output that Overview can consume without reinterpretation.",
           "status": "not_started",
           "min_days": 1,
@@ -3465,7 +3606,8 @@
         },
         {
           "id": "W6B-6",
-          "name": "Closing-status proof cases",
+         "name": "Closing-status proof cases",
+          "plain_english_description": "Tests closed, terminated, pending, tender-offer and registration-statement transactions.",
           "summary": "Prove closed, terminated, pending, tender and registration paths.",
           "status": "not_started",
           "min_days": 1,
@@ -3483,7 +3625,8 @@
         },
         {
           "id": "W6B-7",
-          "name": "Closing-status correction and replay",
+         "name": "Closing-status correction and replay",
+          "plain_english_description": "Lets reviewers correct sourced status facts and recalculates whether the result is stale.",
           "summary": "Correct source-backed stage, condition and observation-time facts, replay exact occurrences, and recompute staleness.",
           "status": "not_started",
           "min_days": 1,
@@ -3509,7 +3652,8 @@
     {
       "id": "W6C",
       "lane": "opinions_projections",
-      "name": "Opinions, fees and projection-version proof",
+     "name": "Opinions, fees and projection-version proof",
+      "plain_english_description": "Shows each fairness opinion, adviser fee, financial analysis and disclosed projection version.",
       "estimate_kind": "fixed",
       "min_days": 7,
       "max_days": 13,
@@ -3532,7 +3676,8 @@
       "children": [
         {
           "id": "W6C-1",
-          "name": "Opinion and adviser fact contract",
+         "name": "Opinion and adviser fact contract",
+          "plain_english_description": "Sets the permitted facts for adviser identity, role, fees and opinion status.",
           "summary": "Seal typed facts for adviser identity, role, fees and opinion status.",
           "status": "not_started",
           "min_days": 1,
@@ -3550,7 +3695,8 @@
         },
         {
           "id": "W6C-2",
-          "name": "Adviser, fee and opinion extraction",
+         "name": "Adviser, fee and opinion extraction",
+          "plain_english_description": "Extracts each adviser, role, fee, opinion date and opinion provider.",
           "summary": "Extract advisers, roles, fees, opinion existence, date and provider.",
           "status": "not_started",
           "min_days": 2,
@@ -3571,7 +3717,8 @@
         },
         {
           "id": "W6C-3",
-          "name": "Opinion analyses extraction",
+         "name": "Opinion analyses extraction",
+          "plain_english_description": "Keeps each disclosed financial analysis as a separate fact.",
           "summary": "Extract each disclosed financial analysis as a separate typed fact.",
           "status": "not_started",
           "min_days": 2,
@@ -3592,7 +3739,8 @@
         },
         {
           "id": "W6C-4",
-          "name": "Projection-set extraction",
+         "name": "Projection-set extraction",
+          "plain_english_description": "Identifies each disclosed projection version, preparer, period and measure.",
           "summary": "Identify disclosed projection versions, preparers, periods and metrics.",
           "status": "not_started",
           "min_days": 2,
@@ -3613,7 +3761,8 @@
         },
         {
           "id": "W6C-5",
-          "name": "Projection-version comparison",
+         "name": "Projection-version comparison",
+          "plain_english_description": "Shows disclosed changes in projection values, periods and assumptions without inferring unstated changes.",
           "summary": "Record disclosed changes in values, periods and assumptions without inference.",
           "status": "not_started",
           "min_days": 2,
@@ -3631,7 +3780,8 @@
         },
         {
           "id": "W6C-6",
-          "name": "Opinions and projections publication",
+         "name": "Opinions and projections publication",
+          "plain_english_description": "Makes adviser, fee, analysis and projection facts available through one product section.",
           "summary": "Publish adviser, fee, analysis and projection facts under one module contract.",
           "status": "not_started",
           "min_days": 1,
@@ -3651,7 +3801,8 @@
         },
         {
           "id": "W6C-7",
-          "name": "Opinion and projection review",
+         "name": "Opinion and projection review",
+          "plain_english_description": "Preserves conflicting narrative and table disclosures for legal review.",
           "summary": "Preserve conflicting section and table disclosures for legal review.",
           "status": "not_started",
           "min_days": 1,
@@ -3671,7 +3822,8 @@
         },
         {
           "id": "W6C-8",
-          "name": "Opinions and projections correction and replay",
+         "name": "Opinions and projections correction and replay",
+          "plain_english_description": "Lets reviewers correct opinion and projection facts while preserving each source record and change history.",
           "summary": "Correct adviser, fee, opinion, analysis and projection facts while preserving their separate occurrences and revisions.",
           "status": "not_started",
           "min_days": 1,
@@ -3697,7 +3849,8 @@
     {
       "id": "W6D",
       "lane": "management_interests",
-      "name": "Management and Interests proof module",
+     "name": "Management and Interests proof module",
+      "plain_english_description": "Shows management arrangements and personal financial interests disclosed for named people.",
       "estimate_kind": "fixed",
       "min_days": 9,
       "max_days": 16,
@@ -3721,7 +3874,8 @@
       "children": [
         {
           "id": "W6D-1",
-          "name": "Treatment and outcome contract",
+         "name": "Treatment and outcome contract",
+          "plain_english_description": "Keeps general agreement treatment separate from outcomes disclosed for a named person.",
           "summary": "Separate agreement treatment from disclosed person-level outcomes.",
           "status": "not_started",
           "min_days": 1,
@@ -3739,7 +3893,8 @@
         },
         {
           "id": "W6D-2",
-          "name": "Agreement-treatment linking",
+         "name": "Agreement-treatment linking",
+          "plain_english_description": "Shows relevant Deal Terms facts without copying or rewriting them.",
           "summary": "Link released Deal Terms facts without copying or rewriting them.",
           "status": "not_started",
           "min_days": 1,
@@ -3759,7 +3914,8 @@
         },
         {
           "id": "W6D-3",
-          "name": "Disclosed outcome extraction",
+         "name": "Disclosed outcome extraction",
+          "plain_english_description": "Extracts cash-out, vesting, rollover, tax, retention and employment facts.",
           "summary": "Extract cash-out, vesting, rollover, gross-up, parachute, retention and employment facts.",
           "status": "not_started",
           "min_days": 3,
@@ -3780,7 +3936,8 @@
         },
         {
           "id": "W6D-4",
-          "name": "Person-level interests resolution",
+         "name": "Person-level interests resolution",
+          "plain_english_description": "Keeps named people, awards and disclosed arrangements distinct.",
           "summary": "Resolve named people, multiple awards and multiple disclosed arrangements.",
           "status": "not_started",
           "min_days": 2,
@@ -3798,7 +3955,8 @@
         },
         {
           "id": "W6D-5",
-          "name": "Management conflict review",
+         "name": "Management conflict review",
+          "plain_english_description": "Sends conflicts between documents to review with both passages preserved.",
           "summary": "Send cross-document conflicts to review with both passages preserved.",
           "status": "not_started",
           "min_days": 1,
@@ -3817,7 +3975,8 @@
         },
         {
           "id": "W6D-6",
-          "name": "Management module publication",
+         "name": "Management module publication",
+          "plain_english_description": "Makes agreement treatment and disclosed personal outcomes available through one product section.",
           "summary": "Publish agreement treatment and disclosed outcomes under one module contract.",
           "status": "not_started",
           "min_days": 1,
@@ -3835,7 +3994,8 @@
         },
         {
           "id": "W6D-7",
-          "name": "Management and interests correction and replay",
+         "name": "Management and interests correction and replay",
+          "plain_english_description": "Lets reviewers correct people, awards, payments and arrangements without merging separate identities or sources.",
           "summary": "Correct person, award, treatment, payment and arrangement facts without merging identities or source roles.",
           "status": "not_started",
           "min_days": 1,
@@ -3860,7 +4020,8 @@
     {
       "id": "W6E",
       "lane": "core_deal_facts",
-      "name": "Overview transaction, governance, people and board reasons",
+     "name": "Overview transaction, governance, people and board reasons",
+      "plain_english_description": "Provides the evidence-linked transaction, governance, people and board-reason facts shown in Overview.",
       "estimate_kind": "fixed",
       "min_days": 6,
       "max_days": 10,
@@ -3885,7 +4046,8 @@
       "children": [
         {
           "id": "W6E-1",
-          "name": "Core fact and ownership contract",
+         "name": "Core fact and ownership contract",
+          "plain_english_description": "Assigns one owner to each Overview fact and clearly shows missing or disputed information.",
           "summary": "Seal Overview fact ownership and typed states across modules.",
           "status": "not_started",
           "min_days": 1,
@@ -3905,7 +4067,8 @@
         },
         {
           "id": "W6E-2",
-          "name": "Structure and key-date extraction",
+         "name": "Structure and key-date extraction",
+          "plain_english_description": "Extracts key dates, transaction form, consideration and funding.",
           "summary": "Extract key dates, transaction form, consideration basics and funding.",
           "status": "not_started",
           "min_days": 2,
@@ -3926,7 +4089,8 @@
         },
         {
           "id": "W6E-3",
-          "name": "Party and person identity",
+         "name": "Party and person identity",
+          "plain_english_description": "Identifies the parties, merger subsidiaries, directors, officers and counsel.",
           "summary": "Resolve parties, merger subsidiaries, directors, officers and counsel.",
           "status": "not_started",
           "min_days": 2,
@@ -3947,7 +4111,8 @@
         },
         {
           "id": "W6E-4",
-          "name": "Governance, vote and support facts",
+         "name": "Governance, vote and support facts",
+          "plain_english_description": "Extracts voting, support, committee and controller facts and reuses released conflict findings.",
           "summary": "Extract vote, support, committee and controller facts, and consume released ST-007 conflict attention without local reclassification.",
           "status": "not_started",
           "min_days": 2,
@@ -3969,7 +4134,8 @@
         },
         {
           "id": "W6E-5",
-          "name": "Board reasons and review",
+         "name": "Board reasons and review",
+          "plain_english_description": "Shows the board’s disclosed reasons with supporting evidence and without generic paraphrase.",
           "summary": "Extract evidence-backed board reasons without generic paraphrase.",
           "status": "not_started",
           "min_days": 2,
@@ -3990,7 +4156,8 @@
         },
         {
           "id": "W6E-6",
-          "name": "Core fact resolution and publication",
+         "name": "Core fact resolution and publication",
+          "plain_english_description": "Makes resolved Overview facts and party information available to the deal page.",
           "summary": "Resolve states and publish Overview and entity-result shapes.",
           "status": "not_started",
           "min_days": 2,
@@ -4011,7 +4178,8 @@
         },
         {
           "id": "W6E-7",
-          "name": "Overview-owned fact correction and replay",
+         "name": "Overview-owned fact correction and replay",
+          "plain_english_description": "Lets reviewers correct Overview facts and sends facts owned elsewhere to the correct product area.",
           "summary": "Correct Overview-owned structure, identity, governance and board-reason facts while routing consumed facts to their owners.",
           "status": "not_started",
           "min_days": 1,
@@ -4036,7 +4204,8 @@
     {
       "id": "W8",
       "lane": "proof_and_release",
-      "name": "Five-deal combined gate",
+     "name": "Five-deal combined gate",
+      "plain_english_description": "Tests the complete internal product on five varied transactions before work expands to 50.",
       "estimate_kind": "staged",
       "min_days": 13,
       "max_days": 22,
@@ -4081,7 +4250,8 @@
       "children": [
         {
           "id": "W8-1",
-          "name": "Five-deal case and workflow binding",
+         "name": "Five-deal case and workflow binding",
+          "plain_english_description": "Selects five varied transactions and every user task and difficult case that the test must cover.",
           "summary": "Choose the five gate deals and bind every required workflow, approval case and normal, difficult or refusal example before execution starts.",
           "status": "not_started",
           "min_days": 3,
@@ -4114,7 +4284,8 @@
         },
         {
           "id": "W8-2A",
-          "name": "Five-deal runner and harness",
+         "name": "Five-deal runner and harness",
+          "plain_english_description": "Runs the selected user tasks and records exact results without deciding whether the product is ready.",
           "summary": "Execute the bound workflows and write exact run receipts without owning readiness conclusions.",
           "status": "not_started",
           "min_days": 2,
@@ -4132,7 +4303,8 @@
         },
         {
           "id": "W8-2B",
-          "name": "Measured run, readiness and forecast",
+         "name": "Measured run, readiness and forecast",
+          "plain_english_description": "Turns the run results into product availability, measured speed and the 50-transaction time estimate.",
           "summary": "Reduce exact run receipts into module readiness, measured throughput and governed W9 forecast inputs.",
           "status": "not_started",
           "min_days": 2,
@@ -4148,7 +4320,8 @@
         },
         {
           "id": "W8-3A",
-          "name": "Adversarial record and recorded AI evaluation",
+         "name": "Adversarial record and recorded AI evaluation",
+          "plain_english_description": "Records an independent challenge and any repeatable automated evaluation without implying product-owner approval.",
           "summary": "Record the independent gate challenge and any repeatable AI evaluation without implying Ben approval.",
           "status": "not_started",
           "min_days": 2,
@@ -4164,7 +4337,8 @@
         },
         {
           "id": "W8-3B",
-          "name": "Repair closeout verifier",
+         "name": "Repair closeout verifier",
+          "plain_english_description": "Closes every critical and high finding and checks every required quality measure.",
           "summary": "Close all critical and high findings and verify the hard-threshold gate result.",
           "status": "not_started",
           "min_days": 2,
@@ -4180,7 +4354,8 @@
         },
         {
           "id": "W8-4A",
-          "name": "Final approval candidate assembly",
+         "name": "Final approval candidate assembly",
+          "plain_english_description": "Creates one unchanged five-transaction version for the product owner to review.",
           "summary": "Freeze the exact post-closeout five-deal approval candidate before Ben decides.",
           "status": "not_started",
           "min_days": 1,
@@ -4196,7 +4371,8 @@
         },
         {
           "id": "W8-4B",
-          "name": "Verification of separate direct Ben approval",
+         "name": "Verification of separate direct Ben approval",
+          "plain_english_description": "Confirms that the product owner’s direct decision applies to the unchanged five-transaction version.",
           "summary": "Verify Ben's direct decision against the unchanged W8 approval candidate.",
           "status": "not_started",
           "min_days": 1,
@@ -4218,7 +4394,8 @@
     {
       "id": "W9",
       "lane": "proof_and_release",
-      "name": "Fixed 50-deal processing and review",
+     "name": "Fixed 50-deal processing and review",
+      "plain_english_description": "Processes and reviews the fixed 50 transactions in batches that can restart safely.",
       "estimate_kind": "formula",
       "min_days": null,
       "max_days": null,
@@ -4240,7 +4417,8 @@
       "children": [
         {
           "id": "W9-1",
-          "name": "Frozen approved 50 and tranche plan",
+         "name": "Frozen approved 50 and tranche plan",
+          "plain_english_description": "Fixes the approved 50 transactions, external package and batch membership before processing begins.",
           "summary": "Freeze the exact approved 50-deal universe with governed evidence, bind the real DA-R50 receipt and package manifest, and partition every included member into stable tranches from the W8 measured baseline.",
           "status": "not_started",
           "min_days": 1,
@@ -4262,7 +4440,8 @@
         },
         {
           "id": "W9-2",
-          "name": "Restart-safe tranche runner",
+         "name": "Restart-safe tranche runner",
+          "plain_english_description": "Runs each batch safely after a restart or repair and records whether every transaction succeeded or needs more work.",
           "summary": "Prove restart-safe, replay-safe and repair-safe execution that writes one evidence-backed state for every planned fixed-50 member.",
           "status": "not_started",
           "min_days": 2,
@@ -4280,7 +4459,8 @@
         },
         {
           "id": "W9-3",
-          "name": "Exact-once fixed-50 reconciliation",
+         "name": "Exact-once fixed-50 reconciliation",
+          "plain_english_description": "Confirms that every transaction appears once and only once in processing and review.",
           "summary": "Reconcile every generated tranche member to exact-once processing and review ledgers that W9-4 reduces into completion evidence.",
           "status": "not_started",
           "min_days": 1,
@@ -4299,7 +4479,8 @@
         },
         {
           "id": "W9-4",
-          "name": "Quality sample, measurements and closeout forecast",
+         "name": "Quality sample, measurements and closeout forecast",
+          "plain_english_description": "Measures quality, speed and capacity and gives the expected completion date for the 50-transaction run.",
           "summary": "Bind universe, plan, DA-R50 receipt, package manifest and per-member results into completion evidence, then measure quality, throughput, capacity and release forecast.",
           "status": "not_started",
           "min_days": 2,
@@ -4340,7 +4521,8 @@
     {
       "id": "W10",
       "lane": "proof_and_release",
-      "name": "Internal proof release",
+     "name": "Internal proof release",
+      "plain_english_description": "Creates the exact internal product version that the product owner can approve for use.",
       "estimate_kind": "staged",
       "min_days": 7,
       "max_days": 12,
@@ -4373,7 +4555,8 @@
       "children": [
         {
           "id": "W10-1",
-          "name": "Freeze internal-proof release candidate",
+         "name": "Freeze internal-proof release candidate",
+          "plain_english_description": "Creates one unchanged internal product version from the reviewed 50 transactions, approved features and external package.",
           "summary": "Freeze the canonical W6A and completed W9 ready 50, approved proof-feature set, typed DA-I50 milestone evidence and the DA-R50 package receipt into one immutable build.",
           "status": "not_started",
           "min_days": 1,
@@ -4394,7 +4577,8 @@
         },
         {
           "id": "W10-2",
-          "name": "Release smoke and deterministic verification",
+         "name": "Release smoke and deterministic verification",
+          "plain_english_description": "Runs seven repeatable and live checks over the product version and all 50 transactions.",
           "summary": "Run seven deterministic and live smoke cases over the exact frozen build and all 50 governed deals.",
           "status": "not_started",
           "min_days": 2,
@@ -4412,7 +4596,8 @@
         },
         {
           "id": "W10-3",
-          "name": "Adversarial review, reserve and AI grading",
+         "name": "Adversarial review, reserve and AI grading",
+          "plain_english_description": "Challenges the product version, closes findings, reserves repair time and keeps automated grading separate from approval.",
           "summary": "Challenge the frozen build with structured finding closure, account for schedule reserve and keep recorded AI grading separate from approval.",
           "status": "not_started",
           "min_days": 2,
@@ -4430,7 +4615,8 @@
         },
         {
           "id": "W10-4",
-          "name": "Ben demo, workflow approval and release closeout",
+         "name": "Ben demo, workflow approval and release closeout",
+          "plain_english_description": "Gives the product owner one final version for approval covering all 14 user tasks and supporting evidence.",
           "summary": "Bind the fixed 14-case workflow, exact runtime, W9 completion, external evidence and technical closeout into a final approval candidate.",
           "status": "not_started",
           "min_days": 1,
@@ -4448,7 +4634,8 @@
         },
         {
           "id": "W10-5",
-          "name": "Direct approval verification",
+         "name": "Direct approval verification",
+          "plain_english_description": "Confirms that separate product-owner approval applies to the unchanged internal product version.",
           "summary": "Verify Ben's separate direct approval against the unchanged final internal-proof candidate.",
           "status": "not_started",
           "min_days": 1,
@@ -4470,7 +4657,8 @@
     {
       "id": "W11",
       "lane": "public_scale",
-      "name": "Public accounts, operations and basic alerts",
+     "name": "Public accounts, operations and basic alerts",
+      "plain_english_description": "Adds public accounts, reliable operations and basic alerts after the internal product is complete.",
       "estimate_kind": "staged",
       "min_days": 9,
       "max_days": 15,
@@ -4510,7 +4698,8 @@
       "children": [
         {
           "id": "W11-1",
-          "name": "Public accounts, sessions and row-level security",
+         "name": "Public accounts, sessions and row-level security",
+          "plain_english_description": "Adds limited public accounts and keeps each user’s reading and alert settings separate.",
           "summary": "Add bounded public account, session and row-level access controls for public read and alert state.",
           "status": "not_started",
           "min_days": 2,
@@ -4530,7 +4719,8 @@
         },
         {
           "id": "W11-2",
-          "name": "Subscriptions and saved-query subjects",
+         "name": "Subscriptions and saved-query subjects",
+          "plain_english_description": "Lets public users subscribe to limited saved-search alert topics.",
           "summary": "Add public subscriptions and the narrow saved-query subject bridge from W7-8 without coupling proof UI state to delivery.",
           "status": "not_started",
           "min_days": 1,
@@ -4550,7 +4740,8 @@
         },
         {
           "id": "W11-3",
-          "name": "Delivery ledger, retry and idempotency",
+         "name": "Delivery ledger, retry and idempotency",
+          "plain_english_description": "Records alert deliveries and retries failed sends without sending the same alert twice.",
           "summary": "Add public alert delivery ledger, retry policy and idempotent replay handling for released live-update triggers.",
           "status": "not_started",
           "min_days": 2,
@@ -4570,7 +4761,8 @@
         },
         {
           "id": "W11-4",
-          "name": "Released intake consumers, monitoring and rollback",
+         "name": "Released intake consumers, monitoring and rollback",
+          "plain_english_description": "Uses released discovery, amendment and completeness data in monitored public operations with a tested way to return to the prior version.",
           "summary": "Consume released W6F, W6G and W6I outputs into bounded public operations, then add monitoring, operations view and rollback.",
           "status": "not_started",
           "min_days": 2,
@@ -4592,7 +4784,8 @@
         },
         {
           "id": "W11-5",
-          "name": "Hostile security and operations proof",
+         "name": "Hostile security and operations proof",
+          "plain_english_description": "Tests public accounts, subscriptions, delivery and operations against hostile use.",
           "summary": "Run hostile security and operations proof over the public account, subscription, delivery and operations surfaces before freeze.",
           "status": "not_started",
           "min_days": 1,
@@ -4613,7 +4806,8 @@
         },
         {
           "id": "W11-6",
-          "name": "Frozen W11 operational package",
+         "name": "Frozen W11 operational package",
+          "plain_english_description": "Creates one fixed public operations package with safe-reversal instructions.",
           "summary": "Freeze the W11 operational package with exact package identity and rollback runbook, while keeping final public cutover in W14.",
           "status": "not_started",
           "min_days": 1,
@@ -4634,7 +4828,8 @@
     {
       "id": "W11Q",
       "lane": "public_scale",
-      "name": "Measured public-quality technical gate",
+     "name": "Measured public-quality technical gate",
+      "plain_english_description": "Sets measurable public-quality requirements before the 250-transaction scale test begins.",
       "estimate_kind": "fixed",
       "min_days": 3,
       "max_days": 5,
@@ -4661,7 +4856,8 @@
       "children": [
         {
           "id": "W11Q-1",
-          "name": "Candidate contract and calibrated threshold proposals",
+         "name": "Candidate contract and calibrated threshold proposals",
+          "plain_english_description": "Sets measurable public-quality requirements from completed internal and public work.",
           "summary": "Define the candidate schema, builder and validator, then prepare the exact candidate and calibrated numeric threshold proposals from completed W8 through W11 evidence.",
           "status": "not_started",
           "min_days": 2,
@@ -4683,7 +4879,8 @@
         },
         {
           "id": "W11Q-2",
-          "name": "Technical gate closeout and validator",
+         "name": "Technical gate closeout and validator",
+          "plain_english_description": "Rejects stale or placeholder evidence and requires every public-quality measure to pass.",
           "summary": "Verify the exact candidate, write the technical gate closeout and block W11Q completion until stale or stub evidence is rejected and the candidate validates cleanly.",
           "status": "not_started",
           "min_days": 1,
@@ -4704,7 +4901,8 @@
     {
       "id": "W12",
       "lane": "public_scale",
-      "name": "All-module scale validation and 250-deal run",
+     "name": "All-module scale validation and 250-deal run",
+      "plain_english_description": "Tests every product area on a fixed sample of 250 transactions before full public expansion.",
       "estimate_kind": "fixed",
       "min_days": 10,
       "max_days": 15,
@@ -4724,7 +4922,8 @@
       "children": [
         {
           "id": "W12-1",
-          "name": "Freeze exact 250-deal sample and package request",
+         "name": "Freeze exact 250-deal sample and package request",
+          "plain_english_description": "Fixes the 250-transaction sample and requests its exact Deal Terms package.",
           "summary": "Freeze the governed 250-member scale sample and issue the exact Deal Terms package request that starts DA-R250.",
           "status": "not_started",
           "min_days": 1,
@@ -4740,7 +4939,8 @@
         },
         {
           "id": "W12-2",
-          "name": "Bind exact Deal Terms sample package",
+         "name": "Bind exact Deal Terms sample package",
+          "plain_english_description": "Confirms that the external Deal Terms package contains exactly the requested transactions.",
           "summary": "Verify the DA-R250 receipt against the frozen request and reject any missing, extra, stale or substituted Deal Terms member.",
           "status": "not_started",
           "min_days": 1,
@@ -4756,7 +4956,8 @@
         },
         {
           "id": "W12-3",
-          "name": "Run all-module 250-deal measurement",
+         "name": "Run all-module 250-deal measurement",
+          "plain_english_description": "Runs every product area over the same 250 transactions and records measurements and failures.",
           "summary": "Run all proof modules over the exact bound 250 and record exact run measurements and failures on one governed run and package identity.",
           "status": "not_started",
           "min_days": 5,
@@ -4772,7 +4973,8 @@
         },
         {
           "id": "W12-4",
-          "name": "Bounded-serving and scale closeout",
+         "name": "Bounded-serving and scale closeout",
+          "plain_english_description": "Confirms that pages stay within their loading limits, closes independent findings and estimates the time for public expansion.",
           "summary": "Close the measured run with bounded-serving proof, structured adversarial findings and forecast inputs for public expansion.",
           "status": "not_started",
           "min_days": 3,
@@ -4794,7 +4996,8 @@
     {
       "id": "W13",
       "lane": "public_scale",
-      "name": "2010-present corpus expansion",
+     "name": "2010-present corpus expansion",
+      "plain_english_description": "Expands the approved public collection to every in-scope transaction from 2010 onward.",
       "estimate_kind": "formula",
       "min_days": null,
       "max_days": null,
@@ -4815,7 +5018,8 @@
       "children": [
         {
           "id": "W13-1",
-          "name": "Frozen public-universe and tranche plan",
+         "name": "Frozen public-universe and tranche plan",
+          "plain_english_description": "Records why each potential transaction is included or excluded and divides the included transactions into stable batches.",
           "summary": "Freeze every governed candidate as included or excluded with evidence, issue the exact DA-RU package request, and partition all included members into stable tranches.",
           "status": "not_started",
           "min_days": null,
@@ -4831,7 +5035,8 @@
         },
         {
           "id": "W13-2",
-          "name": "Restart, replay and repair-state proof",
+         "name": "Restart, replay and repair-state proof",
+          "plain_english_description": "Runs each batch safely more than once and records whether every transaction was accepted or needs more work.",
           "summary": "Prove idempotent tranche execution with one evidence-backed accepted or blocking state for every planned member.",
           "status": "not_started",
           "min_days": 2,
@@ -4847,7 +5052,8 @@
         },
         {
           "id": "W13-3",
-          "name": "Full-universe coverage reconciliation",
+         "name": "Full-universe coverage reconciliation",
+          "plain_english_description": "Requires every included transaction to be accepted exactly once under the fixed collection and external package.",
           "summary": "Bind the frozen universe, plan, exact DA-RU receipt, package manifest and all result digests, then require every included member to be accepted exactly once.",
           "status": "not_started",
           "min_days": 1,
@@ -4891,7 +5097,8 @@
     {
       "id": "W14",
       "lane": "public_scale",
-      "name": "Public release gate",
+     "name": "Public release gate",
+      "plain_english_description": "Creates the exact public product version that the product owner can approve and switch on.",
       "estimate_kind": "staged",
       "min_days": 5,
       "max_days": 9,
@@ -4911,7 +5118,8 @@
       "children": [
         {
           "id": "W14-1",
-          "name": "Freeze public release candidate and rollback",
+         "name": "Freeze public release candidate and rollback",
+          "plain_english_description": "Creates one public version from validated operations, scale results, collection data and Deal Terms that can be safely reversed.",
           "summary": "Bind validated W11, validated W12, W13 and DA-RU into one exact public candidate and prove its rollback point.",
           "status": "not_started",
           "min_days": 1,
@@ -4927,7 +5135,8 @@
         },
         {
           "id": "W14-2",
-          "name": "Public gate and adversarial review",
+         "name": "Public gate and adversarial review",
+          "plain_english_description": "Runs technical checks and an independent challenge against the exact public version.",
           "summary": "Run the exact public candidate through the public gate and independent structured adversarial review.",
           "status": "not_started",
           "min_days": 2,
@@ -4943,7 +5152,8 @@
         },
         {
           "id": "W14-3",
-          "name": "Repair closeout and final approval candidate",
+         "name": "Repair closeout and final approval candidate",
+          "plain_english_description": "Closes repairs and creates the final version for approval without treating test output as approval.",
           "summary": "Close repairs and freeze the exact final approval candidate without treating execution output as approval.",
           "status": "not_started",
           "min_days": 1,
@@ -4959,7 +5169,8 @@
         },
         {
           "id": "W14-4",
-          "name": "Direct approval verification, authorised cutover and live verification",
+         "name": "Direct approval verification, authorised cutover and live verification",
+          "plain_english_description": "Confirms direct product-owner approval, switches on the product and verifies the live version and the way back to the prior version.",
           "summary": "Verify Ben's direct approval of the exact final candidate, perform the authorised cutover and verify the live release and rollback identities.",
           "status": "not_started",
           "min_days": 1,
@@ -4991,7 +5202,8 @@
     {
       "id": "W15P",
       "lane": "enterprise",
-      "name": "Enterprise private-data boundary and provider controls",
+     "name": "Enterprise private-data boundary and provider controls",
+      "plain_english_description": "Protects private enterprise documents before any drafting or review feature can use them.",
       "estimate_kind": "fixed",
       "min_days": 4,
       "max_days": 7,
@@ -5017,7 +5229,8 @@
     {
       "id": "W15V",
       "lane": "enterprise",
-      "name": "Enterprise private-data boundary verification",
+     "name": "Enterprise private-data boundary verification",
+      "plain_english_description": "Independently tests that private documents stay within the correct client account and do not leak into public data.",
       "estimate_kind": "fixed",
       "min_days": 2,
       "max_days": 3,
@@ -5042,7 +5255,8 @@
     {
       "id": "W15",
       "lane": "sale_process",
-      "name": "Post-launch private chronology drafting and review",
+     "name": "Post-launch private chronology drafting and review",
+      "plain_english_description": "Drafts Background disclosure and reviews draft chronologies from private client material after public launch.",
       "estimate_kind": "fixed",
       "min_days": 6,
       "max_days": 10,

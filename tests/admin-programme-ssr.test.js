@@ -1,7 +1,21 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
 
 const { buildProgrammePageProps } = require('../lib/admin/programme-page-props');
+const { getPlainEnglishDescription } = require('../lib/admin/programme-description');
+
+test('programme description renders configured text and a safe fixture fallback', () => {
+  const Description = ({ row }) => React.createElement('span', { className: 'taskSummary' }, getPlainEnglishDescription(row));
+  const configured = renderToStaticMarkup(React.createElement(Description, {
+    row: { name: 'Example item', plain_english_description: 'Shows the result for the reviewer.' }
+  }));
+  assert.match(configured, /Shows the result for the reviewer\./);
+  const fallback = renderToStaticMarkup(React.createElement(Description, { row: { name: 'Example item' } }));
+  assert.match(fallback, /Summary pending\. This item covers Example item\./);
+  assert.doesNotMatch(fallback, /ROADMAP|workstream/i);
+});
 
 test('programme SSR props omit full briefs and keep only approval-flow metadata', async () => {
   const props = await buildProgrammePageProps(process.cwd());
@@ -87,4 +101,12 @@ test('programme SSR approval metadata derives W6I from decision depends_on and v
     decisionId: 'D-W6I-EXPECTED-DOCUMENT-RULES',
     approvalRecordPath: 'docs/reports/w6i-expected-document-rules-approval.json'
   });
+});
+
+test('programme SSR roadmap carries live plain-English descriptions for post-launch work', async () => {
+  const props = await buildProgrammePageProps(process.cwd());
+  const byId = Object.fromEntries(props.roadmap.workstreams.map((row) => [row.id, row]));
+  assert.equal(byId.W15P.plain_english_description, 'Protects private enterprise documents before any drafting or review feature can use them.');
+  assert.equal(byId.W15V.plain_english_description, 'Independently tests that private documents stay within the correct client account and do not leak into public data.');
+  assert.equal(byId.W15.plain_english_description, 'Drafts Background disclosure and reviews draft chronologies from private client material after public launch.');
 });

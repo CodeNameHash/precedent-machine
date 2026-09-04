@@ -45,7 +45,7 @@ test('admin programme distinguishes local save from download export and keeps ca
   assert.match(source, /fetch\('\/api\/admin\/programme-features'/);
   assert.match(source, /Download export/);
   assert.match(source, /Canonical roadmap remains unchanged until agent review/);
-  assert.match(source, /buildProgrammePageProps\(process\.cwd\(\)\)/);
+  assert.match(source, /getProgrammeServerSideProps\(process\.cwd\(\), process\.env\)/);
 });
 
 test('admin programme flow view renders milestone section headers inside gate cells for stacked narrow layouts', () => {
@@ -61,20 +61,38 @@ test('admin programme stylesheet switches flow grid to stacked sections at narro
   assert.match(css, /@media \(max-width: 900px\)[\s\S]*?\.emptyGateCell \{[\s\S]*?display: none;/);
 });
 
-test('admin programme revalidates feature and brief lazy loads before sensitive actions', () => {
-  assert.match(source, /if \(view === 'features'\) loadFeatures\(\);/);
+test('admin programme revalidates local feature and brief loads and disables them in preview', () => {
+  assert.match(source, /if \(capabilities\.canLoadFeatures && view === 'features'\) loadFeatures\(\);/);
   assert.match(source, /const brief = await loadBrief\(briefId, \{ force: true \}\);/);
   assert.match(source, /setLoadedBriefDigests\(/);
   assert.match(source, /setLoadedFeaturesDigest\(/);
   assert.match(source, /const loadBrief = useCallback\(async \(briefId, \{ force = false \} = \{\}\) =>/);
   assert.match(source, /const loadFeatures = useCallback\(async \(\) =>/);
-  assert.match(source, /useEffect\(\(\) => {\s*if \(selectedChildId\) loadBrief\(selectedChildId\);\s*}, \[selectedChildId, loadBrief\]\);/);
-  assert.match(source, /useEffect\(\(\) => {\s*if \(view === 'features'\) loadFeatures\(\);\s*}, \[view, loadFeatures\]\);/);
+  assert.match(source, /useEffect\(\(\) => {\s*if \(capabilities\.canLoadBriefs && selectedChildId\) loadBrief\(selectedChildId\);/);
+  assert.match(source, /if \(!capabilities\.canLoadBriefs\) return null;/);
+  assert.match(source, /if \(!capabilities\.canLoadFeatures\) return null;/);
+});
+
+test('admin programme renders preview details without proposal controls', () => {
+  assert.match(source, /capabilities\.readOnly \? <ChildTaskDetails/);
+  assert.match(source, /capabilities\.readOnly \? <TaskDetails/);
+  assert.match(source, /capabilities\.canSaveProposal \? \(/);
+  assert.match(source, /Read-only preview\./);
+  assert.match(source, /Download roadmap view/);
+  assert.match(source, /capabilities\.canLoadFeatures[\s\S]*?<FeatureRegister[\s\S]*?: <FeatureSummary/);
 });
 
 test('admin programme uses SSR generated summaries directly in derived workstream truth', () => {
-  assert.match(source, /export default function ProgrammeAdmin\(\{ roadmap: suppliedRoadmap, featureSummary, approvalFlowsByWorkstream, briefOverviewById, generated_summaries,/);
+  assert.match(source, /export default function ProgrammeAdmin\(\{ roadmap: suppliedRoadmap, featureSummary, approvalFlowsByWorkstream, generated_summaries,/);
   assert.match(source, /deriveWorkstreamMeta\(roadmap, generated_summaries \|\| \{\}, approvalFlowsByWorkstream\)/);
+});
+
+test('admin programme derives stage label from the gate milestone so post-launch rows render separately', () => {
+  assert.match(source, /function getStageLabel\(workstream, roadmap\)/);
+  assert.match(source, /milestone\?\.id === 'M4'\) return 'After launch';/);
+  assert.match(source, /milestone\?\.id === 'M3' \|\| workstream\.lane === 'public_scale'\) return 'Public launch';/);
+  assert.match(source, /const GATES = \['M0', 'M1', 'M2', 'M3', 'M4'\];/);
+  assert.match(source, /<p>\{getStageLabel\(workstream, roadmap\)\}<\/p>/);
 });
 
 test('feature register all count prefers fresh lazy-loaded total when available', () => {

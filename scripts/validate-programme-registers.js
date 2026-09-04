@@ -761,6 +761,24 @@ function validateW0AEvidence(rootDir, roadmap) {
   assert(closeout.pm_boundary.code_reuse_requires_approved_licence_cleared_brief === true, 'W0A PM code reuse lacks the future approval and licence gate');
 }
 
+function validatePlainEnglishDescription(value, label) {
+  assert(typeof value === 'string' && value.trim().length > 0, `${label} plain_english_description must be non-empty`);
+  const description = value.trim();
+  assert(description.length <= 240, `${label} plain_english_description is too long`);
+  assert(!/[\r\n]/.test(description), `${label} plain_english_description must be one sentence`);
+  assert(/[.!?]$/.test(description), `${label} plain_english_description must be one sentence`);
+  assert(!/[.!?](?:\s|$)/.test(description.slice(0, -1)), `${label} plain_english_description must be one sentence`);
+  assert(
+    !/(?:\b(?:docs|lib|scripts|tests)\/[A-Za-z0-9_.\/-]+|\b[A-Za-z0-9_-]+\.(?:schema\.)?(?:json|ya?ml)\b|(?:^|[\s`])(?:schema|json|yaml|sha256|digest)(?:[\s`]|$))/i.test(description),
+    `${label} plain_english_description contains implementation jargon`
+  );
+  assert(
+    !/(?:\b(?:W\d+[A-Z]?(?:-\d+[A-Z]?)?|FUT-\d+|CORE-\d+|ST-\d+|FA-\d+|EE-\d+|OPS-\d+)\b|\bDA-[A-Z0-9]+(?:-[A-Z0-9]+)*\b)/.test(description),
+    `${label} plain_english_description contains a raw task ID`
+  );
+  return description;
+}
+
 function validateChildRows(workstream, statuses, briefStates, workstreamIds, decisionIds) {
   if (!Array.isArray(workstream.children) || !workstream.children.length) return;
   assert(workstream.children.length >= 2, `${workstream.id} parent with children must have at least two children`);
@@ -773,6 +791,7 @@ function validateChildRows(workstream, statuses, briefStates, workstreamIds, dec
   const childGraph = [];
 
   for (const child of workstream.children) {
+    validatePlainEnglishDescription(child.plain_english_description, `${workstream.id}/${child.id}`);
     assert(statuses.has(child.status), `${workstream.id}/${child.id} has invalid status ${child.status}`);
     assert(briefStates.has(child.brief_review_state), `${workstream.id}/${child.id} has invalid brief review state`);
     assert(validDay(child.min_days) && validDay(child.max_days), `${workstream.id}/${child.id} has invalid day fields`);
@@ -1201,6 +1220,7 @@ function validateRoadmap(roadmap, planText, schema, rootDir = path.resolve(__dir
 
   for (const workstream of roadmap.workstreams) {
     if (schema) assertRequiredProperties(workstream, schema.properties.workstreams.items.required, workstream.id);
+    if (workstream.work_type === 'internal') validatePlainEnglishDescription(workstream.plain_english_description, workstream.id);
     assert(statuses.has(workstream.status), `${workstream.id} has invalid status ${workstream.status}`);
     assert(briefStates.has(workstream.brief_review_state), `${workstream.id} has invalid brief review state`);
     assert(milestoneIds.has(workstream.gate), `${workstream.id} names missing gate ${workstream.gate}`);
@@ -5543,5 +5563,6 @@ module.exports = {
   validateProofCorpusProposal,
   validateW1CloseState,
   W1_REQUIRED_APPROVAL_CASE_IDS,
-  validateRoadmap
+  validateRoadmap,
+  validatePlainEnglishDescription
 };
