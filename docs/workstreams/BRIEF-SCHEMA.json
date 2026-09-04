@@ -58,7 +58,18 @@
     "return_contract": {"type": "string", "minLength": 1},
     "review_state": {"enum": ["drafted", "checked", "changes_requested"]},
     "reviewed_by": {"type": ["string", "null"]},
-    "reviewed_commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"}
+    "reviewed_commit": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}$"},
+    "high_consequence_verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verifier_owner", "task_id", "exact_check", "hostile_fixture"],
+      "properties": {
+        "verifier_owner": {"type": "string", "minLength": 1},
+        "task_id": {"type": "string", "minLength": 1},
+        "exact_check": {"type": "string", "minLength": 1},
+        "hostile_fixture": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(?:/|$)).+"}
+      }
+    }
   },
   "allOf": [
     {

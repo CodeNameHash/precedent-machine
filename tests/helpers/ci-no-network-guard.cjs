@@ -7,7 +7,7 @@ const tls = require('node:tls');
 
 const GUARD_SYMBOL = Symbol.for('deal-storylines.ciNoNetworkGuard');
 
-if (!globalThis[GUARD_SYMBOL]) {
+if (process.env.CI === 'true' && !globalThis[GUARD_SYMBOL]) {
   const state = {
     active: process.env.CI === 'true',
     guardSymbol: GUARD_SYMBOL,

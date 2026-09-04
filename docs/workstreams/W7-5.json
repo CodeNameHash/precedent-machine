@@ -6,21 +6,26 @@
   "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
   "branch": "workstream/w7-5-entity-history",
   "owner": "entity history agent",
-  "goal": "Build the fifth W7 child by serving company, adviser, firm, lawyer, director and officer history across the fixed 50 proof deals from shared identities and released module relationships, with duplicate control, typed refusals and exact deal-backed history rows, without creating a second identity system or rewriting module facts.",
-  "user_visible_result": "A user can ask for one company, adviser, firm, lawyer, director or officer history and get the complete proof-corpus deal set for that entity, with linked deal rows, relationship type, source module, release identity and evidence-backed history entries without duplicates.",
+  "goal": "Build the fifth W7 child by serving company, adviser, firm, lawyer, director and officer history across the fixed 50 proof deals from shared identities and released module relationships, while preserving the shared W3C-4 fail-closed guard on `pages/entities/[entityType]/[entityId].js` and `pages/api/event-history.js`, with duplicate control, typed refusals and exact deal-backed history rows and without creating a second identity system or rewriting module facts.",
+  "user_visible_result": "An authorised proof user can open one company, adviser, firm, lawyer, director or officer history page and get the complete proof-corpus deal set for that entity, while anonymous, wrong-role and missing-config requests to the entity page and event-history API still fail closed through the shared W3C-4 guard.",
   "in_scope": [
     "Implement proof entity-history execution for companies, advisers, firms, lawyers, directors and officers across the fixed 50 deals.",
     "Use shared deal, party and person identities plus released Sale Process relationships from W3B, adviser and counsel relationships from W6C, interests relationships from W6D, and core relationships from W6E.",
     "Deduplicate repeated relationships across modules while preserving source-module provenance and evidence on each returned history row.",
     "Define typed refusal and typed ambiguity states for unresolved entity identity, unavailable released relationship data, no-history outcomes and duplicate-merge uncertainty.",
     "Build the entity-history result page and reusable result component for the proof UI.",
+    "Consume the sealed W3C-4 private-read guard on `pages/entities/[entityType]/[entityId].js` and `pages/api/event-history.js` without changing its helper contract, refusal vocabulary or route-inventory classification.",
+    "Replace the W3C-4 guarded or production-disabled entity-page placeholder only after W3C-7 has frozen its route inventory. The replacement must preserve the W3C-4 guard call and denial ordering before any released history read.",
+    "Prove one guarded authorised outcome and fail-closed anonymous, wrong-role and missing-config outcomes for the entity page and event-history API, while leaving the underlying guard primitives and inventory verifier in W3C ownership.",
+    "Keep the W3C route proof green by running the private-route inventory verifier and `tests/w3c-auth/private-deal-read-routes.test.js` alongside the entity-history fixtures and route tests.",
     "Add tests and fixtures for company, adviser, firm, lawyer, director and officer history, duplicate suppression and typed ambiguity outcomes."
   ],
   "out_of_scope": [
     "Changing shared query contracts, NL compilation or shared execution infrastructure.",
     "Deal comparison execution, which belongs to W7-4.",
     "Phrasebook and page-level search wiring, which belong to W7-6.",
-    "Any identity merge or split authority outside released shared identities."
+    "Any identity merge or split authority outside released shared identities.",
+    "Changing W3C-1 guard primitives, W3C-4 route-security ownership, W3C-7 route-inventory ownership or the source-derived private-route register."
   ],
   "files_owned": [
     "lib/query-exec/kinds/deal-view.js",
@@ -37,6 +42,8 @@
   ],
   "files_read_only": [
     "docs/workstreams/W3B.json",
+    "docs/workstreams/W3C-4.json",
+    "docs/workstreams/W3C-7.json",
     "docs/workstreams/W6C.json",
     "docs/workstreams/W6D.json",
     "docs/workstreams/W6E.json",
@@ -48,22 +55,32 @@
     "docs/core/PRODUCT.md",
     "docs/core/ROADMAP.json",
     "docs/core/TECHNICAL-SPEC.md",
+    "docs/reports/w3c-private-route-inventory.json",
     "lib/query-exec/typed.js",
     "lib/query-exec/select.js",
-    "lib/ui/deal-view.js"
+    "lib/server/private-deal-read-guards.js",
+    "lib/ui/deal-view.js",
+    "scripts/verify-private-route-inventory.js",
+    "tests/w3c-auth/private-deal-read-routes.test.js"
   ],
   "pinned_inputs": [
     "W7 roadmap child summary dated 2026-09-03: build entity-history results from shared identities.",
     "FEATURES CORE-005 dated 2026-09-03: company, adviser, firm, lawyer, director and officer histories must link each relationship to its deal and source fact.",
     "FEATURES CORE-005 pass test dated 2026-09-03: Pfizer and each disclosed adviser, firm, lawyer, director and officer in the fixed corpus return the complete proof-corpus deal set without duplicates.",
-    "W3B owns Sale Process identities and relationships. W6C owns adviser identity and opinion or fee facts. W6D owns directors, officers and disclosed-interest relationships. W6E owns core party and person identity facts. W7-5 may consume these released outputs, but must not rewrite them."
+    "W3B owns Sale Process identities and relationships. W6C owns adviser identity and opinion or fee facts. W6D owns directors, officers and disclosed-interest relationships. W6E owns core party and person identity facts. W7-5 may consume these released outputs, but must not rewrite them.",
+    "W3C-4 dated 2026-09-03 owns the sealed private-read guard adopted by `pages/api/event-history.js` and later route owners must preserve its typed anonymous, wrong-role and missing-config denials.",
+    "W3C-7 dated 2026-09-03 owns the source-derived private-route inventory and verifier. W7-5 must keep the event-history API and entity page classified and proved there, not create a second route register.",
+    "W3C-4 creates the entity-page placeholder before W3C-7. This child starts after W3C, then replaces that placeholder sequentially while preserving its guard and inventory row.",
+    "`pages/entities/[entityType]/[entityId].js` and `pages/api/event-history.js` are read-only guard inputs at brief time. Their later W7-5 implementation must preserve the W3C-4 helper seam before any protected read starts."
   ],
   "interfaces": [
     "An entity-history row is a deal-backed relationship row. It names the entity, the deal, the relationship type, the source module, the release and the evidence handle.",
     "Shared identities remain the source of truth. W7-5 may route and combine them, but it must not create a second local identity vocabulary.",
     "Duplicate suppression must preserve provenance. If two modules point to the same deal relationship, the row may merge only when the shared identity and relationship type match safely.",
     "A typed ambiguity result is required when the entity string may match more than one shared identity and released data cannot resolve it safely.",
-    "W7-5 owns history execution and its dedicated entity-history result surface. It does not own phrasebook reading surfaces or general search-page UI."
+    "W7-5 owns history execution and its dedicated entity-history result surface. It does not own phrasebook reading surfaces or general search-page UI.",
+    "The entity page and event-history API stay private-read routes. W7-5 consumes the sealed W3C-4 helper and must preserve its typed anonymous, wrong-role and missing-config refusals before any protected read starts.",
+    "W3C-7 remains the only source-derived route-inventory authority. W7-5 must keep `pages/api/event-history.js` and `pages/entities/[entityType]/[entityId].js` green under the inventory verifier and `tests/w3c-auth/private-deal-read-routes.test.js`."
   ],
   "start_after": [
     "W7-3",
@@ -81,21 +98,27 @@
     "Entity-history execution logic that returns deal-backed rows with exact module provenance and evidence.",
     "A dedicated entity-history route that renders the released history result without adding a second query or identity model.",
     "The task creates `lib/query-exec/kinds/entity-history.js`, `lib/query-exec/history-select.js`, `pages/entities/[entityType]/[entityId].js`, `components/search/EntityHistoryResults.jsx`, `tests/query-exec/entity-history.test.js`, `tests/ui/entity-history.test.js` and any fixtures under `tests/fixtures/w7-5-entity-history/**` because those proof assets do not yet exist in the repository.",
+    "Behavioural proof that `pages/entities/[entityType]/[entityId].js` and `pages/api/event-history.js` preserve the shared W3C-4 guard, including one authorised success path and fail-closed anonymous, wrong-role and missing-config outcomes.",
+    "Inventory-proof evidence that the entity page and event-history API remain classified by W3C-7 and keep the private-route inventory verifier green.",
     "Tests and fixtures that prove duplicate-free entity histories and explicit typed ambiguity outcomes."
   ],
   "acceptance_criteria": [
     "The brief covers company, adviser, firm, lawyer, director and officer history across the same fixed 50 deals.",
     "The brief preserves source-module provenance, release identity and evidence on history rows.",
     "The brief suppresses duplicates without inventing a second identity system.",
+    "The brief preserves the W3C-4 fail-closed guard on `pages/entities/[entityType]/[entityId].js` and `pages/api/event-history.js`, and proves authorised, anonymous, wrong-role and missing-config outcomes without re-owning guard primitives.",
+    "The brief keeps `pages/entities/[entityType]/[entityId].js` and `pages/api/event-history.js` classified by the W3C-7 source-derived private-route inventory and requires the inventory verifier and `tests/w3c-auth/private-deal-read-routes.test.js` to stay green.",
     "The brief uses exact non-overlapping owned files relative to W7-1 through W7-4 and W7-6.",
     "The brief excludes general search-page wiring, comparison flows and identity-authority changes."
   ],
   "acceptance_commands": [
     "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W7-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
-    "node --test tests/query-exec/deal-view.test.js tests/query-exec/entity-history.test.js tests/ui/entity-history.test.js"
+    "node scripts/verify-private-route-inventory.js docs/reports/w3c-private-route-inventory.json",
+    "node --test tests/w3c-auth/private-deal-read-routes.test.js tests/query-exec/deal-view.test.js tests/query-exec/entity-history.test.js tests/ui/entity-history.test.js",
+    "node scripts/validate-programme-registers.js"
   ],
   "core_documents_to_update": [],
   "adversarial_review_required": false,
-  "return_contract": "Return the pushed branch name, head commit SHA, the exact history row fields and typed ambiguity states implemented, the tests run with outcomes and one exact blocker only if repository evidence is insufficient to define a duplicate-safe entity-history row.",
+  "return_contract": "Return the changed files; the exact history row fields, typed ambiguity states and released relationship surfaces consumed; the exact W3C-4 guard helper and refusal states preserved on `pages/entities/[entityType]/[entityId].js` and `pages/api/event-history.js`; proof of one authorised success path and fail-closed anonymous, wrong-role and missing-config outcomes; confirmation that the W3C-7 private-route inventory verifier and `tests/w3c-auth/private-deal-read-routes.test.js` stay green; every validation command with pass or fail status; and one exact blocker only if repository evidence is insufficient to define a duplicate-safe entity-history row or preserve a typed guard denial.",
   "review_state": "drafted"
 }

@@ -57,7 +57,7 @@
     "Zero matching sections is a typed result, not a parser crash and not a nearest-section guess.",
     "Ambiguity stays explicit. If two candidate sections or tables plausibly match, the shared layer returns both candidates or an ambiguity state for review, and does not silently choose one.",
     "Specialist branches consume the shared section and table envelopes. They must not fork a second parser for the same document classes.",
-    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the envelopes must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without parser-specific fallback logic."
+    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the envelopes must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without parser-specific fallback logic. Every derived published W6H source-unit manifest binds `active_w6a_document_release_digest` to the exact active W6A document-release digest and is stale until successor replay verifies a matching digest."
   ],
   "start_after": [
     "W2R"
@@ -78,7 +78,7 @@
     "A located table preserves row label, cell text, unit and exact evidence coordinates for sampled numeric and text cells.",
     "The shared layer distinguishes section ambiguity from true absence and from parser failure.",
     "W6H-4 maps every admitted W6A source exactly once to an actual MIME and format class, a matching fixture and a supported parser result. Missing, stale, duplicate, ambiguous, failed or unsupported coverage blocks the parent.",
-    "No automated SEC search, specialist fact resolution or module-specific final fact schema is introduced in this workstream."
+    "No automated SEC search, specialist fact resolution or module-specific final fact schema is introduced in this workstream. A stale W6A digest blocks publication of a derived W6H manifest until verified successor replay."
   ],
   "acceptance_commands": [
     "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6H.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",

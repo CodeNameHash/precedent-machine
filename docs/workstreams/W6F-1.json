@@ -34,6 +34,8 @@
     "lib/edgar.js",
     "lib/ingest.js",
     "migrations/20260904_w6f_accession_preserving_versions.sql",
+    "docs/reports/w6f-discovery-evidence.schema.json",
+    "docs/reports/w6f-discovery-evidence.json",
     "tests/discovery/sec-discovery-ledger.test.js",
     "tests/discovery/sec-discovery-fixtures.test.js",
     "tests/fixtures/discovery/sec/**",
@@ -73,6 +75,7 @@
   "decision_requires": [],
   "required_outputs": [
     "A checked W6F-1 brief that defines SEC discovery receipt capture, candidate-ledger fields and terminal discovery states.",
+    "One canonical machine-readable discovery evidence artefact at `docs/reports/w6f-discovery-evidence.json`, with its schema at `docs/reports/w6f-discovery-evidence.schema.json`, so D-PUBLIC-INCLUSION can bind exact current discovery coverage and refusal fields by digest.",
     "A replayable SEC discovery candidate ledger contract for filings and filing-document identities across the approved transaction paths, including exact older-accession recovery outside the recent submissions window.",
     "Behavioural fixture coverage that proves post-proof SEC discovery can record candidates without taking legal role decisions."
     ,"This task creates every absent form-registry, historical-submissions, accession-preserving migration, fixture and test path listed in files_owned."
@@ -82,6 +85,7 @@
     "The brief requires distinct filing and filing-document identities, receipt identity, observation time and terminal discovery state on each ledger row.",
     "The brief forbids legal document-role decisions inside W6F-1.",
     "The brief requires replayable discovery fixtures for target-filed proxy, tender-offer, going-private, domestic and foreign registration, prospectus, solicitation, effectiveness and current-report paths, plus older-accession recovery.",
+    "The brief reserves `docs/reports/w6f-discovery-evidence.json` as the only machine-readable discovery evidence input that D-PUBLIC-INCLUSION may approve against.",
     "The ledger preserves accession identity even when two different accessions have identical bytes. Content-addressed byte reuse cannot collapse filing or document versions.",
     "An unknown SEC form, missing historical shard, new filer or unsupported source becomes a typed result. It cannot disappear through a form allowlist.",
     "The brief leaves binding, amendment classification and completeness to later children or workstreams."

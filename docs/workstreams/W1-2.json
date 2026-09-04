@@ -12,6 +12,7 @@
     "Own the local-only admin programme surface that reads the machine registers and shows internal-proof feature and dependency state without mixing external work into internal counts.",
     "Own the development-only workflow prototype route and its structurally distinct variants.",
     "Own the static Metsera preview artefact and the demo note that names each required lawyer workflow.",
+    "Own the W1 workflow pack description for the fixed approval cases that cover the full Closing Status destination, the Opinions and Projections destination, the Management and Interests destination, cross-deal search and comparison, and the real internal sign-in and session boundary.",
     "Show scope, workflow and interface shape only, without claiming live mutation, live Deal Terms ownership or factual approval."
   ],
   "out_of_scope": [
@@ -22,7 +23,8 @@
   "interfaces": [
     "The admin programme page is evidence UI. It is not the durable source of truth. The source of truth stays in the machine-readable registers.",
     "A prototype surface is fixture-only and development-only. It cannot imply live data, live correction mutation, admitted evidence or external package ownership.",
-    "A demo pack is a Ben-visible explanation of the exact W1 scope. It is not an approval record."
+    "A demo pack is a Ben-visible explanation of the exact W1 scope. It is not an approval record.",
+    "The W1 workflow pack must name fixed approval_case_id coverage for the full Closing Status destination, Opinions and Projections, Management and Interests, cross-deal search and comparison, and the real internal sign-in and session boundary. W1-2 describes those workflows but does not own the candidate manifest or Ben approval."
   ],
   "start_after": [
     "W1-1"
@@ -37,14 +39,16 @@
     "Machine-readable W1-2 brief checked against docs/workstreams/BRIEF-SCHEMA.json.",
     "A Ben-visible scope and interface demonstration with the local prototype, worked Metsera example and each required lawyer workflow.",
     "A local-only admin programme surface that reads current registers and shows internal-proof scope and dependency state without polluting internal counts with external work.",
-    "A demo note that names the W1 workflow pack and its limits."
+    "A demo note that names the W1 workflow pack and its limits.",
+    "A workflow-pack description that explicitly includes the full Closing Status destination, Opinions and Projections, Management and Interests, cross-deal search and comparison, and the real internal sign-in and session boundary."
   ],
   "acceptance_criteria": [
     "The prototype and demo surfaces keep one clear reading order, one left navigation and equal party prominence where the shell requires it.",
     "The Sale Process view remains source-text-first and does not replace disclosure text with an AI summary.",
     "The Documents view distinguishes filing amendments from agreement or instrument amendments.",
     "The Deal Terms and correction flows stay visibly fixture-only or mock-only and do not imply live mutation or local authorship of external Deal Terms output.",
-    "The admin programme surface reads machine registers, keeps internal roadmap counts internal-only and surfaces external dependencies separately."
+    "The admin programme surface reads machine registers, keeps internal roadmap counts internal-only and surfaces external dependencies separately.",
+    "The W1 workflow pack explicitly names fixed approval coverage for the full Closing Status destination, the Opinions and Projections destination, the Management and Interests destination, cross-deal search and comparison, and the real internal sign-in and session boundary."
   ],
   "files_owned": [
     "docs/workstreams/W1-2.json",

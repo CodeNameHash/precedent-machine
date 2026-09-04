@@ -13,6 +13,13 @@
     "approval",
     "released_candidate",
     "rollback",
+    "live_url",
+    "http_result",
+    "http_receipt",
+    "observed_identity",
+    "live_identity_receipt",
+    "cutover_receipt",
+    "rollback_exercise",
     "verification_status"
   ],
   "properties": {
@@ -85,6 +92,130 @@
         }
       ]
     },
+    "live_url": {
+      "type": "string",
+      "pattern": "^https?://.+$"
+    },
+    "http_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status_code",
+        "ok"
+      ],
+      "properties": {
+        "status_code": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "ok": {
+          "const": true
+        }
+      }
+    },
+    "http_receipt": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-release-http-receipt.json"
+            }
+          }
+        }
+      ]
+    },
+    "observed_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "module",
+        "data",
+        "deal_terms_package"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/namedIdentity"
+        },
+        "module": {
+          "$ref": "#/$defs/namedIdentity"
+        },
+        "data": {
+          "$ref": "#/$defs/namedIdentity"
+        },
+        "deal_terms_package": {
+          "$ref": "#/$defs/namedIdentity"
+        }
+      }
+    },
+    "live_identity_receipt": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-release-live-identity-receipt.json"
+            }
+          }
+        }
+      ]
+    },
+    "cutover_receipt": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-release-cutover-receipt.json"
+            }
+          }
+        }
+      ]
+    },
+    "rollback_exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "exercised_at",
+        "evidence",
+        "result_receipt"
+      ],
+      "properties": {
+        "status": {
+          "const": "exercised"
+        },
+        "exercised_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "$ref": "#/$defs/reference"
+        },
+        "result_receipt": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/reference"
+            },
+            {
+              "properties": {
+                "path": {
+                  "const": "docs/reports/public-release-rollback-result.json"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
     "verification_status": {
       "enum": [
         "verified",
@@ -111,6 +242,23 @@
       "properties": {
         "path": {
           "$ref": "#/$defs/path"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "namedIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
         },
         "digest": {
           "$ref": "#/$defs/digest"

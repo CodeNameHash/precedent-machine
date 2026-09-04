@@ -168,12 +168,14 @@ function recomputeDerivedEstimates({ roadmap, receipt, operatorMedian, operatorM
   const w6a3a = childById.get('W6A-3A');
   const w6a4a = childById.get('W6A-4A');
   const w6a5 = childById.get('W6A-5');
-  assert(w6a1 && w6a2 && w6a3a && w6a4a && w6a5, 'ROADMAP missing W6A child rows needed for pilot estimate calculation');
+  const w6a6 = childById.get('W6A-6');
+  assert(w6a1 && w6a2 && w6a3a && w6a4a && w6a5 && w6a6, 'ROADMAP missing W6A child rows needed for pilot estimate calculation');
   assert(Number.isInteger(w6a1.min_days) && Number.isInteger(w6a1.max_days), 'W6A-1 must have numeric range');
   assert(Number.isInteger(w6a2.min_days) && Number.isInteger(w6a2.max_days), 'W6A-2 must have numeric range');
   assert(Number.isInteger(w6a3a.min_days) && Number.isInteger(w6a3a.max_days), 'W6A-3A must have numeric range');
   assert(Number.isInteger(w6a4a.min_days) && Number.isInteger(w6a4a.max_days), 'W6A-4A must have numeric range');
   assert(Number.isInteger(w6a5.min_days) && Number.isInteger(w6a5.max_days), 'W6A-5 must have numeric range');
+  assert(Number.isInteger(w6a6.min_days) && Number.isInteger(w6a6.max_days), 'W6A-6 must have numeric range');
   assertSafeInteger(focused, 'W6A pilot focused_minutes_per_day');
   assertSafeInteger(w6a1.min_days, 'W6A-1 min_days');
   assertSafeInteger(w6a1.max_days, 'W6A-1 max_days');
@@ -185,6 +187,8 @@ function recomputeDerivedEstimates({ roadmap, receipt, operatorMedian, operatorM
   assertSafeInteger(w6a4a.max_days, 'W6A-4A max_days');
   assertSafeInteger(w6a5.min_days, 'W6A-5 min_days');
   assertSafeInteger(w6a5.max_days, 'W6A-5 max_days');
+  assertSafeInteger(w6a6.min_days, 'W6A-6 min_days');
+  assertSafeInteger(w6a6.max_days, 'W6A-6 max_days');
 
   const w6a3pMin = ceilDiv(combinedTotal, focused);
   const w6a3pMax = w6a3pMin;
@@ -192,8 +196,8 @@ function recomputeDerivedEstimates({ roadmap, receipt, operatorMedian, operatorM
   const w6a3Max = ceilDiv(45 * operatorMax, focused);
   const w6a4Min = ceilDiv(45 * reviewerMedian, focused);
   const w6a4Max = ceilDiv(45 * reviewerMax, focused);
-  const parentMin = Math.max(w6a1.min_days, w6a2.min_days) + w6a3pMin + w6a3Min + w6a3a.min_days + w6a4Min + w6a4a.min_days + w6a5.min_days;
-  const parentMax = Math.max(w6a1.max_days, w6a2.max_days) + w6a3pMax + w6a3Max + w6a3a.max_days + w6a4Max + w6a4a.max_days + w6a5.max_days;
+  const parentMin = Math.max(w6a1.min_days, w6a2.min_days) + w6a3pMin + w6a3Min + w6a3a.min_days + w6a4Min + w6a4a.min_days + w6a5.min_days + w6a6.min_days;
+  const parentMax = Math.max(w6a1.max_days, w6a2.max_days) + w6a3pMax + w6a3Max + w6a3a.max_days + w6a4Max + w6a4a.max_days + w6a5.max_days + w6a6.max_days;
 
   return {
     w6a_3p_min_days: w6a3pMin,

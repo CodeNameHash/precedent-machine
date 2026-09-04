@@ -63,7 +63,18 @@
       ]
     },
     "smoke_evidence": {
-      "$ref": "#/$defs/reference"
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w11-smoke-evidence.json"
+            }
+          }
+        }
+      ]
     },
     "package_identity": {
       "type": "object",

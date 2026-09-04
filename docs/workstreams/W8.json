@@ -6,13 +6,14 @@
   "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
   "branch": "workstream/w8-five-deal-combined-gate",
   "owner": "integration owner",
-  "goal": "Run the five-deal combined gate over one varied five-deal set, prove every approved proof workflow across released modules, record a module-by-deal readiness matrix, measure the real throughput and review-demand inputs for the 50-deal plan, and close only after adversarial repair clears every critical and high defect.",
+  "goal": "Run the five-deal combined gate over one varied five-deal set, prove every approved proof workflow across released modules, record a module-by-deal readiness matrix, measure the real throughput and review-demand inputs for the 50-deal plan, and close only after adversarial repair clears every critical, high and medium defect.",
   "user_visible_result": "The programme has one evidence-backed five-deal gate record that proves evidence, corrections, legal review, timelines, search, comparison, security and module readiness work together on a varied five-deal set, with measured inputs that replace W9 guesswork.",
   "in_scope": [
     "Choose and record the five varied gate deals that together cover a one-step merger, tender path, stock deal, CVR, deal jump, amendment path and older filing path.",
-    "Run every accepted internal-proof workflow across those five deals, including deal review, document-set and amendment-history inspection, direct evidence, corrections, status, the full Deal Terms module and its submenu destinations, Sale Process, Opinions and Projections, Management and Interests, Overview, search and comparison.",
+    "Run every accepted internal-proof workflow across those five deals, including deal review, document-set and amendment-history inspection, direct evidence, corrections, Closing Status, the full Deal Terms module and its submenu destinations, Sale Process, Opinions and Projections, Management and Interests, Overview, search and comparison.",
+    "For corrections and review, prove one local producer path for each W6A document, W3B Sale Process, W6B Closing Status, W6C Opinions and Projections, W6D Management and Interests and W6E Overview class, plus the external W4 Deal Terms handoff. A correction must hide or block the stale derived release until its successor release is verified.",
     "Record a sealed module-by-deal readiness matrix with explicit terminal states and blockers for every required module on every gate deal.",
-    "Run the independent adversarial review over the combined five-deal gate package, repair every critical and high finding in the owned gate records, and record any lower-risk accepted remainder with evidence.",
+    "Run the independent adversarial review over the combined five-deal gate package, repair every critical, high and medium finding in the owned gate records, and record any accepted low-risk remainder with evidence.",
     "Measure the honest W9 forecast inputs from the gate run. This includes accepted deals per agent day, review items per deal, accepted reviewer items per day, review-start lag, pipeline tail and measured repair time."
   ],
   "out_of_scope": [
@@ -20,7 +21,7 @@
     "Releasing the final internal-proof revision and data digests, which belongs to W10.",
     "Public-scale automation, public alerts, public accounts or any post-W10 discovery work.",
     "Deferring missing evidence, corrections, legal review, timelines, search or comparison to public launch.",
-    "Treating a named repair owner or future date as a substitute for clearing a critical or high gate defect.",
+    "Treating a named repair owner or future date as a substitute for clearing a critical, high or medium gate defect.",
     "Executing the gate directly from the parent brief instead of through the named W8 child tasks."
   ],
   "files_owned": [
@@ -67,13 +68,16 @@
   "interfaces": [
     "W8 is a non-executable programme parent. W8-1 binds the five-deal workflow matrix, W8-2A and W8-2B record execution, readiness and measured gate results, W8-3A and W8-3B own adversarial findings and repair closeout, and W8-4A and W8-4B own approval-candidate assembly and direct approval verification.",
     "A readiness matrix is the sealed module-by-deal record for the five gate deals. It names each required module, its readiness state, blocker class, release identity and evidence status.",
-    "A required workflow is one user-path or reviewer-path approved in the proof scope. Example: open the reviewed document set and inspect an amendment chain, open evidence from Overview, use a Deal Terms submenu destination, review a chronology issue, run a search query, compare deals and inspect a management-interest conflict.",
+    "A required workflow is one user-path or reviewer-path approved in the proof scope. Example: open the reviewed document set and inspect an amendment chain, open evidence from Overview, use a Deal Terms submenu destination, inspect Closing Status, review a chronology issue, run a search query, compare deals and inspect a management-interest conflict.",
+    "A correction-review matrix is complete only when it names W6A document, W3B Sale Process, W6B Closing Status, W6C Opinions and Projections, W6D Management and Interests, W6E Overview and external W4 Deal Terms classes, with old-release hide or block evidence and successor-release evidence where applicable.",
     "A measured gate input is a dated observed number from the gate run, not a plan estimate. Example: reviewer items per day comes from actual completed review items over actual reviewer time.",
     "A workflow case is one named demonstration row over one gate deal and one module or cross-module path. Case classes are normal, difficult and refusal. Difficult means a supported non-happy-path result, such as conflict, ambiguity, stale evidence, multiple versions or review required. Refusal means a typed refusal or unavailable state instead of an invented answer.",
     "Ben approval state is stored separately from readiness, measurements, automated tests, AI evaluations and adversarial findings.",
     "A recorded AI evaluation may test a deterministic output against a fixed rubric. It names the provider, model, prompt version, input and output identities, and remains readiness evidence rather than approval.",
-    "A critical or high gate defect blocks W9 until the defect is repaired in the owned gate closeout records. A promised later fix is not a pass.",
-    "W8 is an integration and gate branch. It consumes released module outputs and existing proof flows, but it must not re-own module extraction, module correction semantics or producer release logic."
+    "A critical, high or medium gate defect blocks W9 until the defect is repaired in the owned gate closeout records. A promised later fix is not a pass.",
+    "W8 is an integration and gate branch. It consumes released module outputs and existing proof flows, but it must not re-own module extraction, module correction semantics or producer release logic.",
+    "Every derived published manifest consumed by W8, including W3B and W6H manifests where applicable, must bind `active_w6a_document_release_digest` to the exact active W6A document-release digest. A missing, stale or mismatched digest blocks readiness and gate closeout."
+    ,"The security workflow uses the actual configured reviewer sign-in and live provider readiness handoff. Missing or stale provider configuration is typed blocked and cannot be replaced by an anonymous or fixture-only success."
   ],
   "start_after": [
     "W5A"
@@ -105,7 +109,9 @@
   "acceptance_criteria": [
     "The brief states that evidence, corrections, legal review, timelines, search and comparison are all required at W8 and are not deferred to public launch.",
     "The parent brief is non-executable: it owns only `docs/workstreams/W8.json`, and the executable runtime, report, review, AI-eval and approval-verification files are allocated exactly once across its seven children.",
-    "The parent brief preserves the existing W8 approval-gate semantics, hard thresholds, required workflows, normal, difficult and refusal cases, AI-eval separation and no-open-critical-or-high-finding rule.",
+    "The parent brief preserves the existing W8 approval-gate semantics, hard thresholds, required workflows, normal, difficult and refusal cases, AI-eval separation and no-open-critical-high-or-medium-finding rule.",
+    "The parent brief names Closing Status throughout the gate package and requires correction and review proof for every local producer class and the external W4 Deal Terms handoff, including stale-release blocking and successor-release visibility.",
+    "The parent brief requires the live configured reviewer sign-in -> authorised SSR page -> authorised API -> logout proof and the matching denial and configuration-blocked cases.",
     "The parent brief coordinates a conservative sequential child critical path of 13-22 focused agent days.",
     "The parent acceptance commands are limited to parent schema validation and the programme validator."
   ],
@@ -115,6 +121,6 @@
   ],
   "core_documents_to_update": [],
   "adversarial_review_required": true,
-  "return_contract": "Return the branch name and head commit SHA; the five selected gate deals and why they cover the required paths; the readiness matrix states by module and deal; the exact measured values for accepted deals per agent day, review items per deal, accepted reviewer items per day, review-start lag, pipeline tail and measured repair time; the adversarial findings by severity; every acceptance command with pass or fail status; and one exact blocker only if a substantive legal judgement is the sole remaining blocker. Do not claim pass while any critical or high defect or required workflow failure remains open.",
+  "return_contract": "Return the branch name and head commit SHA; the five selected gate deals and why they cover the required paths; the readiness matrix states by module and deal; the exact measured values for accepted deals per agent day, review items per deal, accepted reviewer items per day, review-start lag, pipeline tail and measured repair time; the adversarial findings by severity; every acceptance command with pass or fail status; and one exact blocker only if a substantive legal judgement is the sole remaining blocker. Do not claim pass while any critical, high or medium defect or required workflow failure remains open.",
   "review_state": "drafted"
 }

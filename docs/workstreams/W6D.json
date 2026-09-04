@@ -14,7 +14,8 @@
     "Keep agreement treatment facts separate from disclosed outcome facts. Example: the merger agreement may state that options cash out at closing, while the proxy may separately disclose a named officer's estimated payment amount.",
     "Require typed states for absent, not disclosed, ambiguous, conflicting, not applicable and source-missing cases, rather than unsupported nulls or silent omission.",
     "Require direct evidence for each extracted fact, including the exact agreement clause, disclosure passage or table unit and the approved document identity from W6A.",
-    "Define the review loop for cross-document conflicts between released agreement treatment, interests disclosure, golden-parachute tables, employment disclosure and any related disclosed arrangements."
+    "Define the review loop for cross-document conflicts between released agreement treatment, interests disclosure, golden-parachute tables, employment disclosure and any related disclosed arrangements.",
+    "Apply append-only correction and exact replay to every displayed person, award, treatment, payment and arrangement fact without merging identities."
   ],
   "out_of_scope": [
     "Future full-module drafting reuse, precedent drafting comparisons or form-library normalisation across employment, equity or compensation documents.",
@@ -50,7 +51,7 @@
     "Each extracted fact must keep occurrence identity and revision identity so later corrections can update one named person's disclosed amount or one treatment fact without rewriting unrelated facts.",
     "Agreement treatment and disclosed outcomes must remain separate linked facts. They may agree, differ by person, or differ by disclosure date, but W6D must not collapse them into one value.",
     "W6D must leave a stable seam for future drafting reuse by preserving admitted clause evidence, typed treatment categories and person-linked outcome facts, without building a drafting library now.",
-    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the outputs must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without module-local reinterpretation."
+    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the outputs must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without module-local reinterpretation. Every derived published W6D manifest binds `active_w6a_document_release_digest` to the exact active W6A document-release digest and is stale until successor replay verifies a matching digest."
   ],
   "start_after": [
     "W2R"
@@ -64,14 +65,16 @@
   "required_outputs": [
     "A parent coordination brief that assigns the Management and Interests contract, link, extract, resolve, review and publication outputs to the W6D children without owning their implementation files directly.",
     "Child-coordinated proof facts for agreement treatment and disclosed management interests under the module contract.",
-    "A future-safe interface statement that preserves later drafting-reuse seams without adding full-module future work to the proof path."
+    "A future-safe interface statement that preserves later drafting-reuse seams without adding full-module future work to the proof path.",
+    "An executable owner correction and review path for every displayed W6D fact class."
   ],
   "acceptance_criteria": [
     "The brief states that W6D covers award treatment, vesting, cash-out, rollover, gross-ups, change-of-control and golden-parachute amounts, retention and employment arrangements, person-level disclosed interests and named-person disclosed proceeds for the fixed 50 deals.",
     "The brief requires agreement treatment to stay separate from disclosed outcomes, with both linked by evidence rather than merged into one fact.",
     "The brief requires typed states and direct evidence for each fact, including conflicts, ambiguity, not-disclosed, not-applicable and source-missing outcomes.",
     "The brief consumes W6A, W6H and released W4 outputs and does not allow fresh document discovery, fresh document admission or future drafting-library work inside W6D.",
-    "The brief preserves occurrence and revision handling for multiple instruments, multiple named people, multiple award types and multiple disclosed arrangement facts within one deal."
+    "The brief preserves occurrence and revision handling for multiple instruments, multiple named people, multiple award types and multiple disclosed arrangement facts within one deal.",
+    "Accepted corrections create append-only revisions and corrected owner releases, survive only exact replay and route any person, instrument, source or producer identity mismatch to review. A published W6D manifest with a stale W6A digest is hidden or dependency_blocked until verified successor replay."
   ],
   "acceptance_commands": [
     "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6D.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",

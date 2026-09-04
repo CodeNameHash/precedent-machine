@@ -14,7 +14,7 @@
   "files_read_only": ["docs/workstreams/W2.json", "docs/core/TECHNICAL-SPEC.md", "docs/core/DECISIONS.md", "docs/core/PRODUCT.md"],
   "pinned_inputs": ["The content-addressed identity rules in docs/core/TECHNICAL-SPEC.md.", "The competing-transaction and amendment distinctions in docs/core/DECISIONS.md."],
   "interfaces": ["An identifier is sha256 of canonical JSON bytes under a versioned schema prefix.", "A deal identity represents one signed transaction. A process group can contain competing signed transactions.", "The process-group contract must carry the minimum stable fields needed to distinguish same-target competing signed transactions, bidder changes, withdrawn or terminated tracks and one announcement that covers more than one signed transaction, without encoding governed legal conclusions beyond those identity edges.", "Alias records may reconcile two descriptions of one signed transaction, but they must not collapse two separately signed transactions into one deal identity.", "An amendment stays under the same deal identity unless the governed transaction identity changes."],
-  "start_after": ["W1"],
+  "start_after": ["W1", "W2B"],
   "completion_requires": [],
   "decision_requires": [],
   "required_outputs": ["Versioned canonical-byte, deal, process-group and alias schemas with valid and invalid fixtures.", "Fixtures that prove same-target competing signed transactions, bidder changes, withdrawn tracks and multi-transaction announcement cases stay distinct or reconcile only when the identity payload supports that result."],

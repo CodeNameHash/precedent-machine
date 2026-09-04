@@ -6,11 +6,11 @@
   "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
   "branch": "workstream/w5b-6-combined-live-module-proof",
   "owner": "live integration proof agent",
-  "goal": "Build the final integration proof seam that verifies the five-deal live shell after W5B-1 through W5B-5, proving Overview composition, exact evidence opening, owner-routed corrections, readiness and hide behaviour, conflict visibility and permission gating together without taking ownership of the underlying integration implementations.",
+  "goal": "Build the final integration proof seam that verifies the five-deal live shell after final route composition, proving Overview, Documents, Deal Terms, Sale Process, Closing Status, Opinions and Projections, Management and Interests, exact evidence, owner-routed corrections, readiness, conflicts and permission gating together without taking ownership of the underlying implementations.",
   "user_visible_result": "The team can run one proof-oriented integration pack over the live shell and confirm that five representative deals show the correct composed facts, exact evidence links, owner correction routes, hidden unavailable modules, visible conflicts and fail-closed permission states together.",
   "in_scope": [
-    "Assemble a five-deal integration fixture pack that exercises W5B-1 through W5B-5 together across representative proof scenarios.",
-    "Define the combined acceptance matrix for populated Overview, exact evidence success, exact evidence refusal, correction route success, correction refusal, hidden unavailable module, visible conflict, authorised action and denied action outcomes.",
+    "Assemble a five-deal integration fixture pack that exercises the completed W5B route and module composition across representative proof scenarios.",
+    "Define the combined acceptance matrix for populated Overview including its document summary, the full Documents module, exact evidence success, exact evidence refusal, correction route success, correction refusal, hidden unavailable module, visible conflict, authorised action and denied action outcomes.",
     "Add route-level and page-level proof tests that verify the live shell uses released module outputs only and does not regress to W5A fixture-only behaviour.",
     "Record the exact five-deal coverage expectation for merger, tender or registration variation, conflict variation, unavailable-module variation and permission variation.",
     "Keep the combined proof read-only and integration-focused. If one child seam fails, W5B-6 reports the failing contract rather than patching the child scope."
@@ -48,7 +48,7 @@
     "ROADMAP W5B-6 entry dated 2026-09-03: prove the five-deal shell, evidence, corrections, conflicts, availability and permissions together.",
     "W5B parent brief dated 2026-09-03: the integration layer must expose only released authorised module data and preserve typed unavailable and conflict states.",
     "FEATURES CORE-002 and CORE-003 dated 2026-09-03 together define the combined live gate: approved Overview fields render correctly, unavailable modules do not appear, sampled facts link exactly and accepted corrections survive replay.",
-    "W5B-6 begins only after W5B-1 through W5B-5 are complete. It validates their contracts together and must not take ownership of their implementation files.",
+    "W5B-6 begins only after W5B-13 completes the live route. It validates the complete route and module contracts together and must not take ownership of their implementation files.",
     "The five-deal proof is an internal gate, not a public or full-50 automation gate."
   ],
   "interfaces": [
@@ -60,8 +60,7 @@
   ],
   "start_after": [
     "W5B-7",
-    "W5B-9",
-    "W5B-10"
+    "W5B-13"
   ],
   "completion_requires": [],
   "decision_requires": [],
@@ -71,8 +70,8 @@
     "One verification script that runs the W5B combined proof pack consistently."
   ],
   "acceptance_criteria": [
-    "The brief states that W5B-6 starts after W5B-1 through W5B-5 and owns proof fixtures and verification only.",
-    "The combined proof covers at least one authorised action, one denied action, one hidden unavailable module, one visible conflict, one exact evidence success and one exact evidence refusal.",
+    "The brief states that W5B-6 starts after W5B-13 and owns proof fixtures and verification only.",
+    "The combined proof covers at least one Overview document and amendment summary, one full Documents module path, one authorised action, one denied action, one hidden unavailable module, one visible conflict, one exact evidence success and one exact evidence refusal.",
     "The brief keeps child implementation logic and owner module outputs out of scope.",
     "The owned files do not overlap W5B-1 through W5B-5 ownership."
   ],

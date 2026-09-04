@@ -181,7 +181,8 @@ function createFixture(overrides = {}) {
           { id: 'W6A-3A', min_days: 2, max_days: 4 },
           { id: 'W6A-4', min_days: null, max_days: null },
           { id: 'W6A-4A', min_days: 1, max_days: 2 },
-          { id: 'W6A-5', min_days: 1, max_days: 1 }
+          { id: 'W6A-5', min_days: 1, max_days: 1 },
+          { id: 'W6A-6', min_days: 1, max_days: 2 }
         ]
       }
     ]
@@ -219,8 +220,8 @@ function createFixture(overrides = {}) {
     w6a_3_max_days: Math.ceil((45 * operatorMinutes[4]) / focused),
     w6a_4_min_days: Math.ceil((45 * reviewerMinutes[2]) / focused),
     w6a_4_max_days: Math.ceil((45 * reviewerMinutes[4]) / focused),
-    w6a_parent_min_days: Math.max(1, 1) + Math.ceil(combined / focused) + Math.ceil((45 * operatorMinutes[2]) / focused) + 2 + Math.ceil((45 * reviewerMinutes[2]) / focused) + 1 + 1,
-    w6a_parent_max_days: Math.max(2, 1) + Math.ceil(combined / focused) + Math.ceil((45 * operatorMinutes[4]) / focused) + 4 + Math.ceil((45 * reviewerMinutes[4]) / focused) + 2 + 1
+    w6a_parent_min_days: Math.max(1, 1) + Math.ceil(combined / focused) + Math.ceil((45 * operatorMinutes[2]) / focused) + 2 + Math.ceil((45 * reviewerMinutes[2]) / focused) + 1 + 1 + 1,
+    w6a_parent_max_days: Math.max(2, 1) + Math.ceil(combined / focused) + Math.ceil((45 * operatorMinutes[4]) / focused) + 4 + Math.ceil((45 * reviewerMinutes[4]) / focused) + 2 + 1 + 2
   };
   const receipt = overrides.receipt || {
     schema_version: 1,

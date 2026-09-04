@@ -21,6 +21,7 @@
     "Carry source class and data boundary in admission metadata so a later enterprise-private instrument can reuse the envelope shape without entering the public corpus or creating a second identity model.",
     "Reserve extension points for private draft artefact identity, append-only draft revision identity, instruction identity and provenance-link references under a separate private data boundary, without implementing or ingesting private drafts in proof work.",
     "Define behavioural fixtures and one offline validator for the sealed contract family, including non-ASCII byte evidence, all fact states, open-world and review outcomes, correction replay and module readiness.",
+    "Seal the five portable extraction invariants in the shared contracts: mutually exclusive `resolved`, `review_queue` and `open_world` legal-trust states; fixed provenance-route constants; one source unit per model proposal with exact quote and byte verification; a closed versioned vocabulary that model output cannot extend; and one shared coordinate-conversion seam with re-slice verification.",
     "Update the technical specification and dated decisions with the exact sealed versions and any resolved technical choice. Leave unresolved legal taxonomy decisions explicit."
   ],
   "out_of_scope": [
@@ -74,7 +75,9 @@
     "A contract is a versioned JSON shape plus validation and refusal behaviour. A field name alone is not a contract.",
     "An occurrence identifies what a fact is about and excludes the answer. A revision adds the answer, evidence, state and producer.",
     "An evidence range is a half-open UTF-8 byte range into one verified source unit. JavaScript character positions are not accepted as byte positions.",
+    "A candidate proposal binds exactly one admitted source unit, one verbatim quote and one UTF-8 byte range before resolution. Multi-source-unit implied evidence is invalid.",
     "A module fact always retains its owner. A consumer may display or rank it but may not restate it as a new core-owned legal conclusion.",
+    "Resolution and publication preserve fixed provenance-route constants that distinguish rule, anchored, model, manifest and unverified routes. Later stages may not merge or rename them.",
     "Version negotiation is fail-closed. Unsupported major versions, invalid digests, missing required source units and identity conflicts produce typed unavailable states rather than partial display.",
     "The sealed shared contract does not duplicate the Deal Terms package schema. It defines the consumer envelope and identity handshake that W4 must preserve when it verifies package schema version 1.2.0.",
     "A later Deal Terms package version is unsupported until an explicit numbered producer answer seals it. Forward support is never inferred from a higher version number.",
@@ -96,6 +99,7 @@
     "Versioned JSON schemas and valid and invalid examples for every shared deal, party, person, document, evidence, fact, correction, readiness, query and status envelope.",
     "An offline validator that reports stable typed refusal codes and performs no network calls.",
     "Behavioural proof for deal identity, occurrence and revision stability, exact UTF-8 byte evidence, every typed fact state, three-way resolution, correction replay and module version negotiation.",
+    "Hostile behavioural proof that rejects quote and byte mismatches, cross-source-unit evidence, invented governed concepts, collapsed result states and producer-local coordinate conversions that bypass the shared re-slice check.",
     "Updated technical specification and decision record that name the sealed contract version and any intentionally unresolved legal or product choice.",
     "An adversarial review packet that maps each downstream workstream to the exact shared contract it consumes."
   ],
@@ -106,6 +110,7 @@
     "A correction on a governed ABSENT examination scope survives exact replay and enters review when the scope cannot be rematched exactly.",
     "PRESENT requires evidence. ABSENT requires an examination scope. NOT_APPLICABLE, NOT_EXAMINED and FAILED remain distinct from false, zero and empty text.",
     "Resolved, review-queue and open-world results are mutually exclusive and no validator coerces an unknown concept to the nearest governed concept.",
+    "A candidate with a quote mismatch, source-unit mismatch, unsupported provenance route, invented governed concept or unverified coordinate conversion fails or enters review. It does not publish as resolved.",
     "Every rendered or queried fact can carry module owner, occurrence, revision, release, fact state and evidence identity without a second legal interpretation by the core product.",
     "All examples and tests run offline. The validator rejects unsupported versions, bad digests, broken byte ranges, evidence without a matching admitted-source identity, missing source units and identity conflicts with stable refusal codes.",
     "The module-manifest validator rejects a missing release digest, missing declared dependency, incompatible minimum shared-contract version and unsupported capability declaration with stable refusal codes.",

@@ -19,7 +19,8 @@
   ],
   "files_owned": [
     "docs/workstreams/W11-5.json",
-    "docs/reports/w11-security-ops-proof.md",
+    "docs/reports/w11-security-ops-proof.schema.json",
+    "docs/reports/w11-security-ops-proof.json",
     "tests/w11-public-ops/csrf-boundary.test.js",
     "tests/w11-public-ops/session-fixation.test.js",
     "tests/w11-public-ops/rate-limit.test.js",
@@ -57,13 +58,14 @@
   ],
   "decision_requires": [],
   "required_outputs": [
-    "A hostile-proof report for the W11 public operating layer.",
+    "A structured hostile-proof report for the W11 public operating layer.",
     "Focused hostile security and operations tests.",
     "Recorded disposition for any accepted lower-risk remainder."
   ],
   "acceptance_criteria": [
     "The task creates the listed report and test paths because they do not yet exist in the repository.",
     "The hostile proof covers account boundary, session handling, state-change request boundary, rate boundary, cross-account mutation and operations-route authorisation.",
+    "The hostile proof records the fixed case set with per-case evidence.",
     "No critical or high hostile finding remains open when W11-5 closes.",
     "Any accepted medium or low remainder is recorded explicitly with severity, bounded effect, owner and review date."
   ],

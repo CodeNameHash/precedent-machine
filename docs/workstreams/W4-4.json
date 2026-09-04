@@ -9,9 +9,10 @@
   "goal": "Classify Deal Terms package readiness from verified consumer-side inputs, publish typed failure and blocked states, and select active or rollback package digests deterministically without owning package verification, import mapping, evidence presentation, UI rendering or search behaviour.",
   "user_visible_result": "The product can decide whether a Deal Terms release is ready, blocked, stale or unsupported, and can choose a verified rollback target deterministically, without exposing corrupt or partial package content as ready data.",
   "in_scope": [
-    "Consume only typed outputs from W4-1, W4-2 and W4-3.",
+    "Consume typed outputs from W4-1, W4-2 and W4-3 together with the current W6A agreement-document view and the typed W6A-6 external re-release handoff when applicable.",
+    "Consume the typed external re-release handoff from W6A-6 when a corrected W6A document is an agreement or package input.",
     "Define consumer-side readiness states for missing package, unsupported package, refusal, stale package, blocked package, ready package and rollback-selected package.",
-    "Select the active verified package digest and the rollback target deterministically from previously verified package identities and release lineage.",
+    "Select the active verified package digest and the rollback target deterministically from previously verified package identities and release lineage, and compare the package's admitted agreement-document identities and admitted-byte digests with the current W6A agreement-document view.",
     "Publish typed failure payloads that preserve the verifier or importer refusal reason instead of replacing it with a generic unavailable state.",
     "Cover one-deal and five-deal wiring fixture classes for readiness, stale-state and rollback-selection behaviour."
   ],
@@ -41,6 +42,8 @@
     "docs/workstreams/W4-1.json",
     "docs/workstreams/W4-2.json",
     "docs/workstreams/W4-3.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-6.json",
     "lib/deal-terms/verify-package.js",
     "lib/deal-terms/contract-gate.js",
     "lib/deal-terms/import-package.js",
@@ -59,12 +62,14 @@
     "Draft 3 is the minimum sealed consumer contract recorded in docs/core/ROADMAP.json and docs/core/TECHNICAL-SPEC.md.",
     "A-0007 delivered semantic fact states, complete source units, limitations, release lineage and transaction cardinality in package schema version 1.2.0.",
     "DA-R1 is the first real one-deal wiring package class. DA-R5W is the five-deal review-only wiring package class."
+    ,"W6A-6 dated 2026-09-04 requires a typed external W4 re-release handoff when a corrected W6A document is an agreement or package input."
   ],
   "interfaces": [
-    "W4-4 consumes only typed consumer-side inputs from W4-1, W4-2 and W4-3. It must not repair a bad package by re-reading raw package content or rerunning contract checks.",
+    "W4-4 consumes typed consumer-side inputs from W4-1, W4-2 and W4-3 plus the current W6A agreement-document view and applicable W6A-6 handoff. It must not repair a bad package by re-reading raw package content or rerunning contract checks. No Precedent Machine field is required or read.",
     "Readiness state is a product-facing state machine. Example: a package refused by W4-1 stays a typed refusal state with the refusal reason attached, not a silent fallback to missing or ready.",
+    "For a package with an agreement input, W4-4 compares the verified W4-2 imported set of admitted agreement document identities and their admitted-byte digests with the current W6A agreement-document view. It records the local `active_w6a_document_release_digest` only in Deal Storylines readiness metadata. If a corrected W6A document changes that identity or byte set, the old package is stale or `dependency_blocked` and unavailable for serving. W4-4 requires a typed external re-release handoff and a verified successor package whose admitted identities and bytes exactly match the current W6A view before readiness can become ready.",
     "Rollback selection may choose only from previously verified package digests that remain present in the recorded lineage set. If no valid earlier digest exists, W4-4 returns a typed no-rollback-available state.",
-    "W4-4 selects state and digest only. It does not open evidence, serve UI data, rank results or reinterpret producer legal meaning."
+    "W4-4 selects state and digest only. It does not open evidence, serve UI data, rank results or reinterpret producer legal meaning. The comparison uses only verified package fields and W6A records; missing identity or byte digest is a typed block, not a PM lookup or alias guess."
   ],
   "start_after": [
     "W4-1",
@@ -73,13 +78,14 @@
   "completion_requires": [],
   "decision_requires": [],
   "required_outputs": [
-    "A consumer-side readiness classifier for Deal Terms package states consumed by the canonical proof route at `pages/storylines/deals/[dealId].js`.",
+    "A consumer-side readiness classifier for Deal Terms package states consumed by the canonical proof route at `pages/storylines/deals/[dealId].js`, including stale and dependency_blocked states from a corrected W6A agreement-document release.",
     "Deterministic active-release and rollback-selection helpers that choose only verified package digests.",
-    "Typed failure payloads for missing, unsupported, stale, refused, blocked and no-rollback-available states, with fixture-backed tests."
+    "Typed failure payloads for missing, unsupported, stale, refused, blocked and no-rollback-available states, with fixture-backed tests.",
+    "Deal Storylines readiness metadata carrying `active_w6a_document_release_digest` and exact agreement identity/byte-digest comparison results, with old-package blocked and matching-successor-ready fixtures."
   ],
   "acceptance_criteria": [
-    "The readiness layer consumes only W4-1, W4-2 and W4-3 outputs and owns no package verification, import mapping or evidence presentation logic.",
-    "A missing, unsupported, stale, corrupt, refused or incomplete package cannot become a ready state in the consumer layer.",
+    "The readiness layer consumes typed W4-1, W4-2 and W4-3 outputs plus the current W6A agreement-document view and typed W6A-6 handoff. It owns no package verification, import mapping or evidence presentation logic.",
+    "A missing, unsupported, stale, corrupt, refused or incomplete package cannot become a ready state in the consumer layer. A package with a missing agreement identity or admitted-byte digest is blocked. A package whose admitted agreement identities or bytes do not match the current W6A view remains dependency_blocked until verified external successor re-release, and readiness metadata stores the exact current active digest.",
     "Rollback selection chooses only a previously verified digest from recorded release lineage, and the same inputs always produce the same selected digest or the same typed no-rollback-available result.",
     "The owned files do not overlap W4-1 verifier files, W4-2 importer files, W4-3 provenance files or W5B live integration files."
   ],
@@ -94,6 +100,6 @@
     "docs/core/CODEBASE-GUIDE.md"
   ],
   "adversarial_review_required": false,
-  "return_contract": "Return the branch name, head commit SHA, the exact typed inputs consumed from W4-1, W4-2 and W4-3, the readiness states published, the rollback-selection rule enforced, the behavioural commands run with outcomes, and any remaining blocker only if the sealed package contract leaves the consumer unable to distinguish two readiness states.",
+  "return_contract": "Return the branch name, head commit SHA, the exact typed inputs consumed from W4-1, W4-2, W4-3 and W6A, the compared agreement document identities and admitted-byte digests, the local readiness metadata field `active_w6a_document_release_digest`, the old-package blocked and matching-successor-ready outcomes, the readiness states published, the rollback-selection rule enforced, the behavioural commands run with outcomes, and any remaining blocker only if the sealed package contract leaves the consumer unable to distinguish two readiness states.",
   "review_state": "drafted"
 }

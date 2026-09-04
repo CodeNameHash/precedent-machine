@@ -6,7 +6,7 @@
   "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
   "branch": "workstream/w3c-1-fail-closed-auth-guard-layer",
   "owner": "application security agent",
-  "goal": "Create the shared server-side auth guard layer for the internal proof, so private routes can fail closed on missing session, missing role, or missing configuration through one typed refusal contract before route-by-route adoption begins.",
+  "goal": "Create the shared server-side auth guard layer for the internal proof on top of the W3C-8 Supabase SSR session provider, so private routes can fail closed on missing session, missing role, or missing configuration through one typed refusal contract before route-by-route adoption begins.",
   "user_visible_result": "Private routes can call one shared guard seam that returns typed anonymous, unauthorised and misconfigured refusals instead of open or ad hoc denial paths, so later W3C children can harden routes without redefining session or configuration rules.",
   "in_scope": [
     "Define the server-side session loader contract for the internal proof. It must distinguish authenticated identity from anonymous access and from auth-provider misconfiguration.",
@@ -19,7 +19,7 @@
   "out_of_scope": [
     "Applying guards to `pages/api/corrections.js`, `pages/api/storyline-feedback.js`, `pages/api/cron/retry-pm-misses.js`, review routes, trust routes, span-context routes, or deal-page routes. Those belong to later W3C children.",
     "Changing route-specific role policy, deal-scope policy, or page-loader request bounds.",
-    "Auth-provider setup, secret provisioning, identity-store wiring, or any external account-management work.",
+    "Supabase SSR provider setup, PKCE callback handling, cookie refresh, sign-in or logout routes, secret provisioning, identity-store wiring, or any external account-management work. Those belong to W3C-8.",
     "Public-account database access. W11 must replace internal service-role request access with account-scoped access and row-level security before public accounts are enabled.",
     "Database schema changes, audit-log changes, review logic, deal serving logic, or UI shell work.",
     "Programme-register changes beyond the `W3C-1` child brief metadata that must match this drafted brief."
@@ -34,7 +34,10 @@
   "files_read_only": [
     "docs/workstreams/BRIEF-SCHEMA.json",
     "docs/workstreams/W3C.json",
+    "docs/workstreams/W3C-8.json",
     "docs/workstreams/W3D.json",
+    "package.json",
+    "pnpm-lock.yaml",
     "docs/core/CODEBASE-GUIDE.md",
     "docs/core/TECHNICAL-SPEC.md",
     "docs/core/ROADMAP.json",
@@ -57,6 +60,7 @@
   "pinned_inputs": [
     "docs/workstreams/BRIEF-SCHEMA.json",
     "docs/workstreams/W3C.json",
+    "docs/workstreams/W3C-8.json",
     "docs/workstreams/W3D.json",
     "docs/core/CODEBASE-GUIDE.md",
     "docs/core/TECHNICAL-SPEC.md",
@@ -72,20 +76,21 @@
     "pages/storylines/deals/[dealId].js"
   ],
   "interfaces": [
-    "This child owns the shared auth and refusal primitives only. It must not decide the full route matrix for mutations, review, trust, or deal reads.",
+    "This child owns the shared auth and refusal primitives only. W3C-8 supplies the internal Supabase SSR session and callback provider. This child must not decide the full route matrix for mutations, review, trust, or deal reads.",
     "A session is the server-side identity record for one caller. At minimum the guard seam must tell three states apart: authenticated user, anonymous caller, and unavailable or misconfigured auth system.",
     "A refusal is a typed denial result from the guard seam. It must distinguish anonymous access, authenticated but unauthorised access, and missing required configuration so later routes do not flatten all failures into one generic 500.",
     "A role is the named permission class a route may require. This child may define the shared role vocabulary and comparison helper, but later children own which route requires which role.",
     "A configuration guard checks that a required secret or auth dependency exists before route code runs. It must fail closed and return a typed refusal contract that later routes can map to status codes without re-implementing the check.",
     "Service-role access means a server credential that bypasses Supabase row-level security. During internal proof it is permitted only inside server code after authorisation. It is never a public-account access model. W11 must replace it with account-scoped credentials or claims, row-level security and a two-user denial test before public account work can close."
+    ,"The provider boundary is fixed by W3C-8: server authorisation uses its refreshed cookie session plus verified `getClaims()` or a fresh `getUser()` result, and roles come only from `app_metadata`. This child must not trust a browser-supplied role or `user_metadata`."
   ],
   "start_after": [
-    "W3D"
+    "W3C-8"
   ],
   "completion_requires": [],
   "decision_requires": [],
   "required_outputs": [
-    "One shared server auth module that the task creates at `lib/server/internal-auth.js`, loading internal session state and classifying anonymous, authenticated and misconfigured cases without route-specific policy.",
+    "One shared server auth module that the task creates at `lib/server/internal-auth.js`, consuming the W3C-8 provider session and classifying anonymous, authenticated and misconfigured cases without route-specific policy.",
     "One shared route-guard module that the task creates at `lib/server/internal-route-guards.js`, exposing fail-closed helpers for session-required, role-required and config-required checks and returning typed refusals.",
     "Namespaced tests that prove the shared guard seam denies anonymous, wrong-role and missing-config cases before any route adoption work starts.",
     "A tested internal-proof credential boundary that prevents the service-role key from entering browser code or a response payload and prevents database work before guard success.",
@@ -94,6 +99,7 @@
   "acceptance_criteria": [
     "The brief limits ownership to shared server auth primitives, shared route-guard primitives, and namespaced shared-guard tests.",
     "The session contract distinguishes anonymous access from auth-system misconfiguration instead of treating both as one null session.",
+    "The shared guard consumes the W3C-8 provider and verified claims or a fresh user lookup; it does not parse access tokens, trust `getSession()` alone, or read roles from `user_metadata`.",
     "The refusal contract distinguishes anonymous, unauthorised and misconfigured denial states in a typed way that later routes can reuse.",
     "The service-role key remains server-only, no database request starts before authorisation, and the brief records that W11 must replace service-role request access with account-scoped row-level security plus a two-user denial test.",
     "The brief leaves route-by-route adoption, mutation and cron hardening, review and trust policy, bounded serving, UI work and database work out of scope.",

@@ -34,6 +34,8 @@
     "docs/workstreams/W5A.json",
     "docs/core/PRODUCT.md",
     "docs/core/TECHNICAL-SPEC.md",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-6.json",
     "lib/server/deal-page-data.js",
     "lib/query-exec/kinds/deal-view.js",
     "lib/ui/deal-view.js"
@@ -57,7 +59,8 @@
     "The payload must already express last-disclosed meaning. Consumers must not sort raw events or infer freshness themselves.",
     "The payload publishes only filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approvals. It does not publish MAE conditions, ordinary-course covenants, general agreement closing conditions or broad legal conclusions.",
     "The publication layer preserves typed states and stale-state warnings. It must not flatten them into one display string.",
-    "This child owns the publication seam, not the UI. Consumer files are read-only context only."
+    "This child owns the publication seam, not the UI. Consumer files are read-only context only.",
+    "The closing-status derived manifest must emit the exact `active_w6a_document_release_digest` used for its W6A document inputs. Missing or mismatched input produces typed `stale`/`dependency_blocked` and cannot be served as ready; only an exact match may be published."
   ],
   "start_after": [
     "W6B-4"
@@ -67,14 +70,16 @@
   "required_outputs": [
     "A stable closing-status publication module for Overview and deal-page consumers.",
     "Targeted tests that prove the payload preserves dated milestone, governed requirement rows, disclosed condition states and stale-state warnings without consumer reinterpretation.",
-    "A short handoff note that names the published payload fields W6B-6 can assert in proof cases."
+    "A short handoff note that names the published payload fields W6B-6 can assert in proof cases.",
+    "A digest-bound publication manifest and hostile missing, stale and matching digest fixtures."
   ],
   "acceptance_criteria": [
     "The published payload contains the last disclosed milestone, its evidence date, stale-state metadata, governed requirement rows and the disclosed condition results for the narrow approved condition set in one stable shape.",
     "The publication layer does not require consumer code to reconstruct chronology, infer condition satisfaction, infer whether a requirement exists, or compute stale warnings.",
     "Typed absent, not applicable, not yet required, required not filed, not examined, ambiguous and failed states survive publication without being flattened into generic strings.",
     "Tests prove the payload can serve Overview-style consumption without direct UI file edits.",
-    "The child does not edit contract, derivation, staleness, proof-fixture or consumer UI files."
+    "The child does not edit contract, derivation, staleness, proof-fixture or consumer UI files.",
+    "Publication tests assert that the local manifest carries `active_w6a_document_release_digest` exactly, blocks missing or stale W6A releases, and exposes a matching successor only after replay against the active W6A release."
   ],
   "acceptance_commands": [
     "node --test tests/closing-status/publish.test.js",
@@ -82,6 +87,6 @@
   ],
   "core_documents_to_update": [],
   "adversarial_review_required": false,
-  "return_contract": "Return the changed files, the exact publication payload fields, the consumer assumptions removed from downstream code, the commands run with pass or fail status, and any remaining consumer boundary that W6B-6 must still prove. Name exact files only.",
+  "return_contract": "Return the changed files, exact read-only W6A inputs, the exact publication payload fields including emitted `active_w6a_document_release_digest`, missing/stale/matching digest outcomes, the consumer assumptions removed from downstream code, the commands run with pass or fail status, and any remaining consumer boundary that W6B-6 must still prove. Name exact files only.",
   "review_state": "drafted"
 }

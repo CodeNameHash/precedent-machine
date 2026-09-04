@@ -13,7 +13,7 @@
     "Parse row identity, header context, column labels and units where the disclosure table provides them, without flattening all cells into bare text.",
     "Handle proof-stage disclosure-table shapes needed by W6B, W6C, W6D and W6E, including numeric and text cells and tables with merged or repeated header structure when the HTML expresses them.",
     "Return typed absent, ambiguous or failed outcomes when a target table cannot be identified or parsed with certainty.",
-    "Add targeted parser tests for header layering, unit carriage, row identity, exact cell evidence and typed failure or ambiguity cases."
+    "Add targeted hostile parser tests for header layering, unit carriage, row identity, exact cell evidence, typed failure or ambiguity cases, and coordinate-contract misuse."
   ],
   "out_of_scope": [
     "The shared result-envelope contract. That belongs to W6H-1.",
@@ -52,7 +52,8 @@
     "A table parser returns one shared table structure over one admitted document version. Example: a golden-parachute compensation table or a projections table.",
     "Each cell must preserve row identity, column identity when present, raw text and exact byte evidence. A parsed numeric value may be added, but it must not replace the raw cell text.",
     "A unit is the disclosure label that scopes a value, for example dollars in millions or per share. The parser carries the disclosed unit; it does not infer an undisclosed one.",
-    "Ambiguous table candidates stay explicit. The parser must not silently pick one table when more than one candidate matches the requested structure."
+    "Ambiguous table candidates stay explicit. The parser must not silently pick one table when more than one candidate matches the requested structure.",
+    "If any internal helper first works in table-local or row-local coordinates, the child must use the one shared local-to-document conversion seam and exact re-slice check from W6H-1. It must not mint a second coordinate system."
   ],
   "start_after": [
     "W6H-1"
@@ -61,7 +62,7 @@
   "decision_requires": [],
   "required_outputs": [
     "A shared table-parser module that emits table, row and cell envelopes over admitted proof-stage documents.",
-    "Targeted tests for header context, row identity, unit carriage, exact byte evidence and typed parse failures or ambiguities.",
+    "Targeted hostile tests for header context, row identity, unit carriage, exact byte evidence, typed parse failures or ambiguities, and rejection of non-shared coordinate rebasing.",
     "A short handoff note that names the supported table-shape assumptions W6H-4 and W6H-5 may rely on."
   ],
   "acceptance_criteria": [
@@ -69,6 +70,7 @@
     "The parser can represent multi-row or repeated headers without discarding the header context that a downstream module needs to interpret a cell.",
     "A missing or unparseable target table returns a typed absent or failed result, not an untyped empty array and not a silent nearby-table fallback.",
     "Ambiguous table candidates remain explicit under the shared contract instead of being flattened into one winner.",
+    "Hostile tests fail if the parser exposes character offsets as governing evidence or rebases local coordinates outside the one shared conversion seam.",
     "The child does not edit the result-envelope file, the section-locator file, the proof-format fixture-pack file or downstream module files."
   ],
   "acceptance_commands": [

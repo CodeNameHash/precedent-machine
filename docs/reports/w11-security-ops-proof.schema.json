@@ -9,6 +9,7 @@
     "kind",
     "review_id",
     "reviewed_at",
+    "cases",
     "findings",
     "open_findings",
     "result"
@@ -27,6 +28,38 @@
     "reviewed_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "result",
+          "evidence"
+        ],
+        "properties": {
+          "case_id": {
+            "enum": [
+              "public-auth-boundary",
+              "csrf-boundary",
+              "session-fixation",
+              "rate-limit-boundary",
+              "cross-account-mutation",
+              "alert-delivery-audit"
+            ]
+          },
+          "result": {
+            "const": "pass"
+          },
+          "evidence": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
     },
     "findings": {
       "type": "array",
@@ -120,9 +153,25 @@
                     "repaired"
                   ]
                 }
-              }
-            }
-          },
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  },
           {
             "if": {
               "properties": {

@@ -179,6 +179,32 @@ An adversarial reviewer tries to disprove readiness. The author must respond to
 each finding with a fix, evidence that it is already handled, or an explicit
 accepted risk.
 
+### Independent completion checks for high-consequence work
+
+A high-consequence task is a task that controls a shared contract, generates
+the work list for other tasks, consumes an external package, controls security
+or release, activates production, or unlocks more than one programme branch.
+Before that task's output can activate or unlock dependent work, a fail-closed
+completion check must exist outside the implementation task's write authority.
+The checked brief must name:
+
+- the task that owns the completion check;
+- the exact validator or behavioural test;
+- at least one invalid fixture that the check rejects.
+
+The check owner must be an earlier contract task or a separate verification
+task. The separate verification task can follow implementation when it must
+inspect the completed output. In that case, implementation can complete, but
+its output cannot activate, serve data, or unlock consumers before verification
+passes. The implementation task must not define or weaken the rule used to
+certify its own output. A central integration task can own a small verifier
+slice when its brief fixes that slice and a later independent review tests it.
+
+This rule does not apply to an ordinary implementation leaf. Such a leaf can
+own its behavioural tests. This keeps routine test-driven development simple
+and reserves independent proof for decisions that can affect several modules,
+security, external data, or a release.
+
 Unless a governing brief states a stricter structural-closeout rule, no gate,
 activation, or release may pass while any critical or high finding remains
 open. Medium and low findings may remain only when the closeout record names

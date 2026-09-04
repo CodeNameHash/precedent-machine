@@ -52,7 +52,7 @@
     "The live route consumes released data through module and shared server seams. It does not read raw extraction tables to fill missing fields.",
     "One route may redirect for compatibility, but there must be one authoritative live deal-page composition.",
     "W3C provides helper contracts. This child adopts them in the actual routes and loader and proves the adoption behaviour.",
-    "W3B-6 provides Sale Process route-proof fixtures and assertions. This child owns the live route, API and loader files that those proofs exercise."
+    "W3B-6 provides the tested Sale Process serving adapter and fixtures. This child owns the base live route, API and loader files. W5B-13 later mounts all completed specialist module surfaces and owns final route-level proof."
   ],
   "start_after": ["W5B-1", "W5B-2", "W5B-3", "W5B-4", "W5B-5"],
   "completion_requires": ["W3C"],
@@ -60,7 +60,7 @@
   "required_outputs": [
     "One authoritative authorised live deal-route composition.",
     "An explicit compatibility disposition for the second current deal route.",
-    "Route-level behavioural proof for released data, typed states, evidence and permissions, including the adopted Sale Process route-proof boundary."
+    "Base route-level behavioural proof for released Overview data, typed states, evidence and permissions before the specialist module surfaces are mounted."
   ],
   "acceptance_criteria": [
     "The live route renders the approved shell with released Overview and module data.",
@@ -69,7 +69,7 @@
     "The deal-page loader always filters by the exact deal ID, enforces page bounds and never calls a corpus-wide fallback.",
     "Typed unavailable, conflict and review states survive route composition.",
     "The branch does not redesign the shell or take ownership of module facts.",
-    "The branch remains the sole owner of the live deal route, span-context API and deal-page loader files that adopt the W3C and W3B proof contracts."
+    "This branch owns the first live deal route, span-context API and deal-page loader integration. It hands those files to W5B-13 for the later, sequential final module composition."
   ],
   "acceptance_commands": [
     "node --test tests/w5b-8-live-route/*.test.js",

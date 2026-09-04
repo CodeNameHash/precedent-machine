@@ -77,7 +77,7 @@
     "The completion evidence blocks parent completion while any member is `repair_pending`, `review_required`, `review_rejected`, `source_missing`, or `failed`.",
     "Completion also blocks on a missing, duplicate or out-of-universe member, an unsafe or stale evidence reference, or a DA-R50 receipt mismatch.",
     "The forecast captures throughput, review-start lag, review demand, repair demand, capacity and integration reserve inputs needed for W10 planning.",
-    "The closeout record does not imply Ben approval or release readiness beyond the measured facts.",
+    "The closeout record binds the exact current docs/PLAN.md digest and does not imply Ben approval or release readiness beyond the measured facts.",
     "The child-owned test fails if completion evidence, measurements, forecast or closeout summaries drift from the reconciled ledgers or if the closeout masks a blocking non-ready state.",
     "The owned files do not overlap W9-1, W9-2 or W9-3."
   ],

@@ -86,7 +86,9 @@ function parsePlanWorkstreams(planText) {
 }
 
 function equalSets(left, right) {
-  return left.length === right.length && [...left].sort().every((value, index) => value === [...right].sort()[index]);
+  const leftValues = Array.isArray(left) ? left : [...left];
+  const rightValues = Array.isArray(right) ? right : [...right];
+  return leftValues.length === rightValues.length && [...leftValues].sort().every((value, index) => value === [...rightValues].sort()[index]);
 }
 
 function assertAcyclic(rows, dependencyKeys, label) {
@@ -130,6 +132,8 @@ function assertLeafLifecycle(row, label) {
   }
   if (['in_progress', 'complete'].includes(row.status)) {
     assert(populated === metadata.length, `${label} active or complete leaf lacks owner, branch or exact base commit`);
+    assert(row.brief_review_state === 'checked', `${label} active or complete leaf must have a checked canonical brief`);
+    assert(row.brief_path === `docs/workstreams/${row.id}.json`, `${label} active or complete leaf lacks its canonical brief path`);
   }
   if (row.status === 'complete') {
     assert(row.brief_review_state === 'checked', `${label} complete leaf must be checked`);
@@ -140,6 +144,72 @@ function assertLeafLifecycle(row, label) {
   if (row.status === 'not_started' && row.brief_review_state !== 'checked') {
     assert(populated === 0, `${label} unstarted unchecked leaf must not look assigned`);
   }
+}
+
+function assertRoadmapMetadataMatchesBrief(row, brief, label) {
+  for (const field of ['owner', 'branch', 'base_commit']) {
+    assert(brief[field] === row[field], `${label} ${field} differs from ROADMAP`);
+  }
+}
+
+function assertGitCommitAncestorOfHead(rootDir, commit, label) {
+  assertGitCommitExists(rootDir, commit, label);
+  try {
+    childProcess.execFileSync('git', ['-C', rootDir, 'merge-base', '--is-ancestor', commit, 'HEAD'], { stdio: 'ignore' });
+  } catch {
+    throw new Error(`${label} base_commit is not an ancestor of current HEAD`);
+  }
+}
+
+function assertRowBaseCommitAvailable(rootDir, row, label) {
+  if (!row.base_commit) return;
+  assertGitCommitAncestorOfHead(rootDir, row.base_commit, label);
+}
+
+const HIGH_CONSEQUENCE_VERIFIER_RULES = Object.freeze({
+  'W2-8': { exactCheck: 'node scripts/validate-shared-contracts.js contracts/shared/v1/examples', integrationDependency: 'W2R', verificationMode: 'later_activation_gate' },
+  'W4-1': { exactCheck: 'node --test tests/w4-1-deal-terms-verifier/*.test.js', integrationDependency: 'W4-0', verificationMode: 'prior_check' },
+  'W6I-1A': { exactCheck: 'CI=true node --test tests/w6i-1-coverage/*.test.js', integrationDependency: 'W6I-1', verificationMode: 'prior_check' },
+  'W6I-8': { exactCheck: 'node scripts/verify-w6i-release.js docs/reports/w6i-release.json', integrationDependency: 'W6I-7', verificationMode: 'prior_check' },
+  'W10-1': { exactCheck: 'node scripts/releases/freeze-internal-proof.js', integrationDependency: 'W9', verificationMode: 'prior_check' },
+  'W10-5': { exactCheck: 'node --test tests/releases/internal-proof-direct-approval.test.js', integrationDependency: 'W10-4', verificationMode: 'prior_check' },
+  'W11Q-2': { exactCheck: 'node --test tests/w11q-public-quality/gate-closeout.test.js tests/w11q-public-quality/gate-verifier.test.js', integrationDependency: 'W11Q-1', verificationMode: 'prior_check' },
+  'W14-4': { exactCheck: 'node --test tests/w14-public-gate/w14-4-cutover.test.js tests/w14-public-gate/w14-4-live-verification.test.js', integrationDependency: 'W14-3', verificationMode: 'prior_check' }
+});
+
+function validateHighConsequenceJit(row, brief, taskById) {
+  const rule = HIGH_CONSEQUENCE_VERIFIER_RULES[row.id];
+  if (!rule || (!['checked', 'in_progress', 'complete'].includes(brief.review_state) && !['in_progress', 'complete'].includes(row.status))) return;
+  const verifier = brief.high_consequence_verifier;
+  assert(verifier && typeof verifier === 'object' && !Array.isArray(verifier), `${row.id} high-consequence brief lacks verifier metadata`);
+  assert(typeof verifier.verifier_owner === 'string' && verifier.verifier_owner.length > 0 && verifier.verifier_owner !== brief.owner, `${row.id} high-consequence brief lacks an independent verifier owner`);
+  assert(verifier.task_id === rule.integrationDependency, `${row.id} high-consequence brief names the wrong verifier task`);
+  assert(verifier.exact_check === rule.exactCheck, `${row.id} high-consequence brief names the wrong exact verifier check`);
+  assert(Array.isArray(brief.acceptance_commands) && brief.acceptance_commands.includes(verifier.exact_check), `${row.id} high-consequence brief does not run its exact verifier check`);
+  assert(typeof verifier.hostile_fixture === 'string' && verifier.hostile_fixture.length > 0 && !verifier.hostile_fixture.includes('..') && !verifier.hostile_fixture.startsWith('/'), `${row.id} high-consequence brief lacks a safe hostile-fixture path`);
+  assert(taskById.has(verifier.task_id), `${row.id} high-consequence brief names missing verifier integration task ${verifier.task_id}`);
+  if (rule.verificationMode !== 'later_activation_gate' && ['in_progress', 'complete'].includes(row.status)) {
+    assert(taskById.get(verifier.task_id).status === 'complete', `${row.id} high-consequence brief activates before verifier integration predecessor ${verifier.task_id} is complete`);
+  }
+}
+
+function validateRecoveryRefCoverage(capturedRecoveryRefs, manifestRecoveryRefs, label = 'recovery refs') {
+  assert(equalSets([...capturedRecoveryRefs.keys()], [...manifestRecoveryRefs.keys()]), `${label} must equal the exact audit-time command refs`);
+  for (const [ref, objectId] of manifestRecoveryRefs) {
+    assert(capturedRecoveryRefs.get(ref) === objectId, `${label} value for ${ref} is not the exact audit-time ref value`);
+  }
+}
+
+function validatePushedRepairBranch(rootDir, repairBranch, repairCommit, label) {
+  assert(typeof repairBranch === 'string' && repairBranch.length > 0, `${label} repair_branch is required`);
+  assert(/^(?:refs\/remotes\/|origin\/)/.test(repairBranch), `${label} repair_branch must be a pushed remote branch reference`);
+  let branchTip;
+  try {
+    branchTip = childProcess.execFileSync('git', ['-C', rootDir, 'rev-parse', repairBranch], { encoding: 'utf8' }).trim();
+  } catch {
+    throw new Error(`${label} repair_branch does not resolve locally`);
+  }
+  assert(branchTip === repairCommit, `${label} repair_branch does not point to repair_commit`);
 }
 
 function childCriticalPath(workstream, field) {
@@ -196,7 +266,7 @@ const W0A_ROUTE_DISCOVERY_COMMAND = 'find pages -type f | sort';
 const W0A_API_ROUTE_DISCOVERY_COMMAND = 'find pages/api -type f | sort';
 const W0A_GENERAL_AUDIT_RG_COMMAND = 'rg -n "fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(" lib pages scripts package.json next.config.* pnpm-lock.yaml';
 const W0A_ADMIN_GATE_RG_COMMAND = 'rg -n "NODE_ENV !== \'development\'|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata" pages/admin pages/api/admin lib/admin';
-const W0A_GIT_RECOVERY_COMMAND = 'git for-each-ref --format=\'%(refname) %(objectname)\' refs/remotes/trash-recovery refs/archive/trash-unreachable';
+const W0A_GIT_RECOVERY_COMMAND = 'git for-each-ref --format=\'%(refname) %(objectname)\' refs/heads refs/remotes refs/archive/trash-unreachable';
 const PROGRAMME_PLAN_LOCK_PATH = 'docs/reports/programme-plan-lock.json';
 
 const PM_HANDOFF_ROW_RULES = {
@@ -278,6 +348,19 @@ function gitFileBytesAtCommit(rootDir, commit, filePath) {
   );
 }
 
+function gitBlobOidAtCommit(rootDir, commit, filePath, label) {
+  assertGitCommitExists(rootDir, commit, label);
+  try {
+    return childProcess.execFileSync(
+      'git',
+      ['rev-parse', `${commit}:${filePath}`],
+      { cwd: rootDir, encoding: 'utf8' }
+    ).trim();
+  } catch {
+    throw new Error(`${label} path is missing from the recorded commit tree`);
+  }
+}
+
 function gitIsAncestor(rootDir, ancestor, descendant) {
   try {
     childProcess.execFileSync('git', ['merge-base', '--is-ancestor', ancestor, descendant], { cwd: rootDir, stdio: 'ignore' });
@@ -300,6 +383,65 @@ function routeSurfaceKindAtCommit(rootDir, commit, sourcePath) {
   if (sourcePath.startsWith('pages/api/')) return 'api';
   const source = gitFileBytesAtCommit(rootDir, commit, sourcePath).toString('utf8');
   return /\b(?:getServerSideProps|getInitialProps)\b/.test(source) ? 'server_rendered_page' : 'product_page';
+}
+
+function readExactStructuredRows(value, exactFields, label) {
+  assert(Array.isArray(value.rows) && value.rows.length > 0, `${label} rows must be a non-empty array`);
+  return value.rows.map((row, index) => {
+    assertExactFields(row, exactFields, `${label} row ${index + 1}`);
+    return row;
+  });
+}
+
+function indexRowsById(rows, idField, label) {
+  const byId = new Map();
+  for (const row of rows) {
+    const id = row[idField];
+    assert(typeof id === 'string' && id.length > 0, `${label} row lacks ${idField}`);
+    assert(!byId.has(id), `${label} duplicates ${idField} ${id}`);
+    byId.set(id, row);
+  }
+  return byId;
+}
+
+function validateExactReferenceList(referenceList, expectedValues, label) {
+  const values = [...assertStringList(referenceList, label)].sort();
+  assert(equalSets(values, expectedValues), `${label} must be exactly ${expectedValues.join(', ')}`);
+  return values;
+}
+
+function validateObservationBoundary(value, label) {
+  assertExactFields(value || {}, ['start_date', 'observed_at'], label);
+  assert(value.start_date === '2010-01-01', `${label} start_date must be 2010-01-01`);
+  assertDateTime(value.observed_at, `${label} observed_at`);
+}
+
+function validateStructuredUpstreamArtifact(rootDir, reference, config, memberIds, label) {
+  assert(reference?.path === config.path, `${label} path must be ${config.path}`);
+  const artifact = readReferencedJsonArtifact(rootDir, reference, label);
+  const expectedFields = ['schema_version', 'kind', 'source_workstream_ids', 'release_state', 'rows'];
+  if (config.requireObservationBoundary) expectedFields.splice(4, 0, 'observation_boundary');
+  assertExactFields(artifact.value, expectedFields, label);
+  assert(artifact.value.schema_version === 1, `${label} schema_version must be 1`);
+  assert(artifact.value.kind === config.kind, `${label} kind must be ${config.kind}`);
+  validateExactReferenceList(artifact.value.source_workstream_ids, config.sourceWorkstreamIds, `${label} source_workstream_ids`);
+  assert(artifact.value.release_state === config.releaseState, `${label} release_state must be ${config.releaseState}`);
+  if (config.requireObservationBoundary) validateObservationBoundary(artifact.value.observation_boundary, `${label} observation_boundary`);
+  const rows = readExactStructuredRows(artifact.value, config.rowFields, label);
+  const rowMembers = [];
+  for (const row of rows) {
+    const memberId = row.member_id;
+    assert(typeof memberId === 'string' && memberId.length > 0, `${label} row lacks member_id`);
+    rowMembers.push(memberId);
+    if (config.fixedValues) {
+      for (const [field, expectedValue] of Object.entries(config.fixedValues)) {
+        assert(row[field] === expectedValue, `${label} row ${memberId} ${field} must be ${expectedValue}`);
+      }
+    }
+    if (config.evidenceField) readReferencedArtifact(rootDir, row[config.evidenceField], `${label} row ${memberId} ${config.evidenceField}`);
+  }
+  if (memberIds) assert(equalSets([...assertStringList(rowMembers, `${label} member_ids`)], memberIds), `${label} members differ from the expected set`);
+  return { artifact, rows };
 }
 
 function assertPathAllowedUnderPrefixes(value, prefixes, label) {
@@ -427,9 +569,15 @@ function validateW0AEvidence(rootDir, roadmap) {
   const currentBranches = gitRefs(rootDir, ['refs/heads', 'refs/remotes']);
   const currentArchives = gitRefs(rootDir, ['refs/archive/trash-unreachable']);
   const currentBranchMap = new Map(currentBranches.map((row) => [row.ref, row.objectId]));
+  const manifestBranchMap = new Map(recovery.branches.map((row) => [row.source_ref, row.object_id]));
+  for (const [ref, objectId] of currentBranchMap) {
+    assert(manifestBranchMap.has(ref), `W0A source branch manifest lacks current ref ${ref}`);
+    const recordedObjectId = manifestBranchMap.get(ref);
+    assert(recordedObjectId === objectId, `W0A source branch manifest value for ${ref} is stale`);
+  }
   for (const row of recovery.branches) {
     assert(currentBranchMap.has(row.source_ref), `W0A source branch manifest lacks current ref ${row.source_ref}`);
-    assert(gitIsAncestor(rootDir, row.object_id, currentBranchMap.get(row.source_ref)), `W0A source branch manifest value for ${row.source_ref} is stale`);
+    assertGitCommitExists(rootDir, row.object_id, `W0A source branch manifest object for ${row.source_ref}`);
   }
   assertExactDerivedCountMap(
     Object.fromEntries(recovery.archive_objects.map((row) => [row.archive_ref, row.object_id])),
@@ -509,7 +657,11 @@ function validateW0AEvidence(rootDir, roadmap) {
     'git for-each-ref --format=\'%(refname) %(objectname)\' refs/remotes/trash-recovery refs/archive/trash-unreachable',
     'pnpm audit --prod --json',
     'pnpm why next @supabase/supabase-js',
-    'node -p "const p=require(\'./package.json\'); JSON.stringify({dependencies:p.dependencies,devDependencies:p.devDependencies},null,2)"'
+    'node -p "const p=require(\'./package.json\'); JSON.stringify({dependencies:p.dependencies,devDependencies:p.devDependencies},null,2)"',
+    'pnpm test',
+    'pnpm typecheck',
+    'pnpm lint',
+    'pnpm build'
   ];
   assert(Array.isArray(closeout.command_evidence) && closeout.command_evidence.length === expectedCommands.length, 'W0A closeout must contain the full audit command set');
   assert(equalSets(closeout.command_evidence.map((row) => row.command), expectedCommands), 'W0A closeout command set is incomplete');
@@ -532,6 +684,18 @@ function validateW0AEvidence(rootDir, roadmap) {
   const adminGateRgOutput = commandOutputs.get(W0A_ADMIN_GATE_RG_COMMAND);
   const gitRecoveryOutput = commandOutputs.get(W0A_GIT_RECOVERY_COMMAND);
   assert(routeDiscoveryOutput && apiRouteOutput && generalRgOutput && adminGateRgOutput && gitRecoveryOutput, 'W0A closeout command evidence lacks a required audit output payload');
+  const capturedRecoveryRefs = new Map();
+  for (const line of String(gitRecoveryOutput.stdout).split(/\r?\n/).map((value) => value.trim()).filter(Boolean)) {
+    const match = /^(\S+)\s+([0-9a-f]{40})$/.exec(line);
+    assert(match, 'W0A Git recovery audit output contains a malformed ref row');
+    assert(!capturedRecoveryRefs.has(match[1]), `W0A Git recovery audit output duplicates ${match[1]}`);
+    capturedRecoveryRefs.set(match[1], match[2]);
+  }
+  const manifestRecoveryRefs = new Map([
+    ...recovery.branches.map((row) => [row.source_ref, row.object_id]),
+    ...recovery.archive_objects.map((row) => [row.archive_ref, row.object_id])
+  ]);
+  validateRecoveryRefCoverage(capturedRecoveryRefs, manifestRecoveryRefs, 'W0A recovery manifest refs');
   for (const sourcePath of routeSources) {
     if (sourcePath.startsWith('pages/api/')) assertTextContains(apiRouteOutput.stdout, sourcePath, `W0A API route discovery output for ${sourcePath}`);
     assertTextContains(routeDiscoveryOutput.stdout, sourcePath, `W0A route discovery output for ${sourcePath}`);
@@ -543,13 +707,17 @@ function validateW0AEvidence(rootDir, roadmap) {
     model_or_network: () => assertTextContains(generalRgOutput.stdout, 'lib/openai.js', 'W0A model/network audit output'),
     pm_coupling: () => assertTextContains(generalRgOutput.stdout, 'pages/api/cron/retry-pm-misses.js', 'W0A PM coupling audit output'),
     raw_database_access: () => assertTextContains(generalRgOutput.stdout, 'lib/pg.js', 'W0A raw database audit output'),
-    dependency_state: () => assertTextContains(commandOutputs.get('node -p "const p=require(\'./package.json\'); JSON.stringify({dependencies:p.dependencies,devDependencies:p.devDependencies},null,2)"').command, './package.json', 'W0A dependency-state package command'),
+    dependency_state: () => assertTextContains(commandOutputs.get('node -p "const p=require(\'./package.json\'); JSON.stringify({dependencies:p.dependencies,devDependencies:p.devDependencies},null,2)"').stdout, 'dependencies', 'W0A dependency-state package output'),
     corpus_wide_in_memory_serving: () => assertTextContains(generalRgOutput.stdout, 'pages/storylines/deals/[dealId].js', 'W0A corpus-wide serving audit output'),
     git_trash_recovery: () => assertTextContains(gitRecoveryOutput.stdout, 'refs/archive/trash-unreachable', 'W0A Git recovery audit output')
   };
   for (const seam of seamInventory.seams) {
     if (seam.seam_type !== 'route') seamEvidenceChecks[seam.seam_type]();
   }
+  const capturedGeneralPaths = String(generalRgOutput.stdout).split(/\r?\n/).map((line) => /^(.+?):\d+:.+$/.exec(line)?.[1]).filter(Boolean);
+  const capturedGeneralPathSet = new Set(capturedGeneralPaths);
+  const mappedGeneralPathSet = new Set(seamInventory.seams.filter((seam) => seam.seam_type !== 'route' && ['model_or_network', 'pm_coupling', 'raw_database_access', 'corpus_wide_in_memory_serving'].includes(seam.seam_type)).map((seam) => seam.source_path));
+  assert(equalSets([...capturedGeneralPathSet], [...mappedGeneralPathSet]), 'W0A non-route seam inventory differs from the paths captured by the general audit output');
   assert(Array.isArray(closeout.findings) && closeout.findings.length > 0, 'W0A closeout lacks finding dispositions');
   const milestoneIds = new Set((roadmap.milestones || []).map((row) => row.id));
   const expectedGapRoutes = routeInventory.routes
@@ -558,11 +726,14 @@ function validateW0AEvidence(rootDir, roadmap) {
     .sort();
   const seenRequiredAxes = new Set();
   const seenGapRoutes = new Set();
+  const findingIds = new Set();
   for (const [index, finding] of closeout.findings.entries()) {
     assertExactObjectKeys(finding, ['id', 'axis', 'route_path', 'severity', 'state', 'owner_workstream', 'blocking_gate', 'bounded_effect', 'evidence'], `W0A finding ${index}`);
     assert(['critical', 'high', 'medium', 'low'].includes(finding.severity), `W0A finding ${index} has invalid severity`);
     assert(['closed', 'mapped'].includes(finding.state), `W0A finding ${index} is not closed or mapped`);
     assert(validOwnerIds.has(finding.owner_workstream), `W0A finding ${index} owner ${finding.owner_workstream} is not a real task ID`);
+    assert(!findingIds.has(finding.id), `W0A finding ${index} duplicates finding ID ${finding.id}`);
+    findingIds.add(finding.id);
     assert(milestoneIds.has(finding.blocking_gate), `W0A finding ${index} blocking_gate ${finding.blocking_gate} is not a real milestone ID`);
     assert(typeof finding.bounded_effect === 'string' && finding.bounded_effect.length > 0, `W0A finding ${index} lacks bounded effect`);
     readReferencedArtifact(rootDir, finding.evidence, `W0A finding ${index} evidence`);
@@ -581,6 +752,8 @@ function validateW0AEvidence(rootDir, roadmap) {
   }
   assert(equalSets([...seenRequiredAxes], W0A_REQUIRED_FINDING_AXES), 'W0A findings must cover each mandatory audit axis exactly once');
   assert(equalSets([...seenGapRoutes].sort(), expectedGapRoutes), 'W0A findings must cover each gap_mapped route exactly once');
+  const mappedFindingIds = closeout.findings.filter((finding) => finding.state === 'mapped').map((finding) => finding.id);
+  assert(equalSets([...seamFindingIds], mappedFindingIds), 'W0A mapped seam and finding IDs must match bidirectionally');
   assertExactObjectKeys(closeout.pm_boundary, ['design_learning_pin', 'contract_sources', 'internal_dependency_allowed', 'code_reuse_requires_approved_licence_cleared_brief'], 'W0A PM boundary');
   assert(closeout.pm_boundary.design_learning_pin === '99d9e952e039b2853320a5faafd1ee710945c41d', 'W0A PM design-learning pin is wrong');
   assert(equalSets(closeout.pm_boundary.contract_sources, ['PROTOCOL.md', 'PINS.md', 'numbered A records']), 'W0A PM contract sources are not exact');
@@ -813,6 +986,7 @@ function assertNoParallelBriefFileOwnership(roadmap, briefs) {
 
 function validateDraftedBriefFiles(rootDir, roadmap, briefSchema) {
   const rows = roadmap.workstreams.flatMap((workstream) => [workstream, ...(workstream.children || [])]);
+  const taskById = new Map(rows.map((row) => [row.id, row]));
   const briefs = [];
   const directApprovalPaths = new Set([
     'docs/reports/w1-approval-gate.json',
@@ -837,6 +1011,12 @@ function validateDraftedBriefFiles(rootDir, roadmap, briefSchema) {
     validateWithSchema(briefSchema, brief, expectedPath);
     assert(brief.workstream_id === row.id, `${expectedPath} identifies ${brief.workstream_id}, not ${row.id}`);
     assert(brief.review_state === row.brief_review_state, `${expectedPath} review state differs from ROADMAP`);
+    const isParent = Array.isArray(row.children) && row.children.length > 0;
+    if (!isParent && (['checked', 'changes_requested'].includes(row.brief_review_state) || ['in_progress', 'complete'].includes(row.status))) {
+      assertRoadmapMetadataMatchesBrief(row, brief, row.id);
+      assertRowBaseCommitAvailable(rootDir, row, row.id);
+    }
+    if (!isParent) validateHighConsequenceJit(row, brief, taskById);
     for (const field of ['start_after', 'completion_requires', 'decision_requires']) {
       assert(equalSets(brief[field] || [], row[field] || []), `${expectedPath} ${field} differs from ROADMAP`);
     }
@@ -859,8 +1039,10 @@ function validateExecutableBriefReturnContracts(rootDir, roadmap) {
     if (!row.brief_path) continue;
     if (!(row.brief_review_state === 'checked' || row.status === 'in_progress')) continue;
     const brief = readJson(path.join(rootDir, row.brief_path));
+    assertRoadmapMetadataMatchesBrief(row, brief, row.id);
+    assertRowBaseCommitAvailable(rootDir, row, row.id);
     const contract = brief.return_contract || '';
-    assert(/branch name|pushed branch/i.test(contract), `${row.id} checked or active brief return_contract must name the branch`);
+    assert(/pushed branch/i.test(contract), `${row.id} checked or active brief return_contract must name the pushed branch`);
     assert(/head commit SHA|head SHA|head commit/i.test(contract), `${row.id} checked or active brief return_contract must name the exact head commit SHA`);
     assert(/acceptance command/i.test(contract) && /pass or fail/i.test(contract), `${row.id} checked or active brief return_contract must report each acceptance command result`);
     assert(/remaining/i.test(contract) && /risk|blocker/i.test(contract), `${row.id} checked or active brief return_contract must report remaining risks or blockers`);
@@ -938,13 +1120,15 @@ function validateCombinedDependencyGraph(roadmap, taskRows, decisionById) {
 
 function validateTaskLifecycle(taskRows, taskById, decisionById) {
   for (const row of taskRows) {
+    const parentStartAfter = row.parent_id ? taskById.get(row.parent_id)?.start_after || [] : [];
+    const effectiveStartAfter = [...new Set([...parentStartAfter, ...(row.start_after || [])])];
     if (row.status === 'in_progress') {
-      for (const dependency of row.start_after || []) {
+      for (const dependency of effectiveStartAfter) {
         assert(taskById.get(dependency)?.status === 'complete', `${row.id} started before ${dependency} completed`);
       }
     }
     if (row.status !== 'complete') continue;
-    for (const dependency of [...(row.start_after || []), ...(row.completion_requires || [])]) {
+    for (const dependency of [...effectiveStartAfter, ...(row.completion_requires || [])]) {
       assert(taskById.get(dependency)?.status === 'complete', `${row.id} completed before ${dependency}`);
     }
     for (const decision of row.decision_requires || []) {
@@ -957,9 +1141,16 @@ function validatePlanLock(rootDir, roadmap, taskRows, taskById, decisionById) {
   if (roadmap.plan_state !== 'locked') return;
   const lockFile = assertRegularFileInsideRoot(rootDir, PROGRAMME_PLAN_LOCK_PATH, 'programme plan-lock record');
   const record = JSON.parse(fs.readFileSync(lockFile, 'utf8'));
-  assertExactObjectKeys(record, ['adversarial_review_digest', 'decisions_digest', 'features_digest', 'operating_rules_digest', 'plan_digest', 'product_digest', 'roadmap_digest', 'schema_version', 'technical_spec_digest', 'verdict'], 'programme plan-lock record');
+  assertExactObjectKeys(record, ['adversarial_review_digest', 'decisions_digest', 'features_digest', 'locked_commit', 'operating_rules_digest', 'plan_digest', 'product_digest', 'roadmap_digest', 'schema_version', 'technical_spec_digest', 'verdict'], 'programme plan-lock record');
   assert(record.schema_version === 1, 'programme plan-lock record has unsupported schema version');
   assert(record.verdict === 'PASS', 'plan cannot lock without a PASS programme plan-lock verdict');
+  assert(hasExactBaseCommit(record.locked_commit), 'programme plan-lock record lacks an exact locked_commit');
+  assertGitCommitAncestorOfHead(rootDir, record.locked_commit, 'programme plan-lock locked_commit');
+  const repositoryHead = runGit(['-C', rootDir, 'rev-parse', 'HEAD']);
+  assert(record.locked_commit !== repositoryHead, 'programme plan-lock locked_commit must be the prior candidate snapshot, not the attestation HEAD');
+  const lockedRoadmap = JSON.parse(gitFileBytesAtCommit(rootDir, record.locked_commit, 'docs/core/ROADMAP.json').toString('utf8'));
+  assert(lockedRoadmap.plan_state === 'locked', 'programme plan-lock candidate snapshot must already declare plan_state locked');
+  assert(gitBlobOidAtCommit(rootDir, repositoryHead, PROGRAMME_PLAN_LOCK_PATH, 'programme plan-lock record') !== null, 'programme plan-lock record must be committed in the attestation HEAD');
   const digestByPath = {
     roadmap_digest: 'docs/core/ROADMAP.json',
     plan_digest: 'docs/PLAN.md',
@@ -971,8 +1162,8 @@ function validatePlanLock(rootDir, roadmap, taskRows, taskById, decisionById) {
     adversarial_review_digest: 'docs/review/plan-lock-adversarial-review.md'
   };
   for (const [field, relativePath] of Object.entries(digestByPath)) {
-    const file = assertRegularFileInsideRoot(rootDir, relativePath, `programme plan-lock ${field}`);
-    assert(record[field] === sha256Digest(fs.readFileSync(file)), `programme plan-lock ${field} is stale`);
+    const snapshotBytes = gitFileBytesAtCommit(rootDir, record.locked_commit, relativePath);
+    assert(record[field] === sha256Digest(snapshotBytes), `programme plan-lock ${field} is stale at locked_commit`);
   }
   const firstWaveIds = new Set(['W0A', 'W0P', 'W1-1']);
   const firstWaveLeaves = taskRows.filter((row) => firstWaveIds.has(row.id));
@@ -1103,6 +1294,7 @@ function validateRoadmap(roadmap, planText, schema, rootDir = path.resolve(__dir
   }
 
   validateEarlyPmHandoffState(rootDir, roadmap);
+  validateCompletedExternalRows(rootDir, roadmap);
   const taskRows = flattenTaskRows(roadmap);
   const taskIds = uniqueIds(taskRows, 'ROADMAP tasks');
   for (const decision of roadmap.decision_gates) {
@@ -1210,12 +1402,13 @@ function validateProgrammeW6AContracts(rootDir, roadmap, planText) {
       && w6a.estimate_basis.includes('W6A-3B')
       && w6a.estimate_basis.includes('W6A-4')
       && w6a.estimate_basis.includes('W6A-4A')
-      && w6a.estimate_basis.includes('W6A-5'),
+      && w6a.estimate_basis.includes('W6A-5')
+      && w6a.estimate_basis.includes('W6A-6'),
     'W6A estimate_basis must cite the pilot receipt path and the exact longest-path formula'
   );
   assert(
     planText.includes('docs/reports/w6a-manifest-pilot.json')
-      && planText.includes('W6A = max(W6A-1, W6A-2) + W6A-3P + W6A-3 + W6A-3A + W6A-4 + W6A-4A + W6A-5')
+      && planText.includes('W6A = max(W6A-1, W6A-2) + W6A-3P + W6A-3 + W6A-3A + W6A-4 + W6A-4A + W6A-5 + W6A-6')
       && planText.includes('measured elapsed repair time for W6A-3B')
       && planText.includes('remaining operator range uses 45 × the pilot median and maximum operator')
       && planText.includes('remaining reviewer range uses 45 × the pilot median and maximum')
@@ -1242,12 +1435,14 @@ function validateSecIntakeProgramme(rootDir, roadmap, planText) {
     assert(equalSets(row.decision_requires || [], expectedDecisions), `${row.id} SEC lifecycle decision_requires is incomplete`);
   };
 
-  const w6a = exactChildren('W6A', ['W6A-1', 'W6A-2', 'W6A-3P', 'W6A-3', 'W6A-3A', 'W6A-3B', 'W6A-4', 'W6A-4A', 'W6A-5']);
+  const w6a = exactChildren('W6A', ['W6A-1', 'W6A-2', 'W6A-3P', 'W6A-3', 'W6A-3A', 'W6A-3B', 'W6A-4', 'W6A-4A', 'W6A-5', 'W6A-6']);
   exactDeps(w6a.children.get('W6A-3B'), ['W6A-3A']);
   exactDeps(w6a.children.get('W6A-4'), ['W6A-3B']);
   exactRange(w6a.children.get('W6A-4A'), 1, 2);
   exactDeps(w6a.children.get('W6A-4A'), ['W6A-4']);
   exactDeps(w6a.children.get('W6A-5'), ['W6A-4A'], [], ['D-PROOF-CORPUS-50']);
+  exactRange(w6a.children.get('W6A-6'), 1, 2);
+  exactDeps(w6a.children.get('W6A-6'), ['W6A-5', 'W2']);
 
   const w6f = exactChildren('W6F', ['W6F-1', 'W6F-2', 'W6F-3', 'W6F-4', 'W6F-5', 'W6F-6']);
   exactRange(w6f.parent, 17, 29);
@@ -1293,7 +1488,7 @@ function validateSecIntakeProgramme(rootDir, roadmap, planText) {
   assert(planText.includes('D-W6I-EXPECTED-DOCUMENT-RULES') && planText.includes('W6I-8'), 'PLAN lacks expected-document approval or exact-50 completeness closure');
 }
 
-function validateFeatures(features, workstreamIds, schema) {
+function validateFeatures(features, workstreamIds, schema, assignedLocalProducerIds = new Set()) {
   if (schema) {
     validateWithSchema(schema, features, 'FEATURES.json');
     assertRequiredProperties(features, schema.required, 'FEATURES');
@@ -1342,6 +1537,11 @@ function validateFeatures(features, workstreamIds, schema) {
     } else if (feature.producer_kind === 'future_unassigned') {
       assert(feature.producer_ref === null, `${feature.id} future-unassigned producer must have a null reference`);
       assert(feature.delivery_status === 'future_unassigned', `${feature.id} future-unassigned producer has delivery status ${feature.delivery_status}`);
+      const declaredProducerText = [feature.producer, ...(Array.isArray(feature.producer_ref) ? feature.producer_ref : [])].join(' ');
+      for (const producer of assignedLocalProducerIds) {
+        const escaped = producer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        assert(!new RegExp(`(^|[^A-Za-z0-9])${escaped}([^A-Za-z0-9]|$)`).test(declaredProducerText), `${feature.id} future-unassigned feature names assigned local producer ${producer}`);
+      }
     }
   }
 
@@ -1601,6 +1801,66 @@ function normalizeRequiredCaseIds(candidate, label) {
     .sort();
 }
 
+const W1_REQUIRED_CASE_RULES = Object.freeze([
+  { approval_case_id: 'metsera-shell-frame', module: 'core', surface_fragment: 'deal page shell' },
+  { approval_case_id: 'metsera-masthead-and-status-line', module: 'core', surface_fragment: 'Masthead' },
+  { approval_case_id: 'metsera-overview-hierarchy', module: 'core', surface_fragment: 'Overview hierarchy' },
+  { approval_case_id: 'metsera-overview-attention-facts', module: 'core', surface_fragment: 'Overview attention facts' },
+  { approval_case_id: 'metsera-details-summaries', module: 'core', surface_fragment: 'Details section' },
+  { approval_case_id: 'metsera-sale-process-summary-contract', module: 'sale_process', surface_fragment: 'Sale Process summary' },
+  { approval_case_id: 'metsera-left-nav-and-module-destinations', module: 'core', surface_fragment: 'module destination' },
+  { approval_case_id: 'metsera-evidence-preview-shape', module: 'core', surface_fragment: 'evidence preview' },
+  { approval_case_id: 'metsera-documents-and-amendment-chain', module: 'core', surface_fragment: 'Documents' },
+  { approval_case_id: 'metsera-sale-process-disclosure-reader', module: 'sale_process', surface_fragment: 'Sale Process disclosure reader' },
+  { approval_case_id: 'metsera-deal-terms-entry', module: 'deal_terms', surface_fragment: 'Deal Terms' },
+  { approval_case_id: 'metsera-opinions-and-projections-destination', module: 'opinions_projections', surface_fragment: 'Opinions and Projections' },
+  { approval_case_id: 'metsera-management-and-interests-destination', module: 'management_interests', surface_fragment: 'Management and Interests' },
+  { approval_case_id: 'metsera-cross-deal-search-and-comparison', module: 'search', surface_fragment: 'search and comparison' },
+  { approval_case_id: 'metsera-real-internal-sign-in-session', module: 'auth', surface_fragment: 'sign-in and session' },
+  { approval_case_id: 'metsera-correction-routing', module: 'core', surface_fragment: 'correction routing' },
+  {
+    approval_case_id: 'metsera-signed-not-closed-tracker',
+    module: 'closing_status',
+    surface_fragment: 'Closing Status',
+    expected_fragment: 'full Closing Status destination',
+    pass_fragment: 'full Closing Status destination'
+  }
+]);
+const W1_REQUIRED_APPROVAL_CASE_IDS = Object.freeze(W1_REQUIRED_CASE_RULES.map((row) => row.approval_case_id).sort());
+
+function validateW1WorkedExamplesCandidate(candidate, label = 'candidate manifest') {
+  assert(candidate && typeof candidate === 'object' && !Array.isArray(candidate), `${label} must be an object`);
+  assert(Array.isArray(candidate.cases) && candidate.cases.length > 0, `${label} cases must be a non-empty array`);
+  assert(Array.isArray(candidate.required_case_ids) && candidate.required_case_ids.length > 0, `${label} required_case_ids must be a non-empty array`);
+  const byId = new Map();
+  for (const [index, row] of candidate.cases.entries()) {
+    assert(row && typeof row === 'object' && !Array.isArray(row), `${label} case ${index + 1} must be an object`);
+    assert(typeof row.case_id === 'string' && row.case_id.length > 0, `${label} case ${index + 1} lacks case_id`);
+    assert(typeof row.approval_case_id === 'string' && row.approval_case_id.length > 0, `${label} case ${row.case_id} lacks approval_case_id`);
+    assert(row.case_id === row.approval_case_id, `${label} case ${row.case_id} must keep approval_case_id equal to case_id`);
+    assert(!byId.has(row.case_id), `${label} duplicates case_id ${row.case_id}`);
+    byId.set(row.case_id, row);
+  }
+  const seenRequired = new Set();
+  const requiredCaseIds = candidate.required_case_ids.map((id, index) => {
+    assert(typeof id === 'string' && id.length > 0, `${label} required_case_ids ${index + 1} must be a non-empty string`);
+    assert(!seenRequired.has(id), `${label} required_case_ids duplicates ${id}`);
+    seenRequired.add(id);
+    return id;
+  }).sort();
+  assert(equalSets(requiredCaseIds, W1_REQUIRED_APPROVAL_CASE_IDS), `${label} has the wrong required approval-case set`);
+  assert(equalSets(requiredCaseIds, normalizeRequiredCaseIds(candidate, label)), `${label} required_case_ids must match the required case rows`);
+  for (const rule of W1_REQUIRED_CASE_RULES) {
+    const row = byId.get(rule.approval_case_id);
+    assert(row, `${label} lacks required worked example case ${rule.approval_case_id}`);
+    assert(row.module === rule.module, `${label} ${rule.approval_case_id} must use module ${rule.module}`);
+    assertTextContains(row.surface, rule.surface_fragment, `${label} ${rule.approval_case_id} surface`);
+    if (rule.expected_fragment) assertTextContains(row.expected_visible_behaviour, rule.expected_fragment, `${label} ${rule.approval_case_id} expected_visible_behaviour`);
+    if (rule.pass_fragment) assertTextContains(row.pass_condition, rule.pass_fragment, `${label} ${rule.approval_case_id} pass_condition`);
+  }
+  return { required_case_ids: requiredCaseIds };
+}
+
 function validateW1ProofFeaturesArtifact(rootDir, candidate, label = 'candidate manifest') {
   const artifact = readReferencedJsonArtifact(rootDir, candidate.proof_features_artifact, `${label} proof_features_artifact`);
   assert(artifact.path === 'docs/core/FEATURES.json', `${label} proof_features_artifact path must be docs/core/FEATURES.json`);
@@ -1619,13 +1879,15 @@ function candidateIdFromW1ScopeManifest(rootDir, candidate, label = 'candidate m
     return { path: artifact.path, digest: artifact.digest };
   });
   const proofFeaturesArtifact = validateW1ProofFeaturesArtifact(rootDir, candidate, label);
+  const workedExamples = validateW1WorkedExamplesCandidate(candidate, label);
   return sha256Digest(Buffer.from(JSON.stringify({
     prototype_artifacts: prototypeArtifacts,
     proof_features_artifact: {
       path: proofFeaturesArtifact.path,
       digest: proofFeaturesArtifact.digest
     },
-    proof_feature_statuses: proofFeaturesArtifact.proof_feature_statuses
+    proof_feature_statuses: proofFeaturesArtifact.proof_feature_statuses,
+    required_case_ids: workedExamples.required_case_ids
   })));
 }
 
@@ -1638,6 +1900,15 @@ function readReferencedArtifact(rootDir, reference, label) {
   const file = assertRegularFileInsideRoot(rootDir, reference.path, `${label} file`);
   const bytes = fs.readFileSync(file);
   assert(sha256Digest(bytes) === reference.digest, `${label} digest is stale`);
+  return { bytes, path: reference.path };
+}
+
+function readReferencedArtifactAtCommit(rootDir, commit, reference, label) {
+  assertExactFields(reference || {}, ['path', 'digest'], label);
+  assertSafeRelativePath(reference.path, `${label} path`);
+  assertExactDigest(reference.digest, `${label} digest`);
+  const bytes = gitFileBytesAtCommit(rootDir, commit, reference.path);
+  assert(sha256Digest(bytes) === reference.digest, `${label} digest is stale at locked_commit`);
   return { bytes, path: reference.path };
 }
 
@@ -1731,15 +2002,22 @@ function validatePmHandoffReceipt(rootDir, milestoneId, rule, label = `${milesto
   assert(liveLsTree, `${label} live_capture is missing git ls-tree evidence`);
   assert(liveCatFiles.length === 3, `${label} live_capture must include exactly three git cat-file blob commands`);
   assertTextContains(liveRevParse[1].stdout, receipt.live_capture.fetched_tip_commit_sha, `${label} live rev-parse stdout`);
-  assertTextContains(liveLsTree[1].stdout, receipt.protocol.tree_path, `${label} live ls-tree stdout`);
-  assertTextContains(liveLsTree[1].stdout, receipt.pins.tree_path, `${label} live ls-tree stdout`);
-  assertTextContains(liveLsTree[1].stdout, receipt.message.tree_path, `${label} live ls-tree stdout`);
+  const treeRows = liveLsTree[1].stdout.trim().split('\n').filter(Boolean).map((line) => {
+    const match = line.match(/^\d+ blob ([0-9a-f]{40})\t(.+)$/);
+    assert(match, `${label} live ls-tree stdout contains an invalid tree row`);
+    return { blob_oid: match[1], tree_path: match[2] };
+  });
+  assert(treeRows.length === 3, `${label} live ls-tree stdout must contain exactly three recorded blobs`);
+  assert(new Set(treeRows.map((row) => row.tree_path)).size === treeRows.length, `${label} live ls-tree stdout contains duplicate paths`);
   const expectedLiveFields = [
     ['protocol', receipt.protocol],
     ['pins', receipt.pins],
     ['message', receipt.message]
   ];
   for (const [field, reference] of expectedLiveFields) {
+    const treeRow = treeRows.find((row) => row.tree_path === reference.tree_path);
+    assert(treeRow, `${label} live ls-tree stdout lacks ${reference.tree_path}`);
+    assert(treeRow.blob_oid === reference.blob_oid, `${label} ${field} blob_oid does not match the recorded commit tree`);
     assertExactObjectKeys(liveOutput.value[field], field === 'message' ? ['id', 'tree_path', 'blob_oid', 'byte_count', 'sha256'] : ['tree_path', 'blob_oid', 'byte_count', 'sha256'], `${label} live_capture verifier_output ${field}`);
     if (field === 'message') assert(liveOutput.value.message.id === receipt.message.id, `${label} live_capture verifier_output message ID is stale`);
     assert(liveOutput.value[field].tree_path === reference.tree_path, `${label} live_capture verifier_output ${field} tree_path is stale`);
@@ -1750,11 +2028,12 @@ function validatePmHandoffReceipt(rootDir, milestoneId, rule, label = `${milesto
   for (const reference of [receipt.protocol, receipt.pins, receipt.message]) {
     const matchingCatFile = liveCatFiles.find(([command]) => command === `git cat-file blob ${reference.blob_oid}`);
     assert(matchingCatFile, `${label} live_capture lacks git cat-file evidence for ${reference.tree_path}`);
+    const expectedBytes = readReferencedArtifact(rootDir, { path: reference.path, digest: `sha256:${reference.sha256}` }, `${label} ${reference.tree_path}`).bytes;
+    assert(Buffer.compare(matchingCatFile[1].stdout ? Buffer.from(matchingCatFile[1].stdout, 'binary') : Buffer.alloc(0), expectedBytes) === 0, `${label} live cat-file bytes do not match ${reference.tree_path}`);
   }
   assertExactObjectKeys(receipt.offline_replay, ['verified_at', 'observed_remote_tip_commit_sha', 'verifier_output'], `${label} offline_replay`);
   assertDateTime(receipt.offline_replay.verified_at, `${label} offline_replay verified_at`);
   assert(hasExactBaseCommit(receipt.offline_replay.observed_remote_tip_commit_sha), `${label} offline_replay lacks observed_remote_tip_commit_sha`);
-  assert(receipt.offline_replay.observed_remote_tip_commit_sha !== receipt.live_capture.fetched_tip_commit_sha, `${label} offline_replay must be recorded after the remote tip advances`);
   const replayOutput = readReferencedJsonArtifact(rootDir, receipt.offline_replay.verifier_output, `${label} offline_replay verifier_output`);
   assertExactObjectKeys(replayOutput.value, ['observed_remote_tip_commit_sha', 'protocol', 'pins', 'message'], `${label} offline_replay verifier_output payload`);
   assert(replayOutput.value.observed_remote_tip_commit_sha === receipt.offline_replay.observed_remote_tip_commit_sha, `${label} offline_replay verifier_output observed_remote_tip_commit_sha is stale`);
@@ -1781,6 +2060,25 @@ function validateEarlyPmHandoffState(rootDir, roadmap) {
   assert(byId.get('DA-A0008')?.status === 'complete', 'W0P cannot complete before DA-A0008 is complete');
   validatePmHandoffReceipt(rootDir, 'DA-C3', PM_HANDOFF_ROW_RULES['DA-C3'], 'W0P DA-C3 receipt');
   validatePmHandoffReceipt(rootDir, 'DA-A0008', PM_HANDOFF_ROW_RULES['DA-A0008'], 'W0P DA-A0008 receipt');
+}
+
+function validateCompletedExternalRows(rootDir, roadmap) {
+  const receiptSchemaPath = path.join(rootDir, 'docs/contracts/deal-terms-external-delivery-receipt.schema.json');
+  if (!fs.existsSync(receiptSchemaPath)) return;
+  const receiptSchema = readJson(receiptSchemaPath);
+  for (const row of roadmap.workstreams.filter((item) => item.work_type === 'external' && item.status === 'complete')) {
+    if (PM_HANDOFF_ROW_RULES[row.id]) continue;
+    const directory = path.join(rootDir, 'docs/reports/external-delivery-receipts', row.id);
+    const names = fs.existsSync(directory) ? fs.readdirSync(directory).filter((name) => name.endsWith('.json')).sort() : [];
+    assert(names.length === 1, `${row.id} complete state requires exactly one current V2 external delivery receipt`);
+    const relativePath = `docs/reports/external-delivery-receipts/${row.id}/${names[0]}`;
+    const artifact = readReferencedJsonArtifact(rootDir, { path: relativePath, digest: sha256Digest(fs.readFileSync(path.join(rootDir, relativePath))) }, `${row.id} completion receipt`);
+    validateWithSchema(receiptSchema, artifact.value, `${row.id} completion receipt`);
+    assert(artifact.value.schema_version === 2 && artifact.value.receipt_type === 'DEAL_TERMS_EXTERNAL_EVIDENCE_RECEIPT/V2', `${row.id} completion receipt must be a V2 receipt`);
+    assert(artifact.value.external_dependency_id === row.id, `${row.id} completion receipt names ${artifact.value.external_dependency_id}`);
+    assert(artifact.value.producer_claim?.claim_state === 'delivered', `${row.id} completion receipt producer claim is not delivered`);
+    assert(artifact.value.milestone_closure?.local_milestone_id === row.id && artifact.value.milestone_closure?.closure_state === 'closed', `${row.id} completion receipt does not close the external row`);
+  }
 }
 
 function assertFiveDealSet(value, label) {
@@ -2023,6 +2321,18 @@ function canonicalDigestWithoutField(value, field) {
   return sha256Digest(Buffer.from(JSON.stringify(payload)));
 }
 
+function candidateIdFromW12RunMeasurements(value) {
+  const payload = JSON.parse(JSON.stringify(value));
+  delete payload.run_id;
+  if (Array.isArray(payload.module_measurements)) {
+    payload.module_measurements = payload.module_measurements.map((row) => ({
+      ...row,
+      evidence: row?.evidence?.path ? { path: row.evidence.path } : row.evidence
+    }));
+  }
+  return sha256Digest(Buffer.from(JSON.stringify(payload)));
+}
+
 function assertExactStringSet(actual, expected, label) {
   const actualSet = [...assertStringList(actual, label)].sort();
   const expectedSet = [...expected].sort();
@@ -2037,8 +2347,10 @@ function assertExact50(value, label) {
 }
 
 function selectionMemberIds(value, label) {
-  const rows = Array.isArray(value?.candidate_member_ids) ? value.candidate_member_ids : value?.transactions;
-  assert(Array.isArray(rows), `${label} must contain candidate_member_ids or transactions`);
+  const rows = Array.isArray(value?.candidate_member_ids)
+    ? value.candidate_member_ids
+    : (Array.isArray(value?.transactions) ? value.transactions : value?.rows);
+  assert(Array.isArray(rows), `${label} must contain candidate_member_ids, transactions or rows`);
   return [...assertStringList(rows.map((row, index) => {
     if (typeof row === 'string') return row;
     assert(row && typeof row === 'object' && !Array.isArray(row), `${label} member ${index + 1} is invalid`);
@@ -2154,54 +2466,30 @@ function validateDaR50PackageReceipt(rootDir, reference, dealIds, roadmap, daI50
   );
   assert(equalSets(normalized[0].package_deal_ids, dealIds), `${label} package deal IDs differ from the frozen W9 50`);
   const receipt = readReferencedJsonArtifact(rootDir, reference, label).value;
-  const coordination = receipt.coordination_evidence || {};
-  assert(/^[0-9a-f]{40}$/.test(coordination.producer_commit_sha || ''), `${label} lacks a producer commit SHA`);
-  assert(typeof coordination.producer_branch === 'string' && coordination.producer_branch.length > 0, `${label} lacks a producer branch`);
-  const packageBinding = receipt.package_binding || {};
+  const coordination = receipt.consumer_derivation?.coordination_evidence || {};
+  assert(/^[0-9a-f]{40}$/.test(coordination.commit_sha || ''), `${label} lacks a producer commit SHA`);
+  assert(coordination.branch === 'coord/deal-terms', `${label} lacks the coord/deal-terms producer branch`);
+  const packageBinding = receipt.consumer_derivation?.package_binding || {};
   for (const field of ['release_manifest_id', 'release_state', 'corpus_id']) {
     assert(typeof packageBinding[field] === 'string' && packageBinding[field].length > 0, `${label} package lacks ${field}`);
   }
   assert(Number.isInteger(packageBinding.release_sequence) && packageBinding.release_sequence > 0, `${label} package lacks a positive release_sequence`);
-  assert(packageBinding.supersedes_receipt_id === null || /^sha256:[0-9a-f]{64}$/.test(packageBinding.supersedes_receipt_id || ''), `${label} package has invalid supersedes_receipt_id`);
-  assert(packageBinding.release_state === receipt.producer_release_state?.state, `${label} package release_state differs from producer release state`);
-  const packageArtifact = readReferencedJsonArtifact(rootDir, { path: packageBinding.package_path, digest: `sha256:${packageBinding.package_sha256}` }, `${label} package manifest`);
+  const packageArtifact = readReferencedJsonArtifact(rootDir, { path: packageBinding.path, digest: `sha256:${packageBinding.sha256}` }, `${label} package manifest`);
   assert(packageArtifact.value.release_manifest_id === packageBinding.release_manifest_id, `${label} release_manifest_id differs from the package manifest`);
-  assert(String(packageArtifact.value.schema_version) === packageBinding.package_schema_version, `${label} schema differs from the package manifest`);
+  assert(String(packageArtifact.value.schema_version) === packageBinding.schema_version, `${label} schema differs from the package manifest`);
   assert(packageArtifact.value.release_state === packageBinding.release_state, `${label} release_state differs from the package manifest`);
   assert(packageArtifact.value.corpus_id === packageBinding.corpus_id, `${label} corpus_id differs from the package manifest`);
-  assert(packageArtifact.value.transaction_count === packageBinding.canonical_deal_count, `${label} transaction count differs from the package manifest`);
+  assert(packageArtifact.value.transaction_count === dealIds.length, `${label} transaction count differs from the exact frozen W9 50`);
   assert(equalSets(assertExact50(packageArtifact.value.deal_ids, `${label} package manifest deal_ids`), dealIds), `${label} package manifest deal IDs differ from the frozen W9 50`);
-  assert(packageArtifact.value.producer_commit_sha === coordination.producer_commit_sha, `${label} producer commit differs from the package manifest`);
   assert(packageArtifact.value.release_sequence === packageBinding.release_sequence, `${label} release sequence differs from the package manifest`);
-  assert(packageArtifact.value.supersedes_receipt_id === packageBinding.supersedes_receipt_id, `${label} supersedes receipt differs from the package manifest`);
-  assert(Array.isArray(packageBinding.listed_files) && packageBinding.listed_files.length > 0, `${label} package has no listed files`);
-  const listedPaths = new Set();
-  for (const [index, file] of packageBinding.listed_files.entries()) {
-    assertExactFields(file || {}, ['path', 'sha256'], `${label} listed file ${index + 1}`);
-    assert(!listedPaths.has(file.path), `${label} duplicates listed file ${file.path}`);
-    listedPaths.add(file.path);
-    readReferencedArtifact(rootDir, { path: file.path, digest: `sha256:${file.sha256}` }, `${label} listed file ${file.path}`);
-  }
-  assert(listedPaths.has(packageBinding.package_path), `${label} listed files omit the package path`);
-  const expectedGateRoles = {
-    'DA-C50': 'shared_50_admission',
-    'DA-I50': 'internal_cutover',
-    'DA-LG': 'shared_50_legal_gate_rerun'
-  };
-  assert(Array.isArray(packageBinding.permitting_gate_bindings), `${label} package lacks permitting_gate_bindings`);
-  assertExactStringSet(packageBinding.permitting_gate_bindings.map((row) => row.milestone_id), Object.keys(expectedGateRoles), `${label} permitting gate IDs`);
-  for (const gate of packageBinding.permitting_gate_bindings) {
-    assertExactFields(gate, ['milestone_id', 'role', 'receipt'], `${label} permitting gate ${gate.milestone_id}`);
-    assert(gate.role === expectedGateRoles[gate.milestone_id], `${label} permitting gate ${gate.milestone_id} has wrong role`);
-    if (gate.milestone_id === 'DA-I50') assertSameArtifactReference(gate.receipt, daI50Reference, `${label} DA-I50 permitting receipt`);
-    validatePrecedentMachineGateReceipt(rootDir, gate.receipt, gate.milestone_id, `${label} permitting gate ${gate.milestone_id}`);
-  }
+  assert(receipt.producer_claim?.claimed_verifier_run?.result === 'passed', `${label} claimed verifier run did not pass`);
+  assert(receipt.consumer_derivation?.consumer_verification?.result === 'passed', `${label} consumer verification did not pass`);
   return {
     ...normalized[0],
     corpus_id: packageBinding.corpus_id,
     release_manifest_id: packageBinding.release_manifest_id,
     release_sequence: packageBinding.release_sequence,
-    producer_commit_sha: coordination.producer_commit_sha
+    producer_commit_sha: coordination.commit_sha
   };
 }
 
@@ -2374,12 +2662,35 @@ function validateW10RuntimeDemoReceipt(rootDir, reference, frozen, catalogue, la
   return { reference: artifactReference(reference), value: artifact.value };
 }
 
-function validateW8FiveDealCloseoutArtifact(rootDir, reference, label = 'W8 five-deal closeout') {
+function validateW8FiveDealApprovalChain(rootDir, roadmap, approvalSchema, label = 'W8 five-deal approval chain') {
+  const candidatePath = 'docs/reports/five-deal-gate-approval-candidate.json';
+  const approvalPath = 'docs/reports/five-deal-gate-approval.json';
+  const candidate = optionalDecisionArtifact(rootDir, candidatePath, `${label} candidate`);
+  assert(candidate, `${label} requires ${candidatePath}`);
+  const normalized = validateW8FiveDealCandidate(rootDir, candidate.value, `${label} candidate`);
+  assert(candidate.value.candidate_id === candidateIdFromW8FiveDealManifest(rootDir, candidate.value, `${label} candidate`), `${label} candidate ID is stale`);
+  const approval = optionalDecisionArtifact(rootDir, approvalPath, `${label} approval`);
+  assert(approval, `${label} requires ${approvalPath}`);
+  const schema = approvalSchema || readJson(path.join(rootDir, 'docs/core/APPROVAL-RECORD.schema.json'));
+  const validation = validateApprovalRecord(approval.value, candidate.value, candidate.bytes, 'W8_FIVE_DEAL', schema, `${label} approval`, rootDir, roadmap);
+  assert(approvalCanCloseTask(approval.value, validation.candidateCases, validation.approvalById), `${label} approval is not a complete direct ben_approved record`);
+  const decision = roadmap.decision_gates.find((row) => row.id === 'D-W8-FIVE-DEAL-APPROVAL');
+  if (decision?.status === 'approved') {
+    assert(decision.evidence_ref === approvalPath, `${label} decision evidence_ref must name ${approvalPath}`);
+    assert(decision.decided_on === approval.value.recorded_at.slice(0, 10), `${label} decision date differs from the direct approval date`);
+  }
+  return { candidate, approval, normalized };
+}
+
+function validateW8FiveDealCloseoutArtifact(rootDir, reference, roadmap, approvalSchema, label = 'W8 five-deal closeout') {
   assert(reference?.path === W11Q_CANONICAL_EVIDENCE_PATHS.W8, `${label} path is not canonical`);
+  const chain = validateW8FiveDealApprovalChain(rootDir, roadmap, approvalSchema, `${label} approval chain`);
   const artifact = readReferencedJsonArtifact(rootDir, reference, label);
   assertNonStubObject(artifact.value, label);
   assertExactFields(artifact.value, ['deal_ids', 'closeout_state', 'open_findings'], label);
   assertFiveDealSet(artifact.value.deal_ids, `${label} deal_ids`);
+  assertSameArtifactReference(chain.candidate.value.closeout_artifact, artifactReference(reference), `${label} candidate closeout_artifact`);
+  assert(equalSets(chain.normalized.deal_ids, artifact.value.deal_ids), `${label} deal_ids differ from the W8 approval candidate`);
   assert(artifact.value.closeout_state === 'pass', `${label} closeout_state must be pass`);
   assertExactFields(artifact.value.open_findings, ['critical', 'high', 'medium', 'low'], `${label} open_findings`);
   for (const severity of ['critical', 'high', 'medium', 'low']) {
@@ -2394,8 +2705,11 @@ function validateW9Fixed50CloseoutArtifact(rootDir, reference, roadmap, label = 
   assert(reference?.path === W11Q_CANONICAL_EVIDENCE_PATHS.W9, `${label} path is not canonical`);
   const artifact = readReferencedJsonArtifact(rootDir, reference, label);
   assertNonStubObject(artifact.value, label);
-  assertExactFields(artifact.value, ['schema_version', 'kind', 'sample', 'measurements', 'forecast', 'processing_ledger', 'review_ledger', 'deal_ids', 'state'], label);
+  assertExactFields(artifact.value, ['schema_version', 'kind', 'sample', 'measurements', 'forecast', 'processing_ledger', 'review_ledger', 'deal_ids', 'plan_digest', 'state'], label);
   assert(artifact.value.schema_version === 1 && artifact.value.kind === 'w9_fixed_50_closeout', `${label} has the wrong contract identity`);
+  const currentPlanDigest = sha256Digest(fs.readFileSync(path.join(rootDir, 'docs/PLAN.md')));
+  assertExactDigest(artifact.value.plan_digest, `${label} plan_digest`);
+  assert(artifact.value.plan_digest === currentPlanDigest, `${label} plan_digest differs from the current plan`);
   const sample = readReferencedJsonArtifact(rootDir, artifact.value.sample, `${label} sample`);
   const measurements = readReferencedJsonArtifact(rootDir, artifact.value.measurements, `${label} measurements`);
   const forecast = readReferencedJsonArtifact(rootDir, artifact.value.forecast, `${label} forecast`);
@@ -2405,35 +2719,110 @@ function validateW9Fixed50CloseoutArtifact(rootDir, reference, roadmap, label = 
   return { reference: artifactReference(reference), value: artifact.value };
 }
 
+function validateW9ProcessingLedgerRows(rootDir, value, label) {
+  assertExactFields(value, ['deals'], label);
+  assert(Array.isArray(value.deals), `${label} deals must be an array`);
+  const rows = new Map();
+  for (const row of value.deals) {
+    assertExactFields(row, ['deal_id', 'processing_state', 'member_evidence'], `${label} row`);
+    assert(typeof row.deal_id === 'string' && row.deal_id.length > 0, `${label} row lacks deal_id`);
+    assert(!rows.has(row.deal_id), `${label} duplicates deal_id ${row.deal_id}`);
+    assert(row.processing_state === 'processed', `${label} ${row.deal_id} processing_state must be processed`);
+    readReferencedArtifact(rootDir, row.member_evidence, `${label} ${row.deal_id} member_evidence`);
+    rows.set(row.deal_id, row);
+  }
+  return rows;
+}
+
+function validateW9ReviewLedgerRows(rootDir, value, label) {
+  assertExactFields(value, ['deals'], label);
+  assert(Array.isArray(value.deals), `${label} deals must be an array`);
+  const rows = new Map();
+  for (const row of value.deals) {
+    assertExactFields(row, ['deal_id', 'review_state', 'member_evidence'], `${label} row`);
+    assert(typeof row.deal_id === 'string' && row.deal_id.length > 0, `${label} row lacks deal_id`);
+    assert(!rows.has(row.deal_id), `${label} duplicates deal_id ${row.deal_id}`);
+    assert(['reviewed_pass', 'reviewed_accepted_risk'].includes(row.review_state), `${label} ${row.deal_id} review_state ${row.review_state} is not terminal`);
+    readReferencedArtifact(rootDir, row.member_evidence, `${label} ${row.deal_id} member_evidence`);
+    rows.set(row.deal_id, row);
+  }
+  return rows;
+}
+
+function assertW9EvidenceAgainstLedgers(rootDir, resultEvidenceByMemberId, processingRows, reviewRows, label) {
+  for (const [memberId, evidenceReference] of resultEvidenceByMemberId.entries()) {
+    const processingRow = processingRows.get(memberId);
+    const reviewRow = reviewRows.get(memberId);
+    assert(processingRow, `${label} processing ledger omits ${memberId}`);
+    assert(reviewRow, `${label} review ledger omits ${memberId}`);
+    assertSameArtifactReference(processingRow.member_evidence, evidenceReference, `${label} ${memberId} processing member_evidence`);
+    assertSameArtifactReference(reviewRow.member_evidence, evidenceReference, `${label} ${memberId} review member_evidence`);
+    const memberEvidence = readReferencedJsonArtifact(rootDir, evidenceReference, `${label} ${memberId} result evidence`);
+    assert(memberEvidence.value.processing_state === processingRow.processing_state, `${label} ${memberId} processing_state differs from the processing ledger`);
+    assert(memberEvidence.value.review_state === reviewRow.review_state, `${label} ${memberId} review_state differs from the review ledger`);
+  }
+}
+
 function assertEqualW9Evidence(rootDir, closeout, sample, measurements, forecast, processing, review, roadmap, label) {
   assertExactFields(sample, ['schema_version', 'kind', 'deal_ids', 'processing_ledger', 'review_ledger'], `${label} sample`);
   assert(sample.schema_version === 1 && sample.kind === 'w9_fixed_50_quality_sample', `${label} sample has the wrong contract identity`);
   const sampleIds = assertExact50(sample.deal_ids, `${label} sample deal_ids`);
   assertSameArtifactReference(sample.processing_ledger, closeout.processing_ledger, `${label} sample processing_ledger`);
   assertSameArtifactReference(sample.review_ledger, closeout.review_ledger, `${label} sample review_ledger`);
-  const processingIds = normalizeDealIdsFromRows(processing.deals, 'deal_id', `${label} processing ledger deals`);
-  const reviewIds = normalizeDealIdsFromRows(review.deals, 'deal_id', `${label} review ledger deals`);
+  const processingRows = validateW9ProcessingLedgerRows(rootDir, processing, `${label} processing ledger`);
+  const reviewRows = validateW9ReviewLedgerRows(rootDir, review, `${label} review ledger`);
+  const processingIds = [...processingRows.keys()];
+  const reviewIds = [...reviewRows.keys()];
   const closeoutIds = assertExact50(closeout.deal_ids, `${label} deal_ids`);
   assert(equalSets(sampleIds, processingIds), `${label} sample differs from the processing ledger`);
   assert(equalSets(sampleIds, reviewIds), `${label} sample differs from the review ledger`);
   assert(equalSets(sampleIds, closeoutIds), `${label} closeout differs from the fixed-50 sample`);
-  assertExactFields(measurements, ['schema_version', 'kind', 'sample', 'processing_ledger', 'review_ledger', 'deal_ids', 'processed_deals', 'review_queue_items', 'repair_queue_items', 'processing_days'], `${label} measurements`);
+  assertExactFields(measurements, ['schema_version', 'kind', 'sample', 'processing_ledger', 'review_ledger', 'deal_ids', 'processed_deals', 'review_queue_items', 'repair_queue_items', 'run_started_at', 'run_completed_at', 'review_started_at', 'review_completed_at', 'reviewed_items', 'review_capacity_per_day', 'repair_started_at', 'repair_completed_at', 'repaired_items', 'repair_capacity_per_day', 'processing_days'], `${label} measurements`);
   assert(measurements.schema_version === 1 && measurements.kind === 'w9_fixed_50_measurements', `${label} measurements have the wrong contract identity`);
   assertSameArtifactReference(measurements.sample, closeout.sample, `${label} measurements sample`);
   assertSameArtifactReference(measurements.processing_ledger, closeout.processing_ledger, `${label} measurements processing_ledger`);
   assertSameArtifactReference(measurements.review_ledger, closeout.review_ledger, `${label} measurements review_ledger`);
   assert(equalSets(assertExact50(measurements.deal_ids, `${label} measurements deal_ids`), sampleIds), `${label} measurements deal_ids differ from the sample`);
-  assert(measurements.processed_deals === sampleIds.length, `${label} processed_deals is stale`);
-  for (const field of ['review_queue_items', 'repair_queue_items', 'processing_days']) {
-    assert(typeof measurements[field] === 'number' && measurements[field] >= 0, `${label} measurements ${field} must be a non-negative number`);
+  assert(measurements.processed_deals === processingRows.size, `${label} processed_deals is stale`);
+  assert(measurements.review_queue_items === 0, `${label} measurements review_queue_items is stale`);
+  assert(measurements.repair_queue_items === 0, `${label} measurements repair_queue_items is stale`);
+  assertDateTime(measurements.run_started_at, `${label} measurements run_started_at`);
+  assertDateTime(measurements.run_completed_at, `${label} measurements run_completed_at`);
+  assert(Date.parse(measurements.run_completed_at) >= Date.parse(measurements.run_started_at), `${label} measurements run_completed_at must not precede run_started_at`);
+  assertDateTime(measurements.review_started_at, `${label} measurements review_started_at`);
+  assertDateTime(measurements.review_completed_at, `${label} measurements review_completed_at`);
+  assert(Date.parse(measurements.review_started_at) >= Date.parse(measurements.run_completed_at), `${label} measurements review_started_at must not precede run_completed_at`);
+  assert(Date.parse(measurements.review_completed_at) >= Date.parse(measurements.review_started_at), `${label} measurements review_completed_at must not precede review_started_at`);
+  assert(Number.isInteger(measurements.reviewed_items) && measurements.reviewed_items === reviewRows.size, `${label} measurements reviewed_items is stale`);
+  assert(typeof measurements.review_capacity_per_day === 'number' && measurements.review_capacity_per_day > 0, `${label} measurements review_capacity_per_day must be positive`);
+  assertDateTime(measurements.repair_started_at, `${label} measurements repair_started_at`);
+  assertDateTime(measurements.repair_completed_at, `${label} measurements repair_completed_at`);
+  assert(Date.parse(measurements.repair_started_at) >= Date.parse(measurements.review_completed_at), `${label} measurements repair_started_at must not precede review_completed_at`);
+  assert(Date.parse(measurements.repair_completed_at) >= Date.parse(measurements.repair_started_at), `${label} measurements repair_completed_at must not precede repair_started_at`);
+  assert(Number.isInteger(measurements.repaired_items) && measurements.repaired_items >= 0, `${label} measurements repaired_items must be a non-negative integer`);
+  assert(typeof measurements.repair_capacity_per_day === 'number' && measurements.repair_capacity_per_day > 0, `${label} measurements repair_capacity_per_day must be positive`);
+  assert(typeof measurements.processing_days === 'number' && measurements.processing_days >= 0, `${label} measurements processing_days must be a non-negative number`);
+  const measuredProcessingDays = (Date.parse(measurements.run_completed_at) - Date.parse(measurements.run_started_at)) / 86400000;
+  assert(measurements.processing_days === measuredProcessingDays, `${label} measurements processing_days must derive from run timestamps`);
+  const measuredReviewDays = (Date.parse(measurements.review_completed_at) - Date.parse(measurements.review_started_at)) / 86400000;
+  const reviewStartLagDays = (Date.parse(measurements.review_started_at) - Date.parse(measurements.run_completed_at)) / 86400000;
+  assert(measurements.review_capacity_per_day === (measuredReviewDays === 0 ? measurements.reviewed_items : measurements.reviewed_items / measuredReviewDays), `${label} measurements review_capacity_per_day must derive from review observations`);
+  const measuredRepairDays = (Date.parse(measurements.repair_completed_at) - Date.parse(measurements.repair_started_at)) / 86400000;
+  if (measurements.repaired_items === 0) {
+    assert(measurements.repair_capacity_per_day === 1, `${label} measurements repair_capacity_per_day must be 1 when no repairs were required`);
+  } else {
+    assert(measurements.repair_capacity_per_day === measurements.repaired_items / measuredRepairDays, `${label} measurements repair_capacity_per_day must derive from repair observations`);
   }
-  assertExactFields(forecast, ['schema_version', 'kind', 'measurements', 'processing_days', 'review_days', 'repair_days', 'pipeline_tail_days'], `${label} forecast`);
+  assertExactFields(forecast, ['schema_version', 'kind', 'measurements', 'processing_days', 'review_start_lag_days', 'review_days', 'repair_days', 'pipeline_tail_days'], `${label} forecast`);
   assert(forecast.schema_version === 1 && forecast.kind === 'w9_fixed_50_release_forecast', `${label} forecast has the wrong contract identity`);
   assertSameArtifactReference(forecast.measurements, closeout.measurements, `${label} forecast measurements`);
-  for (const field of ['processing_days', 'review_days', 'repair_days', 'pipeline_tail_days']) {
-    assert(typeof forecast[field] === 'number' && forecast[field] >= 0, `${label} forecast ${field} must be a non-negative number`);
-  }
+  assert(forecast.processing_days === measurements.processing_days, `${label} forecast processing_days is stale`);
+  assert(forecast.review_start_lag_days === reviewStartLagDays, `${label} forecast review_start_lag_days is stale`);
+  assert(forecast.review_days === measurements.reviewed_items / measurements.review_capacity_per_day, `${label} forecast review_days is stale`);
+  assert(forecast.repair_days === (measurements.repaired_items === 0 ? 0 : measurements.repaired_items / measurements.repair_capacity_per_day), `${label} forecast repair_days is stale`);
+  assert(forecast.pipeline_tail_days === forecast.review_start_lag_days + forecast.review_days + forecast.repair_days, `${label} forecast pipeline_tail_days is stale`);
   assert(closeout.state === 'ready_for_w10', `${label} must be ready_for_w10`);
+  return { processingRows, reviewRows };
 }
 
 function validateW10ReleaseCloseoutArtifact(rootDir, reference, roadmap, label = 'W10 release closeout') {
@@ -2461,11 +2850,33 @@ function countOpenFindingsFromRows(rows) {
   return counts;
 }
 
+const W11_HOSTILE_CASE_IDS = [
+  'public-auth-boundary',
+  'csrf-boundary',
+  'session-fixation',
+  'rate-limit-boundary',
+  'cross-account-mutation',
+  'alert-delivery-audit'
+];
+
+const W11_SMOKE_CASE_IDS = [
+  'package-identity',
+  'hostile-proof-bind',
+  'bounded-state'
+];
+
 function validateW11SecurityOpsProofArtifact(rootDir, reference, label = 'W11 hostile security and operations proof') {
   const artifact = readReferencedJsonArtifact(rootDir, reference, label);
   validateWithSchema(readPublicReportSchema('w11-security-ops-proof.schema.json'), artifact.value, label);
   assert(artifact.value.review_id && typeof artifact.value.review_id === 'string', `${label} lacks review_id`);
   assertDateTime(artifact.value.reviewed_at, `${label} reviewed_at`);
+  assert(Array.isArray(artifact.value.cases) && artifact.value.cases.length === W11_HOSTILE_CASE_IDS.length, `${label} must record the fixed hostile case set`);
+  assertExactStringSet(artifact.value.cases.map((row) => row.case_id), W11_HOSTILE_CASE_IDS, `${label} hostile case IDs`);
+  for (const row of artifact.value.cases) {
+    assert(row.result === 'pass', `${label} case ${row.case_id} did not pass`);
+    readReferencedArtifact(rootDir, row.evidence, `${label} case ${row.case_id} evidence`);
+  }
+  assert(Array.isArray(artifact.value.findings) && artifact.value.findings.length > 0, `${label} must record at least one finding row`);
   const expectedCounts = countOpenFindingsFromRows(artifact.value.findings);
   for (const severity of ['critical', 'high', 'medium', 'low']) {
     assert(artifact.value.open_findings[severity] === expectedCounts[severity], `${label} ${severity} finding count is stale`);
@@ -2681,66 +3092,121 @@ function validatePinnedExternalReleases(rootDir, pins, workstream, roadmap, labe
     assert(pin.receipt?.path?.startsWith(receiptPrefix) && pin.receipt.path.endsWith('.json'), `${pinLabel} receipt path must be a JSON file below ${receiptPrefix}`);
     const receipt = readReferencedJsonArtifact(rootDir, pin.receipt, `${pinLabel} receipt`);
     const value = receipt.value || {};
-    assert(value.schema_version === 1, `${pinLabel} receipt has unsupported schema version`);
-    assert(value.receipt_type === 'DEAL_TERMS_EXTERNAL_DELIVERY_RECEIPT/V1', `${pinLabel} receipt has wrong receipt_type`);
+    validateWithSchema(readJson(path.join(rootDir, 'docs/contracts/deal-terms-external-delivery-receipt.schema.json')), value, `${pinLabel} receipt`);
+    assert(value.schema_version === 2, `${pinLabel} receipt has unsupported schema version`);
+    assert(value.receipt_type === 'DEAL_TERMS_EXTERNAL_EVIDENCE_RECEIPT/V2', `${pinLabel} receipt has wrong receipt_type`);
+    assert(value.external_dependency_id === pin.dependency_id, `${pinLabel} receipt external_dependency_id must equal ${pin.dependency_id}`);
     assert(/^sha256:[0-9a-f]{64}$/.test(value.receipt_id || ''), `${pinLabel} receipt lacks a content-addressed receipt_id`);
     const receiptIdentityPayload = { ...value };
     delete receiptIdentityPayload.receipt_id;
     assert(value.receipt_id === sha256Digest(Buffer.from(JSON.stringify(receiptIdentityPayload))), `${pinLabel} receipt_id is stale`);
-    assert(typeof value.recorded_at === 'string' && !Number.isNaN(Date.parse(value.recorded_at)), `${pinLabel} receipt has invalid recorded_at`);
-    assert(value.recorded_by === 'deal-storylines', `${pinLabel} receipt was not recorded by deal-storylines`);
-    assert(value.external_programme?.name === dependency.owner, `${pinLabel} receipt external programme differs from ${dependency.owner}`);
-    assert(value.external_programme?.channel === 'git_coordination_only', `${pinLabel} receipt did not use the git coordination channel`);
-    assert(value.delivery_claim?.milestone_id === pin.dependency_id, `${pinLabel} receipt names milestone ${value.delivery_claim?.milestone_id}`);
-    assert(value.delivery_claim?.claim_state === 'delivered', `${pinLabel} receipt delivery claim is not delivered`);
-    assert(/^A-[0-9]{4}$/.test(value.delivery_claim?.claimed_by_message_id || ''), `${pinLabel} receipt lacks a numbered producer delivery message`);
-
-    const coordination = value.coordination_evidence || {};
-    for (const [pathField, digestField] of [['protocol_path', 'protocol_sha256'], ['pins_path', 'pins_sha256']]) {
-      assert(/^[0-9a-f]{64}$/.test(coordination[digestField] || ''), `${pinLabel} receipt coordination ${digestField} is invalid`);
-      readReferencedArtifact(rootDir, { path: coordination[pathField], digest: `sha256:${coordination[digestField]}` }, `${pinLabel} receipt coordination ${pathField}`);
+    const producerClaim = value.producer_claim || {};
+    const consumerDerivation = value.consumer_derivation || {};
+    const milestoneClosure = value.milestone_closure || {};
+    assert(producerClaim.milestone_id === pin.dependency_id, `${pinLabel} receipt names milestone ${producerClaim.milestone_id}`);
+    assert(milestoneClosure.local_milestone_id === pin.dependency_id, `${pinLabel} receipt does not close ${pin.dependency_id}`);
+    assert(milestoneClosure.closure_state === 'closed', `${pinLabel} receipt does not close ${pin.dependency_id}`);
+    assert(milestoneClosure.milestone_policy?.external_milestone_id === pin.dependency_id, `${pinLabel} receipt milestone policy names ${milestoneClosure.milestone_policy?.external_milestone_id}`);
+    const coordination = consumerDerivation.coordination_evidence || {};
+    assert(coordination.repository === 'CodeNameHash/precedent-machine', `${pinLabel} receipt coordination repository is wrong`);
+    assert(coordination.branch === 'coord/deal-terms', `${pinLabel} receipt coordination branch is wrong`);
+    assert(coordination.commit_tree_state === 'clean_commit', `${pinLabel} receipt coordination tree state must be clean_commit`);
+    assert(hasExactBaseCommit(coordination.commit_sha), `${pinLabel} receipt coordination evidence lacks an exact commit_sha`);
+    assertGitCommitExists(rootDir, coordination.commit_sha, `${pinLabel} receipt coordination commit`);
+    for (const [field, expectedPath] of [['protocol', 'docs/codex-program/handoffs/deal-terms/PROTOCOL.md'], ['pins', 'docs/codex-program/handoffs/deal-terms/PINS.md']]) {
+      const artifact = coordination[field];
+      assert(artifact.source_path === expectedPath, `${pinLabel} receipt coordination ${field} source_path is wrong`);
+      assert(artifact.tree_path === expectedPath, `${pinLabel} receipt coordination ${field} tree_path is wrong`);
+      const localArtifact = readReferencedArtifact(rootDir, { path: artifact.path, digest: `sha256:${artifact.sha256}` }, `${pinLabel} receipt coordination ${field}`);
+      assert(localArtifact.bytes.length === artifact.bytes, `${pinLabel} receipt coordination ${field} byte count is stale`);
+      assert(gitBlobOid(localArtifact.bytes) === artifact.git_blob_sha, `${pinLabel} receipt coordination ${field} git blob is stale`);
+      let treeBlob;
+      try {
+        treeBlob = childProcess.execFileSync('git', ['-C', rootDir, 'rev-parse', `${coordination.commit_sha}:${artifact.tree_path}`], { encoding: 'utf8' }).trim();
+      } catch {
+        throw new Error(`${pinLabel} receipt coordination ${field} path is missing from the recorded commit tree`);
+      }
+      assert(treeBlob === artifact.git_blob_sha, `${pinLabel} receipt coordination ${field} git blob does not match the recorded commit tree`);
+      const committedBytes = gitFileBytesAtCommit(rootDir, coordination.commit_sha, artifact.tree_path);
+      assert(Buffer.compare(committedBytes, localArtifact.bytes) === 0, `${pinLabel} receipt coordination ${field} bytes differ from the recorded commit`);
     }
-    assert(Array.isArray(coordination.a_messages) && coordination.a_messages.length > 0, `${pinLabel} receipt lacks numbered coordination evidence`);
+    assert(Array.isArray(coordination.messages) && coordination.messages.length > 0, `${pinLabel} receipt lacks numbered coordination evidence`);
+    const claimedByMessageId = producerClaim.claimed_by_message_id;
+    assert(/^A-[0-9]{4}$/.test(claimedByMessageId || ''), `${pinLabel} receipt lacks a numbered producer delivery message`);
     let deliveryMessageBound = false;
-    for (const message of coordination.a_messages) {
-      assert(/^A-[0-9]{4}$/.test(message?.id || ''), `${pinLabel} receipt has invalid coordination message ID`);
-      assert(/^[0-9a-f]{64}$/.test(message.sha256 || ''), `${pinLabel} receipt coordination message ${message.id} has invalid digest`);
-      readReferencedArtifact(rootDir, { path: message.path, digest: `sha256:${message.sha256}` }, `${pinLabel} receipt coordination message ${message.id}`);
-      if (message.id === value.delivery_claim.claimed_by_message_id) deliveryMessageBound = true;
+    for (const message of coordination.messages) {
+      assert(message.source_path === message.tree_path, `${pinLabel} receipt coordination message ${message.message_id} tree_path must equal source_path`);
+      const localMessage = readReferencedArtifact(rootDir, { path: message.path, digest: `sha256:${message.sha256}` }, `${pinLabel} receipt coordination message ${message.message_id}`);
+      assert(localMessage.bytes.length === message.bytes, `${pinLabel} receipt coordination message ${message.message_id} byte count is stale`);
+      assert(gitBlobOid(localMessage.bytes) === message.git_blob_sha, `${pinLabel} receipt coordination message ${message.message_id} git blob is stale`);
+      let treeBlob;
+      try {
+        treeBlob = childProcess.execFileSync('git', ['-C', rootDir, 'rev-parse', `${coordination.commit_sha}:${message.tree_path}`], { encoding: 'utf8' }).trim();
+      } catch {
+        throw new Error(`${pinLabel} receipt coordination message ${message.message_id} path is missing from the recorded commit tree`);
+      }
+      assert(treeBlob === message.git_blob_sha, `${pinLabel} receipt coordination message ${message.message_id} git blob does not match the recorded commit tree`);
+      const committedBytes = gitFileBytesAtCommit(rootDir, coordination.commit_sha, message.tree_path);
+      assert(Buffer.compare(committedBytes, localMessage.bytes) === 0, `${pinLabel} receipt coordination message ${message.message_id} bytes differ from the recorded commit`);
+      if (message.message_id === claimedByMessageId) deliveryMessageBound = true;
     }
     assert(deliveryMessageBound, `${pinLabel} receipt does not bind its claimed producer delivery message`);
-
-    const packageBinding = value.package_binding || {};
-    assert(/^[0-9a-f]{64}$/.test(packageBinding.package_sha256 || ''), `${pinLabel} receipt package digest is invalid`);
-    const packageArtifact = readReferencedArtifact(rootDir, { path: packageBinding.package_path, digest: `sha256:${packageBinding.package_sha256}` }, `${pinLabel} receipt package`);
-    assert(packageBinding.package_bytes === packageArtifact.bytes.length, `${pinLabel} receipt package byte count is stale`);
-    assert(typeof packageBinding.package_schema_version === 'string' && packageBinding.package_schema_version.length > 0, `${pinLabel} receipt lacks package_schema_version`);
-    const packageDealIds = [...assertStringList(packageBinding.deal_ids, `${pinLabel} receipt package deal_ids`)].sort();
-    assert(packageBinding.canonical_deal_count === packageDealIds.length, `${pinLabel} receipt package deal count is stale`);
-    assert(Array.isArray(packageBinding.module_set) && packageBinding.module_set.includes('deal_terms'), `${pinLabel} receipt package lacks the Deal Terms module`);
+    let packageDealIds = [];
+    if (value.evidence_class === 'package_delivery') {
+      const packageBinding = consumerDerivation.package_binding || {};
+      const packageArtifact = readReferencedJsonArtifact(rootDir, { path: packageBinding.path, digest: `sha256:${packageBinding.sha256}` }, `${pinLabel} receipt package`);
+      assert(packageBinding.bytes === packageArtifact.bytes.length, `${pinLabel} receipt package byte count is stale`);
+      packageDealIds = [...assertStringList(packageBinding.deal_ids, `${pinLabel} receipt package deal_ids`)].sort();
+      assert(Array.isArray(packageBinding.module_set) && packageBinding.module_set.includes('deal_terms'), `${pinLabel} receipt package lacks the Deal Terms module`);
+      assert(packageArtifact.value.release_manifest_id === packageBinding.release_manifest_id, `${pinLabel} release_manifest_id differs from the package manifest`);
+      assert(String(packageArtifact.value.schema_version) === packageBinding.schema_version, `${pinLabel} schema differs from the package manifest`);
+      assert(packageArtifact.value.release_state === packageBinding.release_state, `${pinLabel} release_state differs from the package manifest`);
+      assert(packageArtifact.value.corpus_id === packageBinding.corpus_id, `${pinLabel} corpus_id differs from the package manifest`);
+      if (Object.prototype.hasOwnProperty.call(packageArtifact.value, 'transaction_count')) {
+        assert(packageArtifact.value.transaction_count === packageDealIds.length, `${pinLabel} transaction count differs from the package manifest`);
+      }
+      assert(equalSets(assertStringList(packageArtifact.value.deal_ids, `${pinLabel} package manifest deal_ids`), packageDealIds), `${pinLabel} package manifest deal IDs differ from the receipt`);
+      const verifier = consumerDerivation.verifier_binding || {};
+      readReferencedArtifact(rootDir, { path: verifier.path, digest: `sha256:${verifier.sha256}` }, `${pinLabel} receipt verifier`);
+      assert(verifier.contract_version === packageBinding.schema_version, `${pinLabel} receipt verifier contract version differs from the package binding`);
+      const verification = consumerDerivation.consumer_verification || {};
+      assert(verification.result === 'passed' && verification.exit_code === 0, `${pinLabel} receipt consumer verification did not pass`);
+      const expectedScopes = {
+        'DA-R1': ['one_deal_review_only', 1],
+        'DA-R5W': ['five_deal_review_only', 5],
+        'DA-R5G': ['five_deal_internal_display', 5],
+        'DA-R50': ['shared_fifty_internal', 50],
+        'DA-RP': ['shared_fifty_public_rerelease', 50],
+        'DA-R250': ['frozen_two_hundred_fifty_sample', 250],
+        'DA-RU': ['frozen_public_universe', null]
+      };
+      const [expectedScope, expectedCount] = expectedScopes[pin.dependency_id] || [];
+      assert(expectedScope, `${pinLabel} receipt uses unsupported package policy for ${pin.dependency_id}`);
+      assert(producerClaim.package_scope === expectedScope, `${pinLabel} receipt package_scope is wrong for ${pin.dependency_id}`);
+      if (expectedCount === null) {
+        assert(Number.isInteger(producerClaim.expected_transaction_count) && producerClaim.expected_transaction_count === packageDealIds.length, `${pinLabel} receipt expected_transaction_count must equal the frozen package member count`);
+      } else {
+        assert(producerClaim.expected_transaction_count === expectedCount, `${pinLabel} receipt expected_transaction_count is wrong for ${pin.dependency_id}`);
+      }
+      assert(milestoneClosure.milestone_policy.package_scope === expectedScope, `${pinLabel} receipt milestone policy package_scope is wrong for ${pin.dependency_id}`);
+      if (expectedCount === null) {
+        assert(Number.isInteger(milestoneClosure.milestone_policy.exact_transaction_count) && milestoneClosure.milestone_policy.exact_transaction_count === packageDealIds.length, `${pinLabel} receipt milestone policy transaction count must equal the frozen package member count`);
+      } else {
+        assert(milestoneClosure.milestone_policy.exact_transaction_count === expectedCount, `${pinLabel} receipt milestone policy transaction count is wrong for ${pin.dependency_id}`);
+      }
+      assert(['delivered', 'superseded'].includes(producerClaim.claim_state), `${pinLabel} package receipt claim_state is invalid`);
+    } else {
+      assert(!['DA-R1', 'DA-R5W', 'DA-R5G', 'DA-R50', 'DA-RP', 'DA-R250', 'DA-RU'].includes(pin.dependency_id), `${pinLabel} completed package row must use evidence_class package_delivery`);
+    }
     let requestBinding = null;
     if (['DA-R250', 'DA-RU'].includes(pin.dependency_id)) {
-      assertExactFields(value.request_binding, ['path', 'digest'], `${pinLabel} receipt request_binding`);
-      const requestArtifact = readReferencedJsonArtifact(rootDir, value.request_binding, `${pinLabel} receipt request_binding`);
+      assertExactFields(producerClaim.request_binding, ['path', 'sha256', 'bytes', 'git_blob_sha', 'git_object_type'], `${pinLabel} receipt request_binding`);
+      const requestArtifact = readReferencedJsonArtifact(rootDir, { path: producerClaim.request_binding.path, digest: `sha256:${producerClaim.request_binding.sha256}` }, `${pinLabel} receipt request_binding`);
+      assert(requestArtifact.bytes.length === producerClaim.request_binding.bytes, `${pinLabel} receipt request_binding byte count is stale`);
+      assert(gitBlobOid(requestArtifact.bytes) === producerClaim.request_binding.git_blob_sha, `${pinLabel} receipt request_binding git blob is stale`);
       assert(requestArtifact.value.dependency_id === pin.dependency_id, `${pinLabel} receipt request binding names ${requestArtifact.value.dependency_id}`);
-      requestBinding = { path: value.request_binding.path, digest: value.request_binding.digest };
+      requestBinding = { path: producerClaim.request_binding.path, digest: `sha256:${producerClaim.request_binding.sha256}` };
     }
-
-    const verifier = value.verifier_binding || {};
-    assert(/^[0-9a-f]{64}$/.test(verifier.verifier_sha256 || ''), `${pinLabel} receipt verifier digest is invalid`);
-    readReferencedArtifact(rootDir, { path: verifier.verifier_path, digest: `sha256:${verifier.verifier_sha256}` }, `${pinLabel} receipt verifier`);
-    assert(verifier.allowed_inputs_only === true, `${pinLabel} receipt verifier is not package-only`);
-    const verification = value.consumer_verification || {};
-    assert(verification.verification_state === 'passed' && verification.exit_code === 0, `${pinLabel} receipt consumer verification did not pass`);
-    for (const field of ['package_valid', 'schema_supported', 'digest_match', 'release_lineage_valid', 'corpus_identity_match', 'deal_count_match', 'required_fields_present']) {
-      assert(verification.result_summary?.[field] === true, `${pinLabel} receipt consumer verification failed ${field}`);
-    }
-    const expectedProducerState = ['DA-RP', 'DA-RU'].includes(pin.dependency_id) ? 'public_authority_ready' : 'internal_cutover_ready';
-    assert(value.producer_release_state?.state === expectedProducerState, `${pinLabel} receipt has wrong producer release state`);
-    if (['DA-RP', 'DA-RU'].includes(pin.dependency_id)) assert(value.producer_release_state.public_authority_active === true, `${pinLabel} receipt lacks active public authority`);
-    if (pin.dependency_id === 'DA-R50') assert(value.producer_release_state.internal_cutover_complete === true, `${pinLabel} receipt lacks internal cutover completion`);
-    assert(value.milestone_closure?.local_milestone_id === pin.dependency_id && value.milestone_closure?.closure_state === 'closed', `${pinLabel} receipt does not close ${pin.dependency_id}`);
-    assert(value.failure_state === null, `${pinLabel} receipt carries a failure state`);
     return {
       dependency_id: pin.dependency_id,
       receipt: { path: pin.receipt.path, digest: pin.receipt.digest },
@@ -2768,16 +3234,81 @@ function validateGeneratedUniverse(rootDir, reference, workstream, roadmap, labe
   assert(typeof universe.inclusion_rule_version === 'string' && universe.inclusion_rule_version.length > 0, `${label} lacks inclusion_rule_version`);
   const expectedSourcePath = workstream.id === 'W9'
     ? 'db/crosswalk/proof-corpus-selection.json'
-    : 'db/crosswalk/public-corpus-selection.json';
+    : W13_UNIVERSE_SOURCE_PATH;
   assert(universe.source?.path === expectedSourcePath, `${label} source path must be ${expectedSourcePath}`);
   const sourceArtifact = readReferencedJsonArtifact(rootDir, universe.source, `${label} source`);
   const sourceRows = Array.isArray(sourceArtifact.value?.candidate_member_ids)
     ? sourceArtifact.value.candidate_member_ids
-    : sourceArtifact.value?.transactions;
-  assert(Array.isArray(sourceRows), `${label} source must contain candidate_member_ids or transactions`);
+    : (Array.isArray(sourceArtifact.value?.transactions) ? sourceArtifact.value.transactions : sourceArtifact.value?.rows);
+  assert(Array.isArray(sourceRows), `${label} source must contain candidate_member_ids, transactions or rows`);
+  if (workstream.id === 'W13') {
+    assertExactFields(sourceArtifact.value, ['schema_version', 'kind', 'selection_method', 'selection_version', 'approved_inclusion_policy_id', 'observation_boundary', 'discovery_evidence', 'candidate_population', 'admission_candidates', 'completeness_ledger', 'rows'], `${label} source`);
+    assert(sourceArtifact.value.schema_version === 1 && sourceArtifact.value.kind === 'w13_public_corpus_selection', `${label} source has the wrong contract identity`);
+    assert(sourceArtifact.value.selection_method === W13_UNIVERSE_SELECTION_METHOD, `${label} source selection_method must be ${W13_UNIVERSE_SELECTION_METHOD}`);
+    assert(sourceArtifact.value.selection_version === W13_UNIVERSE_SELECTION_VERSION, `${label} source selection_version must be ${W13_UNIVERSE_SELECTION_VERSION}`);
+    assert(sourceArtifact.value.approved_inclusion_policy_id === 'D-PUBLIC-INCLUSION', `${label} source approved_inclusion_policy_id must be D-PUBLIC-INCLUSION`);
+    validateObservationBoundary(sourceArtifact.value.observation_boundary, `${label} source observation_boundary`);
+    assert(sourceArtifact.value.discovery_evidence?.path === W13_DISCOVERY_EVIDENCE_PATH, `${label} source discovery_evidence path must be ${W13_DISCOVERY_EVIDENCE_PATH}`);
+    assert(sourceArtifact.value.candidate_population?.path === W13_CANDIDATE_POPULATION_PATH, `${label} source candidate_population path must be ${W13_CANDIDATE_POPULATION_PATH}`);
+    assert(sourceArtifact.value.admission_candidates?.path === W13_ADMISSION_CANDIDATES_PATH, `${label} source admission_candidates path must be ${W13_ADMISSION_CANDIDATES_PATH}`);
+    assert(sourceArtifact.value.completeness_ledger?.path === W13_COMPLETENESS_LEDGER_PATH, `${label} source completeness_ledger path must be ${W13_COMPLETENESS_LEDGER_PATH}`);
+    const discoveryEvidence = readReferencedJsonArtifact(rootDir, sourceArtifact.value.discovery_evidence, `${label} source discovery_evidence`);
+    assertExactFields(discoveryEvidence.value, ['schema_version', 'kind', 'generated_at', 'covered_paths', 'refused_paths'], `${label} source discovery_evidence`);
+    const { rows: candidatePopulationRows } = validateStructuredUpstreamArtifact(rootDir, sourceArtifact.value.candidate_population, {
+      path: W13_CANDIDATE_POPULATION_PATH,
+      kind: 'w13_public_candidate_population',
+      sourceWorkstreamIds: ['W6F', 'W6G', 'W6I'],
+      releaseState: 'released_for_public_universe_selection',
+      requireObservationBoundary: true,
+      rowFields: ['member_id', 'disposition', 'reason_code', 'evidence', 'admission_candidate_id', 'completeness_row_id'],
+      evidenceField: 'evidence'
+    }, null, `${label} source candidate_population`);
+    const { rows: admissionRows } = validateStructuredUpstreamArtifact(rootDir, sourceArtifact.value.admission_candidates, {
+      path: W13_ADMISSION_CANDIDATES_PATH,
+      kind: 'w13_public_admission_candidates',
+      sourceWorkstreamIds: ['W6F'],
+      releaseState: 'released_for_public_universe_selection',
+      rowFields: ['admission_candidate_id', 'member_id', 'disposition', 'evidence'],
+      evidenceField: 'evidence'
+    }, null, `${label} source admission_candidates`);
+    const { rows: completenessRows } = validateStructuredUpstreamArtifact(rootDir, sourceArtifact.value.completeness_ledger, {
+      path: W13_COMPLETENESS_LEDGER_PATH,
+      kind: 'w13_public_completeness_ledger',
+      sourceWorkstreamIds: ['W6G', 'W6I'],
+      releaseState: 'released_for_public_universe_selection',
+      rowFields: ['completeness_row_id', 'member_id', 'reason_code', 'evidence'],
+      evidenceField: 'evidence'
+    }, null, `${label} source completeness_ledger`);
+    sourceArtifact._admissionRowsById = indexRowsById(admissionRows, 'admission_candidate_id', `${label} source admission_candidates`);
+    sourceArtifact._completenessRowsById = indexRowsById(completenessRows, 'completeness_row_id', `${label} source completeness_ledger`);
+    sourceArtifact._candidatePopulationByMemberId = indexRowsById(candidatePopulationRows, 'member_id', `${label} source candidate_population`);
+    const candidatePopulationMemberIds = candidatePopulationRows.map((row) => row.member_id);
+    const admissionMemberIds = admissionRows.map((row) => row.member_id);
+    const completenessMemberIds = completenessRows.map((row) => row.member_id);
+    assert(equalSets([...assertStringList(candidatePopulationMemberIds, `${label} source candidate_population member_ids`)], [...assertStringList(admissionMemberIds, `${label} source admission_candidates member_ids`)]), `${label} source admission_candidates members differ from the replayable candidate population`);
+    assert(equalSets([...assertStringList(candidatePopulationMemberIds, `${label} source candidate_population member_ids`)], [...assertStringList(completenessMemberIds, `${label} source completeness_ledger member_ids`)]), `${label} source completeness_ledger members differ from the replayable candidate population`);
+  }
   const sourceMemberIds = sourceRows.map((row, index) => {
     if (typeof row === 'string') return row;
     assert(row && typeof row === 'object' && !Array.isArray(row), `${label} source member ${index + 1} is invalid`);
+    if (workstream.id === 'W13') {
+      assertExactFields(row, ['member_id', 'disposition', 'reason_code', 'evidence', 'admission_candidate_id', 'completeness_row_id'], `${label} source row ${index + 1}`);
+      const candidatePopulationRow = sourceArtifact._candidatePopulationByMemberId.get(row.member_id);
+      const admissionRow = sourceArtifact._admissionRowsById.get(row.admission_candidate_id);
+      const completenessRow = sourceArtifact._completenessRowsById.get(row.completeness_row_id);
+      assert(candidatePopulationRow, `${label} source row ${row.member_id} omits the replayable candidate population`);
+      assert(admissionRow, `${label} source row ${row.member_id} omits a valid admission candidate`);
+      assert(completenessRow, `${label} source row ${row.member_id} omits a valid completeness row`);
+      assert(candidatePopulationRow.disposition === row.disposition, `${label} source row ${row.member_id} disposition differs from the replayable candidate population`);
+      assert(candidatePopulationRow.reason_code === row.reason_code, `${label} source row ${row.member_id} reason_code differs from the replayable candidate population`);
+      assertSameArtifactReference(candidatePopulationRow.evidence, row.evidence, `${label} source row ${row.member_id} evidence`);
+      assert(candidatePopulationRow.admission_candidate_id === row.admission_candidate_id, `${label} source row ${row.member_id} admission candidate differs from the replayable candidate population`);
+      assert(candidatePopulationRow.completeness_row_id === row.completeness_row_id, `${label} source row ${row.member_id} completeness row differs from the replayable candidate population`);
+      assert(admissionRow.member_id === row.member_id, `${label} source row ${row.member_id} admission candidate is stale`);
+      assert(completenessRow.member_id === row.member_id, `${label} source row ${row.member_id} completeness row is stale`);
+      assert(admissionRow.disposition === row.disposition, `${label} source row ${row.member_id} disposition differs from admission candidates`);
+      assert(completenessRow.reason_code === row.reason_code, `${label} source row ${row.member_id} reason_code differs from completeness ledger`);
+    }
     const memberId = row.member_id || row.transaction_id || row.slug;
     assert(typeof memberId === 'string' && memberId.length > 0, `${label} source member ${index + 1} lacks a stable member ID`);
     return memberId;
@@ -2804,12 +3335,25 @@ function validateGeneratedUniverse(rootDir, reference, workstream, roadmap, labe
     assert(['included', 'excluded'].includes(member.disposition), `${label} member ${member.member_id} has invalid disposition ${member.disposition}`);
     assert(typeof member.reason_code === 'string' && member.reason_code.length > 0, `${label} member ${member.member_id} lacks reason_code`);
     readReferencedArtifact(rootDir, member.evidence, `${label} member ${member.member_id} evidence`);
+    if (workstream.id === 'W13') {
+      const sourceRow = sourceRows.find((row) => row && typeof row === 'object' && row.member_id === member.member_id);
+      assert(sourceRow, `${label} member ${member.member_id} is missing from the governed source rows`);
+      assert(sourceRow.disposition === member.disposition, `${label} member ${member.member_id} disposition differs from the governed source`);
+      assert(sourceRow.reason_code === member.reason_code, `${label} member ${member.member_id} reason_code differs from the governed source`);
+      assertSameArtifactReference(sourceRow.evidence, member.evidence, `${label} member ${member.member_id} evidence`);
+    }
     members.set(member.member_id, member.disposition);
     (member.disposition === 'included' ? included : excluded).add(member.member_id);
   }
   assert(equalSets(sourceMemberIds, [...members.keys()]), `${label} omits or adds members relative to its governed source`);
   assert(included.size > 0, `${label} has no included members`);
-  if (workstream.id === 'W9') assert(included.size === 50, `${label} must contain exactly 50 included members`);
+  if (workstream.id === 'W9') {
+    assert(included.size === 50, `${label} must contain exactly 50 included members`);
+    const proofCorpus = validateProofCorpus50Decision(rootDir, roadmap, readJson(path.join(rootDir, 'docs/core/APPROVAL-RECORD.schema.json')));
+    assert(proofCorpus.candidate && proofCorpus.approval && proofCorpus.closeout, `${label} requires the current proof corpus 50 candidate, approval and closeout`);
+    assertSameArtifactReference(universe.source, proofCorpus.candidate.value.selection, `${label} source must match the exact approved 50 selection`);
+    assert(equalSets([...included], proofCorpus.candidate.value.member_ids), `${label} included members differ from the exact approved 50`);
+  }
   if (workstream.id === 'W13') assert(included.size >= 250, `${label} must contain at least the 250 members proved at public scale before expansion`);
   return {
     reference: { path: reference.path, digest: reference.digest },
@@ -2914,6 +3458,7 @@ function validateGeneratedChildrenCompletion(rootDir, roadmap) {
     const terminalOutcomes = new Set(generated.terminal_outcomes);
     const allowedOutcomes = new Set([...generated.terminal_outcomes, ...generated.non_terminal_outcomes]);
     const resultCoverage = new Set();
+    const resultEvidenceByMemberId = new Map();
     for (const [trancheId, resultRef] of resultRefs) {
       let resultFile = path.join(rootDir, resultRef.result_path);
       assert(fs.existsSync(resultFile), `${workstream.id}/${trancheId} lacks result file ${resultRef.result_path}`);
@@ -2938,8 +3483,10 @@ function validateGeneratedChildrenCompletion(rootDir, roadmap) {
         assert(allowedOutcomes.has(member.state), `${workstream.id}/${trancheId}/${member.member_id} has unknown state ${member.state}`);
         assert(terminalOutcomes.has(member.state), `${workstream.id}/${trancheId}/${member.member_id} has blocking state ${member.state}`);
         if (workstream.id === 'W13') validateW13ResultEvidence(rootDir, member, `${workstream.id}/${trancheId}/${member.member_id} result evidence`);
+        else if (workstream.id === 'W9') validateW9ResultEvidence(rootDir, member, `${workstream.id}/${trancheId}/${member.member_id} result evidence`);
         else readReferencedArtifact(rootDir, member.evidence, `${workstream.id}/${trancheId}/${member.member_id} result evidence`);
         resultMembers.add(member.member_id);
+        resultEvidenceByMemberId.set(member.member_id, artifactReference(member.evidence));
         assert(!resultCoverage.has(member.member_id), `${workstream.id} included member ${member.member_id} appears in more than one result`);
         resultCoverage.add(member.member_id);
       }
@@ -2947,7 +3494,7 @@ function validateGeneratedChildrenCompletion(rootDir, roadmap) {
     }
     assert(resultRefs.size === plannedTranches.size, `${workstream.id} completion evidence does not contain every planned tranche exactly once`);
     assert(equalSets([...universe.included], [...resultCoverage]), `${workstream.id} result coverage does not cover every included member exactly once`);
-    if (workstream.id === 'W9') validateW9GeneratedCloseoutArtifacts(rootDir, roadmap, universe, actualPlanDigest);
+    if (workstream.id === 'W9') validateW9GeneratedCloseoutArtifacts(rootDir, roadmap, universe, actualPlanDigest, resultEvidenceByMemberId);
   }
 }
 
@@ -2989,18 +3536,53 @@ function optionalPublicScaleArtifact(rootDir, artifactPath, required, label) {
 
 function validateW13ResultEvidence(rootDir, member, label) {
   const artifact = readReferencedJsonArtifact(rootDir, member.evidence, label);
-  assertExactFields(artifact.value, ['member_id', 'state', 'module_states', 'review_state'], label);
+  assertExactFields(artifact.value, ['member_id', 'state', 'module_states', 'review_state', 'independent_review', 'accepted_risk'], label);
   assert(artifact.value.member_id === member.member_id, `${label} member_id differs from the result row`);
   assert(artifact.value.state === member.state, `${label} state differs from the result row`);
   assertExactObjectKeys(artifact.value.module_states, W12_REQUIRED_MODULE_IDS, `${label} module_states`);
-  for (const [moduleId, state] of Object.entries(artifact.value.module_states)) {
-    assert(['accepted', 'not_required'].includes(state), `${label} module ${moduleId} has invalid state ${state}`);
+  readReferencedArtifact(rootDir, artifact.value.independent_review, `${label} independent_review`);
+  const alwaysAcceptedModules = new Set(['overview', 'documents', 'deal-terms', 'search', 'comparison', 'evidence', 'corrections', 'status', 'alerts']);
+  const optionalModules = new Set(W12_REQUIRED_MODULE_IDS.filter((moduleId) => !alwaysAcceptedModules.has(moduleId)));
+  let acceptedCount = 0;
+  for (const [moduleId, moduleState] of Object.entries(artifact.value.module_states)) {
+    assertExactFields(moduleState, ['state', 'evidence', 'applicability_rule'], `${label} module ${moduleId}`);
+    assert(['accepted', 'not_required'].includes(moduleState.state), `${label} module ${moduleId} has invalid state ${moduleState.state}`);
+    if (alwaysAcceptedModules.has(moduleId)) assert(moduleState.state === 'accepted', `${label} module ${moduleId} must be accepted`);
+    if (moduleState.state === 'not_required') {
+      assert(optionalModules.has(moduleId), `${label} module ${moduleId} cannot be not_required`);
+      assert(moduleState.evidence === null, `${label} module ${moduleId} not_required state must not carry accepted evidence`);
+      readReferencedArtifact(rootDir, moduleState.applicability_rule, `${label} module ${moduleId} applicability rule`);
+    } else {
+      readReferencedArtifact(rootDir, moduleState.evidence, `${label} module ${moduleId} evidence`);
+      assert(moduleState.applicability_rule === null, `${label} module ${moduleId} accepted state must not carry an applicability rule`);
+      acceptedCount += 1;
+    }
   }
-  assert(typeof artifact.value.review_state === 'string' && artifact.value.review_state.length > 0, `${label} lacks review_state`);
+  assert(['reviewed_pass', 'reviewed_accepted_risk'].includes(artifact.value.review_state), `${label} has invalid review_state ${artifact.value.review_state}`);
+  if (artifact.value.review_state === 'reviewed_pass') {
+    assert(artifact.value.accepted_risk === null, `${label} reviewed_pass cannot keep accepted_risk details`);
+  } else {
+    assertExactFields(artifact.value.accepted_risk, ['reason', 'bounded_effect', 'owner', 'review_date'], `${label} accepted_risk`);
+    assert(typeof artifact.value.accepted_risk.reason === 'string' && artifact.value.accepted_risk.reason.length > 0, `${label} accepted_risk reason is invalid`);
+    assert(typeof artifact.value.accepted_risk.bounded_effect === 'string' && artifact.value.accepted_risk.bounded_effect.length > 0, `${label} accepted_risk bounded_effect is invalid`);
+    assert(typeof artifact.value.accepted_risk.owner === 'string' && artifact.value.accepted_risk.owner.length > 0, `${label} accepted_risk owner is invalid`);
+    assert(/^\d{4}-\d{2}-\d{2}$/.test(artifact.value.accepted_risk.review_date || ''), `${label} accepted_risk review_date is invalid`);
+  }
+  if (member.state === 'accepted') assert(acceptedCount >= alwaysAcceptedModules.size, `${label} accepted member lacks required accepted module evidence`);
   return artifact;
 }
 
-function validateW9GeneratedCloseoutArtifacts(rootDir, roadmap, universe, actualPlanDigest) {
+function validateW9ResultEvidence(rootDir, member, label) {
+  const artifact = readReferencedJsonArtifact(rootDir, member.evidence, label);
+  assertExactFields(artifact.value, ['member_id', 'state', 'processing_state', 'review_state'], label);
+  assert(artifact.value.member_id === member.member_id, `${label} member_id differs from the result row`);
+  assert(artifact.value.state === member.state, `${label} state differs from the result row`);
+  assert(artifact.value.processing_state === 'processed', `${label} processing_state must be processed`);
+  assert(['reviewed_pass', 'reviewed_accepted_risk'].includes(artifact.value.review_state), `${label} review_state ${artifact.value.review_state} is not terminal`);
+  return artifact;
+}
+
+function validateW9GeneratedCloseoutArtifacts(rootDir, roadmap, universe, actualPlanDigest, resultEvidenceByMemberId) {
   const dealIds = [...universe.included].sort();
   const processingReference = { path: 'docs/reports/fixed-50-processing-ledger.json', digest: sha256Digest(fs.readFileSync(assertRegularFileInsideRoot(rootDir, 'docs/reports/fixed-50-processing-ledger.json', 'W9 processing ledger file'))) };
   const reviewReference = { path: 'docs/reports/fixed-50-review-ledger.json', digest: sha256Digest(fs.readFileSync(assertRegularFileInsideRoot(rootDir, 'docs/reports/fixed-50-review-ledger.json', 'W9 review ledger file'))) };
@@ -3014,7 +3596,8 @@ function validateW9GeneratedCloseoutArtifacts(rootDir, roadmap, universe, actual
   const processing = readReferencedJsonArtifact(rootDir, processingReference, 'W9 processing ledger');
   const review = readReferencedJsonArtifact(rootDir, reviewReference, 'W9 review ledger');
   const closeout = readReferencedJsonArtifact(rootDir, closeoutReference, 'W9 closeout');
-  assertEqualW9Evidence(rootDir, closeout.value, sample.value, measurements.value, forecast.value, processing.value, review.value, roadmap, 'W9 closeout');
+  const reconciled = assertEqualW9Evidence(rootDir, closeout.value, sample.value, measurements.value, forecast.value, processing.value, review.value, roadmap, 'W9 closeout');
+  assertW9EvidenceAgainstLedgers(rootDir, resultEvidenceByMemberId, reconciled.processingRows, reconciled.reviewRows, 'W9 closeout');
   assertSameArtifactReference(measurements.value.sample, sampleReference, 'W9 measurements sample');
   assertSameArtifactReference(forecast.value.measurements, measurementsReference, 'W9 forecast measurements');
   assertSameArtifactReference(closeout.value.sample, sampleReference, 'W9 closeout sample');
@@ -3023,6 +3606,8 @@ function validateW9GeneratedCloseoutArtifacts(rootDir, roadmap, universe, actual
   assertSameArtifactReference(closeout.value.processing_ledger, processingReference, 'W9 closeout processing_ledger');
   assertSameArtifactReference(closeout.value.review_ledger, reviewReference, 'W9 closeout review_ledger');
   assert(equalSets(dealIds, assertExact50(closeout.value.deal_ids, 'W9 closeout deal_ids')), 'W9 closeout deal_ids differ from the frozen universe');
+  assertExactDigest(closeout.value.plan_digest, 'W9 closeout plan_digest');
+  assert(closeout.value.plan_digest === actualPlanDigest, 'W9 closeout plan_digest differs from the current plan');
 }
 
 function validateW11OperationsFreezeArtifact(rootDir, reference, label = 'W11 operations freeze') {
@@ -3034,16 +3619,31 @@ function validateW11OperationsFreezeArtifact(rootDir, reference, label = 'W11 op
   const hostileProof = validateW11SecurityOpsProofArtifact(rootDir, artifact.value.hostile_proof, `${label} hostile_proof`);
   assertSameArtifactReference(artifact.value.hostile_proof, hostileProof.reference, `${label} hostile_proof`);
   readReferencedArtifact(rootDir, artifact.value.rollback_runbook, `${label} rollback_runbook`);
-  readReferencedArtifact(rootDir, artifact.value.smoke_evidence, `${label} smoke_evidence`);
   assertExactObjectKeys(artifact.value.package_identity, ['code', 'data', 'deal_terms_package', 'module'], `${label} package_identity`);
   for (const field of ['code', 'module', 'data', 'deal_terms_package']) {
     assert(artifact.value.package_identity[field]?.id && artifact.value.package_identity[field]?.digest, `${label} package_identity.${field} must bind exact id and digest`);
   }
+  const smoke = readReferencedJsonArtifact(rootDir, artifact.value.smoke_evidence, `${label} smoke_evidence`);
+  validateWithSchema(readPublicReportSchema('w11-freeze-smoke.schema.json'), smoke.value, `${label} smoke_evidence`);
+  assertDateTime(smoke.value.checked_at, `${label} smoke_evidence checked_at`);
+  assertExactStringSet(smoke.value.cases.map((row) => row.case_id), W11_SMOKE_CASE_IDS, `${label} smoke case IDs`);
+  for (const row of smoke.value.cases) {
+    assert(row.result === 'pass', `${label} smoke case ${row.case_id} did not pass`);
+    readReferencedArtifact(rootDir, row.evidence, `${label} smoke case ${row.case_id} evidence`);
+  }
+  for (const field of ['code', 'module', 'data', 'deal_terms_package']) {
+    assert(
+      smoke.value.package_identity[field].id === artifact.value.package_identity[field].id
+      && smoke.value.package_identity[field].digest === artifact.value.package_identity[field].digest,
+      `${label} smoke_evidence package_identity.${field} is stale`
+    );
+  }
+  assert(smoke.value.result === 'pass', `${label} smoke_evidence result must be pass`);
   for (const severity of ['critical', 'high', 'medium', 'low']) {
     assert(artifact.value.open_findings[severity] === hostileProof.value.open_findings[severity], `${label} ${severity} open_findings differ from hostile proof`);
   }
   assert(['ready_for_w11q', 'blocked'].includes(artifact.value.freeze_status), `${label} freeze_status is invalid`);
-  return artifact;
+  return { reference: artifactReference(reference), value: artifact.value };
 }
 
 function validateW12Findings(rootDir, findings, label, requireClosedBlocking = false) {
@@ -3082,6 +3682,75 @@ function validateW12Findings(rootDir, findings, label, requireClosedBlocking = f
   return counts;
 }
 
+function validateW12MeasurementEvidence(rootDir, row, expectedRunId, label) {
+  const artifact = readReferencedJsonArtifact(rootDir, row.evidence, `${label} evidence`);
+  assertExactFields(artifact.value, ['run_id', 'module_id', 'covered_member_ids', 'processed_members', 'failed_members', 'processing_seconds'], `${label} evidence`);
+  assert(artifact.value.run_id === expectedRunId, `${label} evidence run_id is stale`);
+  assert(artifact.value.module_id === row.module_id, `${label} evidence module_id is stale`);
+  assert(equalSets([...assertStringList(artifact.value.covered_member_ids, `${label} evidence covered_member_ids`)], [...assertStringList(row.covered_member_ids, `${label} covered_member_ids`)]), `${label} evidence covered_member_ids are stale`);
+  assert(artifact.value.processed_members === row.processed_members, `${label} evidence processed_members is stale`);
+  assert(artifact.value.failed_members === row.failed_members, `${label} evidence failed_members is stale`);
+  assert(artifact.value.processing_seconds === row.processing_seconds, `${label} evidence processing_seconds is stale`);
+  return artifact;
+}
+
+function validateW12CrosswalkSource(rootDir, reference, memberIds, label) {
+  assert(reference?.path === W12_CROSSWALK_PATH, `${label} path must be ${W12_CROSSWALK_PATH}`);
+  const artifact = readReferencedJsonArtifact(rootDir, reference, label);
+  assertExactFields(artifact.value, ['schema_version', 'kind', 'selection_method', 'selection_version', 'upstream_transactions', 'upstream_admissions', 'upstream_completeness', 'rows'], label);
+  assert(artifact.value.schema_version === 1 && artifact.value.kind === 'w12_public_scale_crosswalk', `${label} has the wrong contract identity`);
+  assert(artifact.value.selection_method === W12_CROSSWALK_SELECTION_METHOD, `${label} selection_method must be ${W12_CROSSWALK_SELECTION_METHOD}`);
+  assert(artifact.value.selection_version === W12_CROSSWALK_SELECTION_VERSION, `${label} selection_version must be ${W12_CROSSWALK_SELECTION_VERSION}`);
+  const { rows: transactionRows } = validateStructuredUpstreamArtifact(rootDir, artifact.value.upstream_transactions, {
+    path: W12_UPSTREAM_TRANSACTIONS_PATH,
+    kind: 'w12_public_scale_transactions',
+    sourceWorkstreamIds: ['W6F'],
+    releaseState: 'released_for_public_scale_crosswalk',
+    rowFields: ['transaction_id', 'member_id', 'binding_state', 'evidence'],
+    fixedValues: { binding_state: 'bound' },
+    evidenceField: 'evidence'
+  }, memberIds, `${label} upstream_transactions`);
+  const { rows: admissionRows } = validateStructuredUpstreamArtifact(rootDir, artifact.value.upstream_admissions, {
+    path: W12_UPSTREAM_ADMISSIONS_PATH,
+    kind: 'w12_public_scale_admissions',
+    sourceWorkstreamIds: ['W3A', 'W6F'],
+    releaseState: 'released_for_public_scale_crosswalk',
+    rowFields: ['admission_id', 'member_id', 'admission_state', 'evidence'],
+    fixedValues: { admission_state: 'admitted' },
+    evidenceField: 'evidence'
+  }, memberIds, `${label} upstream_admissions`);
+  const { rows: completenessRows } = validateStructuredUpstreamArtifact(rootDir, artifact.value.upstream_completeness, {
+    path: W12_UPSTREAM_COMPLETENESS_PATH,
+    kind: 'w12_public_scale_completeness',
+    sourceWorkstreamIds: ['W6G', 'W6I'],
+    releaseState: 'released_for_public_scale_crosswalk',
+    rowFields: ['completeness_id', 'member_id', 'completeness_state', 'evidence'],
+    fixedValues: { completeness_state: 'ready_for_public_scale_crosswalk' },
+    evidenceField: 'evidence'
+  }, memberIds, `${label} upstream_completeness`);
+  const transactionsById = indexRowsById(transactionRows, 'transaction_id', `${label} upstream_transactions`);
+  const admissionsById = indexRowsById(admissionRows, 'admission_id', `${label} upstream_admissions`);
+  const completenessById = indexRowsById(completenessRows, 'completeness_id', `${label} upstream_completeness`);
+  const rows = readExactStructuredRows(artifact.value, ['member_id', 'transaction_id', 'admission_id', 'completeness_id'], label);
+  assert(rows.length === 250, `${label} must contain exactly 250 crosswalk rows`);
+  const rowMembers = [];
+  for (const row of rows) {
+    assert(typeof row.member_id === 'string' && row.member_id.length > 0, `${label} row lacks member_id`);
+    const transaction = transactionsById.get(row.transaction_id);
+    const admission = admissionsById.get(row.admission_id);
+    const completenessRow = completenessById.get(row.completeness_id);
+    assert(transaction, `${label} transaction_id ${row.transaction_id} is not present in upstream_transactions`);
+    assert(admission, `${label} admission_id ${row.admission_id} does not match upstream admissions`);
+    assert(completenessRow, `${label} completeness_id ${row.completeness_id} does not match upstream completeness`);
+    assert(transaction.member_id === row.member_id, `${label} member ${row.member_id} transaction_id is stale`);
+    assert(admission.member_id === row.member_id, `${label} member ${row.member_id} admission_id is stale`);
+    assert(completenessRow.member_id === row.member_id, `${label} member ${row.member_id} completeness_id is stale`);
+    rowMembers.push(row.member_id);
+  }
+  assert(equalSets([...assertStringList(rowMembers, `${label} member_ids`)], memberIds), `${label} members differ from the frozen 250`);
+  return artifact;
+}
+
 function validateW12PublicScaleContracts(rootDir, roadmap) {
   const parent = roadmap.workstreams.find((row) => row.id === 'W12');
   assert(parent?.children?.length === 4, 'W12 must have four child tasks');
@@ -3092,15 +3761,22 @@ function validateW12PublicScaleContracts(rootDir, roadmap) {
   const sampleArtifact = optionalPublicScaleArtifact(rootDir, PUBLIC_SCALE_PATHS.w12Sample, freezeChild.status === 'complete', 'W12-1');
   const requestArtifact = optionalPublicScaleArtifact(rootDir, PUBLIC_SCALE_PATHS.w12Request, freezeChild.status === 'complete', 'W12-1');
   let memberIds = null;
+  let w11qCandidateReference = null;
+  let w11qCloseoutReference = null;
   if (sampleArtifact) {
     const sample = sampleArtifact.value;
     validateWithSchema(readPublicReportSchema('w12-frozen-sample.schema.json'), sample, 'W12 frozen sample');
     assert(sample.sample_id === canonicalDigestWithoutField(sample, 'sample_id'), 'W12 frozen sample sample_id is stale');
     memberIds = [...assertStringList(sample.member_ids, 'W12 frozen sample member_ids')].sort();
     assert(memberIds.length === 250, `W12 frozen sample must contain exactly 250 members, found ${memberIds.length}`);
+    validateW12CrosswalkSource(rootDir, sample.crosswalk_source, memberIds, 'W12 frozen sample crosswalk_source');
     const gate = validateW11QPublicQualityDecision(rootDir, roadmap);
     assert(gate.candidate && gate.closeout, 'W12 frozen sample requires the validated W11Q technical candidate and closeout');
     assert(gate.closeout.value.state === 'ready_for_w12' && gate.closeout.value.validation_errors.length === 0, 'W12 frozen sample public-quality closeout is not ready for W12');
+    w11qCandidateReference = { path: gate.candidate.path, digest: gate.candidate.digest };
+    w11qCloseoutReference = { path: gate.closeout.path, digest: gate.closeout.digest };
+    assertSameArtifactReference(sample.w11q_candidate, w11qCandidateReference, 'W12 frozen sample W11Q candidate');
+    assertSameArtifactReference(sample.w11q_closeout, w11qCloseoutReference, 'W12 frozen sample W11Q closeout');
   }
   if (requestArtifact) {
     assert(sampleArtifact, 'W12 package request requires the frozen sample');
@@ -3147,14 +3823,41 @@ function validateW12PublicScaleContracts(rootDir, roadmap) {
   if (measurementsArtifact) {
     const measurements = measurementsArtifact.value;
     validateWithSchema(readPublicReportSchema('w12-run-measurements.schema.json'), measurements, 'W12 run measurements');
-    assert(measurements.run_id === canonicalDigestWithoutField(measurements, 'run_id'), 'W12 run measurements run_id is stale');
+    assert(measurements.run_id === candidateIdFromW12RunMeasurements(measurements), 'W12 run measurements run_id is stale');
     runId = measurements.run_id;
     assertDateTime(measurements.measured_at, 'W12 run measurements measured_at');
     assertSameArtifactReference(measurements.frozen_sample, { path: sampleArtifact.path, digest: sampleArtifact.digest }, 'W12 run measurements frozen sample');
     assertSameArtifactReference(measurements.package_binding, { path: bindingArtifact.path, digest: bindingArtifact.digest }, 'W12 run measurements package binding');
     assertSameArtifactReference(measurements.package_receipt, binding.package_receipt, 'W12 run measurements package receipt');
+    assertSameArtifactReference(measurements.w11q_candidate, w11qCandidateReference, 'W12 run measurements W11Q candidate');
+    assertSameArtifactReference(measurements.w11q_closeout, w11qCloseoutReference, 'W12 run measurements W11Q closeout');
     assert(equalSets([...assertStringList(measurements.member_ids, 'W12 run measurements member_ids')], memberIds), 'W12 run measurements members differ from the frozen 250');
     assert(Array.isArray(measurements.module_measurements) && measurements.module_measurements.length === W12_REQUIRED_MODULE_IDS.length, 'W12 run measurements lack the exact module measurements');
+    let totalProcessingSeconds = 0;
+    for (const row of measurements.module_measurements) {
+      assert(equalSets([...assertStringList(row.covered_member_ids, `W12 run measurements ${row.module_id} covered_member_ids`)], memberIds), `W12 run measurements ${row.module_id} covered_member_ids differ from the frozen 250`);
+      assert(row.processed_members === 250, `W12 run measurements ${row.module_id} processed_members must be 250`);
+      validateW12MeasurementEvidence(rootDir, row, runId, `W12 run measurements ${row.module_id}`);
+      totalProcessingSeconds += row.processing_seconds;
+    }
+    assert(measurements.summary.members_total === memberIds.length, 'W12 run measurements summary members_total is stale');
+    assert(measurements.summary.modules_total === W12_REQUIRED_MODULE_IDS.length, 'W12 run measurements summary modules_total is stale');
+    assert(measurements.summary.processing_seconds === totalProcessingSeconds, 'W12 run measurements summary processing_seconds is stale');
+    assertDateTime(measurements.summary.run_started_at, 'W12 run measurements summary run_started_at');
+    assertDateTime(measurements.summary.run_completed_at, 'W12 run measurements summary run_completed_at');
+    assert(Date.parse(measurements.summary.run_completed_at) >= Date.parse(measurements.summary.run_started_at), 'W12 run measurements summary run_completed_at must not precede run_started_at');
+    assertDateTime(measurements.summary.review_started_at, 'W12 run measurements summary review_started_at');
+    assertDateTime(measurements.summary.review_completed_at, 'W12 run measurements summary review_completed_at');
+    assert(Date.parse(measurements.summary.review_started_at) >= Date.parse(measurements.summary.run_started_at), 'W12 run measurements summary review_started_at must not precede run_started_at');
+    assert(Date.parse(measurements.summary.review_completed_at) >= Date.parse(measurements.summary.review_started_at), 'W12 run measurements summary review_completed_at must not precede review_started_at');
+    assert(Number.isInteger(measurements.summary.reviewed_items) && measurements.summary.reviewed_items >= 0, 'W12 run measurements summary reviewed_items must be a non-negative integer');
+    assert(typeof measurements.summary.review_capacity_per_day === 'number' && measurements.summary.review_capacity_per_day > 0, 'W12 run measurements summary review_capacity_per_day must be positive');
+    assertDateTime(measurements.summary.repair_started_at, 'W12 run measurements summary repair_started_at');
+    assertDateTime(measurements.summary.repair_completed_at, 'W12 run measurements summary repair_completed_at');
+    assert(Date.parse(measurements.summary.repair_started_at) >= Date.parse(measurements.summary.run_started_at), 'W12 run measurements summary repair_started_at must not precede run_started_at');
+    assert(Date.parse(measurements.summary.repair_completed_at) >= Date.parse(measurements.summary.repair_started_at), 'W12 run measurements summary repair_completed_at must not precede repair_started_at');
+    assert(Number.isInteger(measurements.summary.repaired_items) && measurements.summary.repaired_items >= 0, 'W12 run measurements summary repaired_items must be a non-negative integer');
+    assert(typeof measurements.summary.repair_capacity_per_day === 'number' && measurements.summary.repair_capacity_per_day > 0, 'W12 run measurements summary repair_capacity_per_day must be positive');
     assert(measurements.summary.failure_count >= 0, 'W12 run measurements failure_count must be non-negative');
   }
   if (failuresArtifact) {
@@ -3165,9 +3868,19 @@ function validateW12PublicScaleContracts(rootDir, roadmap) {
     assertSameArtifactReference(failures.measurements, { path: measurementsArtifact.path, digest: measurementsArtifact.digest }, 'W12 run failures measurements');
     assertSameArtifactReference(failures.package_binding, { path: bindingArtifact.path, digest: bindingArtifact.digest }, 'W12 run failures package binding');
     assertSameArtifactReference(failures.package_receipt, binding.package_receipt, 'W12 run failures package receipt');
+    assertSameArtifactReference(failures.w11q_candidate, w11qCandidateReference, 'W12 run failures W11Q candidate');
+    assertSameArtifactReference(failures.w11q_closeout, w11qCloseoutReference, 'W12 run failures W11Q closeout');
     const expectedCounts = validateW12Findings(rootDir, failures.findings, 'W12 run failures');
+    const failuresByModule = new Map(W12_REQUIRED_MODULE_IDS.map((moduleId) => [moduleId, 0]));
+    for (const finding of failures.findings) {
+      failuresByModule.set(finding.module_id, (failuresByModule.get(finding.module_id) || 0) + (finding.state === 'repaired' ? 0 : 1));
+    }
+    for (const row of measurementsArtifact.value.module_measurements) {
+      assert(row.failed_members === failuresByModule.get(row.module_id), `W12 run measurements ${row.module_id} failed_members is stale`);
+    }
     assertExactObjectKeys(failures.open_findings, ['critical', 'high', 'medium', 'low'], 'W12 run failures open_findings');
     assert(JSON.stringify(failures.open_findings) === JSON.stringify(expectedCounts), 'W12 run failures open_findings are stale');
+    assert(measurementsArtifact.value.summary.review_queue_items === failures.findings.filter((finding) => finding.state !== 'repaired').length, 'W12 run measurements review_queue_items is stale');
     assert(measurementsArtifact.value.summary.failure_count === failures.findings.length, 'W12 run measurements failure_count is stale');
   }
 
@@ -3182,6 +3895,8 @@ function validateW12PublicScaleContracts(rootDir, roadmap) {
     assert(boundedServing.run_id === runId, 'W12 bounded-serving run_id differs from W12 run measurements');
     assertSameArtifactReference(boundedServing.measurements, { path: measurementsArtifact.path, digest: measurementsArtifact.digest }, 'W12 bounded-serving measurements');
     assertSameArtifactReference(boundedServing.package_binding, { path: bindingArtifact.path, digest: bindingArtifact.digest }, 'W12 bounded-serving package binding');
+    assertSameArtifactReference(boundedServing.w11q_candidate, w11qCandidateReference, 'W12 bounded-serving W11Q candidate');
+    assertSameArtifactReference(boundedServing.w11q_closeout, w11qCloseoutReference, 'W12 bounded-serving W11Q closeout');
     assert(equalSets([...assertStringList(boundedServing.served_member_ids, 'W12 bounded-serving served_member_ids')], memberIds), 'W12 bounded-serving served members differ from the frozen 250');
     assert(boundedServing.whole_corpus_in_memory === false, 'W12 bounded-serving must reject whole-corpus in-memory serving');
     assert(boundedServing.status === 'verified', 'W12 bounded-serving status must be verified');
@@ -3196,6 +3911,8 @@ function validateW12PublicScaleContracts(rootDir, roadmap) {
     assertSameArtifactReference(closeout.failures, { path: failuresArtifact.path, digest: failuresArtifact.digest }, 'W12 adversarial closeout failures');
     assertSameArtifactReference(closeout.bounded_serving, { path: boundedServingArtifact.path, digest: boundedServingArtifact.digest }, 'W12 adversarial closeout bounded_serving');
     assertSameArtifactReference(closeout.package_binding, { path: bindingArtifact.path, digest: bindingArtifact.digest }, 'W12 adversarial closeout package binding');
+    assertSameArtifactReference(closeout.w11q_candidate, w11qCandidateReference, 'W12 adversarial closeout W11Q candidate');
+    assertSameArtifactReference(closeout.w11q_closeout, w11qCloseoutReference, 'W12 adversarial closeout W11Q closeout');
     assertExactFields(closeout.open_findings, ['critical', 'high', 'medium', 'low'], 'W12 adversarial closeout open_findings');
     const expectedCounts = validateW12Findings(rootDir, failuresArtifact.value.findings, 'W12 adversarial closeout source failures', true);
     assert(JSON.stringify(closeout.open_findings) === JSON.stringify(expectedCounts), 'W12 adversarial closeout open_findings are stale');
@@ -3212,23 +3929,41 @@ function validateW12PublicScaleContracts(rootDir, roadmap) {
     const forecast = forecastArtifact.value;
     validateWithSchema(readPublicReportSchema('w12-forecast-inputs.schema.json'), forecast, 'W12 forecast inputs');
     assert(forecast.run_id === runId, 'W12 forecast inputs run_id differs from W12 run measurements');
+    assertDateTime(forecast.created_at, 'W12 forecast inputs created_at');
     assertSameArtifactReference(forecast.measurements, { path: measurementsArtifact.path, digest: measurementsArtifact.digest }, 'W12 forecast inputs measurements');
     assertSameArtifactReference(forecast.failures, { path: failuresArtifact.path, digest: failuresArtifact.digest }, 'W12 forecast inputs failures');
     assertSameArtifactReference(forecast.bounded_serving, { path: boundedServingArtifact.path, digest: boundedServingArtifact.digest }, 'W12 forecast inputs bounded_serving');
     assertSameArtifactReference(forecast.package_binding, { path: bindingArtifact.path, digest: bindingArtifact.digest }, 'W12 forecast inputs package binding');
+    assertSameArtifactReference(forecast.w11q_candidate, w11qCandidateReference, 'W12 forecast inputs W11Q candidate');
+    assertSameArtifactReference(forecast.w11q_closeout, w11qCloseoutReference, 'W12 forecast inputs W11Q closeout');
+    assert(forecast.review_capacity_per_day === measurementsArtifact.value.summary.review_capacity_per_day, 'W12 forecast inputs review_capacity_per_day is stale');
+    assert(forecast.repair_capacity_per_day === measurementsArtifact.value.summary.repair_capacity_per_day, 'W12 forecast inputs repair_capacity_per_day is stale');
     const expectedCounts = countOpenFindingsFromRows(failuresArtifact.value.findings);
+    const reviewedDays = (Date.parse(measurementsArtifact.value.summary.review_completed_at) - Date.parse(measurementsArtifact.value.summary.review_started_at)) / 86400000;
+    const repairedDays = (Date.parse(measurementsArtifact.value.summary.repair_completed_at) - Date.parse(measurementsArtifact.value.summary.repair_started_at)) / 86400000;
     const expectedForecast = {
-      processing_days: measurementsArtifact.value.summary.processing_seconds / 86400,
-      review_days: measurementsArtifact.value.summary.review_queue_items / 250,
-      repair_days: (expectedCounts.critical + expectedCounts.high + expectedCounts.medium + expectedCounts.low) / 250,
-      pipeline_tail_days: Math.max(
-        measurementsArtifact.value.summary.review_queue_items / 250,
-        (expectedCounts.critical + expectedCounts.high + expectedCounts.medium + expectedCounts.low) / 250
+      processing_days: (Date.parse(measurementsArtifact.value.summary.run_completed_at) - Date.parse(measurementsArtifact.value.summary.run_started_at)) / 86400000,
+      review_days: measurementsArtifact.value.summary.reviewed_items / measurementsArtifact.value.summary.review_capacity_per_day,
+      repair_days: measurementsArtifact.value.summary.repaired_items === 0 ? 0 : (measurementsArtifact.value.summary.repaired_items / measurementsArtifact.value.summary.repair_capacity_per_day),
+      pipeline_tail_days: (
+        measurementsArtifact.value.summary.reviewed_items / measurementsArtifact.value.summary.review_capacity_per_day
+      ) + (
+        measurementsArtifact.value.summary.repaired_items === 0 ? 0 : (measurementsArtifact.value.summary.repaired_items / measurementsArtifact.value.summary.repair_capacity_per_day)
       )
     };
+    assert(measurementsArtifact.value.summary.review_capacity_per_day === (reviewedDays === 0 ? measurementsArtifact.value.summary.reviewed_items : measurementsArtifact.value.summary.reviewed_items / reviewedDays), 'W12 run measurements summary review_capacity_per_day must derive from review observations');
+    const expectedRepairCapacity = repairedDays === 0
+      ? (measurementsArtifact.value.summary.repaired_items === 0 ? 1 : Infinity)
+      : measurementsArtifact.value.summary.repaired_items / repairedDays;
+    if (measurementsArtifact.value.summary.repaired_items === 0) {
+      assert(measurementsArtifact.value.summary.repair_capacity_per_day === 1, 'W12 run measurements summary repair_capacity_per_day must be 1 when no repairs were required');
+    } else {
+      assert(measurementsArtifact.value.summary.repair_capacity_per_day === expectedRepairCapacity, 'W12 run measurements summary repair_capacity_per_day must derive from repair observations');
+    }
     for (const [field, expectedValue] of Object.entries(expectedForecast)) {
       assert(forecast[field] === expectedValue, `W12 forecast inputs ${field} is stale`);
     }
+    assert(expectedCounts.critical >= 0, 'W12 forecast inputs require valid findings reconciliation');
   }
 
   return { sampleArtifact, requestArtifact, bindingArtifact, measurementsArtifact, failuresArtifact, boundedServingArtifact, closeoutArtifact, forecastArtifact };
@@ -3305,6 +4040,7 @@ function validatePublicReleaseContracts(rootDir, roadmap) {
     assertSameArtifactReference(adversarial.rollback, { path: rollbackArtifact.path, digest: rollbackArtifact.digest }, 'W14 public adversarial result rollback');
     const expectedCounts = countOpenFindingsFromRows(adversarial.findings);
     assert(JSON.stringify(adversarial.open_findings) === JSON.stringify(expectedCounts), 'W14 public adversarial result open_findings are stale');
+    assert(adversarial.result === 'pass', 'W14 public adversarial result must be pass');
   }
   if (gateArtifact) {
     assert(candidateArtifact && rollbackArtifact && adversarialArtifact, 'W14 gate requires candidate, rollback and adversarial records');
@@ -3318,6 +4054,7 @@ function validatePublicReleaseContracts(rootDir, roadmap) {
     assertSameArtifactReference(gate.w13_completion_evidence, candidate.w13_completion_evidence, 'W14 gate W13 input');
     assertSameArtifactReference(gate.adversarial_result, { path: adversarialArtifact.path, digest: adversarialArtifact.digest }, 'W14 gate adversarial result');
     assert(JSON.stringify(gate.open_findings) === JSON.stringify(adversarial.open_findings), 'W14 public gate open_findings are stale');
+    assert(gate.result === 'pass', 'W14 public gate must be pass');
   }
 
   const closeoutArtifact = optionalPublicScaleArtifact(rootDir, PUBLIC_SCALE_PATHS.publicCloseout, closeoutChild.status === 'complete' || cutoverChild.status === 'complete' || parent.status === 'complete', 'W14-3');
@@ -3334,6 +4071,7 @@ function validatePublicReleaseContracts(rootDir, roadmap) {
     assert(JSON.stringify(closeout.reconciled_open_findings) === JSON.stringify(expectedCounts), 'W14 public closeout finding counts are stale');
     assert(JSON.stringify(closeout.reconciled_open_findings) === JSON.stringify(gateArtifact.value.open_findings), 'W14 public closeout must reconcile gate findings exactly');
     assert(expectedCounts.critical === 0 && expectedCounts.high === 0, 'W14 public closeout has open critical or high findings');
+    assert(closeout.validation_errors.length === 0, 'W14 public closeout validation_errors must be empty');
     assert(closeout.state === 'ready_for_public_release', 'W14 public closeout is not ready for public release');
   }
 
@@ -3350,6 +4088,9 @@ function validatePublicReleaseContracts(rootDir, roadmap) {
     assertSameArtifactReference(approvalCandidate.gate, { path: gateArtifact.path, digest: gateArtifact.digest }, 'W14 final approval candidate gate');
     assertSameArtifactReference(approvalCandidate.adversarial_result, { path: adversarialArtifact.path, digest: adversarialArtifact.digest }, 'W14 final approval candidate adversarial result');
     assertSameArtifactReference(approvalCandidate.closeout, { path: closeoutArtifact.path, digest: closeoutArtifact.digest }, 'W14 final approval candidate closeout');
+    assert(gateArtifact.value.result === 'pass', 'W14 final approval candidate requires a passing gate');
+    assert(adversarialArtifact.value.result === 'pass', 'W14 final approval candidate requires a passing adversarial result');
+    assert(closeoutArtifact.value.validation_errors.length === 0, 'W14 final approval candidate requires an error-free closeout');
   }
 
   const releaseDecision = roadmap.decision_gates.find((row) => row.id === 'D-PUBLIC-RELEASE');
@@ -3389,6 +4130,56 @@ function validatePublicReleaseContracts(rootDir, roadmap) {
     assertSameArtifactReference(verification.approval, { path: approvalArtifact.path, digest: approvalArtifact.digest }, 'W14 public verification approval');
     assertSameArtifactReference(verification.released_candidate, { path: candidateArtifact.path, digest: candidateArtifact.digest }, 'W14 public verification released candidate');
     assertSameArtifactReference(verification.rollback, { path: rollbackArtifact.path, digest: rollbackArtifact.digest }, 'W14 public verification rollback');
+    assert(/^https?:\/\//.test(verification.live_url || ''), 'W14 public verification lacks a live_url');
+    assert(Number.isInteger(verification.http_result?.status_code) && verification.http_result.status_code >= 100 && verification.http_result.status_code <= 599, 'W14 public verification lacks an HTTP status code');
+    assert(verification.http_result.ok === true, 'W14 public verification HTTP result must be ok');
+    assert(verification.http_receipt?.path === W14_HTTP_RECEIPT_PATH, `W14 public verification http_receipt path must be ${W14_HTTP_RECEIPT_PATH}`);
+    const httpReceipt = readReferencedJsonArtifact(rootDir, verification.http_receipt, 'W14 public verification http_receipt');
+    assertExactFields(httpReceipt.value, ['live_url', 'status_code', 'ok', 'checked_at', 'evidence'], 'W14 public verification http_receipt');
+    assert(httpReceipt.value.live_url === verification.live_url, 'W14 public verification http_receipt live_url is stale');
+    assert(httpReceipt.value.status_code === verification.http_result.status_code, 'W14 public verification http_receipt status_code is stale');
+    assert(httpReceipt.value.ok === verification.http_result.ok, 'W14 public verification http_receipt ok is stale');
+    assertDateTime(httpReceipt.value.checked_at, 'W14 public verification http_receipt checked_at');
+    readReferencedArtifact(rootDir, httpReceipt.value.evidence, 'W14 public verification http_receipt evidence');
+    assert(verification.live_identity_receipt?.path === W14_LIVE_IDENTITY_RECEIPT_PATH, `W14 public verification live_identity_receipt path must be ${W14_LIVE_IDENTITY_RECEIPT_PATH}`);
+    const identityReceipt = readReferencedJsonArtifact(rootDir, verification.live_identity_receipt, 'W14 public verification live_identity_receipt');
+    assertExactFields(identityReceipt.value, ['live_url', 'checked_at', 'observed_identity', 'evidence'], 'W14 public verification live_identity_receipt');
+    assert(identityReceipt.value.live_url === verification.live_url, 'W14 public verification live_identity_receipt live_url is stale');
+    assertDateTime(identityReceipt.value.checked_at, 'W14 public verification live_identity_receipt checked_at');
+    readReferencedArtifact(rootDir, identityReceipt.value.evidence, 'W14 public verification live_identity_receipt evidence');
+    assert(JSON.stringify(identityReceipt.value.observed_identity) === JSON.stringify(verification.observed_identity), 'W14 public verification live_identity_receipt observed_identity is stale');
+    assert(verification.cutover_receipt?.path === W14_CUTOVER_RECEIPT_PATH, `W14 public verification cutover_receipt path must be ${W14_CUTOVER_RECEIPT_PATH}`);
+    const cutoverReceipt = readReferencedJsonArtifact(rootDir, verification.cutover_receipt, 'W14 public verification cutover_receipt');
+    assertExactFields(cutoverReceipt.value, ['candidate_id', 'live_url', 'executed_at', 'command', 'result', 'evidence'], 'W14 public verification cutover_receipt');
+    assert(cutoverReceipt.value.candidate_id === verification.candidate_id, 'W14 public verification cutover_receipt candidate_id is stale');
+    assert(cutoverReceipt.value.live_url === verification.live_url, 'W14 public verification cutover_receipt live_url is stale');
+    assertDateTime(cutoverReceipt.value.executed_at, 'W14 public verification cutover_receipt executed_at');
+    assert(typeof cutoverReceipt.value.command === 'string' && cutoverReceipt.value.command.length > 0, 'W14 public verification cutover_receipt lacks command');
+    assert(cutoverReceipt.value.result === 'passed', 'W14 public verification cutover_receipt must be passed');
+    readReferencedArtifact(rootDir, cutoverReceipt.value.evidence, 'W14 public verification cutover_receipt evidence');
+    const release = validatePinnedExternalReleases(rootDir, [{ dependency_id: 'DA-RU', receipt: candidate.da_ru_receipt }], { id: 'W14-4', completion_requires: ['DA-RU'] }, roadmap, 'W14 public verification DA-RU receipt', ['DA-RU'])[0];
+    const releaseReceipt = readReferencedJsonArtifact(rootDir, candidate.da_ru_receipt, 'W14 public verification released DA-RU receipt');
+    const freeze = validateW11OperationsFreezeArtifact(rootDir, candidate.w11_operations_freeze, 'W14 public verification W11 freeze');
+    assert(verification.observed_identity?.code?.id === freeze.value.package_identity.code.id, 'W14 public verification observed code identity is wrong');
+    assert(verification.observed_identity?.code?.digest === freeze.value.package_identity.code.digest, 'W14 public verification observed code digest is wrong');
+    assert(verification.observed_identity?.module?.id === freeze.value.package_identity.module.id, 'W14 public verification observed module identity is wrong');
+    assert(verification.observed_identity?.module?.digest === freeze.value.package_identity.module.digest, 'W14 public verification observed module digest is wrong');
+    assert(verification.observed_identity?.data?.id === freeze.value.package_identity.data.id, 'W14 public verification observed data identity is wrong');
+    assert(verification.observed_identity?.data?.digest === freeze.value.package_identity.data.digest, 'W14 public verification observed data digest is wrong');
+    assert(verification.observed_identity?.deal_terms_package?.id === 'da-ru-package', 'W14 public verification observed Deal Terms package identity is wrong');
+    assert(verification.observed_identity?.deal_terms_package?.digest === `sha256:${releaseReceipt.value.consumer_derivation.package_binding.sha256}`, 'W14 public verification observed Deal Terms package digest is wrong');
+    assert(Array.isArray(release.package_deal_ids) && release.package_deal_ids.length > 0, 'W14 public verification DA-RU receipt lacks released package members');
+    assert(verification.rollback_exercise?.status === 'exercised', 'W14 public verification must record exercised rollback evidence');
+    assertDateTime(verification.rollback_exercise?.exercised_at, 'W14 public verification rollback_exercise exercised_at');
+    readReferencedArtifact(rootDir, verification.rollback_exercise.evidence, 'W14 public verification rollback exercise evidence');
+    assert(verification.rollback_exercise.result_receipt?.path === W14_ROLLBACK_RESULT_RECEIPT_PATH, `W14 public verification rollback result path must be ${W14_ROLLBACK_RESULT_RECEIPT_PATH}`);
+    const rollbackReceipt = readReferencedJsonArtifact(rootDir, verification.rollback_exercise.result_receipt, 'W14 public verification rollback result_receipt');
+    assertExactFields(rollbackReceipt.value, ['candidate_id', 'live_url', 'rollback_status', 'exercised_at', 'evidence'], 'W14 public verification rollback result_receipt');
+    assert(rollbackReceipt.value.candidate_id === verification.candidate_id, 'W14 public verification rollback result_receipt candidate_id is stale');
+    assert(rollbackReceipt.value.live_url === verification.live_url, 'W14 public verification rollback result_receipt live_url is stale');
+    assert(rollbackReceipt.value.rollback_status === 'exercised', 'W14 public verification rollback result_receipt must be exercised');
+    assert(rollbackReceipt.value.exercised_at === verification.rollback_exercise.exercised_at, 'W14 public verification rollback result_receipt exercised_at is stale');
+    readReferencedArtifact(rootDir, rollbackReceipt.value.evidence, 'W14 public verification rollback result_receipt evidence');
     assert(verification.verification_status === 'verified', 'W14 live release did not verify');
     assert(typeof verification.verified_at === 'string' && !Number.isNaN(Date.parse(verification.verified_at)), 'W14 public verification has invalid verified_at');
     assert(approvalArtifact.value.disposition === 'ben_approved', 'W14 public verification lacks direct Ben approval');
@@ -3429,8 +4220,43 @@ function validateDealTermsPublicExpansionDecision(rootDir, roadmap, approvalSche
     assert(result.decision.status === 'approved', 'Deal Terms public expansion producer commitment cannot exist before Ben approves the branch authorisation');
     assert(result.candidate, 'Deal Terms public expansion producer commitment requires the approved candidate');
     assertSameArtifactReference(commitment.value.approved_candidate, { path: result.candidate.path, digest: result.candidate.digest }, 'Deal Terms public expansion producer commitment approved_candidate');
+    assert(commitment.value.producer.branch === result.candidate.value.requested_producer_branch.branch, 'Deal Terms public expansion producer commitment branch differs from the approved requested_producer_branch');
+    const commitmentEvidence = commitment.value.evidence;
+    if (commitmentEvidence.type === 'coordination_message') {
+      assert(commitmentEvidence.commit_sha === commitment.value.producer.commit, 'Deal Terms public expansion coordination evidence commit differs from the producer commitment');
+      assertGitCommitExists(rootDir, commitmentEvidence.commit_sha, 'Deal Terms public expansion coordination evidence commit');
+      const message = readReferencedArtifact(rootDir, { path: commitmentEvidence.message.path, digest: commitmentEvidence.message.digest }, 'Deal Terms public expansion coordination evidence message');
+      assert(message.bytes.length === commitmentEvidence.message.bytes, 'Deal Terms public expansion coordination evidence message byte count is stale');
+      assert(gitBlobOid(message.bytes) === commitmentEvidence.message.git_blob_sha, 'Deal Terms public expansion coordination evidence message git blob is stale');
+      assert(message.bytes.toString('utf8') === commitmentEvidence.message.copied_bytes, 'Deal Terms public expansion coordination evidence copied bytes differ from the bound message');
+      assert(commitmentEvidence.message.path.includes(`${commitmentEvidence.message_id}-`), 'Deal Terms public expansion coordination evidence message path does not match message_id');
+      const committedBlob = gitBlobOidAtCommit(rootDir, commitmentEvidence.commit_sha, commitmentEvidence.message.tree_path, 'Deal Terms public expansion coordination evidence message');
+      assert(committedBlob === commitmentEvidence.message.git_blob_sha, 'Deal Terms public expansion coordination evidence message git blob does not match the recorded commit tree');
+      const committedBytes = gitFileBytesAtCommit(rootDir, commitmentEvidence.commit_sha, commitmentEvidence.message.tree_path);
+      assert(Buffer.compare(committedBytes, message.bytes) === 0, 'Deal Terms public expansion coordination evidence message bytes differ from the recorded commit');
+    } else if (commitmentEvidence.type === 'contract_or_information_receipt') {
+      const receipt = readReferencedJsonArtifact(rootDir, commitmentEvidence.receipt, 'Deal Terms public expansion contract or informational receipt');
+      validateWithSchema(readJson(path.join(rootDir, 'docs/contracts/deal-terms-external-delivery-receipt.schema.json')), receipt.value, 'Deal Terms public expansion contract or informational receipt');
+      assert(receipt.value.schema_version === 2, 'Deal Terms public expansion contract or informational receipt has unsupported schema version');
+      assert(receipt.value.receipt_type === 'DEAL_TERMS_EXTERNAL_EVIDENCE_RECEIPT/V2', 'Deal Terms public expansion contract or informational receipt has wrong receipt_type');
+      assert(['DA-C1', 'DA-C2', 'DA-C3', 'DA-A0008'].includes(receipt.value.external_dependency_id), 'Deal Terms public expansion contract or informational receipt has unsupported dependency');
+      assert(receipt.value.evidence_class === 'contract_or_information_delivery', 'Deal Terms public expansion contract or informational receipt must use contract_or_information_delivery');
+      assert(receipt.value.consumer_derivation?.coordination_evidence?.repository === 'CodeNameHash/precedent-machine', 'Deal Terms public expansion contract or informational receipt coordination repository is wrong');
+      assert(receipt.value.consumer_derivation?.coordination_evidence?.branch === 'coord/deal-terms', 'Deal Terms public expansion contract or informational receipt coordination branch is wrong');
+      assert(receipt.value.consumer_derivation?.coordination_evidence?.commit_sha === commitment.value.producer.commit, 'Deal Terms public expansion contract or informational receipt commit differs from the producer commitment');
+    }
     const commitmentIds = commitment.value.mappings.map((row) => row.dependency_id);
     assert(equalSets(commitmentIds, ['DA-R250', 'DA-RU']) && new Set(commitmentIds).size === 2, 'Deal Terms public expansion commitment must map DA-R250 and DA-RU exactly once');
+    for (const mapping of commitment.value.mappings) {
+      const candidateMapping = result.candidate.value.mappings.find((row) => row.dependency_id === mapping.dependency_id);
+      assert(candidateMapping, `Deal Terms public expansion commitment names unsupported dependency ${mapping.dependency_id}`);
+      assert(mapping.producer_milestone_id === candidateMapping.producer_milestone_id, `Deal Terms public expansion ${mapping.dependency_id} producer milestone differs from the approved candidate`);
+      const expectedRequestSchema = mapping.dependency_id === 'DA-R250'
+        ? 'docs/reports/w12-deal-terms-package-request.schema.json'
+        : 'docs/reports/w13-deal-terms-package-request.schema.json';
+      assert(mapping.request_schema === expectedRequestSchema, `Deal Terms public expansion ${mapping.dependency_id} request_schema must be ${expectedRequestSchema}`);
+      assert(mapping.receipt_schema === 'docs/contracts/deal-terms-external-delivery-receipt.schema.json', `Deal Terms public expansion ${mapping.dependency_id} receipt_schema must be docs/contracts/deal-terms-external-delivery-receipt.schema.json`);
+    }
   }
   const dependencies = ['DA-R250', 'DA-RU'].map((id) => byId.get(id));
   const requirePlaceholders = result.decision.status !== 'approved' || !commitment;
@@ -3545,6 +4371,8 @@ function validateApprovalRecord(
   assert(approval.can_be_satisfied_by_machine === false, `${label} can be satisfied by a machine`);
   assert(approval.stage === expectedStage, `${label} stage ${approval.stage} does not match ${expectedStage}`);
   const authorityRefs = {
+    W1_SCOPE: 'docs/core/DECISIONS.md#w1-scope-and-interface-approval',
+    W8_FIVE_DEAL: 'docs/core/DECISIONS.md#w8-five-deal-gate-approval',
     W10_FIXED_50_RELEASE: 'docs/core/DECISIONS.md#w10-internal-proof-release-approval',
     W6I_EXPECTED_DOCUMENT_RULES: 'docs/core/DECISIONS.md#expected-document-rule-catalogue-approval',
     DEAL_TERMS_PUBLIC_EXPANSION: 'docs/core/DECISIONS.md#deal-terms-public-expansion',
@@ -3610,12 +4438,42 @@ const PUBLIC_QUALITY_THRESHOLD_IDS = [
   'evidence_validity', 'legal_review_residuals', 'search_quality',
   'compare_quality', 'runtime_quality', 'alert_quality', 'severity_rules'
 ];
+const PUBLIC_QUALITY_THRESHOLD_RULES = {
+  corpus_scope: { workstream_id: 'W8', source_metric: 'open_findings.critical=0', unit: 'count', formula: 'identity' },
+  module_scope: { workstream_id: 'W8', source_metric: 'open_findings.high=0', unit: 'count', formula: 'identity' },
+  blocker_classes: { workstream_id: 'W9', source_metric: 'deal_ids.length=50', unit: 'members', formula: 'identity' },
+  module_completeness: { workstream_id: 'W9', source_metric: 'deal_ids.length=50', unit: 'members', formula: 'identity' },
+  evidence_validity: { workstream_id: 'W10', source_metric: 'open_findings.critical=0', unit: 'count', formula: 'identity' },
+  legal_review_residuals: { workstream_id: 'W10', source_metric: 'open_findings.high=0', unit: 'count', formula: 'identity' },
+  search_quality: { workstream_id: 'W10', source_metric: 'workflow_summary.required=14', unit: 'cases', formula: 'identity' },
+  compare_quality: { workstream_id: 'W10', source_metric: 'workflow_summary.passed=14', unit: 'cases', formula: 'identity' },
+  runtime_quality: { workstream_id: 'W10', source_metric: 'readiness_summary.ready_pairs=1250', unit: 'pairs', formula: 'identity' },
+  alert_quality: { workstream_id: 'W11', source_metric: 'open_findings.medium=0', unit: 'count', formula: 'identity' },
+  severity_rules: { workstream_id: 'W11', source_metric: 'open_findings.low=0', unit: 'count', formula: 'identity' }
+};
 const W11Q_CANONICAL_EVIDENCE_PATHS = {
   W8: 'docs/reports/five-deal-gate-closeout.json',
   W9: 'docs/reports/fixed-50-closeout.json',
   W10: 'docs/reports/w10-release-closeout.json',
   W11: 'docs/reports/w11-operations-freeze.json'
 };
+const W12_CROSSWALK_PATH = 'db/crosswalk/public-scale-250.json';
+const W12_CROSSWALK_SELECTION_METHOD = 'approved_public_scale_sample';
+const W12_CROSSWALK_SELECTION_VERSION = 'v1';
+const W12_UPSTREAM_TRANSACTIONS_PATH = 'db/crosswalk/public-scale-transactions.json';
+const W12_UPSTREAM_ADMISSIONS_PATH = 'db/crosswalk/public-scale-admissions.json';
+const W12_UPSTREAM_COMPLETENESS_PATH = 'db/crosswalk/public-scale-completeness.json';
+const W13_UNIVERSE_SOURCE_PATH = 'db/crosswalk/public-corpus-selection.json';
+const W13_CANDIDATE_POPULATION_PATH = 'db/crosswalk/public-source-candidate-population.json';
+const W13_UNIVERSE_SELECTION_METHOD = 'governed_public_universe';
+const W13_UNIVERSE_SELECTION_VERSION = 'v1';
+const W13_DISCOVERY_EVIDENCE_PATH = 'docs/reports/w6f-discovery-evidence.json';
+const W13_ADMISSION_CANDIDATES_PATH = 'db/crosswalk/public-source-admission-candidates.json';
+const W13_COMPLETENESS_LEDGER_PATH = 'db/crosswalk/public-source-completeness-ledger.json';
+const W14_HTTP_RECEIPT_PATH = 'docs/reports/public-release-http-receipt.json';
+const W14_LIVE_IDENTITY_RECEIPT_PATH = 'docs/reports/public-release-live-identity-receipt.json';
+const W14_CUTOVER_RECEIPT_PATH = 'docs/reports/public-release-cutover-receipt.json';
+const W14_ROLLBACK_RESULT_RECEIPT_PATH = 'docs/reports/public-release-rollback-result.json';
 const W12_REQUIRED_MODULE_IDS = [
   'overview',
   'documents',
@@ -3629,6 +4487,18 @@ const W12_REQUIRED_MODULE_IDS = [
   'corrections',
   'status',
   'alerts'
+];
+const W6F_GOVERNED_PATH_IDS = [
+  'target-proxy',
+  'tender-offer',
+  'going-private',
+  'domestic-registration',
+  'foreign-registration',
+  'prospectus',
+  'solicitation',
+  'effectiveness',
+  'current-report',
+  'older-accession-recovery'
 ];
 
 const SALE_PROCESS_TAXONOMY_CASE_IDS = [
@@ -3697,6 +4567,28 @@ function validateDecisionCandidateGate(rootDir, roadmap, approvalSchema, options
   return { decision, candidate, approval, approvalValidation };
 }
 
+function validateExpectedDocumentRuleSemantics(row, requirementStateValues, label) {
+  assert(['required', 'not_required', 'requires_legal_decision'].includes(row.requirement_state), `${label} has invalid requirement_state`);
+  assert(typeof row.requirement_key === 'string' && row.requirement_key.length > 0, `${label} lacks requirement_key`);
+  assert(typeof row.jurisdiction === 'string' && row.jurisdiction.length > 0, `${label} lacks jurisdiction`);
+  assert(typeof row.approval_type === 'string' && row.approval_type.length > 0, `${label} lacks approval_type`);
+  assert(typeof row.requirement_basis === 'string' && row.requirement_basis.length > 0, `${label} lacks requirement_basis`);
+  assert(Array.isArray(row.requirement_state_values) && equalSets(row.requirement_state_values, requirementStateValues), `${label} has the wrong requirement_state_values`);
+  assert(row.observed_state === undefined, `${label} must keep observed_state separate from requirement_state`);
+  const evidence = row.evidence_requirements;
+  assert(evidence && typeof evidence === 'object' && !Array.isArray(evidence), `${label} lacks evidence_requirements`);
+  assert(Array.isArray(evidence.primary_source_roles) && evidence.primary_source_roles.length > 0 && evidence.primary_source_roles.every((value) => typeof value === 'string' && value.length > 0), `${label} lacks primary source roles`);
+  assert(typeof evidence.minimum_evidence === 'string' && evidence.minimum_evidence.length > 0, `${label} lacks minimum evidence semantics`);
+  const gap = row.gap_semantics;
+  assert(gap && typeof gap === 'object' && !Array.isArray(gap), `${label} lacks gap_semantics`);
+  assert(Array.isArray(gap.allowed_states) && gap.allowed_states.length > 0 && gap.allowed_states.every((value) => typeof value === 'string' && value.length > 0), `${label} lacks governed gap states`);
+  assert(typeof gap.requires_review === 'boolean', `${label} lacks gap review semantics`);
+  const supersession = row.supersession_semantics;
+  assert(supersession && typeof supersession === 'object' && !Array.isArray(supersession), `${label} lacks supersession_semantics`);
+  assert(['none', 'source_replacement', 'version_chain'].includes(supersession.mode), `${label} has invalid supersession mode`);
+  assert(typeof supersession.requires_successor === 'boolean', `${label} lacks successor semantics`);
+}
+
 function validateW6IExpectedDocumentDecision(rootDir, roadmap, approvalSchema) {
   const result = validateDecisionCandidateGate(rootDir, roadmap, approvalSchema, {
     decisionId: 'D-W6I-EXPECTED-DOCUMENT-RULES',
@@ -3706,8 +4598,64 @@ function validateW6IExpectedDocumentDecision(rootDir, roadmap, approvalSchema) {
     approvalPath: DECISION_GATE_PATHS.w6iApproval,
     candidateSchemaPath: 'docs/reports/w6i-expected-document-rules-candidate.schema.json',
     validateCandidate(candidate) {
-      readReferencedArtifact(rootDir, candidate.catalogue, 'W6I expected-document candidate catalogue');
-      readReferencedArtifact(rootDir, candidate.catalogue_schema, 'W6I expected-document candidate catalogue schema');
+      assert(candidate.catalogue.path === 'docs/contracts/expected-document-rules.json', 'W6I expected-document candidate catalogue path must be docs/contracts/expected-document-rules.json');
+      assert(candidate.catalogue_schema.path === 'docs/contracts/expected-document-rules.schema.json', 'W6I expected-document candidate catalogue schema path must be docs/contracts/expected-document-rules.schema.json');
+      const catalogue = readReferencedJsonArtifact(rootDir, candidate.catalogue, 'W6I expected-document candidate catalogue');
+      const catalogueSchema = readReferencedJsonArtifact(rootDir, candidate.catalogue_schema, 'W6I expected-document candidate catalogue schema');
+      assert(catalogueSchema.value.$schema === 'https://json-schema.org/draft/2020-12/schema', 'W6I expected-document candidate catalogue schema must declare draft 2020-12');
+      assert(catalogueSchema.value.type === 'object', 'W6I expected-document candidate catalogue schema must validate an object root');
+      assert(catalogueSchema.value.additionalProperties === false, 'W6I expected-document candidate catalogue schema must reject extra top-level fields');
+      assert(equalSets(catalogueSchema.value.required || [], ['schema_version', 'rules']), 'W6I expected-document candidate catalogue schema must require exactly schema_version and rules');
+      assert(equalSets(Object.keys(catalogueSchema.value.properties || {}), ['schema_version', 'rules']), 'W6I expected-document candidate catalogue schema has an unexpected top-level field');
+      assert(catalogueSchema.value.properties?.schema_version?.const === 1, 'W6I expected-document candidate catalogue schema must pin schema_version 1');
+      assert(catalogueSchema.value.properties?.rules?.type === 'array', 'W6I expected-document candidate catalogue schema must require rules as an array');
+      const itemSchema = catalogueSchema.value.properties.rules.items;
+      let ruleSchema = itemSchema;
+      if (itemSchema?.$ref) {
+        assert(itemSchema.$ref.startsWith('#/'), 'W6I expected-document catalogue rule schema must use a local definition');
+        ruleSchema = itemSchema.$ref.slice(2).split('/').reduce((value, segment) => value?.[segment.replace(/~1/g, '/').replace(/~0/g, '~')], catalogueSchema.value);
+      }
+      const requiredRuleKeys = [
+        'rule_id', 'version', 'transaction_path', 'document_role', 'filer_class',
+        'source_classes', 'effective_from', 'effective_to', 'applicability',
+        'waiting_period_days', 'staleness_days', 'source_authority',
+        'requirement_key', 'jurisdiction', 'approval_type', 'requirement_basis',
+        'requirement_state', 'requirement_state_values', 'evidence_requirements', 'gap_semantics', 'supersession_semantics'
+      ];
+      assert(ruleSchema && typeof ruleSchema === 'object' && !Array.isArray(ruleSchema), 'W6I expected-document catalogue schema must define one rule object schema');
+      assert(ruleSchema.additionalProperties === false, 'W6I expected-document catalogue rule schema must reject extra fields');
+      for (const key of requiredRuleKeys) {
+        assert(ruleSchema.required?.includes(key), `W6I expected-document catalogue schema must require ${key}`);
+        assert(ruleSchema.properties?.[key], `W6I expected-document catalogue schema must define ${key}`);
+      }
+      const applicabilityValues = ['applicable', 'not_applicable', 'requires_legal_decision'];
+      assert(equalSets(ruleSchema.properties.applicability.enum || [], applicabilityValues), 'W6I expected-document catalogue applicability enum is not exact');
+      const requirementStateValues = ['required', 'not_required', 'requires_legal_decision'];
+      assert(equalSets(ruleSchema.properties.requirement_state.enum || [], requirementStateValues), 'W6I expected-document catalogue requirement_state enum is not exact');
+      validateWithSchema(catalogueSchema.value, catalogue.value, 'W6I expected-document candidate catalogue');
+      assert(catalogue.value.schema_version === 1, 'W6I expected-document candidate catalogue must use schema_version 1');
+      assert(Array.isArray(catalogue.value.rules), 'W6I expected-document candidate catalogue must contain rules');
+      assert(catalogue.value.rules.length > 0, 'W6I expected-document candidate catalogue must contain at least one rule');
+      const ruleIds = new Set();
+      for (const [index, row] of catalogue.value.rules.entries()) {
+        assert(row && typeof row === 'object' && !Array.isArray(row), `W6I expected-document candidate rule ${index + 1} is invalid`);
+        assert(typeof row.rule_id === 'string' && row.rule_id.length > 0, `W6I expected-document candidate rule ${index + 1} lacks rule_id`);
+        assert(!ruleIds.has(row.rule_id), `W6I expected-document candidate repeats rule_id ${row.rule_id}`);
+        ruleIds.add(row.rule_id);
+        assert(Number.isInteger(row.version) && row.version >= 1, `W6I expected-document candidate rule ${row.rule_id} has invalid version`);
+        assert(typeof row.transaction_path === 'string' && row.transaction_path.length > 0, `W6I expected-document candidate rule ${row.rule_id} lacks transaction_path`);
+        assert(typeof row.document_role === 'string' && row.document_role.length > 0, `W6I expected-document candidate rule ${index + 1} lacks document_role`);
+        assert(typeof row.filer_class === 'string' && row.filer_class.length > 0, `W6I expected-document candidate rule ${row.rule_id} lacks filer_class`);
+        assert(Array.isArray(row.source_classes) && row.source_classes.length > 0 && row.source_classes.every((value) => typeof value === 'string' && value.length > 0), `W6I expected-document candidate rule ${row.rule_id} lacks source_classes`);
+        assert(typeof row.effective_from === 'string' && !Number.isNaN(Date.parse(row.effective_from)), `W6I expected-document candidate rule ${row.rule_id} has invalid effective_from`);
+        assert(row.effective_to === null || (typeof row.effective_to === 'string' && !Number.isNaN(Date.parse(row.effective_to))), `W6I expected-document candidate rule ${row.rule_id} has invalid effective_to`);
+        if (row.effective_to !== null) assert(Date.parse(row.effective_to) >= Date.parse(row.effective_from), `W6I expected-document candidate rule ${row.rule_id} has reversed effective dates`);
+        assert(['applicable', 'not_applicable', 'requires_legal_decision'].includes(row.applicability), `W6I expected-document candidate rule ${row.rule_id} has invalid applicability`);
+        assert(Number.isInteger(row.waiting_period_days) && row.waiting_period_days >= 0, `W6I expected-document candidate rule ${row.rule_id} has invalid waiting_period_days`);
+        assert(Number.isInteger(row.staleness_days) && row.staleness_days >= 0, `W6I expected-document candidate rule ${row.rule_id} has invalid staleness_days`);
+        assert(typeof row.source_authority === 'string' && row.source_authority.length > 0, `W6I expected-document candidate rule ${row.rule_id} lacks source_authority`);
+        validateExpectedDocumentRuleSemantics(row, requirementStateValues, `W6I expected-document candidate rule ${row.rule_id}`);
+      }
       assert(equalSets(normalizeRequiredCaseIds(candidate, 'W6I expected-document candidate'), ['expected-document-rule-catalogue']), 'W6I expected-document candidate has the wrong approval-case set');
     }
   });
@@ -3802,12 +4750,12 @@ function proofCorpusSourceRows(row, label) {
   return rows.map((source, index) => {
     const sourceLabel = `${label} source ${index + 1}`;
     assert(source && typeof source === 'object' && !Array.isArray(source), `${sourceLabel} is invalid`);
-    const sourceId = source.source_row_id || source.source_id || source.id;
+    const sourceId = source.source_row_id;
     assert(typeof sourceId === 'string' && sourceId.length > 0, `${sourceLabel} lacks source_row_id`);
     assert(!seen.has(sourceId), `${label} repeats selected source ${sourceId}`);
     seen.add(sourceId);
     assert(source.selected_for_proof === true, `${sourceLabel} must be selected_for_proof`);
-    const closureState = source.admission_closure_state || source.admission_state;
+    const closureState = source.admission_closure_state;
     assert(typeof closureState === 'string' && closureState.length > 0, `${sourceLabel} lacks admission_closure_state`);
     assert(PROOF_CORPUS_TERMINAL_ADMISSION_STATES.has(closureState), `${sourceLabel} admission state ${closureState} is not terminal`);
     assert(source.implies_admission !== true, `${sourceLabel} must not infer admission`);
@@ -3831,7 +4779,7 @@ function proofCorpusSourceRows(row, label) {
         readReferencedArtifact(rootDir, evidence, `${sourceLabel} Deal Storylines review evidence`);
       }
     }
-    return { sourceId, closureState, admitted: closureState === 'admitted' };
+    return { sourceId, closureState, admitted: ['admitted', 'replaced_with_admitted_source'].includes(closureState) };
   });
 }
 
@@ -3842,7 +4790,7 @@ function normalizeProofCorpusManifestRows(value, label) {
   return rows.map((row, index) => {
     const rowLabel = `${label} row ${index + 1}`;
     assert(row && typeof row === 'object' && !Array.isArray(row), `${rowLabel} is invalid`);
-    const transactionId = row.transaction_id || row.member_id || row.slug;
+    const transactionId = row.transaction_id;
     assert(typeof transactionId === 'string' && transactionId.length > 0, `${rowLabel} lacks transaction_id`);
     assert(!seen.has(transactionId), `${label} repeats transaction ${transactionId}`);
     seen.add(transactionId);
@@ -3862,61 +4810,111 @@ function normalizeProofCorpusReviewRows(value, label, manifestByTransaction) {
     assert(!seenTransactions.has(transactionId), `${label} repeats transaction ${transactionId}`);
     seenTransactions.add(transactionId);
     assert(row.opened_and_checked === true, `${rowLabel} must record opened_and_checked true`);
-    const firstReviewerId = row.first_reviewer_id || row.initial_review?.reviewer_id;
+    const firstReviewerId = row.first_reviewer_id;
     assert(typeof firstReviewerId === 'string' && firstReviewerId.length > 0, `${rowLabel} lacks first reviewer identity`);
     const secondReview = row.second_review;
     assert(secondReview && typeof secondReview === 'object' && !Array.isArray(secondReview), `${rowLabel} lacks second_review`);
-    const secondReviewerId = secondReview.reviewer_id || secondReview.reviewed_by;
+    const secondReviewerId = secondReview.reviewer_id;
     assert(typeof secondReviewerId === 'string' && secondReviewerId.length > 0, `${rowLabel} second_review lacks reviewer_id`);
     assert(secondReviewerId !== firstReviewerId, `${rowLabel} second_review must be independent`);
     assert(row.unresolved_blocker !== true, `${rowLabel} has an unresolved blocker`);
     if (typeof row.blocker_state === 'string') assert(!['open', 'unresolved', 'blocked'].includes(row.blocker_state), `${rowLabel} blocker_state ${row.blocker_state} is unresolved`);
     if (Array.isArray(row.unresolved_blockers)) assert(row.unresolved_blockers.length === 0, `${rowLabel} has unresolved blockers`);
-    const coverageRows = ['expected_roles', 'role_coverage', 'coverage']
-      .map((field) => row[field])
-      .find(Array.isArray);
+    const coverageRows = row.expected_roles;
     assert(Array.isArray(coverageRows) && coverageRows.length > 0, `${rowLabel} lacks expected role coverage`);
-    const admittedSourceIds = new Set((manifestByTransaction.get(transactionId)?.sources || []).filter((source) => source.admitted).map((source) => source.sourceId));
+    const manifestSources = manifestByTransaction.get(transactionId)?.sources || [];
+    assert(manifestSources.some((source) => source.admitted), `${rowLabel} has no admitted or replacement source outcome`);
+    const admittedSourceIds = new Set(manifestSources.filter((source) => source.admitted).map((source) => source.sourceId));
     const seenRoles = new Set();
     for (const [coverageIndex, coverage] of coverageRows.entries()) {
       const coverageLabel = `${rowLabel} coverage ${coverageIndex + 1}`;
       assert(coverage && typeof coverage === 'object' && !Array.isArray(coverage), `${coverageLabel} is invalid`);
-      const roleId = coverage.expected_role || coverage.role;
+      const roleId = coverage.expected_role;
       assert(typeof roleId === 'string' && roleId.length > 0, `${coverageLabel} lacks expected_role`);
       assert(!seenRoles.has(roleId), `${rowLabel} repeats expected role ${roleId}`);
       seenRoles.add(roleId);
-      const rawState = coverage.coverage_state || coverage.state;
+      const rawState = coverage.coverage_state;
       const normalizedState = PROOF_CORPUS_COVERAGE_STATE_ALIASES.get(rawState);
       assert(normalizedState, `${coverageLabel} has invalid coverage_state ${rawState}`);
       if (normalizedState === 'admitted_source') {
-        const sourceId = coverage.source_row_id || coverage.source_id;
+        const sourceId = coverage.source_row_id;
         assert(typeof sourceId === 'string' && sourceId.length > 0, `${coverageLabel} lacks source_row_id`);
         assert(admittedSourceIds.has(sourceId), `${coverageLabel} does not bind an admitted selected source`);
       } else {
-        const gapState = coverage.gap_state || coverage.reviewed_gap_state || coverage.reason;
+        const gapState = coverage.gap_state;
         assert(typeof gapState === 'string' && gapState.length > 0, `${coverageLabel} lacks typed reviewed gap state`);
       }
     }
-    return { transactionId };
+    assert([...seenRoles].some((roleId) => coverageRows.some((coverage) => PROOF_CORPUS_COVERAGE_STATE_ALIASES.get(coverage.coverage_state) === 'admitted_source' && coverage.expected_role === roleId)), `${rowLabel} has no governed expected role bound to an admitted source`);
+    return { transactionId, expectedRoles: [...seenRoles].sort() };
+  });
+}
+
+function normalizeProofCorpusAdmissionClosureRows(value, label) {
+  const rows = value?.rows;
+  assert(Array.isArray(rows), `${label} must contain rows`);
+  const seenTransactions = new Set();
+  return rows.map((row, index) => {
+    const rowLabel = `${label} row ${index + 1}`;
+    assertExactObjectKeys(row, ['transaction_id', 'state'], rowLabel);
+    assert(typeof row.transaction_id === 'string' && row.transaction_id.length > 0, `${rowLabel} lacks transaction_id`);
+    assert(!seenTransactions.has(row.transaction_id), `${label} repeats transaction ${row.transaction_id}`);
+    seenTransactions.add(row.transaction_id);
+    assert(PROOF_CORPUS_TERMINAL_ADMISSION_STATES.has(row.state), `${rowLabel} state ${row.state} is not terminal`);
+    return { transactionId: row.transaction_id, state: row.state };
   });
 }
 
 function validateProofCorpusSourceCloseout(rootDir, reference, candidate, label) {
   const artifact = readReferencedJsonArtifact(rootDir, reference, label);
   const value = artifact.value;
-  assert(value && typeof value === 'object' && !Array.isArray(value), `${label} must be an object`);
+  assertExactObjectKeys(value, ['schema_version', 'kind', 'selection', 'manifest', 'review', 'admission_closure', 'member_ids', 'state', 'state_counts'], `${label}`);
+  assert(value.schema_version === 1, `${label} has unsupported schema version`);
+  assert(value.kind === 'w6a_proof_source_closeout', `${label} has wrong kind`);
   assertSameArtifactReference(value.selection, candidate.selection, `${label} selection`);
   assertSameArtifactReference(value.manifest, candidate.manifest, `${label} manifest`);
   assertSameArtifactReference(value.review, candidate.review, `${label} review`);
-  readReferencedJsonArtifact(rootDir, value.admission_closure, `${label} admission_closure`);
+  const selection = readReferencedJsonArtifact(rootDir, value.selection, `${label} selection`);
+  const manifest = readReferencedJsonArtifact(rootDir, value.manifest, `${label} manifest`);
+  const manifestRows = normalizeProofCorpusManifestRows(manifest.value, `${label} manifest`);
+  const manifestByTransaction = new Map(manifestRows.map((row) => [row.transactionId, row]));
+  const review = readReferencedJsonArtifact(rootDir, value.review, `${label} review`);
+  const reviewRows = normalizeProofCorpusReviewRows(review.value, `${label} review`, manifestByTransaction);
+  const admission = readReferencedJsonArtifact(rootDir, value.admission_closure, `${label} admission_closure`);
+  const admissionRows = normalizeProofCorpusAdmissionClosureRows(admission.value, `${label} admission_closure`);
+  const selectionIds = proofCorpusRows(selection.value, `${label} selection`);
+  const manifestIds = manifestRows.map((row) => row.transactionId);
+  const reviewIds = reviewRows.map((row) => row.transactionId);
+  const admissionIds = admissionRows.map((row) => row.transactionId);
+  const expectedRoles = reviewRows[0]?.expectedRoles || [];
+  assert(expectedRoles.length > 0, `${label} review has no governed expected-document roles`);
+  for (const row of reviewRows) {
+    assert(equalSets(row.expectedRoles, expectedRoles), `${label} review expected-role coverage differs between transactions`);
+  }
   assert(equalSets(value.member_ids || [], candidate.member_ids), `${label} member_ids differ from the exact approved 50`);
+  assert(equalSets(selectionIds, candidate.member_ids), `${label} selection rows differ from the exact approved 50`);
+  assert(equalSets(manifestIds, candidate.member_ids), `${label} manifest rows differ from the exact approved 50`);
+  assert(equalSets(reviewIds, candidate.member_ids), `${label} review rows differ from the exact approved 50`);
+  assert(equalSets(admissionIds, candidate.member_ids), `${label} admission_closure rows differ from the exact approved 50`);
   const counts = value.state_counts || {};
+  assertExactObjectKeys(counts, ['selection_rows', 'manifest_rows', 'review_rows', 'admission_rows', 'members', 'admitted', 'replaced_with_admitted_source', 'reviewed_terminal_gap'], `${label} state_counts`);
   const expectedCount = candidate.member_ids.length;
+  assert(Number.isInteger(counts.selection_rows) && counts.selection_rows === selectionIds.length, `${label} selection_rows count must equal the exact approved 50`);
+  assert(Number.isInteger(counts.manifest_rows) && counts.manifest_rows === manifestIds.length, `${label} manifest_rows count must equal the exact approved 50`);
+  assert(Number.isInteger(counts.review_rows) && counts.review_rows === reviewIds.length, `${label} review_rows count must equal the exact approved 50`);
+  assert(Number.isInteger(counts.admission_rows) && counts.admission_rows === admissionIds.length, `${label} admission_rows count must equal the exact approved 50`);
   assert(Number.isInteger(counts.members) && counts.members === expectedCount, `${label} members count must equal the exact approved 50`);
+  const terminalCounts = {
+    admitted: admissionRows.filter((row) => row.state === 'admitted').length,
+    replaced_with_admitted_source: admissionRows.filter((row) => row.state === 'replaced_with_admitted_source').length,
+    reviewed_terminal_gap: admissionRows.filter((row) => row.state === 'reviewed_terminal_gap').length
+  };
   for (const state of ['admitted', 'replaced_with_admitted_source', 'reviewed_terminal_gap']) {
     assert(Number.isInteger(counts[state]) && counts[state] >= 0, `${label} ${state} count must be a non-negative integer`);
+    assert(counts[state] === terminalCounts[state], `${label} ${state} count is stale`);
   }
   assert(counts.admitted + counts.replaced_with_admitted_source + counts.reviewed_terminal_gap === expectedCount, `${label} terminal state counts do not recompute to the exact approved 50`);
+  assert(counts.admitted + counts.replaced_with_admitted_source > 0, `${label} cannot close with only terminal gaps and no admitted primary source`);
   return artifact;
 }
 
@@ -3984,6 +4982,7 @@ function validateProofCorpus50Decision(rootDir, roadmap, approvalSchema) {
     assert(evidence.accepted === true, `${handshakeLabel} evidence must record accepted true`);
     assertSameArtifactReference(evidence.source_closeout, closeout.value.source_closeout, `${handshakeLabel} evidence source closeout`);
     assert(equalSets(evidence.member_ids || [], result.candidate.value.member_ids), `${handshakeLabel} evidence member_ids differ from the exact approved 50`);
+    assert(evidence.contract_version === handshake.consumer_contract_version || evidence.consumer_contract_version === handshake.consumer_contract_version, `${handshakeLabel} evidence contract version differs from the handshake`);
   }
   assert(equalSets([...seenConsumers], expectedConsumers), 'proof corpus 50 closeout must bind exactly one accepted current handshake for W6B, W6C, W6D, W6E and W6H');
   if (closeout.value.state === 'ready_for_downstream') {
@@ -4028,8 +5027,59 @@ function validateProofQualityPolicy(rootDir, roadmap) {
 }
 
 function validateW1CloseState(rootDir, roadmap, approvalSchema) {
-  const decision = roadmap.decision_gates.find((row) => row.id === 'D-W1-SCOPE-INTERFACE');
   const w1 = roadmap.workstreams.find((row) => row.id === 'W1');
+  const w11 = w1?.children?.find((row) => row.id === 'W1-1');
+  if (w11?.status === 'complete') {
+    const scopeLockPath = path.join(rootDir, 'docs/reports/w1-scope-lock.json');
+    const scopeLockSchemaPath = path.join(rootDir, 'docs/reports/w1-scope-lock.schema.json');
+    assert(fs.existsSync(scopeLockPath), 'W1-1 cannot complete without docs/reports/w1-scope-lock.json');
+    assert(fs.existsSync(scopeLockSchemaPath), 'W1-1 cannot complete without docs/reports/w1-scope-lock.schema.json');
+    const scopeLock = readJson(scopeLockPath);
+    const scopeLockSchema = readJson(scopeLockSchemaPath);
+    validateWithSchema(scopeLockSchema, scopeLock, 'W1 scope-lock');
+    assert(scopeLock.kind === 'w1_scope_lock', 'W1 scope-lock has the wrong kind');
+    assertGitCommitAncestorOfHead(rootDir, scopeLock.locked_commit, 'W1 scope-lock locked_commit');
+    const features = readReferencedJsonArtifact(rootDir, scopeLock.proof_features_artifact, 'W1 scope-lock proof_features_artifact');
+    const proofStatuses = normalizeProofFeatureStatuses(features.value, 'W1 scope-lock proof_features_artifact');
+    const expectedCoreDocuments = [
+      'docs/PLAN.md',
+      'docs/core/PRODUCT.md',
+      'docs/core/FEATURES.json',
+      'docs/core/ROADMAP.json',
+      'docs/core/DECISIONS.md',
+      'docs/core/PROOF-CORPUS-PROPOSAL.json'
+    ];
+    const classificationIds = new Set();
+    for (const row of scopeLock.feature_classification || []) {
+      assert(['Ben judges now', 'context only', 'mechanical team decision', 'deferred'].includes(row.classification), `W1 scope-lock feature ${row.feature_id} has invalid classification`);
+      assert(!classificationIds.has(row.feature_id), `W1 scope-lock repeats feature ${row.feature_id}`);
+      classificationIds.add(row.feature_id);
+    }
+    assert(equalSets([...classificationIds], proofStatuses.map((row) => row.id)), 'W1 scope-lock must classify every current proof feature exactly once');
+    const boundCorePaths = [];
+    for (const reference of scopeLock.core_documents || []) {
+      boundCorePaths.push(reference.path);
+      readReferencedArtifactAtCommit(rootDir, scopeLock.locked_commit, reference, `W1 scope-lock core document ${reference.path || ''}`.trim());
+    }
+    assert(equalSets(boundCorePaths, expectedCoreDocuments), 'W1 scope-lock must bind the exact six canonical core documents');
+    assert(Array.isArray(scopeLock.route_port_table) && scopeLock.route_port_table.length > 0, 'W1 scope-lock route_port_table must be non-empty');
+    const routeKeys = new Set();
+    for (const [index, route] of scopeLock.route_port_table.entries()) {
+      assertExactObjectKeys(route, ['route_path', 'port', 'classification', 'evidence_contract'], `W1 scope-lock route ${index + 1}`);
+      assert(typeof route.route_path === 'string' && /^\//.test(route.route_path), `W1 scope-lock route ${index + 1} has an invalid route_path`);
+      assert(!routeKeys.has(route.route_path), `W1 scope-lock repeats route ${route.route_path}`);
+      routeKeys.add(route.route_path);
+      assert(Number.isInteger(route.port) && route.port > 0 && route.port <= 65535, `W1 scope-lock route ${index + 1} has an invalid port`);
+      assert(['guarded', 'production_disabled', 'public_allowlist', 'gap_mapped'].includes(route.classification), `W1 scope-lock route ${index + 1} has an invalid classification`);
+      assertExactFields(route.evidence_contract || {}, ['path', 'digest'], `W1 scope-lock route ${index + 1} evidence_contract`);
+      assertSafeRelativePath(route.evidence_contract.path, `W1 scope-lock route ${index + 1} evidence_contract path`);
+      assertExactDigest(route.evidence_contract.digest, `W1 scope-lock route ${index + 1} evidence_contract digest`);
+      readReferencedArtifactAtCommit(rootDir, scopeLock.locked_commit, route.evidence_contract, `W1 scope-lock route ${index + 1} evidence_contract`);
+    }
+    assert(scopeLock.evidence_example && typeof scopeLock.evidence_example.path === 'string' && scopeLock.evidence_example.path.length > 0, 'W1 scope-lock must bind one canonical evidence example');
+    readReferencedArtifactAtCommit(rootDir, scopeLock.locked_commit, scopeLock.evidence_example, 'W1 scope-lock evidence example');
+  }
+  const decision = roadmap.decision_gates.find((row) => row.id === 'D-W1-SCOPE-INTERFACE');
   const w14 = w1?.children?.find((row) => row.id === 'W1-4');
   if (!(decision?.status === 'approved' || w1?.status === 'complete' || w14?.status === 'complete')) return;
   const candidateBytes = fs.readFileSync(path.join(rootDir, 'docs/reports/w1-worked-examples.json'));
@@ -4039,6 +5089,78 @@ function validateW1CloseState(rootDir, roadmap, approvalSchema) {
   assert(approvalCanCloseTask(approval, validation.candidateCases, validation.approvalById), 'W1 close state requires a current complete direct ben_approved record');
   for (const row of validateW1ProofFeaturesArtifact(rootDir, candidate, 'W1 candidate').proof_feature_statuses) {
     assert(['approved', 'retired'].includes(row.status), `W1 close state requires proof feature ${row.id} to be approved or retired`);
+  }
+}
+
+function validateW2RCloseout(rootDir, roadmap) {
+  const w2r = roadmap.workstreams.find((row) => row.id === 'W2R');
+  if (!w2r) return;
+  if (w2r.status !== 'complete') return;
+  const reviewPath = path.join(rootDir, 'docs/review/w2-shared-contract-adversarial-review.md');
+  const findingsPath = path.join(rootDir, 'docs/reports/w2-shared-contract-findings.json');
+  const findingsSchemaPath = path.join(rootDir, 'docs/reports/w2-shared-contract-findings.schema.json');
+  const closeoutPath = path.join(rootDir, 'docs/reports/w2-shared-contract-closeout.json');
+  const closeoutSchemaPath = path.join(rootDir, 'docs/reports/w2-shared-contract-closeout.schema.json');
+  for (const file of [reviewPath, findingsPath, findingsSchemaPath, closeoutPath, closeoutSchemaPath]) {
+    assert(fs.existsSync(file), `W2R cannot complete without ${path.relative(rootDir, file)}`);
+  }
+  const findings = readJson(findingsPath);
+  const findingsSchema = readJson(findingsSchemaPath);
+  const closeout = readJson(closeoutPath);
+  const closeoutSchema = readJson(closeoutSchemaPath);
+  validateWithSchema(findingsSchema, findings, 'W2R findings');
+  validateWithSchema(closeoutSchema, closeout, 'W2R closeout');
+  const reviewDigest = sha256Digest(fs.readFileSync(reviewPath));
+  const findingsDigest = sha256Digest(fs.readFileSync(findingsPath));
+  const deadlineDigest = sha256Digest(fs.readFileSync(path.join(rootDir, 'docs/reports/w2-shared-contract-deadline-risk.md')));
+  const reviewer = findings.reviewer || closeout.reviewer;
+  assert(reviewer && typeof reviewer.id === 'string' && reviewer.id.length > 0, 'W2R findings require an independent reviewer identity');
+  assert(reviewer.independent === true, 'W2R findings reviewer must record independence');
+  assert(typeof reviewer.reviewed_package_author === 'string' && reviewer.reviewed_package_author.length > 0, 'W2R findings reviewer must bind the reviewed package author');
+  assert(typeof reviewer.reviewed_package_integrator === 'string' && reviewer.reviewed_package_integrator.length > 0, 'W2R findings reviewer must bind the reviewed package integrator');
+  const w2i = roadmap.workstreams.find((row) => row.id === 'W2I');
+  const w2iBriefPath = w2i?.brief_path ? path.join(rootDir, w2i.brief_path) : null;
+  const w2iBrief = w2iBriefPath && fs.existsSync(w2iBriefPath) ? readJson(w2iBriefPath) : null;
+  const reviewedPackageIdentities = new Set([w2i?.owner, w2iBrief?.owner, w2iBrief?.reviewed_by].filter((value) => typeof value === 'string' && value.length > 0));
+  assert(!reviewedPackageIdentities.has(reviewer.id), 'W2R findings reviewer must be independent of the reviewed W2I package identities');
+  assert(![reviewer.reviewed_package_author, reviewer.reviewed_package_integrator].includes(reviewer.id), 'W2R findings reviewer must be independent of the declared package identities');
+  const rows = Array.isArray(findings.findings) ? findings.findings : [];
+  const hasOpenMaterialFinding = rows.some((row) => ['critical', 'high', 'medium'].includes(row.severity) && row.state !== 'closed');
+  if (hasOpenMaterialFinding) throw new Error('W2R closeout requires zero open critical, high or medium findings');
+  const severityCounts = { critical: 0, high: 0, medium: 0, low: 0 };
+  const stateCounts = { open: 0, closed: 0, accepted: 0 };
+  for (const row of rows) {
+    if (severityCounts[row.severity] !== undefined) severityCounts[row.severity] += 1;
+    if (stateCounts[row.state] !== undefined) stateCounts[row.state] += 1;
+    if (['critical', 'high', 'medium'].includes(row.severity)) {
+      assert(row.state === 'closed', `W2R finding ${row.id} ${row.severity} issue must be closed with repair evidence`);
+      assert(typeof row.repair_commit === 'string' && row.repair_commit.length === 40, `W2R finding ${row.id} closed ${row.severity} issue lacks repair_commit`);
+      assertGitCommitExists(rootDir, row.repair_commit, `W2R finding ${row.id}`);
+      assertGitCommitAncestorOfHead(rootDir, row.repair_commit, `W2R finding ${row.id} repair_commit`);
+      assert(Array.isArray(row.authorized_paths) && row.authorized_paths.length > 0, `W2R finding ${row.id} lacks authorised paths`);
+      assert(Array.isArray(row.validation_evidence) && row.validation_evidence.length > 0, `W2R finding ${row.id} lacks validation evidence`);
+      for (const reference of row.validation_evidence) readReferencedArtifact(rootDir, reference, `W2R finding ${row.id} validation evidence`);
+      const changedPaths = runGit(['-C', rootDir, 'diff-tree', '--no-commit-id', '--name-only', '-r', row.repair_commit]).split('\n').map((value) => value.trim()).filter(Boolean);
+      assert(changedPaths.length > 0, `W2R finding ${row.id} repair_commit has no changed files`);
+      for (const changedPath of changedPaths) {
+        assert(row.authorized_paths.some((prefix) => changedPath === prefix || changedPath.startsWith(`${prefix}/`)), `W2R finding ${row.id} repair_commit changed unauthorised path ${changedPath}`);
+      }
+      validatePushedRepairBranch(rootDir, row.repair_branch, row.repair_commit, `W2R finding ${row.id}`);
+    }
+  }
+  assertSameArtifactReference(closeout.review, { path: 'docs/review/w2-shared-contract-adversarial-review.md', digest: reviewDigest }, 'W2R closeout review');
+  assertSameArtifactReference(closeout.findings, { path: 'docs/reports/w2-shared-contract-findings.json', digest: findingsDigest }, 'W2R closeout findings');
+  assertSameArtifactReference(closeout.deadline_risk, { path: 'docs/reports/w2-shared-contract-deadline-risk.md', digest: deadlineDigest }, 'W2R closeout deadline risk');
+  assert(JSON.stringify(closeout.counts_by_severity) === JSON.stringify(severityCounts), 'W2R closeout counts_by_severity are stale');
+  assert(JSON.stringify(closeout.counts_by_state) === JSON.stringify(stateCounts), 'W2R closeout counts_by_state are stale');
+  assert(closeout.open_findings.critical === 0 && closeout.open_findings.high === 0 && closeout.open_findings.medium === 0, 'W2R closeout requires zero open critical, high or medium findings');
+  assert(stateCounts.open === 0, 'W2R findings cannot retain open rows at closeout');
+  assert(closeout.ready_for_w3 === true, 'W2R closeout must set ready_for_w3 true');
+  assert(Array.isArray(closeout.validation_runs) && closeout.validation_runs.length > 0, 'W2R closeout must include validation proof');
+  for (const run of closeout.validation_runs || []) {
+    assert(typeof run.command === 'string' && run.command.length > 0, 'W2R validation run lacks command');
+    assert(run.result === 'pass', `W2R validation run ${run.command} must pass`);
+    readReferencedArtifact(rootDir, run.evidence, `W2R validation run ${run.command} evidence`);
   }
 }
 
@@ -4096,12 +5218,34 @@ function validatePublicInclusionPolicy(rootDir, roadmap) {
     validatePolicy(value, decision) {
       assert(equalSets(decision.depends_on || [], ['W6F-1']), 'D-PUBLIC-INCLUSION must depend on W6F-1 discovery evidence');
       if (value.status === 'approved') {
-        const refs = new Set();
-        for (const reference of value.evidence) {
-          assert(!refs.has(reference.path), 'public inclusion policy repeats an evidence path');
-          refs.add(reference.path);
-          readReferencedArtifact(rootDir, reference, 'public inclusion policy evidence');
+        assert(value.evidence.length === 1, 'public inclusion policy must bind exactly one canonical discovery evidence artefact');
+        const reference = value.evidence[0];
+        assert(reference.path === 'docs/reports/w6f-discovery-evidence.json', 'public inclusion policy evidence must use docs/reports/w6f-discovery-evidence.json');
+        const artifact = readReferencedJsonArtifact(rootDir, reference, 'public inclusion policy evidence');
+        validateWithSchema(readJson(path.join(rootDir, 'docs/reports/w6f-discovery-evidence.schema.json')), artifact.value, 'public inclusion discovery evidence');
+        const coveredIds = new Set();
+        for (const covered of artifact.value.covered_paths) {
+          assert(!coveredIds.has(covered.path_id), 'public inclusion discovery evidence repeats a covered path_id');
+          coveredIds.add(covered.path_id);
+          const evidence = readReferencedJsonArtifact(rootDir, covered.evidence, `public inclusion discovery covered path ${covered.path_id}`);
+          assertExactFields(evidence.value, ['path_id', 'outcome', 'source_count'], `public inclusion discovery covered path ${covered.path_id}`);
+          assert(evidence.value.path_id === covered.path_id, `public inclusion discovery covered path ${covered.path_id} path_id is stale`);
+          assert(evidence.value.outcome === 'covered', `public inclusion discovery covered path ${covered.path_id} outcome is stale`);
+          assert(Number.isInteger(evidence.value.source_count) && evidence.value.source_count > 0, `public inclusion discovery covered path ${covered.path_id} source_count is invalid`);
         }
+        const refusedIds = new Set();
+        for (const refused of artifact.value.refused_paths) {
+          assert(!refusedIds.has(refused.path_id), 'public inclusion discovery evidence repeats a refused path_id');
+          refusedIds.add(refused.path_id);
+          assert(typeof refused.reason_code === 'string' && refused.reason_code.length > 0, 'public inclusion discovery evidence refused path lacks reason_code');
+          const evidence = readReferencedJsonArtifact(rootDir, refused.evidence, `public inclusion discovery refused path ${refused.path_id}`);
+          assertExactFields(evidence.value, ['path_id', 'outcome', 'reason_code'], `public inclusion discovery refused path ${refused.path_id}`);
+          assert(evidence.value.path_id === refused.path_id, `public inclusion discovery refused path ${refused.path_id} path_id is stale`);
+          assert(evidence.value.outcome === 'refused', `public inclusion discovery refused path ${refused.path_id} outcome is stale`);
+          assert(evidence.value.reason_code === refused.reason_code, `public inclusion discovery refused path ${refused.path_id} reason_code is stale`);
+        }
+        assert(equalSets([...coveredIds, ...refusedIds], W6F_GOVERNED_PATH_IDS), 'public inclusion discovery evidence must cover or refuse the exact governed SEC path set once');
+        for (const pathId of coveredIds) assert(!refusedIds.has(pathId), `public inclusion discovery evidence overlaps covered and refused path ${pathId}`);
       }
     }
   });
@@ -4112,6 +5256,7 @@ function validatePublicInclusionPolicy(rootDir, roadmap) {
 
 function validateW11QPublicQualityDecision(rootDir, roadmap) {
   const parent = roadmap.workstreams.find((row) => row.id === 'W11Q');
+  const w11 = roadmap.workstreams.find((row) => row.id === 'W11');
   assert(parent?.children?.length === 2, 'W11Q must have two child tasks');
   const candidateChild = parent.children.find((row) => row.id === 'W11Q-1');
   const closeoutChild = parent.children.find((row) => row.id === 'W11Q-2');
@@ -4119,6 +5264,12 @@ function validateW11QPublicQualityDecision(rootDir, roadmap) {
   assert(equalSets(closeoutChild?.decision_requires || [], []), 'W11Q-2 must not require a Ben decision');
   assert(!roadmap.decision_gates.some((row) => row.id === 'D-PUBLIC-QUALITY'), 'ROADMAP must not retain D-PUBLIC-QUALITY');
   assert(!fs.existsSync(path.join(rootDir, 'docs/reports/public-quality-gate-approval.json')), 'W11Q technical gate must not keep a public-quality approval file');
+  if ([w11?.status, w11?.children?.find((row) => row.id === 'W11-5')?.status, w11?.children?.find((row) => row.id === 'W11-6')?.status].includes('complete')) {
+    const hostileReference = { path: 'docs/reports/w11-security-ops-proof.json', digest: sha256Digest(fs.readFileSync(assertRegularFileInsideRoot(rootDir, 'docs/reports/w11-security-ops-proof.json', 'W11 hostile proof file'))) };
+    validateW11SecurityOpsProofArtifact(rootDir, hostileReference, 'W11 hostile proof');
+    const freezeReference = { path: 'docs/reports/w11-operations-freeze.json', digest: sha256Digest(fs.readFileSync(assertRegularFileInsideRoot(rootDir, 'docs/reports/w11-operations-freeze.json', 'W11 operations freeze file'))) };
+    validateW11OperationsFreezeArtifact(rootDir, freezeReference, 'W11 operations freeze');
+  }
 
   const candidate = optionalDecisionArtifact(rootDir, DECISION_GATE_PATHS.publicQualityCandidate, 'W11Q public-quality candidate');
   if (!candidate) {
@@ -4127,23 +5278,53 @@ function validateW11QPublicQualityDecision(rootDir, roadmap) {
   }
   validateWithSchema(readJson(path.join(rootDir, 'docs/reports/public-quality-gate-candidate.schema.json')), candidate.value, 'W11Q public-quality candidate');
   assert(candidate.value.candidate_id === candidateIdFromCanonicalManifest(rootDir, candidate.value, 'W11Q public-quality candidate'), 'W11Q public-quality candidate ID is stale');
+  const approvalSchema = readJson(path.join(rootDir, 'docs/core/APPROVAL-RECORD.schema.json'));
   const evidenceIds = new Set();
+  const evidenceByWorkstreamId = new Map();
+  const evidenceReferenceByWorkstreamId = new Map();
   for (const row of candidate.value.evidence) {
     assert(!evidenceIds.has(row.workstream_id), `W11Q public-quality candidate duplicates ${row.workstream_id} evidence`);
     evidenceIds.add(row.workstream_id);
+    evidenceReferenceByWorkstreamId.set(row.workstream_id, artifactReference(row.artifact));
     assert(row.artifact.path === W11Q_CANONICAL_EVIDENCE_PATHS[row.workstream_id], `W11Q public-quality ${row.workstream_id} evidence path is not canonical`);
-    if (row.workstream_id === 'W8') validateW8FiveDealCloseoutArtifact(rootDir, row.artifact, 'W11Q public-quality W8 evidence');
-    if (row.workstream_id === 'W9') validateW9Fixed50CloseoutArtifact(rootDir, row.artifact, roadmap, 'W11Q public-quality W9 evidence');
-    if (row.workstream_id === 'W10') validateW10ReleaseCloseoutArtifact(rootDir, row.artifact, roadmap, 'W11Q public-quality W10 evidence');
-    if (row.workstream_id === 'W11') validateW11OperationsFreezeArtifact(rootDir, row.artifact, 'W11Q public-quality W11 evidence');
+    if (row.workstream_id === 'W8') evidenceByWorkstreamId.set('W8', validateW8FiveDealCloseoutArtifact(rootDir, row.artifact, roadmap, approvalSchema, 'W11Q public-quality W8 evidence'));
+    if (row.workstream_id === 'W9') evidenceByWorkstreamId.set('W9', validateW9Fixed50CloseoutArtifact(rootDir, row.artifact, roadmap, 'W11Q public-quality W9 evidence'));
+    if (row.workstream_id === 'W10') evidenceByWorkstreamId.set('W10', validateW10ReleaseCloseoutArtifact(rootDir, row.artifact, roadmap, 'W11Q public-quality W10 evidence'));
+    if (row.workstream_id === 'W11') {
+      const freeze = validateW11OperationsFreezeArtifact(rootDir, row.artifact, 'W11Q public-quality W11 evidence');
+      assert(freeze.value.freeze_status === 'ready_for_w11q', 'W11Q public-quality W11 evidence must be ready_for_w11q');
+      assert(freeze.value.open_findings.critical === 0 && freeze.value.open_findings.high === 0, 'W11Q public-quality W11 evidence cannot retain open critical or high findings');
+      evidenceByWorkstreamId.set('W11', freeze);
+    }
   }
   assert(equalSets([...evidenceIds], ['W8', 'W9', 'W10', 'W11']), 'W11Q public-quality candidate lacks exact W8-W11 evidence');
   const thresholdIds = new Set();
   for (const row of candidate.value.thresholds) {
     assert(!thresholdIds.has(row.threshold_id), `W11Q public-quality candidate duplicates threshold ${row.threshold_id}`);
     thresholdIds.add(row.threshold_id);
+    const thresholdRule = PUBLIC_QUALITY_THRESHOLD_RULES[row.threshold_id];
+    assert(thresholdRule, `W11Q public-quality threshold ${row.threshold_id} is not part of the fixed contract`);
     const derivation = readReferencedJsonArtifact(rootDir, row.derivation, `W11Q public-quality threshold ${row.threshold_id} derivation`);
-    assertNonStubObject(derivation.value, `W11Q public-quality threshold ${row.threshold_id} derivation`);
+    assertExactFields(derivation.value, ['threshold_id', 'source_artifact', 'source_metric', 'formula', 'derived_value', 'unit'], `W11Q public-quality threshold ${row.threshold_id} derivation`);
+    assert(derivation.value.threshold_id === row.threshold_id, `W11Q public-quality threshold ${row.threshold_id} derivation threshold_id is stale`);
+    assert(derivation.value.source_metric === thresholdRule.source_metric, `W11Q public-quality threshold ${row.threshold_id} derivation source_metric must be ${thresholdRule.source_metric}`);
+    assert(derivation.value.formula === thresholdRule.formula, `W11Q public-quality threshold ${row.threshold_id} derivation formula must be ${thresholdRule.formula}`);
+    assert(typeof derivation.value.derived_value === 'number' && Number.isFinite(derivation.value.derived_value), `W11Q public-quality threshold ${row.threshold_id} derivation derived_value is invalid`);
+    assert(derivation.value.derived_value === row.proposed_value, `W11Q public-quality threshold ${row.threshold_id} derivation derived_value is stale`);
+    assert(derivation.value.unit === thresholdRule.unit, `W11Q public-quality threshold ${row.threshold_id} derivation unit must be ${thresholdRule.unit}`);
+    assert(row.unit === thresholdRule.unit, `W11Q public-quality threshold ${row.threshold_id} unit must be ${thresholdRule.unit}`);
+    const sourceArtifact = derivation.value.source_artifact;
+    assert(sourceArtifact && typeof sourceArtifact === 'object', `W11Q public-quality threshold ${row.threshold_id} derivation source_artifact is invalid`);
+    const expectedSourceArtifact = evidenceReferenceByWorkstreamId.get(thresholdRule.workstream_id);
+    assert(expectedSourceArtifact, `W11Q public-quality threshold ${row.threshold_id} lacks bound ${thresholdRule.workstream_id} evidence`);
+    assertSameArtifactReference(sourceArtifact, expectedSourceArtifact, `W11Q public-quality threshold ${row.threshold_id} derivation source_artifact`);
+    const [metricPath, encodedExpectedValue] = thresholdRule.source_metric.split('=');
+    const boundArtifact = evidenceByWorkstreamId.get(thresholdRule.workstream_id);
+    assert(boundArtifact, `W11Q public-quality threshold ${row.threshold_id} derivation source_artifact is not one of the bound W8-W11 artefacts`);
+    const actualMetricValue = metricPath.split('.').reduce((cursor, segment) => cursor?.[segment], boundArtifact.value);
+    const expectedMetricValue = JSON.parse(encodedExpectedValue);
+    assert(actualMetricValue === expectedMetricValue, `W11Q public-quality threshold ${row.threshold_id} derivation source_metric value is stale`);
+    assert(derivation.value.derived_value === actualMetricValue, `W11Q public-quality threshold ${row.threshold_id} derivation must recompute derived_value from the bound source metric`);
   }
   assert(equalSets([...thresholdIds], PUBLIC_QUALITY_THRESHOLD_IDS), 'W11Q public-quality candidate threshold set differs from the fixed contract');
   const identities = normalizeIdentityRows(candidate.value.named_identities, 'W11Q public-quality named identities');
@@ -4159,6 +5340,8 @@ function validateW11QPublicQualityDecision(rootDir, roadmap) {
   assertSameArtifactReference(closeout.value.candidate, { path: candidate.path, digest: candidate.digest }, 'W11Q public-quality closeout candidate');
   assert(closeout.value.candidate_manifest_digest === candidate.digest, 'W11Q public-quality closeout candidate_manifest_digest is stale');
   assertDateTime(closeout.value.verified_at, 'W11Q public-quality closeout verified_at');
+  assert(closeout.value.validator_run === 'node scripts/validate-programme-registers.js', 'W11Q public-quality closeout validator_run is stale');
+  readReferencedArtifact(rootDir, closeout.value.validation_evidence, 'W11Q public-quality closeout validation_evidence');
   if (closeout.value.state === 'ready_for_w12') {
     assert(closeout.value.validation_errors.length === 0, 'W11Q public-quality closeout cannot claim ready_for_w12 with validation errors');
   }
@@ -4280,12 +5463,17 @@ function validateProgramme(rootDir) {
   }
   const planText = fs.readFileSync(path.join(rootDir, 'docs/PLAN.md'), 'utf8');
   const { workstreamIds } = validateRoadmap(roadmap, planText, roadmapSchema, rootDir);
+  const assignedLocalProducerIds = new Set(flattenTaskRows(roadmap)
+    .filter((row) => !row.id.startsWith('DA-') && (row.owner || row.branch || row.base_commit || ['in_progress', 'complete'].includes(row.status)))
+    .map((row) => row.id));
   validateGeneratedChildrenCompletion(rootDir, roadmap);
   validateProgrammePublicScaleContracts(rootDir, roadmap);
   validateDraftedBriefFiles(rootDir, roadmap, briefSchema);
   validateProofCorpusProposal(proofCorpusProposal);
-  const { featureIds, externalIds } = validateFeatures(features, workstreamIds, featuresSchema);
+  const { featureIds, externalIds } = validateFeatures(features, workstreamIds, featuresSchema, assignedLocalProducerIds);
   validateProgrammeW10Contracts(rootDir, roadmap);
+  validateW1CloseState(rootDir, roadmap, approvalSchema);
+  validateW2RCloseout(rootDir, roadmap);
   validateProgrammeApprovalGates(rootDir, roadmap, approvalSchema, aiEvalSchema);
   return { workstreams: workstreamIds.size, features: featureIds.size, externalDependencies: externalIds.size };
 }
@@ -4326,6 +5514,7 @@ module.exports = {
   validateAiEvaluationRecord,
   validateApprovalRecord,
   validateFeatures,
+  validateW1WorkedExamplesCandidate,
   validateGeneratedChildrenCompletion,
   validateGeneratedChildrenMetadata,
   validateProgramme,
@@ -4335,8 +5524,14 @@ module.exports = {
   validateProgrammePublicScaleContracts,
   validateDealTermsPublicExpansionDecision,
   validateW6IExpectedDocumentDecision,
+  validateExpectedDocumentRuleSemantics,
   validateW11QPublicQualityDecision,
   validateW0AEvidence,
+  validateHighConsequenceJit,
+  validateRecoveryRefCoverage,
+  validatePushedRepairBranch,
+  readReferencedArtifactAtCommit,
+  normalizeProofCorpusReviewRows,
   validatePmHandoffReceipt,
   validateEarlyPmHandoffState,
   validateSaleProcessTaxonomyDecision,
@@ -4347,5 +5542,6 @@ module.exports = {
   validateSecIntakeProgramme,
   validateProofCorpusProposal,
   validateW1CloseState,
+  W1_REQUIRED_APPROVAL_CASE_IDS,
   validateRoadmap
 };

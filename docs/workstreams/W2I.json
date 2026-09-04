@@ -13,6 +13,7 @@
     "Strengthen the programme validator so it checks dependency direction, brief-path coverage, brief review states, child-task expansion, gate drift, estimate drift and executable file-ownership conflicts across the integrated plan.",
     "Produce machine-readable integration outputs that map every executable workstream to its brief, every brief to its parent roadmap row, and every proof feature to its owning workstream where the current registers require that mapping.",
     "Prove that file ownership, product ownership and contract ownership agree across W3A through W7 and the current W1 or W2 source documents.",
+    "Prove that the integrated package carries the five portable invariants consistently across source docs and briefs: mutually exclusive `resolved`, `review_queue` and `open_world` states, fixed provenance-route constants, one-source-unit quote and byte verification, closed versioned vocabulary and one shared coordinate-conversion seam.",
     "Record any residual non-legal mismatch as an implementation defect to repair before adversarial review starts, rather than leaving it implicit."
   ],
   "out_of_scope": [
@@ -54,7 +55,8 @@
     "A machine register is a file that tools read directly, such as `docs/core/ROADMAP.json` or `docs/core/FEATURES.json`.",
     "An executable task is a child brief or an unsplit workstream that one branch can own. Programme groups are summaries and must not be counted twice.",
     "Dependency drift means `start_after`, `completion_requires`, gate or estimate rules disagree across the plan sources.",
-    "File-boundary reconciliation means each executable branch has a non-overlapping owned-file set, or the owning-branch versus consumer-branch seam is explicit and testable."
+    "File-boundary reconciliation means each executable branch has a non-overlapping owned-file set, or the owning-branch versus consumer-branch seam is explicit and testable.",
+    "An integrated trust contract keeps result classes, provenance-route constants, source-unit evidence and closed vocabulary rules aligned across TECHNICAL-SPEC and the executable briefs that consume them."
   ],
   "start_after": [
     "W2"
@@ -65,11 +67,13 @@
     "An integrated plan package in the core registers and plan docs with no unresolved non-legal contradiction.",
     "A strengthened programme validator and tests that check roadmap rows, brief paths, review states, child-task coverage, dependency split and owned-file conflicts.",
     "A machine-readable integration map from roadmap rows to briefs and from features to owner workstreams where the register already expresses that ownership.",
-    "A short integration note that lists any remaining issues that must be fixed in W2I before W2R can start, or states that the package is ready for adversarial review."
+    "A short integration note that lists any remaining issues that must be fixed in W2I before W2R can start, or states that the package is ready for adversarial review.",
+    "Validator and test coverage that fail when source docs and briefs drift on trust-state exclusivity, provenance-route constants, one-source-unit evidence, closed vocabulary or coordinate-conversion ownership."
   ],
   "acceptance_criteria": [
     "The plan, roadmap, features, product and technical-spec sources agree on executable workstream names, dependency split, gate membership and brief coverage for the current plan-lock package.",
     "The validator fails on missing brief paths, invalid child-task coverage, dependency cycles, estimate-rule drift, review-state mismatches and duplicate owned files across executable branches.",
+    "The integrated package uses the same exact trust-state labels, provenance-route constants, one-source-unit evidence rule, closed vocabulary rule and coordinate-conversion ownership rule across TECHNICAL-SPEC and the relevant briefs.",
     "The integration map names every executable workstream and its brief path, and it does not double-count parent programme groups as executable tasks.",
     "Every remaining mismatch after the branch is either repaired in the owned files or recorded as a concrete blocker for W2R. No hidden drift remains.",
     "W2I does not perform the adversarial review itself and does not record lower-risk acceptance in place of repairing high or medium structural mismatches."

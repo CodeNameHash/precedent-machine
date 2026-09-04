@@ -12,6 +12,8 @@
     "frozen_sample",
     "package_binding",
     "package_receipt",
+    "w11q_candidate",
+    "w11q_closeout",
     "member_ids",
     "module_measurements",
     "summary"
@@ -60,6 +62,34 @@
     },
     "package_receipt": {
       "$ref": "#/$defs/reference"
+    },
+    "w11q_candidate": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-quality-gate-candidate.json"
+            }
+          }
+        }
+      ]
+    },
+    "w11q_closeout": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-quality-gate-closeout.json"
+            }
+          }
+        }
+      ]
     },
     "member_ids": {
       "$ref": "#/$defs/exact250"
@@ -115,6 +145,16 @@
         "members_total",
         "modules_total",
         "processing_seconds",
+        "run_started_at",
+        "run_completed_at",
+        "review_started_at",
+        "review_completed_at",
+        "reviewed_items",
+        "review_capacity_per_day",
+        "repair_started_at",
+        "repair_completed_at",
+        "repaired_items",
+        "repair_capacity_per_day",
         "review_queue_items",
         "failure_count"
       ],
@@ -126,6 +166,46 @@
           "const": 12
         },
         "processing_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "run_started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "run_completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "review_started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "review_completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reviewed_items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review_capacity_per_day": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "repair_started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "repair_completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "repaired_items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repair_capacity_per_day": {
           "type": "number",
           "minimum": 0
         },

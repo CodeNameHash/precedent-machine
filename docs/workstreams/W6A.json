@@ -13,8 +13,9 @@
     "Record the admitted document role for each selected item, for example merger agreement, amendment to merger agreement, proxy statement, proxy supplement, tender offer document, support agreement, voting agreement, CVR agreement, equity commitment letter, guarantee, engagement letter, press release, regulator notice or closing-status evidence.",
     "Record known document relationships for the proof corpus, including filing amendment to prior filing, supplement to prior filing, exhibit attached to filing, document restatement, duplicate-byte duplicate, and instrument amendment to an earlier signed agreement.",
     "Define the manual review flow that checks completeness, removes wrong-deal or duplicate documents, confirms document role, and records typed source-missing states where an expected proof document is not found.",
-    "State the handoff outputs that W6B, W6C, W6D, W6E and W6H may rely on for internal-proof extraction and review."
-    ,"Run a five-deal retained throughput pilot before estimating the remaining 45, measuring operator and second-reviewer active minutes separately."
+    "State the handoff outputs that W6B, W6C, W6D, W6E and W6H may rely on for internal-proof extraction and review.",
+    "Run a five-deal retained throughput pilot before estimating the remaining 45, measuring operator and second-reviewer active minutes separately.",
+    "Apply append-only document corrections and exact replay after the reviewed manifest handshake, without mutating the source manifest."
   ],
   "out_of_scope": [
     "Automated SEC discovery, filing-feed polling, transaction binding heuristics or any public-scale EDGAR crawler work.",
@@ -62,7 +63,8 @@
     "A manifest contract for the fixed 50 deals that downstream workstreams can use as the approved document inventory for internal proof work.",
     "A review procedure that records inclusion, exclusion, duplicate, wrong-deal and source-missing outcomes with enough detail for later audit."
     ,"A five-deal retained pilot receipt and a recomputed formula range for the remaining operator and independent-review work.",
-    "A W6A-4A content-addressed exact-50 candidate for direct Ben approval. The historical proof-corpus proposal, tests and AI output cannot satisfy this approval."
+    "A W6A-4A content-addressed exact-50 candidate for direct Ben approval. The historical proof-corpus proposal, tests and AI output cannot satisfy this approval.",
+    "An executable document correction and replay path from W6A-6 for every displayed document result."
   ],
   "acceptance_criteria": [
     "The brief states that W6A is manual internal-proof work only, and that automated SEC discovery, amendment classification and live completeness checks are excluded.",
@@ -72,7 +74,8 @@
     "The fixed set has exactly 50 transaction summaries, not exactly 50 source rows. Each transaction can contain several exact filings and documents, and each expected role has a selected source or a typed reviewed gap.",
     "The brief makes W6A a usable upstream input for W6B, W6C, W6D, W6E and W6H without turning W6A into an extraction or search workstream.",
     "The five pilot transaction paths remain part of the final 50. W6A-3 completes the remaining 45 without re-performing valid pilot work, and W6A-4 reuses or invalidates the pilot reviews before completing independent review across all 50 paths.",
-    "The W6A duration is unknown until W6A-3P. After the pilot, the programme recomputes the operator, reviewer and parent ranges from the content-addressed receipt."
+    "The W6A duration is unknown until W6A-3P. After the pilot, the programme recomputes the operator, reviewer and parent ranges from the content-addressed receipt.",
+    "Document corrections are append-only, survive only exact replay, emit a corrected document release and invalidate each affected downstream module until replay completes; any changed identity routes to review."
   ],
   "acceptance_commands": [
     "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",

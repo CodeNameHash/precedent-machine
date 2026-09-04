@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W15V",
+  "title": "Enterprise private-data boundary verification",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w15v-enterprise-private-boundary-verification",
+  "owner": "enterprise boundary verification agent",
+  "goal": "Run an independent hostile verification pass over the W15P private-data boundary so tenant isolation, privilege, retention, provider controls and public-boundary leak prevention are proved before any drafting or reverse-review work starts.",
+  "user_visible_result": "An enterprise administrator has one independent verification package that shows the private-data boundary rejects hostile tenant, privilege, retention, provider and public-leak cases before the later drafting and review workbench exists.",
+  "in_scope": [
+    "Consume the W15P private-data boundary and test it independently.",
+    "Own hostile tenant-isolation, privilege, retention, provider-control and public-boundary leak tests.",
+    "Reject self-certification by requiring W15V to remain separate from W15P implementation ownership.",
+    "Block W15 until the independent verification package is complete."
+  ],
+  "out_of_scope": [
+    "Changing the private boundary implementation owned by W15P.",
+    "Implementing the drafting or review workbench itself.",
+    "Public launch, public account operations or 50-deal internal-proof features."
+  ],
+  "files_owned": [
+    "docs/workstreams/W15V.json",
+    "tests/w15v-enterprise-boundary-hostile.test.js",
+    "tests/fixtures/w15v/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W15P.json",
+    "docs/workstreams/W15.json",
+    "docs/workstreams/W2-8.json",
+    "docs/workstreams/W3C.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/enterprise-private/**"
+  ],
+  "pinned_inputs": [
+    "W15P owns the private boundary implementation and must not self-certify it.",
+    "Private evidence must never enter the public corpus, public release artefacts or public account surfaces.",
+    "The reserved W2 private-draft seams remain the only private draft identity and provenance extension points."
+  ],
+  "interfaces": [
+    "W15V is an independent verifier. It does not own implementation files from W15P.",
+    "A hostile test is a test that proves the boundary rejects a wrong tenant, a privilege breach, a retention breach, a disallowed provider or a public-boundary leak attempt.",
+    "W15 consumes only the independently verified boundary."
+  ],
+  "start_after": [
+    "W15P"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "One independent verification package for tenant isolation, privilege, retention, provider controls and public-boundary leak prevention.",
+    "Separate hostile tests for each of those five boundary classes.",
+    "One explicit block on W15 until the verification package passes."
+  ],
+  "acceptance_criteria": [
+    "W15V remains separate from W15P implementation ownership and does not self-certify the boundary.",
+    "Hostile tests cover tenant isolation, privilege, retention, provider controls and public-boundary leaks as distinct failure classes.",
+    "The verification package proves the boundary blocks hostile cases before W15 can begin."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node --test tests/w15v-enterprise-boundary-hostile.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch and head commit, the five hostile boundary classes proved, every acceptance command result, and one exact blocker only if W15P lacks the boundary artefact needed for independent verification.",
+  "review_state": "drafted"
+}

@@ -9,13 +9,13 @@
   "goal": "Integrate the sealed W5A shell with released module outputs so the internal-proof product can open exact evidence, route corrections to the owning module, show conflicting facts safely, and apply readiness, hide and permission rules without taking ownership of module extraction or search ranking. The workstream is an integration seam, not a second fact model.",
   "user_visible_result": "The proof product shows live Overview and module surfaces that only expose released module data, open exact evidence for each fact, send users to the correct correction path, hide modules that are not ready, and show conflicting or unavailable facts with typed states instead of flattening them into one unsupported answer.",
   "in_scope": [
-    "Compose the sealed W5A shell with released outputs from W3A, W3B, W4, W6B, W6C, W6D and W6E, using module-owned facts, states and evidence handles as the only live product inputs.",
+    "Compose the sealed W5A shell with released outputs from W3A, W3B, W4, W6A, W6B, W6C, W6D and W6E, using module-owned facts, states and evidence handles as the only live product inputs.",
     "Open exact evidence for each rendered fact, using admitted immutable document versions and precise evidence handles supplied by the owning module.",
     "Route each correction action to the owning module and fact path. Overview and integrated surfaces may open correction workflows, but they must not edit copied values directly.",
     "Show conflicting facts safely when more than one released module fact or more than one released source-backed revision remains relevant. The integration layer must preserve the conflict state instead of collapsing it into one answer.",
     "Apply readiness and hide rules so unreleased, incomplete or unauthorised module surfaces do not appear as available product features.",
     "Apply proof permissions for internal-only surfaces, evidence access and review actions, using released module state and the bounded-serving rules from W3C.",
-    "Keep the implementation decomposable into small integration children with non-overlapping ownership: overview composition, evidence-open plumbing, correction-route plumbing, readiness and hide gating, permission gating, document-set integration, live route composition, the full Deal Terms module route and the full Sale Process module route."
+    "Keep the implementation decomposable into small integration children with non-overlapping ownership: Overview composition, evidence opening, correction routing, readiness, permissions, Documents, base route composition, Deal Terms, Sale Process, Opinions and Projections, Management and Interests, Closing Status, final route composition, and the cross-module correction and review runtime."
   ],
   "out_of_scope": [
     "Module extraction, fact resolution, correction ownership or release generation inside Deal Terms, Sale Process, closing status, opinions and projections, management and interests, or core deal facts.",
@@ -75,15 +75,17 @@
     "Proof integration code for evidence opening, correction routing, conflict display, readiness rules, hide rules and permissions, each owned by one executable child.",
     "A composition contract for wiring the W5A shell to released module outputs without transferring module data ownership to the core shell.",
     "A proof-safe integration rule set that exposes only released, authorised module data and preserves typed unavailable and conflict states.",
-    "A delegateable child list with exact seams for overview composition, evidence-open plumbing, correction-route plumbing, readiness and hide gating, permission gating, combined live proof, document-set integration, live deal-route composition, the full Deal Terms module route and the full Sale Process module route."
+    "A delegateable child list with exact seams for Overview composition, evidence opening, correction routing, readiness, permissions, combined live proof, Documents, base route composition, Deal Terms, Sale Process, Opinions and Projections, Management and Interests, Closing Status, final route composition, and the cross-module correction and review runtime.",
+    "Guarded append-only correction and review storage that preserves owner identity and sends Deal Terms changes back to Precedent Machine until a released revision arrives."
   ],
   "acceptance_criteria": [
-    "The brief states that W5B consumes sealed outputs from W3A, W3B, W4, W6B, W6C, W6D, W6E and the W5A shell, and that it owns composition and UI integration only.",
+    "The brief states that W5B consumes sealed outputs from W3A, W3B, W4, W6A, W6B, W6C, W6D, W6E and the W5A shell, and that module meaning remains with the producer.",
     "The brief requires exact evidence opening for rendered facts and correction routing to the owning module rather than inline editing of copied values.",
     "The brief requires conflicting facts to stay visible as typed conflict states or controlled conflict views unless the owning module has already released a resolved state.",
     "The brief applies readiness, hide and permission rules so unavailable or unauthorised module data does not appear as live proof product content.",
     "The brief keeps module extraction, fact ownership and search ranking outside W5B.",
-    "Every proof surface in CORE-002, CORE-003, CORE-007, ST-001, ST-002 and ST-005 that needs live route or module-page integration maps to an executable W5B child with exact owned files and behavioural tests.",
+    "Every approved internal-proof surface, including Documents, Closing Status, Opinions and Projections, and Management and Interests, maps to an executable W5B child with exact owned files and behavioural tests.",
+    "Every displayed local fact has an executable owner correction and review path, actor identity comes only from a verified server session, and Deal Terms correction remains an external handoff until a released revision arrives.",
     "The brief is small enough to delegate because each integration child can be tested against released inputs without sharing write ownership of module extraction code."
   ],
   "acceptance_commands": [

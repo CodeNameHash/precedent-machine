@@ -43,6 +43,20 @@ test('W1 parent stays unblocked while earlier children can run before the close 
   assert.match(derived.blocker, /nested decision W1-4 → D-W1-SCOPE-INTERFACE \(open\)/);
 });
 
+test('children inherit their parent start blockers', () => {
+  const roadmap = {
+    workstreams: [
+      row('W2B'),
+      parent('W2', [row('W2-1')], { start_after: ['W2B'] })
+    ],
+    decision_gates: []
+  };
+  const progress = getChildProgressState(roadmap.workstreams[1].children[0], roadmap);
+  assert.equal(progress.runnable, false);
+  assert.deepEqual(progress.startBlockers.map((item) => item.id), ['W2B']);
+  assert.equal(progress.executionLabel, 'Blocked from start by W2B');
+});
+
 test('rejected and superseded decisions remain visible close blockers', () => {
   for (const status of ['rejected', 'superseded']) {
     const roadmap = {
@@ -93,6 +107,33 @@ test('W12 parent stays startable when one child has a nested external close bloc
   const derived = deriveGroupStatus(roadmap.workstreams[1], roadmap, null);
   assert.equal(derived.status, 'not_started');
   assert.deepEqual(derived.runnableChildren.sort(), ['W12-1', 'W12-2']);
+  assert.match(derived.blocker, /nested external W12-2 → DA-R250/);
+});
+
+test('compact external dependency inputs still drive child blocker derivation', () => {
+  const roadmap = {
+    workstreams: [
+      parent('W12', [
+        row('W12-1'),
+        row('W12-2', { completion_requires: ['DA-R250'] })
+      ])
+    ],
+    external_dependencies: {
+      'DA-R250': {
+        id: 'DA-R250',
+        name: 'DA-R250',
+        lane: 'deal_terms_external',
+        status: 'not_started',
+        work_type: 'external_dependency',
+        external_ref: 'Producer package'
+      }
+    },
+    decision_gates: []
+  };
+  const progress = getChildProgressState(roadmap.workstreams[0].children[1], roadmap);
+  const derived = deriveGroupStatus(roadmap.workstreams[0], roadmap, null);
+  assert.deepEqual(progress.closeBlockers.map((item) => item.id), ['DA-R250']);
+  assert.equal(progress.executionLabel, 'Runnable now, blocked from close by DA-R250');
   assert.match(derived.blocker, /nested external W12-2 → DA-R250/);
 });
 

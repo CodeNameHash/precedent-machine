@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "report_id": "w1-worked-examples",
-  "candidate_id": "sha256:4b2a27fa210318ec2087dcdf55b9e1fcc6cb351d630a2d1ebdefaccc6bb47c27",
+  "candidate_id": "sha256:eb4f77e9485bc0e91673cf9b7a59e9d7c306575d8e74fb0e53f8446132d2b7c8",
   "status": "pending_ben_review",
   "updated_on": "2026-09-03",
   "local_date": "2026-09-03",
@@ -11,7 +11,7 @@
   "prototype_route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
   "proof_features_artifact": {
     "path": "docs/core/FEATURES.json",
-    "digest": "sha256:291f8b476f89f4a20c936346a333b37ef5f341c82030f02c8a33a0b40e65bdfd"
+    "digest": "sha256:0247b9ec8c59fe72b07bf0f018a2f423bab20af10ae33aa5759c3b0fc78c25e7"
   },
   "prototype_artifacts": [
     {
@@ -26,6 +26,25 @@
       "path": "public/prototypes/metsera-pfizer-overview-preview.html",
       "digest": "sha256:7dbf3611963c761be0626f44120532c4c94de919ac4f940b5381a4daf363f55a"
     }
+  ],
+  "required_case_ids": [
+    "metsera-correction-routing",
+    "metsera-cross-deal-search-and-comparison",
+    "metsera-deal-terms-entry",
+    "metsera-details-summaries",
+    "metsera-documents-and-amendment-chain",
+    "metsera-evidence-preview-shape",
+    "metsera-left-nav-and-module-destinations",
+    "metsera-management-and-interests-destination",
+    "metsera-masthead-and-status-line",
+    "metsera-opinions-and-projections-destination",
+    "metsera-overview-attention-facts",
+    "metsera-overview-hierarchy",
+    "metsera-real-internal-sign-in-session",
+    "metsera-sale-process-disclosure-reader",
+    "metsera-sale-process-summary-contract",
+    "metsera-shell-frame",
+    "metsera-signed-not-closed-tracker"
   ],
   "notes": [
     "This manifest records W1 scope and interface examples only.",
@@ -321,6 +340,106 @@
       "approval_case_id": "metsera-deal-terms-entry"
     },
     {
+      "case_id": "metsera-opinions-and-projections-destination",
+      "surface": "Opinions and Projections full-module destination",
+      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "module": "opinions_projections",
+      "case_class": "worked_example",
+      "what_ben_sees": "A proposed full Opinions and Projections destination that keeps adviser, fee, opinion, analysis and projection-version content inside one owned module rather than inside Overview.",
+      "expected_visible_behaviour": "The left navigation opens the full Opinions and Projections destination and keeps evidence, comparison and later correction ownership with that module.",
+      "pass_condition": "The workflow pack must show Opinions and Projections as a full destination with adviser, fee, opinion, analysis and projection-version scope, and must not collapse that scope into Overview or a summary card.",
+      "automated_status": "manual_scope_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "This W1 case records the required destination and workflow shape only. No released module output is claimed."
+      },
+      "fixture_only_boundary": [
+        "All adviser, fee, opinion and projection content",
+        "All module subnavigation",
+        "All comparison and correction entry states"
+      ],
+      "approval_question": "Is Opinions and Projections in the right full-destination shape for the proof product?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-opinions-and-projections-destination"
+    },
+    {
+      "case_id": "metsera-management-and-interests-destination",
+      "surface": "Management and Interests full-module destination",
+      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "module": "management_interests",
+      "case_class": "worked_example",
+      "what_ben_sees": "A proposed full Management and Interests destination that keeps award treatment, rollover, retention, employment, parachute and person-level interest content inside one owned module.",
+      "expected_visible_behaviour": "The left navigation opens the full Management and Interests destination and keeps evidence, comparison and later correction ownership with that module.",
+      "pass_condition": "The workflow pack must show Management and Interests as a full destination with treatment, payments, arrangements and interests scope, and must not collapse that scope into Overview or a summary card.",
+      "automated_status": "manual_scope_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "This W1 case records the required destination and workflow shape only. No released module output is claimed."
+      },
+      "fixture_only_boundary": [
+        "All treatment and payout content",
+        "All person-level interest content",
+        "All module subnavigation"
+      ],
+      "approval_question": "Is Management and Interests in the right full-destination shape for the proof product?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-management-and-interests-destination"
+    },
+    {
+      "case_id": "metsera-cross-deal-search-and-comparison",
+      "surface": "Cross-deal search and comparison workflow",
+      "route": "http://127.0.0.1:4174/query",
+      "module": "search",
+      "case_class": "worked_example",
+      "what_ben_sees": "One required workflow that searches and compares across deals and modules without dropping evidence, module ownership or typed missing states.",
+      "expected_visible_behaviour": "Cross-deal search and comparison are first-class proof workflows rather than optional admin tooling or a module-local extra.",
+      "pass_condition": "The workflow pack must name one cross-deal search and comparison workflow with exact evidence, typed missing states and module-owned answers.",
+      "automated_status": "manual_scope_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "This W1 case records the required search and comparison workflow only. It does not claim a live query runtime."
+      },
+      "fixture_only_boundary": [
+        "All live search results",
+        "All live comparison results",
+        "All live permissions and auth states"
+      ],
+      "approval_question": "Are cross-deal search and comparison named in the right place and with the right product weight for the proof horizon?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-cross-deal-search-and-comparison"
+    },
+    {
+      "case_id": "metsera-real-internal-sign-in-session",
+      "surface": "Real internal sign-in and session boundary",
+      "route": "http://127.0.0.1:4174/query",
+      "module": "auth",
+      "case_class": "worked_example",
+      "what_ben_sees": "One required boundary that says protected proof routes use a real internal sign-in and session, not a fixture toggle, public link or browser-only state flag.",
+      "expected_visible_behaviour": "Protected proof routes depend on a real internal sign-in and session boundary before any private read or mutation work starts.",
+      "pass_condition": "The workflow pack must require a real internal sign-in and session and must not treat a fixture toggle, public link or browser-only state flag as equivalent.",
+      "automated_status": "manual_scope_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "This W1 case records the required auth boundary only. It cannot be satisfied by a fixture-only state."
+      },
+      "fixture_only_boundary": [
+        "All sign-in UI states",
+        "All session cookies and tokens",
+        "All role and permission checks"
+      ],
+      "approval_question": "Is it clear that the proof product needs a real internal sign-in and session boundary before protected work?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-real-internal-sign-in-session"
+    },
+    {
       "case_id": "metsera-correction-routing",
       "surface": "Owner correction routing",
       "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=deal-terms&variant=A",
@@ -347,13 +466,13 @@
     },
     {
       "case_id": "metsera-signed-not-closed-tracker",
-      "surface": "Signed-but-not-closed status tracker",
+      "surface": "Closing Status full-module destination",
       "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=pending&variant=A",
-      "module": "core",
+      "module": "closing_status",
       "case_class": "worked_example",
-      "what_ben_sees": "A proposed pending-deal tracker that should show observable milestone states only, including required SEC process filings, shareholder or tender path, HSR, named regulatory approvals and stale-state warning.",
-      "expected_visible_behaviour": "The tracker reports last disclosed status, source date and stale-state warning without asserting unknowable actual satisfaction of general closing conditions.",
-      "pass_condition": "The prototype must show observable milestone rows, source date, stale-state warning and clear separation from general closing conditions that stay in Deal Terms.",
+      "what_ben_sees": "A proposed full Closing Status destination that shows the signed-but-not-closed tracker with observable milestone states only, including required SEC process filings, shareholder or tender path, HSR, named regulatory approvals and stale-state warning.",
+      "expected_visible_behaviour": "The full Closing Status destination reports last disclosed status, source date and stale-state warning without asserting unknowable actual satisfaction of general closing conditions.",
+      "pass_condition": "The prototype must show a full Closing Status destination with observable milestone rows, source date, stale-state warning and clear separation from general closing conditions that stay in Deal Terms.",
       "automated_status": "manual_interaction_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],
@@ -366,7 +485,7 @@
         "All stale-state rules",
         "All source-date displays"
       ],
-      "approval_question": "Is this the right signed-but-not-closed tracker contract for the proof product?",
+      "approval_question": "Is this the right full Closing Status destination contract for the proof product?",
       "ai_evaluation_reference": null,
       "approval_case_id": "metsera-signed-not-closed-tracker"
     }

@@ -38,6 +38,8 @@
     "docs/core/PRODUCT.md",
     "docs/core/FEATURES.json",
     "docs/core/TECHNICAL-SPEC.md",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-6.json",
     "lib/server/deal-page-data.js",
     "lib/query-exec/kinds/deal-view.js",
     "lib/ui/deal-view.js"
@@ -59,7 +61,8 @@
     "A resolved fact is one candidate fact assigned to a typed outcome under the shared rules. It keeps owner, evidence and state.",
     "The publication payload must preserve exact evidence and typed state for every fact. It must not flatten them into one display string.",
     "Owned and consumed facts must stay distinct in the payload. Example: W6E-owned governing-law fact versus a W4-consumed termination-fee fact or a W3B-consumed ST-007 conflict attention marker shown in Overview.",
-    "Entity-result output may reuse W6E identity facts, but it must not imply that W6E owns every entity fact in the product."
+    "Entity-result output may reuse W6E identity facts, but it must not imply that W6E owns every entity fact in the product.",
+    "The W6E derived manifest must emit the exact `active_w6a_document_release_digest` read from W6A for its curated document inputs. Missing or mismatched digest yields typed `stale`/`dependency_blocked` and cannot be served as ready; a matching successor replay is required after correction."
   ],
   "start_after": [
     "W6E-2",
@@ -72,7 +75,8 @@
   "required_outputs": [
     "A W6E resolution and publication module for Overview and shared entity-result consumption.",
     "Targeted tests for mixed owned and consumed facts, typed non-results, consumed ST-007 conflict attention markers, consumed W6D rollover facts and entity-result payloads backed by W6E identity facts.",
-    "A fixture pack under the owned test path that proves representative merger and tender-style payloads."
+    "A fixture pack under the owned test path that proves representative merger and tender-style payloads.",
+    "Hostile publication fixtures for missing, stale and matching W6A release digests, including old-release blocking and successor visibility."
   ],
   "acceptance_criteria": [
     "The published W6E payload preserves owner, typed state, exact evidence and release identity for every fact.",
@@ -80,7 +84,8 @@
     "Publication refuses a consumed rollover fact that lacks its W6D owner, release identity, typed state or exact evidence, and it never reclassifies that fact locally.",
     "Overview and entity-result outputs can represent present, absent, not applicable, not examined, ambiguous and failed states without flattening.",
     "At least one fixture covers a standard merger path and at least one covers a tender or registration path with representative W6E facts.",
-    "The child does not edit extractor files, UI files or W5B overview-composition files."
+    "The child does not edit extractor files, UI files or W5B overview-composition files.",
+    "Tests assert exact `active_w6a_document_release_digest` carriage and reject or stale-mark a missing or mismatched digest before returning any ready entity or Overview result."
   ],
   "acceptance_commands": [
     "node --test tests/core-deal-facts/resolve-publish.test.js",
@@ -89,6 +94,6 @@
   ],
   "core_documents_to_update": [],
   "adversarial_review_required": false,
-  "return_contract": "Return the changed files, the exact W6E payload fields published, the owned versus consumed fact boundary preserved in output, the commands run with pass or fail status, and any remaining gap that must wait for W4, W6C, W6D or W5B integration. Name exact files only.",
+  "return_contract": "Return the changed files, exact read-only W6A inputs, the exact W6E payload fields published including `active_w6a_document_release_digest`, missing/stale/matching digest outcomes, the owned versus consumed fact boundary preserved in output, the commands run with pass or fail status, and any remaining gap that must wait for W4, W6C, W6D or W5B integration. Name exact files only.",
   "review_state": "drafted"
 }

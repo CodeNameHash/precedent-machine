@@ -38,6 +38,8 @@
     "docs/core/PRODUCT.md",
     "docs/core/ROADMAP.json",
     "docs/core/TECHNICAL-SPEC.md",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-6.json",
     "lib/management-interests/fact-contract.js",
     "lib/management-interests/link-treatment.js",
     "lib/management-interests/resolve.js",
@@ -54,7 +56,8 @@
     "A partial-ready module may still publish if some in-scope facts are source missing or not disclosed, as long as the typed states remain explicit.",
     "The Overview-facing summary may consume module-owned key facts, but W6D remains the owner of their meaning, evidence and conflict states.",
     "Conflict review stays visible in publication. W6D-6 must not hide a conflict by picking one side.",
-    "W6D-6 owns publication only. It must not add local extraction rules, person-resolution heuristics or tax calculations."
+    "W6D-6 owns publication only. It must not add local extraction rules, person-resolution heuristics or tax calculations.",
+    "The W6D derived module manifest must emit the exact `active_w6a_document_release_digest` read from W6A for agreement and disclosure inputs. Missing or mismatched digest returns typed `stale`/`dependency_blocked` and prevents ready serving; only an exact matching digest permits publication."
   ],
   "start_after": [
     "W6D-5"
@@ -64,14 +67,16 @@
   "required_outputs": [
     "A checked W6D-6 brief that defines the proof-stage publication contract for Management and Interests.",
     "A module publication layer with readiness, typed states and evidence-preserving output shapes, including named-person disclosed proceeds when present.",
-    "Fixtures that prove ready, partial, review and missing-source module states publish without losing ownership boundaries."
+    "Fixtures that prove ready, partial, review and missing-source module states publish without losing ownership boundaries.",
+    "Hostile fixtures for missing, stale and matching W6A release digests, including old-release blocking and matching successor visibility."
   ],
   "acceptance_criteria": [
     "The brief publishes agreement treatment, resolved disclosure outcomes, named-person disclosed proceeds and conflict-review results under one module contract.",
     "The brief preserves explicit typed states and does not flatten source-missing, not-disclosed or conflict-review outcomes into blanks.",
     "The brief keeps W6D ownership boundaries clear for Overview-facing summary facts.",
     "The brief uses exact non-overlapping owned files relative to W6D-1 through W6D-5.",
-    "The brief excludes new extraction logic, new review logic, tax advice, invented estimates and drafting."
+    "The brief excludes new extraction logic, new review logic, tax advice, invented estimates and drafting.",
+    "Publication tests assert exact digest carriage and reject or stale-mark missing and mismatched `active_w6a_document_release_digest` before any ready result is returned."
   ],
   "acceptance_commands": [
     "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6D-6.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
@@ -81,6 +86,6 @@
   ],
   "core_documents_to_update": [],
   "adversarial_review_required": false,
-  "return_contract": "Return the pushed branch name, head commit SHA, the exact published result groups and readiness states implemented, the tests run with outcomes and one exact blocker only if repository evidence is insufficient to publish one shared module result without collapsing child ownership boundaries.",
+  "return_contract": "Return the pushed branch name, head commit SHA, exact read-only W6A inputs, the exact published result groups and readiness states implemented, emitted `active_w6a_document_release_digest`, missing/stale/matching digest outcomes, the tests run with outcomes and one exact blocker only if repository evidence is insufficient to publish one shared module result without collapsing child ownership boundaries.",
   "review_state": "drafted"
 }

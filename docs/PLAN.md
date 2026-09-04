@@ -33,13 +33,14 @@ text. They cannot override `DECISIONS`, `PRODUCT`, `TECHNICAL-SPEC`,
 
 ## Milestones
 
-| Milestone | Meaning | Provisional ETA |
+| Milestone | Meaning | Forecast from the current programme state |
 | --- | --- | --- |
 | Foundation ready | The roadmap, core documents and change process are locked after the adversarial pass. This is not product approval and not first-wave execution complete. | No extra focused-agent days after the current audit pass. |
 | Five-deal gate | Five varied deals pass every required module and lawyer workflow | Recalculate after foundation-ready lock from the W1 and W2 critical path, later branch capacity, and a five-deal Deal Terms package approved for internal display |
-| Internal proof | Feature-complete product on exactly 50 accepted deals | Use the full W9 formula: fixed W9-1 through W9-4 path at 6-11 days plus measured generated execution, review-start lag, reviewer throughput, pipeline tail and repair time, including W9's own 20% reserve. Then add W10 once at 7-12 days. Do not add a second 20% reserve. |
-| Public forecast | Measured after a 250-deal run | Set by accepted deals per day, not guessed now |
-| Public launch | 2010-present corpus and production operations pass | Set after the public forecast. External DA-RU timing is excluded from the internal estimate but still blocks launch. |
+| Internal proof | Feature-complete product on exactly 50 accepted deals | Current-to-five-deal-gate forecast, then the full W9 formula: fixed W9-1 through W9-4 path at 6-11 days plus measured generated execution, review-start lag, reviewer throughput, pipeline tail and repair time, including W9's own 20% reserve. Then add W10 once at 7-12 days. Do not add a second 20% reserve. |
+| Public forecast | Measured after a 250-deal run | Internal-proof forecast, then the critical path through W6F, W6G, W6I, W11, W11Q and W12. W12 measures accepted deals per day and operating capacity. External DA-R250 timing is shown separately and blocks the measured run. Do not guess those values now. |
+| Public launch | 2010-present corpus and production operations pass | Public-forecast path, then the W13 measured expansion formula and W14 release work. External DA-RU timing is shown separately from DA-R250 and still blocks launch. |
+| Post-launch drafting and review | Private chronology drafting and reverse review over released public evidence | Public launch, then W15P for the enterprise private-data boundary and provider controls, then W15V for independent hostile proof, then W15 for drafting and review. Keep this work outside the internal-proof and public-launch forecasts. |
 
 An absent or late Deal Terms handoff moves the combined gates. It does not stop
 independent Core Product or Sale Process work.
@@ -59,19 +60,19 @@ independent Core Product or Sale Process work.
 | W3A | Source admission and UTF-8 byte evidence | not_started | 9-14 days | W2R | none | M1 |
 | W3B | Sale Process native authoring, revisions and corrections | not_started | 15-22 days | W2R | W3A, W3C, W6H | M1 |
 | W3D | Runtime dependency security baseline | not_started | 6-10 days | W2R | none | M1 |
-| W3C | Internal auth and bounded serving | not_started | 8-11 days | W3D | none | M1 |
+| W3C | Internal auth and bounded serving | not_started | 10-14 days | W3D | none | M1 |
 | W4 | Deal Terms release importer | blocked | 7-12 days | W2R | W3A | M1 |
 | W5A | Core shell and static Overview states | not_started | 6-9 days | W3D | none | M1 |
-| W5B | Live evidence, corrections and module integration | not_started | 6-10 days | W3C, W5A | W3A, W3B, W4, W6A, W6B, W6C, W6D, W6E, W6H, W7 | M1 |
+| W5B | Live evidence, corrections and module integration | not_started | 7-12 days | W3C, W5A | W3A, W3B, W4, W6A, W6B, W6C, W6D, W6E, W6H, W7 | M1 |
 | W6A | Curated 50-deal filing manifest and review | not_started | measured after five-deal manifest pilot, manual-50 remains unquantified until that pilot lands | W2R | W3A | M1 |
 | W6F | Automated SEC discovery and transaction binding | not_started | 17-29 days | W10 | W3A | M3 |
 | W6G | Automated amendments and supersession graph | not_started | 9-15 days | W6F | none | M3 |
 | W6H | Section and table extraction foundation | not_started | 8-13 days | W2R | W3A, W6A | M1 |
 | W6I | Automated filing completeness, review and live monitor | not_started | 13-21 days plus direct Ben decision delay | W6G | W6H | M3 |
-| W6B | Last-disclosed closing and status feed | not_started | 7-12 days | W2R | W6A, W6H | M1 |
-| W6C | Opinions, fees and projection-version proof | not_started | 6-11 days | W2R | W6A, W6H | M1 |
-| W6D | Management and Interests proof module | not_started | 8-14 days | W2R | W4, W6A, W6H | M1 |
-| W6E | Overview transaction, governance, people and board reasons | not_started | 5-8 days | W2R | W3B, W4, W6A, W6H | M1 |
+| W6B | Last-disclosed closing and status feed | not_started | 8-14 days | W2R | W6A, W6H | M1 |
+| W6C | Opinions, fees and projection-version proof | not_started | 7-13 days | W2R | W6A, W6H | M1 |
+| W6D | Management and Interests proof module | not_started | 9-16 days | W2R | W4, W6A, W6H | M1 |
+| W6E | Overview transaction, governance, people and board reasons | not_started | 6-10 days | W2R | W3B, W4, W6A, W6H | M1 |
 | W7 | Cross-module search and comparison | not_started | 10-15 days | W2R | W3B, W3C, W4, W6B, W6C, W6D, W6E, DA-R5W | M1 |
 | W8 | Five-deal combined gate | not_started | 13-22 days across W8-1, W8-2A, W8-2B, W8-3A, W8-3B, W8-4A and W8-4B | W5A | W3A, W3B, W3C, W3D, W4, W5B, W6A, W6H, W6B, W6C, W6D, W6E, W7, DA-R5G | M1 |
 | W9 | Fixed 50-deal processing and review | not_started | fixed W9-1 through W9-4 path at 6-11 days plus measured generated execution, review-start lag, reviewer throughput, pipeline tail and repair time, with one 20% reserve on the W9 total | W8 | DA-R50 | M2 |
@@ -81,6 +82,9 @@ independent Core Product or Sale Process work.
 | W12 | All-module scale validation and 250-deal run | not_started | 10-15 days across W12-1 sample freeze, W12-2 exact Deal Terms binding, W12-3 measured run, and W12-4 bounded-serving closeout | W11Q | none | M3 |
 | W13 | 2010-present corpus expansion | not_started | W13-1 freeze and planning, plus measured generated execution, review and repair time, then fixed W13-2 and W13-3 reconciliation. External DA-RU wait is separate. | W11, W12 | none | M3 |
 | W14 | Public release gate | not_started | 5-9 internal days across W14-1 through W14-4. External DA-RU wait is separate and still blocks launch. | W13 | none | M3 |
+| W15P | Enterprise private-data boundary and provider controls | not_started | 4-7 days | W14, W3C | none | M4 |
+| W15V | Enterprise private-data boundary verification | not_started | 2-3 days | W15P | none | M4 |
+| W15 | Post-launch private chronology drafting and review | not_started | 6-10 days | W15V, W14, W3B, W3C, W7 | none | M4 |
 
 ## W0. Recover the real baseline
 
@@ -190,8 +194,11 @@ Outputs:
   shared masthead, module navigation, fact hierarchy and evidence interaction;
 - exact Overview field hierarchy, including DealPoint-derived candidate facts;
 - module availability rule, with no empty future modules;
-- signed-but-not-closed workflow;
-- approved internal-proof acceptance workflows;
+- one fixed workflow pack with required approval cases for the full Closing
+  Status destination, the Opinions and Projections destination, the Management
+  and Interests destination, cross-deal search and comparison, real internal
+  sign-in and session, and the earlier Overview, Documents, Sale Process, Deal
+  Terms, evidence and correction workflows;
 - dated Deal Terms handoffs for one, five, 50, and public-corpus outputs.
 
 Acceptance:
@@ -199,6 +206,10 @@ Acceptance:
 - each visible fact names its source module, evidence rule, empty state and
   correction route;
 - each lawyer workflow has a concrete example and pass condition;
+- the W1 workflow pack includes fixed approval coverage for the full Closing
+  Status destination, the Opinions and Projections destination, the Management
+  and Interests destination, cross-deal search and comparison, and real
+  internal sign-in and session;
 - W1 records the Metsera scope and interface package as named worked examples,
   not only as a prototype;
 - all unresolved choices are in `docs/core/DECISIONS.md`;
@@ -345,6 +356,12 @@ accepted runtime dependency baseline.
 
 Outputs:
 
+- internal Supabase SSR sign-in and session provider with pinned
+  `@supabase/ssr`, official PKCE and cookie handling, fresh server identity
+  verification and roles only from `app_metadata`;
+- one same-origin and CSRF primitive bound to the cookie session, adopted by
+  W3C-2 for corrections, feedback, draft and logout mutations before body or
+  database work;
 - explicit authentication and authorisation for corrections, feedback, cron,
   trust and other private or mutating API paths;
 - fail-closed behaviour when security configuration is missing;
@@ -360,6 +377,11 @@ Acceptance:
 
 - an anonymous request cannot write or invoke a cron action;
 - a normal signed-in user cannot perform an admin mutation;
+- the provider proof covers sign-in, PKCE callback, cookie refresh, fresh
+  identity and logout, while W3C-7 proves the composed authorised SSR and API
+  flow plus denial;
+- missing or wrong Origin or CSRF token is refused before mutation body or
+  database work, and auth responses are private and `no-store`;
 - no deployed private route sits outside the default-deny inventory;
 - Storylines request work is bounded independently of corpus size;
 - a load test proves that increasing the corpus does not cause a whole-corpus
@@ -493,10 +515,13 @@ or correction writes.
 
 ## W5B. Integrate live evidence, corrections and module feeds
 
-Connect the W5A shell to W3A evidence, W3B corrections, W4 Deal Terms,
-and W6 launch feeds. A user must reach exact evidence in one action. Conflicting
-facts show both sources and enter review. Route tests prove permissions and
-typed unavailable states.
+Connect the W5A shell to W3A evidence, W4 Deal Terms and the local module
+releases. Build the six full detail modules: Documents, Deal Terms, Sale
+Process, Closing Status, Opinions and Projections, and Management and
+Interests. A user must reach exact evidence in one action. The guarded
+append-only correction runtime sends each correction to its owner, shows the
+old and new evidence for legal review, and serves a correction only through a
+new owner release. Route tests prove permissions and typed unavailable states.
 
 ## W6A. Curate the filing manifest for the fixed 50 deals
 
@@ -528,7 +553,7 @@ Acceptance:
   The remaining operator range uses 45 × the pilot median and maximum operator
   minutes. The remaining reviewer range uses 45 × the pilot median and maximum
   reviewer minutes. W6A then uses the exact planned-path formula
-  `W6A = max(W6A-1, W6A-2) + W6A-3P + W6A-3 + W6A-3A + W6A-4 + W6A-4A + W6A-5`, plus the measured elapsed repair time for W6A-3B. W6A-4A adds 1-2 fixed days for the approval candidate. The pre-pilot duration and repair allowance stay unknown;
+  `W6A = max(W6A-1, W6A-2) + W6A-3P + W6A-3 + W6A-3A + W6A-4 + W6A-4A + W6A-5 + W6A-6`, plus the measured elapsed repair time for W6A-3B. W6A-4A adds 1-2 fixed days for the approval candidate. W6A-6 adds 1-2 fixed days for append-only document correction and exact replay. The pre-pilot duration and repair allowance stay unknown;
 - W6A-3A emits a typed repair request for each refused, missing, stale or failed
   source. W6A-3B preserves each prior attempt, records any versioned manual
   replacement, and closes every repair before W6A-4 independent review;
@@ -707,6 +732,8 @@ W6B-W6E acceptance:
 
 - each approved field has positive, absent, not-applicable and ambiguous
   fixtures;
+- each displayed source-backed fact has an append-only owner correction path,
+  exact replay, mismatch review and a new content-addressed owner release;
 - agreement, proxy and later-filing conflicts go to review with both passages;
 - basic fields can deepen later without changing their identity;
 - taxonomy questions are batched for Ben with full source passages and narrow
@@ -952,7 +979,8 @@ These features stay in the register now so current contracts can support them:
 
 - adviser-form comparison and opinion-disclosure drafting;
 - full Management and Interests analysis and drafting;
-- chronology-to-Background drafting and draft chronology review;
+- Chronology-to-Background drafting;
+- Draft chronology review and comparator analysis;
 - unusual-proxy and unusual-term alerts;
 - draft agreement review, market comparison, redlining and instructed revision;
 - NDA, CVR, voting/support agreement, equity commitment letter, guarantee and
@@ -965,6 +993,15 @@ These features stay in the register now so current contracts can support them:
 Adding a later module does not change the shared contracts silently. Record the
 new requirement, test the existing seam, and use an adversarial review if the
 module changes a structural contract.
+
+W15P is the explicit post-launch enterprise predecessor for tenant isolation,
+privilege, retention and provider controls over private chronology data. W15V
+then proves that boundary independently with hostile tenant, privilege,
+retention, provider and public-leak checks. W15 then implements both
+Chronology-to-Background drafting and Draft chronology review and comparator
+analysis. It reuses the W2 private-draft seams, consumes released Sale Process
+and comparison outputs, keeps private chronology data outside the public corpus
+boundary, and stays outside M2 and M3.
 
 ## Definition of complete for every workstream
 

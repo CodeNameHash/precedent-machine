@@ -30,14 +30,35 @@
       ]
     },
     "receipt_id": {
-      "$ref": "#/$defs/sha256"
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
     },
     "recorded_at": {
       "type": "string",
       "format": "date-time"
     },
     "external_dependency_id": {
-      "const": "DA-EXT-001"
+      "enum": [
+        "DA-C1",
+        "DA-C2",
+        "DA-C3",
+        "DA-A0008",
+        "DA-E1",
+        "DA-E2",
+        "DA-LG",
+        "DA-S5",
+        "DA-C40",
+        "DA-C50",
+        "DA-I50",
+        "DA-PA",
+        "DA-R1",
+        "DA-R5W",
+        "DA-R5G",
+        "DA-R50",
+        "DA-RP",
+        "DA-R250",
+        "DA-RU"
+      ]
     },
     "producer_claim": {
       "type": "object"
@@ -336,6 +357,8 @@
       "additionalProperties": false,
       "required": [
         "path",
+        "source_path",
+        "tree_path",
         "sha256",
         "bytes",
         "git_blob_sha",
@@ -344,6 +367,14 @@
       "properties": {
         "path": {
           "$ref": "#/$defs/repositoryPath"
+        },
+        "source_path": {
+          "type": "string",
+          "pattern": "^docs/codex-program/handoffs/deal-terms/(?:PROTOCOL\\.md|PINS\\.md|outbox/A-[0-9]{4}-[a-z0-9-]+\\.md)$"
+        },
+        "tree_path": {
+          "type": "string",
+          "pattern": "^docs/codex-program/handoffs/deal-terms/(?:PROTOCOL\\.md|PINS\\.md|outbox/A-[0-9]{4}-[a-z0-9-]+\\.md)$"
         },
         "sha256": {
           "$ref": "#/$defs/sha256"
@@ -414,6 +445,14 @@
                   },
                   "path": {
                     "type": "string",
+                    "pattern": "^docs/reports/external-delivery-receipts/coordination/A-[0-9]{4}-[a-z0-9-]+\\.md$"
+                  },
+                  "source_path": {
+                    "type": "string",
+                    "pattern": "^docs/codex-program/handoffs/deal-terms/outbox/A-[0-9]{4}-[a-z0-9-]+\\.md$"
+                  },
+                  "tree_path": {
+                    "type": "string",
                     "pattern": "^docs/codex-program/handoffs/deal-terms/outbox/A-[0-9]{4}-[a-z0-9-]+\\.md$"
                   }
                 }
@@ -460,7 +499,9 @@
         "five_deal_review_only",
         "five_deal_internal_display",
         "shared_fifty_internal",
-        "shared_fifty_public_rerelease"
+        "shared_fifty_public_rerelease",
+        "frozen_two_hundred_fifty_sample",
+        "frozen_public_universe"
       ]
     },
     "deliveryClaimState": {
@@ -493,7 +534,9 @@
             "DA-R5W",
             "DA-R5G",
             "DA-R50",
-            "DA-RP"
+            "DA-RP",
+            "DA-R250",
+            "DA-RU"
           ]
         },
         "claim_state": {
@@ -531,6 +574,9 @@
         },
         "claimed_verifier_run": {
           "$ref": "#/$defs/boundCommandResult"
+        },
+        "request_binding": {
+          "$ref": "#/$defs/boundArtifact"
         }
       }
     },
@@ -574,7 +620,9 @@
             "DA-R5W",
             "DA-R5G",
             "DA-R50",
-            "DA-RP"
+            "DA-RP",
+            "DA-R250",
+            "DA-RU"
           ]
         },
         "closure_state": {
@@ -607,7 +655,9 @@
                 "DA-R5W",
                 "DA-R5G",
                 "DA-R50",
-                "DA-RP"
+                "DA-RP",
+                "DA-R250",
+                "DA-RU"
               ]
             },
             "package_scope": {
@@ -1122,6 +1172,94 @@
                   },
                   "exact_transaction_count": {
                     "const": 50
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "package_delivery"
+          },
+          "producer_claim": {
+            "properties": {
+              "milestone_id": {
+                "const": "DA-R250"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "producer_claim": {
+            "required": [
+              "request_binding"
+            ],
+            "properties": {
+              "package_scope": {
+                "const": "frozen_two_hundred_fifty_sample"
+              },
+              "expected_transaction_count": {
+                "const": 250
+              }
+            }
+          },
+          "milestone_closure": {
+            "properties": {
+              "milestone_policy": {
+                "properties": {
+                  "package_scope": {
+                    "const": "frozen_two_hundred_fifty_sample"
+                  },
+                  "exact_transaction_count": {
+                    "const": 250
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "package_delivery"
+          },
+          "producer_claim": {
+            "properties": {
+              "milestone_id": {
+                "const": "DA-RU"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "producer_claim": {
+            "required": [
+              "request_binding"
+            ],
+            "properties": {
+              "package_scope": {
+                "const": "frozen_public_universe"
+              }
+            }
+          },
+          "milestone_closure": {
+            "properties": {
+              "milestone_policy": {
+                "properties": {
+                  "package_scope": {
+                    "const": "frozen_public_universe"
                   }
                 }
               }

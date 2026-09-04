@@ -20,6 +20,8 @@
   ],
   "files_owned": [
     "docs/workstreams/W11-6.json",
+    "docs/reports/w11-freeze-smoke.schema.json",
+    "docs/reports/w11-smoke-evidence.json",
     "docs/reports/w11-operations-freeze.json",
     "docs/reports/w11-rollback-runbook.md",
     "tests/w11-public-ops/operations-freeze-smoke.test.js"
@@ -50,12 +52,13 @@
   "required_outputs": [
     "A frozen W11 operations package record.",
     "A rollback runbook for the frozen W11 state.",
-    "One focused smoke test for the frozen W11 package."
+    "One structured smoke receipt for the frozen W11 package."
   ],
   "acceptance_criteria": [
     "The task creates the listed report and test paths because they do not yet exist in the repository.",
     "The freeze record binds the W11 operating package by exact identity and distinguishes frozen from publishable.",
     "The rollback runbook restores the last verified W11 state and does not describe final public cutover.",
+    "The freeze includes one structured smoke receipt that binds the exact package identity.",
     "The brief states clearly that W11-6 has no dependency on W12, W13 or W14, and that final public cutover remains in W14."
   ],
   "acceptance_commands": [

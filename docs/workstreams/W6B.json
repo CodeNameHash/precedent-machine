@@ -13,7 +13,8 @@
     "Condition tracking only for filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approvals when the governed rule and allowed source support them.",
     "Typed status results that keep present, absent, not applicable, not examined, ambiguous and failed distinct where needed for the proof-stage feed.",
     "Observation time, source identity and stale-state handling for each stage or condition result.",
-    "Proof-stage serving shapes needed by the Overview status tracker and related deal-page status presentation."
+    "Proof-stage serving shapes needed by the Overview status tracker and related deal-page status presentation.",
+    "Append-only correction and exact replay for every displayed source-backed W6B result, with mismatch routed to review and derived staleness recomputed."
   ],
   "out_of_scope": [
     "Automated filing discovery, EDGAR polling, completeness monitoring or incremental updates from W6F, W6G or W6I.",
@@ -58,7 +59,7 @@
     "A tender-offer minimum condition belongs to closing-condition logic. It must not be reclassified as a proxy-meeting or vote-row fact because similar language appears in meeting disclosure.",
     "The approved closing-condition set is narrow. It excludes MAE conditions, ordinary-course covenants, general agreement closing conditions and broad legal conclusions about satisfaction of closing conditions as a whole.",
     "Ambiguity stays explicit. If competing disclosed signals cannot be reconciled under the governed rules, the feed returns an ambiguous state for review rather than silently picking one.",
-    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the outputs must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without local reinterpretation."
+    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the outputs must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without local reinterpretation. Every derived published W6B manifest binds `active_w6a_document_release_digest` to the exact active W6A document-release digest and is stale until successor replay verifies a matching digest."
   ],
   "start_after": [
     "W2R"
@@ -71,7 +72,8 @@
   "required_outputs": [
     "A parent coordination brief that assigns the closing-status contract, stage, condition, staleness, publication and proof outputs to the W6B children without owning their implementation files directly.",
     "Child-coordinated fixture coverage for signed deals, voted deals, closed deals, terminated deals and stale or incomplete disclosure states across the narrow approved condition set.",
-    "Child-coordinated serving shapes that the Overview status tracker can render without reinterpreting module logic."
+    "Child-coordinated serving shapes that the Overview status tracker can render without reinterpreting module logic.",
+    "An executable owner correction and review path for stage, condition and observation-time results."
   ],
   "acceptance_criteria": [
     "A proof deal with disclosed announcement, signing, proxy-or-tender filing, vote, closing or termination evidence resolves to the correct last disclosed stage and observation time.",
@@ -81,7 +83,8 @@
     "A fixture proves that a tender-offer minimum condition stays in closing-condition output, while recommendation-change or vote-failure meeting semantics do not create or replace a closing state without an approved rule.",
     "A stale disclosure state is surfaced as stale based on its rule and observation time, not hidden behind the last known stage label.",
     "The module does not publish MAE conditions, ordinary-course covenants, general agreement closing conditions or a broad all-conditions-satisfied conclusion.",
-    "The workstream introduces no polling, no automated SEC search and no live update loop."
+    "The workstream introduces no polling, no automated SEC search and no live update loop.",
+    "Accepted corrections create append-only revisions and corrected owner releases, survive only exact replay and route any identity mismatch to review. Derived staleness is recomputed, not directly corrected, and a published W6B manifest with a stale W6A digest is hidden or dependency_blocked."
   ],
   "acceptance_commands": [
     "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6B.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",

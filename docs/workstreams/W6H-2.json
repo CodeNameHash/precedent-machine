@@ -13,7 +13,7 @@
     "Support the proof-stage document classes named in W6H and W6A, including old and modern proxy-family documents, tender materials and registration statements.",
     "Support the named section keys already established in the existing locator seam, including repeated fairness-opinion sections where the document discloses more than one adviser opinion.",
     "Preserve typed absence, ambiguity and human-review flags for supplemental or opposition-style cases instead of silently choosing one nearest heading.",
-    "Add targeted locator tests for table-of-contents versus body discrimination, repeated section handling, form-family branching and typed misses."
+    "Add targeted hostile locator tests for table-of-contents versus body discrimination, repeated section handling, form-family branching, typed misses and coordinate-contract misuse."
   ],
   "out_of_scope": [
     "The shared result-envelope contract. That belongs to W6H-1.",
@@ -53,6 +53,7 @@
     "This child consumes the W6H-1 result-envelope contract and must not redefine it.",
     "A section locator is one shared parser that maps admitted canonical text plus document class metadata to named disclosure-section candidates. Example: `background` or `opinion_of_financial_advisor_2`.",
     "The governing evidence is exact byte coordinates back to the admitted document version. Character spans may exist as helper data, but they are not the governing contract.",
+    "If any internal helper first locates a section in section-local coordinates, the child must use the one shared local-to-document conversion seam and exact re-slice check from W6H-1. It must not mint a second coordinate system.",
     "A typed miss is an explicit absent or ambiguous result under the shared envelope. It is not a thrown error and not a guessed nearby heading.",
     "Form-family branching may differ by proxy, tender, registration or opposition material, but the outward result shape must stay one shared W6H contract."
   ],
@@ -63,7 +64,7 @@
   "decision_requires": [],
   "required_outputs": [
     "A shared SEC section locator module that emits the W6H-1 envelope over admitted proof-stage document versions.",
-    "Targeted tests for repeated fairness opinions, table-of-contents disambiguation, tender Item 4 handling, registration super-section handling and typed misses.",
+    "Targeted hostile tests for repeated fairness opinions, table-of-contents disambiguation, tender Item 4 handling, registration super-section handling, typed misses and rejection of non-shared coordinate rebasing.",
     "A short handoff note that names the section keys and locator metadata W6H-4 and W6H-5 may rely on."
   ],
   "acceptance_criteria": [
@@ -71,6 +72,7 @@
     "Repeated fairness-opinion sections remain separate results or repeated-key variants, and the locator does not collapse them into one section.",
     "A table-of-contents heading does not win over the real body section when both match the same normalised name.",
     "Supplemental or opposition-style materials preserve human-review or ambiguity state where the document class requires it.",
+    "Hostile tests fail if the locator exposes character offsets as governing evidence or rebases local coordinates outside the one shared conversion seam.",
     "The child does not edit the result-envelope file, the table-parser file, the proof-format fixture-pack file or downstream module files."
   ],
   "acceptance_commands": [

@@ -12,6 +12,8 @@
     "measurements",
     "package_binding",
     "package_receipt",
+    "w11q_candidate",
+    "w11q_closeout",
     "open_findings",
     "findings"
   ],
@@ -59,6 +61,34 @@
     },
     "package_receipt": {
       "$ref": "#/$defs/reference"
+    },
+    "w11q_candidate": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-quality-gate-candidate.json"
+            }
+          }
+        }
+      ]
+    },
+    "w11q_closeout": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/public-quality-gate-closeout.json"
+            }
+          }
+        }
+      ]
     },
     "open_findings": {
       "type": "object",

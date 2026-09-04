@@ -15,6 +15,7 @@
     "Preserve existing route business logic after guard success. This child may wrap the mutation or cron handler entry point, but it must not redesign correction semantics, feedback storage shape, or PM retry logic.",
     "Require an explicit internal role before the draft-background page or either draft-background API can process or display submitted chronology, deal fact, style or draft text. If the preserved drafting demonstration is not approved for internal production use, production-disable the page and both API routes with a tested typed refusal instead of leaving them callable.",
     "Restrict `pages/api/cron/retry-pm-misses.js` to GET, the method used by the scheduled route in `vercel.json`. Reject every other method before credential checks or retry work. Require `CRON_SECRET` to exist and require an exact bearer credential before retry work starts.",
+    "Apply the W3C-8 same-origin and CSRF primitive to corrections, feedback, draft and logout mutations. Reject missing or wrong Origin or missing or mismatched CSRF token before request-body parsing or database or model work. GET reads remain under the session and role guard only.",
     "Add targeted route regression tests in `tests/w3c-auth/mutation-cron-routes.test.js` for every owned route. Prove fail-closed denial for missing auth, wrong role and missing configuration, prove the cron denies a missing secret, wrong credential and non-GET method, and prove each guarded success path still reaches existing business logic."
   ],
   "out_of_scope": [
@@ -22,6 +23,7 @@
     "Review, trust or other read-route adoption, including `pages/api/review-chronology.js`, `pages/api/review-docx.js`, `pages/api/trust/report.js`, `pages/review-chronology.js`, `pages/api/storylines/span-context.js` or deal-page routes.",
     "Private deal reads, bounded serving, pagination, cache rules or any corpus-scope loader changes. Those belong to W3C-4 through W3C-6.",
     "Auth-provider setup, secret provisioning, identity-store wiring, database policy or audit-log expansion.",
+    "Provider implementation and CSRF primitive definition, which belong to W3C-8; this child only adopts that contract.",
     "UI changes, provider setup work, or any route not listed in this brief."
   ],
   "files_owned": [
@@ -31,6 +33,7 @@
     "pages/api/cron/retry-pm-misses.js",
     "pages/api/draft-background.js",
     "pages/api/draft-background-export.js",
+    "pages/api/auth/sign-out.js",
     "pages/draft-background.js",
     "tests/w3c-auth/mutation-cron-routes.test.js"
   ],
@@ -48,7 +51,9 @@
     "lib/db.js",
     "lib/resolve-deal.js",
     "vercel.json",
-    "tests/feedback-corrections.test.js"
+    "tests/feedback-corrections.test.js",
+    "docs/workstreams/W3C-8.json",
+    "lib/server/internal-csrf.js"
   ],
   "pinned_inputs": [
     "docs/workstreams/BRIEF-SCHEMA.json",
@@ -66,7 +71,8 @@
     "vercel.json",
     "W3C parent brief dated 2026-09-03 says the known weak routes are `pages/api/corrections.js`, `pages/api/storyline-feedback.js` and `pages/api/cron/retry-pm-misses.js`, while private reads and bounded serving are separate child ownership.",
     "W3C-1 dated 2026-09-03 owns the shared typed session, role and configuration guard seam that later W3C children must consume rather than replace.",
-    "CODEBASE-GUIDE dated 2026-09-03 says `pages/api/cron/retry-pm-misses.js` currently accepts unauthenticated requests when `CRON_SECRET` is absent, and route integration tests do not yet prove the denial boundary."
+    "CODEBASE-GUIDE dated 2026-09-03 says `pages/api/cron/retry-pm-misses.js` currently accepts unauthenticated requests when `CRON_SECRET` is absent, and route integration tests do not yet prove the denial boundary.",
+    "W3C-8 dated 2026-09-04 defines the exact configured Origin plus matching CSRF cookie and request header primitive. This child adopts it before request-body parsing or protected database or model work on corrections, feedback, draft and logout mutations."
   ],
   "interfaces": [
     "This child consumes W3C-1 guard helpers as read-only input. It must not redefine session states, refusal tags, or configuration-check semantics.",
@@ -75,6 +81,7 @@
     "A drafting route accepts or displays chronology or draft content. The draft-background page and both draft-background APIs must require an authorised internal role before rendering private content, reading a request body or calling drafting or export logic. Production-disabled means the deployed page or handler returns one tested typed unavailable response before it reads content or invokes business logic.",
     "A typed refusal is the structured denial result from W3C-1. The route must translate it to the correct HTTP denial status and payload without flattening anonymous, unauthorised and misconfigured cases into one generic error.",
     "Regression tests in this child stay route-focused. They prove guard adoption at the HTTP handler boundary and do not re-test the shared guard seam's internal logic from W3C-1."
+    ,"For every owned mutation, including `pages/api/auth/sign-out.js`, this child applies the W3C-8 same-origin and CSRF helper before body parsing or protected work. Missing or wrong Origin and missing or mismatched token are typed refusals. GET reads use only the session and role guard."
   ],
   "start_after": [
     "W3C-1"
@@ -84,12 +91,14 @@
   "required_outputs": [
     "A checked W3C-2 brief that limits ownership to mutation, drafting and cron route adoption of the shared fail-closed guards.",
     "A route-hardening contract for `pages/api/corrections.js`, `pages/api/storyline-feedback.js`, `pages/api/cron/retry-pm-misses.js`, `pages/draft-background.js`, `pages/api/draft-background.js` and `pages/api/draft-background-export.js`, including route-level role, machine-secret, allowed-method or production-disabled policy and typed refusal mapping.",
+    "A route-hardening contract for `pages/api/auth/sign-out.js` that applies the W3C-8 same-origin and CSRF primitive before logout work and preserves private no-store responses.",
     "Namespaced route regression tests that prove anonymous denial, wrong-role denial, missing-config denial and guarded success-path preservation for the owned routes."
   ],
   "acceptance_criteria": [
     "The brief adopts W3C-1 shared guards for the correction, feedback and draft-background APIs and for the PM retry cron route.",
     "The brief keeps shared guard primitives, review or trust routes, private deal reads, bounded serving, UI work, provider setup and database policy out of scope.",
     "The brief requires typed refusal handling for anonymous, unauthorised and misconfigured cases instead of a generic denial path.",
+    "The correction, feedback, draft and logout mutations reject missing or wrong Origin and missing or mismatched CSRF token before request-body parsing or protected database or model work. GET reads remain under session and role guards.",
     "The brief requires route regression tests that prove `CRON_SECRET` absence fails closed, a wrong credential fails closed, every non-GET cron request is rejected before retry work, and mutation routes deny missing or wrong credentials.",
     "The draft-background page and each draft-background API are guarded for an authorised internal role or production-disabled, and denial occurs before private content renders, submitted content is read, or drafting or export logic runs.",
     "Validation passes for the new child brief and the updated `W3C-2` roadmap metadata."

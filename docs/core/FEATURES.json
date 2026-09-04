@@ -1038,7 +1038,7 @@
     },
     {
       "id": "FUT-003",
-      "name": "Chronology-to-Background disclosure drafting",
+      "name": "Chronology-to-Background drafting",
       "module": "sale_process",
       "horizon": "future",
       "status": "proposed",
@@ -1049,13 +1049,17 @@
         "user-selected drafting instructions",
         "privilege and review rules"
       ],
-      "producer": "future drafting workstream",
+      "producer": "W15 post-launch drafting and review workstream",
       "data_owner": "enterprise drafting",
       "evidence_rule": "Each Background draft paragraph, provenance note, gap item, intentional omission and privilege flag links to its chronology lines, released precedent-situation support, released exact-wording comparisons or local review rule.",
       "correction_rule": "Draft, provenance, gap, omission, privilege-review, user-edit and model revisions are tenant-scoped and append-only.",
       "surface": "enterprise drafting workbench",
       "pass_test": "For proxy, tender and registration-statement Background paths, the tool outputs one reviewable package with draft, provenance, gap report, intentional omissions and privilege flags. Every factual paragraph traces to one stated basis, including chronology lines and any cited released precedent-situation or exact-wording support. The feature remains blocked until enterprise privilege, retention, provider and drafting gates pass.",
-      "depends_on_workstreams": [],
+      "depends_on_workstreams": [
+        "W15P",
+        "W15V",
+        "W15"
+      ],
       "depends_on_features": [
         "ST-001",
         "ST-002",
@@ -1065,13 +1069,15 @@
         "ST-007",
         "FUT-009"
       ],
-      "producer_kind": "future_unassigned",
-      "producer_ref": null,
-      "delivery_status": "future_unassigned"
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W15"
+      ],
+      "delivery_status": "planned_local"
     },
     {
       "id": "FUT-017",
-      "name": "Chronology review and comparator analysis",
+      "name": "Draft chronology review and comparator analysis",
       "module": "sale_process",
       "horizon": "future",
       "status": "proposed",
@@ -1082,22 +1088,28 @@
         "approved public precedents",
         "local privilege rules"
       ],
-      "producer": "future review workstream",
+      "producer": "W15 post-launch drafting and review workstream",
       "data_owner": "enterprise review",
       "evidence_rule": "Each coverage gap, sequence issue, ambiguity flag, privilege flag, storyline preview and comparator links to the input line, released corpus support or local review rule.",
       "correction_rule": "Review findings, rewrite suggestions and accepted resolutions are tenant-scoped, versioned and append-only.",
       "surface": "enterprise review workbench",
       "pass_test": "The tool returns a review package with coverage, sequence, ambiguity, privilege, storyline and comparator sections, and each finding cites its line-level basis or released comparison source.",
-      "depends_on_workstreams": [],
+      "depends_on_workstreams": [
+        "W15P",
+        "W15V",
+        "W15"
+      ],
       "depends_on_features": [
         "ST-001",
         "ST-002",
         "ST-005",
         "FUT-009"
       ],
-      "producer_kind": "future_unassigned",
-      "producer_ref": null,
-      "delivery_status": "future_unassigned"
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W15"
+      ],
+      "delivery_status": "planned_local"
     },
     {
       "id": "FUT-018",
@@ -1466,19 +1478,24 @@
       "source_documents": [
         "private client documents and audit records"
       ],
-      "producer": "future enterprise security workstream",
+      "producer": "W15P post-launch enterprise private-data and provider controls workstream",
       "data_owner": "enterprise tenant",
       "evidence_rule": "Private evidence never enters the public corpus.",
       "correction_rule": "Tenant-scoped version and retention controls.",
       "surface": "enterprise administration",
       "pass_test": "Privilege, GDPR, tenancy, retention, audit and provider gates all pass.",
-      "depends_on_workstreams": [],
+      "depends_on_workstreams": [
+        "W15P",
+        "W15V"
+      ],
       "depends_on_features": [
         "OPS-001"
       ],
-      "producer_kind": "future_unassigned",
-      "producer_ref": null,
-      "delivery_status": "future_unassigned"
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W15P"
+      ],
+      "delivery_status": "planned_local"
     }
   ],
   "external_dependencies": [

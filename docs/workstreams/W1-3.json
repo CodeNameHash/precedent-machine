@@ -6,12 +6,13 @@
   "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
   "branch": "workstream/w1-3-candidate-validator-binding",
   "owner": "candidate binding agent",
-  "goal": "Bind the W1 worked-example candidate to the exact proof-feature register bytes, proof-feature status set and prototype artefacts, so any proof-feature change makes the candidate stale and visible.",
-  "user_visible_result": "The programme has one exact W1 candidate manifest and validator rule set that can prove whether the current scope-and-interface package still matches the approved proof horizon.",
+  "goal": "Bind the W1 worked-example candidate to the exact proof-feature register bytes, fixed required approval-case set and prototype artefacts, so any proof-feature or required-workflow change makes the candidate stale and visible.",
+  "user_visible_result": "The programme has one exact W1 candidate manifest and validator rule set that can prove whether the current scope-and-interface package still matches the approved proof horizon and the fixed required workflow pack.",
   "in_scope": [
     "Own docs/reports/w1-worked-examples.json as the exact W1 candidate manifest.",
     "Own the W1 sections of docs/core/TECHNICAL-SPEC.md that define candidate identity and stale-on-change binding.",
-    "Own the validator logic and tests that recompute the W1 candidate identity from live bytes and the sorted proof-horizon feature id or status set.",
+    "Own the validator logic and tests that recompute the W1 candidate identity from live bytes, the sorted proof-horizon feature id or status set, and the fixed required approval-case set.",
+    "Own the fixed required W1 approval cases for the full Closing Status destination, the Opinions and Projections destination, the Management and Interests destination, cross-deal search and comparison, and the real internal sign-in and session boundary.",
     "Keep machine evidence and AI evaluation separate from the direct Ben approval act."
   ],
   "out_of_scope": [
@@ -22,7 +23,8 @@
   "interfaces": [
     "A candidate manifest is the machine-readable record that binds exact artefact bytes to one candidate_id. It is not an approval record.",
     "W1 scope or candidate close means every proof-horizon feature in docs/core/FEATURES.json is approved or retired, and the candidate binds the exact register digest and sorted proof-horizon feature id or status set.",
-    "A stale candidate is any candidate whose live proof-feature bytes, proof-feature statuses or bound prototype artefacts no longer match the manifest."
+    "A stale candidate is any candidate whose live proof-feature bytes, proof-feature statuses, fixed required approval-case set or bound prototype artefacts no longer match the manifest.",
+    "The fixed W1 required approval-case set includes Overview shell, masthead, Overview hierarchy, attention facts, details summaries, Sale Process summary, left navigation, evidence preview, Documents and amendment chain, Sale Process disclosure reader, Deal Terms entry, Opinions and Projections destination, Management and Interests destination, cross-deal search and comparison, correction routing, real internal sign-in and session, and the full Closing Status destination."
   ],
   "start_after": [
     "W1-1",
@@ -39,12 +41,13 @@
   "required_outputs": [
     "Machine-readable W1-3 brief checked against docs/workstreams/BRIEF-SCHEMA.json.",
     "A machine-readable worked-example manifest covering the named Metsera cases and each required proof workflow, bound to the exact proof-feature register digest and sorted proof-feature approval set.",
-    "Validator semantics that make the W1 candidate stale after any proof-feature byte or status change.",
+    "Validator semantics that make the W1 candidate stale after any proof-feature byte or status change or any required W1 approval-case change.",
     "Technical-spec text that defines the W1 candidate identity and stale-on-change rules without implying Ben approval."
   ],
   "acceptance_criteria": [
     "The W1 candidate manifest records case_id, deal_id or prototype subject, surface, module, expected visible behaviour, pass condition, automated status, AI-evaluation receipt where used and approval_case_id, without storing a Ben disposition.",
     "The validator recomputes the proof-feature digest and the sorted proof-horizon feature id or status set from live repository bytes.",
+    "The candidate and approval validation reject any missing required W1 approval case, including the full Closing Status destination, the Opinions and Projections destination, the Management and Interests destination, cross-deal search and comparison, and the real internal sign-in and session boundary.",
     "W1-3 fails if any bound prototype artefact, proof-feature byte or proof-feature status changes without a matching candidate update.",
     "AI-evaluation and validator pass states cannot satisfy Ben approval."
   ],

@@ -6,11 +6,11 @@
   "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
   "branch": "workstream/w4-deal-terms-release-importer",
   "owner": "Deal Terms integration agent",
-  "goal": "Coordinate the Deal Terms consumer brief family, so external evidence gating, package verification, import, evidence presentation, readiness and rollback, serving and Git-only boundary proof each belong to one executable child and the parent owns only the family contract.",
+  "goal": "Coordinate the Deal Terms consumer brief family, so external evidence gating, package verification, import, evidence presentation, readiness and rollback, serving and package-boundary behaviour proof each belong to one executable child and the parent owns only the family contract.",
   "user_visible_result": "The W4 family has one non-executable parent and one exact child for each Deal Terms consumer stage, so the shared shell can show Deal Terms output only from verified released packages, correctly gated external evidence and consumer-owned provenance views.",
   "in_scope": [
     "Coordinate Deal Terms consumption only through numbered A-message package contracts and released content-addressed package artefacts. Do not read, infer or depend on Precedent Machine internal tables, code, CI, credentials or undocumented fields.",
-    "Assign external evidence gating to W4-0, package verification to W4-1, package import to W4-2, evidence and provenance presentation to W4-3, readiness and deterministic rollback to W4-4, the read-only serving seam to W4-5, and Git-only boundary proof to W4-6.",
+    "Assign external evidence gating to W4-0, package verification to W4-1, package import to W4-2, evidence and provenance presentation to W4-3, readiness and deterministic rollback to W4-4, the read-only serving seam to W4-5, and package-boundary behaviour proof to W4-6.",
     "Keep W4-0 and W4-1 parallel after W2R, but require W4-1 to remain incomplete until W4-0 has closed the external-evidence gate and DA-R1 has been verified.",
     "Keep the family aligned to package contract draft 3 as the minimum supported input contract. Treat earlier drafts as design history only, except for offline synthetic fixtures already supplied for consumer development."
   ],
@@ -73,7 +73,7 @@
   ],
   "decision_requires": [],
   "required_outputs": [
-    "A parent coordination brief that assigns external evidence gating to W4-0, package verification to W4-1, package import to W4-2, evidence and provenance presentation to W4-3, readiness and deterministic rollback to W4-4, the read-only serving seam to W4-5, and Git-only boundary proof to W4-6, without owning their implementation files directly.",
+    "A parent coordination brief that assigns external evidence gating to W4-0, package verification to W4-1, package import to W4-2, evidence and provenance presentation to W4-3, readiness and deterministic rollback to W4-4, the read-only serving seam to W4-5, and package-boundary behaviour proof to W4-6, without owning their implementation files directly.",
     "Child-coordinated typed failure and readiness states for unsupported schema, digest mismatch, stale package, corpus mismatch, missing selected transaction, incomplete source-unit cases, wrong external evidence class and missing governing-record binding.",
     "Child-coordinated one-deal and five-deal verifier, importer and boundary fixtures, with W4-0 gating DA external closure, DA-R1 treated as the first real package and five-deal fixtures used for search, comparison, update and rollback development.",
     "Deterministic activation and rollback behaviour that selects only previously verified package digests, delivered through W4-4, with serving in W4-5 and boundary proof in W4-6."

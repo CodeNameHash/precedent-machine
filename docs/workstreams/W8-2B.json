@@ -10,8 +10,8 @@
   "user_visible_result": "The programme gets one measured five-deal execution with readiness, measurement and forecast outputs tied to exact run receipts and exact gate identity.",
   "in_scope": [
     "Read the runner and harness outputs from W8-2A.",
-    "Create readiness, measurements and forecast helpers under dedicated W8-2B paths.",
-    "Write child-owned readiness, measurements and forecast artefacts tied to exact run receipts.",
+    "Create readiness, measurements and forecast helpers under dedicated W8-2B paths, including the Closing Status module state.",
+    "Write child-owned readiness, measurements and forecast artefacts tied to exact run receipts and `active_w6a_document_release_digest`, the exact active W6A document-release digest used by every derived published manifest.",
     "Create focused tests for stale receipts, missing measurements and forecast drift."
   ],
   "out_of_scope": [
@@ -43,7 +43,7 @@
     "Forecast inputs must remain tied to exact measured values and must not be guessed."
   ],
   "interfaces": [
-    "Readiness is the machine-readable per-deal and per-module state for the exact gate run.",
+    "Readiness is the machine-readable per-deal and per-module state for the exact gate run. It includes Closing Status and cannot mark a derived module ready when its active W6A document-release digest is missing or stale.",
     "Measurements are the recorded throughput, review and repair-calibration values from that run.",
     "A forecast input package is a machine-readable handoff for later planning. It is not approval."
   ],
@@ -61,7 +61,7 @@
   "acceptance_criteria": [
     "The task creates the listed helper, report, test and fixture paths because they do not yet exist in the repository.",
     "The readiness matrix records every required module on every gate deal with explicit state and blocker class.",
-    "Readiness, measurements and forecast outputs bind to exact run receipts from W8-2A.",
+    "Readiness, measurements and forecast outputs bind to exact run receipts from W8-2A, and every derived published manifest binds `active_w6a_document_release_digest` to the exact active W6A document-release digest.",
     "The measurement record uses observed values only and does not substitute plan estimates.",
     "The forecast output carries the named W8 measurements into the governed W9 calculation and fails if a required measurement is absent.",
     "The focused tests reject stale receipts, missing measured fields and forecast drift from the recorded measurements.",

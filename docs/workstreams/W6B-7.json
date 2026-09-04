@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6B-7",
+  "title": "Closing-status correction and replay",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6b-7-closing-status-correction-replay",
+  "owner": "closing status correction agent",
+  "goal": "Apply append-only lawyer corrections and exact replay to W6B stage, condition and observation-time occurrences, then recompute staleness under the governed rule without allowing a direct stale-flag correction.",
+  "user_visible_result": "A reviewed closing-status correction remains traceable and survives a rerun only when its exact source occurrence and producer identity remain unchanged.",
+  "in_scope": [
+    "Apply W2-5 to W6B stage, condition and observation-time occurrences and governed absence scopes.",
+    "Preserve original result, exact evidence, authority, prior linkage and new revision identity.",
+    "Route any changed target or producer identity to review instead of applying a nearest result.",
+    "Publish correction and review capability metadata for the shared runtime.",
+    "Emit a content-addressed corrected W6B release that preserves prior-release and revision lineage and is the only corrected output W5B may serve.",
+    "Test exact replay, non-exact rematch, corrected typed absence and staleness recomputation after an observation-time correction."
+  ],
+  "out_of_scope": [
+    "Changing W6B stage or condition rules, live monitoring, fresh SEC discovery, or shared correction routes and review UI."
+  ],
+  "files_owned": ["docs/workstreams/W6B-7.json", "lib/corrections/closing-status/**", "tests/w6b-7-closing-corrections/*.test.js", "tests/fixtures/w6b/corrections/**"],
+  "files_read_only": ["docs/workstreams/W2-5.json", "docs/workstreams/W6B-1.json", "docs/workstreams/W6B-5.json", "docs/workstreams/W6B-6.json", "contracts/shared/v1/corrections/**", "pages/api/corrections.js"],
+  "pinned_inputs": ["W2-5 supplies the only shared correction and exact-replay contract.", "W6B-5 supplies released occurrences and W6B-6 supplies representative proof cases."],
+  "interfaces": ["A correction never changes the W6B derivation rule. It creates a governed revision of one exact source-backed result.", "Staleness is derived from the observation time and governed rule. It cannot be corrected directly; an observation-time correction must cause staleness to be recomputed.", "Any identity mismatch yields needs_review and preserves both the prior correction and new candidate."],
+  "start_after": ["W6B-5", "W6B-6", "W2"],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": ["Append-only W6B correction application and replay code.", "A content-addressed corrected W6B release with predecessor lineage.", "Exact-rematch and mismatch-to-review fixtures.", "Owner-preserving runtime capability metadata."],
+  "acceptance_criteria": ["Accepted corrections create new revisions and survive only exact replay.", "A successful correction reaches consumers only through a new owner-module release that binds the prior release and corrected revision.", "Changed source, occurrence, producer, model or configuration identity enters review and leaves the prior release visible.", "Original evidence and correction authority remain available.", "The task does not change status meaning, monitor filings or own shared routes."],
+  "acceptance_commands": ["node --test tests/w6b-7-closing-corrections/*.test.js", "node scripts/validate-programme-registers.js", "pnpm typecheck"],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name and head commit SHA; the W6B occurrence classes corrected; proof that an observation-time correction recomputes staleness and that a direct stale-flag correction is rejected; exact replay and mismatch results; authority and evidence preservation; every command with pass or fail status; and one exact blocker only if W2-5 cannot represent a required W6B correction.",
+  "review_state": "drafted"
+}

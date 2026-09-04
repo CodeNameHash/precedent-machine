@@ -11,6 +11,7 @@
   "in_scope": [
     "Adopt the W3C-1 route guard for `pages/storylines/deals/[dealId].js` and `pages/api/storylines/span-context.js`, or production-disable either route if it is not an approved internal-proof entry point.",
     "Guard or production-disable the preserved private read surfaces `pages/api/event-history.js`, `pages/api/deal-objects.js`, `pages/query.js` and `pages/classic/[dealId].js`.",
+    "Create guarded or production-disabled placeholders before W3C-7 freezes the route inventory for `pages/entities/[entityType]/[entityId].js`, `pages/api/query/export.js`, `pages/api/query/saved.js` and `pages/api/query/share/[shareId].js`. Later W7-5, W7-7 and W7-8 implementations replace these placeholders sequentially and preserve the sealed guard, same-origin and CSRF adoption, and inventory rows.",
     "Guard or retire the legacy mixed-data pages `pages/index.js`, `pages/canon.js`, `pages/deals/[dealId].js` and `pages/deals/[dealId]/background.js`. A retired route must return a tested redirect or production-disabled result before it loads exported deal objects, filing text or service-role data.",
     "Remove wildcard CORS from `pages/api/deal-objects.js`. A guarded internal route must not send `Access-Control-Allow-Origin: *`. A production-disabled route must refuse before it loads `exports/deal-objects.json`.",
     "Define the route-level role or production-disable rule for each named private read. Guarded routes must reuse the shared internal role vocabulary from W3C-1 and must not mint a new deal-read role class.",
@@ -34,6 +35,10 @@
     "pages/api/deal-objects.js",
     "pages/query.js",
     "pages/classic/[dealId].js",
+    "pages/entities/[entityType]/[entityId].js",
+    "pages/api/query/export.js",
+    "pages/api/query/saved.js",
+    "pages/api/query/share/[shareId].js",
     "pages/index.js",
     "pages/canon.js",
     "pages/deals/[dealId].js",
@@ -85,8 +90,8 @@
     "A private product-read route is an internal entry point that returns deal, disclosure, history or corpus-query data. In this child it includes the canonical deal, span-context, event-history, deal-objects, legacy query, classic deal, legacy index, canon, legacy deal and legacy background routes.",
     "The canonical deal page may call the existing loader only after the shared auth guard passes. This child applies and proves the helper seam. W5B-8 must preserve it when it later changes the live front door.",
     "The span-context route may keep its existing bounded disclosure contract, including character clamps and private cache headers, but the owned helper seam must deny before any database or storage read starts when auth fails.",
-    "The event-history, legacy deal-object, query, classic deal, legacy index, canon, legacy deal and legacy background routes are private or mixed-data reads unless W3C-7 records an approved public-allowlist classification. Until then each route must guard, redirect safely or be production-disabled before any service-role database read, filing read, exported-object load or private response construction.",
-    "W5B-8, W7-5 and W7-6 are later route owners. Their current dependency paths place them after W3C. They must consume the sealed guard helper and keep `tests/w3c-auth/private-deal-read-routes.test.js` green when they replace live deal, span-context, event-history or query route code.",
+    "The event-history, legacy deal-object, query, entity-history, query-export, saved-query and share routes, classic deal, legacy index, canon, legacy deal and legacy background routes are private or mixed-data reads unless W3C-7 records an approved public-allowlist classification. Until then each route must guard, redirect safely or be production-disabled before any service-role database read, filing read, exported-object load or private response construction.",
+    "W5B-8, W7-5, W7-6, W7-7 and W7-8 are later route owners. Their current dependency paths place them after W3C. They must consume the sealed guard helper and keep `tests/w3c-auth/private-deal-read-routes.test.js` green when they replace live deal, span-context, event-history, entity-history, query, export, saved-query or share route code.",
     "Wildcard CORS is not permitted on a guarded or production-disabled private route. Removing it from `pages/api/deal-objects.js` is part of this child, not an optional clean-up.",
     "Regression tests in this child stay route-focused. They prove guard adoption at the page or HTTP handler boundary and do not re-test W3C-1 internals or the loader-bounds proofs owned by later children."
   ],
@@ -97,18 +102,20 @@
   "completion_requires": [],
   "decision_requires": [],
   "required_outputs": [
-    "A checked W3C-4 brief that owns the shared private-read guard seam and its adoption across the ten named private or legacy mixed-data routes.",
-    "A route-hardening contract and implementation for the canonical deal, span-context, event-history, deal-objects, query, classic deal, legacy index, canon, legacy deal and legacy background routes, including guarded, redirected or production-disabled policy and typed refusal mapping through one owned helper module.",
+    "A checked W3C-4 brief that owns the shared private-read guard seam and its adoption across the fourteen named private or legacy mixed-data routes.",
+    "A route-hardening contract and implementation for the canonical deal, span-context, event-history, entity-history, query-export, saved-query and share placeholders, deal-objects, query, classic deal, legacy index, canon, legacy deal and legacy background routes, including guarded, redirected or production-disabled policy and typed refusal mapping through one owned helper module.",
     "Namespaced route regression tests that prove anonymous denial, wrong-role denial and missing-config denial for the owned private read routes."
   ],
   "acceptance_criteria": [
-    "The brief applies and proves the W3C-1-based guard or a production-disabled refusal for every named private deal-read route. W5B-8 must preserve the guard when it later changes the canonical route.",
+    "The brief applies and proves the W3C-1-based guard or a production-disabled refusal for every named private deal-read route, including the entity, export, saved-query and share placeholders. W5B-8 must preserve the guard when it later changes the canonical route, and W7-5, W7-7 and W7-8 must preserve it when they replace their placeholders.",
     "The brief keeps auth primitives in W3C-1, keeps UI work in W5A, and keeps loader bounds and pagination or cache rules in W3C-5 and W3C-6.",
     "The brief requires typed refusal handling for anonymous, unauthorised and misconfigured cases instead of a generic denial path.",
     "The brief respects the `W5A` dependency for the current canonical deal page and limits page ownership to the canonical, query and classic routes named here.",
     "`pages/api/deal-objects.js` has no wildcard CORS and cannot load its exported corpus payload before guard success or the production-disabled refusal.",
     "`pages/index.js`, `pages/canon.js`, `pages/deals/[dealId].js` and `pages/deals/[dealId]/background.js` each have one guarded, safe-redirected or production-disabled result with a behavioural test in `tests/w3c-auth/private-deal-read-routes.test.js`.",
+    "`pages/entities/[entityType]/[entityId].js`, `pages/api/query/export.js`, `pages/api/query/saved.js` and `pages/api/query/share/[shareId].js` each exist as a guarded or production-disabled placeholder before W3C-7 inventory closeout, with behavioural denial tests. Later W7-5, W7-7 and W7-8 replacements preserve their W3C-4 guard and W3C-7 inventory rows.",
     "Later W5B-8, W7-5 and W7-6 route changes remain ordered after W3C and preserve the sealed guard helper and its behavioural regression tests.",
+    "Later W7-5, W7-7 and W7-8 route changes remain ordered after W3C and preserve the corresponding W3C-4 guard, W3C-8 same-origin and CSRF adoption where mutations exist, and W3C-7 inventory rows.",
     "Validation passes for the new child brief and the updated `W3C-4` roadmap metadata."
   ],
   "acceptance_commands": [
@@ -118,6 +125,6 @@
   ],
   "core_documents_to_update": [],
   "adversarial_review_required": false,
-  "return_contract": "Return the changed files; the exact W3C-1 helper functions and refusal tags consumed by each of the ten named private or mixed-data routes; the guarded, safe-redirected or production-disabled classification and behavioural test path for each route; proof that deal-objects wildcard CORS is absent; proof that no protected read starts before authorisation; confirmation that W5B-8, W7-5 and W7-6 preserve the sealed helper contract; every validation command with pass or fail status; and one exact blocker only if repository evidence is insufficient to classify a named route.",
+  "return_contract": "Return the changed files; the exact W3C-1 helper functions and refusal tags consumed by each of the fourteen named private or mixed-data routes; the guarded, safe-redirected or production-disabled classification and behavioural test path for each route; proof that deal-objects wildcard CORS is absent; proof that no protected read starts before authorisation; confirmation that W5B-8, W7-5, W7-6, W7-7 and W7-8 preserve the sealed helper contract; every validation command with pass or fail status; and one exact blocker only if repository evidence is insufficient to classify a named route.",
   "review_state": "drafted"
 }

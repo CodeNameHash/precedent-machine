@@ -3,17 +3,18 @@
   "workstream_id": "W1-1",
   "title": "Proof-scope documents and decision lock",
   "base_repository": "deal-storylines",
-  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "base_commit": "28a78ac876dbe60d3775000af5cf8eec580c2a11",
   "branch": "workstream/w1-1-scope-documents-lock",
   "owner": "scope planning agent",
-  "goal": "Lock the internal-proof product, feature, roadmap, plan and decision documents for the first proof horizon, so every later W1 child reads one governed scope and one explicit set of open choices.",
-  "user_visible_result": "The programme has one aligned set of planning documents for the W1 proof horizon, with explicit quality thresholds, open decisions and no hidden scope drift.",
+  "goal": "Lock the internal-proof product, feature, roadmap, plan and decision documents for the first proof horizon, then bind that scope in one content-addressed scope-lock artefact so every later W1 child reads one governed scope and one explicit set of open choices.",
+  "user_visible_result": "The programme has one aligned set of planning documents for the W1 proof horizon, with one content-addressed scope-lock artefact, explicit quality thresholds, open decisions and no hidden scope drift.",
   "in_scope": [
     "Align docs/PLAN.md, docs/core/PRODUCT.md, docs/core/FEATURES.json, docs/core/ROADMAP.json, docs/core/DECISIONS.md and docs/core/PROOF-CORPUS-PROPOSAL.json for the current internal-proof horizon.",
     "Record that the first 50 deals use manual filing selection and review, and that automated SEC discovery, amendment intelligence and continuous monitoring do not block internal proof.",
     "Record planning-level distinctions for filing amendments, agreement amendments, supplements, duplicate bytes and competing signed transactions without sealing final W2 shared contract fields.",
     "Record the proof-horizon feature set, the workstream map, the external Deal Terms dependency boundary and the proof-quality decision placeholders that later W1 children consume.",
-    "Leave every still-open product or legal choice explicit in docs/core/DECISIONS.md or docs/core/PRODUCT.md."
+    "Leave every still-open product or legal choice explicit in docs/core/DECISIONS.md or docs/core/PRODUCT.md.",
+    "Write one content-addressed scope-lock artefact that binds the proof-feature classification map, canonical local route and port table, canonical evidence example and exact core-document digests used by the W1 proof horizon."
   ],
   "out_of_scope": [
     "Building UI, prototype or demo surfaces, which belong to W1-2.",
@@ -39,14 +40,17 @@
     "docs/core/PROOF-CORPUS-PROPOSAL.json"
   ],
   "adversarial_review_required": false,
-  "return_contract": "Return the branch name, head commit SHA, the aligned proof-horizon document set, the open decisions that remain, the exact acceptance commands with pass or fail status, any remaining risk or blocker, and one exact blocker or legal question only if evidence is missing.",
-  "review_state": "drafted",
+  "return_contract": "Return the pushed branch name, head commit SHA, the aligned proof-horizon document set, the open decisions that remain, the exact acceptance commands with pass or fail status, any remaining risk or blocker, and one exact blocker or legal question only if evidence is missing.",
+  "review_state": "checked",
+  "reviewed_by": "codex",
+  "reviewed_commit": "28a78ac876dbe60d3775000af5cf8eec580c2a11",
   "required_outputs": [
     "Machine-readable W1-1 brief checked against docs/workstreams/BRIEF-SCHEMA.json.",
     "Aligned proof-horizon scope documents across docs/PLAN.md, docs/core/PRODUCT.md, docs/core/FEATURES.json, docs/core/ROADMAP.json, docs/core/DECISIONS.md and docs/core/PROOF-CORPUS-PROPOSAL.json.",
     "The smallest clean Ben pack: one map from each proof-horizon feature to `Ben judges now`, `context only`, `mechanical team decision`, or `deferred`; one canonical local route and port table; and one canonical evidence example.",
     "A clear open-decisions list that leaves only real product or legal choices for Ben.",
-    "A dated four-case proof-quality policy record that leaves the single D-PROOF-QUALITY decision open for direct Ben action."
+    "The current four-case proof-quality policy input remains pinned at docs/core/PROOF-QUALITY-POLICY.json and leaves the single D-PROOF-QUALITY decision open for direct Ben action.",
+    "A content-addressed W1 scope-lock artefact and schema under docs/reports/ that bind one locked_commit, the proof-feature classification map, canonical route and port table, one canonical evidence example and the exact six canonical core-document digests for that locked commit."
   ],
   "acceptance_criteria": [
     "The plan states that the first 50 deals use manual filing selection and review, and that automated SEC discovery and amendment intelligence do not block internal proof.",
@@ -55,7 +59,8 @@
     "Every unresolved choice that can materially change product or corpus scope is explicit in docs/core/DECISIONS.md or docs/core/PRODUCT.md.",
     "The W1 pack asks Ben only the real shell, pending-tracker and visible-module questions. It does not ask Ben to approve auth, runtime, validator or other mechanical team decisions.",
     "Where an artefact already exists, W1-1 describes it as current rather than `should show` or `proposed`.",
-    "W1-1 cannot pass if any of the four measurable proof-quality cases is omitted from the single policy record or silently implied. W1-1 cannot write the direct approval fields."
+    "W1-1 cannot pass if any of the four measurable proof-quality cases is omitted from the single policy record or silently implied. W1-1 reads that direct policy input but cannot write the direct approval fields.",
+    "W1-1 cannot complete from document status alone. The scope-lock artefact must exist, bind one locked_commit, classify every proof-horizon feature exactly once as `Ben judges now`, `context only`, `mechanical team decision`, or `deferred`, bind the exact six canonical core documents, bind one non-empty canonical route and port table, and bind one canonical evidence example."
   ],
   "files_owned": [
     "docs/workstreams/W1-1.json",
@@ -64,7 +69,9 @@
     "docs/core/FEATURES.json",
     "docs/core/ROADMAP.json",
     "docs/core/DECISIONS.md",
-    "docs/core/PROOF-CORPUS-PROPOSAL.json"
+    "docs/core/PROOF-CORPUS-PROPOSAL.json",
+    "docs/reports/w1-scope-lock.schema.json",
+    "docs/reports/w1-scope-lock.json"
   ],
   "files_read_only": [
     "docs/workstreams/W1.json",
@@ -74,12 +81,14 @@
     "docs/core/GRAVEYARD.md",
     "docs/spec/REBUILD-ROADMAP.md",
     "docs/M1-GATE.md",
-    "docs/reports/w1-approval-gate.json"
+    "docs/reports/w1-approval-gate.json",
+    "docs/core/PROOF-QUALITY-POLICY.json"
   ],
   "pinned_inputs": [
     "Ben decisions recorded on 2026-09-03 in docs/core/DECISIONS.md.",
     "Current product scope and design basis in docs/core/PRODUCT.md.",
     "Current technical boundary and proof-manifest rule in docs/core/TECHNICAL-SPEC.md.",
+    "Current direct four-case proof-quality policy input in docs/core/PROOF-QUALITY-POLICY.json.",
     "Precedent Machine handoff status: A-0007 delivered DA-C3 package contract draft 3 at schema version 1.2.0; A-0008 delivered ten producer selection rows. Their amendment_status remains NOT_EXAMINED. Deal Storylines still must fill target_cik, transaction_anchor and ordinal. A-0008 is not a corpus admission receipt, shared-50 selection approval or Ben approval."
   ],
   "acceptance_commands": [

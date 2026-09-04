@@ -14,7 +14,8 @@
     "Require typed states for absent, not disclosed, ambiguous, conflicting and source-missing cases, rather than unsupported nulls or silent omission.",
     "Require direct evidence for every extracted fact, including the exact source passage or table unit used to support the fact and the document identity that came from the approved manifest.",
     "Preserve occurrence and revision handling where one deal discloses more than one opinion, more than one adviser, more than one fee item, or more than one projection set or change.",
-    "Define the review loop for conflicts across opinion sections, financial-adviser disclosure, forecasts disclosure, board-materials disclosure and Background disclosure."
+    "Define the review loop for conflicts across opinion sections, financial-adviser disclosure, forecasts disclosure, board-materials disclosure and Background disclosure.",
+    "Apply append-only correction and exact replay to every displayed adviser, fee, opinion, analysis and projection fact."
   ],
   "out_of_scope": [
     "Adviser-form library work, opinion-form comparison, opinion-form deviation comparison, unusual-variance labelling or any governed drafting comparison against historical bank forms.",
@@ -50,7 +51,7 @@
     "W6C must leave a stable seam for future adviser-form comparison. That seam is the admitted opinion-provider identity, admitted opinion document evidence and typed analysis facts, not a form-normalised drafting library.",
     "Opinion-form deviation comparison is not proof scope. It remains future work under FUT-001 and must not be implied from proof extraction completeness or proof comparison behaviour.",
     "Downstream search and entity-history work may consume published adviser identities and opinion facts later, but W6C does not own cross-deal ranking, query language or comparison UX.",
-    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the outputs must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without module-local reinterpretation."
+    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the outputs must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without module-local reinterpretation. Every derived published W6C manifest binds `active_w6a_document_release_digest` to the exact active W6A document-release digest and is stale until successor replay verifies a matching digest."
   ],
   "start_after": [
     "W2R"
@@ -63,14 +64,16 @@
   "required_outputs": [
     "A parent coordination brief that assigns the opinions and projections fact-contract, extraction, analysis, comparison, publication and review outputs to the W6C children without owning their implementation files directly.",
     "Child-coordinated proof facts for opinions, adviser fees, analyses and projection versions under the module contract.",
-    "A future-safe interface statement that preserves the later adviser-form comparison seam without adding future work to the proof path."
+    "A future-safe interface statement that preserves the later adviser-form comparison seam without adding future work to the proof path.",
+    "An executable owner correction and review path for every displayed W6C fact class."
   ],
   "acceptance_criteria": [
     "The brief states that W6C covers advisers, fees, opinion existence, opinion date, opinion provider, analyses used, disclosed projection-set count and disclosed projection changes for the fixed 50 deals.",
     "The brief requires typed states and direct evidence for each fact, including conflicts, ambiguity, absence, not-disclosed and source-missing outcomes.",
     "The brief consumes W6A and W6H as dependencies and does not allow fresh document discovery, fresh document admission, opinion-form deviation comparison or adviser-form comparison work inside W6C.",
     "The brief preserves occurrence and revision handling for multiple advisers, multiple fee items, multiple opinions, multiple analyses and multiple projection sets within one deal.",
-    "The brief leaves a clear seam for FUT-001 adviser-form comparison by preserving provider identity, opinion evidence and typed analysis facts, without requiring form-library normalisation now."
+    "The brief leaves a clear seam for FUT-001 adviser-form comparison by preserving provider identity, opinion evidence and typed analysis facts, without requiring form-library normalisation now.",
+    "Accepted corrections create append-only revisions and corrected owner releases, survive only exact replay and route any identity mismatch to review. A published W6C manifest with a stale W6A digest is hidden or dependency_blocked until verified successor replay."
   ],
   "acceptance_commands": [
     "node scripts/validate-programme-registers.js",

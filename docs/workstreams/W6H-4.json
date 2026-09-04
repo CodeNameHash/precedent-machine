@@ -51,14 +51,17 @@
     "docs/workstreams/W6H-3.json",
     "docs/workstreams/W6H.json",
     "docs/core/TECHNICAL-SPEC.md",
-    "docs/core/CODEBASE-GUIDE.md"
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-6.json"
   ],
   "interfaces": [
     "This child proves the existing shared W6H contracts and parser seams. It must not redefine them.",
     "A fixture pack is the controlled set of admitted-document examples and expected outputs used to prove parser behaviour. Example: one old proxy with a Background section and one compensation table fixture with layered headers.",
     "Every fixture expectation must assert the typed shared envelope outcomes, not only a raw substring or one local helper return.",
     "A failed fixture is a deliberate proof case where the parser returns `failed` or `ambiguous` because the format is unsupported or uncertain. It is not a silent skip.",
-    "The fixture inventory must make format coverage visible to later consumers, so a downstream module can tell whether a new document pattern is already proved or still outside the shared proof boundary."
+    "The fixture inventory must make format coverage visible to later consumers, so a downstream module can tell whether a new document pattern is already proved or still outside the shared proof boundary.",
+    "The content-addressed coverage record must emit `active_w6a_document_release_digest` from the exact W6A release it reads. Missing or mismatched W6A digest makes coverage stale and blocks the verifier; matching digest is copied unchanged into the coverage output."
   ],
   "start_after": [
     "W6H-2",
@@ -80,6 +83,7 @@
     "The child does not edit parser implementation files or downstream module files.",
     "Every admitted W6A source appears exactly once in format coverage. Missing, duplicate, ambiguous, failed or unsupported sources block W6H completion.",
     "A fixture proves the same MIME type and source-format path as its mapped W6A source. An unrelated HTML fixture cannot prove a PDF, text or image-backed source.",
+    "Hostile coverage tests reject missing and stale `active_w6a_document_release_digest` and accept only a matching digest with exact admitted-source coverage; the matching successor becomes visible only after replay.",
     "The verifier rejects a stale W6A manifest or admission-closure digest and rejects a parser failure labelled as supported."
   ],
   "acceptance_commands": [
@@ -89,6 +93,6 @@
   ],
   "core_documents_to_update": [],
   "adversarial_review_required": false,
-  "return_contract": "Return the changed fixture files, the exact document classes and parser states covered, the commands run with pass or fail status, and any still-unproved format that W6H-5 or a later workstream must treat as outside the shared proof boundary. Name exact files only.",
+  "return_contract": "Return the changed fixture files, exact read-only W6A inputs, the emitted `active_w6a_document_release_digest`, stale/missing/matching digest outcomes, the exact document classes and parser states covered, the commands run with pass or fail status, and any still-unproved format that W6H-5 or a later workstream must treat as outside the shared proof boundary. Name exact files only.",
   "review_state": "drafted"
 }

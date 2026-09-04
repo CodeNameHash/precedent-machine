@@ -55,7 +55,11 @@ function commandResult(overrides = {}) {
 
 function coordFile(overrides = {}) {
   return {
-    ...boundArtifact({ path: 'docs/codex-program/handoffs/deal-terms/PROTOCOL.md' }),
+    ...boundArtifact({
+      path: 'docs/reports/external-delivery-receipts/coordination/PROTOCOL.md',
+      source_path: 'docs/codex-program/handoffs/deal-terms/PROTOCOL.md',
+      tree_path: 'docs/codex-program/handoffs/deal-terms/PROTOCOL.md'
+    }),
     ...overrides
   };
 }
@@ -67,11 +71,19 @@ function coordinationEvidence() {
     commit_sha: gitSha('e'),
     commit_tree_state: 'clean_commit',
     protocol: coordFile(),
-    pins: coordFile({ path: 'docs/codex-program/handoffs/deal-terms/PINS.md', sha256: sha256('f'), git_blob_sha: gitSha('1') }),
+    pins: coordFile({
+      path: 'docs/reports/external-delivery-receipts/coordination/PINS.md',
+      source_path: 'docs/codex-program/handoffs/deal-terms/PINS.md',
+      tree_path: 'docs/codex-program/handoffs/deal-terms/PINS.md',
+      sha256: sha256('f'),
+      git_blob_sha: gitSha('1')
+    }),
     messages: [
       {
         ...coordFile({
-          path: 'docs/codex-program/handoffs/deal-terms/outbox/A-0009-gate-split.md',
+          path: 'docs/reports/external-delivery-receipts/coordination/A-0009-gate-split.md',
+          source_path: 'docs/codex-program/handoffs/deal-terms/outbox/A-0009-gate-split.md',
+          tree_path: 'docs/codex-program/handoffs/deal-terms/outbox/A-0009-gate-split.md',
           sha256: sha256('9'),
           git_blob_sha: gitSha('2')
         }),
@@ -86,9 +98,9 @@ function baseReceipt(evidenceClass) {
     schema_version: 2,
     receipt_type: 'DEAL_TERMS_EXTERNAL_EVIDENCE_RECEIPT/V2',
     evidence_class: evidenceClass,
-    receipt_id: sha256('0'),
+    receipt_id: `sha256:${sha256('0')}`,
     recorded_at: '2026-09-04T12:00:00Z',
-    external_dependency_id: 'DA-EXT-001'
+    external_dependency_id: evidenceClass === 'package_delivery' ? 'DA-R5G' : evidenceClass === 'producer_gate_evidence' ? 'DA-I50' : 'DA-C3'
   };
 }
 

@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "workstream_id": "W5B-10",
-  "title": "Sale Process module route integration",
+  "title": "Sale Process module surface",
   "base_repository": "deal-storylines",
   "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
   "branch": "workstream/w5b-10-sale-process-route",
   "owner": "sale process route agent",
-  "goal": "Build the full Sale Process module surface on the canonical proof route `pages/storylines/deals/[dealId].js` so proof users can read the exact disclosure, inspect linked facts and workings, retrieve comparable situations and enter evidence, review or correction flows from one released module surface.",
-  "user_visible_result": "A proof user can open Sale Process from the left navigation on `pages/storylines/deals/[dealId].js`, read the disclosure in source order, use the structured timeline, compare exact wording, inspect derived workings and open evidence or review routes.",
+  "goal": "Build the full Sale Process module surface so W5B-13 can mount it in the canonical proof route with exact disclosure, linked facts and workings, comparable situations, evidence, review and correction entry.",
+  "user_visible_result": "The Sale Process surface provides source-order disclosure, structured timeline, exact wording comparison, derived workings and evidence or review entry, ready for final route composition.",
   "in_scope": [
-    "Build the full Sale Process route and submenu destinations.",
+    "Build the full Sale Process module component and submenu destinations.",
     "Render the text-first disclosure reader from released disclosure-sequence outputs.",
     "Render the structured timeline, process parties, bid price progression, bid and bidder counts, exclusivity, no-shop, go-shop, match-right, deal jumps and other released structured outputs.",
     "Render precedent situations, exact wording comparisons and bid, meeting, participant, attendance and conflict workings.",
@@ -66,7 +66,7 @@
     "W7 owns query meaning and comparison routing. W3C owns authentication and bounded-serving policy."
   ],
   "interfaces": [
-    "The module route consumes released Sale Process outputs only.",
+    "The module component consumes released Sale Process outputs only.",
     "The disclosure reader preserves source order and exact wording. Structured facts and workings link back to disclosure units and evidence handles.",
     "Precedent situations and wording comparisons display actual cited passages, not free-form summaries, and keep materially different phrasing visible when the approved concept is the same.",
     "Correction and review entry use owner-routed metadata only. Generation is not part of this child.",
@@ -76,12 +76,12 @@
   "completion_requires": ["W3C"],
   "decision_requires": [],
   "required_outputs": [
-    "Full Sale Process module route with disclosure, timeline, precedent, comparison and workings destinations.",
+    "Full Sale Process module surface with disclosure, timeline, precedent, comparison and workings destinations, ready for W5B-13 to mount.",
     "Released evidence, review and correction entry from every supported result type.",
     "Behavioural route proof for exact wording, typed states, bounds and access denial."
   ],
   "acceptance_criteria": [
-    "The left navigation opens a full Sale Process page rather than scrolling to an Overview summary.",
+    "The module entry component exposes the full Sale Process page contract that W5B-13 will mount from left navigation, rather than an Overview summary.",
     "The exact disclosure sequence and wording remain visible beside structured facts and workings.",
     "Precedent and comparison results retain deal, release, source-order and evidence identity.",
     "The page renders bid price progression, bid counts, bidder counts, board-meeting counts, attendance counts and exclusivity-state workings exactly as released, including no-shop, go-shop and match-right where present.",
@@ -94,6 +94,6 @@
   ],
   "core_documents_to_update": ["docs/core/CODEBASE-GUIDE.md"],
   "adversarial_review_required": true,
-  "return_contract": "Return the branch and head commit, the submenu destinations implemented, the released W3B and W7 seams consumed, every typed state rendered, all acceptance commands with results, and one exact blocker only if an approved user workflow cannot be represented by the released interfaces.",
+  "return_contract": "Return the branch and head commit, the submenu destinations implemented, the module entry component for W5B-13, the released W3B and W7 seams consumed, every typed state rendered, all acceptance commands with results, and one exact blocker only if an approved user workflow cannot be represented by the released interfaces.",
   "review_state": "drafted"
 }

@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "workstream_id": "W4-6",
-  "title": "Git-only boundary proof",
+  "title": "Package-boundary behaviour proof",
   "base_repository": "deal-storylines",
   "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
   "branch": "workstream/w4-6-git-only-boundary-proof",
   "owner": "Deal Terms boundary-proof agent",
-  "goal": "Prove with fixture-backed and static boundary checks that the Deal Terms consumer path uses only released Git-channel artefacts and sealed package contracts, and does not depend on Precedent Machine runtime code, database state, CI outputs, credentials or undocumented producer internals.",
+  "goal": "Prove with package-only behavioural fixtures that the Deal Terms consumer path works from released Git-channel artefacts and sealed package contracts, with no producer runtime, database, CI or credential available.",
   "user_visible_result": "The programme has direct proof that Deal Terms integration is a Git-only consumer boundary, so later module work can rely on released artefacts without hidden runtime or database coupling.",
   "in_scope": [
     "Own proof fixtures and tests that demonstrate the Deal Terms consumer path works from released Git-channel artefacts only.",
-    "Check that the W4 consumer seam depends only on sealed package contracts, released package artefacts and consumer-owned modules in this repository.",
+    "Run the W4 consumer seam in a fixture environment that contains only sealed package contracts, released package artefacts and consumer-owned inputs.",
     "Prove refusal when a test fixture attempts to inject producer-internal paths, database handles, runtime clients, CI artefacts or credentials into the consumer path.",
-    "Cover static import and dependency checks for the W4-1 through W4-5 consumer modules so prohibited producer-runtime coupling is caught as a boundary failure.",
+    "Prove through public-API calls that the consumer either succeeds from a released package or returns a typed refusal for prohibited inputs.",
     "Use one-deal and five-deal wiring fixture classes only as proof inputs for the boundary, not as proof of importer behaviour."
   ],
   "out_of_scope": [
@@ -68,10 +68,10 @@
     "docs/core/OPERATING-RULES.md says Deal Terms data is consumed only through a versioned, content-addressed release contract and never through internal producer files or fields."
   ],
   "interfaces": [
-    "W4-6 is proof-only. It may inspect consumer-owned modules and dependency edges, but it must not change importer behaviour or redefine W4-1 through W4-5 interfaces.",
-    "A boundary failure is a typed proof result. Example: if a consumer module imports a producer-runtime path, expects a database handle or reads a CI artefact, W4-6 reports that exact prohibited dependency.",
+    "W4-6 is proof-only. It exercises consumer-owned public APIs, but it must not inspect source text, assert import lists, change importer behaviour or redefine W4-1 through W4-5 interfaces.",
+    "A boundary failure is a typed proof result. Example: when the public consumer API receives a database handle or CI artefact instead of a released package, it refuses the input with the exact prohibited-input reason.",
     "The proof must distinguish released package artefacts from producer internals. A Git-channel package JSON or content-addressed artefact is allowed input. A producer database row, runtime client or unpublished field is not.",
-    "W4-6 may add a static boundary-check script and hostile fixtures only. It does not add fallback code that makes a prohibited dependency succeed."
+    "W4-6 may add a behavioural boundary-check script and hostile fixtures only. It does not add fallback code that makes a prohibited dependency succeed."
   ],
   "start_after": [
     "W2R"
@@ -82,13 +82,13 @@
   "decision_requires": [],
   "required_outputs": [
     "Fixture-backed boundary tests that prove the Deal Terms consumer path into `pages/storylines/deals/[dealId].js` uses released Git-channel artefacts only.",
-    "A static dependency check that fails when W4 consumer modules take a producer-runtime, database, CI, credential or undocumented-internal dependency.",
+    "A package-only behavioural check that runs the consumer without producer runtime, database, CI or credential access.",
     "Hostile fixtures that attempt prohibited producer coupling and prove the boundary rejects it."
   ],
   "acceptance_criteria": [
     "The boundary proof owns only tests, fixtures and a proof script, and does not take ownership of W4 runtime behaviour.",
     "The proof demonstrates that W4 consumer modules depend only on sealed package contracts, released package artefacts and consumer-owned modules in this repository.",
-    "A hostile fixture or static dependency check that introduces producer runtime code, database state, CI output, credential access or undocumented producer fields fails with an exact boundary reason.",
+    "A hostile fixture that supplies a database handle, runtime client, CI output, credential or undocumented producer field fails through the public consumer API with an exact boundary reason.",
     "The owned files do not overlap W4-1 through W4-5 runtime ownership, W5 integration files or producer-side files."
   ],
   "acceptance_commands": [
@@ -102,6 +102,6 @@
     "docs/core/CODEBASE-GUIDE.md"
   ],
   "adversarial_review_required": false,
-  "return_contract": "Return the branch name, head commit SHA, the exact consumer modules inspected, the hostile boundary cases covered, the static dependency rules enforced, the commands run with outcomes, and any remaining blocker only if one accepted W4 interface still requires a producer dependency to be expressible.",
+  "return_contract": "Return the branch name, head commit SHA, the public consumer API exercised, the hostile behavioural refusal cases covered, the commands run with outcomes, and any remaining blocker only if one accepted W4 interface still requires a producer dependency to be expressible.",
   "review_state": "drafted"
 }

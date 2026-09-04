@@ -10,10 +10,10 @@
   "user_visible_result": "Timeline, bids, price path, exclusivity, deal jumps, direct evidence, and module-owned query inputs publish from the native Sale Process substrate with explicit release, revision, and evidence identity.",
   "in_scope": [
     "Consume the native occurrence and revision spine from W3B-1 and the correction-survival seam from W3B-2 to publish Sale Process module outputs only.",
-    "Publish resolved, review-queue, and open-world Sale Process facts and indexes with their occurrence, revision, release, and evidence identity preserved.",
+    "Publish `resolved`, `review_queue`, and `open_world` Sale Process facts and indexes with their occurrence, revision, release, evidence identity and provenance route preserved.",
     "Refine the current publish ledger, release, replay, coverage, summary, and citation-export seams so they can serve native Sale Process outputs without reinterpreting the module's legal meaning.",
     "Publish module-owned outputs for timeline, cited narrative, bidders, bids, price path, exclusivity, deal jumps, and Sale Process query-input surfaces used by compare or search.",
-    "Add targeted behavioural tests for release watermarking, replay stability, evidence identity carriage, and module-output publication of resolved, review, and open-world states."
+    "Add targeted hostile behavioural tests for release watermarking, replay stability, evidence identity carriage, provenance survival and module-output publication of `resolved`, `review_queue`, and `open_world` states."
   ],
   "out_of_scope": [
     "Extraction, occurrence creation, base revision persistence, or correction capture. Those belong to W3B-1 and W3B-2.",
@@ -60,6 +60,8 @@
     "docs/core/CODEBASE-GUIDE.md",
     "docs/core/ROADMAP.json",
     "docs/core/FEATURES.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-6.json",
     "lib/resolve/index.js",
     "lib/resolve/load.js",
     "lib/resolve/persist.js",
@@ -101,10 +103,12 @@
   ],
   "interfaces": [
     "This child owns Sale Process publication only. It must not create or change legal meaning, only publish the module's typed results and their identity.",
-    "A published output is a versioned module record keyed by release identity. It carries occurrence identity, revision identity, fact state, evidence envelope, and release lineage needed for stable serving and replay.",
+    "A published output is a versioned module record keyed by release identity. It carries occurrence identity, revision identity, fact state, evidence envelope, provenance route and release lineage needed for stable serving and replay.",
     "Resolved, review-queue, and open-world outputs must stay distinct in published data. Publication may format or index them, but it must not collapse them into one ready state.",
     "Module-owned compare and search inputs may be published here, but the core query router and ranking logic are read-only dependencies. This child prepares module data, not federated interpretation.",
-    "Release replay must remain deterministic. A publish re-run over unchanged upstream is a no-op or verified rebuild, not a second meaning-changing publication."
+    "Release replay must remain deterministic. A publish re-run over unchanged upstream is a no-op or verified rebuild, not a second meaning-changing publication.",
+    "Every derived Sale Process manifest emitted by this child must carry the exact `active_w6a_document_release_digest` read from the current W6A document-release record. A missing or mismatched digest returns typed `stale`/`dependency_blocked` and publishes no ready output; a matching digest is emitted unchanged in the manifest.",
+    "Publication preserves one fixed provenance-route constant from upstream for every served fact or candidate. It must not rename `rule_classified`, `defined_term_anchored`, `model_classified`, `manifest_assigned` or `model_unverified`, and it must not discard the bound source-unit quote and byte evidence."
   ],
   "start_after": [
     "W3B-2",
@@ -115,17 +119,20 @@
     "D-SALE-PROCESS-TAXONOMY"
   ],
   "required_outputs": [
-    "A checked publish contract for Sale Process module outputs that preserves release, occurrence, revision, and evidence identity.",
+    "A checked publish contract for Sale Process module outputs that preserves release, occurrence, revision, evidence identity and provenance route.",
     "Published module-owned outputs for timeline, direct evidence, bidders, bids, price path, exclusivity, deal jumps, and query-input indexes.",
-    "Targeted tests that prove release watermarking, replay stability, and preservation of resolved, review, and open-world states in published outputs.",
-    "A short handoff note that names the exact publish seams W3B-4, W3B-5, and W3B-6 must consume."
+    "Targeted hostile tests that prove release watermarking, replay stability, preservation of resolved, review, and open-world states in published outputs, and failure on dropped provenance-route constants or stripped quote or byte evidence.",
+    "A short handoff note that names the exact publish seams W3B-4, W3B-5, and W3B-6 must consume.",
+    "A digest-bound manifest contract with hostile missing-digest, stale-digest and matching-digest publication tests."
   ],
   "acceptance_criteria": [
-    "Published Sale Process outputs preserve occurrence identity, revision identity, fact state, and evidence identity from upstream native records.",
+    "Published Sale Process outputs preserve occurrence identity, revision identity, fact state, evidence identity and provenance route from upstream native records.",
     "Resolved, review-queue, and open-world Sale Process results remain distinguishable after publication. The publish layer does not silently flatten or reinterpret them.",
+    "A hostile publication test fails if a served record drops the exact provenance-route constant, verbatim quote, source-unit identity or byte evidence carried by the upstream record.",
     "Release watermarking and replay checks prove that unchanged upstream state does not mint a second release with different meaning.",
     "Module-owned compare or search inputs publish successfully, while cross-module query composition and ranking remain untouched.",
-    "The child does not take ownership of extraction, correction capture, bridge retirement, UI files, drafting files, or query-router files."
+    "The child does not take ownership of extraction, correction capture, bridge retirement, UI files, drafting files, or query-router files.",
+    "Tests prove that missing or stale `active_w6a_document_release_digest` refuses or marks the derived manifest stale, while an exact matching digest is emitted and remains bound to the published Sale Process release."
   ],
   "acceptance_commands": [
     "node scripts/validate-programme-registers.js",
@@ -134,6 +141,6 @@
   ],
   "core_documents_to_update": [],
   "adversarial_review_required": false,
-  "return_contract": "Return the changed files, the exact publish, release, replay, and export seams added or changed, the published state and evidence identities now preserved, the commands run with pass or fail status, and any remaining dependency on old bridge-fed publish inputs that W3B-4 must remove. Name exact files and functions only.",
+  "return_contract": "Return the changed files, exact read-only W6A inputs, the exact emitted `active_w6a_document_release_digest`, publication refusal/stale behaviour for missing or mismatched digests, the publish, release, replay, and export seams changed, the commands run with pass or fail status, and any remaining dependency on old bridge-fed publish inputs that W3B-4 must remove. Name exact files and functions only.",
   "review_state": "drafted"
 }

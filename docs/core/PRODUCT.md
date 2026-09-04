@@ -107,9 +107,13 @@ Overview shows only the principal process measures and governed attention
 facts, such as a deal jump, price change, active conflict or comparison
 exception.
 
-A later chronology-to-disclosure tool may restate or draft what happened from
-the same released text-first substrate and selected precedents. Generation is
-not part of the internal proof.
+A later post-launch track may implement Chronology-to-Background drafting and
+Draft chronology review and comparator analysis. It may use a private
+chronology under a separate private-data boundary plus the same released
+text-first substrate and selected precedents to draft or reverse-review
+Background disclosure. Model output stays candidate-only until deterministic
+validation confirms exact source-word traceability. This track is not part of
+the 50-deal internal proof release or public launch.
 
 ### Opinions and Projections
 
@@ -138,9 +142,10 @@ Public launch expands deal coverage, historical depth, automation, performance,
 and operating reliability. Public launch is not the first availability of core
 Deal Terms or Sale Process features.
 
-The intended public corpus starts with US publicly listed M&A deals from 2010
-onward. The exact inclusion policy and legal meaning of “deal” remain open
-decisions.
+The intended public corpus is the already-authorised 2010-present U.S. public
+M&A universe. Remaining public-product policy work is the access model, login
+model, enterprise controls and the machine-readable inclusion rules that apply
+that authorised scope.
 
 ## Design constraints
 

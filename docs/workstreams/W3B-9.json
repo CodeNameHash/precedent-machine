@@ -53,6 +53,7 @@
     "A process situation may group direct witnesses and retellings under one approved concept, but it preserves which result came from direct predicate-witness text and which came from a later retelling.",
     "A derived working lists included, excluded, ambiguous and unavailable occurrences before giving a count or measure.",
     "A derived working reports residual, ambiguous and unavailable source units separately from included and excluded units.",
+    "Published situations and workings preserve the upstream provenance-route constant, source-unit identity, verbatim quote and byte evidence for each surfaced passage.",
     "A document or provision subject does not become a participant or party unless the text expressly discloses that role.",
     "An exact disclosure comparison preserves wording, order, source identity and surrounding context for each deal.",
     "Bid price progression is value-sensitive, but bidder identity and bid count stay value-independent. One bidder changing price is not two bidders.",
@@ -69,12 +70,14 @@
     "Published precedent-situation and exact disclosure-comparison inputs.",
     "The task creates `lib/publish/process-situations.js`, `lib/publish/process-workings.js`, `lib/resolve/meeting-participants.js`, `tests/w3b-9-process-situations.test.js`, `tests/w3b-9-process-workings.test.js` and fixtures under `tests/fixtures/w3b-9/**` because these Sale Process proof assets do not yet exist in the repository.",
     "Published bid price progression, bid-count, bidder-count, finalist-count, finalist-selection, meeting-count, participant-count, attendance-count, conflict and exclusivity workings with exact evidence lineage.",
-    "Typed refusals for measures that cannot be derived safely."
+    "Typed refusals for measures that cannot be derived safely.",
+    "Hostile publication tests that fail if surfaced situations or workings drop provenance-route constants, source-unit identity, verbatim quote or byte evidence."
   ],
   "acceptance_criteria": [
     "A retrieved situation keeps the exact wording and source-order context for every result.",
     "Every count or measure exposes included and excluded occurrences and handles ambiguous or missing evidence explicitly.",
     "Situation retrieval preserves direct-witness and retelling provenance for every surfaced passage.",
+    "Situation retrieval and derived workings preserve the exact provenance-route constant, source-unit identity, verbatim quote and byte evidence for every surfaced passage.",
     "Derived counts and finalist-selection workings expose included, excluded, ambiguous, residual and unavailable cases separately.",
     "Board meeting and attendance results do not infer participation from role or title.",
     "Bidder identity remains value-independent, and bid-count workings do not duplicate one bidder because the offered price changed.",

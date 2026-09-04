@@ -29,6 +29,7 @@
   ],
   "files_read_only": [
     "docs/workstreams/W3A.json",
+    "docs/workstreams/W3C-8.json",
     "docs/workstreams/W3D.json",
     "docs/workstreams/W5A.json",
     "docs/workstreams/BRIEF-SCHEMA.json",
@@ -49,11 +50,12 @@
     "Bounded serving means one request is limited to the authorised deal, page or review scope it needs. It does not scan or return corpus-wide private data just because the caller is authenticated."
   ],
   "interfaces": [
-    "W3C owns route guards and auth checks for internal-proof reads and writes. It does not own module fact logic. A protected route may call module code only after auth and scope checks pass.",
+    "W3C-8 owns the internal Supabase SSR sign-in and session provider. W3C-1 owns the shared guard contract that consumes it. W3C owns route guards and auth checks for internal-proof reads and writes. It does not own module fact logic. A protected route may call module code only after auth and scope checks pass.",
     "Fail closed means deny when auth state or required config is absent. Example: if `CRON_SECRET` is missing, the cron route must return denial instead of running.",
     "Authorisation must be route-specific and role-aware. A correction write, a review read and a deal-page read can share guard helpers, but each route must declare its required scope explicitly.",
     "Bounded serving must be testable at the route or server-loader boundary. Example: a deal page may load one deal and one page of actions, but not a corpus-wide library payload as a side effect of opening a private deal route.",
-    "W5B and later workstreams consume W3C's accepted auth and serving boundary as read-only input. They must not bypass guards by calling private loaders directly from new routes."
+    "W5B and later workstreams consume W3C's accepted auth and serving boundary as read-only input. They must not bypass guards by calling private loaders directly from new routes.",
+    "Public accounts and row-level security remain later W11 work. Internal proof uses the server-only Supabase service role only after the W3C guard authorises the caller."
   ],
   "start_after": [
     "W3D"
@@ -62,13 +64,13 @@
   "decision_requires": [],
   "required_outputs": [
     "A checked W3C parent brief that delegates every implementation, report and test path exactly once to a W3C child only.",
-    "A parent-only acceptance surface for W3C that closes only after W3C-1 through W3C-7 complete.",
-    "A branch-ready summary of the W3C child split across shared guards, mutation, drafting and cron routes, review and trust routes, private and legacy mixed-data routes, deal-page bounds, shared loaders and final inventory proof."
+    "A parent-only acceptance surface for W3C that closes only after W3C-1 through W3C-8 complete.",
+    "A branch-ready summary of the W3C child split across the internal Supabase SSR provider, shared guards, mutation, drafting and cron routes, review and trust routes, private and legacy mixed-data routes, deal-page bounds, shared loaders and final inventory proof."
   ],
   "acceptance_criteria": [
     "The parent brief owns only `docs/workstreams/W3C.json` and delegates every implementation, report and test path exactly once to a W3C child.",
     "The parent brief keeps module extraction, fact logic and search ranking out of scope.",
-    "The parent brief closes only after W3C-1 through W3C-7 finish the route, loader and inventory proof work.",
+    "The parent brief closes only after W3C-1 through W3C-8 finish the provider, route, loader and inventory proof work.",
     "The parent brief uses parent-only validation commands rather than child behavioural or regression commands."
   ],
   "acceptance_commands": [

@@ -173,6 +173,47 @@ Model output is a candidate. Resolution assigns it to exactly one result:
 - review queue, when the concept exists but cannot be certified;
 - open world, when evidence exists but the vocabulary has no approved name.
 
+These three result classes are mutually exclusive legal-trust states. A later
+publisher, consumer or reviewer may rank or display them, but it must not
+collapse one into another or hide a failure, ambiguity or unknown concept by
+renaming it.
+
+## Source-unit extraction and provenance
+
+One model proposal may read exactly one admitted source unit at a time. The
+same call may not join multiple sections, cells or documents into one implied
+evidence scope. Each proposal must carry its own verbatim quote, exact source
+unit identity and half-open UTF-8 byte range before candidate resolution can
+run.
+
+Exact byte verification is a hard gate before candidate resolution. The
+validator must re-slice the admitted UTF-8 bytes for the proposed range and
+reject the proposal when the quote, byte range or source unit does not match
+exactly.
+
+Classification and extraction provenance must survive every hand-off through
+these fixed route constants:
+
+- `rule_classified`;
+- `defined_term_anchored`;
+- `model_classified`;
+- `manifest_assigned`;
+- `model_unverified`.
+
+These constants distinguish how the system reached a candidate. They are not
+confidence scores and later stages must not merge or rename them.
+
+Governed concept and vocabulary lists are closed and versioned. Model output
+cannot extend them. A candidate with no approved mapping enters open world or
+review according to the governed resolution rule. It never creates a new
+governed concept by assertion.
+
+If an extractor first works in source-unit-local coordinates, exactly one
+shared module may convert those coordinates to document-absolute byte ranges.
+That module must re-slice the admitted bytes after conversion and reject a
+mismatch. No producer, publisher or consumer may mint a second coordinate
+system or skip the re-slice check.
+
 ## Corrections and legal review
 
 A correction is an append-only overlay on an occurrence or on a governed
@@ -194,6 +235,16 @@ Each module publishes a versioned manifest containing:
 - correction capability;
 - user-interface routes;
 - dependencies and minimum compatible shared-contract version.
+
+Every derived published manifest must also carry
+`active_w6a_document_release_digest`, the exact W6A document-release digest
+used for its document inputs. A missing or mismatched digest makes that
+manifest stale and unavailable until a successor replay is verified.
+
+Publication must preserve result class, classification provenance constant,
+source-unit identity, verbatim quote, byte evidence and release lineage from
+the upstream module record. Publication may add indexes and serving helpers,
+but it must not discard or replace that provenance.
 
 The core shell shows a module only when its manifest says that the module is
 ready for that deal. Overview facts name their owning module. The shell can show
@@ -271,10 +322,11 @@ meaning.
 Natural-language compilation produces the typed request or a typed refusal. It
 does not fill missing concepts with a nearest guess.
 
-## Signed-but-not-closed status
+## Closing Status
 
-The product reports last disclosed status, not unknowable actual status. Each
-status has an observation time, allowed source, evidence, and stale-state rule.
+The product reports last disclosed Closing Status, not unknowable actual
+status. Each Closing Status result has an observation time, allowed source,
+evidence, and stale-state rule.
 
 The initial allowed source classes are SEC filings and exhibits, official party
 press releases admitted with receipts, and official regulator publications.
@@ -382,8 +434,8 @@ cannot define a smaller required-feature set.
 
 `docs/reports/w10-approval-case-catalogue.v1.json` contains 14 fixed required
 cases: Overview, Documents, Deal Terms, Sale Process, Opinions and Projections,
-Management and Interests, Search, Comparison, Evidence, Corrections, Status,
-Admin, Security and whole-corpus integrity. Smoke, workflow and runtime records
+Management and Interests, Search, Comparison, Evidence, Corrections, Closing
+Status, Admin, Security and whole-corpus integrity. Smoke, workflow and runtime records
 must contain their exact applicable case sets with no omissions or duplicates.
 
 DA-I50 and DA-R50 are different evidence classes. DA-I50 is a typed producer
@@ -591,28 +643,51 @@ stays separate at `docs/core/PUBLIC-INCLUSION-POLICY.json`. That record can be
 approved only after it binds current W6F-1 discovery evidence. W6F-2 must pin
 the approved inclusion policy before generating governed public candidates.
 
-The small exact W8 fixture shapes are:
+W8 is a measured gate, not a collection of self-reported status files. Each
+W8 child must publish and test a closed JSON schema for the artefacts it owns.
+The final candidate validator must compile those canonical schemas and then
+recompute these rules independently:
 
-- workflow artefact:
-  - `{ "deal_ids": ["deal-001", "..."], "workflow_cases": [{ "approval_case_id": "wf-summary", "deal_id": "deal-001" }, "..."] }`
-- readiness-matrix artefact:
-  - `{ "deal_ids": ["deal-001", "..."], "modules": [{ "deal_id": "deal-001", "module_id": "overview", "readiness_state": "ready" }, "..."] }`
-- measurements artefact:
-  - `{ "deal_ids": ["deal-001", "..."], "measured_values": { } }`
-- forecast artefact:
-  - `{ "deal_ids": ["deal-001", "..."], "forecast_inputs": { } }`
-- closeout artefact:
-  - `{ "deal_ids": ["deal-001", "..."], "closeout_state": "pass", "open_findings": { "critical": 0, "high": 0, "medium": 0, "low": 0 } }`
-- run receipt artefact:
-  - `{ "deal_ids": ["deal-001", "..."], "receipt_id": "gate-run-1" }`
+- The workflow artefact contains exactly five unique approved deal IDs. Its
+  cases use unique `case_id` values and valid `approval_case_id` values. The
+  matrix covers Overview, Documents, Deal Terms, Sale Process, Opinions and
+  Projections, Management and Interests, Closing Status, Search and Comparison,
+  Evidence and Corrections, and Security denial. Each module has normal, difficult and
+  correct-refusal coverage.
+- Each workflow case binds its expected outcome and exact evidence input. A
+  matching content-addressed run receipt records the actual outcome, producer
+  identity, code identity, input digests and output digests. Empty receipt
+  lists and receipts that do not cover every case fail.
+- The readiness matrix covers the exact five deals across every required
+  module. Each cell binds its supporting run receipt and uses only governed
+  terminal states. A typed refusal can satisfy only a case designed to test
+  correct refusal. It cannot make an otherwise missing module ready.
+- W8-4A independently recomputes the correction and review matrix. The matrix
+  must contain exactly these producer classes: W6A documents, W3B Sale Process,
+  W6B Closing Status, W6C Opinions and Projections, W6D Management and
+  Interests, W6E Overview and external W4 Deal Terms. It must bind each class
+  to its evidence and release lineage, prove that a stale derived release is
+  hidden or `dependency_blocked`, and prove that only a verified successor
+  release becomes visible. A missing producer class, self-declared substitute,
+  stale-release matrix, or absent successor proof fails the candidate.
+- Measurements are derived from the run receipts and review records. They
+  carry the numerator, denominator, unit, basis and evidence references for
+  each approved quality case. Empty or arbitrary `measured_values` fail.
+- Forecast inputs are recomputed from the measured processing, review and
+  repair work. They cannot be free-form estimates or duplicate reserve.
+- The adversarial result is structured evidence. It names the independent
+  reviewer and every finding, severity, affected case, disposition and repair
+  evidence. The closeout recomputes the finding counts and quality thresholds.
+  It can pass only with no open critical, high or medium finding.
+- The approval candidate is content-addressed over the exact workflows,
+  receipts, readiness matrix, measurements, forecast, adversarial result and
+  closeout. Direct approval binds that candidate. A later byte change makes
+  the approval stale.
 
-For W8, the validator does not parse Markdown adversarial-review content. It
-binds the adversarial review by digest only. The structured closeout artefact must carry
-the open finding counts, and W8 final approval requires `closeout_state` pass
-with zero open critical and high findings.
-
-Where a referenced W8 artefact carries deal IDs, the validator requires the
-same exact five-deal set as `candidate.deal_ids`.
+Every referenced W8 artefact must carry the same exact five-deal set. The
+central validator must reject duplicate rows, missing modules or cases,
+unknown states, stale digests, unbound receipts, self-reported measurements,
+unrecomputed finding counts and a Markdown-only review.
 
 ## Public-scale external package and release contracts
 

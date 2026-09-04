@@ -7,19 +7,20 @@
   "branch": "workstream/w5b-1-overview-composition",
   "owner": "live overview integration agent",
   "goal": "Build the live Overview composition seam that fills the released W5A shell from released module outputs only, so each Overview field comes from its owning module with typed state, owner identity and released evidence handle, without creating a second fact model or taking ownership of evidence opening, correction submission, permission checks or module extraction.",
-  "user_visible_result": "A proof user can open the Overview and see live status, structure, economics, legal deal points, process summary, opinions, management interests and other approved fields composed from released module data, with explicit unavailable and conflict states instead of empty or silently normalised values.",
+  "user_visible_result": "A proof user can open the Overview and see live status, structure, economics, legal deal points, process summary, opinions, management interests, a document and amendment summary, and other approved fields composed from released module data, with explicit unavailable and conflict states instead of empty or silently normalised values.",
   "in_scope": [
-    "Compose W5A Overview rows and groups from released outputs owned by W3B, W4, W6B, W6C, W6D and W6E.",
+    "Compose W5A Overview rows and groups from released outputs owned by W3B, W4, W6A, W6B, W6C, W6D and W6E.",
     "Define the field-to-owner mapping for each approved Overview field so the rendering layer preserves module owner, field path, release identity, typed state and evidence handle metadata.",
     "Consume released module summaries and fact states without copying or rewriting module meaning. Example: a Legal Deal Point owned by W4 may render inside Overview, but the Overview layer must still preserve W4 as owner.",
     "Preserve typed unavailable, absent, not applicable, not examined, failed and conflict states when a released module returns them.",
-    "Add read-only integration fixtures and tests for at least one fully populated deal, one partially unavailable deal and one conflict case across released module outputs."
+    "Add a compact document-set and amendment-history summary from released W6A output, without deriving document roles or relationships in Overview.",
+    "Add read-only integration fixtures and tests for at least one fully populated deal, one partially unavailable deal, one amendment chain and one conflict case across released module outputs."
   ],
   "out_of_scope": [
     "Exact evidence opening behaviour, drawer routing or byte-highlight interaction, which remain in W5B-2.",
     "Correction actions, review writes or owner-route submission, which remain in W5B-3.",
     "Readiness gating, hide rules and permission denial behaviour, which remain in W5B-4 and W5B-5.",
-    "Module extraction, release publication, fact resolution or search ranking owned by W3B, W4, W6B, W6C, W6D, W6E and W7.",
+    "Module extraction, release publication, document relationship review, fact resolution or search ranking owned by W3B, W4, W6A, W6B, W6C, W6D, W6E and W7.",
     "Changes to the sealed W5A shell contract except for live props needed to consume released module state."
   ],
   "files_owned": [
@@ -36,6 +37,7 @@
     "docs/workstreams/W5A-5.json",
     "docs/workstreams/W3B.json",
     "docs/workstreams/W4.json",
+    "docs/workstreams/W6A.json",
     "docs/workstreams/W6B.json",
     "docs/workstreams/W6C.json",
     "docs/workstreams/W6D.json",
@@ -55,7 +57,7 @@
     "W5B parent brief dated 2026-09-03: the integration layer is consumer composition only and producing modules remain the data owners for released facts, evidence and corrections.",
     "FEATURES CORE-002 dated 2026-09-03: all approved Overview fields render with correct state and no unavailable module appears across all 50 deals.",
     "W5A Overview and Details seams are already sealed screen contracts. W5B-1 may replace fixture props with released inputs, but it must not redesign the screen hierarchy.",
-    "W6E owns Overview-native core deal facts, while W4, W3B, W6B, W6C and W6D own the deeper module facts that Overview may surface second-hand."
+    "W6E owns Overview-native core deal facts, while W4, W3B, W6A, W6B, W6C and W6D own the deeper module facts that Overview may surface second-hand."
   ],
   "interfaces": [
     "W5B-1 is a composition layer. Composition means selecting which released module field fills which Overview slot. It does not mean deriving a new legal or factual answer.",
@@ -70,6 +72,7 @@
   "completion_requires": [
     "W3B",
     "W4",
+    "W6A",
     "W6B",
     "W6C",
     "W6D",
@@ -82,7 +85,8 @@
     "Fixture-backed proof that typed states and conflict states survive composition without silent normalisation."
   ],
   "acceptance_criteria": [
-    "The brief states that W5B-1 composes Overview from released W3B, W4, W6B, W6C, W6D and W6E outputs only.",
+    "The brief states that W5B-1 composes Overview from released W3B, W4, W6A, W6B, W6C, W6D and W6E outputs only.",
+    "The Overview document summary preserves W6A document identity, relationship state, owner and evidence, while W5B-7 remains the full Documents module.",
     "Each composed field preserves owner module, field path, release identity, typed state and evidence-handle metadata.",
     "The brief forbids evidence-open behaviour, correction writes, permission checks and module-private fact derivation inside W5B-1.",
     "The brief keeps conflict, unavailable and absent states explicit instead of flattening them into blank or inferred values.",

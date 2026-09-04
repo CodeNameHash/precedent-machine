@@ -1514,10 +1514,13 @@ export default function ProgrammeAdmin({ roadmap: suppliedRoadmap, featureSummar
                 roadmap={roadmap}
                 child={selected.child}
                 brief={loadedBriefs[selected.child.id] || null}
-                briefState={briefOverviewById?.[selected.child.id]?.review_state || null}
+                briefState={loadedBriefs[selected.child.id]?.review_state || selected.child.brief_review_state || null}
                 briefLoadError={briefLoadErrors[selected.child.id] || null}
                 briefLoading={Boolean(briefLoadingIds[selected.child.id])}
-                approvalRecordPath={briefOverviewById?.[selected.child.id]?.approval_record_path || null}
+                approvalRecordPath={(() => {
+                  const loadedBrief = loadedBriefs[selected.child.id]?.brief;
+                  return (loadedBrief?.files_read_only || []).find((value) => /approval\.json$/i.test(value)) || null;
+                })()}
                 note={scopeNotes[selectedId]}
                 onChange={editSelectedChild}
                 onNoteChange={(value) => setScopeNotes((notes) => ({ ...notes, [selectedId]: value }))}

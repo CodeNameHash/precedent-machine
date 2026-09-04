@@ -15,7 +15,15 @@
     "decided_on": {"type": ["string", "null"], "format": "date"},
     "approved_by": {"type": ["string", "null"]},
     "rule": {"type": "string", "minLength": 20},
-    "evidence": {"type": "array", "items": {"$ref": "#/$defs/reference"}}
+    "evidence": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {"$ref": "#/$defs/reference"},
+          {"properties": {"path": {"const": "docs/reports/w6f-discovery-evidence.json"}}}
+        ]
+      }
+    }
   },
   "$defs": {"reference": {"type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": {"path": {"type": "string", "minLength": 1}, "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}}}},
   "allOf": [{"if": {"properties": {"status": {"const": "open"}}}, "then": {"properties": {"decided_on": {"const": null}, "approved_by": {"const": null}}}, "else": {"properties": {"decided_on": {"type": "string", "format": "date"}, "approved_by": {"const": "ben-goodchild"}, "evidence": {"minItems": 1}}}}]

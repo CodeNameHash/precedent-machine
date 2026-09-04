@@ -9,9 +9,9 @@
   "goal": "Build the availability-state seam that decides when live module surfaces and Overview facts are shown, hidden or marked as conflict or unavailable based on released module readiness and state, without changing owner facts, evidence handles or permission policy.",
   "user_visible_result": "A proof user sees only live modules and facts that are actually released and ready, while unavailable, incomplete or conflicting module outputs stay hidden or render as typed states instead of appearing as blank or falsely complete content.",
   "in_scope": [
-    "Define readiness and hide rules for released module surfaces and Overview-backed fields using released module readiness, failure and availability states from W3B, W4, W6B, W6C, W6D and W6E.",
+    "Define readiness and hide rules for released module surfaces and Overview-backed fields using released module readiness, failure and availability states from W3B, W4, W6B, W6C, W6D and W6E. Every derived published manifest must also bind `active_w6a_document_release_digest` to the exact active W6A document-release digest.",
     "Define conflict display rules for Overview and integrated summary surfaces when more than one released fact remains relevant and unresolved.",
-    "Preserve typed unavailable, failed, hidden-by-policy and conflict-visible states for the rendering layer.",
+    "Preserve typed unavailable, failed, hidden-by-policy, dependency_blocked and conflict-visible states for the rendering layer. A stale W6A document-release dependency returns `dependency_blocked` until the successor module release is replayed and verified.",
     "Apply no-empty-module and no-false-completeness rules to the W5A shell by swapping fixture availability states for released availability inputs.",
     "Add read-only fixtures and tests for at least one ready module, one unreleased module, one failed module, one field-level unavailable state and one visible conflict state."
   ],
@@ -59,7 +59,8 @@
     "Hide means do not show the module or field as available product content. Hidden-by-readiness is different from denied-by-permission.",
     "A conflict state means more than one released owner fact remains relevant and unresolved. W5B-4 may choose where to display the conflict, but it must not resolve the conflict.",
     "W5B-4 must act only on released state and policy inputs. It must not inspect raw source evidence or module-private draft outputs to decide whether to show content.",
-    "The gating seam must be reusable by both Overview and full-module summary surfaces so the no-empty-module rule is consistent."
+    "The gating seam must be reusable by both Overview and full-module summary surfaces so the no-empty-module rule is consistent.",
+    "A published derived manifest is current only when its recomputed active W6A document-release digest matches. A corrected document hides or blocks the old derived release until a verified successor replay is available."
   ],
   "start_after": [
     "W5A"
@@ -80,7 +81,8 @@
   ],
   "acceptance_criteria": [
     "The brief states that W5B-4 consumes released readiness and state only and does not change owner facts or adjudicate conflicts.",
-    "The brief keeps readiness, hidden, unavailable, failed and conflict states distinct from permission-denied states.",
+    "The brief keeps readiness, hidden, unavailable, failed, dependency_blocked and conflict states distinct from permission-denied states.",
+    "The brief returns `dependency_blocked` for a stale W6A document-release dependency and keeps the old derived release hidden or blocked until successor replay is verified.",
     "The brief applies the no-empty-module rule to live integration surfaces.",
     "The owned files do not overlap W5B-1, W5B-2, W5B-3, W5B-5 or W5B-6 ownership."
   ],

@@ -11,7 +11,8 @@
   "in_scope": [
     "Choose and record the five varied gate deals that together cover a one-step merger, tender path, stock deal, CVR, deal jump, amendment path and older filing path.",
     "Bind every required proof workflow to explicit `case_id` and `approval_case_id` values before execution begins.",
-    "Record the major-module normal, difficult and correct-refusal cases across Overview, Documents, Deal Terms, Sale Process, Opinions and Projections, Management and Interests, Search and Comparison, Evidence and Corrections, and Security denial.",
+    "Record the major-module normal, difficult and correct-refusal cases across Overview, Documents, Deal Terms, Sale Process, Opinions and Projections, Management and Interests, Closing Status, Search and Comparison, Evidence and Corrections, and Security denial.",
+    "Bind a correction and review case for each local producer class: W6A documents, W3B Sale Process, W6B Closing Status, W6C Opinions and Projections, W6D Management and Interests and W6E Overview, plus the external W4 Deal Terms handoff. Each case records stale-release hide or block and successor-release visibility where applicable.",
     "Produce the Ben-visible demonstration pack and workflow inventory without recording approval dispositions."
   ],
   "out_of_scope": [
@@ -32,6 +33,7 @@
     "docs/workstreams/W3A.json",
     "docs/workstreams/W3B.json",
     "docs/workstreams/W3C.json",
+    "docs/workstreams/W3C-8.json",
     "docs/workstreams/W3D.json",
     "docs/workstreams/W4.json",
     "docs/workstreams/W5B.json",
@@ -55,7 +57,8 @@
   "pinned_inputs": [
     "PLAN dated 2026-09-03, W8 section: five varied deals must pass every required module and lawyer workflow before W9 can start.",
     "PRODUCT dated 2026-09-03: the internal proof is feature-complete on the fixed 50 and does not defer evidence, corrections, legal review, timelines, search or comparison to public launch.",
-    "W8 uses the approved five-deal slice to show one normal, one difficult and one correct-refusal case for each major proof module and cross-module workflow."
+    "W8 uses the approved five-deal slice to show one normal, one difficult and one correct-refusal case for each major proof module and cross-module workflow.",
+    "W3C-8 supplies the internal Supabase SSR provider, W3C-7 supplies the composed route-flow proof with actual configured reviewer sign-in, and W3C-2 adopts the same-origin and CSRF primitive for mutation and logout routes before this workflow proof."
     ,"D-PROOF-QUALITY must be approved before this task closes. The workflow matrix must pin policy_id, policy_version, repository-relative path and the recomputed SHA-256 digest of the approved core policy record."
   ],
   "interfaces": [
@@ -94,7 +97,9 @@
   ],
   "acceptance_criteria": [
     "The five selected deals jointly cover the required W8 deal shapes and difficulty classes.",
-    "The workflow matrix includes normal, difficult and refusal cases for Overview, Documents, Deal Terms, Sale Process, Opinions and Projections, Management and Interests, Search and Comparison, Evidence and Corrections, and Security denial.",
+    "The workflow matrix includes normal, difficult and refusal cases for Overview, Documents, Deal Terms, Sale Process, Opinions and Projections, Management and Interests, Closing Status, Search and Comparison, Evidence and Corrections, and Security denial.",
+    "The correction and review matrix covers W6A documents, W3B Sale Process, W6B Closing Status, W6C Opinions and Projections, W6D Management and Interests, W6E Overview and external W4 Deal Terms. A hostile document correction hides or blocks the old derived release until a verified successor is visible.",
+    "The Security denial workflow includes the normal internally configured reviewer sign-in -> authorised SSR page -> authorised API -> logout sequence and a denial case for an anonymous or unauthorised caller. Missing or stale provider configuration is typed blocked. It does not claim public accounts, public sign-up or row-level security.",
     "Each workflow case records case_id, approval_case_id, deal_id, module, class and expected outcome, and it does not store a Ben disposition.",
     "The child-owned verifier fails if the workflow matrix omits a required module or difficulty class, reuses an approval case incorrectly, or the demo pack no longer matches the machine-readable workflow inventory.",
     "The verifier rejects an open policy, a policy digest or version mismatch, a missing quality case, or machine-authored approval fields.",
