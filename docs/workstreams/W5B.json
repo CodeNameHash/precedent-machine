@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B",
+  "title": "Live evidence, corrections and module integration",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-live-module-integration",
+  "owner": "integration owner",
+  "goal": "Integrate the sealed W5A shell with released module outputs so the internal-proof product can open exact evidence, route corrections to the owning module, show conflicting facts safely, and apply readiness, hide and permission rules without taking ownership of module extraction or search ranking. The workstream is an integration seam, not a second fact model.",
+  "user_visible_result": "The proof product shows live Overview and module surfaces that only expose released module data, open exact evidence for each fact, send users to the correct correction path, hide modules that are not ready, and show conflicting or unavailable facts with typed states instead of flattening them into one unsupported answer.",
+  "in_scope": [
+    "Compose the sealed W5A shell with released outputs from W3A, W3B, W4, W6B, W6C, W6D and W6E, using module-owned facts, states and evidence handles as the only live product inputs.",
+    "Open exact evidence for each rendered fact, using admitted immutable document versions and precise evidence handles supplied by the owning module.",
+    "Route each correction action to the owning module and fact path. Overview and integrated surfaces may open correction workflows, but they must not edit copied values directly.",
+    "Show conflicting facts safely when more than one released module fact or more than one released source-backed revision remains relevant. The integration layer must preserve the conflict state instead of collapsing it into one answer.",
+    "Apply readiness and hide rules so unreleased, incomplete or unauthorised module surfaces do not appear as available product features.",
+    "Apply proof permissions for internal-only surfaces, evidence access and review actions, using released module state and the bounded-serving rules from W3C.",
+    "Keep the implementation decomposable into small integration children with non-overlapping ownership: overview composition, evidence-open plumbing, correction-route plumbing, readiness and hide gating, permission gating, document-set integration, live route composition, the full Deal Terms module route and the full Sale Process module route."
+  ],
+  "out_of_scope": [
+    "Module extraction, fact resolution, correction ownership or release generation inside Deal Terms, Sale Process, closing status, opinions and projections, management and interests, or core deal facts.",
+    "Search query ranking, query interpretation or cross-module comparison ordering owned by W7.",
+    "Any fresh document admission, SEC discovery, public-scale monitoring or other post-W10 work.",
+    "Changing the sealed W5A screen contract except where an integration seam already requires a released state, evidence handle or permission gate."
+  ],
+  "files_owned": [
+    "docs/workstreams/W5B.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W5A.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6E.json",
+    "docs/workstreams/W7.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W5B entry dated 2026-09-03: live integration of the completed shell after W5A, consuming W3A, W3B, W3C, W4, W6A, W6B, W6C, W6D, W6E and W6H.",
+    "FEATURES CORE-002 dated 2026-09-03: all approved Overview fields render with correct state and no unavailable module appears across all 50 deals.",
+    "FEATURES CORE-003 dated 2026-09-03: every sampled fact links exactly and every accepted correction survives replay.",
+    "The integration layer is consumer composition only. Producing modules remain the data owners for their released facts, evidence and corrections.",
+    "W3C owns internal auth and bounded serving. W5B consumes those permission and serving boundaries rather than redefining them."
+  ],
+  "interfaces": [
+    "W5B consumes released module manifests, released facts, typed states, evidence handles and correction routes. It must not derive substitute facts from raw source text or unreleased module drafts.",
+    "Each rendered fact must preserve its owning module, release identity, fact state and exact evidence handle. Example: an Overview field may show a Deal Terms fact or a Sale Process fact, but the evidence viewer still opens the owner's exact evidence.",
+    "If two released facts conflict, W5B must show a typed conflict state or a controlled conflict view. It must not pick one silently unless the owning module has already resolved the conflict in its released state.",
+    "Readiness and hide rules are driven by released module state. If a module or field is not ready, W5B hides it or shows a typed unavailable state rather than an empty placeholder that looks complete.",
+    "Correction routing remains owner-specific. Example: a Deal Terms fact opens the Deal Terms correction path, while a Sale Process fact opens the Sale Process correction path. W5B only brokers the route.",
+    "The integration boundary must be testable without module-private logic. Child 1 is Overview composition from released facts only. Child 2 is evidence-open plumbing from released evidence handles only. Child 3 is correction-route plumbing from released owner routes only. Child 4 is readiness and hide gating from released availability state only. Child 5 is permission gating from W3C serving state only."
+  ],
+  "start_after": [
+    "W5A",
+    "W3C"
+  ],
+  "completion_requires": [
+    "W3A",
+    "W3B",
+    "W4",
+    "W6A",
+    "W6B",
+    "W6C",
+    "W6D",
+    "W6E",
+    "W6H",
+    "W7"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "Proof integration code for evidence opening, correction routing, conflict display, readiness rules, hide rules and permissions, each owned by one executable child.",
+    "A composition contract for wiring the W5A shell to released module outputs without transferring module data ownership to the core shell.",
+    "A proof-safe integration rule set that exposes only released, authorised module data and preserves typed unavailable and conflict states.",
+    "A delegateable child list with exact seams for overview composition, evidence-open plumbing, correction-route plumbing, readiness and hide gating, permission gating, combined live proof, document-set integration, live deal-route composition, the full Deal Terms module route and the full Sale Process module route."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W5B consumes sealed outputs from W3A, W3B, W4, W6B, W6C, W6D, W6E and the W5A shell, and that it owns composition and UI integration only.",
+    "The brief requires exact evidence opening for rendered facts and correction routing to the owning module rather than inline editing of copied values.",
+    "The brief requires conflicting facts to stay visible as typed conflict states or controlled conflict views unless the owning module has already released a resolved state.",
+    "The brief applies readiness, hide and permission rules so unavailable or unauthorised module data does not appear as live proof product content.",
+    "The brief keeps module extraction, fact ownership and search ranking outside W5B.",
+    "Every proof surface in CORE-002, CORE-003, CORE-007, ST-001, ST-002 and ST-005 that needs live route or module-page integration maps to an executable W5B child with exact owned files and behavioural tests.",
+    "The brief is small enough to delegate because each integration child can be tested against released inputs without sharing write ownership of module extraction code."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5B.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, and any remaining blocker only if the blocker is a real legal judgement about whether a conflict may be surfaced to users or whether a fact must remain hidden for internal-proof policy reasons.",
+  "review_state": "drafted"
+}

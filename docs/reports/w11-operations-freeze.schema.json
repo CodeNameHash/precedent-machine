@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w11-operations-freeze-v1.json",
+  "title": "W11 frozen operations package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "package_id",
+    "created_at",
+    "bounded_state",
+    "hostile_proof",
+    "rollback_runbook",
+    "smoke_evidence",
+    "package_identity",
+    "open_findings",
+    "freeze_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "w11_operations_freeze"
+    },
+    "package_id": {
+      "$ref": "#/$defs/digest"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "bounded_state": {
+      "const": "frozen_not_publishable"
+    },
+    "hostile_proof": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w11-security-ops-proof.json"
+            }
+          }
+        }
+      ]
+    },
+    "rollback_runbook": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w11-rollback-runbook.md"
+            }
+          }
+        }
+      ]
+    },
+    "smoke_evidence": {
+      "$ref": "#/$defs/reference"
+    },
+    "package_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "module",
+        "data",
+        "deal_terms_package"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/packageSlot"
+        },
+        "module": {
+          "$ref": "#/$defs/packageSlot"
+        },
+        "data": {
+          "$ref": "#/$defs/packageSlot"
+        },
+        "deal_terms_package": {
+          "$ref": "#/$defs/packageSlot"
+        }
+      }
+    },
+    "open_findings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ],
+      "properties": {
+        "critical": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "high": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "medium": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "low": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "freeze_status": {
+      "enum": [
+        "ready_for_w11q",
+        "blocked"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "freeze_status": {
+            "const": "ready_for_w11q"
+          }
+        },
+        "required": [
+          "freeze_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "open_findings": {
+            "properties": {
+              "critical": {
+                "const": 0
+              },
+              "high": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "packageSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

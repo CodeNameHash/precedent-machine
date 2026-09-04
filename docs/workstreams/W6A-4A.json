@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6A-4A",
+  "title": "Frozen exact-50 corpus approval candidate",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6a-4a-proof-corpus-candidate",
+  "owner": "proof-corpus approval-package agent",
+  "goal": "Freeze the exact reviewed 50-transaction proof corpus into one content-addressed candidate for direct Ben approval, without treating the historical proposal, tests or machine output as approval.",
+  "user_visible_result": "Ben receives one stable approval package that names exactly 50 transactions and binds the current reviewed ledger, source manifest and review audit bytes.",
+  "in_scope": [
+    "Create the proof-corpus candidate schema, builder, candidate record and hostile tests.",
+    "Bind the exact current bytes and SHA-256 digest of the fixed selection ledger, final source manifest and independent review ledger.",
+    "Copy the exact 50 unique transaction IDs from the reviewed selection into the candidate and reject any set difference.",
+    "Validate every manifest and review row against the governed W6A contracts, not only its transaction ID. Require terminal admission closure, opened-and-checked evidence, independent second review, no unresolved blocker, and an admitted selected source or typed reviewed gap for every expected role.",
+    "Reject any promotion of A-0008 informational producer fields into approved source facts. Producer-supplied target CIK, transaction anchor or ordinal cannot be non-null; amendment status cannot move from NOT_EXAMINED without Deal Storylines review evidence; A-0008 can never imply admission or Ben approval.",
+    "Prepare three fixed approval cases for exact membership, reviewed source coverage, and typed gaps and exclusions.",
+    "Keep the direct Ben approval record read-only and outside every execution task's ownership."
+  ],
+  "out_of_scope": [
+    "Changing the selected transactions, source manifest or review dispositions.",
+    "Treating docs/core/PROOF-CORPUS-PROPOSAL.json as an approved corpus.",
+    "Writing, inferring or simulating Ben's approval.",
+    "Downstream extraction or public-scale automated discovery."
+  ],
+  "files_owned": [
+    "docs/reports/proof-corpus-50-candidate.schema.json",
+    "docs/reports/proof-corpus-50-candidate.json",
+    "lib/proof/proof-corpus-candidate.js",
+    "tests/proof/proof-corpus-candidate.test.js",
+    "tests/fixtures/proof/proof-corpus-candidate/**",
+    "docs/workstreams/W6A-4A.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-4.json",
+    "docs/workstreams/W6A-5.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/APPROVAL-RECORD.schema.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/PROOF-CORPUS-PROPOSAL.json",
+    "docs/core/ROADMAP.json",
+    "db/crosswalk/proof-corpus-selection.json",
+    "db/crosswalk/proof-source-manifest.json",
+    "db/crosswalk/proof-source-review.json",
+    "docs/reports/proof-corpus-50-approval.json"
+  ],
+  "pinned_inputs": [
+    "D-PROOF-CORPUS-50 is Ben's direct approval of the exact reviewed 50-transaction candidate, not approval of the earlier proposal.",
+    "The candidate identity is the SHA-256 digest of its canonical JSON fields except candidate_id. Each referenced artefact also binds its exact current bytes.",
+    "Tests and AI evaluation may verify or criticise the candidate. They cannot create or satisfy Ben approval."
+  ],
+  "interfaces": [
+    "The candidate contains exact path and digest references to db/crosswalk/proof-corpus-selection.json, db/crosswalk/proof-source-manifest.json and db/crosswalk/proof-source-review.json.",
+    "member_ids contains exactly the unique transaction IDs in the selection ledger. Manifest and review records must cover that same set and must not introduce another transaction. Set equality alone is insufficient: each row must pass the governed W6A source, admission, role-coverage and review rules.",
+    "The direct approval at docs/reports/proof-corpus-50-approval.json uses the generic Ben approval schema, stage PROOF_CORPUS_50 and the three fixed approval cases.",
+    "W6A-5 verifies the direct approval and writes the separate technical closeout before downstream work may consume the corpus."
+  ],
+  "start_after": [
+    "W6A-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6A-4A brief.",
+    "The task creates docs/reports/proof-corpus-50-candidate.schema.json, docs/reports/proof-corpus-50-candidate.json, lib/proof/proof-corpus-candidate.js, tests/proof/proof-corpus-candidate.test.js and its fixtures because those paths do not yet exist.",
+    "One content-addressed exact-50 candidate with current ledger, manifest and review bindings.",
+    "Hostile tests for 49 or 51 members, duplicate members, stale referenced bytes, out-of-corpus manifest or review rows, placeholder one-row-per-transaction artefacts, non-terminal admission, uncovered expected roles, missing opened-and-checked evidence, missing second review, unresolved review blockers, machine-shaped approval input, and every forbidden A-0008 promotion."
+  ],
+  "acceptance_criteria": [
+    "The candidate has exactly 50 unique member_ids and they equal the selection ledger transaction set.",
+    "The manifest and review transaction sets equal the selected set. A missing or out-of-universe transaction fails.",
+    "Every selected source has terminal admission closure, opened-and-checked evidence and independent second review. Every expected role is covered by an admitted selected source or a typed reviewed gap. Any unresolved blocker fails.",
+    "The validator rejects non-null producer-sourced target_cik, transaction_anchor or ordinal values, an amendment_status upgrade from NOT_EXAMINED without Deal Storylines review evidence, and any inference of admission or Ben approval from A-0008.",
+    "Every referenced path is repository-relative, remains inside the repository, is a regular non-symlink file, and has a recomputed matching SHA-256 digest.",
+    "The candidate_id recomputes from the canonical candidate without candidate_id.",
+    "The approval-case set is exactly exact-50-membership, reviewed-source-manifest and typed-gaps-and-exclusions, each required once.",
+    "No execution task owns docs/reports/proof-corpus-50-approval.json."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6A-4A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/proof/proof-corpus-candidate.test.js",
+    "node scripts/validate-programme-registers.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, candidate ID, exact member count, bound artefact paths and digests, validation commands and outcomes, and one exact blocker only if selecting or classifying a transaction requires Ben's legal judgement.",
+  "review_state": "drafted"
+}

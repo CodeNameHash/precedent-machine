@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w12-bounded-serving-v1.json",
+  "title": "W12 bounded serving verification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "run_id",
+    "verified_at",
+    "measurements",
+    "package_binding",
+    "served_member_ids",
+    "whole_corpus_in_memory",
+    "status",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "w12_bounded_serving"
+    },
+    "run_id": {
+      "$ref": "#/$defs/digest"
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "measurements": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w12-run-measurements.json"
+            }
+          }
+        }
+      ]
+    },
+    "package_binding": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w12-deal-terms-package-binding.json"
+            }
+          }
+        }
+      ]
+    },
+    "served_member_ids": {
+      "$ref": "#/$defs/exact250"
+    },
+    "whole_corpus_in_memory": {
+      "const": false
+    },
+    "status": {
+      "enum": [
+        "verified",
+        "blocked"
+      ]
+    },
+    "evidence": {
+      "$ref": "#/$defs/reference"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "exact250": {
+      "type": "array",
+      "minItems": 250,
+      "maxItems": 250,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

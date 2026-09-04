@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5A-4",
+  "title": "Overview groups and typed states",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5a-4-overview-groups-typed-states",
+  "owner": "UI overview agent",
+  "goal": "Build the static Overview content seam with collapsible Economics, Structure and Legal Deal Points groups and explicit typed fact states, using fixture data only and without taking ownership of module summaries, evidence panels, routes or live derivation.",
+  "user_visible_result": "The Metsera / Pfizer proof shows one collapsible Overview with lawyer-facing fact groups, explicit present and non-present states, and no blank slots where a user cannot tell if a fact is absent, not applicable, not examined or failed.",
+  "in_scope": [
+    "Build the static Overview component and fact-row presentation for the approved groups: Economics, Structure and Legal Deal Points.",
+    "Define and render typed static states for fact rows. Required static states are present, absent, not applicable, not examined and failed.",
+    "Use the locked W1 Overview field set for the proof, including the narrowed lawyer-facing fields listed in docs/core/PRODUCT.md dated 2026-09-03.",
+    "Support collapsible group behaviour and static attention-fact presentation where the fixture calls for it.",
+    "Add Overview-only fixtures and tests that prove each required typed state and the no-blank-slot rule without live data loading or ownership inference."
+  ],
+  "out_of_scope": [
+    "Masthead ownership, navigation ownership or route wiring.",
+    "Static Detail summaries owned by W5A-5.",
+    "Evidence interaction mechanics owned by W5A-6, apart from opening hooks or trigger props needed for a fact row to request the local evidence surface.",
+    "Any live derivation, module-owned meaning, evidence fetching, search, correction writes or auth behaviour.",
+    "Any claim that a fact is unusual from free-form model output or unguided inference."
+  ],
+  "files_owned": [
+    "components/product/deal/OverviewPanel.jsx",
+    "components/product/deal/overview.fixture.js",
+    "tests/w5a-4-overview/*.test.js"
+  ],
+  "files_read_only": [
+    "docs/core/PRODUCT.md",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W5A.json",
+    "docs/workstreams/W5A-1.json",
+    "docs/workstreams/W5A-2.json",
+    "docs/workstreams/W5A-3.json",
+    "components/product/deal/DealShellFrame.jsx",
+    "components/product/deal/DealMasthead.jsx",
+    "components/product/deal/DealNavigation.jsx",
+    "pages/deals/[dealId].js",
+    "pages/storylines/deals/[dealId].js"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "Overview field lock in docs/core/PRODUCT.md dated 2026-09-03: the proof uses the smaller lawyer-oriented field set for masthead, Economics, Structure, Legal Deal Points and attention facts.",
+    "Design constraints in docs/core/PRODUCT.md dated 2026-09-03: a fact can be absent, not applicable, not examined, failed or present, and a blank value is not an allowed UI state.",
+    "W5A parent brief dated 2026-09-03: fixture data only, no live derivation, search, auth or writes. W5A-4 owns the Overview content seam only."
+  ],
+  "interfaces": [
+    "A typed state is an explicit user-visible classification of why a fact does or does not have a value. Example: `absent` means the source says no such thing is present, while `not_examined` means the proof has not checked the fact yet.",
+    "Overview facts are summaries only. Their meaning may later be owned by Deal Terms, Sale Process or another module, but W5A-4 must show the approved lawyer-facing fact set without taking module-logic ownership.",
+    "A collapsible group is a reading control, not a filter and not a route. Opening or closing Economics, Structure or Legal Deal Points changes local visibility only.",
+    "W5A-4 may expose evidence-trigger props on fact rows, but W5A-6 owns the evidence interaction surface itself."
+  ],
+  "start_after": [
+    "W5A-1",
+    "W5A-2"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A static Overview component with Economics, Structure and Legal Deal Points groups.",
+    "Fixture data that covers the locked proof field set and every required typed fact state.",
+    "Overview tests that fail if a blank value hides a required typed state or if an unavailable module summary leaks into the Overview content seam."
+  ],
+  "acceptance_criteria": [
+    "The brief keeps W5A-4 limited to Overview groups and typed fact-state rendering, with no module-summary, evidence-panel, route or live-data ownership.",
+    "The Overview uses the approved group structure and the locked lawyer-facing field set from the 2026-09-03 product document.",
+    "The required typed states are present, absent, not applicable, not examined and failed, and the brief forbids blank-slot treatment.",
+    "The owned files do not overlap W5A-3 navigation ownership, W5A-5 Details ownership, W5A-6 evidence ownership or W5A-7 route ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5A-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w5a-4-overview/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact Overview groups and field families covered, the typed state vocabulary implemented, the fixture cases added for each state, and any remaining blocker only if one approved W5A child still leaves a blank fact slot as an allowed state.",
+  "review_state": "drafted"
+}

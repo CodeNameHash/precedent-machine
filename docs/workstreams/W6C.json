@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6C",
+  "title": "Opinions, fees and projection-version proof",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6c-opinions-projections-proof",
+  "owner": "opinions and projections agent",
+  "goal": "Build the internal-proof opinions and projections layer for the fixed 50 deals by extracting adviser identity, fee facts, opinion existence and date, opinion provider, analyses used, disclosed projection-set count and disclosed projection changes from the manually curated proof source set, with typed states and direct evidence for each fact.",
+  "user_visible_result": "The product can show, for each proof deal, who the disclosed financial advisers were, what fee facts are disclosed, whether a fairness or similar opinion is disclosed, who gave it, when it was delivered, what analyses the disclosure says were used, how many projection sets are disclosed and what disclosed changes between projection sets exist, with direct evidence on each result.",
+  "in_scope": [
+    "Consume the approved proof-source manifest from W6A and the section-and-table extraction base from W6H as the only upstream document inputs for opinions and projections proof work.",
+    "Define the proof fact set for adviser identity, adviser role, fee disclosure, opinion existence, opinion date, opinion provider, analysis type used, disclosed projection-set count, and disclosed change between projection versions or presentations.",
+    "Require typed states for absent, not disclosed, ambiguous, conflicting and source-missing cases, rather than unsupported nulls or silent omission.",
+    "Require direct evidence for every extracted fact, including the exact source passage or table unit used to support the fact and the document identity that came from the approved manifest.",
+    "Preserve occurrence and revision handling where one deal discloses more than one opinion, more than one adviser, more than one fee item, or more than one projection set or change.",
+    "Define the review loop for conflicts across opinion sections, financial-adviser disclosure, forecasts disclosure, board-materials disclosure and Background disclosure."
+  ],
+  "out_of_scope": [
+    "Adviser-form library work, opinion-form comparison, opinion-form deviation comparison, unusual-variance labelling or any governed drafting comparison against historical bank forms.",
+    "Search, cross-deal comparison ranking, phrasebook features or entity-history surfaces owned by W7 and the core index.",
+    "General deal-fact extraction outside the opinions and projections scope, including board reasons, management interests, closing status or sale-process chronology.",
+    "Automated SEC discovery, amendment classification or public-scale completeness monitoring."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6C.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "pages/storylines/deals/[dealId].js",
+    "pages/query.js",
+    "scripts/publish/run-publish.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6C entry dated 2026-09-03: proof work for proxy opinion, fee and projection-version disclosure, after W2R and depending on W6A and W6H.",
+    "FEATURES FA-001 dated 2026-09-03: each adviser, opinion status, date and fee has direct evidence and unit.",
+    "FEATURES FA-002 dated 2026-09-03: each analysis, projection set and disclosed change has its own occurrence, revision and direct evidence.",
+    "FEATURES FUT-001 dated 2026-09-03: adviser-form library and opinion-form comparison is future work and must stay outside W6C.",
+    "W6A is the source-of-truth proof manifest for exact document identity, approved document role and known filing or instrument amendment relationships. W6C must not re-pick documents."
+  ],
+  "interfaces": [
+    "W6C reads only approved source documents from W6A. If a needed opinion, fee or projection disclosure is absent from the approved manifest, W6C raises a typed source-missing or not-disclosed state and sends the gap back for review instead of expanding scope.",
+    "W6C relies on W6H for section and table units. Example: a fee amount in a proxy fee table and an analysis description in a fairness-opinion section can each become direct evidence units for different W6C facts.",
+    "Each extracted fact must keep occurrence identity and revision identity so later corrections can update one disclosed analysis or one projection set without rewriting unrelated facts.",
+    "W6C must leave a stable seam for future adviser-form comparison. That seam is the admitted opinion-provider identity, admitted opinion document evidence and typed analysis facts, not a form-normalised drafting library.",
+    "Opinion-form deviation comparison is not proof scope. It remains future work under FUT-001 and must not be implied from proof extraction completeness or proof comparison behaviour.",
+    "Downstream search and entity-history work may consume published adviser identities and opinion facts later, but W6C does not own cross-deal ranking, query language or comparison UX.",
+    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the outputs must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without module-local reinterpretation."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A parent coordination brief that assigns the opinions and projections fact-contract, extraction, analysis, comparison, publication and review outputs to the W6C children without owning their implementation files directly.",
+    "Child-coordinated proof facts for opinions, adviser fees, analyses and projection versions under the module contract.",
+    "A future-safe interface statement that preserves the later adviser-form comparison seam without adding future work to the proof path."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6C covers advisers, fees, opinion existence, opinion date, opinion provider, analyses used, disclosed projection-set count and disclosed projection changes for the fixed 50 deals.",
+    "The brief requires typed states and direct evidence for each fact, including conflicts, ambiguity, absence, not-disclosed and source-missing outcomes.",
+    "The brief consumes W6A and W6H as dependencies and does not allow fresh document discovery, fresh document admission, opinion-form deviation comparison or adviser-form comparison work inside W6C.",
+    "The brief preserves occurrence and revision handling for multiple advisers, multiple fee items, multiple opinions, multiple analyses and multiple projection sets within one deal.",
+    "The brief leaves a clear seam for FUT-001 adviser-form comparison by preserving provider identity, opinion evidence and typed analysis facts, without requiring form-library normalisation now."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6C.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\""
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, and any remaining blocker only if the blocker is a real legal judgement about whether a disclosure supports an opinion, an analysis type or a projection-change classification.",
+  "review_state": "drafted"
+}

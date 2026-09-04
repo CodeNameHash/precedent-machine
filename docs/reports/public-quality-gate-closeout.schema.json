@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "candidate", "candidate_manifest_digest", "state", "verified_at", "validation_errors"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "w11q_public_quality_closeout"},
+    "candidate": {"$ref": "#/$defs/reference"},
+    "candidate_manifest_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "state": {"enum": ["ready_for_w12", "blocked"]},
+    "verified_at": {"type": "string", "format": "date-time"},
+    "validation_errors": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {"reference": {"type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": {"path": {"type": "string", "minLength": 1}, "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}}}}
+}

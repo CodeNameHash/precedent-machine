@@ -32,7 +32,26 @@ passage quoted verbatim…"-style paragraphs are the named offence). Every
 piece of static UI text must earn its place or be deleted.
 
 ## Project law
-- Governing spec: docs/spec/REBUILD-ROADMAP.md (31-step plan, gates G0–G5).
+- Current authority, in order: Ben's written decisions in
+  docs/core/DECISIONS.md; docs/core/PRODUCT.md; docs/core/TECHNICAL-SPEC.md;
+  docs/core/FEATURES.json; docs/core/ROADMAP.json; docs/PLAN.md;
+  docs/core/OPERATING-RULES.md; then docs/core/CODEBASE-GUIDE.md, current code
+  and tests. A lower source cannot override a higher source.
+- docs/spec/REBUILD-ROADMAP.md is historical design evidence. It is not a
+  current instruction source. Do not copy its character-offset, direct
+  Precedent Machine access, packet-size, or branch rules into new work.
+- Core operating documents: docs/core/PRODUCT.md, docs/core/CODEBASE-GUIDE.md,
+  docs/core/DECISIONS.md, docs/core/TECHNICAL-SPEC.md,
+  docs/core/OPERATING-RULES.md, docs/core/FEATURES.json,
+  docs/core/ROADMAP.json, and
+  docs/core/GRAVEYARD.md. Keep these documents true when the relevant product,
+  architecture, feature, operating rule, or rejected approach changes.
+- docs/PLAN.md is the current execution plan. The core documents and PLAN take
+  priority over stale status statements in older milestone documents.
+- One agent owns one workstream branch. A workstream can contain several
+  related implementation steps. Follow docs/core/OPERATING-RULES.md.
+- Precedent Machine is read-only. Never commit to it, push to it, open a pull
+  request against it, or add files to its working tree.
 - Vocabulary changes only via Ben-approved seeds (Principle 7); agents
   never invent action types/attrs/concepts.
 - Every DB write carries produced_by_run_id + l2_revisions row; every

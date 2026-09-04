@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3B-1",
+  "title": "Native occurrence and revision spine",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3b-1-native-occurrence-revision-spine",
+  "owner": "sale process agent",
+  "goal": "Build the first W3B child contract for native Sale Process occurrence identity and append-only revision persistence, so model output remains a candidate and native records can survive replay without depending on the legacy bridge as the write authority.",
+  "user_visible_result": "Sale Process actions, positions and tracks can be written through one native identity and revision spine that preserves byte evidence, typed states and replay history, instead of depending on unstable reminted rows or legacy overwrite paths.",
+  "in_scope": [
+    "Define the native Sale Process occurrence identity contract for actions and directly attached position or posture records, using the W3A admitted document version and governed byte evidence rather than new character-offset storage.",
+    "Preserve the technical-spec split between occurrence identity and revision identity. An occurrence stays stable when the answer changes, and a revision records the changed answer, evidence, state, producer and run lineage.",
+    "Keep model output as a candidate until the native resolver or review path certifies one typed result, in line with the shared `resolved`, `review queue` and `open world` vocabulary.",
+    "Implement or refactor the native persistence seam so same-version replay is idempotent, version bumps are append-only, and native rows keep content-addressed or lineage-addressed identity instead of `randomUUID()` as the long-term matching rule.",
+    "Add targeted behavioural tests for stable occurrence identity across replay, revision creation on answer change, byte-evidence carriage through native rows, and refusal of untyped or overwrite-style persistence."
+  ],
+  "out_of_scope": [
+    "Source admission, canonical bytes, byte coordinates, hostile fixtures, or legacy evidence relocation. Those belong to W3A and its children.",
+    "Correction overlays, re-extraction rematch policy, or edit-overlay survival. Those belong to W3B-2.",
+    "Publication outputs, compare or search feeds, route integration, or bridge retirement. Those belong to W3B-3, W3B-4 and W3B-6.",
+    "Drafting behaviour, drafting helpers, draft routes, or DOCX review output. Existing drafting code is read-only regression context only.",
+    "Shared section parsing, table extraction, Overview facts, Deal Terms package logic, or cross-module query composition."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3B-1.json",
+    "lib/resolve/occurrences.js",
+    "lib/resolve/index.js",
+    "lib/resolve/load.js",
+    "lib/resolve/persist.js",
+    "lib/mapping/lineage.js",
+    "tests/resolve-canonical.test.js",
+    "tests/resolve-positions.test.js",
+    "tests/mapping/lineage.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/workstreams/W3A-2.json",
+    "docs/workstreams/W3A-3.json",
+    "docs/workstreams/W3A-4.json",
+    "docs/workstreams/W3A-5.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "lib/server/filing-text.js",
+    "lib/feedback/corrections.js",
+    "lib/feedback/reextract.js",
+    "lib/mapping/map-corpus.js",
+    "lib/resolve/positions.js",
+    "lib/resolve/tracks.js",
+    "lib/review/**",
+    "lib/draft/**",
+    "tests/feedback-corrections.test.js",
+    "tests/feedback-reextract.test.js",
+    "tests/storylines/span-window.test.js",
+    "tests/utf8-byte-evidence.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/workstreams/W3A-2.json",
+    "docs/workstreams/W3A-3.json",
+    "docs/workstreams/W3A-4.json",
+    "docs/workstreams/W3A-5.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "lib/resolve/occurrences.js",
+    "lib/resolve/persist.js",
+    "lib/mapping/lineage.js",
+    "tests/resolve-canonical.test.js",
+    "tests/resolve-positions.test.js",
+    "tests/mapping/lineage.test.js"
+  ],
+  "interfaces": [
+    "This child owns the native Sale Process identity and revision spine only. It must not add drafting scope, publication scope, or correction-overlay policy.",
+    "An occurrence identity is the stable address of one Sale Process fact or action. For this child it must be derived from admitted document version, governed byte evidence, module concept and the minimum role or ordinal data needed to distinguish two separate happenings.",
+    "A revision identity is the occurrence plus answer, evidence, typed state, producer and run lineage. A changed answer creates a new revision and keeps the occurrence.",
+    "A candidate is model or rule output that is not yet certified. Persistence must preserve whether a row is resolved, in review queue, or open world. It must not collapse those states into one boolean or silently publish a candidate as resolved.",
+    "Native persistence must replay deterministically. Same input on the same resolver version reuses the same occurrence identity, and a version bump appends revision history instead of overwriting old rows out of existence."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W3A"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked native occurrence-identity contract for Sale Process actions and directly attached position or posture rows.",
+    "A native append-only persistence path that records revision lineage and preserves typed candidate-versus-resolved outcomes.",
+    "Targeted tests that prove stable replay identity, revision creation on content change, and byte-evidence carriage through the native spine.",
+    "A short handoff note that names the exact persistence and identity seams W3B-2 and W3B-3 must consume."
+  ],
+  "acceptance_criteria": [
+    "Replaying the same certified Sale Process input on the same resolver version does not remint a different native occurrence identity for the same happening.",
+    "Changing the answer, evidence, or typed state for an existing happening creates a new revision while keeping the underlying occurrence identity stable.",
+    "Native Sale Process persistence records byte-evidence references from W3A, and no new write path stores JavaScript character offsets as the governing evidence contract.",
+    "Model or rule output remains typed as candidate, resolved, review queue, or open world. The persistence seam does not silently flatten those states.",
+    "The child does not take ownership of correction overlay files, drafting files, publication files, or shared parsing files."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node --test tests/resolve-canonical.test.js tests/resolve-positions.test.js tests/mapping/lineage.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact native occurrence and revision identity helpers or persistence seams added or changed, the typed states preserved through the write path, the commands run with pass or fail status, and any remaining bridge dependency that W3B-2 or W3B-3 must remove. Name exact files and functions only.",
+  "review_state": "drafted"
+}

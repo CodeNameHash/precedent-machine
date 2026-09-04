@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6F-4",
+  "title": "Deterministic intra-filing document discovery",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6f-4-intra-filing-discovery",
+  "owner": "document intake automation agent",
+  "goal": "Build the fourth post-proof SEC discovery child by discovering primary-document and exhibit candidates inside already discovered and bound SEC filings, while staying deterministic, avoiding new SEC fetching, avoiding discovery-ledger ownership, and stopping short of final legal document-role decisions.",
+  "user_visible_result": "After the internal proof, the system can inspect a discovered and bound SEC filing and enumerate its primary-document and exhibit candidates with explicit source identity, typed ambiguous or missing outcomes, and enough evidence for later review or classification without manual filing inspection.",
+  "in_scope": [
+    "Consume already discovered filing records from W6F-1 and final filing-to-deal bindings from W6F-3 to enumerate primary-document and exhibit candidates within those filings.",
+    "Use deterministic intra-filing rules over the complete admitted filing index and known SEC document identifiers to enumerate every primary-document and exhibit member before role classification.",
+    "Emit typed outcomes for one primary-document candidate, many primary-document candidates, one exhibit candidate, many exhibit candidates and no candidate, with the discovery basis preserved.",
+    "Preserve intra-filing document identity separately from any later legal document-role classification. Example: an exhibit can be discovered as Exhibit 2.1 in a filing without deciding whether it is the operative merger agreement, an amendment or another instrument.",
+    "Add replayable fixture coverage for at least one filing with a clear primary document, one filing with multiple plausible document candidates, one filing with exhibits only, one filing where two members have similar labels but different SEC sequences, and one filing where an expected document candidate is missing."
+  ],
+  "out_of_scope": [
+    "Fetching new SEC filings or creating new receipt records, which remain in W6F-1 and W3A.",
+    "Owning or mutating the SEC discovery ledger, which remains in W6F-1.",
+    "Transaction candidate generation or final filing-to-deal binding, which remain in W6F-2 and W6F-3.",
+    "Final legal document-role decisions such as merger agreement, proxy supplement, support agreement or engagement letter classification.",
+    "Amendment, supersession, supplement, duplicate-byte or completeness logic, which belong to W6G and W6I."
+  ],
+  "files_owned": [
+    "lib/discovery/intra-filing-documents.js",
+    "lib/discovery/intra-filing-outcomes.js",
+    "tests/discovery/intra-filing-documents.test.js",
+    "tests/discovery/intra-filing-outcomes.test.js",
+    "tests/fixtures/discovery/intra-filing/**",
+    "docs/workstreams/W6F-4.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6F-1.json",
+    "docs/workstreams/W6F-2.json",
+    "docs/workstreams/W6F-3.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/discovery/sec-discovery-ledger.js",
+    "lib/discovery/final-binding.js",
+    "lib/server/filing-text.js",
+    "lib/edgar.js"
+  ],
+  "pinned_inputs": [
+    "W6F parent brief dated 2026-09-03: the post-proof discovery lane preserves SEC filing identity and SEC document identity separately from later legal role review.",
+    "W6F-1 brief dated 2026-09-03: discovered filing and filing-document identities live in the candidate ledger, and W6F-1 owns receipt capture and terminal discovery states.",
+    "W6F-3 brief dated 2026-09-03: final filing-to-deal binding is already decided or refused before intra-filing document discovery runs.",
+    "TECHNICAL-SPEC dated 2026-09-03: SEC filings and exhibits are allowed source classes, but legal role and amendment meaning remain governed decisions above raw document discovery."
+  ],
+  "interfaces": [
+    "W6F-4 consumes discovered filing identities from W6F-1 and bound filing-to-deal outcomes from W6F-3. It does not fetch filings and it does not alter the discovery ledger contract.",
+    "Intra-filing discovery must be deterministic and explainable. Example: the filing's primary document field, accession-bound SEC document name, SEC sequence and exhibit numbering can support candidate discovery, but they must not be treated as final legal role labels.",
+    "Ambiguous and missing outcomes are first-class results. If multiple documents plausibly satisfy the same intra-filing discovery slot, or none do, W6F-4 must preserve that state rather than guess.",
+    "A discovered primary document or exhibit is a machine candidate with source identity. Final legal role classification stays for later review or later workstreams.",
+    "W6F-5 classifies role candidates for these members and W6F-6 compares the sealed pipeline against reviewed manifests. W6F-4 must stop at deterministic member discovery."
+  ],
+  "start_after": [
+    "W6F-1",
+    "W6F-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6F-4 brief that defines deterministic intra-filing document discovery, typed ambiguous or missing outcomes and the separation from legal role classification.",
+    "A replayable intra-filing candidate-discovery contract for primary documents and exhibits inside already discovered and bound SEC filings, with full accession-bound member identity.",
+    "Behavioural fixture coverage that proves W6F-4 can discover document candidates without fetching new filings, mutating the ledger or assigning final legal document roles."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6F-4 consumes W6F-1 and W6F-3 outputs and does not fetch filings, bind transactions or own the discovery ledger.",
+    "The brief requires deterministic, complete primary-document and exhibit member discovery with typed one, many and none outcomes. A role-looking label is not grounds to omit another filing member.",
+    "The brief forbids final legal document-role decisions inside W6F-4.",
+    "The brief treats ambiguous and missing intra-filing outcomes as explicit results rather than guesses.",
+    "The brief requires a fixture where similar exhibit labels remain separate because accession-bound member identity and SEC sequence differ.",
+    "The brief uses non-overlapping owned files relative to W6F-1, W6F-2 and W6F-3."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6F-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/discovery/intra-filing-documents.test.js tests/discovery/intra-filing-outcomes.test.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact intra-filing discovery and behavioural tests run with outcomes, the typed candidate and refusal outcomes implemented, and one exact blocker only if repository evidence is insufficient to define a deterministic intra-filing candidate rule.",
+  "review_state": "drafted"
+}

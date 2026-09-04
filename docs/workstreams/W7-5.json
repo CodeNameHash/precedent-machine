@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W7-5",
+  "title": "Entity history",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w7-5-entity-history",
+  "owner": "entity history agent",
+  "goal": "Build the fifth W7 child by serving company, adviser, firm, lawyer, director and officer history across the fixed 50 proof deals from shared identities and released module relationships, with duplicate control, typed refusals and exact deal-backed history rows, without creating a second identity system or rewriting module facts.",
+  "user_visible_result": "A user can ask for one company, adviser, firm, lawyer, director or officer history and get the complete proof-corpus deal set for that entity, with linked deal rows, relationship type, source module, release identity and evidence-backed history entries without duplicates.",
+  "in_scope": [
+    "Implement proof entity-history execution for companies, advisers, firms, lawyers, directors and officers across the fixed 50 deals.",
+    "Use shared deal, party and person identities plus released Sale Process relationships from W3B, adviser and counsel relationships from W6C, interests relationships from W6D, and core relationships from W6E.",
+    "Deduplicate repeated relationships across modules while preserving source-module provenance and evidence on each returned history row.",
+    "Define typed refusal and typed ambiguity states for unresolved entity identity, unavailable released relationship data, no-history outcomes and duplicate-merge uncertainty.",
+    "Build the entity-history result page and reusable result component for the proof UI.",
+    "Add tests and fixtures for company, adviser, firm, lawyer, director and officer history, duplicate suppression and typed ambiguity outcomes."
+  ],
+  "out_of_scope": [
+    "Changing shared query contracts, NL compilation or shared execution infrastructure.",
+    "Deal comparison execution, which belongs to W7-4.",
+    "Phrasebook and page-level search wiring, which belong to W7-6.",
+    "Any identity merge or split authority outside released shared identities."
+  ],
+  "files_owned": [
+    "lib/query-exec/kinds/deal-view.js",
+    "lib/query-exec/kinds/entity-history.js",
+    "lib/query-exec/history-select.js",
+    "pages/api/event-history.js",
+    "pages/entities/[entityType]/[entityId].js",
+    "components/search/EntityHistoryResults.jsx",
+    "tests/query-exec/deal-view.test.js",
+    "tests/query-exec/entity-history.test.js",
+    "tests/ui/entity-history.test.js",
+    "tests/fixtures/w7-5-entity-history/**",
+    "docs/workstreams/W7-5.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6E.json",
+    "docs/workstreams/W7-1.json",
+    "docs/workstreams/W7-3.json",
+    "docs/workstreams/W7.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/query-exec/typed.js",
+    "lib/query-exec/select.js",
+    "lib/ui/deal-view.js"
+  ],
+  "pinned_inputs": [
+    "W7 roadmap child summary dated 2026-09-03: build entity-history results from shared identities.",
+    "FEATURES CORE-005 dated 2026-09-03: company, adviser, firm, lawyer, director and officer histories must link each relationship to its deal and source fact.",
+    "FEATURES CORE-005 pass test dated 2026-09-03: Pfizer and each disclosed adviser, firm, lawyer, director and officer in the fixed corpus return the complete proof-corpus deal set without duplicates.",
+    "W3B owns Sale Process identities and relationships. W6C owns adviser identity and opinion or fee facts. W6D owns directors, officers and disclosed-interest relationships. W6E owns core party and person identity facts. W7-5 may consume these released outputs, but must not rewrite them."
+  ],
+  "interfaces": [
+    "An entity-history row is a deal-backed relationship row. It names the entity, the deal, the relationship type, the source module, the release and the evidence handle.",
+    "Shared identities remain the source of truth. W7-5 may route and combine them, but it must not create a second local identity vocabulary.",
+    "Duplicate suppression must preserve provenance. If two modules point to the same deal relationship, the row may merge only when the shared identity and relationship type match safely.",
+    "A typed ambiguity result is required when the entity string may match more than one shared identity and released data cannot resolve it safely.",
+    "W7-5 owns history execution and its dedicated entity-history result surface. It does not own phrasebook reading surfaces or general search-page UI."
+  ],
+  "start_after": [
+    "W7-3",
+    "W3C"
+  ],
+  "completion_requires": [
+    "W3B",
+    "W6C",
+    "W6D",
+    "W6E"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W7-5 brief that defines company, adviser, firm, lawyer, director and officer history execution across the proof corpus.",
+    "Entity-history execution logic that returns deal-backed rows with exact module provenance and evidence.",
+    "A dedicated entity-history route that renders the released history result without adding a second query or identity model.",
+    "The task creates `lib/query-exec/kinds/entity-history.js`, `lib/query-exec/history-select.js`, `pages/entities/[entityType]/[entityId].js`, `components/search/EntityHistoryResults.jsx`, `tests/query-exec/entity-history.test.js`, `tests/ui/entity-history.test.js` and any fixtures under `tests/fixtures/w7-5-entity-history/**` because those proof assets do not yet exist in the repository.",
+    "Tests and fixtures that prove duplicate-free entity histories and explicit typed ambiguity outcomes."
+  ],
+  "acceptance_criteria": [
+    "The brief covers company, adviser, firm, lawyer, director and officer history across the same fixed 50 deals.",
+    "The brief preserves source-module provenance, release identity and evidence on history rows.",
+    "The brief suppresses duplicates without inventing a second identity system.",
+    "The brief uses exact non-overlapping owned files relative to W7-1 through W7-4 and W7-6.",
+    "The brief excludes general search-page wiring, comparison flows and identity-authority changes."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W7-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/query-exec/deal-view.test.js tests/query-exec/entity-history.test.js tests/ui/entity-history.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact history row fields and typed ambiguity states implemented, the tests run with outcomes and one exact blocker only if repository evidence is insufficient to define a duplicate-safe entity-history row.",
+  "review_state": "drafted"
+}

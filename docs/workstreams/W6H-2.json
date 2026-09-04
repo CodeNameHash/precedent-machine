@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6H-2",
+  "title": "SEC section locator",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6h-2-sec-section-locator",
+  "owner": "section locator agent",
+  "goal": "Build the shared SEC section locator over admitted canonical text for the approved proof-stage document classes, so specialist modules can ask for named disclosure sections through one typed W6H contract instead of maintaining local heading heuristics.",
+  "user_visible_result": "The system can locate named Background, board, opinion, projections, interests, regulatory and litigation disclosure sections across old and modern SEC HTML, and it returns typed present, absent or ambiguous outcomes with exact admitted-document evidence instead of best guesses.",
+  "in_scope": [
+    "Refactor or replace the existing section-location seam to emit the W6H-1 result envelope over admitted document versions and canonical text.",
+    "Support the proof-stage document classes named in W6H and W6A, including old and modern proxy-family documents, tender materials and registration statements.",
+    "Support the named section keys already established in the existing locator seam, including repeated fairness-opinion sections where the document discloses more than one adviser opinion.",
+    "Preserve typed absence, ambiguity and human-review flags for supplemental or opposition-style cases instead of silently choosing one nearest heading.",
+    "Add targeted locator tests for table-of-contents versus body discrimination, repeated section handling, form-family branching and typed misses."
+  ],
+  "out_of_scope": [
+    "The shared result-envelope contract. That belongs to W6H-1.",
+    "HTML table extraction, row identity, header parsing or cell unit parsing. Those belong to W6H-3.",
+    "Cross-format fixture-pack ownership for the full proof matrix. That belongs to W6H-4, though this child may add the minimum targeted tests it needs for its own behaviour.",
+    "Downstream fact extraction for closing, opinions, management, Overview or Deal Terms.",
+    "Automated filing discovery, manifest review, amendment graphs or live completeness monitoring."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6H-2.json",
+    "lib/source-units/section-locator.js",
+    "tests/source-units/section-locator.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6H-1.json",
+    "docs/workstreams/W6H-3.json",
+    "docs/workstreams/W6H-4.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "lib/locate-sections.js",
+    "lib/normalize.js",
+    "lib/classify-paragraphs.js",
+    "tests/locate-sections.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6H-1.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "lib/locate-sections.js",
+    "lib/normalize.js",
+    "lib/classify-paragraphs.js",
+    "tests/locate-sections.test.js"
+  ],
+  "interfaces": [
+    "This child consumes the W6H-1 result-envelope contract and must not redefine it.",
+    "A section locator is one shared parser that maps admitted canonical text plus document class metadata to named disclosure-section candidates. Example: `background` or `opinion_of_financial_advisor_2`.",
+    "The governing evidence is exact byte coordinates back to the admitted document version. Character spans may exist as helper data, but they are not the governing contract.",
+    "A typed miss is an explicit absent or ambiguous result under the shared envelope. It is not a thrown error and not a guessed nearby heading.",
+    "Form-family branching may differ by proxy, tender, registration or opposition material, but the outward result shape must stay one shared W6H contract."
+  ],
+  "start_after": [
+    "W6H-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A shared SEC section locator module that emits the W6H-1 envelope over admitted proof-stage document versions.",
+    "Targeted tests for repeated fairness opinions, table-of-contents disambiguation, tender Item 4 handling, registration super-section handling and typed misses.",
+    "A short handoff note that names the section keys and locator metadata W6H-4 and W6H-5 may rely on."
+  ],
+  "acceptance_criteria": [
+    "Proxy, tender and registration inputs can return the approved named section keys through one shared result envelope.",
+    "Repeated fairness-opinion sections remain separate results or repeated-key variants, and the locator does not collapse them into one section.",
+    "A table-of-contents heading does not win over the real body section when both match the same normalised name.",
+    "Supplemental or opposition-style materials preserve human-review or ambiguity state where the document class requires it.",
+    "The child does not edit the result-envelope file, the table-parser file, the proof-format fixture-pack file or downstream module files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/source-units/section-locator.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact section keys and document classes supported, the typed miss and ambiguity behaviours implemented, the commands run with pass or fail status, and any unsupported format that W6H-4 must still cover with fixtures. Name exact files only.",
+  "review_state": "drafted"
+}

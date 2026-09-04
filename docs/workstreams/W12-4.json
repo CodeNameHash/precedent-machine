@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W12-4",
+  "title": "Bounded-serving, closeout and forecast package",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w12-4-serving-closeout-forecast",
+  "owner": "scale closeout agent",
+  "goal": "Verify bounded serving on the exact W12 run, close the measured 250-deal gate with explicit blocking rules, and publish the forecast package that W13 and W14 consume without rerunning the same calibration work.",
+  "user_visible_result": "The programme gets one machine-readable bounded-serving report, one explicit W12 adversarial closeout and one measured forecast package tied to the exact 250-deal run and exact external package binding.",
+  "in_scope": [
+    "Create the bounded-serving verifier and incremental-index planning helper for the exact W12 run.",
+    "Write `docs/reports/w12-bounded-serving.json`, `docs/reports/w12-adversarial-closeout.json` and `docs/reports/w12-forecast-inputs.json` from the exact W12 run evidence.",
+    "Write the rollback migrations for any measured incremental index change justified by bounded-serving evidence.",
+    "Create focused tests that reject closeout without exact run evidence, closeout with open critical or high findings, unsupported index changes and forecast drift from the exact run."
+  ],
+  "out_of_scope": [
+    "Changing the frozen sample, exact package binding or run outputs created by W12-1 through W12-3.",
+    "Treating `DA-RP` as sufficient for final W12 closeout.",
+    "Changing public-corpus inclusion or W13 execution mechanics."
+  ],
+  "files_owned": [
+    "docs/workstreams/W12-4.json",
+    "lib/scale-run/bounded-serving-verifier.js",
+    "lib/scale-run/incremental-index-plan.js",
+    "migrations/202609030001_public_scale_indexes.sql",
+    "migrations/202609030001_public_scale_indexes_down.sql",
+    "docs/reports/w12-bounded-serving.json",
+    "docs/reports/w12-adversarial-closeout.json",
+    "docs/reports/w12-forecast-inputs.json",
+    "tests/w12-scale-run/w12-4-closeout.test.js",
+    "tests/w12-scale-run/w12-4-serving.test.js",
+    "tests/fixtures/scale-run/w12-4/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W12.json",
+    "docs/workstreams/W12-1.json",
+    "docs/workstreams/W12-2.json",
+    "docs/workstreams/W12-3.json",
+    "docs/workstreams/W13.json",
+    "docs/workstreams/W14.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "db/crosswalk/public-scale-250.json",
+    "docs/reports/w12-frozen-sample.json",
+    "docs/reports/w12-deal-terms-package-binding.json",
+    "docs/reports/w12-run-measurements.json",
+    "docs/reports/w12-run-failures.json",
+    "evidence/scale-runs/250/**",
+    "lib/query-exec/rest.js",
+    "lib/server/library-data.js",
+    "lib/server/phrasebook-data.js",
+    "scripts/publish/verify-serving.js",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "W12-4 consumes only the exact frozen sample, exact package binding and exact run evidence from W12-1 through W12-3.",
+    "`DA-R250` remains a Deal Storylines placeholder with no adopted producer milestone yet, but W12 closeout still fails closed unless the exact package-binding artefact already proves sample membership equality.",
+    "`DA-RP` is only the shared 50 and is insufficient for W12 closeout or forecast consumption."
+  ],
+  "interfaces": [
+    "A bounded-serving report proves the exact run did not rely on whole-corpus loading and records any measured index change with rollback.",
+    "A closeout is the machine-readable pass or block decision for the exact W12 run. It is not a substitute for W14 public release approval.",
+    "A forecast package is the exact measured input handed to later planning. It must separate processing time, review time, repair time and pipeline tail."
+  ],
+  "start_after": [
+    "W12-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable bounded-serving report tied to the exact W12 run and exact package binding.",
+    "A machine-readable W12 adversarial closeout that records blocking findings and cannot pass with open critical or high issues.",
+    "A machine-readable forecast package that W13 and W14 can consume without rerunning W12 calibration."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, migration, report, test and fixture paths because they do not yet exist in the repository.",
+    "The bounded-serving report, adversarial closeout and forecast package fail closed unless they read the exact run evidence from W12-3.",
+    "The closeout fails if any critical or high finding remains open.",
+    "Any incremental index change is justified by measured evidence and has a rollback migration.",
+    "The task cannot complete without exact bounded-serving, adversarial-closeout and forecast artefacts on the same validated run and package identity.",
+    "The focused tests reject forecast drift, closeout without exact run evidence, unsupported index changes and any attempt to treat `DA-RP` as sufficient."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W12-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w12-scale-run/w12-4-closeout.test.js tests/w12-scale-run/w12-4-serving.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the bounded-serving, closeout and forecast artefacts created, the validation command run and one exact blocker only if repository evidence is insufficient to close W12 without changing the frozen sample or exact package boundary.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6G-5A",
+  "title": "Changed-disclosure and fact-effect analysis",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6g-5a-disclosure-effects",
+  "owner": "document effect analysis agent",
+  "goal": "Compare accepted prior and later document versions by effective scope and emit evidence-bound changed-disclosure and changed-fact candidates before exact-50 history replay.",
+  "user_visible_result": "The system can explain what a later filing or document changed, what stayed unchanged and which product modules must be reviewed or replayed.",
+  "in_scope": [
+    "Consume the accepted W6G-5 graph and compare each prior and later endpoint within its governed effective scope.",
+    "Emit changed, no_change, ambiguous, unsupported or failed for each required relationship effect.",
+    "Bind exact prior and later identities, evidence coordinates, disclosure scope, document role and affected module or concept candidates.",
+    "Preserve the difference between a text change, a changed legal fact and a possible downstream module effect."
+  ],
+  "out_of_scope": [
+    "Creating or reclassifying graph edges.",
+    "Making final legal judgements about ambiguous effects.",
+    "Running downstream extraction or applying invalidations."
+  ],
+  "files_owned": [
+    "lib/discovery/disclosure-effect-diff.js",
+    "lib/discovery/changed-fact-candidates.js",
+    "lib/discovery/effect-scope.js",
+    "tests/discovery/disclosure-effect-diff.test.js",
+    "tests/discovery/changed-fact-candidates.test.js",
+    "tests/fixtures/discovery/disclosure-effects/**",
+    "docs/workstreams/W6G-5A.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6G-1.json",
+    "docs/workstreams/W6G-5.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "lib/discovery/temporal-graph.js",
+    "lib/discovery/graph-traversal.js",
+    "db/crosswalk/proof-source-manifest.json"
+  ],
+  "pinned_inputs": [
+    "W6G-5 supplies accepted directed relationships and effective scope. W6G-5A does not infer missing edges.",
+    "A later filing date alone does not prove a changed disclosure or changed legal fact."
+  ],
+  "interfaces": [
+    "Each effect key binds relationship_id, prior_source_id, later_source_id and effective_scope.",
+    "Evidence uses source-unit coordinates when available and exact byte-bound fallback coordinates otherwise.",
+    "Affected-module candidates are inputs to W6I-3. They do not apply invalidation themselves."
+  ],
+  "start_after": [
+    "W6G-5"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A deterministic disclosure-effect comparison contract and implementation.",
+    "Evidence-bound changed-fact and affected-module candidates.",
+    "Hostile fixtures for stale evidence, missing endpoints, scoped supplements, no-change and ambiguous effects.",
+    "This task creates every absent owned implementation, fixture and test path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "Every accepted version relationship that can change operative disclosure has exactly one effect result.",
+    "Changed and no_change results bind exact prior and later identities, scope and evidence. Ambiguous, unsupported and failed remain blocking states.",
+    "A scoped supplement affects only its proved disclosure scope. It cannot mark every earlier fact inactive.",
+    "Tests reject stale or missing prior or later evidence, a missing effect row, duplicate effect keys and a summary that hides ambiguity."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6G-5A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "CI=true node --test tests/discovery/disclosure-effect-diff.test.js tests/discovery/changed-fact-candidates.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch, head SHA, effect counts by state, exact hostile tests, commands and outcomes, and any legal effect question that evidence cannot resolve.",
+  "review_state": "drafted"
+}

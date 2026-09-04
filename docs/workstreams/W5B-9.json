@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-9",
+  "title": "Deal Terms module route integration",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-9-deal-terms-route",
+  "owner": "deal terms route agent",
+  "goal": "Build the full Deal Terms product route on the canonical proof route `pages/storylines/deals/[dealId].js`, consuming only released W4 services and W7 query seams so the imported Precedent Machine capability is available through the combined product without reading producer internals.",
+  "user_visible_result": "A proof user can open Deal Terms from `pages/storylines/deals/[dealId].js` and use Terms Summary, Provision Analysis, Compare Deals and Search Precedents across the fixed corpus, with exact evidence and typed refusals, while this child proves only the live module-route layer.",
+  "in_scope": [
+    "Build the full Deal Terms module page and its four approved submenu destinations.",
+    "Consume released W4 Terms Summary, Provision Analysis, atomic-row and evidence services and released W7 comparison and search seams.",
+    "Preserve Deal Terms occurrence identity, semantic state, release identity, evidence handle and correction route.",
+    "Test navigation, ready and unavailable packages, exact evidence, provision analysis, comparison, search and typed refusal states."
+  ],
+  "out_of_scope": [
+    "Precedent Machine producer internals, package extraction, package import, query semantics or correction ownership.",
+    "Overview design, general live-route composition or a new Deal Terms taxonomy.",
+    "Draft review, redlining or instructed agreement revision."
+  ],
+  "files_owned": [
+    "components/product/deal-terms/DealTermsModulePage.jsx",
+    "components/product/deal-terms/DealTermsSubnav.jsx",
+    "components/product/deal-terms/TermsSummaryPanel.jsx",
+    "components/product/deal-terms/ProvisionAnalysisPanel.jsx",
+    "components/product/deal-terms/CompareDealsPanel.jsx",
+    "components/product/deal-terms/SearchPrecedentsPanel.jsx",
+    "tests/w5b-9-deal-terms-route/module-route.test.js",
+    "tests/fixtures/w5b/deal-terms-route/**",
+    "docs/workstreams/W5B-9.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W4-5.json",
+    "docs/workstreams/W5A-3.json",
+    "docs/workstreams/W5A-7.json",
+    "docs/workstreams/W5B-8.json",
+    "docs/workstreams/W7.json",
+    "docs/workstreams/W7-6.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "lib/server/deal-page-data.js",
+    "pages/storylines/deals/[dealId].js",
+    "pages/deals/[dealId].js",
+    "pages/classic/[dealId].js",
+    "components/merger/TermsTab.jsx"
+  ],
+  "pinned_inputs": [
+    "PRODUCT defines the Deal Terms destinations as Terms Summary, Provision Analysis, Compare Deals and Search Precedents.",
+    "W4 owns offline package verification, import and Deal Terms service outputs. W7 owns query and comparison meaning.",
+    "No consumer may read a Precedent Machine internal file or field. Only the released package contract is authoritative."
+  ],
+  "interfaces": [
+    "Terms Summary and Provision Analysis consume released W4 importer and serving seams only, through the accepted W4 interface rather than local package parsing.",
+    "Compare Deals and Search Precedents consume released W7 query seams and preserve W4 occurrence and evidence identity on the canonical proof route.",
+    "Unavailable or unapproved producer data returns a typed refusal. The route must not infer a legal answer from package text.",
+    "This child proves the live module route only. It does not prove package import correctness, package search semantics or comparison semantics by itself."
+  ],
+  "start_after": ["W4", "W5B-8", "W7"],
+  "completion_requires": ["W3C"],
+  "decision_requires": [],
+  "required_outputs": [
+    "Full Deal Terms module route on `pages/storylines/deals/[dealId].js` with the four approved submenu destinations.",
+    "Released W4 importer, readiness and serving wiring through the accepted W4 consumer interface, with exact evidence and correction routing for Terms Summary and Provision Analysis.",
+    "Released W7 comparison and search wiring through the accepted query interface for Compare Deals and Search Precedents.",
+    "The task creates `tests/w5b-9-deal-terms-route/module-route.test.js` because this canonical-route proof does not yet exist in the repository.",
+    "Behavioural route tests for ready, unavailable, comparison, search and refusal states."
+  ],
+  "acceptance_criteria": [
+    "All four Deal Terms destinations are usable from the combined product on the fixed proof corpus.",
+    "Every displayed legal fact retains producer occurrence, release, state and exact evidence context.",
+    "Terms Summary and Provision Analysis use only released W4 serving seams, and Compare Deals and Search Precedents use only released W7 query seams.",
+    "Search and comparison use released query seams and never producer internals.",
+    "The route denies unauthorised reads and returns typed refusals for unavailable packages."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w5b-9-deal-terms-route/module-route.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": ["docs/core/CODEBASE-GUIDE.md"],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch and head commit, the four Deal Terms destinations implemented, the exact W4 and W7 seams consumed, every acceptance command with its result, and one exact blocker only if a released producer contract cannot support one approved destination.",
+  "review_state": "drafted"
+}

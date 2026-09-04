@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6B-1",
+  "title": "Stage and condition contract",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6b-1-stage-condition-contract",
+  "owner": "closing status contracts agent",
+  "goal": "Seal the shared closing-status fact contract for last-disclosed milestones, a governed pending-status requirement catalogue, narrow approved condition observations, evidence time and stale-state metadata, so later W6B branches can derive and publish one typed module result without inferring actual closing or general condition satisfaction.",
+  "user_visible_result": "The closing-status module has one typed contract for disclosed milestones, governed requirement rows and condition observations, with exact evidence date, source identity and stale-state metadata, so downstream code can show what was required, what was observed and when without guessing what happened next.",
+  "in_scope": [
+    "Define the shared fact contract for last-disclosed stage results and disclosed condition results, including present, absent, not applicable, not examined, ambiguous and failed states where needed.",
+    "Define the minimum fields for one stage result, including stage key, observation time, source identity, evidence envelope and stale-state metadata.",
+    "Define the minimum fields for one condition result, including governed condition key, result state, observation time, source identity, evidence envelope and review metadata.",
+    "Define the contract boundary that limits condition keys to filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approvals, and forbids inference of actual closing, satisfaction from silence or invention of a requirement not named by a governed rule.",
+    "Add targeted contract tests that reject untyped status payloads, missing evidence date fields or condition outputs that do not preserve the disclosed-versus-actual distinction."
+  ],
+  "out_of_scope": [
+    "Stage derivation logic from filings or source units. That belongs to W6B-2.",
+    "Condition derivation logic from allowed sources. That belongs to W6B-3.",
+    "Staleness rule evaluation, ambiguity reconciliation or publication shapes. Those belong to W6B-4 and W6B-5.",
+    "Shared section or table parsing owned by W6H, or proof-manifest curation owned by W6A.",
+    "UI rendering, route wiring, search integration or public alert behaviour."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6B-1.json",
+    "lib/closing-status/fact-contract.js",
+    "tests/closing-status/fact-contract.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/PLAN.md",
+    "lib/server/deal-page-data.js",
+    "lib/query-exec/kinds/deal-view.js",
+    "lib/ui/deal-view.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/PLAN.md"
+  ],
+  "interfaces": [
+    "This child owns the closing-status fact contract only. Later W6B children consume it and must not redefine it.",
+    "Last-disclosed means the latest supported observed milestone in allowed sources. Example: proxy filed on 2024-05-10, then vote disclosed on 2024-06-18. It does not mean the deal actually closed.",
+    "A condition result is one observed state for one governed condition. Example: stockholder vote approved, HSR waiting period expired, or a named foreign-investment approval still pending in the last disclosed filing.",
+    "Every result must carry evidence time and source identity. A source with no date does not become undated truth by default.",
+    "The contract must keep disclosed observation distinct from legal satisfaction. Silence is not satisfaction, and absence of evidence is not proof of completion.",
+    "The contract excludes MAE conditions, ordinary-course covenants, general agreement closing conditions and broad legal conclusions about complete closing readiness."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A shared closing-status fact contract for stage, requirement and condition observations.",
+    "A governed pending-status requirement catalogue shape that later W6B and W6I tasks consume without redefining keys or state meanings.",
+    "Targeted contract tests that prove evidence date, source identity, separate requirement_state and observed_state, and disclosed-versus-actual boundaries are mandatory.",
+    "A short handoff note that names the exact contract fields W6B-2 through W6B-5 must use."
+  ],
+  "acceptance_criteria": [
+    "The contract requires stage or condition key, separate requirement_state and observed_state where a condition row is published, observation time, source identity and evidence envelope for every published result.",
+    "The contract can represent last-disclosed stage, disclosed condition state, requirement not applicable, not yet required, required not filed, ambiguity and failure without changing field names or inventing one-off shapes.",
+    "The contract limits condition keys to filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approvals, and each named regulator row carries a stable key, jurisdiction, approval type and requirement basis.",
+    "The contract makes clear that silence cannot satisfy a condition, cannot create not applicable, and that actual closing cannot be inferred beyond the last disclosed supported milestone.",
+    "Tests fail if a status payload omits evidence date, flattens typed states into blank values, collapses requirement_state into observed_state, or labels a derived condition as satisfied without an allowed disclosed source.",
+    "The child does not take ownership of derivation, staleness, publication or proof-fixture files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/closing-status/fact-contract.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact contract fields for stage and condition results, the typed states supported, the commands run with pass or fail status, and any contract constraint that later W6B branches must honour. Name exact files only.",
+  "review_state": "drafted"
+}

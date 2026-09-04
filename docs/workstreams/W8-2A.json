@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W8-2A",
+  "title": "Five-deal runner and harness",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w8-2a-runner-harness",
+  "owner": "five-deal harness agent",
+  "goal": "Create the controlled five-deal gate runner and harness so later W8 children can execute, measure and review one fixed gate package without changing case binding or approval authority.",
+  "user_visible_result": "The programme gets one exact five-deal gate runner with replayable harness inputs and receipts, ready for measured execution but not yet carrying readiness, adversarial or approval outcomes.",
+  "in_scope": [
+    "Create the dedicated five-deal runner and harness helpers for the fixed gate package.",
+    "Create the execution script entrypoint and fixture-backed runner tests.",
+    "Write run receipts under the canonical gate namespace so later children can read exact execution identities without re-owning the harness."
+  ],
+  "out_of_scope": [
+    "Case and workflow binding, which remain in the existing W8-1 brief family.",
+    "Measured readiness, forecast and run outputs, which belong to W8-2B.",
+    "Adversarial review, repair closeout or approval handling."
+  ],
+  "files_owned": [
+    "docs/workstreams/W8-2A.json",
+    "lib/five-deal-gate/w8-2a-runner.js",
+    "lib/five-deal-gate/w8-2a-harness.js",
+    "scripts/gates/run-five-deal-gate.js",
+    "docs/reports/five-deal-gate-run-receipts/**",
+    "tests/gates/five-deal-gate.test.js",
+    "tests/fixtures/gates/w8-2a/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W8.json",
+    "docs/workstreams/W8-1.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/reports/five-deal-gate-workflows.json",
+    "docs/review/five-deal-gate-demo.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "The five-deal gate package is fixed before this child runs.",
+    "This child prepares execution mechanics only. It cannot create measured readiness, adversarial outcomes or approval state.",
+    "All run receipts written here must be replayable and safe for later digest binding."
+  ],
+  "interfaces": [
+    "A runner is the execution entrypoint for one exact gate package.",
+    "A harness is the controlled input and receipt layer that records exact execution identity for later measurement and review.",
+    "Run receipts are technical evidence only. They cannot satisfy approval."
+  ],
+  "start_after": [
+    "W8-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A dedicated five-deal gate runner and harness.",
+    "Machine-readable run receipts under the canonical gate namespace.",
+    "The canonical child-owned gate behavioural test."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, script, report, test and fixture paths because they do not yet exist in the repository.",
+    "The runner consumes the fixed five-deal gate package without changing case or workflow identity.",
+    "The harness records exact execution identity in machine-readable receipts for later children.",
+    "The focused tests reject missing gate inputs, receipt drift and unsafe receipt paths."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W8-2A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/gates/five-deal-gate.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the runner and harness artefacts created, the validation command run and one exact blocker only if repository evidence is insufficient to prepare the five-deal runner without changing the fixed package.",
+  "review_state": "drafted"
+}

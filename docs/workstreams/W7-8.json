@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W7-8",
+  "title": "Saved proof queries and share state",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w7-8-saved-proof-queries-share-state",
+  "owner": "saved query agent",
+  "goal": "Build the eighth W7 child by delivering server-persisted saved proof queries, authenticated share state, release-drift handling and a narrow alert-subject projection, so proof users can restore governed query state without coupling proof UI to W11 delivery.",
+  "user_visible_result": "A signed-in proof user can save, rename, reload, delete and share a query-state record that preserves the compiled query or typed refusal path, shows release drift before rerun, and exposes only a narrow saved-query subject projection for later W11 alerts.",
+  "in_scope": [
+    "Own server-persisted saved proof queries for the proof search surface.",
+    "Add authenticated save, rename, reload, delete and share-state routes for query-state records.",
+    "Preserve the compiled typed query or typed refusal path, release pin and visible query context when a saved query is restored.",
+    "Expose explicit release drift when a saved query is rerun against a different released state.",
+    "Define a narrow saved-query subject projection that W11 can consume for alerts without receiving proof results, proof UI state or free-form notes.",
+    "Add tests for persistence, rename, reload, share access control, release drift and alert-subject projection."
+  ],
+  "out_of_scope": [
+    "Changing the W7 query contract, compiler, execution semantics or route wiring from W7-1 through W7-6.",
+    "Citation-bearing export formats, which belong to W7-7.",
+    "Alert delivery, subscriptions or public notification behaviour, which belong to W11."
+  ],
+  "files_owned": [
+    "components/storylines/phrasebook/SavedQueries.jsx",
+    "db/migrations/*_saved_queries.sql",
+    "lib/query-saved/index.js",
+    "lib/query-saved/share-state.js",
+    "lib/query-saved/drift.js",
+    "lib/query-saved/subject-projection.js",
+    "pages/api/query/saved.js",
+    "pages/api/query/share/[shareId].js",
+    "tests/query-saved/persistence.test.js",
+    "tests/query-saved/rename.test.js",
+    "tests/query-saved/reload.test.js",
+    "tests/query-saved/share-access.test.js",
+    "tests/query-saved/release-drift.test.js",
+    "tests/query-saved/subject-projection.test.js",
+    "tests/ui/phrasebook/saved-queries.test.js",
+    "tests/fixtures/query-saved/**",
+    "docs/workstreams/W7-8.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W7-1.json",
+    "docs/workstreams/W7-2.json",
+    "docs/workstreams/W7-3.json",
+    "docs/workstreams/W7-6.json",
+    "docs/workstreams/W7.json",
+    "docs/workstreams/W11.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/query-ir/**",
+    "lib/query-exec/**",
+    "pages/query.js"
+  ],
+  "pinned_inputs": [
+    "FEATURES CORE-012 dated 2026-09-03: a user can save, rename, reload and share a typed query, and the restored query preserves its compiled form, normalisations and pinned release or reports explicit release drift.",
+    "FEATURES OPS-003 dated 2026-09-03: an approved saved-query subject can later create one alert per matching subscription.",
+    "W7-6 owns proof route wiring. W7-8 owns saved-query persistence, share state and release-drift semantics.",
+    "W11 may consume only a narrow saved-query subject projection rather than proof result payloads or proof UI state."
+  ],
+  "interfaces": [
+    "Saved-query records store query state, labels, release pin and share-token metadata only. They do not store exported result files or hidden source text.",
+    "A shared proof query re-runs under the viewer's access rule. The share link carries query state only, not embedded result rows.",
+    "Release drift is explicit. A saved query may name an older release, but the product must disclose drift before rerun rather than silently replacing the result basis.",
+    "The alert-subject projection is a narrow derived record for W11. Example: saved query id, owner identity, compiled query digest, release pin, trigger mode and active state.",
+    "W7-8 owns saved-query state only. It does not own W11 delivery, subscriptions or notifications."
+  ],
+  "start_after": [
+    "W7-6"
+  ],
+  "completion_requires": [
+    "W3C"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W7-8 brief that defines server-persisted saved proof queries, authenticated share state, release drift and the narrow W11 alert-subject projection.",
+    "The task creates `db/migrations/*_saved_queries.sql`, `lib/query-saved/index.js`, `lib/query-saved/share-state.js`, `lib/query-saved/drift.js`, `lib/query-saved/subject-projection.js`, `pages/api/query/saved.js`, `pages/api/query/share/[shareId].js`, `tests/query-saved/persistence.test.js`, `tests/query-saved/rename.test.js`, `tests/query-saved/reload.test.js`, `tests/query-saved/share-access.test.js`, `tests/query-saved/release-drift.test.js`, `tests/query-saved/subject-projection.test.js` and `tests/fixtures/query-saved/**` because those saved-query-owned paths do not yet exist in the repository.",
+    "Saved-query behaviour that restores the same compiled query or typed refusal path, preserves release identity and makes release drift explicit before rerun.",
+    "A narrow saved-query subject projection that later W11 alert work can consume without coupling proof UI state to delivery."
+  ],
+  "acceptance_criteria": [
+    "The brief assigns server-persisted saved queries, share state, release drift and alert-subject projection to W7-8 without overlapping W7-6 route wiring or W7-7 export ownership.",
+    "The brief requires authenticated save, rename, reload, delete and share-state behaviour for query records.",
+    "The brief requires share links to carry query state only, to rerun under the viewer's access rule and to refuse cross-account or unauthorised access.",
+    "The brief makes release drift explicit rather than silently replacing the saved release basis.",
+    "The brief constrains the W11 interface to a narrow saved-query subject projection rather than proof results, free-form notes or UI settings.",
+    "The brief uses exact non-overlapping owned files relative to W7-1 through W7-7 and W11."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W7-8.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/query-saved/persistence.test.js tests/query-saved/rename.test.js tests/query-saved/reload.test.js tests/query-saved/share-access.test.js tests/query-saved/release-drift.test.js tests/query-saved/subject-projection.test.js tests/ui/phrasebook/saved-queries.test.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck",
+    "pnpm build"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the saved-query and share-state behaviours implemented, the access and drift tests run with outcomes and one exact blocker only if repository evidence is insufficient to persist query state and expose the W11 projection without changing the W7 query contract.",
+  "review_state": "drafted"
+}

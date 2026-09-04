@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3B-8",
+  "title": "Text-first disclosure sequence and concept occurrences",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3b-8-text-first-disclosure",
+  "owner": "sale process disclosure agent",
+  "goal": "Build the text-first Sale Process layer so the product preserves exact disclosure sequence and wording, then links governed concepts and structured events back to those exact source units instead of producing a loose summary.",
+  "user_visible_result": "A proof user can read the Background disclosure in source order, open the exact sentence or paragraph for each item, and see governed concept and event links without losing the filed wording.",
+  "in_scope": [
+    "Preserve exact paragraph and sentence order from admitted Background and related Sale Process source units.",
+    "Publish byte-span-backed disclosure units with document, section, sequence and release identity.",
+    "Publish governed concept occurrences so different wording can map to the same approved process concept.",
+    "Link native structured actions, positions, terms and participant mentions back to exact disclosure units.",
+    "Carry disclosed board or committee meeting participants and attendees without inferring unmentioned attendance or deriving counts from title alone.",
+    "Extract and classify each disclosed adviser, counsel, director, management, ownership or family relationship, each relationship or disclosure letter, and each later clearance or waiver as a separate ST-007 occurrence with its own evidence and typed state.",
+    "Preserve disclosed conflict, possible conflict, relationship-letter-without-disclosed-contents, later clearance or waiver, and affirmative no-conflict as distinct states. A later clearance never erases the earlier relationship occurrence.",
+    "Leave a stable evidence-bound substrate for later chronology-to-disclosure or chronology-to-Background drafting without implementing generation."
+  ],
+  "out_of_scope": [
+    "Precedent ranking, cross-deal query routing or final comparison UI.",
+    "Chronology-to-disclosure generation, rewriting or free-form AI summary output.",
+    "Product-wide people ownership, adviser fee or opinion analysis, counsel engagement analysis or board-reason classification beyond the ST-007 relationship and conflict occurrences assigned here."
+  ],
+  "files_owned": [
+    "lib/resolve/disclosure-units.js",
+    "lib/resolve/disclosure-sequence.js",
+    "lib/resolve/concept-occurrences.js",
+    "lib/resolve/conflict-disclosures.js",
+    "lib/publish/disclosure-sequence.js",
+    "lib/storylines/span-window.js",
+    "tests/w3b-8-disclosure-sequence.test.js",
+    "tests/w3b-8-span-window.test.js",
+    "tests/w3b-8-conflict-disclosures.test.js",
+    "tests/fixtures/w3b-8/**",
+    "docs/workstreams/W3B-8.json"
+  ],
+  "files_read_only": [
+    "docs/contracts/sale-process-taxonomy.v1.json",
+    "docs/reports/sale-process-taxonomy-candidate.json",
+    "docs/reports/sale-process-taxonomy-approval.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3B-1.json",
+    "docs/workstreams/W3B-2.json",
+    "docs/workstreams/W3B-3.json",
+    "docs/workstreams/W6H.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/resolve/occurrences.js",
+    "lib/resolve/tracks.js",
+    "lib/publish/index.js",
+    "pages/api/storylines/span-context.js"
+  ],
+  "pinned_inputs": [
+    "Ben's 2026-09-03 clarification that the product is a truly textual guide to what happened and must always return to the filed words.",
+    "W3A admitted byte evidence and W6H released source units are the only permitted text inputs.",
+    "Governed process concepts are approved taxonomy. Model output may propose a candidate but cannot certify an unapproved concept."
+  ],
+  "interfaces": [
+    "A disclosure unit preserves exact admitted text, byte span, source order, document version and release identity.",
+    "A concept occurrence points to one or more disclosure units and an approved concept. It does not replace the source text.",
+    "A concept occurrence keeps the exact evidence-role slot that supports it. Direct predicate-witness evidence and contextual or retelling evidence remain distinct.",
+    "A later retelling is a separate text occurrence. It may support the same approved concept, but it must not replace or merge into the earlier direct witness passage.",
+    "An in-scope source unit ends in candidate, rejected or residual state. Residual means the text could not become a governed occurrence safely.",
+    "Participant and attendee facts record only what the disclosure states, with typed not-stated and ambiguous outcomes.",
+    "A conflict or relationship occurrence keeps the person or organisation identity, relationship class, disclosure or letter state, clearance or waiver link, typed conflict state and its individual byte evidence. A later clearance links to but never replaces the earlier occurrence.",
+    "AI may find candidate concepts. Deterministic resolution or review controls publication."
+  ],
+  "start_after": ["W3B-2"],
+  "completion_requires": ["W3A", "W6H"],
+  "decision_requires": [
+    "D-SALE-PROCESS-TAXONOMY"
+  ],
+  "required_outputs": [
+    "Ordered, exact and byte-cited disclosure units for the proof Sale Process corpus.",
+    "The task creates `lib/resolve/disclosure-units.js`, `lib/resolve/disclosure-sequence.js`, `lib/resolve/concept-occurrences.js`, `lib/publish/disclosure-sequence.js`, `lib/storylines/span-window.js`, `tests/w3b-8-disclosure-sequence.test.js`, `tests/w3b-8-span-window.test.js` and fixtures under `tests/fixtures/w3b-8/**` because these Sale Process proof assets do not yet exist in the repository.",
+    "Governed concept occurrences linked to exact disclosure units and native structured facts.",
+    "Meeting participant and attendee mentions with exact evidence-role binding and typed uncertainty, plus residual handling for unmappable in-scope text and later count workings.",
+    "ST-007 relationship, letter, conflict, no-conflict, clearance and waiver occurrences with separate evidence and hostile fixtures."
+  ],
+  "acceptance_criteria": [
+    "The published disclosure sequence reproduces admitted sentence and paragraph order without paraphrase.",
+    "Every concept occurrence and structured link drills into the exact supporting disclosure unit.",
+    "Differently phrased examples can share an approved concept without losing their distinct wording.",
+    "Direct witness passages and later retellings remain separately addressable in publication and evidence drill-down.",
+    "In-scope text that cannot map safely becomes an explicit residual or ambiguous state, not a silent drop.",
+    "Fixtures include a direct witness and later retelling for one concept, plus an in-scope residual passage.",
+    "Unstated attendance, ambiguous concepts and unsupported mappings never become positive facts or derived counts.",
+    "Fixtures distinguish disclosed conflict, possible conflict, relationship letter with undisclosed contents, later clearance or waiver, and affirmative no-conflict. Each result cites its own passage, and a clearance cannot delete or rewrite the earlier disclosure.",
+    "No chronology-to-disclosure generation is added."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w3b-8-disclosure-sequence.test.js tests/w3b-8-span-window.test.js tests/w3b-8-conflict-disclosures.test.js",
+    "node scripts/validate-programme-registers.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch and head commit, the exact disclosure-unit and concept-occurrence shapes produced, the participant uncertainty states, every acceptance command with its result, and one exact blocker only if Ben has not approved a concept needed for certification.",
+  "review_state": "drafted"
+}

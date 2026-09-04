@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6A",
+  "title": "Curated 50-deal filing manifest and review",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6a-curated-filing-manifest",
+  "owner": "proof corpus curation agent",
+  "goal": "Create the internal-proof source manifest for the fixed 50 deals by manually selecting the exact SEC filings and related admitted documents, recording source identity and document role, linking each known earlier-or-later filing version, and sending every transaction path through independent review before downstream extraction work starts. Measure five retained pilot deals before forecasting the remaining 45.",
+  "user_visible_result": "Each proof deal has a reviewed document set that shows the exact filing or document identity, the reason it is in scope, the role it plays in the transaction record, and any known amendment or supplement relationship needed for internal proof work.",
+  "in_scope": [
+    "Define the manual manifest record for each fixed proof deal, including transaction ID, filer CIK, SEC accession number, filing date, form type, SEC document name, SEC sequence, registrant, retrieval URL, document role, admitted-byte digest and any approved non-SEC official source used for proof.",
+    "Record the admitted document role for each selected item, for example merger agreement, amendment to merger agreement, proxy statement, proxy supplement, tender offer document, support agreement, voting agreement, CVR agreement, equity commitment letter, guarantee, engagement letter, press release, regulator notice or closing-status evidence.",
+    "Record known document relationships for the proof corpus, including filing amendment to prior filing, supplement to prior filing, exhibit attached to filing, document restatement, duplicate-byte duplicate, and instrument amendment to an earlier signed agreement.",
+    "Define the manual review flow that checks completeness, removes wrong-deal or duplicate documents, confirms document role, and records typed source-missing states where an expected proof document is not found.",
+    "State the handoff outputs that W6B, W6C, W6D, W6E and W6H may rely on for internal-proof extraction and review."
+    ,"Run a five-deal retained throughput pilot before estimating the remaining 45, measuring operator and second-reviewer active minutes separately."
+  ],
+  "out_of_scope": [
+    "Automated SEC discovery, filing-feed polling, transaction binding heuristics or any public-scale EDGAR crawler work.",
+    "Automated amendment classification, supersession graph logic, duplicate detection by algorithm or live completeness monitoring.",
+    "Extraction of facts, sections, tables, chronology actions or search indexes from the selected documents.",
+    "Any change to the fixed proof-deal list itself, unless a separate product decision replaces one selected deal."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6A.json"
+  ],
+  "files_read_only": [
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/PROOF-CORPUS-PROPOSAL.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "scripts/edgar-fetch.js",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6A entry dated 2026-09-03: manual selection of exact filings, exhibits, document roles and known amendment links for the fixed proof corpus.",
+    "FEATURES proof boundary dated 2026-09-03: CORE-007 is proof work; CORE-008 and completeness monitoring stay on the public-scale path after W10.",
+    "The first 50 deals use manual lawyer-reviewed document picking. The team does not need automated SEC discovery to start internal proof work.",
+    "The fixed W6A-2 transaction ledger supplies the exact 50 transaction identities for proof work, including any proposal or pending-identity states it preserves. W6A verifies filings and may not silently substitute a different deal.",
+    "A filing amendment is a later SEC filing version, for example DEFM14A after DEFM14A. An instrument amendment is a signed amendment to an agreement, for example Amendment No. 1 to the merger agreement, even if both are filed in the same SEC submission."
+  ],
+  "interfaces": [
+    "W6A coordinates child-owned artefacts, not extracted facts. Downstream workstreams may trust the approved document list, document-role labels and relationship labels from those child outputs, but they must still extract their own facts and evidence.",
+    "Each manifest row must preserve source identity fields exactly as observed. Example: filer CIK, accession number 0001193125-24-123456, SEC document name, sequence, filing date 2024-05-10, form DEFM14A and governed document role.",
+    "Each relationship label must distinguish filing amendment from instrument amendment, and both must remain separate from supplement, restatement and duplicate-byte relationships.",
+    "If a required proof document is not available, the manifest must carry a typed source-missing state with the review note that explains what was searched and why the gap remains."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W3A"
+  ],
+  "decision_requires": [
+    "D-PROOF-CORPUS-50"
+  ],
+  "required_outputs": [
+    "A validated proof-source manifest schema with exact source identity, relationship and review fields, produced by W6A-1.",
+    "The W6A family creates the proof corpus selection, source manifest, source-manifest schema, validator, manifest test, admission ledger, typed repair requests, versioned selection revisions, admission closure, review ledger, pilot receipt, exact-50 approval candidate, source closeout, proof-corpus decision closeout and downstream handshake under child-owned paths only.",
+    "A manifest contract for the fixed 50 deals that downstream workstreams can use as the approved document inventory for internal proof work.",
+    "A review procedure that records inclusion, exclusion, duplicate, wrong-deal and source-missing outcomes with enough detail for later audit."
+    ,"A five-deal retained pilot receipt and a recomputed formula range for the remaining operator and independent-review work.",
+    "A W6A-4A content-addressed exact-50 candidate for direct Ben approval. The historical proof-corpus proposal, tests and AI output cannot satisfy this approval."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6A is manual internal-proof work only, and that automated SEC discovery, amendment classification and live completeness checks are excluded.",
+    "The manifest fields are specific enough to identify the exact admitted filing or exhibit without inference, including filer CIK, accession, SEC document name, sequence, form, filing date, retrieval URL, document role and admitted-byte digest.",
+    "The review process distinguishes at least these relationship types: filing amendment, instrument amendment, supplement, exhibit-of, duplicate bytes, restatement and superseded-by or supersedes where the later relationship is already known from manual review.",
+    "The brief requires a typed source-missing state rather than silent omission when an expected document for a proof deal cannot be found or admitted. W6A-3B closes every admission repair before W6A-4 review begins.",
+    "The fixed set has exactly 50 transaction summaries, not exactly 50 source rows. Each transaction can contain several exact filings and documents, and each expected role has a selected source or a typed reviewed gap.",
+    "The brief makes W6A a usable upstream input for W6B, W6C, W6D, W6E and W6H without turning W6A into an extraction or search workstream.",
+    "The five pilot transaction paths remain part of the final 50. W6A-3 completes the remaining 45 without re-performing valid pilot work, and W6A-4 reuses or invalidates the pilot reviews before completing independent review across all 50 paths.",
+    "The W6A duration is unknown until W6A-3P. After the pilot, the programme recomputes the operator, reviewer and parent ranges from the content-addressed receipt."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, and any remaining blocker only if the blocker is a real legal judgement about whether a specific document belongs in the proof set or how a document should be legally classified.",
+  "review_state": "drafted"
+}

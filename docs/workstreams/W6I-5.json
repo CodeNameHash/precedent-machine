@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6I-5",
+  "title": "Filing-state replay and rollback",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6i-5-filing-state-replay-rollback",
+  "owner": "replay agent",
+  "goal": "Build the post-proof filing-state replay and rollback layer that reproduces coverage, reviewed gaps, status-requirement observations, review, reviewer-resolution and invalidation outcomes from recorded polling and document-state sequences, and can restore earlier effective state safely without mutating the reviewed proof baseline.",
+  "user_visible_result": "The team can replay a discovered filing sequence and reviewer-resolution sequence, confirm that coverage results, reviewed still-absent observations, status-requirement observations, review items, corrected overlays and affected-module invalidations reappear deterministically, and can roll back to an earlier observation point to see the prior effective document and module state.",
+  "in_scope": [
+    "Consume coverage outputs from W6I-1A, review-queue outputs from W6I-2, invalidation outputs from W6I-3, SEC receipts from W6I-4, official-source receipts from W6I-4A and reviewer-resolution overlays from W6I-7 to reproduce state transitions deterministically.",
+    "Define replay over recorded filing sequences so the same ordered observation set produces the same coverage, review and invalidation results.",
+    "Define rollback to an earlier observation watermark so later discovered filings, coverage outcomes and invalidations can be removed from the active view without deleting history.",
+    "Preserve replay drift, missing-state and unsupported-state reporting rather than hiding mismatches.",
+    "Keep replay and rollback distinct from live polling. Replaying a stored sequence must not hit the network.",
+    "Add fixtures and tests for at least one additive filing sequence, one rollback-to-earlier-watermark case, one no-op duplicate sequence, one reviewer-correction replay case and one drift-detection case."
+  ],
+  "out_of_scope": [
+    "Expected-document rule candidacy and execution, which remain in W6I-1 and W6I-1A.",
+    "Review queue design, which remains in W6I-2.",
+    "Invalidation rule design, which remains in W6I-3.",
+    "Live polling, which remains in W6I-4.",
+    "Reviewer-resolution authoring, which remains in W6I-7.",
+    "Any mutation of the manual 50-deal proof manifest or any live network dependency during replay."
+  ],
+  "files_owned": [
+    "lib/document-ops/filing-replay.js",
+    "lib/document-ops/rollback-watermarks.js",
+    "scripts/document-ops/verify-replay.js",
+    "tests/w6i-5-replay/*.test.js",
+    "tests/fixtures/w6i/replay-rollback/**",
+    "docs/workstreams/W6I-5.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W6I-1.json",
+    "docs/workstreams/W6I-1A.json",
+    "docs/workstreams/W6I-2.json",
+    "docs/workstreams/W6I-3.json",
+    "docs/workstreams/W6I-4.json",
+    "docs/workstreams/W6I-4A.json",
+    "docs/workstreams/W6I-7.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "lib/publish/replay.js",
+    "scripts/publish/verify-releases.js",
+    "scripts/publish/verify-serving.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6I-5 entry dated 2026-09-04: reproduce coverage, corrected-state and invalidation results from recorded filing sequences and reviewer resolutions.",
+    "W6I parent brief dated 2026-09-04: replay recorded filing sequences so the system can reproduce the same coverage, review, corrected-state and invalidation outcomes, and verify rollback against earlier document states.",
+    "FEATURES CORE-009 pass test dated 2026-09-03: recorded filing sequences add new immutable versions, identify affected modules and reproduce the current document set after replay or rollback.",
+    "lib/publish/replay.js and release replay scripts show the repository's current replay idiom and drift reporting style. W6I-5 should follow that deterministic pattern.",
+    "The manual 50-deal proof manifest remains a read-only validation baseline and must not be mutated during replay or rollback.",
+    "W6I-7 reviewer resolutions are append-only overlays. Replay must reproduce their corrected active state without erasing the machine record they answered."
+  ],
+  "interfaces": [
+    "Replay means recomputing derived document state from a recorded sequence of observations and reviewer resolutions. It does not mean re-polling SEC.",
+    "Rollback means moving the active state view back to an earlier watermark while preserving later history records for audit and future reactivation.",
+    "W6I-5 must report drift explicitly. Example: if replayed invalidation results differ from recorded ones for the same observation set, the result must surface that mismatch.",
+    "Duplicate no-op observations must replay as no-ops and must not create false invalidations or review items.",
+    "The replay layer consumes outputs and receipts from earlier W6I children. It must not redefine coverage, review or invalidation rules.",
+    "If a reviewer confirmed the machine state, replay must reproduce the no-change resolution. If a reviewer applied a corrected overlay, replay must reproduce both the original machine state and the corrected active state."
+  ],
+  "start_after": [
+    "W6I-4",
+    "W6I-4A",
+    "W6I-7"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A deterministic filing-state replay and rollback contract for coverage, reviewed-gap, status-requirement, review, corrected-state and invalidation outcomes.",
+    "Verification logic that reports drift, unsupported replay states and rollback restoration exactly.",
+    "Fixtures that prove additive, duplicate no-op, rollback and drift-detection cases."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6I-5 replays recorded filing sequences without network access and without mutating the manual proof manifest.",
+    "The brief preserves deterministic replay for coverage, reviewed gaps, status-requirement observations, review, corrected-state and invalidation results and separates rollback from deletion of history.",
+    "The brief requires explicit drift reporting and no-op duplicate handling.",
+    "The brief forbids redefining earlier W6I rules or using live polling during replay.",
+    "The brief requires replay of reviewer confirmations and corrected overlays from W6I-7, SEC receipts from W6I-4 and official-source receipts from W6I-4A, so later status and completeness consumers can replay both present sources and reviewed gaps.",
+    "Replay fails on a poll-cursor gap, missing retry or backfill receipt, stale review-item version or missing official-source observation.",
+    "The owned files do not overlap W6I-1 through W6I-4, W6I-6 or W6I-7 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6I-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6i-5-replay/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact replay and rollback cases covered, and one exact blocker only if repository evidence is insufficient to define one deterministic replay watermark boundary for post-proof filing state.",
+  "review_state": "drafted"
+}

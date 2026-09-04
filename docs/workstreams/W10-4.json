@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W10-4",
+  "title": "Ben demo, workflow approval and release closeout",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w10-4-ben-demo-approval-closeout",
+  "owner": "release closeout agent",
+  "goal": "Run the Ben-facing demonstration over the exact frozen build, produce the 14-case operational workflow record, runtime receipt, technical closeout and final evidence-bound approval candidate, then stop at `ready_for_ben_approval` without verifying the direct approval act.",
+  "user_visible_result": "The programme gets one exact final approval candidate that binds the frozen build, W9 completion, Deal Terms receipts, smoke, adversarial, workflow, runtime and technical closeout evidence. Machine output cannot create the final Ben approval.",
+  "in_scope": [
+    "Consume the frozen W10-1 candidate and the completed W10-2 and W10-3 evidence only.",
+    "Prepare and record the Ben-facing release demonstration for the exact candidate.",
+    "Record operational workflow results separately from smoke, deterministic, AI and Ben approval records.",
+    "Record the exact runtime and demo identity so a substitute or stale environment cannot satisfy the gate.",
+    "Create the technical closeout and final approval candidate with safe paths and recomputed digests for every supporting artefact."
+  ],
+  "out_of_scope": [
+    "Changing candidate, smoke or adversarial evidence.",
+    "Treating workflow results, smoke tests, deterministic checks or AI grading as approval.",
+    "Writing a `ben_approved`, `ben_rejected` or `ben_needs_revision` disposition on Ben's behalf.",
+    "Verifying or requiring the separate direct Ben approval act, which belongs to W10-5.",
+    "Releasing with pending approval or open critical or high defects.",
+    "Reopening W9 or earlier module work."
+  ],
+  "files_owned": [
+    "docs/reports/internal-proof-ben-workflows.json",
+    "docs/reports/internal-proof-release-closeout.json",
+    "docs/reports/internal-proof-runtime-demo-receipt.json",
+    "docs/reports/internal-proof-release-approval-candidate.json",
+    "docs/review/internal-proof-release-demo.md",
+    "tests/releases/internal-proof-closeout-candidate.test.js",
+    "docs/workstreams/W10-4.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W10.json",
+    "docs/workstreams/W10-1.json",
+    "docs/workstreams/W10-2.json",
+    "docs/workstreams/W10-3.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/APPROVAL-RECORD.schema.json",
+    "docs/core/PRODUCT.md",
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/reports/internal-proof-release-candidate.json",
+    "docs/reports/internal-proof-feature-readiness.json",
+    "docs/reports/internal-proof-smoke-results.json",
+    "docs/reports/internal-proof-schedule-reserve.json",
+    "docs/review/internal-proof-release-adversarial-review.md",
+    "docs/reports/internal-proof-release-adversarial-result.json",
+    "docs/reports/ai-evals/w10-release-smoke-grading.json",
+    "docs/reports/w9-completion-evidence.json",
+    "docs/reports/external-delivery-receipts/DA-I50/**",
+    "docs/reports/external-delivery-receipts/DA-R50/**",
+    "docs/reports/w10-approval-case-catalogue.v1.json",
+    "docs/reports/w10-approval-case-catalogue.schema.json",
+    "docs/reports/w10-precedent-machine-gate-receipt.schema.json",
+    "docs/reports/w10-workflow-results.schema.json",
+    "docs/reports/w10-runtime-demo-receipt.schema.json",
+    "docs/reports/w10-release-closeout.schema.json",
+    "docs/reports/w10-final-approval-candidate.schema.json",
+    "docs/reports/w10-frozen-build.schema.json",
+    "docs/reports/w10-feature-readiness.schema.json",
+    "docs/reports/w10-smoke-results.schema.json",
+    "docs/reports/w10-adversarial-result.schema.json",
+    "docs/reports/w10-schedule-reserve.schema.json",
+    "scripts/releases/verify-internal-proof.js"
+  ],
+  "pinned_inputs": [
+    "W10 parent brief dated 2026-09-03: record Ben workflow results as pass, defect or narrow legal question, with explicit disposition for every recorded defect.",
+    "W10 parent brief dated 2026-09-03: produce the final internal-proof release closeout with hard pass or fail status for the feature-complete 50-deal proof.",
+    "TECHNICAL-SPEC dated 2026-09-03: candidate approval identity is stage-specific, candidate_manifest_digest binds full candidate bytes, and approval remains separate from tests and AI evaluations."
+  ],
+  "interfaces": [
+    "An operational workflow result is pass, defect, narrow_legal_question or pending for one fixed catalogue case. It has `can_satisfy_approval: false` and is not a Ben disposition.",
+    "A demo pack is the human-facing presentation of the exact frozen candidate. It is not itself an approval record.",
+    "The final approval candidate binds the frozen build and every later proof artefact. It is the only W10 candidate that the separate approval record may bind.",
+    "The final candidate carries typed DA-I50 milestone evidence and the DA-R50 package receipt as different evidence classes. Only DA-R50 is checked for exact package-member equality.",
+    "The delivery agent creates the final approval candidate and a technical state of `ready_for_ben_approval`. Only a separately recorded direct Ben authority act may create an approval disposition.",
+    "Release closeout may reach `ready_for_ben_approval` only when all technical gates pass and no critical or high defect remains open. W10-4 stops there. W10-5 handles separate approval verification."
+  ],
+  "start_after": [
+    "W10-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A 14-case operational workflow-results record bound to the exact frozen candidate and marked unable to satisfy approval.",
+    "A Ben-facing release demo pack for the same candidate.",
+    "A runtime and demo receipt that proves the demonstrated environment serves the frozen code and release artefacts.",
+    "A technical release closeout that states `ready_for_ben_approval` or `blocked` and cannot itself approve release.",
+    "A final approval candidate that binds the frozen build, W9 completion, DA-I50 and DA-R50 receipts, smoke, adversarial result, schedule reserve, workflow results, runtime receipt and technical closeout."
+  ],
+  "acceptance_criteria": [
+    "The demo, workflow-results, runtime receipt, closeout and final approval candidate all bind to the exact frozen W10-1 candidate.",
+    "The workflow record contains each of the fixed 14 required catalogue case IDs exactly once, covers the exact 50 and has no defect, pending or unresolved legal-question result before closeout readiness.",
+    "The runtime receipt proves the exact frozen code commit and served release artefact digests on the environment shown to Ben.",
+    "The final approval candidate rehashes every referenced artefact and carries the exact W9 50, DA-I50 receipt, DA-R50 receipt and schedule reserve through unchanged.",
+    "Operational workflow results stay separate from smoke tests, deterministic checks, AI evaluations and Ben approval dispositions.",
+    "W10-4 stops at final approval candidate plus `ready_for_ben_approval` and does not verify direct approval.",
+    "The release cannot reach `ready_for_ben_approval` while any required workflow disposition is missing or while any critical or high defect remains open.",
+    "The brief keeps final product approval separate from all machine evidence and forbids a demo-ready substitute for feature-complete release."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W10-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js",
+    "node scripts/releases/verify-internal-proof.js --mode closeout",
+    "node --test tests/releases/internal-proof-closeout-candidate.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact frozen candidate identity demonstrated, the workflow cases and approval-case ids covered, the `ready_for_ben_approval` or `blocked` closeout status, and one exact blocker only if a substantive legal judgement is the sole remaining blocker after all mechanical release evidence is complete.",
+  "review_state": "drafted"
+}

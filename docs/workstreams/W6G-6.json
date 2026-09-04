@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6G-6",
+  "title": "Document-history replay comparison",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6g-6-document-history-replay-comparison",
+  "owner": "document-history validation agent",
+  "goal": "Build the sixth post-proof document-history child by replaying the accepted automated amendments and supersession outputs against the approved proof-manifest relationship labels, producing exact match, exact mismatch and typed unresolved comparison outcomes, without discovering filings, classifying new relationships, changing graph assembly rules or making legal-role decisions.",
+  "user_visible_result": "After the internal proof, the team can run one replay over the automated document-history graph and see, for each reviewed proof relationship, whether the machine reproduced the approved filing-amendment, supplement, instrument-amendment, restatement, duplicate-byte and supersession labels exactly, where it mismatched, and where comparison must stay unresolved because an upstream machine result was absent, ambiguous, unsupported or quarantined.",
+  "in_scope": [
+    "Consume reviewed proof-manifest relationship labels from W6A and accepted plus unresolved document-history outputs from W6G-5 to compare machine relationship identity, relationship type and graph-state placement against the approved baseline.",
+    "Define exact comparison outputs for full match, relationship-type mismatch, endpoint-identity mismatch, reviewed-only relationship, automated-only relationship and graph-state mismatch. Example: the machine found the same two documents but marked them as duplicate-bytes when the reviewed manifest marked instrument amendment, so replay must emit a relationship-type mismatch.",
+    "Define typed unresolved comparison outcomes for cases where replay cannot compare safely because an upstream machine result remains unresolved, ambiguous, unsupported, blocked by cycle quarantine or absent for the reviewed identity pair. Example: W6G-3 returned ambiguous earlier-document selection, so replay must emit an instrument-history-unresolved comparison outcome instead of guessing a reviewed match result.",
+    "Require exact endpoint comparison fields. Example: filer CIK, accession number, form type, filing date, SEC document name, SEC sequence, admitted-byte digest and the sealed filing or document endpoint identities from W6G-1 must match where the reviewed manifest carries that identity.",
+    "Add replayable fixture coverage that proves the automated graph can reproduce reviewed proof relationship labels across filing-level, document-level, duplicate and supersession cases, and that mismatches and unresolved states stay explicit rather than silently normalised."
+  ],
+  "out_of_scope": [
+    "SEC discovery, transaction binding, intra-filing document discovery or proof-manifest curation, which remain in W6F and W6A.",
+    "Relationship classification for filings, instruments, restatements or duplicates, which remains in W6G-2, W6G-3 and W6G-4.",
+    "Temporal graph assembly, traversal rules, cycle handling policy or any change to accepted versus unresolved graph placement, which remain in W6G-5.",
+    "Manual legal review, legal document-role decisions, reviewed-manifest edits or any change to approved relationship labels in W6A.",
+    "Automatic repair, silent fallback or mutation of reviewed manifests or automated graph outputs during replay."
+  ],
+  "files_owned": [
+    "lib/discovery/document-history-replay.js",
+    "lib/discovery/document-history-compare.js",
+    "tests/discovery/document-history-replay.test.js",
+    "tests/discovery/document-history-mismatch-states.test.js",
+    "tests/fixtures/discovery/document-history-replay/**",
+    "docs/reports/w6g-fixed-50-history-replay.schema.json",
+    "docs/reports/w6g-fixed-50-history-replay.json",
+    "docs/reports/w6g-release.schema.json",
+    "docs/reports/w6g-release.json",
+    "scripts/verify-w6g-release.js",
+    "docs/workstreams/W6G-6.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6G-1.json",
+    "docs/workstreams/W6G-2.json",
+    "docs/workstreams/W6G-3.json",
+    "docs/workstreams/W6G-4.json",
+    "docs/workstreams/W6G-5.json",
+    "docs/workstreams/W6G-5A.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "db/crosswalk/proof-source-manifest.json",
+    "db/crosswalk/proof-source-manifest.schema.json",
+    "lib/discovery/relationship-contract.js",
+    "lib/discovery/relationship-edge-kinds.js",
+    "lib/discovery/filing-amendment-classifier.js",
+    "lib/discovery/filing-supplement-classifier.js",
+    "lib/discovery/instrument-amendment-classifier.js",
+    "lib/discovery/document-restatement-classifier.js",
+    "lib/discovery/duplicate-byte-detector.js",
+    "lib/discovery/duplicate-document-identity.js",
+    "lib/discovery/temporal-graph.js",
+    "lib/discovery/graph-traversal.js"
+  ],
+  "pinned_inputs": [
+    "W6A brief dated 2026-09-03: the approved proof-source manifest is the legal review baseline for exact source identity, reviewed document role and known relationship labels, including filing amendment, instrument amendment, supplement, exhibit-of, duplicate bytes, restatement and supersession labels where manually known.",
+    "W6G parent brief dated 2026-09-03: the post-proof document-history layer must keep filing amendments, instrument amendments, supplements, duplicate-byte repeats and temporal-effect relationships separate, and may use reviewed labels later as validation fixtures without replacing legal review.",
+    "W6G-1 brief dated 2026-09-03: relationship edge kinds, endpoint identity rules, basis fields and typed unresolved states are sealed before replay comparison begins.",
+    "W6G-5 brief dated 2026-09-03: accepted edges are assembled into an acyclic graph, while unresolved, ambiguous, unsupported and blocked edges remain outside the accepted graph and must stay queryable for later comparison.",
+    "TECHNICAL-SPEC dated 2026-09-03: governed canonical identities must stay exact, and unavailable upstream module data must not be converted into inferred downstream facts."
+  ],
+  "interfaces": [
+    "W6G-6 consumes sealed outputs only. It compares reviewed relationship labels against W6G-5 accepted and unresolved outputs, but it does not alter any upstream record, rule or legal label.",
+    "Replay is exact comparison, not legal review. A match means the automated document-history outputs reproduced the reviewed relationship identity, relationship type and accepted-versus-unresolved placement needed for proof. A mismatch means they did not. An unresolved comparison outcome means replay could not compare safely because an upstream machine result was unavailable or unresolved under the sealed contracts.",
+    "Comparison must use governed endpoint identity fields only. Example: accession number 0001193125-24-123456 plus SEC document name ex2-1.htm and sealed endpoint kind identify one reviewed relationship endpoint. Similar titles, dates or relationship names are not enough for a match.",
+    "If the reviewed manifest contains one relationship and automation returns none for the same exact endpoint pair, replay must emit a reviewed-only relationship mismatch unless the relevant upstream classifier or graph output exposed a typed unresolved state for that pair. If automation returns an accepted or unresolved relationship not present in the reviewed manifest, replay must emit an automated-only relationship mismatch. It must not delete or absorb either side.",
+    "If W6G-2, W6G-3 or W6G-4 returned ambiguous or unsupported classification, or W6G-5 quarantined an edge because it would create a cycle, W6G-6 must emit a typed unresolved comparison outcome tied to that upstream state rather than choosing a nearest reviewed label.",
+    "Accepted graph placement is part of the comparison boundary where the reviewed manifest already states a supersession or current-versus-earlier relationship. W6G-6 may compare accepted versus unresolved placement against that reviewed signal, but it must not redefine graph traversal or create a new relationship class.",
+    "W6G-6 consumes the classified graph. It must not discover filings, classify relationships, edit graph assembly, or make legal document-role decisions."
+  ],
+  "start_after": [
+    "W6G-5A"
+  ],
+  "completion_requires": [
+    "W6A"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6G-6 brief that defines exact replay comparison outputs, typed mismatch states and typed unresolved comparison outcomes against the approved proof-manifest relationship labels.",
+    "A replay contract that compares machine relationship identity, relationship type and graph-state placement without changing upstream discovery, classification, graph assembly or legal review logic.",
+    "Behavioural fixture coverage that proves replay can report exact matches, exact mismatches and explicit unresolved outcomes across filing-amendment, supplement, instrument-amendment, restatement, duplicate-byte and supersession cases.",
+    "A content-addressed W6G release record that binds the exact W6A 50, every reviewed relationship and every W6G-5A disclosure effect.",
+    "This task creates every absent fixed-50 report, release report, schema and verifier path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6G-6 is post-proof, consumes W6A plus W6G-5 outputs, and does not change discovery, relationship classification, graph assembly or legal document-role logic.",
+    "The brief defines exact comparison outputs for at least full match, reviewed-only relationship mismatch, automated-only relationship mismatch, relationship-type mismatch, endpoint-identity mismatch and graph-state mismatch.",
+    "The brief defines typed unresolved comparison outcomes for unresolved or unavailable upstream machine outputs, including filing-history-unresolved, instrument-history-unresolved, duplicate-history-unresolved and cycle-quarantined comparison cases.",
+    "The brief requires exact endpoint identity comparison fields such as filer CIK, accession number, form type, filing date, SEC document name, SEC sequence, admitted-byte digest and sealed endpoint identities where available in the reviewed manifest.",
+    "The brief uses non-overlapping owned files relative to W6G-1 through W6G-5A and treats mismatch reporting as replay evidence, not as automatic repair.",
+    "The release verifier rejects 49 or 51 transactions, stale input digests, any relationship mismatch, unresolved edge, cycle quarantine, missing disclosure effect or summary that does not recompute."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6G-6.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/discovery/document-history-replay.test.js tests/discovery/document-history-mismatch-states.test.js",
+    "node scripts/verify-w6g-release.js docs/reports/w6g-release.json",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the exact replay and mismatch tests run with outcomes, the comparison outputs and unresolved comparison states implemented, and one exact blocker only if repository evidence is insufficient to define an exact reviewed proof-manifest comparison boundary for one sealed relationship type.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W2R",
+  "title": "Shared-contract structural closeout",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w2r-adversarial-plan-repair-closeout",
+  "owner": "integration owner",
+  "goal": "Run the independent adversarial review over the integrated W2 shared-contract package, repair every high and medium structural finding, record any accepted lower-risk remainder with evidence, and close the shared-contract wave only with an explicit deadline-risk view that the repository can defend.",
+  "user_visible_result": "The shared-contract wave rests on an adversarially tested package. High and medium structural defects are repaired, lower risks are named, and the schedule risk to later W3 and M1 work is explicit rather than hidden in optimistic estimates.",
+  "in_scope": [
+    "Prepare the integrated W1, W2, W2B and W2I package for an independent adversarial reviewer who was not the author of the integrated branch.",
+    "Record the full adversarial findings set with severity, evidence, affected files or workstreams, required repair and disposition.",
+    "Repair every high and medium finding in the owned closeout files before marking the shared-contract package ready. A finding is not closed by summary alone.",
+    "Record accepted lower-risk items only after the independent review and the repair pass, with explicit rationale and impact.",
+    "Produce explicit deadline-risk analysis for M0 and downstream M1 timing, including critical-path sensitivity, external Deal Terms dependency risk, review throughput risk and any remaining reserve assumptions that the current repository evidence cannot prove."
+  ],
+  "out_of_scope": [
+    "Creating the executable brief catalogue. That belongs to W2B.",
+    "Initial reconciliation of plan and register drift. That belongs to W2I.",
+    "Implementing product branches beyond the shared-contract package.",
+    "Changing external producer state, adding new legal taxonomy, or overriding an unrepaired high or medium finding by narrative."
+  ],
+  "files_owned": [
+    "docs/workstreams/W2R.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/OPERATING-RULES.md",
+    "docs/review/w2-shared-contract-adversarial-review.md",
+    "docs/reports/w2-shared-contract-deadline-risk.md",
+    "docs/reports/w2-shared-contract-closeout.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W2.json",
+    "docs/workstreams/W2B.json",
+    "docs/workstreams/W2I.json",
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "scripts/validate-programme-registers.js",
+    "tests/programme-registers.test.js",
+    "package.json"
+  ],
+  "pinned_inputs": [
+    "The integrated package produced by W2I at its checked head commit, including all plan, roadmap, feature, product, technical-spec and validator changes.",
+    "The review rules in `docs/core/OPERATING-RULES.md`, especially the requirement that adversarial review tries to disprove readiness and that the author must answer each finding with a fix, evidence or explicit accepted risk.",
+    "The current milestone logic in `docs/PLAN.md` and `docs/core/ROADMAP.json`, including the roadmap foundation lock and the M1 five-deal gate dependency structure.",
+    "The checked executable brief catalogue from W2B and the sealed W2 contract package."
+  ],
+  "interfaces": [
+    "An independent adversarial reviewer is a reviewer who did not author the integrated package under review. Routine self-check is not enough.",
+    "A high or medium finding is a structural defect that can change readiness, dependency safety, ownership safety, validation truth or delivery forecast. W2R must repair all of them before closeout.",
+    "Deadline-risk analysis means an evidence-backed statement of what can delay M0 or M1, how it affects the critical path and what reserve or dependency assumption the current plan uses.",
+    "Accepted lower risk is a residual issue left open after review because its impact is bounded and explicit. It must not hide a structural gap that should be repaired now.",
+    "Shared-contract structural closeout occurs only after the independent review is complete, all high and medium findings are repaired, `pnpm validate:programme` passes and the closeout artefacts record the remaining lower-risk set and deadline risk."
+  ],
+  "start_after": [
+    "W2I"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A written adversarial review record with reviewer identity or role, severity, evidence, affected scope and disposition for every finding.",
+    "A repair closeout record that proves every high and medium finding is fixed before shared-contract readiness is declared.",
+    "A deadline-risk analysis for M0 and M1 that names the critical-path assumptions and external dependency risks still in the plan.",
+    "A machine-readable closeout summary that downstream work can cite before W3 and later implementation waves start."
+  ],
+  "acceptance_criteria": [
+    "The adversarial review is performed by an independent reviewer and the review record names that independence explicitly.",
+    "Every high and medium finding in the review record is repaired and marked closed with evidence before W2R completes.",
+    "Any accepted lower-risk item is recorded with rationale, bounded impact and explicit follow-up, and no accepted lower-risk item is a disguised high or medium structural defect.",
+    "The deadline-risk analysis covers M0 and M1, names external Deal Terms timing risk and internal review or integration throughput risk, and does not present an unsupported optimistic date as fact.",
+    "The closeout runs and records `pnpm validate:programme` and the programme test suite successfully on the repaired integrated package."
+  ],
+  "acceptance_commands": [
+    "pnpm validate:programme",
+    "node --test tests/programme-registers.test.js",
+    "node -e \"const fs=require('fs'); JSON.parse(fs.readFileSync('docs/reports/w2-shared-contract-closeout.json','utf8')); console.log('w2-shared-contract-closeout.json OK')\"",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [
+    "docs/core/DECISIONS.md",
+    "docs/core/OPERATING-RULES.md"
+  ],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name and head commit SHA; the independent adversarial reviewer identity or role; the full finding counts by severity; the exact high and medium findings repaired; the accepted lower-risk list; the deadline-risk analysis outcomes for W3 and M1 start risk; every acceptance command with pass or fail status; and one exact blocker only if a substantive legal judgement is the sole remaining reason shared-contract structural closeout cannot finish. Do not claim closeout while any high or medium finding remains open.",
+  "review_state": "drafted"
+}

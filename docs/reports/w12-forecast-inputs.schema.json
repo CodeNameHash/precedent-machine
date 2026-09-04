@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w12-forecast-inputs-v1.json",
+  "title": "W12 measured forecast inputs",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "run_id",
+    "created_at",
+    "measurements",
+    "failures",
+    "bounded_serving",
+    "package_binding",
+    "processing_days",
+    "review_days",
+    "repair_days",
+    "pipeline_tail_days"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "w12_forecast_inputs"
+    },
+    "run_id": {
+      "$ref": "#/$defs/digest"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "measurements": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w12-run-measurements.json"
+            }
+          }
+        }
+      ]
+    },
+    "failures": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w12-run-failures.json"
+            }
+          }
+        }
+      ]
+    },
+    "bounded_serving": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w12-bounded-serving.json"
+            }
+          }
+        }
+      ]
+    },
+    "package_binding": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "properties": {
+            "path": {
+              "const": "docs/reports/w12-deal-terms-package-binding.json"
+            }
+          }
+        }
+      ]
+    },
+    "processing_days": {
+      "type": "number",
+      "minimum": 0
+    },
+    "review_days": {
+      "type": "number",
+      "minimum": 0
+    },
+    "repair_days": {
+      "type": "number",
+      "minimum": 0
+    },
+    "pipeline_tail_days": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

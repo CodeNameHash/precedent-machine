@@ -3,6 +3,7 @@ const assert = require('node:assert');
 const crypto = require('node:crypto');
 const { loadEnvLocal } = require('../lib/env');
 const { connectPg, hasDbCredentials } = require('../lib/pg');
+const { skipIfCi } = require('./helpers/ci-network-capable');
 
 loadEnvLocal();
 
@@ -47,6 +48,7 @@ async function expectSqlState(client, expectedCode, sql, params) {
 }
 
 test('WP1 schema (live DB)', async (t) => {
+  if (skipIfCi(t, 'WP1 schema live DB test')) return;
   if (!hasDbCredentials()) {
     t.skip('no Supabase DB credentials in env');
     return;

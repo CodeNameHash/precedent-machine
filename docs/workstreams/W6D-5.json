@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6D-5",
+  "title": "Management conflict review",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6d-5-management-conflict-review",
+  "owner": "management review agent",
+  "goal": "Build the fifth W6D child by comparing linked W4 agreement treatment with resolved disclosure outcomes and routing cross-document conflicts to review with both passages preserved, without rewriting either source or publishing final module output.",
+  "user_visible_result": "When the merger agreement treatment and the disclosure outcome do not align, the module sends the issue to review with exact evidence from both sides, instead of silently picking one or flattening the disagreement.",
+  "in_scope": [
+    "Compare W6D-2 linked agreement treatment with W6D-4 resolved disclosure outcomes for each award class, arrangement class and named person where comparison is meaningful.",
+    "Detect proof-stage conflict patterns such as treatment versus disclosed amount mismatch, retained-equity versus cash-out mismatch, rollover versus cash settlement mismatch, gross-up or cutback mismatch and disclosed arrangement mismatch.",
+    "Preserve both evidence passages and both source identities for each review candidate.",
+    "Define typed review states for true conflict, unresolved comparison, missing upstream treatment, missing downstream disclosure and not comparable cases.",
+    "Add review fixtures that cover at least one treatment-versus-table conflict, one text-versus-table disclosure conflict and one not-comparable case."
+  ],
+  "out_of_scope": [
+    "Changing the W6D contract, extraction logic or person-resolution logic.",
+    "Publishing the final module manifest or serving shape, which belongs to W6D-6.",
+    "Fresh parsing, fresh source discovery, tax advice, invented estimates or drafting."
+  ],
+  "files_owned": [
+    "lib/management-interests/conflict-review.js",
+    "lib/management-interests/review-states.js",
+    "tests/w6d-5-management-conflict-review.test.js",
+    "tests/fixtures/w6d-5/**",
+    "docs/workstreams/W6D-5.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6D-1.json",
+    "docs/workstreams/W6D-2.json",
+    "docs/workstreams/W6D-4.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/management-interests/fact-contract.js",
+    "lib/management-interests/link-treatment.js",
+    "lib/management-interests/resolve.js"
+  ],
+  "pinned_inputs": [
+    "W6D parent brief dated 2026-09-03: W6D defines the review loop for cross-document conflicts between released agreement treatment, interests disclosure, golden-parachute tables, employment disclosure and related arrangements.",
+    "FEATURES EE-001 dated 2026-09-03: cross-document conflict keeps both passages.",
+    "W6D-2 provides released W4 treatment input and W6D-4 provides resolved person-level disclosure outcomes.",
+    "The proof path does not permit invented compromise values. If the two sources disagree, W6D-5 preserves the disagreement for review."
+  ],
+  "interfaces": [
+    "A conflict review candidate compares one linked treatment fact with one resolved disclosure fact or resolved disclosure set.",
+    "Not comparable is a typed state. Example: a general agreement treatment for all options may not be directly comparable to a disclosure that only reports one executive's estimated severance amount.",
+    "A retained-equity treatment conflict must stay separate from a rollover conflict. The review record must keep the exact conflicting classes.",
+    "Section 280G, gross-up and cutback conflicts are disclosure or contract conflicts only. W6D-5 must not calculate tax outcomes.",
+    "W6D-5 owns review routing only. W6D-6 publishes the final module-facing shape."
+  ],
+  "start_after": [
+    "W6D-2",
+    "W6D-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6D-5 brief that defines cross-document conflict review for Management and Interests proof facts.",
+    "Review-routing logic and fixtures for treatment-versus-disclosure comparison outcomes.",
+    "Typed review states that preserve both passages and avoid silent conflict collapse."
+  ],
+  "acceptance_criteria": [
+    "The brief covers explicit conflict review between agreement treatment and disclosure outcomes.",
+    "The brief preserves both evidence passages and both source identities for each review candidate.",
+    "The brief defines typed states for conflict, unresolved comparison, missing-treatment, missing-disclosure and not-comparable outcomes.",
+    "The brief uses exact non-overlapping owned files relative to W6D-1 through W6D-4 and W6D-6.",
+    "The brief excludes publication, tax advice, invented estimates and drafting."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6D-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6d-5-management-conflict-review.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact conflict classes and review states implemented, the tests run with outcomes and one exact blocker only if repository evidence is insufficient to compare one in-scope treatment class with its disclosure counterpart without inventing a bridge.",
+  "review_state": "drafted"
+}

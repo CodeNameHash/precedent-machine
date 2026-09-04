@@ -1,5 +1,10 @@
 # Deal Storylines v5 — Design Spec & Completion Roadmap
 
+> Historical design evidence. This file is not a current instruction source.
+> It contains rules that the 2026-09-03 product plan superseded, including
+> character offsets, direct Precedent Machine access and sub-day packet sizing.
+> Read `CLAUDE.md`, `docs/core/*` and `docs/PLAN.md` for current authority.
+
 2026-07-24. Status: DESIGN FOR APPROVAL. Supersedes the WP0–WP10 plan as the governing
 roadmap (PLAN.md remains the record of what was built). Sibling to Precedent Machine
 (PM); adopts PM's design language and integrates on PM's `deal_id` namespace.

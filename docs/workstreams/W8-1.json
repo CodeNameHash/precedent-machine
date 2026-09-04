@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W8-1",
+  "title": "Five-deal case and workflow binding",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w8-1-case-workflow-binding",
+  "owner": "gate workflow agent",
+  "goal": "Choose the exact five gate deals and bind every required proof workflow, approval case and normal, difficult or refusal example before the measured gate run starts, so W8 uses one governed case matrix rather than ad hoc demonstrations.",
+  "user_visible_result": "The programme has one exact five-deal workflow matrix and demonstration pack that shows what Ben will see, what each workflow must prove and which approval case each item belongs to.",
+  "in_scope": [
+    "Choose and record the five varied gate deals that together cover a one-step merger, tender path, stock deal, CVR, deal jump, amendment path and older filing path.",
+    "Bind every required proof workflow to explicit `case_id` and `approval_case_id` values before execution begins.",
+    "Record the major-module normal, difficult and correct-refusal cases across Overview, Documents, Deal Terms, Sale Process, Opinions and Projections, Management and Interests, Search and Comparison, Evidence and Corrections, and Security denial.",
+    "Produce the Ben-visible demonstration pack and workflow inventory without recording approval dispositions."
+  ],
+  "out_of_scope": [
+    "Measured gate execution, readiness capture or forecast values, which belong to W8-2A and W8-2B.",
+    "Adversarial findings, repair closeout or AI-evaluation records, which belong to W8-3A and W8-3B.",
+    "Direct approval verification, which belongs to W8-4A and W8-4B."
+  ],
+  "files_owned": [
+    "docs/workstreams/W8-1.json",
+    "docs/reports/five-deal-gate-workflows.json",
+    "docs/review/five-deal-gate-demo.md",
+    "scripts/gates/verify-five-deal-workflows.js",
+    "tests/gates/five-deal-workflows.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W8.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6E.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/W7.json",
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/OPERATING-RULES.md",
+    "docs/core/PROOF-QUALITY-POLICY.json",
+    "docs/core/PROOF-QUALITY-POLICY.schema.json",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "PLAN dated 2026-09-03, W8 section: five varied deals must pass every required module and lawyer workflow before W9 can start.",
+    "PRODUCT dated 2026-09-03: the internal proof is feature-complete on the fixed 50 and does not defer evidence, corrections, legal review, timelines, search or comparison to public launch.",
+    "W8 uses the approved five-deal slice to show one normal, one difficult and one correct-refusal case for each major proof module and cross-module workflow."
+    ,"D-PROOF-QUALITY must be approved before this task closes. The workflow matrix must pin policy_id, policy_version, repository-relative path and the recomputed SHA-256 digest of the approved core policy record."
+  ],
+  "interfaces": [
+    "A workflow case is one named demonstration row over one gate deal and one module or cross-module path.",
+    "A difficult case is a supported non-happy-path result such as conflict, ambiguity, stale evidence, multiple versions or review required.",
+    "A refusal case is a typed refusal or unavailable state instead of an invented answer.",
+    "This child binds cases and approval IDs only. It does not claim readiness, measurements, adversarial outcomes or Ben approval."
+    ,"The workflow matrix consumes the approved four-case policy by exact version and digest. A policy byte change makes the matrix stale."
+  ],
+  "start_after": [
+    "W5A"
+  ],
+  "completion_requires": [
+    "W3A",
+    "W3B",
+    "W3C",
+    "W3D",
+    "W4",
+    "W5B",
+    "W6A",
+    "W6H",
+    "W6B",
+    "W6C",
+    "W6D",
+    "W6E",
+    "W7",
+    "DA-R5G"
+  ],
+  "decision_requires": [
+    "D-PROOF-QUALITY"
+  ],
+  "required_outputs": [
+    "A machine-readable five-deal workflow matrix with exact gate-deal selection, case coverage rationale, `case_id` values and `approval_case_id` bindings.",
+    "A Ben-visible demonstration pack that shows what each required workflow proves without storing approval dispositions.",
+    "A child-owned workflow verifier and targeted behavioural test that reject missing required cases, mismatched approval-case bindings, stale demo references and incomplete normal, difficult or refusal coverage."
+  ],
+  "acceptance_criteria": [
+    "The five selected deals jointly cover the required W8 deal shapes and difficulty classes.",
+    "The workflow matrix includes normal, difficult and refusal cases for Overview, Documents, Deal Terms, Sale Process, Opinions and Projections, Management and Interests, Search and Comparison, Evidence and Corrections, and Security denial.",
+    "Each workflow case records case_id, approval_case_id, deal_id, module, class and expected outcome, and it does not store a Ben disposition.",
+    "The child-owned verifier fails if the workflow matrix omits a required module or difficulty class, reuses an approval case incorrectly, or the demo pack no longer matches the machine-readable workflow inventory.",
+    "The verifier rejects an open policy, a policy digest or version mismatch, a missing quality case, or machine-authored approval fields.",
+    "The owned files do not overlap W8-2A or W8-2B, W8-3A or W8-3B, or W8-4A or W8-4B."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W8-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/gates/verify-five-deal-workflows.js",
+    "node --test tests/gates/five-deal-workflows.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the five selected gate deals and why they cover the required paths, the exact workflow and approval-case matrix created, and every acceptance command with pass or fail status.",
+  "review_state": "drafted"
+}

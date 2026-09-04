@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6A-3P",
+  "title": "Five-deal manual-manifest throughput pilot",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6a-3p-manifest-throughput-pilot",
+  "owner": "proof-manifest pilot agent",
+  "goal": "Complete and independently review manual source selection for five varied transactions from the fixed 50-deal ledger, retain those reviewed rows for the final proof manifest, and produce a reproducible effort receipt that sizes the remaining operator and reviewer work without introducing automated discovery.",
+  "user_visible_result": "The programme has five reusable reviewed deal paths and one measured receipt that shows the active operator time, independent reviewer time, document volume and exceptions behind the W6A estimate.",
+  "in_scope": [
+    "Select five distinct transactions from the fixed W6A-2 ledger. The set must cover a merger-proxy path, a tender path, a stock or registration-statement path, a CVR path, and a post-signing amendment or competing-bid path. One deal may satisfy more than one class.",
+    "Use the W6A-1 manifest schema. Manually open and check each selected filing and document before recording its exact identity, reviewed role and known relationship.",
+    "Retain the five pilot transactions and their selected manifest rows as the first five completed inputs to W6A-3. Do not create disposable pilot-only source rows.",
+    "Have a second identified reviewer inspect each complete transaction path. Record active review minutes separately from operator minutes.",
+    "Record per-deal operator active minutes, second-reviewer active minutes, candidate documents inspected, documents selected, filing and instrument amendment paths, duplicates, wrong-deal candidates, source gaps and exception minutes.",
+    "Define and validate a machine-readable pilot receipt. The receipt must state the fixed 50-deal selection digest, the five pilot transaction IDs, the manifest digest, timing method, focused minutes per day, measured values and calculation inputs for W6A-3 and W6A-4.",
+    "Use manual SEC and approved official-source review only. Keep tests and validators offline."
+  ],
+  "out_of_scope": [
+    "Selecting or reviewing the remaining 45 transactions.",
+    "Changing the approved 50-deal ledger or substituting a transaction because its document path is difficult.",
+    "Final full-corpus review-audit assembly, which belongs to W6A-4.",
+    "Automated SEC discovery, transaction binding, amendment classification, completeness monitoring or live polling.",
+    "Fact extraction, section parsing, search indexing or module publication.",
+    "Assuming more than one operator or one second reviewer in the forecast without separate branch and file partitions."
+  ],
+  "files_owned": [
+    "docs/reports/w6a-manifest-pilot.schema.json",
+    "docs/reports/w6a-manifest-pilot.json",
+    "scripts/validate-w6a-manifest-pilot.js",
+    "tests/w6a-manifest-pilot.test.js",
+    "tests/fixtures/w6a-manifest-pilot/**",
+    "docs/workstreams/W6A-3P.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6A-1.json",
+    "docs/workstreams/W6A-2.json",
+    "docs/workstreams/W6A-3.json",
+    "docs/workstreams/W6A-4.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/PROOF-CORPUS-PROPOSAL.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "db/crosswalk/proof-corpus-selection.json",
+    "db/crosswalk/proof-source-manifest.schema.json",
+    "scripts/validate-proof-source-manifest.js"
+  ],
+  "pinned_inputs": [
+    "DECISIONS dated 2026-09-03: the fixed 50 use a manually curated filing manifest; automated discovery, amendments and completeness start after proof.",
+    "PLAN dated 2026-09-03: every selected proof document is opened and checked; a second reviewer samples each transaction path before the five-deal and 50-deal gates.",
+    "W6A-1 owns the manifest schema and validator. W6A-2 owns the approved transaction ledger. W6A-3P may populate real rows but may not change either contract.",
+    "The pilot is retained production work for the internal proof, not a throwaway sample. W6A-3 completes the remaining 45 transactions.",
+    "The estimate is unknown until this receipt exists. The receipt must measure both operator and independent-review effort."
+  ],
+  "interfaces": [
+    "The pilot input is the fixed W6A-2 ledger and its digest. A proposal-only or pending-identity row cannot be silently treated as fully approved legal identity.",
+    "A pilot transaction path includes every selected source, reviewed source gap and known relationship needed by the proof features for that transaction.",
+    "Active minutes exclude unattended waits and breaks. Operator time and second-reviewer time remain separate. Exception time is included in each role total and also classified for forecasting.",
+    "The pilot receipt is the sole measurement input to the W6A-3 and W6A-4 formula estimates. The programme validator recomputes its digest and derived medians and maxima.",
+    "Pilot rows remain in the full manifest. A later repair creates a new manifest and receipt version; it does not overwrite the earlier measurement evidence."
+  ],
+  "start_after": ["W6A-1", "W6A-2"],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A retained five-transaction pilot slice inside the W6A-3 child-owned final proof-source manifest path, with complete manually selected rows or explicit typed gaps for exactly five fixed, varied transactions from the W6A-2 ledger.",
+    "An independent second-review result for each of the five transaction paths.",
+    "A schema-valid, content-addressed pilot receipt with per-deal document counts, operator minutes, reviewer minutes, exception classes, focused-minutes-per-day input, medians, maxima and the resulting W6A formula inputs.",
+    "The task creates `docs/reports/w6a-manifest-pilot.schema.json`, `docs/reports/w6a-manifest-pilot.json`, `scripts/validate-w6a-manifest-pilot.js`, `tests/w6a-manifest-pilot.test.js` and any needed fixtures under `tests/fixtures/w6a-manifest-pilot/**` because those proof assets do not yet exist in the repository.",
+    "Offline validator and fixture tests for receipt identity, count, timing and digest failures."
+  ],
+  "acceptance_criteria": [
+    "The receipt names exactly five distinct transaction IDs from the fixed W6A-2 ledger and records the ledger digest.",
+    "The five transactions jointly cover the five required path classes. The receipt records which transaction supplies each class.",
+    "Every selected document was opened and checked. Form names or search-result labels alone are not acceptance evidence.",
+    "Each transaction has exact filing and document identity for selected sources, or an explicit typed gap that records what was checked.",
+    "Each transaction path has an identified second reviewer and non-negative active operator and reviewer minutes. The same person cannot be both roles for one path.",
+    "Per-deal counts reconcile to the manifest and review evidence. Derived median and maximum values are recomputed by the validator, not trusted from entered summary values.",
+    "The manifest and receipt preserve filing amendments, filing supplements, instrument amendments, exhibits, duplicate bytes and source gaps as distinct states.",
+    "No automated discovery or paid model call is introduced. Tests run with network access unavailable.",
+    "The five pilot rows remain usable by W6A-3 without re-selection. Any changed row invalidates the prior receipt and requires a new version.",
+    "The owned files do not overlap a task that may run in parallel. W6A-3 starts after W6A-3P before reusing the manifest path."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6A-3P.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-proof-source-manifest.js db/crosswalk/proof-source-manifest.json",
+    "node scripts/validate-w6a-manifest-pilot.js docs/reports/w6a-manifest-pilot.json",
+    "node --test tests/w6a-manifest-pilot.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the pushed branch name and head commit SHA; the five transaction IDs and path classes; selection-ledger, manifest and receipt digests; per-deal selected-document counts, operator minutes, second-reviewer minutes and exception classes; recomputed median and maximum effort values; focused minutes per day; calculated W6A-3, W6A-4 and parent ranges; every acceptance command with pass or fail status; and one exact blocker only if a selected transaction needs Ben's substantive legal judgement before its source path can be classified.",
+  "review_state": "drafted"
+}

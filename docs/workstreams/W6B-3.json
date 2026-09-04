@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6B-3",
+  "title": "Closing-condition derivation",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6b-3-closing-condition-derivation",
+  "owner": "closing conditions agent",
+  "goal": "Derive disclosed states for the narrow approved closing-condition set from the governed pending-status requirement catalogue and proof-stage sources, so the module can report what the record says about filing effectiveness, votes, tender completion, HSR and specifically named regulatory approvals, without inferring a complete closing checklist from silence.",
+  "user_visible_result": "A proof deal can show governed requirement rows and disclosed condition states, such as vote required and approved, tender completion required and still pending, HSR cleared or a named regulatory approval required not filed, each tied to a dated source and without pretending that undisclosed conditions are satisfied.",
+  "in_scope": [
+    "Implement the closing-condition derivation seam over the W6B-1 contract, using only governed condition types and allowed source classes.",
+    "Support disclosed states only for filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approvals named by the governed rules or the filing.",
+    "Preserve the distinction between satisfied, pending, not applicable, not examined, ambiguous and failed where the evidence supports those states.",
+    "Refuse to infer that a condition exists, is satisfied or is waived when no governed rule and no allowed source support that claim.",
+    "Add targeted derivation tests for positive disclosed conditions, pending conditions, absent evidence, conflicting disclosures and rule-gated not-applicable cases."
+  ],
+  "out_of_scope": [
+    "The shared status fact contract. That belongs to W6B-1.",
+    "Milestone derivation, stale-state rules or publication shapes. Those belong to W6B-2, W6B-4 and W6B-5.",
+    "General transaction-law reasoning about all conditions in a merger agreement when the proof product has no governed rule for them.",
+    "MAE conditions, ordinary-course covenants, general agreement closing conditions and broad legal conclusions about whether all conditions to closing are satisfied.",
+    "Independent section or table parsing, manifest curation, UI rendering or public monitoring."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6B-3.json",
+    "lib/closing-status/derive-conditions.js",
+    "tests/closing-status/derive-conditions.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6B-1.json",
+    "docs/workstreams/W6B-2.json",
+    "docs/workstreams/W6B-4.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md",
+    "lib/source-units/index.js",
+    "lib/server/filing-text.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6B-1.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md"
+  ],
+  "interfaces": [
+    "This child consumes the W6B-1 contract and must not redefine it.",
+    "A governed condition is one approved condition type with a named rule and allowed evidence source. Example: target stockholder approval, tender expiration or acceptance, HSR clearance, or a named antitrust or foreign-investment approval.",
+    "Condition derivation is disclosed-state derivation, not full contract satisfaction analysis. Silence does not complete the checklist.",
+    "A condition can be not applicable when the governed rule says it does not apply to this transaction path. Example: no target stockholder vote where a valid written consent replaces it.",
+    "A condition with no governed rule stays outside scope. The module must not invent a generic open-condition list.",
+    "The approved condition set excludes MAE conditions, ordinary-course covenants, general agreement closing conditions and broad legal conclusions."
+  ],
+  "start_after": [
+    "W6B-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A closing-condition derivation module that emits shared typed condition results from governed proof-stage rules.",
+    "Targeted tests for satisfied, pending, not applicable, not yet required, required not filed, not examined, ambiguous and failed condition outcomes.",
+    "A short handoff note that names the supported condition keys and non-inference boundaries W6B-4 and W6B-5 may rely on."
+  ],
+  "acceptance_criteria": [
+    "A condition is marked satisfied, pending or another typed observed_state only when a governed rule and allowed disclosed source support that result.",
+    "The module does not invent a condition from generic merger mechanics, does not treat absence of later filings as proof that all conditions are satisfied, and does not convert silence into not applicable.",
+    "The module excludes MAE conditions, ordinary-course covenants, general agreement closing conditions and broad all-conditions-satisfied conclusions.",
+    "At least one test proves not applicable behaviour for a governed path difference, at least one test proves required not filed or not yet required behaviour for a governed requirement, and at least one test proves not examined or ambiguity behaviour where the evidence is incomplete or conflicting.",
+    "The output preserves evidence date and source identity for every derived condition result.",
+    "The child does not edit fact-contract, stage, staleness, publication or proof-fixture files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/closing-status/derive-conditions.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact condition keys supported, the non-inference rules enforced, the commands run with pass or fail status, and any unsupported condition family that later work must treat as outside proof scope. Name exact files only.",
+  "review_state": "drafted"
+}

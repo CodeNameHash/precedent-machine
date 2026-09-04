@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W7-2",
+  "title": "Natural-language compilation",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w7-2-natural-language-compilation",
+  "owner": "query compiler agent",
+  "goal": "Build the second W7 child by compiling lawyer questions into the sealed typed query form or a typed refusal, using registry-grounded vocabulary and deterministic normalisation, without enlarging fact scope beyond what released modules index.",
+  "user_visible_result": "A user can ask a natural-language proof query and review one validated typed query or typed refusal, with explicit unmatched fragments, normalisations and alternate readings, before execution.",
+  "in_scope": [
+    "Compile natural-language proof questions into the W7-1 typed query contract or a W7-1 typed refusal.",
+    "Use registry-grounded vocabulary, deterministic spelling normalisation, paraphrase output and unmatched-fragment disclosure for lawyer questions about Deal Terms, Sale Process, comparisons and company or adviser history.",
+    "Support deterministic concept selection, literal typed-query fallbacks and ranked ambiguity disclosure where more than one governed reading exists.",
+    "Preserve explicit failure reasons when the compiler cannot express a user question in the proof query vocabulary.",
+    "Add NL compiler tests and fixtures for proof questions about concepts, comparisons, company history, adviser history and unsupported requests."
+  ],
+  "out_of_scope": [
+    "Changing the typed query or refusal contract from W7-1.",
+    "Query execution, coverage accounting and deterministic result ranking, which belong to W7-3.",
+    "Comparison execution, which belongs to W7-4.",
+    "Company and adviser history execution, which belongs to W7-5.",
+    "UI route wiring or phrasebook surface integration, which belongs to W7-6.",
+    "Any corpus scan, RAG, or inference from unindexed text at compile time."
+  ],
+  "files_owned": [
+    "lib/query-nl/**",
+    "tests/query-nl/contract.test.js",
+    "tests/query-nl/golden.test.js",
+    "tests/query-nl/golden-fixtures.js",
+    "tests/query-nl/negative.test.js",
+    "tests/query-nl/round-trip.test.js",
+    "tests/query-nl/typo.test.js",
+    "docs/workstreams/W7-2.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W7-1.json",
+    "docs/workstreams/W7.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/query-ir/schema.json",
+    "lib/query-ir/validate.js"
+  ],
+  "pinned_inputs": [
+    "W7 roadmap child summary dated 2026-09-03: map lawyer questions into the typed query form without enlarging fact scope.",
+    "TECHNICAL-SPEC dated 2026-09-03: natural-language compilation produces the typed request or a typed refusal and does not fill missing concepts with a nearest guess.",
+    "The proof product must answer only from released module indexes and released identities across the same fixed 50 deals.",
+    "Company and adviser history queries may be compiled here, but execution of those compiled queries belongs to W7-5."
+  ],
+  "interfaces": [
+    "Natural-language compilation is a front door, not a fact engine. It maps user words into the sealed query vocabulary only.",
+    "A normalisation must be explicit. Example: a spelling correction is recorded and cannot silently change the query meaning.",
+    "An unmatched fragment is a disclosed gap between the user question and the typed proof vocabulary.",
+    "Ambiguity stays explicit. If one question has two governed readings, the compiler returns the primary reading and alternates, not one hidden guess.",
+    "The compiled typed query is a reviewable output before execution. It must remain stable when attached to the later result set.",
+    "W7-2 owns compilation only. It does not rank result rows or answer from raw corpus text."
+  ],
+  "start_after": [
+    "W7-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W7-2 brief that defines natural-language compilation into the sealed W7 query contract.",
+    "Deterministic compilation logic with explicit normalisation, paraphrase and unmatched-fragment disclosure.",
+    "Tests and fixtures for supported proof queries and typed refusals for unsupported proof questions."
+  ],
+  "acceptance_criteria": [
+    "The brief compiles lawyer questions into one validated typed query or one typed refusal.",
+    "The brief keeps normalisations and unmatched fragments explicit.",
+    "The compiled typed query and alternate governed readings are available for pre-run lawyer review.",
+    "The brief does not enlarge fact scope beyond released indexed vocabulary.",
+    "The brief uses exact non-overlapping owned files relative to W7-1 and W7-3 through W7-6.",
+    "The brief excludes execution, comparison execution, history execution, UI wiring and corpus-scan fallback."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W7-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/query-nl/contract.test.js tests/query-nl/golden.test.js tests/query-nl/negative.test.js tests/query-nl/round-trip.test.js tests/query-nl/typo.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact compilation paths and refusal reasons implemented, the compiler tests run with outcomes and one exact blocker only if repository evidence is insufficient to map one proof question class into the sealed query vocabulary.",
+  "review_state": "drafted"
+}

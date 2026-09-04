@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6H-4",
+  "title": "Proof-format fixture pack",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6h-4-proof-format-fixture-pack",
+  "owner": "shared parsing fixtures agent",
+  "goal": "Bind the proof-stage fixture pack to the actual final W6A source-format inventory and prove that the shared section locator and table parser support every admitted source format, rather than a hand-picked format sample.",
+  "user_visible_result": "The shared parsing foundation is proved against old proxy, modern proxy, tender, registration and disclosure-table examples, with explicit typed success, absence, ambiguity and failure cases that downstream module work can trust as a foundation.",
+  "in_scope": [
+    "Create the fixture corpus and behavioural tests that exercise W6H-1, W6H-2 and W6H-3 across the proof-stage document classes named in W6H.",
+    "Cover at least one old proxy-family document, one modern proxy-family document, one tender document, one registration statement document and one disclosure table that requires non-trivial header or unit handling.",
+    "Include positive, absent, ambiguous and failed parser cases where the common W6H contract requires those states.",
+    "Keep the fixture pack limited to shared parsing proof. It validates section and table foundation behaviour, not downstream legal interpretation.",
+    "Add one fixture inventory or manifest inside the owned test fixture area, so later W6H consumers can see which document classes and parser edge cases the shared layer already covers."
+    ,"Produce a content-addressed format-coverage record that binds the final W6A manifest digest and maps every admitted source identity exactly once to its actual MIME type, source format, fixture and parser result."
+  ],
+  "out_of_scope": [
+    "Changing the shared result-envelope contract or parser logic files owned by W6H-1, W6H-2 or W6H-3.",
+    "Consumer-module integration or specialist fact extraction. Those belong to W6H-5 and the downstream workstreams.",
+    "Proof-manifest curation, source admission or automated SEC discovery.",
+    "UI display, route integration, public-scale automation or production release behaviour."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6H-4.json",
+    "tests/fixtures/source-units/**",
+    "tests/source-units/proof-format-fixtures.test.js",
+    "docs/reports/w6h-format-coverage.schema.json",
+    "docs/reports/w6h-format-coverage.json",
+    "scripts/verify-w6h-format-coverage.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6H-1.json",
+    "docs/workstreams/W6H-2.json",
+    "docs/workstreams/W6H-3.json",
+    "docs/workstreams/W6H-5.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "db/crosswalk/proof-source-manifest.json",
+    "db/crosswalk/proof-source-admission-closure.json",
+    "lib/source-units/result-envelope.js",
+    "lib/source-units/section-locator.js",
+    "lib/source-units/table-parser.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6H-1.json",
+    "docs/workstreams/W6H-2.json",
+    "docs/workstreams/W6H-3.json",
+    "docs/workstreams/W6H.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md"
+  ],
+  "interfaces": [
+    "This child proves the existing shared W6H contracts and parser seams. It must not redefine them.",
+    "A fixture pack is the controlled set of admitted-document examples and expected outputs used to prove parser behaviour. Example: one old proxy with a Background section and one compensation table fixture with layered headers.",
+    "Every fixture expectation must assert the typed shared envelope outcomes, not only a raw substring or one local helper return.",
+    "A failed fixture is a deliberate proof case where the parser returns `failed` or `ambiguous` because the format is unsupported or uncertain. It is not a silent skip.",
+    "The fixture inventory must make format coverage visible to later consumers, so a downstream module can tell whether a new document pattern is already proved or still outside the shared proof boundary."
+  ],
+  "start_after": [
+    "W6H-2",
+    "W6H-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A proof-format fixture corpus under the owned fixture path for shared section and table parsing.",
+    "A behavioural test that exercises the shared parser layer across the approved proof-stage document classes and typed edge states.",
+    "A fixture inventory or manifest inside the owned test area that names the covered format families and parser edge cases.",
+    "This task creates every absent format-coverage report, schema and verifier path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "The fixture pack covers at least one old proxy, one modern proxy, one tender document, one registration document and one non-trivial disclosure table.",
+    "The fixture pack includes at least one positive case, one typed absence case, one typed ambiguity case and one typed failure case under the shared W6H contract.",
+    "The shared parser layer is exercised through its owned public seams, not by reimplementing local assertions against raw HTML helpers alone.",
+    "The fixture inventory makes the covered document classes and table-shape edge cases explicit for later W6H and downstream work.",
+    "The child does not edit parser implementation files or downstream module files.",
+    "Every admitted W6A source appears exactly once in format coverage. Missing, duplicate, ambiguous, failed or unsupported sources block W6H completion.",
+    "A fixture proves the same MIME type and source-format path as its mapped W6A source. An unrelated HTML fixture cannot prove a PDF, text or image-backed source.",
+    "The verifier rejects a stale W6A manifest or admission-closure digest and rejects a parser failure labelled as supported."
+  ],
+  "acceptance_commands": [
+    "node --test tests/source-units/proof-format-fixtures.test.js",
+    "node scripts/verify-w6h-format-coverage.js docs/reports/w6h-format-coverage.json",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed fixture files, the exact document classes and parser states covered, the commands run with pass or fail status, and any still-unproved format that W6H-5 or a later workstream must treat as outside the shared proof boundary. Name exact files only.",
+  "review_state": "drafted"
+}

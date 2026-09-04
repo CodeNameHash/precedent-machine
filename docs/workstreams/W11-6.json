@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W11-6",
+  "title": "Frozen W11 operational package",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w11-6-frozen-operational-package",
+  "owner": "public operations integration agent",
+  "goal": "Create the sixth W11 child by freezing the W11 operational package after hostile proof closes, with exact package identity, rollback runbook and one smoke record for the frozen W11 state only.",
+  "user_visible_result": "The programme has a frozen W11 package record that binds the public operating layer by identity and keeps final public cutover separate for W14.",
+  "in_scope": [
+    "Create the W11 operations freeze record.",
+    "Create the W11 rollback runbook.",
+    "Add one smoke test that proves the frozen W11 package identity and bounded operational state."
+  ],
+  "out_of_scope": [
+    "Final public cutover or release switch, which remain in W14.",
+    "Public corpus expansion, which remains in W13.",
+    "250-deal public-scale validation, which remains in W12."
+  ],
+  "files_owned": [
+    "docs/workstreams/W11-6.json",
+    "docs/reports/w11-operations-freeze.json",
+    "docs/reports/w11-rollback-runbook.md",
+    "tests/w11-public-ops/operations-freeze-smoke.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W11-5.json",
+    "docs/workstreams/W14.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "pinned_inputs": [
+    "W11-6 freezes the W11 operational package only.",
+    "Final public cutover remains in W14 and must not be pulled into W11-6.",
+    "The freeze must happen after hostile proof closes."
+  ],
+  "interfaces": [
+    "A freeze record is a machine-readable package identity for one bounded operating state. Example: route set, helper digests, migration identities, test receipt and rollback reference.",
+    "A rollback runbook states how to restore the last verified W11 public operating state. It is not a public launch procedure.",
+    "W11-6 reads W14 only as downstream context and does not depend on W12, W13 or W14 for closure."
+  ],
+  "start_after": [
+    "W11-5"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A frozen W11 operations package record.",
+    "A rollback runbook for the frozen W11 state.",
+    "One focused smoke test for the frozen W11 package."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed report and test paths because they do not yet exist in the repository.",
+    "The freeze record binds the W11 operating package by exact identity and distinguishes frozen from publishable.",
+    "The rollback runbook restores the last verified W11 state and does not describe final public cutover.",
+    "The brief states clearly that W11-6 has no dependency on W12, W13 or W14, and that final public cutover remains in W14."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W11-6.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w11-public-ops/operations-freeze-smoke.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the frozen W11 package identity recorded, the rollback runbook path, the exact smoke test run and one exact blocker only if repository evidence is insufficient to freeze W11 separately from W14 public cutover.",
+  "review_state": "drafted"
+}

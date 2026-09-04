@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3D-1",
+  "title": "Advisory applicability analysis",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3d-1-advisory-applicability-analysis",
+  "owner": "runtime dependency analysis agent",
+  "goal": "Produce one deterministic, dated applicability analysis for each critical or high production dependency advisory in the installed runtime tree, so later remediation work only upgrades packages that are reachable in this application and records tested non-applicability for the rest.",
+  "user_visible_result": "The runtime security baseline has one evidence-backed advisory register that says, for each critical or high production advisory, whether it is applicable, non-applicable, or unresolved in this codebase, with the affected package path, runtime entry condition, local code evidence and review date.",
+  "in_scope": [
+    "Generate or capture one repeatable production-only advisory receipt for the installed dependency tree rooted at `package.json` and `pnpm-lock.yaml`, using a fresh `pnpm audit --prod --json` receipt when available or a bounded inherited-baseline fallback when it is not.",
+    "Map each reported critical or high production advisory to the exact installed package version and dependency path used by this repository.",
+    "Analyse application-path reachability for each advisory against the real codebase. Example: no `use server` path means a Server Actions-only Next.js advisory is non-applicable to the present runtime.",
+    "Record one deterministic classification row per advisory with package, advisory identifier, affected versions, installed version, dependency path, applicability state, evidence, owner and review date.",
+    "Add a small verifier that fails if a critical or high production advisory named in the receipt has no classification row, or if a row omits dependency path, evidence or review date.",
+    "Add focused tests for the applicability register shape and for at least one non-applicable classification rule that depends on real code evidence rather than package presence alone."
+  ],
+  "out_of_scope": [
+    "Upgrading, replacing or removing dependencies. That belongs to W3D-2.",
+    "Runtime code changes made only to mitigate an advisory. That belongs to W3D-2.",
+    "Full post-upgrade regression, rollback capture or release gating. That belongs to W3D-3.",
+    "Final non-applicability sign-off for advisories that remain after remediation. That belongs to W3D-4.",
+    "Auth, middleware, route hardening or cache-policy changes that are not needed to classify current reachability."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3D-1.json",
+    "docs/reports/w3d-1-advisory-applicability.json",
+    "scripts/w3d-1-verify-advisory-applicability.js",
+    "tests/w3d-runtime-security/w3d-1-advisory-applicability.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/PLAN.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    "next.config.js",
+    "lib/normalize.js",
+    "pages/api/**",
+    "components/**",
+    "scripts/**",
+    "tests/programme-registers.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3D.json",
+    "docs/PLAN.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    "next.config.js",
+    "lib/normalize.js"
+  ],
+  "interfaces": [
+    "This child owns analysis only. It records whether an advisory is applicable. It does not perform the package change.",
+    "A classification row must use one of three states only: `applicable`, `non_applicable`, or `unresolved`.",
+    "Each classification row must record the advisory identifier, package name, affected version range, installed version, dependency path, applicability state, review date and concrete evidence.",
+    "Evidence must join a package fact to an application fact. Example: `nanoid@3.3.15` is present through `next -> postcss -> nanoid`, and the affected `nanoid/non-secure` module is not imported anywhere in repository code.",
+    "Installed-package presence alone is not proof of applicability. Tool severity alone is not proof of non-applicability.",
+    "If the advisory receipt cannot be reproduced exactly in the local environment, the analysis may use the pinned 2026-09-03 programme references plus the installed lockfile graph, but each such row must say that the receipt source was inherited rather than freshly reproduced.",
+    "A bounded audit fallback needs three things together: the inherited advisory baseline, current lockfile evidence, and a dated fresh-audit-unavailable receipt that explains why a fresh `pnpm audit --prod --json` run did not produce a usable receipt.",
+    "W3D-2 and W3D-4 must consume the accepted W3D-1 register as read-only input. They must not silently redefine applicability states or evidence rules."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A dated advisory applicability register for every critical or high production advisory in the runtime tree, using a fresh raw `pnpm audit --prod --json` receipt when available or the inherited advisory baseline plus current lockfile evidence when a fresh audit receipt cannot be reproduced.",
+    "This child creates `docs/reports/w3d-1-advisory-applicability.json`, `scripts/w3d-1-verify-advisory-applicability.js` and `tests/w3d-runtime-security/w3d-1-advisory-applicability.test.js` from scratch under its owned paths.",
+    "A repeatable verification command that proves every advisory in scope has exactly one classification row with dependency path and evidence.",
+    "At least one recorded non-applicability finding tied to real code evidence, and one explicit unresolved path if repository evidence is insufficient."
+  ],
+  "acceptance_criteria": [
+    "Every critical or high production advisory named by the receipt or pinned 2026-09-03 runtime baseline appears exactly once in the W3D-1 applicability register.",
+    "Each classification row records advisory identifier, package, installed version, affected version range, dependency path, applicability state, owner, review date and evidence.",
+    "At least one rule proves feature-gated non-applicability from real repository evidence. Example: no Server Actions code means a Server Actions-only advisory is non-applicable.",
+    "At least one rule proves transitive reachability analysis. Example: a transitive package may be installed in production through a framework dependency while still being non-applicable because the vulnerable module path or interceptor is unused.",
+    "The verifier fails when a critical or high advisory is unclassified or when a row lacks evidence, dependency path or review date.",
+    "The child does not upgrade `package.json`, `pnpm-lock.yaml` or runtime source code."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3D-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/w3d-1-verify-advisory-applicability.js",
+    "node --test tests/w3d-runtime-security/w3d-1-advisory-applicability.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the exact advisory receipt source, the path to the applicability register, the classification table with state and evidence, the dependency paths traced for each advisory, the commands run with pass or fail status, and any unresolved advisory with the exact missing evidence that blocked classification. Do not propose a package upgrade in this child unless the unresolved note explains why W3D-2 will need one.",
+  "review_state": "drafted"
+}

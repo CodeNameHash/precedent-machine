@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/roadmap-v3.json",
+  "title": "Deal Storylines roadmap register",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "updated_on",
+    "plan_state",
+    "dependency_rules",
+    "status_values",
+    "brief_review_values",
+    "decision_status_values",
+    "decision_gates",
+    "milestones",
+    "workstreams",
+    "change_process"
+  ],
+  "properties": {
+    "schema_version": {"const": 3},
+    "updated_on": {"type": "string", "format": "date"},
+    "plan_state": {"enum": ["not_locked", "locked"]},
+    "dependency_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_after", "completion_requires", "decision_requires"],
+      "properties": {
+        "start_after": {"type": "string", "minLength": 1},
+        "completion_requires": {"type": "string", "minLength": 1},
+        "decision_requires": {"type": "string", "minLength": 1}
+      }
+    },
+    "status_values": {"const": ["not_started", "in_progress", "blocked", "complete", "external"]},
+    "brief_review_values": {"const": ["not_required", "not_drafted", "drafted", "checked", "changes_requested"]},
+    "decision_status_values": {"const": ["open", "approved", "rejected"]},
+    "decision_gates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/decisionGate"}
+    },
+    "milestones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/milestone"}
+    },
+    "workstreams": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/workstream"}
+    },
+    "change_process": {"type": "object"}
+  },
+  "$defs": {
+    "idList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "generatedChildren": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_path", "id_pattern", "result_root", "completion_evidence_path", "terminal_outcomes", "non_terminal_outcomes", "completion_reducer_child_id"],
+      "properties": {
+        "plan_path": {"type": "string", "minLength": 1},
+        "id_pattern": {"type": "string", "minLength": 1},
+        "result_root": {"type": "string", "minLength": 1},
+        "completion_evidence_path": {"type": "string", "minLength": 1},
+        "terminal_outcomes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "non_terminal_outcomes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "completion_reducer_child_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "decisionGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "status", "authority", "authority_ref", "depends_on", "decided_on", "evidence_ref"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^D-[A-Z0-9-]+$"},
+        "name": {"type": "string", "minLength": 1},
+        "status": {"enum": ["open", "approved", "rejected"]},
+        "authority": {"const": "Ben Goodchild"},
+        "authority_ref": {"type": "string", "pattern": "^docs/core/(DECISIONS|PRODUCT)\\.md#.+$"},
+        "depends_on": {"$ref": "#/$defs/idList"},
+        "decided_on": {"type": ["string", "null"], "format": "date"},
+        "evidence_ref": {"type": ["string", "null"], "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "open"}}, "required": ["status"]},
+          "then": {"properties": {"decided_on": {"const": null}, "evidence_ref": {"const": null}}},
+          "else": {"properties": {"decided_on": {"type": "string", "format": "date"}, "evidence_ref": {"type": "string", "minLength": 1}}}
+        }
+      ]
+    },
+    "milestone": {
+      "type": "object",
+      "required": ["id", "name", "depends_on", "decision_requires"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "depends_on": {"$ref": "#/$defs/idList"},
+        "decision_requires": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "child": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "status", "min_days", "max_days", "start_after", "completion_requires", "decision_requires", "brief_path", "owner", "branch", "base_commit", "brief_review_state"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "summary": {"type": "string"},
+        "status": {"enum": ["not_started", "in_progress", "blocked", "complete"]},
+        "min_days": {"type": ["integer", "null"], "minimum": 0},
+        "max_days": {"type": ["integer", "null"], "minimum": 0},
+        "start_after": {"$ref": "#/$defs/idList"},
+        "completion_requires": {"$ref": "#/$defs/idList"},
+        "decision_requires": {"$ref": "#/$defs/idList"},
+        "brief_path": {"type": ["string", "null"]},
+        "owner": {"type": ["string", "null"]},
+        "branch": {"type": ["string", "null"]},
+        "base_commit": {"type": ["string", "null"]},
+        "brief_review_state": {"enum": ["not_required", "not_drafted", "drafted", "checked", "changes_requested"]}
+      }
+    },
+    "workstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "work_type", "lane", "name", "estimate_kind", "min_days", "max_days", "estimate_basis", "external_date", "external_ref", "status", "start_after", "completion_requires", "decision_requires", "gate", "brief_path", "branch", "base_commit", "owner", "brief_review_state"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "work_type": {"enum": ["internal", "external"]},
+        "lane": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "estimate_kind": {"enum": ["fixed", "external", "measured", "formula", "staged"]},
+        "min_days": {"type": ["integer", "null"], "minimum": 0},
+        "max_days": {"type": ["integer", "null"], "minimum": 0},
+        "estimate_basis": {"type": "string", "minLength": 1},
+        "external_date": {"type": ["string", "null"]},
+        "external_ref": {"type": ["string", "null"], "minLength": 1},
+        "status": {"enum": ["not_started", "in_progress", "blocked", "complete", "external"]},
+        "start_after": {"$ref": "#/$defs/idList"},
+        "completion_requires": {"$ref": "#/$defs/idList"},
+        "decision_requires": {"$ref": "#/$defs/idList"},
+        "gate": {"type": "string", "minLength": 1},
+        "brief_path": {"type": ["string", "null"]},
+        "branch": {"type": ["string", "null"]},
+        "base_commit": {"type": ["string", "null"]},
+        "owner": {"type": ["string", "null"]},
+        "brief_review_state": {"enum": ["not_required", "not_drafted", "drafted", "checked", "changes_requested"]},
+        "adversarial_review": {"type": "boolean"},
+        "stages": {"type": "array", "items": {"type": "object", "required": ["id", "status"]}},
+        "children": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/child"}},
+        "generated_children": {"$ref": "#/$defs/generatedChildren"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"work_type": {"const": "external"}}, "required": ["work_type"]},
+          "then": {
+            "properties": {
+              "id": {"pattern": "^DA-"},
+              "lane": {"const": "deal_terms_external"},
+              "estimate_kind": {"const": "external"},
+              "min_days": {"const": null},
+              "max_days": {"const": null},
+              "external_ref": {"type": "string", "minLength": 1},
+              "status": {"enum": ["external", "complete"]},
+              "brief_path": {"const": null},
+              "branch": {"const": null},
+              "base_commit": {"const": null},
+              "brief_review_state": {"const": "not_required"}
+            },
+            "not": {"anyOf": [{"required": ["children"]}, {"required": ["stages"]}]}
+          },
+          "else": {
+            "properties": {
+              "id": {"not": {"pattern": "^DA-"}},
+              "estimate_kind": {"enum": ["fixed", "measured", "formula", "staged"]},
+              "external_ref": {"const": null},
+              "status": {"enum": ["not_started", "in_progress", "blocked", "complete"]}
+            }
+          }
+        },
+        {
+          "if": {"required": ["generated_children"]},
+          "then": {
+            "required": ["children"],
+            "properties": {
+              "work_type": {"const": "internal"}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,4877 @@
+{
+  "schema_version": 3,
+  "updated_on": "2026-09-04",
+  "plan_state": "not_locked",
+  "dependency_rules": {
+    "start_after": "Every named workstream or external milestone must finish before this branch begins.",
+    "completion_requires": "The named work can run in parallel but must finish before this workstream can close.",
+    "decision_requires": "Every named Ben decision must be approved before this task or milestone can close."
+  },
+  "status_values": [
+    "not_started",
+    "in_progress",
+    "blocked",
+    "complete",
+    "external"
+  ],
+  "brief_review_values": [
+    "not_required",
+    "not_drafted",
+    "drafted",
+    "checked",
+    "changes_requested"
+  ],
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "Foundation ready",
+      "build_and_integration_days": {
+        "min": 0,
+        "max": 0
+      },
+      "estimate_basis": "Roadmap foundation and change-process lock after the current adversarial pass. This milestone does not wait for W0A, W0P, W1, W2, W2B, W2I or W2R execution days.",
+      "depends_on": [
+        "W0"
+      ],
+      "decision_requires": []
+    },
+    {
+      "id": "M1",
+      "name": "Five-deal gate",
+      "estimate_formula": "Recalculate after foundation-ready lock from the W1 and W2 critical path, later parallel branch capacity, and the dated gate-grade five-deal Deal Terms release.",
+      "gate_stages_from": "W8",
+      "estimate_basis": "Includes W1, the W2 contract chain, the runtime security baseline and DA-R5G.",
+      "depends_on": [
+        "W8",
+        "DA-R5G"
+      ],
+      "decision_requires": [
+        "D-SALE-PROCESS-TAXONOMY",
+        "D-PROOF-CORPUS-50",
+        "D-PROOF-QUALITY"
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "Fixed 50-deal internal proof",
+      "estimate_formula": "Use the full W9 formula: fixed W9-1 through W9-4 path at 6-11 days plus measured generated execution, review-start lag, reviewer throughput, pipeline tail and repair time, including W9's own 20% reserve. Then add W10 once at 7-12 days. Do not add a second 20% reserve.",
+      "depends_on": [
+        "W10",
+        "DA-I50",
+        "DA-R50"
+      ],
+      "decision_requires": [
+        "D-PROOF-CORPUS-50"
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "Public launch",
+      "estimate_formula": "Set after the W12 measured 250-deal run and the W13 measured expansion formula. External DA-RU timing is excluded from this internal estimate but still blocks launch.",
+      "depends_on": [
+        "W14",
+        "DA-RU"
+      ],
+      "decision_requires": [
+        "D-PUBLIC-PRODUCT-POLICY",
+        "D-PUBLIC-INCLUSION",
+        "D-PUBLIC-RELEASE"
+      ]
+    }
+  ],
+  "workstreams": [
+    {
+      "id": "W0",
+      "lane": "programme",
+      "name": "Baseline repository recovery",
+      "estimate_kind": "fixed",
+      "min_days": 2,
+      "max_days": 3,
+      "estimate_basis": "Completed repository and Trash recovery only. W0A owns the code and recovery audit closeout.",
+      "external_date": null,
+      "status": "complete",
+      "start_after": [],
+      "completion_requires": [],
+      "gate": "M0",
+      "brief_path": null,
+      "branch": "codex/baseline-audit-20260903",
+      "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+      "owner": "integration owner",
+      "brief_review_state": "not_required",
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W0A",
+      "lane": "programme",
+      "name": "Baseline code and recovery audit closeout",
+      "estimate_kind": "fixed",
+      "min_days": 2,
+      "max_days": 3,
+      "estimate_basis": "Source-derived code, route and Git recovery audit with durable evidence closeout.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W0"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W0A.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W0P",
+      "lane": "programme",
+      "name": "Precedent Machine handoff receipt verification",
+      "estimate_kind": "fixed",
+      "min_days": 1,
+      "max_days": 1,
+      "estimate_basis": "One live coord/deal-terms tip snapshot that binds copied PROTOCOL.md, PINS.md, A-0007 and A-0008 bytes to the fetched tip commit and source paths. Optional A-0004 and A-0006 history may be copied from the same snapshot, but only verified DA-C3 gates W2.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W0"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W0P.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W1",
+      "lane": "programme",
+      "name": "Product scope and interface lock",
+      "estimate_kind": "fixed",
+      "min_days": 5,
+      "max_days": 8,
+      "estimate_basis": "Workshop and screen-state design. Ben decision delay is separate.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W0"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W1.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W1-1",
+          "name": "Proof-scope documents and decision lock",
+          "summary": "Align the proof scope, feature register, corpus proposal and open decision record.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": ["W0"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W1-1.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W1-2",
+          "name": "Prototype and programme demo surfaces",
+          "summary": "Provide the repository-hosted prototype and Ben-visible programme demo surfaces.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W1-1"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W1-2.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W1-3",
+          "name": "W1 candidate and validator binding",
+          "summary": "Freeze the demonstrated W1 candidate and bind every artefact and proof-feature status by digest.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": ["W1-1", "W1-2"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W1-3.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W1-4",
+          "name": "W1 technical closeout before direct approval",
+          "summary": "Verify the exact direct W1 approval and the four-case proof-quality policy before closing W1.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 1,
+          "start_after": ["W1-3"],
+          "completion_requires": ["W0A"],
+          "decision_requires": ["D-W1-SCOPE-INTERFACE", "D-PROOF-QUALITY"],
+          "brief_path": "docs/workstreams/W1-4.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": [
+        "D-PROOF-QUALITY"
+      ]
+    },
+    {
+      "id": "W2",
+      "lane": "programme",
+      "name": "Shared technical contracts",
+      "estimate_kind": "fixed",
+      "min_days": 13,
+      "max_days": 20,
+      "estimate_basis": "Dependency-derived critical path through eight contract and integration tasks, including adversarial repair.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W1",
+        "W2B"
+      ],
+      "completion_requires": [
+        "DA-C3",
+        "W0A"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W2.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "adversarial_review": true,
+      "children": [
+        {
+          "id": "W2-1",
+          "name": "Canonical bytes and identity primitives",
+          "summary": "Seal canonical JSON, content-addressed identifiers and shared deal and process-group identity.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W1"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W2-1.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W2-2",
+          "name": "Source, document and byte-evidence contracts",
+          "summary": "Seal selection, admission, source-unit and UTF-8 byte-evidence envelopes without implementing intake.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W2-1"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W2-2.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W2-3",
+          "name": "Fact, occurrence, revision and triage contracts",
+          "summary": "Seal typed fact states, stable occurrences, append-only revisions and three-way resolution.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W2-1"],
+          "completion_requires": ["W2-2"],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W2-3.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W2-4",
+          "name": "Party, person and adviser reference contracts",
+          "summary": "Seal identity, source-label, alias, role and ambiguity records for organisations and people.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W2-1"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W2-4.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W2-5",
+          "name": "Correction and replay contracts",
+          "summary": "Seal occurrence and absence-scope corrections, replay rematch and review-on-mismatch behaviour.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W2-3"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W2-5.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W2-6",
+          "name": "Module release, readiness and version contracts",
+          "summary": "Seal module manifests, capability readiness, version refusal and the Deal Terms consumer boundary.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W2-2", "W2-3", "W2-4"],
+          "completion_requires": ["DA-C3"],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W2-6.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W2-7",
+          "name": "Query, evidence-link and status composition contracts",
+          "summary": "Seal owner-preserving query results, evidence links and last-disclosed deal-status observations.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W2-2", "W2-3", "W2-4"],
+          "completion_requires": ["W2-6"],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W2-7.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W2-8",
+          "name": "Contract integration and adversarial closeout",
+          "summary": "Publish the contract index, offline validator, refusal codes, integrated fixtures and downstream consumer map.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 5,
+          "start_after": ["W2-5", "W2-6", "W2-7"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W2-8.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W2B",
+      "lane": "programme",
+      "name": "W2 foundation brief review",
+      "estimate_kind": "fixed",
+      "min_days": 2,
+      "max_days": 3,
+      "estimate_basis": "One checked brief for each parallel workstream",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W1"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W2B.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W2I",
+      "lane": "programme",
+      "name": "Plan, contract and brief integration",
+      "estimate_kind": "fixed",
+      "min_days": 2,
+      "max_days": 3,
+      "estimate_basis": "Dependency, feature-owner and file-boundary reconciliation",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W2I.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W2R",
+      "lane": "programme",
+      "name": "Shared-contract structural closeout",
+      "estimate_kind": "fixed",
+      "min_days": 3,
+      "max_days": 5,
+      "estimate_basis": "Repair all high and medium structural findings",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2I"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W2R.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "adversarial_review": true,
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "DA-C1",
+      "lane": "deal_terms_external",
+      "name": "Package contract draft 1 and synthetic fixture",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0004 remains historical PM contract context only. It may be copied from the same W0P live snapshot, but it does not gate W2 closure.",
+      "external_date": null,
+      "status": "external",
+      "start_after": [],
+      "completion_requires": [],
+      "gate": "M0",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine A-0004",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-C2",
+      "lane": "deal_terms_external",
+      "name": "Package contract draft 2",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0006 remains historical PM contract context only. It may be copied from the same W0P live snapshot, but it does not gate W2 closure.",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-C1"
+      ],
+      "completion_requires": [],
+      "gate": "M0",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine A-0006",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-C3",
+      "lane": "deal_terms_external",
+      "name": "Consumer-ready package contract draft 3",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0007 remains external until W0P records one live content-bound snapshot receipt for the fetched coord/deal-terms tip, PROTOCOL.md, PINS.md and A-0007 bytes.",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-C2"
+      ],
+      "completion_requires": [],
+      "gate": "M0",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine A-0007",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-A0008",
+      "work_type": "external",
+      "lane": "deal_terms_external",
+      "name": "Exact A-0007 ten-transaction selection answer",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0008 remains external until W0P records one live content-bound snapshot receipt for the fetched coord/deal-terms tip, PROTOCOL.md, PINS.md and A-0008 bytes. A-0008 remains informational only: Deal Storylines still owns target CIK, transaction anchor and ordinal, and A-0008 is not a corpus admission or Ben approval.",
+      "external_date": null,
+      "external_ref": "Precedent Machine A-0008",
+      "status": "external",
+      "start_after": [
+        "DA-C3"
+      ],
+      "completion_requires": [],
+      "decision_requires": [],
+      "gate": "M1",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required"
+    },
+    {
+      "id": "DA-E1",
+      "lane": "deal_terms_external",
+      "name": "First real ten-agreement issue-only run",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0002 says about two weeks after Ben's authority is committed; no calendar date is pinned",
+      "external_date": null,
+      "status": "external",
+      "start_after": [],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-E1",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-R1",
+      "lane": "deal_terms_external",
+      "name": "One-deal review-only wiring package",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0002 permits this after the first real issue-only run; it is not user-displayable",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-C3"
+      ],
+      "completion_requires": [
+        "DA-E1"
+      ],
+      "gate": "M1",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-R1",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-E2",
+      "lane": "deal_terms_external",
+      "name": "Typed extraction and profile phase",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0002 phase after the issue-only run; date unknown",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-E1"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-E2",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-R5W",
+      "lane": "deal_terms_external",
+      "name": "Five-deal review-only wiring package",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0002 wiring package after typed extraction and the profile session; not a product gate",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-C3"
+      ],
+      "completion_requires": [
+        "DA-E2"
+      ],
+      "gate": "M1",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-R5W",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-LG",
+      "lane": "deal_terms_external",
+      "name": "M7 V2 legal gate",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "Required by A-0002 before an internal legal-gate-passed release; date unknown",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-E2"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-LG",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-S5",
+      "lane": "deal_terms_external",
+      "name": "Five-deal producer content gate",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "The gate-grade package must supply typed facts, semantic states, complete source units, legal-review state and governed concept identity; DS owns ranking and interface behaviour",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-LG"
+      ],
+      "completion_requires": [
+        "DA-R5W",
+        "DA-C3"
+      ],
+      "gate": "M1",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-S5",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-R5G",
+      "lane": "deal_terms_external",
+      "name": "Five-deal internal-display package",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "Legal-gate-passed package used for internal Deal Terms display, evidence, comparison and search",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-S5"
+      ],
+      "completion_requires": [
+        "DA-C3"
+      ],
+      "gate": "M1",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-R5G",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-C40",
+      "lane": "deal_terms_external",
+      "name": "40-transaction certification target",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0007: only ten unique transactions are fixed; the other thirty have no candidate list or owner and Stage 6 has no date",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-LG"
+      ],
+      "completion_requires": [],
+      "gate": "M2",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-C40",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-C50",
+      "lane": "deal_terms_external",
+      "name": "Shared 50-deal admission and typed extraction",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0007: selection is 50 unique transaction IDs; ten producer transactions are fixed, while the remaining selection and all dates are open",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-C40"
+      ],
+      "completion_requires": [],
+      "gate": "M2",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-C50",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-I50",
+      "lane": "deal_terms_external",
+      "name": "50-deal Deal Terms feature and internal-cutover gate",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "Combined-product requirement: summary, provision analysis, search and comparison across all 50; date unknown",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-C50"
+      ],
+      "completion_requires": [
+        "DA-S5"
+      ],
+      "gate": "M2",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-I50",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-R50",
+      "lane": "deal_terms_external",
+      "name": "Shared 50-deal internal package",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0009 internal-proof package using the immutable shared-50 corpus after DA-C50, DA-I50 and the 50-deal DA-LG rerun; date unknown",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-I50"
+      ],
+      "completion_requires": [
+        "DA-C50",
+        "DA-I50",
+        "DA-LG"
+      ],
+      "gate": "M2",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-R50",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-PA",
+      "lane": "deal_terms_external",
+      "name": "Producer public authority and cutover",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0002 says PUBLIC requires Ben's one-use production authority",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-R50"
+      ],
+      "completion_requires": [],
+      "gate": "M3",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-PA",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-RP",
+      "lane": "deal_terms_external",
+      "name": "Public release of shared 50",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "A-0009 public re-release of the immutable shared-50 corpus with a new manifest; not a new extraction or a public-universe package",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "DA-PA"
+      ],
+      "completion_requires": [],
+      "gate": "M3",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Precedent Machine programme",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Precedent Machine programme milestone DA-RP",
+      "decision_requires": []
+    },
+    {
+      "id": "DA-R250",
+      "lane": "deal_terms_external",
+      "name": "Exact frozen W12 250-deal sample package",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "Deal Storylines planning placeholder only. No adopted Precedent Machine milestone exists yet. This external branch cannot start before Ben approves public Deal Terms expansion and a later producer commitment names the real package.",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "W12-1"
+      ],
+      "completion_requires": [],
+      "gate": "M3",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Unassigned external programme, pending Ben decision",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Deal Storylines placeholder only, no adopted Precedent Machine milestone for exact W12 250-deal Deal Terms coverage",
+      "decision_requires": [
+        "D-DEAL-TERMS-PUBLIC-EXPANSION"
+      ]
+    },
+    {
+      "id": "DA-RU",
+      "lane": "deal_terms_external",
+      "name": "Exact frozen W13 included-universe package",
+      "estimate_kind": "external",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "Deal Storylines planning placeholder only. No adopted Precedent Machine milestone exists yet. This external branch cannot start before Ben approves public Deal Terms expansion and a later producer commitment names the real package.",
+      "external_date": null,
+      "status": "external",
+      "start_after": [
+        "W13-1"
+      ],
+      "completion_requires": [],
+      "gate": "M3",
+      "brief_path": null,
+      "branch": null,
+      "base_commit": null,
+      "owner": "Unassigned external programme, pending Ben decision",
+      "brief_review_state": "not_required",
+      "work_type": "external",
+      "external_ref": "Deal Storylines placeholder only, no adopted Precedent Machine milestone for exact W13 included-universe Deal Terms coverage",
+      "decision_requires": [
+        "D-DEAL-TERMS-PUBLIC-EXPANSION"
+      ]
+    },
+    {
+      "id": "W3A",
+      "lane": "shared_foundation",
+      "name": "Source admission and UTF-8 byte evidence",
+      "estimate_kind": "fixed",
+      "min_days": 9,
+      "max_days": 14,
+      "estimate_basis": "Dependency-derived child-task critical path through admission, canonical text, byte coordinates, migration and replay fixtures.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2R"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W3A.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W3A-1",
+          "name": "Receipt and source-admission contract",
+          "summary": "Seal fetch receipts, allowed sources and admitted document identity.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3A-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3A-2",
+          "name": "Canonical bytes and verified reads",
+          "summary": "Produce immutable admitted bytes, canonical text and verified downstream reads.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W3A-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3A-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3A-3",
+          "name": "UTF-8 byte coordinates",
+          "summary": "Prevent character offsets from being stored or served as byte evidence.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W3A-2"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3A-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3A-4",
+          "name": "Legacy evidence compatibility",
+          "summary": "Remap old character evidence exactly or send it to review.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W3A-3"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3A-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3A-5",
+          "name": "Zero-network and hostile fixtures",
+          "summary": "Prove replay, allowlist rejection, malformed HTML and non-ASCII cases.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W3A-4"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3A-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W3B",
+      "lane": "sale_process",
+      "name": "Sale Process native authoring, revisions and corrections",
+      "estimate_kind": "fixed",
+      "min_days": 15,
+      "max_days": 22,
+      "estimate_basis": "Dependency-derived critical path through ten executable child tasks, including the pre-classification taxonomy candidate, text-first disclosure and precedent-situation layers. W3B-0 runs in parallel with the longer W3B-1 to W3B-2 path, so it does not extend the 15-22 day critical path.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2R"
+      ],
+      "completion_requires": [
+        "W3A",
+        "W3C",
+        "W6H"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W3B.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W3B-0",
+          "name": "Sale Process taxonomy candidate and worked passages",
+          "summary": "Freeze the versioned Sale Process taxonomy, exact worked source passages and content-addressed approval request before governed classification can publish.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W2R"],
+          "completion_requires": ["W3A", "W6H"],
+          "brief_path": "docs/workstreams/W3B-0.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3B-1",
+          "name": "Native occurrence and revision spine",
+          "summary": "Write Sale Process actions, positions and tracks through the native revision-bearing path.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 4,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [
+            "W3A"
+          ],
+          "brief_path": "docs/workstreams/W3B-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3B-2",
+          "name": "Correction overlay and replay safety",
+          "summary": "Keep accepted corrections and review decisions through re-extraction and replay.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W3B-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3B-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3B-3",
+          "name": "Publish Sale Process outputs",
+          "summary": "Publish timeline, exact disclosure units, bids, prices, exclusivity, deal jumps and module-owned query inputs.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W3B-2",
+            "W3B-8"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3B-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": [
+            "D-SALE-PROCESS-TAXONOMY"
+          ]
+        },
+        {
+          "id": "W3B-4",
+          "name": "Legacy bridge retirement",
+          "summary": "Remove the old bridge from primary authoring and record any bounded remaining use.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 2,
+          "start_after": [
+            "W3B-3"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3B-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3B-5",
+          "name": "Legal review and regression protection",
+          "summary": "Run chronology review on native records and prove existing drafting code was not silently broken.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W3B-2"
+          ],
+          "completion_requires": [
+            "W3B-3",
+            "W3C"
+          ],
+          "brief_path": "docs/workstreams/W3B-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3B-6",
+          "name": "Sale Process route-level proof",
+          "summary": "Prove text-first native outputs, evidence, derived workings and review behaviour at the product boundary using read-only integration fixtures.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W3B-4",
+            "W3B-9",
+            "W3C"
+          ],
+          "completion_requires": [
+            "W3B-5",
+            "W3B-7",
+            "W3B-8"
+          ],
+          "brief_path": "docs/workstreams/W3B-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3B-7",
+          "name": "Party aliases and process-side entity outputs",
+          "summary": "Publish contacted parties, bidder-state identities, pseudonymous aliases and entity-search inputs from native Sale Process records.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W3B-2"
+          ],
+          "completion_requires": [
+            "W3B-3"
+          ],
+          "brief_path": "docs/workstreams/W3B-7.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3B-8",
+          "name": "Text-first disclosure sequence and concept occurrences",
+          "summary": "Publish exact sentence and paragraph sequence, source spans and governed concept occurrences without collapsing the disclosure into a loose event summary.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 4,
+          "start_after": [
+            "W3B-2"
+          ],
+          "completion_requires": [
+            "W3A",
+            "W6H"
+          ],
+          "brief_path": "docs/workstreams/W3B-8.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": [
+            "D-SALE-PROCESS-TAXONOMY"
+          ]
+        },
+        {
+          "id": "W3B-9",
+          "name": "Precedent situations and derived process workings",
+          "summary": "Publish precedent-situation inputs, exact disclosure comparisons and derived counts with workings from released text-first Sale Process outputs.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W3B-3",
+            "W3B-7",
+            "W3B-8"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3B-9.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": [
+            "D-SALE-PROCESS-TAXONOMY"
+          ]
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": [
+        "D-SALE-PROCESS-TAXONOMY"
+      ]
+    },
+    {
+      "id": "W3D",
+      "lane": "core_product",
+      "name": "Runtime dependency security baseline",
+      "estimate_kind": "fixed",
+      "min_days": 6,
+      "max_days": 10,
+      "estimate_basis": "Four sequential child tasks separate advisory analysis, remediation, framework tracing and focused route regression proof, and final non-applicability dispositions.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2R"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W3D.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "adversarial_review": true,
+      "children": [
+        {
+          "id": "W3D-1",
+          "name": "Advisory applicability analysis",
+          "summary": "Classify each critical or high production advisory with affected-path evidence.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3D-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3D-2",
+          "name": "Runtime dependency remediation",
+          "summary": "Upgrade or replace affected packages within the accepted runtime boundary.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W3D-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3D-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3D-3",
+          "name": "Security, tracing and route regression proof",
+          "summary": "Run the full gate, prove framework tracing and focused route behaviour, and record the rollback point after package changes.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 5,
+          "start_after": [
+            "W3D-2"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3D-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3D-4",
+          "name": "Non-applicability dispositions",
+          "summary": "Record tested non-applicability or explicit unresolved state for any advisory that remains after proof.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 1,
+          "start_after": [
+            "W3D-3"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3D-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W3C",
+      "lane": "operations",
+      "name": "Internal auth and bounded serving",
+      "estimate_kind": "fixed",
+      "min_days": 8,
+      "max_days": 11,
+      "estimate_basis": "Dependency-derived child-task critical path through shared guards, route application, bounded serving and the final default-deny route inventory.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W3D"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W3C.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "adversarial_review": true,
+      "children": [
+        {
+          "id": "W3C-1",
+          "name": "Fail-closed auth guard layer",
+          "summary": "Create shared session, role and configuration checks.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W3D"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3C-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3C-2",
+          "name": "Mutation, drafting and cron hardening",
+          "summary": "Protect corrections, feedback, drafting pages and APIs, and the GET-only cron route against missing or wrong credentials.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W3C-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3C-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3C-3",
+          "name": "Review and trust route guards",
+          "summary": "Guard review tooling and trust reports with typed reviewer-capable access rules.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W3C-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3C-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3C-4",
+          "name": "Private product-read route guards",
+          "summary": "Guard or retire canonical, private-data and legacy mixed-data routes before later route owners adopt the sealed guard seam.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 1,
+          "start_after": [
+            "W3C-1",
+            "W5A"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3C-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3C-5",
+          "name": "Bounded deal-page serving contract",
+          "summary": "Define and prove the per-deal, per-page bounds contract that the live loader must adopt.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 2,
+          "start_after": [
+            "W3C-4"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3C-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3C-6",
+          "name": "Bounded shared loaders",
+          "summary": "Set explicit fan-out, pagination and cache bounds for shared library and phrasebook loaders.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W3C-5"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3C-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W3C-7",
+          "name": "Private-route inventory and default-deny proof",
+          "summary": "Classify every private route exactly once and fail when a new route is not guarded, disabled or explicitly public.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W3C-1",
+            "W3C-2",
+            "W3C-3",
+            "W3C-4",
+            "W3C-5",
+            "W3C-6"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W3C-7.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W4",
+      "lane": "deal_terms",
+      "name": "Deal Terms release importer",
+      "estimate_kind": "fixed",
+      "min_days": 7,
+      "max_days": 12,
+      "estimate_basis": "Dependency-derived child-task critical path through verification, import, evidence, readiness, serving and the Git-only boundary.",
+      "external_date": null,
+      "status": "blocked",
+      "start_after": [
+        "W2R"
+      ],
+      "completion_requires": [
+        "W3A"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W4.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W4-0",
+          "name": "External delivery receipt and dependency gate",
+          "summary": "Record a local, content-bound receipt for producer delivery without importing producer internals.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": ["W2R"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W4-0.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W4-1",
+          "name": "Package verifier and contract gate",
+          "summary": "Reject corrupt, unsupported or incomplete Deal Terms packages offline.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [
+            "W4-0",
+            "DA-R1"
+          ],
+          "brief_path": "docs/workstreams/W4-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W4-2",
+          "name": "Read-only package importer",
+          "summary": "Map verified contents into the consumer shape without reinterpreting legal meaning.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W4-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W4-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W4-3",
+          "name": "Deal Terms evidence linking",
+          "summary": "Connect provision occurrences to exact admitted agreement evidence.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W4-2"
+          ],
+          "completion_requires": [
+            "W3A"
+          ],
+          "brief_path": "docs/workstreams/W4-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W4-4",
+          "name": "Readiness, failure and rollback",
+          "summary": "Refuse stale or unsupported releases and select a verified rollback deterministically.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W4-1",
+            "W4-2"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W4-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W4-5",
+          "name": "Deal Terms serving seam",
+          "summary": "Expose imported facts to Overview and the full module without taking search ownership.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W4-2",
+            "W4-3",
+            "W4-4"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W4-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W4-6",
+          "name": "Git-only boundary proof",
+          "summary": "Prove the importer uses released Git-channel artefacts and no producer internals.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 1,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [
+            "W4-1"
+          ],
+          "brief_path": "docs/workstreams/W4-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W5A",
+      "lane": "core_product",
+      "name": "Core shell and static Overview states",
+      "estimate_kind": "fixed",
+      "min_days": 6,
+      "max_days": 9,
+      "estimate_basis": "Critical path through seven fixture-driven interface tasks.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W3D"
+      ],
+      "completion_requires": [],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W5A.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W5A-1",
+          "name": "Design tokens and shell frame",
+          "summary": "Build the restrained responsive page frame and reduced-motion rules.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W3D"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W5A-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5A-2",
+          "name": "Masthead and status line",
+          "summary": "Build equal target and acquirer prominence with the short deal-date line.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 1,
+          "start_after": [
+            "W5A-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W5A-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5A-3",
+          "name": "Deal navigation shell",
+          "summary": "Build Overview-first navigation and expandable module links.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 1,
+          "start_after": [
+            "W5A-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W5A-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5A-4",
+          "name": "Overview groups and typed states",
+          "summary": "Build Economics, Structure and Legal Deal Points with explicit fact states.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 2,
+          "start_after": [
+            "W5A-1",
+            "W5A-2"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W5A-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5A-5",
+          "name": "Static Detail summaries",
+          "summary": "Build collapsible Deal Terms and Sale Process summaries from fixtures.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W5A-3",
+            "W5A-4"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W5A-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5A-6",
+          "name": "Fixture-only evidence interaction",
+          "summary": "Prove the evidence panel interaction without network or writes.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 1,
+          "start_after": [
+            "W5A-4"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W5A-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5A-7",
+          "name": "Static deal-route wiring",
+          "summary": "Wire the shell into deal routes after all static states are ready.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W5A-2",
+            "W5A-3",
+            "W5A-4",
+            "W5A-5",
+            "W5A-6"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W5A-7.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W5B",
+      "lane": "core_product",
+      "name": "Live evidence, corrections and module integration",
+      "estimate_kind": "fixed",
+      "min_days": 6,
+      "max_days": 10,
+      "estimate_basis": "Dependency-derived critical path through ten small integration tasks, ending with live-route and specialist module route proof.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W3C",
+        "W5A"
+      ],
+      "completion_requires": [
+        "W3A",
+        "W3B",
+        "W4",
+        "W6A",
+        "W6B",
+        "W6C",
+        "W6D",
+        "W6E",
+        "W6H",
+        "W7"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W5B.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W5B-1",
+          "name": "Overview composition",
+          "summary": "Compose Overview fields from released module facts without copying ownership.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W5A"
+          ],
+          "completion_requires": [
+            "W3B",
+            "W4",
+            "W6B",
+            "W6C",
+            "W6D",
+            "W6E"
+          ],
+          "brief_path": "docs/workstreams/W5B-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5B-2",
+          "name": "Exact evidence opening",
+          "summary": "Open the owning module's admitted source location from every rendered fact.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W3B",
+            "W5A"
+          ],
+          "completion_requires": [
+            "W3A"
+          ],
+          "brief_path": "docs/workstreams/W5B-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5B-3",
+          "name": "Owner-routed corrections",
+          "summary": "Send each correction to the fact owner's revision path without editing a copied value.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W3C",
+            "W5A"
+          ],
+          "completion_requires": [
+            "W3B",
+            "W4",
+            "W6B",
+            "W6C",
+            "W6D",
+            "W6E"
+          ],
+          "brief_path": "docs/workstreams/W5B-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5B-4",
+          "name": "Readiness, conflict and hide rules",
+          "summary": "Hide unavailable modules and preserve typed unavailable and conflict states.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W5A"
+          ],
+          "completion_requires": [
+            "W3B",
+            "W4",
+            "W6B",
+            "W6C",
+            "W6D",
+            "W6E"
+          ],
+          "brief_path": "docs/workstreams/W5B-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5B-5",
+          "name": "Permission gating",
+          "summary": "Apply the W3C access boundary to evidence and review actions.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W3B",
+            "W3C",
+            "W5A"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W5B-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5B-6",
+          "name": "Combined live-module proof",
+          "summary": "Prove the five-deal shell, documents, routes, evidence, corrections, conflicts, availability and permissions together.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W5B-7",
+            "W5B-9",
+            "W5B-10"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W5B-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5B-7",
+          "name": "Document-set integration and amendment history",
+          "summary": "Show the reviewed proof document set, amendment history, evidence entry and owner-routed document corrections without inventing a second document model.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W5A",
+            "W3C"
+          ],
+          "completion_requires": [
+            "W3A",
+            "W6A"
+          ],
+          "brief_path": "docs/workstreams/W5B-7.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5B-8",
+          "name": "Live deal-route composition",
+          "summary": "Compose the authorised live deal route and adopt W3C auth and bounds helpers at the actual page, API and loader boundaries.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W5B-1",
+            "W5B-2",
+            "W5B-3",
+            "W5B-4",
+            "W5B-5"
+          ],
+          "completion_requires": [
+            "W3C"
+          ],
+          "brief_path": "docs/workstreams/W5B-8.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5B-9",
+          "name": "Deal Terms module route integration",
+          "summary": "Wire the full Deal Terms module page and submenu destinations to released Deal Terms service outputs without taking ownership of package import, search semantics or correction logic.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W4",
+            "W5B-8",
+            "W7"
+          ],
+          "completion_requires": [
+            "W3C"
+          ],
+          "brief_path": "docs/workstreams/W5B-9.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W5B-10",
+          "name": "Sale Process module route integration",
+          "summary": "Wire the full Sale Process module and submenu destinations to released text-first and structured outputs without taking ownership of extraction, query meaning or generation.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W3B",
+            "W5B-8",
+            "W7"
+          ],
+          "completion_requires": [
+            "W3C"
+          ],
+          "brief_path": "docs/workstreams/W5B-10.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W7",
+      "lane": "core_product",
+      "name": "Cross-module search and comparison",
+      "estimate_kind": "fixed",
+      "min_days": 10,
+      "max_days": 15,
+      "estimate_basis": "Eight child tasks following the existing query IR, natural-language, execution, route, export and saved-query seams. Export and saved-query children run in parallel after route wiring.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2R"
+      ],
+      "completion_requires": [
+        "W3B",
+        "W4",
+        "W6B",
+        "W6C",
+        "W6D",
+        "W6E",
+        "W3C",
+        "DA-R5W"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W7.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "adversarial_review": true,
+      "children": [
+        {
+          "id": "W7-1",
+          "name": "Query and refusal contract",
+          "summary": "Seal typed queries and typed refusals across released modules.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [
+            "W3B",
+            "W4",
+            "W6B",
+            "W6C",
+            "W6D",
+            "W6E",
+            "DA-R5W"
+          ],
+          "brief_path": "docs/workstreams/W7-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W7-2",
+          "name": "Natural-language compilation",
+          "summary": "Map lawyer questions into the typed query form without enlarging fact scope.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W7-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W7-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W7-3",
+          "name": "Execution and deterministic ranking",
+          "summary": "Read released module indexes, preserve evidence and rank ties deterministically.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W7-2"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W7-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W7-4",
+          "name": "Deal comparison flows",
+          "summary": "Compare Deal Terms and Sale Process outputs without treating missing as zero.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 2,
+          "start_after": [
+            "W7-3"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W7-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W7-5",
+          "name": "Company and adviser history",
+          "summary": "Build company and adviser deal-history results from shared identities.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W7-3",
+            "W3C"
+          ],
+          "completion_requires": [
+            "W3B",
+            "W6C",
+            "W6D",
+            "W6E"
+          ],
+          "brief_path": "docs/workstreams/W7-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W7-6",
+          "name": "Search and phrasebook wiring",
+          "summary": "Wire the query layer into the product search surface and phrasebook, then render the guarded trust-report surface.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W7-4",
+            "W7-5",
+            "W3C"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W7-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W7-7",
+          "name": "Citation-bearing proof exports",
+          "summary": "Export released query, comparison and history results without losing citations, release identity or access control.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W7-6"
+          ],
+          "completion_requires": [
+            "W3C"
+          ],
+          "brief_path": "docs/workstreams/W7-7.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W7-8",
+          "name": "Saved proof queries and share state",
+          "summary": "Persist and share governed query state with release-drift handling and a narrow alert-subject projection.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W7-6"
+          ],
+          "completion_requires": [
+            "W3C"
+          ],
+          "brief_path": "docs/workstreams/W7-8.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W6A",
+      "lane": "shared_foundation",
+      "name": "Curated 50-deal filing manifest and review",
+      "estimate_kind": "measured",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "Calculated only after docs/reports/w6a-manifest-pilot.json exists and W6A-3P completes. Then W6A-3P uses the measured retained-five active effort from that receipt, W6A-3 uses 45 × the pilot median and maximum operator minutes, W6A-4 uses 45 × the pilot median and maximum reviewer minutes, and W6A uses the exact planned path max(W6A-1, W6A-2) + W6A-3P + W6A-3 + W6A-3A + W6A-4 + W6A-4A + W6A-5 plus the measured W6A-3B admission-repair elapsed time. W6A-4A adds 1-2 fixed days for the frozen exact-50 approval candidate. The pre-pilot duration and repair allowance are unknown.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2R"
+      ],
+      "completion_requires": [
+        "W3A"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W6A.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W6A-1",
+          "name": "Manifest schema and validator",
+          "summary": "Define and test the mechanical filing-manifest rules.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6A-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6A-2",
+          "name": "Fixed 50-deal selection ledger",
+          "summary": "Record the stable 50 transactions before selecting documents.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 1,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6A-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6A-3P",
+          "name": "Five-deal manual-manifest throughput pilot",
+          "summary": "Complete and second-review five varied deals, retain those rows in the final manifest, and measure operator and reviewer effort for the remaining 45-deal formula.",
+          "status": "not_started",
+          "min_days": null,
+          "max_days": null,
+          "start_after": [
+            "W6A-1",
+            "W6A-2"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6A-3P.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6A-3",
+          "name": "Manual filing and exhibit selection",
+          "summary": "Retain the five pilot deals and complete manual filing, exhibit, role and known-relationship selection for the remaining 45 deals.",
+          "status": "not_started",
+          "min_days": null,
+          "max_days": null,
+          "start_after": [
+            "W6A-3P"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6A-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6A-3A",
+          "name": "Admit the selected proof sources",
+          "summary": "Run every selected source through the sealed W3A receipt and admission path before document-role review or extraction.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 4,
+          "start_after": [
+            "W6A-3",
+            "W3A"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6A-3A.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6A-3B",
+          "name": "Proof-source admission repair and closure",
+          "summary": "Resolve typed admission failures through versioned manual selection revisions and seal terminal admission closure.",
+          "status": "not_started",
+          "min_days": null,
+          "max_days": null,
+          "start_after": [
+            "W6A-3A"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6A-3B.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6A-4",
+          "name": "Review outcomes and exclusions",
+          "summary": "Review admission-gated source rows and complete independent role, exclusion and typed-gap outcomes for the fixed 50 deals.",
+          "status": "not_started",
+          "min_days": null,
+          "max_days": null,
+          "start_after": [
+            "W6A-3B"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6A-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6A-4A",
+          "name": "Frozen exact-50 corpus approval candidate",
+          "summary": "Bind the exact reviewed 50-deal ledger and source manifest into a content-addressed approval candidate without creating Ben approval.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": ["W6A-4"],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6A-4A.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6A-5",
+          "name": "Downstream manifest handshake",
+          "summary": "Prove every extraction module consumes the same reviewed manifest and released admission state.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 1,
+          "start_after": [
+            "W6A-4A"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6A-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": [
+            "D-PROOF-CORPUS-50"
+          ]
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": [
+        "D-PROOF-CORPUS-50"
+      ]
+    },
+    {
+      "id": "W6F",
+      "lane": "public_scale",
+      "name": "Automated SEC discovery and transaction binding",
+      "estimate_kind": "fixed",
+      "min_days": 17,
+      "max_days": 29,
+      "estimate_basis": "Dependency-derived six-child critical path through full form and historical-shard discovery, candidate generation, path-aware binding, complete filing-member enumeration, document-role candidates and exact-50 replay closure.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W10"
+      ],
+      "completion_requires": [
+        "W3A"
+      ],
+      "gate": "M3",
+      "brief_path": "docs/workstreams/W6F.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W6F-1",
+          "name": "SEC discovery receipts and ledger",
+          "summary": "Record discovered filings and exhibits with terminal discovery states, including exact older-accession recovery.",
+          "status": "not_started",
+          "min_days": 4,
+          "max_days": 7,
+          "start_after": [
+            "W10",
+            "W3A"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6F-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6F-2",
+          "name": "Transaction candidate generation",
+          "summary": "Generate possible deal bindings from issuer, target, registrant and alias evidence.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 4,
+          "start_after": [
+            "W6F-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6F-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": [
+            "D-PUBLIC-INCLUSION"
+          ]
+        },
+        {
+          "id": "W6F-3",
+          "name": "Candidate binding and refusal",
+          "summary": "Bind a filing deterministically across target, issuer and tender paths or return typed refusal states.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 5,
+          "start_after": [
+            "W6F-2"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6F-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6F-4",
+          "name": "Intra-filing document discovery",
+          "summary": "Discover primary documents and exhibits with typed ambiguous or missing outcomes.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 4,
+          "start_after": [
+            "W6F-1",
+            "W6F-3"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6F-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6F-5",
+          "name": "Document-role candidates and review routing",
+          "summary": "Classify every filing member as a supported role candidate or an explicit review-blocking refusal.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 4,
+          "start_after": [
+            "W6F-4"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6F-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6F-6",
+          "name": "Exact-50 automated discovery replay closure",
+          "summary": "Replay discovery, binding, filing members and roles against the final W6A 50 with zero blocking mismatch or refusal.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 5,
+          "start_after": [
+            "W6F-5"
+          ],
+          "completion_requires": [
+            "W6A"
+          ],
+          "brief_path": "docs/workstreams/W6F-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": [
+        "D-PUBLIC-INCLUSION"
+      ]
+    },
+    {
+      "id": "W6G",
+      "lane": "public_scale",
+      "name": "Automated amendments and supersession graph",
+      "estimate_kind": "fixed",
+      "min_days": 9,
+      "max_days": 15,
+      "estimate_basis": "Dependency-derived seven-child critical path through relationship contracts, parallel filing, instrument and duplicate classification, temporal graph assembly, disclosure-effect analysis and exact-50 replay closure.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W6F"
+      ],
+      "completion_requires": [],
+      "gate": "M3",
+      "brief_path": "docs/workstreams/W6G.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "adversarial_review": true,
+      "children": [
+        {
+          "id": "W6G-1",
+          "name": "Document-history relationship contract",
+          "summary": "Seal distinct relationship edge kinds, endpoint identity rules and unresolved states.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6F"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6G-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6G-2",
+          "name": "Filing amendment and supplement classifier",
+          "summary": "Classify later SEC filings deterministically as amendments, supplements or typed non-matches.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6G-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6G-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6G-3",
+          "name": "Instrument amendment classifier",
+          "summary": "Classify documents deterministically as agreement amendments, restatements or typed non-matches.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6G-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6G-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6G-4",
+          "name": "Duplicate-byte detection",
+          "summary": "Distinguish same filing member, identical bytes and distinct amended content deterministically.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6G-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6G-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6G-5",
+          "name": "Temporal-effect graph assembly",
+          "summary": "Assemble accepted edges into an acyclic graph and traverse current versus superseded nodes.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6G-2",
+            "W6G-3",
+            "W6G-4"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6G-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6G-5A",
+          "name": "Changed-disclosure and fact-effect analysis",
+          "summary": "Bind each accepted version relationship to a scoped changed, no-change or blocking effect result.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 4,
+          "start_after": [
+            "W6G-5"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6G-5A.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6G-6",
+          "name": "Exact-50 document-history replay closure",
+          "summary": "Compare machine relationships and effects with every reviewed proof relationship and seal zero-blocker release evidence.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6G-5A"
+          ],
+          "completion_requires": [
+            "W6A"
+          ],
+          "brief_path": "docs/workstreams/W6G-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W6H",
+      "lane": "shared_foundation",
+      "name": "Section and table extraction foundation",
+      "estimate_kind": "fixed",
+      "min_days": 8,
+      "max_days": 13,
+      "estimate_basis": "Dependency-derived child-task critical path through shared envelopes, parallel section and table parsers, exact final-W6A format coverage and consumer handshakes.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2R"
+      ],
+      "completion_requires": [
+        "W3A",
+        "W6A"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W6H.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W6H-1",
+          "name": "Source-unit result contract",
+          "summary": "Seal the shared result shape for located sections and table cells.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [
+            "W3A",
+            "W6A"
+          ],
+          "brief_path": "docs/workstreams/W6H-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6H-2",
+          "name": "SEC section locator",
+          "summary": "Locate named sections across old and modern SEC HTML with typed outcomes.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 4,
+          "start_after": [
+            "W6H-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6H-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6H-3",
+          "name": "Table parser and cell evidence",
+          "summary": "Extract rows, cells, headers and units with exact byte evidence.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 4,
+          "start_after": [
+            "W6H-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6H-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6H-4",
+          "name": "Proof-format fixture pack",
+          "summary": "Bind every admitted W6A source to its actual format, matching fixture and supported parser result.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 5,
+          "start_after": [
+            "W6H-2",
+            "W6H-3"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6H-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6H-5",
+          "name": "Module consumer handshakes",
+          "summary": "Prove specialist modules consume the shared envelopes without local parser forks.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6H-4"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6H-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W6I",
+      "lane": "public_scale",
+      "name": "Automated filing completeness, review and live monitor",
+      "estimate_kind": "fixed",
+      "min_days": 13,
+      "max_days": 21,
+      "estimate_basis": "Dependency-derived ten-child critical path through rule candidacy, direct Ben approval delay excluded, approved-rule execution, parallel review and monitoring, authorised resolution, replay, varied proof and exact-50 release closure.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W6G"
+      ],
+      "completion_requires": [
+        "W6H"
+      ],
+      "gate": "M3",
+      "brief_path": "docs/workstreams/W6I.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "adversarial_review": true,
+      "children": [
+        {
+          "id": "W6I-1",
+          "name": "Expected-document rule catalogue and approval candidate",
+          "summary": "Prepare the versioned rule catalogue and content-addressed candidate without executing unapproved rules.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6G"
+          ],
+          "completion_requires": [
+            "W6H"
+          ],
+          "brief_path": "docs/workstreams/W6I-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6I-1A",
+          "name": "Approved expected-document rule engine",
+          "summary": "Verify direct Ben approval for the exact candidate and emit versioned typed coverage results.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6I-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6I-1A.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": [
+            "D-W6I-EXPECTED-DOCUMENT-RULES"
+          ]
+        },
+        {
+          "id": "W6I-2",
+          "name": "Filing review queue",
+          "summary": "Route gaps, ambiguity, conflicts and failures to review without erasing machine state.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6I-1A"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6I-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6I-3",
+          "name": "Affected-module invalidation",
+          "summary": "Mark which modules must replay when document state changes.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6I-1A"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6I-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6I-4",
+          "name": "Incremental SEC polling",
+          "summary": "Record polling receipts, expected-still-absent observations and new immutable source versions.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 5,
+          "start_after": [
+            "W6G"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6I-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6I-4A",
+          "name": "Approved official-source monitoring",
+          "summary": "Monitor W3A-approved party and regulator sources with governed receipts and retry state.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6I-1A"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6I-4A.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6I-5",
+          "name": "Filing-state replay and rollback",
+          "summary": "Reproduce coverage, corrected-state and invalidation results from recorded filing sequences.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6I-4",
+            "W6I-4A",
+            "W6I-7"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6I-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6I-7",
+          "name": "Review resolution and corrected document state",
+          "summary": "Preserve machine state, record reviewer dispositions, apply corrected overlays and trigger invalidation.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6I-2",
+            "W6I-3"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6I-7.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6I-6",
+          "name": "Varied-deal completeness proof",
+          "summary": "Prove the state model across five different deal and filing patterns.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6I-5"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6I-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6I-8",
+          "name": "Exact-50 completeness and monitoring closure",
+          "summary": "Replay every governed role across the exact W6A 50 and seal zero-blocker document-operations release evidence.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 5,
+          "start_after": [
+            "W6I-6"
+          ],
+          "completion_requires": [
+            "W6A"
+          ],
+          "brief_path": "docs/workstreams/W6I-8.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": [
+        "D-W6I-EXPECTED-DOCUMENT-RULES"
+      ]
+    },
+    {
+      "id": "W6B",
+      "lane": "closing",
+      "name": "Last-disclosed closing and status feed",
+      "estimate_kind": "fixed",
+      "min_days": 7,
+      "max_days": 12,
+      "estimate_basis": "Dependency-derived child-task critical path through stage and condition derivation, staleness, publication and proof fixtures.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2R"
+      ],
+      "completion_requires": [
+        "W6A",
+        "W6H"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W6B.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W6B-1",
+          "name": "Stage and condition contract",
+          "summary": "Seal disclosed stage, condition, observation-time, staleness and non-result states.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [
+            "W6A",
+            "W6H"
+          ],
+          "brief_path": "docs/workstreams/W6B-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6B-2",
+          "name": "Disclosed stage derivation",
+          "summary": "Derive announced, signed, filed, voted, closed and terminated stages from approved sources.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6B-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6B-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6B-3",
+          "name": "Closing-condition derivation",
+          "summary": "Derive only filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approval states without inferring requirements from silence.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 4,
+          "start_after": [
+            "W6B-1"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6B-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6B-4",
+          "name": "Staleness and ambiguity rules",
+          "summary": "Keep last-disclosed status dated and preserve conflicting signals.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6B-2",
+            "W6B-3"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6B-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6B-5",
+          "name": "Closing-status publication",
+          "summary": "Publish module output that Overview can consume without reinterpretation.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6B-4"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6B-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6B-6",
+          "name": "Closing-status proof cases",
+          "summary": "Prove closed, terminated, pending, tender and registration paths.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6B-5"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6B-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W6C",
+      "lane": "opinions_projections",
+      "name": "Opinions, fees and projection-version proof",
+      "estimate_kind": "fixed",
+      "min_days": 6,
+      "max_days": 11,
+      "estimate_basis": "Dependency-derived child-task critical path through opinion, analysis and projection extraction, calibration and repair.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2R"
+      ],
+      "completion_requires": [
+        "W6A",
+        "W6H"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W6C.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W6C-1",
+          "name": "Opinion and adviser fact contract",
+          "summary": "Seal typed facts for adviser identity, role, fees and opinion status.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6C-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6C-2",
+          "name": "Adviser, fee and opinion extraction",
+          "summary": "Extract advisers, roles, fees, opinion existence, date and provider.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6C-1"
+          ],
+          "completion_requires": [
+            "W6A",
+            "W6H"
+          ],
+          "brief_path": "docs/workstreams/W6C-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6C-3",
+          "name": "Opinion analyses extraction",
+          "summary": "Extract each disclosed financial analysis as a separate typed fact.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6C-1"
+          ],
+          "completion_requires": [
+            "W6A",
+            "W6H"
+          ],
+          "brief_path": "docs/workstreams/W6C-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6C-4",
+          "name": "Projection-set extraction",
+          "summary": "Identify disclosed projection versions, preparers, periods and metrics.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 4,
+          "start_after": [
+            "W6C-1"
+          ],
+          "completion_requires": [
+            "W6A",
+            "W6H"
+          ],
+          "brief_path": "docs/workstreams/W6C-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6C-5",
+          "name": "Projection-version comparison",
+          "summary": "Record disclosed changes in values, periods and assumptions without inference.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6C-4"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6C-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6C-6",
+          "name": "Opinions and projections publication",
+          "summary": "Publish adviser, fee, analysis and projection facts under one module contract.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6C-2",
+            "W6C-3",
+            "W6C-5"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6C-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6C-7",
+          "name": "Opinion and projection review",
+          "summary": "Preserve conflicting section and table disclosures for legal review.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6C-2",
+            "W6C-3",
+            "W6C-5"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6C-7.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W6D",
+      "lane": "management_interests",
+      "name": "Management and Interests proof module",
+      "estimate_kind": "fixed",
+      "min_days": 8,
+      "max_days": 14,
+      "estimate_basis": "Dependency-derived child-task critical path joining Deal Terms treatment with proxy outcomes and person-level review.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2R"
+      ],
+      "completion_requires": [
+        "W6A",
+        "W6H",
+        "W4"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W6D.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W6D-1",
+          "name": "Treatment and outcome contract",
+          "summary": "Separate agreement treatment from disclosed person-level outcomes.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6D-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6D-2",
+          "name": "Agreement-treatment linking",
+          "summary": "Link released Deal Terms facts without copying or rewriting them.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6D-1"
+          ],
+          "completion_requires": [
+            "W4"
+          ],
+          "brief_path": "docs/workstreams/W6D-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6D-3",
+          "name": "Disclosed outcome extraction",
+          "summary": "Extract cash-out, vesting, rollover, gross-up, parachute, retention and employment facts.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 5,
+          "start_after": [
+            "W6D-1"
+          ],
+          "completion_requires": [
+            "W6A",
+            "W6H"
+          ],
+          "brief_path": "docs/workstreams/W6D-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6D-4",
+          "name": "Person-level interests resolution",
+          "summary": "Resolve named people, multiple awards and multiple disclosed arrangements.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6D-3"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6D-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6D-5",
+          "name": "Management conflict review",
+          "summary": "Send cross-document conflicts to review with both passages preserved.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6D-2",
+            "W6D-4"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6D-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6D-6",
+          "name": "Management module publication",
+          "summary": "Publish agreement treatment and disclosed outcomes under one module contract.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W6D-5"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6D-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W6E",
+      "lane": "core_deal_facts",
+      "name": "Overview transaction, governance, people and board reasons",
+      "estimate_kind": "fixed",
+      "min_days": 5,
+      "max_days": 8,
+      "estimate_basis": "Dependency-derived child-task critical path through parallel structure, identity, governance and reasons extraction after one shared fact contract.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W2R"
+      ],
+      "completion_requires": [
+        "W6A",
+        "W6H",
+        "W4",
+        "W3B"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W6E.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W6E-1",
+          "name": "Core fact and ownership contract",
+          "summary": "Seal Overview fact ownership and typed states across modules.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W2R"
+          ],
+          "completion_requires": [
+            "W4"
+          ],
+          "brief_path": "docs/workstreams/W6E-1.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6E-2",
+          "name": "Structure and key-date extraction",
+          "summary": "Extract key dates, transaction form, consideration basics and funding.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6E-1"
+          ],
+          "completion_requires": [
+            "W6A",
+            "W6H"
+          ],
+          "brief_path": "docs/workstreams/W6E-2.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6E-3",
+          "name": "Party and person identity",
+          "summary": "Resolve parties, merger subsidiaries, directors, officers and counsel.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6E-1"
+          ],
+          "completion_requires": [
+            "W6A",
+            "W6H"
+          ],
+          "brief_path": "docs/workstreams/W6E-3.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6E-4",
+          "name": "Governance, vote and support facts",
+          "summary": "Extract vote, support, committee and controller facts, and consume released ST-007 conflict attention without local reclassification.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6E-1"
+          ],
+          "completion_requires": [
+            "W6A",
+            "W6H",
+            "W3B"
+          ],
+          "brief_path": "docs/workstreams/W6E-4.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6E-5",
+          "name": "Board reasons and review",
+          "summary": "Extract evidence-backed board reasons without generic paraphrase.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6E-1"
+          ],
+          "completion_requires": [
+            "W6A",
+            "W6H"
+          ],
+          "brief_path": "docs/workstreams/W6E-5.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        },
+        {
+          "id": "W6E-6",
+          "name": "Core fact resolution and publication",
+          "summary": "Resolve states and publish Overview and entity-result shapes.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W6E-2",
+            "W6E-3",
+            "W6E-4",
+            "W6E-5"
+          ],
+          "completion_requires": [],
+          "brief_path": "docs/workstreams/W6E-6.json",
+          "owner": null,
+          "branch": null,
+          "brief_review_state": "drafted",
+          "base_commit": null,
+          "decision_requires": []
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W8",
+      "lane": "proof_and_release",
+      "name": "Five-deal combined gate",
+      "estimate_kind": "staged",
+      "min_days": 13,
+      "max_days": 22,
+      "estimate_basis": "Sequential child-task critical path through case binding, runner, measured readiness, adversarial record, repair closeout, final candidate and direct approval verification.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W5A"
+      ],
+      "completion_requires": [
+        "W3A",
+        "W3B",
+        "W3C",
+        "W3D",
+        "W4",
+        "W5B",
+        "W6A",
+        "W6H",
+        "W6B",
+        "W6C",
+        "W6D",
+        "W6E",
+        "W7",
+        "DA-R5G"
+      ],
+      "gate": "M1",
+      "brief_path": "docs/workstreams/W8.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "adversarial_review": true,
+      "stages": [
+        {
+          "id": "integration",
+          "status": "not_started",
+      "min_days": 13,
+      "max_days": 22,
+          "estimate_basis": "Child-critical-path wrapper over W8-1, W8-2A, W8-2B, W8-3A, W8-3B, W8-4A and W8-4B. W8 remains non-executable and delegates all runtime, report and approval artefacts to its children."
+        }
+      ],
+      "children": [
+        {
+          "id": "W8-1",
+          "name": "Five-deal case and workflow binding",
+          "summary": "Choose the five gate deals and bind every required workflow, approval case and normal, difficult or refusal example before execution starts.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 5,
+          "start_after": [
+            "W5A"
+          ],
+          "completion_requires": [
+            "W3A",
+            "W3B",
+            "W3C",
+            "W3D",
+            "W4",
+            "W5B",
+            "W6A",
+            "W6H",
+            "W6B",
+            "W6C",
+            "W6D",
+            "W6E",
+            "W7",
+            "DA-R5G"
+          ],
+          "decision_requires": ["D-PROOF-QUALITY"],
+          "brief_path": "docs/workstreams/W8-1.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W8-2A",
+          "name": "Five-deal runner and harness",
+          "summary": "Execute the bound workflows and write exact run receipts without owning readiness conclusions.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W8-1"
+          ],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W8-2A.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W8-2B",
+          "name": "Measured run, readiness and forecast",
+          "summary": "Reduce exact run receipts into module readiness, measured throughput and governed W9 forecast inputs.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W8-2A"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W8-2B.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W8-3A",
+          "name": "Adversarial record and recorded AI evaluation",
+          "summary": "Record the independent gate challenge and any repeatable AI evaluation without implying Ben approval.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W8-2B"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W8-3A.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W8-3B",
+          "name": "Repair closeout verifier",
+          "summary": "Close all critical and high findings and verify the hard-threshold gate result.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 4,
+          "start_after": ["W8-3A"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W8-3B.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W8-4A",
+          "name": "Final approval candidate assembly",
+          "summary": "Freeze the exact post-closeout five-deal approval candidate before Ben decides.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": ["W8-3B"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W8-4A.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W8-4B",
+          "name": "Verification of separate direct Ben approval",
+          "summary": "Verify Ben's direct decision against the unchanged W8 approval candidate.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": ["W8-4A"],
+          "completion_requires": [],
+          "decision_requires": ["D-W8-FIVE-DEAL-APPROVAL"],
+          "brief_path": "docs/workstreams/W8-4B.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W9",
+      "lane": "proof_and_release",
+      "name": "Fixed 50-deal processing and review",
+      "estimate_kind": "formula",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "Fixed W9-1 through W9-4 path at 6-11 days, plus measured generated execution, review-start lag, reviewer throughput, pipeline tail and repair time from W8, with one 20% reserve applied to the W9 total.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W8"
+      ],
+      "completion_requires": [
+        "DA-R50"
+      ],
+      "gate": "M2",
+      "brief_path": "docs/workstreams/W9.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W9-1",
+          "name": "Frozen approved 50 and tranche plan",
+          "summary": "Freeze the exact approved 50-deal universe with governed evidence, bind the real DA-R50 receipt and package manifest, and partition every included member into stable tranches from the W8 measured baseline.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W8"
+          ],
+          "completion_requires": [
+            "DA-R50"
+          ],
+          "decision_requires": [
+            "D-PROOF-CORPUS-50"
+          ],
+          "brief_path": "docs/workstreams/W9-1.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W9-2",
+          "name": "Restart-safe tranche runner",
+          "summary": "Prove restart-safe, replay-safe and repair-safe execution that writes one evidence-backed state for every planned fixed-50 member.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 4,
+          "start_after": [
+            "W9-1"
+          ],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W9-2.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W9-3",
+          "name": "Exact-once fixed-50 reconciliation",
+          "summary": "Reconcile every generated tranche member to exact-once processing and review ledgers that W9-4 reduces into completion evidence.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W9-1",
+            "W9-2"
+          ],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W9-3.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W9-4",
+          "name": "Quality sample, measurements and closeout forecast",
+          "summary": "Bind universe, plan, DA-R50 receipt, package manifest and per-member results into completion evidence, then measure quality, throughput, capacity and release forecast.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W9-3"
+          ],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W9-4.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        }
+      ],
+      "generated_children": {
+        "plan_path": "docs/reports/w9-tranche-plan.json",
+        "id_pattern": "^W9-T[0-9]{3}$",
+        "result_root": "docs/reports/w9-tranches",
+        "completion_evidence_path": "docs/reports/w9-completion-evidence.json",
+        "terminal_outcomes": [
+          "ready"
+        ],
+        "non_terminal_outcomes": [
+          "repair_pending",
+          "review_required",
+          "review_rejected",
+          "source_missing",
+          "failed"
+        ],
+        "completion_reducer_child_id": "W9-4"
+      },
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W10",
+      "lane": "proof_and_release",
+      "name": "Internal proof release",
+      "estimate_kind": "staged",
+      "min_days": 7,
+      "max_days": 12,
+      "estimate_basis": "Sequential child path from immutable build freeze through smoke proof, structured adversarial review, final candidate assembly and direct approval verification.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W9"
+      ],
+      "completion_requires": [
+        "DA-I50",
+        "DA-R50"
+      ],
+      "gate": "M2",
+      "brief_path": "docs/workstreams/W10.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "adversarial_review": true,
+      "stages": [
+        {
+          "id": "integration",
+          "status": "not_started",
+          "min_days": 7,
+          "max_days": 12,
+          "estimate_basis": "Child-critical-path wrapper over W10-1 through W10-5. W10 remains non-executable and delegates all release evidence to its children."
+        }
+      ],
+      "children": [
+        {
+          "id": "W10-1",
+          "name": "Freeze internal-proof release candidate",
+          "summary": "Freeze the canonical W6A and completed W9 ready 50, approved proof-feature set, typed DA-I50 milestone evidence and the DA-R50 package receipt into one immutable build.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W9"
+          ],
+          "completion_requires": [
+            "DA-I50",
+            "DA-R50"
+          ],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W10-1.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W10-2",
+          "name": "Release smoke and deterministic verification",
+          "summary": "Run seven deterministic and live smoke cases over the exact frozen build and all 50 governed deals.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W10-1"
+          ],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W10-2.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W10-3",
+          "name": "Adversarial review, reserve and AI grading",
+          "summary": "Challenge the frozen build with structured finding closure, account for schedule reserve and keep recorded AI grading separate from approval.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 4,
+          "start_after": [
+            "W10-2"
+          ],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W10-3.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W10-4",
+          "name": "Ben demo, workflow approval and release closeout",
+          "summary": "Bind the fixed 14-case workflow, exact runtime, W9 completion, external evidence and technical closeout into a final approval candidate.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W10-3"
+          ],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W10-4.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W10-5",
+          "name": "Direct approval verification",
+          "summary": "Verify Ben's separate direct approval against the unchanged final internal-proof candidate.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 1,
+          "start_after": ["W10-4"],
+          "completion_requires": [],
+          "decision_requires": ["D-W10-INTERNAL-PROOF-APPROVAL"],
+          "brief_path": "docs/workstreams/W10-5.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W11",
+      "lane": "public_scale",
+      "name": "Public accounts, operations and basic alerts",
+      "estimate_kind": "staged",
+      "min_days": 9,
+      "max_days": 15,
+      "estimate_basis": "Dependency-derived child-task critical path through accounts and row-level security, subscriptions and saved-query subjects, delivery ledger and idempotency, released intake consumers and rollback, hostile proof, and W11 package freeze.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W10"
+      ],
+      "completion_requires": [
+        "W6I",
+        "W7",
+        "W3C",
+        "W3D"
+      ],
+      "gate": "M3",
+      "brief_path": "docs/workstreams/W11.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": [
+        "D-PUBLIC-PRODUCT-POLICY"
+      ],
+      "adversarial_review": true,
+      "stages": [
+        {
+          "id": "integration",
+          "status": "not_started",
+          "min_days": 9,
+          "max_days": 15,
+          "estimate_basis": "Sequential child path from public account boundary through hostile proof and W11 package freeze."
+        }
+      ],
+      "children": [
+        {
+          "id": "W11-1",
+          "name": "Public accounts, sessions and row-level security",
+          "summary": "Add bounded public account, session and row-level access controls for public read and alert state.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W10"
+          ],
+          "completion_requires": [],
+          "decision_requires": [
+            "D-PUBLIC-PRODUCT-POLICY"
+          ],
+          "brief_path": "docs/workstreams/W11-1.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W11-2",
+          "name": "Subscriptions and saved-query subjects",
+          "summary": "Add public subscriptions and the narrow saved-query subject bridge from W7-8 without coupling proof UI state to delivery.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W11-1"
+          ],
+          "completion_requires": [
+            "W7"
+          ],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W11-2.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W11-3",
+          "name": "Delivery ledger, retry and idempotency",
+          "summary": "Add public alert delivery ledger, retry policy and idempotent replay handling for released live-update triggers.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W11-2"
+          ],
+          "completion_requires": [
+            "W6I"
+          ],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W11-3.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W11-4",
+          "name": "Released intake consumers, monitoring and rollback",
+          "summary": "Consume released W6F, W6G and W6I outputs into bounded public operations, then add monitoring, operations view and rollback.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W11-3"
+          ],
+          "completion_requires": [
+            "W6F",
+            "W6G",
+            "W6I"
+          ],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W11-4.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W11-5",
+          "name": "Hostile security and operations proof",
+          "summary": "Run hostile security and operations proof over the public account, subscription, delivery and operations surfaces before freeze.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W11-4"
+          ],
+          "completion_requires": [
+            "W3C",
+            "W3D"
+          ],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W11-5.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W11-6",
+          "name": "Frozen W11 operational package",
+          "summary": "Freeze the W11 operational package with exact package identity and rollback runbook, while keeping final public cutover in W14.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W11-5"
+          ],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W11-6.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        }
+      ]
+    },
+    {
+      "id": "W11Q",
+      "lane": "public_scale",
+      "name": "Measured public-quality technical gate",
+      "estimate_kind": "fixed",
+      "min_days": 3,
+      "max_days": 5,
+      "estimate_basis": "Sequential child path through candidate assembly, then technical closeout on the exact validated candidate.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W11"
+      ],
+      "completion_requires": [
+        "W8",
+        "W9",
+        "W10"
+      ],
+      "gate": "M3",
+      "brief_path": "docs/workstreams/W11Q.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": [],
+      "children": [
+        {
+          "id": "W11Q-1",
+          "name": "Candidate contract and calibrated threshold proposals",
+          "summary": "Define the candidate schema, builder and validator, then prepare the exact candidate and calibrated numeric threshold proposals from completed W8 through W11 evidence.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": [
+            "W11"
+          ],
+          "completion_requires": [
+            "W8",
+            "W9",
+            "W10"
+          ],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W11Q-1.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W11Q-2",
+          "name": "Technical gate closeout and validator",
+          "summary": "Verify the exact candidate, write the technical gate closeout and block W11Q completion until stale or stub evidence is rejected and the candidate validates cleanly.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": [
+            "W11Q-1"
+          ],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W11Q-2.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        }
+      ]
+    },
+    {
+      "id": "W12",
+      "lane": "public_scale",
+      "name": "All-module scale validation and 250-deal run",
+      "estimate_kind": "fixed",
+      "min_days": 10,
+      "max_days": 15,
+      "estimate_basis": "Sequential critical path through sample freeze, exact Deal Terms binding, measured run, and bounded-serving closeout.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W11Q"
+      ],
+      "completion_requires": [],
+      "gate": "M3",
+      "brief_path": "docs/workstreams/W12.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W12-1",
+          "name": "Freeze exact 250-deal sample and package request",
+          "summary": "Freeze the governed 250-member scale sample and issue the exact Deal Terms package request that starts DA-R250.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": ["W11Q"],
+          "completion_requires": ["W11"],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W12-1.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W12-2",
+          "name": "Bind exact Deal Terms sample package",
+          "summary": "Verify the DA-R250 receipt against the frozen request and reject any missing, extra, stale or substituted Deal Terms member.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": ["W12-1"],
+          "completion_requires": ["DA-R250"],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W12-2.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W12-3",
+          "name": "Run all-module 250-deal measurement",
+          "summary": "Run all proof modules over the exact bound 250 and record exact run measurements and failures on one governed run and package identity.",
+          "status": "not_started",
+          "min_days": 5,
+          "max_days": 7,
+          "start_after": ["W12-2"],
+          "completion_requires": ["W6I", "W11"],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W12-3.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W12-4",
+          "name": "Bounded-serving and scale closeout",
+          "summary": "Close the measured run with bounded-serving proof, structured adversarial findings and forecast inputs for public expansion.",
+          "status": "not_started",
+          "min_days": 3,
+          "max_days": 4,
+          "start_after": ["W12-3"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W12-4.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    },
+    {
+      "id": "W13",
+      "lane": "public_scale",
+      "name": "2010-present corpus expansion",
+      "estimate_kind": "formula",
+      "min_days": null,
+      "max_days": null,
+      "estimate_basis": "W13-1 freeze and planning, plus measured generated execution, review and repair time, then fixed W13-2 and W13-3 reconciliation. External DA-RU wait is excluded from the internal estimate but still blocks launch.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W11",
+        "W12"
+      ],
+      "completion_requires": [],
+      "gate": "M3",
+      "brief_path": "docs/workstreams/W13.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W13-1",
+          "name": "Frozen public-universe and tranche plan",
+          "summary": "Freeze every governed candidate as included or excluded with evidence, issue the exact DA-RU package request, and partition all included members into stable tranches.",
+          "status": "not_started",
+          "min_days": null,
+          "max_days": null,
+          "start_after": ["W11", "W12"],
+          "completion_requires": [],
+          "decision_requires": ["D-PUBLIC-INCLUSION"],
+          "brief_path": "docs/workstreams/W13-1.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W13-2",
+          "name": "Restart, replay and repair-state proof",
+          "summary": "Prove idempotent tranche execution with one evidence-backed accepted or blocking state for every planned member.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W13-1"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W13-2.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W13-3",
+          "name": "Full-universe coverage reconciliation",
+          "summary": "Bind the frozen universe, plan, exact DA-RU receipt, package manifest and all result digests, then require every included member to be accepted exactly once.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": ["W13-1"],
+          "completion_requires": ["W13-2", "DA-RU"],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W13-3.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": [
+        "D-PUBLIC-INCLUSION"
+      ],
+      "generated_children": {
+        "plan_path": "docs/reports/w13-tranche-plan.json",
+        "id_pattern": "^W13-T[0-9]{3}$",
+        "result_root": "docs/reports/w13-tranches",
+        "completion_evidence_path": "docs/reports/w13-completion-evidence.json",
+        "terminal_outcomes": [
+          "accepted"
+        ],
+        "non_terminal_outcomes": [
+          "missing",
+          "review_required",
+          "review_rejected",
+          "repair_pending",
+          "rule_excluded",
+          "source_missing",
+          "typed_failure",
+          "failed"
+        ],
+        "completion_reducer_child_id": "W13-3"
+      }
+    },
+    {
+      "id": "W14",
+      "lane": "public_scale",
+      "name": "Public release gate",
+      "estimate_kind": "staged",
+      "min_days": 5,
+      "max_days": 9,
+      "estimate_basis": "Sequential internal child path through W14-1 candidate freeze, W14-2 gate and adversarial review, W14-3 repair closeout and final approval candidate, and W14-4 cutover verification. External DA-RU wait is excluded from this internal estimate but still blocks launch.",
+      "external_date": null,
+      "status": "not_started",
+      "start_after": [
+        "W13"
+      ],
+      "completion_requires": [],
+      "gate": "M3",
+      "brief_path": "docs/workstreams/W14.json",
+      "branch": null,
+      "base_commit": null,
+      "owner": null,
+      "brief_review_state": "drafted",
+      "children": [
+        {
+          "id": "W14-1",
+          "name": "Freeze public release candidate and rollback",
+          "summary": "Bind validated W11, validated W12, W13 and DA-RU into one exact public candidate and prove its rollback point.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 2,
+          "start_after": ["W13"],
+          "completion_requires": ["DA-RU"],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W14-1.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W14-2",
+          "name": "Public gate and adversarial review",
+          "summary": "Run the exact public candidate through the public gate and independent structured adversarial review.",
+          "status": "not_started",
+          "min_days": 2,
+          "max_days": 3,
+          "start_after": ["W14-1"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W14-2.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W14-3",
+          "name": "Repair closeout and final approval candidate",
+          "summary": "Close repairs and freeze the exact final approval candidate without treating execution output as approval.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 3,
+          "start_after": ["W14-2"],
+          "completion_requires": [],
+          "decision_requires": [],
+          "brief_path": "docs/workstreams/W14-3.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        },
+        {
+          "id": "W14-4",
+          "name": "Direct approval verification, authorised cutover and live verification",
+          "summary": "Verify Ben's direct approval of the exact final candidate, perform the authorised cutover and verify the live release and rollback identities.",
+          "status": "not_started",
+          "min_days": 1,
+          "max_days": 1,
+          "start_after": ["W14-3"],
+          "completion_requires": [],
+          "decision_requires": ["D-PUBLIC-RELEASE"],
+          "brief_path": "docs/workstreams/W14-4.json",
+          "owner": null,
+          "branch": null,
+          "base_commit": null,
+          "brief_review_state": "drafted"
+        }
+      ],
+      "adversarial_review": true,
+      "stages": [
+        {
+          "id": "integration",
+          "status": "not_started",
+          "min_days": 5,
+          "max_days": 9,
+          "estimate_basis": "Sequential internal path through W14-1, W14-2, W14-3 and W14-4. External DA-RU wait is excluded and tracked separately."
+        }
+      ],
+      "work_type": "internal",
+      "external_ref": null,
+      "decision_requires": []
+    }
+  ],
+  "change_process": {
+    "proposal": "The admin view exports a proposed ROADMAP.json change.",
+    "review": "The integration owner reviews the proposal on a Git branch.",
+    "approval": "Product or legal changes require Ben's decision in DECISIONS.md.",
+    "publish": "The accepted Git version regenerates the admin view."
+  },
+  "decision_status_values": [
+    "open",
+    "approved",
+    "rejected"
+  ],
+  "decision_gates": [
+    {
+      "id": "D-W1-SCOPE-INTERFACE",
+      "name": "Direct approval of the exact W1 scope and interface candidate",
+      "status": "open",
+      "authority": "Ben Goodchild",
+      "authority_ref": "docs/core/DECISIONS.md#w1-scope-and-interface-approval",
+      "depends_on": ["W1-3"],
+      "decided_on": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "D-PROOF-QUALITY",
+      "name": "Four-case internal-proof quality policy",
+      "status": "open",
+      "authority": "Ben Goodchild",
+      "authority_ref": "docs/core/DECISIONS.md#internal-proof-quality-gate",
+      "depends_on": [],
+      "decided_on": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "D-SALE-PROCESS-TAXONOMY",
+      "name": "Sale Process legal taxonomy",
+      "status": "open",
+      "authority": "Ben Goodchild",
+      "authority_ref": "docs/core/DECISIONS.md#sale-process-legal-taxonomy",
+      "depends_on": [
+        "W3B-0"
+      ],
+      "decided_on": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "D-PROOF-CORPUS-50",
+      "name": "Exact fixed 50-transaction proof corpus",
+      "status": "open",
+      "authority": "Ben Goodchild",
+      "authority_ref": "docs/core/DECISIONS.md#proof-corpus-50-approval",
+      "depends_on": [
+        "W6A-4A"
+      ],
+      "decided_on": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "D-W6I-EXPECTED-DOCUMENT-RULES",
+      "name": "Direct approval of the exact expected-document rule catalogue",
+      "status": "open",
+      "authority": "Ben Goodchild",
+      "authority_ref": "docs/core/DECISIONS.md#expected-document-rule-catalogue-approval",
+      "depends_on": [
+        "W6I-1"
+      ],
+      "decided_on": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "D-PUBLIC-PRODUCT-POLICY",
+      "name": "Public access and login policy",
+      "status": "open",
+      "authority": "Ben Goodchild",
+      "authority_ref": "docs/core/DECISIONS.md#public-access-and-login-policy",
+      "depends_on": [],
+      "decided_on": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "D-W8-FIVE-DEAL-APPROVAL",
+      "name": "Direct approval of the exact five-deal gate candidate",
+      "status": "open",
+      "authority": "Ben Goodchild",
+      "authority_ref": "docs/core/DECISIONS.md#w8-five-deal-gate-approval",
+      "depends_on": ["W8-4A"],
+      "decided_on": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "D-W10-INTERNAL-PROOF-APPROVAL",
+      "name": "Direct approval of the exact internal-proof release candidate",
+      "status": "open",
+      "authority": "Ben Goodchild",
+      "authority_ref": "docs/core/DECISIONS.md#w10-internal-proof-release-approval",
+      "depends_on": ["W10-4"],
+      "decided_on": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "D-DEAL-TERMS-PUBLIC-EXPANSION",
+      "name": "Create a later external Deal Terms expansion branch beyond the shared 50",
+      "status": "open",
+      "authority": "Ben Goodchild",
+      "authority_ref": "docs/core/DECISIONS.md#deal-terms-public-expansion",
+      "depends_on": ["W12-1"],
+      "decided_on": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "D-PUBLIC-INCLUSION",
+      "name": "Exact 2010-present public deal inclusion policy",
+      "status": "open",
+      "authority": "Ben Goodchild",
+      "authority_ref": "docs/core/DECISIONS.md#public-corpus-inclusion-policy",
+      "depends_on": ["W6F-1"],
+      "decided_on": null,
+      "evidence_ref": null
+    },
+    {
+      "id": "D-PUBLIC-RELEASE",
+      "name": "Direct approval of the exact public release candidate",
+      "status": "open",
+      "authority": "Ben Goodchild",
+      "authority_ref": "docs/core/DECISIONS.md#public-release-approval",
+      "depends_on": [
+        "W14-3"
+      ],
+      "decided_on": null,
+      "evidence_ref": null
+    }
+  ]
+}

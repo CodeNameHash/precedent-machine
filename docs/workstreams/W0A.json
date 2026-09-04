@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W0A",
+  "title": "Baseline code and recovery audit closeout",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w0a-baseline-audit-closeout",
+  "owner": "baseline audit agent",
+  "goal": "Complete the evidence-backed code, route, security, scale and Git recovery audit that W0 did not close, without changing product code or treating Precedent Machine internals as a consumer contract.",
+  "user_visible_result": "The programme has one reproducible baseline audit that proves what routes, model and network seams, Precedent Machine couplings, database seams, dependency risks, corpus-wide serving risks and recovery refs exist now, what risks remain, and where every finding is owned without pretending W0A fixed them.",
+  "in_scope": [
+    "Create a machine-readable closeout that binds one clean exact audited Deal Storylines commit, every evidence file by SHA-256 digest and exact read-only command records.",
+    "Derive the route inventory from source. Include every live `pages/api` route and every product page with a default page export, whether client-rendered or server-rendered, excluding framework wrappers such as `_app` and `_document`. Record route, source, surface kind, auth policy, allowed methods, CORS policy, request-size limit, rate-limit policy, cache policy, data sensitivity, bounded-serving result, service-role access, production-disable state, loopback or same-origin gates, classification and owner for each route.",
+    "Inventory these audit axes exactly once from the audited tree: routes, model and network-capable surfaces, Precedent Machine coupling, raw database and direct database seams, dependency state, corpus-wide or in-memory serving risks, and git plus `.Trash` recovery refs.",
+    "Create an exact Git recovery manifest for every source branch, source object ID, durable-clone tracking ref and refs/archive/trash-unreachable object. Record one disposition and evidence basis for every branch or recovered object.",
+    "Classify any recovery durability gap as a named non-product follow-up with a bounded effect and owner, rather than treating an external archive write as a prerequisite for W2 or the roadmap foundation lock.",
+    "Record every critical, high and medium code, data, route, security, privacy, scale and recovery finding as closed or mapped to one current workstream owner. Every discovered surface must map exactly once to closed or to one owned finding. A mapped finding states its bounded effect, current ROADMAP owner, current blocking gate and digest-bound evidence.",
+    "Separate permitted design learning at Precedent Machine commit 99d9e952e039b2853320a5faafd1ee710945c41d from producer-consumer contract facts. Only PROTOCOL.md, PINS.md and numbered A records may supply producer contract facts.",
+    "Update docs/core/CODEBASE-GUIDE.md when the source-derived inventory or verified findings differ from it.",
+    "Classify the development-only admin routes and every legacy private page. The legacy routes /, /canon, /deals/[dealId], /deals/[dealId]/background and /draft-background must have an explicit W3C retire-or-guard owner. Development-only admin routes must record production-disable state plus loopback and same-origin gates. The retry cron and any `lib/pm` coupling must have both a fail-closed secret rule and an allowed-method gate.",
+    "Inventory model-call and network-capable surfaces, the zero-network `CI=true` state, the raw `lib/pg` environment seam, any direct database access seam, and any corpus-wide in-memory serving risk. Map each observed risk to a later owner and gate without claiming the risk is already closed."
+  ],
+  "out_of_scope": [
+    "Changing application code, migrations, production data, external repositories or legal taxonomy.",
+    "Creating, pushing or bundling archive refs before the integration owner selects the approved durable destination.",
+    "Treating an internal Precedent Machine field, table, runtime module, database, CI output or credential as a Deal Storylines dependency.",
+    "Copying or adapting Precedent Machine code without a future explicitly approved and licence-cleared brief.",
+    "Closing a later implementation finding merely because W0A assigns it to an owner."
+  ],
+  "files_owned": [
+    "docs/workstreams/W0A.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/reports/w0a-baseline-closeout.schema.json",
+    "docs/reports/w0a-baseline-closeout.json",
+    "docs/reports/w0a-route-inventory.schema.json",
+    "docs/reports/w0a-route-inventory.json",
+    "docs/reports/w0a-git-recovery-manifest.schema.json",
+    "docs/reports/w0a-git-recovery-manifest.json",
+    "scripts/verify-w0a-baseline-closeout.js",
+    "tests/w0a-baseline-closeout.test.js"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/OPERATING-RULES.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/DECISIONS.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W1-4.json",
+    "docs/spec/research/inventory-compiled.md",
+    "docs/spec/research/inventory-subsystems.md",
+    "docs/spec/research/pm-design-integration-report.md",
+    "docs/spec/research/pm-lineage-comparability-report.md",
+    "pages/**",
+    "lib/**",
+    "migrations/**",
+    "scripts/validate-programme-registers.js",
+    "tests/programme-registers.test.js",
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "pinned_inputs": [
+    "Deal Storylines audit baseline 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb and the exact later audit commit returned by this task.",
+    "The prior Trash Deal Storylines repository is read-only recovery evidence. No task may alter it.",
+    "The current local archive namespace is refs/archive/trash-unreachable/*. W0A classifies that local recovery state and any durability gap, but does not block first-wave execution on a later external archive write.",
+    "Precedent Machine commit 99d9e952e039b2853320a5faafd1ee710945c41d may inform design learning only. PROTOCOL.md, PINS.md and numbered A records are the only producer-consumer contract facts.",
+    "The Deal Terms boundary forbids Deal Storylines runtime imports, database access, CI coupling, credentials and reliance on undocumented producer fields."
+  ],
+  "interfaces": [
+    "A route inventory is source-derived. The verifier computes the expected route set from the audited commit and rejects a missing, duplicate, stale or extra route row. Each row records auth, method, CORS, request-size, rate-limit, cache, sensitivity, bounded-serving, service-role, production-disable and loopback or same-origin facts.",
+    "The closeout binds one clean committed audited head. The verifier rejects any tracked diff from HEAD or any untracked file in the repository. Example: a changed lib file, a new pages file or a new root config file fails the closeout even if the evidence JSON is unchanged.",
+    "A Git recovery manifest records full ref names and 40-hex object IDs. The verifier derives the current local and remote branch refs plus refs/archive/trash-unreachable refs from Git and rejects a missing source branch, missing archive object, changed object ID, duplicate disposition or unclassified recovered object.",
+    "A command record includes the exact command, audited commit, UTC execution time, exit code, environment policy and SHA-256 output digest. The output log is a content-bound regular non-symlink file inside the repository. Summary prose is not command evidence.",
+    "A recovery durability gap is a named follow-up risk. Example: recovered objects exist only in local refs and must later move to approved backed-up storage. W0A records the risk and owner, but does not treat that future external step as W2 completion evidence.",
+    "A mapped finding names one current workstream owner, severity, bounded effect, blocking gate and evidence. The owner must be a current ROADMAP task, the gate must be a current milestone or gate, and the evidence must be a safe digest-bound file. Mapping records ownership but does not claim that later implementation is complete.",
+    "Precedent Machine design learning cannot become a code or data dependency. Copying or adaptation requires a later approved brief that names the exact source pin, licence basis, byte-for-byte review and independent consumer tests."
+  ],
+  "start_after": [
+    "W0"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A schema-valid machine-readable W0A closeout that binds the route inventory, Git recovery manifest, command evidence, finding dispositions and PM boundary statement by digest.",
+    "A source-derived route inventory covering every live API route and every client-rendered or server-rendered product page exactly once, excluding framework wrappers, with data access, auth, CORS, production-disable, loopback or same-origin gates and owning-workstream fields.",
+    "One compact source inventory for routes, model and network surfaces, PM coupling, raw database seams, dependency state, corpus-wide or in-memory serving risks, and git plus `.Trash` recovery refs, each mapped exactly once to closed or an owned finding.",
+    "An exact branch and archive-object manifest with reproducible patch-equivalence, ancestry, recovery or supersession evidence for each disposition.",
+    "Exact read-only command records for the required audit command set, with content-bound output logs, audited commit and exit status.",
+    "A finding register in which every critical, high and medium result is closed or mapped to one current owner and blocking gate."
+  ],
+  "acceptance_criteria": [
+    "The closeout cannot pass when any required evidence file is missing, outside the repository, symlinked, stale or has a mismatched digest.",
+    "The route verifier fails after adding one unclassified pages/api route or one unclassified client-rendered or server-rendered product page.",
+    "The route inventory identifies every unguarded private read, write, review, drafting, evidence, trust, admin and cron surface, including wildcard CORS, service-role access, missing rate limits, a cron route without a method gate, model or network-capable surfaces, raw `lib/pg` or direct database seams, and corpus-wide in-memory serving risk.",
+    "The legacy pages /, /canon, /deals/[dealId], /deals/[dealId]/background and /draft-background are each assigned to W3C for guard-or-retire work. Current route hardening is not assigned to post-proof W6F.",
+    "The Git verifier reproduces the exact source branch and archive-object sets from Git, and rejects one missing object, duplicate object, stale object ID or unsupported disposition.",
+    "Every required command output log is a regular non-symlink file inside the repository and records the exact command, audited commit and exit code. A command run against another commit is stale.",
+    "Every discovered route, model or network seam, PM coupling, raw database seam, dependency risk, in-memory serving risk and recovery ref is mapped exactly once to closed or one owned finding. No finding can be dropped by changing a summary count.",
+    "Every critical, high and medium finding is closed or mapped to one current ROADMAP workstream and one current blocking gate, with bounded effect and safe digest-bound evidence.",
+    "Producer contract facts come only from PROTOCOL.md, PINS.md or numbered A records. No consumer code or closeout evidence imports or relies on Precedent Machine runtime code, internal fields, database state, CI or credentials.",
+    "W0A remains in progress until all acceptance evidence exists. Passing the central programme validator alone cannot complete it."
+  ],
+  "acceptance_commands": [
+    "git rev-parse HEAD",
+    "git status --porcelain=v1 --untracked-files=all",
+    "git diff --name-only",
+    "git diff --cached --name-only",
+    "find pages -type f | sort",
+    "find pages/api -type f | sort",
+    "rg -n \"fetch\\\\(|axios|got\\\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\\\.env|SUPABASE|postgres|new Client\\\\(|createClient\\\\(\" lib pages scripts package.json next.config.* pnpm-lock.yaml",
+    "rg -n \"NODE_ENV !== 'development'|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata\" pages/admin pages/api/admin lib/admin",
+    "git for-each-ref --format='%(refname) %(objectname)' refs/remotes/trash-recovery refs/archive/trash-unreachable",
+    "pnpm audit --prod --json",
+    "pnpm why next @supabase/supabase-js",
+    "node -p \"const p=require('./package.json'); JSON.stringify({dependencies:p.dependencies,devDependencies:p.devDependencies},null,2)\"",
+    "node scripts/verify-w0a-baseline-closeout.js docs/reports/w0a-baseline-closeout.json",
+    "node --test tests/w0a-baseline-closeout.test.js",
+    "node scripts/validate-programme-registers.js",
+    "git diff --check"
+  ],
+  "core_documents_to_update": [
+    "docs/core/CODEBASE-GUIDE.md"
+  ],
+  "adversarial_review_required": true,
+  "return_contract": "Return the pushed branch and exact head commit; SHA-256 digests for the closeout, route inventory and Git recovery manifest; derived route, seam and recovered-object counts; each acceptance command with pass or fail status, exact exit code and output digest; every critical, high and medium finding with its state, current ROADMAP owner, blocking gate, bounded effect and evidence path; any named recovery-durability follow-up with bounded effect and owner; any remaining risk or blocker; confirmation that producer contract facts use only PROTOCOL, PINS and numbered A records; and one exact blocker or legal question only if a local audit input is missing.",
+  "review_state": "drafted"
+}

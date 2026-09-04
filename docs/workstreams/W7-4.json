@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W7-4",
+  "title": "Deal comparison flows",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w7-4-deal-comparison-flows",
+  "owner": "comparison query agent",
+  "goal": "Build the fourth W7 child by executing proof comparison and search flows for Deal Terms and Sale Process concepts across the fixed 50 deals, using released module indexes and the shared execution substrate, without treating missing as zero or rewriting module meaning.",
+  "user_visible_result": "A user can compare deal terms, search released Deal Terms concepts, compare process patterns, run cohorts and sequences, and see explicit text-search fallbacks across the 50 proof deals, with typed exclusions, explicit no-match or not-comparable outcomes and stable evidence-backed rows.",
+  "in_scope": [
+    "Implement proof comparison and search execution kinds for filter lists, sequence flows, aggregate cohort comparisons and explicit text-search fallback.",
+    "Use released Deal Terms and Sale Process indexes plus released proof module facts only. Missing released data must stay a typed exclusion or refusal, not a zero value.",
+    "Preserve comparability basis, typed exclusion reasons and release identity on comparison answers.",
+    "Define the explicit text-search fallback lane as a labelled non-typed-answer path when the proof vocabulary cannot answer from typed indexes.",
+    "Add tests for deal comparison, sequence matching, aggregate drill reproduction and text-search honesty."
+  ],
+  "out_of_scope": [
+    "Changing the sealed query contract or NL compiler.",
+    "Shared execution infrastructure from W7-3.",
+    "Company and adviser history execution, which belongs to W7-5.",
+    "Phrasebook and route wiring, which belong to W7-6.",
+    "Any module-side extraction, ranking or correction ownership."
+  ],
+  "files_owned": [
+    "lib/query-exec/intervals.js",
+    "lib/query-exec/kinds/filter-list.js",
+    "lib/query-exec/kinds/sequence.js",
+    "lib/query-exec/kinds/aggregate.js",
+    "lib/query-exec/kinds/text-search.js",
+    "tests/query-exec/aggregate.test.js",
+    "tests/query-exec/filter-list.test.js",
+    "tests/query-exec/intervals.test.js",
+    "tests/query-exec/w7-4-round-trip.test.js",
+    "tests/query-exec/sequence.test.js",
+    "tests/query-exec/text-search.test.js",
+    "docs/workstreams/W7-4.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W7-1.json",
+    "docs/workstreams/W7-2.json",
+    "docs/workstreams/W7-3.json",
+    "docs/workstreams/W7.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/query-exec/index.js",
+    "lib/query-exec/select.js",
+    "lib/query-exec/typed.js"
+  ],
+  "pinned_inputs": [
+    "W7 roadmap child summary dated 2026-09-03: compare Deal Terms and Sale Process outputs without treating missing as zero.",
+    "FEATURES DA-003 dated 2026-09-04: Deal Terms concept search and comparison uses the released Deal Terms index.",
+    "FEATURES ST-003 dated 2026-09-03: Sale Process search and comparison uses published actions, tracks and phrases.",
+    "TECHNICAL-SPEC dated 2026-09-03: the explicit free-text lane is a labelled fallback, not a typed answer."
+  ],
+  "interfaces": [
+    "A comparison answer uses released module outputs only and preserves comparability basis.",
+    "Not comparable is a typed result. It is not a blank cell and not a zero.",
+    "The text-search fallback is explicit. It says text search, not typed answer, and does not pretend to be a governed module fact.",
+    "Sequence and aggregate queries use shared execution infrastructure from W7-3 but own their comparison semantics here.",
+    "W7-4 owns comparison execution only. It does not own entity histories or page surfaces."
+  ],
+  "start_after": [
+    "W7-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W7-4 brief that defines comparison and search execution flows for proof queries.",
+    "Execution logic for filter-list, sequence, aggregate and explicit text-search fallback comparisons and released Deal Terms concept search.",
+    "Tests that prove missing data stays typed, aggregate drills reproduce published counts, Deal Terms concept search preserves released provision evidence, and fallback text search stays labelled as non-typed."
+  ],
+  "acceptance_criteria": [
+    "The brief covers Deal Terms concept search and comparison and Sale Process comparison flows across the fixed 50 deals.",
+    "The brief keeps missing or not comparable states distinct from zero or false.",
+    "The brief labels text-search fallback as non-typed answer.",
+    "The brief uses exact non-overlapping owned files relative to W7-1 through W7-3 and W7-5 through W7-6.",
+    "The brief excludes entity histories, UI wiring and module-side meaning changes."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W7-4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/query-exec/aggregate.test.js tests/query-exec/filter-list.test.js tests/query-exec/intervals.test.js tests/query-exec/w7-4-round-trip.test.js tests/query-exec/sequence.test.js tests/query-exec/text-search.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact comparison kinds implemented, the typed exclusion and fallback states implemented, the tests run with outcomes and one exact blocker only if repository evidence is insufficient to keep one comparison state distinct from zero or no-match.",
+  "review_state": "drafted"
+}

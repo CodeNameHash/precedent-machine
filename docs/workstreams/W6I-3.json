@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6I-3",
+  "title": "Affected-module invalidation",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6i-3-affected-module-invalidation",
+  "owner": "module invalidation agent",
+  "goal": "Build the post-proof affected-module invalidation layer that marks which downstream modules must replay when discovered filing state, document history or coverage results change, without re-running module extraction or changing coverage rules itself.",
+  "user_visible_result": "When new filings or changed document relationships alter the known document set, the system can say exactly which modules need replay, why they are invalidated and which document-state change caused the invalidation.",
+  "in_scope": [
+    "Consume typed coverage outcomes from W6I-1A, sealed changed-disclosure and changed-fact effects from W6G-5A, W6F discovery state and W6G document-history state to determine module invalidation.",
+    "Define deterministic invalidation rules that map changed document roles, changed effective documents or changed coverage outcomes to affected downstream modules.",
+    "Preserve invalidation reason, triggering filing or document identity, prior coverage or history state and current replay-needed state for each affected module.",
+    "Separate no-op document events from true invalidations. Example: a duplicate-byte repeat that does not change effective coverage may record an observation without invalidating modules.",
+    "Allow partial invalidation by module or concept family rather than forcing a full-corpus replay on every filing change.",
+    "Add fixtures and tests for at least one no-op duplicate case, one new-effective-document case, one changed-coverage-gap case and one module-specific invalidation case."
+  ],
+  "out_of_scope": [
+    "Coverage rule evaluation, which remains in W6I-1A.",
+    "Review queue implementation, which remains in W6I-2.",
+    "Polling for new filings, which remains in W6I-4.",
+    "Replay execution and rollback, which remain in W6I-5.",
+    "Any module-specific extraction logic or UI work."
+  ],
+  "files_owned": [
+    "lib/document-ops/module-invalidation.js",
+    "lib/document-ops/invalidation-reasons.js",
+    "lib/document-ops/affected-modules.js",
+    "tests/w6i-3-invalidation/*.test.js",
+    "tests/fixtures/w6i/module-invalidation/**",
+    "docs/workstreams/W6I-3.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W6I-1.json",
+    "docs/workstreams/W6I-1A.json",
+    "docs/workstreams/W6G-5A.json",
+    "docs/workstreams/W6I-2.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "lib/publish/replay.js",
+    "scripts/publish/verify-serving.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6I-3 entry dated 2026-09-03: mark which modules must replay when document state changes.",
+    "W6I parent brief dated 2026-09-03: identify which downstream modules are affected when a new filing, a changed relationship or a changed coverage result appears, and mark those modules for invalidation or replay.",
+    "TECHNICAL-SPEC dated 2026-09-03: modules reuse shared deal, document, evidence, correction and revision identities, so invalidation must track shared document-state changes exactly.",
+    "Duplicate discovered bytes can be separate records under W6G. They must not force invalidation unless effective coverage or operative document state changes.",
+    "The manual 50-deal proof manifest remains read-only and is not an invalidation target."
+  ],
+  "interfaces": [
+    "Invalidation means marking a released or computed module result as needing replay because one of its document dependencies changed.",
+    "A changed effective document is not the same as a newly observed duplicate. Example: a supplement that changes current disclosure may invalidate modules, while an identical refile may not.",
+    "W6I-3 must preserve cause. Each invalidation needs the triggering document-state event and the affected module list.",
+    "Partial invalidation is allowed and preferred when safe. If only the closing-status source set changed, W6I-3 should not force unrelated modules to replay.",
+    "W6I-5 later replays invalidated modules. W6I-3 decides what must replay, not how replay executes."
+  ],
+  "start_after": [
+    "W6I-1A"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A deterministic affected-module invalidation contract driven by discovery, history and coverage state changes.",
+    "Invalidation reason records that preserve trigger identity, prior state and replay-needed status.",
+    "Fixture-backed proof that duplicate no-op events stay separate from true module invalidations."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6I-3 consumes W6F, sealed W6G-5A effects and W6I-1A outcomes to mark replay-needed modules only. It does not consume W6I-2 because no dependency permits that ordering.",
+    "The brief preserves exact invalidation cause and allows no-op document observations that do not invalidate any module.",
+    "The brief forbids re-running extraction, changing coverage rules or forcing full-module replay when a narrower invalidation is sufficient.",
+    "The brief covers at least duplicate no-op, changed effective document, changed coverage gap and module-specific invalidation cases.",
+    "The owned files do not overlap W6I-1, W6I-2 or W6I-4 through W6I-6 ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6I-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w6i-3-invalidation/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact invalidation reasons and module classes covered, and one exact blocker only if repository evidence is insufficient to map one document-state change to affected modules without guessing.",
+  "review_state": "drafted"
+}

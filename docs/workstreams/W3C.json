@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3C",
+  "title": "Internal auth and bounded serving",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3c-internal-auth-bounded-serving",
+  "owner": "application security agent",
+  "goal": "Harden the internal-proof application so every private read, mutation, review and cron route fails closed when authentication or its configuration is absent, and so private serving paths use bounded request shapes instead of open-ended data loads.",
+  "user_visible_result": "Internal users can open the proof product only through authenticated routes, private write and review actions reject unauthenticated access, cron actions reject missing or wrong credentials, and protected read surfaces use bounded serving shapes that do not expose the whole corpus on one request.",
+  "in_scope": [
+    "Add internal authentication and authorisation checks to private API routes and private page routes used by the internal proof product.",
+    "Fix the known unauthenticated write paths at `pages/api/corrections.js` and `pages/api/storyline-feedback.js`, and the fail-open cron behaviour in `pages/api/cron/retry-pm-misses.js` when `CRON_SECRET` is absent.",
+    "Restrict the PM retry cron to GET, require configured secret state and reject missing or wrong credentials before resolver or database work.",
+    "Guard, safely redirect or production-disable the legacy mixed-data pages `/`, `/canon`, `/deals/[dealId]`, `/deals/[dealId]/background` and `/draft-background`, with one named W3C child owner and one behavioural test path for each route.",
+    "Define and enforce fail-closed configuration rules for private routes. Example: if the auth provider, session secret or cron secret is absent, the route returns denial rather than serving data or mutating state.",
+    "Bound private serving shapes for internal-proof routes so one request reads only the deal, page or review scope it needs, rather than loading corpus-wide private data into one response path.",
+    "Add targeted behavioural tests that prove denial on missing auth, denial on missing config, denial on wrong role and bounded success on authorised access."
+  ],
+  "out_of_scope": [
+    "Module extraction, fact resolution, evidence byte mapping, document admission or any producer integration logic.",
+    "Runtime dependency remediation owned by W3D.",
+    "UI shell design work owned by W5A, module composition owned by W5B or search ranking owned by W7.",
+    "Public-scale account models, enterprise tenancy, GDPR controls or later drafting-data separation beyond the internal-proof fail-closed boundary.",
+    "Programme administration route changes. Existing `pages/admin/**` and `pages/api/admin/**` routes remain development-only and outside W3C route ownership."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3C.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3D.json",
+    "docs/workstreams/W5A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/OPERATING-RULES.md",
+    "lib/pg.js",
+    "pages/admin/programme.js"
+  ],
+  "pinned_inputs": [
+    "CODEBASE-GUIDE security findings dated 2026-09-03: `pages/api/corrections.js` and `pages/api/storyline-feedback.js` have no user authentication, and `pages/api/cron/retry-pm-misses.js` accepts requests when `CRON_SECRET` is absent.",
+    "TECHNICAL-SPEC security rule dated 2026-09-03: every private read, mutation, review, correction, administrative action and cron route fails closed when authentication or its configuration is absent.",
+    "Current private route family in the repository includes correction, feedback, review, trust and deal-page routes. The brief must name the exact routes it owns rather than use a generic application-wide claim.",
+    "The development-only programme admin pages and APIs are not W3C product routes. W3C-7 verifies their production-disabled exclusion without owning or changing them.",
+    "Bounded serving means one request is limited to the authorised deal, page or review scope it needs. It does not scan or return corpus-wide private data just because the caller is authenticated."
+  ],
+  "interfaces": [
+    "W3C owns route guards and auth checks for internal-proof reads and writes. It does not own module fact logic. A protected route may call module code only after auth and scope checks pass.",
+    "Fail closed means deny when auth state or required config is absent. Example: if `CRON_SECRET` is missing, the cron route must return denial instead of running.",
+    "Authorisation must be route-specific and role-aware. A correction write, a review read and a deal-page read can share guard helpers, but each route must declare its required scope explicitly.",
+    "Bounded serving must be testable at the route or server-loader boundary. Example: a deal page may load one deal and one page of actions, but not a corpus-wide library payload as a side effect of opening a private deal route.",
+    "W5B and later workstreams consume W3C's accepted auth and serving boundary as read-only input. They must not bypass guards by calling private loaders directly from new routes."
+  ],
+  "start_after": [
+    "W3D"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W3C parent brief that delegates every implementation, report and test path exactly once to a W3C child only.",
+    "A parent-only acceptance surface for W3C that closes only after W3C-1 through W3C-7 complete.",
+    "A branch-ready summary of the W3C child split across shared guards, mutation, drafting and cron routes, review and trust routes, private and legacy mixed-data routes, deal-page bounds, shared loaders and final inventory proof."
+  ],
+  "acceptance_criteria": [
+    "The parent brief owns only `docs/workstreams/W3C.json` and delegates every implementation, report and test path exactly once to a W3C child.",
+    "The parent brief keeps module extraction, fact logic and search ranking out of scope.",
+    "The parent brief closes only after W3C-1 through W3C-7 finish the route, loader and inventory proof work.",
+    "The parent brief uses parent-only validation commands rather than child behavioural or regression commands."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3C.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact routes hardened, the exact denial and bounded-serving commands run with outcomes, the auth or config assumptions adopted, and one exact blocker only if repository evidence is insufficient to decide a route's required internal role.",
+  "review_state": "drafted"
+}

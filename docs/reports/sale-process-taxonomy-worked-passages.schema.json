@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "cases"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "sale_process_taxonomy_worked_passages"},
+    "cases": {"type": "array", "minItems": 8, "maxItems": 8, "items": {"type": "object", "additionalProperties": false, "required": ["approval_case_id", "source", "passage", "competing_readings"], "properties": {"approval_case_id": {"type": "string", "minLength": 1}, "source": {"$ref": "#/$defs/reference"}, "passage": {"type": "string", "minLength": 1}, "competing_readings": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}}}}
+  },
+  "$defs": {"reference": {"type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": {"path": {"type": "string", "minLength": 1}, "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}}}}
+}

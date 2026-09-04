@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5A-2",
+  "title": "Masthead and status line",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5a-2-masthead-status-line",
+  "owner": "UI masthead agent",
+  "goal": "Build the fixture-only deal masthead that gives equal visual prominence to target and acquirer, places advisers under the party they advise, and shows one compact signed, announced, revised and closed date line, without taking ownership of the shell frame, navigation, overview modules, routes or live data.",
+  "user_visible_result": "The static deal page gains a lawyer-facing masthead that reads the transaction clearly at a glance, keeps target and acquirer balanced, groups advisers under each party, and shows the compact deal-date line in one stable place.",
+  "in_scope": [
+    "Build a fixture-only masthead presentation component for target name, acquirer name, optional tickers, current status badge or label, advisers grouped under each party and one compact deal-date line.",
+    "Preserve equal visual prominence between target and acquirer rather than a dominant buyer or seller layout.",
+    "Place legal and financial advisers under the party they advise when the fixture contains them, with a stable fallback presentation when one side has fewer advisers than the other.",
+    "Render one short signed, announced, revised and closed date line from fixture data only, preserving missing dates as explicit fixture states rather than blank gaps.",
+    "Add masthead-only fixture data and tests that prove the equal-prominence layout and compact date-line behaviour at one narrow mobile width and one standard desktop width."
+  ],
+  "out_of_scope": [
+    "Shell-frame layout, design-token ownership or navigation-rail structure owned by W5A-1.",
+    "Overview facts, module summaries, attention facts, evidence interactions or any typed module state rendering.",
+    "Page routes, route redirects, data loaders, API routes or any live data integration.",
+    "Search, comparison, trust strips, provenance, corrections or auth behaviour.",
+    "Any current page-file ownership in pages/deals/[dealId].js or pages/storylines/deals/[dealId].js."
+  ],
+  "files_owned": [
+    "components/product/deal/DealMasthead.jsx",
+    "components/product/deal/masthead.fixture.js",
+    "tests/w5a-2-masthead/*.test.js"
+  ],
+  "files_read_only": [
+    "docs/core/PRODUCT.md",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W5A.json",
+    "docs/workstreams/W5A-1.json",
+    "components/chrome/brief/BriefMasthead.jsx",
+    "components/merger/DealHeader.jsx",
+    "pages/deals/[dealId].js",
+    "pages/storylines/deals/[dealId].js"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "Approved product direction in docs/core/PRODUCT.md dated 2026-09-03: equal visual prominence for target and acquirer, advisers under the party they advise, and one short line for signed, announced, revised and closed dates.",
+    "W5A parent brief dated 2026-09-03 requires a static masthead and signed-status presentation without live data plumbing or write paths.",
+    "W5A-1 owns the shell frame and token layer. W5A-2 consumes that frame and token direction but does not modify its ownership boundary."
+  ],
+  "interfaces": [
+    "The masthead is a content component, not a route or data loader. Example: it accepts fixture props for parties, advisers and dates, but it does not fetch them.",
+    "Equal prominence means the target and acquirer use the same typographic and positional weight unless one name requires line wrapping. Wrapping may change line count, but not visual hierarchy.",
+    "The compact date line is one horizontal or stacked sentence-like row for signed, announced, revised and closed. Missing dates stay explicit as a typed display such as not announced or not closed, not an invisible hole.",
+    "Advisers stay grouped under the party they advise. W5A-2 may show a stable empty-state label for a missing adviser group, but it must not infer or copy advisers from another module."
+  ],
+  "start_after": [
+    "W5A-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A fixture-only masthead component for equal target and acquirer presentation.",
+    "Fixture data that covers balanced advisers, uneven advisers and missing-date cases.",
+    "Masthead tests that prove adviser grouping and the one-line or compact stacked deal-date presentation without live data integration."
+  ],
+  "acceptance_criteria": [
+    "The brief keeps W5A-2 limited to the fixture-only masthead seam, with no shell, navigation, overview, route or live-data ownership.",
+    "The masthead requires equal visual prominence for target and acquirer and adviser placement under the party advised.",
+    "The brief requires one compact signed, announced, revised and closed date line with explicit treatment for missing fixture dates.",
+    "The owned files do not overlap W5A-1 shell ownership or later W5A children for navigation, Overview content, detail summaries, evidence interaction or route wiring."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5A-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w5a-2-masthead/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact masthead props defined, the adviser-group cases covered, the responsive widths covered, and any remaining blocker only if one approved W5A child boundary still overlaps the masthead seam.",
+  "review_state": "drafted"
+}

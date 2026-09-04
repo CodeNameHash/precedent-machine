@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W1-1",
+  "title": "Proof-scope documents and decision lock",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w1-1-scope-documents-lock",
+  "owner": "scope planning agent",
+  "goal": "Lock the internal-proof product, feature, roadmap, plan and decision documents for the first proof horizon, so every later W1 child reads one governed scope and one explicit set of open choices.",
+  "user_visible_result": "The programme has one aligned set of planning documents for the W1 proof horizon, with explicit quality thresholds, open decisions and no hidden scope drift.",
+  "in_scope": [
+    "Align docs/PLAN.md, docs/core/PRODUCT.md, docs/core/FEATURES.json, docs/core/ROADMAP.json, docs/core/DECISIONS.md and docs/core/PROOF-CORPUS-PROPOSAL.json for the current internal-proof horizon.",
+    "Record that the first 50 deals use manual filing selection and review, and that automated SEC discovery, amendment intelligence and continuous monitoring do not block internal proof.",
+    "Record planning-level distinctions for filing amendments, agreement amendments, supplements, duplicate bytes and competing signed transactions without sealing final W2 shared contract fields.",
+    "Record the proof-horizon feature set, the workstream map, the external Deal Terms dependency boundary and the proof-quality decision placeholders that later W1 children consume.",
+    "Leave every still-open product or legal choice explicit in docs/core/DECISIONS.md or docs/core/PRODUCT.md."
+  ],
+  "out_of_scope": [
+    "Building UI, prototype or demo surfaces, which belong to W1-2.",
+    "Owning the worked-example candidate, validator semantics or stale-on-change binding, which belong to W1-3.",
+    "Owning technical closeout or the separate Ben approval record, which belong to W1-4 and direct Ben action."
+  ],
+  "interfaces": [
+    "A proof-horizon feature is an internal-proof feature row in docs/core/FEATURES.json that must be approved or retired before the W1 scope and candidate lock can pass.",
+    "A planning distinction is a prose or register rule that names a product boundary before W2 seals the shared machine contract. Example: filing amendment is not the same thing as agreement amendment.",
+    "A direct Ben approval act is not execution output. W1-1 may define the decision inputs, but it cannot author approval dispositions."
+  ],
+  "start_after": [
+    "W0"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "core_documents_to_update": [
+    "docs/PLAN.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/PROOF-CORPUS-PROPOSAL.json"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the aligned proof-horizon document set, the open decisions that remain, the exact acceptance commands with pass or fail status, any remaining risk or blocker, and one exact blocker or legal question only if evidence is missing.",
+  "review_state": "drafted",
+  "required_outputs": [
+    "Machine-readable W1-1 brief checked against docs/workstreams/BRIEF-SCHEMA.json.",
+    "Aligned proof-horizon scope documents across docs/PLAN.md, docs/core/PRODUCT.md, docs/core/FEATURES.json, docs/core/ROADMAP.json, docs/core/DECISIONS.md and docs/core/PROOF-CORPUS-PROPOSAL.json.",
+    "The smallest clean Ben pack: one map from each proof-horizon feature to `Ben judges now`, `context only`, `mechanical team decision`, or `deferred`; one canonical local route and port table; and one canonical evidence example.",
+    "A clear open-decisions list that leaves only real product or legal choices for Ben.",
+    "A dated four-case proof-quality policy record that leaves the single D-PROOF-QUALITY decision open for direct Ben action."
+  ],
+  "acceptance_criteria": [
+    "The plan states that the first 50 deals use manual filing selection and review, and that automated SEC discovery and amendment intelligence do not block internal proof.",
+    "The documents distinguish filing amendments from agreement amendments, and they distinguish supplements, duplicate bytes and competing signed transactions.",
+    "The roadmap, feature register and plan stay in sync on workstream names, dependencies, estimate ranges and the post-W10 start for W6F, W6G and W6I.",
+    "Every unresolved choice that can materially change product or corpus scope is explicit in docs/core/DECISIONS.md or docs/core/PRODUCT.md.",
+    "The W1 pack asks Ben only the real shell, pending-tracker and visible-module questions. It does not ask Ben to approve auth, runtime, validator or other mechanical team decisions.",
+    "Where an artefact already exists, W1-1 describes it as current rather than `should show` or `proposed`.",
+    "W1-1 cannot pass if any of the four measurable proof-quality cases is omitted from the single policy record or silently implied. W1-1 cannot write the direct approval fields."
+  ],
+  "files_owned": [
+    "docs/workstreams/W1-1.json",
+    "docs/PLAN.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/PROOF-CORPUS-PROPOSAL.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W1.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/OPERATING-RULES.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/GRAVEYARD.md",
+    "docs/spec/REBUILD-ROADMAP.md",
+    "docs/M1-GATE.md",
+    "docs/reports/w1-approval-gate.json"
+  ],
+  "pinned_inputs": [
+    "Ben decisions recorded on 2026-09-03 in docs/core/DECISIONS.md.",
+    "Current product scope and design basis in docs/core/PRODUCT.md.",
+    "Current technical boundary and proof-manifest rule in docs/core/TECHNICAL-SPEC.md.",
+    "Precedent Machine handoff status: A-0007 delivered DA-C3 package contract draft 3 at schema version 1.2.0; A-0008 delivered ten producer selection rows. Their amendment_status remains NOT_EXAMINED. Deal Storylines still must fill target_cik, transaction_anchor and ordinal. A-0008 is not a corpus admission receipt, shared-50 selection approval or Ben approval."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test tests/programme-registers.test.js"
+  ]
+}

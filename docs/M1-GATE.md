@@ -1,5 +1,10 @@
 # M1 gate package — 2026-07-25
 
+> Historical gate evidence. This file describes the product at M1 and contains
+> status statements that later commits superseded. It is not a current
+> implementation brief. Read `CLAUDE.md`, `docs/core/*` and `docs/PLAN.md` for
+> current authority.
+
 Branch `claude/reengineer-ground-up-fvp47j`. Prepared for Ben's M1 demo per
 REBUILD-ROADMAP VII (gates G0–G5); this documents the M1 state, the demo
 path, the disclosures that must accompany it, and the sign-off queue.

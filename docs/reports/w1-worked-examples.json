@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "report_id": "w1-worked-examples",
+  "candidate_id": "sha256:4b2a27fa210318ec2087dcdf55b9e1fcc6cb351d630a2d1ebdefaccc6bb47c27",
+  "status": "pending_ben_review",
+  "updated_on": "2026-09-03",
+  "local_date": "2026-09-03",
+  "workstream_id": "W1",
+  "authority_ref": "docs/core/DECISIONS.md#w1-scope-and-interface-approval",
+  "prototype_subject": "Metsera / Pfizer development-only static deal preview and workflow prototype",
+  "prototype_route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+  "proof_features_artifact": {
+    "path": "docs/core/FEATURES.json",
+    "digest": "sha256:291f8b476f89f4a20c936346a333b37ef5f341c82030f02c8a33a0b40e65bdfd"
+  },
+  "prototype_artifacts": [
+    {
+      "path": "pages/admin/prototype/deal-workflows.js",
+      "digest": "sha256:fe52a7172fcb11584a81414d4485f842a6fc383571ad8dbcbf7a90cabc9d8f50"
+    },
+    {
+      "path": "pages/admin/prototype/deal-workflows.module.css",
+      "digest": "sha256:a07a410178f184f7be6bc8fe5f85a67e59b19677d8ae144ad7f69100710a413b"
+    },
+    {
+      "path": "public/prototypes/metsera-pfizer-overview-preview.html",
+      "digest": "sha256:7dbf3611963c761be0626f44120532c4c94de919ac4f940b5381a4daf363f55a"
+    }
+  ],
+  "notes": [
+    "This manifest records W1 scope and interface examples only.",
+    "This is a candidate-bound approval input. Ben approval remains separate in docs/reports/w1-approval-gate.json.",
+    "The candidate identity binds both the demonstrated prototype artefacts and the exact proof-feature register bytes and proof-feature status set.",
+    "Fixture-only content and manual pending checks are truthful placeholders. They do not claim live data, admitted evidence, auth or module implementation.",
+    "W1 approval is for scope, workflow and interface shape only. It is not factual accuracy approval and it is not corpus admission approval."
+  ],
+  "cases": [
+    {
+      "case_id": "metsera-shell-frame",
+      "surface": "Static design-preview deal page shell",
+      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "module": "core",
+      "case_class": "worked_example",
+      "what_ben_sees": "One calm lawyer-facing page shell for the Metsera / Pfizer prototype, with equal prominence for target and acquirer and no administration controls inside the static deal preview.",
+      "expected_visible_behaviour": "The static deal preview has one reading order, one left navigation and no programme controls inside the deal surface.",
+      "pass_condition": "The repository-served static preview shows target and acquirer at equal weight, one left navigation, and no competing top-level navigation or administration controls.",
+      "automated_status": "manual_visual_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "Shell composition only. No live source, evidence, auth or API state is shown."
+      },
+      "fixture_only_boundary": [
+        "All page composition state",
+        "All route payload content",
+        "All module destinations"
+      ],
+      "approval_question": "Is this the right overall page shell and reading posture for the internal-proof deal page?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-shell-frame"
+    },
+    {
+      "case_id": "metsera-masthead-and-status-line",
+      "surface": "Masthead and short status-date line",
+      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "module": "core",
+      "case_class": "worked_example",
+      "what_ben_sees": "A masthead with target and acquirer identity, tickers, current deal status, one short line for signed, announced, revised and closed dates, and advisers grouped under the party they advise.",
+      "expected_visible_behaviour": "Target and acquirer share one masthead, dates use one compact line, and advisers sit with the party they advise.",
+      "pass_condition": "The prototype has equal party prominence, one compact status-date line and correctly grouped adviser blocks without a separate title bar.",
+      "automated_status": "manual_visual_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "All party, adviser, ticker, status and date content is fixture-only at W1."
+      },
+      "fixture_only_boundary": [
+        "Party identity content",
+        "Adviser grouping content",
+        "Ticker content",
+        "Status and date content"
+      ],
+      "approval_question": "Is this the right masthead contract, especially equal party prominence and the short status-date line?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-masthead-and-status-line"
+    },
+    {
+      "case_id": "metsera-overview-hierarchy",
+      "surface": "Overview hierarchy",
+      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "module": "core",
+      "case_class": "worked_example",
+      "what_ben_sees": "One collapsible Overview with the lawyer-facing group structure Economics, Structure and Legal Deal Points.",
+      "expected_visible_behaviour": "Overview is one collapsible parent with Economics, Structure and Legal Deal Points inside it.",
+      "pass_condition": "The Overview parent opens and closes as one unit and retains the three required groups without duplicate summary sections elsewhere.",
+      "automated_status": "manual_interaction_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "Overview field values and typed states are fixture-only at W1."
+      },
+      "fixture_only_boundary": [
+        "All Overview fact values",
+        "All Overview typed states",
+        "All cross-module copied content"
+      ],
+      "approval_question": "Is this the right Overview hierarchy and grouping for lawyer use?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-overview-hierarchy"
+    },
+    {
+      "case_id": "metsera-overview-attention-facts",
+      "surface": "Overview attention facts",
+      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "module": "core",
+      "case_class": "worked_example",
+      "what_ben_sees": "An attention-fact area that can surface governed exception states such as agreement amendment, deal jump, competing signed transaction, price or fee change, active conflict and comparison exception.",
+      "expected_visible_behaviour": "Material exceptions are visible near the top of Overview and use governed labels rather than generated commentary.",
+      "pass_condition": "Each displayed exception has a distinct labelled state and can point to its owning module or evidence interaction without a loose AI summary.",
+      "automated_status": "manual_visual_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "Attention labels and exception states are fixture-only examples at W1. No live trigger logic or comparison engine is implied."
+      },
+      "fixture_only_boundary": [
+        "Attention-fact labels",
+        "Exception-state examples",
+        "Conflict-state examples",
+        "Comparison-exception examples"
+      ],
+      "approval_question": "Are these the right attention facts to pull up to Overview, and is the presentation restrained enough?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-overview-attention-facts"
+    },
+    {
+      "case_id": "metsera-details-summaries",
+      "surface": "Details section with module summaries",
+      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "module": "core",
+      "case_class": "worked_example",
+      "what_ben_sees": "A Details section below the Overview with collapsible Deal Terms and Sale Process summary previews.",
+      "expected_visible_behaviour": "Details shows compact summaries only for available modules and lets the user expand or collapse each summary.",
+      "pass_condition": "Deal Terms and Sale Process summaries expand and collapse independently, and an unavailable future module is absent rather than shown as an empty card.",
+      "automated_status": "manual_interaction_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "Summary items and unavailable-module states are fixture-only. Full module pages and live module outputs are not part of W1."
+      },
+      "fixture_only_boundary": [
+        "Deal Terms summary content",
+        "Sale Process summary content",
+        "Unavailable-module examples",
+        "Collapsed and expanded summary states"
+      ],
+      "approval_question": "Are these the right summary previews below Overview, or do they feel too long, too short, or wrongly placed?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-details-summaries"
+    },
+    {
+      "case_id": "metsera-sale-process-summary-contract",
+      "surface": "Sale Process summary preview",
+      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "module": "sale_process",
+      "case_class": "worked_example",
+      "what_ben_sees": "A Sale Process summary preview that uses the approved summary contract: parties contacted, bidders, finalists, bid rounds, time to signing, price path, exclusivity periods and deal jumps.",
+      "expected_visible_behaviour": "The compact Sale Process preview presents the required process counts and paths, while the full module remains the source-text destination.",
+      "pass_condition": "The preview includes parties contacted, bidders, finalists, bid rounds, time to signing, price path, exclusivity periods and deal-jump state without substituting for the full text-first module.",
+      "automated_status": "manual_content_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "All Sale Process summary content is fixture-only at W1. No live disclosure reader, timeline, workings or precedent comparison is implied."
+      },
+      "fixture_only_boundary": [
+        "Parties-contacted summary content",
+        "Bidder and finalist summary content",
+        "Bid-round and time-to-signing summary content",
+        "Price-path, exclusivity and deal-jump summary content"
+      ],
+      "approval_question": "Is this the right summary contract for Sale Process on the Overview page before opening the full module?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-sale-process-summary-contract"
+    },
+    {
+      "case_id": "metsera-left-nav-and-module-destinations",
+      "surface": "Left navigation and module destination behaviour",
+      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "module": "core",
+      "case_class": "worked_example",
+      "what_ben_sees": "One stable left navigation with Overview first, and module destinations that behave like full destinations rather than summary scroll anchors.",
+      "expected_visible_behaviour": "Overview stays first. A module item opens its full destination and can expose a restrained submenu when that module needs one.",
+      "pass_condition": "Activating Deal Terms or Sale Process changes the selected destination state and does not scroll to its Overview summary.",
+      "automated_status": "manual_interaction_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "Destination states are local prototype states only at W1. No live module routes, auth or permissions are implied."
+      },
+      "fixture_only_boundary": [
+        "Destination-state behaviour",
+        "Module-route placeholders",
+        "Navigation-state persistence"
+      ],
+      "approval_question": "Is the left navigation and destination behaviour correct, especially that modules open as destinations rather than summary anchors?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-left-nav-and-module-destinations"
+    },
+    {
+      "case_id": "metsera-evidence-preview-shape",
+      "surface": "Local evidence preview interaction",
+      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "module": "core",
+      "case_class": "worked_example",
+      "what_ben_sees": "A local evidence preview that opens from the single Deal Terms evidence trigger shown in the static preview, shows mock source identity and snippet text, and closes again without changing route state.",
+      "expected_visible_behaviour": "The visible Deal Terms evidence trigger opens a bounded evidence drawer with clear fixture labelling and returns to the same page state when closed.",
+      "pass_condition": "The single Deal Terms evidence trigger opens the evidence drawer, the drawer identifies its content as fixture-only mock evidence, and close restores the prior route and expansion state.",
+      "automated_status": "manual_interaction_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": {
+          "payload_kind": "fixture_only_mock_evidence",
+          "live_admitted_byte_evidence": false,
+          "api_backed": false
+        },
+        "fixture_only": true,
+        "fixture_only_note": "All evidence content and citation structure are fixture-only. No API call, byte highlight or legal-review queue is implied."
+      },
+      "fixture_only_boundary": [
+        "Single Deal Terms evidence trigger",
+        "Mock source labels",
+        "Mock snippet text",
+        "Mock citation structure",
+        "Open and close interaction state"
+      ],
+      "approval_question": "Is this the right evidence interaction shape for the product, even though the content is fixture-only at W1?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-evidence-preview-shape"
+    },
+    {
+      "case_id": "metsera-documents-and-amendment-chain",
+      "surface": "Documents tab and amendment-chain workflow",
+      "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=documents&variant=A",
+      "module": "core",
+      "case_class": "worked_example",
+      "what_ben_sees": "A proposed documents workflow that should show the source-document set, filing or instrument version history, amendment relationships and duplicate-byte distinctions for the Metsera proof deal.",
+      "expected_visible_behaviour": "The user can inspect the document set and its amendment chain without treating amendments as new transactions.",
+      "pass_condition": "The prototype must show one document list, one amendment chain or equivalent lineage view, and clear separation between filing amendments, instrument amendments and duplicate bytes.",
+      "automated_status": "manual_interaction_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "This route exists only as a throwaway development prototype. No live admitted source set is claimed."
+      },
+      "fixture_only_boundary": [
+        "All document rows",
+        "All amendment-chain states",
+        "All duplicate-byte examples"
+      ],
+      "approval_question": "Is this the right Documents and amendment-chain shape for the proof product?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-documents-and-amendment-chain"
+    },
+    {
+      "case_id": "metsera-sale-process-disclosure-reader",
+      "surface": "Full Sale Process disclosure reader",
+      "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=sale-process&variant=A",
+      "module": "sale_process",
+      "case_class": "worked_example",
+      "what_ben_sees": "A proposed full Sale Process destination that should preserve source order, disclosure wording, structured event links and exact evidence access rather than collapsing the story into a loose summary.",
+      "expected_visible_behaviour": "The full Sale Process page opens as its own destination and keeps the filed disclosure text first, with linked facts and evidence alongside it.",
+      "pass_condition": "The prototype must show source-text-first reading, exact disclosure order, one route into linked structured facts, and no AI restatement replacing the disclosure reader.",
+      "automated_status": "manual_interaction_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "This route exists only as a throwaway development prototype. No live extracted process facts are claimed."
+      },
+      "fixture_only_boundary": [
+        "All disclosure text",
+        "All structured event links",
+        "All precedent and comparison links"
+      ],
+      "approval_question": "Is this the right full Sale Process disclosure-reader contract for the proof product?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-sale-process-disclosure-reader"
+    },
+    {
+      "case_id": "metsera-deal-terms-entry",
+      "surface": "Deal Terms full-module entry",
+      "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=deal-terms&variant=A",
+      "module": "deal_terms",
+      "case_class": "worked_example",
+      "what_ben_sees": "A proposed Deal Terms destination entry from the shared shell, leading to Terms Summary, Provision Analysis, Compare Deals and Search Precedents as full module pages rather than Overview-only repeats.",
+      "expected_visible_behaviour": "The left navigation opens the full Deal Terms destination and makes the module the owner of terms, evidence, correction and comparison logic.",
+      "pass_condition": "The prototype must show Deal Terms as a full destination entry, with the first module items visible and no suggestion that Overview owns the deeper term logic.",
+      "automated_status": "manual_interaction_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "This route exists only as a throwaway development prototype. No released package content is claimed."
+      },
+      "fixture_only_boundary": [
+        "All Deal Terms content",
+        "All module subnavigation",
+        "All released-package states"
+      ],
+      "approval_question": "Is this the right Deal Terms entry and ownership boundary from the shared shell?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-deal-terms-entry"
+    },
+    {
+      "case_id": "metsera-correction-routing",
+      "surface": "Owner correction routing",
+      "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=deal-terms&variant=A",
+      "module": "core",
+      "case_class": "worked_example",
+      "what_ben_sees": "A proposed correction-boundary control that shows the shell can hand work to the owning Deal Terms route rather than letting the core rewrite the legal answer.",
+      "expected_visible_behaviour": "The shell can open a mock correction-boundary control, but ownership stays with the originating module and the user can see that boundary clearly.",
+      "pass_condition": "The prototype must show one mock correction-boundary control, one clear handoff to the owning module or route, and no in-place core edit of the legal answer.",
+      "automated_status": "manual_interaction_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "This route exists only as a throwaway development prototype. No live correction API, review queue or module correction surface is claimed for W1."
+      },
+      "fixture_only_boundary": [
+        "All correction controls",
+        "All review-state examples",
+        "All module-owner handoff states"
+      ],
+      "approval_question": "Is this the right correction-routing boundary between the shell and the owning module?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-correction-routing"
+    },
+    {
+      "case_id": "metsera-signed-not-closed-tracker",
+      "surface": "Signed-but-not-closed status tracker",
+      "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=pending&variant=A",
+      "module": "core",
+      "case_class": "worked_example",
+      "what_ben_sees": "A proposed pending-deal tracker that should show observable milestone states only, including required SEC process filings, shareholder or tender path, HSR, named regulatory approvals and stale-state warning.",
+      "expected_visible_behaviour": "The tracker reports last disclosed status, source date and stale-state warning without asserting unknowable actual satisfaction of general closing conditions.",
+      "pass_condition": "The prototype must show observable milestone rows, source date, stale-state warning and clear separation from general closing conditions that stay in Deal Terms.",
+      "automated_status": "manual_interaction_check_pending",
+      "source_or_evidence_shown": {
+        "source_labels": [],
+        "evidence_preview": null,
+        "fixture_only": true,
+        "fixture_only_note": "This route exists only as a throwaway development prototype. No live status feed or admitted filing state is claimed."
+      },
+      "fixture_only_boundary": [
+        "All milestone rows",
+        "All stale-state rules",
+        "All source-date displays"
+      ],
+      "approval_question": "Is this the right signed-but-not-closed tracker contract for the proof product?",
+      "ai_evaluation_reference": null,
+      "approval_case_id": "metsera-signed-not-closed-tracker"
+    }
+  ]
+}

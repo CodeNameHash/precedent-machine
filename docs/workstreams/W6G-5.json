@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6G-5",
+  "title": "Temporal-effect graph assembly",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6g-5-temporal-graph-assembly",
+  "owner": "document-history agent",
+  "goal": "Build the fifth post-proof document-history child by assembling accepted filing-level, document-level and duplicate-aware relationship outputs into a deterministic acyclic filing and document graph, preserving unresolved edges separately, and defining traversal rules for current and superseded nodes without discovering or classifying source relations.",
+  "user_visible_result": "After the internal proof, later consumers can ask which filing or document nodes are current, which are superseded, and how to traverse the accepted relationship graph, while still seeing unresolved relationships kept outside the published operative graph.",
+  "in_scope": [
+    "Consume accepted relationship outputs from W6G-2, W6G-3 and W6G-4, and assemble filing-level and document-level nodes into one deterministic acyclic graph.",
+    "Preserve unresolved, ambiguous and unsupported relationship outputs separately from the accepted graph. Example: if a filing-level classifier returns ambiguity, the graph assembly must keep that record in an unresolved store and must not insert a guessed edge.",
+    "Define deterministic graph traversal for current versus superseded nodes at both filing level and document level.",
+    "Define how duplicate-byte and same-filing-member outcomes participate in traversal without collapsing distinct identities into one node unless the sealed identity contract already says they are the same member.",
+    "Reject or quarantine candidate edge sets that would introduce a cycle into the accepted graph, with typed assembly outcomes and explicit evidence about the blocked edges.",
+    "Keep waiver, termination and closing documents as roles or events unless an accepted W6G classifier supplies evidence for a sealed version relationship.",
+    "Add replayable fixture coverage for at least one linear filing chain, one supplement branch that changes current disclosure without full replacement, one document-restatement chain, one duplicate-aware case and one cycle-rejection case."
+  ],
+  "out_of_scope": [
+    "Discovery receipt capture, SEC fetching, transaction binding, intra-filing document discovery or replay against reviewed manifests, which remain in W6F and its children.",
+    "Filing amendment or supplement classification, instrument amendment or restatement classification, and duplicate detection, which remain in W6G-2, W6G-3 and W6G-4.",
+    "Manual legal review, reviewed-manifest edits or any change to the underlying accepted or unresolved relationship outputs.",
+    "Any new relationship classification rule, source lookup or heuristic that tries to repair missing upstream edges during assembly.",
+    "User-facing search, ranking or module extraction behaviour."
+  ],
+  "files_owned": [
+    "lib/discovery/temporal-graph.js",
+    "lib/discovery/graph-traversal.js",
+    "tests/discovery/temporal-graph.test.js",
+    "tests/discovery/graph-traversal.test.js",
+    "tests/fixtures/discovery/temporal-graph/**",
+    "docs/workstreams/W6G-5.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6G-1.json",
+    "docs/workstreams/W6G-2.json",
+    "docs/workstreams/W6G-3.json",
+    "docs/workstreams/W6G-4.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/discovery/relationship-contract.js",
+    "lib/discovery/relationship-edge-kinds.js",
+    "lib/discovery/filing-amendment-classifier.js",
+    "lib/discovery/filing-supplement-classifier.js",
+    "lib/discovery/instrument-amendment-classifier.js",
+    "lib/discovery/document-restatement-classifier.js",
+    "lib/discovery/duplicate-byte-detector.js",
+    "lib/discovery/duplicate-document-identity.js",
+    "lib/resolve/links.js",
+    "scripts/relink-superseded-orphans.js"
+  ],
+  "pinned_inputs": [
+    "W6G parent brief dated 2026-09-03: temporal effect is separate from filing order, and later consumers must be able to ask which filing or instrument version was effective at a given time.",
+    "W6G-1 brief dated 2026-09-03: edge kinds, endpoint identities and unresolved states are sealed before graph assembly begins.",
+    "W6G-2, W6G-3 and W6G-4 briefs dated 2026-09-03: accepted filing, document and duplicate outputs are emitted by separate deterministic children, and those children keep ambiguous or unsupported outcomes explicit.",
+    "FEATURES dated 2026-09-03: recorded filing sequences must reproduce the current document set after replay or rollback.",
+    "TECHNICAL-SPEC dated 2026-09-03: a later filed supplement can change operative disclosure for one topic without making every earlier filing inactive."
+  ],
+  "interfaces": [
+    "W6G-5 consumes accepted edges and unresolved outcomes from earlier W6G children. It does not recalculate classification rules.",
+    "The accepted graph must be acyclic. If a proposed accepted edge would create a cycle, assembly must return a typed blocked-edge outcome and keep the conflicting edge outside the published graph.",
+    "Current is a traversal result. It means the node is operative under the accepted graph rules for its scope. Superseded is also a traversal result. It means one or more later accepted edges displace the node for the relevant scope.",
+    "A filing supplement may create a scoped current path without fully superseding every earlier filing node. Example: a later proxy supplement can become current for the supplemented disclosure scope while the earlier filing remains current for unaffected content.",
+    "A same-filing-member outcome may unify observations of one filing member identity. A duplicate-bytes outcome must preserve distinct node identities even when traversal treats one node as content-equivalent to another.",
+    "Unresolved, ambiguous and unsupported outputs must remain queryable outside the accepted graph with their upstream evidence preserved. They must not appear as accepted edges in traversal results.",
+    "Graph traversal must be deterministic. The same accepted edge set and the same query scope must always return the same current and superseded node sets in the same order.",
+    "W6G-6 may compare the assembled graph and unresolved stores against reviewed proof-manifest relationship labels, but W6G-5 must stop at assembly and traversal."
+  ],
+  "start_after": [
+    "W6G-2",
+    "W6G-3",
+    "W6G-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6G-5 brief that defines deterministic temporal graph assembly, unresolved-edge separation and current versus superseded traversal.",
+    "An acyclic graph assembly contract for accepted filing-level, document-level and duplicate-aware relationship outputs.",
+    "Behavioural fixture coverage that proves supplements, restatements, duplicates and cycle rejections behave correctly in traversal."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6G-5 starts after W6G-2, W6G-3 and W6G-4 and owns graph assembly and traversal only.",
+    "The brief assembles only accepted edges into an acyclic graph and preserves unresolved, ambiguous and unsupported outputs separately.",
+    "The brief defines deterministic traversal for current and superseded nodes, including supplement-scoped current behaviour and duplicate-aware behaviour.",
+    "The brief forbids discovery, source-relation classification and automatic repair of missing upstream edges. It also forbids treating filing order, closing or termination alone as supersession evidence.",
+    "The brief uses non-overlapping owned files relative to W6G-1 through W6G-4 and W6G-6."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6G-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/discovery/temporal-graph.test.js tests/discovery/graph-traversal.test.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact graph-assembly tests run with outcomes, the deterministic traversal rules implemented, and one exact blocker only if repository evidence is insufficient to keep accepted graph edges acyclic without redefining an upstream relationship type.",
+  "review_state": "drafted"
+}

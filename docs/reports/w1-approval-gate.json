@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "kind": "ben_approval",
+  "can_be_satisfied_by_machine": false,
+  "stage": "W1_SCOPE",
+  "candidate_id": "sha256:4b2a27fa210318ec2087dcdf55b9e1fcc6cb351d630a2d1ebdefaccc6bb47c27",
+  "candidate_manifest_digest": "sha256:2b92c95c9569f91df2b38071359451d10be93d7d785111c2fcb174e34677107d",
+  "recorded_at": "2026-09-03T23:59:00Z",
+  "authority_ref": "docs/core/DECISIONS.md#w1-scope-and-interface-approval",
+  "reviewer_id": "ben-goodchild",
+  "review_status": "pending",
+  "dispositions": [
+    {
+      "approval_case_id": "metsera-shell-frame",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-masthead-and-status-line",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-overview-hierarchy",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-overview-attention-facts",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-details-summaries",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-sale-process-summary-contract",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-left-nav-and-module-destinations",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-evidence-preview-shape",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-documents-and-amendment-chain",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-sale-process-disclosure-reader",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-deal-terms-entry",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-correction-routing",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    },
+    {
+      "approval_case_id": "metsera-signed-not-closed-tracker",
+      "required": true,
+      "disposition": "ben_pending",
+      "decided_at": null,
+      "note": null
+    }
+  ],
+  "overall_disposition": "ben_pending"
+}

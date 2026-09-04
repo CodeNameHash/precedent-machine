@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3B-0",
+  "title": "Sale Process taxonomy candidate and worked passages",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3b-0-taxonomy-candidate",
+  "owner": "sale process taxonomy candidate agent",
+  "goal": "Freeze a versioned Sale Process taxonomy and exact worked source passages into one content-addressed approval request before any governed classification output can publish.",
+  "user_visible_result": "Ben receives one exact taxonomy package with source passages and competing classifications. Any later approval binds those exact bytes and cannot be inferred by a test or model.",
+  "in_scope": [
+    "Create the versioned Sale Process taxonomy catalogue and its schema.",
+    "Create worked-passage cases from W3A-admitted and W6H-parsed source evidence for every governed taxonomy approval case.",
+    "Create the content-addressed candidate schema, builder, validator and approval request.",
+    "Create hostile tests for stale catalogue bytes, stale passage evidence, missing or duplicate cases, path escape, symbolic links and machine approval language."
+  ],
+  "out_of_scope": [
+    "Recording, owning or inferring Ben approval.",
+    "Publishing governed classifications, derived metrics or precedent situations.",
+    "Changing the approved Sale Process feature scope."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3B-0.json",
+    "docs/contracts/sale-process-taxonomy.schema.json",
+    "docs/contracts/sale-process-taxonomy.v1.json",
+    "docs/reports/sale-process-taxonomy-worked-passages.schema.json",
+    "docs/reports/sale-process-taxonomy-worked-passages.json",
+    "docs/reports/sale-process-taxonomy-candidate.schema.json",
+    "docs/reports/sale-process-taxonomy-candidate.json",
+    "lib/resolve/taxonomy-candidate.js",
+    "tests/w3b-taxonomy/candidate.test.js",
+    "tests/fixtures/w3b-taxonomy/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W6H.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json",
+    "docs/core/APPROVAL-RECORD.schema.json",
+    "docs/reports/sale-process-taxonomy-approval.json",
+    "lib/server/filing-text.js"
+  ],
+  "pinned_inputs": [
+    "The feature scope is approved, but the legal edge-case taxonomy remains a direct Ben decision.",
+    "Every worked passage must bind W3A-admitted source bytes by safe repository-relative path and current SHA-256 digest.",
+    "The direct approval file belongs to no execution task and can contain only the Ben approval vocabulary."
+  ],
+  "interfaces": [
+    "The candidate ID is the SHA-256 identity of the canonical candidate object with candidate_id removed. The separate candidate_manifest_digest binds the exact stored candidate-file bytes.",
+    "The fixed required approval cases are bidder identity and counting, contact and participation, bidder-state transitions, bid and price rounds, exclusivity, board meetings and attendees, deal jump, and disclosure ordering.",
+    "W3B-3, W3B-8 and W3B-9 can publish governed outputs only after D-SALE-PROCESS-TAXONOMY is directly approved on this exact candidate."
+  ],
+  "start_after": ["W2R"],
+  "completion_requires": ["W3A", "W6H"],
+  "decision_requires": [],
+  "required_outputs": [
+    "A versioned taxonomy catalogue and schema.",
+    "A machine-readable worked-passage set with exact source evidence.",
+    "A content-addressed candidate and schema that contains every required approval case exactly once.",
+    "A candidate builder, validator and hostile tests."
+  ],
+  "acceptance_criteria": [
+    "The candidate binds the exact catalogue and worked-passage file paths and current digests.",
+    "Every required approval case appears exactly once in both the worked passages and candidate.",
+    "Each worked case contains at least one exact source passage and the competing classification or rule readings Ben must decide.",
+    "Tests and AI output cannot create a Ben disposition or satisfy the decision.",
+    "A changed catalogue, passage, case set or evidence digest makes prior approval stale."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W3B-0.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w3b-taxonomy/candidate.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch and head SHA, catalogue version and digest, candidate ID and digest, exact approval-case IDs, commands and outcomes. Do not return or write a Ben approval disposition.",
+  "review_state": "drafted"
+}

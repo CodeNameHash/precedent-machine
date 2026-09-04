@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W8-3A",
+  "title": "Adversarial record and recorded AI evaluation",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w8-3a-adversarial-record-ai-eval",
+  "owner": "five-deal review agent",
+  "goal": "Record the structured adversarial review and any fixed-rubric recorded AI evaluation for the exact five-deal run so repair closeout can consume review evidence without confusing it with approval.",
+  "user_visible_result": "The programme gets one structured adversarial record and one separate recorded AI evaluation tied to the exact five-deal run and exact measured outputs.",
+  "in_scope": [
+    "Create the dedicated adversarial record helper.",
+    "Create the recorded AI evaluation receipt under the canonical AI-eval namespace.",
+    "Write structured adversarial and AI-evaluation artefacts for the exact W8-2B run outputs.",
+    "Create focused tests that keep review and AI evidence separate from approval."
+  ],
+  "out_of_scope": [
+    "Repair closeout, which belongs to W8-3B.",
+    "Approval candidate assembly or direct approval verification.",
+    "Treating AI or adversarial outcomes as approval."
+  ],
+  "files_owned": [
+    "docs/workstreams/W8-3A.json",
+    "lib/five-deal-gate/w8-3a-adversarial-record.js",
+    "docs/review/five-deal-gate-adversarial-review.md",
+    "docs/reports/ai-evals/w8-specialist-cases.json",
+    "docs/reports/five-deal-gate-adversarial-result.json",
+    "tests/gates/w8-3a-adversarial-ai.test.js",
+    "tests/fixtures/gates/w8-3a/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W8-2B.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/reports/five-deal-gate-readiness-matrix.json",
+    "docs/reports/five-deal-gate-measurements.json",
+    "docs/reports/five-deal-gate-forecast.json",
+    "docs/reports/five-deal-gate-run-receipts/**",
+    "docs/core/AI-EVAL-RECORD.schema.json",
+    "docs/core/APPROVAL-RECORD.schema.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "Adversarial review and recorded AI evaluation are evidence only. They cannot create or imply direct Ben approval.",
+    "The child must bind to the exact run and measured outputs from W8-2B.",
+    "Recorded AI evaluation must use the fixed record schema and keep can_satisfy_approval false."
+  ],
+  "interfaces": [
+    "An adversarial record is a structured hostile review of one exact candidate state.",
+    "A recorded AI evaluation is a replayable machine-evidence receipt with fixed rubric and explicit non-approval status.",
+    "Both artefact classes are inputs to repair closeout, not substitutes for approval."
+  ],
+  "start_after": [
+    "W8-2B"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "An independent adversarial-review record over the exact five-deal gate package.",
+    "A separate recorded-response AI-evaluation record for the normal, difficult and correct-refusal specialist cases when AI-assisted grading is used.",
+    "Focused tests that reject approval leakage into review evidence."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, review, report, test and fixture paths because they do not yet exist in the repository.",
+    "The adversarial and AI-evaluation outputs bind to the exact W8-2B run outputs.",
+    "The focused tests reject any AI or adversarial artefact that overlaps direct approval vocabulary or capability.",
+    "The child does not own or write closeout or approval files."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W8-3A.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/gates/w8-3a-adversarial-ai.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch name, head commit SHA, the adversarial and AI-evaluation artefacts created, the validation command run and one exact blocker only if repository evidence is insufficient to record the review evidence without changing the measured run outputs.",
+  "review_state": "drafted"
+}

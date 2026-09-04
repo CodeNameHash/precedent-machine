@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6F-6",
+  "title": "Exact-50 automated discovery replay closure",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6f-6-exact-50-replay",
+  "owner": "document intake verification agent",
+  "goal": "Replay automated discovery, binding, filing-member enumeration and role candidates against the final W6A reviewed 50, then seal a release record only when exact coverage has no blocking mismatch or refusal.",
+  "user_visible_result": "The automated intake system has proved that it can reproduce every manually reviewed proof source for all 50 deals before it is used at public scale.",
+  "in_scope": [
+    "Compare the final W6A active manifest and review keys with sealed W6F-1 through W6F-5 outputs.",
+    "Compare transaction membership, filing identity, filing-member identity, binding and reviewed document role exactly.",
+    "Record match, reviewed_only, automated_only, binding_mismatch, identity_mismatch, role_mismatch and typed upstream-refusal outcomes.",
+    "Seal a content-addressed release only when the exact 50 and every reviewed source and role match with zero blocker."
+  ],
+  "out_of_scope": [
+    "Changing any W6A or W6F upstream result.",
+    "Automatic repair, fuzzy matching or waiver of a mismatch.",
+    "Amendment classification and completeness monitoring."
+  ],
+  "files_owned": [
+    "lib/discovery/manifest-replay.js",
+    "lib/discovery/manifest-compare.js",
+    "tests/discovery/manifest-replay.test.js",
+    "tests/discovery/manifest-mismatch-states.test.js",
+    "tests/fixtures/discovery/manifest-replay/**",
+    "docs/reports/w6f-fixed-50-replay.schema.json",
+    "docs/reports/w6f-fixed-50-replay.json",
+    "docs/reports/w6f-release.schema.json",
+    "docs/reports/w6f-release.json",
+    "scripts/verify-w6f-release.js",
+    "docs/workstreams/W6F-6.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6F-1.json",
+    "docs/workstreams/W6F-2.json",
+    "docs/workstreams/W6F-3.json",
+    "docs/workstreams/W6F-4.json",
+    "docs/workstreams/W6F-5.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "db/crosswalk/proof-corpus-selection.json",
+    "db/crosswalk/proof-source-manifest.json",
+    "db/crosswalk/proof-source-review.json",
+    "docs/reports/w6a-proof-source-closeout.json"
+  ],
+  "pinned_inputs": [
+    "The final W6A closeout is the manual proof truth. W6F cannot replace it unless exact replay succeeds.",
+    "A mismatch or refusal is evidence. It cannot be normalised into a match."
+  ],
+  "interfaces": [
+    "The replay record binds every input path and recomputed SHA-256 digest.",
+    "The release summary is derived from member rows and cannot be supplied independently."
+  ],
+  "start_after": [
+    "W6F-5"
+  ],
+  "completion_requires": [
+    "W6A"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "An exact-50 replay record with one result per reviewed source and role.",
+    "A content-addressed W6F release record and fail-closed verifier.",
+    "Hostile fixtures for incomplete, extra, stale, mismatched and refused replay states.",
+    "This task creates every absent owned replay, report, schema, verifier, fixture and test path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "The transaction set equals W6A's 50 exactly. Forty-nine, an extra deal or a stale W6A digest fails.",
+    "Every reviewed source identity, transaction binding and document role has one exact match. Missing, duplicate and automated-only results fail.",
+    "Any ambiguous, unsupported, conflicting, no-candidate or upstream failure blocks release.",
+    "Summary counts and release state are recomputed. A hand-edited zero cannot hide a member failure."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6F-6.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/verify-w6f-release.js docs/reports/w6f-release.json",
+    "CI=true node --test tests/discovery/manifest-replay.test.js tests/discovery/manifest-mismatch-states.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch, head SHA, exact transaction and source counts, mismatch and refusal counts, release digest, commands and outcomes.",
+  "review_state": "drafted"
+}

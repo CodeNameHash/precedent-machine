@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5A-7",
+  "title": "Static deal-route wiring",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5a-7-static-deal-route-wiring",
+  "owner": "UI route-composition agent",
+  "goal": "Compose the static W5A shell into the canonical proof route seam so the Metsera / Pfizer proof renders through one route-level composition boundary, module destinations and shell states on `pages/storylines/deals/[dealId].js`, without adding live data loaders, API routes, corrections, search or auth.",
+  "user_visible_result": "A user can open the fixture-backed proof route composition on `pages/storylines/deals/[dealId].js` and move through the lawyer-facing shell, Overview, Details and module destinations as one coherent proof surface.",
+  "in_scope": [
+    "Own the route-level composition for the static W5A shell on the canonical proof route seam only.",
+    "Wire the shell frame, masthead, navigation, Overview, Details summaries and local evidence interaction together from fixture data only.",
+    "Define the static module destination behaviour for Overview, Deal Terms and Sale Process route states, including how the left navigation destination and the summary affordances resolve within the proof.",
+    "Add route-level fixtures or tests that prove the shell renders from the route boundary at one narrow mobile width and one standard desktop width.",
+    "Keep composition fixture-backed. Do not add live loaders or new API surfaces."
+  ],
+  "out_of_scope": [
+    "Ownership of shell tokens, masthead component internals, navigation component internals, Overview internals, Details internals or evidence-panel internals. Those belong to W5A-1 through W5A-6.",
+    "Any live data loading, server-side fetch, search, comparison, auth, correction write, evidence API or database migration.",
+    "W5B live integration with released module facts, W3B live Sale Process rendering or W3C bounded-serving rules."
+  ],
+  "files_owned": [
+    "docs/workstreams/W5A-7.json",
+    "components/product/deal/metsera-pfizer.fixture.js",
+    "pages/storylines/deals/[dealId].js",
+    "tests/w5a-deal-shell/*.test.js",
+    "tests/w5a-7-route-wiring/route-shell.test.js"
+  ],
+  "files_read_only": [
+    "docs/core/PRODUCT.md",
+    "docs/core/DECISIONS.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W5A.json",
+    "docs/workstreams/W5A-1.json",
+    "docs/workstreams/W5A-2.json",
+    "docs/workstreams/W5A-3.json",
+    "docs/workstreams/W5A-4.json",
+    "docs/workstreams/W5A-5.json",
+    "docs/workstreams/W5A-6.json",
+    "lib/server/deal-page-data.js",
+    "pages/api/storylines/span-context.js"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "Approved deal-page direction in docs/core/PRODUCT.md and docs/core/DECISIONS.md dated 2026-09-03: one stable left navigation, module destinations that open full module pages, one collapsible Overview, and a separate Details section with module summaries.",
+    "W5A parent brief dated 2026-09-03: fixture data only, no live data, correction writes, search or auth.",
+    "W5A-1 through W5A-6 own the reusable components. W5A-7 alone owns static shell wiring on the canonical proof route seam at `pages/storylines/deals/[dealId].js`, using fixture composition only until the owning integration workstreams land."
+  ],
+  "interfaces": [
+    "Route-level composition means the behaviour visible when a user opens the page route, not the internal implementation of each child component. Example: the route selects the fixture payload, composes the shell slots and determines which module destination state is active.",
+    "A static module destination may be a route state, nested path or equivalent local composition state, but it must behave like a full module destination rather than an Overview-summary scroll target.",
+    "This child uses the canonical proof route seam, not a separate design-preview route. It must keep fixture composition local and must not add a live data loader.",
+    "Fixture composition stays local. The route may import a named Metsera / Pfizer fixture bundle, but it must not fetch live data or call correction or evidence APIs."
+  ],
+  "start_after": [
+    "W5A-2",
+    "W5A-3",
+    "W5A-4",
+    "W5A-5",
+    "W5A-6"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "Static route-level composition for the W5A proof surface at `pages/storylines/deals/[dealId].js`.",
+    "A shared Metsera / Pfizer fixture bundle that supplies the composed shell states without live loading.",
+    "The task creates `tests/w5a-7-route-wiring/route-shell.test.js` because this route-level proof does not yet exist in the repository.",
+    "Route-level tests that prove the page shell, navigation destinations and local evidence interaction render from the canonical route boundary."
+  ],
+  "acceptance_criteria": [
+    "The brief keeps W5A-7 limited to static route wiring and composition, with no child-component internal ownership and no live-data, API, search or auth ownership.",
+    "The canonical proof route seam composes the shell from fixture data only and resolves left-navigation destinations as full module states rather than Overview-summary anchors.",
+    "The route-level proof covers at least one narrow mobile width and one standard desktop width.",
+    "The owned files do not overlap W5A-1 through W5A-6 component ownership beyond route composition and the shared top-level fixture bundle."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5A-7.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w5a-deal-shell/*.test.js",
+    "node --test tests/w5a-7-route-wiring/route-shell.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the exact canonical proof route seam composed, the fixture entry point used, the static module destination states covered, the responsive widths checked, and any remaining blocker only if one approved W5A child still requires live data or API wiring for the static design proof.",
+  "review_state": "drafted"
+}

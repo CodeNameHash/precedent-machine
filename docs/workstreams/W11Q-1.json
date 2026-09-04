@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W11Q-1",
+  "title": "Candidate contract and calibrated threshold proposals",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w11q-1-candidate-contract-threshold-proposals",
+  "owner": "public quality candidate agent",
+  "goal": "Create the first W11Q child by defining the candidate schema, builder and validator, then prepare the exact digest-bound public-quality gate candidate with calibrated numeric threshold proposals derived from completed W8 through W11 evidence.",
+  "user_visible_result": "The programme has one exact public-quality gate candidate and one machine-checkable contract for calibrated threshold proposals on the exact pre-W12 evidence set.",
+  "in_scope": [
+    "Create the public-quality gate candidate schema.",
+    "Create the candidate builder and validator helpers.",
+    "Create focused candidate-contract tests.",
+    "Prepare the digest-bound candidate artefact for technical validation.",
+    "Calculate and record calibrated numeric threshold proposals from completed W8 through W11 evidence without deciding them."
+  ],
+  "out_of_scope": [
+    "Technical gate closeout, which belongs to W11Q-2.",
+    "Changing W8, W9, W10 or W11 evidence artefacts.",
+    "Recording Ben approval automatically."
+  ],
+  "files_owned": [
+    "docs/workstreams/W11Q-1.json",
+    "docs/reports/public-quality-gate-candidate.schema.json",
+    "docs/reports/public-quality-gate-candidate.json",
+    "lib/public-quality/candidate-builder.js",
+    "lib/public-quality/candidate-validator.js",
+    "tests/w11q-public-quality/candidate-contract.test.js",
+    "tests/w11q-public-quality/candidate-staleness.test.js",
+    "tests/fixtures/w11q-public-quality/candidate/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W11Q.json",
+    "docs/workstreams/W8-4B.json",
+    "docs/workstreams/W9-4.json",
+    "docs/workstreams/W10-4.json",
+    "docs/workstreams/W11-5.json",
+    "docs/workstreams/W11-6.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/reports/public-quality-gate-proposal-2026-09-04.md",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "The candidate must bind exact W8, W9, W10 and W11 evidence paths and SHA-256 digests.",
+    "The candidate must record the fixed threshold-field set before W12 starts.",
+    "Calibrated numeric threshold proposals must be calculated from completed W8 through W11 evidence when this task runs. They must not be guessed or left to W12.",
+    "W11Q-1 prepares the candidate only. It does not create a Ben approval lifecycle."
+  ],
+  "interfaces": [
+    "A threshold field is one named measurement or blocker rule slot. Example: completeness denominator, evidence-validity success rule, search sample identity or latency band.",
+    "A calibrated numeric proposal is a proposed threshold value derived from the recorded W8 through W11 evidence, with the derivation basis recorded in the candidate.",
+    "The later W11Q technical closeout binds the exact candidate ID and exact candidate manifest digest. W11Q-1 does not create any Ben disposition."
+  ],
+  "start_after": [
+    "W11"
+  ],
+  "completion_requires": [
+    "W8",
+    "W9",
+    "W10"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable public-quality gate candidate schema.",
+    "A machine-readable public-quality gate candidate that binds exact W8, W9, W10 and W11 artefacts by path and SHA-256 digest and records calibrated numeric threshold proposals.",
+    "Candidate builder, validator and focused staleness tests."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed schema, report, helper, test and fixture paths because they do not yet exist in the repository.",
+    "The candidate binds the exact W8, W9, W10 and W11 artefacts by path and SHA-256 digest.",
+    "The candidate defines the fixed threshold-field set and records calibrated numeric threshold proposals before W12 starts.",
+    "The task does not create or depend on a direct Ben approval record.",
+    "The validator and tests reject stale artefact digests, changed threshold fields, changed approval-case sets and changed named identities."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W11Q-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w11q-public-quality/candidate-contract.test.js tests/w11q-public-quality/candidate-staleness.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the candidate schema and artefacts defined, the calibrated numeric threshold proposal fields, the exact tests run and one exact blocker only if repository evidence is insufficient to calculate proposals from W8 through W11 outputs.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-7",
+  "title": "Document-set integration and amendment history",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-7-document-set-integration",
+  "owner": "document integration agent",
+  "goal": "Build the live proof document surface from the manually reviewed 50-deal manifest so users can see the admitted filing set and known amendment relationships without creating a second document catalogue.",
+  "user_visible_result": "A proof user can open a deal's reviewed document list, inspect amendment and supplement relationships, open exact evidence and route a document-role correction to its owner.",
+  "in_scope": [
+    "Compose the live proof document list from released reviewed-manifest outputs only.",
+    "Show filing identity, SEC document name, form, governed role, admitted version and released relationship labels.",
+    "Preserve typed included, excluded, duplicate-byte, source-missing, unsupported-relationship and not-applicable states where supplied.",
+    "Open document-level evidence through released handles and route binding corrections through released owner routes.",
+    "Test a standard merger, amendment chain, duplicate-byte case and typed source-missing case."
+  ],
+  "out_of_scope": [
+    "Manual manifest selection and review in W6A.",
+    "Automated discovery, completeness checking, amendment classification and monitoring in W6F, W6G and W6I.",
+    "Evidence-handle generation, document relationship inference or a second document identity model."
+  ],
+  "files_owned": [
+    "components/product/deal/live-documents/**",
+    "lib/server/document-set-live-data.js",
+    "tests/w5b-7-documents/*.test.js",
+    "tests/fixtures/w5b/document-set/**",
+    "docs/workstreams/W5B-7.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W5B-2.json",
+    "docs/workstreams/W5B-3.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W3A.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "components/product/deal/DetailSummary.jsx",
+    "components/product/deal/EvidencePreview.jsx",
+    "lib/evidence/openExactEvidence.js",
+    "lib/corrections/routeCorrection.js",
+    "pages/deals/[dealId].js",
+    "lib/server/deal-page-data.js"
+  ],
+  "pinned_inputs": [
+    "CORE-007 requires the Documents module, Overview document list and evidence viewer in the internal proof.",
+    "W6A supplies the manually reviewed 50-deal document manifest. Automated public-scale discovery starts after W10.",
+    "W3A owns admitted evidence identity and exact byte evidence handles."
+  ],
+  "interfaces": [
+    "Consume released document rows and relationships only. Do not derive relationships from raw filing text.",
+    "Filing amendment, instrument amendment, supplement, duplicate-byte and superseded are distinct when the released source distinguishes them.",
+    "Evidence and correction routes are passed through from owner metadata, not inferred by this surface."
+  ],
+  "start_after": ["W5A", "W3C"],
+  "completion_requires": ["W3A", "W6A"],
+  "decision_requires": [],
+  "required_outputs": [
+    "Live reviewed document-set composition for the proof deals.",
+    "Amendment and supplement history presentation with typed relationship states.",
+    "Exact evidence opening and owner-routed document correction entry."
+  ],
+  "acceptance_criteria": [
+    "The surface reproduces the released reviewed manifest without silently adding or dropping documents.",
+    "Each relationship label comes from a released relationship or a typed unsupported state.",
+    "Document evidence opens the exact admitted version and document corrections retain owner routing.",
+    "The child does not perform automated discovery or relationship inference."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w5b-7-documents/*.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch and head commit, the document and relationship states rendered, the evidence and correction seams used, every acceptance command with its result, and one exact blocker only if a released document relationship cannot be represented without changing its meaning.",
+  "review_state": "drafted"
+}

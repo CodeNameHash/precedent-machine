@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5B-8",
+  "title": "Live deal-route composition",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5b-8-live-deal-route",
+  "owner": "live route integration agent",
+  "goal": "Promote the approved deal shell into the authorised live deal routes and compose released module data, evidence, corrections and readiness states without reimplementing module meaning or access policy.",
+  "user_visible_result": "The internal proof has one working live deal page that uses the approved navigation and Overview design, serves released module summaries, opens exact evidence and preserves typed unavailable, conflict and review states.",
+  "in_scope": [
+    "Wire both current deal route families to one released live deal-page loader or one explicit compatibility redirect.",
+    "Adopt the W3C-4 fail-closed guard at the live deal-page and span-context API boundaries before any private read.",
+    "Adopt the W3C-5 per-deal and per-page bounds contract inside `lib/server/deal-page-data.js`.",
+    "Compose W5B Overview, evidence, correction, readiness and permission seams into the live route.",
+    "Preserve module ownership, release identity, typed states and evidence handles at the page boundary.",
+    "Add route-level tests for authorised success, anonymous denial, wrong-role denial, unavailable module, conflict state and exact evidence opening."
+  ],
+  "out_of_scope": [
+    "Module extraction, module fact resolution, auth-policy design, query semantics or new visual design.",
+    "The specialist Deal Terms module route, which belongs to W5B-9.",
+    "Public account or public-scale route work."
+  ],
+  "files_owned": [
+    "pages/deals/[dealId].js",
+    "pages/storylines/deals/[dealId].js",
+    "pages/api/storylines/span-context.js",
+    "lib/server/deal-page-data.js",
+    "tests/w5b-8-live-route/*.test.js",
+    "tests/fixtures/w5b/live-route/**",
+    "docs/workstreams/W5B-8.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W5B.json",
+    "docs/workstreams/W5B-1.json",
+    "docs/workstreams/W5B-2.json",
+    "docs/workstreams/W5B-3.json",
+    "docs/workstreams/W5B-4.json",
+    "docs/workstreams/W5B-5.json",
+    "docs/workstreams/W5A-7.json",
+    "docs/workstreams/W3C-4.json",
+    "docs/workstreams/W3C-5.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md"
+  ],
+  "pinned_inputs": [
+    "W5A supplies the approved static deal shell and navigation contract.",
+    "W5B-1 through W5B-5 supply released composition seams. W3C supplies auth and bounded-serving policy.",
+    "The live product routes are pages/deals/[dealId].js and pages/storylines/deals/[dealId].js until this child records one compatibility disposition."
+  ],
+  "interfaces": [
+    "The live route consumes released data through module and shared server seams. It does not read raw extraction tables to fill missing fields.",
+    "One route may redirect for compatibility, but there must be one authoritative live deal-page composition.",
+    "W3C provides helper contracts. This child adopts them in the actual routes and loader and proves the adoption behaviour.",
+    "W3B-6 provides Sale Process route-proof fixtures and assertions. This child owns the live route, API and loader files that those proofs exercise."
+  ],
+  "start_after": ["W5B-1", "W5B-2", "W5B-3", "W5B-4", "W5B-5"],
+  "completion_requires": ["W3C"],
+  "decision_requires": [],
+  "required_outputs": [
+    "One authoritative authorised live deal-route composition.",
+    "An explicit compatibility disposition for the second current deal route.",
+    "Route-level behavioural proof for released data, typed states, evidence and permissions, including the adopted Sale Process route-proof boundary."
+  ],
+  "acceptance_criteria": [
+    "The live route renders the approved shell with released Overview and module data.",
+    "The actual live route denies anonymous and wrong-role reads and enforces W3C bounds.",
+    "The span-context API denies anonymous, wrong-role, out-of-deal and mismatched action or filing requests before protected lookup.",
+    "The deal-page loader always filters by the exact deal ID, enforces page bounds and never calls a corpus-wide fallback.",
+    "Typed unavailable, conflict and review states survive route composition.",
+    "The branch does not redesign the shell or take ownership of module facts.",
+    "The branch remains the sole owner of the live deal route, span-context API and deal-page loader files that adopt the W3C and W3B proof contracts."
+  ],
+  "acceptance_commands": [
+    "node --test tests/w5b-8-live-route/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": ["docs/core/CODEBASE-GUIDE.md"],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch and head commit, the authoritative route and compatibility disposition, the released seams wired, every route denial and bounded-read test result, and one exact blocker only if the approved route contract is internally inconsistent.",
+  "review_state": "drafted"
+}

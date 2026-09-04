@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W7-7",
+  "title": "Citation-bearing proof exports",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w7-7-citation-bearing-proof-exports",
+  "owner": "proof export agent",
+  "goal": "Build the seventh W7 child by delivering citation-bearing proof exports for released query, comparison and phrasebook results, so users can copy or export lawyer-safe output without changing result meaning, release identity or citation ownership.",
+  "user_visible_result": "The proof search product can export released results as copy-with-citation, CSV, JSON and Word-clean output, and each export preserves the same displayed values, release stamp, module owner and citation context or refuses access when the caller cannot read the underlying result.",
+  "in_scope": [
+    "Own citation-bearing export behaviour for released proof query, comparison and phrasebook results.",
+    "Keep copy-with-citation, CSV, JSON and Word-clean export semantics aligned with the released result envelope rather than with raw source text.",
+    "Create one guarded export route for proof results and connect it to the existing export panel.",
+    "Preserve full numeric precision, displayed release identity, module owner and visible citation context in every export format.",
+    "Refuse export when the caller cannot read the underlying result or when the result state is not exportable under the governed proof contract.",
+    "Add dedicated export tests for citation integrity, format integrity and access denial."
+  ],
+  "out_of_scope": [
+    "Changing the W7 query contract, compiler, execution semantics or route wiring from W7-1 through W7-6.",
+    "Server-persisted saved queries, authenticated share state, release drift or alert-subject projection, which belong to W7-8.",
+    "Any producer-side extraction, correction or release generation."
+  ],
+  "files_owned": [
+    "components/storylines/phrasebook/ExportPanel.jsx",
+    "lib/query-export/index.js",
+    "lib/query-export/csv.js",
+    "lib/query-export/json.js",
+    "lib/query-export/docx-clean.js",
+    "pages/api/query/export.js",
+    "tests/query-export/citation-contract.test.js",
+    "tests/query-export/csv.test.js",
+    "tests/query-export/json.test.js",
+    "tests/query-export/docx-clean.test.js",
+    "tests/query-export/access-denial.test.js",
+    "tests/ui/phrasebook/export.test.js",
+    "tests/fixtures/query-export/**",
+    "docs/workstreams/W7-7.json"
+  ],
+  "files_read_only": [
+    "lib/storylines/citation-export.js",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/W7-3.json",
+    "docs/workstreams/W7-4.json",
+    "docs/workstreams/W7-5.json",
+    "docs/workstreams/W7-6.json",
+    "docs/workstreams/W7.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/query-exec/**",
+    "lib/server/phrasebook-data.js",
+    "pages/query.js"
+  ],
+  "pinned_inputs": [
+    "FEATURES CORE-011 dated 2026-09-03: copy-with-citation, CSV metrics, JSON query results and Word-clean report exports preserve displayed values, full precision, module owner, release identity and complete citations.",
+    "PRODUCT dated 2026-09-03: direct evidence must sit near each answer, and public launch does not add missing proof features later.",
+    "W7-6 owns proof route wiring. W7-7 owns export semantics and the export route.",
+    "W3C owns access boundaries and guarded proof routes."
+  ],
+  "interfaces": [
+    "W7-7 consumes released result envelopes from earlier W7 children. It does not reinterpret those results.",
+    "Every export format must preserve the same displayed value, release identity, module owner and citation context that the user could inspect on screen.",
+    "The export route may serialise released result state, but it must not leak hidden predicates, private source text or inaccessible results.",
+    "Word-clean means lawyer-readable output without UI furniture. It does not mean a new drafting product.",
+    "W7-7 owns export semantics only. It does not own saved-query persistence or share-state access control."
+  ],
+  "start_after": [
+    "W7-6"
+  ],
+  "completion_requires": [
+    "W3C"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W7-7 brief that defines citation-bearing export behaviour for proof results.",
+    "The task creates `lib/query-export/index.js`, `lib/query-export/csv.js`, `lib/query-export/json.js`, `lib/query-export/docx-clean.js`, `pages/api/query/export.js`, `tests/query-export/citation-contract.test.js`, `tests/query-export/csv.test.js`, `tests/query-export/json.test.js`, `tests/query-export/docx-clean.test.js`, `tests/query-export/access-denial.test.js` and `tests/fixtures/query-export/**` because those export-owned paths do not yet exist in the repository.",
+    "Export behaviour that preserves citation integrity, release identity, module owner and full numeric precision across copy, CSV, JSON and Word-clean outputs.",
+    "Guarded refusal behaviour for inaccessible or non-exportable proof results."
+  ],
+  "acceptance_criteria": [
+    "The brief assigns citation-bearing proof exports to W7-7 without overlapping W7-6 route wiring or W7-8 saved-query ownership.",
+    "The brief preserves released result meaning and refuses export when the caller cannot read the underlying result.",
+    "The brief requires copy-with-citation, CSV, JSON and Word-clean outputs to preserve displayed values, release identity, module owner and citation context.",
+    "The brief forbids leaking hidden predicates, private source text or inaccessible result data through export routes or exported files.",
+    "The brief uses exact non-overlapping owned files relative to W7-1 through W7-6 and W7-8."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W7-7.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/query-export/citation-contract.test.js tests/query-export/csv.test.js tests/query-export/json.test.js tests/query-export/docx-clean.test.js tests/query-export/access-denial.test.js tests/ui/phrasebook/export.test.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the export formats and refusal states implemented, the export tests run with outcomes and one exact blocker only if repository evidence is insufficient to preserve citation-bearing proof exports without changing the released result contract.",
+  "review_state": "drafted"
+}

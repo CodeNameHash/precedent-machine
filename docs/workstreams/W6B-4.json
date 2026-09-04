@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6B-4",
+  "title": "Staleness and ambiguity rules",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6b-4-staleness-ambiguity-rules",
+  "owner": "status timing agent",
+  "goal": "Add the timing and ambiguity rules that keep closing-status answers dated, reviewable and honest about conflict, so last-disclosed milestones and condition observations do not look current forever and do not hide competing signals.",
+  "user_visible_result": "Status answers carry stale-state warnings when they are old by rule, and conflicting milestone or condition signals stay visible as ambiguity instead of being silently flattened.",
+  "in_scope": [
+    "Implement stale-state evaluation over the W6B-1 contract outputs from W6B-2 and W6B-3.",
+    "Define how milestone and condition observations keep their observation date, age and stale-state warning in the published module result.",
+    "Implement ambiguity preservation where competing stage or condition disclosures cannot be reconciled under the governed rules.",
+    "Add targeted rule tests for fresh versus stale observations, later conflicting disclosures and mixed milestone-condition timing.",
+    "Keep the rule layer limited to timing and ambiguity handling, not fresh derivation of stages or conditions."
+  ],
+  "out_of_scope": [
+    "The shared status fact contract. That belongs to W6B-1.",
+    "Stage and condition derivation logic. Those belong to W6B-2 and W6B-3.",
+    "Publication shape assembly, UI rendering, route wiring or proof-fixture ownership.",
+    "Public monitoring cadence, polling or incremental updates from W6I."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6B-4.json",
+    "lib/closing-status/staleness.js",
+    "tests/closing-status/staleness.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6B-1.json",
+    "docs/workstreams/W6B-2.json",
+    "docs/workstreams/W6B-3.json",
+    "docs/workstreams/W6B-5.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6B-1.json",
+    "docs/workstreams/W6B-2.json",
+    "docs/workstreams/W6B-3.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md"
+  ],
+  "interfaces": [
+    "This child consumes the W6B-1 contract and the derived outputs from W6B-2 and W6B-3. It must not redefine those contracts.",
+    "A stale-state warning means the last disclosed observation may be old by rule. Example: a pending deal last updated many months ago with no later admitted source.",
+    "Stale does not mean wrong. It means the answer is old and must say so.",
+    "Ambiguity means two or more allowed sources support competing outcomes that the rule set cannot reconcile. The module must preserve both sides for review.",
+    "The timing layer must not upgrade an old pending status into a closed or terminated status just because time passed."
+  ],
+  "start_after": [
+    "W6B-2",
+    "W6B-3"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A stale-state and ambiguity rule module for closing-status outputs.",
+    "Targeted tests for fresh, stale and conflicting observation cases.",
+    "A short handoff note that names the stale-state fields and ambiguity shapes W6B-5 and W6B-6 may rely on."
+  ],
+  "acceptance_criteria": [
+    "A dated milestone, requirement or condition result can be labelled fresh or stale by rule without changing the underlying disclosed result state.",
+    "Competing milestone or condition signals remain explicit as ambiguity when the governed rules cannot reconcile them.",
+    "No stale-state rule upgrades a disclosed pending state into a later stage, assumes a condition was satisfied because time passed, or converts silence into not applicable.",
+    "Tests cover milestone outputs and governed requirement or condition outputs, not one family only.",
+    "The child does not edit fact-contract, derivation, publication or proof-fixture files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/closing-status/staleness.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact stale-state and ambiguity fields emitted, the commands run with pass or fail status, and any timing rule that later publication or proof cases must honour. Name exact files only.",
+  "review_state": "drafted"
+}

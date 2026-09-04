@@ -1,0 +1,1508 @@
+{
+  "schema_version": 2,
+  "status": "provisional_until_W1_scope_lock",
+  "updated_on": "2026-09-03",
+  "proof_corpus": "fixed_50_deals",
+  "fields": {
+    "horizon": [
+      "proof",
+      "public_scale",
+      "future"
+    ],
+    "status": [
+      "proposed",
+      "approved",
+      "retired"
+    ],
+    "dependency_fields": [
+      "depends_on_workstreams",
+      "depends_on_features",
+      "depends_on_external"
+    ],
+    "producer_kind": [
+      "local_workstream",
+      "external_programme",
+      "federated",
+      "future_unassigned"
+    ],
+    "delivery_status": [
+      "planned_local",
+      "planned_external",
+      "planned_federated",
+      "consuming_external",
+      "future_unassigned",
+      "retired"
+    ]
+  },
+  "features": [
+    {
+      "id": "CORE-001",
+      "name": "Deal index and concept search",
+      "module": "core",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "module indexes"
+      ],
+      "producer": "W7",
+      "data_owner": "core query router",
+      "evidence_rule": "Each result carries module, release, fact state, evidence and first-class trust or coverage disclosure where the query layer reports exclusions, caps, drift or refusal context.",
+      "correction_rule": "Correction routes to the owning module.",
+      "surface": "deal index, search results and trust-aware result states",
+      "pass_test": "The fixed proof query set returns expected typed results or typed refusals across all 50 deals, and each result page renders release, coverage, exclusion and capped-result disclosures as first-class states rather than hidden metadata.",
+      "depends_on_workstreams": [
+        "W2",
+        "W3B",
+        "W4",
+        "W6B",
+        "W6C",
+        "W6D",
+        "W6E",
+        "W7"
+      ],
+      "depends_on_features": [],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W7"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "CORE-002",
+      "name": "Deal Overview",
+      "module": "core",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "module manifests",
+        "released module facts"
+      ],
+      "producer": "W5A and W5B",
+      "data_owner": "originating module",
+      "evidence_rule": "Every legal fact opens its exact evidence and state.",
+      "correction_rule": "Overview never edits a copied value; it opens the owner correction.",
+      "surface": "deal Overview",
+      "pass_test": "All approved Overview fields render with correct state and no unavailable module appears across all 50 deals.",
+      "depends_on_workstreams": [
+        "W1",
+        "W2",
+        "W5A",
+        "W5B",
+        "W3A",
+        "W3B",
+        "W3C",
+        "W4",
+        "W6B",
+        "W6C",
+        "W6D",
+        "W6E"
+      ],
+      "depends_on_features": [],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W5A",
+        "W5B"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "CORE-003",
+      "name": "Evidence, corrections and legal review",
+      "module": "core",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "all admitted and released module sources"
+      ],
+      "producer": "W5B using local module outputs and released Deal Terms outputs",
+      "data_owner": "originating module",
+      "evidence_rule": "Every displayed legal fact has an owning module, occurrence, revision, released source and exact evidence link. Structural validation covers every displayed fact, not a sample.",
+      "correction_rule": "Correction opens the owner workflow. Accepted corrections survive replay or enter an explicit conflict review. Deal Terms corrections return to Precedent Machine and arrive only through a later released package.",
+      "surface": "evidence viewer, owner correction flow and legal-review queues",
+      "pass_test": "All displayed facts across all 50 deals have valid owner-preserving evidence links. Every required correction and review workflow passes on normal, conflict and replay cases. No unresolved item may affect a displayed fact or required workflow at W10.",
+      "depends_on_workstreams": [
+        "W2",
+        "W3A",
+        "W3B",
+        "W4",
+        "W5B",
+        "W6B",
+        "W6C",
+        "W6D",
+        "W6E"
+      ],
+      "depends_on_features": [
+        "DA-001",
+        "DA-002",
+        "DA-003",
+        "ST-001",
+        "FA-001",
+        "EE-001",
+        "CORE-004",
+        "CORE-006"
+      ],
+      "depends_on_external": [
+        "DA-EXT-001"
+      ],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W5B"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "CORE-004",
+      "name": "Last disclosed pre-closing status",
+      "module": "closing_status",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "curated SEC process filings",
+        "vote, tender-expiration and closing filings",
+        "official party releases",
+        "official HSR and named regulator publications"
+      ],
+      "producer": "W6B",
+      "data_owner": "closing status module",
+      "evidence_rule": "Each status records source, observation time, state and staleness. A governed requirement catalogue states each requirement key, path applicability, basis and requirement_state separately from observed_state. Closing-condition rows are limited to filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approvals. Silence cannot create not applicable or satisfied.",
+      "correction_rule": "Reviewer corrects the disclosed observed_state or requirement basis without asserting unknown actual state.",
+      "surface": "signed-but-not-closed tracker and Overview status summary",
+      "pass_test": "For every signed but not closed proof deal, the tracker separately states the required SEC path and filing state, target vote or tender-expiration state, acquirer vote if required, HSR state, and each specifically named foreign-investment, industry or other regulatory approval. Each item has its governed requirement basis, last disclosed state, source date, evidence and staleness state. Silence never becomes satisfaction. The tracker does not publish MAE conditions, ordinary-course covenants, general agreement closing conditions or a broad all-conditions-satisfied conclusion.",
+      "depends_on_workstreams": [
+        "W6A",
+        "W6H",
+        "W6B"
+      ],
+      "depends_on_features": [],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W6B"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "CORE-005",
+      "name": "Company, adviser, firm, lawyer, director and officer proof-corpus histories",
+      "module": "core",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "shared deal, party, person and adviser identities"
+      ],
+      "producer": "W7",
+      "data_owner": "core entity index",
+      "evidence_rule": "Each organisation, person, role and relationship links to its deal and source fact, while aliases and unresolved identities remain explicit.",
+      "correction_rule": "Identity corrections preserve aliases and relationship history.",
+      "surface": "entity result and history views",
+      "pass_test": "Each resolved company, adviser, firm, lawyer, director and officer in the fixed corpus returns its complete proof-corpus deal and role set without duplicates. Ambiguous identities remain typed and are never forced into a person or organisation history.",
+      "depends_on_workstreams": [
+        "W2",
+        "W3B",
+        "W6C",
+        "W6D",
+        "W6E",
+        "W7"
+      ],
+      "depends_on_features": [
+        "ST-004",
+        "FA-001",
+        "EE-001"
+      ],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W7"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "CORE-006",
+      "name": "Overview-owned transaction, governance and board-reason facts",
+      "module": "core_deal_facts",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "signing filing",
+        "proxy or tender filing",
+        "agreement",
+        "vote and outcome filings"
+      ],
+      "producer": "W6E",
+      "data_owner": "core deal facts",
+      "evidence_rule": "Each structure, date, consideration, premium, source-of-funds, vote, support, committee, party, person and board-reason fact has a typed state and direct evidence. Sale Process owns meeting occurrences and conflict classifications. Overview conflict attention consumes the released ST-007 classification with owner, release identity, typed state and evidence preserved.",
+      "correction_rule": "Fact and identity overlays preserve earlier revisions and source conflicts. Consumed ST-007 conflict attention routes correction to Sale Process.",
+      "surface": "deal Overview and entity results",
+      "pass_test": "Every W1-approved required fact has a correct typed state and evidence on all applicable proof deals. Overview conflict attention consumes the released ST-007 classification without local reclassification and preserves owner, release identity, evidence and typed unavailable or ambiguity states.",
+      "depends_on_features": [
+        "ST-007"
+      ],
+      "depends_on_workstreams": [
+        "W4",
+        "W6A",
+        "W6H",
+        "W6E"
+      ],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W6E"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "CORE-007",
+      "name": "Deal document set and amendment history",
+      "module": "documents",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "SEC filing index",
+        "admitted deal filings",
+        "approved official-party and regulator sources"
+      ],
+      "producer": "W6A and W5B",
+      "data_owner": "shared document catalogue",
+      "evidence_rule": "Each document records its source receipt, admitted bytes, role, filing version, relationship to earlier versions and source class, so later completeness and status replay can distinguish present evidence from reviewed absence.",
+      "correction_rule": "Document-role and deal-binding corrections preserve the prior classification and source identity.",
+      "surface": "Documents module, Overview document list and evidence viewer",
+      "pass_test": "Every proof deal has a reconciled document set and amendment chain, or a typed source-missing state, with no unexplained duplicate.",
+      "depends_on_workstreams": [
+        "W3A",
+        "W5B",
+        "W6A"
+      ],
+      "depends_on_features": [],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W6A",
+        "W5B"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "CORE-008",
+      "name": "Automated SEC filing discovery and amendment classification",
+      "module": "documents",
+      "horizon": "public_scale",
+      "status": "proposed",
+      "source_documents": [
+        "SEC submissions feed",
+        "SEC filing indexes",
+        "admitted filing and exhibit bytes"
+      ],
+      "producer": "W6F and W6G",
+      "data_owner": "shared document catalogue",
+      "evidence_rule": "Each discovered document keeps its SEC identity, admitted bytes, transaction binding, version relationship and later-source classification needed for governed status and completeness replay.",
+      "correction_rule": "Review corrections preserve the candidate classification and publish a new binding or relationship revision, without erasing reviewed gaps or absence observations that later status and completeness logic must replay.",
+      "surface": "Documents module and filing review queue",
+      "pass_test": "The public-scale test set finds and binds the approved document set, while filing amendments and instrument amendments remain distinct.",
+      "depends_on_workstreams": [
+        "W6F",
+        "W6G"
+      ],
+      "depends_on_features": [
+        "CORE-007"
+      ],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W6F",
+        "W6G"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "CORE-009",
+      "name": "Automated filing completeness and live updates",
+      "module": "documents",
+      "horizon": "public_scale",
+      "status": "proposed",
+      "source_documents": [
+        "discovered SEC document graph",
+        "governed expected-document rules"
+      ],
+      "producer": "W6I",
+      "data_owner": "shared document catalogue",
+      "evidence_rule": "Each coverage result records the expected role, discovered document or typed gap, observation time, rule version and whether the observation is present evidence or a reviewed still-absent gap. Live updates also record later 8-K, 6-K, outcome or official-source observations under the governed rule set.",
+      "correction_rule": "A correction creates a new coverage, gap or binding revision and never deletes the earlier filing state, reviewed gap or observation history.",
+      "surface": "Documents module, admin coverage view and update alerts",
+      "pass_test": "Recorded filing sequences and approved official-source updates add new immutable versions, identify affected modules, preserve reviewed still-absent observations and reproduce the current document set after replay or rollback. Silence never becomes not applicable or complete coverage.",
+      "depends_on_workstreams": [
+        "W6I"
+      ],
+      "depends_on_features": [
+        "CORE-008"
+      ],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W6I"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "CORE-010",
+      "name": "Trust and release audit report",
+      "module": "core",
+      "horizon": "proof",
+      "status": "proposed",
+      "source_documents": [
+        "released module indexes",
+        "published coverage records",
+        "release metadata",
+        "trust report inputs"
+      ],
+      "producer": "W3C and W7",
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W3C",
+        "W7"
+      ],
+      "delivery_status": "planned_local",
+      "data_owner": "core trust layer",
+      "evidence_rule": "Each trust row cites the release, coverage basis, exclusion reason or capped-result basis that produced it.",
+      "correction_rule": "Trust output changes only through the next released coverage or trust revision and preserves earlier release state.",
+      "surface": "trust report and trust route",
+      "pass_test": "The trust route renders the current release, exclusion reasons, capped-result disclosures and coverage basis for the fixed proof corpus without showing raw internal keys.",
+      "depends_on_workstreams": [
+        "W3C",
+        "W7"
+      ],
+      "depends_on_features": [
+        "CORE-001"
+      ]
+    },
+    {
+      "id": "CORE-011",
+      "name": "Citation-bearing proof exports",
+      "module": "core",
+      "horizon": "proof",
+      "status": "proposed",
+      "source_documents": [
+        "released query and comparison results",
+        "released phrasebook rows",
+        "citation export blocks"
+      ],
+      "producer": "W7",
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W7"
+      ],
+      "delivery_status": "planned_local",
+      "data_owner": "core query surface",
+      "evidence_rule": "Each exported item preserves the same citation, release identity and evidence context shown in the rendered result.",
+      "correction_rule": "An export reflects the current released query result and does not rewrite its source ownership or citation history.",
+      "surface": "search, comparison and result export controls",
+      "pass_test": "Copy-with-citation, CSV metrics, JSON query results and Word-clean report exports preserve displayed values, full precision, module owner, release identity and complete citations. Export is refused when the caller cannot read the underlying result.",
+      "depends_on_workstreams": [
+        "W3C",
+        "W7"
+      ],
+      "depends_on_features": [
+        "CORE-001",
+        "OPS-001"
+      ]
+    },
+    {
+      "id": "CORE-012",
+      "name": "Saved proof queries and shareable query state",
+      "module": "core",
+      "horizon": "proof",
+      "status": "proposed",
+      "source_documents": [
+        "validated typed query state",
+        "shareable IR URL state",
+        "local saved-query records"
+      ],
+      "producer": "W7",
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W7"
+      ],
+      "delivery_status": "planned_local",
+      "data_owner": "core query surface",
+      "evidence_rule": "Each saved query preserves the typed query or natural-language entry state, share URL and release-visible query context without inventing hidden predicates.",
+      "correction_rule": "Saved-query edits change only the stored query label or chosen query state and do not rewrite past result evidence.",
+      "surface": "saved queries, query library and authenticated share links",
+      "pass_test": "A user can save, rename, reload and share a typed query. The restored query preserves its compiled form, normalisations and pinned release or reports explicit release drift. Share links enforce the same access rule and contain no embedded result data or private source text.",
+      "depends_on_workstreams": [
+        "W3C",
+        "W7"
+      ],
+      "depends_on_features": [
+        "CORE-001",
+        "OPS-001"
+      ]
+    },
+    {
+      "id": "DA-001",
+      "name": "Deal Terms Summary",
+      "module": "deal_terms",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "merger agreement and amendments"
+      ],
+      "producer": "Precedent Machine programme; imported by W4",
+      "data_owner": "Deal Terms",
+      "evidence_rule": "Released occurrence and revision with agreement byte evidence.",
+      "correction_rule": "Deal Terms owns correction; the core displays its released revision.",
+      "surface": "Deal Terms module summary and Overview facts",
+      "pass_test": "Terms Summary facts and Overview-consumed Deal Terms facts are available or have typed states on all 50 deals from the verified external package.",
+      "depends_on_workstreams": [
+        "W4"
+      ],
+      "depends_on_features": [],
+      "depends_on_external": [
+        "DA-EXT-001"
+      ],
+      "producer_kind": "federated",
+      "producer_ref": {
+        "local_workstreams": [
+          "W4"
+        ],
+        "external_dependencies": [
+          "DA-EXT-001"
+        ]
+      },
+      "delivery_status": "planned_federated"
+    },
+    {
+      "id": "DA-002",
+      "name": "Deal Terms provision-level and atomic analysis",
+      "module": "deal_terms",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "merger agreement and amendments"
+      ],
+      "producer": "Precedent Machine programme; imported by W4",
+      "data_owner": "Deal Terms",
+      "evidence_rule": "Each provision-level result and atomic row links to the released provision occurrence and agreement byte evidence.",
+      "correction_rule": "Deal Terms owns correction; the core displays its released revision.",
+      "surface": "Deal Terms Provision Analysis",
+      "pass_test": "Provision Analysis facts and atomic rows for each required agreement category are available or have typed states on all 50 deals from the verified external package.",
+      "depends_on_workstreams": [
+        "W4"
+      ],
+      "depends_on_features": [
+        "DA-001"
+      ],
+      "depends_on_external": [
+        "DA-EXT-001"
+      ],
+      "producer_kind": "federated",
+      "producer_ref": {
+        "local_workstreams": [
+          "W4"
+        ],
+        "external_dependencies": [
+          "DA-EXT-001"
+        ]
+      },
+      "delivery_status": "planned_federated"
+    },
+    {
+      "id": "DA-003",
+      "name": "Deal Terms concept search and comparison",
+      "module": "deal_terms",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "released Deal Terms index"
+      ],
+      "producer": "Precedent Machine programme; federated by W7",
+      "data_owner": "Deal Terms",
+      "evidence_rule": "Each result links to the released provision occurrence and preserves release identity and comparability basis.",
+      "correction_rule": "Deal Terms owns correction.",
+      "surface": "Deal Terms Compare Deals and Search Precedents",
+      "pass_test": "Approved Compare Deals and Search Precedents workflows pass across the exact 50-deal corpus from a verified Deal Terms package, with typed refusals where comparison or search support is unavailable.",
+      "depends_on_workstreams": [
+        "W7"
+      ],
+      "depends_on_features": [
+        "DA-002"
+      ],
+      "producer_kind": "federated",
+      "producer_ref": {
+        "local_workstreams": [
+          "W7"
+        ],
+        "external_dependencies": [
+          "DA-EXT-001"
+        ]
+      },
+      "delivery_status": "planned_federated",
+      "depends_on_external": [
+        "DA-EXT-001"
+      ]
+    },
+    {
+      "id": "ST-001",
+      "name": "Text-first cited process disclosure",
+      "module": "sale_process",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "Background sections",
+        "proxy supplements",
+        "later event filings"
+      ],
+      "producer": "W3B",
+      "data_owner": "Sale Process",
+      "evidence_rule": "Each disclosure unit preserves exact sentence or paragraph sequence, admitted span evidence and any governed concept occurrences linked to it.",
+      "correction_rule": "Corrections and review preserve the released disclosure unit, concept occurrence and linked structured-fact history.",
+      "surface": "Sale Process disclosure reader, timeline and evidence context",
+      "pass_test": "Each proof deal renders the cited process disclosure in source order with exact spans, typed review states and governed concept occurrences where applicable.",
+      "depends_on_workstreams": [
+        "W3A",
+        "W3B",
+        "W6H"
+      ],
+      "depends_on_features": [],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W3B"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "ST-002",
+      "name": "Bidders, finalists, bids, price path, exclusivity and deal jumps",
+      "module": "sale_process",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "published Sale Process disclosure units",
+        "governed concept occurrences",
+        "transaction announcements"
+      ],
+      "producer": "W3B",
+      "data_owner": "Sale Process",
+      "evidence_rule": "Each bidder state, finalist state, bid, stated or implied price, price change, bid-count, bidder-count, finalist-count or finalist-selection working, exclusivity occurrence, no-shop, go-shop, match-right and deal-jump relationship drills into its exact disclosure units, governed occurrence and source passages.",
+      "correction_rule": "Correct the underlying occurrence or fact, then recompute the derived result while preserving its prior revision and workings.",
+      "surface": "Sale Process Bidders and Bids, Price Path, Exclusivity and Deal Jump views, plus governed Overview attention facts",
+      "pass_test": "Across all 50 deals, every applicable bidder, finalist, bid, current or withdrawn competing bid, bid count, bidder count, finalist count, comparable price change, exclusivity period, no-shop, go-shop, match-right and deal jump has a correct typed state, direct evidence and reproducible workings. Non-applicable, not disclosed and unresolved cases remain distinct and no missing value becomes zero.",
+      "depends_on_workstreams": [
+        "W3B"
+      ],
+      "depends_on_features": [
+        "ST-001"
+      ],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W3B"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "ST-003",
+      "name": "Sale Process search and comparison",
+      "module": "sale_process",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "published disclosure units",
+        "governed concept occurrences",
+        "published structured process facts",
+        "published process situations and phrase matches"
+      ],
+      "producer": "W7",
+      "data_owner": "Sale Process",
+      "evidence_rule": "Each result carries disclosure-unit or structured-fact evidence, release identity and source-order context.",
+      "correction_rule": "Correction changes the next published revision without rewriting history.",
+      "surface": "search, phrasebook and comparison",
+      "pass_test": "Approved literal-wording, same-concept-different-wording, precedent-situation, selected-deal and cohort-comparison queries pass across all 50 deals or return the correct typed refusal. Comparison preserves source wording rather than loose summary text.",
+      "depends_on_workstreams": [
+        "W3B",
+        "W7"
+      ],
+      "depends_on_features": [
+        "ST-001",
+        "ST-002",
+        "ST-005",
+        "ST-006",
+        "ST-007"
+      ],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W7"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "ST-004",
+      "name": "Parties, people, advisers and counsel context",
+      "module": "sale_process",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "proxy parties and advisers disclosure",
+        "Background sections"
+      ],
+      "producer": "W6E, W3B and W6C",
+      "data_owner": "Sale Process",
+      "evidence_rule": "Each identity and role carries direct evidence and typed ambiguity.",
+      "correction_rule": "Identity alias and fact overlays preserve prior revisions.",
+      "surface": "Overview, Sale Process and entity results",
+      "pass_test": "Approved required party, person, adviser and counsel roles have a state and evidence on all applicable proof deals.",
+      "depends_on_workstreams": [
+        "W2",
+        "W3B",
+        "W6A",
+        "W6H",
+        "W6E",
+        "W6C"
+      ],
+      "depends_on_features": [],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W6E",
+        "W3B",
+        "W6C"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "ST-005",
+      "name": "Governed precedent-situation index",
+      "module": "sale_process",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "published Sale Process disclosure units",
+        "governed concept occurrences",
+        "published process-party states",
+        "published process situations"
+      ],
+      "producer": "W3B",
+      "data_owner": "Sale Process",
+      "evidence_rule": "Each indexed situation links to the exact disclosure units, governed concept occurrences, deal identity, rule version and release that justify membership. The index preserves concept comparison across materially different phrasing and stays usable as future chronology support for enterprise Background drafting without generating draft text in proof scope.",
+      "correction_rule": "Corrections change the next published situation membership through the underlying Sale Process revisions without rewriting the earlier index.",
+      "surface": "released Sale Process precedent-situation index",
+      "pass_test": "Two passages that use materially different words but express the same approved process concept return under the same situation query. Two passages with similar words but different legal meaning do not. Every membership identifies its rule version, source-order context and evidence. The proof feature exposes retrieval and comparison only, and any later Background drafting feature consumes those released outputs rather than bypassing them.",
+      "depends_on_workstreams": [
+        "W3B"
+      ],
+      "depends_on_features": [
+        "ST-001",
+        "ST-002",
+        "ST-006",
+        "ST-007"
+      ],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W3B"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "ST-006",
+      "name": "Board and committee meetings and disclosed attendance",
+      "module": "sale_process",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "Background and process disclosure",
+        "board and committee reasons disclosure"
+      ],
+      "producer": "W3B",
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W3B"
+      ],
+      "delivery_status": "planned_local",
+      "data_owner": "Sale Process",
+      "evidence_rule": "Each meeting is a separate occurrence with its disclosed date state, board or committee identity, purpose and specifically named participants or attendees. Board-meeting counts and attendance counts derive only from those meeting-linked occurrences and never from title inference alone.",
+      "correction_rule": "Meeting and attendance corrections create new revisions and never merge distinct meetings or infer an unnamed attendee.",
+      "surface": "Sale Process Full Timeline and board-meeting detail",
+      "pass_test": "Across all 50 deals, each disclosed board or committee meeting is preserved in source order. Every named attendee or participant is linked to that meeting and evidence. Meeting counts, attendee counts and participant counts expose their workings. Collective, unnamed and absent attendance remain distinct typed states.",
+      "depends_on_workstreams": [
+        "W2",
+        "W3B",
+        "W6H"
+      ],
+      "depends_on_features": [
+        "ST-001"
+      ]
+    },
+    {
+      "id": "ST-007",
+      "name": "Conflict disclosures, relationship letters and clearances",
+      "module": "sale_process",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "Background and process disclosure",
+        "adviser relationship disclosure",
+        "board and committee reasons disclosure"
+      ],
+      "producer": "W3B",
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W3B"
+      ],
+      "delivery_status": "planned_local",
+      "data_owner": "Sale Process",
+      "evidence_rule": "Each disclosed adviser, counsel, director, management, ownership or family relationship, each disclosure letter and each clearance or waiver is a separate evidence-backed occurrence.",
+      "correction_rule": "A disclosure and its later clearance keep separate identities and revisions. A clearance never deletes the disclosed relationship.",
+      "surface": "Sale Process timeline, party context and Overview conflict attention state",
+      "pass_test": "The fixed corpus correctly distinguishes a disclosed conflict, a possible conflict, a relationship letter without disclosed contents, a later clearance or waiver, and an affirmative no-conflict statement. Each result cites its own passage.",
+      "depends_on_workstreams": [
+        "W2",
+        "W3B",
+        "W6H"
+      ],
+      "depends_on_features": [
+        "ST-001",
+        "ST-004"
+      ]
+    },
+    {
+      "id": "FA-001",
+      "name": "Advisers, fees and opinion status",
+      "module": "opinions_projections",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "adviser disclosure",
+        "opinion sections",
+        "fee disclosure"
+      ],
+      "producer": "W6C",
+      "data_owner": "Opinions and Projections",
+      "evidence_rule": "Each adviser, opinion status, date and fee has direct evidence and unit.",
+      "correction_rule": "Module overlay, with conflicts sent to review.",
+      "surface": "party advisers and Opinions and Projections summary",
+      "pass_test": "Across all 50 deals, adviser role and advised party, named lawyer where disclosed, fee amount and unit, opinion existence, date, provider and document each have the correct typed state and direct evidence.",
+      "depends_on_workstreams": [
+        "W6A",
+        "W6H",
+        "W6C"
+      ],
+      "depends_on_features": [],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W6C"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "FA-002",
+      "name": "Opinion analyses, methods, assumptions and projection versions",
+      "module": "opinions_projections",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "opinion sections",
+        "financial forecasts",
+        "board materials disclosure",
+        "Background sections"
+      ],
+      "producer": "W6C",
+      "data_owner": "Opinions and Projections",
+      "evidence_rule": "Each opinion analysis, method, range, assumption, selected set, projection set, metric, period and disclosed change has its own occurrence, revision and direct evidence. Opinion-form deviation comparison stays outside proof scope and remains governed only by FUT-001.",
+      "correction_rule": "Correct the typed analysis or projection occurrence; linked comparison results recompute.",
+      "surface": "Opinions and Projections module and Overview key points",
+      "pass_test": "Across all 50 deals, every disclosed opinion analysis and its methods, ranges and assumptions are represented. Every disclosed projection set has stable identity, values and periods. The count and disclosed changes between multiple sets reproduce the source. One set is valid and does not imply an undisclosed earlier set. Opinion-form deviation comparison is not a proof requirement and remains future work under FUT-001.",
+      "depends_on_workstreams": [
+        "W6A",
+        "W6H",
+        "W6C"
+      ],
+      "depends_on_features": [
+        "FA-001"
+      ],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W6C"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "EE-001",
+      "name": "Management and Interests proof module",
+      "module": "management_interests",
+      "horizon": "proof",
+      "status": "approved",
+      "source_documents": [
+        "merger agreement and amendments",
+        "interests disclosure",
+        "golden-parachute tables",
+        "employment and retention disclosure"
+      ],
+      "producer": "W6D",
+      "data_owner": "Management and Interests",
+      "evidence_rule": "Each award class, treatment, vesting, cash-out, rollover, retained equity, payment, gross-up, cutback, 280G term, retention or employment arrangement, named-person outcome and named-person disclosed proceeds fact has its own typed occurrence, unit and evidence.",
+      "correction_rule": "Agreement treatment and disclosed outcome remain separate linked facts. A conflict preserves and displays both passages.",
+      "surface": "Management and Interests module and governed Overview summary",
+      "pass_test": "Across all 50 deals, every applicable locked proof field has a correct typed state and evidence. Named-person disclosed proceeds are captured where disclosed and are never inferred from undisclosed data. Agreement treatment and disclosed outcomes are not collapsed, and every detected conflict enters review.",
+      "depends_on_workstreams": [
+        "W4",
+        "W6A",
+        "W6H",
+        "W6D"
+      ],
+      "depends_on_features": [
+        "DA-001"
+      ],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W6D"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "OPS-001",
+      "name": "Internal authentication and reviewer identity",
+      "module": "operations",
+      "horizon": "proof",
+      "status": "proposed",
+      "source_documents": [
+        "application sessions and audit records"
+      ],
+      "producer": "W3C",
+      "data_owner": "core operations",
+      "evidence_rule": "Each mutation records authenticated actor and audit event.",
+      "correction_rule": "Audit records are append-only.",
+      "surface": "login, review and admin",
+      "pass_test": "Anonymous and wrong-role requests fail closed on every protected route.",
+      "depends_on_workstreams": [
+        "W2",
+        "W3C"
+      ],
+      "depends_on_features": [],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W3C"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "OPS-002",
+      "name": "Continuous new-deal and filing intake",
+      "module": "operations",
+      "horizon": "public_scale",
+      "status": "proposed",
+      "source_documents": [
+        "SEC submissions and filing feeds"
+      ],
+      "producer": "W6I and W11",
+      "data_owner": "core operations",
+      "evidence_rule": "Every discovery and fetch has a receipt and terminal state.",
+      "correction_rule": "Operations corrections preserve discovery history.",
+      "surface": "admin intake monitor",
+      "pass_test": "A live filing cycle completes without a silent miss or duplicate deal.",
+      "depends_on_workstreams": [
+        "W10",
+        "W6I",
+        "W11"
+      ],
+      "depends_on_features": [],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W6I",
+        "W11"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "OPS-003",
+      "name": "Basic new-deal, filing and status alerts",
+      "module": "operations",
+      "horizon": "public_scale",
+      "status": "approved",
+      "source_documents": [
+        "continuous intake events and released module changes"
+      ],
+      "producer": "W11",
+      "data_owner": "core alerts",
+      "evidence_rule": "Each alert identifies the exact trigger, subscription version, recipient, changed source or fact, observation time and delivery attempt history.",
+      "correction_rule": "Delivery and user preference changes are versioned without rewriting the source event.",
+      "surface": "email and in-product alerts",
+      "pass_test": "A new deal, new filing, changed last-disclosed status and an approved saved-query subject each create one alert per matching subscription. Unchanged, stale and duplicate triggers create a typed suppression. Each delivery retains the trigger, subscription version, recipient, attempt history and evidence.",
+      "depends_on_workstreams": [
+        "W11"
+      ],
+      "depends_on_features": [
+        "CORE-004",
+        "CORE-012",
+        "OPS-002"
+      ],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W11"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "OPS-004",
+      "name": "Secure runtime dependency baseline",
+      "module": "operations",
+      "horizon": "proof",
+      "status": "proposed",
+      "source_documents": [
+        "package manifest",
+        "lockfile",
+        "security advisories",
+        "regression receipts"
+      ],
+      "producer": "W3D",
+      "data_owner": "core operations",
+      "evidence_rule": "Each remaining production advisory has an affected path, version and tested disposition.",
+      "correction_rule": "A later advisory or package release creates a new dated assessment.",
+      "surface": "programme administration",
+      "pass_test": "No applicable critical or high production advisory remains open before the five-deal gate.",
+      "depends_on_workstreams": [
+        "W3D"
+      ],
+      "depends_on_features": [],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W3D"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "PUB-001",
+      "name": "2010-present US public M&A corpus",
+      "module": "public_scale",
+      "horizon": "public_scale",
+      "status": "proposed",
+      "source_documents": [
+        "reproducible deal catalogue and admitted sources"
+      ],
+      "producer": "W13",
+      "data_owner": "core corpus",
+      "evidence_rule": "Each inclusion and exclusion has a rule result and source.",
+      "correction_rule": "Catalogue changes are versioned.",
+      "surface": "public deal index",
+      "pass_test": "Coverage reconciliation passes the approved universe rule with no unexplained gap.",
+      "depends_on_workstreams": [
+        "W12",
+        "W13"
+      ],
+      "depends_on_features": [],
+      "producer_kind": "local_workstream",
+      "producer_ref": [
+        "W13"
+      ],
+      "delivery_status": "planned_local"
+    },
+    {
+      "id": "FUT-001",
+      "name": "Adviser form library and opinion-form comparison",
+      "module": "opinions_projections",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "opinions",
+        "proxy financial disclosure",
+        "projections",
+        "engagement disclosure"
+      ],
+      "producer": "future opinions workstream",
+      "data_owner": "Opinions and Projections",
+      "evidence_rule": "Each form version is admitted; each variance identifies the deal fact, form fact and governed comparison rule.",
+      "correction_rule": "Module overlay and legal review.",
+      "surface": "Opinions and Projections form comparison",
+      "pass_test": "A future gate must define adviser-form coverage and when the product may label a variance unusual.",
+      "depends_on_workstreams": [],
+      "depends_on_features": [
+        "FA-002"
+      ],
+      "producer_kind": "future_unassigned",
+      "producer_ref": null,
+      "delivery_status": "future_unassigned"
+    },
+    {
+      "id": "FUT-002",
+      "name": "Historical compensation and tax analysis",
+      "module": "management_interests",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "historical compensation filings",
+        "tax analyses",
+        "employment and retention history"
+      ],
+      "producer": "future compensation and tax workstream",
+      "data_owner": "Management and Interests",
+      "evidence_rule": "Each historical compensation or tax fact identifies its source period, person, instrument, unit and evidence without changing the proof-stage deal outcome.",
+      "correction_rule": "Historical fact and tax-analysis revisions remain separate from the released proof facts and preserve their sources.",
+      "surface": "expanded Management and Interests analysis",
+      "pass_test": "A future legal and tax gate must define the supported historical periods, tax questions and non-advice boundary before build.",
+      "depends_on_workstreams": [],
+      "depends_on_features": [
+        "EE-001"
+      ],
+      "producer_kind": "future_unassigned",
+      "producer_ref": null,
+      "delivery_status": "future_unassigned"
+    },
+    {
+      "id": "FUT-003",
+      "name": "Chronology-to-Background disclosure drafting",
+      "module": "sale_process",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "private chronology",
+        "released Sale Process disclosure units",
+        "approved public precedents",
+        "user-selected drafting instructions",
+        "privilege and review rules"
+      ],
+      "producer": "future drafting workstream",
+      "data_owner": "enterprise drafting",
+      "evidence_rule": "Each Background draft paragraph, provenance note, gap item, intentional omission and privilege flag links to its chronology lines, released precedent-situation support, released exact-wording comparisons or local review rule.",
+      "correction_rule": "Draft, provenance, gap, omission, privilege-review, user-edit and model revisions are tenant-scoped and append-only.",
+      "surface": "enterprise drafting workbench",
+      "pass_test": "For proxy, tender and registration-statement Background paths, the tool outputs one reviewable package with draft, provenance, gap report, intentional omissions and privilege flags. Every factual paragraph traces to one stated basis, including chronology lines and any cited released precedent-situation or exact-wording support. The feature remains blocked until enterprise privilege, retention, provider and drafting gates pass.",
+      "depends_on_workstreams": [],
+      "depends_on_features": [
+        "ST-001",
+        "ST-002",
+        "ST-003",
+        "ST-005",
+        "ST-006",
+        "ST-007",
+        "FUT-009"
+      ],
+      "producer_kind": "future_unassigned",
+      "producer_ref": null,
+      "delivery_status": "future_unassigned"
+    },
+    {
+      "id": "FUT-017",
+      "name": "Chronology review and comparator analysis",
+      "module": "sale_process",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "private draft chronology",
+        "released Sale Process disclosure units",
+        "published process situations",
+        "approved public precedents",
+        "local privilege rules"
+      ],
+      "producer": "future review workstream",
+      "data_owner": "enterprise review",
+      "evidence_rule": "Each coverage gap, sequence issue, ambiguity flag, privilege flag, storyline preview and comparator links to the input line, released corpus support or local review rule.",
+      "correction_rule": "Review findings, rewrite suggestions and accepted resolutions are tenant-scoped, versioned and append-only.",
+      "surface": "enterprise review workbench",
+      "pass_test": "The tool returns a review package with coverage, sequence, ambiguity, privilege, storyline and comparator sections, and each finding cites its line-level basis or released comparison source.",
+      "depends_on_workstreams": [],
+      "depends_on_features": [
+        "ST-001",
+        "ST-002",
+        "ST-005",
+        "FUT-009"
+      ],
+      "producer_kind": "future_unassigned",
+      "producer_ref": null,
+      "delivery_status": "future_unassigned"
+    },
+    {
+      "id": "FUT-018",
+      "name": "Phrasebook-to-draft handoff",
+      "module": "sale_process",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "released phrasebook results",
+        "released Sale Process disclosure units",
+        "author-selected draft context"
+      ],
+      "producer": "future drafting workstream",
+      "data_owner": "enterprise drafting",
+      "evidence_rule": "Each inserted or suggested passage cites the released phrasebook source, selected disclosure unit and destination draft context.",
+      "correction_rule": "User edits, accepted insertions and later suggestion revisions are tenant-scoped, versioned and append-only.",
+      "surface": "phrasebook and enterprise drafting workbench",
+      "pass_test": "Blocked until the enterprise security and drafting gates exist and copied or adapted wording retains source provenance.",
+      "depends_on_workstreams": [],
+      "depends_on_features": [
+        "ST-003",
+        "ST-005",
+        "FUT-009"
+      ],
+      "producer_kind": "future_unassigned",
+      "producer_ref": null,
+      "delivery_status": "future_unassigned"
+    },
+    {
+      "id": "FUT-004",
+      "name": "Deal Terms draft review, market comparison, redlining, comments and instructed revision",
+      "module": "deal_terms",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "private draft",
+        "selected public precedents",
+        "market comparison"
+      ],
+      "producer": "Future Precedent Machine Deal Terms branch",
+      "data_owner": "Deal Terms enterprise drafting",
+      "evidence_rule": "Each proposed change states precedent and instruction basis.",
+      "correction_rule": "Draft and instruction history are versioned.",
+      "surface": "enterprise drafting workbench",
+      "pass_test": "A future gate must prove exact document round-trip, instruction-bound changes, cited market comparison, comment and revision history, and the enterprise security boundary before use.",
+      "depends_on_workstreams": [],
+      "depends_on_features": [
+        "DA-001",
+        "DA-002",
+        "DA-003",
+        "FUT-009"
+      ],
+      "producer_kind": "external_programme",
+      "producer_ref": [
+        "DA-EXT-001"
+      ],
+      "delivery_status": "planned_external",
+      "depends_on_external": [
+        "DA-EXT-001"
+      ]
+    },
+    {
+      "id": "FUT-005",
+      "name": "NDA analysis",
+      "module": "deal_terms",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "NDAs"
+      ],
+      "producer": "Future Precedent Machine Deal Terms branch",
+      "data_owner": "Deal Terms NDA",
+      "evidence_rule": "Clause facts and language cite the admitted NDA.",
+      "correction_rule": "Document-specific overlay and revision.",
+      "surface": "NDA analysis module",
+      "pass_test": "Future gate to be specified before build.",
+      "depends_on_workstreams": [
+        "W2",
+        "W4"
+      ],
+      "depends_on_features": [
+        "DA-002"
+      ],
+      "producer_kind": "external_programme",
+      "producer_ref": [
+        "DA-EXT-001"
+      ],
+      "delivery_status": "planned_external",
+      "depends_on_external": [
+        "DA-EXT-001"
+      ]
+    },
+    {
+      "id": "FUT-006",
+      "name": "CVR agreement analysis",
+      "module": "deal_terms",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "CVR agreements"
+      ],
+      "producer": "Future Precedent Machine Deal Terms branch",
+      "data_owner": "Deal Terms CVR",
+      "evidence_rule": "Each trigger, milestone, payment and covenant fact cites the admitted CVR source.",
+      "correction_rule": "CVR occurrence overlay and revision.",
+      "surface": "CVR analysis module",
+      "pass_test": "Future CVR taxonomy and varied-structure gate to be specified before build.",
+      "depends_on_workstreams": [
+        "W2",
+        "W4"
+      ],
+      "depends_on_features": [
+        "DA-002"
+      ],
+      "producer_kind": "external_programme",
+      "producer_ref": [
+        "DA-EXT-001"
+      ],
+      "delivery_status": "planned_external",
+      "depends_on_external": [
+        "DA-EXT-001"
+      ]
+    },
+    {
+      "id": "FUT-010",
+      "name": "Voting and support agreement analysis",
+      "module": "deal_terms",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "voting agreements",
+        "support agreements",
+        "related deal disclosure"
+      ],
+      "producer": "Future Precedent Machine Deal Terms branch",
+      "data_owner": "Deal Terms voting and support",
+      "evidence_rule": "Each voting obligation, transfer restriction, termination rule and ownership fact cites the admitted agreement.",
+      "correction_rule": "Document-specific overlay and revision.",
+      "surface": "voting and support agreement module",
+      "pass_test": "Future public-company support-agreement gate to be specified before build.",
+      "depends_on_workstreams": [
+        "W2",
+        "W4"
+      ],
+      "depends_on_features": [
+        "DA-002"
+      ],
+      "producer_kind": "external_programme",
+      "producer_ref": [
+        "DA-EXT-001"
+      ],
+      "delivery_status": "planned_external",
+      "depends_on_external": [
+        "DA-EXT-001"
+      ]
+    },
+    {
+      "id": "FUT-011",
+      "name": "Equity commitment letter analysis",
+      "module": "deal_terms",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "equity commitment letters",
+        "related merger agreement provisions"
+      ],
+      "producer": "Future Precedent Machine Deal Terms branch",
+      "data_owner": "Deal Terms financing support",
+      "evidence_rule": "Each commitment, condition, enforcement right, cap and termination fact cites the admitted instrument.",
+      "correction_rule": "Instrument-specific overlay and revision.",
+      "surface": "equity commitment letter module",
+      "pass_test": "Future sponsor-backed financing-support gate to be specified before build.",
+      "depends_on_workstreams": [
+        "W2",
+        "W4"
+      ],
+      "depends_on_features": [
+        "DA-002"
+      ],
+      "producer_kind": "external_programme",
+      "producer_ref": [
+        "DA-EXT-001"
+      ],
+      "delivery_status": "planned_external",
+      "depends_on_external": [
+        "DA-EXT-001"
+      ]
+    },
+    {
+      "id": "FUT-012",
+      "name": "Guarantee analysis",
+      "module": "deal_terms",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "limited guarantees",
+        "parent guarantees",
+        "related merger agreement provisions"
+      ],
+      "producer": "Future Precedent Machine Deal Terms branch",
+      "data_owner": "Deal Terms guarantees",
+      "evidence_rule": "Each guaranteed obligation, cap, defence, enforcement and termination fact cites the admitted guarantee.",
+      "correction_rule": "Guarantee-specific overlay and revision.",
+      "surface": "guarantee analysis module",
+      "pass_test": "Future guarantee-form and obligation-coverage gate to be specified before build.",
+      "depends_on_workstreams": [
+        "W2",
+        "W4"
+      ],
+      "depends_on_features": [
+        "DA-002"
+      ],
+      "producer_kind": "external_programme",
+      "producer_ref": [
+        "DA-EXT-001"
+      ],
+      "delivery_status": "planned_external",
+      "depends_on_external": [
+        "DA-EXT-001"
+      ]
+    },
+    {
+      "id": "FUT-013",
+      "name": "Financial adviser engagement letter analysis",
+      "module": "deal_terms",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "financial adviser engagement letters",
+        "fee disclosure",
+        "opinion disclosure"
+      ],
+      "producer": "Future Precedent Machine Deal Terms branch",
+      "data_owner": "Deal Terms engagement letters",
+      "evidence_rule": "Each fee, tail, expense, indemnity, scope and conflict fact cites the admitted engagement letter or disclosure source.",
+      "correction_rule": "Engagement-term overlay and revision.",
+      "surface": "adviser engagement analysis module",
+      "pass_test": "Future confidential-source and public-disclosure comparison gate to be specified before build.",
+      "depends_on_workstreams": [
+        "W2"
+      ],
+      "depends_on_features": [
+        "DA-002",
+        "FA-001",
+        "FUT-009"
+      ],
+      "producer_kind": "external_programme",
+      "producer_ref": [
+        "DA-EXT-001"
+      ],
+      "delivery_status": "planned_external",
+      "depends_on_external": [
+        "DA-EXT-001"
+      ]
+    },
+    {
+      "id": "FUT-014",
+      "name": "Opinion and projections disclosure drafting",
+      "module": "opinions_projections",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "private draft disclosure",
+        "deal opinion and projection facts",
+        "approved adviser forms"
+      ],
+      "producer": "future disclosure-drafting workstream",
+      "data_owner": "enterprise drafting",
+      "evidence_rule": "Each proposed disclosure change cites the deal fact, source passage and exact approved form comparison used.",
+      "correction_rule": "Draft, instruction, source and model revision history are tenant-scoped and append-only.",
+      "surface": "enterprise disclosure drafting workbench",
+      "pass_test": "Blocked until adviser-form comparison and enterprise privilege, GDPR, retention and provider gates pass.",
+      "depends_on_workstreams": [],
+      "depends_on_features": [
+        "FA-002",
+        "FUT-001",
+        "FUT-009"
+      ],
+      "producer_kind": "future_unassigned",
+      "producer_ref": null,
+      "delivery_status": "future_unassigned"
+    },
+    {
+      "id": "FUT-015",
+      "name": "Management disclosure drafting",
+      "module": "management_interests",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "private draft disclosure",
+        "agreement treatment",
+        "person-level disclosed outcomes",
+        "approved precedents"
+      ],
+      "producer": "future disclosure-drafting workstream",
+      "data_owner": "enterprise drafting",
+      "evidence_rule": "Each proposed disclosure change cites the treatment fact, person-level outcome and precedent basis.",
+      "correction_rule": "Draft, instruction and revision history are tenant-scoped and append-only.",
+      "surface": "enterprise management disclosure drafting workbench",
+      "pass_test": "Blocked until the released Management and Interests proof module and enterprise security gate pass.",
+      "depends_on_workstreams": [],
+      "depends_on_features": [
+        "EE-001",
+        "FUT-009"
+      ],
+      "producer_kind": "future_unassigned",
+      "producer_ref": null,
+      "delivery_status": "future_unassigned"
+    },
+    {
+      "id": "FUT-007",
+      "name": "Unusual filing and term alerts",
+      "module": "alerts",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "new module releases and corpus comparisons"
+      ],
+      "producer": "future alerts workstream",
+      "data_owner": "core alerts",
+      "evidence_rule": "Each alert cites the changed filing, fact and comparison basis.",
+      "correction_rule": "User feedback changes future alerts without deleting history.",
+      "surface": "email and in-product alerts",
+      "pass_test": "Future precision and recall gate to be specified.",
+      "depends_on_workstreams": [
+        "W7"
+      ],
+      "depends_on_features": [
+        "OPS-002",
+        "OPS-003"
+      ],
+      "producer_kind": "future_unassigned",
+      "producer_ref": null,
+      "delivery_status": "future_unassigned"
+    },
+    {
+      "id": "FUT-008",
+      "name": "Expanded cross-corpus entity history and enrichment",
+      "module": "entities",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "released public-corpus entity and role facts",
+        "future approved enrichment sources"
+      ],
+      "producer": "future entity workstream",
+      "data_owner": "core entity index",
+      "evidence_rule": "Each role and relationship links to the deal evidence.",
+      "correction_rule": "Identity merge and split history is preserved.",
+      "surface": "expanded entity pages beyond the proof corpus",
+      "pass_test": "A future identity, source-authority and completeness gate must distinguish released corpus history from third-party enrichment and must preserve every merge, split and ambiguity decision.",
+      "depends_on_workstreams": [],
+      "depends_on_features": [
+        "CORE-005"
+      ],
+      "producer_kind": "future_unassigned",
+      "producer_ref": null,
+      "delivery_status": "future_unassigned"
+    },
+    {
+      "id": "FUT-009",
+      "name": "Private enterprise data boundary",
+      "module": "enterprise",
+      "horizon": "future",
+      "status": "proposed",
+      "source_documents": [
+        "private client documents and audit records"
+      ],
+      "producer": "future enterprise security workstream",
+      "data_owner": "enterprise tenant",
+      "evidence_rule": "Private evidence never enters the public corpus.",
+      "correction_rule": "Tenant-scoped version and retention controls.",
+      "surface": "enterprise administration",
+      "pass_test": "Privilege, GDPR, tenancy, retention, audit and provider gates all pass.",
+      "depends_on_workstreams": [],
+      "depends_on_features": [
+        "OPS-001"
+      ],
+      "producer_kind": "future_unassigned",
+      "producer_ref": null,
+      "delivery_status": "future_unassigned"
+    }
+  ],
+  "external_dependencies": [
+    {
+      "id": "DA-EXT-001",
+      "name": "Deal Terms production programme in Precedent Machine",
+      "owner": "separate Precedent Machine workstream",
+      "required_milestones": [
+        "released-package schema from numbered Git answer",
+        "first real ten-agreement issue-only run",
+        "one-deal review-only wiring package",
+        "typed extraction and profile phase",
+        "five-deal review-only wiring package",
+        "M7 V2 legal gate",
+        "five-deal search, comparison and internal-display gate",
+        "five-deal internal-display package",
+        "40-transaction certification target",
+        "shared 50-deal admission and typed extraction",
+        "50-deal Deal Terms feature and internal-cutover gate",
+        "shared 50-deal internal package",
+        "producer public authority and cutover",
+        "public-corpus package"
+      ],
+      "integration_rule": "Read only PINS.md and numbered answers on coord/deal-terms. Product input is a verified content-addressed package only. Corpus or identity mismatch is a blocking readiness state, not an alias guess."
+    }
+  ]
+}

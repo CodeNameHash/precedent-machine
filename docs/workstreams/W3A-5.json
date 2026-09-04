@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3A-5",
+  "title": "Zero-network and hostile fixtures",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3a-5-zero-network-hostile-fixtures",
+  "owner": "shared foundation agent",
+  "goal": "Build the fifth W3A child contract for replay-safe hostile-source fixtures and zero-network proof, so the W3A foundation can be verified in CI without live fetches or silent acceptance of malformed or non-approved inputs.",
+  "user_visible_result": "The admission, canonical-byte, byte-coordinate and legacy-relocation contracts are proved against recorded hostile fixtures in CI, and any network dependency or unsafe source case fails closed instead of slipping through test coverage.",
+  "in_scope": [
+    "Consume the sealed admission helper from W3A-1, the canonical-byte and verified-read seam from W3A-2, the byte-coordinate seam from W3A-3, and the relocation outcomes from W3A-4.",
+    "Own only the shared proof fixtures and behavioural tests needed to prove allowlist rejection, malformed HTML handling, non-ASCII byte evidence, and zero-network replay behaviour across the W3A foundation.",
+    "Add or refine recorded hostile-source fixtures that exercise approved SEC input, rejected host or redirect cases, malformed filing markup, and non-ASCII text that must still map to exact byte spans or review outcomes.",
+    "Prove that the named test paths run under `CI=true` without live network access, and that an unexpected network dependency is surfaced as a typed failure or a failing test rather than a fallback fetch.",
+    "Publish the minimum shared fixture vocabulary and test expectations that downstream workstreams can rely on, without taking ownership of their extractor or UI behaviour."
+  ],
+  "out_of_scope": [
+    "Source admission policy, receipt fields, or admitted identity semantics. Those belong to W3A-1.",
+    "Canonical-byte storage, normalized-text derivation, digest persistence, or verified-read implementation. Those belong to W3A-2.",
+    "UTF-8 byte-coordinate semantics and byte-span helper implementation. Those belong to W3A-3.",
+    "Legacy relocation logic and review fallback implementation. Those belong to W3A-4.",
+    "New request-time extraction logic, filing-manifest review, admin changes, or any automated SEC discovery."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3A-5.json",
+    "tests/classify-paragraphs.test.js",
+    "tests/extract-pipeline.test.js",
+    "tests/network-denial.test.js",
+    "tests/normalize.test.js",
+    "tests/fixtures/defm14a-old.html",
+    "tests/fixtures/defm14a-modern.html",
+    "tests/fixtures/dfan14a.html",
+    "tests/fixtures/defm14c.html",
+    "tests/fixtures/sc14d9.html",
+    "tests/fixtures/s4.html"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/workstreams/W3A-2.json",
+    "docs/workstreams/W3A-3.json",
+    "docs/workstreams/W3A-4.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "lib/edgar.js",
+    "lib/ingest.js",
+    "lib/storage.js",
+    "lib/server/filing-text.js",
+    "scripts/wp3-reguard.js"
+    ,"tests/storylines/span-window.test.js"
+    ,"tests/utf8-byte-evidence.test.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/W3A-1.json",
+    "docs/workstreams/W3A-2.json",
+    "docs/workstreams/W3A-3.json",
+    "docs/workstreams/W3A-4.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "tests/classify-paragraphs.test.js",
+    "tests/extract-pipeline.test.js",
+    "tests/normalize.test.js",
+    "tests/storylines/span-window.test.js",
+    "tests/utf8-byte-evidence.test.js"
+  ],
+  "interfaces": [
+    "This child owns cross-foundation proof only. It must not add a second implementation path for admission, canonical bytes, byte coordinates, or relocation.",
+    "A hostile fixture is a recorded source artefact that is intentionally awkward or unsafe. Examples are malformed filing HTML, a rejected mirror or redirect source, or non-ASCII text with multi-byte characters.",
+    "A zero-network proof is a behavioural test that passes from recorded fixtures alone under `CI=true`. If code attempts a live network read, the proof must fail clearly.",
+    "Shared proof may assert typed outcomes from earlier children, such as rejected host, rejected redirect, exact byte-span success, or review fallback. It must not redefine those outcome names.",
+    "Downstream workstreams may reuse these fixtures and test helpers, but W3A-5 owns only the hostile-fixture corpus and the foundation-level proof expectations."
+  ],
+  "start_after": [
+    "W3A-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "Recorded hostile-source fixture coverage for at least one rejected source case, one malformed HTML case, and one non-ASCII evidence case.",
+    "A `CI=true` proof path that demonstrates the named W3A foundation tests do not depend on live network access.",
+    "Behavioural assertions that the shared fixtures preserve typed rejection, exact byte-span, and review-fallback outcomes from W3A-1 through W3A-4.",
+    "A short handoff note that names the fixture files and test entry points downstream branches can reuse."
+  ],
+  "acceptance_criteria": [
+    "At least one hostile-source fixture proves that a non-approved host or redirect is rejected through the W3A-1 admission seam, without a parallel allowlist implementation in test code.",
+    "At least one malformed filing fixture proves that canonical read, byte-span read, or relocation handling fails closed into a typed error or review outcome rather than silently serving guessed text.",
+    "At least one non-ASCII fixture proves exact byte-span recovery across multi-byte characters through the W3A-3 seam and remains reusable for W3A-4 relocation review cases.",
+    "The named W3A foundation tests pass under `CI=true` with recorded fixtures only, and an unexpected live network dependency causes an explicit test failure.",
+    "The brief does not take ownership of implementation files already owned by W3A-1 through W3A-4."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node --test tests/utf8-byte-evidence.test.js tests/storylines/span-window.test.js tests/network-denial.test.js tests/classify-paragraphs.test.js tests/extract-pipeline.test.js tests/normalize.test.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the fixture files and test entry points added or tightened, the exact hostile or zero-network behaviours now proved, the commands run with pass or fail status, and any remaining implementation seam that still prevents full fixture-only replay. Name exact files and test paths only, with no product redesign prose.",
+  "review_state": "drafted"
+}

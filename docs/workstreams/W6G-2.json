@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6G-2",
+  "title": "Filing amendment and supplement classifier",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6g-2-filing-amendment-classifier",
+  "owner": "document-history agent",
+  "goal": "Build the second post-proof document-history child by classifying later SEC filings as filing amendments, filing supplements or neither under the sealed W6G-1 relationship contract, with deterministic rules and typed ambiguous or unsupported outcomes, without owning instrument amendments, duplicate-byte detection, graph publication or discovery.",
+  "user_visible_result": "After the internal proof, the system can inspect discovered SEC filings and emit explicit filing-amendment or filing-supplement edges, or return a typed non-match state, without confusing filing-level disclosure changes with document-level agreement amendments.",
+  "in_scope": [
+    "Consume discovered filing identities and deterministic filing-to-deal bindings from W6F outputs and emit filing-level relationship results under the W6G-1 edge contract.",
+    "Classify one later SEC filing relative to one earlier SEC filing as filing amendment, filing supplement or neither using deterministic filing-level rules and exact basis fields.",
+    "Define typed outcomes for matched, ambiguous, unsupported and no-relationship cases. Example: if two earlier filings satisfy the same supplement signals with equal strength, the classifier must return an ambiguous filing-level outcome rather than choose silently.",
+    "Keep filing-level classification separate from document-level agreement changes. Example: a filing that contains Amendment No. 1 to a merger agreement may still receive no filing-amendment edge if the SEC submission itself does not amend or supplement the earlier filing disclosure.",
+    "Add replayable fixture coverage for at least one filing amendment case, one filing supplement case, one supplement-with-unchanged-attached-agreement case, one neither case, one ambiguous earlier-filing case and one unsupported source-shape case."
+  ],
+  "out_of_scope": [
+    "Instrument amendment classification, which belongs to W6G-3.",
+    "Duplicate-byte detection, which belongs to W6G-4.",
+    "Temporal-effect graph assembly, supersession publication or operative-version logic, which belongs to W6G-5.",
+    "Discovery receipt capture, SEC fetching, transaction binding or intra-filing document discovery, which remain in W6F and its children.",
+    "Manual legal review, reviewed-manifest edits or silent repair of unsupported or ambiguous machine outcomes."
+  ],
+  "files_owned": [
+    "lib/discovery/filing-amendment-classifier.js",
+    "lib/discovery/filing-supplement-classifier.js",
+    "tests/discovery/filing-amendment-classifier.test.js",
+    "tests/discovery/filing-supplement-classifier.test.js",
+    "tests/fixtures/discovery/filing-relationships/**",
+    "docs/workstreams/W6G-2.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6G.json",
+    "docs/workstreams/W6G-1.json",
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W6F-1.json",
+    "docs/workstreams/W6F-3.json",
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/discovery/relationship-contract.js",
+    "lib/discovery/relationship-edge-kinds.js",
+    "lib/discovery/sec-discovery-ledger.js",
+    "lib/discovery/final-binding.js"
+  ],
+  "pinned_inputs": [
+    "W6G parent brief dated 2026-09-03: the post-proof history layer must distinguish supplements from full replacement and keep filing amendment separate from instrument amendment.",
+    "W6G-1 brief dated 2026-09-03: filing amendment and filing supplement are sealed edge kinds with exact endpoint identity and unresolved-state rules.",
+    "W6F briefs dated 2026-09-03: discovery outputs preserve filing identity and deterministic filing-to-deal binding, and later workstreams must not redefine discovery semantics.",
+    "W6A brief dated 2026-09-03: the reviewed proof manifest uses filing amendment and supplement as distinct reviewed relationship labels for later replay and fixture design.",
+    "TECHNICAL-SPEC dated 2026-09-03: a proxy or tender supplement may update disclosure without replacing the entire earlier filing, and machine classification must keep that difference explicit."
+  ],
+  "interfaces": [
+    "W6G-2 consumes discovered filing records and emits only W6G-1 filing-level edge kinds or typed non-edge outcomes. It does not emit instrument-amendment or duplicate-bytes edges.",
+    "A filing amendment result links one later SEC filing to one earlier SEC filing where the later filing is classified as an amended filing version under deterministic filing-level rules.",
+    "A filing supplement result links one later SEC filing to one earlier SEC filing where the later filing adds or updates disclosure without asserting full filing replacement.",
+    "A neither result is valid output. It means the later filing has no sealed filing-amendment or filing-supplement edge under the available deterministic basis.",
+    "An ambiguous result is valid output. It means more than one earlier filing remains materially tied under the fixed rule order, so the classifier must refuse to choose.",
+    "An unsupported result is valid output. It means the later filing shape, source fields or upstream state do not satisfy the sealed contract for deterministic filing-level classification.",
+    "The classifier must use filing identity fields and filing-level metadata only. It must not infer filing-amendment or filing-supplement edges from agreement text that belongs to document-level instrument analysis.",
+    "W6G-5 may later consume emitted filing-level edges for temporal graph assembly, but W6G-2 must not publish supersession or effective-time logic."
+  ],
+  "start_after": [
+    "W6G-1"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6G-2 brief that defines deterministic filing amendment and filing supplement classification under the sealed relationship contract.",
+    "A filing-level classifier contract with typed matched, neither, ambiguous and unsupported outcomes.",
+    "Behavioural fixture coverage that proves filing amendments and supplements stay distinct from each other and from instrument amendments."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6G-2 starts after W6G-1 and owns deterministic filing amendment and filing supplement classification only.",
+    "The brief emits only filing-level relationship kinds from W6G-1 and forbids ownership overlap with instrument amendments, duplicate bytes, graph publication and discovery.",
+    "The brief defines typed matched, neither, ambiguous and unsupported outcomes with exact basis fields.",
+    "The brief requires deterministic rule order and forbids silent choice when more than one earlier filing remains materially tied.",
+    "The brief requires a fixture where a later filing is a disclosure supplement only and does not cause a document-level agreement amendment or restatement result.",
+    "The brief uses non-overlapping owned files relative to W6G-1, W6G-3, W6G-4 and W6G-5."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6G-2.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/discovery/filing-amendment-classifier.test.js tests/discovery/filing-supplement-classifier.test.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact filing-relationship tests run with outcomes, the deterministic outcome types implemented, and one exact blocker only if repository evidence is insufficient to keep filing-amendment and filing-supplement classification mechanically separate.",
+  "review_state": "drafted"
+}

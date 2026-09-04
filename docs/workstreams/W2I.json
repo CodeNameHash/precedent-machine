@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W2I",
+  "title": "Plan, contract and brief integration",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w2i-plan-contract-brief-integration",
+  "owner": "integration owner",
+  "goal": "Reconcile the product rules, technical contracts, roadmap registers and checked workstream briefs into one machine-valid integrated package, so the plan can move to adversarial review with no hidden dependency drift, owner conflict or file-boundary contradiction.",
+  "user_visible_result": "The programme has one internally consistent planning package. Product scope, technical contracts, roadmap edges, brief ownership and validation rules agree, and the admin and CLI checks can prove that agreement.",
+  "in_scope": [
+    "Reconcile `docs/PLAN.md`, `docs/core/ROADMAP.json`, `docs/core/FEATURES.json`, `docs/core/PRODUCT.md`, `docs/core/TECHNICAL-SPEC.md` and the checked workstream briefs into one consistent package.",
+    "Strengthen the programme validator so it checks dependency direction, brief-path coverage, brief review states, child-task expansion, gate drift, estimate drift and executable file-ownership conflicts across the integrated plan.",
+    "Produce machine-readable integration outputs that map every executable workstream to its brief, every brief to its parent roadmap row, and every proof feature to its owning workstream where the current registers require that mapping.",
+    "Prove that file ownership, product ownership and contract ownership agree across W3A through W7 and the current W1 or W2 source documents.",
+    "Record any residual non-legal mismatch as an implementation defect to repair before adversarial review starts, rather than leaving it implicit."
+  ],
+  "out_of_scope": [
+    "Drafting or repairing the executable workstream briefs themselves. That belongs to W2B.",
+    "Running the independent adversarial review or writing the final accepted-risk closeout. That belongs to W2R.",
+    "Implementing source admission, modules, UI, Deal Terms import or any production feature branch.",
+    "Changing external producer state or any Precedent Machine file."
+  ],
+  "files_owned": [
+    "docs/workstreams/W2I.json",
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "scripts/validate-programme-registers.js",
+    "tests/programme-registers.test.js",
+    "docs/reports/programme-integration-map.json",
+    "docs/reports/programme-integration-notes.md"
+  ],
+  "files_read_only": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W2B.json",
+    "docs/workstreams/W2.json",
+    "docs/core/OPERATING-RULES.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/DECISIONS.md",
+    "package.json",
+    "pages/admin/programme.js"
+  ],
+  "pinned_inputs": [
+    "The checked W2 brief and the checked W2B brief at the exact base commit used for this branch.",
+    "The current source-of-truth set in `docs/PLAN.md`, `docs/core/ROADMAP.json`, `docs/core/FEATURES.json`, `docs/core/PRODUCT.md`, `docs/core/TECHNICAL-SPEC.md` and `docs/core/OPERATING-RULES.md` dated 2026-09-03.",
+    "The executable brief catalogue produced by W2B, including review states and `files_owned` boundaries for W3A through W7.",
+    "The existing `pnpm validate:programme` command path in `package.json` and `scripts/validate-programme-registers.js`."
+  ],
+  "interfaces": [
+    "Integration means one consistent package across human-readable docs, machine-readable registers and executable briefs. A statement is not integrated if one source says it and another source contradicts it.",
+    "A machine register is a file that tools read directly, such as `docs/core/ROADMAP.json` or `docs/core/FEATURES.json`.",
+    "An executable task is a child brief or an unsplit workstream that one branch can own. Programme groups are summaries and must not be counted twice.",
+    "Dependency drift means `start_after`, `completion_requires`, gate or estimate rules disagree across the plan sources.",
+    "File-boundary reconciliation means each executable branch has a non-overlapping owned-file set, or the owning-branch versus consumer-branch seam is explicit and testable."
+  ],
+  "start_after": [
+    "W2"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "An integrated plan package in the core registers and plan docs with no unresolved non-legal contradiction.",
+    "A strengthened programme validator and tests that check roadmap rows, brief paths, review states, child-task coverage, dependency split and owned-file conflicts.",
+    "A machine-readable integration map from roadmap rows to briefs and from features to owner workstreams where the register already expresses that ownership.",
+    "A short integration note that lists any remaining issues that must be fixed in W2I before W2R can start, or states that the package is ready for adversarial review."
+  ],
+  "acceptance_criteria": [
+    "The plan, roadmap, features, product and technical-spec sources agree on executable workstream names, dependency split, gate membership and brief coverage for the current plan-lock package.",
+    "The validator fails on missing brief paths, invalid child-task coverage, dependency cycles, estimate-rule drift, review-state mismatches and duplicate owned files across executable branches.",
+    "The integration map names every executable workstream and its brief path, and it does not double-count parent programme groups as executable tasks.",
+    "Every remaining mismatch after the branch is either repaired in the owned files or recorded as a concrete blocker for W2R. No hidden drift remains.",
+    "W2I does not perform the adversarial review itself and does not record lower-risk acceptance in place of repairing high or medium structural mismatches."
+  ],
+  "acceptance_commands": [
+    "pnpm validate:programme",
+    "node --test tests/programme-registers.test.js",
+    "node -e \"const fs=require('fs'); JSON.parse(fs.readFileSync('docs/reports/programme-integration-map.json','utf8')); console.log('programme-integration-map.json OK')\"",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [
+    "docs/PLAN.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name and head commit SHA; the exact integrated source files changed; the validator and test outputs with pass or fail status; the roadmap-to-brief and feature-to-owner reconciliation results; every mismatch repaired; and any exact remaining blocker that prevents W2R from starting. Do not describe the package as locked yet.",
+  "review_state": "drafted"
+}

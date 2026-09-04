@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6E-6",
+  "title": "Core fact resolution and publication",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6e-6-core-fact-resolution-publication",
+  "owner": "overview publication agent",
+  "goal": "Resolve the extracted W6E fact candidates and consumed ST-007 conflict classifications into typed Overview and entity-result outputs and publish them in one stable shape, so the shared shell can consume core deal facts with explicit owner, typed state, exact evidence and release identity without local reinterpretation.",
+  "user_visible_result": "Overview and shared entity consumers can load one stable W6E payload for core deal facts, with exact evidence, typed state, owner metadata and released Sale Process conflict attention preserved for every displayed fact.",
+  "in_scope": [
+    "Implement resolution and publication for the extracted W6E fact candidates from W6E-2 through W6E-5, consumed ST-007 conflict classifications and consumed released W6D rollover facts under the W6E-1 contract.",
+    "Publish one stable Overview and entity-result shape that preserves owner, typed state, exact evidence, release identity and any consumed-from-other-module marker.",
+    "Keep consumed facts distinct from W6E-owned facts in the published payload, so the shell can show the right owner and route the user to the right module.",
+    "Add targeted behavioural tests for mixed owned and consumed facts, ambiguous or absent facts, and entity-result outputs that depend on W6E identity facts.",
+    "Keep the publication scope limited to the W6E module seam. It must not take ownership of UI rendering or shared shell composition."
+  ],
+  "out_of_scope": [
+    "The W6E fact contract and extractor logic owned by W6E-1 through W6E-5.",
+    "Direct edits to Overview UI files, route files, or W5B live-overview composition files.",
+    "Deal Terms import logic, Sale Process publication, closing-status publication, adviser publication or management publication.",
+    "Source admission, parser implementation or broader entity-page UX work."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6E-6.json",
+    "lib/core-deal-facts/resolve.js",
+    "lib/core-deal-facts/publish.js",
+    "tests/core-deal-facts/resolve-publish.test.js",
+    "tests/fixtures/core-deal-facts/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6E-1.json",
+    "docs/workstreams/W6E-2.json",
+    "docs/workstreams/W6E-3.json",
+    "docs/workstreams/W6E-4.json",
+    "docs/workstreams/W6E-5.json",
+    "docs/workstreams/W5B-1.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/server/deal-page-data.js",
+    "lib/query-exec/kinds/deal-view.js",
+    "lib/ui/deal-view.js"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W6E-1.json",
+    "docs/workstreams/W6E-2.json",
+    "docs/workstreams/W6E-3.json",
+    "docs/workstreams/W6E-4.json",
+    "docs/workstreams/W6E-5.json",
+    "docs/workstreams/W5B-1.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/TECHNICAL-SPEC.md"
+  ],
+  "interfaces": [
+    "This child consumes the W6E-1 through W6E-5 outputs and must not redefine their contracts.",
+    "A resolved fact is one candidate fact assigned to a typed outcome under the shared rules. It keeps owner, evidence and state.",
+    "The publication payload must preserve exact evidence and typed state for every fact. It must not flatten them into one display string.",
+    "Owned and consumed facts must stay distinct in the payload. Example: W6E-owned governing-law fact versus a W4-consumed termination-fee fact or a W3B-consumed ST-007 conflict attention marker shown in Overview.",
+    "Entity-result output may reuse W6E identity facts, but it must not imply that W6E owns every entity fact in the product."
+  ],
+  "start_after": [
+    "W6E-2",
+    "W6E-3",
+    "W6E-4",
+    "W6E-5"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A W6E resolution and publication module for Overview and shared entity-result consumption.",
+    "Targeted tests for mixed owned and consumed facts, typed non-results, consumed ST-007 conflict attention markers, consumed W6D rollover facts and entity-result payloads backed by W6E identity facts.",
+    "A fixture pack under the owned test path that proves representative merger and tender-style payloads."
+  ],
+  "acceptance_criteria": [
+    "The published W6E payload preserves owner, typed state, exact evidence and release identity for every fact.",
+    "Owned versus consumed fact boundaries remain explicit in the publication shape and do not drift into duplicate local meanings, including consumed ST-007 conflict attention markers and W6D rollover facts.",
+    "Publication refuses a consumed rollover fact that lacks its W6D owner, release identity, typed state or exact evidence, and it never reclassifies that fact locally.",
+    "Overview and entity-result outputs can represent present, absent, not applicable, not examined, ambiguous and failed states without flattening.",
+    "At least one fixture covers a standard merger path and at least one covers a tender or registration path with representative W6E facts.",
+    "The child does not edit extractor files, UI files or W5B overview-composition files."
+  ],
+  "acceptance_commands": [
+    "node --test tests/core-deal-facts/resolve-publish.test.js",
+    "pnpm typecheck",
+    "CI=true pnpm test"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact W6E payload fields published, the owned versus consumed fact boundary preserved in output, the commands run with pass or fail status, and any remaining gap that must wait for W4, W6C, W6D or W5B integration. Name exact files only.",
+  "review_state": "drafted"
+}

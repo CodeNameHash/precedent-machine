@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W7-1",
+  "title": "Query and refusal contract",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w7-1-query-refusal-contract",
+  "owner": "query contract agent",
+  "goal": "Build the first W7 child by sealing the typed query, typed refusal and cross-module result-envelope contract for the internal proof, so natural-language compilation, executor routing, comparison flows and entity histories all speak one validated query language without reinterpreting module legal meaning.",
+  "user_visible_result": "The proof search layer has one exact contract for typed query shape, typed refusal shape and cross-module result envelopes, with validator coverage and examples that later W7 children can consume unchanged.",
+  "in_scope": [
+    "Define the proof-stage query contract for typed requests across released modules, including concept search, filter queries, sequence queries, aggregate queries, deal view and entity-history style requests where the proof router supports them.",
+    "Define the typed refusal contract for unsupported query shapes, ambiguous identity, unavailable released module data, missing released index data, no-match outcomes and invalid query structure.",
+    "Define the cross-module result envelope fields that every query answer must carry. This includes module identity, concept identity, occurrence or revision identity, fact state, evidence handle, release identity and typed coverage or exclusion reasons.",
+    "Define validator examples that show deterministic typed queries and typed refusals for natural-language search, comparison and company or adviser history requests.",
+    "Add contract tests that prove invalid query shapes, missing typed refusal fields and envelope drift are rejected."
+  ],
+  "out_of_scope": [
+    "Natural-language compilation logic, which belongs to W7-2.",
+    "Executor routing, selection, coverage accounting or deterministic ranking logic, which belong to W7-3.",
+    "Comparison executors, which belong to W7-4.",
+    "Company and adviser history execution, which belongs to W7-5.",
+    "UI route wiring, phrasebook integration or page-level search surfaces, which belong to W7-6."
+  ],
+  "files_owned": [
+    "lib/query-ir/**",
+    "tests/query-ir/validate.test.js",
+    "tests/w7-1-query-contract.test.js",
+    "docs/workstreams/W7-1.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W7.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3B.json",
+    "docs/workstreams/W4.json",
+    "docs/workstreams/W6B.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/W6D.json",
+    "docs/workstreams/W6E.json",
+    "docs/core/FEATURES.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/query-exec/typed.js"
+  ],
+  "pinned_inputs": [
+    "W7 parent brief dated 2026-09-03: internal proof must provide natural-language search, deterministic typed query and refusal, cross-module result envelopes, comparisons and company or adviser history across the same 50 deals.",
+    "TECHNICAL-SPEC dated 2026-09-03: a federated query sends a typed request to module-owned indexes, and each result contains module, concept, occurrence, revision, fact state, evidence, release and comparability basis.",
+    "PRODUCT dated 2026-09-03: a user may start with a deal, company, person, adviser, document or legal question, and every answer must disclose why the system reached it and link to evidence.",
+    "The core router must not reinterpret a module's legal meaning. It routes and combines released module outputs only."
+  ],
+  "interfaces": [
+    "A typed query is the governed machine form of a user request. It names only released selector fields, released concept references and governed limits.",
+    "A typed refusal is the governed machine form of a non-answer. It states why the query cannot run or cannot answer from released proof data.",
+    "A result envelope is the governed outer shape for every answer. It keeps module ownership, release identity, fact state and evidence identity explicit.",
+    "No query field may imply a hidden module meaning rewrite. Example: a Deal Terms concept key stays a Deal Terms meaning, even when W7 combines it with Sale Process results in one page.",
+    "W7-1 seals the contract only. Later W7 children must consume it and must not invent local refusal or envelope variants."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W3B",
+    "W4",
+    "W6B",
+    "W6C",
+    "W6D",
+    "W6E",
+    "DA-R5W"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W7-1 brief that defines typed queries, typed refusals and cross-module result envelopes for the proof search layer.",
+    "A validator contract and example set that later W7 children can consume without local dialect drift.",
+    "Tests that reject invalid query shapes, invalid refusal shapes and result-envelope drift."
+  ],
+  "acceptance_criteria": [
+    "The brief covers typed query shape, typed refusal shape and cross-module result-envelope shape for proof search.",
+    "The brief makes module identity, fact state, evidence handle and release identity mandatory on answer envelopes.",
+    "The brief forbids hidden reinterpretation of module legal meaning by the core router.",
+    "The brief uses exact non-overlapping owned files relative to W7-2 through W7-6.",
+    "The brief excludes NL compilation, execution logic, comparison execution, history execution and UI wiring."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W7-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/query-ir/validate.test.js tests/w7-1-query-contract.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact query kinds, refusal kinds and envelope fields implemented, the validator commands run with outcomes and one exact blocker only if repository evidence is insufficient to define a non-overlapping query or refusal boundary.",
+  "review_state": "drafted"
+}

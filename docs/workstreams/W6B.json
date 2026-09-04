@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6B",
+  "title": "Last-disclosed closing and status feed",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6b-closing-status-feed",
+  "owner": "closing-status agent",
+  "goal": "Build the internal-proof status module that reports the last disclosed transaction stage and the disclosed state of the narrow approved closing-condition set from the curated proof document set, without claiming unknowable actual status or broad legal satisfaction conclusions.",
+  "user_visible_result": "A user can open a proof deal and see the last disclosed stage, the observation time, the stale-state warning and the disclosed state of filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approvals, each tied to allowed sources.",
+  "in_scope": [
+    "Stage derivation from the curated W6A filing manifest and W6H source units for announced, signed, proxy-or-tender filed, vote, closing and termination states.",
+    "Condition tracking only for filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approvals when the governed rule and allowed source support them.",
+    "Typed status results that keep present, absent, not applicable, not examined, ambiguous and failed distinct where needed for the proof-stage feed.",
+    "Observation time, source identity and stale-state handling for each stage or condition result.",
+    "Proof-stage serving shapes needed by the Overview status tracker and related deal-page status presentation."
+  ],
+  "out_of_scope": [
+    "Automated filing discovery, EDGAR polling, completeness monitoring or incremental updates from W6F, W6G or W6I.",
+    "Inference of actual closing status beyond what the allowed disclosed sources establish.",
+    "Independent section or table parsing owned by W6H, or independent document selection owned by W6A.",
+    "Legal-rule invention about whether a filing or approval is required when no governed source defines that requirement.",
+    "Public alerts, external notifications or cross-module search and comparison work.",
+    "MAE conditions, ordinary-course covenants, general agreement closing conditions and broad legal conclusions about whether all conditions to closing are satisfied."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6B.json"
+  ],
+  "files_read_only": [
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/PLAN.md",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "lib/server/filing-text.js",
+    "lib/server/deal-page-data.js",
+    "pages/storylines/deals/[dealId].js",
+    "pages/query.js",
+    "scripts/publish/run-publish.js",
+    "lib/ui/**",
+    "lib/locate-sections.js",
+    "lib/query-exec/kinds/deal-view.js",
+    "lib/publish/summaries.js",
+    "pages/admin/programme.js"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "W6A curated 50-deal filing manifest, including selected filings, exhibits, document roles and known amendment relationships.",
+    "W6H section and table source units for the selected proof-stage documents.",
+    "Current signed-but-not-closed rule in docs/core/TECHNICAL-SPEC.md and workstream scope in docs/PLAN.md as of 2026-09-03."
+  ],
+  "interfaces": [
+    "The module reports last disclosed status, not actual status. If the allowed sources do not establish a later stage, the feed must stop at the latest disclosed supported stage.",
+    "Each stage or condition result must carry source class, source identity, observation time, result state and stale-state rule.",
+    "Allowed source classes are limited to admitted SEC filings and exhibits, admitted official party releases and admitted official regulator publications, as governed by the shared contracts.",
+    "A requirement such as filing effectiveness, a vote threshold, tender completion, HSR or a named regulatory approval must come from a governed rule with source and jurisdiction. The status feed must not infer a legal requirement from silence.",
+    "Termination, closing and vote disclosures must preserve chronology. A later disclosed termination, for example, must not be hidden by an earlier signed state.",
+    "Recommendation-change and vote-failure termination facts remain governance or meeting semantics unless they directly establish a closing stage or condition state under an approved W6B rule.",
+    "A tender-offer minimum condition belongs to closing-condition logic. It must not be reclassified as a proxy-meeting or vote-row fact because similar language appears in meeting disclosure.",
+    "The approved closing-condition set is narrow. It excludes MAE conditions, ordinary-course covenants, general agreement closing conditions and broad legal conclusions about satisfaction of closing conditions as a whole.",
+    "Ambiguity stays explicit. If competing disclosed signals cannot be reconciled under the governed rules, the feed returns an ambiguous state for review rather than silently picking one.",
+    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the outputs must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without local reinterpretation."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A parent coordination brief that assigns the closing-status contract, stage, condition, staleness, publication and proof outputs to the W6B children without owning their implementation files directly.",
+    "Child-coordinated fixture coverage for signed deals, voted deals, closed deals, terminated deals and stale or incomplete disclosure states across the narrow approved condition set.",
+    "Child-coordinated serving shapes that the Overview status tracker can render without reinterpreting module logic."
+  ],
+  "acceptance_criteria": [
+    "A proof deal with disclosed announcement, signing, proxy-or-tender filing, vote, closing or termination evidence resolves to the correct last disclosed stage and observation time.",
+    "A missing later filing or approval does not cause the module to invent an actual stage or assume a requirement from silence.",
+    "Filing effectiveness, stockholder vote or tender completion, HSR and specifically named regulatory approvals preserve the distinction between satisfied, pending, not applicable, not examined, ambiguous and failed where the evidence supports those states.",
+    "At least one fixture each covers a merger that closed, a deal that terminated after signing, a deal still pending after signing and a tender or registration path that differs from the proxy path.",
+    "A fixture proves that a tender-offer minimum condition stays in closing-condition output, while recommendation-change or vote-failure meeting semantics do not create or replace a closing state without an approved rule.",
+    "A stale disclosure state is surfaced as stale based on its rule and observation time, not hidden behind the last known stage label.",
+    "The module does not publish MAE conditions, ordinary-course covenants, general agreement closing conditions or a broad all-conditions-satisfied conclusion.",
+    "The workstream introduces no polling, no automated SEC search and no live update loop."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6B.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/FEATURES.json"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact commands run with outcomes, the disclosed stages and condition types supported, the stale-state rule shapes implemented and any remaining limit that must wait for W6I automation or broader governed condition rules.",
+  "review_state": "drafted"
+}

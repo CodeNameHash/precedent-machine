@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W14-3",
+  "title": "Repair closeout and final approval candidate",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w14-3-repair-closeout-final-approval-candidate",
+  "owner": "public release closeout agent",
+  "goal": "Close repairs against the exact W14 gate candidate, create the final approval candidate bound to the later approval evidence, and publish the machine-readable closeout without owning the approval record itself.",
+  "user_visible_result": "The programme gets one final public release closeout and one final approval candidate tied to the exact candidate and exact repair state, so direct approval can bind the final evidence rather than an earlier build.",
+  "in_scope": [
+    "Create the repair-closeout helper and final public release closeout artefact.",
+    "Create the final public release approval-candidate helper and artefact bound to the exact candidate, rollback, gate, independent adversarial result and closeout evidence.",
+    "Verify that critical and high findings are repaired and re-tested before closeout can pass.",
+    "Record accepted medium or low residual risk explicitly with severity, reason, bounded user effect, owner and review date.",
+    "Create focused tests that reject closeout or approval-candidate assembly while blocking findings remain open or evidence identity drifts."
+  ],
+  "out_of_scope": [
+    "Changing the candidate or rollback artefacts from W14-1.",
+    "Changing gate or adversarial outputs from W14-2.",
+    "Verifying or requiring the direct Ben approval record, which belongs to W14-4.",
+    "Owning or writing the direct Ben approval record.",
+    "Treating roadmap status, gate success or residual-risk logging as sufficient to approve launch."
+  ],
+  "files_owned": [
+    "docs/workstreams/W14-3.json",
+    "lib/public-release/repair-closeout.js",
+    "lib/public-release/approval-candidate.js",
+    "docs/reports/public-release-closeout.json",
+    "docs/reports/public-release-approval-candidate.json",
+    "tests/w14-public-gate/w14-3-closeout.test.js",
+    "tests/w14-public-gate/w14-3-approval-candidate.test.js",
+    "tests/fixtures/public-release/w14-3/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W14.json",
+    "docs/workstreams/W14-1.json",
+    "docs/workstreams/W14-2.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/reports/public-release-candidate.json",
+    "docs/reports/public-release-rollback.json",
+    "docs/reports/public-release-gate.json",
+    "docs/reports/public-release-adversarial-result.json",
+    "scripts/validate-programme-registers.js"
+  ],
+  "pinned_inputs": [
+    "W14-3 follows the W10 approval-separation pattern. It prepares the final approval candidate, but it must not own or write the direct Ben approval record.",
+    "The final approval candidate must bind the exact W14 public release candidate, not a broad launch concept or a different candidate.",
+    "W14-3 is a 1-3 focused-agent-day closeout task inside the 5-9 day W14 internal critical path. External DA-RU wait is separate and still blocks launch."
+  ],
+  "interfaces": [
+    "A repair closeout is the machine-readable statement of whether the exact candidate is technically ready for launch after repair.",
+    "A final approval candidate is the machine-readable package that Ben later approves or rejects for public release.",
+    "W14-3 may create the approval candidate, but it cannot create, change or verify direct approval."
+  ],
+  "start_after": [
+    "W14-2"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A machine-readable public release closeout bound to the exact candidate, exact rollback record, gate evidence and independent adversarial evidence.",
+    "A machine-readable final public release approval candidate bound to the exact candidate, rollback, gate, independent adversarial result and closeout evidence.",
+    "Repair-closeout and approval-candidate helpers with focused tests that reject stale evidence binding and open blocking findings.",
+    "An explicit statement that roadmap status alone cannot satisfy public release."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed helper, report, test and fixture paths because they do not yet exist in the repository.",
+    "W14-3 does not own or write `docs/reports/public-release-approval.json`.",
+    "The closeout and approval candidate fail if any critical or high finding remains open, if any required evidence digest is stale or mismatched to the exact candidate, if the independent adversarial result is missing or stale, if recomputed finding counts differ from the source findings, or if a rollback reference is missing.",
+    "Any accepted medium or low residual item records severity, reason, bounded user effect, owner and review date.",
+    "The focused tests reject any attempt to pass from roadmap status alone."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W14-3.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w14-public-gate/w14-3-closeout.test.js tests/w14-public-gate/w14-3-approval-candidate.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the final closeout and approval-candidate artefacts created, the validation command run and one exact blocker only if repository evidence is insufficient to assemble the final approval candidate without changing scope.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/w10-final-approval-candidate-v1.json",
+  "title": "W10 final Ben approval candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "candidate_id", "created_at", "frozen_build_id", "deal_ids", "approval_cases", "frozen_build", "approval_case_catalogue", "w9_completion_evidence", "external_receipts", "smoke_results", "adversarial_result", "schedule_reserve", "workflow_results", "runtime_demo_receipt", "release_closeout"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "kind": {"const": "w10_final_approval_candidate"},
+    "candidate_id": {"$ref": "#/$defs/digest"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "frozen_build_id": {"$ref": "#/$defs/digest"},
+    "deal_ids": {"$ref": "#/$defs/exact50"},
+    "approval_cases": {"type": "array", "minItems": 14, "maxItems": 14, "uniqueItems": true, "items": {"type": "object", "additionalProperties": false, "required": ["approval_case_id", "approval_required"], "properties": {"approval_case_id": {"enum": ["overview", "documents", "deal-terms", "sale-process", "opinions-projections", "management-interests", "search", "comparison", "evidence", "corrections", "status", "admin", "security", "whole-corpus-integrity"]}, "approval_required": {"const": true}}}},
+    "frozen_build": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/internal-proof-release-candidate.json"}}}]},
+    "approval_case_catalogue": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/w10-approval-case-catalogue.v1.json"}}}]},
+    "w9_completion_evidence": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/w9-completion-evidence.json"}}}]},
+    "external_receipts": {"type": "object", "additionalProperties": false, "required": ["DA-I50", "DA-R50"], "properties": {"DA-I50": {"description": "Typed producer feature and internal-cutover milestone evidence. This is not a package receipt.", "allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"pattern": "^docs/reports/external-delivery-receipts/DA-I50/[^/]+\\.json$"}}}]}, "DA-R50": {"description": "Shared-50 package delivery receipt. Its package member set must equal the governed W9 50.", "allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"pattern": "^docs/reports/external-delivery-receipts/DA-R50/[^/]+\\.json$"}}}]}}},
+    "smoke_results": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/internal-proof-smoke-results.json"}}}]},
+    "adversarial_result": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/internal-proof-release-adversarial-result.json"}}}]},
+    "schedule_reserve": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/internal-proof-schedule-reserve.json"}}}]},
+    "workflow_results": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/internal-proof-ben-workflows.json"}}}]},
+    "runtime_demo_receipt": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/internal-proof-runtime-demo-receipt.json"}}}]},
+    "release_closeout": {"allOf": [{"$ref": "#/$defs/reference"}, {"properties": {"path": {"const": "docs/reports/internal-proof-release-closeout.json"}}}]}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "path": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"},
+    "reference": {"type": "object", "additionalProperties": false, "required": ["path", "digest"], "properties": {"path": {"$ref": "#/$defs/path"}, "digest": {"$ref": "#/$defs/digest"}}},
+    "exact50": {"type": "array", "minItems": 50, "maxItems": 50, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+  }
+}

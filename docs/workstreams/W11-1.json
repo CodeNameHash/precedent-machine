@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W11-1",
+  "title": "Public accounts, sessions and row-level security",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w11-1-public-accounts-rls",
+  "owner": "public account agent",
+  "goal": "Create the first executable W11 child by adding bounded public accounts, session handling and row-level access controls for public read and alert state, without reopening proof auth scope.",
+  "user_visible_result": "A public user can sign in to a bounded public account, manage only that account's public state and cannot cross account boundaries.",
+  "in_scope": [
+    "Create the public account schema and migration pair.",
+    "Add bounded public account and account-policy helpers for public read and alert state.",
+    "Add one public account route for account bootstrap or settings updates.",
+    "Prove account isolation and row-level access through focused tests."
+  ],
+  "out_of_scope": [
+    "Alert subscription logic, which belongs to W11-2.",
+    "Delivery retries and idempotency, which belong to W11-3.",
+    "Released intake consumers, monitoring and rollback, which belong to W11-4.",
+    "Hostile security and operations proof, which belongs to W11-5."
+  ],
+  "files_owned": [
+    "docs/workstreams/W11-1.json",
+    "migrations/202609040001_public_accounts.sql",
+    "migrations/202609040001_public_accounts_down.sql",
+    "lib/public-ops/accounts.js",
+    "lib/public-ops/account-policy.js",
+    "pages/api/public/accounts.js",
+    "tests/w11-public-ops/accounts-boundary.test.js",
+    "tests/w11-public-ops/rls-isolation.test.js",
+    "tests/fixtures/public-ops/accounts/**"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W11.json",
+    "docs/workstreams/W3C.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md"
+    ,"docs/core/PUBLIC-PRODUCT-POLICY.json",
+    "docs/core/PUBLIC-PRODUCT-POLICY.schema.json"
+  ],
+  "pinned_inputs": [
+    "W11 is the first public operating layer after the internal proof and must keep public access bounded.",
+    "W3C owns the shared auth and deny-by-default baseline. W11-1 consumes that baseline for public account boundaries.",
+    "Public accounts are separate from proof reviewer roles and separate from later private drafting controls, including any future chronology-to-Background drafting workbench."
+    ,"W11-1 must pin the approved public-product policy_id, version, path and recomputed file digest in its account-boundary output."
+  ],
+  "interfaces": [
+    "A public account is one bounded public user identity for read and alert state. It is not an internal reviewer role.",
+    "Row-level security means one account can read or change only rows bound to that same account identity.",
+    "W11-1 owns the boundary helpers and one public account API surface only. Later child tasks consume the boundary rather than recreate it."
+  ],
+  "start_after": [
+    "W10"
+  ],
+  "completion_requires": [],
+  "decision_requires": [
+    "D-PUBLIC-PRODUCT-POLICY"
+  ],
+  "required_outputs": [
+    "Migration files for bounded public accounts.",
+    "Public account and account-policy helpers.",
+    "One public account API route.",
+    "Focused boundary and isolation tests."
+  ],
+  "acceptance_criteria": [
+    "The task creates the listed migration, helper, route, test and fixture paths because they do not yet exist in the repository.",
+    "Anonymous, wrong-session or wrong-account callers cannot read or mutate another account's public state.",
+    "The account helper and policy layer stay separate from proof reviewer roles and later private drafting controls.",
+    "The task uses exact non-overlapping ownership relative to W11-2 through W11-6."
+    ,"The boundary verifier rejects an open, stale, wrong-version or machine-approved public-product policy."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W11-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w11-public-ops/accounts-boundary.test.js tests/w11-public-ops/rls-isolation.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the public account boundary added, the exact tests run and one exact blocker only if repository evidence is insufficient to define the public account boundary without changing W3C-owned auth contracts.",
+  "review_state": "drafted"
+}

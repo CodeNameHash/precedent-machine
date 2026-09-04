@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W3A-1",
+  "title": "Receipt and source-admission contract",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w3a-1-receipt-source-admission",
+  "owner": "shared foundation agent",
+  "goal": "Seal the first W3A child contract for fetch receipts, source allowlisting, admitted document identity, and a read path that only starts from admitted sources.",
+  "user_visible_result": "Every later evidence read can point to one admitted source record with a fetch receipt, a separate allowlist or admission decision, and a stable document identity instead of trusting an ungoverned fetch path.",
+  "in_scope": [
+    "Define the fetch-receipt shape for SEC source reads and for the approved official-source classes named in the technical spec.",
+    "Define and implement the source-admission decision path, including allowlisted host identity, requested_url, exact final_url, redirect_count, rejection of mirrors or redirects, and stable admitted document identity fields.",
+    "Refactor the current EDGAR intake seam so fetch and admission are explicit steps, not one implicit raw-text read.",
+    "Add behavioural tests for approved SEC hosts, same-host redirect rejection, cross-host redirect rejection, wrong-final-URL rejection, rejected non-approved hosts, and reproducible receipt fields.",
+    "Return a small, sealed interface that later W3A child tasks can call for admitted-source reads without redefining receipt or admission semantics."
+  ],
+  "out_of_scope": [
+    "Canonical text verification, byte-range verification, or UTF-8 byte-coordinate migration. Those belong to W3A-2 and W3A-3.",
+    "Legacy character-offset remapping. That belongs to W3A-4.",
+    "Full hostile-fixture and zero-network replay certification beyond the admission-focused proof needed here. That belongs to W3A-5.",
+    "Manual 50-deal filing selection, role review, amendment review, or document-history judgement. That belongs to W6A.",
+    "Section extraction, table extraction, fact extraction, UI route changes, or admin changes."
+  ],
+  "files_owned": [
+    "docs/workstreams/W3A-1.json",
+    "lib/edgar.js",
+    "lib/ingest.js",
+    "scripts/edgar-fetch.js",
+    "tests/source-admission.test.js"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W3A.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "lib/server/filing-text.js",
+    "lib/normalize.js",
+    "lib/locate-sections.js",
+    "lib/classify-paragraphs.js",
+    "tests/fixtures/defm14a-old.html",
+    "tests/fixtures/defm14a-modern.html",
+    "tests/fixtures/dfan14a.html",
+    "tests/fixtures/defm14c.html",
+    "tests/fixtures/sc14d9.html",
+    "tests/fixtures/s4.html"
+  ],
+  "pinned_inputs": [
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W3A.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "lib/edgar.js",
+    "lib/ingest.js",
+    "lib/server/filing-text.js"
+  ],
+  "interfaces": [
+    "This child owns the receipt and admission contract only. It must not define byte positions or canonical-text verification rules.",
+    "A fetch receipt is the record of one source read attempt. It must include requested_url, exact final_url, host, request time, redirect_count, HTTP status or failure class, the minimum response headers needed for later verification, close state, and the raw-byte digest field reserved for later canonical-byte work when bytes were received.",
+    "An admission decision is the record that says if a source can enter the product. It must distinguish approved SEC host, approved official party host, approved official regulator host, rejected mirror, rejected redirect, rejected host, and identity mismatch.",
+    "An admitted document identity is the minimum stable identity later child tasks need. For SEC this means at least CIK, accession number, form type, primary document name, and canonical source URL.",
+    "W3A-2, W3A-3, W3A-4 and W3A-5 must consume the sealed admission helper from this child. They must not recreate fetch or allowlist logic."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A sealed code path for source fetch receipt plus separate admission result, callable from ingest without raw unadmitted text bypass.",
+    "A documented source-category and rejection-state vocabulary in code or tests, with no ambiguous boolean-only result.",
+    "Receipt fields and admitted identity fields proved by tests for SEC and rejection cases, with fetch success kept separate from admission success.",
+    "A clear return note that names the exported helper or helpers that later W3A children must call."
+  ],
+  "acceptance_criteria": [
+    "A caller cannot fetch EDGAR text for product intake without passing through the receipt and admission layer.",
+    "The fetch receipt records requested_url, exact final_url, redirect_count, approved host decision, close state and raw-byte digest before any admission result is returned.",
+    "SEC sources are admitted only from the approved SEC host path used by the product, and a mirror or redirect does not inherit approval. redirect_count=0 is required for admission unless the receipt returns a typed rejected redirect result.",
+    "The admission result names why a source was rejected. It never returns a bare false without a typed reason.",
+    "For an admitted SEC document, the returned identity includes enough fields for later manifest, version and evidence work to bind to the same document deterministically.",
+    "A successful fetch never implies admission. Admission is a separate typed result that can reject a fetched document.",
+    "Tests cover at least one admitted SEC case, one rejected host case, one same-host redirect rejection case, one cross-host redirect rejection case and one wrong-final-URL rejection case."
+  ],
+  "acceptance_commands": [
+    "node scripts/validate-programme-registers.js",
+    "node --test tests/source-admission.test.js",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the changed files, the exact helper names exported for receipt and admission, the typed admission states added, the commands run with pass or fail status, and any follow-on seam that W3A-2 must use. If the codebase lacks one necessary source-identity field, state the exact field and where it must enter, without broad redesign prose.",
+  "review_state": "drafted"
+}

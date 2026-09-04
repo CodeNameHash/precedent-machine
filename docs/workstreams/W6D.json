@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6D",
+  "title": "Management and Interests proof module",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6d-management-interests-proof",
+  "owner": "management and interests agent",
+  "goal": "Build the internal-proof Management and Interests layer for the fixed 50 deals by combining curated proof documents from W6A, extracted source units from W6H and released Deal Terms agreement treatment from W4, while keeping agreement treatment separate from disclosed person-level outcomes and capturing typed states with direct evidence.",
+  "user_visible_result": "The product can show, for each proof deal, how awards are treated under the released deal documents, what disclosed cash-out, vesting, rollover, gross-up, change-of-control and golden-parachute amounts exist, what retention or employment arrangements are disclosed, which named people have disclosed interests, and which named people have disclosed proceeds, with direct evidence and typed states on each result.",
+  "in_scope": [
+    "Consume the approved proof-source manifest from W6A, the section-and-table extraction base from W6H and the released W4 Deal Terms output for agreement-defined treatment terms.",
+    "Define the proof fact set for award treatment, vesting treatment, cash-out treatment, rollover treatment, gross-up treatment, change-of-control payments, golden-parachute amounts, retention arrangements, employment arrangements, person-level disclosed interests and named-person disclosed proceeds.",
+    "Keep agreement treatment facts separate from disclosed outcome facts. Example: the merger agreement may state that options cash out at closing, while the proxy may separately disclose a named officer's estimated payment amount.",
+    "Require typed states for absent, not disclosed, ambiguous, conflicting, not applicable and source-missing cases, rather than unsupported nulls or silent omission.",
+    "Require direct evidence for each extracted fact, including the exact agreement clause, disclosure passage or table unit and the approved document identity from W6A.",
+    "Define the review loop for cross-document conflicts between released agreement treatment, interests disclosure, golden-parachute tables, employment disclosure and any related disclosed arrangements."
+  ],
+  "out_of_scope": [
+    "Future full-module drafting reuse, precedent drafting comparisons or form-library normalisation across employment, equity or compensation documents.",
+    "General people, adviser or board-reason extraction owned elsewhere, except where a named person is needed to support a management-interest fact.",
+    "Search, cross-deal comparison ranking or entity-history features owned by W7 and the core index.",
+    "Automated SEC discovery, amendment classification, public-scale completeness monitoring or any fresh document admission beyond W6A."
+  ],
+  "files_owned": [
+    "docs/workstreams/W6D.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6A.json",
+    "docs/workstreams/W6C.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/PRODUCT.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "pages/storylines/deals/[dealId].js",
+    "pages/query.js",
+    "scripts/publish/run-publish.js"
+  ],
+  "pinned_inputs": [
+    "ROADMAP W6D entry dated 2026-09-03: proof work for agreement and proxy cross-document facts, after W2R and depending on W6A, W6H and W4.",
+    "FEATURES EE-001 dated 2026-09-03: each award treatment, payment, gross-up and person amount records document, unit and evidence.",
+    "FEATURES FUT-002 dated 2026-09-03: full Management and Interests remains future work, and agreement treatment and disclosed outcomes must stay separate linked facts.",
+    "W6A is the source-of-truth proof manifest for exact document identity, approved document role and known filing or instrument amendment relationships. W6D must not re-pick documents.",
+    "W4 is the released Deal Terms source for agreement-defined treatment. W6D may consume those released agreement treatment facts, but it must not rewrite Deal Terms outputs."
+  ],
+  "interfaces": [
+    "W6D reads only approved source documents from W6A. If a needed interests disclosure, arrangement disclosure or table is absent from the approved manifest, W6D raises a typed source-missing or not-disclosed state and sends the gap back for review instead of expanding scope.",
+    "W6D relies on W6H for section and table units and on W4 for released agreement treatment. Example: W4 may identify option cash-out treatment from the merger agreement, while W6H may expose the golden-parachute table row that gives a named officer's estimated amount.",
+    "Each extracted fact must keep occurrence identity and revision identity so later corrections can update one named person's disclosed amount or one treatment fact without rewriting unrelated facts.",
+    "Agreement treatment and disclosed outcomes must remain separate linked facts. They may agree, differ by person, or differ by disclosure date, but W6D must not collapse them into one value.",
+    "W6D must leave a stable seam for future drafting reuse by preserving admitted clause evidence, typed treatment categories and person-linked outcome facts, without building a drafting library now.",
+    "This parent must leave exact integration seams for the canonical deal route, query surface and publish run. That means the outputs must be consumable by `pages/storylines/deals/[dealId].js`, `pages/query.js` and `scripts/publish/run-publish.js` without module-local reinterpretation."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W6A",
+    "W6H",
+    "W4"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A parent coordination brief that assigns the Management and Interests contract, link, extract, resolve, review and publication outputs to the W6D children without owning their implementation files directly.",
+    "Child-coordinated proof facts for agreement treatment and disclosed management interests under the module contract.",
+    "A future-safe interface statement that preserves later drafting-reuse seams without adding full-module future work to the proof path."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6D covers award treatment, vesting, cash-out, rollover, gross-ups, change-of-control and golden-parachute amounts, retention and employment arrangements, person-level disclosed interests and named-person disclosed proceeds for the fixed 50 deals.",
+    "The brief requires agreement treatment to stay separate from disclosed outcomes, with both linked by evidence rather than merged into one fact.",
+    "The brief requires typed states and direct evidence for each fact, including conflicts, ambiguity, not-disclosed, not-applicable and source-missing outcomes.",
+    "The brief consumes W6A, W6H and released W4 outputs and does not allow fresh document discovery, fresh document admission or future drafting-library work inside W6D.",
+    "The brief preserves occurrence and revision handling for multiple instruments, multiple named people, multiple award types and multiple disclosed arrangement facts within one deal."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6D.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, and any remaining blocker only if the blocker is a real legal judgement about whether a clause defines treatment, whether a disclosure states an outcome, or whether a named person's interest should be classified as in scope.",
+  "review_state": "drafted"
+}

@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W4",
+  "title": "Deal Terms release importer",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w4-deal-terms-release-importer",
+  "owner": "Deal Terms integration agent",
+  "goal": "Coordinate the Deal Terms consumer brief family, so external evidence gating, package verification, import, evidence presentation, readiness and rollback, serving and Git-only boundary proof each belong to one executable child and the parent owns only the family contract.",
+  "user_visible_result": "The W4 family has one non-executable parent and one exact child for each Deal Terms consumer stage, so the shared shell can show Deal Terms output only from verified released packages, correctly gated external evidence and consumer-owned provenance views.",
+  "in_scope": [
+    "Coordinate Deal Terms consumption only through numbered A-message package contracts and released content-addressed package artefacts. Do not read, infer or depend on Precedent Machine internal tables, code, CI, credentials or undocumented fields.",
+    "Assign external evidence gating to W4-0, package verification to W4-1, package import to W4-2, evidence and provenance presentation to W4-3, readiness and deterministic rollback to W4-4, the read-only serving seam to W4-5, and Git-only boundary proof to W4-6.",
+    "Keep W4-0 and W4-1 parallel after W2R, but require W4-1 to remain incomplete until W4-0 has closed the external-evidence gate and DA-R1 has been verified.",
+    "Keep the family aligned to package contract draft 3 as the minimum supported input contract. Treat earlier drafts as design history only, except for offline synthetic fixtures already supplied for consumer development."
+  ],
+  "out_of_scope": [
+    "Any dependency on Precedent Machine runtime internals, unpublished fields, database rows, CI outputs or credentials.",
+    "Any producer-side schema design, exporter logic or package-generation change.",
+    "Any attempt to make the one-deal wiring package or five-deal wiring package count as user-facing release evidence.",
+    "Any shared source-admission implementation beyond consuming the sealed W3A evidence contract for admitted agreement bytes.",
+    "Any Deal Terms correction write path, legal review tooling or producer-owned comparison logic changes.",
+    "Owning executable importer, verifier, serving or rollback code in the parent brief."
+  ],
+  "files_owned": [
+    "docs/workstreams/W4.json"
+  ],
+  "files_read_only": [
+    "docs/PLAN.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "lib/edgar.js",
+    "lib/ingest.js",
+    "lib/server/filing-text.js",
+    "lib/server/deal-page-data.js",
+    "lib/server/merger-brief-adapter.js",
+    "lib/extract/*",
+    "lib/feedback/*",
+    "lib/query-exec/**",
+    "lib/query-ir/**",
+    "pages/storylines/**",
+    "components/**"
+  ],
+  "pinned_inputs": [
+    "docs/PLAN.md",
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/PRODUCT.md",
+    "docs/core/ROADMAP.json",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/OPERATING-RULES.md",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "Numbered A-message package contract history: A-0004 draft 1, A-0006 draft 2, and A-0007 draft 3 at package schema version 1.2.0.",
+    "DA-R1 is the first real one-deal wiring package after the producer issue-only run. It is review-only and not user-displayable release evidence.",
+    "DA-R5W is the five-deal review-only wiring package for search, comparison, update and rollback development.",
+    "The dependency-derived W4 critical path is 7-12 focused-agent days. It counts local start_after and completion_requires edges once and excludes the separate DA-R1 external delay."
+  ],
+  "interfaces": [
+    "W4 is a non-executable parent. W4 children may depend only on numbered A-message package contracts and released package artefacts. Every other Precedent Machine field or behaviour is treated as non-existent.",
+    "Draft 3 is the minimum sealed consumer contract. The importer must refuse draft 1 or draft 2 as supported production inputs even if synthetic fixtures from those drafts are still useful during development.",
+    "The importer must preserve shared canonical deal identity, source aliases, document identity, semantic fact states, complete source units, limitations and explicit release lineage exactly as supplied by the sealed package contract.",
+    "A package with a bad digest, unsupported schema version, corpus mismatch, missing selected transaction, missing required source unit or broken release lineage must fail closed and publish a typed readiness or failure state.",
+    "W4-0 is the only child that can close a DA external row. W4-1 is the package verifier child. W4-2 through W4-6 consume only package or gate results already admitted by earlier children.",
+    "DA-R1 is wiring only. DA-R5W is development input only. DA-R5G and DA-R50 are the internal-display package classes. The family must keep those package roles distinct."
+  ],
+  "start_after": [
+    "W2R"
+  ],
+  "completion_requires": [
+    "W3A"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "A parent coordination brief that assigns external evidence gating to W4-0, package verification to W4-1, package import to W4-2, evidence and provenance presentation to W4-3, readiness and deterministic rollback to W4-4, the read-only serving seam to W4-5, and Git-only boundary proof to W4-6, without owning their implementation files directly.",
+    "Child-coordinated typed failure and readiness states for unsupported schema, digest mismatch, stale package, corpus mismatch, missing selected transaction, incomplete source-unit cases, wrong external evidence class and missing governing-record binding.",
+    "Child-coordinated one-deal and five-deal verifier, importer and boundary fixtures, with W4-0 gating DA external closure, DA-R1 treated as the first real package and five-deal fixtures used for search, comparison, update and rollback development.",
+    "Deterministic activation and rollback behaviour that selects only previously verified package digests, delivered through W4-4, with serving in W4-5 and boundary proof in W4-6."
+  ],
+  "acceptance_criteria": [
+    "The W4 family uses only the sealed draft-3 contract and numbered A-message rulings. It does not read or rely on undocumented Precedent Machine internals.",
+    "A missing, stale, corrupt, unsupported or corpus-mismatched package cannot appear ready in the shared product.",
+    "Canonical transaction identity, fixed-corpus membership and admitted document identity reconcile exactly, and any mismatch becomes a blocking readiness state rather than an alias guess.",
+    "Semantic fact states remain distinct from zero, false or blank, and complete source units, limitations and release lineage are required fields for supported packages.",
+    "No DA external row closes without W4-0 verification of the exact required evidence class for that milestone.",
+    "One-deal wiring and five-deal wiring fixtures verify importer behaviour offline, but neither fixture class is treated as gate-grade user-facing release evidence.",
+    "Rollback can activate an earlier verified package digest without contacting the producer."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W4.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [
+    "docs/core/TECHNICAL-SPEC.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json"
+  ],
+  "adversarial_review_required": false,
+  "return_contract": "Return a short importer handoff with: the verified package contract version, the exact fixture classes used, the offline verification commands run, the package-failure states covered, the release-activation and rollback behaviour added, and any remaining blocker only if the producer has not yet supplied the required numbered package or fixture.",
+  "review_state": "drafted"
+}

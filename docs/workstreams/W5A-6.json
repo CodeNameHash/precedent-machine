@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5A-6",
+  "title": "Fixture-only evidence interaction",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5a-6-fixture-only-evidence-interaction",
+  "owner": "UI evidence agent",
+  "goal": "Build the local evidence interaction seam for static deal-page facts so a user can open and close evidence context from fixtures only, without network requests, correction writes, byte-highlight claims, search or auth behaviour.",
+  "user_visible_result": "A lawyer can open a fact's local evidence context, read fixture-backed source text and mock citation structure, and close the surface again without the prototype pretending that live evidence, review or correction plumbing already exists.",
+  "in_scope": [
+    "Build the local evidence interaction surface. It may be a drawer, side panel, sheet or another restrained local container.",
+    "Define the static evidence payload shape for fact-row and summary triggers, including mock source identity, snippet text, typed evidence state and close behaviour.",
+    "Wire fixture-only open and close interactions from at least one Overview fact row and one Details summary item.",
+    "Prove by test that the interaction uses local fixtures only and performs no network call or write.",
+    "Add namespaced fixtures and tests for open, close, repeated open and unsupported-evidence states."
+  ],
+  "out_of_scope": [
+    "Overview fact rendering ownership owned by W5A-4 and Details summary ownership owned by W5A-5.",
+    "Any API route, live evidence fetch, byte-range highlighting, source admission, correction submission, legal review queue or search behaviour.",
+    "Page-route ownership owned by W5A-7.",
+    "Any claim that the fixture citations are admitted production evidence."
+  ],
+  "files_owned": [
+    "components/product/deal/EvidencePreview.jsx",
+    "components/product/deal/evidence.fixture.js",
+    "tests/w5a-6-evidence/*.test.js"
+  ],
+  "files_read_only": [
+    "docs/core/PRODUCT.md",
+    "docs/core/DECISIONS.md",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W5A.json",
+    "docs/workstreams/W5A-4.json",
+    "docs/workstreams/W5A-5.json",
+    "components/product/deal/OverviewPanel.jsx",
+    "components/product/deal/DetailSummary.jsx",
+    "pages/deals/[dealId].js",
+    "pages/storylines/deals/[dealId].js",
+    "pages/api/storylines/span-context.js",
+    "lib/server/deal-page-data.js"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "W5A parent brief dated 2026-09-03: evidence interaction in W5A is fixture-only, may open a local drawer, sheet or side panel, uses static text and mock citations, and must not call an API or claim exact admitted-byte evidence.",
+    "Design basis in docs/core/PRODUCT.md dated 2026-09-03: direct evidence, source context and correction controls should sit near each answer in the long-term product, but W5A proves only the interaction shape.",
+    "Existing route files and API surfaces are read-only references for tone and composition only. W5A-6 must not depend on them for live evidence behaviour."
+  ],
+  "interfaces": [
+    "A fixture-only evidence payload is local prototype data. Example: it may contain a source label, a date, a short excerpt, a typed state such as `present` or `not_available_in_proof`, and a close action.",
+    "The interaction surface must be local and reversible. Opening it changes UI state only. Closing it restores the prior reading state without a route change or write.",
+    "Unsupported evidence is a typed static state. It may explain that exact admitted-byte evidence is not yet connected in this proof seam, but it must not silently fail.",
+    "W5A-6 owns the evidence interaction mechanics only. The calling fact rows or summary rows stay owned by W5A-4 and W5A-5."
+  ],
+  "start_after": [
+    "W5A-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A local evidence interaction component and fixture payload shape.",
+    "Fixture triggers from Overview and Details surfaces that open and close the local evidence view.",
+    "Tests that prove zero-network, zero-write behaviour and typed unsupported-evidence handling."
+  ],
+  "acceptance_criteria": [
+    "The brief keeps W5A-6 limited to fixture-only evidence interaction, with no Overview-content, Details-content, route, API or live-evidence ownership.",
+    "The evidence surface opens from local fixture triggers and closes again without network calls, writes or route changes.",
+    "The brief requires at least one Overview trigger, one Details trigger and one typed unsupported-evidence state.",
+    "The owned files do not overlap W5A-4 Overview ownership, W5A-5 Details ownership or W5A-7 route ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5A-6.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w5a-6-evidence/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the local evidence payload fields, the trigger surfaces covered, the zero-network proof used, and any remaining blocker only if one approved W5A child still depends on an API route for static evidence interaction.",
+  "review_state": "drafted"
+}

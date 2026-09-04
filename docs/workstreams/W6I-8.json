@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6I-8",
+  "title": "Exact-50 completeness and monitoring closure",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6i-8-exact-50-closure",
+  "owner": "document operations verification agent",
+  "goal": "Replay coverage, review, corrections, invalidation and SEC plus official-source monitoring over the exact W6A 50, then issue a release record only when all governed roles and histories are terminal and gap-free.",
+  "user_visible_result": "The automated document operations layer has proved complete on the same 50 deals used for internal proof, with no hidden source, review or monitoring failure.",
+  "in_scope": [
+    "Bind the final W6A closeout, approved rule candidate and approval, W6F release, W6G release and W6H format coverage by exact digest.",
+    "Recompute one result for every transaction and governed expected role across the exact W6A 50.",
+    "Prove that every changed document triggered the required module invalidation and that replay reproduces review and corrected state.",
+    "Prove gap-free SEC and approved official-source observation over the replay interval and seal the release record."
+  ],
+  "out_of_scope": [
+    "Changing rules, source manifests, machine results or reviewer dispositions.",
+    "Using the five-deal varied pack as a substitute for exact-50 closure.",
+    "Public-universe scaling or alert delivery."
+  ],
+  "files_owned": [
+    "docs/reports/w6i-fixed-50-completion.schema.json",
+    "docs/reports/w6i-fixed-50-completion.json",
+    "docs/reports/w6i-release.schema.json",
+    "docs/reports/w6i-release.json",
+    "scripts/verify-w6i-release.js",
+    "tests/w6i-8-release/*.test.js",
+    "tests/fixtures/w6i/fixed-50-release/**",
+    "docs/workstreams/W6I-8.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6I.json",
+    "docs/workstreams/W6I-1A.json",
+    "docs/workstreams/W6I-2.json",
+    "docs/workstreams/W6I-3.json",
+    "docs/workstreams/W6I-4.json",
+    "docs/workstreams/W6I-4A.json",
+    "docs/workstreams/W6I-5.json",
+    "docs/workstreams/W6I-6.json",
+    "docs/workstreams/W6I-7.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/reports/w6a-proof-source-closeout.json",
+    "docs/reports/w6f-release.json",
+    "docs/reports/w6g-release.json",
+    "docs/reports/w6h-format-coverage.json",
+    "docs/reports/w6i-expected-document-rules-approval.json"
+  ],
+  "pinned_inputs": [
+    "W6I-6 is a varied diagnostic sample. W6I-8 alone owns exact fixed-50 release closure.",
+    "Required missing, ambiguous, conflicting, failed and not_examined states block release. Deferred and unresolved review also block."
+  ],
+  "interfaces": [
+    "Coverage keys are transaction_id plus governed expected_role_id plus approved rule version.",
+    "The release summary is recomputed from member rows and observation receipts.",
+    "Every input path is repository-safe and binds its exact bytes and SHA-256 digest."
+  ],
+  "start_after": [
+    "W6I-6"
+  ],
+  "completion_requires": [
+    "W6A"
+  ],
+  "decision_requires": [],
+  "required_outputs": [
+    "An exact fixed-50 completion record with full role and review coverage.",
+    "A content-addressed W6I release record and fail-closed verifier.",
+    "Hostile tests for false counts, hidden failure, stale digests, poll gaps and unresolved review.",
+    "This task creates every absent owned report, schema, verifier, fixture and test path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "The transaction set equals W6A's 50 exactly, and every governed expected role has one result under the exact approved rule version.",
+    "Required missing, ambiguous, conflicting, failed and not_examined coverage, plus unresolved identity, role, relationship, reviewed still-absent or evidence review, blocks release.",
+    "Every effective changed document has the required invalidation and replay result. Every SEC and official-source observation window is gap-free.",
+    "The verifier rejects 49 deals, duplicate role keys, a hidden member failure, a false summary, stale approval or input digest and a polling cursor gap."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6I-8.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node scripts/verify-w6i-release.js docs/reports/w6i-release.json",
+    "CI=true node --test tests/w6i-8-release/*.test.js",
+    "git diff --check 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb...HEAD"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": true,
+  "return_contract": "Return the branch, head SHA, exact transaction and role counts, all blocking-state counts, release digest, commands and outcomes.",
+  "review_state": "drafted"
+}

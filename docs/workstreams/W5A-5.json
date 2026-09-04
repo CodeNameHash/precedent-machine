@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W5A-5",
+  "title": "Static Detail summaries",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w5a-5-static-detail-summaries",
+  "owner": "UI details agent",
+  "goal": "Build the static Details section that shows collapsible module summaries for Deal Terms and Sale Process, using fixture-only key terms and governed attention facts, without taking ownership of navigation, Overview fact rendering, evidence panels, module pages or live module data.",
+  "user_visible_result": "Below the Overview, the proof shows a Details section with restrained collapsible module summaries so a lawyer can read the key Deal Terms and Sale Process signals quickly before opening the full module pages.",
+  "in_scope": [
+    "Build the static Details section and summary cards or rows for module summaries only.",
+    "Render fixture-only collapsible summaries for Deal Terms and Sale Process, using the approved summary direction from docs/core/PRODUCT.md.",
+    "Define explicit behaviour for unavailable modules so no empty summary shell renders.",
+    "Allow the summary surface to expose a non-owning destination hook or link target for the full module page owned later by W5A-7.",
+    "Add Details-only fixtures and tests that prove available and unavailable module-summary cases, collapsed and expanded states, and the no-empty-module rule."
+  ],
+  "out_of_scope": [
+    "Global navigation ownership owned by W5A-3.",
+    "Overview fact ownership owned by W5A-4.",
+    "Evidence interaction ownership owned by W5A-6.",
+    "Route or page composition ownership owned by W5A-7.",
+    "Any live module package, search, comparison, corrections, auth or API behaviour."
+  ],
+  "files_owned": [
+    "components/product/deal/DetailSummary.jsx",
+    "components/product/deal/detail-summary.fixture.js",
+    "tests/w5a-5-detail-summaries/*.test.js"
+  ],
+  "files_read_only": [
+    "docs/core/PRODUCT.md",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/CODEBASE-GUIDE.md",
+    "docs/core/ROADMAP.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/workstreams/W5A.json",
+    "docs/workstreams/W5A-3.json",
+    "docs/workstreams/W5A-4.json",
+    "components/product/deal/DealNavigation.jsx",
+    "components/product/deal/OverviewPanel.jsx",
+    "pages/deals/[dealId].js",
+    "pages/storylines/deals/[dealId].js"
+  ],
+  "pinned_inputs": [
+    "Base branch state at 4ee4dcbc716e555b455e39d55734fd9b5d2d89bb.",
+    "Approved deal-page direction in docs/core/PRODUCT.md dated 2026-09-03: a Details section contains collapsible module summaries with key terms and governed attention facts.",
+    "Deal Terms summary direction in docs/core/PRODUCT.md dated 2026-09-03: the Overview may repeat important terms, but Deal Terms owns their meaning, evidence, correction and comparison logic.",
+    "Sale Process summary direction in docs/core/PRODUCT.md dated 2026-09-03: the Overview shows only principal process measures and governed attention facts, while the full module owns deeper timeline and evidence behaviour."
+  ],
+  "interfaces": [
+    "A Details summary is a static module preview, not the module page itself. Example: a Deal Terms summary can list headline fee and match-right facts, but it must not embed Provision Analysis or Compare Deals behaviour.",
+    "The Details section is separate from the left navigation. A summary may include a destination affordance for the full module page, but W5A-5 does not own where that route resolves.",
+    "An unavailable module must not render an empty summary container. It is either omitted or shown with an explicit unavailable label by fixture policy.",
+    "W5A-5 stops at summary content and disclosure controls. W5A-6 owns evidence interaction, and W5A-7 owns the page-level composition and route wiring that surrounds these summaries."
+  ],
+  "start_after": [
+    "W5A-3",
+    "W5A-4"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A static Details component for collapsible module summaries.",
+    "Fixture data for Deal Terms and Sale Process summary states, including unavailable-module behaviour.",
+    "Tests that lock the summary seam, collapse behaviour and no-empty-module rule without route or evidence ownership."
+  ],
+  "acceptance_criteria": [
+    "The brief keeps W5A-5 limited to static Details summaries, with no navigation, Overview, evidence or route ownership.",
+    "The Details section includes fixture-only collapsible summaries for Deal Terms and Sale Process and explicit treatment for unavailable modules.",
+    "The brief makes clear that summary affordances point to full module destinations later, but do not scroll to or stand in for those module pages.",
+    "The owned files do not overlap W5A-4 Overview ownership, W5A-6 evidence ownership or W5A-7 route ownership."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W5A-5.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/w5a-5-detail-summaries/*.test.js",
+    "node scripts/validate-programme-registers.js"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the branch name, head commit SHA, the validation commands run, the module summaries covered, the unavailable-module policy used, the exact summary states tested, and any remaining blocker only if one approved W5A child still treats a summary block as the full module route destination.",
+  "review_state": "drafted"
+}

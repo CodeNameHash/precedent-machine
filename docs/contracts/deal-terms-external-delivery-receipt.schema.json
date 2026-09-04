@@ -1,0 +1,1224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/deal-terms-external-evidence-receipt-v2.json",
+  "title": "Deal Terms external evidence receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_type",
+    "evidence_class",
+    "receipt_id",
+    "recorded_at",
+    "external_dependency_id",
+    "producer_claim",
+    "consumer_derivation",
+    "milestone_closure"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "receipt_type": {
+      "const": "DEAL_TERMS_EXTERNAL_EVIDENCE_RECEIPT/V2"
+    },
+    "evidence_class": {
+      "enum": [
+        "package_delivery",
+        "producer_gate_evidence",
+        "contract_or_information_delivery"
+      ]
+    },
+    "receipt_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "external_dependency_id": {
+      "const": "DA-EXT-001"
+    },
+    "producer_claim": {
+      "type": "object"
+    },
+    "consumer_derivation": {
+      "type": "object"
+    },
+    "milestone_closure": {
+      "type": "object"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "evidence_class": {
+          "const": "package_delivery"
+        },
+        "producer_claim": {
+          "$ref": "#/$defs/packageDeliveryProducerClaim"
+        },
+        "consumer_derivation": {
+          "$ref": "#/$defs/packageDeliveryConsumerDerivation"
+        },
+        "milestone_closure": {
+          "$ref": "#/$defs/packageDeliveryMilestoneClosure"
+        }
+      }
+    },
+    {
+      "properties": {
+        "evidence_class": {
+          "const": "producer_gate_evidence"
+        },
+        "producer_claim": {
+          "$ref": "#/$defs/gateEvidenceProducerClaim"
+        },
+        "consumer_derivation": {
+          "$ref": "#/$defs/gateEvidenceConsumerDerivation"
+        },
+        "milestone_closure": {
+          "$ref": "#/$defs/gateEvidenceMilestoneClosure"
+        }
+      }
+    },
+    {
+      "properties": {
+        "evidence_class": {
+          "const": "contract_or_information_delivery"
+        },
+        "producer_claim": {
+          "$ref": "#/$defs/contractInfoProducerClaim"
+        },
+        "consumer_derivation": {
+          "$ref": "#/$defs/contractInfoConsumerDerivation"
+        },
+        "milestone_closure": {
+          "$ref": "#/$defs/contractInfoMilestoneClosure"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "gitSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "repositoryPath": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"
+    },
+    "boundArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "git_blob_sha",
+        "git_object_type"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/repositoryPath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "git_blob_sha": {
+          "$ref": "#/$defs/gitSha"
+        },
+        "git_object_type": {
+          "const": "blob"
+        }
+      }
+    },
+    "boundPackageArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "git_blob_sha",
+        "git_object_type",
+        "schema_version",
+        "release_manifest_id",
+        "release_sequence",
+        "release_state",
+        "corpus_id",
+        "deal_ids",
+        "module_set"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/repositoryPath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "git_blob_sha": {
+          "$ref": "#/$defs/gitSha"
+        },
+        "git_object_type": {
+          "const": "blob"
+        },
+        "schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release_manifest_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release_sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "release_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "corpus_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deal_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "module_set": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "claimedVerifierArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "git_blob_sha",
+        "git_object_type",
+        "entry_command",
+        "contract_version"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/repositoryPath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "git_blob_sha": {
+          "$ref": "#/$defs/gitSha"
+        },
+        "git_object_type": {
+          "const": "blob"
+        },
+        "entry_command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "boundCommandResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result",
+        "verified_at",
+        "command",
+        "exit_code",
+        "stdout_sha256",
+        "stderr_sha256",
+        "stdout_bytes",
+        "stderr_bytes"
+      ],
+      "properties": {
+        "result": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run"
+          ]
+        },
+        "verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "stdout_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stderr_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stdout_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "stderr_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "boundCoordFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "git_blob_sha",
+        "git_object_type"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/repositoryPath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "git_blob_sha": {
+          "$ref": "#/$defs/gitSha"
+        },
+        "git_object_type": {
+          "const": "blob"
+        },
+        "message_id": {
+          "type": "string"
+        }
+      }
+    },
+    "coordinationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "branch",
+        "commit_sha",
+        "commit_tree_state",
+        "protocol",
+        "pins",
+        "messages"
+      ],
+      "properties": {
+        "repository": {
+          "const": "CodeNameHash/precedent-machine"
+        },
+        "branch": {
+          "const": "coord/deal-terms"
+        },
+        "commit_sha": {
+          "$ref": "#/$defs/gitSha"
+        },
+        "commit_tree_state": {
+          "const": "clean_commit"
+        },
+        "protocol": {
+          "$ref": "#/$defs/boundCoordFile"
+        },
+        "pins": {
+          "$ref": "#/$defs/boundCoordFile"
+        },
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/boundCoordFile"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "message_id"
+                ],
+                "properties": {
+                  "message_id": {
+                    "type": "string",
+                    "pattern": "^A-[0-9]{4}$"
+                  },
+                  "path": {
+                    "type": "string",
+                    "pattern": "^docs/codex-program/handoffs/deal-terms/outbox/A-[0-9]{4}-[a-z0-9-]+\\.md$"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "governingRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "schema_id",
+        "record_id",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/repositoryPath"
+        },
+        "schema_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "packageScope": {
+      "enum": [
+        "one_deal_review_only",
+        "five_deal_review_only",
+        "five_deal_internal_display",
+        "shared_fifty_internal",
+        "shared_fifty_public_rerelease"
+      ]
+    },
+    "deliveryClaimState": {
+      "enum": [
+        "delivered",
+        "blocked",
+        "held",
+        "superseded",
+        "refused"
+      ]
+    },
+    "packageDeliveryProducerClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "milestone_id",
+        "claim_state",
+        "claimed_by_message_id",
+        "package_scope",
+        "expected_transaction_count",
+        "supersedes_receipt_id",
+        "claimed_package",
+        "claimed_verifier",
+        "claimed_verifier_run"
+      ],
+      "properties": {
+        "milestone_id": {
+          "enum": [
+            "DA-R1",
+            "DA-R5W",
+            "DA-R5G",
+            "DA-R50",
+            "DA-RP"
+          ]
+        },
+        "claim_state": {
+          "$ref": "#/$defs/deliveryClaimState"
+        },
+        "claimed_by_message_id": {
+          "type": "string",
+          "pattern": "^A-[0-9]{4}$"
+        },
+        "package_scope": {
+          "$ref": "#/$defs/packageScope"
+        },
+        "expected_transaction_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "supersedes_receipt_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "claimed_package": {
+          "$ref": "#/$defs/boundArtifact"
+        },
+        "claimed_verifier": {
+          "$ref": "#/$defs/claimedVerifierArtifact"
+        },
+        "claimed_verifier_run": {
+          "$ref": "#/$defs/boundCommandResult"
+        }
+      }
+    },
+    "packageDeliveryConsumerDerivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coordination_evidence",
+        "package_binding",
+        "verifier_binding",
+        "consumer_verification"
+      ],
+      "properties": {
+        "coordination_evidence": {
+          "$ref": "#/$defs/coordinationEvidence"
+        },
+        "package_binding": {
+          "$ref": "#/$defs/boundPackageArtifact"
+        },
+        "verifier_binding": {
+          "$ref": "#/$defs/claimedVerifierArtifact"
+        },
+        "consumer_verification": {
+          "$ref": "#/$defs/boundCommandResult"
+        }
+      }
+    },
+    "packageDeliveryMilestoneClosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "local_milestone_id",
+        "closure_state",
+        "reason_codes",
+        "milestone_policy"
+      ],
+      "properties": {
+        "local_milestone_id": {
+          "enum": [
+            "DA-R1",
+            "DA-R5W",
+            "DA-R5G",
+            "DA-R50",
+            "DA-RP"
+          ]
+        },
+        "closure_state": {
+          "enum": [
+            "open",
+            "closed"
+          ]
+        },
+        "reason_codes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "milestone_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "external_milestone_id",
+            "package_scope",
+            "exact_transaction_count"
+          ],
+          "properties": {
+            "external_milestone_id": {
+              "enum": [
+                "DA-R1",
+                "DA-R5W",
+                "DA-R5G",
+                "DA-R50",
+                "DA-RP"
+              ]
+            },
+            "package_scope": {
+              "$ref": "#/$defs/packageScope"
+            },
+            "exact_transaction_count": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "gateEvidenceProducerClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "milestone_id",
+        "claim_state",
+        "claimed_by_message_id",
+        "outcome",
+        "producer_repository",
+        "producer_branch",
+        "producer_commit_sha",
+        "governing_record",
+        "evidence_digest",
+        "supersedes_receipt_id"
+      ],
+      "properties": {
+        "milestone_id": {
+          "enum": [
+            "DA-E1",
+            "DA-E2",
+            "DA-LG",
+            "DA-S5",
+            "DA-C40",
+            "DA-C50",
+            "DA-I50",
+            "DA-PA"
+          ]
+        },
+        "claim_state": {
+          "enum": [
+            "delivered",
+            "superseded",
+            "refused"
+          ]
+        },
+        "claimed_by_message_id": {
+          "type": "string",
+          "pattern": "^A-[0-9]{4}$"
+        },
+        "outcome": {
+          "enum": [
+            "PASSED",
+            "FAILED",
+            "SUPERSEDED"
+          ]
+        },
+        "producer_repository": {
+          "const": "CodeNameHash/precedent-machine"
+        },
+        "producer_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "producer_commit_sha": {
+          "$ref": "#/$defs/gitSha"
+        },
+        "governing_record": {
+          "$ref": "#/$defs/governingRecord"
+        },
+        "evidence_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "supersedes_receipt_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ben_approval_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "gateEvidenceConsumerDerivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coordination_evidence",
+        "named_artifacts",
+        "consumer_verification"
+      ],
+      "properties": {
+        "coordination_evidence": {
+          "$ref": "#/$defs/coordinationEvidence"
+        },
+        "named_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/boundArtifact"
+          }
+        },
+        "consumer_verification": {
+          "$ref": "#/$defs/boundCommandResult"
+        }
+      }
+    },
+    "gateEvidenceMilestoneClosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "local_milestone_id",
+        "closure_state",
+        "reason_codes",
+        "milestone_policy"
+      ],
+      "properties": {
+        "local_milestone_id": {
+          "enum": [
+            "DA-E1",
+            "DA-E2",
+            "DA-LG",
+            "DA-S5",
+            "DA-C40",
+            "DA-C50",
+            "DA-I50",
+            "DA-PA"
+          ]
+        },
+        "closure_state": {
+          "enum": [
+            "open",
+            "closed"
+          ]
+        },
+        "reason_codes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "milestone_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "external_milestone_id",
+            "evidence_class",
+            "required_ben_approval"
+          ],
+          "properties": {
+            "external_milestone_id": {
+              "enum": [
+                "DA-E1",
+                "DA-E2",
+                "DA-LG",
+                "DA-S5",
+                "DA-C40",
+                "DA-C50",
+                "DA-I50",
+                "DA-PA"
+              ]
+            },
+            "evidence_class": {
+              "const": "producer_gate_evidence"
+            },
+            "required_ben_approval": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "contractInfoProducerClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "milestone_id",
+        "claim_state",
+        "claimed_by_message_id",
+        "delivery_kind",
+        "artifact_summary"
+      ],
+      "properties": {
+        "milestone_id": {
+          "enum": [
+            "DA-C1",
+            "DA-C2",
+            "DA-C3",
+            "DA-A0008"
+          ]
+        },
+        "claim_state": {
+          "$ref": "#/$defs/deliveryClaimState"
+        },
+        "claimed_by_message_id": {
+          "type": "string",
+          "pattern": "^A-[0-9]{4}$"
+        },
+        "delivery_kind": {
+          "enum": [
+            "contract_draft",
+            "informational_selection_input"
+          ]
+        },
+        "artifact_summary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "contractInfoConsumerDerivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coordination_evidence",
+        "named_artifacts"
+      ],
+      "properties": {
+        "coordination_evidence": {
+          "$ref": "#/$defs/coordinationEvidence"
+        },
+        "named_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/boundArtifact"
+          }
+        }
+      }
+    },
+    "contractInfoMilestoneClosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "local_milestone_id",
+        "closure_state",
+        "reason_codes",
+        "milestone_policy"
+      ],
+      "properties": {
+        "local_milestone_id": {
+          "enum": [
+            "DA-C1",
+            "DA-C2",
+            "DA-C3",
+            "DA-A0008"
+          ]
+        },
+        "closure_state": {
+          "enum": [
+            "open",
+            "closed"
+          ]
+        },
+        "reason_codes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "milestone_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "external_milestone_id",
+            "evidence_class"
+          ],
+          "properties": {
+            "external_milestone_id": {
+              "enum": [
+                "DA-C1",
+                "DA-C2",
+                "DA-C3",
+                "DA-A0008"
+              ]
+            },
+            "evidence_class": {
+              "const": "contract_or_information_delivery"
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "package_delivery"
+          },
+          "producer_claim": {
+            "properties": {
+              "milestone_id": {
+                "const": "DA-R1"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "producer_claim": {
+            "properties": {
+              "package_scope": {
+                "const": "one_deal_review_only"
+              },
+              "expected_transaction_count": {
+                "const": 1
+              }
+            }
+          },
+          "milestone_closure": {
+            "properties": {
+              "milestone_policy": {
+                "properties": {
+                  "package_scope": {
+                    "const": "one_deal_review_only"
+                  },
+                  "exact_transaction_count": {
+                    "const": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "package_delivery"
+          },
+          "producer_claim": {
+            "properties": {
+              "milestone_id": {
+                "const": "DA-R5W"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "producer_claim": {
+            "properties": {
+              "package_scope": {
+                "const": "five_deal_review_only"
+              },
+              "expected_transaction_count": {
+                "const": 5
+              }
+            }
+          },
+          "milestone_closure": {
+            "properties": {
+              "milestone_policy": {
+                "properties": {
+                  "package_scope": {
+                    "const": "five_deal_review_only"
+                  },
+                  "exact_transaction_count": {
+                    "const": 5
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "package_delivery"
+          },
+          "producer_claim": {
+            "properties": {
+              "milestone_id": {
+                "const": "DA-R5G"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "producer_claim": {
+            "properties": {
+              "package_scope": {
+                "const": "five_deal_internal_display"
+              },
+              "expected_transaction_count": {
+                "const": 5
+              }
+            }
+          },
+          "milestone_closure": {
+            "properties": {
+              "milestone_policy": {
+                "properties": {
+                  "package_scope": {
+                    "const": "five_deal_internal_display"
+                  },
+                  "exact_transaction_count": {
+                    "const": 5
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "package_delivery"
+          },
+          "producer_claim": {
+            "properties": {
+              "milestone_id": {
+                "const": "DA-R50"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "producer_claim": {
+            "properties": {
+              "package_scope": {
+                "const": "shared_fifty_internal"
+              },
+              "expected_transaction_count": {
+                "const": 50
+              }
+            }
+          },
+          "milestone_closure": {
+            "properties": {
+              "milestone_policy": {
+                "properties": {
+                  "package_scope": {
+                    "const": "shared_fifty_internal"
+                  },
+                  "exact_transaction_count": {
+                    "const": 50
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "package_delivery"
+          },
+          "producer_claim": {
+            "properties": {
+              "milestone_id": {
+                "const": "DA-RP"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "producer_claim": {
+            "properties": {
+              "package_scope": {
+                "const": "shared_fifty_public_rerelease"
+              },
+              "expected_transaction_count": {
+                "const": 50
+              }
+            }
+          },
+          "milestone_closure": {
+            "properties": {
+              "milestone_policy": {
+                "properties": {
+                  "package_scope": {
+                    "const": "shared_fifty_public_rerelease"
+                  },
+                  "exact_transaction_count": {
+                    "const": 50
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "producer_gate_evidence"
+          },
+          "producer_claim": {
+            "properties": {
+              "milestone_id": {
+                "enum": [
+                  "DA-LG",
+                  "DA-PA"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "producer_claim": {
+            "required": [
+              "ben_approval_id"
+            ],
+            "properties": {
+              "ben_approval_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "milestone_closure": {
+            "properties": {
+              "milestone_policy": {
+                "properties": {
+                  "required_ben_approval": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "producer_gate_evidence"
+          },
+          "producer_claim": {
+            "properties": {
+              "milestone_id": {
+                "enum": [
+                  "DA-E1",
+                  "DA-E2",
+                  "DA-S5",
+                  "DA-C40",
+                  "DA-C50",
+                  "DA-I50"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "producer_claim": {
+            "properties": {
+              "ben_approval_id": {
+                "type": "null"
+              }
+            }
+          },
+          "milestone_closure": {
+            "properties": {
+              "milestone_policy": {
+                "properties": {
+                  "required_ben_approval": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

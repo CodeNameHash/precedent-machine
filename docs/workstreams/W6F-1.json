@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "workstream_id": "W6F-1",
+  "title": "SEC discovery receipts and candidate ledger",
+  "base_repository": "deal-storylines",
+  "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+  "branch": "workstream/w6f-1-sec-discovery-receipts",
+  "owner": "document intake automation agent",
+  "goal": "Build the first post-proof SEC discovery child by recording repeatable discovery receipts and a candidate ledger for SEC filings and filing documents, including exact older-accession recovery when the SEC recent-submissions window is insufficient, while consuming W3A as the only source-admission path and avoiding any legal document-role judgement.",
+  "user_visible_result": "After the internal proof, the system can record discovered SEC filings and filing documents with their source identity, fetch receipt, admitted-byte linkage and terminal discovery state in one candidate ledger, including exact older filings recovered by accession when they no longer appear in the recent SEC feed.",
+  "in_scope": [
+    "Discover candidate SEC filings after W10 from the full governed M&A form-role registry, SEC recent submissions, every historical submissions shard, filing indexes and archive paths, using W3A-owned receipt capture and source admission.",
+    "Cover target, issuer, bidder and reporting-person paths. The form registry must classify, or explicitly reject, Schedule 14A and 14D-9, Schedule TO and amendments, Schedule 13E-3 and amendments, S-4 and F-4, 425, 424B3, EFFECT, 8-K and 6-K.",
+    "Discover newly observed filers that are not yet bound to a known transaction. Preserve them as unbound candidates for W6F-2 instead of filtering them out.",
+    "Recover an exact filing by known accession when the filing does not appear in the SEC recent-submissions window, using governed SEC archive or filing-index seams rather than treating the filing as missing.",
+    "Record a candidate ledger row for each discovered filing and, when available from SEC indexes, each discovered primary document or exhibit identity inside that filing.",
+    "Record terminal discovery states such as discovered, duplicate, unsupported, rejected and fetch-failed, with receipt identity and observation time preserved.",
+    "Preserve SEC filing identity separately from SEC document identity. Example: issuer CIK plus accession identifies the filing, while accession-bound SEC document name plus SEC sequence identifies a primary document or exhibit within that filing.",
+    "Add replayable fixture coverage for at least target-filed proxy, tender-offer, registration-statement and older-accession recovery paths without binding those discovered records to final legal roles."
+  ],
+  "out_of_scope": [
+    "Candidate transaction binding, which belongs to later W6F children.",
+    "Legal document-role decisions such as merger agreement, proxy supplement, support agreement or engagement letter classification.",
+    "Amendment, supersession, supplement, duplicate-byte legal relationship or completeness logic, which belong to W6G and W6I.",
+    "Any new source-admission or byte-evidence path outside the sealed W3A interface."
+  ],
+  "files_owned": [
+    "lib/discovery/sec-discovery-ledger.js",
+    "lib/discovery/sec-discovery-state.js",
+    "docs/contracts/sec-ma-form-role-registry.schema.json",
+    "docs/contracts/sec-ma-form-role-registry.json",
+    "lib/discovery/sec-ma-form-role-registry.js",
+    "lib/discovery/historical-submissions.js",
+    "lib/edgar.js",
+    "lib/ingest.js",
+    "migrations/20260904_w6f_accession_preserving_versions.sql",
+    "tests/discovery/sec-discovery-ledger.test.js",
+    "tests/discovery/sec-discovery-fixtures.test.js",
+    "tests/fixtures/discovery/sec/**",
+    "docs/workstreams/W6F-1.json"
+  ],
+  "files_read_only": [
+    "docs/workstreams/W6F.json",
+    "docs/workstreams/W3A.json",
+    "docs/workstreams/BRIEF-SCHEMA.json",
+    "docs/core/DECISIONS.md",
+    "docs/core/FEATURES.json",
+    "docs/core/ROADMAP.json",
+    "docs/core/TECHNICAL-SPEC.md",
+    "lib/server/filing-text.js",
+    "scripts/edgar-watch.js",
+    "scripts/edgar-fetch.js"
+  ],
+  "pinned_inputs": [
+    "W6F parent brief dated 2026-09-03: automated discovery is post-proof, starts after W10, and stays separate from legal admission, legal review and final document-role judgement.",
+    "W3A brief dated 2026-09-03: W3A owns fetch receipt, source admission, admitted bytes and byte-evidence semantics for SEC and approved official sources.",
+    "TECHNICAL-SPEC dated 2026-09-03: after the internal proof, automation may discover and bind filings, but no workstream may replace the W3A admission path or the reviewed proof manifest without later validation.",
+    "Existing SEC utilities in `lib/edgar.js`, `scripts/edgar-fetch.js` and `scripts/edgar-watch.js` are implementation evidence only. W6F-1 may adapt them, but it must not assume they already satisfy the new post-proof candidate-ledger contract."
+  ],
+  "interfaces": [
+    "W6F-1 consumes W3A admission outputs only. It may request SEC content through W3A-owned helpers, but it must not create a parallel raw-fetch path.",
+    "Each ledger row must keep discovery scope, source class, SEC filing identity, optional SEC document identity, receipt identity, observation time and terminal discovery state.",
+    "A discovered filing or filing document is a machine candidate, not a legal conclusion. The ledger must not assign final legal role labels.",
+    "Duplicate discovery is a terminal discovery state in the ledger. It is not yet a document-history relationship classification.",
+    "Later children may bind ledger items to transaction candidates and later workstreams may classify amendments, supplements or completeness, but W6F-1 must stop at discovery and candidate recording.",
+    "A filing may be discovered from a recent submissions row, a filing index or a direct accession-targeted archive lookup. The ledger must preserve which governed discovery path produced the record."
+  ],
+  "start_after": [
+    "W10",
+    "W3A"
+  ],
+  "completion_requires": [],
+  "decision_requires": [],
+  "required_outputs": [
+    "A checked W6F-1 brief that defines SEC discovery receipt capture, candidate-ledger fields and terminal discovery states.",
+    "A replayable SEC discovery candidate ledger contract for filings and filing-document identities across the approved transaction paths, including exact older-accession recovery outside the recent submissions window.",
+    "Behavioural fixture coverage that proves post-proof SEC discovery can record candidates without taking legal role decisions."
+    ,"This task creates every absent form-registry, historical-submissions, accession-preserving migration, fixture and test path listed in files_owned."
+  ],
+  "acceptance_criteria": [
+    "The brief states that W6F-1 is a post-proof child that starts after W10 and consumes W3A as the only admission path.",
+    "The brief requires distinct filing and filing-document identities, receipt identity, observation time and terminal discovery state on each ledger row.",
+    "The brief forbids legal document-role decisions inside W6F-1.",
+    "The brief requires replayable discovery fixtures for target-filed proxy, tender-offer, going-private, domestic and foreign registration, prospectus, solicitation, effectiveness and current-report paths, plus older-accession recovery.",
+    "The ledger preserves accession identity even when two different accessions have identical bytes. Content-addressed byte reuse cannot collapse filing or document versions.",
+    "An unknown SEC form, missing historical shard, new filer or unsupported source becomes a typed result. It cannot disappear through a form allowlist.",
+    "The brief leaves binding, amendment classification and completeness to later children or workstreams."
+  ],
+  "acceptance_commands": [
+    "node -e \"const fs=require('fs'); const Ajv2020=require('ajv/dist/2020').default; const addFormats=require('ajv-formats'); const schema=JSON.parse(fs.readFileSync('docs/workstreams/BRIEF-SCHEMA.json','utf8')); const value=JSON.parse(fs.readFileSync('docs/workstreams/W6F-1.json','utf8')); const ajv=new Ajv2020({allErrors:true,strict:false}); addFormats(ajv); const validate=ajv.compile(schema); if(!validate(value)){ console.error(JSON.stringify(validate.errors,null,2)); process.exit(1); }\"",
+    "node --test tests/discovery/sec-discovery-ledger.test.js tests/discovery/sec-discovery-fixtures.test.js",
+    "node scripts/validate-programme-registers.js",
+    "CI=true pnpm test",
+    "pnpm typecheck"
+  ],
+  "core_documents_to_update": [],
+  "adversarial_review_required": false,
+  "return_contract": "Return the pushed branch name, head commit SHA, the exact discovery commands and behavioural tests run with outcomes, the ledger fields and terminal states implemented, and one exact blocker only if repository evidence is insufficient to define a receipt field or a discovery-state boundary.",
+  "review_state": "drafted"
+}
