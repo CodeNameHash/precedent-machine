@@ -15,6 +15,10 @@ const ROUTES_REL = 'docs/reports/w0a-route-inventory.json';
 const SEAMS_REL = 'docs/reports/w0a-seam-inventory.json';
 const RECOVERY_REL = 'docs/reports/w0a-git-recovery-manifest.json';
 const COMMAND_LOG_PREFIX = 'docs/reports/w0a-command-logs/';
+const RECOVERY_CAPTURE_RECORD_REL = `${COMMAND_LOG_PREFIX}git-recovery-refs.json`;
+const RECOVERY_CAPTURE_LOG_REL = `${COMMAND_LOG_PREFIX}git-recovery-refs.log`;
+const RECOVERY_CAPTURE_COMMAND =
+  "git for-each-ref --format='%(refname) %(objectname)' refs/heads refs/remotes refs/archive/trash-unreachable";
 
 const REQUIRED_COMMANDS = ['pnpm test', 'pnpm typecheck', 'pnpm lint', 'pnpm build'];
 const REQUIRED_ROUTE_FIELDS = [
@@ -331,6 +335,61 @@ function refs(prefixes) {
   });
 }
 
+function parseRecoveryRefLog(text, label, errors) {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const match = line.match(/^(\S+)\s+([0-9a-f]{40})$/);
+      if (!match) {
+        errors.push(`${label} has malformed line: ${line}`);
+        return null;
+      }
+      return { ref: match[1], object_id: match[2] };
+    })
+    .filter(Boolean);
+}
+
+function partitionRecoveryRefs(refEntries, label, errors) {
+  const branches = [];
+  const archive_objects = [];
+  for (const entry of refEntries) {
+    if (entry.ref.startsWith('refs/archive/trash-unreachable/')) {
+      archive_objects.push(entry);
+      continue;
+    }
+    if (entry.ref.startsWith('refs/heads/') || entry.ref.startsWith('refs/remotes/')) {
+      branches.push(entry);
+      continue;
+    }
+    errors.push(`${label} includes unsupported ref ${entry.ref}`);
+  }
+  return { branches, archive_objects };
+}
+
+function readCapturedRecoveryEvidence(errors) {
+  const record = safeReadRepoJson(RECOVERY_CAPTURE_RECORD_REL, errors);
+  const logText = safeReadRepoText(RECOVERY_CAPTURE_LOG_REL, errors);
+  if (!record || logText === null) return null;
+
+  check(record.command === RECOVERY_CAPTURE_COMMAND, 'git recovery ref command record has a stale command', errors);
+  check(record.audited_commit === AUDIT, 'git recovery ref command record has a stale audited commit', errors);
+  check(record.executed_head === AUDIT, 'git recovery ref command record ran against another commit', errors);
+  check(record.exit_code === 0, 'git recovery ref command record did not succeed', errors);
+  check(record.output_path === RECOVERY_CAPTURE_LOG_REL, 'git recovery ref command record has a stale output path', errors);
+  try {
+    const log = ensureRegularRepoFile(RECOVERY_CAPTURE_LOG_REL);
+    check(digest(log) === record.output_sha256, 'git recovery ref command record has a stale output digest', errors);
+  } catch (error) {
+    errors.push(`git recovery ref log is invalid: ${error.message}`);
+  }
+
+  const refEntries = parseRecoveryRefLog(logText, 'captured git recovery refs', errors);
+  const sets = partitionRecoveryRefs(refEntries, 'captured git recovery refs', errors);
+  return { record, ...sets };
+}
+
 function findings() {
   return [
     [
@@ -528,10 +587,21 @@ function schemas() {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     type: 'object',
     additionalProperties: false,
-    required: ['schema_version', 'audit_commit', 'branches', 'archive_objects', 'durability_follow_up'],
+    required: ['schema_version', 'audit_commit', 'captured_ref_source', 'branches', 'archive_objects', 'durability_follow_up'],
     properties: {
       schema_version: { const: 1 },
       audit_commit: { type: 'string', pattern: '^[0-9a-f]{40}$' },
+      captured_ref_source: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['command_record_path', 'command', 'output_path', 'output_sha256'],
+        properties: {
+          command_record_path: { const: RECOVERY_CAPTURE_RECORD_REL },
+          command: { const: RECOVERY_CAPTURE_COMMAND },
+          output_path: { const: RECOVERY_CAPTURE_LOG_REL },
+          output_sha256: { type: 'string', pattern: '^[0-9a-f]{64}$' }
+        }
+      },
       branches: {
         type: 'array',
         items: {
@@ -636,9 +706,26 @@ function schemas() {
   });
 }
 
+function recoveryManifestState() {
+  const errors = [];
+  const captured = readCapturedRecoveryEvidence(errors);
+  if (errors.length) throw new Error(errors.join('\n'));
+  return {
+    captured_ref_source: {
+      command_record_path: RECOVERY_CAPTURE_RECORD_REL,
+      command: RECOVERY_CAPTURE_COMMAND,
+      output_path: captured.record.output_path,
+      output_sha256: captured.record.output_sha256
+    },
+    branches: captured.branches,
+    archive_objects: captured.archive_objects
+  };
+}
+
 function writeEvidence() {
   schemas();
   const routes = sourceFiles().map(routeFor).sort((a, b) => a.source.localeCompare(b.source));
+  const recovery = recoveryManifestState();
 
   write(ROUTES_REL, {
     schema_version: 1,
@@ -647,23 +734,21 @@ function writeEvidence() {
     routes
   });
 
-  const branchRefs = refs(['refs/heads', 'refs/remotes']);
-  const archiveRefs = refs(['refs/archive/trash-unreachable']);
-
   write(RECOVERY_REL, {
     schema_version: 1,
     audit_commit: AUDIT,
-    branches: branchRefs.map(({ ref, object_id }) => ({
+    captured_ref_source: recovery.captured_ref_source,
+    branches: recovery.branches.map(({ ref, object_id }) => ({
       ref,
       object_id,
       disposition: ref.includes('v2-resolvers') ? 'superseded, do not merge' : 'retained recovery or source ref',
-      evidence_basis: 'exact local Git ref'
+      evidence_basis: 'exact captured audit-time git-recovery-refs output'
     })),
-    archive_objects: archiveRefs.map(({ ref, object_id }) => ({
+    archive_objects: recovery.archive_objects.map(({ ref, object_id }) => ({
       ref,
       object_id,
       disposition: 'locally retained pending durable archive',
-      evidence_basis: 'exact local Git archive ref'
+      evidence_basis: 'exact captured audit-time git-recovery-refs output'
     })),
     durability_follow_up: {
       id: 'F-RECOVERY-DURABILITY',
@@ -876,22 +961,22 @@ function checkAllowedPaths(paths, label, errors) {
   check(invalid.length === 0, `${label} includes non-W0A path: ${invalid.join(', ')}`, errors);
 }
 
-function checkExactRefSet(label, manifestRefs, liveRefs, { requireUniqueObjectIds = false } = {}, errors) {
+function checkExactRefSet(label, manifestRefs, expectedRefs, { requireUniqueObjectIds = false } = {}, errors) {
   checkUnique(manifestRefs, `${label} refs`, (item) => item.ref, errors);
   if (requireUniqueObjectIds) {
     checkUnique(manifestRefs, `${label} object ids`, (item) => item.object_id, errors);
   }
 
   const manifestMap = new Map(manifestRefs.map((item) => [item.ref, item.object_id]));
-  const liveMap = new Map(liveRefs.map((item) => [item.ref, item.object_id]));
+  const expectedMap = new Map(expectedRefs.map((item) => [item.ref, item.object_id]));
 
-  check(manifestMap.size === liveMap.size, `${label} count does not match live Git refs`, errors);
-  for (const [ref, objectId] of liveMap.entries()) {
+  check(manifestMap.size === expectedMap.size, `${label} count does not match the captured audit-time ref set`, errors);
+  for (const [ref, objectId] of expectedMap.entries()) {
     check(manifestMap.has(ref), `${label} is missing ${ref}`, errors);
     check(manifestMap.get(ref) === objectId, `${label} has stale object id for ${ref}`, errors);
   }
   for (const ref of manifestMap.keys()) {
-    check(liveMap.has(ref), `${label} has unsupported ref ${ref}`, errors);
+    check(expectedMap.has(ref), `${label} has unsupported ref ${ref}`, errors);
   }
 }
 
@@ -997,15 +1082,59 @@ function verify() {
     }
   }
 
-  const liveBranches = refs(['refs/heads', 'refs/remotes']);
-  const liveArchive = refs(['refs/archive/trash-unreachable']);
-  checkExactRefSet('branch recovery manifest', recovery.branches || [], liveBranches, {}, errors);
-  checkExactRefSet('archive recovery manifest', recovery.archive_objects || [], liveArchive, { requireUniqueObjectIds: true }, errors);
+  const capturedRecovery = readCapturedRecoveryEvidence(errors);
+  check(
+    recovery.captured_ref_source?.command_record_path === RECOVERY_CAPTURE_RECORD_REL &&
+      recovery.captured_ref_source?.command === RECOVERY_CAPTURE_COMMAND &&
+      recovery.captured_ref_source?.output_path === RECOVERY_CAPTURE_LOG_REL,
+    'recovery manifest capture binding is stale',
+    errors
+  );
+  if (capturedRecovery) {
+    check(
+      recovery.captured_ref_source?.output_sha256 === capturedRecovery.record.output_sha256,
+      'recovery manifest capture digest is stale',
+      errors
+    );
+    check(closeout.evidence.some((item) => item.path === RECOVERY_CAPTURE_RECORD_REL), 'recovery manifest command record is not digest-bound', errors);
+    check(closeout.evidence.some((item) => item.path === RECOVERY_CAPTURE_LOG_REL), 'recovery manifest log is not digest-bound', errors);
+    const closeoutRecoveryRecord = (closeout.command_records || []).find((record) => record.command === RECOVERY_CAPTURE_COMMAND);
+    check(Boolean(closeoutRecoveryRecord), 'missing git recovery ref command record', errors);
+    if (closeoutRecoveryRecord) {
+      for (const field of REQUIRED_COMMAND_RECORD_FIELDS) {
+        check(
+          closeoutRecoveryRecord[field] === capturedRecovery.record[field],
+          `git recovery ref command record diverges from the captured file: ${field}`,
+          errors
+        );
+      }
+    }
+    checkExactRefSet('branch recovery manifest', recovery.branches || [], capturedRecovery.branches, {}, errors);
+    checkExactRefSet(
+      'archive recovery manifest',
+      recovery.archive_objects || [],
+      capturedRecovery.archive_objects,
+      { requireUniqueObjectIds: true },
+      errors
+    );
+  }
   for (const branch of recovery.branches || []) {
     check(ALLOWED_BRANCH_DISPOSITIONS.has(branch.disposition), `unsupported branch disposition: ${branch.ref}`, errors);
+    check(
+      branch.evidence_basis === 'exact captured audit-time git-recovery-refs output',
+      `branch recovery manifest has a stale evidence basis for ${branch.ref}`,
+      errors
+    );
+    check(capture(['git', 'cat-file', '-e', branch.object_id]).code === 0, `branch recovery manifest object is missing: ${branch.object_id}`, errors);
   }
   for (const item of recovery.archive_objects || []) {
     check(ALLOWED_ARCHIVE_DISPOSITIONS.has(item.disposition), `unsupported archive disposition: ${item.ref}`, errors);
+    check(
+      item.evidence_basis === 'exact captured audit-time git-recovery-refs output',
+      `archive recovery manifest has a stale evidence basis for ${item.ref}`,
+      errors
+    );
+    check(capture(['git', 'cat-file', '-e', item.object_id]).code === 0, `archive recovery manifest object is missing: ${item.object_id}`, errors);
   }
 
   checkUnique(closeout.command_records || [], 'command records', (record) => record.command, errors);
@@ -1067,60 +1196,81 @@ function verify() {
   return errors;
 }
 
-if (process.argv.includes('--write')) {
-  writeEvidence();
-  writeCloseout();
-}
-
-if (process.argv.includes('--capture')) {
-  writeEvidence();
-  writeCloseout();
-  const commands = [
-    ['git-head', 'git rev-parse HEAD'],
-    ['git-status', 'git status --porcelain=v1 --untracked-files=all'],
-    ['git-diff', 'git diff --name-only'],
-    ['git-diff-cached', 'git diff --cached --name-only'],
-    ['pages', 'find pages -type f | sort'],
-    ['api-pages', 'find pages/api -type f | sort'],
-    [
-      'rg-surfaces',
-      "rg -n 'fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(' lib pages scripts package.json next.config.* pnpm-lock.yaml"
-    ],
-    [
-      'rg-admin-gates',
-      "rg -n 'NODE_ENV !== '\\''development'\\''|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata' pages/admin pages/api/admin lib/admin"
-    ],
-    ['git-recovery-refs', "git for-each-ref --format='%(refname) %(objectname)' refs/heads refs/remotes refs/archive/trash-unreachable"],
-    ['pnpm-audit-prod', 'pnpm audit --prod --json'],
-    ['pnpm-why', 'pnpm why next @supabase/supabase-js'],
-    ['package-state', `node -p "const p=require('./package.json'); JSON.stringify({dependencies:p.dependencies,devDependencies:p.devDependencies},null,2)"`],
-    ['ci-true-pnpm-test', 'CI=true pnpm test'],
-    ['pnpm-test', 'pnpm test'],
-    ['pnpm-typecheck', 'pnpm typecheck'],
-    ['pnpm-lint', 'pnpm lint'],
-    ['pnpm-build', 'pnpm build'],
-    ['w0a-test', 'node --test tests/w0a-baseline-closeout.test.js'],
-    ['programme-registers', 'node scripts/validate-programme-registers.js'],
-    ['git-diff-check', 'git diff --check']
-  ];
-  let code = 0;
-  for (const [name, command] of commands) {
-    const exitCode = captureCommand(name, command);
+function cli() {
+  if (process.argv.includes('--write')) {
+    writeEvidence();
     writeCloseout();
-    if (['pnpm-test', 'pnpm-typecheck', 'pnpm-lint', 'pnpm-build'].includes(name)) {
-      code ||= exitCode;
+  }
+
+  if (process.argv.includes('--capture')) {
+    const commands = [
+      ['git-recovery-refs', RECOVERY_CAPTURE_COMMAND],
+      ['git-head', 'git rev-parse HEAD'],
+      ['git-status', 'git status --porcelain=v1 --untracked-files=all'],
+      ['git-diff', 'git diff --name-only'],
+      ['git-diff-cached', 'git diff --cached --name-only'],
+      ['pages', 'find pages -type f | sort'],
+      ['api-pages', 'find pages/api -type f | sort'],
+      [
+        'rg-surfaces',
+        "rg -n 'fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(' lib pages scripts package.json next.config.* pnpm-lock.yaml"
+      ],
+      [
+        'rg-admin-gates',
+        "rg -n 'NODE_ENV !== '\\''development'\\''|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata' pages/admin pages/api/admin lib/admin"
+      ],
+      ['pnpm-audit-prod', 'pnpm audit --prod --json'],
+      ['pnpm-why', 'pnpm why next @supabase/supabase-js'],
+      ['package-state', `node -p "const p=require('./package.json'); JSON.stringify({dependencies:p.dependencies,devDependencies:p.devDependencies},null,2)"`],
+      ['ci-true-pnpm-test', 'CI=true pnpm test'],
+      ['pnpm-test', 'pnpm test'],
+      ['pnpm-typecheck', 'pnpm typecheck'],
+      ['pnpm-lint', 'pnpm lint'],
+      ['pnpm-build', 'pnpm build'],
+      ['w0a-test', 'node --test tests/w0a-baseline-closeout.test.js'],
+      ['programme-registers', 'node scripts/validate-programme-registers.js'],
+      ['git-diff-check', 'git diff --check']
+    ];
+    let code = 0;
+    for (const [name, command] of commands) {
+      const exitCode = captureCommand(name, command);
+      if (name === 'git-recovery-refs') {
+        writeEvidence();
+      }
+      writeCloseout();
+      if (['pnpm-test', 'pnpm-typecheck', 'pnpm-lint', 'pnpm-build'].includes(name)) {
+        code ||= exitCode;
+      }
+    }
+    writeEvidence();
+    writeCloseout();
+    process.exitCode = code;
+  }
+
+  if (!process.argv.includes('--write') && !process.argv.includes('--capture')) {
+    const errors = verify();
+    if (errors.length) {
+      console.error(errors.join('\n'));
+      process.exitCode = 1;
+    } else {
+      console.log('W0A baseline closeout verified.');
     }
   }
-  writeCloseout();
-  process.exitCode = code;
 }
 
-if (!process.argv.includes('--write') && !process.argv.includes('--capture')) {
-  const errors = verify();
-  if (errors.length) {
-    console.error(errors.join('\n'));
-    process.exitCode = 1;
-  } else {
-    console.log('W0A baseline closeout verified.');
-  }
+if (require.main === module) {
+  cli();
 }
+
+module.exports = {
+  ALLOWED_DIFF_PATTERNS,
+  AUDIT,
+  RECOVERY_CAPTURE_COMMAND,
+  RECOVERY_CAPTURE_LOG_REL,
+  RECOVERY_CAPTURE_RECORD_REL,
+  checkExactRefSet,
+  parseRecoveryRefLog,
+  partitionRecoveryRefs,
+  recoveryManifestState,
+  verify
+};
