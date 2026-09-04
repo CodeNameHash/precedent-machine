@@ -1,9 +1,12 @@
 # Codebase guide
 
-Snapshot prepared: 2026-09-03 on `codex/baseline-audit-20260903`, based on
-`origin/claude/reengineer-ground-up-fvp47j` at `4ee4dcb`. W0A must close the
-source-derived code, route, security, scale and recovery audit before this guide
-is treated as verified closeout evidence.
+Snapshot prepared: 2026-09-04 at
+`dd3405dc1365d5b51cdecc58289e1f5a6198a30c`. The machine-readable W0A
+evidence derives its 28 non-wrapper routes from that source commit, records the
+21 branch refs and 50 local recovery refs, and binds command output by digest in
+`docs/reports/w0a-baseline-closeout.json`. The final attestation becomes valid
+only when the evidence commit has a clean tree and contains W0A output paths
+only after the audit commit.
 
 This guide describes the code that exists. It does not claim that the product is
 ready for the 50-deal internal proof.
@@ -99,11 +102,17 @@ depend on legacy paths.
 - `pages/api/storylines/span-context.js` reads filing evidence with the server
   service credential.
 - `pages/api/trust/report.js` reads trust and coverage data.
-- `pages/admin/programme.js` and `pages/admin/prototype/deal-workflows.js` are
-  development-only server-rendered admin pages. `pages/api/admin/programme-brief.js`,
+- `pages/admin/prototype/deal-workflows.js` is a development-only
+  server-rendered admin page. `pages/api/admin/programme-brief.js`,
   `pages/api/admin/programme-features.js` and
-  `pages/api/admin/programme-proposal.js` are their development-only API
-  routes. W3C must prove that all five routes stay disabled in production.
+  `pages/api/admin/programme-proposal.js` are development-only API routes. All
+  four have a production-disable rule. The three APIs also have loopback and
+  exact same-origin gates.
+- `pages/admin/programme.js` is different. It is disabled in production, but it
+  remains reachable in preview as a read-only admin page with no user guard. It
+  does not have the loopback and exact same-origin gate that protects the three
+  admin APIs. W0A must record it as a private-route finding, not as a closed
+  development-only surface.
 
 The route family must be named when someone says that a feature “exists”. The
 live Storylines pages and static deal-object pages are different products today.
@@ -237,10 +246,13 @@ W3C route ownership is exact:
   bounded shared loader;
 - W3C-7 verifies the exact non-admin route set and its behavioural proof paths.
 
-The exact `pages/admin/**` and `pages/api/admin/**` namespaces stay
-development-only and outside W3C route ownership. Later W5B and W7 tasks that
-own a route file run after W3C. They must preserve the sealed W3C guard seam and
-keep the applicable W3C behavioural route test green.
+The exact `pages/api/admin/**` namespace and the prototype route
+`pages/admin/prototype/**` stay development-only and outside W3C route
+ownership. `pages/admin/programme.js` is preview-visible, so W3C must treat it
+as a private route until a later workstream proves a closed guard or retirement
+result. Later W5B and W7 tasks that own a route file run after W3C. They must
+preserve the sealed W3C guard seam and keep the applicable W3C behavioural
+route test green.
 
 Do not treat the present deployment as public-launch safe.
 

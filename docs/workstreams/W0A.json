@@ -9,7 +9,7 @@
   "goal": "Complete the evidence-backed code, route, security, scale and Git recovery audit that W0 did not close, without changing product code or treating Precedent Machine internals as a consumer contract.",
   "user_visible_result": "The programme has one reproducible baseline audit that proves what routes, model and network seams, Precedent Machine couplings, database seams, dependency risks, corpus-wide serving risks and recovery refs exist now, what risks remain, and where every finding is owned without pretending W0A fixed them.",
   "in_scope": [
-    "Create a machine-readable closeout that binds one exact audited Deal Storylines source commit, one later clean attestation HEAD that contains only the W0A evidence and guide outputs, every evidence file by SHA-256 digest, and exact read-only command records.",
+    "Create a machine-readable closeout that binds one exact immutable audited Deal Storylines source commit and every evidence file by SHA-256 digest. The verifier derives the later clean candidate attestation HEAD at run time and accepts it only when its diff contains the W0A evidence and guide outputs.",
     "Derive the route inventory from source. Include every live `pages/api` route and every product page with a default page export, whether client-rendered or server-rendered, excluding framework wrappers such as `_app` and `_document`. Record route, source, surface kind, auth policy, allowed methods, CORS policy, request-size limit, rate-limit policy, cache policy, data sensitivity, bounded-serving result, service-role access, production-disable state, loopback or same-origin gates, classification and owner for each route.",
     "Inventory these audit axes exactly once from the audited tree: routes, model and network-capable surfaces, Precedent Machine coupling, raw database and direct database seams, dependency state, corpus-wide or in-memory serving risks, and git plus `.Trash` recovery refs.",
     "Create an exact Git recovery manifest for every source branch, source object ID, durable-clone tracking ref and refs/archive/trash-unreachable object. Record one disposition and evidence basis for every branch or recovered object.",
@@ -72,7 +72,7 @@
   ],
   "interfaces": [
     "A route inventory is source-derived. The verifier computes the expected route set from the audited commit and rejects a missing, duplicate, stale or extra route row. Each row records auth, method, CORS, request-size, rate-limit, cache, sensitivity, bounded-serving, service-role, production-disable and loopback or same-origin facts.",
-    "The closeout binds one exact audited source commit and one later clean attestation HEAD. The verifier rejects any tracked diff or untracked file in the current repository tree, and it allows only the exact W0A evidence and guide paths in the diff between audit_commit and the current HEAD. Example: a changed lib file, a new pages file or a new root config file fails the closeout even if the evidence JSON is unchanged.",
+    "The closeout binds one exact audited source commit, every digest-bound evidence output and an attestation rule. The verifier derives the candidate attestation HEAD from the clean current Git worktree at run time. It rejects any tracked diff or untracked file, and it allows only the exact W0A evidence and guide paths in the diff between audit_commit and that candidate. The closeout does not store the candidate SHA because a file cannot contain the SHA of the commit that contains that file. Example: a changed lib file, a new pages file or a new root config file fails the closeout even if the evidence JSON is unchanged.",
     "A Git recovery manifest records full ref names and 40-hex object IDs. The verifier derives the current local and remote branch refs plus refs/archive/trash-unreachable refs from Git and rejects a missing source branch, missing archive object, changed object ID, duplicate disposition or unclassified recovered object.",
     "A command record includes the exact command, audited commit, UTC execution time, exit code, environment policy and SHA-256 output digest. The output log is a content-bound regular non-symlink file inside the repository. Summary prose is not command evidence.",
     "A recovery durability gap is a named follow-up risk. Example: recovered objects exist only in local refs and must later move to approved backed-up storage. W0A records the risk and owner, but does not treat that future external step as W2 completion evidence.",
@@ -85,7 +85,7 @@
   "completion_requires": [],
   "decision_requires": [],
   "required_outputs": [
-    "A schema-valid machine-readable W0A closeout that binds the audited source commit, the clean attestation HEAD route inventory, Git recovery manifest, command evidence, finding dispositions and PM boundary statement by digest.",
+    "A schema-valid machine-readable W0A closeout that binds the audited source commit, a run-time clean candidate-attestation rule, route inventory, Git recovery manifest, command evidence, finding dispositions and PM boundary statement by digest.",
     "A source-derived route inventory covering every live API route and every client-rendered or server-rendered product page exactly once, excluding framework wrappers, with data access, auth, CORS, production-disable, loopback or same-origin gates and owning-workstream fields.",
     "A schema-valid seam inventory that covers every audited route exactly once, marks every required seam axis source-complete, and binds every non-route seam back to captured command evidence rather than self-declared summary prose.",
     "One compact source inventory for routes, model and network surfaces, PM coupling, raw database seams, dependency state, corpus-wide or in-memory serving risks, and git plus `.Trash` recovery refs, each mapped exactly once to closed or an owned finding.",
@@ -104,7 +104,7 @@
     "Every critical, high and medium finding is closed or mapped to one current ROADMAP workstream and one current blocking gate, with bounded effect and safe digest-bound evidence.",
     "Producer contract facts come only from PROTOCOL.md, PINS.md or numbered A records. No consumer code or closeout evidence imports or relies on Precedent Machine runtime code, internal fields, database state, CI or credentials.",
     "W0A remains in progress until all acceptance evidence exists. Passing the central programme validator alone cannot complete it.",
-    "W0A cannot pass unless the current repository tree is clean at attestation HEAD and the diff from audit_commit to HEAD contains only the exact W0A evidence and guide output paths."
+    "W0A cannot pass unless the verifier derives a clean current candidate attestation HEAD and the diff from audit_commit to that candidate contains only the exact W0A evidence and guide output paths. The closeout JSON must not contain a self-referential candidate commit SHA."
   ],
   "acceptance_commands": [
     "git rev-parse HEAD",
