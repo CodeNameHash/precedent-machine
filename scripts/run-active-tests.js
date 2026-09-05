@@ -26,6 +26,11 @@ const groups = [
     ]
   },
   {
+    name: 'Phase 1A extraction spine',
+    prevents: 'an unproved quotation, unbounded model result, invalid linkage or lost partial run from becoming a Storylines candidate',
+    files: ['tests/phase1a-analysis.test.js']
+  },
+  {
     name: 'Extraction execution',
     prevents: 'a failed or false extraction from appearing as complete and verified',
     files: [

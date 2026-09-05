@@ -7,12 +7,12 @@ Status: final independent Sol adversarial passed.
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1A, Phase 0 accepted
+- Current phase: Phase 1B, Phase 1A accepted
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
-- Latest verified product result: released Shared Source Core 1.0.3 admitted a
-  real Metsera Background unit from the definitive proxy into an immutable
-  completed snapshot with exact bytes, hashes, NOT_RUN coverage, NOT_EXAMINED
-  fact state, zero facts and zero model calls; hostile-fetch controls pass
+- Latest verified product result: a real Metsera bid proposal for $47.50 cash
+  plus a CVR up to $22.50 passed exact-byte proof and cross-passage Board
+  linkage into an immutable analysis snapshot; it remains PROPOSED and
+  recorded replay reproduces the snapshot with zero provider calls
 - Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
@@ -510,21 +510,32 @@ Exit:
 
 ### Phase 1A. Prove one bid through the extraction spine, 2 to 3 days
 
-- [ ] Add the injected model provider and durable model-run record.
-- [ ] Add recorded-response replay with zero model calls.
-- [ ] Add bounded source-unit extraction.
-- [ ] Add the first bid concept to the Storylines vocabulary and extraction
+- [x] Add the injected model provider and durable model-run record.
+- [x] Add recorded-response replay with zero model calls.
+- [x] Add bounded source-unit extraction.
+- [x] Add the first bid concept to the Storylines vocabulary and extraction
       profile.
-- [ ] Store atomic candidates, route provenance and exact evidence.
-- [ ] Define occurrence and revision identity without proposal-order inputs.
-- [ ] Verify every quotation against preserved UTF-8 bytes.
-- [ ] Add exclusive `resolved`, `review_queue` and `open_world` triage.
-- [ ] Add separate coverage records.
-- [ ] Add the bounded cross-unit linkage pass and deterministic link checks.
-- [ ] Add resumable work so one provider failure creates an honest partial
+- [x] Store atomic candidates, route provenance and exact evidence.
+- [x] Define occurrence and revision identity without proposal-order inputs.
+- [x] Verify every quotation against preserved UTF-8 bytes.
+- [x] Add exclusive `resolved`, `review_queue` and `open_world` triage.
+- [x] Add separate coverage records.
+- [x] Add the bounded cross-unit linkage pass and deterministic link checks.
+- [x] Add resumable work so one provider failure creates an honest partial
       result rather than discarding completed work.
-- [ ] Record elapsed engineering time, model cost, evidence failure rate,
+- [x] Record elapsed engineering time, model cost, evidence failure rate,
       linkage error rate and processing throughput before expanding scope.
+
+Measured Phase 1A result:
+
+- Approximate engineering elapsed time: 20 minutes, measured from the Phase 0
+  commit to the last focused-test edit before the metric-label repair.
+- Analysis processing elapsed time after source admission: 1.340 seconds.
+- Injected-provider calls: 3. Model cost: $0.
+- Evidence failure rate: 0. Linkage error rate: 0.
+- Processing throughput: 1.49 source units per second.
+- These measurements do not yet support a numeric Phase 1B or Phase 1C
+  estimate. Measure their respective review and publication work first.
 
 Exit:
 
@@ -539,7 +550,7 @@ Exit:
 - Later estimates are revised from this measured work rather than kept because
   they were written first.
 
-### Phase 1B. Prove review, correction and republication for one bid, 1 to 2 days
+### Phase 1B. Prove review, correction and republication for one bid, UNESTIMATED pending a measured review and correction slice
 
 - [ ] Add the minimum authenticated evidence view and one-item review queue.
 - [ ] Show the bid proposal, exact paragraph, governing context and wider
@@ -563,7 +574,7 @@ correct it, publish it, reopen it and publish a successor. Both releases remain
 addressable. The reviewed factual output contains only accepted revisions and
 the trust envelope keeps every excluded or incomplete item visible.
 
-### Phase 1C. Extend the proven spine to meetings and exclusivity, 1 to 2 days
+### Phase 1C. Extend the proven spine to meetings and exclusivity, UNESTIMATED pending Phase 1B and publication measurements
 
 - [ ] Add offer changes, bidders and bid terms through the same interface.
 - [ ] Add meetings and disclosed attendance through the same interface.

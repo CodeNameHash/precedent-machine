@@ -23,7 +23,7 @@ test('launch plan derives phases, tasks and product outcomes from PLAN.md', asyn
   assert.ok(plan.phases[0].exit.some((line) => line.includes('No model call occurs')));
   assert.equal(
     plan.observedResult,
-    'released Shared Source Core 1.0.3 admitted a real Metsera Background unit from the definitive proxy into an immutable completed snapshot with exact bytes, hashes, NOT_RUN coverage, NOT_EXAMINED fact state, zero facts and zero model calls; hostile-fetch controls pass'
+    'a real Metsera bid proposal for $47.50 cash plus a CVR up to $22.50 passed exact-byte proof and cross-passage Board linkage into an immutable analysis snapshot; it remains PROPOSED and recorded replay reproduces the snapshot with zero provider calls'
   );
 });
 
