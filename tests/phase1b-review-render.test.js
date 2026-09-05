@@ -51,7 +51,7 @@ function reviewItem(conceptId, candidateId, currentValue, quotation, exactParagr
   };
 }
 
-function workspace({ willingnessAccepted = false } = {}) {
+function workspace({ willingnessAccepted = false, publicationStatus = 'READY', secCutoff = '2026-09-05T00:00:00.000Z' } = {}) {
   const bid = reviewItem('bid.proposal', 'bid', {
     bidder: 'Pfizer',
     target: 'Metsera',
@@ -72,7 +72,7 @@ function workspace({ willingnessAccepted = false } = {}) {
     modality: 'MAY_NOT',
     willingness: 'ENTER_TRANSACTION'
   }, WILLINGNESS_QUOTATION);
-  return {
+  const reviewWorkspace = {
     analysis_snapshot_id: 'analysis-snapshot:test',
     workspace_key: 'metsera-phase1b-bid-refinement',
     overlay_head_id: 'review-overlay:test',
@@ -89,10 +89,33 @@ function workspace({ willingnessAccepted = false } = {}) {
     source_scope: {
       source_roles: ['MERGER_PROXY_DEFINITIVE'],
       governed_source_unit_ids: ['source-unit:test'],
-      sec_cutoff: '2026-09-05T00:00:00.000Z'
+      sec_cutoff: secCutoff
     },
-    inherited_review: null
+    inherited_review: null,
+    publication_summary: {
+      status: publicationStatus,
+      blockers: [],
+      expected_store_version: 9,
+      expected_overlay_head_id: 'review-overlay:test',
+      expected_active_release_id: null,
+      accepted_items: [
+        { candidate_id: 'bid', concept_id: 'bid.proposal', revision_id: 'revision:bid' },
+        { candidate_id: 'basis', concept_id: 'bid.announcement_basis', revision_id: 'revision:basis' },
+        ...(willingnessAccepted ? [{ candidate_id: 'willingness', concept_id: 'bid.post_date_willingness', revision_id: 'revision:willingness' }] : [])
+      ],
+      excluded_items: [{ candidate_id: 'board', concept_id: 'bid.board_discussion', review_state: 'DEFERRED', disposition: 'open_world' }],
+      coverage: {
+        concept_id: 'bid.proposal',
+        coverage_state: 'PARTIAL',
+        source_roles: ['MERGER_PROXY_DEFINITIVE'],
+        governed_source_unit_ids: ['source-unit:test'],
+        governed_sources: [{ source_unit_id: 'source-unit:test', document_id: 'document:test', exact_passage: 'Saved bid paragraph.', wider_filing_url: 'https://www.sec.gov/example' }],
+        sec_cutoff: secCutoff
+      },
+      publication_confirmation_id: 'publication-confirmation:test'
+    }
   };
+  return reviewWorkspace;
 }
 
 function cardForWillingness($) {
@@ -123,4 +146,56 @@ test('review page keeps complete saved source context beside pending and accepte
     assert.match(renderedValues, /Thereafter/);
     assert.match(renderedValues, /Enter into a transaction/);
   }
+});
+
+test('review page publishes the displayed decision and partial source summary with one action', () => {
+  const StorylineReview = loadReviewPage();
+  const input = workspace({ willingnessAccepted: true });
+  const before = structuredClone(input);
+  let $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview, { workspace: input, unavailable: null })));
+  const summary = $('[aria-label="Publication review summary"]');
+
+  assert.equal(summary.length, 1);
+  assert.match(summary.text(), /Accepted facts/);
+  assert.match(summary.text(), /September 21 Pfizer proposal/);
+  assert.match(summary.text(), /Proposed announcement timing basis/);
+  assert.match(summary.text(), /Pfizer's stated willingness to transact/);
+  assert.match(summary.text(), /Excluded statements/);
+  assert.match(summary.text(), /Board discussion/);
+  assert.match(summary.text(), /Deferred/);
+  assert.match(summary.text(), /Partial coverage/);
+  assert.match(summary.text(), /Definitive merger proxy/);
+  assert.match(summary.text(), /1 included passage/);
+  assert.match(summary.text(), /SEC material included through: 5 September 2026 at 00:00 UTC/);
+  assert.match(summary.text(), /Included passage 1: Saved bid paragraph/);
+  assert.match(summary.text(), /Saved source identity: source-unit:test/);
+  assert.match(summary.text(), /Saved bid paragraph/);
+  assert.match(summary.text(), /Source context outside this scope is not confirmed/);
+  assert.deepEqual(input, before, 'rendering the publication summary must not mutate the supplied workspace');
+
+  const buttons = $('button').map((_index, button) => $(button).text()).get();
+  assert.equal(buttons.filter((label) => label === 'Publish reviewed version').length, 1);
+  for (const removed of ['Confirm passages reviewed', 'Save reviewed version', 'Publish version', 'Make current']) {
+    assert.equal(buttons.includes(removed), false, `${removed} must not remain a required user action`);
+  }
+
+  $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview, {
+    workspace: workspace({ willingnessAccepted: true, publicationStatus: 'CURRENT' }),
+    unavailable: null
+  })));
+  assert.match($('[aria-label="Publication review summary"]').text(), /Reviewed version is current/);
+  assert.equal($('button').filter((_index, button) => $(button).text() === 'Publish reviewed version').length, 0);
+});
+
+test('review page reports an invalid blocked SEC cut-off without inventing a date', () => {
+  const StorylineReview = loadReviewPage();
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview, {
+    workspace: workspace({ willingnessAccepted: true, publicationStatus: 'BLOCKED', secCutoff: 'invalid-date' }),
+    unavailable: null
+  })));
+  const summary = $('[aria-label="Publication review summary"]');
+  assert.match(summary.text(), /SEC material included through: Not recorded/);
+  assert.equal(summary.find('time').length, 0);
+  assert.match(summary.text(), /Publication is blocked/);
+  assert.equal(summary.find('button').filter((_index, button) => $(button).text() === 'Publish reviewed version').length, 0);
 });

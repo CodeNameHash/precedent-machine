@@ -81,6 +81,59 @@ function createFakeSupabase() {
   };
 }
 
+function createPGliteSupabase(database) {
+  const allowedColumns = new Set(['analysis_snapshot_id', 'workspace_key', 'version']);
+  return {
+    from(table) {
+      assert.equal(table, 'storyline_review_workspaces');
+      const filters = [];
+      let operation = 'select';
+      let patch = null;
+      let selected = '*';
+      const query = {
+        select(columns = '*') { selected = columns; return query; },
+        eq(field, value) {
+          assert.equal(allowedColumns.has(field), true);
+          filters.push([field, value]);
+          return query;
+        },
+        update(value) { operation = 'update'; patch = structuredClone(value); return query; },
+        async maybeSingle() {
+          const where = filters.map(([field], index) => `${field} = $${index + 1}`).join(' and ');
+          const filterValues = filters.map(([, value]) => value);
+          try {
+            if (operation === 'update') {
+              const result = await database.query(
+                `update public.storyline_review_workspaces set version = $${filterValues.length + 1}, state = $${filterValues.length + 2}::jsonb, updated_at = $${filterValues.length + 3} where ${where} returning ${selected}`,
+                [...filterValues, patch.version, JSON.stringify(patch.state), patch.updated_at]
+              );
+              return { data: result.rows[0] || null, error: null };
+            }
+            const result = await database.query(`select ${selected} from public.storyline_review_workspaces where ${where} limit 1`, filterValues);
+            return { data: result.rows[0] || null, error: null };
+          } catch (error) {
+            return { data: null, error: { code: error.code, message: error.message } };
+          }
+        },
+        async upsert(row, options) {
+          assert.equal(options.onConflict, 'workspace_key');
+          assert.equal(options.ignoreDuplicates, true);
+          try {
+            await database.query(
+              'insert into public.storyline_review_workspaces (workspace_key, analysis_snapshot_id, transaction_id, version, state) values ($1, $2, $3, $4, $5::jsonb) on conflict (workspace_key) do nothing',
+              [row.workspace_key, row.analysis_snapshot_id, row.transaction_id, row.version, JSON.stringify(row.state)]
+            );
+            return { data: null, error: null };
+          } catch (error) {
+            return { data: null, error: { code: error.code, message: error.message } };
+          }
+        }
+      };
+      return query;
+    }
+  };
+}
+
 test('reviewer identity comes only from a valid server credential', () => {
   assert.deepEqual(authenticateReviewer(request(), AUTH_ENV), { reviewer_id: 'lawyer-ben' });
   assert.throws(() => authenticateReviewer(request({ headers: { authorization: `Basic ${Buffer.from('ben:wrong-secret').toString('base64')}` } }), AUTH_ENV), /AUTH_REQUIRED/);
@@ -212,6 +265,133 @@ test('a rejected POST origin fails before runtime initialisation and a reviewer 
   assert.equal(JSON.stringify(allowed.body).includes('lawyer-ben'), false);
   assert.equal(JSON.stringify(allowed.body).includes('attacker'), false);
   assert.equal(allowed.headers.Vary, 'Authorization');
+});
+
+test('publish_reviewed route action uses the authenticated reviewer and returns the atomic result', async () => {
+  let received;
+  const handler = createPhase1BReviewHandler({
+    env: AUTH_ENV,
+    runtimeProvider: async () => ({
+      analysis_snapshot_id: 'analysis-snapshot:metsera-1',
+      review: { publishReviewedVersion: async (input) => { received = input; return { storyline_release_id: 'release:one' }; } }
+    })
+  });
+  const result = response();
+  await handler(request({
+    method: 'POST',
+    headers: { ...request().headers, host: 'review.example.com', origin: 'https://review.example.com', 'x-forwarded-proto': 'https', 'sec-fetch-site': 'same-origin' },
+    body: { action: 'publish_reviewed', analysis_snapshot_id: 'analysis-snapshot:metsera-1', reviewer_id: 'attacker', expected_store_version: 4, expected_overlay_head_id: 'overlay:four', publication_confirmation_id: 'publication-confirmation:digest' }
+  }), result);
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.body.storyline_release_id, 'release:one');
+  assert.equal(received.reviewer_id, 'lawyer-ben');
+  assert.equal(received.expected_store_version, 4);
+  assert.equal(received.publication_confirmation_id, 'publication-confirmation:digest');
+  assert.equal(JSON.stringify(result.body).includes('attacker'), false);
+});
+
+test('disposable Postgres route reopens, edits and publishes one preserved successor with safe retries', async (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-publication-route-pg-'));
+  const database = new PGlite(directory);
+  t.after(async () => {
+    await database.close();
+    fs.rmSync(directory, { recursive: true, force: true });
+  });
+  const migration = fs.readFileSync(path.join(__dirname, '..', 'migrations', '20260905135935_phase1b_review_store.sql'), 'utf8');
+  await database.exec('create role anon; create role authenticated; create role service_role;');
+  await database.exec(migration);
+  const client = createPGliteSupabase(database);
+  const snapshot = analysisSnapshot();
+  const runtime = await createPhase1BReviewRuntime({ client, snapshot });
+  const accepted = await runtime.review.appendReviewDecision({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    candidate_id: 'candidate-bid',
+    decision: 'ACCEPT',
+    expected_overlay_head_id: null,
+    reviewer_id: 'lawyer-ben',
+    reason: 'Confirmed.'
+  });
+  await runtime.review.appendReviewDecision({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    candidate_id: 'candidate-context',
+    decision: 'DEFER',
+    expected_overlay_head_id: accepted.review_overlay_id,
+    reviewer_id: 'lawyer-ben',
+    reason: 'Outside this slice.'
+  });
+  let workspace = await runtime.review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  const first = await runtime.review.publishReviewedVersion({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    publication_confirmation_id: workspace.publication_summary.publication_confirmation_id,
+    expected_store_version: workspace.publication_summary.expected_store_version,
+    expected_overlay_head_id: workspace.publication_summary.expected_overlay_head_id,
+    expected_active_release_id: null,
+    reviewer_id: 'lawyer-ben'
+  });
+  const preservedFirst = await runtime.review.getStorylineRelease({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    storyline_release_id: first.storyline_release_id
+  });
+  const handler = createPhase1BReviewHandler({ env: AUTH_ENV, runtimeProvider: async () => runtime });
+  const headers = { ...request().headers, host: 'review.example.com', origin: 'https://review.example.com', 'x-forwarded-proto': 'https', 'sec-fetch-site': 'same-origin' };
+
+  workspace = await runtime.review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  const reopenedResponse = response();
+  await handler(request({ method: 'POST', headers, body: {
+    action: 'reopen',
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    storyline_release_id: first.storyline_release_id,
+    candidate_id: 'candidate-bid',
+    expected_overlay_head_id: workspace.overlay_head_id,
+    reason: 'Prepare successor.'
+  } }), reopenedResponse);
+  assert.equal(reopenedResponse.statusCode, 200);
+  const blockedWorkspace = await runtime.review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+
+  const editedResponse = response();
+  await handler(request({ method: 'POST', headers, body: {
+    action: 'decision',
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    candidate_id: 'candidate-bid',
+    decision: 'EDIT',
+    edited_value: { ...snapshot.candidates[0].value, consideration: 'Corrected successor consideration' },
+    expected_overlay_head_id: blockedWorkspace.overlay_head_id,
+    reason: 'Corrected.'
+  } }), editedResponse);
+  assert.equal(editedResponse.statusCode, 200);
+
+  const staleResponse = response();
+  await handler(request({ method: 'POST', headers, body: {
+    action: 'publish_reviewed',
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    publication_confirmation_id: blockedWorkspace.publication_summary.publication_confirmation_id,
+    expected_store_version: blockedWorkspace.publication_summary.expected_store_version,
+    expected_overlay_head_id: blockedWorkspace.publication_summary.expected_overlay_head_id,
+    expected_active_release_id: first.storyline_release_id
+  } }), staleResponse);
+  assert.equal(staleResponse.statusCode, 409);
+  assert.equal((await runtime.review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id })).release_pointer.active_release_id, first.storyline_release_id);
+
+  const ready = await runtime.review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  const body = {
+    action: 'publish_reviewed',
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    publication_confirmation_id: ready.publication_summary.publication_confirmation_id,
+    expected_store_version: ready.publication_summary.expected_store_version,
+    expected_overlay_head_id: ready.publication_summary.expected_overlay_head_id,
+    expected_active_release_id: first.storyline_release_id
+  };
+  const published = response();
+  await handler(request({ method: 'POST', headers, body }), published);
+  assert.equal(published.statusCode, 200);
+  const retry = response();
+  await handler(request({ method: 'POST', headers, body }), retry);
+  assert.deepEqual(retry.body, published.body);
+  workspace = await runtime.review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  assert.equal(workspace.release_pointer.active_release_id, published.body.storyline_release_id);
+  assert.equal(workspace.release_pointer.former_release_id, first.storyline_release_id);
+  assert.equal(workspace.releases.length, 2);
+  assert.deepEqual(await runtime.review.getStorylineRelease({ analysis_snapshot_id: snapshot.analysis_snapshot_id, storyline_release_id: first.storyline_release_id }), preservedFirst);
 });
 
 test('comment identity is server-bound and redacted from the response', async () => {

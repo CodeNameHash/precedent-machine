@@ -87,6 +87,9 @@ test('one-item review queue shows proposal, exact paragraph, governing context a
   assert.equal(view.review_queue[0].governing_context, BOARD_CONTEXT);
   assert.equal(view.review_queue[0].wider_filing_url, 'https://www.sec.gov/Archives/edgar/data/2040807/proxy.htm');
   assert.equal(view.excluded_items[0].candidate_id, 'candidate-context');
+  assert.equal(view.publication_summary.status, 'BLOCKED');
+  assert.equal(view.publication_summary.coverage.coverage_state, 'PARTIAL');
+  assert.deepEqual(view.publication_summary.coverage.governed_sources.map((row) => row.source_unit_id), ['unit-bid', 'unit-board']);
 });
 
 test('accept appends a reviewer decision and stale overlay heads fail without changing state', async () => {
@@ -394,6 +397,148 @@ test('an inactive successor cannot activate after review changes again', async (
   const before = await store.read('analysis-snapshot:metsera-1');
   await assert.rejects(review.activateStorylineRelease({ analysis_snapshot_id: 'analysis-snapshot:metsera-1', storyline_release_id: release2.storyline_release_id, expected_active_release_id: release1.storyline_release_id, reviewer_id: 'lawyer-ben' }), /RELEASE_REVIEW_HEAD_STALE/);
   assert.deepEqual(await store.read('analysis-snapshot:metsera-1'), before);
+});
+
+test('publishReviewedVersion atomically publishes the confirmed workspace and is idempotent on retry', async () => {
+  const { review, store } = await workflow();
+  await decideForRelease(review);
+  const before = await review.getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' });
+  const input = {
+    analysis_snapshot_id: before.analysis_snapshot_id,
+    expected_store_version: before.store_version,
+    expected_overlay_head_id: before.overlay_head_id,
+    expected_active_release_id: before.release_pointer.active_release_id,
+    publication_confirmation_id: before.publication_summary.publication_confirmation_id,
+    reviewer_id: 'lawyer-ben'
+  };
+  const first = await review.publishReviewedVersion(input);
+  assert.ok(first.storyline_release_id);
+  assert.ok(first.reviewed_snapshot_id);
+  assert.ok(first.coverage_confirmation_id);
+  assert.ok(first.trust_envelope_id);
+  const after = await store.readVersioned(before.analysis_snapshot_id);
+  assert.equal(after.version, before.store_version + 1);
+  assert.equal(after.state.release_pointer.active_release_id, first.storyline_release_id);
+  assert.equal(Object.keys(after.state.releases).length, 1);
+  assert.equal(Object.keys(after.state.reviewed_snapshots).length, 1);
+  const retry = await review.publishReviewedVersion(input);
+  assert.deepEqual(retry, first);
+  assert.equal((await store.readVersioned(before.analysis_snapshot_id)).version, after.version);
+  assert.equal((await review.getReviewWorkspace({ analysis_snapshot_id: before.analysis_snapshot_id })).publication_summary.status, 'CURRENT');
+});
+
+function publicationInput(workspace, reviewerId = 'lawyer-ben') {
+  return {
+    analysis_snapshot_id: workspace.analysis_snapshot_id,
+    publication_confirmation_id: workspace.publication_summary.publication_confirmation_id,
+    expected_store_version: workspace.publication_summary.expected_store_version,
+    expected_overlay_head_id: workspace.publication_summary.expected_overlay_head_id,
+    expected_active_release_id: workspace.publication_summary.expected_active_release_id,
+    reviewer_id: reviewerId
+  };
+}
+
+test('one-action publication refuses stale or altered confirmations without a write', async () => {
+  for (const change of [
+    (input) => ({ ...input, publication_confirmation_id: 'publication-confirmation:altered' }),
+    (input) => ({ ...input, expected_store_version: input.expected_store_version - 1 }),
+    (input) => ({ ...input, expected_overlay_head_id: 'review-overlay:stale' }),
+    (input) => ({ ...input, expected_active_release_id: 'storyline-release:stale' })
+  ]) {
+    const { review, store } = await workflow();
+    await decideForRelease(review);
+    const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' });
+    const before = await store.readVersioned(workspace.analysis_snapshot_id);
+    await assert.rejects(review.publishReviewedVersion(change(publicationInput(workspace))), /MISMATCH|STALE/);
+    assert.deepEqual(await store.readVersioned(workspace.analysis_snapshot_id), before);
+  }
+
+  const { review, store } = await workflow();
+  await decideForRelease(review);
+  const stale = await review.getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' });
+  await review.appendReviewComment({
+    analysis_snapshot_id: stale.analysis_snapshot_id,
+    expected_store_version: stale.store_version,
+    reviewer_id: 'lawyer-ben',
+    text: 'This makes the displayed publication summary stale.'
+  });
+  const afterComment = await store.readVersioned(stale.analysis_snapshot_id);
+  await assert.rejects(review.publishReviewedVersion(publicationInput(stale)), /STALE_VERSION/);
+  assert.deepEqual(await store.readVersioned(stale.analysis_snapshot_id), afterComment);
+});
+
+test('a committed lost-response retry succeeds once and rejects a different reviewer', async () => {
+  const base = createMemoryPhase1BStore({ analysisSnapshots: [analysisSnapshot()] });
+  let loseResponse = false;
+  const store = {
+    ...base,
+    async compareAndSwap(key, version, next) {
+      const saved = await base.compareAndSwap(key, version, next);
+      if (loseResponse) {
+        loseResponse = false;
+        throw new Error('SIMULATED_LOST_RESPONSE');
+      }
+      return saved;
+    }
+  };
+  const review = createReviewWorkflow({ store, clock: () => '2026-09-05T14:00:00.000Z' });
+  await decideForRelease(review);
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' });
+  const input = publicationInput(workspace);
+  loseResponse = true;
+  const recovered = await review.publishReviewedVersion(input);
+  const saved = await store.readVersioned(input.analysis_snapshot_id);
+  assert.equal(saved.state.release_pointer.active_release_id, recovered.storyline_release_id);
+  assert.equal(Object.keys(saved.state.publication_operations).length, 1);
+  assert.deepEqual(await review.publishReviewedVersion(input), recovered);
+  await assert.rejects(review.publishReviewedVersion({ ...input, reviewer_id: 'lawyer-other' }), /IDEMPOTENCY_CONFLICT/);
+  assert.deepEqual(await store.readVersioned(input.analysis_snapshot_id), saved);
+});
+
+test('one-action successor keeps the former release and a failed commit keeps the old pointer', async () => {
+  const base = createMemoryPhase1BStore({ analysisSnapshots: [analysisSnapshot()] });
+  let failWrite = false;
+  const store = {
+    ...base,
+    async compareAndSwap(key, version, next) {
+      if (failWrite) throw new Error('SIMULATED_CAS_FAILURE');
+      return base.compareAndSwap(key, version, next);
+    }
+  };
+  const review = createReviewWorkflow({ store, clock: () => '2026-09-05T14:00:00.000Z' });
+  await decideForRelease(review);
+  let workspace = await review.getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' });
+  const first = await review.publishReviewedVersion(publicationInput(workspace));
+  const firstRelease = await review.getStorylineRelease({ analysis_snapshot_id: workspace.analysis_snapshot_id, storyline_release_id: first.storyline_release_id });
+  const reopened = await review.reopenStorylineRelease({
+    analysis_snapshot_id: workspace.analysis_snapshot_id,
+    storyline_release_id: first.storyline_release_id,
+    candidate_id: 'candidate-bid',
+    expected_overlay_head_id: workspace.overlay_head_id,
+    reviewer_id: 'lawyer-ben',
+    reason: 'Prepare a successor.'
+  });
+  await review.appendReviewDecision({
+    analysis_snapshot_id: workspace.analysis_snapshot_id,
+    candidate_id: 'candidate-bid',
+    decision: 'EDIT',
+    edited_value: { ...analysisSnapshot().candidates[0].value, consideration: 'Corrected successor consideration' },
+    expected_overlay_head_id: reopened.review_overlay_id,
+    reviewer_id: 'lawyer-ben',
+    reason: 'Corrected.'
+  });
+  workspace = await review.getReviewWorkspace({ analysis_snapshot_id: workspace.analysis_snapshot_id });
+  const beforeFailure = await store.readVersioned(workspace.analysis_snapshot_id);
+  failWrite = true;
+  await assert.rejects(review.publishReviewedVersion(publicationInput(workspace)), /SIMULATED_CAS_FAILURE/);
+  assert.deepEqual(await store.readVersioned(workspace.analysis_snapshot_id), beforeFailure);
+  failWrite = false;
+  const successor = await review.publishReviewedVersion(publicationInput(workspace));
+  const after = await review.getReviewWorkspace({ analysis_snapshot_id: workspace.analysis_snapshot_id });
+  assert.equal(after.release_pointer.active_release_id, successor.storyline_release_id);
+  assert.equal(after.release_pointer.former_release_id, first.storyline_release_id);
+  assert.equal(after.releases.length, 2);
+  assert.deepEqual(await review.getStorylineRelease({ analysis_snapshot_id: workspace.analysis_snapshot_id, storyline_release_id: first.storyline_release_id }), firstRelease);
 });
 
 test('correction replay requires unique evidence, admission lineage and the full stable occurrence context', async () => {

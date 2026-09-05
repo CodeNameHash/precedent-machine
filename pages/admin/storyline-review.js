@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import styles from './storyline-review.module.css';
 import route from '../../lib/server/phase1b-review-route.js';
@@ -38,8 +38,11 @@ const CONCEPT_TITLES = {
   'bid.proposal': 'September 21 Pfizer proposal',
   'bid.announcement_basis': 'Proposed announcement timing basis',
   'bid.post_date_willingness': "Pfizer's stated willingness to transact",
-  'bid.relative_order': 'Same-day bid order'
+  'bid.relative_order': 'Same-day bid order',
+  'bid.board_discussion': 'Board discussion'
 };
+
+const SOURCE_ROLE_TITLES = { MERGER_PROXY_DEFINITIVE: 'Definitive merger proxy' };
 
 const DISPLAY_VALUES = {
   ON_OR_AROUND: 'On or around',
@@ -52,6 +55,18 @@ const DISPLAY_VALUES = {
 
 const FIXED_SOURCE_FIELDS = new Set(['date_qualifier', 'basis', 'timing_reference', 'modality', 'willingness', 'relationship']);
 const FIELD_LABELS = { date_qualifier: 'Date wording', timing_reference: 'Timing wording', modality: 'Qualification', willingness: 'Action', relationship: 'Proposed order' };
+
+function formatSecCutoff(value) {
+  if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) return null;
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', timeZoneName: 'short'
+  }).format(new Date(value));
+}
+
+function openingExcerpt(value) {
+  const text = String(value || '').trim();
+  return text.length > 110 ? `${text.slice(0, 107).trimEnd()}...` : text;
+}
 
 function JsonValueEditor({ conceptId, value, onChange }) {
   return (
@@ -119,13 +134,6 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
   const [reason, setReason] = useState('Confirmed against the cited SEC context.');
   const [comment, setComment] = useState('');
   const activeRelease = workspace?.release_pointer?.active_release_id || null;
-  const latestReviewed = workspace?.reviewed_snapshots
-    ?.filter((reviewed) => reviewed.review_head_id === workspace.overlay_head_id && !workspace.releases.some((release) => release.reviewed_snapshot_id === reviewed.reviewed_snapshot_id))
-    .at(-1) || null;
-  const latestInactive = useMemo(
-    () => workspace?.releases?.filter((release) => release.storyline_release_id !== activeRelease && (release.parent_release_id || null) === activeRelease).at(-1) || null,
-    [workspace, activeRelease]
-  );
 
   async function refresh({ preserveProposalEdit = false } = {}) {
     const response = await fetch(`/api/storylines/review${workspaceQuery}`, { credentials: 'same-origin' });
@@ -190,7 +198,8 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
 
   const undecidedExcluded = workspace.excluded_items.find((excluded) => excluded.current_review_state === 'PROPOSED' || excluded.review_state === 'PROPOSED');
   const reconsiderableItem = workspace.excluded_items.find((excluded) => CONCEPT_FIELDS[excluded.concept_id] && ['REJECTED', 'DEFERRED'].includes(excluded.review_state));
-  const coverageIds = workspace.current_coverage_confirmations.map((row) => row.coverage_confirmation_id);
+  const publicationSummary = workspace.publication_summary;
+  const displayedSecCutoff = publicationSummary?.coverage && formatSecCutoff(publicationSummary.coverage.sec_cutoff);
   const activeReviewed = workspace.reviewed_snapshots.find((row) => (
     workspace.releases.find((release) => release.storyline_release_id === activeRelease)?.reviewed_snapshot_id === row.reviewed_snapshot_id
   ));
@@ -312,12 +321,38 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
         {reconsiderableItem && <button disabled={busy} onClick={() => act({ action: 'reconsider', candidate_id: reconsiderableItem.candidate_id, expected_overlay_head_id: workspace.overlay_head_id, reason: 'Returned to review for a new decision.' })}>Return {CONCEPT_TITLES[reconsiderableItem.concept_id] || 'item'} to review</button>}
       </section>
 
-      <section className={styles.releaseFlow}>
-        <div className={styles.card}><p className={styles.label}>1. Passages reviewed</p><p>Confirm only the two displayed passages. The wider filing remains partly reviewed.</p><button disabled={busy || item || Boolean(undecidedExcluded)} onClick={() => act({ action: 'confirm_coverage', concept_id: 'bid.proposal', coverage_state: 'PARTIAL', source_roles: workspace.source_scope.source_roles, governed_source_unit_ids: workspace.source_scope.governed_source_unit_ids, sec_cutoff: workspace.source_scope.sec_cutoff, expected_overlay_head_id: workspace.overlay_head_id, reason: 'Confirmed the two governed Phase 1B passages. The wider filing remains partly reviewed.' })}>Confirm passages reviewed</button></div>
-        <div className={styles.card}><p className={styles.label}>2. Save reviewed version</p><p>Save a fixed version. Only accepted answers enter the fact shown to readers.</p><button disabled={busy || item || coverageIds.length === 0} onClick={() => act({ action: 'seal', expected_overlay_head_id: workspace.overlay_head_id, coverage_confirmation_ids: coverageIds, trust_envelope_id: workspace.proposed_trust_envelope.trust_envelope_id })}>Save reviewed version</button></div>
-        <div className={styles.card}><p className={styles.label}>3. Publish version</p><p>Prepare the reviewed version without changing what readers currently see.</p><button disabled={busy || !latestReviewed} onClick={() => act({ action: 'publish', reviewed_snapshot_id: latestReviewed.reviewed_snapshot_id, parent_release_id: activeRelease, expected_active_release_id: activeRelease })}>Publish version</button></div>
-        <div className={styles.card}><p className={styles.label}>4. Make current</p><p>Make the new version current. The former version stays available below.</p><button disabled={busy || !latestInactive} onClick={() => act({ action: 'activate', storyline_release_id: latestInactive.storyline_release_id, expected_active_release_id: activeRelease })}>Make current</button></div>
-      </section>
+      {publicationSummary && <section className={styles.card} aria-label="Publication review summary">
+        <p className={styles.label}>Publication review</p>
+        <h2>Publish your reviewed facts</h2>
+        <h3>Accepted facts</h3>
+        {publicationSummary.accepted_items.length === 0
+          ? <p>No fact is accepted.</p>
+          : <ul>{publicationSummary.accepted_items.map((accepted) => <li key={accepted.candidate_id}>{CONCEPT_TITLES[accepted.concept_id] || accepted.concept_id}</li>)}</ul>}
+        <h3>Excluded statements</h3>
+        {publicationSummary.excluded_items.length === 0
+          ? <p>No statement is excluded.</p>
+          : <ul>{publicationSummary.excluded_items.map((excluded) => <li key={excluded.candidate_id}>{CONCEPT_TITLES[excluded.concept_id] || excluded.concept_id}: {excluded.review_state === 'DEFERRED' ? 'Deferred' : excluded.review_state === 'REJECTED' ? 'Rejected' : 'Not yet reviewed'}</li>)}</ul>}
+        {publicationSummary.coverage && <div>
+          <h3>Partial coverage</h3>
+          <p>{publicationSummary.coverage.source_roles.map((role) => SOURCE_ROLE_TITLES[role] || role).join(', ')}. {publicationSummary.coverage.governed_source_unit_ids.length} included passage{publicationSummary.coverage.governed_source_unit_ids.length === 1 ? '' : 's'}.</p>
+          <p>SEC material included through: {displayedSecCutoff ? <time dateTime={publicationSummary.coverage.sec_cutoff}>{displayedSecCutoff}</time> : 'Not recorded'}</p>
+          <ul>{(publicationSummary.coverage.governed_sources || []).map((source, index) => <li key={source.source_unit_id}>
+            <details><summary>Included passage {index + 1}: {openingExcerpt(source.exact_passage)}</summary><p>{source.exact_passage}</p><p>Saved source identity: <code>{source.source_unit_id}</code></p>{source.wider_filing_url && <a href={source.wider_filing_url} target="_blank" rel="noreferrer">Open wider SEC filing</a>}</details>
+          </li>)}</ul>
+          <p>Source context outside this scope is not confirmed.</p>
+        </div>}
+        {publicationSummary.status === 'CURRENT'
+          ? <p><strong>Reviewed version is current.</strong></p>
+          : publicationSummary.status === 'READY'
+            ? <button disabled={busy} onClick={() => act({
+              action: 'publish_reviewed',
+              publication_confirmation_id: publicationSummary.publication_confirmation_id,
+              expected_store_version: publicationSummary.expected_store_version,
+              expected_overlay_head_id: publicationSummary.expected_overlay_head_id,
+              expected_active_release_id: publicationSummary.expected_active_release_id
+            })}>Publish reviewed version</button>
+            : <p><strong>Publication is blocked.</strong> Complete each review decision and correct any evidence problem first.</p>}
+      </section>}
 
       {activeRelease && reopenCandidate && !item && <section className={styles.card}><p className={styles.label}>Revision</p><h2>Reopen the active bid</h2><p>The active release remains unchanged while the successor is reviewed.</p><button disabled={busy} onClick={() => act({ action: 'reopen', storyline_release_id: activeRelease, candidate_id: reopenCandidate, expected_overlay_head_id: workspace.overlay_head_id, reason: 'Opened for a successor reviewed release.' })}>Reopen bid</button></section>}
 
