@@ -23,7 +23,7 @@ test('launch plan derives phases, tasks and product outcomes from PLAN.md', asyn
   assert.ok(plan.phases[0].exit.some((line) => line.includes('No model call occurs')));
   assert.equal(
     plan.observedResult,
-    'the authenticated checklist preview, analysis snapshot shell, UTF-8 adapters and unavailable Deal Terms 1.2.0 adapter pass; real Metsera shared admission and cross-product conformance remain pending'
+    'released Shared Source Core 1.0.3 admitted a real Metsera Background unit from the definitive proxy into an immutable completed snapshot with exact bytes, hashes, NOT_RUN coverage, NOT_EXAMINED fact state, zero facts and zero model calls; hostile-fetch controls pass'
   );
 });
 

@@ -7,12 +7,13 @@ Status: final independent Sol adversarial passed.
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 0, shared-component release pending from Precedent Machine
+- Current phase: Phase 1A, Phase 0 accepted
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
-- Latest verified product result: the authenticated checklist preview, analysis
-  snapshot shell, UTF-8 adapters and unavailable Deal Terms 1.2.0 adapter pass;
-  real Metsera shared admission and cross-product conformance remain pending
-- Last verified: 2026-09-04
+- Latest verified product result: released Shared Source Core 1.0.3 admitted a
+  real Metsera Background unit from the definitive proxy into an immutable
+  completed snapshot with exact bytes, hashes, NOT_RUN coverage, NOT_EXAMINED
+  fact state, zero facts and zero model calls; hostile-fetch controls pass
+- Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
 place. Do not create another plan, status ledger, work-order tree, authority,
@@ -143,6 +144,14 @@ existing admission. New response bytes create a new document version linked to
 the earlier version. A role, accession or transaction mismatch returns a typed
 conflict and writes nothing.
 
+Phase 0 interface correction: released Shared Source Core version 1.0.3 makes
+its immutable `document_id` the exact admitted document-version identity.
+Storylines projects that value as its `admitted_source_id` reference and does
+not mint another source identity. The released package does not expose a
+source-unit writer. Storylines therefore creates UTF-8 source units downstream
+against the admitted canonical bytes and retains the shared document identity,
+hashes, source map, component version and profile on its snapshot.
+
 The Shared Source Core owns transaction identity, filer and party aliases,
 SEC accession and document identity, document roles, exact response bytes,
 canonical text, amendment and supersession relationships, expected source
@@ -236,10 +245,12 @@ Keep these records separate:
 - `Transaction`: shared identity for one announced transaction across modules.
 - `Document`: shared SEC filing and document identity, role and relationship to
   amendments, supplements and superseded documents.
-- `AdmittedSource`: exact requested and validated final URL, retrieval time,
-  response headers, immutable response bytes, raw digest, derived canonical
-  UTF-8 bytes, source map, hashes, source units, shared-component version,
-  component code digest and canonicalisation-profile version.
+- `AdmittedSource`: Storylines reference to one released Shared Source Core
+  `Document`. The shared document owns the exact requested and validated final
+  URL, retrieval time, response headers, immutable response bytes, raw digest,
+  derived canonical UTF-8 bytes, source map, hashes, shared-component version,
+  component code digest and canonicalisation-profile version. Storylines owns
+  only downstream source units over those admitted canonical bytes.
 - `AdmissionSet`: immutable set of admitted document versions, document roles,
   governed expected scope and typed source gaps for one transaction.
 - `AnalysisRun`: one resumable processing generation with honest queued,
@@ -437,8 +448,8 @@ that interface.
       legacy-reader seams.
 - [x] For each blocking check on this path, name the concrete failure it
       prevents. Demote checks that protect only programme ceremony.
-- [ ] Confirm or correct the proposed shared-core and Storylines interfaces.
-- [ ] Establish the versioned shared SEC-ingest contract with Precedent
+- [x] Confirm or correct the proposed shared-core and Storylines interfaces.
+- [x] Establish the versioned shared SEC-ingest contract with Precedent
       Machine through the existing Git handoff. Identify the single code owner
       and consumption seam. Do not copy its implementation into Storylines.
       Use only `CodeNameHash/precedent-machine`, branch `coord/deal-terms`,
@@ -446,14 +457,14 @@ that interface.
       `PROTOCOL.md` and `PINS.md`. Obey its file-ownership and rebase rules.
 - [x] Implement the smallest analysis-snapshot contract and orchestration
       shell. Do not publish a release in this phase.
-- [ ] Implement the shared transaction, document and exact-source-admission
+- [x] Implement the shared transaction, document and exact-source-admission
       boundary for one manually selected SEC filing by consuming that shared
       component.
-- [ ] Store the shared-component version, code digest and canonicalisation
+- [x] Store the shared-component version, code digest and canonicalisation
       profile on the admission. Run one shared conformance fixture in both
       products and require identical transaction and document IDs, raw hash,
       canonical hash and source map.
-- [ ] Prove the shared fetcher rejects a non-SEC URL, a redirect away from an
+- [x] Prove the shared fetcher rejects a non-SEC URL, a redirect away from an
       approved SEC host, a private or reserved destination, an oversized
       response, a disallowed content type and a non-success HTTP response.
 - [x] Add UTF-8 helpers and one coordinate-conversion owner.

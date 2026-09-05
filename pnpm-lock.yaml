@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@precedent-machine/shared-source-core':
+        specifier: github:CodeNameHash/precedent-machine#5f2ccafa277202b64231071783973135b9b0c894
+        version: https://codeload.github.com/CodeNameHash/precedent-machine/tar.gz/5f2ccafa277202b64231071783973135b9b0c894
       '@radix-ui/react-select':
         specifier: ^2.3.3
         version: 2.3.3(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -259,6 +262,11 @@ packages:
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
+
+  '@precedent-machine/shared-source-core@https://codeload.github.com/CodeNameHash/precedent-machine/tar.gz/5f2ccafa277202b64231071783973135b9b0c894':
+    resolution: {tarball: https://codeload.github.com/CodeNameHash/precedent-machine/tar.gz/5f2ccafa277202b64231071783973135b9b0c894}
+    version: 1.0.3
+    engines: {node: '>=20'}
 
   '@radix-ui/number@1.1.2':
     resolution: {integrity: sha512-ceTwaxc4I5IOi97DgCotl3pqiyRGvffcc0oOsE2dQYaJOFIDsDt4VWG6xEbg1QePv9QWausCEIppud/tJ1wNig==}
@@ -2710,6 +2718,8 @@ snapshots:
 
   '@pkgjs/parseargs@0.11.0':
     optional: true
+
+  '@precedent-machine/shared-source-core@https://codeload.github.com/CodeNameHash/precedent-machine/tar.gz/5f2ccafa277202b64231071783973135b9b0c894': {}
 
   '@radix-ui/number@1.1.2': {}
 

@@ -9,6 +9,7 @@ const groups = [
     files: [
       'tests/launch-plan.test.js',
       'tests/phase0-analysis.test.js',
+      'tests/shared-source-core-consumer.test.js',
       'tests/deal-terms-adapter.test.js',
       'tests/phase0-security.test.js'
     ]
