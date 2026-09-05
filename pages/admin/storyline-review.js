@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import styles from './storyline-review.module.css';
 import route from '../../lib/server/phase1b-review-route.js';
 import runtime from '../../lib/server/phase1b-review-store.js';
@@ -64,7 +65,11 @@ function JsonValueEditor({ conceptId, value, onChange }) {
   );
 }
 
-export default function StorylineReview({ workspace: initialWorkspace, unavailable }) {
+export default function StorylineReview(props) {
+  return <ReviewWorkspace key={props.workspace?.analysis_snapshot_id || 'unavailable'} {...props} />;
+}
+
+function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
   const [workspace, setWorkspace] = useState(initialWorkspace);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -183,8 +188,8 @@ export default function StorylineReview({ workspace: initialWorkspace, unavailab
       </header>
 
       <nav className={styles.workspaceNav} aria-label="Review workspace">
-        <a aria-current={workspace.workspace_key === 'metsera-phase1b' ? 'page' : undefined} href="/admin/storyline-review">Accepted original</a>
-        <a aria-current={workspace.workspace_key === 'metsera-phase1b-bid-refinement' ? 'page' : undefined} href="/admin/storyline-review?workspace=metsera-phase1b-bid-refinement">Bid refinements</a>
+        <Link prefetch={false} aria-current={workspace.workspace_key === 'metsera-phase1b' ? 'page' : undefined} href="/admin/storyline-review">Accepted original</Link>
+        <Link prefetch={false} aria-current={workspace.workspace_key === 'metsera-phase1b-bid-refinement' ? 'page' : undefined} href="/admin/storyline-review?workspace=metsera-phase1b-bid-refinement">Bid refinements</Link>
       </nav>
 
       <section className={styles.notice}>
