@@ -7,12 +7,12 @@ Status: final independent Sol adversarial passed.
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1B, bid conditions awaiting lawyer review
+- Current phase: Phase 1B, final bid review and publication pending
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
-- Latest verified product result: Ben accepted the real Metsera bid and saved
-  a review comment; the accepted bid and complete related Board context are
-  visible online; two separate source-backed bid conditions await lawyer
-  review; same-day bid order is unknown; no version has been published
+- Latest verified product result: Ben accepted the real Metsera bid and the
+  explicit announcement-date basis; he confirmed that thereafter refers to
+  after September 22; the willingness proposal still awaits its saved review
+  decision; original history is preserved; no version has been published
 - Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
@@ -711,6 +711,29 @@ includes plain-English fixed source wording and the replay repair. Phase 1B
 publication and successor publication still require the lawyer's ordinary
 interface actions. Phase 1C meeting/attendance preparation is read-only until
 those exit conditions are met.
+
+Ben's next review is observed at child workspace version 3, checksum
+`2d66dd7f1cdcdb6e3e5fa59adec21b97`. He accepted the announcement basis at
+2026-09-05T18:35:35.910Z and saved a further comment at
+2026-09-05T18:36:39.933Z. The original workspace remains unchanged. The
+willingness proposal is still unaccepted; coverage and publication remain
+unconfirmed. Ben subsequently confirmed in this chat that "thereafter" means
+after September 22, while "Later in the evening" introduces the conversation's
+timing. The expressly stated announcement wording remains "on or around
+September 22, 2025" and Pfizer's later willingness remains qualified by "may
+not". This is not an unconditional expiry. The clarification does not replace
+the remaining review and publication actions in the ordinary interface.
+
+A live browser check reproduced a display omission: the pending willingness
+card shows isolated wording fields, while the complete date-bearing saved
+passage is collapsed elsewhere. The permitted repair is display-only: use a
+neutral heading and show the full exact saved source context directly in both
+pending and accepted willingness cards. Do not parse a new relationship from
+keywords, remint evidence, change the extraction profile or write review state.
+The implementation passes the rendered-page regression for both pending and
+accepted states, including exact text, visible context and input preservation.
+The focused four-test run, page lint and type check pass. Independent review
+found no blocker in the display-only diff.
 
 Exit:
 

@@ -37,7 +37,7 @@ const CONCEPT_FIELDS = {
 const CONCEPT_TITLES = {
   'bid.proposal': 'September 21 Pfizer proposal',
   'bid.announcement_basis': 'Proposed announcement timing basis',
-  'bid.post_date_willingness': 'Pfizer willingness after that date',
+  'bid.post_date_willingness': "Pfizer's stated willingness to transact",
   'bid.relative_order': 'Same-day bid order'
 };
 
@@ -66,6 +66,17 @@ function JsonValueEditor({ conceptId, value, onChange }) {
             : <input value={value[field] || ''} onChange={(event) => onChange({ ...value, [field]: event.target.value })} />}
         </label>
       ))}
+    </div>
+  );
+}
+
+function CompleteSourceContext({ item }) {
+  if (item?.proposal.concept_id !== 'bid.post_date_willingness') return null;
+  return (
+    <div>
+      <p className={styles.label}>Complete saved source context</p>
+      <p>Source context, not an additional accepted fact.</p>
+      <p className={styles.sourceText} role="region" aria-label="Complete saved source context" tabIndex={0}>{item.exact_paragraph}</p>
     </div>
   );
 }
@@ -226,6 +237,7 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
         <dl className={styles.acceptedValue}>
           {Object.entries(accepted.current_value).filter(([key]) => key !== 'related_bid_evidence_sha256').map(([key, value]) => <div key={key}><dt>{key.replaceAll('_', ' ')}</dt><dd>{DISPLAY_VALUES[value] || value}</dd></div>)}
         </dl>
+        <CompleteSourceContext item={accepted} />
         <details><summary>Read accepted evidence</summary><p>{accepted.proposal.evidence.quotation}</p><p>{accepted.exact_paragraph}</p></details>
       </section>)}
 
@@ -235,6 +247,7 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
             <p className={styles.label}>{item ? `${workspace.review_queue.length}-item review queue` : 'Accepted bid'}</p>
             <h2>{CONCEPT_TITLES[item?.proposal.concept_id || 'bid.proposal']}</h2>
             {item ? <>
+            <CompleteSourceContext item={item} />
             <JsonValueEditor conceptId={item.proposal.concept_id} value={editedValue} onChange={setEditedValue} />
             <label className={styles.reason}><span>Decision reason</span><input value={reason} onChange={(event) => setReason(event.target.value)} /></label>
             <div className={styles.actions}>

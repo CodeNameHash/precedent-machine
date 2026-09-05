@@ -38,6 +38,7 @@ const groups = [
       'tests/phase1b-server.test.js',
       'tests/phase1b-source-context.test.js',
       'tests/metsera-bid-refinement.test.js',
+      'tests/phase1b-review-render.test.js',
       'tests/phase1b-workspace-selection.test.js'
     ]
   },
