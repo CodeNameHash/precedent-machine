@@ -1007,6 +1007,19 @@ PM's working CLI handoff uses gpt-5.4-mini on 0.145.0,
 so it does not contradict the newer-model requirement. Its stricter tool
 permissions and received-response persistence are the next hardening work.
 
+The opt-in context selector version 2 now prioritises open references,
+earlier fragments of the current paragraph, exact label matches and recent
+evidence. Bounded context delivery is reported separately from whether all
+source units were processed and whether references remain unresolved.
+Omissions do not create repeated synthetic reconciliation tasks. Required
+context that does not fit is explicitly marked degraded. Two candidates
+that cite the same quotation remain distinct during reconciliation.
+Focused regressions reproduced and repaired both shared-quotation loss and
+current-paragraph displacement. A file-store cold reopen reproduces the
+exact next request, candidates and final snapshot. The nine new focused
+tests pass offline; these are engineering checks, not full-section accuracy
+or legal completeness. Legacy selector version 1 remains unchanged.
+
 Exit:
 
 A live Metsera run produces proposed, source-backed bids, prices, offer
