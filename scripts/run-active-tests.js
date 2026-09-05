@@ -28,7 +28,7 @@ const groups = [
   {
     name: 'Phase 1A extraction spine',
     prevents: 'an unproved quotation, unbounded model result, invalid linkage or lost partial run from becoming a Storylines candidate',
-    files: ['tests/phase1a-analysis.test.js']
+    files: ['tests/phase1a-analysis.test.js', 'tests/phase1a-section-context.test.js']
   },
   {
     name: 'Phase 1B lawyer review and release',

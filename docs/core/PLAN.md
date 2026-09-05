@@ -433,6 +433,45 @@ required because aliases, meetings, bids and offer rounds often cross
 paragraphs. It sees verified candidates and their cited passages, not an
 unbounded filing.
 
+### Read the Background section in order
+
+Ben confirmed on 2026-09-05 that the normal reading method is paragraph-first,
+not a series of searches for selected fact types. Read the complete Background
+section in document order. A bounded call may contain one paragraph or a small
+consecutive group, but every paragraph must have a recorded processing outcome.
+One paragraph may contain several fact types, or material that does not fit
+the current vocabulary. Do not force one category onto the whole paragraph.
+
+Carry forward bounded working context: parties, aliases, proposed events,
+offers, dates and unresolved references found in earlier passages. Every entry
+must link to exact source evidence and keep its proposed, human-reviewed or
+machine-checked status. A model-written summary is not new source evidence.
+The first reading pass must not silently use facts from unread later passages.
+Document order is not necessarily event order; a later paragraph can describe
+an earlier event.
+
+Later passages may clarify earlier references. Revisit those questions through
+an evidence-linked reconciliation pass, preserving both the earlier uncertainty
+and the later supporting text. Do not turn an unresolved reference into an
+assumption merely to continue reading. After the ordered pass, check the whole
+section for missing material, contradictions and unresolved links. Targeted
+searches may support this check, but cannot replace the ordered reading pass.
+
+Persist each reading position and the exact context supplied to each model
+call. Include that context in the request identity. Resume must reproduce the
+same context, and a changed earlier context must not reuse an incompatible
+later response. Apply input limits per call and per reconciliation batch, not
+as a silent cap on the amount of the Background section examined. When relevant
+context cannot fit, retrieve its exact supporting passages within a bounded
+call or record a visible unresolved item; do not silently discard it.
+
+Selected Metsera passages remain useful development examples. They are not
+proof of complete ingestion, context retention or final accuracy. Add full-
+section runs and tests for earlier references, later clarification, paragraphs
+with several fact types, source-order versus event-order differences, context
+limits and interrupted/resumed reading. Evaluation must distinguish narrow
+development fixtures from untouched full-section inputs.
+
 Natural-language search compiles to a typed query tree or typed refusal.
 Deterministic validation rejects unknown fields, concepts and operators.
 Semantic retrieval may find differently worded candidate passages, but it is
@@ -910,12 +949,30 @@ the trust envelope keeps every excluded or incomplete item visible.
 Start after the Phase 1B capability tests and first-publication measurements
 pass. No artificial live successor is required.
 
+- [x] Extend the same analysis interface with an ordered paragraph reading
+      pass and bounded evidence-linked working context. Preserve earlier
+      uncertainty and reconcile later clarification without invented facts.
+- [ ] Prove complete Background-section accounting, multiple fact types per
+      paragraph, context-aware resume and separately bounded reconciliation.
 - [ ] Add offer changes, bidders and bid terms through the same interface.
 - [ ] Add meetings and disclosed attendance through the same interface.
 - [ ] Add exclusivity grants, extensions, expiry and linked offer rounds.
 - [ ] Prove that an implied but unstated attendee does not become a fact.
 - [ ] Prove that aliases and offer rounds crossing passages remain linked to
       all supporting evidence.
+
+Verified first slice on 2026-09-05: the ordered reader passed independent
+review and all 13 focused context tests. Later clarification is append-only
+and retains both source passages. Cold resume is proved after a handled
+interruption, not a process crash. These synthetic tests do not establish
+full-Background extraction accuracy. Reconciliation currently proposes
+clarifications only.
+
+Ben selected the installed Codex CLI as the local model provider. Its saved
+ChatGPT sign-in and a live connection test work. The analysis adapter is in
+progress. Local processing requires the Mac to remain awake; it does not
+require Vercel AI Gateway billing. CLI cost must remain unknown when the CLI
+does not report it.
 
 Exit:
 

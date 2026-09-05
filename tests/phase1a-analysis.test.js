@@ -86,6 +86,7 @@ function successfulProvider(options = {}) {
     model: 'recorded-metsera-extractor',
     parameters: { temperature: 0 },
     complete: async (request) => {
+      if (options.requests) options.requests.push(structuredClone(request));
       if (options.failOnceOn && options.failOnceOn === request.source_unit?.text && !failed) {
         failed = true;
         throw new Error('TRANSIENT_PROVIDER_FAILURE');
@@ -155,6 +156,26 @@ function successfulProvider(options = {}) {
     usageFor: () => ({ input_tokens: 120, output_tokens: 40, cost_usd: 0.004 })
   });
 }
+
+test('legacy mode keeps its request contract and snapshot shape isolated from ordered sections', async () => {
+  const fixture = await sourceFixture();
+  const requests = [];
+  const { analysis, result } = await runAnalysis({ fixture, provider: successfulProvider({ requests }),
+    idempotencyKey: 'legacy-contract-isolation' });
+  const sourceRequest = requests.find((request) => request.purpose === 'source-unit-extraction');
+  const linkageRequest = requests.find((request) => request.purpose === 'cross-unit-linkage');
+  assert.deepEqual(Object.keys(sourceRequest).sort(),
+    ['extraction_profile', 'prompt_template', 'purpose', 'request_digest', 'source_unit']);
+  assert.deepEqual(Object.keys(linkageRequest).sort(),
+    ['candidates', 'extraction_profile_id', 'passages', 'prompt_template', 'purpose', 'request_digest']);
+  assert.equal(sourceRequest.prompt_template.template_id, 'storylines-bid-source-unit');
+  assert.equal(linkageRequest.prompt_template.template_id, 'storylines-bid-cross-unit-linkage');
+  const snapshot = analysis.store.getSnapshot(result.analysis_snapshot_id);
+  for (const field of ['section_manifest', 'context_checkpoints', 'context_overflow_records',
+    'unresolved_references', 'reconciliation_batches', 'clarification_queue']) {
+    assert.equal(Object.hasOwn(snapshot, field), false);
+  }
+});
 
 async function runAnalysis({ fixture, provider, store = createMemoryPhase1AStore(), idempotencyKey = 'phase1a-fixture' }) {
   const analysis = createPhase1AAnalysis({ sourceCore: fixture.sourceCore, provider, store });
