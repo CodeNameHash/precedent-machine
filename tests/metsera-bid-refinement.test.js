@@ -319,6 +319,25 @@ test('installer accepts a valid parent reference regardless of JSON key order', 
   assert.equal(installed.replay.review_state, 'ACCEPTED');
 });
 
+test('accepted bid replay survives database JSON key reordering without changing parent history', async () => {
+  const { snapshot, fixture } = await parentSnapshot();
+  const store = createMemoryPhase1BStore({ analysisSnapshots: [snapshot] });
+  const review = createReviewWorkflow({ store });
+  await review.appendReviewDecision({ analysis_snapshot_id: snapshot.analysis_snapshot_id, candidate_id: snapshot.candidates[0].candidate_id, decision: 'ACCEPT', expected_overlay_head_id: null, reviewer_id: 'ben', reason: 'accepted' });
+  const entry = await store.readVersioned(snapshot.analysis_snapshot_id);
+  function reorder(value) {
+    if (Array.isArray(value)) return value.map(reorder);
+    if (!value || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.entries(value).reverse().map(([key, child]) => [key, reorder(child)]));
+  }
+  await store.compareAndSwap(snapshot.analysis_snapshot_id, entry.version, reorder(entry.state));
+  const before = await store.readVersioned(snapshot.analysis_snapshot_id);
+  const installed = await installMetseraBidRefinementWorkspace({ store, loadSource: loadSource(fixture) });
+  assert.equal(installed.replay.review_state, 'ACCEPTED');
+  assert.equal(installed.replay.replayed_from_review_overlay_id, entry.state.review_overlays[0].review_overlay_id);
+  assert.deepEqual(await store.readVersioned(snapshot.analysis_snapshot_id), before);
+});
+
 test('file store keeps explicit child selection after decisions and rejects workspace spoofing', async (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-refinement-store-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));

@@ -50,13 +50,18 @@ const DISPLAY_VALUES = {
   BEFORE: 'Before'
 };
 
+const FIXED_SOURCE_FIELDS = new Set(['date_qualifier', 'basis', 'timing_reference', 'modality', 'willingness', 'relationship']);
+const FIELD_LABELS = { date_qualifier: 'Date wording', timing_reference: 'Timing wording', modality: 'Qualification', willingness: 'Action', relationship: 'Proposed order' };
+
 function JsonValueEditor({ conceptId, value, onChange }) {
   return (
     <div className={styles.fields}>
       {(CONCEPT_FIELDS[conceptId] || Object.keys(value)).map((field) => (
         <label key={field} className={field === 'consideration' ? styles.wideField : undefined}>
-          <span>{field.replaceAll('_', ' ')}</span>
-          {field === 'consideration'
+          <span>{FIELD_LABELS[field] || field.replaceAll('_', ' ')}</span>
+          {FIXED_SOURCE_FIELDS.has(field)
+            ? <input readOnly value={DISPLAY_VALUES[value[field]] || value[field] || ''} />
+            : field === 'consideration'
             ? <textarea rows={3} wrap="soft" value={value[field] || ''} onChange={(event) => onChange({ ...value, [field]: event.target.value })} />
             : <input value={value[field] || ''} onChange={(event) => onChange({ ...value, [field]: event.target.value })} />}
         </label>
@@ -196,7 +201,7 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
         <strong>Lawyer review.</strong> The proposals came from a checked recorded provider. Only answers accepted here become reviewed facts. Related source text is not automatically accepted. No paid live model call is used.
       </section>
 
-      {workspace.workspace_key === 'metsera-phase1b-bid-refinement' && <section className={styles.notice}><strong>Child review.</strong> The accepted bid is inherited by exact replay. Its value and evidence are unchanged. The timing basis and Pfizer&apos;s later willingness are separate proposals. Neither is a hard expiry. Same-day bid order is unknown because the supplied units do not state bid-to-bid order.</section>}
+      {workspace.workspace_key === 'metsera-phase1b-bid-refinement' && <section className={styles.notice}><strong>Additional bid review.</strong> Your existing bid acceptance is carried forward. Its value and evidence are unchanged. The announcement timing and Pfizer&apos;s later willingness are separate proposals. Neither is a hard expiry. Same-day bid order is unknown because these passages do not state the order of two bids.</section>}
 
       {error && <p className={styles.error}>{error}</p>}
 
@@ -280,8 +285,8 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
       </section>
 
       {workspace.inherited_review && <section className={styles.card}>
-        <p className={styles.label}>Inherited original history, read-only</p>
-        <p>The child points to the original workspace. These events were not copied or minted again.</p>
+        <p className={styles.label}>Original review history, read-only</p>
+        <p>These comments and decisions remain in your original review. No new facts have been accepted on your behalf.</p>
         {workspace.inherited_review.review_comments.map((saved) => <article key={saved.review_comment_id}><time dateTime={saved.created_at}>{saved.created_at}</time><p>{saved.text}</p></article>)}
         <p>{workspace.inherited_review.review_overlays.length} original review decision(s).</p>
       </section>}

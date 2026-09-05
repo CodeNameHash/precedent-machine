@@ -7,12 +7,12 @@ Status: final independent Sol adversarial passed.
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1B, bid refinements in private preview verification
+- Current phase: Phase 1B, bid conditions awaiting lawyer review
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
 - Latest verified product result: Ben accepted the real Metsera bid and saved
   a review comment; the accepted bid and complete related Board context are
-  visible online; bid conditions and same-day ordering remain in progress;
-  no version has been published
+  visible online; two separate source-backed bid conditions await lawyer
+  review; same-day bid order is unknown; no version has been published
 - Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
@@ -647,8 +647,8 @@ filing's page-number/contents text, and left publication unchanged. The 49
 focused checks passed. Independent Sol review found two missing identity/map
 checks; both were repaired and covered by mismatch tests. Preview commit
 `2e7ab87` is deployed at
-`https://deal-storylines-j7dnck74f-codenamehashs-projects.vercel.app` and the
-stable review alias points to it. Authenticated API and browser checks confirm
+`https://deal-storylines-j7dnck74f-codenamehashs-projects.vercel.app`.
+Authenticated API and browser checks confirm
 the accepted bid, Ben's saved comment and verified Board continuation are
 visible. Unauthenticated access returns a login redirect. Before and after
 verification, the review store remains version 2 with state checksum
@@ -680,9 +680,37 @@ related Board context separately. Existing child rows must match the exact
 parent, transaction, admission, extraction profile and refinement marker.
 Cross-workspace writes are refused. The development file store still refuses
 atomic correction replay; the preview uses the tested database transaction.
-Independent review findings were repaired. All 64 focused checks, the active
-product suite and type check passed. Deployment and live child installation
-verification are next. No new lawyer decision or publication was made.
+Independent review findings were repaired. All 64 initial focused checks and
+the additional JSON key-order regression passed. The final active product
+suite passed 327 checks. Type check and the review-page lint check passed.
+
+The real child is installed as `metsera-phase1b-bid-refinement`, snapshot
+`analysis-snapshot:a2aa67e075946bd863844d8f3756cd6bc1c6c87dc820ec99f0616e25955f60e6`.
+One database transaction checked the original version and complete state
+checksum, inserted the child and applied the existing atomic replay operation.
+The original remains version 2 with unchanged checksum
+`ce4f198739b67be5a989f2d6a513a43f`. The child is version 1 with checksum
+`8106251645283d89729df300e11964c3`, one carried-forward acceptance, no new
+comments and no published versions. Original notes remain read-only references.
+No new factual meaning, coverage or publication was confirmed on Ben's behalf.
+
+The real-state check exposed JSONB object-key reordering in the old replay
+comparison. Canonical content comparison now preserves all identity fields
+without depending on their key order. A replay issue cannot be reported as a
+successful carried-forward acceptance. Source-map compression also differs
+between the local Node 25 runtime and preview Node 24. The operation used Node
+24 and verified the exact original compressed-map text hash. No source or
+map equality check was relaxed.
+
+The built preview at
+`https://deal-storylines-du4tknqdz-codenamehashs-projects.vercel.app` passed
+authenticated API and read-only browser checks: original and child navigation,
+accepted price, original comment, two pending conditions, complete related
+Board continuation and no framework errors. The final preview refresh also
+includes plain-English fixed source wording and the replay repair. Phase 1B
+publication and successor publication still require the lawyer's ordinary
+interface actions. Phase 1C meeting/attendance preparation is read-only until
+those exit conditions are met.
 
 Exit:
 
