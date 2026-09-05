@@ -23,7 +23,7 @@ test('launch plan derives phases, tasks and product outcomes from PLAN.md', asyn
   assert.ok(plan.phases[0].exit.some((line) => line.includes('No model call occurs')));
   assert.equal(
     plan.observedResult,
-    'Ben published and activated the first real Metsera reviewed version with three accepted bid items and the Board item explicitly deferred; source coverage remains partial; the next work removes four-click publication and makes calibration distinct from normal automation'
+    "One-action publication is live; Metsera's three accepted bid items and deferred Board item are preserved with partial coverage; successor publication passes an isolated database test; routine ingestion automation remains to be implemented"
   );
 });
 

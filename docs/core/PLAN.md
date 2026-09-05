@@ -2,17 +2,17 @@
 
 Date: 2026-09-04
 
-Status: automation-first correction in progress following Ben's product feedback.
+Status: Phase 1B verified; automation-first implementation continues.
 
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1B, first reviewed version current; simplifying publication
+- Current phase: Phase 1C, extending source-backed proposals
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
-- Latest verified product result: Ben published and activated the first real
-  Metsera reviewed version with three accepted bid items and the Board item
-  explicitly deferred; source coverage remains partial; the next work removes
-  four-click publication and makes calibration distinct from normal automation
+- Latest verified product result: One-action publication is live; Metsera's
+  three accepted bid items and deferred Board item are preserved with partial
+  coverage; successor publication passes an isolated database test; routine
+  ingestion automation remains to be implemented
 - Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
@@ -650,12 +650,12 @@ Exit:
       envelope.
 - [x] Publish it as an inactive release, activate it atomically and preserve
       the former release pointer.
-- [ ] Prove through an isolated database-backed authenticated route test that
+- [x] Prove through an isolated database-backed authenticated route test that
       an active release can be reopened, revised in fixture data and published
       as a current successor with one explicit publication action. Preserve
       the predecessor, former pointer, provenance and safe retry; refuse stale
       state without mutation.
-- [ ] Replace four mandatory publication clicks with one explicit publish
+- [x] Replace four mandatory publication clicks with one explicit publish
       action over the displayed scope, with atomic persistence and safe retry.
 - [x] Prove correction replay uses unique evidence identity, admission lineage
       and stable occurrence context. Ambiguous replay returns to review.
@@ -868,6 +868,32 @@ its three accepted bid items, the deferred Board item and PARTIAL coverage.
 The original workspace remains version 2 with its original checksum; the child
 remains version 9 with the checksum recorded above. Successor capability has
 disposable test coverage, but no real successor has been created.
+
+One-action publication is implemented in commit `3dbcbb0`. It binds the
+displayed decisions, included passages and SEC cut-off to the server's current
+state. One database update saves the coverage, reviewed snapshot, publication
+and active pointer together. Retries return the same completed result only
+for the same authenticated reviewer and original request. Stale state fails
+without replacing a newer version. The previous four operations remain
+internal compatibility functions, not mandatory screen buttons.
+
+Verification: 36 focused tests, the active suite, ESLint and TypeScript passed.
+The successor route test executes the real migration in disposable PostgreSQL
+and proves authenticated reopen, edit, publication, retry, stale refusal and
+predecessor preservation. A local browser exercised Accept, Defer and one
+Publish action in `/tmp/deal-storylines-review.AvUA8E`; this local file-store
+check does not claim database concurrency proof. Independent review found no
+remaining code blocker after the database-test and scope-display repairs.
+
+The authenticated preview build passed in 51 seconds and is READY at
+`https://deal-storylines-5ie1ht5ka-codenamehashs-projects.vercel.app`, deployment
+`dpl_EdtUJ6dxT2jkrPhtzCFcovHhizkq`. The stable alias points there. Live API and
+browser checks show the original version 9 release as current, the same three
+accepted bid items, one deferred item, two included passages and PARTIAL
+coverage. The old four buttons are absent and no repeat publication is offered.
+No page errors were reported. Live workspace checksums remain unchanged. No
+production deployment or data write occurred. Phase 1B capability is complete;
+actual live history still contains one release, not a fictional successor.
 
 Exit:
 
