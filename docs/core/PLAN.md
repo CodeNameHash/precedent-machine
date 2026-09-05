@@ -1179,6 +1179,76 @@ that saved response. Its earlier saved files and all 65 user-owned files are
 unchanged. A fresh read confirmed the preview parent still has version 9 and
 its existing active publication; no preview migration or data write occurred.
 
+Resume reused the saved unit-68 response; the first new provider request was
+unit 69. Earlier unit results, checkpoints, model records and source files
+remain unchanged. An independent source check found two substantive draft
+errors outside the architecture experiment's scored window. Unit 79's stated
+negotiating willingness became a bid proposal, although unit 80 expressly
+says Party 1 had made no concrete proposal since 11 September. Unit 81's
+Metsera-directed term sheet also became a Party 1 bid proposal. The manager
+verified both against the saved source. Preserve their original proposals and
+supporting ordinary events. These require source-linked exception handling
+and proposal-origin/contradiction checks, not human acceptance or a silent
+rewrite. Exact quotation matching alone does not prove the proposed meaning.
+
+All 95 first-pass source units completed with the original 120-second call
+limit. The manager requested a graceful pause, which saved the last response
+and stopped before the first reconciliation call. Snapshot:
+analysis-snapshot:39e95e4a65952b6827fb6fdcaa51496b5fd17ed1cd9e8a098c2725a204dcd9ba.
+This is still partial until reconciliation finishes. The isolated native
+repair control took 150.749 seconds, so the remaining main-run repair calls
+now have a 600-second transport wait limit. The model, reasoning setting,
+profile, prompt and source remain unchanged. No paid call is repeated.
+
+The first main reconciliation response completed in 118.267 seconds but was
+rejected with RECONCILIATION_RESOLUTION_INCOMPLETE: five declared resolved
+references produced six clarifications, with one reference used for two
+candidates. All field-evidence objects also used kind and a singular span ID,
+instead of origin and a span-ID array. The reconciliation output contract
+does not spell out that structure as the first-pass contract does. Two
+independent experimental native-repair calls reproduced the mismatch. The
+saved partial snapshot is
+analysis-snapshot:f92c7076790052900fa65d561da04c61d30013f8c064525ea8bb7d2bee51bbf2.
+No repair was applied. All 95 first-pass results and previous saved prefixes
+are intact. Diagnose a versioned, lossless recovery from the saved response
+before further calls; never hide incompatible evidence or invent resolution.
+
+Approved recovery groups clarifications by unresolved reference. Every row in
+a group must validate; one invalid row keeps that entire reference unresolved
+with a content-addressed issue. Several distinct candidates may share one
+reference. Conflicting duplicates never select a winner. A versioned adapter
+may convert the saved explicit kind/single-span shape only when the declared
+span exactly supports that declared origin; its original declaration remains
+in revision provenance. CURRENT pointing to another candidate's span is not
+relabelled or erased. Invalid envelopes and out-of-batch identities still
+fail closed. Existing typed-value and context-only checks remain. The future
+1.1 output contract states the full required field-evidence structure.
+Verify recovery on a clone with zero provider calls before resuming the main
+run. Source execution coverage and unresolved-reference coverage remain
+separate measures. Completing 95 source units does not resolve every reference.
+
+The review-status and installation checks passed independent review, 15
+focused store tests, 12 focused review/render tests and lint. Status counts
+only unresolved references and distinguishes repair pauses or failures from
+completed source reading. Repair issues are shown as unapplied attempts.
+Installation now requires a saved clarification for every resolved reference
+and one matching queue row per clarification. A local rendering check of the
+real 95-unit partial snapshot displayed 130 typed and 215 unverified items
+without creating a review decision. This was not an online installation.
+All 65 user-owned file fingerprints remain unchanged.
+
+The source-audit repair will be separate from reference clarification. Its
+first implementation is a pure, content-addressed machine-audit module and
+focused tests. It preserves the original snapshot and groups candidates by
+consecutive source windows, not one extra call per fact. Findings cover
+proposal origin, negotiating position, attributed later conflicting text,
+base-plus-adjusted consideration and exact field support. A limited source
+window cannot prove that no conflict exists elsewhere. Coverage must state
+the checked source scope. Missing support affects the candidate and its
+dependent links, not read access to the whole draft. The audit is not legal
+qualification and creates no lawyer decision. Provider, storage and review
+integration follow independent verification of this small interface.
+
 Ben requested an adversarial Astra architecture comparison while the current
 run continues. One paragraph per model call is a testable design choice, not
 the product requirement. Compare it with consecutive-paragraph batches and a

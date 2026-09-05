@@ -150,9 +150,40 @@ test('normal partial process workspace is serializable without a governed source
     reading_status: 'PARTIAL', processed_source_unit_count: 1, total_source_unit_count: 3,
     failed_source_unit_count: 1, source_gap_count: 1, unresolved_reference_count: 1,
     context_delivery_state: 'BOUNDED', context_limit_count: 1,
-    run_paused_before_next_source_unit: true
+    run_paused_before_next_source_unit: true, reference_repair_status: 'PENDING',
+    reconciliation_issue_count: 0, reconciliation_issues: []
   });
   assert.equal(isSerializableProps('/admin/storyline-review', 'getServerSideProps', { workspace }), true);
+});
+
+test('process status separates completed source reading from unresolved repair issues', async () => {
+  const snapshot = processSnapshot();
+  snapshot.status = 'partial';
+  snapshot.execution_coverage = { status: 'COMPLETE',
+    processed_source_unit_ids: snapshot.source_units.map(unit => unit.source_unit_id),
+    failed_source_unit_ids: [], source_gaps: [] };
+  snapshot.unresolved_references = [
+    { unresolved_reference_id: 'reference:resolved', state: 'RESOLVED' },
+    { unresolved_reference_id: 'reference:pending', state: 'UNRESOLVED', reference_text: 'the proposal',
+      evidence: { quotation: 'The Board discussed the proposal.' } }
+  ];
+  snapshot.reconciliation_issues = [{ reconciliation_issue_id: 'issue:wrong-primary',
+    unresolved_reference_id: 'reference:pending', code: 'CURRENT_EVIDENCE_NOT_CANDIDATE_PRIMARY',
+    state: 'UNRESOLVED', declared_field_evidence: { bidder: { kind: 'CURRENT_EVIDENCE', evidence_span_id: 'other-span' } } }];
+  snapshot.trust_envelope.failure = { stage: 'section-reconciliation', message: 'LOCAL_RUN_PAUSED_BEFORE_NEXT_CALL' };
+  const before = structuredClone(snapshot);
+  const { review } = await workflowFor(snapshot);
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  assert.equal(workspace.process_status.reading_status, 'COMPLETE');
+  assert.equal(workspace.process_status.unresolved_reference_count, 1);
+  assert.equal(workspace.process_status.run_paused_before_next_source_unit, false);
+  assert.equal(workspace.process_status.reference_repair_status, 'PAUSED');
+  assert.equal(workspace.process_status.reconciliation_issue_count, 1);
+  assert.equal(workspace.process_status.reconciliation_issues[0].reference_text, 'the proposal');
+  assert.equal(workspace.process_status.reconciliation_issues[0].quotation, 'The Board discussed the proposal.');
+  assert.deepEqual(workspace.process_status.reconciliation_issues[0].declared_field_evidence,
+    snapshot.reconciliation_issues[0].declared_field_evidence);
+  assert.deepEqual(snapshot, before);
 });
 
 test('competing clarification leaves stay visible and cannot be accepted', async () => {

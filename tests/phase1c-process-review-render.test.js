@@ -153,3 +153,32 @@ test('process draft renders typed values, immutable links and separate parent fa
   assert.equal(shouldLoadSourceContext(input.analysis_snapshot_id, input.workspace_mode), false);
   assert.equal(shouldLoadSourceContext(input.analysis_snapshot_id, 'legacy_review'), true);
 });
+
+test('repair issues remain visible without reporting complete source reading as failed', () => {
+  const { default: StorylineReview } = loadReviewPage();
+  const input = workspace();
+  Object.assign(input.process_status, { reading_status: 'COMPLETE', processed_source_unit_count: 95,
+    failed_source_unit_count: 0, source_gap_count: 0, run_paused_before_next_source_unit: false,
+    reference_repair_status: 'PAUSED', reconciliation_issue_count: 1,
+    reconciliation_issues: [{ reconciliation_issue_id: 'issue:wrong-source', reference_text: 'the proposal',
+      code: 'CURRENT_EVIDENCE_NOT_CANDIDATE_PRIMARY', quotation: 'The Board discussed the proposal.' }] });
+  const render = () => cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview,
+    { workspace: input, unavailable: null })));
+  let $ = render();
+  const status = $('[aria-label="Source reading status"]');
+  assert.match(status.text(), /Reading complete: 95 of 95/);
+  assert.match(status.text(), /Run paused before the next reference-repair call/);
+  assert.doesNotMatch(status.text(), /before the next source unit|source units could not be processed/);
+  const issues = $('[aria-label="Reference repair issues"]');
+  assert.match(issues.text(), /1 repair issue remains/);
+  assert.match(issues.text(), /the proposal/);
+  assert.match(issues.text(), /different passage as its own evidence/);
+  assert.match(issues.text(), /The Board discussed the proposal/);
+  assert.match(issues.text(), /These proposed repairs were not applied/);
+  assert.doesNotMatch(issues.text(), /references remain unresolved/);
+  assert.equal(issues.find('button').length, 0);
+  input.process_status.reference_repair_status = 'FAILED';
+  $ = render();
+  assert.match($('[aria-label="Source reading status"]').text(), /Reference repair needs attention/);
+  assert.match($('[aria-label="Source reading status"]').text(), /Reading complete: 95 of 95/);
+});

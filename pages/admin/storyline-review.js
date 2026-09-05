@@ -174,6 +174,15 @@ function ProcessValueEditor({ conceptId, value, onChange, checkedReferences = []
   })}</div>;
 }
 
+function repairIssueDescription(code) {
+  if (code === 'CURRENT_EVIDENCE_NOT_CANDIDATE_PRIMARY') {
+    return 'The proposed repair cited a different passage as its own evidence.';
+  }
+  if (code === 'CONFLICTING_DUPLICATE_CLARIFICATION') return 'Competing repairs were proposed. No option was selected.';
+  if (code === 'IDENTICAL_DUPLICATE_CLARIFICATION') return 'The same repair was repeated and was not applied.';
+  return 'The proposed repair did not pass the evidence or format checks.';
+}
+
 function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason, setReason,
   comment, setComment, busy, error, act, saveComment }) {
   const blocked = item?.review_blockers?.length > 0;
@@ -196,11 +205,22 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
       {processStatus.run_paused_before_next_source_unit
         ? <p>Run paused before the next source unit.</p>
         : processStatus.failed_source_unit_count > 0 && <p>{processStatus.failed_source_unit_count} source {processStatus.failed_source_unit_count === 1 ? 'unit' : 'units'} could not be processed.</p>}
+      {processStatus.reference_repair_status === 'PAUSED' && <p>Run paused before the next reference-repair call.</p>}
+      {processStatus.reference_repair_status === 'FAILED' && <p>Reference repair needs attention. Saved proposals remain available.</p>}
       {processStatus.source_gap_count > 0 && <p>{processStatus.source_gap_count} source {processStatus.source_gap_count === 1 ? 'gap remains' : 'gaps remain'}.</p>}
       {processStatus.unresolved_reference_count > 0 && <p>{processStatus.unresolved_reference_count} proposed {processStatus.unresolved_reference_count === 1 ? 'link remains' : 'links remain'} unresolved.</p>}
       {processStatus.context_limit_count > 0 && <p>Saved context was limited for {processStatus.context_limit_count} source {processStatus.context_limit_count === 1 ? 'unit' : 'units'}.</p>}
       {processStatus.context_delivery_state && processStatus.context_delivery_state !== 'FULL'
         && <p>Saved context delivery is {String(processStatus.context_delivery_state).toLowerCase()}.</p>}
+    </section>}
+    {processStatus?.reconciliation_issue_count > 0 && <section className={styles.notice} aria-label="Reference repair issues">
+      <strong>{processStatus.reconciliation_issue_count} repair {processStatus.reconciliation_issue_count === 1 ? 'issue remains' : 'issues remain'}.</strong>
+      <p>These proposed repairs were not applied. Other checked repairs remain available.</p>
+      {processStatus.reconciliation_issues.map(issue => <details key={issue.reconciliation_issue_id}>
+        <summary>Repair not applied: {issue.reference_text || 'source reference'}</summary>
+        <p>{repairIssueDescription(issue.code)}</p>
+        {issue.quotation && <p>{issue.quotation}</p>}
+      </details>)}
     </section>}
     {error && <p className={styles.error}>{error}</p>}
     {workspace.base_release_view && <section className={styles.card}>

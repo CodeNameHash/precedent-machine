@@ -365,6 +365,27 @@ test('normal reconciliation output retains every clarification support and rejec
     /CHILD_SOURCE_INTEGRITY_MISMATCH/);
 });
 
+test('completed resolved references cannot install without their clarification revisions and queue rows', async () => {
+  const parent = await parentStore();
+  const child = await engineClarifiedChildSnapshot(parent.snapshot);
+  assert.ok(child.revisions.some(revision => revision.prior_revision_id));
+  assert.ok(child.unresolved_references.some(reference => reference.state === 'RESOLVED'));
+  const altered = structuredClone(child);
+  altered.revisions = altered.revisions.filter(revision => !revision.prior_revision_id);
+  altered.clarification_queue = [];
+  await assert.rejects(parent.store.installChildWorkspace(input(parent, readdressSnapshot(altered))), /CHILD_SOURCE_INTEGRITY_MISMATCH/);
+});
+
+test('completed resolved references cannot install when the clarification queue row is missing', async () => {
+  const parent = await parentStore();
+  const child = await engineClarifiedChildSnapshot(parent.snapshot);
+  assert.ok(child.revisions.some(revision => revision.prior_revision_id));
+  const altered = structuredClone(child);
+  assert.ok(altered.clarification_queue?.length);
+  altered.clarification_queue = [];
+  await assert.rejects(parent.store.installChildWorkspace(input(parent, readdressSnapshot(altered))), /CHILD_SOURCE_INTEGRITY_MISMATCH/);
+});
+
 test('candidate field provenance cannot borrow unrelated valid snapshot evidence', async () => {
   const child = await engineClarifiedChildSnapshot((await parentStore()).snapshot);
   const owner = child.candidates.find(candidate => Object.keys(candidate.field_evidence || {}).length > 0);
