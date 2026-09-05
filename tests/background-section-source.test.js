@@ -1,0 +1,204 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const zlib = require('node:zlib');
+
+const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
+const { buildOrderedSectionManifest } = require('../lib/storylines/phase1a-section-context');
+const { sha256 } = require('../lib/storylines/utf8-coordinates');
+const { createBackgroundSourceFixture, defaultHtml } = require('./helpers/background-section-structure-fixture');
+
+function canonicalJson(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
+}
+
+function sourceMapDigest(value) {
+  const domain = Buffer.from('SEC_CANONICAL_TEXT_SOURCE_MAP/V2', 'utf8');
+  return crypto.createHash('sha256').update(Buffer.concat([
+    Buffer.from('CANONICAL_CONTENT_ID/V1\0', 'utf8'), Buffer.from(String(domain.length), 'ascii'),
+    Buffer.from(':', 'ascii'), domain, Buffer.from('\0', 'utf8'), Buffer.from(canonicalJson(value), 'utf8')
+  ])).digest('hex');
+}
+
+function replaceMap(document, mutate) {
+  const compact = JSON.parse(zlib.inflateRawSync(Buffer.from(document.source_map.compressed_base64, 'base64')).toString('utf8'));
+  mutate(compact);
+  const uncompressed = Buffer.from(canonicalJson(compact), 'utf8');
+  const compressed = zlib.deflateRawSync(uncompressed);
+  document.source_map.compressed_base64 = compressed.toString('base64');
+  document.source_map.compressed_sha256 = sha256(compressed);
+  document.source_map.digest = sourceMapDigest(compact);
+}
+
+function exactSectionText(result, canonicalBytes) {
+  return canonicalBytes.subarray(result.ordered_section.start_byte, result.ordered_section.end_byte).toString('utf8');
+}
+
+function assertCompleteAccounting(result) {
+  const parts = [
+    ...result.source_units.map((unit) => ({ start: unit.start_byte, end: unit.end_byte })),
+    ...result.ordered_section.structural_segments.map((segment) => ({ start: segment.start_byte, end: segment.end_byte }))
+  ].sort((left, right) => left.start - right.start || left.end - right.end);
+  let cursor = result.ordered_section.start_byte;
+  for (const part of parts) {
+    assert.equal(part.start, cursor);
+    assert.ok(part.end > part.start);
+    cursor = part.end;
+  }
+  assert.equal(cursor, result.ordered_section.end_byte);
+}
+
+test('finds the one structural full Background section after TOC and summary duplicates', async () => {
+  const fixture = await createBackgroundSourceFixture();
+  const result = buildBackgroundSection(fixture);
+  const text = exactSectionText(result, fixture.canonicalBytes);
+
+  assert.ok(text.startsWith('Background of the Merger\nOn 3 September'));
+  assert.match(text, /The narrative continued after the page furniture\./);
+  assert.doesNotMatch(text, /Summary text/);
+  assert.doesNotMatch(text, /Recommendation of the Board/);
+  assert.equal(result.ordered_section.structural_provenance.start_heading.named_anchor, 'background');
+  assert.equal(result.ordered_section.structural_provenance.end_heading.label, 'Recommendation of the Board');
+  assertCompleteAccounting(result);
+});
+
+test('returns exact immutable source units compatible with the ordered-section manifest', async () => {
+  const fixture = await createBackgroundSourceFixture();
+  const result = buildBackgroundSection(fixture);
+  for (const unit of result.source_units) {
+    assert.equal(unit.document_id, fixture.document.document_id);
+    assert.equal(unit.source_unit_id,
+      `source-unit:${sha256(Buffer.from(`${fixture.document.document_id}:${unit.start_byte}:${unit.end_byte}`))}`);
+    const exact = fixture.canonicalBytes.subarray(unit.start_byte, unit.end_byte);
+    assert.equal(unit.text, exact.toString('utf8'));
+    assert.equal(unit.text_sha256, sha256(exact));
+  }
+  const manifest = buildOrderedSectionManifest({
+    admission: {
+      documents: [fixture.document], sourceUnits: result.source_units,
+      documentBytes: new Map([[fixture.document.document_id, fixture.canonicalBytes]])
+    },
+    admissionSetId: fixture.admissionSetId,
+    orderedSection: result.ordered_section
+  });
+  assert.deepEqual(manifest.units.map((unit) => unit.source_unit_id), result.ordered_section.source_unit_ids);
+  assert.equal(Object.isFrozen(result), true);
+  assert.equal(Object.isFrozen(result.ordered_section.structural_provenance), true);
+  assertCompleteAccounting(result);
+});
+
+test('uses UTF-8 byte coordinates for Unicode source text', async () => {
+  const fixture = await createBackgroundSourceFixture();
+  const result = buildBackgroundSection(fixture);
+  const unicode = result.source_units.find((unit) => unit.text.includes('Caf\u00e9'));
+  assert.ok(unicode);
+  assert.ok(unicode.end_byte - unicode.start_byte > unicode.text.length);
+  assert.equal(fixture.canonicalBytes.subarray(unicode.start_byte, unicode.end_byte).toString('utf8'), unicode.text);
+});
+
+test('splits a long paragraph into contiguous units within the analysis input bound', async () => {
+  const longParagraph = `A long disclosed passage ${'word '.repeat(4300)}`.trim();
+  const html = defaultHtml().replace('The board met and discussed several paths.', longParagraph);
+  const fixture = await createBackgroundSourceFixture({ html });
+  const result = buildBackgroundSection(fixture);
+  const fragments = result.source_units.filter((unit) => unit.text.includes('A long disclosed passage')
+    || unit.text.startsWith('word '));
+  assert.ok(fragments.length > 1);
+  assert.ok(fragments.every((unit) => unit.end_byte - unit.start_byte <= 16 * 1024));
+  assert.equal(fragments.map((unit) => unit.text).join(''), longParagraph);
+  assert.equal(new Set(fragments.map((unit) => unit.paragraph_ref.paragraph_id)).size, 1);
+  assert.deepEqual(fragments.map((unit) => unit.paragraph_ref.fragment_index),
+    fragments.map((unused, index) => index));
+  assert.ok(fragments.every((unit) => unit.paragraph_ref.fragment_count === fragments.length
+    && unit.paragraph_ref.start_byte === fragments[0].start_byte
+    && unit.paragraph_ref.end_byte === fragments.at(-1).end_byte));
+  assert.deepEqual(result.ordered_section.unit_provenance,
+    result.source_units.map((unit) => ({ source_unit_id: unit.source_unit_id, paragraph_ref: unit.paragraph_ref })));
+  assertCompleteAccounting(result);
+});
+
+test('does not stop at a structurally distinct bold subheading inside the narrative', async () => {
+  const fixture = await createBackgroundSourceFixture({ internalSubheading: true });
+  const result = buildBackgroundSection(fixture);
+  const text = exactSectionText(result, fixture.canonicalBytes);
+  assert.match(text, /Negotiations with Party Alpha/);
+  assert.match(text, /The process continued beneath the internal subheading\./);
+  assert.equal(result.ordered_section.structural_provenance.end_heading.label, 'Recommendation of the Board');
+  const internalHeading = result.source_units.find((unit) => unit.text === 'Negotiations with Party Alpha');
+  assert.equal(internalHeading.paragraph_ref.text_kind, 'heading');
+  assert.equal(result.source_units.find((unit) => unit.text.includes('process continued')).paragraph_ref.text_kind,
+    'paragraph');
+  assertCompleteAccounting(result);
+});
+
+test('keeps BR-separated lines from one HTML paragraph in one paragraph span', async () => {
+  const fixture = await createBackgroundSourceFixture({ multilineParagraph: true });
+  const result = buildBackgroundSection(fixture);
+  const unit = result.source_units.find((candidate) => candidate.text.startsWith('First part of one paragraph.'));
+  assert.ok(unit);
+  assert.equal(unit.text, 'First part of one paragraph.\nSecond part of the same paragraph.');
+  assert.equal(unit.paragraph_ref.start_byte, unit.start_byte);
+  assert.equal(unit.paragraph_ref.end_byte, unit.end_byte);
+  assert.equal(unit.paragraph_ref.fragment_index, 0);
+  assert.equal(unit.paragraph_ref.fragment_count, 1);
+  assert.equal(unit.paragraph_ref.text_kind, 'paragraph');
+  const interiorNewline = unit.start_byte + Buffer.byteLength('First part of one paragraph.', 'utf8');
+  assert.equal(fixture.canonicalBytes[interiorNewline], 10);
+  assert.equal(result.ordered_section.structural_segments.some((segment) => segment.start_byte === interiorNewline),
+    false);
+  assertCompleteAccounting(result);
+});
+
+test('marks proven page furniture but keeps the continuation as read text', async () => {
+  const fixture = await createBackgroundSourceFixture();
+  const result = buildBackgroundSection(fixture);
+  const furnitureText = result.ordered_section.structural_segments
+    .filter((segment) => segment.kind === 'furniture')
+    .map((segment) => fixture.canonicalBytes.subarray(segment.start_byte, segment.end_byte).toString('utf8'));
+  assert.deepEqual(furnitureText, ['34\n', 'Table of Contents\n']);
+  assert.ok(result.source_units.some((unit) => unit.text === 'The narrative continued after the page furniture.'));
+  assertCompleteAccounting(result);
+});
+
+test('does not discard a text-only page numeral and Table of Contents pair', async () => {
+  const fixture = await createBackgroundSourceFixture({ falseFurniture: true });
+  const result = buildBackgroundSection(fixture);
+  assert.ok(result.source_units.some((unit) => unit.text === '35'));
+  assert.ok(result.source_units.some((unit) => unit.text === 'Table of Contents'));
+});
+
+test('refuses missing and ambiguous structural Background headings', async () => {
+  const missing = await createBackgroundSourceFixture({ includeFullHeading: false });
+  assert.throws(() => buildBackgroundSection(missing), /BACKGROUND_SECTION_STRUCTURE_MISSING/);
+  const ambiguous = await createBackgroundSourceFixture({ duplicateFullHeading: true });
+  assert.throws(() => buildBackgroundSection(ambiguous), /BACKGROUND_SECTION_STRUCTURE_AMBIGUOUS/);
+});
+
+test('preserves the supplied immutable document identity in section and unit identities', async () => {
+  const fixture = await createBackgroundSourceFixture();
+  const first = buildBackgroundSection(fixture);
+  const second = buildBackgroundSection(fixture);
+  assert.deepEqual(second, first);
+  assert.equal(first.ordered_section.document_id, fixture.document.document_id);
+  assert.match(first.ordered_section.section_id, /^background-section:[a-f0-9]{64}$/);
+  assert.ok(first.source_units.every((unit) => unit.source_unit_id.includes('source-unit:')));
+});
+
+test('refuses changed bytes and malformed source-map gaps or overlaps', async () => {
+  const fixture = await createBackgroundSourceFixture();
+  const changedRaw = Buffer.from(fixture.rawBytes);
+  changedRaw[0] ^= 1;
+  assert.throws(() => buildBackgroundSection({ ...fixture, rawBytes: changedRaw }), /BACKGROUND_SOURCE_HASH_MISMATCH/);
+
+  const outputGapDocument = structuredClone(fixture.document);
+  replaceMap(outputGapDocument, (map) => { map.output_mappings.shift(); });
+  assert.throws(() => buildBackgroundSection({ ...fixture, document: outputGapDocument }),
+    /BACKGROUND_SOURCE_MAP_OUTPUT_MAPPINGS_INVALID/);
+
+  const inputOverlapDocument = structuredClone(fixture.document);
+  replaceMap(inputOverlapDocument, (map) => { map.input_regions[1][0] -= 1; });
+  assert.throws(() => buildBackgroundSection({ ...fixture, document: inputOverlapDocument }),
+    /BACKGROUND_SOURCE_MAP_INPUT_REGIONS_INVALID/);
+});

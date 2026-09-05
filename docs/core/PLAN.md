@@ -968,6 +968,14 @@ interruption, not a process crash. These synthetic tests do not establish
 full-Background extraction accuracy. Reconciliation currently proposes
 clarifications only.
 
+The source-structure slice also passed independent review and 15 focused
+tests. It uses the released ingest component's exact bytes and source map.
+The Metsera Background spans bytes 139265 to 196515, with 95 reading units
+and 12 verified page-furniture pairs. Every byte is accounted for. Paragraph
+fragments and internal headings retain their source structure, which is
+bound into the ordered manifest. This is source preparation, not a completed
+full-Background model run or evidence of accuracy across other deals.
+
 Ben selected the installed Codex CLI as the local model provider. Its saved
 ChatGPT sign-in and a live connection test work. The analysis adapter is in
 progress. Local processing requires the Mac to remain awake; it does not
