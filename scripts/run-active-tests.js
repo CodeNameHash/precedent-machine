@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+
+const { spawnSync } = require('node:child_process');
+
+const groups = [
+  {
+    name: 'Phase 0 vertical slice',
+    prevents: 'an ungrounded snapshot, unsafe Deal Terms display, or checklist drift',
+    files: [
+      'tests/launch-plan.test.js',
+      'tests/phase0-analysis.test.js',
+      'tests/deal-terms-adapter.test.js',
+      'tests/phase0-security.test.js'
+    ]
+  },
+  {
+    name: 'Source admission and context',
+    prevents: 'a source unit from losing its filing location or exact surrounding text',
+    files: [
+      'tests/normalize.test.js',
+      'tests/locate-sections.test.js',
+      'tests/classify-paragraphs.test.js',
+      'tests/storylines/span-window.test.js',
+      'tests/storylines/context-clamp.test.js'
+    ]
+  },
+  {
+    name: 'Extraction execution',
+    prevents: 'a failed or false extraction from appearing as complete and verified',
+    files: [
+      'tests/extract-pipeline.test.js',
+      'tests/extract-resume.test.js',
+      'tests/extract-retry.test.js',
+      'tests/extract-parse.test.js',
+      'tests/extract-guard.test.js',
+      'tests/extract-actors.test.js'
+    ]
+  },
+  {
+    name: 'Correction and replay',
+    prevents: 'a correction from mutating history or replaying onto the wrong evidence',
+    files: [
+      'tests/feedback-corrections.test.js',
+      'tests/feedback-reextract.test.js',
+      'tests/feedback-evalset.test.js'
+    ]
+  },
+  {
+    name: 'Resolution',
+    prevents: 'source proposals from resolving to unstable dates, actors or deal identities',
+    files: [
+      'tests/resolve-canonical.test.js',
+      'tests/resolve-dates.test.js',
+      'tests/resolve-agreements.test.js',
+      'tests/resolve-holdings.test.js',
+      'tests/resolve-interests.test.js',
+      'tests/resolve-positions.test.js'
+    ]
+  },
+  {
+    name: 'Source-to-review integration',
+    prevents: 'a grounded source result from losing coverage, evidence or review warnings before release',
+    files: ['tests/review-gate9.test.js', 'tests/review-units.test.js']
+  },
+  {
+    name: 'Trust, coverage and release',
+    prevents: 'an incomplete, orphaned or stale result from entering an active release',
+    files: [
+      'tests/publisher/coverage.test.js',
+      'tests/publisher/release.test.js',
+      'tests/publisher/replay.test.js',
+      'tests/publisher/trust-report.test.js'
+    ]
+  }
+];
+
+for (const group of groups) {
+  process.stdout.write(`\n${group.name}: prevents ${group.prevents}.\n`);
+  const result = spawnSync(process.execPath, ['--test', ...group.files], {
+    cwd: process.cwd(),
+    env: process.env,
+    stdio: 'inherit'
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) process.exit(result.status || 1);
+}

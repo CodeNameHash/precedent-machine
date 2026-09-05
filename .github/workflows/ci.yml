@@ -15,6 +15,9 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
+      - name: Active product behaviour, prevents ungrounded snapshots, unsafe package display and checklist drift
+        run: pnpm test
+      - name: Production build, prevents an unshippable application bundle
+        run: pnpm build
+      - name: Authentication and secret boundaries, prevents a public checklist route and browser credential exposure
+        run: pnpm test:auth

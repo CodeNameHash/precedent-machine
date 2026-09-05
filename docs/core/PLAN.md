@@ -1,0 +1,1038 @@
+# Deal Storylines internal-launch implementation plan
+
+Date: 2026-09-04
+
+Status: final independent Sol adversarial passed.
+
+Execution view:
+
+- Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
+- Current phase: Phase 0, shared-component release pending from Precedent Machine
+- Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
+- Latest verified product result: the authenticated checklist preview, analysis
+  snapshot shell, UTF-8 adapters and unavailable Deal Terms 1.2.0 adapter pass;
+  real Metsera shared admission and cross-product conformance remain pending
+- Last verified: 2026-09-04
+
+This file is the single executable checklist for the build. Update it in
+place. Do not create another plan, status ledger, work-order tree, authority,
+receipt, registration or programme gate. The online progress page must be a
+read-only rendering of this file, not another source of programme state.
+
+This plan supersedes conflicting programme sequencing, workstream,
+approval-record and gate requirements in older roadmap and operating
+documents. It does not remove substantive source, evidence, legal, security,
+migration, backup or rollback rules. The twelve features in section 1 are the
+complete Deal Storylines scope for this launch.
+
+Each phase depends on the prior phase's exit unless the phase says otherwise.
+
+## 1. Product outcome
+
+Ship a private internal Deal Storylines product across 50 manually selected US
+public-company M&A deals.
+
+A lawyer must be able to use the ordinary product interface to:
+
+- load real SEC source material;
+- observe processing and honest partial or failed states;
+- read a textually grounded account of what happened;
+- review, correct and accept proposed facts;
+- trace each material statement to useful source context;
+- publish a reviewed storyline;
+- reopen and revise it without losing the prior release;
+- search for the same concept across differently worded disclosures;
+- compare processes across deals; and
+- ask AI to restate accepted facts without adding unsupported facts.
+
+No developer, manual fixture or one-off script may be part of the ordinary
+user flow.
+
+Every Deal Storylines internal-release feature must work across all 50 deals:
+
+1. Background chronology and ordered transaction-process timeline.
+2. Bids, offer changes, prices, consideration and bidder identities.
+3. Contacts, negotiations, exclusivity periods and deal jumps.
+4. Board and committee meetings, disclosed attendees and disclosed advice.
+5. Signing and other material process events.
+6. Adviser identities, disclosed fees and whether an opinion was given.
+7. Disclosed conflicts and other important process-related interests.
+8. Important and unusual process facts against a named comparison universe.
+9. Exact source evidence and useful surrounding context.
+10. Corrections, legal review and revision history.
+11. Concept search, differently worded precedent and deal comparison.
+12. A grounded, user-confirmed restatement of accepted facts.
+
+Full Financial Adviser Opinions analysis, projection-table comparison,
+employee-equity analysis, chronology-to-proxy drafting, closing-status
+monitoring, automated filing discovery and the 2010-present public corpus are
+later work. This release must let them reuse the same source, evidence,
+identity, correction and review foundations.
+
+Deal Terms is produced by Precedent Machine. Deal Storylines never reads its
+database, internal files, internal fields or credentials. The shell consumes
+only a released package that passes its supplied verifier. Storylines work
+continues while no real package exists.
+
+## 2. Delivery rule
+
+Build one route from source to reviewed product. Prefer the narrowest working
+vertical slice over broad infrastructure.
+
+Use AI for meaning, judgement, narrative synthesis, unusual drafting
+recognition and relationships across passages.
+
+Use deterministic code for source identity, preserved text, locations, data
+shape, arithmetic, stable identity, state, storage and rendering.
+
+Do not use deterministic word rules to discover legal or narrative meaning
+that they cannot locate reliably. Do not treat an AI citation as proof. Code
+verifies that quoted words exist in the preserved source. A lawyer or measured
+evaluation verifies that the words support the proposed meaning.
+
+Preserve the AI proposal, its exact evidence and every later edit. Positive
+facts and source coverage are separate. `NOT_RUN` must never appear as
+`ABSENT`, `NOT_PRESENT` or complete coverage.
+
+For the internal release, AI drafts and a user confirms final meaning. Earn
+narrower automation later from held-out results.
+
+## 3. Proposed deep interfaces
+
+Phase 0 tests these proposals against the repository. It adopts them or records
+one concise correction in this file.
+
+### Shared platform core
+
+The overarching product owns one transaction and document registry. Deal
+Storylines and Deal Terms must not maintain competing answers to which deal or
+SEC document an item belongs to.
+
+SEC ingest is one shared versioned component used by both products. It owns
+fetching, source admission, exact response bytes, canonical text, source maps,
+SEC document identity and amendment or supplement relationships. Precedent
+Machine's proven ingest behaviour is the starting point. Deal Storylines
+consumes the shared contract and adds only Storylines-specific analysis after
+admission. It must not copy, fork or rebuild a second SEC ingest stack. If a
+Storylines need does not fit the shared output, adapt Storylines downstream or
+extend the shared contract without creating a competing implementation.
+
+Name this component `Shared Source Core` until its package or service name is
+fixed in Phase 0. It is the sole writer to the shared transaction, document and
+admission registry. Precedent Machine and Deal Storylines consume the same
+released component version and code digest. Neither product remints those
+identities in a module database.
+
+```text
+registerTransaction({
+  target_identity,
+  transaction_anchor,
+  announced_transaction_ordinal
+}) -> transaction_id
+
+admitDealSources({
+  transaction_id,
+  sources: [{ sec_url, source_role }]
+}) -> admission_set_id
+```
+
+`registerTransaction` is idempotent for the same target identity, transaction
+anchor and announced-transaction ordinal. A competing identity for that anchor
+returns a typed conflict and writes nothing. `admitDealSources` reuses an exact
+existing admission. New response bytes create a new document version linked to
+the earlier version. A role, accession or transaction mismatch returns a typed
+conflict and writes nothing.
+
+The Shared Source Core owns transaction identity, filer and party aliases,
+SEC accession and document identity, document roles, exact response bytes,
+canonical text, amendment and supersession relationships, expected source
+scope and typed source gaps.
+
+Its fetcher permits HTTPS requests only to approved SEC hosts, validates every
+redirect, rejects private or reserved network destinations, bounds response
+size, checks permitted content types and records or rejects non-success HTTP
+responses explicitly.
+
+The first release can use manually selected sources. Automated discovery comes
+later. Manual selection does not permit a module-specific copy of the source
+or deal registry.
+
+Precedent Machine remains the fixed Deal Terms producer for this build. The
+Deal Storylines consumer maps its released package into the shared registry.
+If the package and shared registry disagree, Deal Storylines refuses the import
+and changes its adapter. It does not require a change to Precedent Machine's
+Deal Terms product or release-package contract. A narrow Precedent Machine
+packaging change is permitted if needed to expose its existing SEC ingest as
+the shared versioned component.
+
+### Deal Storylines
+
+```text
+startStorylineAnalysis({
+  transaction_id,
+  admission_set_id,
+  extraction_profile_id,
+  idempotency_key
+}) -> analysis_run_id
+
+getStorylineAnalysis(analysis_run_id)
+  -> queued | running | partial | failed | ready { analysis_snapshot_id }
+
+sealReviewedStoryline({
+  analysis_snapshot_id,
+  expected_overlay_head_id,
+  coverage_confirmation_ids,
+  trust_envelope_id,
+  narrative_revision_id
+}) -> reviewed_snapshot_id
+
+publishReviewedStoryline({
+  reviewed_snapshot_id,
+  parent_release_id,
+  expected_active_release_id
+}) -> storyline_release_id
+```
+
+The public interface starts an asynchronous, resumable analysis. It does not
+publish before review. `expected_overlay_head_id` prevents a stale reviewer
+from sealing newer work. `narrative_revision_id` is optional until Phase 4 and
+required for the final internal release. Both `parent_release_id` and
+`expected_active_release_id` are null for the first publication.
+
+The model provider stays behind the module boundary. The module hides
+prompting, candidate parsing, exact-byte validation, coordinate conversion,
+mechanical normalisation, cross-passage link proposals, triage, correction
+replay and release assembly.
+
+All reads use one explicit scope:
+
+```text
+ReadScope = { analysis_run_id } | { storyline_release_id }
+CorpusReadScope = { corpus_scope_id }
+```
+
+A screen, evidence panel, trust calculation, narrative or index cannot combine
+a release label with mutable live facts. Cross-deal search and comparison use
+one `CorpusReadScope` and cannot mix releases outside that immutable corpus.
+
+Reuse the existing shell integration seam if it fits. Otherwise add the
+smallest module-release reference:
+
+```text
+ModuleReleaseRef {
+  transaction_id,
+  module_kind,
+  external_release_id,
+  contract_version
+}
+```
+
+Do not make Storylines own other modules.
+
+## 4. Records and trust states
+
+Keep these records separate:
+
+- `Transaction`: shared identity for one announced transaction across modules.
+- `Document`: shared SEC filing and document identity, role and relationship to
+  amendments, supplements and superseded documents.
+- `AdmittedSource`: exact requested and validated final URL, retrieval time,
+  response headers, immutable response bytes, raw digest, derived canonical
+  UTF-8 bytes, source map, hashes, source units, shared-component version,
+  component code digest and canonicalisation-profile version.
+- `AdmissionSet`: immutable set of admitted document versions, document roles,
+  governed expected scope and typed source gaps for one transaction.
+- `AnalysisRun`: one resumable processing generation with honest queued,
+  running, partial, failed or ready status. A ready run points to one immutable
+  `AnalysisSnapshot`.
+- `AnalysisSnapshot`: immutable candidate, evidence, routing and execution-
+  coverage output from one completed or honest partial analysis generation.
+- `ModelRun`: immutable request and response record with model, provider,
+  parameters, prompt-template digest, extraction-profile version, source-unit
+  digest, request digest, response digest, timing and cost.
+- `Candidate`: immutable AI proposal with proposed meaning and verbatim
+  evidence. It is not a fact.
+- `Occurrence`: stable address for what a finding is about. It excludes the
+  answer and model identity and does not use proposal order.
+- `Revision`: one answer, evidence set, producer, routing disposition and review
+  state for an occurrence.
+- `Coverage`: governed source scope and how much was examined.
+- `ReviewOverlay`: append-only user decision linked to the candidate,
+  occurrence, prior revision, evidence, reviewer, time and reason.
+- `NarrativeRevision`: immutable generated or edited narrative linked to its
+  predecessor, atomic assertions, accepted occurrences and evidence.
+- `ReviewedSnapshot`: immutable binding of one analysis snapshot, exact review
+  head, accepted concept-level coverage confirmations, trust envelope and
+  optional narrative revision.
+- `StorylineRelease`: immutable, internally consistent snapshot with `WORKING`
+  or `REVIEWED` state. It binds one reviewed snapshot. Only `REVIEWED` may be
+  activated. Prior activated releases remain addressable.
+- `ReleasePointer`: atomic active and inactive release references for cutover
+  and rollback.
+- `CorpusScope`: immutable set of active Storyline release IDs, comparison-
+  universe version and search-index version used for every cross-deal read.
+- `TrustEnvelope`: source gaps, execution coverage, concept-level negative
+  findings, failed units and all current items excluded from factual output.
+
+Each current finding has exactly one disposition:
+
+- `resolved`: the concept is known and evidence is sufficient;
+- `review_queue`: the concept is known but cannot yet be certified; or
+- `open_world`: supported source material exists but the vocabulary has no
+  approved concept for it.
+
+Only the current revision appears in a current bucket. Historical revisions
+retain their former result. A rejected proposal remains in proposal history
+but is not a current finding and does not remain in the review queue.
+
+Routing disposition is not lawyer acceptance. Each proposal or revision also
+has one review state: `PROPOSED`, `ACCEPTED`, `REJECTED`, `DEFERRED` or
+`SUPERSEDED`. Only current `ACCEPTED` revisions may enter the factual body of a
+reviewed release, narrative, search index or comparison. A manually added fact
+passes the same byte-proof checks. The release trust envelope references
+current deferred or excluded items without presenting them as facts.
+
+Coverage uses `NOT_RUN`, `PARTIAL`, `COMPLETE` or `FAILED`. Fact states use
+`PRESENT`, `ABSENT`, `NOT_APPLICABLE`, `NOT_EXAMINED` or `FAILED`.
+
+A positive `PRESENT` fact can resolve while coverage is partial. `ABSENT`
+requires complete processing of all governed units and a named lawyer's
+confirmation of the specific concept, admission set, source roles, SEC cut-off
+and complete negative inventory. A failed unit, missing role or source gap
+blocks absence. A missing expected filing is a source gap, not an absence.
+
+Factual output contains accepted revisions only. A reviewed release also shows
+its trust envelope. Before publication, every current proposal has an explicit
+accepted, rejected or deferred decision. Deferred and open-world items remain
+visible as excluded items and never appear as accepted facts.
+
+## 5. Source-to-product flow
+
+| Step | Owner | Required result |
+|---|---|---|
+| Register transaction | Deterministic | Mint or reuse the shared transaction identity used by every module. |
+| Fetch and admit | Deterministic | Preserve requested and final SEC URL, headers, retrieval time, exact response bytes, canonical bytes and hashes in the shared source service. |
+| Create source units | Deterministic | Named units with half-open UTF-8 byte ranges. |
+| Route clear structure | Deterministic | High-precision hints with route provenance. They do not prove meaning or coverage. |
+| Extract each bounded unit | AI | Atomic candidate events, facts, actors, relationships and verbatim evidence. |
+| Verify evidence | Deterministic | Re-slice preserved bytes. A failed quotation cannot resolve. |
+| Link across units | AI | Propose aliases, offer rounds, date inheritance and cross-passage relationships from verified candidates and passages. |
+| Validate links | Deterministic | Referenced candidates, source units and evidence must exist. Ambiguity goes to review. |
+| Classify meaning | AI or lawyer | Propose the legal or narrative concept. |
+| Validate vocabulary | Deterministic | Accept a known concept or route supported unknown material to open world. |
+| Normalise | Deterministic | Dates, money, arithmetic, known aliases, ordering and stable identities where mechanical. |
+| Triage | Deterministic | One current routing disposition with a reason. Routing is not lawyer acceptance. |
+| Propose coverage | AI | Propose which concepts and source units form the governed scope. |
+| Record execution coverage | Deterministic | Record processed units, failed units, source roles and typed source gaps. |
+| Confirm legal coverage | Lawyer | Confirm governed scope and any complete or absence assertion before publication. |
+| Review | Lawyer | Confirm, edit, reject, add or reclassify through append-only overlays. |
+| Draft storyline | AI | Use only accepted occurrences and their cited passages. |
+| Check draft links | Deterministic | Each atomic assertion links to accepted occurrences and valid evidence. This does not prove semantic support. |
+| Confirm narrative | Lawyer | Confirm that evidence supports meaning and publish a new narrative revision. |
+| Render and index | Deterministic | Overview, timeline, reader, search and comparison derive from the release. |
+
+A source-unit extraction call stays bounded. A separate bounded linkage pass is
+required because aliases, meetings, bids and offer rounds often cross
+paragraphs. It sees verified candidates and their cited passages, not an
+unbounded filing.
+
+Natural-language search compiles to a typed query tree or typed refusal.
+Deterministic validation rejects unknown fields, concepts and operators.
+Semantic retrieval may find differently worded candidate passages, but it is
+labelled and returns exact source evidence. It does not manufacture the final
+factual answer.
+
+An `unusual` result requires a named and versioned comparison universe. Before
+that exists, the result is `NOT_COMPARABLE`.
+
+## 6. Reuse, change and retire
+
+### Reuse after a direct fit check
+
+- Current EDGAR lookup helpers, HTML normalisation, Background location and
+  storage access. The current fetch and character-offset records are not yet
+  proof of exact admitted bytes.
+- L2 deal, action, participant, phase and fact records where their semantics
+  fit the release.
+- The source-context and trust-report routes and visual shells only. Replace
+  their readers and calculations so each uses one `ReadScope`, immutable
+  evidence-span identity and exact canonical-byte ranges.
+- Existing append-only correction or review storage where it is genuinely
+  append-only.
+- The agreed black-and-white overview shell.
+- Useful older timeline graphics inside Sale Process only.
+
+### Build or change
+
+- Extract or expose the Precedent Machine-compatible transaction, document and
+  admission implementation as one versioned shared component used by every
+  module. Do not reimplement it in Deal Storylines.
+- Through that shared component, provide exact response-byte admission with
+  requested URL, validated final URL, headers, retrieval time, raw digest and
+  canonical-byte derivation.
+- UTF-8 byte positions on the active path, with exactly one local-to-document
+  coordinate converter.
+- A compatibility reader for current character-position records. Do not
+  rewrite the whole database before the vertical slice works.
+- Injected model provider and durable model-run replay.
+- Candidate, occurrence, revision, coverage and exclusive-disposition records.
+- Cross-unit linkage.
+- Append-only review with optimistic locking.
+- Correction replay only on a unique match of immutable evidence-span
+  identity, admission lineage and a stable occurrence key containing concept,
+  relevant actors, event anchor and document context. Duplicate, moved,
+  changed or ambiguous evidence returns to review.
+- Immutable releases and narrative revisions.
+- One source-consistent L2 Sale Process reader.
+- Evidence context showing the exact phrase, complete sentence or paragraph,
+  governing context, linked references and wider source on demand.
+- Module-owned structured search, semantic retrieval and comparison indexes.
+- Default-deny private access before any shared deployment.
+- A Deal Terms adapter against package schema `1.2.0` and the package's offline
+  verifier, but only after one immutable contract bundle identifies the schema,
+  verifier, example package and producer commit by content digest. It refuses
+  the same version with different bytes. Until that exact bundle is released,
+  Deal Terms is unavailable. It validates schema, digest, shared identity
+  mapping and permitted display state. It stores a separate module release and
+  never feeds Deal Terms output into Storyline analysis.
+
+### Remove from the active path
+
+- Legacy Background routes that mix L2, old WP6 and static exports.
+- Direct Precedent Machine database access.
+- Open static-export APIs on the private product path.
+- Programme-wide validation, duplicate dashboards, phase allowlists, work
+  orders, authorities, registrations, seals and tests that certify only those
+  documents.
+- Reverification of unchanged historical evidence.
+
+Keep source-admission evidence, hashes, runtime idempotency, correction
+history, external-package verification, authentication, migration safety,
+release identity, backup and rollback controls. Historical programme material
+remains in Git and is not an active dependency.
+
+The ban on receipts, registrations and authorities applies only to programme
+management. It does not prohibit runtime source-admission evidence, model-run
+records, source and corpus manifests, corrections, migrations, backups,
+rollback results or external-package verification.
+
+## 7. Delivery checklist
+
+Estimates are engineering time. Record lawyer-review time separately. Phase 5
+measures real throughput before the manager publishes the 50-deal completion
+forecast.
+
+Only Ben or a named lawyer may confirm factual meaning, confirm a narrative,
+confirm legal coverage or publish a reviewed release. Routine bounded review
+batches are required product work, not programme approvals. Queue them through
+the ordinary interface and continue all independent work. A phase requiring
+reviewed output cannot exit until the manager observes the lawyer actions in
+that interface.
+
+### Phase 0. Clear the road and establish the seam, 2 to 3 days
+
+- [x] Adopt this file as the only checklist.
+- [x] Identify the exact admission, source-read, extraction, resolution,
+      correction, persistence transaction, release writer, rendering and
+      legacy-reader seams.
+- [x] For each blocking check on this path, name the concrete failure it
+      prevents. Demote checks that protect only programme ceremony.
+- [ ] Confirm or correct the proposed shared-core and Storylines interfaces.
+- [ ] Establish the versioned shared SEC-ingest contract with Precedent
+      Machine through the existing Git handoff. Identify the single code owner
+      and consumption seam. Do not copy its implementation into Storylines.
+      Use only `CodeNameHash/precedent-machine`, branch `coord/deal-terms`,
+      directory `docs/codex-program/handoffs/deal-terms/`, after reading its
+      `PROTOCOL.md` and `PINS.md`. Obey its file-ownership and rebase rules.
+- [x] Implement the smallest analysis-snapshot contract and orchestration
+      shell. Do not publish a release in this phase.
+- [ ] Implement the shared transaction, document and exact-source-admission
+      boundary for one manually selected SEC filing by consuming that shared
+      component.
+- [ ] Store the shared-component version, code digest and canonicalisation
+      profile on the admission. Run one shared conformance fixture in both
+      products and require identical transaction and document IDs, raw hash,
+      canonical hash and source map.
+- [ ] Prove the shared fetcher rejects a non-SEC URL, a redirect away from an
+      approved SEC host, a private or reserved destination, an oversized
+      response, a disallowed content type and a non-success HTTP response.
+- [x] Add UTF-8 helpers and one coordinate-conversion owner.
+- [x] Keep current character-position data behind a compatibility adapter.
+- [x] Record Metsera as the development deal. Do not spend this phase choosing
+      the remaining corpus.
+- [x] Implement the Deal Terms module-reference and offline-verifier adapter
+      against the content-addressed contract bundle for package schema `1.2.0`.
+      The bundle pins the schema, verifier, example package and producer
+      commit. With no released bundle or real package, its product state is
+      unavailable and Storylines continues.
+- [x] Publish a read-only online checklist page generated from this file. It
+      shows phase, task, current state, dependencies, forecast and recent
+      observed product result. It writes no separate programme state.
+- [x] Reuse from the Precedent Machine status prototype only its compact
+      progress card, current-phase card, expandable phase rows, counts,
+      estimates, phase exits, product-outcome rail and restrained styling.
+      Do not copy its generated snapshot or hard-coded programme facts.
+- [x] Put the page at a stable authenticated preview URL Ben can open and
+      record that URL at the top of this file. Localhost does not satisfy the
+      exit. The page has no write API, localStorage, approval flow or status
+      database. It reads this file directly at build or request time.
+- [x] Make the manager the sole writer of this file. After each accepted phase,
+      refresh the preview and verify that rendered state matches this file.
+
+Exit:
+
+- One real admitted Metsera Background unit enters the interface through the
+  shared transaction and source-admission boundary.
+- The admission was produced by the same versioned SEC-ingest implementation
+  that Precedent Machine consumes. No duplicate
+  Storylines fetch, canonicalisation or SEC document registry exists.
+- The shared conformance fixture produces identical identities, hashes and
+  source maps in both products. Hostile fetch cases fail without an admission.
+- It produces an immutable completed analysis snapshot with verified source
+  identity and exact source-unit bytes.
+- Coverage is `NOT_RUN`. No fact is asserted. `NOT_EXAMINED` is a fact state,
+  not a coverage state.
+- No model call occurs.
+- A focused behavioural test proves the path.
+- Ben can open the generated checklist page and see the same checklist state
+  as this file.
+
+### Phase 1A. Prove one bid through the extraction spine, 2 to 3 days
+
+- [ ] Add the injected model provider and durable model-run record.
+- [ ] Add recorded-response replay with zero model calls.
+- [ ] Add bounded source-unit extraction.
+- [ ] Add the first bid concept to the Storylines vocabulary and extraction
+      profile.
+- [ ] Store atomic candidates, route provenance and exact evidence.
+- [ ] Define occurrence and revision identity without proposal-order inputs.
+- [ ] Verify every quotation against preserved UTF-8 bytes.
+- [ ] Add exclusive `resolved`, `review_queue` and `open_world` triage.
+- [ ] Add separate coverage records.
+- [ ] Add the bounded cross-unit linkage pass and deterministic link checks.
+- [ ] Add resumable work so one provider failure creates an honest partial
+      result rather than discarding completed work.
+- [ ] Record elapsed engineering time, model cost, evidence failure rate,
+      linkage error rate and processing throughput before expanding scope.
+
+Exit:
+
+- One real Metsera bid travels through admission, bounded model extraction,
+  exact-byte proof, cross-passage linkage, proposed coverage and an immutable
+  analysis snapshot.
+- The result remains `PROPOSED`. An agent does not accept legal meaning.
+- A false quotation cannot resolve.
+- An unknown supported concept enters open world.
+- A known concept with inadequate proof enters review.
+- Recorded replay reproduces the analysis snapshot without a model call.
+- Later estimates are revised from this measured work rather than kept because
+  they were written first.
+
+### Phase 1B. Prove review, correction and republication for one bid, 1 to 2 days
+
+- [ ] Add the minimum authenticated evidence view and one-item review queue.
+- [ ] Show the bid proposal, exact paragraph, governing context and wider
+      filing.
+- [ ] Add accept, edit and reject actions through an append-only review overlay
+      with stale-head refusal.
+- [ ] Assemble one immutable reviewed snapshot with its admission set,
+      analysis snapshot, review head, coverage confirmations and trust
+      envelope.
+- [ ] Publish it as an inactive release, activate it atomically and preserve
+      the former release pointer.
+- [ ] Reopen the bid, revise it and publish a successor without losing the
+      prior release.
+- [ ] Prove correction replay uses unique evidence identity, admission lineage
+      and stable occurrence context. Ambiguous replay returns to review.
+
+Exit:
+
+Ben can inspect the real Metsera bid in useful source context, accept or
+correct it, publish it, reopen it and publish a successor. Both releases remain
+addressable. The reviewed factual output contains only accepted revisions and
+the trust envelope keeps every excluded or incomplete item visible.
+
+### Phase 1C. Extend the proven spine to meetings and exclusivity, 1 to 2 days
+
+- [ ] Add offer changes, bidders and bid terms through the same interface.
+- [ ] Add meetings and disclosed attendance through the same interface.
+- [ ] Add exclusivity grants, extensions, expiry and linked offer rounds.
+- [ ] Prove that an implied but unstated attendee does not become a fact.
+- [ ] Prove that aliases and offer rounds crossing passages remain linked to
+      all supporting evidence.
+
+Exit:
+
+A live Metsera run produces proposed, source-backed bids, prices, offer
+changes, bidders, meetings, disclosed attendance and exclusivity. Each result
+has exact evidence, one routing disposition, a review state and separate
+coverage.
+
+### Phase 2. Add the remaining internal-release fact groups, 2 to 4 days
+
+- [ ] Record one distinct calibration deal. Do not yet choose the full 50.
+- [ ] Add contacts, negotiations, deal jumps, board or committee decisions,
+      signing and material process events.
+- [ ] Add advice events with adviser, recipient, date, disclosed substance,
+      linked meeting and exact evidence.
+- [ ] Add adviser identity, disclosed fee and opinion-given facts.
+- [ ] Add disclosed conflict and important process-interest facts.
+- [ ] Record projection-version count when expressly disclosed. Do not build
+      the later full Projections module here.
+- [ ] Add price, consideration and premia calculations with visible inputs.
+- [ ] Add residual important-event proposals with a recorded importance reason
+      and lawyer confirmation. Do not label them unusual until a comparison
+      universe exists.
+- [ ] Add real recorded fixtures for each fact group.
+- [ ] Replace the live L2, source-context and trust readers with one explicit
+      `ReadScope`. Evidence clicks resolve immutable evidence-span identity and
+      exact canonical-byte ranges.
+
+Exit:
+
+- The development and calibration deals contain every internal-release fact
+  group through the same interfaces.
+- Missing or partial disclosure is shown honestly.
+- No deal-specific keyword patch is needed to make either deal work.
+
+### Phase 3. Make the complete deal usable by a lawyer, 2 to 3 days
+
+- [ ] Add or adapt authenticated transaction, source URL, document-role and
+      run-status screens. Let the user freeze the admission set and see typed
+      source gaps.
+- [ ] Extend the proven Phase 1B review queue and evidence view to every fact
+      group and linked reference.
+- [ ] Extend review actions to add-missing-fact and reclassify, with autosave.
+- [ ] Replay corrections after re-extraction. A non-exact evidence match
+      returns to review.
+- [ ] Move Sale Process into the agreed black-and-white shell.
+- [ ] Use older timeline graphics only where they improve this page.
+- [ ] Populate Overview process facts from the same release.
+- [ ] Remove legacy or static reads from this route.
+- [ ] Apply default-deny private access before shared deployment.
+- [ ] Require the lawyer to confirm governed source coverage before any
+      complete statement is published. Require a separate concept-level
+      negative inventory and confirmation for each absence statement.
+- [ ] Publish the reviewed Storyline through
+      `publishReviewedStoryline`. Create an inactive release first, then make
+      its pointer current.
+- [ ] Let the lawyer reopen a published Storyline and publish a successor
+      without losing the prior release.
+- [ ] Require an accepted, rejected or deferred decision for every current
+      proposal. Keep deferred, open-world, failed and source-gap items visible
+      in the release trust envelope.
+
+Exit:
+
+Ben can submit or select the real Metsera source, observe processing, review
+the complete result, correct an answer, save progress, rerun, retain the
+correction and trace every displayed fact to useful source context. No
+developer or manual fixture is required.
+
+Ben confirms source coverage and publishes the first reviewed Storyline. The
+reviewed release contains only current accepted revisions. The prior release
+remains addressable after a later edit.
+
+### Phase 4. Add grounded output, search and comparison, 3 to 5 days
+
+- [ ] Select five distinct evaluation deals. Together with Metsera and the
+      calibration deal, these seven count towards the internal 50.
+- [ ] Freeze their source inputs and record first-pass extraction results
+      before any tuning against them.
+- [ ] Generate a Storyline narrative only from accepted occurrences and cited
+      passages.
+- [ ] Preserve generated, edited and accepted narrative revisions.
+- [ ] Require human confirmation of narrative meaning.
+- [ ] Add typed natural-language query compilation and refusal.
+- [ ] Add deterministic structured search and comparison.
+- [ ] Add labelled semantic retrieval for differently worded passages.
+- [ ] Create a named, versioned comparison universe before showing unusual
+      findings.
+- [ ] Build an immutable `CorpusScope` from exact reviewed release IDs,
+      comparison-universe version and search-index version.
+- [ ] Run the complete feature set on the five frozen evaluation deals.
+
+Exit:
+
+Across five frozen evaluation deals, a lawyer can search for a process concept, find
+differently worded precedent, compare results, inspect exact context,
+distinguish absence from incomplete coverage and create a reviewed grounded
+restatement.
+
+### Phase 5. Measure the retained five-deal pilot, 2 to 4 days plus lawyer review
+
+- [ ] Verify the correct filings manually. Do not wait for automated EDGAR
+      discovery.
+- [ ] Measure selection time, machine time, review-queue size, reviewer time,
+      model cost, error rate, rerun rate, correction replay and long-tail
+      failures.
+- [ ] Compare proposals and narratives with an independent atomic lawyer
+      inventory.
+- [ ] Fix shared error classes once. Do not add deal-specific phrase patches.
+- [ ] Test repeated quotations, bid ranges and conditions, changed bidder
+      aliases, implied attendance, supplements, filing versus agreement
+      amendments, partial conflicts, incomplete coverage, changed evidence,
+      stale review writes, mixed-support narrative sentences, wrong-concept
+      semantic matches and missing expected source roles.
+- [ ] After these deals inform fixes, describe them as the pilot set, not as
+      held-out evaluation data.
+- [ ] Freeze the exact 50 transaction identities as necessary product input.
+      The manager chooses them. Do not create a separate approval record.
+- [ ] Choose five retained validation deals from the remaining 43 after pilot
+      fixes are complete. Use source metadata only: include at least three
+      merger-proxy deals, one tender, one material supplement or amendment, and
+      different issuers. Do not run or tune against them yet.
+- [ ] Set release thresholds: zero unsupported accepted assertions, zero false
+      absence claims, exact evidence for every accepted fact, and every
+      material omission corrected or visible as unresolved.
+- [ ] Publish the remaining-43 estimate from measured throughput. Add a 20 per
+      cent engineering repair reserve. Keep lawyer-review time separate.
+
+Exit:
+
+All five deals work through the ordinary product without developer
+intervention. Every observed failure is resolved, visible or placed in review.
+The checklist contains a measured forecast for the remaining 43.
+
+### Phase 6. Complete the 50-deal internal release, measured estimate plus lawyer review
+
+- [ ] Manually select and verify the correct filings for the remaining deals.
+- [ ] Run the same admission, extraction, review, narrative, search and
+      comparison path for every deal.
+- [ ] Run the retained validation subset only after the model, prompts and
+      extraction profile are frozen. Compare its first-pass output with an
+      independent atomic lawyer inventory and apply the release thresholds
+      from Phase 5.
+- [ ] If a retained result causes a relevant code, prompt, model or profile
+      change, mark that subset spent. Apply the thresholds again on five fresh
+      untouched deals, or complete an independent atomic lawyer inventory for
+      every remaining deal affected by the change.
+- [ ] Keep deal-specific uncertainty visible and fix systemic failures once.
+- [ ] Verify the exact released Precedent Machine package if available. Do not
+      block Storylines completion on an unavailable package. Do not claim Deal
+      Terms coverage without it.
+- [ ] Use one private authenticated deployment.
+- [ ] Keep credentials, raw model records and reviewer identities server-side.
+- [ ] A named lawyer completes each deal's review queue, confirms coverage and
+      narrative meaning, and publishes all 50 releases through the ordinary
+      interface. Agent output never self-confirms.
+- [ ] Rebuild and pin the final Storylines search index and named comparison
+      universe from the 50 accepted releases.
+- [ ] Activate each release pointer and its new corpus-scope membership
+      atomically so search cannot point to a former deal release.
+- [ ] Run the active product suite and production build after the final
+      relevant change. Rerun either only after a relevant fix.
+- [ ] Apply the release thresholds again after the final relevant change.
+- [ ] Back up and restore the database in a separate environment.
+- [ ] Export the reviewed releases and corpus scope as a digest-verified
+      bundle. Dry-run its import in the restored environment and prove that
+      identities, evidence and active pointers are unchanged.
+- [ ] Prepare the inactive release and rollback before asking for cutover.
+- [ ] Ask Ben for final internal cutover approval only after every other exit
+      condition is true. The approval covers production import and activation.
+- [ ] After approval, import and activate the release and run an authenticated
+      live smoke covering a real deal, source click, search and comparison.
+      Test reopen and revision on a designated canary draft, not an accepted
+      release.
+- [ ] If the smoke fails, roll back, repair and repeat only the affected check.
+- [ ] Update the latest verified product result in this file and refresh the
+      online checklist.
+
+Exit:
+
+- All 50 deals provide every Deal Storylines internal-release feature.
+- Unresolved, unexamined and unsupported items remain visible.
+- A private user can operate the product without a developer.
+- Every material displayed statement reaches useful source context.
+- A published deal can be reopened and revised without losing its prior
+  release.
+- Rollback has been demonstrated.
+
+## 8. Lean verification
+
+Every check must name the failure it prevents.
+
+During implementation:
+
+- A prompt, parser or extraction-profile change runs its recorded fixtures.
+- A shared router, provider, resolver, coverage or context change runs all
+  active recorded fixtures.
+- A user-interface change receives one browser check of the changed flow.
+- A persistence change runs migration, preservation and rollback checks in an
+  inactive environment.
+- A phase boundary runs the active source-to-review integration test.
+- Repeat a failed check after a relevant fix. Do not repeat an unchanged pass.
+
+Required pull-request CI:
+
+1. Active product behaviour tests.
+2. Production build.
+3. Direct authentication and secret checks.
+4. Migration and rollback tests only when persistence changes.
+
+Use one workflow per pull request. Remove blocking phase allowlists, document
+digest checks, source-code regular-expression tests, registration or seal
+tests, routine full historical replay, green skipped jobs and programme-wide
+validation. Keep the runtime protections named in section 6.
+
+## 9. Core-document reset
+
+Keep four short live documents after Phase 3:
+
+1. `docs/core/PLAN.md`: this plan and checklist.
+2. `docs/core/OPERATING-RULES.md`: source safety, legal escalation, runtime
+   security, verification and cutover rules only.
+3. `docs/core/LEGAL-RULES.md`: approved Storylines vocabulary and legal
+   decisions used by extraction profiles.
+4. `docs/core/CODEBASE-GUIDE.md`: current source-to-screen path, under 250
+   lines.
+
+Other programme documents remain historical evidence in Git and are not
+required reading.
+
+## 10. Sol Manager Loop
+
+The manager remains GPT-5.6 Sol in `/goal` mode and owns this checklist for the
+full build. The manager is the sole writer of this file. Implementers report
+evidence and proposed corrections but do not edit it.
+
+Before dispatch, the manager inspects Git status and current diffs. Every
+pre-existing modified or untracked file is user-owned. No agent resets, cleans,
+stashes or overwrites it. The implementer starts from the current working tree
+so it can see this plan and the current product work.
+
+The manager captures the initial path and hunk baseline in its task context,
+assigns file ownership before delegation and reviews a path-scoped diff after
+each return. An agent does not edit an existing dirty hunk unless the manager
+first isolates that work. Commits and deployments stage only explicit verified
+files or hunks, never the whole dirty tree.
+
+The manager immediately starts one GPT-5.6 Sol implementer and sends:
+
+```text
+/goal Complete Phase 0 of docs/core/PLAN.md completely, extremely well. Do not
+stop until every checklist item and the phase exit condition are true. Run only
+the checks required by section 8. Report changed files, observed product
+behaviour, test results and any plan correction that repository evidence
+requires. Do not create authorities, receipts, registrations, new programme
+gates, work orders or duplicate status documents.
+
+The ban applies only to programme-management artefacts. It does not prohibit
+runtime source and corpus manifests, model-run records, source-admission
+evidence, corrections, migrations, backups, rollback results or
+external-package verification. Delegate bounded mechanical work to the
+cheapest model that can do it safely. Inspect and verify all delegated output.
+```
+
+When the implementer finishes, the manager independently inspects the diff,
+observes or reruns applicable checks, exercises the product behaviour and
+verifies every checklist item and exit condition. If anything fails, it sends
+the same implementer a bounded repair command and verifies again. It accepts
+or rejects any plan correction in this checklist. It then sends the equivalent
+command for Phase 1A, Phase 1B, Phase 1C and each later phase through Phase 6. The manager
+keeps its `/goal` active between phases and does not return merely because an
+agent or phase finished.
+
+Use the same implementer unless its context causes visible drift. Use bounded
+additional Sol agents only for safe work whose files and outputs do not
+overlap. The manager and primary implementer remain the owners.
+
+Both manager and implementer may subdelegate bounded mechanical work to a
+cheaper model where quality and safety do not fall. Use the weakest justifiable
+model. The delegating Sol remains responsible for the result and verifies it
+before using it.
+
+Suitable cheaper-model tasks include file inventory, isolated test-fixture
+construction, mechanical refactors with fixed acceptance criteria, CSS polish
+inside an approved design, and focused test execution or failure collection.
+Keep architecture, legal meaning, source and evidence rules, trust states,
+security, migrations, release assembly and final integration verification with
+Sol. A cheaper agent does not edit this checklist. The manager and primary
+implementer each remain in `/goal` mode while delegated work runs and resume
+their own checklist immediately when it returns.
+
+Progress means real source material moving through the working product. A
+completed document, passing test, completed phase or returned subagent is not
+the outcome.
+
+This command authorises authenticated non-production preview deployment for
+the checklist and phase verification. It does not authorise a production
+hostname change, production release activation or production-data write.
+
+## 11. Decision boundary
+
+The manager decides architecture, module boundaries, prompts, provisional
+technical vocabulary, schemas, identities, storage, samples, tests, task order,
+reuse, retirement and documentation changes.
+
+Ask Ben only when:
+
+1. two plausible readings of source language produce materially different
+   legal output;
+2. a compact omission could hide a legal distinction;
+3. a published absence statement needs legal confirmation;
+4. the internal release standard would need to weaken;
+5. an irreversible or material production-data action is required; or
+6. final private cutover needs approval.
+
+Complete every safe mechanical step before asking the smallest exact question.
+
+## 12. Exact manager prompt
+
+```text
+/goal Own the Deal Storylines private internal launch through completion.
+
+Work in:
+/Users/bengoodchild/Documents/Claude/deal-storylines
+
+Read docs/core/PLAN.md in full before acting. It is the sole executable plan,
+checklist and manager brief. Follow its product scope, interfaces, phases,
+verification rules, decision boundary and Sol Manager Loop. You are its sole
+writer. Do not create another plan or tracker.
+
+Inspect the actual repository and preserve every pre-existing dirty file and
+hunk. Immediately start the separate GPT-5.6 Sol implementer required by
+section 10, using the exact Phase 0 command there. Keep yourself and the
+implementer in /goal mode. Verify the actual diff, product behaviour and exit
+conditions before you accept a phase or send the next phase.
+
+Make the authenticated online checklist an early Phase 0 output. It must derive
+its state from docs/core/PLAN.md.
+
+Use the shared Precedent Machine-compatible SEC-ingest component required by
+the plan. Do not build a second ingest stack. Use only the specified Git
+handoff for Precedent Machine coordination. Keep its Deal Terms product and
+release-package contract fixed. Adapt Deal Storylines when needed.
+
+You and the implementer must delegate bounded mechanical work to the weakest
+model that can do it safely. Sol retains architecture, legal meaning, source
+and evidence rules, trust states, security, migrations, release assembly and
+final verification. Sol inspects every delegated result.
+
+Remain in /goal mode across all phases. A returned agent, document, passing
+test or completed phase is not the outcome. Ask Ben only at the legal and
+cutover boundaries in section 11. Continue until all 50 deals satisfy the
+Phase 6 exit and Ben can use the complete source-to-reviewed-Storyline product
+without a developer.
+```
+
+Character count: under 2,000 characters.
+
+## 13. Expanded manager brief
+
+The detailed brief below is retained for reference inside this Markdown file.
+Do not paste it into the `/goal` field. Section 12 is the executable prompt.
+
+```text
+/goal Own the Deal Storylines private internal launch through completion.
+
+Work in:
+/Users/bengoodchild/Documents/Claude/deal-storylines
+
+Use this as the single executable plan:
+docs/core/PLAN.md
+
+Adopt its checklist and update that checklist in place. You are the sole writer
+of the plan. Do not create another plan, tracker, status ledger, authority,
+receipt, registration, work-order tree or programme gate. Runtime records that
+protect the product are allowed. These include source-admission evidence,
+source and corpus manifests, model-run records, corrections, migrations,
+backups, rollback results and external-package verification.
+
+First inspect the actual repository, Git status and current diffs. Treat every
+pre-existing modified or untracked file as user-owned. Do not reset, clean,
+stash or overwrite it. Reconcile the proposed interfaces and phase details with
+the working code. Change Deal Storylines when compatibility with Precedent
+Machine's Deal Terms product requires a change. Do not require its Deal Terms
+product or release-package contract to change. A narrow packaging change may
+expose its existing SEC ingest as the shared versioned component. Consume Deal
+Terms only through a released package that passes its supplied verifier.
+Never read or depend on Precedent Machine internal files, fields, database or
+credentials.
+
+Capture the initial path and hunk baseline in your task context. Assign file
+ownership before delegation and inspect a path-scoped diff after each return.
+Do not let an agent edit a pre-existing dirty hunk unless you first isolate the
+work. Stage only explicit verified files or hunks. Never stage the whole dirty
+tree.
+
+Use one shared versioned SEC-ingest component for both products. It must own
+SEC fetch, admission, exact response bytes, canonical text, source maps,
+document identity and amendment or supplement relationships. Use Precedent
+Machine's proven ingest behaviour as the starting point and coordinate the
+contract through the existing Git handoff. Do not copy, fork or rebuild SEC
+ingest in Deal Storylines. Adapt Storylines downstream when its needs differ.
+For that coordination, use only `CodeNameHash/precedent-machine`, branch
+`coord/deal-terms`, directory
+`docs/codex-program/handoffs/deal-terms/`. Read `PROTOCOL.md` and `PINS.md`
+first. Obey their file-ownership, polling, rebase and push rules. Do not push
+to another Precedent Machine branch.
+
+As the earliest safe Phase 0 output, publish the plan checklist at a stable,
+authenticated, non-production URL that Ben can open. The page must read this
+plan directly at build or request time. It must not maintain separate progress
+state. Record the URL at the top of this file. Keep it current as you accept
+work.
+
+Immediately start a separate GPT-5.6 Sol implementer task from the current
+working tree. Put that implementer in /goal mode and send:
+
+"/goal Complete Phase 0 of docs/core/PLAN.md completely, extremely well. Do
+not stop until every checklist item and the phase exit condition are true. Run
+only the checks required by section 8. Preserve every pre-existing modified or
+untracked file. Report changed files, observed product behaviour, test results
+and any plan correction that repository evidence requires. Do not edit
+docs/core/PLAN.md. Do not create authorities, receipts, registrations, new
+programme gates, work orders or duplicate status documents. This ban applies
+only to programme-management artefacts. It does not prohibit runtime source and
+corpus manifests, model-run records, source-admission evidence, corrections,
+migrations, backups, rollback results or external-package verification. As an
+early output, implement and deploy the authenticated read-only online checklist
+specified in Phase 0. Delegate bounded mechanical work to the weakest model
+that can do it safely. Keep architecture, legal meaning, source and evidence
+rules, trust states, security, migrations, release assembly and final
+integration verification with Sol. Inspect and verify every delegated result."
+
+Remain in /goal mode for the whole build. When the implementer finishes,
+inspect the actual diff, product behaviour, relevant tests and every phase exit
+condition. Do not accept its report as proof. If an item fails, send the same
+implementer a bounded repair command, inspect the repair and verify again.
+Accept or reject proposed plan corrections and update the single checklist
+yourself. Then send the equivalent /goal command for Phase 1A, Phase 1B, Phase
+1C and Phases 2 through 6. Keep the same Sol implementer unless its context causes
+visible drift.
+
+You and the implementer may use cheaper agents for bounded mechanical tasks
+when quality and safety do not fall. Use the weakest justifiable model. Good
+examples are file inventory, isolated fixture creation, mechanical refactors
+with fixed acceptance criteria, isolated CSS work and focused test execution.
+Do not delegate legal meaning, architecture, source identity, evidence rules,
+trust states, security, database migrations, release assembly or final
+verification away from Sol. The delegating Sol owns and verifies the output.
+Do not let agents edit the same files.
+
+Use one independent Sol reviewer after a material legal-meaning or architecture
+change and for the final release diff. The reviewer must not write the work it
+reviews. Resolve its concrete findings before proceeding. Do not run reviews
+of reviews.
+
+Judge progress by a real SEC source reaching a useful, reviewed, source-backed
+Storyline in the product. A document, passing test, phase completion or returned
+agent is not the outcome. Keep every safe task moving. Do not re-run an
+unchanged passing check.
+
+Only Ben or a named lawyer may accept factual meaning, confirm a narrative,
+confirm legal coverage or publish a reviewed release. Queue those actions in
+the product, continue every independent task, and ask the smallest exact legal
+question only at the boundaries in section 11. This prompt authorises an
+authenticated non-production preview deployment. It does not authorise a
+production hostname change, production release activation or production-data
+write. Prepare backup, restore, inactive release, smoke test and rollback before
+asking Ben for final cutover approval.
+
+Continue until Ben can load real SEC material, observe processing, review and
+correct proposed facts, confirm coverage, publish a Storyline, trace every
+material statement to useful source context, search and compare differently
+worded processes, obtain a grounded restatement, and reopen and revise the
+published Storyline later across all 50 internal-release deals.
+```

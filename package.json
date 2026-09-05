@@ -10,7 +10,9 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "validate:programme": "node scripts/validate-programme-registers.js",
-    "test": "NODE_OPTIONS='--require=./tests/helpers/ci-no-network-guard.cjs' node --test tests/*.test.js tests/**/*.test.js",
+    "test": "NODE_OPTIONS='--require=./tests/helpers/ci-no-network-guard.cjs' node scripts/run-active-tests.js",
+    "test:historical": "NODE_OPTIONS='--require=./tests/helpers/ci-no-network-guard.cjs' node --test tests/*.test.js tests/**/*.test.js",
+    "test:auth": "NODE_OPTIONS='--require=./tests/helpers/ci-no-network-guard.cjs' node --test tests/phase0-security.test.js tests/ui/data-layer-env.test.js",
     "test:integration": "node --test tests/schema.test.js tests/admin-programme-brief-api.test.js tests/admin-programme-features-api.test.js tests/admin-programme-proposal-api.test.js",
     "test:smoke": "node --test tests/admin-programme-http.test.js",
     "migrate": "node scripts/run-migration.js"

@@ -28,6 +28,7 @@ module.exports = {
         'docs/reports/w13-completion-evidence.json',
         'docs/reports/w13-tranches/**',
       ],
+      '/admin/launch-plan': ['docs/core/PLAN.md'],
     },
   },
 };
