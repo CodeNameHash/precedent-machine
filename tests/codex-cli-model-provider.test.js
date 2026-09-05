@@ -153,7 +153,7 @@ test('process extraction selects typed input guidance and a separate journal ide
   } });
   const response = await provider.complete({ purpose: 'source-unit-extraction', prompt_template: { text: 'Typed process.' },
     extraction_profile: PROCESS_EXTRACTION_PROFILE, source_unit: { text: 'The Board met.' } });
-  assert.match(prompt, /storylines-codex-cli-process-output\/1\.0\.0/);
+  assert.match(prompt, /storylines-codex-cli-process-output\/1\.1\.0/);
   assert.match(prompt, /typed JSON object/);
   assert.match(prompt, /precise supported unknown concept/);
   assert.match(prompt, /value_schema/);
@@ -171,7 +171,7 @@ test('process extraction selects typed input guidance and a separate journal ide
   const stored = require('node:fs').readdirSync(directory)
     .map(name => JSON.parse(require('node:fs').readFileSync(path.join(directory, name), 'utf8')))[0];
   assert.equal(stored.provider_invocation.output_contract_version,
-    'storylines-codex-cli-process-output/1.0.0');
+    'storylines-codex-cli-process-output/1.1.0');
   assert.notEqual(stored.provider_invocation.output_contract_digest,
     'bf2c2a3ea18666f2e22c669797cbda26e16f118c026bd2a6f068d2261e727b5f');
   assert.equal(response.parameters.output_contract_version,
@@ -189,12 +189,18 @@ test('process reconciliation keeps revised values typed under the additive contr
   } });
   await provider.complete({ purpose: 'section-reconciliation', extraction_profile: PROCESS_EXTRACTION_PROFILE,
     work_items: [], evidence_index: [] });
-  assert.match(prompt, /storylines-codex-cli-process-output\/1\.0\.0/);
+  assert.match(prompt, /storylines-codex-cli-process-output\/1\.1\.0/);
   assert.match(prompt, /revised_value/);
   assert.match(prompt, /preserve strings, null, enums, reference objects and arrays/);
   assert.match(prompt, /PRIOR_CONTEXT/);
   assert.match(prompt, /evidence_index may contain verified earlier or later passages/);
-  assert.match(prompt, /Do not emit SOURCE_ANCHOR/);
+  assert.match(prompt, /Preserve each non-null reference already present/);
+  assert.match(prompt, /already-bound CANDIDATE reference/);
+  assert.match(prompt, /Only for a reference field that is currently null/);
+  assert.match(prompt, /Do not introduce a new SOURCE_ANCHOR/);
+  assert.match(prompt, /one clarification row per candidate/);
+  assert.match(prompt, /origin: CURRENT_EVIDENCE, evidence_span_ids: \[\]/);
+  assert.match(prompt, /origin: PRIOR_CONTEXT, evidence_span_ids/);
   const contract = JSON.parse(prompt.split('\n').find(line => line.startsWith('OUTPUT_CONTRACT:'))
     .slice('OUTPUT_CONTRACT:'.length));
   assert.equal(Object.hasOwn(contract.clarifications[0], 'reference_inputs'), false);

@@ -1237,6 +1237,24 @@ real 95-unit partial snapshot displayed 130 typed and 215 unverified items
 without creating a review decision. This was not an online installation.
 All 65 user-owned file fingerprints remain unchanged.
 
+Recovery now passes independent Sol review and the manager's ordinary-runner
+replay on a copy of the 95-unit store. It reused the saved response with zero
+provider calls: four references resolved through five clarification revisions,
+and one incompatible CURRENT evidence declaration remained an issue. Every
+original unit result, context checkpoint, model record and historical snapshot
+was unchanged. The copy added one expected local-pause record before the next
+batch, not a new model response. A pause now retains earlier successful repairs
+in its partial snapshot. Invalid reference kinds, extra fields and incompatible
+evidence declarations cannot be silently discarded by normalisation. Contract
+1.1 preserves existing bound references and spells out new reference shapes.
+
+All 522 active offline tests passed after this repair. The real copied result
+also passed local page rendering and browser checks: 130 typed proposals,
+215 unverified proposals, 84 unresolved references and the unapplied repair
+issue. There were no browser errors or review decisions. The browser received
+3.21 MB of page data, which is a measured page-size concern for the full-deal
+interface, not a failed render. No online installation or data write occurred.
+
 The source-audit repair will be separate from reference clarification. Its
 first implementation is a pure, content-addressed machine-audit module and
 focused tests. It preserves the original snapshot and groups candidates by
@@ -1259,6 +1277,30 @@ time, calls, tokens, omissions, unsupported meanings, reference errors and
 resume behaviour. Isolate experiments from the live run and retain their raw
 results. Do not change the active method merely because an alternative uses
 fewer calls or produces more candidates. This is not legal qualification.
+
+The bounded experiment is complete on 36 unchanged source units and 81
+pre-recorded development assertions. Native single-unit reading used 36 calls,
+1,271.365 seconds and 1,277,457 input tokens. Four-unit groups used 10 calls,
+1,262.806 seconds and 350,413 input tokens. Input fell 72.57 per cent, but
+serial first-pass time fell only 0.67 per cent. Facts-first groups took
+985.693 seconds, but their whole-window process relationship call timed out
+after 600.057 seconds. That approach has no complete end-to-end result.
+Dollar cost was not reported. Parallel speed was not measured.
+
+Strict supported/partial/omitted counts were 59/19/3 for native saved output
+and 64/3/14 for grouped output. Facts-first output had 29 supported, 30 partial,
+14 omitted and eight unresolved assertions before its incomplete second pass.
+The arms used different reference wrappers and some different wording. A
+single wording control recovered all 15 inventoried assertions in its four
+units, versus one in the original grouped call, while taking 101.309 seconds
+instead of 20.976. Do not attribute the omissions to grouping alone. The
+native selector also omitted a relevant earlier exclusivity agreement because
+its searchable fields favour string labels over parties arrays. These are
+engineering findings, not a measured accuracy winner or legal qualification.
+Preserve the frozen experiment and failed calls. Favour small source-order
+groups with complete first-pass capture and targeted later checks as the next
+technical direction. Compare accuracy before treating lower token use as a
+reason to change the active run.
 
 Exit:
 

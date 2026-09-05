@@ -39,6 +39,7 @@ const groups = [
       'tests/phase1a-recent-context-resume.test.js',
       'tests/phase1c-process-profile.test.js',
       'tests/phase1a-repeated-reference-recovery.test.js',
+      'tests/phase1c-reconciliation-recovery.test.js',
       'tests/codex-cli-model-provider.test.js',
       'tests/codex-cli-response-journal.test.js',
       'tests/local-analysis-runner.test.js',
