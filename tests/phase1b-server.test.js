@@ -247,6 +247,36 @@ test('an unauthenticated read is challenged before the runtime can fetch or writ
   assert.equal(denied.statusCode, 401);
   assert.match(denied.headers['WWW-Authenticate'], /^Basic realm=/);
   assert.equal(runtimeCalls, 0);
+  await handler(request({ headers: {}, query: { context: '1' } }), response());
+  assert.equal(runtimeCalls, 0);
+});
+
+test('source context is an authenticated read and changed bytes are refused without a workspace mutation', async () => {
+  let sourceCalls = 0;
+  let fail = false;
+  const context = { analysis_snapshot_id: 'analysis-snapshot:metsera-1', verification_state: 'MATCHES_SAVED_SOURCE', passages: [] };
+  const handler = createPhase1BReviewHandler({
+    env: AUTH_ENV,
+    runtimeProvider: async () => ({
+      readSourceContext: async () => {
+        sourceCalls += 1;
+        if (fail) throw new Error('SOURCE_CONTEXT_BYTES_MISMATCH');
+        return context;
+      },
+      review: new Proxy({}, { get() { throw new Error('must not invoke review mutation'); } })
+    })
+  });
+  const result = response();
+  await handler(request({ query: { context: '1' } }), result);
+  assert.equal(result.statusCode, 200);
+  assert.deepEqual(result.body, context);
+  assert.equal(result.headers['Cache-Control'], 'private, no-store, max-age=0');
+  fail = true;
+  const refused = response();
+  await handler(request({ query: { context: '1' } }), refused);
+  assert.equal(refused.statusCode, 422);
+  assert.equal(refused.body.error, 'SOURCE_CONTEXT_BYTES_MISMATCH');
+  assert.equal(sourceCalls, 2);
 });
 
 test('migration executes, preserves state after restart, denies browser roles and rolls back in disposable Postgres', async (t) => {

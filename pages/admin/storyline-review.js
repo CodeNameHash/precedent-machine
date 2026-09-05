@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import styles from './storyline-review.module.css';
 import route from '../../lib/server/phase1b-review-route.js';
 import runtime from '../../lib/server/phase1b-review-store.js';
@@ -45,6 +45,28 @@ export default function StorylineReview({ workspace: initialWorkspace, unavailab
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const item = workspace?.review_queue?.[0] || null;
+  const displayedBid = item || workspace?.accepted_items?.find((row) => row.proposal.concept_id === 'bid.proposal') || null;
+  const [sourceContext, setSourceContext] = useState(null);
+  const [contextError, setContextError] = useState('');
+  const [contextAttempt, setContextAttempt] = useState(0);
+  const snapshotId = workspace?.analysis_snapshot_id;
+  useEffect(() => {
+    if (!snapshotId) return undefined;
+    let cancelled = false;
+    setContextError('');
+    fetch('/api/storylines/review?context=1', { credentials: 'same-origin' })
+      .then(async (response) => {
+        const body = await response.json();
+        if (!response.ok || body.analysis_snapshot_id !== snapshotId || body.verification_state !== 'MATCHES_SAVED_SOURCE') {
+          throw new Error('Wider source could not be verified against the saved filing. The saved passages remain unchanged.');
+        }
+        if (!cancelled) setSourceContext(body);
+      })
+      .catch(() => {
+        if (!cancelled) setContextError('Wider source could not be verified against the saved filing. The saved passages remain unchanged.');
+      });
+    return () => { cancelled = true; };
+  }, [snapshotId, contextAttempt]);
   const [editedValue, setEditedValue] = useState(item?.current_value || {});
   const [reason, setReason] = useState('Confirmed against the cited SEC context.');
   const [comment, setComment] = useState('');
@@ -134,16 +156,17 @@ export default function StorylineReview({ workspace: initialWorkspace, unavailab
       </header>
 
       <section className={styles.notice}>
-        <strong>Human decision required.</strong> The proposal came from a recorded, injected provider. It remains proposed until an authorised lawyer acts here. No paid live model call is used.
+        <strong>Lawyer review.</strong> The proposal came from a recorded, injected provider. Only answers accepted here become reviewed facts. Related source text is not automatically accepted. No paid live model call is used.
       </section>
 
       {error && <p className={styles.error}>{error}</p>}
 
-      {item ? (
+      {displayedBid ? (
         <section className={styles.grid}>
           <article className={styles.card}>
-            <p className={styles.label}>One-item review queue</p>
+            <p className={styles.label}>{item ? 'One-item review queue' : 'Accepted bid'}</p>
             <h2>September 21 Pfizer proposal</h2>
+            {item ? <>
             <JsonValueEditor value={editedValue} onChange={setEditedValue} />
             <label className={styles.reason}><span>Decision reason</span><input value={reason} onChange={(event) => setReason(event.target.value)} /></label>
             <div className={styles.actions}>
@@ -151,11 +174,26 @@ export default function StorylineReview({ workspace: initialWorkspace, unavailab
               <button disabled={busy} onClick={() => act({ action: 'decision', candidate_id: item.candidate_id, decision: 'EDIT', edited_value: editedValue, expected_overlay_head_id: workspace.overlay_head_id, reason })}>Save edit and accept</button>
               <button className={styles.secondary} disabled={busy} onClick={() => act({ action: 'decision', candidate_id: item.candidate_id, decision: 'REJECT', expected_overlay_head_id: workspace.overlay_head_id, reason })}>Reject</button>
             </div>
+            </> : <>
+              <p>Your accepted answer is saved. {activeRelease ? 'The current published version is listed below.' : 'Nothing has been published yet.'}</p>
+              <dl className={styles.acceptedValue}>
+                {['bidder', 'target', 'proposal_date', 'consideration'].map((field) => <div key={field}><dt>{field.replaceAll('_', ' ')}</dt><dd>{displayedBid.current_value[field]}</dd></div>)}
+              </dl>
+            </>}
           </article>
           <aside className={styles.evidence}>
-            <div><p className={styles.label}>Exact paragraph</p><p>{item.exact_paragraph}</p></div>
-            <div><p className={styles.label}>Governing context</p><p>{item.governing_context}</p></div>
-            <a href={item.wider_filing_url} target="_blank" rel="noreferrer">Open wider SEC filing</a>
+            <div><p className={styles.label}>Saved bid passage</p><p>{displayedBid.exact_paragraph}</p></div>
+            {displayedBid.related_context?.map((related) => {
+              const wider = sourceContext?.passages.find((passage) => passage.source_unit_id === related.source_unit_id);
+              return <div key={related.candidate_id}>
+                <p className={styles.label}>{related.concept_id === 'bid.board_discussion' ? 'Related Board discussion' : 'Related source context'}</p>
+                <p className={styles.contextStatus}>This passage concerns the linked proposal. Separate factual review: {related.current_review_state === 'PROPOSED' ? 'not yet reviewed' : related.current_review_state.toLowerCase()}.</p>
+                <p className={styles.sourceText} role="region" aria-label="Related filing text" tabIndex={0}>{wider?.text || related.exact_passage}</p>
+                {wider && <p className={styles.contextStatus}>Wider context matches the saved filing. Page numbers and repeated headings are preserved as source text. {wider.more_source_follows && 'Further source text follows in the filing.'}</p>}
+              </div>;
+            })}
+            {contextError ? <div role="status"><p>{contextError}</p><button onClick={() => setContextAttempt((attempt) => attempt + 1)}>Retry source check</button></div> : !sourceContext && <p role="status">Checking the complete surrounding source text…</p>}
+            <a href={displayedBid.wider_filing_url} target="_blank" rel="noreferrer">Open wider SEC filing</a>
           </aside>
         </section>
       ) : <section className={styles.card}><p className={styles.label}>Review queue</p><h2>No bid decision is waiting.</h2></section>}
@@ -178,8 +216,9 @@ export default function StorylineReview({ workspace: initialWorkspace, unavailab
       </section>
 
       <section className={styles.card}>
-        <p className={styles.label}>Excluded and incomplete items</p>
-        {workspace.excluded_items.map((excluded) => <div className={styles.excluded} key={excluded.candidate_id}><strong>{excluded.concept_id}</strong><span>{excluded.review_state || excluded.reason}</span><p>{excluded.exact_paragraph}</p></div>)}
+        <p className={styles.label}>Statements not included in reviewed facts</p>
+        <p>Related source context can remain useful even when its separate statements have not been accepted as facts.</p>
+        {workspace.excluded_items.map((excluded) => <div className={styles.excluded} key={excluded.candidate_id}><strong>{excluded.concept_id === 'bid.board_discussion' ? 'Board discussion, related source context' : excluded.concept_id}</strong><span>{excluded.review_state === 'PROPOSED' ? 'Not yet reviewed' : excluded.review_state || excluded.reason}</span><details><summary>Read saved passage</summary><p>{excluded.exact_paragraph}</p></details></div>)}
         {undecidedExcluded && <button disabled={busy} onClick={() => act({ action: 'decision', candidate_id: undecidedExcluded.candidate_id, decision: 'DEFER', expected_overlay_head_id: workspace.overlay_head_id, reason: 'Excluded from the Phase 1B factual output pending later vocabulary review.' })}>Defer excluded proposal</button>}
         {reconsiderableBid && <button disabled={busy} onClick={() => act({ action: 'reconsider', candidate_id: reconsiderableBid.candidate_id, expected_overlay_head_id: workspace.overlay_head_id, reason: 'Returned to review for a new decision.' })}>Return bid to review</button>}
       </section>

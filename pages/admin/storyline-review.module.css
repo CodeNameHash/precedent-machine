@@ -14,6 +14,11 @@
 .fields input, .fields textarea, .reason input { border: 1px solid #999; padding: 10px; font: inherit; background: #fafafa; }
 .fields textarea { min-height: 76px; resize: vertical; line-height: 1.4; }
 .wideField { grid-column: 1 / -1; }
+.acceptedValue { display: grid; gap: 16px; }
+.acceptedValue dt { text-transform: capitalize; font-size: 12px; color: #555; }
+.acceptedValue dd { margin: 4px 0 0; line-height: 1.5; }
+.contextStatus { font-size: 13px; color: #555; }
+.sourceText { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow-y: auto; }
 .reason { margin-top: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .actions button, .card button { border: 1px solid #111; background: #111; color: #fff; padding: 10px 14px; font-weight: 700; cursor: pointer; }
@@ -30,6 +35,8 @@
 .evidence a { color: #111; font-weight: 700; text-underline-offset: 3px; }
 .excluded { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; border-top: 1px solid #ddd; padding: 14px 0; }
 .excluded p { grid-column: 1 / -1; margin: 0; color: #444; line-height: 1.5; }
+.excluded details { grid-column: 1 / -1; }
+.excluded summary { cursor: pointer; margin-bottom: 8px; }
 .releaseFlow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .releaseFlow .card { display: flex; flex-direction: column; }
 .releaseFlow .card p:nth-child(2) { flex: 1; line-height: 1.45; }

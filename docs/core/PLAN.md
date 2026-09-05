@@ -7,12 +7,11 @@ Status: final independent Sol adversarial passed.
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1B, private online review verified; lawyer review pending
+- Current phase: Phase 1B, first bid accepted; review feedback repairs in progress
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
-- Latest verified product result: the private online review page shows the
-  real Metsera bid and two source passages from the separate test database;
-  sign-in and database access checks passed; the bid remains PROPOSED with
-  no lawyer decision or published version
+- Latest verified product result: Ben accepted the real Metsera bid and saved
+  a review comment; related Board context, bid conditions and same-day bid
+  ordering need refinement; no version has been published
 - Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
@@ -605,6 +604,48 @@ Existing workspaces load without a migration. All 26 focused review/server
 tests pass, including comment preservation, concurrent-write refusal and
 server-bound identity. Local browser checks prove save, reload and retry after
 a concurrent change while retaining the unsaved bid and comment text.
+
+Ben's first online review is observed at workspace version 2: one saved
+comment, followed by ACCEPT at 2026-09-05T16:35:44.074Z. There are no coverage
+confirmations or published versions. Preserve this acceptance and comment.
+Ben confirms that the later Board discussion refers to the same September 21
+Pfizer proposal. Its existing CONTEXT_FOR link must be visible beside the bid;
+unreviewed Board-meeting facts are distinct from related source context. Do
+not describe related evidence as unrelated or silently accept those facts.
+Repair the source excerpt cut at a page-break newline without changing the
+saved analysis, source-unit or evidence identities.
+
+The saved comment requires bid conditions and same-day ordering. Capture the
+September 22 announcement basis and the qualified statement that Pfizer may
+not be prepared to transact afterwards as separately evidenced proposals,
+not an unconditional expiry. Do not silently add these to the accepted price
+record. Within-day order must follow disclosed times or evidenced relative
+sequence, not paragraph order, model output order or invented timestamps.
+An independent mechanical check found that two distinct same-bidder,
+same-date proposals within one source unit currently receive the same
+occurrence ID. Repair this before using the extended bid extraction; preserve
+all existing IDs and review history, and leave genuinely uncertain order
+unresolved. New runs now use occurrence identity version 2.0.0, anchored to
+verified evidence; saved runs with no version retain the prior identity rule.
+This separates distinct source-anchored bids but does not infer chronological
+order. Extended bid conditions and ordering proposals remain to be built.
+These are concrete refinements of the existing bid/offer scope,
+not permission to bypass review or the Phase 1B publication exit.
+
+The context repair keeps the accepted bid and exact saved passage visible,
+with the Board discussion shown as related context and separately unreviewed
+facts. A read-only wider-context request uses the released Shared Source Core.
+The shared document ID includes retrieval time, so a byte-identical new
+capture has a different ID. The reader preserves the saved document ID and
+reports the checking capture ID/time separately. It compares raw/canonical
+hashes, component and profile fields, complete source-map fields, source-unit
+bytes and evidence IDs/coordinates before display. It refuses changed source
+and never reseeds the workspace. Local browser verification preserved an
+accepted bid and note across reload, displayed the continuation across the
+filing's page-number/contents text, and left publication unchanged. The 49
+focused checks passed. Independent Sol review found two missing identity/map
+checks; both were repaired and covered by mismatch tests. Preview deployment
+and verification of Ben's unchanged saved state remain pending.
 
 Exit:
 

@@ -101,6 +101,18 @@ test('accept appends a reviewer decision and stale overlay heads fail without ch
   });
   assert.match(accepted.review_overlay_id, /^review-overlay:/);
   assert.equal(accepted.review_state, 'ACCEPTED');
+  const savedBeforeRead = await store.readVersioned('analysis-snapshot:metsera-1');
+  const view = await review.getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' });
+  assert.equal(view.review_queue.length, 0);
+  assert.equal(view.accepted_items.length, 1);
+  assert.equal(view.accepted_items[0].current_review_state, 'ACCEPTED');
+  assert.equal(view.accepted_items[0].exact_paragraph, BID_PARAGRAPH);
+  assert.equal(view.accepted_items[0].related_context[0].exact_passage, BOARD_CONTEXT);
+  assert.equal(view.accepted_items[0].related_context[0].current_review_state, 'PROPOSED');
+  assert.equal(view.accepted_items[0].related_context[0].relationship, 'CONTEXT_FOR');
+  assert.equal(view.excluded_items[0].review_state, 'PROPOSED');
+  assert.equal(view.releases.length, 0);
+  assert.deepEqual(await store.readVersioned('analysis-snapshot:metsera-1'), savedBeforeRead);
   await assert.rejects(
     review.appendReviewDecision({
       analysis_snapshot_id: 'analysis-snapshot:metsera-1',

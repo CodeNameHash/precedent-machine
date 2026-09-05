@@ -257,6 +257,66 @@ test('occurrence and revision identities do not depend on proposal order', async
   assert.equal(createRevisionId(reordered, occurrenceId), createRevisionId(candidate, occurrenceId));
 });
 
+test('new analysis separates same-day bids in one source unit without asserting their chronological order', async () => {
+  const firstQuote = 'Pfizer proposed $40 per share on September 21, 2025.';
+  const secondQuote = 'Pfizer proposed $47.50 per share on September 21, 2025.';
+  const fixture = await sourceFixture([`${firstQuote} ${secondQuote}`]);
+  const provider = createModelProvider({
+    provider: 'test-provider', model: 'two-same-day-bids', parameters: {},
+    complete: async (request) => request.purpose === 'cross-unit-linkage'
+      ? { links: [] }
+      : {
+        candidates: [secondQuote, firstQuote].map((quotation) => ({
+          concept_id: 'bid.proposal',
+          value: { bidder: 'Pfizer', target: 'Metsera', proposal_date: '2025-09-21', consideration: quotation.includes('$40') ? '$40' : '$47.50' },
+          quotation
+        })),
+        proposed_coverage: { state: 'COMPLETE', concept_ids: ['bid.proposal'] }
+      },
+    usageFor: () => ({ input_tokens: 100, output_tokens: 80, cost_usd: 0 })
+  });
+  const result = await runAnalysis({ fixture, provider, idempotencyKey: 'two-same-day-bids' });
+  const snapshot = result.analysis.store.getSnapshot(result.result.analysis_snapshot_id);
+  assert.equal(snapshot.occurrence_identity_version, '2.0.0');
+  assert.equal(new Set(snapshot.occurrences.map((row) => row.occurrence_id)).size, 2);
+  const [a, b] = snapshot.candidates;
+  assert.equal(createOccurrenceId(a), createOccurrenceId(b));
+  assert.notEqual(createOccurrenceId(a, '2.0.0'), createOccurrenceId(b, '2.0.0'));
+  assert.equal(createOccurrenceId({ ...a, candidate_index: 999, proposal_order: 999 }, '2.0.0'), createOccurrenceId(a, '2.0.0'));
+  assert.equal(createOccurrenceId({ ...a, value: { ...a.value, consideration: 'Corrected wording' } }, '2.0.0'), createOccurrenceId(a, '2.0.0'));
+  assert.deepEqual(snapshot.links, []);
+  assert.deepEqual(snapshot.factual_output, []);
+  assert.equal(snapshot.occurrences.every((row) => !('proposal_order' in row) && !('event_time' in row)), true);
+  assert.throws(() => createOccurrenceId(a, '99.0.0'), /VERSION_NOT_SUPPORTED/);
+});
+
+test('legacy queued runs retain their original occurrence identities and snapshot shape on resume', async () => {
+  const fixture = await sourceFixture();
+  const store = createMemoryPhase1AStore();
+  const analysis = createPhase1AAnalysis({ sourceCore: fixture.sourceCore, provider: successfulProvider(), store });
+  const started = await analysis.startStorylineAnalysis({
+    transaction_id: fixture.transactionId, admission_set_id: fixture.admissionSetId,
+    extraction_profile_id: BID_EXTRACTION_PROFILE.profile_id, idempotency_key: 'legacy-run'
+  });
+  store.updateRun(started.analysis_run_id, 'queued', { occurrence_identity_version: undefined });
+  const resumed = await analysis.resumeStorylineAnalysis(started.analysis_run_id);
+  const snapshot = store.getSnapshot(resumed.analysis_snapshot_id);
+  assert.equal('occurrence_identity_version' in snapshot, false);
+  assert.deepEqual(snapshot.occurrences.map((row) => row.occurrence_id), snapshot.candidates.map((row) => createOccurrenceId(row)));
+  const repeated = await analysis.startStorylineAnalysis({
+    transaction_id: fixture.transactionId, admission_set_id: fixture.admissionSetId,
+    extraction_profile_id: BID_EXTRACTION_PROFILE.profile_id, idempotency_key: 'legacy-run'
+  });
+  assert.deepEqual(repeated, started);
+  assert.deepEqual(await analysis.resumeStorylineAnalysis(started.analysis_run_id), resumed);
+});
+
+test('unverified evidence cannot merge distinct proposals through a missing source anchor', () => {
+  const base = { concept_id: 'bid.proposal', value: { bidder: 'Pfizer', target: 'Metsera', proposal_date: '2025-09-21' }, document_id: 'doc', source_unit_id: 'unit', evidence: { verification_state: 'NO_MATCH', evidence_span_id: null } };
+  assert.notEqual(createOccurrenceId({ ...base, candidate_id: 'a' }, '2.0.0'), createOccurrenceId({ ...base, candidate_id: 'b' }, '2.0.0'));
+  assert.throws(() => createOccurrenceId(base, '2.0.0'), /CANDIDATE_ID_REQUIRED/);
+});
+
 test('one provider failure leaves an honest durable partial run and resume keeps completed work', async (t) => {
   const fixture = await sourceFixture();
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-phase1a-'));
