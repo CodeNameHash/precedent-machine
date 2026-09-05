@@ -117,6 +117,85 @@ test('accept appends a reviewer decision and stale overlay heads fail without ch
   assert.equal(state.review_overlays[0].decision, 'ACCEPT');
 });
 
+test('comments append independently, normalise old state and reject invalid text', async () => {
+  const { review, store } = await workflow();
+  const oldEntry = await store.readVersioned('analysis-snapshot:metsera-1');
+  const oldState = structuredClone(oldEntry.state);
+  delete oldState.review_comments;
+  await store.compareAndSwap('analysis-snapshot:metsera-1', oldEntry.version, oldState);
+
+  let workspace = await review.getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' });
+  assert.deepEqual(workspace.review_comments, []);
+  const before = await store.read('analysis-snapshot:metsera-1');
+  const saved = await review.appendReviewComment({
+    analysis_snapshot_id: 'analysis-snapshot:metsera-1', expected_store_version: workspace.store_version,
+    reviewer_id: 'lawyer-ben', text: '  Check the CVR mechanics.  '
+  });
+  assert.equal(saved.text, 'Check the CVR mechanics.');
+  workspace = await review.getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' });
+  assert.equal(workspace.review_comments.length, 1);
+  assert.equal(workspace.overlay_head_id, before.overlay_head_id);
+  assert.deepEqual(workspace.release_pointer, before.release_pointer);
+  assert.equal(workspace.review_queue.length, 1);
+
+  await assert.rejects(review.appendReviewComment({ analysis_snapshot_id: 'analysis-snapshot:metsera-1', expected_store_version: workspace.store_version, reviewer_id: 'lawyer-ben', text: '   ' }), /TEXT_REQUIRED/);
+  await assert.rejects(review.appendReviewComment({ analysis_snapshot_id: 'analysis-snapshot:metsera-1', expected_store_version: workspace.store_version, reviewer_id: 'lawyer-ben', text: 'x'.repeat(5001) }), /TOO_LONG/);
+  assert.equal((await review.getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' })).review_comments.length, 1);
+});
+
+test('two concurrent comments cannot overwrite each other and can be retried', async () => {
+  const { review } = await workflow();
+  const input = { analysis_snapshot_id: 'analysis-snapshot:metsera-1', expected_store_version: 0, reviewer_id: 'lawyer-ben' };
+  const results = await Promise.allSettled([
+    review.appendReviewComment({ ...input, text: 'First concurrent note.' }),
+    review.appendReviewComment({ ...input, text: 'Second concurrent note.' })
+  ]);
+  assert.equal(results.filter((row) => row.status === 'fulfilled').length, 1);
+  assert.match(results.find((row) => row.status === 'rejected').reason.message, /STALE_VERSION/);
+  let workspace = await review.getReviewWorkspace({ analysis_snapshot_id: input.analysis_snapshot_id });
+  const savedText = workspace.review_comments[0].text;
+  const missingText = savedText === 'First concurrent note.' ? 'Second concurrent note.' : 'First concurrent note.';
+  await review.appendReviewComment({ ...input, expected_store_version: workspace.store_version, text: missingText });
+  workspace = await review.getReviewWorkspace({ analysis_snapshot_id: input.analysis_snapshot_id });
+  assert.deepEqual(workspace.review_comments.map((row) => row.text).sort(), ['First concurrent note.', 'Second concurrent note.']);
+});
+
+test('identical comments created at the same time still receive distinct history identities', async () => {
+  const { review } = await workflow();
+  const first = await review.appendReviewComment({
+    analysis_snapshot_id: 'analysis-snapshot:metsera-1', expected_store_version: 0,
+    reviewer_id: 'lawyer-ben', text: 'Repeated note.'
+  });
+  const second = await review.appendReviewComment({
+    analysis_snapshot_id: 'analysis-snapshot:metsera-1', expected_store_version: 1,
+    reviewer_id: 'lawyer-ben', text: 'Repeated note.'
+  });
+  assert.notEqual(first.review_comment_id, second.review_comment_id);
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' });
+  assert.deepEqual(workspace.review_comments.map((row) => row.review_comment_id), [first.review_comment_id, second.review_comment_id]);
+});
+
+test('a concurrent comment and review decision preserve both after retry', async () => {
+  const { review, store } = await workflow();
+  const commentInput = { analysis_snapshot_id: 'analysis-snapshot:metsera-1', expected_store_version: 0, reviewer_id: 'lawyer-ben', text: 'Keep this note beside the decision.' };
+  const decisionInput = { analysis_snapshot_id: 'analysis-snapshot:metsera-1', candidate_id: 'candidate-bid', decision: 'ACCEPT', expected_overlay_head_id: null, reviewer_id: 'lawyer-ben', reason: 'Confirmed.' };
+  const results = await Promise.allSettled([
+    review.appendReviewComment(commentInput),
+    review.appendReviewDecision(decisionInput)
+  ]);
+  assert.equal(results.filter((row) => row.status === 'fulfilled').length, 1);
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: commentInput.analysis_snapshot_id });
+  if (workspace.review_comments.length === 0) {
+    await review.appendReviewComment({ ...commentInput, expected_store_version: workspace.store_version });
+  } else {
+    await review.appendReviewDecision(decisionInput);
+  }
+  const final = await review.getReviewWorkspace({ analysis_snapshot_id: commentInput.analysis_snapshot_id });
+  assert.equal(final.review_comments[0].text, commentInput.text);
+  assert.equal(final.review_queue.length, 0);
+  assert.equal((await store.read(commentInput.analysis_snapshot_id)).review_overlays.at(-1).review_state, 'ACCEPTED');
+});
+
 test('a rejected bid can return to review through an append-only decision with stale-head refusal', async () => {
   const { review, store } = await workflow();
   const rejected = await review.appendReviewDecision({
@@ -182,6 +261,10 @@ async function decideForRelease(review) {
 
 test('review, inactive publication, activation, reopening and successor publication preserve both releases', async () => {
   const { review } = await workflow();
+  await review.appendReviewComment({
+    analysis_snapshot_id: 'analysis-snapshot:metsera-1', expected_store_version: 0,
+    reviewer_id: 'lawyer-ben', text: 'This note must remain outside released facts.'
+  });
   const first = await decideForRelease(review);
   const sealed = await review.sealReviewedStoryline({
     analysis_snapshot_id: 'analysis-snapshot:metsera-1', expected_overlay_head_id: first.deferred.review_overlay_id,
@@ -231,9 +314,12 @@ test('review, inactive publication, activation, reopening and successor publicat
   const newRelease = await review.getStorylineRelease({ analysis_snapshot_id: 'analysis-snapshot:metsera-1', storyline_release_id: release2.storyline_release_id });
   assert.equal(oldRelease.reviewed_snapshot.accepted_revisions[0].value.consideration, analysisSnapshot().candidates[0].value.consideration);
   assert.deepEqual(newRelease.reviewed_snapshot.accepted_revisions[0].value, editedValue);
+  assert.equal(JSON.stringify(oldRelease).includes('This note must remain outside released facts.'), false);
+  assert.equal(JSON.stringify(newRelease).includes('This note must remain outside released facts.'), false);
   workspace = await review.getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' });
   assert.equal(workspace.release_pointer.active_release_id, release2.storyline_release_id);
   assert.equal(workspace.release_pointer.former_release_id, release1.storyline_release_id);
+  assert.equal(workspace.review_comments[0].text, 'This note must remain outside released facts.');
 });
 
 test('complete coverage fails for partial execution, failed units, source gaps or changed governed scope', async () => {
@@ -393,11 +479,13 @@ test('file-backed review state survives restart and a failed stale transition ch
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const firstStore = createFilePhase1BStore({ directory, analysisSnapshots: [analysisSnapshot()] });
   const review = createReviewWorkflow({ store: firstStore, clock: () => '2026-09-05T14:00:00.000Z' });
+  await review.appendReviewComment({ analysis_snapshot_id: 'analysis-snapshot:metsera-1', expected_store_version: 0, reviewer_id: 'lawyer-ben', text: 'Persistent note.' });
   const accepted = await review.appendReviewDecision({ analysis_snapshot_id: 'analysis-snapshot:metsera-1', candidate_id: 'candidate-bid', decision: 'ACCEPT', expected_overlay_head_id: null, reviewer_id: 'lawyer-ben', reason: 'Confirmed.' });
   const file = path.join(directory, 'phase1b-review.json');
   const committed = fs.readFileSync(file);
   const reopened = createFilePhase1BStore({ directory });
   assert.equal((await reopened.read('analysis-snapshot:metsera-1')).overlay_head_id, accepted.review_overlay_id);
+  assert.equal((await createReviewWorkflow({ store: reopened }).getReviewWorkspace({ analysis_snapshot_id: 'analysis-snapshot:metsera-1' })).review_comments[0].text, 'Persistent note.');
   await assert.rejects(reopened.compareAndSwap('analysis-snapshot:metsera-1', 0, analysisSnapshot()), /STALE_VERSION/);
   assert.equal(fs.readFileSync(file).equals(committed), true);
 });

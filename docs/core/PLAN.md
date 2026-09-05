@@ -598,6 +598,14 @@ lawyer decisions, coverage confirmations or published versions. Production
 data is unchanged. Publication and successor publication remain unchecked
 until Ben performs them in the interface.
 
+Ben requested free-text comments alongside review decisions. The review page
+now has a separate notes box and append-only comment history. Saving a note
+does not accept a fact, confirm coverage or change a published version.
+Existing workspaces load without a migration. All 26 focused review/server
+tests pass, including comment preservation, concurrent-write refusal and
+server-bound identity. Local browser checks prove save, reload and retry after
+a concurrent change while retaining the unsaved bid and comment text.
+
 Exit:
 
 Ben can inspect the real Metsera bid in useful source context, accept or

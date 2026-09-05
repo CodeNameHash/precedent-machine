@@ -214,6 +214,28 @@ test('a rejected POST origin fails before runtime initialisation and a reviewer 
   assert.equal(allowed.headers.Vary, 'Authorization');
 });
 
+test('comment identity is server-bound and redacted from the response', async () => {
+  let received;
+  const handler = createPhase1BReviewHandler({
+    env: AUTH_ENV,
+    runtimeProvider: async () => ({
+      analysis_snapshot_id: 'analysis-snapshot:metsera-1',
+      review: { appendReviewComment: async (input) => { received = input; return { review_comment_id: 'comment-1', text: input.text, reviewer_id: input.reviewer_id, created_at: '2026-09-05T14:00:00.000Z' }; } }
+    })
+  });
+  const saved = response();
+  await handler(request({
+    method: 'POST',
+    headers: { ...request().headers, host: 'review.example.com', origin: 'https://review.example.com', 'x-forwarded-proto': 'https', 'sec-fetch-site': 'same-origin' },
+    body: { action: 'comment', analysis_snapshot_id: 'analysis-snapshot:metsera-1', expected_store_version: 0, text: 'Private note.', reviewer_id: 'attacker' }
+  }), saved);
+  assert.equal(saved.statusCode, 200);
+  assert.equal(received.reviewer_id, 'lawyer-ben');
+  assert.equal(saved.body.text, 'Private note.');
+  assert.equal('reviewer_id' in saved.body, false);
+  assert.equal(JSON.stringify(saved.body).includes('attacker'), false);
+});
+
 test('an unauthenticated read is challenged before the runtime can fetch or write', async () => {
   let runtimeCalls = 0;
   const handler = createPhase1BReviewHandler({

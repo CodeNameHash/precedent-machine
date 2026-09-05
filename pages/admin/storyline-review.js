@@ -47,6 +47,7 @@ export default function StorylineReview({ workspace: initialWorkspace, unavailab
   const item = workspace?.review_queue?.[0] || null;
   const [editedValue, setEditedValue] = useState(item?.current_value || {});
   const [reason, setReason] = useState('Confirmed against the cited SEC context.');
+  const [comment, setComment] = useState('');
   const activeRelease = workspace?.release_pointer?.active_release_id || null;
   const latestReviewed = workspace?.reviewed_snapshots
     ?.filter((reviewed) => reviewed.review_head_id === workspace.overlay_head_id && !workspace.releases.some((release) => release.reviewed_snapshot_id === reviewed.reviewed_snapshot_id))
@@ -56,12 +57,43 @@ export default function StorylineReview({ workspace: initialWorkspace, unavailab
     [workspace, activeRelease]
   );
 
-  async function refresh() {
+  async function refresh({ preserveProposalEdit = false } = {}) {
     const response = await fetch('/api/storylines/review', { credentials: 'same-origin' });
     const body = await response.json();
     if (!response.ok) throw new Error(body.error || 'Unable to reload the review.');
     setWorkspace(body);
-    if (body.review_queue?.[0]) setEditedValue(body.review_queue[0].current_value);
+    if (!preserveProposalEdit && body.review_queue?.[0]) setEditedValue(body.review_queue[0].current_value);
+  }
+
+  async function saveComment() {
+    const text = comment;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/storylines/review', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'comment',
+          analysis_snapshot_id: workspace.analysis_snapshot_id,
+          expected_store_version: workspace.store_version,
+          text
+        })
+      });
+      const body = await response.json();
+      if (response.status === 409) {
+        await refresh({ preserveProposalEdit: true });
+        throw new Error('The review changed while you were writing. Your drafts are still here. Check the latest state, then save the comment again.');
+      }
+      if (!response.ok) throw new Error(body.error || 'The comment could not be saved.');
+      await refresh({ preserveProposalEdit: true });
+      setComment((current) => current === text ? '' : current);
+    } catch (caught) {
+      setError(caught.message);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function act(payload) {
@@ -127,6 +159,23 @@ export default function StorylineReview({ workspace: initialWorkspace, unavailab
           </aside>
         </section>
       ) : <section className={styles.card}><p className={styles.label}>Review queue</p><h2>No bid decision is waiting.</h2></section>}
+
+      <section className={styles.card}>
+        <p className={styles.label}>Review notes</p>
+        <label className={styles.commentEditor}>
+          <span>Comment</span>
+          <textarea rows={4} maxLength={5000} wrap="soft" value={comment} onChange={(event) => setComment(event.target.value)} />
+        </label>
+        <button disabled={busy || comment.trim().length === 0} onClick={saveComment}>Save comment</button>
+        <div className={styles.commentHistory}>
+          {workspace.review_comments.length === 0 ? <p>No comments yet.</p> : workspace.review_comments.map((saved) => (
+            <article key={saved.review_comment_id}>
+              <time dateTime={saved.created_at}>{saved.created_at.replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC')}</time>
+              <p>{saved.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section className={styles.card}>
         <p className={styles.label}>Excluded and incomplete items</p>
