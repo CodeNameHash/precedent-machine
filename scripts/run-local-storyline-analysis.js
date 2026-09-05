@@ -6,13 +6,13 @@ const { buildBackgroundSection } = require('../lib/storylines/background-section
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
 const { createCodexCliModelProvider } = require('../lib/storylines/codex-cli-model-provider');
 const { createFileCodexCliResponseJournal } = require('../lib/storylines/codex-cli-response-journal');
-const { runLocalStorylineAnalysis } = require('../lib/storylines/local-analysis-runner');
+const { readLocalStorylineStatus, runLocalStorylineAnalysis } = require('../lib/storylines/local-analysis-runner');
 
 function argumentsFrom(argv) {
   const options = {};
   for (let index = 0; index < argv.length; index += 1) {
     const key = argv[index];
-    if (['--help', '--prepare-metsera'].includes(key)) options[key.slice(2)] = true;
+    if (['--help', '--prepare-metsera', '--status'].includes(key)) options[key.slice(2)] = true;
     else if (['--directory', '--profile', '--max-model-calls', '--binary'].includes(key)) {
       const value = argv[++index];
       if (!value || value.startsWith('--')) throw new Error(`Missing value for ${key}`);
@@ -25,11 +25,19 @@ function argumentsFrom(argv) {
 async function main(argv = process.argv.slice(2)) {
   const options = argumentsFrom(argv);
   if (options.help) {
+    console.log('Inspect saved progress without a model call:\n  node scripts/run-local-storyline-analysis.js --directory PATH --status');
     console.log('Prepare the complete Metsera Background once:\n  node scripts/run-local-storyline-analysis.js --directory PATH --prepare-metsera\nRun or resume saved source with an ordered extraction profile:\n  node scripts/run-local-storyline-analysis.js --directory PATH --profile PROFILE.json [--max-model-calls N] [--binary ABSOLUTE_PATH]\nRuns locally through the saved Codex sign-in. Ctrl-C requests a pause after the current call is saved. No review decisions or online data are changed.');
     return;
   }
   if (!options.directory) throw new Error('--directory is required');
   const directory = path.resolve(options.directory);
+  if (options.status) {
+    if (['profile', 'binary', 'max-model-calls', 'prepare-metsera'].some(key => options[key] != null)) {
+      throw new Error('--status cannot be combined with run or preparation options');
+    }
+    console.log(JSON.stringify(readLocalStorylineStatus({ directory })));
+    return;
+  }
   if (options['prepare-metsera']) {
     if (fs.existsSync(directory)) throw new Error('Preparation requires a new directory; existing source is never replaced');
     const loaded = await loadMetseraPhase1BSource();

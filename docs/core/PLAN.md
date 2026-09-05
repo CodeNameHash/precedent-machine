@@ -1058,6 +1058,18 @@ development fixtures. Each was compared with the verified saved source
 bundle, including exact text, document ID, byte ranges and hashes. They are
 not untouched evaluation inputs.
 
+The local command also provides `--status` without a profile or model call.
+It reads saved progress and explicitly reports whether a writer lock exists;
+saved run state is not a claim that a process is currently alive. The read-only
+store cannot create or update analysis records. Prepared-source inspection
+creates no analysis directory. Five focused tests cover preparation, a paused
+run, command-line parity, mutation refusal and corrupt or symlink records.
+Independent review found a scope-binding gap. The status reader now checks
+the exact saved bundle, reconstructs the ordered source record and recomputes
+run identity. Changed bundle, section and run identities are refused.
+The real saved Metsera bundle currently reports 95 units and no full-section
+run. The selected-paragraph CLI checks are stored separately.
+
 Exit:
 
 A live Metsera run produces proposed, source-backed bids, prices, offer
