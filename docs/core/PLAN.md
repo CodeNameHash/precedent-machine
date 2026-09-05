@@ -7,12 +7,12 @@ Status: final independent Sol adversarial passed.
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1B, final bid review and publication pending
+- Current phase: Phase 1B, bid review complete; publication pending
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
-- Latest verified product result: Ben accepted the real Metsera bid and the
-  explicit announcement-date basis; he confirmed that thereafter refers to
-  after September 22; the willingness proposal still awaits its saved review
-  decision; original history is preserved; no version has been published
+- Latest verified product result: Ben accepted the real Metsera bid and both
+  separate bid conditions; complete source context remains visible; the
+  Board-meeting proposal still needs an explicit review disposition; coverage
+  and publication remain unconfirmed; original history is preserved
 - Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
@@ -734,6 +734,24 @@ The implementation passes the rendered-page regression for both pending and
 accepted states, including exact text, visible context and input preservation.
 The focused four-test run, page lint and type check pass. Independent review
 found no blocker in the display-only diff.
+
+The display repair is live at preview commit `6022445`, deployment
+`https://deal-storylines-qcw0tkje0-codenamehashs-projects.vercel.app`, behind
+the stable authenticated preview alias. The live browser verified the complete
+1,160-character saved paragraph directly in the pending card, with no page
+errors. The stable review route and updated online checklist passed their
+authenticated read checks. Unauthenticated access still redirects to login.
+All 65 pre-existing user-owned file contents were unchanged.
+
+Ben accepted the remaining willingness proposal in the interface at
+2026-09-05T18:51:58.350Z. The child is now version 4, checksum
+`b1e432a4154f2ada19a938c9962ee6c0`. The live API and browser show three accepted
+bid items, zero pending bid items, the complete willingness source context and
+the separate unreviewed Board proposal. Coverage confirmations and releases
+are still empty. The Board proposal needs an explicit decision before the
+interface enables coverage confirmation. Neither the manager nor implementer
+may supply that decision or publication on Ben's behalf. The original
+workspace remains version 2 with its original checksum and history.
 
 Exit:
 
