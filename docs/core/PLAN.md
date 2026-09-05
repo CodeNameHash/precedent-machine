@@ -1153,6 +1153,31 @@ it. The response is retained; no paid retry has occurred. The saved partial
 snapshot is analysis-snapshot:e2ef1c2c779b78ee516d875bc9b9c9243a78ce06601e0f717f0423766b80a201.
 Recovery must preserve the original response and must not pick an arbitrary
 matching occurrence or turn an unresolved reference into a resolved fact.
+The approved recovery is confined to process unresolved references whose
+non-empty quotation has multiple exact byte matches. Retain the original
+quotation, its fingerprint, exact match count and a versioned normalisation
+marker in the reference identity. Use the entire current source unit only as
+a checked context anchor and keep the reference unresolved. Missing quotations
+still fail. Candidate and legacy quotation rules do not change. A later
+clarification needs separate exact supporting evidence; context alone cannot
+supply a new factual value. Verify recovery offline from the saved response
+with no new provider call and unchanged earlier unit results and checkpoints.
+Partial snapshots must retain the same accumulated unresolved records whose
+IDs appear in their reference-resolution summary. The first failed partial
+snapshot omitted those records from its display, although all 31 remain in
+the saved run results. Do not alter that historical snapshot in place.
+
+The manager accepted this recovery after independent review and 511 passing
+active offline tests, type checking and focused lint. An isolated replay of
+the saved response completed unit 68 with zero provider calls and retained
+33 unresolved references. Earlier results, checkpoints and model records were
+unchanged. The reconciliation guard also rejects unchanged values, deleted
+fields and a candidate's own primary quotation relabelled as prior context.
+The review page identifies repeated-reference context without selecting an
+occurrence. The actual run remains at 67 completed units pending resume from
+that saved response. Its earlier saved files and all 65 user-owned files are
+unchanged. A fresh read confirmed the preview parent still has version 9 and
+its existing active publication; no preview migration or data write occurred.
 
 Ben requested an adversarial Astra architecture comparison while the current
 run continues. One paragraph per model call is a testable design choice, not

@@ -226,6 +226,9 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
           </div>}
           <details><summary>Read checked evidence</summary>{draft.evidence_items.map((evidence) => <div
             id={`evidence-${encodeURIComponent(evidence.evidence_span_id)}`} key={evidence.evidence_span_id}>
+            {evidence.reference_contexts?.map(context => <p key={context.unresolved_reference_id}>
+              Context for repeated reference: &ldquo;{context.reported_quotation}&rdquo; appears {context.reported_quotation_match_count} times. No occurrence was selected.
+            </p>)}
             <p>{evidence.quotation}</p>{evidence.exact_passage && evidence.exact_passage !== evidence.quotation
               && <p>{evidence.exact_passage}</p>}
           </div>)}</details>

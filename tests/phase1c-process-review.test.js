@@ -87,6 +87,22 @@ async function workflowFor(snapshot) {
   return { store, review: createReviewWorkflow({ store }) };
 }
 
+test('review evidence preserves repeated-reference context without changing the primary evidence', async () => {
+  const snapshot = processSnapshot();
+  Object.assign(snapshot.unresolved_references[0], {
+    evidence_role: 'CONTEXT_ONLY', reported_quotation: 'meeting', reported_quotation_match_count: 2,
+    evidence_normalization: 'AMBIGUOUS_QUOTATION_WIDENED_TO_SOURCE_UNIT', evidence_normalization_version: '1.0.0'
+  });
+  const { review } = await workflowFor(snapshot);
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  const attendance = workspace.draft_items.find(item => item.candidate_id === 'candidate:attendance');
+  const context = attendance.evidence_items.find(item => item.evidence_span_id === 'evidence:clarification');
+  assert.deepEqual(context.reference_contexts, [{ unresolved_reference_id: 'unresolved:attendance',
+    reported_quotation: 'meeting', reported_quotation_match_count: 2, evidence_role: 'CONTEXT_ONLY' }]);
+  assert.equal(context.quotation, 'The meeting was the earlier Board meeting.');
+  assert.equal(attendance.evidence_items.find(item => item.evidence_span_id === 'evidence:attendance').reference_contexts, undefined);
+});
+
 test('process review uses one clarification leaf while preserving original uncertainty and evidence', async () => {
   const snapshot = processSnapshot();
   const { review } = await workflowFor(snapshot);

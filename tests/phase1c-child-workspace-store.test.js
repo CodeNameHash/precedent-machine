@@ -365,6 +365,48 @@ test('normal reconciliation output retains every clarification support and rejec
     /CHILD_SOURCE_INTEGRITY_MISMATCH/);
 });
 
+test('candidate field provenance cannot borrow unrelated valid snapshot evidence', async () => {
+  const child = await engineClarifiedChildSnapshot((await parentStore()).snapshot);
+  const owner = child.candidates.find(candidate => Object.keys(candidate.field_evidence || {}).length > 0);
+  const ownerEvidenceIds = new Set([
+    owner.evidence.evidence_span_id,
+    ...(owner.supporting_evidence || []).map(evidence => evidence.evidence_span_id)
+  ]);
+  const foreign = child.candidates
+    .flatMap(candidate => [candidate.evidence, ...(candidate.supporting_evidence || [])])
+    .find(evidence => !ownerEvidenceIds.has(evidence.evidence_span_id));
+  assert.ok(owner && foreign);
+
+  const borrowed = structuredClone(child);
+  const borrowedOwner = borrowed.candidates.find(candidate => candidate.candidate_id === owner.candidate_id);
+  const field = Object.keys(borrowedOwner.field_evidence)[0];
+  borrowedOwner.field_evidence[field] = {
+    origin: 'PRIOR_CONTEXT', evidence_span_ids: [foreign.evidence_span_id]
+  };
+  const borrowedParent = await parentStore();
+  await assert.rejects(borrowedParent.store.installChildWorkspace(
+    input(borrowedParent, readdressSnapshot(borrowed))
+  ), /CHILD_SOURCE_INTEGRITY_MISMATCH/);
+
+  const relabelled = structuredClone(child);
+  const relabelledOwner = relabelled.candidates.find(candidate => candidate.candidate_id === owner.candidate_id);
+  relabelledOwner.field_evidence[field] = {
+    origin: 'PRIOR_CONTEXT', evidence_span_ids: [relabelledOwner.evidence.evidence_span_id]
+  };
+  const relabelledParent = await parentStore();
+  await assert.rejects(relabelledParent.store.installChildWorkspace(
+    input(relabelledParent, readdressSnapshot(relabelled))
+  ), /CHILD_SOURCE_INTEGRITY_MISMATCH/);
+
+  const inconsistent = structuredClone(child);
+  const inconsistentOwner = inconsistent.candidates.find(candidate => candidate.candidate_id === owner.candidate_id);
+  inconsistentOwner.supporting_evidence_span_ids = [foreign.evidence_span_id];
+  const inconsistentParent = await parentStore();
+  await assert.rejects(inconsistentParent.store.installChildWorkspace(
+    input(inconsistentParent, readdressSnapshot(inconsistent))
+  ), /CHILD_SOURCE_INTEGRITY_MISMATCH/);
+});
+
 test('file store refuses child installation because cross-process atomicity is unavailable', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-child-file-store-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));

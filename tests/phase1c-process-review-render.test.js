@@ -54,7 +54,10 @@ function workspace() {
       { evidence_span_id: 'evidence:attendance', quotation: 'Metsera management attended.',
         exact_passage: 'Metsera management attended the Board meeting.' },
       { evidence_span_id: 'evidence:meeting', quotation: 'The Board met with Party 2.',
-        exact_passage: 'The Board met with Party 2.' }
+        exact_passage: 'The Board met with Party 2.', reference_contexts: [{
+          unresolved_reference_id: 'reference:repeated', reported_quotation: 'the proposal',
+          reported_quotation_match_count: 3, evidence_role: 'CONTEXT_ONLY'
+        }] }
     ]
   };
   const entered = {
@@ -132,6 +135,8 @@ test('process draft renders typed values, immutable links and separate parent fa
   assert.match(typedDraft.text(), /Party 1 acquisition proposal, 2025-01-10/);
   assert.doesNotMatch(typedDraft.text(), /September 21 Pfizer proposal/);
   assert.match($.root().text(), /Not stated/);
+  assert.match($.root().text(), /Context for repeated reference/);
+  assert.match($.root().text(), /appears 3 times\. No occurrence was selected/);
   assert.match($.root().text(), /Metsera/);
   assert.match($.root().text(), /Party 2/);
   assert.equal($('a[href="#evidence-evidence%3Ameeting"]').length, 2);
