@@ -7,7 +7,7 @@ Status: final independent Sol adversarial passed.
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1B, accepted bid and related context verified; bid refinements in progress
+- Current phase: Phase 1B, bid refinements in private preview verification
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
 - Latest verified product result: Ben accepted the real Metsera bid and saved
   a review comment; the accepted bid and complete related Board context are
@@ -629,7 +629,7 @@ all existing IDs and review history, and leave genuinely uncertain order
 unresolved. New runs now use occurrence identity version 2.0.0, anchored to
 verified evidence; saved runs with no version retain the prior identity rule.
 This separates distinct source-anchored bids but does not infer chronological
-order. Extended bid conditions and ordering proposals remain to be built.
+order. Extended bid conditions are implemented and in preview verification.
 These are concrete refinements of the existing bid/offer scope,
 not permission to bypass review or the Phase 1B publication exit.
 
@@ -654,7 +654,7 @@ visible. Unauthenticated access returns a login redirect. Before and after
 verification, the review store remains version 2 with state checksum
 `ce4f198739b67be5a989f2d6a513a43f`, one comment, one decision and no releases.
 
-Next work prepares a separately addressable child analysis over the same
+The refinement implementation prepares a separately addressable child analysis over the same
 original admission. The existing bid source unit already contains the
 conditions. A read-only recovery adapter may expose its saved identity only
 after byte-equivalent verification through the released source core. New
@@ -663,6 +663,26 @@ acceptance may replay atomically; stale or ambiguous matches return to review.
 Keep the parent workspace and notes addressable. Do not describe the child as
 a successor release because release history is currently workspace-local.
 Building this child does not require prior publication of the parent.
+
+The expanded extraction profile is pinned on each new run. Old runs resume
+with their original profile and candidate order. A genuine partial run created
+with the old `f5f1fd2` engine resumed with the new engine to an identical
+completed snapshot. Conditions retain `ON_OR_AROUND`, `MAY_NOT` and `THEREAFTER`;
+neither is a hard expiry. Each condition is fixed to its original bid evidence.
+An edit cannot move it to another bid. Order proposals require two unique
+verified bid anchors and literal sequence evidence. These checks prove source
+references, not semantic direction. Only a lawyer may accept the proposed
+meaning. The supplied Metsera units do not prove a bid-to-bid order.
+
+The original accepted bid and notes remain addressable and unchanged. The
+child shows its inherited bid, accepted conditions, pending conditions and
+related Board context separately. Existing child rows must match the exact
+parent, transaction, admission, extraction profile and refinement marker.
+Cross-workspace writes are refused. The development file store still refuses
+atomic correction replay; the preview uses the tested database transaction.
+Independent review findings were repaired. All 64 focused checks, the active
+product suite and type check passed. Deployment and live child installation
+verification are next. No new lawyer decision or publication was made.
 
 Exit:
 
