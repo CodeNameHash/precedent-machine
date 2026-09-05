@@ -3,6 +3,7 @@ import Link from 'next/link';
 import styles from './storyline-review.module.css';
 import route from '../../lib/server/phase1b-review-route.js';
 import runtime from '../../lib/server/phase1b-review-store.js';
+import { PROCESS_EXTRACTION_PROFILE } from '../../lib/storylines/phase1c-process-profile.js';
 
 export async function getServerSideProps({ req, res, query }) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
@@ -39,7 +40,18 @@ const CONCEPT_TITLES = {
   'bid.announcement_basis': 'Proposed announcement timing basis',
   'bid.post_date_willingness': "Pfizer's stated willingness to transact",
   'bid.relative_order': 'Same-day bid order',
-  'bid.board_discussion': 'Board discussion'
+  'bid.board_discussion': 'Board discussion',
+  'bid.change': 'Offer change',
+  'bid.collective_offer_label': 'Collective offer label',
+  'entity.alias': 'Disclosed alias',
+  'meeting.occurrence': 'Meeting',
+  'meeting.attendance': 'Disclosed meeting attendee',
+  'exclusivity.request': 'Exclusivity request',
+  'exclusivity.conditional_authorisation': 'Conditional exclusivity authority',
+  'exclusivity.entered': 'Exclusivity agreement entered',
+  'exclusivity.proposed_term_change': 'Proposed exclusivity change',
+  'exclusivity.extension': 'Exclusivity extension',
+  'exclusivity.termination': 'Exclusivity termination'
 };
 
 const SOURCE_ROLE_TITLES = { MERGER_PROXY_DEFINITIVE: 'Definitive merger proxy' };
@@ -85,6 +97,186 @@ function JsonValueEditor({ conceptId, value, onChange }) {
   );
 }
 
+function fieldLabel(field) {
+  return FIELD_LABELS[field] || field.replaceAll('_', ' ');
+}
+
+function processConceptTitle(conceptId, value = {}) {
+  if (conceptId === 'bid.proposal') {
+    return `${value?.bidder || 'Unnamed bidder'} acquisition proposal${value?.proposal_date ? `, ${value.proposal_date}` : ''}`;
+  }
+  return CONCEPT_TITLES[conceptId] || conceptId;
+}
+
+function ProcessValue({ value }) {
+  if (value == null || value === '') return <>Not stated</>;
+  if (Array.isArray(value)) {
+    return value.length === 0 ? <>Not stated</> : <ul>{value.map((item, index) => (
+      <li key={typeof item === 'object' ? `${item.evidence_span_id || index}` : `${item}-${index}`}>
+        <ProcessValue value={item} />
+      </li>
+    ))}</ul>;
+  }
+  if (typeof value === 'object') return <code>{JSON.stringify(value)}</code>;
+  return <>{DISPLAY_VALUES[value] || value}</>;
+}
+
+function ProcessReferenceValue({ value, checkedReferences, field }) {
+  if (value == null || (Array.isArray(value) && value.length === 0)) return <>Not stated</>;
+  const references = Array.isArray(value) ? value : [value];
+  return <ul>{references.map((reference, index) => {
+    const checked = checkedReferences?.find((row) => row.field === field && row.index === index
+      && row.evidence_span_id === reference.evidence_span_id && row.concept_id === reference.concept_id);
+    return <li key={`${reference.evidence_span_id || 'unverified'}-${index}`}>{checked
+      ? <a href={`#evidence-${encodeURIComponent(checked.evidence_span_id)}`}>
+        {processConceptTitle(checked.concept_id)}: checked source
+      </a>
+      : <span>Unverified proposal reference: <code>{JSON.stringify(reference)}</code></span>}</li>;
+  })}</ul>;
+}
+
+function ProcessValueList({ conceptId, value, checkedReferences = [] }) {
+  const schema = PROCESS_EXTRACTION_PROFILE.concepts[conceptId]?.value_schema;
+  const fields = schema ? Object.keys(schema) : Object.keys(value || {});
+  return <dl className={styles.acceptedValue}>{fields.map((field) => <div key={field}>
+    <dt>{fieldLabel(field)}</dt><dd>{['reference', 'reference_array'].includes(schema?.[field]?.type)
+      ? <ProcessReferenceValue value={value?.[field]} checkedReferences={checkedReferences} field={field} />
+      : <ProcessValue value={value?.[field]} />}</dd>
+  </div>)}</dl>;
+}
+
+function ProcessValueEditor({ conceptId, value, onChange, checkedReferences = [] }) {
+  const schema = PROCESS_EXTRACTION_PROFILE.concepts[conceptId]?.value_schema || {};
+  return <div className={styles.fields}>{Object.entries(schema).map(([field, fieldSchema]) => {
+    const current = value?.[field];
+    if (fieldSchema.type === 'reference' || fieldSchema.type === 'reference_array') {
+      return <div key={field}><span>{fieldLabel(field)}</span><ProcessReferenceValue value={current}
+        checkedReferences={checkedReferences} field={field} /></div>;
+    }
+    if (fieldSchema.type === 'string_array') return <label key={field} className={styles.wideField}>
+      <span>{fieldLabel(field)}</span>
+      <textarea rows={Math.max(2, current?.length || 2)} value={(current || []).join('\n')}
+        placeholder="Not stated" onChange={(event) => onChange({ ...value,
+          [field]: event.target.value.split('\n').map(item => item.trim()).filter(Boolean) })} />
+    </label>;
+    if (fieldSchema.type === 'enum') return <label key={field}>
+      <span>{fieldLabel(field)}</span><select value={current || ''}
+        onChange={(event) => onChange({ ...value, [field]: event.target.value || null })}>
+        {fieldSchema.nullable && <option value="">Not stated</option>}
+        {fieldSchema.values.map(option => <option key={option} value={option}>{DISPLAY_VALUES[option] || option}</option>)}
+      </select>
+    </label>;
+    return <label key={field} className={field === 'consideration' ? styles.wideField : undefined}>
+      <span>{fieldLabel(field)}</span><input value={current || ''} placeholder="Not stated"
+        onChange={(event) => onChange({ ...value,
+          [field]: event.target.value || (fieldSchema.nullable ? null : '') })} />
+    </label>;
+  })}</div>;
+}
+
+function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason, setReason,
+  comment, setComment, busy, error, act, saveComment }) {
+  const blocked = item?.review_blockers?.length > 0;
+  const processStatus = workspace.process_status;
+  const readingState = processStatus?.reading_status === 'COMPLETE' ? 'complete' : 'partial';
+  return <main className={styles.page}>
+    <header className={styles.header}>
+      <div><p className={styles.eyebrow}>Private lawyer workspace</p><h1>Metsera / Pfizer</h1></div>
+      <div className={styles.status}><span>Phase 1C</span><strong>Process draft, not published</strong></div>
+    </header>
+    <nav className={styles.workspaceNav} aria-label="Review workspace">
+      <Link prefetch={false} href="/admin/storyline-review">Accepted original</Link>
+      <Link prefetch={false} href="/admin/storyline-review?workspace=metsera-phase1b-bid-refinement">Bid refinements</Link>
+      <Link prefetch={false} aria-current="page" href="/admin/storyline-review?workspace=metsera-phase1c-process">Process draft</Link>
+    </nav>
+    <section className={styles.notice}><strong>Automatic source-order draft.</strong> These are source-linked proposals, not reviewed or published facts. Review is optional calibration. Notes and decisions apply only to this draft.</section>
+    {processStatus && <section className={styles.notice} aria-label="Source reading status">
+      <strong>Reading {readingState}: {processStatus.processed_source_unit_count} of {processStatus.total_source_unit_count} source units.</strong>
+      <p>A source unit is one saved segment of the filing.</p>
+      {processStatus.run_paused_before_next_source_unit
+        ? <p>Run paused before the next source unit.</p>
+        : processStatus.failed_source_unit_count > 0 && <p>{processStatus.failed_source_unit_count} source {processStatus.failed_source_unit_count === 1 ? 'unit' : 'units'} could not be processed.</p>}
+      {processStatus.source_gap_count > 0 && <p>{processStatus.source_gap_count} source {processStatus.source_gap_count === 1 ? 'gap remains' : 'gaps remain'}.</p>}
+      {processStatus.unresolved_reference_count > 0 && <p>{processStatus.unresolved_reference_count} proposed {processStatus.unresolved_reference_count === 1 ? 'link remains' : 'links remain'} unresolved.</p>}
+      {processStatus.context_limit_count > 0 && <p>Saved context was limited for {processStatus.context_limit_count} source {processStatus.context_limit_count === 1 ? 'unit' : 'units'}.</p>}
+      {processStatus.context_delivery_state && processStatus.context_delivery_state !== 'FULL'
+        && <p>Saved context delivery is {String(processStatus.context_delivery_state).toLowerCase()}.</p>}
+    </section>}
+    {error && <p className={styles.error}>{error}</p>}
+    {workspace.base_release_view && <section className={styles.card}>
+      <p className={styles.label}>Published parent facts, read-only</p>
+      <p>The exact parent release remains unchanged while this separate process draft is reviewed.</p>
+      {workspace.base_release_view.accepted_facts.map((fact) => <article key={fact.candidate_id}>
+        <h2>{CONCEPT_TITLES[fact.concept_id] || fact.concept_id}</h2>
+        <ProcessValueList conceptId={fact.concept_id} value={fact.value} />
+      </article>)}
+    </section>}
+    <section className={styles.card} aria-label="Typed process proposals">
+      <p className={styles.label}>Automatic source-order draft</p>
+      {workspace.draft_items.length === 0 ? <p>No process proposal was found.</p>
+        : workspace.draft_items.map((draft, index) => <article key={draft.candidate_id}>
+          <h2>{index + 1}. {processConceptTitle(draft.proposal.concept_id, draft.current_value)}</h2>
+          <ProcessValueList conceptId={draft.proposal.concept_id} value={draft.current_value}
+            checkedReferences={draft.checked_references} />
+          {draft.clarification_state === 'UNIQUE' && <p>Later checked context clarified an earlier unknown. The original proposal remains preserved.</p>}
+          {draft.clarification_state === 'AMBIGUOUS' && <div role="alert">
+            <strong>Competing clarifications.</strong> No option was selected automatically.
+            {draft.clarification_options.map(option => <ProcessValueList key={option.revision_id}
+              conceptId={draft.proposal.concept_id} value={option.proposed_value} />)}
+          </div>}
+          <details><summary>Read checked evidence</summary>{draft.evidence_items.map((evidence) => <div
+            id={`evidence-${encodeURIComponent(evidence.evidence_span_id)}`} key={evidence.evidence_span_id}>
+            <p>{evidence.quotation}</p>{evidence.exact_passage && evidence.exact_passage !== evidence.quotation
+              && <p>{evidence.exact_passage}</p>}
+          </div>)}</details>
+        </article>)}
+    </section>
+    {workspace.unverified_draft_items?.length > 0 && <section className={styles.card} aria-label="Unverified process proposals">
+      <p className={styles.label}>Outside current categories, unverified proposals</p>
+      <p>These items remain visible. They are not typed process facts and cannot be accepted through calibration.</p>
+      {workspace.unverified_draft_items.map((draft, index) => <article key={draft.candidate_id}>
+        <h2>{index + 1}. {draft.proposal.concept_id}</h2>
+        <ProcessValueList conceptId={draft.proposal.concept_id} value={draft.current_value} />
+        <details><summary>Read proposed source text</summary><p>{draft.proposal.evidence.quotation}</p></details>
+      </article>)}
+    </section>}
+    {item && <section className={styles.card}>
+      <p className={styles.label}>Optional calibration review</p>
+      <h2>{processConceptTitle(item.proposal.concept_id, item.current_value)}</h2>
+      {blocked && <p role="alert">This proposal has competing clarifications. Accept and edit are unavailable.</p>}
+      <ProcessValueEditor conceptId={item.proposal.concept_id} value={editedValue} onChange={setEditedValue}
+        checkedReferences={item.checked_references} />
+      <label className={styles.reason}><span>Decision reason</span><input value={reason}
+        onChange={(event) => setReason(event.target.value)} /></label>
+      <div className={styles.actions}>
+        <button disabled={busy || blocked} onClick={() => act({ action: 'decision', candidate_id: item.candidate_id,
+          decision: 'ACCEPT', expected_overlay_head_id: workspace.overlay_head_id, reason })}>Accept calibration</button>
+        <button disabled={busy || blocked} onClick={() => act({ action: 'decision', candidate_id: item.candidate_id,
+          decision: 'EDIT', edited_value: editedValue, expected_overlay_head_id: workspace.overlay_head_id,
+          reason })}>Save calibrated edit</button>
+        <button className={styles.secondary} disabled={busy} onClick={() => act({ action: 'decision',
+          candidate_id: item.candidate_id, decision: 'REJECT', expected_overlay_head_id: workspace.overlay_head_id,
+          reason })}>Reject</button>
+        <button className={styles.secondary} disabled={busy} onClick={() => act({ action: 'decision',
+          candidate_id: item.candidate_id, decision: 'DEFER', expected_overlay_head_id: workspace.overlay_head_id,
+          reason })}>Defer</button>
+      </div>
+    </section>}
+    <section className={styles.card}>
+      <p className={styles.label}>Calibration notes</p>
+      <label className={styles.commentEditor}><span>Comment</span><textarea rows={4} maxLength={5000}
+        value={comment} onChange={(event) => setComment(event.target.value)} /></label>
+      <button disabled={busy || comment.trim().length === 0} onClick={saveComment}>Save comment</button>
+      <div className={styles.commentHistory}>{workspace.review_comments.length === 0 ? <p>No comments yet.</p>
+        : workspace.review_comments.map(saved => <article key={saved.review_comment_id}><time dateTime={saved.created_at}>
+          {saved.created_at}</time><p>{saved.text}</p></article>)}</div>
+    </section>
+    <section className={styles.card}><p className={styles.label}>Publication</p>
+      <p>This child draft cannot be published. Cross-workspace lineage and coverage rules are not implemented.</p>
+    </section>
+  </main>;
+}
+
 function CompleteSourceContext({ item }) {
   if (item?.proposal.concept_id !== 'bid.post_date_willingness') return null;
   return (
@@ -98,6 +290,10 @@ function CompleteSourceContext({ item }) {
 
 export default function StorylineReview(props) {
   return <ReviewWorkspace key={props.workspace?.analysis_snapshot_id || 'unavailable'} {...props} />;
+}
+
+export function shouldLoadSourceContext(analysisSnapshotId, workspaceMode) {
+  return Boolean(analysisSnapshotId) && workspaceMode !== 'process_draft';
 }
 
 function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
@@ -114,7 +310,7 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
   const workspaceQuery = workspace?.workspace_key && workspace.workspace_key !== 'metsera-phase1b'
     ? `?workspace=${encodeURIComponent(workspace.workspace_key)}` : '';
   useEffect(() => {
-    if (!snapshotId) return undefined;
+    if (!shouldLoadSourceContext(snapshotId, workspace?.workspace_mode)) return undefined;
     let cancelled = false;
     setContextError('');
     fetch(`/api/storylines/review?context=1${workspaceQuery ? `&workspace=${encodeURIComponent(workspace.workspace_key)}` : ''}`, { credentials: 'same-origin' })
@@ -129,7 +325,7 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
         if (!cancelled) setContextError('Wider source could not be verified against the saved filing. The saved passages remain unchanged.');
       });
     return () => { cancelled = true; };
-  }, [snapshotId, contextAttempt, workspaceQuery, workspace?.workspace_key]);
+  }, [snapshotId, contextAttempt, workspaceQuery, workspace?.workspace_key, workspace?.workspace_mode]);
   const [editedValue, setEditedValue] = useState(item?.current_value || {});
   const [reason, setReason] = useState('Confirmed against the cited SEC context.');
   const [comment, setComment] = useState('');
@@ -195,6 +391,11 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
   }
 
   if (!workspace) return <main className={styles.unavailable}><h1>Deal Storylines review</h1><p>{unavailable}</p></main>;
+
+  if (workspace.workspace_mode === 'process_draft') return <ProcessDraftView
+    workspace={workspace} item={item} editedValue={editedValue} setEditedValue={setEditedValue}
+    reason={reason} setReason={setReason} comment={comment} setComment={setComment}
+    busy={busy} error={error} act={act} saveComment={saveComment} />;
 
   const undecidedExcluded = workspace.excluded_items.find((excluded) => excluded.current_review_state === 'PROPOSED' || excluded.review_state === 'PROPOSED');
   const reconsiderableItem = workspace.excluded_items.find((excluded) => CONCEPT_FIELDS[excluded.concept_id] && ['REJECTED', 'DEFERRED'].includes(excluded.review_state));

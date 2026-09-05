@@ -1,0 +1,268 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const { createReviewWorkflow } = require('../lib/storylines/phase1b-review');
+const { createMemoryPhase1BStore } = require('../lib/storylines/phase1b-store');
+const { contentId } = require('../lib/storylines/phase0-analysis');
+const { requestedWorkspaceKey } = require('../lib/server/phase1b-review-route');
+const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
+const { analysisSnapshot } = require('./helpers/phase1b-fixture');
+const { isSerializableProps } = require('next/dist/lib/is-serializable-props');
+
+const DOCUMENT_ID = 'document:process';
+
+function evidence(unit, evidenceSpanId, startDelta = 0) {
+  return {
+    evidence_span_id: evidenceSpanId,
+    document_id: DOCUMENT_ID,
+    source_unit_id: unit.source_unit_id,
+    verification_state: 'EXACT_UNIQUE_MATCH',
+    quotation: unit.text,
+    start_byte: unit.start_byte + startDelta,
+    end_byte: unit.start_byte + Buffer.byteLength(unit.text, 'utf8')
+  };
+}
+
+function processSnapshot({ competing = false, corruptReferencedEvidence = false } = {}) {
+  const units = [
+    { source_unit_id: 'unit:meeting', document_id: DOCUMENT_ID, start_byte: 0,
+      text: 'The Board met with Party 2.', text_sha256: 'a' },
+    { source_unit_id: 'unit:attendance', document_id: DOCUMENT_ID, start_byte: 100,
+      text: 'Metsera management attended the meeting.', text_sha256: 'b' },
+    { source_unit_id: 'unit:clarification', document_id: DOCUMENT_ID, start_byte: 200,
+      text: 'The meeting was the earlier Board meeting.', text_sha256: 'c' }
+  ].map(unit => ({ ...unit, end_byte: unit.start_byte + Buffer.byteLength(unit.text, 'utf8') }));
+  const meetingEvidence = evidence(units[0], 'evidence:meeting', corruptReferencedEvidence ? 1 : 0);
+  const attendanceEvidence = evidence(units[1], 'evidence:attendance');
+  const clarificationEvidence = evidence(units[2], 'evidence:clarification');
+  const meetingValue = { meeting_date: '2025-08-16', meeting_label: 'Board meeting' };
+  const originalAttendance = { meeting_reference: null, attendee_name: 'Metsera management', attendee_role: null };
+  const clarifiedAttendance = { ...originalAttendance, meeting_reference: {
+    kind: 'CANDIDATE', candidate_id: 'candidate:meeting', concept_id: 'meeting.occurrence',
+    evidence_span_id: meetingEvidence.evidence_span_id
+  } };
+  const candidates = [
+    { candidate_id: 'candidate:meeting', concept_id: 'meeting.occurrence', value: meetingValue,
+      document_id: DOCUMENT_ID, source_unit_id: units[0].source_unit_id, evidence: meetingEvidence,
+      supporting_evidence: [], review_state: 'PROPOSED', disposition: 'resolved' },
+    { candidate_id: 'candidate:attendance', concept_id: 'meeting.attendance', value: originalAttendance,
+      document_id: DOCUMENT_ID, source_unit_id: units[1].source_unit_id, evidence: attendanceEvidence,
+      supporting_evidence: [meetingEvidence], review_state: 'PROPOSED', disposition: 'review_queue' }
+  ];
+  const occurrences = candidates.map(candidate => ({ occurrence_id: `occurrence:${candidate.candidate_id}`,
+    concept_id: candidate.concept_id, document_id: DOCUMENT_ID, source_unit_id: candidate.source_unit_id,
+    review_state: 'PROPOSED' }));
+  const revisions = [
+    { revision_id: 'revision:meeting', occurrence_id: occurrences[0].occurrence_id,
+      candidate_id: candidates[0].candidate_id, proposed_value: meetingValue,
+      evidence_span_id: meetingEvidence.evidence_span_id, review_state: 'PROPOSED' },
+    { revision_id: 'revision:attendance-base', occurrence_id: occurrences[1].occurrence_id,
+      candidate_id: candidates[1].candidate_id, proposed_value: originalAttendance,
+      evidence_span_id: attendanceEvidence.evidence_span_id, review_state: 'PROPOSED' },
+    { revision_id: 'revision:attendance-clarified', occurrence_id: occurrences[1].occurrence_id,
+      candidate_id: candidates[1].candidate_id, prior_revision_id: 'revision:attendance-base',
+      proposed_value: clarifiedAttendance, evidence_span_id: attendanceEvidence.evidence_span_id,
+      evidence_span_ids: [attendanceEvidence.evidence_span_id, meetingEvidence.evidence_span_id,
+        clarificationEvidence.evidence_span_id], review_state: 'PROPOSED' }
+  ];
+  if (competing) revisions.push({ ...revisions.at(-1), revision_id: 'revision:attendance-competing',
+    proposed_value: { ...clarifiedAttendance, attendee_role: 'management team' } });
+  return {
+    analysis_snapshot_id: `analysis-snapshot:process-${competing ? 'competing' : corruptReferencedEvidence ? 'corrupt' : 'one'}`,
+    transaction_id: 'transaction:metsera', admission_set_id: 'admission:process', status: 'completed',
+    extraction_profile: structuredClone(PROCESS_EXTRACTION_PROFILE),
+    documents: [{ document_id: DOCUMENT_ID, validated_final_url: 'https://www.sec.gov/example' }],
+    source_units: units, candidates, occurrences, revisions, links: [],
+    unresolved_references: [{ unresolved_reference_id: 'unresolved:attendance', evidence: clarificationEvidence }],
+    coverage_records: [], execution_coverage: { status: 'COMPLETE', processed_source_unit_ids: units.map(unit => unit.source_unit_id),
+      failed_source_unit_ids: [], source_gaps: [] },
+    admission_scope: { source_roles: ['MERGER_PROXY_DEFINITIVE'], sec_cutoff: '2026-09-05T00:00:00.000Z',
+      governed_source_unit_ids: units.map(unit => unit.source_unit_id) },
+    trust_envelope: { legal_meaning_state: 'PROPOSED' }, factual_output: []
+  };
+}
+
+async function workflowFor(snapshot) {
+  const store = createMemoryPhase1BStore({ analysisSnapshots: [snapshot] });
+  return { store, review: createReviewWorkflow({ store }) };
+}
+
+test('process review uses one clarification leaf while preserving original uncertainty and evidence', async () => {
+  const snapshot = processSnapshot();
+  const { review } = await workflowFor(snapshot);
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  const attendance = workspace.review_queue.find(item => item.candidate_id === 'candidate:attendance');
+  assert.equal(attendance.proposal.value.meeting_reference, null);
+  assert.equal(attendance.current_value.meeting_reference.evidence_span_id, 'evidence:meeting');
+  assert.equal(attendance.clarification_state, 'UNIQUE');
+  assert.deepEqual(attendance.evidence_span_ids,
+    ['evidence:attendance', 'evidence:clarification', 'evidence:meeting']);
+  assert.deepEqual(attendance.review_blockers, []);
+  assert.deepEqual(attendance.checked_references, [{ field: 'meeting_reference', index: 0,
+    concept_id: 'meeting.occurrence', evidence_span_id: 'evidence:meeting' }]);
+  assert.deepEqual(workspace.draft_items.map(item => item.candidate_id),
+    ['candidate:meeting', 'candidate:attendance']);
+  assert.deepEqual(workspace.unverified_draft_items, []);
+  assert.equal(workspace.workspace_mode, 'process_draft');
+  assert.equal(workspace.publication_summary.status, 'BLOCKED');
+  assert.ok(workspace.publication_summary.blockers.includes('PROCESS_DRAFT_PUBLICATION_DISABLED'));
+  await assert.rejects(review.publishReviewedVersion({ analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    publication_confirmation_id: 'publication:blocked', expected_store_version: 0,
+    expected_overlay_head_id: null, expected_active_release_id: null, reviewer_id: 'lawyer-ben' }),
+  /PROCESS_DRAFT_PUBLICATION_DISABLED/);
+});
+
+test('normal partial process workspace is serializable without a governed source scope', async () => {
+  const snapshot = processSnapshot();
+  delete snapshot.admission_scope;
+  snapshot.status = 'partial';
+  snapshot.execution_coverage = {
+    status: 'PARTIAL',
+    processed_source_unit_ids: [snapshot.source_units[0].source_unit_id],
+    failed_source_unit_ids: [snapshot.source_units[1].source_unit_id],
+    source_gaps: [{ source_unit_id: snapshot.source_units[2].source_unit_id }]
+  };
+  snapshot.context_delivery = { state: 'BOUNDED', checkpoint_ids: [] };
+  snapshot.context_overflow_records = [{ source_unit_id: snapshot.source_units[2].source_unit_id }];
+  snapshot.trust_envelope.failure = { stage: 'source-unit-extraction',
+    source_unit_id: snapshot.source_units[1].source_unit_id,
+    message: 'LOCAL_RUN_PAUSED_BEFORE_NEXT_CALL' };
+  const { review } = await workflowFor(snapshot);
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  assert.equal(workspace.source_scope, null);
+  assert.deepEqual(workspace.process_status, {
+    reading_status: 'PARTIAL', processed_source_unit_count: 1, total_source_unit_count: 3,
+    failed_source_unit_count: 1, source_gap_count: 1, unresolved_reference_count: 1,
+    context_delivery_state: 'BOUNDED', context_limit_count: 1,
+    run_paused_before_next_source_unit: true
+  });
+  assert.equal(isSerializableProps('/admin/storyline-review', 'getServerSideProps', { workspace }), true);
+});
+
+test('competing clarification leaves stay visible and cannot be accepted', async () => {
+  const snapshot = processSnapshot({ competing: true });
+  const { review } = await workflowFor(snapshot);
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  const attendance = workspace.review_queue.find(item => item.candidate_id === 'candidate:attendance');
+  assert.equal(attendance.clarification_state, 'AMBIGUOUS');
+  assert.equal(attendance.clarification_options.length, 2);
+  assert.equal(attendance.current_value.meeting_reference, null);
+  assert.ok(attendance.review_blockers.includes('COMPETING_CLARIFICATIONS'));
+  await assert.rejects(review.appendReviewDecision({ analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    candidate_id: attendance.candidate_id, decision: 'ACCEPT', expected_overlay_head_id: null,
+    reviewer_id: 'lawyer-ben', reason: 'Unsupported.' }), /COMPETING_CLARIFICATIONS/);
+});
+
+test('process scalar edits preserve references and acceptance verifies every supporting span', async () => {
+  const snapshot = processSnapshot();
+  const { review } = await workflowFor(snapshot);
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  const attendance = workspace.review_queue.find(item => item.candidate_id === 'candidate:attendance');
+  await assert.rejects(review.appendReviewDecision({ analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    candidate_id: attendance.candidate_id, decision: 'EDIT', expected_overlay_head_id: null,
+    edited_value: { ...attendance.current_value, meeting_reference: { ...attendance.current_value.meeting_reference,
+      evidence_span_id: 'evidence:other' } }, reviewer_id: 'lawyer-ben', reason: 'Retarget.' }),
+  /PROCESS_REFERENCE_EDIT_REFUSED/);
+  const accepted = await review.appendReviewDecision({ analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    candidate_id: attendance.candidate_id, decision: 'EDIT', expected_overlay_head_id: null,
+    edited_value: { ...attendance.current_value, attendee_role: 'management team' },
+    reviewer_id: 'lawyer-ben', reason: 'Calibrated.' });
+  assert.deepEqual(accepted.evidence_span_ids,
+    ['evidence:attendance', 'evidence:clarification', 'evidence:meeting']);
+
+  const corrupt = processSnapshot({ corruptReferencedEvidence: true });
+  const { review: corruptReview } = await workflowFor(corrupt);
+  await assert.rejects(corruptReview.appendReviewDecision({ analysis_snapshot_id: corrupt.analysis_snapshot_id,
+    candidate_id: 'candidate:attendance', decision: 'ACCEPT', expected_overlay_head_id: null,
+    reviewer_id: 'lawyer-ben', reason: 'Should fail.' }), /ACCEPTED_EVIDENCE_COORDINATES_CHANGED/);
+});
+
+test('process workspace key is accepted by the authenticated route selector', () => {
+  assert.equal(requestedWorkspaceKey({ query: { workspace: 'metsera-phase1c-process' } }),
+    'metsera-phase1c-process');
+});
+
+test('accepted parent corrections cannot replay into the separate process draft', async () => {
+  const parent = analysisSnapshot();
+  const child = processSnapshot();
+  const store = createMemoryPhase1BStore({ analysisSnapshots: [parent, child] });
+  const review = createReviewWorkflow({ store });
+  const accepted = await review.appendReviewDecision({ analysis_snapshot_id: parent.analysis_snapshot_id,
+    candidate_id: 'candidate-bid', decision: 'ACCEPT', expected_overlay_head_id: null,
+    reviewer_id: 'lawyer-ben', reason: 'Parent review.' });
+  await assert.rejects(review.replayCorrection({ source_analysis_snapshot_id: parent.analysis_snapshot_id,
+    target_analysis_snapshot_id: child.analysis_snapshot_id,
+    review_overlay_id: accepted.review_overlay_id, expected_target_overlay_head_id: null }),
+  /PROCESS_DRAFT_REPLAY_DISABLED/);
+});
+
+test('process calibration decisions cannot replay back into a legacy parent', async () => {
+  const parent = analysisSnapshot();
+  const child = processSnapshot();
+  const store = createMemoryPhase1BStore({ analysisSnapshots: [parent, child] });
+  const review = createReviewWorkflow({ store });
+  const calibration = await review.appendReviewDecision({ analysis_snapshot_id: child.analysis_snapshot_id,
+    candidate_id: 'candidate:attendance', decision: 'ACCEPT', expected_overlay_head_id: null,
+    reviewer_id: 'lawyer-ben', reason: 'Calibration only.' });
+  await assert.rejects(review.replayCorrection({ source_analysis_snapshot_id: child.analysis_snapshot_id,
+    target_analysis_snapshot_id: parent.analysis_snapshot_id,
+    review_overlay_id: calibration.review_overlay_id, expected_target_overlay_head_id: null }),
+  /PROCESS_DRAFT_REPLAY_DISABLED/);
+  assert.equal((await store.readVersioned(parent.analysis_snapshot_id)).version, 0);
+});
+
+test('child draft reads one digest-pinned parent release without merging its facts', async () => {
+  const parentSnapshot = processSnapshot();
+  parentSnapshot.analysis_snapshot_id = 'analysis-snapshot:parent';
+  const childSnapshot = processSnapshot();
+  childSnapshot.analysis_snapshot_id = 'analysis-snapshot:child';
+  const store = createMemoryPhase1BStore({ analysisSnapshots: [parentSnapshot, childSnapshot] });
+  const parentEntry = await store.readVersioned(parentSnapshot.analysis_snapshot_id);
+  const trustBody = { analysis_snapshot_id: parentSnapshot.analysis_snapshot_id,
+    admission_set_id: parentSnapshot.admission_set_id, confirmed_coverage: [], excluded_items: [] };
+  const trust = { trust_envelope_id: contentId('trust-envelope', trustBody), ...trustBody };
+  const reviewedBody = { analysis_snapshot_id: parentSnapshot.analysis_snapshot_id,
+    admission_set_id: parentSnapshot.admission_set_id, review_head_id: 'overlay:parent',
+    coverage_confirmation_ids: [], trust_envelope_id: trust.trust_envelope_id,
+    narrative_revision_id: null, accepted_revisions: [{ occurrence_id: 'occurrence:candidate:meeting',
+      revision_id: 'reviewed:meeting', candidate_id: 'candidate:meeting', concept_id: 'meeting.occurrence',
+      value: parentSnapshot.candidates[0].value, evidence_span_id: 'evidence:meeting' }],
+    sealed_by: 'lawyer-ben', sealed_at: '2026-09-05T18:00:00.000Z' };
+  const reviewed = { reviewed_snapshot_id: contentId('reviewed-snapshot', reviewedBody), ...reviewedBody };
+  const releaseBody = { transaction_id: parentSnapshot.transaction_id,
+    analysis_snapshot_id: parentSnapshot.analysis_snapshot_id, reviewed_snapshot_id: reviewed.reviewed_snapshot_id,
+    parent_release_id: null, release_state: 'REVIEWED', published_by: 'lawyer-ben',
+    published_at: '2026-09-05T18:01:00.000Z' };
+  const release = { storyline_release_id: contentId('storyline-release', releaseBody), ...releaseBody };
+  const parentState = parentEntry.state;
+  parentState.overlay_head_id = reviewed.review_head_id;
+  parentState.trust_envelopes[trust.trust_envelope_id] = trust;
+  parentState.reviewed_snapshots[reviewed.reviewed_snapshot_id] = reviewed;
+  parentState.releases[release.storyline_release_id] = release;
+  parentState.release_pointer.active_release_id = release.storyline_release_id;
+  await store.compareAndSwap(parentSnapshot.analysis_snapshot_id, 0, parentState);
+
+  const childEntry = await store.readVersioned(childSnapshot.analysis_snapshot_id);
+  const ref = { schema: 'storylines-base-release-ref/1.0.0', parent_workspace_key: 'metsera-phase1b',
+    analysis_snapshot_id: parentSnapshot.analysis_snapshot_id, storyline_release_id: release.storyline_release_id,
+    release_digest: contentId('release-content', release), reviewed_snapshot_id: reviewed.reviewed_snapshot_id,
+    reviewed_snapshot_digest: contentId('reviewed-snapshot-content', reviewed),
+    trust_envelope_id: trust.trust_envelope_id,
+    trust_envelope_digest: contentId('trust-envelope-content', trust) };
+  const checkpointBody = { schema: 'storylines-parent-install-checkpoint/1.0.0',
+    parent_workspace_key: ref.parent_workspace_key, analysis_snapshot_id: ref.analysis_snapshot_id,
+    version: 1, overlay_head_id: reviewed.review_head_id, active_release_id: release.storyline_release_id,
+    base_release_ref_digest: contentId('base-release-ref-content', ref) };
+  childEntry.state.base_release_ref = ref;
+  childEntry.state.parent_install_checkpoint = {
+    parent_install_checkpoint_id: contentId('parent-install-checkpoint', checkpointBody), ...checkpointBody };
+  await store.compareAndSwap(childSnapshot.analysis_snapshot_id, 0, childEntry.state);
+
+  const review = createReviewWorkflow({ store });
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: childSnapshot.analysis_snapshot_id });
+  assert.equal(workspace.base_release_view.storyline_release_id, release.storyline_release_id);
+  assert.equal(workspace.base_release_view.accepted_facts[0].concept_id, 'meeting.occurrence');
+  assert.deepEqual(workspace.accepted_items, []);
+  assert.ok(workspace.draft_items.length > 0);
+  assert.equal(workspace.release_pointer.active_release_id, null);
+});

@@ -1080,6 +1080,15 @@ a largest unit of 2,494 bytes. The run profile is saved beside that source.
 No full-section model call had occurred at this checkpoint. All 65 original
 user-owned file contents remain unchanged.
 
+The real ordered run has now processed its first three paragraphs and paused
+cleanly at the configured call limit. It saved 11 proposals with exact unique
+quotations, including a Party 1 bid and ten out-of-vocabulary findings. No
+proposal was accepted or published. The partial snapshot is
+analysis-snapshot:590c88b424bffa5b30ce9599a6e414a4abf26eea834c5b11e32f0ae28c29585a.
+Run analysis-run:396ed379ac3462848b4dce02bf57c6dc399e1b967718cf92a8ed44621f49a6fc
+is continuing from paragraph four with the same saved profile and source.
+The first three calls are not repeated. Dollar cost remains unreported.
+
 The full-section result will open as a separate unreviewed draft. Install it
 with one database transaction that checks the parent workspace version, exact
 state and current published version before inserting the child. An exact retry
@@ -1091,7 +1100,70 @@ acceptance through correction replay. The old workspace and comments remain
 addressable. Cross-workspace publication stays disabled until its coverage and
 version-history rules are implemented and verified. The first storage slice
 is local code and disposable-database verification only, with no live data
-write or deployment.
+write or deployment. The child may use a distinct verified admission for the
+same shared transaction. It need not reuse the parent's paragraph or document
+IDs. Validate its own source and evidence records, and keep parent evidence
+under the parent's separate immutable read scope. Do not claim source ancestry
+or byte equivalence merely because both admissions concern the same deal.
+
+The process view will show an automatic draft in source order, with optional
+calibration review and notes. It will not require a decision for each finding
+to read the draft. Render missing values as "Not stated", lists as lists and
+checked references as read-only source links. A text edit cannot change a
+reference. Show the parent's exact published facts separately from new
+proposals. A unique later clarification supplies the pending proposed value
+while retaining the original uncertainty and all supporting passages. Competing
+clarifications remain visible and cannot silently select a winner. Legacy bid
+review and publication behaviour must remain unchanged.
+
+Manager integration checks found and are repairing three gaps before any
+preview install: process bids must not inherit the old September 21 Pfizer
+heading; absent governed review scope must remain explicit null so the normal
+engine result can render; and an incomplete reading must show its processed
+source count. An actual local browser fixture reproduced the scope error.
+Fixture decisions use a test-only reviewer and do not affect Ben's workspace.
+The process screen uses retained exact evidence and must not trigger an unused
+SEC re-fetch for wider context. Its wider-context endpoint remains unavailable
+until an immutable saved-source loader exists. A future private source bundle
+must pass the existing bundle verifier before use, not create another ingest.
+
+Independent storage review added direct SQL verification of each source unit's
+UTF-8 text fingerprint and verification of the child's own Shared Source Core
+admission identity from its transaction, documents and component identity.
+This does not require ancestry from the parent. Exact snapshot content identity
+is checked by the server before its service-only database call. The database
+also checks scope, evidence structure and empty child review state atomically;
+it is not a separate implementation of arbitrary JavaScript JSON identity.
+This first child installer accepts one source document only. Multi-document
+installation must first carry and verify the shared component's canonical
+document order. Reordered arrays must not manufacture a different admission.
+
+The manager verified the frozen draft/store slice with all 499 active offline
+tests, type checking and lint. A real local Next page rendered the saved partial
+engine snapshot, preserved a test-only comment across reload and left its
+parent unchanged. Direct browser requests confirmed child activation and
+unavailable wider source return 422 without changing the workspace version.
+The local verifier used an isolated build directory after detecting an older
+development server sharing generated files. All 65 user-owned files are intact.
+
+The real run then stopped after 67 of 95 source units. Its next saved response
+used "September 14 Pfizer Proposal" as an unresolved-reference quotation,
+which occurs three times in that source unit. Exact unique anchoring refused
+it. The response is retained; no paid retry has occurred. The saved partial
+snapshot is analysis-snapshot:e2ef1c2c779b78ee516d875bc9b9c9243a78ce06601e0f717f0423766b80a201.
+Recovery must preserve the original response and must not pick an arbitrary
+matching occurrence or turn an unresolved reference into a resolved fact.
+
+Ben requested an adversarial Astra architecture comparison while the current
+run continues. One paragraph per model call is a testable design choice, not
+the product requirement. Compare it with consecutive-paragraph batches and a
+different whole-section or overlapping-window approach. Preserve complete
+source accounting and exact evidence in every approach. Use matched inputs,
+the same model settings and an independent development inventory. Measure
+time, calls, tokens, omissions, unsupported meanings, reference errors and
+resume behaviour. Isolate experiments from the live run and retain their raw
+results. Do not change the active method merely because an alternative uses
+fewer calls or produces more candidates. This is not legal qualification.
 
 Exit:
 
