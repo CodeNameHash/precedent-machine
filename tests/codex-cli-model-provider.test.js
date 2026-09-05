@@ -1,12 +1,15 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const os = require('node:os');
+const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { PassThrough } = require('node:stream');
 
-const { DEFAULT_BINARY_PATH, createCodexCliModelProvider,
-  createCodexCliTransport } = require('../lib/storylines/codex-cli-model-provider');
+const { DEFAULT_BINARY_PATH, createCodexCliModelProvider: createRawCodexCliModelProvider,
+  createCodexCliTransport, parseCodexJsonLines } = require('../lib/storylines/codex-cli-model-provider');
 const { createMemoryPhase1AStore, createPhase1AAnalysis } = require('../lib/storylines/phase1a-analysis');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
+const { createFileCodexCliResponseJournal } = require('../lib/storylines/codex-cli-response-journal');
 const { createOrderedSectionFixture, createOrderedSectionProvider,
   createOrderedSectionSourceCore } = require('./helpers/phase1c-ordered-section-fixture');
 
@@ -20,7 +23,28 @@ function jsonl(output = { candidates: [], proposed_coverage: { state: 'COMPLETE'
   ].map(JSON.stringify).join('\n');
 }
 
+function temporaryDirectory(t, prefix) {
+  const directory = require('node:fs').mkdtempSync(path.join(os.tmpdir(), prefix));
+  t.after(() => require('node:fs').rmSync(directory, { recursive: true, force: true }));
+  return directory;
+}
+
 const codeModeDisabledNotice = 'Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`.';
+
+function createCodexCliModelProvider(options = {}) {
+  return createRawCodexCliModelProvider({ ...options,
+    nativeFinalReader: options.nativeFinalReader || (async (_path, _maximum, result) => {
+      try {
+        const messages = result.stdout.split(/\r?\n/).filter(Boolean).map(JSON.parse)
+          .filter((event) => event.type === 'item.completed' && event.item?.type === 'agent_message');
+        return messages.length === 0 ? { state: 'MISSING', text: null }
+          : { state: 'PRESENT', text: messages.at(-1).item.text };
+      } catch {
+        return { state: 'MISSING', text: null };
+      }
+    })
+  });
+}
 
 test('Codex CLI provider sends bounded JSON on stdin in an isolated tool-free invocation', async () => {
   let call;
@@ -43,6 +67,15 @@ test('Codex CLI provider sends bounded JSON on stdin in an isolated tool-free in
   assert.ok(call.args.includes('--ignore-user-config'));
   assert.ok(call.args.includes('--ephemeral'));
   assert.ok(call.args.includes('--ignore-rules'));
+  assert.ok(call.args.includes('--strict-config'));
+  assert.equal(call.args.includes('--sandbox'), false);
+  assert.equal(call.args[call.args.indexOf('-C') + 1], call.cwd);
+  const permissions = call.args.find((value) => value.startsWith('permissions='));
+  assert.match(permissions, /":minimal"="read"/);
+  assert.match(permissions, /network=\{enabled=false\}/);
+  assert.match(permissions, /"\/safe\/codex"="deny"/);
+  assert.match(permissions, /"\/proc"="deny"/);
+  assert.equal(call.args[call.args.indexOf('--output-last-message') + 1], path.join(call.cwd, 'final-response.json'));
   assert.deepEqual(call.env, {
     HOME: '/safe/home', PATH: '/usr/bin', CODEX_HOME: '/safe/codex', LANG: 'en_US.UTF-8', NO_COLOR: '1'
   });
@@ -136,6 +169,9 @@ test('Codex CLI provider rejects failed, malformed, duplicate and tool-using tur
       .map(JSON.stringify).join('\n'), stderr: '' }, /CODEX_CLI_TOOL_USE_REFUSED/],
     ['unknown event', { exitCode: 0, stdout: [...base.slice(0, 2), { type: 'mystery' }, ...base.slice(2)]
       .map(JSON.stringify).join('\n'), stderr: '' }, /CODEX_CLI_EVENT_TYPE_INVALID/],
+    ['item after completion', { exitCode: 0, stdout: [...base,
+      { type: 'item.completed', item: { type: 'reasoning', text: 'late' } }]
+      .map(JSON.stringify).join('\n'), stderr: '' }, /CODEX_CLI_EVENT_SEQUENCE_INVALID/],
     ['malformed JSONL', { exitCode: 0, stdout: '{not json', stderr: '' }, /CODEX_CLI_JSONL_INVALID/],
     ['non-object final JSON', { exitCode: 0, stdout: jsonl([]), stderr: '' }, /CODEX_CLI_FINAL_JSON_INVALID/],
     ['missing final message', { exitCode: 0, stdout: [base[0], base[1], base[3]].map(JSON.stringify).join('\n'), stderr: '' }, /CODEX_CLI_FINAL_MESSAGE_INVALID/],
@@ -238,6 +274,20 @@ test('Codex CLI transport stops only its child on timeout and abort', async (t) 
   }
 });
 
+test('Codex CLI transport retains bounded stdout when timeout ends the child', async () => {
+  const transport = createCodexCliTransport({
+    spawnImpl: () => fakeChild((child) => child.stdout.write('partial-jsonl')),
+    killImpl: (child, signal) => process.nextTick(() => child.emit('close', null, signal))
+  });
+  await assert.rejects(transport({ ...transportInput, timeoutMs: 5 }), (error) => {
+    assert.equal(error.message, 'CODEX_CLI_TIMEOUT');
+    assert.equal(error.transportResult.stdout, 'partial-jsonl');
+    assert.equal(error.transportResult.exitSignal, 'SIGTERM');
+    assert.equal(Object.hasOwn(error.transportResult, 'stderr'), false);
+    return true;
+  });
+});
+
 test('Codex CLI transport settles after a child ignores both termination signals', async () => {
   const kills = [];
   let child;
@@ -336,4 +386,189 @@ test('a failed CLI engine call records unknown cost rather than zero cost', asyn
   const run = store.getRun(started.analysis_run_id);
   assert.equal(run.metrics.model_cost_usd, null);
   assert.equal(run.metrics.model_cost_basis, 'NOT_REPORTED_BY_CLI');
+});
+
+test('journal revalidates a received response with a new parser without another CLI call', async (t) => {
+  const journal = createFileCodexCliResponseJournal({
+    directory: temporaryDirectory(t, 'storylines-cli-provider-journal-')
+  });
+  const request = { purpose: 'cross-unit-linkage', candidates: [], passages: [] };
+  const stdout = jsonl({ links: [] });
+  let liveCalls = 0;
+  const first = createCodexCliModelProvider({ journal, parserVersion: 'fixture-parser/1',
+    responseParser: () => { throw new Error('CODEX_CLI_FIXTURE_PARSE_REFUSED'); },
+    transport: async () => { liveCalls += 1; return { exitCode: 0, stdout, stderr: '' }; } });
+  await assert.rejects(first.complete(request), /CODEX_CLI_FIXTURE_PARSE_REFUSED/);
+  assert.equal(first.liveCallCount, 1);
+  assert.equal(first.replayCallCount, 0);
+
+  const second = createCodexCliModelProvider({ journal, parserVersion: 'fixture-parser/2',
+    responseParser: () => ({ output: { links: [] }, usage: { input_tokens: 1,
+      cached_input_tokens: 0, cache_write_input_tokens: 0, output_tokens: 1,
+      reasoning_output_tokens: 0, cost_usd: null, cost_basis: 'NOT_REPORTED_BY_CLI' } }),
+    transport: async () => { liveCalls += 1; throw new Error('must not execute'); } });
+  const response = await second.complete(request);
+  assert.deepEqual(response.output, { links: [] });
+  assert.equal(liveCalls, 1);
+  assert.equal(second.liveCallCount, 0);
+  assert.equal(second.replayCallCount, 1);
+});
+
+test('journal refuses an implicit retry after transport failure', async (t) => {
+  const journal = createFileCodexCliResponseJournal({
+    directory: temporaryDirectory(t, 'storylines-cli-provider-failure-')
+  });
+  const request = { purpose: 'cross-unit-linkage', candidates: [], passages: [] };
+  let calls = 0;
+  const first = createCodexCliModelProvider({ journal, transport: async () => {
+    calls += 1;
+    throw new Error('CODEX_CLI_TIMEOUT');
+  } });
+  await assert.rejects(first.complete(request), /CODEX_CLI_TIMEOUT/);
+  const reopened = createCodexCliModelProvider({ journal, transport: async () => {
+    calls += 1;
+    return { exitCode: 0, stdout: jsonl({ links: [] }), stderr: '' };
+  } });
+  await assert.rejects(reopened.complete(request), /CODEX_CLI_JOURNAL_TRANSPORT_FAILURE_RETRY_REFUSED/);
+  assert.equal(calls, 1);
+});
+
+test('journal retains bounded timeout stdout as failed evidence and refuses a live retry', async (t) => {
+  const directory = temporaryDirectory(t, 'storylines-cli-provider-timeout-evidence-');
+  const journal = createFileCodexCliResponseJournal({ directory });
+  const request = { purpose: 'cross-unit-linkage', candidates: [], passages: [] };
+  const failure = Object.assign(new Error('CODEX_CLI_TIMEOUT'), {
+    transportResult: { exitCode: null, exitSignal: 'SIGTERM', stdout: 'bounded partial stdout', stderr: 'secret' }
+  });
+  const first = createRawCodexCliModelProvider({ journal, transport: async () => { throw failure; } });
+  await assert.rejects(first.complete(request), /CODEX_CLI_TIMEOUT/);
+  const stored = require('node:fs').readdirSync(directory)
+    .map((name) => JSON.parse(require('node:fs').readFileSync(path.join(directory, name), 'utf8')))[0];
+  assert.equal(stored.state, 'TRANSPORT_FAILED');
+  assert.equal(stored.transport_failure.stdout, 'bounded partial stdout');
+  assert.equal(stored.transport_failure.final_response_state, 'MISSING');
+  assert.doesNotMatch(JSON.stringify(stored), /secret/);
+
+  const reopened = createRawCodexCliModelProvider({ journal, transport: async () => {
+    throw new Error('must not execute');
+  } });
+  await assert.rejects(reopened.complete(request), /CODEX_CLI_JOURNAL_TRANSPORT_FAILURE_RETRY_REFUSED/);
+  assert.equal(reopened.liveCallCount, 0);
+});
+
+test('journal retains a safe native final written before abort and refuses a live retry', async (t) => {
+  const directory = temporaryDirectory(t, 'storylines-cli-provider-abort-evidence-');
+  const journal = createFileCodexCliResponseJournal({ directory });
+  const request = { purpose: 'cross-unit-linkage', candidates: [], passages: [] };
+  const final = JSON.stringify({ links: [] });
+  const first = createRawCodexCliModelProvider({ journal, transport: async ({ args }) => {
+    require('node:fs').writeFileSync(args[args.indexOf('--output-last-message') + 1], final, { mode: 0o600 });
+    throw Object.assign(new Error('CODEX_CLI_ABORTED'), {
+      transportResult: { exitCode: null, exitSignal: 'SIGTERM', stdout: '', stderr: '' }
+    });
+  } });
+  await assert.rejects(first.complete(request), /CODEX_CLI_ABORTED/);
+  const stored = require('node:fs').readdirSync(directory)
+    .map((name) => JSON.parse(require('node:fs').readFileSync(path.join(directory, name), 'utf8')))[0];
+  assert.equal(Object.hasOwn(stored.transport_failure, 'stdout'), false);
+  assert.equal(stored.transport_failure.final_response, final);
+  assert.equal(stored.transport_failure.final_response_state, 'PRESENT');
+
+  const reopened = createRawCodexCliModelProvider({ journal, transport: async () => {
+    throw new Error('must not execute');
+  } });
+  await assert.rejects(reopened.complete(request), /CODEX_CLI_JOURNAL_TRANSPORT_FAILURE_RETRY_REFUSED/);
+  assert.equal(reopened.liveCallCount, 0);
+});
+
+test('native final response selects the authoritative JSON after commentary', async (t) => {
+  const final = JSON.stringify({ links: [] });
+  const stdout = [
+    { type: 'thread.started', thread_id: 'thread-fixture' },
+    { type: 'turn.started' },
+    { type: 'item.completed', item: { type: 'agent_message', text: JSON.stringify({ status: 'working' }) } },
+    { type: 'item.completed', item: { type: 'agent_message', text: final } },
+    { type: 'turn.completed', usage: { input_tokens: 4, cached_input_tokens: 0,
+      cache_write_input_tokens: 0, output_tokens: 2, reasoning_output_tokens: 0 } }
+  ].map(JSON.stringify).join('\n');
+  const provider = createRawCodexCliModelProvider({ transport: async ({ args }) => {
+    require('node:fs').writeFileSync(args[args.indexOf('--output-last-message') + 1], final, { mode: 0o600 });
+    return { exitCode: 0, stdout, stderr: '' };
+  } });
+  const response = await provider.complete({ purpose: 'cross-unit-linkage', candidates: [], passages: [] });
+  assert.deepEqual(response.output, { links: [] });
+});
+
+test('legacy captured JSONL can replay only through the strict single-message parser path', () => {
+  const response = parseCodexJsonLines(jsonl({ links: [] }), { nativeFinalRequired: false });
+  assert.deepEqual(response.output, { links: [] });
+  const lines = jsonl({ links: [] }).split('\n').map(JSON.parse);
+  lines.splice(2, 0, { type: 'item.completed', item: { type: 'agent_message', text: '{"status":"working"}' } });
+  assert.throws(() => parseCodexJsonLines(lines.map(JSON.stringify).join('\n'), { nativeFinalRequired: false }),
+    /CODEX_CLI_FINAL_MESSAGE_INVALID/);
+});
+
+test('missing, changed, oversized or linked native final output is refused without regenerating', async (t) => {
+  for (const [name, writeFinal, expected] of [
+    ['missing', () => {}, /CODEX_CLI_NATIVE_FINAL_MISSING/],
+    ['changed', (file) => require('node:fs').writeFileSync(file, '{"changed":true}'), /CODEX_CLI_FINAL_MESSAGE_INVALID/],
+    ['oversized', (file) => require('node:fs').writeFileSync(file, 'x'.repeat(1024 * 1024 + 1)),
+      /CODEX_CLI_NATIVE_FINAL_LIMIT_EXCEEDED/],
+    ['symlink', (file) => {
+      const target = path.join(path.dirname(file), 'target.json');
+      require('node:fs').writeFileSync(target, '{"links":[]}');
+      require('node:fs').symlinkSync(target, file);
+    }, /CODEX_CLI_NATIVE_FINAL_INVALID_TYPE/]
+  ]) {
+    await t.test(name, async (subtest) => {
+      const journal = createFileCodexCliResponseJournal({
+        directory: temporaryDirectory(subtest, `storylines-cli-native-${name}-`),
+        maxResponseBytes: 2 * 1024 * 1024
+      });
+      let calls = 0;
+      const provider = createRawCodexCliModelProvider({ journal, transport: async ({ args }) => {
+        calls += 1;
+        writeFinal(args[args.indexOf('--output-last-message') + 1]);
+        return { exitCode: 0, stdout: jsonl({ links: [] }), stderr: '' };
+      } });
+      const request = { purpose: 'cross-unit-linkage', candidates: [], passages: [] };
+      await assert.rejects(provider.complete(request), expected);
+      await assert.rejects(provider.complete(request), expected);
+      assert.equal(calls, 1);
+      assert.equal(provider.liveCallCount, 1);
+      assert.equal(provider.replayCallCount, 1);
+    });
+  }
+});
+
+test('journal write failure stops before parsing and reports no response content', async () => {
+  let calls = 0;
+  const provider = createCodexCliModelProvider({
+    journal: {
+      prepareAttempt: () => ({ action: 'EXECUTE', attempt_id: 'fixture' }),
+      recordReceived: () => { throw Object.assign(new Error('secret filesystem failure'), { code: 'EIO' }); },
+      recordTransportFailure: () => {},
+      recordValidation: () => {}
+    },
+    transport: async () => { calls += 1; return { exitCode: 0, stdout: jsonl({ links: [] }), stderr: '' }; }
+  });
+  await assert.rejects(provider.complete({ purpose: 'cross-unit-linkage', candidates: [], passages: [] }), (error) => {
+    assert.match(error.message, /CODEX_CLI_JOURNAL_IO_FAILURE/);
+    assert.doesNotMatch(error.message, /secret/);
+    return true;
+  });
+  assert.equal(calls, 1);
+});
+
+test('received journal records never retain raw stderr', async (t) => {
+  const directory = temporaryDirectory(t, 'storylines-cli-stderr-journal-');
+  const journal = createFileCodexCliResponseJournal({ directory });
+  const provider = createCodexCliModelProvider({ journal, transport: async () => ({
+    exitCode: 9, stdout: '', stderr: 'credential secret-token on secret-host'
+  }) });
+  await assert.rejects(provider.complete({ purpose: 'cross-unit-linkage', candidates: [], passages: [] }),
+    /CODEX_CLI_NONZERO_EXIT/);
+  const stored = require('node:fs').readdirSync(journal.directory)
+    .map((name) => require('node:fs').readFileSync(path.join(journal.directory, name), 'utf8')).join('\n');
+  assert.doesNotMatch(stored, /credential|secret-token|secret-host/);
 });

@@ -1004,8 +1004,25 @@ call is refused pending explicit recovery, not silently retried. Ctrl-C in
 the local command requests a pause after the current call is saved.
 
 PM's working CLI handoff uses gpt-5.4-mini on 0.145.0,
-so it does not contradict the newer-model requirement. Its stricter tool
-permissions and received-response persistence are the next hardening work.
+so it does not contradict the newer-model requirement. Strict tool
+permissions and received-response persistence have now passed independent
+review and 61 focused tests. Model tools cannot read the sign-in directory
+or use the network. Each call uses a fresh private directory. The native
+final answer must match the CLI event stream. Responses are saved before
+parsing; timeouts and aborts retain available bounded output without calling
+it a successful response. Uncertain or failed attempts cannot silently retry.
+The ordinary local command always supplies the private response journal.
+
+A real hardened connection check made one model call and then reused the
+same saved response. Usage was 14,017 input and 300 output tokens; dollar
+cost is not reported. Offline replay through the normal analysis interface
+produced snapshot analysis-snapshot:91d055dccf034c313b7455bdd4e318272ac8cc437efd2c4de066e8d3f992cdb5:
+one proposed Pfizer bid with an exact unique quotation, partial legal
+coverage and no factual output. This is still a selected-paragraph connection
+check, not the full 95-unit run. Existing sign-in, global CLI installation,
+review history and production data are unchanged.
+The complete active offline suite passed after the timeout repair and
+context fixes. All 65 original user-owned file contents remain unchanged.
 
 The opt-in context selector version 2 now prioritises open references,
 earlier fragments of the current paragraph, exact label matches and recent
@@ -1019,6 +1036,27 @@ current-paragraph displacement. A file-store cold reopen reproduces the
 exact next request, candidates and final snapshot. The nine new focused
 tests pass offline; these are engineering checks, not full-section accuracy
 or legal completeness. Legacy selector version 1 remains unchanged.
+
+The next process profile extends, rather than replaces, the existing bid
+fields. Meeting occurrence and each explicitly disclosed attendee are
+separate proposals. A later contact is not meeting attendance. Exclusivity
+requests, conditional authority, entry into an agreement, proposed changes,
+extensions and termination are separate concepts. A scheduled end is not
+proof of actual termination, and a proposed shortening is not an extension.
+Aliases and collective offer labels retain exact supporting passages and do
+not reveal anonymous bidders. Unknown information remains unknown.
+
+Use typed values and checked source-linked references, not JSON encoded
+inside string fields. Resolve references within one paragraph without
+depending on proposal order, and carry only verified earlier references
+forward. Distinct attendees or offers may share a quotation and must remain
+distinct findings. Version any new occurrence-identity rule so saved bid
+identities and review history are unchanged. These are provisional extraction
+rules for proposed output, not permission to automate legal acceptance.
+Eighteen bounded Metsera source-unit excerpts are preserved as public SEC
+development fixtures. Each was compared with the verified saved source
+bundle, including exact text, document ID, byte ranges and hashes. They are
+not untouched evaluation inputs.
 
 Exit:
 

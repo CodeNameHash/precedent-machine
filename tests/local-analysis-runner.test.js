@@ -42,7 +42,9 @@ test('local run reads the full saved section and resumes after a bounded pause w
     provider: firstProvider, maxModelCalls: 1 });
   assert.equal(first.paused, true);
   assert.equal(first.completed_source_units, 1);
-  assert.equal(first.model_calls_started, 1);
+  assert.equal(first.provider_requests_started, 1);
+  assert.equal(first.live_calls, null);
+  assert.equal(first.replayed_calls, null);
   assert.equal(fs.existsSync(path.join(directory, 'local-analysis.lock')), false);
   const secondProvider = provider();
   const completed = await runLocalStorylineAnalysis({ directory, extractionProfile: profile, provider: secondProvider });

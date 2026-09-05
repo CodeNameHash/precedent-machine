@@ -5,6 +5,7 @@ const { loadMetseraPhase1BSource } = require('../lib/storylines/metsera-phase1b-
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
 const { createCodexCliModelProvider } = require('../lib/storylines/codex-cli-model-provider');
+const { createFileCodexCliResponseJournal } = require('../lib/storylines/codex-cli-response-journal');
 const { runLocalStorylineAnalysis } = require('../lib/storylines/local-analysis-runner');
 
 function argumentsFrom(argv) {
@@ -57,7 +58,8 @@ async function main(argv = process.argv.slice(2)) {
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
   try {
-    const provider = createCodexCliModelProvider({ ...(options.binary ? { binaryPath: options.binary } : {}) });
+    const journal = createFileCodexCliResponseJournal({ directory: path.join(directory, 'cli-responses') });
+    const provider = createCodexCliModelProvider({ journal, ...(options.binary ? { binaryPath: options.binary } : {}) });
     const result = await runLocalStorylineAnalysis({ directory, extractionProfile, provider, maxModelCalls,
       signal: abort.signal, onProgress: progress => console.log(JSON.stringify(progress)) });
     console.log(JSON.stringify(result));

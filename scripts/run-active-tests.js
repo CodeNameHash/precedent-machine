@@ -22,6 +22,7 @@ const groups = [
       'tests/locate-sections.test.js',
       'tests/classify-paragraphs.test.js',
       'tests/background-section-source.test.js',
+      'tests/local-source-bundle.test.js',
       'tests/storylines/span-window.test.js',
       'tests/storylines/context-clamp.test.js'
     ]
@@ -33,7 +34,11 @@ const groups = [
       'tests/phase1a-analysis.test.js',
       'tests/phase1a-section-context.test.js',
       'tests/phase1a-section-provenance.test.js',
-      'tests/codex-cli-model-provider.test.js'
+      'tests/phase1a-recent-context.test.js',
+      'tests/phase1a-recent-context-resume.test.js',
+      'tests/codex-cli-model-provider.test.js',
+      'tests/codex-cli-response-journal.test.js',
+      'tests/local-analysis-runner.test.js'
     ]
   },
   {
