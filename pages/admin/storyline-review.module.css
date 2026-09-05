@@ -11,7 +11,9 @@
 .card h2 { margin: 8px 0 20px; font-size: 24px; }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .fields label, .reason { display: grid; gap: 6px; font-size: 12px; text-transform: capitalize; }
-.fields input, .reason input { border: 1px solid #999; padding: 10px; font: inherit; background: #fafafa; }
+.fields input, .fields textarea, .reason input { border: 1px solid #999; padding: 10px; font: inherit; background: #fafafa; }
+.fields textarea { min-height: 76px; resize: vertical; line-height: 1.4; }
+.wideField { grid-column: 1 / -1; }
 .reason { margin-top: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .actions button, .card button { border: 1px solid #111; background: #111; color: #fff; padding: 10px 14px; font-weight: 700; cursor: pointer; }

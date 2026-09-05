@@ -29,9 +29,11 @@ function JsonValueEditor({ value, onChange }) {
   return (
     <div className={styles.fields}>
       {['bidder', 'target', 'proposal_date', 'consideration'].map((field) => (
-        <label key={field}>
+        <label key={field} className={field === 'consideration' ? styles.wideField : undefined}>
           <span>{field.replaceAll('_', ' ')}</span>
-          <input value={value[field] || ''} onChange={(event) => onChange({ ...value, [field]: event.target.value })} />
+          {field === 'consideration'
+            ? <textarea rows={3} wrap="soft" value={value[field] || ''} onChange={(event) => onChange({ ...value, [field]: event.target.value })} />
+            : <input value={value[field] || ''} onChange={(event) => onChange({ ...value, [field]: event.target.value })} />}
         </label>
       ))}
     </div>

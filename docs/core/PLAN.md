@@ -7,12 +7,12 @@ Status: final independent Sol adversarial passed.
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1B, implementation verified; preview setup and lawyer review pending
+- Current phase: Phase 1B, private online review verified; lawyer review pending
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
-- Latest verified product result: the local authenticated review page shows
-  the real Metsera bid and two source passages; 21 focused tests prove review,
-  preserved versions, restart recovery and concurrent-write refusal; the bid
-  remains PROPOSED with no lawyer decision or published version
+- Latest verified product result: the private online review page shows the
+  real Metsera bid and two source passages from the separate test database;
+  sign-in and database access checks passed; the bid remains PROPOSED with
+  no lawyer decision or published version
 - Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
@@ -576,10 +576,27 @@ execute the migration, source/target version check, preservation and rollback.
 The development-only file store refuses correction replay because it does not
 provide locking across processes.
 
-The existing preview database also serves production. Review writes require a
-separate non-production database and named reviewer credentials. No remote
-database change or lawyer decision has occurred. Publication and successor
-publication remain unchecked until Ben performs them in the interface.
+The review preview uses the separate Supabase branch
+`storylines-review-preview` (`ioszocoyphyxbgsugumg`), created without production
+data after Ben approved $0.01344 per hour. The tested review migration is
+installed. Browser database roles cannot read, write or execute the correction
+function; the server role can. The security advisor reports only informational
+no-policy notices, consistent with this server-only access model.
+
+Automatic copying of older migrations stopped because `filing_versions` is
+absent. That legacy table is not a dependency of the new review store. The
+branch remains labelled `MIGRATIONS_FAILED` for that copy operation; its database
+is healthy and the review migration was applied directly and verified. Do not
+merge this branch into production or claim that the legacy schema was copied.
+
+Reviewer credentials are set for Vercel Preview only. Ben's login is `ben`;
+its password is stored in macOS Keychain as `Deal Storylines preview review`.
+The online review page returned 200 with correct credentials and the API
+returned 401 without them. Browser inspection showed real SEC evidence and no
+page errors. Repeated reads retained one workspace at version zero with no
+lawyer decisions, coverage confirmations or published versions. Production
+data is unchanged. Publication and successor publication remain unchecked
+until Ben performs them in the interface.
 
 Exit:
 
