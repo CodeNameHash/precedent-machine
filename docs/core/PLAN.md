@@ -2,17 +2,17 @@
 
 Date: 2026-09-04
 
-Status: final independent Sol adversarial passed.
+Status: automation-first correction in progress following Ben's product feedback.
 
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1B, bid review complete; publication pending
+- Current phase: Phase 1B, first reviewed version current; simplifying publication
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
-- Latest verified product result: Ben accepted the real Metsera bid and both
-  separate bid conditions; complete source context remains visible; the
-  Board-meeting proposal still needs an explicit review disposition; coverage
-  and publication remain unconfirmed; original history is preserved
+- Latest verified product result: Ben published and activated the first real
+  Metsera reviewed version with three accepted bid items and the Board item
+  explicitly deferred; source coverage remains partial; the next work removes
+  four-click publication and makes calibration distinct from normal automation
 - Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
@@ -44,10 +44,18 @@ A lawyer must be able to use the ordinary product interface to:
 - reopen and revise it without losing the prior release;
 - search for the same concept across differently worded disclosures;
 - compare processes across deals; and
-- ask AI to restate accepted facts without adding unsupported facts.
+- ask AI to restate eligible facts without adding unsupported facts, with
+  human-review or machine-check provenance visible.
 
 No developer, manual fixture or one-off script may be part of the ordinary
 user flow.
+
+Normal ingestion is automated. Fact-by-fact lawyer review is a calibration and
+exception-handling tool, not the required workflow for every fact or filing.
+The system must ingest, extract, check evidence and assemble a source-backed
+storyline without making Ben process an ordinary queue of every finding.
+Human review focuses on unresolved ambiguity, conflicts, insufficient support,
+material unusual findings and categories that have not earned automation.
 
 Every Deal Storylines internal-release feature must work across all 50 deals:
 
@@ -62,7 +70,7 @@ Every Deal Storylines internal-release feature must work across all 50 deals:
 9. Exact source evidence and useful surrounding context.
 10. Corrections, legal review and revision history.
 11. Concept search, differently worded precedent and deal comparison.
-12. A grounded, user-confirmed restatement of accepted facts.
+12. A grounded restatement with visible machine-check or lawyer-review status.
 
 Full Financial Adviser Opinions analysis, projection-table comparison,
 employee-equity analysis, chronology-to-proxy drafting, closing-status
@@ -95,8 +103,65 @@ Preserve the AI proposal, its exact evidence and every later edit. Positive
 facts and source coverage are separate. `NOT_RUN` must never appear as
 `ABSENT`, `NOT_PRESENT` or complete coverage.
 
-For the internal release, AI drafts and a user confirms final meaning. Earn
-narrower automation later from held-out results.
+### Calibration, routine automation and exceptions
+
+Ben clarified on 2026-09-05 that automation is the product outcome. Manual
+review of the Metsera examples is acceptable while calibrating the system; it
+must not become a blanket requirement across all 50 ingests. This correction
+supersedes earlier blanket human-review wording in this plan. It does not
+relax source proof, preservation, absence or cutover protections.
+
+Calibration means comparing proposed results with independently checked
+examples. Preserve source-linked lawyer corrections as evaluation examples
+and regression cases. Record whether an example was used for development or
+kept unseen for evaluation. A comment does not train a model automatically.
+Changes to prompts, models or profiles must demonstrate an improvement on the
+relevant cases and must not silently spend an untouched evaluation set.
+
+An AutomationPolicy is a versioned rule for the exact concepts, source forms,
+models, prompts and extraction profiles permitted to produce machine-checked
+output without individual human acceptance. The policy records its evaluation
+inputs, sample sizes, denominators, failure cases, eligibility restrictions and
+runtime checks. Policy qualification requires an independent lawyer inventory
+on frozen unseen inputs, not model confidence, agent assertions or quotation
+matching alone. Set numeric sample and uncertainty requirements before running
+the qualification evaluation. Zero observed errors in a small sample is not
+proof of zero risk. Keep the zero-unsupported-assertion and zero-false-absence
+release thresholds; report uncertainty rather than hide it.
+
+Normal runs produce an automatic draft and visible processing status. A
+qualified policy may additionally mark eligible positive facts AUTO_CHECKED.
+Unsupported quotations, unclear actors or ordering, conflicting sources,
+material unusual facts, incomplete required context and out-of-policy inputs
+go to exceptions, never to automatic acceptance. Separate, evaluated semantic
+support checking is required in addition to exact-byte proof. A new profile,
+model or relevant source form cannot inherit an old policy's qualification
+without the required evaluation. Drift or a material failure disables the
+affected policy and routes affected work to review while preserving history.
+
+Machine-checked output is not labelled lawyer-reviewed. Existing ACCEPTED
+decisions retain their human origin. Routine eligible runs may assemble and
+make an AUTOMATED version current under the qualified policy. A user may
+instead inspect a batch and publish a REVIEWED version with one explicit
+action after seeing its scope, accepted facts and exclusions. Batch review
+records one attributable decision per selected finding; it does not claim
+that unseen or unchecked material was reviewed. Saving, preserving the old
+version and making the new version current are internal operations, not
+separate mandatory user buttons.
+
+No current category is yet qualified for automatic factual publication. The
+existing reviewed lane remains intact during implementation. Absence and
+legal-completeness assertions still require specific lawyer confirmation.
+An ordinary run may publish positive machine-checked findings with honest
+partial coverage and visible exceptions; it cannot call a missing finding
+absent. Narrative qualification is separate from fact qualification. Until it
+passes its own semantic-support evaluation, generated narrative is labelled
+draft unless a lawyer confirms it. Final production cutover still needs Ben.
+
+Before Phase 6 can exit, demonstrate routine source-to-output automation for
+the qualified fact families, measure the proportion requiring human review,
+and exercise exception handling and correction feedback on new ingests. A
+manually accepted 50-deal set alone does not satisfy this outcome.
 
 ## 3. Proposed deep interfaces
 
@@ -203,7 +268,8 @@ publishReviewedStoryline({
 ```
 
 The public interface starts an asynchronous, resumable analysis. It does not
-publish before review. `expected_overlay_head_id` prevents a stale reviewer
+publish factual output before human review or a qualified AutomationAssessment.
+`expected_overlay_head_id` prevents a stale reviewer
 from sealing newer work. `narrative_revision_id` is optional until Phase 4 and
 required for the final internal release. Both `parent_release_id` and
 `expected_active_release_id` are null for the first publication.
@@ -270,14 +336,22 @@ Keep these records separate:
 - `Coverage`: governed source scope and how much was examined.
 - `ReviewOverlay`: append-only user decision linked to the candidate,
   occurrence, prior revision, evidence, reviewer, time and reason.
+- `AutomationPolicy`: immutable evaluated configuration and eligibility rules
+  governing a bounded class of machine-checked findings. It is not a reviewer.
+- `AutomationAssessment`: an attributable machine decision that pins the
+  policy, candidate, evidence, execution checks and evaluation version. It
+  never borrows a lawyer's identity or overwrites a review overlay.
 - `NarrativeRevision`: immutable generated or edited narrative linked to its
-  predecessor, atomic assertions, accepted occurrences and evidence.
+  predecessor, atomic assertions, eligible occurrences and evidence.
 - `ReviewedSnapshot`: immutable binding of one analysis snapshot, exact review
   head, accepted concept-level coverage confirmations, trust envelope and
   optional narrative revision.
-- `StorylineRelease`: immutable, internally consistent snapshot with `WORKING`
-  or `REVIEWED` state. It binds one reviewed snapshot. Only `REVIEWED` may be
-  activated. Prior activated releases remain addressable.
+- `StorylineRelease`: immutable, internally consistent snapshot with `WORKING`,
+  `AUTOMATED` or `REVIEWED` state. A reviewed version binds the lawyer-reviewed
+  snapshot; an automated version binds its eligible findings, assessment and
+  policy versions. WORKING cannot be current factual output. AUTOMATED must
+  pass the qualified policy; REVIEWED must pass the human-review rules.
+  Prior activated versions remain addressable, with their original provenance.
 - `ReleasePointer`: atomic active and inactive release references for cutover
   and rollback.
 - `CorpusScope`: immutable set of active Storyline release IDs, comparison-
@@ -296,12 +370,19 @@ Only the current revision appears in a current bucket. Historical revisions
 retain their former result. A rejected proposal remains in proposal history
 but is not a current finding and does not remain in the review queue.
 
-Routing disposition is not lawyer acceptance. Each proposal or revision also
-has one review state: `PROPOSED`, `ACCEPTED`, `REJECTED`, `DEFERRED` or
-`SUPERSEDED`. Only current `ACCEPTED` revisions may enter the factual body of a
-reviewed release, narrative, search index or comparison. A manually added fact
-passes the same byte-proof checks. The release trust envelope references
-current deferred or excluded items without presenting them as facts.
+Routing disposition is not lawyer acceptance. Human review states remain
+`PROPOSED`, `ACCEPTED`, `REJECTED`, `DEFERRED` or `SUPERSEDED`. A separate
+automation assessment may make an eligible current revision `AUTO_CHECKED`;
+it does not fabricate an ACCEPT overlay. An eligible factual revision is
+either human ACCEPTED or AUTO_CHECKED under the applicable qualified policy.
+Only eligible revisions may enter factual output, narrative inputs, search or
+comparison, with their provenance visible. Any current human decision,
+including ACCEPT, EDIT, rejection or deferral, takes precedence over automation
+for that occurrence and must not be automatically reversed. Reassessment of a
+later revision follows an explicit correction or reopen rule that preserves
+the human decision history. A manually
+added fact passes the same byte-proof checks. Excluded findings remain visible
+in the release trust envelope without being presented as facts.
 
 Coverage uses `NOT_RUN`, `PARTIAL`, `COMPLETE` or `FAILED`. Fact states use
 `PRESENT`, `ABSENT`, `NOT_APPLICABLE`, `NOT_EXAMINED` or `FAILED`.
@@ -312,10 +393,14 @@ confirmation of the specific concept, admission set, source roles, SEC cut-off
 and complete negative inventory. A failed unit, missing role or source gap
 blocks absence. A missing expected filing is a source gap, not an absence.
 
-Factual output contains accepted revisions only. A reviewed release also shows
-its trust envelope. Before publication, every current proposal has an explicit
-accepted, rejected or deferred decision. Deferred and open-world items remain
-visible as excluded items and never appear as accepted facts.
+Factual output contains eligible revisions only. Every published version shows
+its trust envelope and human-versus-machine status. Every current proposal has
+an explicit persisted outcome: human accepted, rejected or deferred; qualified
+machine-checked; or unresolved and excluded. The human-reviewed lane requires
+the explicit review decisions for its selected scope. The automated lane may
+retain exceptions without forcing Ben to defer every item manually, but must
+display them and refuse unsupported completeness claims. Material unresolved
+conflicts cannot be hidden by publishing only the convenient side.
 
 ## 5. Source-to-product flow
 
@@ -335,11 +420,12 @@ visible as excluded items and never appear as accepted facts.
 | Triage | Deterministic | One current routing disposition with a reason. Routing is not lawyer acceptance. |
 | Propose coverage | AI | Propose which concepts and source units form the governed scope. |
 | Record execution coverage | Deterministic | Record processed units, failed units, source roles and typed source gaps. |
-| Confirm legal coverage | Lawyer | Confirm governed scope and any complete or absence assertion before publication. |
-| Review | Lawyer | Confirm, edit, reject, add or reclassify through append-only overlays. |
-| Draft storyline | AI | Use only accepted occurrences and their cited passages. |
-| Check draft links | Deterministic | Each atomic assertion links to accepted occurrences and valid evidence. This does not prove semantic support. |
-| Confirm narrative | Lawyer | Confirm that evidence supports meaning and publish a new narrative revision. |
+| Confirm legal coverage | Lawyer | Confirm the governed scope for any COMPLETE or ABSENT claim. Partial execution scope is machine-recorded and may accompany an AUTOMATED version without lawyer confirmation. |
+| Assess routine findings | Qualified policy | Record machine provenance and exact policy; route unsupported or out-of-policy findings to exceptions. |
+| Review calibration and exceptions | Lawyer | Confirm, edit, reject, add or reclassify individually or in an explicitly reviewed batch. |
+| Draft storyline | AI | Use only eligible occurrences and their cited passages. |
+| Check draft links | Deterministic | Each atomic assertion links to eligible occurrences and valid evidence. This does not prove semantic support. |
+| Check narrative meaning | Lawyer or separately qualified narrative policy | Preserve draft, machine-checked and lawyer-reviewed status distinctly. |
 | Render and index | Deterministic | Overview, timeline, reader, search and comparison derive from the release. |
 
 A source-unit extraction call stays bounded. A separate bounded linkage pass is
@@ -433,12 +519,14 @@ Estimates are engineering time. Record lawyer-review time separately. Phase 5
 measures real throughput before the manager publishes the 50-deal completion
 forecast.
 
-Only Ben or a named lawyer may confirm factual meaning, confirm a narrative,
-confirm legal coverage or publish a reviewed release. Routine bounded review
-batches are required product work, not programme approvals. Queue them through
-the ordinary interface and continue all independent work. A phase requiring
-reviewed output cannot exit until the manager observes the lawyer actions in
-that interface.
+Only Ben or a named lawyer may supply human acceptance, human narrative review,
+legal coverage confirmation or publication labelled REVIEWED. Qualified
+automation follows section 2 and records machine provenance, never a human
+identity. Calibration and exception review are product work, not programme
+approvals. Queue them in the interface and continue independent work. Do not
+turn each technical stage into a separate user click or treat per-fact review
+as the default end state. A requirement for actual human review still needs
+the corresponding observed interface action, not an agent claim.
 
 ### Phase 0. Clear the road and establish the seam, 2 to 3 days
 
@@ -560,12 +648,22 @@ Exit:
 - [x] Assemble one immutable reviewed snapshot with its admission set,
       analysis snapshot, review head, coverage confirmations and trust
       envelope.
-- [ ] Publish it as an inactive release, activate it atomically and preserve
+- [x] Publish it as an inactive release, activate it atomically and preserve
       the former release pointer.
-- [ ] Reopen the bid, revise it and publish a successor without losing the
-      prior release.
+- [ ] Prove through an isolated database-backed authenticated route test that
+      an active release can be reopened, revised in fixture data and published
+      as a current successor with one explicit publication action. Preserve
+      the predecessor, former pointer, provenance and safe retry; refuse stale
+      state without mutation.
+- [ ] Replace four mandatory publication clicks with one explicit publish
+      action over the displayed scope, with atomic persistence and safe retry.
 - [x] Prove correction replay uses unique evidence identity, admission lineage
       and stable occurrence context. Ambiguous replay returns to review.
+
+The successor task tests product capability. Live Metsera history remains one
+current release until Ben or changed source evidence supplies a genuine
+correction. Do not invent a correction or require a live successor solely to
+close Phase 1B.
 
 Implementation verification: 21 focused tests, 297 active tests, 18
 authentication tests and the production build passed. The local browser shows
@@ -710,7 +808,8 @@ Board continuation and no framework errors. The final preview refresh also
 includes plain-English fixed source wording and the replay repair. Phase 1B
 publication and successor publication still require the lawyer's ordinary
 interface actions. Phase 1C meeting/attendance preparation is read-only until
-those exit conditions are met.
+those exit conditions are met. The later automation correction in section 2
+changes the normal operating model, not the provenance of these saved actions.
 
 Ben's next review is observed at child workspace version 3, checksum
 `2d66dd7f1cdcdb6e3e5fa59adec21b97`. He accepted the announcement basis at
@@ -753,14 +852,37 @@ interface enables coverage confirmation. Neither the manager nor implementer
 may supply that decision or publication on Ben's behalf. The original
 workspace remains version 2 with its original checksum and history.
 
+Ben has since completed publication in the ordinary interface. The child is
+version 9, checksum `0e2d0324256a83e9f6b4152377678b5d`, with four decisions, one
+partial-coverage confirmation and one REVIEWED release. Release
+`storyline-release:2a7148abfa7df30bddf0b3ce77e4084859fb386b03755749307667f5398900aa`
+was published at 2026-09-05T18:58:42.536Z and made current at
+2026-09-05T18:58:49.406Z. It binds three accepted bid revisions and the explicit
+Board-item deferral. Ben objected to four publication clicks and mandatory
+per-fact review. One-action publication is immediate Phase 1B repair work;
+measured routine automation and exception review are now required by section 2.
+Do not ask Ben to repeat a valid decision merely to demonstrate a technical
+stage. Do not create a fictional factual correction to obtain a successor.
+The authenticated live browser independently verified the current release,
+its three accepted bid items, the deferred Board item and PARTIAL coverage.
+The original workspace remains version 2 with its original checksum; the child
+remains version 9 with the checksum recorded above. Successor capability has
+disposable test coverage, but no real successor has been created.
+
 Exit:
 
 Ben can inspect the real Metsera bid in useful source context, accept or
-correct it, publish it, reopen it and publish a successor. Both releases remain
-addressable. The reviewed factual output contains only accepted revisions and
+correct it and publish it. After a genuine correction he can reopen a current
+release and publish a current successor through one explicit action. The
+predecessor remains addressable. An isolated database-backed test may prove
+successor capability; live history is reported separately and never implied
+by the fixture. Reviewed factual output contains only accepted revisions and
 the trust envelope keeps every excluded or incomplete item visible.
 
 ### Phase 1C. Extend the proven spine to meetings and exclusivity, UNESTIMATED pending Phase 1B and publication measurements
+
+Start after the Phase 1B capability tests and first-publication measurements
+pass. No artificial live successor is required.
 
 - [ ] Add offer changes, bidders and bid terms through the same interface.
 - [ ] Add meetings and disclosed attendance through the same interface.
@@ -779,6 +901,8 @@ coverage.
 ### Phase 2. Add the remaining internal-release fact groups, 2 to 4 days
 
 - [ ] Record one distinct calibration deal. Do not yet choose the full 50.
+- [ ] Capture source-linked corrections as development examples and tests;
+      distinguish learned-about inputs from untouched evaluation inputs.
 - [ ] Add contacts, negotiations, deal jumps, board or committee decisions,
       signing and material process events.
 - [ ] Add advice events with adviser, recipient, date, disclosed substance,
@@ -810,6 +934,12 @@ Exit:
       source gaps.
 - [ ] Extend the proven Phase 1B review queue and evidence view to every fact
       group and linked reference.
+- [ ] Add calibration and exception-review modes, with an automatic draft for
+      ordinary ingestion and no mandatory per-fact publication process.
+- [ ] Add explicit selected-batch review with per-finding attribution and
+      autosaved decisions. Never claim unselected findings were human-reviewed.
+- [ ] Add the versioned automation-policy and assessment seam from section 2,
+      defaulting to unqualified until measured evaluation permits automation.
 - [ ] Extend review actions to add-missing-fact and reclassify, with autosave.
 - [ ] Replay corrections after re-extraction. A non-exact evidence match
       returns to review.
@@ -823,12 +953,12 @@ Exit:
       negative inventory and confirmation for each absence statement.
 - [ ] Publish the reviewed Storyline through
       `publishReviewedStoryline`. Create an inactive release first, then make
-      its pointer current.
+      its pointer current inside one explicit user publish action.
 - [ ] Let the lawyer reopen a published Storyline and publish a successor
       without losing the prior release.
-- [ ] Require an accepted, rejected or deferred decision for every current
-      proposal. Keep deferred, open-world, failed and source-gap items visible
-      in the release trust envelope.
+- [ ] Persist the appropriate human, qualified-machine or excluded outcome for
+      every current proposal. Keep deferred, open-world, failed and source-gap
+      items visible in the release trust envelope.
 
 Exit:
 
@@ -847,16 +977,21 @@ remains addressable after a later edit.
       calibration deal, these seven count towards the internal 50.
 - [ ] Freeze their source inputs and record first-pass extraction results
       before any tuning against them.
-- [ ] Generate a Storyline narrative only from accepted occurrences and cited
+- [ ] Generate a Storyline narrative only from eligible occurrences and cited
       passages.
 - [ ] Preserve generated, edited and accepted narrative revisions.
-- [ ] Require human confirmation of narrative meaning.
+- [ ] Distinguish generated draft, machine-checked narrative and human-reviewed
+      narrative. Evaluate narrative support separately before allowing automatic
+      narrative publication; otherwise retain draft status or obtain review.
+- [ ] Build the frozen, independently checked qualification set for each
+      proposed automation-policy scope. Fix sample and uncertainty requirements
+      before evaluating it, and retain failures rather than select only passes.
 - [ ] Add typed natural-language query compilation and refusal.
 - [ ] Add deterministic structured search and comparison.
 - [ ] Add labelled semantic retrieval for differently worded passages.
 - [ ] Create a named, versioned comparison universe before showing unusual
       findings.
-- [ ] Build an immutable `CorpusScope` from exact reviewed release IDs,
+- [ ] Build an immutable `CorpusScope` from exact eligible release IDs,
       comparison-universe version and search-index version.
 - [ ] Run the complete feature set on the five frozen evaluation deals.
 
@@ -876,6 +1011,12 @@ restatement.
       failures.
 - [ ] Compare proposals and narratives with an independent atomic lawyer
       inventory.
+- [ ] Measure automatic-processing rate, exception-review rate, falsely
+      automated findings, omissions and human time per fact family. Report the
+      denominator and unqualified families, not only the successful cases.
+- [ ] Qualify or refuse each bounded automation policy using its frozen unseen
+      evaluation. Prove policy invalidation after relevant model/profile changes
+      and refusal of forged or inapplicable machine assessments.
 - [ ] Fix shared error classes once. Do not add deal-specific phrase patches.
 - [ ] Test repeated quotations, bid ranges and conditions, changed bidder
       aliases, implied attendance, supplements, filing versus agreement
@@ -890,8 +1031,9 @@ restatement.
       fixes are complete. Use source metadata only: include at least three
       merger-proxy deals, one tender, one material supplement or amendment, and
       different issuers. Do not run or tune against them yet.
-- [ ] Set release thresholds: zero unsupported accepted assertions, zero false
-      absence claims, exact evidence for every accepted fact, and every
+- [ ] Set release thresholds: zero unsupported eligible or published assertions,
+      whether human-accepted or machine-checked, zero false
+      absence claims, exact evidence for every eligible fact, and every
       material omission corrected or visible as unresolved.
 - [ ] Publish the remaining-43 estimate from measured throughput. Add a 20 per
       cent engineering repair reserve. Keep lawyer-review time separate.
@@ -899,8 +1041,10 @@ restatement.
 Exit:
 
 All five deals work through the ordinary product without developer
-intervention. Every observed failure is resolved, visible or placed in review.
-The checklist contains a measured forecast for the remaining 43.
+intervention. Routine eligible findings do not require individual human clicks.
+Every observed failure is resolved, visible or placed in exception review. The
+checklist contains measured automation coverage and a forecast for the
+remaining 43, with human work separated from machine work.
 
 ### Phase 6. Complete the 50-deal internal release, measured estimate plus lawyer review
 
@@ -921,18 +1065,26 @@ The checklist contains a measured forecast for the remaining 43.
       Terms coverage without it.
 - [ ] Use one private authenticated deployment.
 - [ ] Keep credentials, raw model records and reviewer identities server-side.
-- [ ] A named lawyer completes each deal's review queue, confirms coverage and
-      narrative meaning, and publishes all 50 releases through the ordinary
-      interface. Agent output never self-confirms.
+- [ ] Process all 50 with the same automation and exception rules. Qualified
+      routine findings and narratives use machine provenance; lawyers resolve
+      material exceptions and supply required legal coverage/absence approvals.
+      Human-reviewed versions use one explicit publish action. Qualified
+      automated versions use the governed automatic publication path. Agents
+      never impersonate a reviewer or self-qualify an automation policy.
+- [ ] Demonstrate new eligible ingests proceeding from source to usable
+      storyline without per-fact review or four-click publication. Exercise
+      correction feedback, policy disablement and visible exceptions. A wholly
+      manual 50-deal collection is not completion of the automation outcome.
 - [ ] Rebuild and pin the final Storylines search index and named comparison
-      universe from the 50 accepted releases.
+      universe from the 50 eligible releases, with review provenance visible.
 - [ ] Activate each release pointer and its new corpus-scope membership
       atomically so search cannot point to a former deal release.
 - [ ] Run the active product suite and production build after the final
       relevant change. Rerun either only after a relevant fix.
 - [ ] Apply the release thresholds again after the final relevant change.
 - [ ] Back up and restore the database in a separate environment.
-- [ ] Export the reviewed releases and corpus scope as a digest-verified
+- [ ] Export the eligible releases, review/automation provenance, pinned
+      policies and corpus scope as a digest-verified
       bundle. Dry-run its import in the restored environment and prove that
       identities, evidence and active pointers are unchanged.
 - [ ] Prepare the inactive release and rollback before asking for cutover.
@@ -951,6 +1103,9 @@ Exit:
 - All 50 deals provide every Deal Storylines internal-release feature.
 - Unresolved, unexamined and unsupported items remain visible.
 - A private user can operate the product without a developer.
+- Routine qualified ingests are automated. Calibration and material exceptions
+  do not impose a permanent review click on every ordinary fact.
+- Readers can distinguish machine-checked findings from lawyer-reviewed facts.
 - Every material displayed statement reaches useful source context.
 - A published deal can be reopened and revised without losing its prior
   release.
@@ -1229,10 +1384,12 @@ Storyline in the product. A document, passing test, phase completion or returned
 agent is not the outcome. Keep every safe task moving. Do not re-run an
 unchanged passing check.
 
-Only Ben or a named lawyer may accept factual meaning, confirm a narrative,
-confirm legal coverage or publish a reviewed release. Queue those actions in
-the product, continue every independent task, and ask the smallest exact legal
-question only at the boundaries in section 11. This prompt authorises an
+Only Ben or a named lawyer may supply human acceptance, human narrative review,
+legal coverage confirmation or publication labelled REVIEWED. Qualified routine
+automation follows section 2, records its own provenance and never borrows a
+human identity. Queue genuine exceptions in the product, continue independent
+work, and ask the smallest exact legal question only at the boundaries in
+section 11. This prompt authorises an
 authenticated non-production preview deployment. It does not authorise a
 production hostname change, production release activation or production-data
 write. Prepare backup, restore, inactive release, smoke test and rollback before
