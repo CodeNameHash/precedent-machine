@@ -976,11 +976,27 @@ fragments and internal headings retain their source structure, which is
 bound into the ordered manifest. This is source preparation, not a completed
 full-Background model run or evidence of accuracy across other deals.
 
-Ben selected the installed Codex CLI as the local model provider. Its saved
-ChatGPT sign-in and a live connection test work. The analysis adapter is in
-progress. Local processing requires the Mac to remain awake; it does not
-require Vercel AI Gateway billing. CLI cost must remain unknown when the CLI
-does not report it.
+Ben selected the Codex CLI as the local model provider. The adapter passed
+independent review, 40 focused CLI tests and the 405-test active suite, with
+lint and type checking. The original global CLI 0.145.0 cannot run the
+selected gpt-6-astra model. A separate 0.153.4 runtime is installed under the
+ignored .extract-runs/codex-cli directory; the global installation and saved
+ChatGPT sign-in are unchanged. No API key is used.
+
+A real 1,164-byte Metsera paragraph produced one proposed Pfizer bid with an
+exact, unique quotation. The captured response was validated through the
+normal analysis interface using recorded replay, with no additional model
+call. Snapshot: analysis-snapshot:9b434a10c5652f1659535e6d1ed6759be2b49e3b71d09f6f57a0b9b78ae64d0e.
+Reported usage was 13,779 input and 300 output tokens; dollar cost is unknown.
+One exact pre-turn notice that code mode remains disabled is retained as a
+diagnostic. Other error and tool events remain refused. This connection
+check is not a full-Background run or an accuracy qualification.
+
+Local processing requires the Mac to remain awake. It does not require
+Vercel AI Gateway billing. Durable local source storage and the full-section
+runner are in progress. PM's working CLI handoff uses gpt-5.4-mini on 0.145.0,
+so it does not contradict the newer-model requirement. Its stricter tool
+permissions and received-response persistence are the next hardening work.
 
 Exit:
 

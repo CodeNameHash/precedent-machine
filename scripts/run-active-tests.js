@@ -21,6 +21,7 @@ const groups = [
       'tests/normalize.test.js',
       'tests/locate-sections.test.js',
       'tests/classify-paragraphs.test.js',
+      'tests/background-section-source.test.js',
       'tests/storylines/span-window.test.js',
       'tests/storylines/context-clamp.test.js'
     ]
@@ -28,7 +29,12 @@ const groups = [
   {
     name: 'Phase 1A extraction spine',
     prevents: 'an unproved quotation, unbounded model result, invalid linkage or lost partial run from becoming a Storylines candidate',
-    files: ['tests/phase1a-analysis.test.js', 'tests/phase1a-section-context.test.js']
+    files: [
+      'tests/phase1a-analysis.test.js',
+      'tests/phase1a-section-context.test.js',
+      'tests/phase1a-section-provenance.test.js',
+      'tests/codex-cli-model-provider.test.js'
+    ]
   },
   {
     name: 'Phase 1B lawyer review and release',
