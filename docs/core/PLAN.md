@@ -994,7 +994,16 @@ check is not a full-Background run or an accuracy qualification.
 
 Local processing requires the Mac to remain awake. It does not require
 Vercel AI Gateway billing. Durable local source storage and the full-section
-runner are in progress. PM's working CLI handoff uses gpt-5.4-mini on 0.145.0,
+runner passed independent review and 15 focused tests. The full Metsera
+source is saved locally under .extract-runs/metsera-phase1c-process, with
+bundle ID local-source-bundle:a04607e3db4b646199544b109a804790326ef71a9b06e5d2549f0329c4c148a2.
+Source saving is atomic and cannot overwrite an existing bundle. Reopen
+uses the saved released-component bytes without another fetch. Normal
+analysis resume skips completed calls; a process crash or uncertain aborted
+call is refused pending explicit recovery, not silently retried. Ctrl-C in
+the local command requests a pause after the current call is saved.
+
+PM's working CLI handoff uses gpt-5.4-mini on 0.145.0,
 so it does not contradict the newer-model requirement. Its stricter tool
 permissions and received-response persistence are the next hardening work.
 
