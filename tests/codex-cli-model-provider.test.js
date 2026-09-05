@@ -10,6 +10,7 @@ const { DEFAULT_BINARY_PATH, createCodexCliModelProvider: createRawCodexCliModel
 const { createMemoryPhase1AStore, createPhase1AAnalysis } = require('../lib/storylines/phase1a-analysis');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { createFileCodexCliResponseJournal } = require('../lib/storylines/codex-cli-response-journal');
+const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
 const { createOrderedSectionFixture, createOrderedSectionProvider,
   createOrderedSectionSourceCore } = require('./helpers/phase1c-ordered-section-fixture');
 
@@ -108,6 +109,109 @@ test('Codex CLI provider supplies the linkage output contract for linkage reques
   assert.deepEqual(response.output, { links: [] });
   assert.match(prompt, /related_candidate_id/);
   assert.match(prompt, /SAME_PROPOSAL/);
+});
+
+test('legacy extraction keeps its exact prompt, contract digest and saved journal identity', async (t) => {
+  const directory = temporaryDirectory(t, 'storylines-cli-legacy-contract-');
+  const journal = createFileCodexCliResponseJournal({ directory });
+  let prompt;
+  let liveCalls = 0;
+  const request = { purpose: 'source-unit-extraction', prompt_template: { text: 'Read only the source.' },
+    extraction_profile: { mode: 'ordered-section-v1', concepts: {} },
+    source_unit: { text: 'Bounded source text.' } };
+  const first = createCodexCliModelProvider({ journal, transport: async input => {
+    liveCalls += 1;
+    prompt = input.stdin;
+    return { exitCode: 0, stdout: jsonl(), stderr: '' };
+  } });
+  await first.complete(request);
+  assert.equal(require('node:crypto').createHash('sha256').update(prompt).digest('hex'),
+    '452bb3ffd7db6e0a8107aa9413d402bae7bbb56d96d8a5ebe360d04320af7446');
+  const stored = require('node:fs').readdirSync(directory)
+    .map(name => JSON.parse(require('node:fs').readFileSync(path.join(directory, name), 'utf8')))[0];
+  assert.equal(stored.provider_invocation.output_contract_version, 'storylines-codex-cli-output/1.0.0');
+  assert.equal(stored.provider_invocation.output_contract_digest,
+    'bf2c2a3ea18666f2e22c669797cbda26e16f118c026bd2a6f068d2261e727b5f');
+
+  const reopened = createCodexCliModelProvider({ journal, transport: async () => {
+    liveCalls += 1;
+    throw new Error('must not execute');
+  } });
+  await reopened.complete(request);
+  assert.equal(liveCalls, 1);
+  assert.equal(reopened.liveCallCount, 0);
+  assert.equal(reopened.replayCallCount, 1);
+});
+
+test('process extraction selects typed input guidance and a separate journal identity', async (t) => {
+  const directory = temporaryDirectory(t, 'storylines-cli-process-contract-');
+  const journal = createFileCodexCliResponseJournal({ directory });
+  let prompt;
+  const provider = createCodexCliModelProvider({ journal, transport: async input => {
+    prompt = input.stdin;
+    return { exitCode: 0, stdout: jsonl(), stderr: '' };
+  } });
+  const response = await provider.complete({ purpose: 'source-unit-extraction', prompt_template: { text: 'Typed process.' },
+    extraction_profile: PROCESS_EXTRACTION_PROFILE, source_unit: { text: 'The Board met.' } });
+  assert.match(prompt, /storylines-codex-cli-process-output\/1\.0\.0/);
+  assert.match(prompt, /typed JSON object/);
+  assert.match(prompt, /precise supported unknown concept/);
+  assert.match(prompt, /value_schema/);
+  assert.match(prompt, /optional fields/);
+  assert.match(prompt, /semantics/);
+  assert.match(prompt, /SOURCE_ANCHOR/);
+  assert.match(prompt, /PRIOR_CONTEXT/);
+  assert.match(prompt, /Missing reference fields must be null/);
+  assert.match(prompt, /Do not invent durable IDs or hashes/);
+  assert.match(prompt, /normaliser/);
+  const contract = JSON.parse(prompt.split('\n').find(line => line.startsWith('OUTPUT_CONTRACT:'))
+    .slice('OUTPUT_CONTRACT:'.length));
+  assert.equal(Object.hasOwn(contract.candidates[0], 'reference_inputs'), false);
+  assert.match(contract.first_pass_reference_guidance, /unread future source units/);
+  const stored = require('node:fs').readdirSync(directory)
+    .map(name => JSON.parse(require('node:fs').readFileSync(path.join(directory, name), 'utf8')))[0];
+  assert.equal(stored.provider_invocation.output_contract_version,
+    'storylines-codex-cli-process-output/1.0.0');
+  assert.notEqual(stored.provider_invocation.output_contract_digest,
+    'bf2c2a3ea18666f2e22c669797cbda26e16f118c026bd2a6f068d2261e727b5f');
+  assert.equal(response.parameters.output_contract_version,
+    stored.provider_invocation.output_contract_version);
+  assert.equal(response.parameters.output_contract_digest,
+    stored.provider_invocation.output_contract_digest);
+});
+
+test('process reconciliation keeps revised values typed under the additive contract', async () => {
+  let prompt;
+  const provider = createCodexCliModelProvider({ transport: async input => {
+    prompt = input.stdin;
+    return { exitCode: 0, stdout: jsonl({ resolved_reference_ids: [], clarifications: [], links: [] }),
+      stderr: '' };
+  } });
+  await provider.complete({ purpose: 'section-reconciliation', extraction_profile: PROCESS_EXTRACTION_PROFILE,
+    work_items: [], evidence_index: [] });
+  assert.match(prompt, /storylines-codex-cli-process-output\/1\.0\.0/);
+  assert.match(prompt, /revised_value/);
+  assert.match(prompt, /preserve strings, null, enums, reference objects and arrays/);
+  assert.match(prompt, /PRIOR_CONTEXT/);
+  assert.match(prompt, /evidence_index may contain verified earlier or later passages/);
+  assert.match(prompt, /Do not emit SOURCE_ANCHOR/);
+  const contract = JSON.parse(prompt.split('\n').find(line => line.startsWith('OUTPUT_CONTRACT:'))
+    .slice('OUTPUT_CONTRACT:'.length));
+  assert.equal(Object.hasOwn(contract.clarifications[0], 'reference_inputs'), false);
+  assert.match(contract.reconciliation_reference_guidance, /evidence_index/);
+});
+
+test('unknown process contract version is refused before a live call', async () => {
+  let calls = 0;
+  const provider = createCodexCliModelProvider({ transport: async () => {
+    calls += 1;
+    return { exitCode: 0, stdout: jsonl(), stderr: '' };
+  } });
+  await assert.rejects(provider.complete({ purpose: 'source-unit-extraction',
+    extraction_profile: { ...PROCESS_EXTRACTION_PROFILE, process_contract_version: 'unknown-process/9.9.9' },
+    source_unit: { text: 'The Board met.' } }), /CODEX_CLI_PROCESS_CONTRACT_UNSUPPORTED/);
+  assert.equal(calls, 0);
+  assert.equal(provider.liveCallCount, 0);
 });
 
 test('Codex CLI provider permits a reasoning update without permitting tools', async () => {

@@ -1070,6 +1070,29 @@ run identity. Changed bundle, section and run identities are refused.
 The real saved Metsera bundle currently reports 95 units and no full-section
 run. The selected-paragraph CLI checks are stored separately.
 
+The typed process profile and CLI output contract passed independent repair
+review. Nineteen focused process tests cover checked references, distinct
+linked occurrences, incomplete membership and later clarification. The manager
+also checked 159 schema/validator cases across all 12 concepts. The active
+offline suite and type check passed. These checks do not establish semantic
+accuracy. The saved section contains 95 paragraphs, 56,878 reading bytes and
+a largest unit of 2,494 bytes. The run profile is saved beside that source.
+No full-section model call had occurred at this checkpoint. All 65 original
+user-owned file contents remain unchanged.
+
+The full-section result will open as a separate unreviewed draft. Install it
+with one database transaction that checks the parent workspace version, exact
+state and current published version before inserting the child. An exact retry
+returns the same child; a changed parent or conflicting child writes nothing.
+The child starts with no decisions, comments, coverage confirmations, reviewed
+snapshots or publications. Keep an immutable reference to the parent's exact
+published version, not a live link to its changing decisions. Do not copy
+acceptance through correction replay. The old workspace and comments remain
+addressable. Cross-workspace publication stays disabled until its coverage and
+version-history rules are implemented and verified. The first storage slice
+is local code and disposable-database verification only, with no live data
+write or deployment.
+
 Exit:
 
 A live Metsera run produces proposed, source-backed bids, prices, offer
