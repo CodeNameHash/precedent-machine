@@ -23,7 +23,7 @@ test('launch plan derives phases, tasks and product outcomes from PLAN.md', asyn
   assert.ok(plan.phases[0].exit.some((line) => line.includes('No model call occurs')));
   assert.equal(
     plan.observedResult,
-    'Ben accepted the real Metsera bid and saved a review comment; related Board context, bid conditions and same-day bid ordering need refinement; no version has been published'
+    'Ben accepted the real Metsera bid and saved a review comment; the accepted bid and complete related Board context are visible online; bid conditions and same-day ordering remain in progress; no version has been published'
   );
 });
 

@@ -7,11 +7,12 @@ Status: final independent Sol adversarial passed.
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1B, first bid accepted; review feedback repairs in progress
+- Current phase: Phase 1B, accepted bid and related context verified; bid refinements in progress
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
 - Latest verified product result: Ben accepted the real Metsera bid and saved
-  a review comment; related Board context, bid conditions and same-day bid
-  ordering need refinement; no version has been published
+  a review comment; the accepted bid and complete related Board context are
+  visible online; bid conditions and same-day ordering remain in progress;
+  no version has been published
 - Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
@@ -644,8 +645,24 @@ and never reseeds the workspace. Local browser verification preserved an
 accepted bid and note across reload, displayed the continuation across the
 filing's page-number/contents text, and left publication unchanged. The 49
 focused checks passed. Independent Sol review found two missing identity/map
-checks; both were repaired and covered by mismatch tests. Preview deployment
-and verification of Ben's unchanged saved state remain pending.
+checks; both were repaired and covered by mismatch tests. Preview commit
+`2e7ab87` is deployed at
+`https://deal-storylines-j7dnck74f-codenamehashs-projects.vercel.app` and the
+stable review alias points to it. Authenticated API and browser checks confirm
+the accepted bid, Ben's saved comment and verified Board continuation are
+visible. Unauthenticated access returns a login redirect. Before and after
+verification, the review store remains version 2 with state checksum
+`ce4f198739b67be5a989f2d6a513a43f`, one comment, one decision and no releases.
+
+Next work prepares a separately addressable child analysis over the same
+original admission. The existing bid source unit already contains the
+conditions. A read-only recovery adapter may expose its saved identity only
+after byte-equivalent verification through the released source core. New
+condition proposals stay separate from the accepted price. A unique current
+acceptance may replay atomically; stale or ambiguous matches return to review.
+Keep the parent workspace and notes addressable. Do not describe the child as
+a successor release because release history is currently workspace-local.
+Building this child does not require prior publication of the parent.
 
 Exit:
 
