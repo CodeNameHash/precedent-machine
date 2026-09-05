@@ -31,6 +31,11 @@ const groups = [
     files: ['tests/phase1a-analysis.test.js']
   },
   {
+    name: 'Phase 1B lawyer review and release',
+    prevents: 'an unauthorised, stale, unsupported or non-durable review decision from entering an active Storylines release',
+    files: ['tests/phase1b-review.test.js', 'tests/phase1b-server.test.js']
+  },
+  {
     name: 'Extraction execution',
     prevents: 'a failed or false extraction from appearing as complete and verified',
     files: [

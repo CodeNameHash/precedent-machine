@@ -23,7 +23,7 @@ test('launch plan derives phases, tasks and product outcomes from PLAN.md', asyn
   assert.ok(plan.phases[0].exit.some((line) => line.includes('No model call occurs')));
   assert.equal(
     plan.observedResult,
-    'a real Metsera bid proposal for $47.50 cash plus a CVR up to $22.50 passed exact-byte proof and cross-passage Board linkage into an immutable analysis snapshot; it remains PROPOSED and recorded replay reproduces the snapshot with zero provider calls'
+    'the local authenticated review page shows the real Metsera bid and two source passages; 21 focused tests prove review, preserved versions, restart recovery and concurrent-write refusal; the bid remains PROPOSED with no lawyer decision or published version'
   );
 });
 

@@ -1,0 +1,260 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { PGlite } = require('@electric-sql/pglite');
+
+const {
+  authenticateReviewer,
+  createPhase1BReviewHandler,
+  redactPrivateFields
+} = require('../lib/server/phase1b-review-route');
+const {
+  createPhase1BReviewRuntime,
+  createSupabasePhase1BStore,
+  loadReviewStoreConfig
+} = require('../lib/server/phase1b-review-store');
+const { analysisSnapshot } = require('./helpers/phase1b-fixture');
+
+const AUTH_ENV = {
+  STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify([{
+    login: 'ben', reviewer_id: 'lawyer-ben', secret: 'a-strong-review-secret-123456'
+  }])
+};
+
+function request(overrides = {}) {
+  return {
+    method: 'GET',
+    headers: { authorization: `Basic ${Buffer.from('ben:a-strong-review-secret-123456').toString('base64')}` },
+    socket: { encrypted: false },
+    ...overrides
+  };
+}
+
+function response() {
+  return {
+    headers: {}, statusCode: null, body: null,
+    setHeader(name, value) { this.headers[name] = value; },
+    status(status) { this.statusCode = status; return this; },
+    json(body) { this.body = body; return this; }
+  };
+}
+
+function createFakeSupabase() {
+  const rows = new Map();
+  return {
+    rows,
+    async rpc(name, args) {
+      assert.equal(name, 'storyline_replay_compare_and_swap');
+      const source = rows.get(args.p_source_id);
+      const target = rows.get(args.p_target_id);
+      if (!source || !target) return { data: null, error: { code: 'P0002', message: 'PHASE1B_WORKSPACE_NOT_FOUND' } };
+      if (source.version !== args.p_expected_source_version || target.version !== args.p_expected_target_version) {
+        return { data: null, error: { code: '40001', message: 'PHASE1B_STORE_STALE_VERSION' } };
+      }
+      target.version += 1;
+      target.state = structuredClone(args.p_next_target_state);
+      return { data: target.version, error: null };
+    },
+    from() {
+      const filters = [];
+      let operation = 'select';
+      let patch = null;
+      const query = {
+        select() { return query; },
+        eq(field, value) { filters.push([field, value]); return query; },
+        update(value) { operation = 'update'; patch = structuredClone(value); return query; },
+        async maybeSingle() {
+          const row = [...rows.values()].find((candidate) => filters.every(([field, value]) => candidate[field] === value));
+          if (operation === 'update' && row) Object.assign(row, patch);
+          return { data: row ? structuredClone(row) : null, error: null };
+        },
+        async upsert(row, options) {
+          const existing = [...rows.values()].find((candidate) => candidate.analysis_snapshot_id === row.analysis_snapshot_id || candidate.workspace_key === row.workspace_key);
+          if (!existing || !options.ignoreDuplicates) rows.set(row.analysis_snapshot_id, structuredClone(row));
+          return { data: null, error: null };
+        }
+      };
+      return query;
+    }
+  };
+}
+
+test('reviewer identity comes only from a valid server credential', () => {
+  assert.deepEqual(authenticateReviewer(request(), AUTH_ENV), { reviewer_id: 'lawyer-ben' });
+  assert.throws(() => authenticateReviewer(request({ headers: { authorization: `Basic ${Buffer.from('ben:wrong-secret').toString('base64')}` } }), AUTH_ENV), /AUTH_REQUIRED/);
+  assert.equal(JSON.stringify(redactPrivateFields({ reviewer_id: 'secret-id', nested: { sealed_by: 'secret-id', value: 1 } })).includes('secret-id'), false);
+});
+
+test('review store configuration refuses production, the known production project and missing opt-in', () => {
+  const base = {
+    STORYLINES_REVIEW_STORE_ENV: 'preview',
+    STORYLINES_REVIEW_SUPABASE_URL: 'https://nonproductionproject.supabase.co',
+    STORYLINES_REVIEW_SUPABASE_SERVICE_ROLE_KEY: 'server-secret'
+  };
+  assert.deepEqual(loadReviewStoreConfig(base), { url: base.STORYLINES_REVIEW_SUPABASE_URL, serviceKey: 'server-secret' });
+  assert.throws(() => loadReviewStoreConfig({ ...base, VERCEL_ENV: 'production' }), /PRODUCTION_WRITES_FORBIDDEN/);
+  assert.throws(() => loadReviewStoreConfig({ ...base, STORYLINES_REVIEW_STORE_ENV: undefined }), /NONPRODUCTION_STORE_REQUIRED/);
+  assert.throws(() => loadReviewStoreConfig({ ...base, STORYLINES_REVIEW_SUPABASE_URL: 'https://ngbhshfsnghfwsoemshf.supabase.co/' }), /MUST_BE_SEPARATE/);
+});
+
+test('database compare-and-swap allows one concurrent writer and preserves the winner', async () => {
+  const client = createFakeSupabase();
+  const store = createSupabasePhase1BStore({ client });
+  const snapshot = analysisSnapshot();
+  await store.ensureWorkspace(snapshot);
+  const initial = await store.readVersioned(snapshot.analysis_snapshot_id);
+  const first = structuredClone(initial.state);
+  first.overlay_head_id = 'winner-one';
+  const second = structuredClone(initial.state);
+  second.overlay_head_id = 'winner-two';
+  const results = await Promise.allSettled([
+    store.compareAndSwap(snapshot.analysis_snapshot_id, 0, first),
+    store.compareAndSwap(snapshot.analysis_snapshot_id, 0, second)
+  ]);
+  assert.equal(results.filter((row) => row.status === 'fulfilled').length, 1);
+  assert.equal(results.filter((row) => row.status === 'rejected')[0].reason.message, 'PHASE1B_STORE_STALE_VERSION');
+  assert.equal(['winner-one', 'winner-two'].includes((await store.read(snapshot.analysis_snapshot_id)).overlay_head_id), true);
+});
+
+test('concurrent first initialisers converge on the workspace-key winner', async () => {
+  const client = createFakeSupabase();
+  const store = createSupabasePhase1BStore({ client });
+  const first = analysisSnapshot({ analysis_snapshot_id: 'analysis-snapshot:first' });
+  const second = analysisSnapshot({ analysis_snapshot_id: 'analysis-snapshot:second' });
+  const selected = await Promise.all([
+    store.ensureWorkspace(first, 'metsera-phase1b'),
+    store.ensureWorkspace(second, 'metsera-phase1b')
+  ]);
+  assert.equal(selected[0].analysis_snapshot_id, selected[1].analysis_snapshot_id);
+  assert.equal(client.rows.size, 1);
+  assert.equal(['analysis-snapshot:first', 'analysis-snapshot:second'].includes(selected[0].analysis_snapshot_id), true);
+});
+
+test('database replay compare-and-swap checks source and target versions together', async () => {
+  const client = createFakeSupabase();
+  const store = createSupabasePhase1BStore({ client });
+  const source = analysisSnapshot({ analysis_snapshot_id: 'analysis-snapshot:source' });
+  const target = analysisSnapshot({ analysis_snapshot_id: 'analysis-snapshot:target' });
+  await store.ensureWorkspace(source, 'source');
+  await store.ensureWorkspace(target, 'target');
+  const next = (await store.readVersioned(target.analysis_snapshot_id)).state;
+  next.overlay_head_id = 'replayed';
+  await store.compareAndSwap(source.analysis_snapshot_id, 0, (await store.read(source.analysis_snapshot_id)));
+  await assert.rejects(store.compareAndSwapPair({ sourceKey: source.analysis_snapshot_id, expectedSourceVersion: 0, targetKey: target.analysis_snapshot_id, expectedTargetVersion: 0, nextTargetState: next }), /STALE_VERSION/);
+  assert.equal((await store.read(target.analysis_snapshot_id)).overlay_head_id, null);
+});
+
+test('fresh server runtime reopens the stable workspace without fetching or reminting the source snapshot', async () => {
+  const client = createFakeSupabase();
+  const snapshot = analysisSnapshot();
+  const first = await createPhase1BReviewRuntime({ client, snapshot });
+  const accepted = await first.review.appendReviewDecision({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id, candidate_id: 'candidate-bid', decision: 'ACCEPT',
+    expected_overlay_head_id: null, reviewer_id: 'lawyer-ben', reason: 'Confirmed.'
+  });
+  const deferred = await first.review.appendReviewDecision({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id, candidate_id: 'candidate-context', decision: 'DEFER',
+    expected_overlay_head_id: accepted.review_overlay_id, reviewer_id: 'lawyer-ben', reason: 'Outside this slice.'
+  });
+  const coverage = await first.review.confirmCoverage({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id, concept_id: 'bid.proposal', coverage_state: 'PARTIAL',
+    source_roles: snapshot.admission_scope.source_roles,
+    governed_source_unit_ids: snapshot.admission_scope.governed_source_unit_ids,
+    sec_cutoff: snapshot.admission_scope.sec_cutoff,
+    expected_overlay_head_id: deferred.review_overlay_id, reviewer_id: 'lawyer-ben', reason: 'Two passages reviewed.'
+  });
+  const sealed = await first.review.sealReviewedStoryline({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id, expected_overlay_head_id: deferred.review_overlay_id,
+    coverage_confirmation_ids: [coverage.coverage_confirmation_id], reviewer_id: 'lawyer-ben'
+  });
+  const release = await first.review.publishReviewedStoryline({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id, reviewed_snapshot_id: sealed.reviewed_snapshot_id,
+    parent_release_id: null, expected_active_release_id: null, reviewer_id: 'lawyer-ben'
+  });
+  await first.review.activateStorylineRelease({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id, storyline_release_id: release.storyline_release_id,
+    expected_active_release_id: null, reviewer_id: 'lawyer-ben'
+  });
+  let sourceFetches = 0;
+  const restarted = await createPhase1BReviewRuntime({
+    client,
+    snapshotFactory: async () => { sourceFetches += 1; throw new Error('must not fetch'); }
+  });
+  const workspace = await restarted.review.getReviewWorkspace({ analysis_snapshot_id: restarted.analysis_snapshot_id });
+  assert.equal(sourceFetches, 0);
+  assert.equal(workspace.overlay_head_id, deferred.review_overlay_id);
+  assert.equal(workspace.release_pointer.active_release_id, release.storyline_release_id);
+  assert.equal(workspace.releases.length, 1);
+  assert.equal(restarted.analysis_snapshot_id, snapshot.analysis_snapshot_id);
+});
+
+test('a rejected POST origin fails before runtime initialisation and a reviewer id in the body is ignored', async () => {
+  let runtimeCalls = 0;
+  const runtimeProvider = async () => {
+    runtimeCalls += 1;
+    return {
+      analysis_snapshot_id: 'analysis-snapshot:metsera-1',
+      review: { appendReviewDecision: async (input) => input }
+    };
+  };
+  const handler = createPhase1BReviewHandler({ runtimeProvider, env: AUTH_ENV });
+  const denied = response();
+  await handler(request({ method: 'POST', headers: { ...request().headers, host: 'review.example.com', origin: 'https://evil.example.com', 'x-forwarded-proto': 'https' }, body: { action: 'decision' } }), denied);
+  assert.equal(denied.statusCode, 403);
+  assert.equal(runtimeCalls, 0);
+  assert.equal(denied.headers['Cache-Control'], 'private, no-store, max-age=0');
+
+  const allowed = response();
+  await handler(request({ method: 'POST', headers: { ...request().headers, host: 'review.example.com', origin: 'https://review.example.com', 'x-forwarded-proto': 'https', 'sec-fetch-site': 'same-origin' }, body: { action: 'decision', analysis_snapshot_id: 'analysis-snapshot:metsera-1', reviewer_id: 'attacker' } }), allowed);
+  assert.equal(allowed.statusCode, 200);
+  assert.equal(JSON.stringify(allowed.body).includes('lawyer-ben'), false);
+  assert.equal(JSON.stringify(allowed.body).includes('attacker'), false);
+  assert.equal(allowed.headers.Vary, 'Authorization');
+});
+
+test('an unauthenticated read is challenged before the runtime can fetch or write', async () => {
+  let runtimeCalls = 0;
+  const handler = createPhase1BReviewHandler({
+    env: AUTH_ENV,
+    runtimeProvider: async () => { runtimeCalls += 1; throw new Error('must not initialise'); }
+  });
+  const denied = response();
+  await handler(request({ headers: {} }), denied);
+  assert.equal(denied.statusCode, 401);
+  assert.match(denied.headers['WWW-Authenticate'], /^Basic realm=/);
+  assert.equal(runtimeCalls, 0);
+});
+
+test('migration executes, preserves state after restart, denies browser roles and rolls back in disposable Postgres', async (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-phase1b-pg-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const up = fs.readFileSync(path.join(__dirname, '..', 'migrations', '20260905135935_phase1b_review_store.sql'), 'utf8');
+  const down = fs.readFileSync(path.join(__dirname, '..', 'migrations', '20260905135935_phase1b_review_store_down'), 'utf8').trim();
+  let database = new PGlite(directory);
+  await database.exec('create role anon; create role authenticated; create role service_role;');
+  await database.exec(up);
+  const snapshot = analysisSnapshot();
+  const state = JSON.stringify(require('../lib/storylines/phase1b-store').initialState(snapshot));
+  await database.query('insert into public.storyline_review_workspaces (workspace_key, analysis_snapshot_id, transaction_id, state) values ($1, $2, $3, $4::jsonb)', ['metsera-phase1b', snapshot.analysis_snapshot_id, snapshot.transaction_id, state]);
+  const privileges = await database.query("select has_table_privilege('anon', 'public.storyline_review_workspaces', 'select') as anon_select, has_table_privilege('authenticated', 'public.storyline_review_workspaces', 'update') as authenticated_update, has_table_privilege('service_role', 'public.storyline_review_workspaces', 'select,insert,update') as service_access, has_function_privilege('anon', 'public.storyline_replay_compare_and_swap(text,bigint,text,bigint,jsonb)', 'execute') as anon_replay, has_function_privilege('service_role', 'public.storyline_replay_compare_and_swap(text,bigint,text,bigint,jsonb)', 'execute') as service_replay");
+  assert.deepEqual(privileges.rows[0], { anon_select: false, authenticated_update: false, service_access: true, anon_replay: false, service_replay: true });
+  const targetSnapshot = analysisSnapshot({ analysis_snapshot_id: 'analysis-snapshot:migration-target' });
+  const targetState = JSON.stringify(require('../lib/storylines/phase1b-store').initialState(targetSnapshot));
+  await database.query('insert into public.storyline_review_workspaces (workspace_key, analysis_snapshot_id, transaction_id, state) values ($1, $2, $3, $4::jsonb)', ['migration-target', targetSnapshot.analysis_snapshot_id, targetSnapshot.transaction_id, targetState]);
+  await database.query('update public.storyline_review_workspaces set version = 1 where analysis_snapshot_id = $1', [snapshot.analysis_snapshot_id]);
+  await assert.rejects(database.query('select public.storyline_replay_compare_and_swap($1, $2, $3, $4, $5::jsonb)', [snapshot.analysis_snapshot_id, 0, targetSnapshot.analysis_snapshot_id, 0, targetState]), /PHASE1B_STORE_STALE_VERSION/);
+  const unchangedTarget = await database.query('select version from public.storyline_review_workspaces where analysis_snapshot_id = $1', [targetSnapshot.analysis_snapshot_id]);
+  assert.equal(unchangedTarget.rows[0].version, 0);
+  await database.close();
+
+  database = new PGlite(directory);
+  const preserved = await database.query("select workspace_key, analysis_snapshot_id, version, state from public.storyline_review_workspaces where workspace_key = 'metsera-phase1b'");
+  assert.equal(preserved.rows.length, 1);
+  assert.equal(preserved.rows[0].state.analysis_snapshot.analysis_snapshot_id, snapshot.analysis_snapshot_id);
+  await database.exec(down);
+  const removed = await database.query("select to_regclass('public.storyline_review_workspaces') as relation");
+  assert.equal(removed.rows[0].relation, null);
+  await database.close();
+});

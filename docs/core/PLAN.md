@@ -7,12 +7,12 @@ Status: final independent Sol adversarial passed.
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1B, Phase 1A accepted
+- Current phase: Phase 1B, implementation verified; preview setup and lawyer review pending
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
-- Latest verified product result: a real Metsera bid proposal for $47.50 cash
-  plus a CVR up to $22.50 passed exact-byte proof and cross-passage Board
-  linkage into an immutable analysis snapshot; it remains PROPOSED and
-  recorded replay reproduces the snapshot with zero provider calls
+- Latest verified product result: the local authenticated review page shows
+  the real Metsera bid and two source passages; 21 focused tests prove review,
+  preserved versions, restart recovery and concurrent-write refusal; the bid
+  remains PROPOSED with no lawyer decision or published version
 - Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
@@ -552,20 +552,34 @@ Exit:
 
 ### Phase 1B. Prove review, correction and republication for one bid, UNESTIMATED pending a measured review and correction slice
 
-- [ ] Add the minimum authenticated evidence view and one-item review queue.
-- [ ] Show the bid proposal, exact paragraph, governing context and wider
+- [x] Add the minimum authenticated evidence view and one-item review queue.
+- [x] Show the bid proposal, exact paragraph, governing context and wider
       filing.
-- [ ] Add accept, edit and reject actions through an append-only review overlay
+- [x] Add accept, edit and reject actions through an append-only review overlay
       with stale-head refusal.
-- [ ] Assemble one immutable reviewed snapshot with its admission set,
+- [x] Assemble one immutable reviewed snapshot with its admission set,
       analysis snapshot, review head, coverage confirmations and trust
       envelope.
 - [ ] Publish it as an inactive release, activate it atomically and preserve
       the former release pointer.
 - [ ] Reopen the bid, revise it and publish a successor without losing the
       prior release.
-- [ ] Prove correction replay uses unique evidence identity, admission lineage
+- [x] Prove correction replay uses unique evidence identity, admission lineage
       and stable occurrence context. Ambiguous replay returns to review.
+
+Implementation verification: 21 focused tests, 297 active tests, 18
+authentication tests and the production build passed. The local browser shows
+real admitted Metsera evidence. Independent review found four defects, now
+repaired: stale activation, reconsideration after rejection, simultaneous
+workspace creation and a correction-copy race. Disposable PostgreSQL tests
+execute the migration, source/target version check, preservation and rollback.
+The development-only file store refuses correction replay because it does not
+provide locking across processes.
+
+The existing preview database also serves production. Review writes require a
+separate non-production database and named reviewer credentials. No remote
+database change or lawyer decision has occurred. Publication and successor
+publication remain unchecked until Ben performs them in the interface.
 
 Exit:
 

@@ -212,6 +212,8 @@ test('source-to-review phase boundary stores bounded proposals, exact evidence, 
   assert.equal(run.metrics.linkage_error_rate, 0);
   assert.ok(run.metrics.analysis_processing_elapsed_ms >= 0);
   assert.ok(run.metrics.processing_throughput_units_per_second > 0);
+  assert.equal(Number.isFinite(run.analysis_processing_started_at_ms), true);
+  assert.equal(Object.hasOwn(run, 'engineering_started_at_ms'), false);
 });
 
 test('a false quotation and a known incomplete value cannot resolve', async () => {
