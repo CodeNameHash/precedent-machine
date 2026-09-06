@@ -1429,6 +1429,25 @@ retained all 40 findings and all original model records, and reopened at two
 of 30 groups. The real saved files and all 65 original user-owned file contents
 remained unchanged during this verification.
 
+The third saved audit group covers eight more original candidates. All eight
+field-support findings pass; a proposed Pfizer price repair is invalid because
+it returns an object where the process profile requires a string. It remains
+saved and unapplied. The audit prompt did not supply that field schema. Add
+deterministic known-concept schema guidance in output contract 1.2, preserving
+exact 1.0 and 1.1 replay and all original results. The Party 2 heading candidate
+retains null consideration. Its detailed terms exist as a separate later
+candidate outside this packet, not as an applied repair to the heading item.
+This is bounded source coverage, not a malformed packet or a claim that the
+terms are absent from the filing.
+
+The new local private-package command requires explicit absolute source and
+new destination paths and an exact snapshot ID. It delegates to the existing
+ready-audit package verifier and prints only safe file metadata. Independent
+review, five focused package tests and lint pass. A browser fixture check of
+the current page component also confirms that later context opens by click,
+shows attribution, timing and quotation, and keeps a separate field-support
+issue distinct. This is not a ready-audit online route check.
+
 Ben requested an adversarial Astra architecture comparison while the current
 run continues. One paragraph per model call is a testable design choice, not
 the product requirement. Compare it with consecutive-paragraph batches and a
