@@ -2371,6 +2371,26 @@ diff and verified all 65 original user-owned file contents unchanged. This
 is local core behaviour; the ordinary route and Publish control are not yet
 connected, and no live review state or deployment changed.
 
+The ordinary server route is now connected locally to that publication core.
+The server derives the snapshot and reviewer from the verified saved package
+and authenticated request. It checks the displayed summary identity and saved
+versions, then returns a checked public summary or publication acknowledgement.
+Private review provenance and execution records stay server-side. The joined
+saved-package check covers a first version, a successor and an exact historical
+retry that cannot replace the newer version.
+
+Independent inspection found two valid-data refusals before browser work was
+accepted. The public exclusion validator now includes the producer's existing
+`review_queue` state. A real 325-candidate SecureWorks summary was 135,880 bytes
+internally but only 1,865 bytes after public projection; reusing the 128 KiB
+request cap rejected it. Internal plain-data results now have a separate 8 MiB
+bound, with the unchanged 128 KiB cap reapplied after public projection. The
+same private-field, shape and confirmation checks remain. Thirty route checks
+pass after the size repair, and an independent three-case check covers these
+boundaries and the saved-package publication history. The Publish control and
+saved-version browser path are still being connected. Nothing in this paragraph
+claims a deployed feature or a live lawyer-review write.
+
 Implementation basis:
 
 The ordinary screen submits a selected source and a unique request key to a

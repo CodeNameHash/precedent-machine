@@ -29,7 +29,8 @@ function createInput(f) {
 
 test('runtime creates, reads and decides only one selected DEVELOPMENT batch', async t => {
   const f = await setup(t);
-  assert.deepEqual(Object.keys(f.runtime).sort(), ['appendDecision', 'createBatch', 'readBatch']);
+  assert.deepEqual(Object.keys(f.runtime).sort(), ['appendDecision', 'createBatch',
+    'getPublicationSummary', 'publishReviewedVersion', 'readBatch']);
   const created = await f.runtime.createBatch(createInput(f), reviewer);
   assert.deepEqual(Object.keys(created).sort(),
     ['analysis_snapshot_id', 'ordinary_analysis_job_id', 'result', 'state']);
@@ -61,6 +62,65 @@ test('runtime creates, reads and decides only one selected DEVELOPMENT batch', a
     selected_review_batch_id: selectedReviewBatchId }, { reviewer_id: 'lawyer-other' }),
   /SELECTED_REVIEW_BATCH_REVIEWER_MISMATCH/);
   assert.equal(f.releases, 4);
+});
+
+test('runtime publishes one package-bound selection, a successor and an exact historical retry', async t => {
+  const f = await setup(t);
+  async function createAccepted(candidate, requestId, decisionRequestId, expectedHead) {
+    const created = await f.runtime.createBatch({ job_id: f.saved.job.ordinary_analysis_job_id,
+      mode: 'CALIBRATION', selected_candidate_ids: [candidate.candidate_id], request_id: requestId }, reviewer);
+    const item = created.result.items[0];
+    const decided = await f.runtime.appendDecision({ job_id: f.saved.job.ordinary_analysis_job_id,
+      selected_review_batch_id: created.result.batch.selected_review_batch_id,
+      candidate_id: item.candidate_id, decision_request_id: decisionRequestId,
+      expected_displayed_revision_id: item.current_displayed_revision_id,
+      expected_displayed_value_id: item.current_displayed_value_id,
+      expected_overlay_head_id: expectedHead, decision: 'ACCEPT', reason: 'Checked against the cited source.' }, reviewer);
+    return { created, decided };
+  }
+  const first = await createAccepted(f.snapshot.candidates[0],
+    '66666666-6666-4666-8666-666666666666', '77777777-7777-4777-8777-777777777777', null);
+  const firstBatchId = first.created.result.batch.selected_review_batch_id;
+  const firstSummary = await f.runtime.getPublicationSummary({
+    job_id: f.saved.job.ordinary_analysis_job_id, selected_review_batch_id: firstBatchId
+  }, reviewer);
+  assert.equal(firstSummary.result.status, 'READY');
+  assert.equal(firstSummary.result.coverage_state, 'PARTIAL');
+  assert.equal(firstSummary.result.legal_coverage_confirmation, 'NONE');
+  const firstInput = { job_id: f.saved.job.ordinary_analysis_job_id,
+    selected_review_batch_id: firstBatchId,
+    publication_confirmation_id: firstSummary.result.publication_confirmation_id,
+    expected_store_version: firstSummary.result.expected_store_version,
+    expected_overlay_head_id: firstSummary.result.expected_overlay_head_id,
+    expected_active_release_id: firstSummary.result.expected_active_release_id };
+  const firstPublished = await f.runtime.publishReviewedVersion(firstInput, reviewer);
+  assert.equal(firstPublished.result.parent_release_id, null);
+
+  const second = await createAccepted(f.snapshot.candidates[1],
+    '88888888-8888-4888-8888-888888888888', '99999999-9999-4999-8999-999999999999',
+    first.decided.result.overlay.review_overlay_id);
+  const secondBatchId = second.created.result.batch.selected_review_batch_id;
+  const secondSummary = await f.runtime.getPublicationSummary({
+    job_id: f.saved.job.ordinary_analysis_job_id, selected_review_batch_id: secondBatchId
+  }, reviewer);
+  assert.equal(secondSummary.result.status, 'READY');
+  assert.ok(secondSummary.result.prior_version.outcomes.some(outcome =>
+    outcome.candidate_id === f.snapshot.candidates[0].candidate_id
+      && outcome.outcome === 'CARRIED_CURRENT_ACCEPTED_REVISION'));
+  const secondPublished = await f.runtime.publishReviewedVersion({
+    job_id: f.saved.job.ordinary_analysis_job_id,
+    selected_review_batch_id: secondBatchId,
+    publication_confirmation_id: secondSummary.result.publication_confirmation_id,
+    expected_store_version: secondSummary.result.expected_store_version,
+    expected_overlay_head_id: secondSummary.result.expected_overlay_head_id,
+    expected_active_release_id: secondSummary.result.expected_active_release_id
+  }, reviewer);
+  assert.equal(secondPublished.result.parent_release_id, firstPublished.result.storyline_release_id);
+  const retriedFirst = await f.runtime.publishReviewedVersion(firstInput, reviewer);
+  assert.deepEqual(retriedFirst, firstPublished);
+  const saved = await f.memory.readVersioned(f.snapshot.analysis_snapshot_id);
+  assert.equal(saved.state.release_pointer.active_release_id, secondPublished.result.storyline_release_id);
+  assert.equal(saved.state.release_pointer.former_release_id, firstPublished.result.storyline_release_id);
 });
 
 test('public input and authenticated identity are copied before the first await', async t => {
@@ -116,7 +176,14 @@ test('invalid batch and decision fields fail before opening a private result pac
     () => f.runtime.appendDecision({ ...validDecision, revision_intent: null }, reviewer),
     () => f.runtime.appendDecision({ ...validDecision, decision: 'EDIT',
       edited_value: { text: 'x'.repeat(131072) } }, reviewer),
-    () => f.runtime.appendDecision({ ...validDecision, decision: 'EDIT', edited_value: nested }, reviewer)
+    () => f.runtime.appendDecision({ ...validDecision, decision: 'EDIT', edited_value: nested }, reviewer),
+    () => f.runtime.getPublicationSummary({ job_id: f.saved.job.ordinary_analysis_job_id,
+      selected_review_batch_id: 'not-a-batch' }, reviewer),
+    () => f.runtime.publishReviewedVersion({ job_id: f.saved.job.ordinary_analysis_job_id,
+      selected_review_batch_id: validDecision.selected_review_batch_id,
+      publication_confirmation_id: `selected-publication-confirmation:${'f'.repeat(64)}`,
+      expected_store_version: 1, expected_overlay_head_id: null,
+      expected_active_release_id: null, reviewer_id: 'browser-owned' }, reviewer)
   ];
   for (const call of invalidCalls) {
     await assert.rejects(call(), /ORDINARY_SELECTED_REVIEW_RUNTIME_INPUT_INVALID/);

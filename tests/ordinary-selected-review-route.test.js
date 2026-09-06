@@ -21,6 +21,10 @@ const decisionRequest = { action: 'append_decision', job_id: jobId,
   expected_displayed_revision_id: `revision:${'d'.repeat(64)}`,
   expected_displayed_value_id: `ordinary-draft-value:${'e'.repeat(64)}`,
   expected_overlay_head_id: null, decision: 'DEFER', reason: 'Needs context' };
+const publicationRequest = { action: 'publish_reviewed_version', job_id: jobId,
+  selected_review_batch_id: batchId,
+  publication_confirmation_id: `selected-publication-confirmation:${'6'.repeat(64)}`,
+  expected_store_version: 2, expected_overlay_head_id: null, expected_active_release_id: null };
 function internalGroup() {
   const value = { subject: 'The Board', action: 'Met to consider the proposal.' };
   const valueId = contentId('ordinary-draft-value', value);
@@ -215,17 +219,21 @@ test('closed read and write requests pass verified identity separately and prese
   const pending = { state: 'PENDING', ordinary_analysis_job_id: jobId,
     analysis_status: 'READY', reason: 'RESULT_NOT_DELIVERED' };
   const calls = [];
-  const runtime = Object.fromEntries(['readBatch', 'createBatch', 'appendDecision'].map(method => [method,
+  const runtime = Object.fromEntries(['readBatch', 'getPublicationSummary', 'createBatch', 'appendDecision',
+    'publishReviewedVersion'].map(method => [method,
     async (input, reviewer) => { calls.push({ method, input, reviewer }); return pending; }]));
   const handler = createOrdinarySelectedReviewHandler({ env, runtimeProvider: () => runtime });
   for (const req of [request({ query: { job_id: jobId, selected_review_batch_id: batchId } }),
-    request({ method: 'POST', body: createRequest }), request({ method: 'POST', body: decisionRequest })]) {
+    request({ query: { job_id: jobId, selected_review_batch_id: batchId, view: 'publication_summary' } }),
+    request({ method: 'POST', body: createRequest }), request({ method: 'POST', body: decisionRequest }),
+    request({ method: 'POST', body: publicationRequest })]) {
     const response = await invoke(handler, req);
     assert.equal(response.statusCode, 202);
     assert.deepEqual(response.body, pending);
   }
-  assert.deepEqual(calls.map(row => row.method), ['readBatch', 'createBatch', 'appendDecision']);
-  assert.deepEqual(calls.map(row => row.reviewer), Array(3).fill({ reviewer_id: 'test-reviewer' }));
+  assert.deepEqual(calls.map(row => row.method), ['readBatch', 'getPublicationSummary',
+    'createBatch', 'appendDecision', 'publishReviewedVersion']);
+  assert.deepEqual(calls.map(row => row.reviewer), Array(5).fill({ reviewer_id: 'test-reviewer' }));
   for (const call of calls) {
     assert.equal(Object.hasOwn(call.input, 'action'), false);
     assert.equal(Object.hasOwn(call.input, 'reviewer_id'), false);
@@ -238,6 +246,9 @@ test('browser-owned identity, qualification, unknown actions and malformed reque
     runtimeProvider() { calls++; throw new Error('must not run'); } });
   const requests = [
     request(), request({ query: { job_id: [jobId], selected_review_batch_id: batchId } }),
+    request({ query: { job_id: jobId, selected_review_batch_id: batchId, view: 'other' } }),
+    request({ query: { job_id: jobId, selected_review_batch_id: batchId,
+      view: 'publication_summary', analysis_snapshot_id: 'browser-supplied' } }),
     ...['reviewer_id', 'assessment_partition', 'analysis_snapshot_id', 'qualification_effect'].map(key =>
       request({ method: 'POST', body: { ...createRequest, [key]: 'browser-supplied' } })),
     request({ method: 'POST', body: { ...createRequest, action: 'publish' } }),
@@ -246,7 +257,11 @@ test('browser-owned identity, qualification, unknown actions and malformed reque
       selected_candidate_ids: [createRequest.selected_candidate_ids[0], createRequest.selected_candidate_ids[0]] } }),
     request({ method: 'POST', body: { ...decisionRequest, decision: 'RECONSIDER' } }),
     request({ method: 'POST', body: { ...decisionRequest, reason: '' } }),
-    request({ method: 'POST', body: { ...decisionRequest, edited_value: {} } })
+    request({ method: 'POST', body: { ...decisionRequest, edited_value: {} } }),
+    request({ method: 'POST', body: { ...publicationRequest, reviewer_id: 'browser-supplied' } }),
+    request({ method: 'POST', body: { ...publicationRequest,
+      analysis_snapshot_id: `analysis-snapshot:${'1'.repeat(64)}` } }),
+    request({ method: 'POST', body: { ...publicationRequest, expected_store_version: -1 } })
   ];
   for (const req of requests) {
     const response = await invoke(handler, req);
@@ -558,8 +573,12 @@ test('paused processing stays pending and known review conflicts have safe actio
     ['REVIEW_ITEM_ALREADY_DECIDED', 409, 'review_changed'],
     ['SELECTED_REVIEW_REPLACEMENT_NOT_AVAILABLE', 409, 'review_changed'],
     ['SELECTED_REVIEW_DISPLAY_MISMATCH', 409, 'review_changed'],
+    ['STALE_ACTIVE_RELEASE', 409, 'review_changed'],
+    ['SELECTED_PUBLICATION_CONFIRMATION_MISMATCH', 409, 'review_changed'],
     ['SELECTED_REVIEW_DECISION_IDEMPOTENCY_CONFLICT', 409, 'request_conflict'],
     ['SELECTED_REVIEW_BATCH_REQUEST_CONFLICT', 409, 'request_conflict'],
+    ['SELECTED_PUBLICATION_IDEMPOTENCY_CONFLICT', 409, 'request_conflict'],
+    ['SELECTED_PUBLICATION_NOT_AVAILABLE:NO_ACCEPTED_SELECTED_REVISIONS', 409, 'publication_not_ready'],
     ['SELECTED_REVIEW_BATCH_OVERLAP', 409, 'selection_conflict'],
     ['SELECTED_REVIEW_BATCH_REVIEWER_MISMATCH', 404, 'review_not_found'],
     ['SELECTED_REVIEW_BATCH_NOT_FOUND', 404, 'review_not_found'],
@@ -617,4 +636,208 @@ test('actual saved package reaches selected review, exact retry and reopened dec
   assert.equal(saved.state.selected_review_batches.length, 1);
   assert.equal(Object.keys(saved.state.selected_review_decision_operations).length, 2);
   assert.equal(f.releases, f.opens);
+});
+
+test('publication responses are revalidated and private or inconsistent saved data stays server-side', async t => {
+  const f = await createOrdinarySelectedReviewRuntimeFixture(t);
+  const reviewer = { reviewer_id: 'test-reviewer' };
+  const created = await f.runtime.createBatch({ job_id: f.saved.job.ordinary_analysis_job_id,
+    mode: 'CALIBRATION', selected_candidate_ids: [f.snapshot.candidates[0].candidate_id],
+    request_id: '44444444-4444-4444-8444-444444444444' }, reviewer);
+  const item = created.result.items[0];
+  await f.runtime.appendDecision({ job_id: f.saved.job.ordinary_analysis_job_id,
+    selected_review_batch_id: created.result.batch.selected_review_batch_id,
+    candidate_id: item.candidate_id, decision_request_id: '55555555-5555-4555-8555-555555555555',
+    expected_displayed_revision_id: item.current_displayed_revision_id,
+    expected_displayed_value_id: item.current_displayed_value_id,
+    expected_overlay_head_id: null, decision: 'ACCEPT', reason: 'Checked against the cited source.'
+  }, reviewer);
+  const query = { job_id: f.saved.job.ordinary_analysis_job_id,
+    selected_review_batch_id: created.result.batch.selected_review_batch_id,
+    view: 'publication_summary' };
+  const savedSummary = await f.runtime.getPublicationSummary({ job_id: query.job_id,
+    selected_review_batch_id: query.selected_review_batch_id }, reviewer);
+  function resign(summary) {
+    const { publication_confirmation_id: omitted, ...body } = summary.result;
+    void omitted;
+    summary.result.publication_confirmation_id = contentId('selected-publication-confirmation', body);
+  }
+  const queuedSummary = structuredClone(savedSummary);
+  queuedSummary.result.unselected_candidates[0].disposition = 'review_queue';
+  queuedSummary.result.unselected_candidates[0].disposition_reason = 'KNOWN_CONCEPT_INADEQUATE_PROOF';
+  resign(queuedSummary);
+  const queuedHandler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider: () => ({ async getPublicationSummary() { return queuedSummary; } }) });
+  const queuedResponse = await invoke(queuedHandler, request({ query }));
+  assert.equal(queuedResponse.statusCode, 200, JSON.stringify(queuedResponse.body));
+  assert.equal(queuedResponse.body.result.unselected_candidate_count,
+    queuedSummary.result.unselected_candidates.length);
+  const changes = [
+    summary => { summary.result.source_scope = { receipt_id: 'private' }; resign(summary); },
+    summary => {
+      summary.result.included_review_provenance[0].candidate_id = f.snapshot.candidates[1].candidate_id;
+      resign(summary);
+    },
+    summary => { summary.result.unselected_candidates.push(
+      structuredClone(summary.result.unselected_candidates[0])); resign(summary); },
+    summary => { summary.result.blockers = ['SAVED_BLOCKER']; resign(summary); },
+    summary => { summary.result.private_path = '/private/package'; }
+  ];
+  for (const change of changes) {
+    const altered = structuredClone(savedSummary);
+    change(altered);
+    const handler = createOrdinarySelectedReviewHandler({ env,
+      runtimeProvider: () => ({ async getPublicationSummary() { return altered; } }) });
+    const response = await invoke(handler, request({ query }));
+    assert.equal(response.statusCode, 503);
+    assert.deepEqual(response.body, { error: 'selected_review_unavailable' });
+  }
+
+  const publishInput = { job_id: query.job_id, selected_review_batch_id: query.selected_review_batch_id,
+    publication_confirmation_id: savedSummary.result.publication_confirmation_id,
+    expected_store_version: savedSummary.result.expected_store_version,
+    expected_overlay_head_id: savedSummary.result.expected_overlay_head_id,
+    expected_active_release_id: savedSummary.result.expected_active_release_id };
+  const savedPublication = await f.runtime.publishReviewedVersion(publishInput, reviewer);
+  savedPublication.result.former_release_id = `storyline-release:${'f'.repeat(64)}`;
+  const handler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider: () => ({ async publishReviewedVersion() { return savedPublication; } }) });
+  const response = await invoke(handler, request({ method: 'POST',
+    body: { action: 'publish_reviewed_version', ...publishInput } }));
+  assert.equal(response.statusCode, 503);
+  assert.deepEqual(response.body, { error: 'selected_review_unavailable' });
+});
+
+test('large valid internal summaries are projected before the public response limit', async t => {
+  const f = await createOrdinarySelectedReviewRuntimeFixture(t);
+  const reviewer = { reviewer_id: 'test-reviewer' };
+  const created = await f.runtime.createBatch({ job_id: f.saved.job.ordinary_analysis_job_id,
+    mode: 'CALIBRATION', selected_candidate_ids: [f.snapshot.candidates[0].candidate_id],
+    request_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' }, reviewer);
+  const item = created.result.items[0];
+  await f.runtime.appendDecision({ job_id: f.saved.job.ordinary_analysis_job_id,
+    selected_review_batch_id: created.result.batch.selected_review_batch_id,
+    candidate_id: item.candidate_id, decision_request_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    expected_displayed_revision_id: item.current_displayed_revision_id,
+    expected_displayed_value_id: item.current_displayed_value_id,
+    expected_overlay_head_id: null, decision: 'ACCEPT', reason: 'Checked against the cited source.'
+  }, reviewer);
+  const query = { job_id: f.saved.job.ordinary_analysis_job_id,
+    selected_review_batch_id: created.result.batch.selected_review_batch_id,
+    view: 'publication_summary' };
+  const saved = await f.runtime.getPublicationSummary({ job_id: query.job_id,
+    selected_review_batch_id: query.selected_review_batch_id }, reviewer);
+  const example = saved.result.unselected_candidates[0];
+  saved.result.unselected_candidates = Array.from({ length: 324 }, (_, index) => {
+    const suffix = (index + 1).toString(16).padStart(64, '0');
+    return { ...structuredClone(example), candidate_id: `candidate:${suffix}`,
+      occurrence_id: `occurrence:${suffix}`, revision_id: `revision:${suffix}`,
+      disposition: index % 2 ? 'review_queue' : 'resolved',
+      disposition_reason: index % 2 ? 'KNOWN_CONCEPT_INADEQUATE_PROOF' : 'KNOWN_CONCEPT_EXACT_PROOF' };
+  });
+  const { publication_confirmation_id: omitted, ...body } = saved.result;
+  void omitted;
+  saved.result.publication_confirmation_id = contentId('selected-publication-confirmation', body);
+  const internalBytes = Buffer.byteLength(JSON.stringify(saved), 'utf8');
+  assert.ok(internalBytes > 128 * 1024 && internalBytes < 8 * 1024 * 1024);
+  const handler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider: () => ({ async getPublicationSummary() { return saved; } }) });
+  const response = await invoke(handler, request({ query }));
+  assert.equal(response.statusCode, 200, JSON.stringify(response.body));
+  assert.equal(response.body.result.unselected_candidate_count, 324);
+  assert.ok(Buffer.byteLength(JSON.stringify(response.body), 'utf8') < 128 * 1024);
+
+  for (const padding of ['x'.repeat(8 * 1024 * 1024), 'x'.repeat(140 * 1024)]) {
+    const oversized = structuredClone(saved);
+    oversized.result.unselected_candidates = saved.result.unselected_candidates.slice(0, 1);
+    oversized.result.source_scope = { padding };
+    const { publication_confirmation_id: prior, ...oversizedBody } = oversized.result;
+    void prior;
+    oversized.result.publication_confirmation_id = contentId(
+      'selected-publication-confirmation', oversizedBody);
+    const rejected = createOrdinarySelectedReviewHandler({ env,
+      runtimeProvider: () => ({ async getPublicationSummary() { return oversized; } }) });
+    const refusal = await invoke(rejected, request({ query }));
+    assert.equal(refusal.statusCode, 503);
+    assert.deepEqual(refusal.body, { error: 'selected_review_unavailable' });
+  }
+});
+
+test('actual saved package publishes one selected version, a successor and a safe historical retry', async t => {
+  const f = await createOrdinarySelectedReviewRuntimeFixture(t);
+  const handler = createOrdinarySelectedReviewHandler({ env, runtimeProvider: () => f.runtime });
+  async function accepted(candidate, requestId, decisionId, expectedHead) {
+    const created = await invoke(handler, request({ method: 'POST', body: {
+      action: 'create_batch', job_id: f.saved.job.ordinary_analysis_job_id,
+      mode: 'CALIBRATION', selected_candidate_ids: [candidate.candidate_id], request_id: requestId
+    } }));
+    assert.equal(created.statusCode, 200, JSON.stringify(created.body));
+    const item = created.body.result.items[0];
+    const decided = await invoke(handler, request({ method: 'POST', body: {
+      action: 'append_decision', job_id: f.saved.job.ordinary_analysis_job_id,
+      selected_review_batch_id: created.body.result.selected_review_batch_id,
+      candidate_id: item.candidate_id, decision_request_id: decisionId,
+      expected_displayed_revision_id: item.current_displayed_revision_id,
+      expected_displayed_value_id: item.current_displayed_value_id,
+      expected_overlay_head_id: expectedHead, decision: 'ACCEPT', reason: 'Checked against the cited source.'
+    } }));
+    assert.equal(decided.statusCode, 200, JSON.stringify(decided.body));
+    return { batch: created.body.result, decision: decided.body.result };
+  }
+  async function summary(batchId) {
+    const result = await invoke(handler, request({ query: { job_id: f.saved.job.ordinary_analysis_job_id,
+      selected_review_batch_id: batchId, view: 'publication_summary' } }));
+    assert.equal(result.statusCode, 200, JSON.stringify(result.body));
+    return result.body.result;
+  }
+  async function publish(batchId, displayed) {
+    return invoke(handler, request({ method: 'POST', body: {
+      action: 'publish_reviewed_version', job_id: f.saved.job.ordinary_analysis_job_id,
+      selected_review_batch_id: batchId,
+      publication_confirmation_id: displayed.publication_confirmation_id,
+      expected_store_version: displayed.expected_store_version,
+      expected_overlay_head_id: displayed.expected_overlay_head_id,
+      expected_active_release_id: displayed.expected_active_release_id
+    } }));
+  }
+
+  const first = await accepted(f.snapshot.candidates[0],
+    '66666666-6666-4666-8666-666666666666', '77777777-7777-4777-8777-777777777777', null);
+  const firstSummary = await summary(first.batch.selected_review_batch_id);
+  assert.deepEqual(Object.keys(firstSummary).sort(), [
+    'absence_confirmation', 'blockers', 'coverage_state', 'expected_active_release_id',
+    'expected_overlay_head_id', 'expected_store_version', 'failed_source_unit_ids',
+    'included_accepted_facts', 'legal_coverage_confirmation', 'prior_version',
+    'publication_confirmation_id', 'qualification_effect', 'relationship_outcomes',
+    'review_scope', 'selected_exclusions', 'source_gaps', 'source_scope', 'status',
+    'unselected_candidate_count'
+  ]);
+  assert.equal(firstSummary.status, 'READY');
+  assert.equal(firstSummary.coverage_state, 'PARTIAL');
+  assert.equal(firstSummary.legal_coverage_confirmation, 'NONE');
+  assert.equal(firstSummary.absence_confirmation, 'NONE');
+  assert.equal(firstSummary.included_accepted_facts.length, 1);
+  assert.ok(firstSummary.unselected_candidate_count > 0);
+  const firstPublished = await publish(first.batch.selected_review_batch_id, firstSummary);
+  assert.equal(firstPublished.statusCode, 200, JSON.stringify(firstPublished.body));
+
+  const second = await accepted(f.snapshot.candidates[1],
+    '88888888-8888-4888-8888-888888888888', '99999999-9999-4999-8999-999999999999',
+    first.decision.overlay.review_overlay_id);
+  const secondSummary = await summary(second.batch.selected_review_batch_id);
+  assert.ok(secondSummary.prior_version.outcomes.some(outcome =>
+    outcome.outcome === 'CARRIED_CURRENT_ACCEPTED_REVISION'));
+  const successor = await publish(second.batch.selected_review_batch_id, secondSummary);
+  assert.equal(successor.statusCode, 200, JSON.stringify(successor.body));
+  assert.equal(successor.body.result.parent_release_id, firstPublished.body.result.storyline_release_id);
+  const historicalRetry = await publish(first.batch.selected_review_batch_id, firstSummary);
+  assert.equal(historicalRetry.statusCode, 200, JSON.stringify(historicalRetry.body));
+  assert.deepEqual(historicalRetry.body, firstPublished.body);
+  const saved = await f.memory.readVersioned(f.snapshot.analysis_snapshot_id);
+  assert.equal(saved.state.release_pointer.active_release_id, successor.body.result.storyline_release_id);
+  assert.equal(saved.state.release_pointer.former_release_id, firstPublished.body.result.storyline_release_id);
+  for (const privateKey of ['reviewer_id', 'included_review_provenance', 'request_fingerprint',
+    'receipt_id', 'model_runs', 'selected_review_decision_operations']) {
+    assert.equal(JSON.stringify([firstSummary, firstPublished.body, successor.body]).includes(privateKey), false);
+  }
 });
