@@ -109,6 +109,38 @@ function rangeFixture() {
   return fixture;
 }
 
+function oversizedNextUnitFixture() {
+  const fixture = createOrderedSectionFixture();
+  const paragraphs = [fixture.paragraphs[0], 'y'.repeat(20 * 1024), fixture.paragraphs[2]];
+  fixture.paragraphs = paragraphs;
+  fixture.bytes = Buffer.from(paragraphs.join('\n'), 'utf8');
+  fixture.document.canonical_sha256 = sha256(fixture.bytes);
+  fixture.document.canonical_byte_derivation.canonical_byte_length = fixture.bytes.length;
+  let offset = 0;
+  fixture.source_units = paragraphs.map((text, index) => {
+    const startByte = offset;
+    const endByte = startByte + Buffer.byteLength(text, 'utf8');
+    offset = endByte + 1;
+    return { source_unit_id: `synthetic-large-unit:${index + 1}`,
+      document_id: fixture.document.document_id, ordinal: index + 1,
+      start_byte: startByte, end_byte: endByte, text, text_sha256: sha256(Buffer.from(text, 'utf8')) };
+  });
+  fixture.orderedSection = {
+    section_id: 'synthetic-section:large-middle-unit',
+    document_id: fixture.document.document_id,
+    start_byte: 0,
+    end_byte: fixture.bytes.length,
+    source_unit_ids: fixture.source_units.map(unit => unit.source_unit_id),
+    structural_segments: fixture.source_units.slice(0, -1).map(unit => ({
+      kind: 'separator', start_byte: unit.end_byte, end_byte: unit.end_byte + 1,
+      text_sha256: sha256(Buffer.from('\n'))
+    }))
+  };
+  fixture.profile.limits.max_source_unit_bytes = 24 * 1024;
+  fixture.profile.limits.max_extraction_request_bytes = 12 * 1024;
+  return fixture;
+}
+
 function provider({ failOnceOnSequence = null } = {}) {
   const requests = [];
   let failed = false;
@@ -150,6 +182,67 @@ function provider({ failOnceOnSequence = null } = {}) {
   });
   model.requests = requests;
   return model;
+}
+
+function oversizedContextProvider({ failOnSecond = false } = {}) {
+  const requests = [];
+  const model = createModelProvider({
+    provider: 'synthetic-recorded-provider',
+    model: 'full-request-budget-test',
+    parameters: { live_call: false },
+    complete: async (request) => {
+      requests.push(structuredClone(request));
+      if (request.purpose === 'section-reconciliation') {
+        return { resolved_reference_ids: [], clarifications: [], links: [] };
+      }
+      if (request.sequence_index === 1 && failOnSecond) throw new Error('SECOND_REQUEST_INTERRUPTED');
+      return {
+        candidates: request.sequence_index === 0 ? [{
+          concept_id: 'section.fact',
+          value: { label: 'x'.repeat(20 * 1024) },
+          field_evidence: { label: { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] } },
+          quotation: request.source_unit.text
+        }] : [],
+        unresolved_references: [],
+        proposed_coverage: { state: 'COMPLETE', concept_ids: request.sequence_index === 0
+          ? ['section.fact'] : [] }
+      };
+    },
+    usageFor: () => ({ input_tokens: 1, output_tokens: 1, cost_usd: 0 })
+  });
+  model.requests = requests;
+  return model;
+}
+
+async function legacyOversizedCheckpointState() {
+  const fixture = rangeFixture();
+  fixture.profile.limits.max_extraction_request_bytes = 12 * 1024;
+  const interruptedProvider = oversizedContextProvider({ failOnSecond: true });
+  const interrupted = await start(fixture, interruptedProvider);
+  await interrupted.analysis.resumeStorylineAnalysis(interrupted.started.analysis_run_id);
+  const saved = interrupted.analysis.store.getRun(interrupted.started.analysis_run_id);
+  const legacy = reconstructSectionContext({
+    manifest: saved.section_manifest,
+    unitResults: saved.unit_results,
+    nextSequenceIndex: 1,
+    limits: saved.extraction_profile.limits,
+    currentUnit: fixture.source_units[1],
+    selectorVersion: 'ordered-structural-range-context/1.0.0'
+  });
+  saved.status = 'partial';
+  saved.completed_source_unit_ids = [fixture.source_units[0].source_unit_id];
+  saved.failed_source_unit_ids = [fixture.source_units[1].source_unit_id];
+  saved.unit_results = { [fixture.source_units[0].source_unit_id]: saved.unit_results[fixture.source_units[0].source_unit_id] };
+  saved.context_checkpoints = { 0: saved.context_checkpoints[0], 1: legacy.checkpoint };
+  saved.failure = { stage: 'source-unit-extraction', source_unit_id: fixture.source_units[1].source_unit_id,
+    message: 'ORDERED_EXTRACTION_REQUEST_BOUND_EXCEEDED' };
+  saved.analysis_snapshot_id = null;
+  const completedFirst = interrupted.analysis.store.listModelRuns(saved.analysis_run_id)
+    .find(record => record.status === 'COMPLETED' && record.request.sequence_index === 0);
+  const store = createMemoryPhase1AStore();
+  store.putRun(saved);
+  store.putModelRun(completedFirst);
+  return { fixture, store, saved, legacy, completedFirst };
 }
 
 async function start(fixture, model = provider(), store = createMemoryPhase1AStore()) {
@@ -324,4 +417,117 @@ test('range collection cold resume repeats the exact next new request without us
   assert.equal(resumedRequest.prompt_template.template_id,
     'storylines-ordered-structural-range-source-unit');
   assert.equal(completed.analysis_snapshot_id, uninterruptedResult.analysis_snapshot_id);
+});
+
+test('range extraction budgets the complete rendered request and exposes mandatory context omission', async () => {
+  const fixture = rangeFixture();
+  fixture.profile.limits.max_extraction_request_bytes = 12 * 1024;
+  const model = oversizedContextProvider();
+  const run = await start(fixture, model);
+  const result = await run.analysis.resumeStorylineAnalysis(run.started.analysis_run_id);
+  assert.equal(result.status, 'ready');
+  const extraction = model.requests.filter(request => request.purpose === 'source-unit-extraction');
+  assert.equal(extraction.length, 2);
+  assert.ok(extraction.every(request => Buffer.byteLength(JSON.stringify(request), 'utf8')
+    <= fixture.profile.limits.max_extraction_request_bytes));
+  assert.equal(extraction[1].section_context.candidates.length, 0);
+  assert.equal(extraction[1].section_context.delivery_summary.state, 'DEGRADED');
+  assert.equal(extraction[1].section_context.delivery_summary.mandatory_items_omitted, 1);
+  const snapshot = run.analysis.store.getSnapshot(result.analysis_snapshot_id);
+  assert.equal(snapshot.context_delivery.state, 'DEGRADED');
+});
+
+test('an oversized fixed next-unit envelope preserves the completed current unit before refusal', async () => {
+  const fixture = oversizedNextUnitFixture();
+  const model = oversizedContextProvider();
+  const analysis = createPhase1AAnalysis({ sourceCore: createOrderedSectionSourceCore(fixture),
+    provider: model, store: createMemoryPhase1AStore(), extractionProfile: fixture.profile });
+  const started = await analysis.startStorylineAnalysis({ transaction_id: fixture.transactionId,
+    admission_set_id: fixture.admissionSetId, extraction_profile_id: fixture.profile.profile_id,
+    idempotency_key: 'fixed-next-envelope', ordered_section: fixture.orderedSection });
+  const result = await analysis.resumeStorylineAnalysis(started.analysis_run_id);
+  assert.equal(result.status, 'partial');
+  const run = analysis.store.getRun(started.analysis_run_id);
+  assert.deepEqual(run.completed_source_unit_ids, [fixture.source_units[0].source_unit_id]);
+  assert.deepEqual(run.failed_source_unit_ids, [fixture.source_units[1].source_unit_id]);
+  assert.equal(run.failure.message, 'ORDERED_EXTRACTION_REQUEST_BOUND_EXCEEDED');
+  assert.equal(model.callCount, 1);
+});
+
+test('an unused oversized speculative checkpoint is replaced without changing prior request identity', async () => {
+  const state = await legacyOversizedCheckpointState();
+  const beforeFirstCheckpoint = structuredClone(state.saved.context_checkpoints[0]);
+  const beforeFirstModelRun = structuredClone(state.completedFirst);
+  const interruptedModel = oversizedContextProvider({ failOnSecond: true });
+  const interrupted = createPhase1AAnalysis({ sourceCore: createOrderedSectionSourceCore(state.fixture),
+    provider: interruptedModel, store: state.store, extractionProfile: state.fixture.profile });
+  const partial = await interrupted.resumeStorylineAnalysis(state.saved.analysis_run_id);
+  assert.equal(partial.status, 'partial');
+  assert.equal(state.store.getRun(state.saved.analysis_run_id).context_checkpoint_recoveries.length, 1);
+  const model = oversizedContextProvider();
+  const analysis = createPhase1AAnalysis({ sourceCore: createOrderedSectionSourceCore(state.fixture),
+    provider: model, store: state.store, extractionProfile: state.fixture.profile });
+  const result = await analysis.resumeStorylineAnalysis(state.saved.analysis_run_id);
+  assert.equal(result.status, 'ready');
+  const finalRun = state.store.getRun(state.saved.analysis_run_id);
+  assert.deepEqual(finalRun.context_checkpoints[0], beforeFirstCheckpoint);
+  assert.deepEqual(state.store.listModelRuns(state.saved.analysis_run_id)
+    .find(record => record.model_run_id === beforeFirstModelRun.model_run_id), beforeFirstModelRun);
+  assert.notEqual(finalRun.context_checkpoints[1].context_checkpoint_id,
+    state.legacy.checkpoint.context_checkpoint_id);
+  assert.equal(finalRun.context_checkpoint_recoveries.length, 1);
+  const recovery = finalRun.context_checkpoint_recoveries[0];
+  assert.equal(recovery.schema, 'storylines-context-checkpoint-recovery/1.0.0');
+  assert.equal(recovery.recovery_algorithm_version, 'storylines-context-checkpoint-recovery/1.0.0');
+  assert.equal(recovery.previous_context_checkpoint_id,
+    state.legacy.checkpoint.context_checkpoint_id);
+  assert.ok(recovery.previous_request_bytes > state.fixture.profile.limits.max_extraction_request_bytes);
+  assert.ok(recovery.replacement_request_bytes <= state.fixture.profile.limits.max_extraction_request_bytes);
+  const secondRequest = model.requests.find(request => request.sequence_index === 1);
+  assert.equal(secondRequest.preceding_context_checkpoint.context_checkpoint_id,
+    finalRun.context_checkpoints[1].context_checkpoint_id);
+  assert.ok(Buffer.byteLength(JSON.stringify(secondRequest), 'utf8')
+    <= state.fixture.profile.limits.max_extraction_request_bytes);
+});
+
+test('a missing or changed current checkpoint cannot use speculative recovery', async () => {
+  for (const replacement of [null, { context_checkpoint_id: `section-context-checkpoint:${'f'.repeat(64)}` }]) {
+    const state = await legacyOversizedCheckpointState();
+    const run = state.store.getRun(state.saved.analysis_run_id);
+    if (replacement) run.context_checkpoints[1] = replacement;
+    else delete run.context_checkpoints[1];
+    state.store.updateRun(run.analysis_run_id, 'partial', { context_checkpoints: run.context_checkpoints });
+    const model = oversizedContextProvider();
+    const analysis = createPhase1AAnalysis({ sourceCore: createOrderedSectionSourceCore(state.fixture),
+      provider: model, store: state.store, extractionProfile: state.fixture.profile });
+    await assert.rejects(analysis.resumeStorylineAnalysis(state.saved.analysis_run_id),
+      replacement ? /ORDERED_SECTION_CONTEXT_CHECKPOINT_CHANGED/
+        : /ORDERED_SECTION_CONTEXT_CHECKPOINT_MISSING/);
+    assert.equal(model.callCount, 0);
+  }
+});
+
+test('an oversized checkpoint already bound to a model record cannot be replaced', async () => {
+  for (const status of ['FAILED', 'COMPLETED']) {
+    const state = await legacyOversizedCheckpointState();
+    const request = {
+      purpose: 'source-unit-extraction',
+      sequence_index: 1,
+      preceding_context_checkpoint: state.legacy.checkpoint
+    };
+    state.store.putModelRun({
+      model_run_id: contentId('model-run', { analysis_run_id: state.saved.analysis_run_id, request, status }),
+      analysis_run_id: state.saved.analysis_run_id,
+      purpose: 'source-unit-extraction',
+      status,
+      request_digest: contentId('model-request', request),
+      request
+    });
+    const model = oversizedContextProvider();
+    const analysis = createPhase1AAnalysis({ sourceCore: createOrderedSectionSourceCore(state.fixture),
+      provider: model, store: state.store, extractionProfile: state.fixture.profile });
+    await assert.rejects(analysis.resumeStorylineAnalysis(state.saved.analysis_run_id),
+      /ORDERED_SECTION_CONTEXT_CHECKPOINT_CHANGED/);
+    assert.equal(model.callCount, 0);
+  }
 });

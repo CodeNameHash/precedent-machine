@@ -2012,6 +2012,17 @@ request-size planner must account for the profile, source, context checkpoint
 and other fields together. Six received responses and all executed request
 identities must be preserved. No source fetch or review write occurred.
 
+The complete-request planner now fits the same request that the provider
+receives, including the prompt and request identity. It retains the existing
+context selection order and shows any required omitted context explicitly.
+Only a provably oversized, unused next checkpoint can be replaced. Any bound
+model record prevents replacement, and the original and replacement identities
+are retained in an immutable recovery record. Completed requests do not change.
+Independent review passed 25 relevant checks; the implementer passed 54 focused
+checks, type checking and lint. Root's copied real-run proof made zero model
+calls and fitted the seventh request to 98,063 bytes under 98,304. The original
+store, six completed requests and their checkpoints remained unchanged.
+
 The SecureWorks restart check also reproduced its saved failure with zero
 provider calls and unchanged original bytes. The narrow repair now extends
 existing invalid-group isolation to process output versions 2.0 and 2.1.
