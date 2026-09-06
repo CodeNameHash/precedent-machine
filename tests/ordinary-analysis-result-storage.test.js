@@ -36,7 +36,8 @@ function fixture(overrides = {}) {
     async getBucket(name) {
       calls.getBucket++;
       assert.equal(name, RESULT_BUCKET);
-      return overrides.bucket || { data: { id: name, name, public: false }, error: null };
+      return overrides.bucket || { data: { id: name, name, public: false,
+        file_size_limit: MAX_OBJECT_BYTES }, error: null };
     },
     from(name) { assert.equal(name, RESULT_BUCKET); return bucket; }
   } };
@@ -109,6 +110,8 @@ test('production and wrong project configuration fail before accessing storage',
 
 test('public, mismatched or malformed bucket metadata refuses reads and writes', async () => {
   for (const result of [{ data: { id: RESULT_BUCKET, name: RESULT_BUCKET, public: true }, error: null },
+    { data: { id: RESULT_BUCKET, name: RESULT_BUCKET, public: false,
+      file_size_limit: MAX_OBJECT_BYTES + 1 }, error: null },
     { data: { id: 'other', name: RESULT_BUCKET, public: false }, error: null },
     { data: null, error: { message: 'secret' } }, { data: null }]) {
     const f = fixture({ bucket: result });
@@ -174,7 +177,8 @@ test('installed Supabase SDK preserves recognised missing-object semantics witho
           const request = new URL(url);
           assert.equal(request.origin, env.STORYLINES_ANALYSIS_JOB_SUPABASE_URL);
           if (request.pathname === `/storage/v1/bucket/${RESULT_BUCKET}`) {
-            return Response.json({ id: RESULT_BUCKET, name: RESULT_BUCKET, public: false });
+            return Response.json({ id: RESULT_BUCKET, name: RESULT_BUCKET, public: false,
+              file_size_limit: MAX_OBJECT_BYTES });
           }
           if (options.method === 'POST') {
             uploads++;

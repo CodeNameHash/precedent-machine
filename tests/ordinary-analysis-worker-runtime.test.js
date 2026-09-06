@@ -3,11 +3,26 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
+const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
+const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
 
 const { createOrdinaryAnalysisWorkerExecutionCatalogue, createOrdinaryAnalysisWorkerRuntime }
   = require('../lib/server/ordinary-analysis-worker-runtime');
 
-test('private execution catalogue resolves one exact disclosure execution and binding', () => {
+async function sourceFixture(root) {
+  const fixture = await createBackgroundSourceFixture();
+  const section = buildBackgroundSection(fixture);
+  const bundle = createLocalSourceBundle({ transactionId: fixture.transactionId,
+    admissionSetId: fixture.admissionSetId,
+    packageDocument: [...fixture.core.store.documents.values()][0],
+    sourceUnits: section.source_units, orderedSection: section.ordered_section });
+  const directory = path.join(root, 'source');
+  saveLocalSourceBundle({ directory, bundle });
+  return { directory, bundle };
+}
+
+test('private execution catalogue resolves one exact disclosure execution and binding', async () => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-worker-runtime-')));
   try {
     const auth = path.join(root, 'auth');
@@ -16,7 +31,7 @@ test('private execution catalogue resolves one exact disclosure execution and bi
     fs.mkdirSync(state, { mode: 0o700 });
     const binary = path.join(root, 'codex');
     fs.writeFileSync(binary, '#!/bin/sh\nexit 1\n', { mode: 0o700 });
-    const directory = path.resolve('.extract-runs/metsera-phase2-disclosure-2_1-ranges');
+    const { directory, bundle } = await sourceFixture(root);
     const serialised = JSON.stringify([{
       selection_key: 'metsera-disclosure-2.1', directory,
       extraction_profile_key: 'phase2-disclosure/2.1',
@@ -37,8 +52,7 @@ test('private execution catalogue resolves one exact disclosure execution and bi
     assert.equal(execution.extraction_profile.version, '2.1.0');
     assert.equal(execution.source_audit_profile.version, '2.1.0');
     assert.equal(binding.host_id, 'ben-local-host');
-    assert.equal(binding.source_bundle_id,
-      'local-source-bundle:f458c56d4023b960e2ba1f77795a6ea23bb36a96f7c0f69343f0e3ba812ecad2');
+    assert.equal(binding.source_bundle_id, bundle.bundle_id);
     assert.equal(binding.extraction_profile_identity.version, '2.1.0');
     assert.equal(binding.source_audit_profile_identity.version, '2.1.0');
     assert.match(binding.provider_settings_digest, /^[a-f0-9]{64}$/);
@@ -60,8 +74,9 @@ test('worker runtime binds the private execution to the exact public selection b
     fs.mkdirSync(state, { mode: 0o700 });
     const binary = path.join(root, 'codex');
     fs.writeFileSync(binary, '#!/bin/sh\nexit 1\n', { mode: 0o700 });
+    const { directory } = await sourceFixture(root);
     const executionRows = [{ selection_key: 'metsera-disclosure-2.1',
-      directory: path.resolve('.extract-runs/metsera-phase2-disclosure-2_1-ranges'),
+      directory,
       extraction_profile_key: 'phase2-disclosure/2.1',
       source_audit_profile_key: 'phase2-concept-fit/2.1',
       binary_path: binary, codex_home: auth, model: 'gpt-5.4', reasoning_effort: 'high',
@@ -197,7 +212,7 @@ test('worker runtime binds the private execution to the exact public selection b
   }
 });
 
-test('private execution catalogue rejects ambiguous files, profiles and rows', () => {
+test('private execution catalogue rejects ambiguous files, profiles and rows', async () => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-worker-runtime-')));
   try {
     const auth = path.join(root, 'auth');
@@ -206,8 +221,9 @@ test('private execution catalogue rejects ambiguous files, profiles and rows', (
     fs.writeFileSync(binary, '#!/bin/sh\nexit 1\n', { mode: 0o700 });
     const linkedBinary = path.join(root, 'codex');
     fs.symlinkSync(binary, linkedBinary);
+    const { directory } = await sourceFixture(root);
     const row = { selection_key: 'metsera-disclosure-2.1',
-      directory: path.resolve('.extract-runs/metsera-phase2-disclosure-2_1-ranges'),
+      directory,
       extraction_profile_key: 'phase2-disclosure/2.1',
       source_audit_profile_key: 'phase2-concept-fit/2.1',
       binary_path: linkedBinary, codex_home: auth, model: 'gpt-5.4', reasoning_effort: 'high',

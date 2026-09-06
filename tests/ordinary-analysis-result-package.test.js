@@ -151,7 +151,7 @@ test('reopen refuses extra files, traversal, oversized claims, changed bytes and
   traversed.files[0].relative_path = '../local-source-bundle.json';
   await assert.rejects(open(reseal(traversed)), /RESULT_PACKAGE_RECEIPT_INVALID/);
   const oversized = structuredClone(receipt);
-  oversized.files[0].byte_length = 64 * 1024 * 1024 + 1;
+    oversized.files[0].byte_length = 50 * 1024 * 1024 + 1;
   await assert.rejects(open(reseal(oversized)), /RESULT_PACKAGE_SIZE_EXCEEDED/);
   fs.writeFileSync(path.join(outputDirectory, 'extra.json'), '{}', { mode: 0o600 });
   await assert.rejects(open(receipt), /RESULT_PACKAGE_FILE_INVENTORY_INVALID/);

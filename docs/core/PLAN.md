@@ -2235,8 +2235,14 @@ It constructs its own connection from the checked Preview settings, refuses
 public buckets, writes without replacement and accepts a save only after
 the downloaded bytes match. Twelve offline tests include the installed
 Supabase library, lost upload replies, conflicting writes, access failures,
-invalid paths and size limits. No bucket has been created or object uploaded.
-Result package delivery and the ordinary screen still need integration.
+invalid paths and size limits. The separate Preview bucket is now created
+and verified as private. Its exact per-file limit is 52,428,800 bytes, shared
+by the code and receipt validator. The initial 64 MiB request was refused by
+the service, so no global limit or account plan was changed. Real synthetic
+checks passed exact save/readback, repeat preservation, conflict refusal and
+anonymous/public access refusal. All synthetic objects were removed. The
+bucket and queue were empty afterwards, with no browser storage policies.
+The ordinary screen still needs integration.
 
 The result receipt and delivery path now pass independent review and 25
 combined offline tests. The receipt binds the exact ready job, source,
