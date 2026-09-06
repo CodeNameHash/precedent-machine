@@ -1817,8 +1817,17 @@ The live function uses caller privileges and an empty search path. Only the
 server role can execute it. It returns the exact parent workspace; all three
 existing workspace versions and state checksums are unchanged. The security
 check reports only informational missing-policy notices on private tables,
-including the intentionally server-only review table. Live reader replacement
-and browser verification are not yet complete.
+including the intentionally server-only review table. The authenticated page
+now has separate draft-run and reviewed-release views in the local verified
+implementation. Drafts contain proposals only; the saved parent contains
+three reviewed facts and shows partial coverage. Evidence requests retain
+their exact selected scope, and changing views discards old loaded evidence.
+Unknown or mixed query fields, scoped writes and a mismatched run snapshot are
+refused. No scoped view serialises the calibration workspace. Local browser,
+focused tests, the full active suite and type checks pass. The private Preview
+package contains exactly three files totalling 35,256,178 bytes, with the exact
+full snapshot but no raw CLI history. Deployment verification is next; the
+live replacement is not yet claimed.
 Concept-fit audit 2.1 is implemented separately from audit 2.0. Its output
 contract is 1.4 and its saved issue version is 1.2. Unsupported or uncertain
 classification stays distinct from literal field support. Malformed or

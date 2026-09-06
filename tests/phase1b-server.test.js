@@ -8,6 +8,7 @@ const { PGlite } = require('@electric-sql/pglite');
 const {
   authenticateReviewer,
   createPhase1BReviewHandler,
+  requestedReadScope,
   redactPrivateFields
 } = require('../lib/server/phase1b-review-route');
 const {
@@ -502,6 +503,80 @@ test('source context is an authenticated read and changed bytes are refused with
   assert.equal(refused.statusCode, 422);
   assert.equal(refused.body.error, 'SOURCE_CONTEXT_BYTES_MISMATCH');
   assert.equal(sourceCalls, 2);
+});
+
+test('scoped reads use one exact authenticated scope and never invoke review state', async () => {
+  const runId = `analysis-run:${'a'.repeat(64)}`;
+  const releaseId = `storyline-release:${'b'.repeat(64)}`;
+  const evidenceId = `evidence-span:${'c'.repeat(64)}`;
+  assert.deepEqual(requestedReadScope({ query: { analysis_run_id: runId } }),
+    { analysis_run_id: runId });
+  assert.deepEqual(requestedReadScope({ query: { storyline_release_id: releaseId } }),
+    { storyline_release_id: releaseId });
+  assert.equal(requestedReadScope({ query: {} }), null);
+  assert.equal(requestedReadScope({ query: { workspace: 'metsera-phase1c-process', context: '1' } }), null);
+  for (const query of [
+    { bogus: '1' },
+    { context: '2' },
+    { analysis_run_id: runId, storyline_release_id: releaseId },
+    { analysis_run_id: [runId] },
+    { analysis_run_id: runId, context: '1' },
+    { analysis_run_id: runId, extra: 'not-allowed' },
+    { evidence_span_id: evidenceId }
+  ]) assert.throws(() => requestedReadScope({ query }), /READ_SCOPE_REQUEST_INVALID/);
+
+  const calls = [];
+  let runtimeCalls = 0;
+  const runtimeProvider = async () => {
+    runtimeCalls += 1;
+    return {
+      readStorylineScope: async scope => { calls.push(['scope', scope]); return {
+        schema: 'storylines-read-scope/1.0.0', read_scope: scope, facts: [], proposals: [],
+        published_by: 'private-reviewer'
+      }; },
+      readStorylineEvidence: async (scope, id) => { calls.push(['evidence', scope, id]); return {
+        schema: 'storylines-scoped-evidence/1.0.0', read_scope: scope,
+        evidence_span_id: id, quotation: 'Exact evidence.'
+      }; },
+      review: new Proxy({}, { get() { throw new Error('review state must not be read'); } })
+    };
+  };
+  const handler = createPhase1BReviewHandler({ env: AUTH_ENV, runtimeProvider });
+  const draft = response();
+  await handler(request({ query: { workspace: 'metsera-phase1c-process', analysis_run_id: runId } }), draft);
+  assert.equal(draft.statusCode, 200);
+  assert.deepEqual(draft.body.read_scope, { analysis_run_id: runId });
+  assert.equal(Object.hasOwn(draft.body, 'published_by'), false);
+  const evidence = response();
+  await handler(request({ query: { workspace: 'metsera-phase1c-process', storyline_release_id:
+    releaseId, evidence_span_id: evidenceId } }), evidence);
+  assert.equal(evidence.statusCode, 200);
+  assert.deepEqual(evidence.body.read_scope, { storyline_release_id: releaseId });
+  assert.deepEqual(calls, [['scope', { analysis_run_id: runId }],
+    ['evidence', { storyline_release_id: releaseId }, evidenceId]]);
+
+  const invalid = response();
+  await handler(request({ query: { analysis_run_id: runId, storyline_release_id: releaseId } }), invalid);
+  assert.equal(invalid.statusCode, 422);
+  assert.equal(runtimeCalls, 2);
+  const denied = response();
+  await handler(request({ headers: {}, query: { analysis_run_id: runId } }), denied);
+  assert.equal(denied.statusCode, 401);
+  assert.equal(runtimeCalls, 2);
+
+  const scopedPost = response();
+  await handler(request({ method: 'POST', query: { analysis_run_id: runId },
+    body: { action: 'comment' } }), scopedPost);
+  assert.equal(scopedPost.statusCode, 405);
+  assert.deepEqual(scopedPost.body, { error: 'read_scope_read_only' });
+  assert.equal(runtimeCalls, 2);
+
+  const unknownPost = response();
+  await handler(request({ method: 'POST', query: { bogus: '1' },
+    body: { action: 'comment' } }), unknownPost);
+  assert.equal(unknownPost.statusCode, 422);
+  assert.deepEqual(unknownPost.body, { error: 'READ_SCOPE_REQUEST_INVALID' });
+  assert.equal(runtimeCalls, 2);
 });
 
 test('migration executes, preserves state after restart, denies browser roles and rolls back in disposable Postgres', async (t) => {

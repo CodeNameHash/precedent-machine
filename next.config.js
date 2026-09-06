@@ -1,5 +1,6 @@
 const processSourceFiles = [
   'server-data/metsera-phase1c-process/local-source-bundle.json',
+  'server-data/metsera-phase1c-process/analysis/phase1a-analysis.json',
   'server-data/metsera-phase1c-process/analysis/candidate-source-audit.json',
 ];
 

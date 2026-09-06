@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { contentId } = require('../lib/storylines/phase0-analysis');
 const { readSavedCandidateSourceAudit } = require('../lib/server/phase1c-saved-source-audit');
 const { prepareProcessSourcePackage } = require('../lib/server/phase1c-preview-source-package');
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
@@ -16,6 +17,7 @@ const { SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION, SOURCE_AUDIT_OUTPUT_CONTRACT_DIGES
   = require('../lib/storylines/phase1c-candidate-source-audit-format');
 const { createFilePhase1BStore } = require('../lib/storylines/phase1b-store');
 const { createPhase1BReviewRuntime, METSERA_PHASE1C_WORKSPACE_KEY } = require('../lib/server/phase1b-review-store');
+const { createSavedStorylineReadScopeReader } = require('../lib/server/storyline-read-scope');
 
 async function setup(t) {
   const fixture = await createBackgroundSourceFixture();
@@ -66,6 +68,13 @@ test('review audit loader returns only a ready validated bundle and never mutate
     sourceLoader: async () => { throw new Error('LEGACY_FETCH_MUST_NOT_RUN'); } });
   const workspace = await runtime.review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
   assert.equal(workspace.source_audit.candidate_source_audit_id, ready.candidate_source_audit_id);
+  assert.deepEqual(await runtime.getReadScopeNavigation(), {
+    analysis_run_id: snapshot.analysis_run_id, storyline_release_id: null
+  });
+  const scoped = await runtime.readStorylineScope({ analysis_run_id: snapshot.analysis_run_id });
+  assert.equal(scoped.analysis_snapshot_id, snapshot.analysis_snapshot_id);
+  assert.equal(scoped.facts.length, 0);
+  assert.equal(scoped.proposals.length, snapshot.candidates.length);
   assert.equal((await runtime.readSourceContext()).source_origin, 'IMMUTABLE_SAVED_BUNDLE');
   ready.audit.candidates.length = 0;
   assert.ok(readSavedCandidateSourceAudit({ snapshot, directory }).audit.candidates.length > 0);
@@ -92,15 +101,63 @@ test('private source packaging verifies both records, excludes model logs and re
   const result = await prepareProcessSourcePackage({ sourceDirectory: directory,
     analysisSnapshot: snapshot, outputDirectory });
   assert.equal(result.analysis_snapshot_id, snapshot.analysis_snapshot_id);
-  assert.equal(result.files.length, 2);
+  assert.equal(result.analysis_run_id, snapshot.analysis_run_id);
+  assert.equal(result.files.length, 3);
   assert.deepEqual(fs.readdirSync(outputDirectory).sort(), ['analysis', 'local-source-bundle.json']);
-  assert.deepEqual(fs.readdirSync(path.join(outputDirectory, 'analysis')), ['candidate-source-audit.json']);
+  assert.deepEqual(fs.readdirSync(path.join(outputDirectory, 'analysis')).sort(),
+    ['candidate-source-audit.json', 'phase1a-analysis.json']);
   const packed = JSON.parse(fs.readFileSync(path.join(outputDirectory, 'analysis/candidate-source-audit.json')));
   assert.deepEqual(packed.model_run_order, []);
   assert.deepEqual(packed.model_runs, {});
+  const packedAnalysis = JSON.parse(fs.readFileSync(path.join(outputDirectory,
+    'analysis/phase1a-analysis.json')));
+  assert.deepEqual(packedAnalysis.model_run_order, []);
+  assert.deepEqual(packedAnalysis.model_runs, {});
+  assert.deepEqual(Object.keys(packedAnalysis.runs), [snapshot.analysis_run_id]);
+  assert.deepEqual(Object.keys(packedAnalysis.snapshots), [snapshot.analysis_snapshot_id]);
+  const packedRun = packedAnalysis.runs[snapshot.analysis_run_id];
+  assert.deepEqual(Object.keys(packedRun).sort(), [
+    'admission_set_id', 'analysis_run_id', 'analysis_snapshot_id', 'contract_version',
+    'extraction_profile', 'extraction_profile_id', 'idempotency_key',
+    'occurrence_identity_version', 'ordered_section', 'section_manifest', 'source_bundle_id',
+    'status', 'transaction_id'
+  ]);
+  assert.equal(Object.hasOwn(packedRun, 'unit_results'), false);
+  assert.equal(Object.hasOwn(packedRun, 'context_checkpoints'), false);
+  assert.equal(JSON.stringify(packedAnalysis).includes('raw_response'), false);
+  const readScope = createSavedStorylineReadScopeReader({ directory: outputDirectory,
+    reviewStore: { readByStorylineReleaseId: async () => null } });
+  const read = await readScope.read({ analysis_run_id: snapshot.analysis_run_id });
+  assert.equal(read.analysis_snapshot_id, snapshot.analysis_snapshot_id);
+  assert.equal(read.proposals.length, snapshot.candidates.length);
   assert.equal(readSavedCandidateSourceAudit({ snapshot, directory: outputDirectory }).candidate_source_audit_id,
     result.candidate_source_audit_id);
   await assert.rejects(prepareProcessSourcePackage({ sourceDirectory: directory,
     analysisSnapshot: snapshot, outputDirectory }), /PROCESS_SOURCE_PACKAGE_OUTPUT_EXISTS/);
   assert.deepEqual(fs.readFileSync(file), before);
+});
+
+test('scoped draft reading refuses a packaged run from a different persisted workspace snapshot', async t => {
+  const { directory, snapshot } = await setup(t);
+  const selectedBody = structuredClone(snapshot);
+  delete selectedBody.analysis_snapshot_id;
+  selectedBody.trust_envelope = { ...selectedBody.trust_envelope,
+    legal_meaning_state: 'DIFFERENT_PERSISTED_WORKSPACE' };
+  const selectedSnapshot = { analysis_snapshot_id: contentId('analysis-snapshot', selectedBody),
+    ...selectedBody };
+  const store = createFilePhase1BStore({ directory });
+  await store.ensureWorkspace(selectedSnapshot, METSERA_PHASE1C_WORKSPACE_KEY);
+  const runtime = await createPhase1BReviewRuntime({ workspaceKey: METSERA_PHASE1C_WORKSPACE_KEY,
+    env: { NODE_ENV: 'development', STORYLINES_REVIEW_STORE_ENV: 'local',
+      STORYLINES_REVIEW_FILE_STORE_DIR: directory,
+      STORYLINES_PROCESS_SOURCE_BUNDLE_DIR: directory } });
+  const reviewFile = path.join(directory, 'phase1b-review.json');
+  const before = fs.readFileSync(reviewFile);
+  await assert.rejects(runtime.readStorylineScope({ analysis_run_id: snapshot.analysis_run_id }),
+    /READ_SCOPE_WORKSPACE_RUN_MISMATCH/);
+  await assert.rejects(runtime.readStorylineEvidence({ analysis_run_id: snapshot.analysis_run_id },
+    snapshot.candidates[0].evidence.evidence_span_id), /READ_SCOPE_WORKSPACE_RUN_MISMATCH/);
+  await assert.rejects(runtime.readStorylineScope({ storyline_release_id:
+    `storyline-release:${'f'.repeat(64)}` }), /READ_SCOPE_WORKSPACE_RELEASE_MISMATCH/);
+  assert.deepEqual(fs.readFileSync(reviewFile), before);
 });

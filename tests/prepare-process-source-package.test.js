@@ -81,14 +81,15 @@ test('CLI creates one verified private package and prints safe metadata only', a
   assert.equal(result.stderr, '');
   const metadata = JSON.parse(result.stdout);
   assert.deepEqual(Object.keys(metadata).sort(), [
-    'analysis_snapshot_id', 'candidate_source_audit_id', 'files', 'output_directory',
+    'analysis_run_id', 'analysis_snapshot_id', 'candidate_source_audit_id', 'files', 'output_directory',
     'output_directory_mode', 'source_bundle_id'
   ]);
   assert.equal(metadata.analysis_snapshot_id, saved.snapshot.analysis_snapshot_id);
   assert.equal(metadata.output_directory, output);
   assert.equal(metadata.output_directory_mode, '0700');
   assert.deepEqual(metadata.files.map(file => file.relative_path), [
-    'local-source-bundle.json', 'analysis/candidate-source-audit.json'
+    'local-source-bundle.json', 'analysis/phase1a-analysis.json',
+    'analysis/candidate-source-audit.json'
   ]);
   for (const file of metadata.files) {
     assert.match(file.sha256, /^[a-f0-9]{64}$/);

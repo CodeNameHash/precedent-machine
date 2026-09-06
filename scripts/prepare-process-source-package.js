@@ -76,6 +76,7 @@ async function main(argv = process.argv.slice(2)) {
   if (!analysisSnapshot) throw new Error('PROCESS_SOURCE_PACKAGE_SNAPSHOT_NOT_FOUND');
   const result = await prepareProcessSourcePackage({ sourceDirectory, analysisSnapshot, outputDirectory });
   const metadata = {
+    analysis_run_id: result.analysis_run_id,
     analysis_snapshot_id: result.analysis_snapshot_id,
     source_bundle_id: result.source_bundle_id,
     candidate_source_audit_id: result.candidate_source_audit_id,

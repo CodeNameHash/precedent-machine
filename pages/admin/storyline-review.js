@@ -14,12 +14,25 @@ export async function getServerSideProps({ req, res, query }) {
   try {
     route.authenticateReviewer(req, process.env);
     const workspaceKey = route.requestedWorkspaceKey({ query });
+    const readScope = route.requestedReadScope({ query });
     const reviewRuntime = await runtime.getPhase1BReviewRuntime(workspaceKey);
+    if (readScope) {
+      const [scopeView, readScopeNavigation] = await Promise.all([
+        reviewRuntime.readStorylineScope(readScope),
+        reviewRuntime.getReadScopeNavigation()
+      ]);
+      return { props: { workspace: null, unavailable: null,
+        readScopeView: route.redactPrivateFields(scopeView), readScopeNavigation,
+        readScopeWorkspaceKey: workspaceKey } };
+    }
     const workspace = await reviewRuntime.review.getReviewWorkspace({
       analysis_snapshot_id: reviewRuntime.analysis_snapshot_id
     });
     const publicWorkspace = route.redactPrivateFields({ ...workspace, workspace_key: workspaceKey });
-    return { props: { workspace: transport.encodePhase1CReviewTransport(publicWorkspace), unavailable: null } };
+    return { props: { workspace: transport.encodePhase1CReviewTransport(publicWorkspace),
+      unavailable: null, readScopeView: null,
+      readScopeNavigation: await reviewRuntime.getReadScopeNavigation(workspace),
+      readScopeWorkspaceKey: workspaceKey } };
   } catch (error) {
     if (error?.message === 'PHASE1B_AUTH_REQUIRED') {
       res.statusCode = 401;
@@ -27,7 +40,10 @@ export async function getServerSideProps({ req, res, query }) {
       return { props: { workspace: null, unavailable: 'Sign in with an authorised reviewer credential.' } };
     }
     res.statusCode = 503;
-    return { props: { workspace: null, unavailable: 'The separate non-production review store is not configured.' } };
+    const scopeRequested = query?.analysis_run_id != null || query?.storyline_release_id != null;
+    return { props: { workspace: null, readScopeView: null, readScopeNavigation: null,
+      unavailable: scopeRequested ? 'The selected saved view is unavailable.'
+        : 'The separate non-production review store is not configured.' } };
   }
 }
 
@@ -355,7 +371,8 @@ export function ProcessSourceContextControl({ sourceUnitId, state = 'idle', pass
 }
 
 function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason, setReason,
-  comment, setComment, busy, error, act, saveComment, processSourceContexts, requestProcessSourceContext }) {
+  comment, setComment, busy, error, act, saveComment, processSourceContexts,
+  requestProcessSourceContext, readScopeNavigation }) {
   const blocked = item?.review_blockers?.length > 0;
   let processProfile;
   try {
@@ -376,6 +393,8 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
       <Link prefetch={false} href="/admin/storyline-review?workspace=metsera-phase1b-bid-refinement">Bid refinements</Link>
       <Link prefetch={false} aria-current="page" href="/admin/storyline-review?workspace=metsera-phase1c-process">Process draft</Link>
     </nav>
+    <ReadScopeNavigation navigation={readScopeNavigation}
+      workspaceKey="metsera-phase1c-process" />
     <section className={styles.notice}><strong>Automatic source-order draft.</strong> These are source-linked proposals, not reviewed or published facts. Review is optional calibration. Notes and decisions apply only to this draft.</section>
     {processStatus && <section className={styles.notice} aria-label="Source reading status">
       <strong>Reading {readingState}: {processStatus.processed_source_unit_count} of {processStatus.total_source_unit_count} source units.</strong>
@@ -540,6 +559,11 @@ export function decodeReviewWorkspacePayload(value) {
 }
 
 export default function StorylineReview(props) {
+  if (props.readScopeView) return <ReadScopeView scopeView={props.readScopeView}
+    key={`${props.readScopeWorkspaceKey || 'metsera-phase1c-process'}:${JSON.stringify(
+      props.readScopeView.read_scope)}`}
+    navigation={props.readScopeNavigation}
+    workspaceKey={props.readScopeWorkspaceKey || 'metsera-phase1c-process'} />;
   const workspace = decodeReviewWorkspacePayload(props.workspace);
   return <ReviewWorkspace key={workspace?.analysis_snapshot_id || 'unavailable'}
     {...props} workspace={workspace} />;
@@ -567,7 +591,112 @@ export async function loadVerifiedSourceContext({ snapshotId, workspaceKey, sour
   return sourceUnitId ? { ...body, requested_passage: requestedPassage } : body;
 }
 
-function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
+function scopeQuery(scope, workspaceKey, evidenceSpanId = null) {
+  const params = new URLSearchParams({ workspace: workspaceKey, ...scope });
+  if (evidenceSpanId) params.set('evidence_span_id', evidenceSpanId);
+  return params.toString();
+}
+
+export async function loadScopedEvidence({ readScope, evidenceSpanId,
+  workspaceKey = 'metsera-phase1c-process', fetcher = fetch }) {
+  const response = await fetcher(`/api/storylines/review?${scopeQuery(readScope,
+    workspaceKey, evidenceSpanId)}`, { credentials: 'same-origin' });
+  const body = await response.json();
+  if (!response.ok || JSON.stringify(body.read_scope) !== JSON.stringify(readScope)
+    || body.evidence_span_id !== evidenceSpanId || typeof body.quotation !== 'string'
+    || typeof body.context_text !== 'string') throw new Error('SCOPED_EVIDENCE_NOT_VERIFIED');
+  return body;
+}
+
+function ReadScopeNavigation({ navigation, workspaceKey }) {
+  if (!navigation) return null;
+  return <nav className={styles.workspaceNav} aria-label="Saved storyline views">
+    {navigation.analysis_run_id && <Link prefetch={false}
+      href={`/admin/storyline-review?${scopeQuery({ analysis_run_id:
+        navigation.analysis_run_id }, workspaceKey)}`}>Current draft run</Link>}
+    {navigation.storyline_release_id && <Link prefetch={false}
+      href={`/admin/storyline-review?${scopeQuery({ storyline_release_id:
+        navigation.storyline_release_id }, workspaceKey)}`}>Reviewed release</Link>}
+    <Link prefetch={false} href={`/admin/storyline-review?workspace=${encodeURIComponent(workspaceKey)}`}>
+      Back to calibration
+    </Link>
+  </nav>;
+}
+
+function ScopeEvidence({ evidenceSpanId, readScope, workspaceKey, value, setValue }) {
+  const current = value || { state: 'idle' };
+  async function requestEvidence() {
+    if (current.state === 'loading' || current.state === 'ready') return;
+    setValue({ state: 'loading' });
+    try {
+      setValue({ state: 'ready', evidence: await loadScopedEvidence({ readScope,
+        evidenceSpanId, workspaceKey }) });
+    } catch {
+      setValue({ state: 'error' });
+    }
+  }
+  if (current.state === 'ready') return <div>
+    <p className={styles.sourceText} role="region" aria-label="Evidence from selected saved view"
+      tabIndex={0}>{current.evidence.quotation}</p>
+    {current.evidence.context_text !== current.evidence.quotation
+      && <p className={styles.sourceText}>{current.evidence.context_text}</p>}
+  </div>;
+  if (current.state === 'loading') return <p role="status">Opening checked evidence…</p>;
+  return <button type="button" onClick={requestEvidence}>
+    {current.state === 'error' ? 'Retry checked evidence' : 'Read checked evidence'}
+  </button>;
+}
+
+export function ReadScopeView({ scopeView, navigation,
+  workspaceKey = 'metsera-phase1c-process' }) {
+  const [evidence, setEvidence] = useState({});
+  const draft = scopeView.scope_kind === 'ANALYSIS_RUN';
+  const items = draft ? scopeView.proposals : scopeView.facts;
+  const execution = scopeView.execution_coverage;
+  const releaseCoverage = [...new Set((scopeView.trust?.confirmed_coverage || [])
+    .map(row => row.coverage_state).filter(Boolean))];
+  const updateEvidence = (id, value) => setEvidence(current => ({ ...current, [id]: value }));
+  return <main className={styles.page}>
+    <header className={styles.header}>
+      <div><p className={styles.eyebrow}>Private lawyer workspace</p><h1>Metsera / Pfizer</h1></div>
+      <div className={styles.status}><span>Saved view</span><strong>
+        {draft ? 'Current draft run' : 'Immutable reviewed release'}</strong></div>
+    </header>
+    <ReadScopeNavigation navigation={navigation} workspaceKey={workspaceKey} />
+    <section className={styles.notice}>
+      <strong>{draft ? 'Proposals from this saved analysis run.'
+        : 'Reviewed facts from this immutable release.'}</strong>
+      <p>{draft ? 'These are not reviewed facts.' : 'No draft proposals are included.'}</p>
+    </section>
+    <section className={styles.card} aria-label="Trust for selected saved view">
+      <p className={styles.label}>Trust for this view only</p>
+      {draft ? <>
+        <p>Extraction status: {scopeView.status}.</p>
+        <p>{execution?.processed_source_unit_ids?.length || 0} source units processed. {' '}
+          {execution?.failed_source_unit_ids?.length || 0} failed. {' '}
+          {execution?.source_gaps?.length || 0} source gaps recorded.</p>
+      </> : <>
+        <p>Coverage: {releaseCoverage.length === 0 ? 'not confirmed'
+          : releaseCoverage.map(value => String(value).toLowerCase()).join(', ')}.</p>
+        <p>{scopeView.trust?.excluded_items?.length || 0} excluded items.</p>
+      </>}
+    </section>
+    <section className={styles.card} aria-label={draft ? 'Draft proposals' : 'Reviewed facts'}>
+      <p className={styles.label}>{draft ? 'Draft proposals' : 'Reviewed facts'}</p>
+      {items.length === 0 ? <p>{draft ? 'No proposal was saved.' : 'No reviewed fact was saved.'}</p>
+        : items.map((item, index) => <article key={item.candidate_id || item.revision_id}>
+          <h2>{index + 1}. {processConceptTitle(item.concept_id, item.value)}</h2>
+          <ProcessValue value={item.value} readableObjects />
+          {(item.evidence_span_ids || [item.evidence_span_id]).filter(Boolean).map(id =>
+            <div key={id}><code>{id}</code><ScopeEvidence evidenceSpanId={id}
+              readScope={scopeView.read_scope} workspaceKey={workspaceKey} value={evidence[id]}
+              setValue={value => updateEvidence(id, value)} /></div>)}
+        </article>)}
+    </section>
+  </main>;
+}
+
+function ReviewWorkspace({ workspace: initialWorkspace, unavailable, readScopeNavigation }) {
   const [workspace, setWorkspace] = useState(initialWorkspace);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -681,7 +810,8 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
     workspace={workspace} item={item} editedValue={editedValue} setEditedValue={setEditedValue}
     reason={reason} setReason={setReason} comment={comment} setComment={setComment}
     busy={busy} error={error} act={act} saveComment={saveComment}
-    processSourceContexts={processSourceContexts} requestProcessSourceContext={requestProcessSourceContext} />;
+    processSourceContexts={processSourceContexts} requestProcessSourceContext={requestProcessSourceContext}
+    readScopeNavigation={readScopeNavigation} />;
 
   const undecidedExcluded = workspace.excluded_items.find((excluded) => excluded.current_review_state === 'PROPOSED' || excluded.review_state === 'PROPOSED');
   const reconsiderableItem = workspace.excluded_items.find((excluded) => CONCEPT_FIELDS[excluded.concept_id] && ['REJECTED', 'DEFERRED'].includes(excluded.review_state));

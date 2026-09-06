@@ -33,6 +33,7 @@ const groups = [
     prevents: 'an unproved quotation, unbounded model result, invalid linkage or lost partial run from becoming a Storylines candidate',
     files: [
       'tests/phase1a-analysis.test.js',
+      'tests/phase1a-continuation-evidence.test.js',
       'tests/phase1a-section-context.test.js',
       'tests/phase1a-section-provenance.test.js',
       'tests/phase1a-recent-context.test.js',
@@ -72,6 +73,7 @@ const groups = [
       'tests/phase1b-server.test.js',
       'tests/storyline-read-scope.test.js',
       'tests/storyline-read-scope-server.test.js',
+      'tests/storyline-read-scope-render.test.js',
       'tests/storyline-release-locator-migration.test.js',
       'tests/phase1b-source-context.test.js',
       'tests/phase1c-saved-source-context.test.js',
