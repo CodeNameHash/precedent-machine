@@ -49,6 +49,7 @@ const groups = [
       'tests/phase1c-candidate-source-audit.test.js',
       'tests/phase2-source-audit.test.js',
       'tests/phase2-concept-fit-audit.test.js',
+      'tests/phase2-concept-fit-live-probe.test.js',
       'tests/phase1c-candidate-source-audit-reference-planner.test.js',
       'tests/phase1c-candidate-source-audit-v1_1-integration.test.js',
       'tests/phase1c-candidate-source-audit-format.test.js',

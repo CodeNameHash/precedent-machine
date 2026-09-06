@@ -1,0 +1,1102 @@
+{
+  "fixture_schema": "storylines-recorded-concept-fit-probe/1.0.0",
+  "use": "DEVELOPMENT_NOT_QUALIFICATION",
+  "base_analysis_snapshot_id": "analysis-snapshot:27e61872a9f5aecdd7d59b397ed83189c155651dd22ebae943cb4cad49f73695",
+  "request_digest": "model-request:f500bfba16f64cf02519383d1c3f4e9f69d73a8a2d536417face9ad89d62afc0",
+  "batch": {
+    "audit_batch_id": "candidate-source-audit-batch:785c687e75908f367256d8a388b9c259f40901ca8b54d6c34f481bd1be7d5372",
+    "contract_version": "storylines-candidate-source-audit/2.1.0",
+    "profile_id": "storylines-candidate-source-audit",
+    "profile_version": "2.1.0",
+    "section_manifest_id": "ordered-section-manifest:87bcdbaa86922c4b144cd1209f3f86f7c2c0fe5affa827f7f553c0c43c95aaa2",
+    "analysis_snapshot_id": "analysis-snapshot:27e61872a9f5aecdd7d59b397ed83189c155651dd22ebae943cb4cad49f73695",
+    "batch_index": 0,
+    "sequence_start": 0,
+    "sequence_end": 3,
+    "target_candidate_ids": [
+      "candidate:30b9a7e00c96680a04f3d84c7f3cc293fa32c0294ab813428974eaba917ac0a8",
+      "candidate:35ee20fa6fba55138b00d1cfa7b6c1a27c874c4ceebc047e24f0fa4176d7dc57",
+      "candidate:0e0d6ed1e32e3ddf02eab6174fa7f19da68a417cc036f0637554e68043853a62",
+      "candidate:289f4cfd7bd8493d27b98f3dbb9f6d784d9c7ed75a857bf59e0a2ac3c60922c8",
+      "candidate:2c8736a46a208aaeb2384b779691253c475cb6099787d8688055c41f64aacda3",
+      "candidate:2dfbe4dbc113358bae0945ad3c738e189617d5e2a0762dc8c47755b546bad7f0"
+    ],
+    "source_units": [
+      {
+        "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "start_byte": 139290,
+        "end_byte": 139930,
+        "text_sha256": "298f77b2eb5e5f8020ac6b4e8843f35441c2dece6ab7d48cf1d8011b7e75546a",
+        "text": "Members of Metsera management and the Board regularly review Metsera’s performance and prospects in light of Metsera’s business and developments in the biotechnology and pharmaceutical industries. These reviews have included consideration, from time to time, of potential partnerships, collaborations and other strategic transactions to enhance stockholder value, including potential sale transactions. Such reviews have been accompanied by periodic conversations between senior executives and Board members of Metsera and their counterparts at other companies in such industries regarding such potential transactions and opportunities.",
+        "sequence_index": 0
+      },
+      {
+        "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "start_byte": 139931,
+        "end_byte": 140708,
+        "text_sha256": "90d5cc9605ad3a18e11a789c93287aede5546976403933bc4c2d4833892fcc86",
+        "text": "Between 2024 and September 2025, Metsera engaged in discussions regarding strategic transactions with several potential strategic partners and acquirers, including Pfizer and six other major biopharmaceuticals companies referred to as Party 1, Party 2, Party 3, Party 4, Party 5 and Party 6. In connection with these discussions, Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024, and following the execution of each, the counterparties were provided access to certain due diligence materials. None of these confidentiality agreements contained standstill provisions.",
+        "sequence_index": 1
+      },
+      {
+        "source_unit_id": "source-unit:9fb0a8db49f3fd927f1eee949ff9551dc3ade306050ef338e695e7703d3ad870",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "start_byte": 140709,
+        "end_byte": 140927,
+        "text_sha256": "d5eb602658449459488b52519579e95fe1b10eec9138ef228b7b42cf7232027b",
+        "text": "On January 23, 2025, Party 1 sent to Metsera a non-binding proposal (the “January 23 Party 1 Proposal”) to acquire Metsera for $2.0 billion in cash, representing a price of $21.13 per share of Metsera common stock.",
+        "sequence_index": 2
+      },
+      {
+        "source_unit_id": "source-unit:335410633e4e373bda6f11a12f2f405fcc284904735f7dd6c254185f361fece1",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "start_byte": 140949,
+        "end_byte": 141187,
+        "text_sha256": "be37a301683eea4945cc65b7c68bb0d7c883ce6d680fa935b2c4fd530f52f717",
+        "text": "Following receipt of the January 23 Party 1 Proposal, the Board was provided a copy of the proposal and thereafter was regularly updated with respect to the developments regarding potential transactions with Party 1 and all other parties.",
+        "sequence_index": 3
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "candidate:30b9a7e00c96680a04f3d84c7f3cc293fa32c0294ab813428974eaba917ac0a8",
+        "concept_id": "contact.event",
+        "value": {
+          "contact_date": null,
+          "relative_time": "periodic conversations accompanying such reviews",
+          "actors": [
+            "senior executives and Board members of Metsera",
+            "their counterparts at other companies in the biotechnology and pharmaceutical industries"
+          ],
+          "contact_form": "conversations",
+          "subject": "Potential partnerships, collaborations and other strategic transactions and opportunities, including potential sale transactions",
+          "conditions": [],
+          "related_event_references": []
+        },
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+        "evidence": {
+          "evidence_span_id": "evidence-span:5896eab2cbc301cce6ea74824c0c7f9af2a33e059890f04e137a97f9dff88f86",
+          "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+          "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+          "start_byte": 139697,
+          "end_byte": 139930,
+          "quotation": "Such reviews have been accompanied by periodic conversations between senior executives and Board members of Metsera and their counterparts at other companies in such industries regarding such potential transactions and opportunities.",
+          "quotation_sha256": "f63939de0be44f11396e56adef15e89b7c6a0f361a46e10882fc8a0d867fcd34",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:6e0fd3d8a588de8236fd0af90bfc26dbd4975dae0fc4665eee1f0edf74a958b5",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "contact_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "actors": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "contact_form": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+          "model_run_id": "model-run:6e0fd3d8a588de8236fd0af90bfc26dbd4975dae0fc4665eee1f0edf74a958b5",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [],
+        "supporting_evidence_span_ids": []
+      },
+      {
+        "candidate_id": "candidate:35ee20fa6fba55138b00d1cfa7b6c1a27c874c4ceebc047e24f0fa4176d7dc57",
+        "concept_id": "process.material_event",
+        "value": {
+          "event_date": null,
+          "relative_time": "regularly",
+          "actors": [
+            "Metsera management",
+            "the Board"
+          ],
+          "subject": "Review of Metsera’s performance, prospects and potential strategic transactions",
+          "description": "Reviews have included consideration, from time to time, of potential partnerships, collaborations and other strategic transactions to enhance stockholder value, including potential sale transactions.",
+          "conditions": [],
+          "related_event_references": []
+        },
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+        "evidence": {
+          "evidence_span_id": "evidence-span:d54bcf9f16f6ab1e310127844336a7625060066bffc3583030959b164455c571",
+          "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+          "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+          "start_byte": 139290,
+          "end_byte": 139696,
+          "quotation": "Members of Metsera management and the Board regularly review Metsera’s performance and prospects in light of Metsera’s business and developments in the biotechnology and pharmaceutical industries. These reviews have included consideration, from time to time, of potential partnerships, collaborations and other strategic transactions to enhance stockholder value, including potential sale transactions.",
+          "quotation_sha256": "357aadc9909a2f899d098e12cbfb05481c56f0a74e14e862bda3db9f1b6f3e71",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:6e0fd3d8a588de8236fd0af90bfc26dbd4975dae0fc4665eee1f0edf74a958b5",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "event_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "actors": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "description": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+          "model_run_id": "model-run:6e0fd3d8a588de8236fd0af90bfc26dbd4975dae0fc4665eee1f0edf74a958b5",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [],
+        "supporting_evidence_span_ids": []
+      },
+      {
+        "candidate_id": "candidate:0e0d6ed1e32e3ddf02eab6174fa7f19da68a417cc036f0637554e68043853a62",
+        "concept_id": "confidentiality.agreement_terms",
+        "value": {
+          "parties": [
+            "Metsera",
+            "Pfizer",
+            "Party 1",
+            "Party 2",
+            "Party 3",
+            "Party 4",
+            "Party 5",
+            "Party 6"
+          ],
+          "agreement_scope": "The confidentiality agreements first entered into with each listed counterparty",
+          "standstill_provisions_present": false
+        },
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+        "evidence": {
+          "evidence_span_id": "evidence-span:043c0386eb3fdd13e925330d1697c1c38336ddd763bc0699d5efa4e9b8dfdd22",
+          "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+          "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+          "start_byte": 140223,
+          "end_byte": 140708,
+          "quotation": "In connection with these discussions, Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024, and following the execution of each, the counterparties were provided access to certain due diligence materials. None of these confidentiality agreements contained standstill provisions.",
+          "quotation_sha256": "b11c899155bf10551dfda030a7448671e474e33e7fad497b01dc7d2fc6e29d24",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:18ecf365bd609e801069c3d4afa3aa9b05f094adac86b8ef591ebb7b5d16bcd2",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "parties": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "agreement_scope": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "standstill_provisions_present": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "open_world",
+        "disposition_reason": "SUPPORTED_UNKNOWN_CONCEPT",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+          "model_run_id": "model-run:18ecf365bd609e801069c3d4afa3aa9b05f094adac86b8ef591ebb7b5d16bcd2",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [],
+        "supporting_evidence_span_ids": []
+      },
+      {
+        "candidate_id": "candidate:289f4cfd7bd8493d27b98f3dbb9f6d784d9c7ed75a857bf59e0a2ac3c60922c8",
+        "concept_id": "process.material_event",
+        "value": {
+          "event_date": null,
+          "relative_time": "following the execution of each confidentiality agreement",
+          "actors": [
+            "Metsera",
+            "Pfizer",
+            "Party 1",
+            "Party 2",
+            "Party 3",
+            "Party 4",
+            "Party 5",
+            "Party 6"
+          ],
+          "subject": "Access to due diligence materials",
+          "description": "Following execution of each confidentiality agreement, the counterparties were provided access to certain due diligence materials.",
+          "conditions": [],
+          "related_event_references": []
+        },
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+        "evidence": {
+          "evidence_span_id": "evidence-span:ff7c6c71ba25a30d9a5e9f7a91af5b79c5382f939801b80368ee973a3d93975a",
+          "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+          "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+          "start_byte": 140223,
+          "end_byte": 140634,
+          "quotation": "In connection with these discussions, Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024, and following the execution of each, the counterparties were provided access to certain due diligence materials.",
+          "quotation_sha256": "9f6449867deca8e4c98150b74224fb7cf7e8c521f7ac3f536f1116820fd9b0ec",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:18ecf365bd609e801069c3d4afa3aa9b05f094adac86b8ef591ebb7b5d16bcd2",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "event_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "actors": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "description": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+          "model_run_id": "model-run:18ecf365bd609e801069c3d4afa3aa9b05f094adac86b8ef591ebb7b5d16bcd2",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [],
+        "supporting_evidence_span_ids": []
+      },
+      {
+        "candidate_id": "candidate:2c8736a46a208aaeb2384b779691253c475cb6099787d8688055c41f64aacda3",
+        "concept_id": "contact.event",
+        "value": {
+          "contact_date": null,
+          "relative_time": "Between 2024 and September 2025",
+          "actors": [
+            "Metsera",
+            "Pfizer",
+            "Party 1",
+            "Party 2",
+            "Party 3",
+            "Party 4",
+            "Party 5",
+            "Party 6"
+          ],
+          "contact_form": "discussions",
+          "subject": "Strategic transactions with potential strategic partners and acquirers",
+          "conditions": [],
+          "related_event_references": []
+        },
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+        "evidence": {
+          "evidence_span_id": "evidence-span:46a23ee12a724b31f1512fbb37679cf3c9ae7c90b26d49af7350462829f41388",
+          "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+          "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+          "start_byte": 139931,
+          "end_byte": 140222,
+          "quotation": "Between 2024 and September 2025, Metsera engaged in discussions regarding strategic transactions with several potential strategic partners and acquirers, including Pfizer and six other major biopharmaceuticals companies referred to as Party 1, Party 2, Party 3, Party 4, Party 5 and Party 6.",
+          "quotation_sha256": "9d3a19c6e4fd347c5ec06b87f03a3404027d2159af00489310eb677b3a006b76",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:18ecf365bd609e801069c3d4afa3aa9b05f094adac86b8ef591ebb7b5d16bcd2",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "contact_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "actors": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "contact_form": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+          "model_run_id": "model-run:18ecf365bd609e801069c3d4afa3aa9b05f094adac86b8ef591ebb7b5d16bcd2",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [],
+        "supporting_evidence_span_ids": []
+      },
+      {
+        "candidate_id": "candidate:2dfbe4dbc113358bae0945ad3c738e189617d5e2a0762dc8c47755b546bad7f0",
+        "concept_id": "process.signing",
+        "value": {
+          "signing_date": "2025-04-16",
+          "relative_time": null,
+          "parties": [
+            "Metsera",
+            "Party 3"
+          ],
+          "agreement_name": "confidentiality agreement",
+          "conditions": [],
+          "related_event_references": []
+        },
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+        "evidence": {
+          "evidence_span_id": "evidence-span:d6b5c7a21a1714e3641c66cc775edc12af04eb390d2631cdb43bd433ebeff639",
+          "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+          "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+          "start_byte": 140223,
+          "end_byte": 140520,
+          "quotation": "In connection with these discussions, Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024",
+          "quotation_sha256": "d0e0f0b06e0718698963fd5288d59b45dc3825f55d475335e8484c5224f74e74",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        "producer_model_run_id": "model-run:18ecf365bd609e801069c3d4afa3aa9b05f094adac86b8ef591ebb7b5d16bcd2",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.0.0",
+        "field_evidence": {
+          "signing_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "parties": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "agreement_name": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        },
+        "review_state": "PROPOSED",
+        "disposition": "resolved",
+        "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+        "route_provenance": {
+          "router": "BOUNDED_SOURCE_UNIT/V1",
+          "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+          "model_run_id": "model-run:18ecf365bd609e801069c3d4afa3aa9b05f094adac86b8ef591ebb7b5d16bcd2",
+          "extraction_profile_id": "storylines-process-extraction",
+          "extraction_profile_version": "2.0.0"
+        },
+        "context_field_support": {},
+        "supporting_evidence": [],
+        "supporting_evidence_span_ids": []
+      }
+    ],
+    "target_process_profile_binding": {
+      "profile_id": "storylines-process-extraction",
+      "version": "2.0.0",
+      "process_contract_version": "storylines-process-extraction/2.0.0",
+      "occurrence_identity_version": "4.0.0",
+      "concepts_digest": "2418d936f5a138db07fa1cf2a34c7abe98ad559dfd53fdaaff69e84973c265f6"
+    },
+    "reference_candidate_ids": [],
+    "reference_candidates": [],
+    "coverage": {
+      "scope": "CHECKED_SOURCE_UNITS_ONLY",
+      "checked_source_unit_ids": [
+        "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+        "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+        "source-unit:9fb0a8db49f3fd927f1eee949ff9551dc3ade306050ef338e695e7703d3ad870",
+        "source-unit:335410633e4e373bda6f11a12f2f405fcc284904735f7dd6c254185f361fece1"
+      ],
+      "absence_of_other_contradictions": "NOT_CLAIMED"
+    }
+  },
+  "raw_output": {
+    "audit_batch_id": "candidate-source-audit-batch:785c687e75908f367256d8a388b9c259f40901ca8b54d6c34f481bd1be7d5372",
+    "findings": [
+      {
+        "candidate_id": "candidate:30b9a7e00c96680a04f3d84c7f3cc293fa32c0294ab813428974eaba917ac0a8",
+        "field_support": [
+          {
+            "json_pointer": "/relative_time",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+                "quotation": "Such reviews have been accompanied by periodic conversations"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/0",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+                "quotation": "senior executives and Board members of Metsera"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/1",
+            "origin": "SAME_UNIT_CONTEXT",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+                "quotation": "Members of Metsera management and the Board regularly review Metsera’s performance and prospects in light of Metsera’s business and developments in the biotechnology and pharmaceutical industries. These reviews have included consideration, from time to time, of potential partnerships, collaborations and other strategic transactions to enhance stockholder value, including potential sale transactions. Such reviews have been accompanied by periodic conversations between senior executives and Board members of Metsera and their counterparts at other companies in such industries regarding such potential transactions and opportunities."
+              }
+            ]
+          },
+          {
+            "json_pointer": "/contact_form",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+                "quotation": "periodic conversations"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/subject",
+            "origin": "SAME_UNIT_CONTEXT",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+                "quotation": "These reviews have included consideration, from time to time, of potential partnerships, collaborations and other strategic transactions to enhance stockholder value, including potential sale transactions. Such reviews have been accompanied by periodic conversations between senior executives and Board members of Metsera and their counterparts at other companies in such industries regarding such potential transactions and opportunities."
+              }
+            ]
+          }
+        ],
+        "source_findings": [],
+        "concept_fit": {
+          "state": "UNSUPPORTED",
+          "reason": "The source describes recurring conversations with unspecified counterparties. It does not identify one disclosed contact.",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+              "quotation": "Such reviews have been accompanied by periodic conversations between senior executives and Board members of Metsera and their counterparts at other companies in such industries regarding such potential transactions and opportunities."
+            }
+          ]
+        }
+      },
+      {
+        "candidate_id": "candidate:35ee20fa6fba55138b00d1cfa7b6c1a27c874c4ceebc047e24f0fa4176d7dc57",
+        "field_support": [
+          {
+            "json_pointer": "/relative_time",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+                "quotation": "regularly review"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/0",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+                "quotation": "Members of Metsera management"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/1",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+                "quotation": "the Board regularly review"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/subject",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+                "quotation": "Members of Metsera management and the Board regularly review Metsera’s performance and prospects in light of Metsera’s business and developments in the biotechnology and pharmaceutical industries. These reviews have included consideration, from time to time, of potential partnerships, collaborations and other strategic transactions to enhance stockholder value, including potential sale transactions."
+              }
+            ]
+          },
+          {
+            "json_pointer": "/description",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+                "quotation": "These reviews have included consideration, from time to time, of potential partnerships, collaborations and other strategic transactions to enhance stockholder value, including potential sale transactions."
+              }
+            ]
+          }
+        ],
+        "source_findings": [],
+        "concept_fit": {
+          "state": "UNSUPPORTED",
+          "reason": "The source describes routine, recurring reviews. It does not identify one material process event.",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:98a3d8fa9d25077b1f0cd47f92b4ae57f7f5ab53014202edf6437805a7e985bc",
+              "quotation": "Members of Metsera management and the Board regularly review Metsera’s performance and prospects in light of Metsera’s business and developments in the biotechnology and pharmaceutical industries. These reviews have included consideration, from time to time, of potential partnerships, collaborations and other strategic transactions to enhance stockholder value, including potential sale transactions."
+            }
+          ]
+        }
+      },
+      {
+        "candidate_id": "candidate:0e0d6ed1e32e3ddf02eab6174fa7f19da68a417cc036f0637554e68043853a62",
+        "field_support": [
+          {
+            "json_pointer": "/parties/0",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Metsera first entered into confidentiality agreements"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/parties/1",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Pfizer on April 22, 2024"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/parties/2",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 1 on January 15, 2025"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/parties/3",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 2 on October 10, 2024"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/parties/4",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 3 on April 16, 2025"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/parties/5",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 4 on September 15, 2025"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/parties/6",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 5 on April 23, 2025"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/parties/7",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 6 on December 12, 2024"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/agreement_scope",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/standstill_provisions_present",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "None of these confidentiality agreements contained standstill provisions."
+              }
+            ]
+          }
+        ],
+        "source_findings": [],
+        "concept_fit": {
+          "state": "UNCERTAIN",
+          "reason": "The supplied concept has no defined semantics. The source supports the stated absence of standstill provisions, but concept fit cannot be established without inventing a definition.",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+              "quotation": "None of these confidentiality agreements contained standstill provisions."
+            }
+          ]
+        }
+      },
+      {
+        "candidate_id": "candidate:289f4cfd7bd8493d27b98f3dbb9f6d784d9c7ed75a857bf59e0a2ac3c60922c8",
+        "field_support": [
+          {
+            "json_pointer": "/relative_time",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024, and following the execution of each, the counterparties were provided access to certain due diligence materials."
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/0",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Metsera first entered into confidentiality agreements"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/1",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Pfizer on April 22, 2024"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/2",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 1 on January 15, 2025"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/3",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 2 on October 10, 2024"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/4",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 3 on April 16, 2025"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/5",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 4 on September 15, 2025"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/6",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 5 on April 23, 2025"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/7",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 6 on December 12, 2024"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/subject",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "the counterparties were provided access to certain due diligence materials"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/description",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "In connection with these discussions, Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024, and following the execution of each, the counterparties were provided access to certain due diligence materials."
+              }
+            ]
+          }
+        ],
+        "source_findings": [],
+        "concept_fit": {
+          "state": "UNSUPPORTED",
+          "reason": "The candidate combines access provided to several counterparties after their separate agreements. The source does not describe this as one material process event.",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+              "quotation": "In connection with these discussions, Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024, and following the execution of each, the counterparties were provided access to certain due diligence materials."
+            }
+          ]
+        }
+      },
+      {
+        "candidate_id": "candidate:2c8736a46a208aaeb2384b779691253c475cb6099787d8688055c41f64aacda3",
+        "field_support": [
+          {
+            "json_pointer": "/relative_time",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Between 2024 and September 2025"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/0",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Metsera engaged in discussions"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/1",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "including Pfizer and six other major biopharmaceuticals companies"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/2",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "referred to as Party 1, Party 2, Party 3, Party 4, Party 5 and Party 6"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/3",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "referred to as Party 1, Party 2, Party 3, Party 4, Party 5 and Party 6"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/4",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "referred to as Party 1, Party 2, Party 3, Party 4, Party 5 and Party 6"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/5",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "referred to as Party 1, Party 2, Party 3, Party 4, Party 5 and Party 6"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/6",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "referred to as Party 1, Party 2, Party 3, Party 4, Party 5 and Party 6"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/actors/7",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "referred to as Party 1, Party 2, Party 3, Party 4, Party 5 and Party 6"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/contact_form",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "engaged in discussions regarding strategic transactions"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/subject",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "discussions regarding strategic transactions with several potential strategic partners and acquirers"
+              }
+            ]
+          }
+        ],
+        "source_findings": [],
+        "concept_fit": {
+          "state": "UNSUPPORTED",
+          "reason": "The source summarises discussions with seven counterparties across 2024 and September 2025. This combines multiple contacts rather than identifying one disclosed contact.",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+              "quotation": "Between 2024 and September 2025, Metsera engaged in discussions regarding strategic transactions with several potential strategic partners and acquirers, including Pfizer and six other major biopharmaceuticals companies referred to as Party 1, Party 2, Party 3, Party 4, Party 5 and Party 6."
+            }
+          ]
+        }
+      },
+      {
+        "candidate_id": "candidate:2dfbe4dbc113358bae0945ad3c738e189617d5e2a0762dc8c47755b546bad7f0",
+        "field_support": [
+          {
+            "json_pointer": "/signing_date",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 3 on April 16, 2025"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/parties/0",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Metsera first entered into confidentiality agreements"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/parties/1",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Party 3 on April 16, 2025"
+              }
+            ]
+          },
+          {
+            "json_pointer": "/agreement_name",
+            "origin": "CANDIDATE_QUOTATION",
+            "citations": [
+              {
+                "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+                "quotation": "Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025"
+              }
+            ]
+          }
+        ],
+        "source_findings": [],
+        "concept_fit": {
+          "state": "SUPPORTED",
+          "reason": "The source identifies Metsera's confidentiality agreement with Party 3 on April 16, 2025, and expressly refers to execution of each listed agreement. This supports one execution event.",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:a1d39da27530f87237ca064f4e1995241def1966e51531b8028183bba6c809ac",
+              "quotation": "In connection with these discussions, Metsera first entered into confidentiality agreements with Pfizer on April 22, 2024, Party 1 on January 15, 2025, Party 2 on October 10, 2024, Party 3 on April 16, 2025, Party 4 on September 15, 2025, Party 5 on April 23, 2025 and Party 6 on December 12, 2024, and following the execution of each, the counterparties were provided access to certain due diligence materials."
+            }
+          ]
+        }
+      }
+    ],
+    "audit_proposals": [],
+    "target_process_profile_binding": {
+      "profile_id": "storylines-process-extraction",
+      "version": "2.0.0",
+      "process_contract_version": "storylines-process-extraction/2.0.0",
+      "occurrence_identity_version": "4.0.0",
+      "concepts_digest": "2418d936f5a138db07fa1cf2a34c7abe98ad559dfd53fdaaff69e84973c265f6"
+    }
+  },
+  "output_contract_version": "storylines-codex-cli-candidate-source-audit-output/1.4.0",
+  "output_contract_digest": "16be46ab4f488b609299b6cc5d43146c04e7260f6e174545fd3e199e6cb03c31",
+  "raw_output_sha256": "c456d58b5908436b46d7609c6ca101a55195ee7f5a9490a68a22d8fd26c75a7d",
+  "usage": {
+    "input_tokens": 23908,
+    "cached_input_tokens": 9088,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 6918,
+    "reasoning_output_tokens": 63,
+    "cost_usd": null,
+    "cost_basis": "NOT_REPORTED_BY_CLI"
+  }
+}

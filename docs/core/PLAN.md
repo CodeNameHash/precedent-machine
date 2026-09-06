@@ -1832,11 +1832,29 @@ live probe against the preserved partial Metsera snapshot timed out after
 prompt bytes. The failed journal remains unchanged. A separate six-target
 development probe is running with four source units and 38,716 prompt bytes.
 Its explicit smaller profile leaves the original profile and probe intact.
-Neither probe claims a completed audit or changes a review state. The explicit
+The six-target probe completed in one live call: 23,908 reported input tokens,
+9,088 cached input tokens and 6,918 output tokens. Dollar cost and exact call
+duration were not recorded by this probe. It returned four unsupported concept
+classifications, one uncertain unknown concept and one supported signing
+classification. Both first-unit recurring-event errors were caught. The
+contact subject and expanded actor cite the preceding sentence as same-unit
+context, separate from concept fit. All six findings passed format and exact
+quotation checks. Root cold replay made zero live calls and preserved the
+saved output and journal bytes. The exact recorded response and source batch
+are now a development regression fixture, not qualification evidence.
+Future private chunks explicitly select the separate six-candidate audit
+configuration and a recorded 300-second call limit; the earlier profile files
+and completed or failed calls remain intact. Neither probe claims a completed
+audit or changes a review state. The explicit
 Metsera extraction retry succeeded in 137,071 milliseconds and saved unit 23.
 Its original and retry journal entries have the same request and invocation.
 Root reopened the successful response with zero live calls, identical output
 and both journal files unchanged. The next extraction chunks are running.
+SecureWorks subsequently stopped at 57 completed units because the next saved
+response cited a context evidence ID that the current engine refused. Its raw
+response is retained. Diagnosis will determine whether the cited ID was outside
+the supplied context or exposed through a context path the validator omitted.
+No new live retry or source alteration is authorised by that diagnosis alone.
 
 Astra's read-only architecture review found that repeated context accounts
 for about 63 percent of request JSON in the measured prefixes. The Phase 2
