@@ -122,6 +122,22 @@ test('publisher refuses changed execution binding and unsafe environment before 
     clientFactory: () => assert.fail('no client construction') }), /PRODUCTION_FORBIDDEN/);
 });
 
+test('publisher uses separate queue and storage client factories', async t => {
+  const f = await setup(t);
+  let queueClients = 0;
+  let storageClients = 0;
+  const publisher = createOrdinaryAnalysisResultPublisher({ env: f.env,
+    clientFactory(...args) { queueClients += 1; return f.clientFactory(...args); },
+    storageClientFactory(...args) { storageClients += 1; return f.clientFactory(...args); } });
+  assert.equal(queueClients, 1);
+  assert.equal(storageClients, 1);
+  assert.equal((await publisher.publish(f.job().ordinary_analysis_job_id)).state, 'DELIVERED');
+  let constructed = 0;
+  assert.throws(() => createOrdinaryAnalysisResultPublisher({ env: f.env,
+    clientFactory() { constructed += 1; }, storageClientFactory: null }), /CLIENT_INVALID/);
+  assert.equal(constructed, 0);
+});
+
 test('publisher command rejects browser-style controls and malformed output before printing', async () => {
   let output = '';
   let constructed = 0;

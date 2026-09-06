@@ -2305,6 +2305,23 @@ database-backed tests verify the bounded host-job reader, including ordered
 pagination and unchanged stored rows. This does not activate a service. The
 foreground command and startup recovery checks remain under verification.
 
+The finite foreground service is now implemented and independently reviewed.
+It completes local saved work before checking for orphaned jobs. Startup
+delivery reads at most 100 ready jobs per step, verifies saved packages before
+reuse and stops on corrupt or uncertain output. Missing availability receipts
+can be rebuilt at the existing call limit without rerunning extraction. A
+job that needs recovery stops new claims. The service keeps its lock through
+delivery, then records completion. Repeated stop signals finish the active
+operation before exit. Queue and storage timeouts cover response bodies, not
+just headers; independent checks use the installed Supabase consumers.
+
+The manager reran 49 focused checks, type checking and lint. The complete
+active suite passed before the final three additional restart regressions,
+which are included in the manager's focused rerun. All six new service test
+files are in the active suite. No service was activated and no model call or
+deployment was made. Ordinary source URL entry still needs persistent shared
+source admission; a configured prepared source remains the current input.
+
 Ten new offline source regressions preserve the exact Metsera advice, express
 non-binding proposal and Board-copy/update examples. They run from committed
 fixtures without a local extraction directory. They also preserve the known
