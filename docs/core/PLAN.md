@@ -2035,6 +2035,19 @@ defects. The four-file slice is being repaired before any remote application.
 Disposable single-instance database tests are not a multi-session lock proof.
 The next check must revalidate expiry after acquiring the row lock.
 
+The repaired queue database slice passed 32 focused core, store and SQL checks.
+It rejects wrong JSON scalar types, invalid response envelopes and unsafe
+integer versions. It rechecks expiry after taking the row lock, constrains
+client claim time to 30 seconds from database time, and canonicalises database
+timestamps on direct reads. Lost claim responses read back only the same
+token. A separate host-scoped service operation can mark an expired job as
+requiring recovery even when both the claim response and immediate readback
+were lost. It never requeues the job. Production runtime and browser use are
+refused. Existing state checksums in the Preview database remain unchanged.
+The service adapter enforces content-derived job IDs; SQL enforces shape and
+stored request equality, not JavaScript's canonical hash calculation.
+True multi-session lock contention still requires separate verification.
+
 The optional same-unit reference rule preserves an explicit short quotation
 and its derivation from one uniquely containing candidate quotation. Root's
 mixed-span counterexample found that a short quotation equal to one target
@@ -2136,6 +2149,19 @@ an unsafe lock or an interrupted run requires visible recovery, not automatic
 reclaim. Normal clean pauses can resume saved work without repeating completed
 calls. The first database slice is offline code and disposable tests only.
 Routes and the worker follow verified storage, with no production writes.
+
+Each worker iteration first resolves any saved unfinished iteration. It saves
+its claim token before requesting a job, then saves the returned job and
+version before processing. It binds the exact native provider identity and
+reserves one call slot before transport. Restarting with changed execution or
+authentication settings is refused. A reserved call can replay a matching
+received response, but cannot create another attempt. Failed or pending calls
+require recovery. The existing runner receives `maxModelCalls: 1`; it is not
+called twice in one iteration. Ownership is checked before transport and again
+after the response is saved, before that response enters the analysis. Display
+callbacks do not control ownership. Lost finalisation responses require exact
+state readback, not another model run. Service-only host-scoped expiry recovery
+may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
 
 - [ ] Add or adapt authenticated transaction, source URL, document-role and
       run-status screens. Let the user freeze the admission set and see typed
