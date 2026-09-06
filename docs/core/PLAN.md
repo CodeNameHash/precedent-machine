@@ -1851,10 +1851,24 @@ Its original and retry journal entries have the same request and invocation.
 Root reopened the successful response with zero live calls, identical output
 and both journal files unchanged. The next extraction chunks are running.
 SecureWorks subsequently stopped at 57 completed units because the next saved
-response cited a context evidence ID that the current engine refused. Its raw
-response is retained. Diagnosis will determine whether the cited ID was outside
-the supplied context or exposed through a context path the validator omitted.
-No new live retry or source alteration is authorised by that diagnosis alone.
+response cited a context evidence ID that the current engine refused. The
+preceding source unit ended mid-sentence and supplied its exact evidence as an
+unresolved reference. The validator admitted candidate evidence but omitted
+that supplied reference path. The narrow repair admits only exact verified
+unresolved-reference evidence actually delivered in the request. Five tests
+cover the continuation and refusal of future, unknown, omitted, unverified or
+altered evidence. Root independently replayed a copy from 57 to 58 completed
+units with zero provider requests. All five earlier snapshots, 62 model
+records, source bytes, profile files and journal bytes were preserved. The
+original store remained unchanged during this check. Working-run recovery
+continues from the retained response, not a new model call.
+
+Metsera has saved 55 of 95 source units and continues in bounded chunks.
+The smaller concept-fit configuration also passes a no-call batch preflight
+on both prior saved drafts: 152 Metsera candidates fit in 32 batches, largest
+rendered prompt 61,395 bytes; 151 SecureWorks candidates fit in 28 batches,
+largest 50,509 bytes. These are partial-snapshot planning checks, not completed
+audits or semantic qualification.
 
 Astra's read-only architecture review found that repeated context accounts
 for about 63 percent of request JSON in the measured prefixes. The Phase 2
