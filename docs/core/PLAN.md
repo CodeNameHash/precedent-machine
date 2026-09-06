@@ -2514,6 +2514,16 @@ runtime wiring tests pass; independent review found no remaining defect there.
 The two new database migrations, separate source bucket, web deployment and
 live source-service configuration remain unapplied.
 
+The ordinary draft now has a tested read-only diagnostic calculation. It binds
+the exact original displayed value and base revision to the selected saved
+audit. Uncertain meaning, unsupported fields, extraction warnings and linked
+audit issues remain visible. Later or competing revisions are shown as history,
+not silently chosen or treated as audited. Every item stays an unqualified
+draft, including items with no recorded exception. Seven new tests and twelve
+existing source-audit review tests pass independent review. The result-reader
+and browser connection are being added; this does not create a human decision,
+qualify an automation policy or enable publication.
+
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or
 write. It refuses missing required source roles and unsupported section
