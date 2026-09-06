@@ -1,0 +1,451 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createOrdinarySelectedReviewHandler } = require('../lib/server/ordinary-selected-review-route');
+const { createOrdinarySelectedReviewRuntimeFixture }
+  = require('./helpers/ordinary-selected-review-runtime-fixture');
+
+const env = { VERCEL_ENV: 'preview', STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify([
+  { login: 'test-user', reviewer_id: 'test-reviewer', secret: 'test-only-selected-review-secret' }
+]) };
+const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+const batchId = `ordinary-selected-review-batch:${'b'.repeat(64)}`;
+const createRequest = { action: 'create_batch', job_id: jobId, mode: 'CALIBRATION',
+  selected_candidate_ids: [`candidate:${'c'.repeat(64)}`],
+  request_id: '11111111-1111-4111-8111-111111111111' };
+const decisionRequest = { action: 'append_decision', job_id: jobId,
+  selected_review_batch_id: batchId, candidate_id: createRequest.selected_candidate_ids[0],
+  decision_request_id: '22222222-2222-4222-8222-222222222222',
+  expected_displayed_revision_id: `revision:${'d'.repeat(64)}`,
+  expected_displayed_value_id: `ordinary-draft-value:${'e'.repeat(64)}`,
+  expected_overlay_head_id: null, decision: 'DEFER', reason: 'Needs context' };
+function internalGroup() {
+  const value = { subject: 'The Board', action: 'Met to consider the proposal.' };
+  const valueId = contentId('ordinary-draft-value', value);
+  const evidenceIds = [`evidence-span:${'f'.repeat(64)}`];
+  const batch = { schema: 'storylines-ordinary-selected-review-batch/1.0.0',
+    selected_review_batch_id: batchId, mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT',
+    qualification_effect: 'NONE', request_id: createRequest.request_id,
+    request_fingerprint: `ordinary-selected-review-request:${'1'.repeat(64)}`,
+    ordinary_analysis_job_id: jobId,
+    result_package_receipt_id: `ordinary-analysis-result-package-receipt:${'2'.repeat(64)}`,
+    source_bundle_id: `local-source-bundle:${'3'.repeat(64)}`,
+    analysis_run_id: `analysis-run:${'4'.repeat(64)}`,
+    analysis_snapshot_id: `analysis-snapshot:${'5'.repeat(64)}`,
+    candidate_source_audit_id: `candidate-source-audit:${'6'.repeat(64)}`,
+    reviewer_id: 'test-reviewer', created_at: '2026-09-06T15:00:00.000Z',
+    items: [{ candidate_id: createRequest.selected_candidate_ids[0],
+      selected_revision_id: decisionRequest.expected_displayed_revision_id,
+      selected_value_id: valueId, evidence_span_ids: evidenceIds }] };
+  batch.request_fingerprint = contentId('ordinary-selected-review-request', Object.fromEntries(
+    Object.entries(batch).filter(([key]) => !['selected_review_batch_id', 'request_fingerprint', 'created_at'].includes(key))));
+  const { selected_review_batch_id: omittedBatchId, ...batchBody } = batch;
+  void omittedBatchId;
+  batch.selected_review_batch_id = contentId('ordinary-selected-review-batch', batchBody);
+  return { state: 'READY', ordinary_analysis_job_id: jobId,
+    analysis_snapshot_id: batch.analysis_snapshot_id,
+    result: { batch, store_version: 1, overlay_head_id: null, items: [{
+      candidate_id: batch.items[0].candidate_id, concept_id: 'process.event',
+      original_selected_revision_id: batch.items[0].selected_revision_id,
+      original_selected_value_id: valueId,
+      current_displayed_revision_id: batch.items[0].selected_revision_id,
+      current_displayed_value_id: valueId, current_value: value,
+      current_evidence_span_ids: evidenceIds, current_review_state: 'PROPOSED'
+    }] } };
+}
+function internalDecision() {
+  const group = internalGroup();
+  const item = group.result.items[0];
+  const input = { ...decisionRequest, expected_displayed_value_id: item.current_displayed_value_id };
+  const reviewedAt = '2026-09-06T15:01:00.000Z';
+  const revision = { occurrence_id: `occurrence:${'7'.repeat(64)}`,
+    prior_revision_id: item.current_displayed_revision_id, value: item.current_value,
+    evidence_span_id: item.current_evidence_span_ids[0], evidence_span_ids: item.current_evidence_span_ids,
+    review_state: 'DEFERRED', reviewer_id: 'test-reviewer', reviewed_at: reviewedAt, reason: input.reason };
+  const body = { analysis_snapshot_id: group.analysis_snapshot_id, candidate_id: item.candidate_id,
+    occurrence_id: revision.occurrence_id, prior_revision_id: revision.prior_revision_id,
+    reviewed_revision_id: contentId('reviewed-revision', revision), evidence_span_id: revision.evidence_span_id,
+    evidence_span_ids: revision.evidence_span_ids, admission_set_id: '8'.repeat(64),
+    previous_overlay_head_id: null, decision: 'DEFER', reviewed_value: item.current_value,
+    reviewer_id: 'test-reviewer', reviewed_at: reviewedAt, reason: input.reason,
+    replay_key: { evidence_span_id: revision.evidence_span_id,
+      admission_set_id: '8'.repeat(64), occurrence_context: {
+        concept_id: 'process.event', relevant_actors: {}, event_anchor: null,
+        document_context: { document_id: 'a'.repeat(64), source_unit_id: `source-unit:${'b'.repeat(64)}` }
+      } } };
+  const overlay = { review_overlay_id: contentId('review-overlay', body), ...body, review_state: 'DEFERRED' };
+  return { input, response: { ...group, result: { decision_request_id: input.decision_request_id,
+    selected_review_batch_id: batchId, candidate_id: item.candidate_id, overlay } } };
+}
+function request(changes = {}) {
+  return { method: 'GET', query: {}, headers: {
+    authorization: `Basic ${Buffer.from('test-user:test-only-selected-review-secret').toString('base64')}`,
+    origin: 'https://preview.example', host: 'preview.example',
+    'x-forwarded-proto': 'https', 'sec-fetch-site': 'same-origin', 'content-type': 'application/json'
+  }, ...changes };
+}
+async function invoke(handler, req) {
+  const res = { headers: {}, statusCode: null, body: null,
+    setHeader(key, value) { this.headers[key] = value; },
+    status(value) { this.statusCode = value; return this; },
+    json(value) { this.body = value; return this; } };
+  await handler(req, res);
+  assert.equal(res.headers['Cache-Control'], 'private, no-store, max-age=0');
+  assert.equal(res.headers.Pragma, 'no-cache');
+  assert.equal(res.headers.Vary, 'Authorization');
+  return res;
+}
+
+test('selected review is hidden outside preview and local development before any runtime access', async () => {
+  for (const selectedEnv of [{ ...env, VERCEL_ENV: 'production' },
+    { ...env, VERCEL_ENV: undefined, NODE_ENV: 'test' }]) {
+    let calls = 0;
+    const handler = createOrdinarySelectedReviewHandler({ env: selectedEnv,
+      runtimeProvider() { calls++; throw new Error('must not run'); } });
+    const response = await invoke(handler, request());
+    assert.equal(response.statusCode, 404);
+    assert.deepEqual(response.body, { error: 'not_found' });
+    assert.equal(calls, 0);
+  }
+});
+
+test('selected review requires authentication and refuses unsupported methods before runtime access', async () => {
+  let calls = 0;
+  const handler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider() { calls++; throw new Error('must not run'); } });
+  const unauthorised = await invoke(handler, request({ headers: {} }));
+  assert.equal(unauthorised.statusCode, 401);
+  assert.deepEqual(unauthorised.body, { error: 'authentication_required' });
+  assert.match(unauthorised.headers['WWW-Authenticate'], /^Basic /);
+  const method = await invoke(handler, request({ method: 'DELETE' }));
+  assert.equal(method.statusCode, 405);
+  assert.equal(method.headers.Allow, 'GET, POST');
+  assert.equal(calls, 0);
+});
+
+test('closed read and write requests pass verified identity separately and preserve pending state', async () => {
+  const pending = { state: 'PENDING', ordinary_analysis_job_id: jobId,
+    analysis_status: 'READY', reason: 'RESULT_NOT_DELIVERED' };
+  const calls = [];
+  const runtime = Object.fromEntries(['readBatch', 'createBatch', 'appendDecision'].map(method => [method,
+    async (input, reviewer) => { calls.push({ method, input, reviewer }); return pending; }]));
+  const handler = createOrdinarySelectedReviewHandler({ env, runtimeProvider: () => runtime });
+  for (const req of [request({ query: { job_id: jobId, selected_review_batch_id: batchId } }),
+    request({ method: 'POST', body: createRequest }), request({ method: 'POST', body: decisionRequest })]) {
+    const response = await invoke(handler, req);
+    assert.equal(response.statusCode, 202);
+    assert.deepEqual(response.body, pending);
+  }
+  assert.deepEqual(calls.map(row => row.method), ['readBatch', 'createBatch', 'appendDecision']);
+  assert.deepEqual(calls.map(row => row.reviewer), Array(3).fill({ reviewer_id: 'test-reviewer' }));
+  for (const call of calls) {
+    assert.equal(Object.hasOwn(call.input, 'action'), false);
+    assert.equal(Object.hasOwn(call.input, 'reviewer_id'), false);
+  }
+});
+
+test('browser-owned identity, qualification, unknown actions and malformed requests never reach the runtime', async () => {
+  let calls = 0;
+  const handler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider() { calls++; throw new Error('must not run'); } });
+  const requests = [
+    request(), request({ query: { job_id: [jobId], selected_review_batch_id: batchId } }),
+    ...['reviewer_id', 'assessment_partition', 'analysis_snapshot_id', 'qualification_effect'].map(key =>
+      request({ method: 'POST', body: { ...createRequest, [key]: 'browser-supplied' } })),
+    request({ method: 'POST', body: { ...createRequest, action: 'publish' } }),
+    request({ method: 'POST', body: { ...createRequest, selected_candidate_ids: [] } }),
+    request({ method: 'POST', body: { ...createRequest,
+      selected_candidate_ids: [createRequest.selected_candidate_ids[0], createRequest.selected_candidate_ids[0]] } }),
+    request({ method: 'POST', body: { ...decisionRequest, decision: 'RECONSIDER' } }),
+    request({ method: 'POST', body: { ...decisionRequest, reason: '' } }),
+    request({ method: 'POST', body: { ...decisionRequest, edited_value: {} } })
+  ];
+  for (const req of requests) {
+    const response = await invoke(handler, req);
+    assert.equal(response.statusCode, 400);
+    assert.deepEqual(response.body, { error: 'invalid_request' });
+  }
+  const crossOrigin = request({ method: 'POST', body: createRequest });
+  crossOrigin.headers.origin = 'https://other.example';
+  assert.equal((await invoke(handler, crossOrigin)).statusCode, 403);
+  const contentType = request({ method: 'POST', body: createRequest });
+  contentType.headers['content-type'] = 'text/plain';
+  assert.equal((await invoke(handler, contentType)).statusCode, 415);
+  assert.equal(calls, 0);
+});
+
+test('selected group responses expose only the exact chosen items without private batch records', async () => {
+  const group = internalGroup();
+  const handler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider: () => ({ async readBatch() { return group; }, async createBatch() { return group; } }) });
+  for (const req of [request({ query: { job_id: jobId, selected_review_batch_id: group.result.batch.selected_review_batch_id } }),
+    request({ method: 'POST', body: createRequest })]) {
+    const response = await invoke(handler, req);
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(response.body, { state: 'READY', ordinary_analysis_job_id: jobId,
+      analysis_snapshot_id: group.analysis_snapshot_id, result: {
+        selected_review_batch_id: group.result.batch.selected_review_batch_id,
+        mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT',
+        qualification_effect: 'NONE', store_version: 1, overlay_head_id: null,
+        items: group.result.items
+      } });
+    for (const key of ['reviewer_id', 'request_fingerprint', 'result_package_receipt_id', 'source_bundle_id']) {
+      assert.equal(JSON.stringify(response.body).includes(key), false);
+    }
+    response.body.result.items[0].current_value.subject = 'changed browser copy';
+    assert.equal(group.result.items[0].current_value.subject, 'The Board');
+  }
+});
+
+test('mismatched group responses, private nested values and claimed automatic qualification fail closed', async () => {
+  for (const change of [
+    group => { group.ordinary_analysis_job_id = `ordinary-analysis-job:${'f'.repeat(64)}`; },
+    group => { group.result.batch.reviewer_id = 'different-reviewer'; },
+    group => { group.result.batch.qualification_effect = 'QUALIFIED'; },
+    group => { group.result.items[0].current_review_state = 'AUTO_CHECKED'; },
+    group => { group.result.items[0].candidate_id = `candidate:${'f'.repeat(64)}`; },
+    group => { group.result.items[0].current_value.subject = 'Not the same value'; },
+    group => { group.result.items[0].current_value.reviewer_id = 'private'; },
+    group => { group.result.items[0].current_value.detail = { secret: 'private' }; },
+    group => { group.result.items.push(structuredClone(group.result.items[0])); },
+    group => { group.result.private_path = '/private/internal'; }
+  ]) {
+    const group = internalGroup();
+    change(group);
+    const handler = createOrdinarySelectedReviewHandler({ env,
+      runtimeProvider: () => ({ async readBatch() { return group; } }) });
+    const response = await invoke(handler, request({ query: { job_id: jobId,
+      selected_review_batch_id: group.result.batch.selected_review_batch_id } }));
+    assert.equal(response.statusCode, 503);
+    assert.deepEqual(response.body, { error: 'selected_review_unavailable' });
+  }
+});
+
+test('decision acknowledgement is bound to the exact request and omits private attribution records', async () => {
+  const { input, response: saved } = internalDecision();
+  const handler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider: () => ({ async appendDecision() { return saved; } }) });
+  const response = await invoke(handler, request({ method: 'POST', body: input }));
+  assert.equal(response.statusCode, 200);
+  const overlay = saved.result.overlay;
+  assert.deepEqual(response.body, { ...saved, result: { decision_request_id: input.decision_request_id,
+    selected_review_batch_id: batchId, candidate_id: input.candidate_id, overlay: {
+      review_overlay_id: overlay.review_overlay_id, reviewed_revision_id: overlay.reviewed_revision_id,
+      review_state: 'DEFERRED', decision: 'DEFER', reviewed_value: overlay.reviewed_value,
+      evidence_span_ids: overlay.evidence_span_ids, reviewed_at: overlay.reviewed_at, reason: input.reason
+    } } });
+  for (const key of ['reviewer_id', 'replay_key', 'admission_set_id', 'selected_review_decision_operations']) {
+    assert.equal(JSON.stringify(response.body).includes(key), false);
+  }
+});
+
+test('wrong decision acknowledgements and altered accepted-state labels are never reported as saved', async () => {
+  for (const change of [
+    result => { result.decision_request_id = createRequest.request_id; },
+    result => { result.candidate_id = `candidate:${'f'.repeat(64)}`; },
+    result => { result.overlay.review_state = 'ACCEPTED'; },
+    result => { result.overlay.reason = 'Different decision'; },
+    result => { result.overlay.reviewed_value.subject = 'Not the displayed value'; },
+    result => { result.overlay.reviewer_id = 'other-reviewer'; },
+    result => { result.overlay.extra = 'private'; }
+  ]) {
+    const { input, response: saved } = internalDecision();
+    change(saved.result);
+    const handler = createOrdinarySelectedReviewHandler({ env,
+      runtimeProvider: () => ({ async appendDecision() { return saved; } }) });
+    const response = await invoke(handler, request({ method: 'POST', body: input }));
+    assert.equal(response.statusCode, 503);
+    assert.deepEqual(response.body, { error: 'selected_review_unavailable' });
+  }
+});
+
+test('requests are copied before runtime loading and hostile or oversized data is refused without executing it', async () => {
+  const body = structuredClone(createRequest);
+  let resolveRuntime;
+  let actual;
+  const handler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider: () => new Promise(resolve => { resolveRuntime = resolve; }) });
+  const response = invoke(handler, request({ method: 'POST', body }));
+  body.selected_candidate_ids[0] = `candidate:${'f'.repeat(64)}`;
+  body.mode = 'EXCEPTION';
+  resolveRuntime({ async createBatch(input) { actual = input; return { state: 'NOT_FOUND' }; } });
+  assert.equal((await response).statusCode, 404);
+  const { action, ...expected } = createRequest;
+  void action;
+  assert.deepEqual(actual, expected);
+  let executions = 0;
+  let runtimeCalls = 0;
+  const hostile = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider() { runtimeCalls++; throw new Error('must not run'); } });
+  const getter = { ...createRequest };
+  Object.defineProperty(getter, 'mode', { enumerable: true, get() { executions++; return 'CALIBRATION'; } });
+  const executable = { ...createRequest, toJSON() { executions++; return createRequest; } };
+  const sparse = { ...createRequest, selected_candidate_ids: Array(1) };
+  const cycle = { ...decisionRequest, decision: 'EDIT', edited_value: {} };
+  cycle.edited_value.self = cycle.edited_value;
+  const oversized = { ...decisionRequest, decision: 'EDIT', edited_value: { text: 'x'.repeat(131072) } };
+  for (const payload of [getter, executable, sparse, cycle, oversized]) {
+    assert.equal((await invoke(hostile, request({ method: 'POST', body: payload }))).statusCode, 400);
+  }
+  assert.equal(executions, 0);
+  assert.equal(runtimeCalls, 0);
+});
+
+test('a non-index numeric array property cannot be silently replaced with null in an edited value', async () => {
+  const odd = [];
+  odd.length = 1;
+  odd['4294967295'] = 'keep this exact text';
+  let calls = 0;
+  const handler = createOrdinarySelectedReviewHandler({ env, runtimeProvider() {
+    calls++;
+    return { async appendDecision() { return { state: 'NOT_FOUND' }; } };
+  } });
+  const response = await invoke(handler, request({ method: 'POST',
+    body: { ...decisionRequest, decision: 'EDIT', edited_value: { nested: odd } } }));
+  assert.equal(response.statusCode, 400);
+  assert.equal(calls, 0);
+});
+
+test('private source and model records are refused even when displayed value hashes are consistent', async () => {
+  for (const key of ['receipt', 'receipt_id', 'request_binding', 'binding', 'model_runs',
+    'raw_response', 'stdout', 'stderr']) {
+    const group = internalGroup();
+    const item = group.result.items[0];
+    item.current_value.detail = { [key]: 'private value' };
+    item.current_displayed_revision_id = `reviewed-revision:${'9'.repeat(64)}`;
+    item.current_review_state = 'DEFERRED';
+    item.current_displayed_value_id = contentId('ordinary-draft-value', item.current_value);
+    group.result.overlay_head_id = `review-overlay:${'9'.repeat(64)}`;
+    const handler = createOrdinarySelectedReviewHandler({ env,
+      runtimeProvider: () => ({ async readBatch() { return group; } }) });
+    const response = await invoke(handler, request({ query: { job_id: jobId,
+      selected_review_batch_id: group.result.batch.selected_review_batch_id } }));
+    assert.equal(response.statusCode, 503, key);
+    assert.deepEqual(response.body, { error: 'selected_review_unavailable' });
+  }
+});
+
+test('changed batch bodies cannot retain an old batch ID or request fingerprint', async () => {
+  for (const change of [
+    batch => { batch.created_at = '2026-09-06T15:02:00.000Z'; },
+    batch => { batch.candidate_source_audit_id = `candidate-source-audit:${'f'.repeat(64)}`; },
+    batch => {
+      batch.request_fingerprint = `ordinary-selected-review-request:${'f'.repeat(64)}`;
+      const { selected_review_batch_id, ...body } = batch;
+      void selected_review_batch_id;
+      batch.selected_review_batch_id = contentId('ordinary-selected-review-batch', body);
+    }
+  ]) {
+    const group = internalGroup();
+    change(group.result.batch);
+    const handler = createOrdinarySelectedReviewHandler({ env,
+      runtimeProvider: () => ({ async readBatch() { return group; } }) });
+    const response = await invoke(handler, request({ query: { job_id: jobId,
+      selected_review_batch_id: group.result.batch.selected_review_batch_id } }));
+    assert.equal(response.statusCode, 503);
+  }
+});
+
+test('re-signed acknowledgement with wrong source links or malformed provenance IDs is refused', async () => {
+  for (const change of [
+    overlay => { overlay.replay_key.evidence_span_id = `evidence-span:${'0'.repeat(64)}`; },
+    overlay => { overlay.replay_key.admission_set_id = '0'.repeat(64); },
+    overlay => { overlay.occurrence_id = 'invalid'; },
+    overlay => { overlay.admission_set_id = 'invalid'; overlay.replay_key.admission_set_id = 'invalid'; },
+    overlay => { overlay.replay_key.extra = 'unexpected'; }
+  ]) {
+    const { input, response: saved } = internalDecision();
+    const overlay = saved.result.overlay;
+    change(overlay);
+    overlay.reviewed_revision_id = contentId('reviewed-revision', {
+      occurrence_id: overlay.occurrence_id, prior_revision_id: overlay.prior_revision_id,
+      value: overlay.reviewed_value, evidence_span_id: overlay.evidence_span_id,
+      evidence_span_ids: overlay.evidence_span_ids, review_state: overlay.review_state,
+      reviewer_id: overlay.reviewer_id, reviewed_at: overlay.reviewed_at, reason: overlay.reason
+    });
+    const { review_overlay_id, review_state, ...body } = overlay;
+    void review_overlay_id;
+    void review_state;
+    overlay.review_overlay_id = contentId('review-overlay', body);
+    const handler = createOrdinarySelectedReviewHandler({ env,
+      runtimeProvider: () => ({ async appendDecision() { return saved; } }) });
+    const response = await invoke(handler, request({ method: 'POST', body: input }));
+    assert.equal(response.statusCode, 503);
+  }
+});
+
+test('paused processing stays pending and known review conflicts have safe actionable errors', async () => {
+  const pending = { state: 'PENDING', ordinary_analysis_job_id: jobId,
+    analysis_status: 'PAUSED', reason: 'ANALYSIS_NOT_READY' };
+  const read = request({ query: { job_id: jobId, selected_review_batch_id: batchId } });
+  const handler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider: () => ({ async readBatch() { return pending; } }) });
+  const response = await invoke(handler, read);
+  assert.equal(response.statusCode, 202);
+  assert.deepEqual(response.body, pending);
+  for (const [message, status, error] of [
+    ['STALE_OVERLAY_HEAD', 409, 'review_changed'],
+    ['REVIEW_ITEM_ALREADY_DECIDED', 409, 'review_changed'],
+    ['SELECTED_REVIEW_DISPLAY_MISMATCH', 409, 'review_changed'],
+    ['SELECTED_REVIEW_DECISION_IDEMPOTENCY_CONFLICT', 409, 'request_conflict'],
+    ['SELECTED_REVIEW_BATCH_REQUEST_CONFLICT', 409, 'request_conflict'],
+    ['SELECTED_REVIEW_BATCH_OVERLAP', 409, 'selection_conflict'],
+    ['SELECTED_REVIEW_BATCH_REVIEWER_MISMATCH', 404, 'review_not_found'],
+    ['SELECTED_REVIEW_BATCH_NOT_FOUND', 404, 'review_not_found'],
+    ['SELECTED_REVIEW_BATCH_ITEM_NOT_FOUND', 404, 'review_not_found'],
+    ['transport failed with private secret', 503, 'selected_review_unavailable']
+  ]) {
+    const rejected = createOrdinarySelectedReviewHandler({ env,
+      runtimeProvider: () => ({ async readBatch() { throw new Error(message); } }) });
+    const failed = await invoke(rejected, read);
+    assert.equal(failed.statusCode, status);
+    assert.deepEqual(failed.body, { error });
+  }
+});
+
+test('actual saved package reaches selected review, exact retry and reopened decisions through the route', async t => {
+  const f = await createOrdinarySelectedReviewRuntimeFixture(t);
+  const handler = createOrdinarySelectedReviewHandler({ env, runtimeProvider: () => f.runtime });
+  const selection = { action: 'create_batch', job_id: f.saved.job.ordinary_analysis_job_id,
+    mode: 'CALIBRATION', selected_candidate_ids: f.snapshot.candidates.slice(0, 2).map(row => row.candidate_id),
+    request_id: createRequest.request_id };
+  assert.equal(await f.memory.readVersioned(f.snapshot.analysis_snapshot_id), null);
+  const created = await invoke(handler, request({ method: 'POST', body: selection }));
+  assert.equal(created.statusCode, 200, JSON.stringify(created.body));
+  assert.equal(created.body.result.items.length, 2);
+  assert.equal(created.body.result.qualification_effect, 'NONE');
+  const batch = created.body.result;
+  const decisions = batch.items.map((item, index) => ({ action: 'append_decision',
+    job_id: selection.job_id, selected_review_batch_id: batch.selected_review_batch_id,
+    candidate_id: item.candidate_id,
+    decision_request_id: index === 0 ? decisionRequest.decision_request_id : '33333333-3333-4333-8333-333333333333',
+    expected_displayed_revision_id: item.current_displayed_revision_id,
+    expected_displayed_value_id: item.current_displayed_value_id,
+    expected_overlay_head_id: null, decision: 'DEFER', reason: `Fixture comment ${index + 1}` }));
+  const first = await invoke(handler, request({ method: 'POST', body: decisions[0] }));
+  assert.equal(first.statusCode, 200, JSON.stringify(first.body));
+  decisions[1].expected_overlay_head_id = first.body.result.overlay.review_overlay_id;
+  const second = await invoke(handler, request({ method: 'POST', body: decisions[1] }));
+  assert.equal(second.statusCode, 200, JSON.stringify(second.body));
+  const retry = await invoke(handler, request({ method: 'POST', body: decisions[0] }));
+  assert.equal(retry.statusCode, 200);
+  assert.deepEqual(retry.body, first.body);
+  const conflict = await invoke(handler, request({ method: 'POST', body: { ...decisions[0], reason: 'Changed comment' } }));
+  assert.equal(conflict.statusCode, 409);
+  assert.deepEqual(conflict.body, { error: 'request_conflict' });
+  const reopened = await invoke(handler, request({ query: {
+    job_id: selection.job_id, selected_review_batch_id: batch.selected_review_batch_id } }));
+  assert.equal(reopened.statusCode, 200, JSON.stringify(reopened.body));
+  assert.deepEqual(reopened.body.result.items.map(item => item.current_review_state), ['DEFERRED', 'DEFERRED']);
+  assert.equal(reopened.body.result.overlay_head_id, second.body.result.overlay.review_overlay_id);
+  const repeatedGroup = await invoke(handler, request({ method: 'POST', body: selection }));
+  assert.deepEqual(repeatedGroup.body, reopened.body);
+  const saved = await f.memory.readVersioned(f.snapshot.analysis_snapshot_id);
+  assert.deepEqual(saved.state.analysis_snapshot, f.snapshot);
+  assert.equal(saved.state.review_overlays.length, 2);
+  assert.equal(saved.state.selected_review_batches.length, 1);
+  assert.equal(Object.keys(saved.state.selected_review_decision_operations).length, 2);
+  assert.equal(f.releases, f.opens);
+});

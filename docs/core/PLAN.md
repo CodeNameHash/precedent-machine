@@ -2564,13 +2564,41 @@ found and repaired ambiguous saved requests, malformed review history, an
 incomplete evidence union and malformed success replies. A second review
 found that retries also needed to refuse conflicting ownership and assessment
 labels already present in saved groups. The manager added these checks to
-both stores and the history check to the memory test store. Sixteen focused
-storage checks and 50 combined storage and legacy checks pass. Lint and type
+both stores and the history check to the memory test store. Seventeen focused
+storage checks pass, including refusal of corrupt saved fields during a
+disjoint append. The earlier combined storage and legacy run passed 50 checks. Lint and type
 checking also pass. The disposable database runs requests serially; this is not proof
 of two independent database connections writing at once. No local PostgreSQL
 server tools are installed. The new migration is local only. Its rollback
 removes the new function and preserves saved rows. All 65 original user-owned
 files remain unchanged.
+
+The local server connection for optional selected review is implemented.
+It reopens the verified saved source package and binds the group to its exact
+job, source, snapshot and source check. A server-owned job list permits only
+development review; the browser cannot choose an evaluation label or reviewer
+identity. Existing groups remain readable if that list changes. The ordinary
+draft and evidence paths retain their prior behaviour.
+
+Each decision has a request key, a unique label for that save. The decision
+and its saved request record are written together. Retrying the same request
+returns the original decision, even after a later decision has been saved.
+A changed request conflicts. An uncertain database reply triggers one read
+to check whether the save happened, not another write. Cold reads verify
+decision identities and source links. Reconsideration must follow the latest
+decision for that finding and cannot revive an older rejection. Independent
+Sol review is clear after the specific corruption checks were repaired.
+
+The new local endpoint returns only the selected findings and safe save
+acknowledgements. Fifteen route checks pass, including a joined synthetic
+source-package test: select two findings, save two deferrals with comments,
+retry after the later save, reopen both decisions and preserve the original
+draft. Private source/model fields, malformed copied data, wrong source links
+and stale request identities are refused. Lint, type checking and the complete
+active offline test suite pass, with the new runtime and route tests included.
+Browser selection controls and draft persistence are the next connection;
+they are not yet available in the deployed application. These checks do not
+establish extraction accuracy or qualify automation.
 
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or

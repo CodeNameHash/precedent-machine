@@ -45,6 +45,29 @@ function resignBatch(batch) {
   batch.selected_review_batch_id = contentId('ordinary-selected-review-batch', body);
 }
 
+function resignSelectedDecision(state, requestId) {
+  const operation = state.selected_review_decision_operations[requestId];
+  const overlay = state.review_overlays.find(row => row.review_overlay_id === operation.review_overlay_id);
+  const previousId = overlay.review_overlay_id;
+  const { review_overlay_id: omittedOverlayId, review_state: omittedReviewState, ...overlayBody } = overlay;
+  void omittedOverlayId;
+  void omittedReviewState;
+  overlay.review_overlay_id = contentId('review-overlay', overlayBody);
+  if (state.overlay_head_id === previousId) state.overlay_head_id = overlay.review_overlay_id;
+  operation.review_overlay_id = overlay.review_overlay_id;
+  const { operation_id: omittedOperationId, ...operationBody } = operation;
+  void omittedOperationId;
+  operation.operation_id = contentId('ordinary-selected-review-decision-operation', operationBody);
+}
+
+function resignReconsideration(state, overlay) {
+  const previousId = overlay.review_overlay_id;
+  const { review_overlay_id: omitted, ...body } = overlay;
+  void omitted;
+  overlay.review_overlay_id = contentId('review-overlay', body);
+  if (state.overlay_head_id === previousId) state.overlay_head_id = overlay.review_overlay_id;
+}
+
 function rebindSnapshot(snapshot, batches) {
   snapshot.analysis_snapshot_id = contentId('analysis-snapshot',
     Object.fromEntries(Object.entries(snapshot).filter(([key]) => key !== 'analysis_snapshot_id')));
@@ -76,6 +99,7 @@ function decisionInput(fixture, overrides = {}) {
     candidate_id: item.candidate_id,
     expected_displayed_revision_id: item.selected_revision_id,
     expected_displayed_value_id: item.selected_value_id,
+    decision_request_id: '55555555-5555-4555-8555-555555555555',
     decision: 'ACCEPT',
     expected_overlay_head_id: null,
     reviewer_id: fixture.batch.reviewer_id,
@@ -233,6 +257,7 @@ test('a reconsidered selected decision continues only from the lawyer overlay ch
     reason: 'Reopen for another lawyer decision.'
   });
   const decided = await f.review.appendSelectedBatchDecision(decisionInput(f, {
+    decision_request_id: '66666666-6666-4666-8666-666666666666',
     expected_displayed_revision_id: reconsidered.reviewed_revision_id,
     expected_displayed_value_id: contentId('ordinary-draft-value', reconsidered.reviewed_value),
     expected_overlay_head_id: reconsidered.review_overlay_id,
@@ -244,10 +269,78 @@ test('a reconsidered selected decision continues only from the lawyer overlay ch
   assert.deepEqual(state.review_overlays.map(row => row.decision), ['REJECT', 'RECONSIDER', 'ACCEPT']);
 });
 
+test('selected read refuses a reconsideration aimed past the immediate candidate decision', async t => {
+  const f = await fixture(t);
+  const first = await f.review.appendSelectedBatchDecision(decisionInput(f, { decision: 'REJECT' }));
+  const reconsidered = await f.review.reconsiderReviewDecision({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    candidate_id: f.batch.items[0].candidate_id,
+    expected_overlay_head_id: first.review_overlay_id,
+    reviewer_id: f.batch.reviewer_id,
+    reason: 'First reconsideration.'
+  });
+  const second = await f.review.appendSelectedBatchDecision(decisionInput(f, {
+    decision_request_id: '66666666-6666-4666-8666-666666666666',
+    expected_displayed_revision_id: reconsidered.reviewed_revision_id,
+    expected_displayed_value_id: contentId('ordinary-draft-value', reconsidered.reviewed_value),
+    expected_overlay_head_id: reconsidered.review_overlay_id,
+    decision: 'REJECT'
+  }));
+  const entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  const state = structuredClone(entry.state);
+  const stale = { ...structuredClone(reconsidered),
+    previous_overlay_head_id: second.review_overlay_id,
+    reconsidered_review_overlay_id: first.review_overlay_id,
+    reviewed_at: '2026-09-06T14:31:00.000Z',
+    reason: 'Stale target.' };
+  delete stale.review_overlay_id;
+  stale.review_overlay_id = contentId('review-overlay', stale);
+  state.review_overlays.push(stale);
+  state.overlay_head_id = stale.review_overlay_id;
+  await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id, entry.version, state);
+  await assert.rejects(f.review.getSelectedReviewBatch({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: f.batch.selected_review_batch_id,
+    reviewer_id: f.batch.reviewer_id
+  }), /SELECTED_REVIEW_BATCH_OVERLAY_CHAIN_INVALID/);
+});
+
+test('selected read refuses re-signed reconsideration binding drift and a foreign reviewer', async t => {
+  for (const variant of ['binding', 'reviewer']) {
+    await t.test(variant, async () => {
+      const f = await fixture(t);
+      const rejected = await f.review.appendSelectedBatchDecision(decisionInput(f, { decision: 'DEFER' }));
+      await f.review.reconsiderReviewDecision({
+        analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+        candidate_id: f.batch.items[0].candidate_id,
+        expected_overlay_head_id: rejected.review_overlay_id,
+        reviewer_id: f.batch.reviewer_id,
+        reason: 'Review again.'
+      });
+      const entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+      const state = structuredClone(entry.state);
+      const overlay = state.review_overlays.at(-1);
+      if (variant === 'binding') {
+        overlay.admission_set_id = `admission-set:${'f'.repeat(64)}`;
+      } else {
+        overlay.reviewer_id = 'another-lawyer';
+      }
+      resignReconsideration(state, overlay);
+      await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id, entry.version, state);
+      await assert.rejects(f.review.getSelectedReviewBatch({
+        analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+        selected_review_batch_id: f.batch.selected_review_batch_id,
+        reviewer_id: f.batch.reviewer_id
+      }), /SELECTED_REVIEW_BATCH_OVERLAY_CHAIN_INVALID/);
+    });
+  }
+});
+
 test('terminal selected decisions and a batch bound to another snapshot cannot be reused', async t => {
   const f = await fixture(t);
   const accepted = await f.review.appendSelectedBatchDecision(decisionInput(f));
   await assert.rejects(f.review.appendSelectedBatchDecision(decisionInput(f, {
+    decision_request_id: '66666666-6666-4666-8666-666666666666',
     expected_displayed_revision_id: accepted.reviewed_revision_id,
     expected_displayed_value_id: contentId('ordinary-draft-value', accepted.reviewed_value),
     expected_overlay_head_id: accepted.review_overlay_id
@@ -266,6 +359,241 @@ test('terminal selected decisions and a batch bound to another snapshot cannot b
     selected_review_batch_id: wrongSnapshot.selected_review_batch_id
   })), /ORDINARY_SELECTED_REVIEW_BATCH_INVALID/);
   assert.deepEqual(await f.store.readVersioned(f.snapshot.analysis_snapshot_id), beforeRefusal);
+});
+
+test('selected batch read returns only the owned original selections and current lawyer state', async t => {
+  const f = await fixture(t, { selectedCount: 1, clarificationSubjects: ['Later model value'] });
+  let read = await f.review.getSelectedReviewBatch({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: f.batch.selected_review_batch_id,
+    reviewer_id: f.batch.reviewer_id
+  });
+  assert.deepEqual(Object.keys(read).sort(), ['batch', 'items', 'overlay_head_id', 'store_version']);
+  assert.equal(read.items.length, 1);
+  assert.equal(read.items[0].candidate_id, f.batch.items[0].candidate_id);
+  assert.equal(read.items[0].original_selected_revision_id, f.batch.items[0].selected_revision_id);
+  assert.equal(read.items[0].current_displayed_revision_id, f.batch.items[0].selected_revision_id);
+  assert.equal(read.items[0].current_review_state, 'PROPOSED');
+  assert.equal(JSON.stringify(read).includes('publication_summary'), false);
+  await assert.rejects(f.review.getSelectedReviewBatch({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: f.batch.selected_review_batch_id,
+    reviewer_id: 'other-lawyer'
+  }), /SELECTED_REVIEW_BATCH_REVIEWER_MISMATCH/);
+
+  const accepted = await f.review.appendSelectedBatchDecision(decisionInput(f));
+  read = await f.review.getSelectedReviewBatch({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: f.batch.selected_review_batch_id,
+    reviewer_id: f.batch.reviewer_id
+  });
+  assert.equal(read.overlay_head_id, accepted.review_overlay_id);
+  assert.equal(read.items[0].current_displayed_revision_id, accepted.reviewed_revision_id);
+  assert.equal(read.items[0].current_review_state, 'ACCEPTED');
+});
+
+test('an exact retry returns its original overlay after a lost reply or a later head', async t => {
+  const f = await fixture(t, { selectedCount: 2 });
+  let loseReply = true;
+  const uncertainStore = {
+    ...f.store,
+    async compareAndSwap(...args) {
+      const result = await f.store.compareAndSwap(...args);
+      if (loseReply) {
+        loseReply = false;
+        throw new Error('SIMULATED_REPLY_LOSS');
+      }
+      return result;
+    }
+  };
+  const review = createReviewWorkflow({ store: uncertainStore,
+    clock: () => '2026-09-06T14:30:00.000Z' });
+  const firstInput = decisionInput(f);
+  const first = await review.appendSelectedBatchDecision(firstInput);
+  assert.equal((await f.store.read(f.snapshot.analysis_snapshot_id)).review_overlays.length, 1);
+  const secondItem = f.batch.items[1];
+  const second = await review.appendSelectedBatchDecision({
+    ...decisionInput(f),
+    candidate_id: secondItem.candidate_id,
+    expected_displayed_revision_id: secondItem.selected_revision_id,
+    expected_displayed_value_id: secondItem.selected_value_id,
+    decision_request_id: '66666666-6666-4666-8666-666666666666',
+    expected_overlay_head_id: first.review_overlay_id,
+    decision: 'DEFER'
+  });
+  const retried = await review.appendSelectedBatchDecision(firstInput);
+  assert.deepEqual(retried, first);
+  assert.notEqual(second.review_overlay_id, first.review_overlay_id);
+  assert.equal((await f.store.read(f.snapshot.analysis_snapshot_id)).review_overlays.length, 2);
+});
+
+test('a transport failure before commit records no operation and does not resubmit', async t => {
+  const f = await fixture(t);
+  let attempts = 0;
+  const failingStore = {
+    ...f.store,
+    async compareAndSwap() {
+      attempts++;
+      throw new Error('SIMULATED_NOT_COMMITTED');
+    }
+  };
+  const review = createReviewWorkflow({ store: failingStore,
+    clock: () => '2026-09-06T14:30:00.000Z' });
+  await assert.rejects(review.appendSelectedBatchDecision(decisionInput(f)), /SIMULATED_NOT_COMMITTED/);
+  assert.equal(attempts, 1);
+  const state = await f.store.read(f.snapshot.analysis_snapshot_id);
+  assert.equal(Object.hasOwn(state, 'selected_review_decision_operations'), false);
+  assert.deepEqual(state.review_overlays, []);
+});
+
+test('concurrent exact retries converge and changed intent under one request id conflicts', async t => {
+  const same = await fixture(t);
+  const exact = decisionInput(same, { decision: 'DEFER' });
+  const exactResults = await Promise.all([
+    same.review.appendSelectedBatchDecision(structuredClone(exact)),
+    same.review.appendSelectedBatchDecision(structuredClone(exact))
+  ]);
+  assert.equal(exactResults[0].review_overlay_id, exactResults[1].review_overlay_id);
+  assert.equal((await same.store.read(same.snapshot.analysis_snapshot_id)).review_overlays.length, 1);
+
+  const changed = await fixture(t);
+  const edit = decisionInput(changed, { decision: 'EDIT',
+    edited_value: { ...changed.snapshot.candidates[0].value, subject: 'First corrected value.' } });
+  const competing = { ...structuredClone(edit),
+    edited_value: { ...edit.edited_value, subject: 'Different corrected value.' } };
+  const results = await Promise.allSettled([
+    changed.review.appendSelectedBatchDecision(edit),
+    changed.review.appendSelectedBatchDecision(competing)
+  ]);
+  assert.equal(results.filter(row => row.status === 'fulfilled').length, 1);
+  assert.match(results.find(row => row.status === 'rejected').reason.message,
+    /SELECTED_REVIEW_DECISION_IDEMPOTENCY_CONFLICT/);
+  assert.equal((await changed.store.read(changed.snapshot.analysis_snapshot_id)).review_overlays.length, 1);
+});
+
+test('a changed retry, invented operation or wrong pointer is refused without another overlay', async t => {
+  const f = await fixture(t);
+  const edited = decisionInput(f, { decision: 'EDIT',
+    edited_value: { ...f.snapshot.candidates[0].value, subject: 'Saved edit.' } });
+  await f.review.appendSelectedBatchDecision(edited);
+  const before = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  await assert.rejects(f.review.appendSelectedBatchDecision({ ...structuredClone(edited),
+    edited_value: { ...edited.edited_value, subject: 'Changed retry.' } }),
+  /SELECTED_REVIEW_DECISION_IDEMPOTENCY_CONFLICT/);
+  assert.deepEqual(await f.store.readVersioned(f.snapshot.analysis_snapshot_id), before);
+
+  for (const variant of ['mismatched-id', 'invented', 'wrong-pointer']) {
+    const state = structuredClone(before.state);
+    const operation = state.selected_review_decision_operations[edited.decision_request_id];
+    if (variant === 'mismatched-id') {
+      operation.operation_id = `ordinary-selected-review-decision-operation:${'f'.repeat(64)}`;
+    } else if (variant === 'invented') {
+      const inventedId = '77777777-7777-4777-8777-777777777777';
+      const invented = { ...operation, decision_request_id: inventedId,
+        review_overlay_id: `review-overlay:${'e'.repeat(64)}` };
+      delete invented.operation_id;
+      invented.operation_id = contentId('ordinary-selected-review-decision-operation', invented);
+      state.selected_review_decision_operations[inventedId] = invented;
+    } else {
+      operation.review_overlay_id = `review-overlay:${'f'.repeat(64)}`;
+      delete operation.operation_id;
+      operation.operation_id = contentId('ordinary-selected-review-decision-operation', operation);
+    }
+    await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id,
+      (await f.store.readVersioned(f.snapshot.analysis_snapshot_id)).version, state);
+    await assert.rejects(f.review.getSelectedReviewBatch({
+      analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+      selected_review_batch_id: f.batch.selected_review_batch_id,
+      reviewer_id: f.batch.reviewer_id
+    }), /SELECTED_REVIEW_DECISION_OPERATION_INVALID/);
+    const restore = structuredClone(before.state);
+    await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id,
+      (await f.store.readVersioned(f.snapshot.analysis_snapshot_id)).version, restore);
+  }
+});
+
+test('selected reads refuse a saved decision whose unhashed review state was changed', async t => {
+  const f = await fixture(t);
+  const input = decisionInput(f, { decision: 'DEFER' });
+  await f.review.appendSelectedBatchDecision(input);
+  const entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  const state = structuredClone(entry.state);
+  state.review_overlays[0].review_state = 'ACCEPTED';
+  await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id, entry.version, state);
+  await assert.rejects(f.review.getSelectedReviewBatch({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: f.batch.selected_review_batch_id,
+    reviewer_id: f.batch.reviewer_id
+  }), /SELECTED_REVIEW_DECISION_OPERATION_INVALID/);
+});
+
+test('exact retries refuse re-signed selected overlays with altered derived or request bindings', async t => {
+  for (const field of ['reviewed_revision_id', 'evidence_span_id', 'admission_set_id', 'replay_key', 'reason']) {
+    await t.test(field, async () => {
+      const f = await fixture(t);
+      const input = decisionInput(f, { decision: 'DEFER' });
+      await f.review.appendSelectedBatchDecision(input);
+      const entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+      const state = structuredClone(entry.state);
+      const overlay = state.review_overlays[0];
+      if (field === 'replay_key') {
+        overlay.replay_key = { ...overlay.replay_key,
+          evidence_span_id: `evidence-span:${'f'.repeat(64)}` };
+      } else if (field === 'reason') {
+        overlay.reason = 'A changed saved reason.';
+      } else {
+        overlay[field] = `${field === 'reviewed_revision_id' ? 'reviewed-revision'
+          : field === 'evidence_span_id' ? 'evidence-span' : 'admission-set'}:${'f'.repeat(64)}`;
+      }
+      resignSelectedDecision(state, input.decision_request_id);
+      await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id, entry.version, state);
+      await assert.rejects(f.review.appendSelectedBatchDecision(input),
+        /SELECTED_REVIEW_DECISION_OPERATION_INVALID/);
+    });
+  }
+});
+
+test('selected decision input is closed and copied before the first store await', async t => {
+  const f = await fixture(t);
+  let releaseRead;
+  const readGate = new Promise(resolve => { releaseRead = resolve; });
+  let started;
+  const readStarted = new Promise(resolve => { started = resolve; });
+  const delayedStore = {
+    ...f.store,
+    async readVersioned(...args) {
+      started();
+      await readGate;
+      return f.store.readVersioned(...args);
+    }
+  };
+  const review = createReviewWorkflow({ store: delayedStore,
+    clock: () => '2026-09-06T14:30:00.000Z' });
+  const input = decisionInput(f, { decision: 'DEFER' });
+  const pending = review.appendSelectedBatchDecision(input);
+  await readStarted;
+  input.candidate_id = f.snapshot.candidates[1].candidate_id;
+  input.reason = 'Mutated after call.';
+  input.decision = 'ACCEPT';
+  releaseRead();
+  const overlay = await pending;
+  assert.equal(overlay.candidate_id, f.batch.items[0].candidate_id);
+  assert.equal(overlay.reason, 'Checked against the selected exact evidence.');
+  assert.equal(overlay.decision, 'DEFER');
+  await assert.rejects(review.appendSelectedBatchDecision({ ...decisionInput(f), extra: true }),
+    /SELECTED_REVIEW_DECISION_INPUT_INVALID/);
+  await assert.rejects(review.appendSelectedBatchDecision({ ...decisionInput(f),
+    decision_request_id: 'not-a-uuid' }), /SELECTED_REVIEW_DECISION_INPUT_INVALID/);
+});
+
+test('failed selected validation never writes a decision operation', async t => {
+  const f = await fixture(t);
+  await assert.rejects(f.review.appendSelectedBatchDecision(decisionInput(f, {
+    expected_displayed_value_id: `ordinary-draft-value:${'f'.repeat(64)}`
+  })), /SELECTED_REVIEW_DISPLAY_MISMATCH/);
+  const state = await f.store.read(f.snapshot.analysis_snapshot_id);
+  assert.equal(Object.hasOwn(state, 'selected_review_decision_operations'), false);
+  assert.deepEqual(state.review_overlays, []);
 });
 
 test('legacy appendReviewDecision keeps its established leaf-selection behaviour', async t => {

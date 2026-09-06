@@ -136,6 +136,8 @@ const groups = [
       'tests/ordinary-selected-review-batch.test.js',
       'tests/ordinary-selected-review-decision.test.js',
       'tests/ordinary-selected-review-store.test.js',
+      'tests/ordinary-selected-review-runtime.test.js',
+      'tests/ordinary-selected-review-route.test.js',
       'tests/storyline-release-locator-migration.test.js',
       'tests/phase1b-source-context.test.js',
       'tests/phase1c-saved-source-context.test.js',
