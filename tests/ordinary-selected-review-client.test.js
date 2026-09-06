@@ -70,6 +70,41 @@ function decisionResponse(request) {
         evidence_span_ids: [EVIDENCE], reviewed_at: '2026-09-06T15:00:00.000Z', reason: request.reason } } };
 }
 
+function terminalGroupResponse(candidates = [CANDIDATE]) {
+  const response = groupResponse({ mode: 'CALIBRATION', selected_candidate_ids: candidates });
+  response.result.store_version = 2;
+  response.result.overlay_head_id = OVERLAY;
+  for (const item of response.result.items) {
+    item.current_displayed_revision_id = REVIEWED_REVISION;
+    item.current_review_state = 'ACCEPTED';
+  }
+  return response;
+}
+
+function replacementDecisionResponse(request) {
+  const finalOverlay = `review-overlay:${'7'.repeat(64)}`;
+  const reconsiderationOverlay = `review-overlay:${'6'.repeat(64)}`;
+  return { state: 'READY', ordinary_analysis_job_id: JOB, analysis_snapshot_id: SNAPSHOT,
+    result: { decision_request_id: request.decision_request_id,
+      selected_review_batch_id: request.selected_review_batch_id, candidate_id: request.candidate_id,
+      reconsideration_overlay: {
+        review_overlay_id: reconsiderationOverlay,
+        reviewed_revision_id: request.expected_displayed_revision_id,
+        review_state: 'PROPOSED', decision: 'RECONSIDER',
+        reviewed_at: '2026-09-06T15:02:00.000Z',
+        reason: 'Replaced by a later explicit selected-review decision.',
+        reconsidered_review_overlay_id: request.expected_overlay_head_id
+      },
+      overlay: { review_overlay_id: finalOverlay,
+        reviewed_revision_id: `reviewed-revision:${'8'.repeat(64)}`,
+        review_state: request.decision === 'REJECT' ? 'REJECTED'
+          : request.decision === 'DEFER' ? 'DEFERRED' : 'ACCEPTED',
+        decision: request.decision,
+        reviewed_value: request.decision === 'EDIT' ? request.edited_value : structuredClone(INITIAL_VALUE),
+        evidence_span_ids: [EVIDENCE], reviewed_at: '2026-09-06T15:02:00.000Z',
+        reason: request.reason } } };
+}
+
 test('a create request is saved before transport and an uncertain retry uses the same bytes', async () => {
   const storage = memoryStorage();
   const sent = [];
@@ -177,6 +212,245 @@ test('an uncertain decision retries exact saved bytes and an old acknowledgement
   assert.equal(saved.candidates[0].draft_revision, 2);
   assert.equal(saved.candidates[0].operation.status, 'ACKNOWLEDGED');
   assert.equal(saved.candidates[0].operation.captured_draft_revision, 1);
+});
+
+test('a terminal changed-value edit persists one exact replacement request and paired acknowledgement', async () => {
+  const storage = memoryStorage();
+  const ids = [REQUEST_ID, '22222222-2222-4222-8222-222222222222',
+    '33333333-3333-4333-8333-333333333333'];
+  const bodies = [];
+  let terminal = false;
+  const options = { storage, locks: immediateLocks(), uuidFactory: () => ids.shift(),
+    fetcher: async (_url, options = {}) => {
+      if (!options.method) return { status: 200, async json() { return terminalGroupResponse(); } };
+      const request = JSON.parse(options.body);
+      bodies.push(options.body);
+      if (request.action === 'create_batch') {
+        return { status: 200, async json() { return groupResponse(request); } };
+      }
+      if (!terminal) {
+        terminal = true;
+        return { status: 200, async json() { return decisionResponse(request); } };
+      }
+      return { status: 200, async json() { return replacementDecisionResponse(request); } };
+    } };
+  const client = createOrdinarySelectedReviewClient(options);
+  await client.prepareCreate({ job_id: JOB, mode: 'CALIBRATION', selected_candidate_ids: [CANDIDATE] });
+  const scope = { job_id: JOB, selected_review_batch_id: BATCH, candidate_id: CANDIDATE };
+  await client.updateDraft({ ...scope, expected_draft_revision: 0,
+    draft: { decision: 'ACCEPT', reason: 'Initial decision.', edited_value: null } });
+  await client.prepareDecision({ ...scope, expected_draft_revision: 1 });
+  await client.refreshBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  const edited = { subject: 'Corrected terminal value.' };
+  await client.updateDraft({ ...scope, expected_draft_revision: 1,
+    draft: { decision: 'EDIT', reason: 'Later correction.', edited_value: edited } });
+  const acknowledgement = await client.prepareDecision({ ...scope, expected_draft_revision: 2,
+    revision_intent: 'REPLACE_TERMINAL' });
+
+  const request = JSON.parse(bodies.at(-1));
+  assert.equal(request.revision_intent, 'REPLACE_TERMINAL');
+  assert.equal(request.expected_displayed_revision_id, REVIEWED_REVISION);
+  assert.equal(request.expected_displayed_value_id, VALUE);
+  assert.equal(request.expected_overlay_head_id, OVERLAY);
+  assert.deepEqual(request.edited_value, edited);
+  assert.deepEqual(acknowledgement, replacementDecisionResponse(request).result);
+  const cold = createOrdinarySelectedReviewClient({ ...options, uuidFactory: () => {
+    throw new Error('must not mint');
+  } });
+  const saved = await cold.readBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  assert.equal(saved.candidates[0].operation.status, 'ACKNOWLEDGED');
+  assert.deepEqual(saved.candidates[0].operation.acknowledgement, acknowledgement);
+  assert.equal(saved.candidates[0].operation_history.at(-1).acknowledgement.overlay.reason,
+    'Initial decision.');
+});
+
+test('replacement acknowledgement validation refuses a missing, changed or extra pair', async t => {
+  const changes = [
+    ['missing reconsideration', result => { delete result.reconsideration_overlay; }],
+    ['extra reconsideration data', result => { result.reconsideration_overlay.extra = true; }],
+    ['wrong displayed revision', result => {
+      result.reconsideration_overlay.reviewed_revision_id = `reviewed-revision:${'9'.repeat(64)}`;
+    }],
+    ['different timestamp', result => {
+      result.reconsideration_overlay.reviewed_at = '2026-09-06T15:03:00.000Z';
+    }],
+    ['changed mechanical reason', result => {
+      result.reconsideration_overlay.reason = 'Changed history.';
+    }],
+    ['target is the reconsideration', result => {
+      result.reconsideration_overlay.reconsidered_review_overlay_id
+        = result.reconsideration_overlay.review_overlay_id;
+    }],
+    ['same reconsideration and final ID', result => {
+      result.reconsideration_overlay.review_overlay_id = result.overlay.review_overlay_id;
+    }]
+  ];
+  for (const [name, change] of changes) {
+    await t.test(name, async () => {
+      const storage = memoryStorage();
+      const ids = [REQUEST_ID, '22222222-2222-4222-8222-222222222222'];
+      const client = createOrdinarySelectedReviewClient({ storage, locks: immediateLocks(),
+        uuidFactory: () => ids.shift(), fetcher: async (_url, options) => {
+          const request = JSON.parse(options.body);
+          if (request.action === 'create_batch') {
+            return { status: 200, async json() { return terminalGroupResponse(); } };
+          }
+          const response = replacementDecisionResponse(request);
+          change(response.result);
+          return { status: 200, async json() { return response; } };
+        } });
+      await client.prepareCreate({ job_id: JOB, mode: 'CALIBRATION',
+        selected_candidate_ids: [CANDIDATE] });
+      const scope = { job_id: JOB, selected_review_batch_id: BATCH, candidate_id: CANDIDATE };
+      await client.updateDraft({ ...scope, expected_draft_revision: 0,
+        draft: { decision: 'EDIT', reason: 'Replacement.',
+          edited_value: { subject: 'Changed value.' } } });
+      await assert.rejects(client.prepareDecision({ ...scope, expected_draft_revision: 1,
+        revision_intent: 'REPLACE_TERMINAL' }), /RESPONSE_INVALID/);
+      assert.equal((await client.readBatch({ job_id: JOB,
+        selected_review_batch_id: BATCH })).candidates[0].operation.status, 'PENDING');
+    });
+  }
+});
+
+test('a replacement body loss cold-retries exact bytes and preserves later unsent text', async () => {
+  const storage = memoryStorage();
+  const ids = [REQUEST_ID, '22222222-2222-4222-8222-222222222222',
+    '33333333-3333-4333-8333-333333333333'];
+  const replacementBodies = [];
+  let terminal = false;
+  let loseBody = true;
+  const fetcher = async (_url, options = {}) => {
+    if (!options.method) return { status: 200, async json() { return terminalGroupResponse(); } };
+    const request = JSON.parse(options.body);
+    if (request.action === 'create_batch') {
+      return { status: 200, async json() { return groupResponse(request); } };
+    }
+    if (!terminal) {
+      terminal = true;
+      return { status: 200, async json() { return decisionResponse(request); } };
+    }
+    replacementBodies.push(options.body);
+    if (loseBody) {
+      loseBody = false;
+      return { status: 200, async json() { throw new Error('body lost'); } };
+    }
+    return { status: 200, async json() { return replacementDecisionResponse(request); } };
+  };
+  const options = { storage, locks: immediateLocks(), fetcher, uuidFactory: () => ids.shift() };
+  const client = createOrdinarySelectedReviewClient(options);
+  await client.prepareCreate({ job_id: JOB, mode: 'CALIBRATION', selected_candidate_ids: [CANDIDATE] });
+  const scope = { job_id: JOB, selected_review_batch_id: BATCH, candidate_id: CANDIDATE };
+  await client.updateDraft({ ...scope, expected_draft_revision: 0,
+    draft: { decision: 'ACCEPT', reason: 'Initial decision.', edited_value: null } });
+  await client.prepareDecision({ ...scope, expected_draft_revision: 1 });
+  await client.refreshBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  await client.updateDraft({ ...scope, expected_draft_revision: 1,
+    draft: { decision: 'EDIT', reason: 'Captured replacement.',
+      edited_value: { subject: 'Captured value.' } } });
+  await assert.rejects(client.prepareDecision({ ...scope, expected_draft_revision: 2,
+    revision_intent: 'REPLACE_TERMINAL' }), /RESPONSE_INVALID/);
+  await client.updateDraft({ ...scope, expected_draft_revision: 2,
+    draft: { decision: 'EDIT', reason: 'Later unsent text.',
+      edited_value: { subject: 'Later unsent value.' } } });
+
+  const cold = createOrdinarySelectedReviewClient({ ...options,
+    uuidFactory: () => { throw new Error('must not mint'); } });
+  const acknowledgement = await cold.retryPending(scope);
+  assert.equal(replacementBodies.length, 2);
+  assert.equal(replacementBodies[1], replacementBodies[0]);
+  assert.deepEqual(acknowledgement,
+    replacementDecisionResponse(JSON.parse(replacementBodies[0])).result);
+  const saved = await cold.readBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  assert.equal(saved.candidates[0].draft_revision, 3);
+  assert.equal(saved.candidates[0].operation.captured_draft_revision, 2);
+  assert.equal(saved.candidates[0].draft.reason, 'Later unsent text.');
+  assert.deepEqual(saved.candidates[0].draft.edited_value, { subject: 'Later unsent value.' });
+});
+
+test('replacement intent is required only for terminal state and cannot change a pending request', async () => {
+  const storage = memoryStorage();
+  const ids = [REQUEST_ID, '22222222-2222-4222-8222-222222222222',
+    '33333333-3333-4333-8333-333333333333', '44444444-4444-4444-8444-444444444444',
+    '55555555-5555-4555-8555-555555555555'];
+  let calls = 0;
+  const client = createOrdinarySelectedReviewClient({ storage, locks: immediateLocks(),
+    uuidFactory: () => ids.shift(), fetcher: async (_url, options) => {
+      calls++;
+      const request = JSON.parse(options.body);
+      if (request.action === 'create_batch') {
+        return { status: 200, async json() { return terminalGroupResponse(); } };
+      }
+      throw new Error('leave pending');
+    } });
+  await client.prepareCreate({ job_id: JOB, mode: 'CALIBRATION', selected_candidate_ids: [CANDIDATE] });
+  const scope = { job_id: JOB, selected_review_batch_id: BATCH, candidate_id: CANDIDATE };
+  await client.updateDraft({ ...scope, expected_draft_revision: 0,
+    draft: { decision: 'DEFER', reason: 'Terminal replacement.', edited_value: null } });
+  await assert.rejects(client.prepareDecision({ ...scope, expected_draft_revision: 1 }),
+    /DECISION_STATE_INVALID/);
+  await assert.rejects(client.prepareDecision({ ...scope, expected_draft_revision: 1,
+    revision_intent: 'REPLACE_TERMINAL' }), /REQUEST_UNCERTAIN/);
+  const before = await client.readBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  await assert.rejects(client.prepareDecision({ ...scope, expected_draft_revision: 1 }),
+    /DECISION_STATE_INVALID/);
+  await assert.rejects(client.prepareDecision({ ...scope, expected_draft_revision: 1,
+    revision_intent: 'REPLACE_TERMINAL' }), /DECISION_PENDING/);
+  assert.deepEqual(await client.readBatch({ job_id: JOB, selected_review_batch_id: BATCH }), before);
+  assert.equal(calls, 2);
+
+  const proposed = await createdClient();
+  const proposedScope = { job_id: JOB, selected_review_batch_id: BATCH, candidate_id: CANDIDATE };
+  await proposed.client.updateDraft({ ...proposedScope, expected_draft_revision: 0,
+    draft: { decision: 'DEFER', reason: 'Initial decision.', edited_value: null } });
+  await assert.rejects(proposed.client.prepareDecision({ ...proposedScope, expected_draft_revision: 1,
+    revision_intent: 'REPLACE_TERMINAL' }), /DECISION_STATE_INVALID/);
+
+  const missingHead = await createdClient({ fetcher: async (_url, options) => {
+    const request = JSON.parse(options.body);
+    const response = terminalGroupResponse();
+    response.result.overlay_head_id = null;
+    return { status: 200, async json() { return response; } };
+  } });
+  await missingHead.client.updateDraft({ ...proposedScope, expected_draft_revision: 0,
+    draft: { decision: 'DEFER', reason: 'Missing terminal head.', edited_value: null } });
+  await assert.rejects(missingHead.client.prepareDecision({ ...proposedScope, expected_draft_revision: 1,
+    revision_intent: 'REPLACE_TERMINAL' }), /DECISION_STATE_INVALID/);
+});
+
+test('one pending replacement blocks another candidate decision but permits later draft text', async () => {
+  const storage = memoryStorage();
+  const ids = [REQUEST_ID, '22222222-2222-4222-8222-222222222222',
+    '33333333-3333-4333-8333-333333333333'];
+  let decisionCalls = 0;
+  const client = createOrdinarySelectedReviewClient({ storage, locks: immediateLocks(),
+    uuidFactory: () => ids.shift(), fetcher: async (_url, options) => {
+      const request = JSON.parse(options.body);
+      if (request.action === 'create_batch') {
+        return { status: 200, async json() {
+          return terminalGroupResponse([CANDIDATE, SECOND_CANDIDATE]);
+        } };
+      }
+      decisionCalls++;
+      throw new Error('leave pending');
+    } });
+  await client.prepareCreate({ job_id: JOB, mode: 'CALIBRATION',
+    selected_candidate_ids: [CANDIDATE, SECOND_CANDIDATE] });
+  const scope = { job_id: JOB, selected_review_batch_id: BATCH };
+  for (const candidate_id of [CANDIDATE, SECOND_CANDIDATE]) {
+    await client.updateDraft({ ...scope, candidate_id, expected_draft_revision: 0,
+      draft: { decision: 'DEFER', reason: 'Replacement draft.', edited_value: null } });
+  }
+  await assert.rejects(client.prepareDecision({ ...scope, candidate_id: CANDIDATE,
+    expected_draft_revision: 1, revision_intent: 'REPLACE_TERMINAL' }), /REQUEST_UNCERTAIN/);
+  await client.updateDraft({ ...scope, candidate_id: CANDIDATE, expected_draft_revision: 1,
+    draft: { decision: 'DEFER', reason: 'Later unsent text.', edited_value: null } });
+  await assert.rejects(client.prepareDecision({ ...scope, candidate_id: SECOND_CANDIDATE,
+    expected_draft_revision: 1, revision_intent: 'REPLACE_TERMINAL' }), /DECISION_PENDING/);
+  assert.equal(decisionCalls, 1);
+  const saved = await client.readBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  assert.equal(saved.candidates[0].draft.reason, 'Later unsent text.');
+  assert.equal(saved.candidates[1].operation, null);
 });
 
 test('a conflict keeps the exact request and edited draft until explicit new intent', async () => {
