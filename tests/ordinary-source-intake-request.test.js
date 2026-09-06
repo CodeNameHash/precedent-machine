@@ -2,7 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { assertOrdinarySourceIntakeRequest, createOrdinarySourceIntakeRequest }
+const { assertOrdinarySourceIntakePublicRequest,
+  assertOrdinarySourceIntakeRequest, createOrdinarySourceIntakeRequest }
   = require('../lib/storylines/ordinary-source-intake-request');
 
 const PUBLIC_REQUEST = {
@@ -33,6 +34,23 @@ function catalogue(binding = BINDING) {
     return structuredClone(binding);
   } };
 }
+
+test('public request assertion validates the same browser contract without catalogue access', () => {
+  assert.equal(assertOrdinarySourceIntakePublicRequest(PUBLIC_REQUEST), PUBLIC_REQUEST);
+  for (const invalid of [null, { ...PUBLIC_REQUEST, model: 'private' },
+    { ...PUBLIC_REQUEST, source_url: 'https://attacker.example/source.htm' },
+    { ...PUBLIC_REQUEST, request_nonce: 1 }]) {
+    assert.throws(() => assertOrdinarySourceIntakePublicRequest(invalid),
+      /ORDINARY_SOURCE_INTAKE_REQUEST_/);
+  }
+  let reads = 0;
+  const accessor = { ...PUBLIC_REQUEST };
+  Object.defineProperty(accessor, 'source_url', { enumerable: true,
+    get() { reads += 1; return PUBLIC_REQUEST.source_url; } });
+  assert.throws(() => assertOrdinarySourceIntakePublicRequest(accessor),
+    /ORDINARY_SOURCE_INTAKE_REQUEST_INVALID/);
+  assert.equal(reads, 0);
+});
 
 test('one public source choice creates one immutable content-bound intake request', () => {
   const externalRequest = structuredClone(PUBLIC_REQUEST);

@@ -2429,6 +2429,14 @@ have tests through the installed Supabase client, not only database doubles.
 The migration has not been applied online. The web endpoint, bounded source
 worker and dynamic analysis connection remain under implementation.
 
+The authenticated Preview-only source-intake endpoint now lists server-owned
+source choices, accepts the three browser request fields, and returns saved
+progress. It reuses the existing private access and same-origin write checks.
+It does not fetch a filing or run analysis inside the web request. Eighteen
+route and request tests pass, including the installed database client with
+offline responses and rejection of private or mismatched result fields. The
+endpoint has not been deployed or connected to the ordinary screen yet.
+
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or
 write. It refuses missing required source roles and unsupported section

@@ -32,6 +32,7 @@ const groups = [
       'tests/ordinary-source-intake-migration.test.js',
       'tests/ordinary-source-intake-coordinator.test.js',
       'tests/ordinary-source-intake-runtime.test.js',
+      'tests/ordinary-source-intake-route.test.js',
       'tests/shared-source-body-storage.test.js',
       'tests/shared-source-registry-migration.test.js',
       'tests/shared-source-store.test.js',
