@@ -1506,6 +1506,19 @@ unchanged full parent state, version-zero child state and empty decisions,
 comments, coverage confirmations, replay history, trust and publications.
 Unexpected failures print a fixed error code, not credentials or source data.
 
+Thirteen audit groups are saved, covering 138 original candidates. The last
+two groups add 19 supported field assessments. Source review identified a
+general limit, not a proved new classification error: this audit independently
+checks stored values but does not check non-bid event types. Party 2's stated
+condition that Metsera enter exclusivity can fall within the current request
+definition, which does not require the literal word "request". The incomplete
+request record remains a draft; no case-specific error was manufactured.
+The interface now says "Source support for original recorded values" and
+expressly excludes non-bid event types and later reference repairs. Seven
+focused rendering checks, type checking and lint pass. Automation qualification
+must test event meaning as well as values before such output can be current
+without review.
+
 Ben requested an adversarial Astra architecture comparison while the current
 run continues. One paragraph per model call is a testable design choice, not
 the product requirement. Compare it with consecutive-paragraph batches and a

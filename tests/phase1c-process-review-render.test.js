@@ -145,9 +145,11 @@ test('process draft renders typed values, immutable links and separate parent fa
   assert.match($.root().text(), /Process draft, not published/);
   assert.match($.root().text(), /Automatic source-order draft/);
   const auditStatus = $('[aria-label="Machine source audit status"]');
-  assert.match(auditStatus.text(), /Machine source audit complete for original proposals/);
-  assert.match(auditStatus.text(), /Later reference repairs were not audited/);
+  assert.match(auditStatus.text(), /Source check complete for original recorded values/);
+  assert.match(auditStatus.text(), /Non-bid event types and later reference repairs were not checked/);
+  assert.doesNotMatch(auditStatus.text(), /source audit complete for original proposals/i);
   const auditDiagnostic = $('[aria-label="Machine source audit diagnostic"]');
+  assert.match(auditDiagnostic.first().text(), /Source support for original recorded values: supported/);
   assert.match(auditDiagnostic.first().text(), /later reference repair/);
   assert.match(auditDiagnostic.first().text(), /not source-audited/);
   assert.match(auditDiagnostic.first().text(), /original proposal that the machine source audit flagged for review/);
@@ -173,7 +175,7 @@ test('process draft renders typed values, immutable links and separate parent fa
   assert.match($.root().text(), /"kind":"PRIOR_CONTEXT"/);
   const unverified = $('[aria-label="Unverified process proposals"]');
   assert.match(unverified.text(), /Outside current categories, unverified proposals/);
-  assert.match(unverified.text(), /Machine source audit of the original proposal: partial/);
+  assert.match(unverified.text(), /Source support for original recorded values: partial/);
   assert.match(unverified.text(), /1 source-audit issue for review/);
   assert.match(unverified.text(), /did not find complete source support for every stored field/);
   assert.match(unverified.text(), /Later source context/);

@@ -205,7 +205,7 @@ function MachineSourceAuditDiagnostic({ diagnostic }) {
   const later = diagnostic.selected_value_scope === 'LATER_REVISION_NOT_AUDITED';
   const competing = diagnostic.selected_value_scope === 'COMPETING_REVISIONS_NOT_AUDITED';
   return <div aria-label="Machine source audit diagnostic">
-    <p>Machine source audit of the original proposal: {diagnostic.original_candidate_evidence_state.toLowerCase()}.</p>
+    <p>Source support for original recorded values: {diagnostic.original_candidate_evidence_state.toLowerCase()}.</p>
     {diagnostic.original_candidate_issue_codes.length > 0
       && <p>The original proposal has {diagnostic.original_candidate_issue_codes.length} source-audit {diagnostic.original_candidate_issue_codes.length === 1 ? 'issue' : 'issues'} for review.</p>}
     {diagnostic.original_candidate_issue_codes.length > 0 && <ul aria-label="Machine source-audit findings">
@@ -277,13 +277,13 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
         && <p>Saved context delivery is {String(processStatus.context_delivery_state).toLowerCase()}.</p>}
     </section>}
     {workspace.source_audit && <section className={styles.notice} aria-label="Machine source audit status">
-      <strong>{workspace.source_audit.status === 'ready' ? 'Machine source audit complete for original proposals.'
+      <strong>{workspace.source_audit.status === 'ready' ? 'Source check complete for original recorded values.'
         : workspace.source_audit.status === 'partial' ? 'Machine source audit is incomplete.'
           : workspace.source_audit.status === 'failed' ? 'Machine source audit needs attention.'
             : 'Machine source audit has not run.'}</strong>
       {workspace.source_audit.status !== 'ready' && workspace.source_audit.total_batches > 0
         && <p>{workspace.source_audit.completed_batches} of {workspace.source_audit.total_batches} source-audit groups complete.</p>}
-      <p>Machine source audit of original proposals. Later reference repairs were not audited.</p>
+      <p>Non-bid event types and later reference repairs were not checked.</p>
     </section>}
     {processStatus?.reconciliation_issue_count > 0 && <section className={styles.notice} aria-label="Reference repair issues">
       <strong>{processStatus.reconciliation_issue_count} repair {processStatus.reconciliation_issue_count === 1 ? 'issue remains' : 'issues remain'}.</strong>
