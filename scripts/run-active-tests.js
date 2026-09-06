@@ -38,9 +38,16 @@ const groups = [
       'tests/phase1a-recent-context.test.js',
       'tests/phase1a-recent-context-resume.test.js',
       'tests/phase1c-process-profile.test.js',
+      'tests/phase2-process-profile.test.js',
+      'tests/phase2-process-runtime.test.js',
+      'tests/phase2-analysis-integration.test.js',
       'tests/phase1a-repeated-reference-recovery.test.js',
       'tests/phase1c-reconciliation-recovery.test.js',
+      'tests/phase1c-reference-followup.test.js',
+      'tests/phase1c-reference-followup-store.test.js',
+      'tests/phase1c-reference-followup-runner.test.js',
       'tests/phase1c-candidate-source-audit.test.js',
+      'tests/phase2-source-audit.test.js',
       'tests/phase1c-candidate-source-audit-reference-planner.test.js',
       'tests/phase1c-candidate-source-audit-v1_1-integration.test.js',
       'tests/phase1c-candidate-source-audit-format.test.js',
@@ -49,6 +56,7 @@ const groups = [
       'tests/codex-cli-model-provider.test.js',
       'tests/codex-cli-response-journal.test.js',
       'tests/local-analysis-runner.test.js',
+      'tests/phase2-local-runner-integration.test.js',
       'tests/local-analysis-status.test.js'
     ]
   },
@@ -69,9 +77,14 @@ const groups = [
       'tests/phase1b-workspace-selection.test.js',
       'tests/phase1c-child-workspace-store.test.js',
       'tests/phase1c-process-review.test.js',
+      'tests/phase2-process-review.test.js',
       'tests/phase1c-review-transport.test.js',
       'tests/phase1c-source-audit-review.test.js',
-      'tests/phase1c-process-review-render.test.js'
+      'tests/phase1c-implied-attendance.test.js',
+      'tests/phase1c-lifecycle-integration.test.js',
+      'tests/phase1c-process-review-render.test.js',
+      'tests/phase2-process-review-render.test.js',
+      'tests/phase2-process-review-groups-render.test.js'
     ]
   },
   {

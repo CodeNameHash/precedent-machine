@@ -279,6 +279,21 @@ test('calculation completeness requires inputs for the stated calculation kind',
   }
 });
 
+test('calculation nested field schemas are included in the model-facing profile', () => {
+  const schema = PHASE2_PROCESS_PROFILE.concepts['process.consideration_calculation'].value_schema;
+  assert.deepEqual(Object.keys(schema.inputs.item_schema).sort(),
+    ['label', 'input_role', 'amount', 'currency', 'amount_basis', 'payment_timing'].sort());
+  assert.deepEqual(schema.inputs.item_schema.input_role.values,
+    ['COMPARISON_PRICE', 'CONSIDERATION_COMPONENT']);
+  assert.equal(schema.inputs.item_schema.amount.type, 'decimal_string');
+  assert.deepEqual(Object.keys(schema.conversion_inputs.item_schema).sort(),
+    ['label', 'from_unit', 'to_unit', 'factor'].sort());
+  const value = structuredClone(validValues['process.consideration_calculation']);
+  value.inputs[0].extra_field = 'not in the schema';
+  assert.throws(() => validatePhase2ProcessValue('process.consideration_calculation', value),
+    /PHASE2_PROCESS_VALUE_INVALID/);
+});
+
 test('exact Metsera passage leaves engagement role incomplete but supports fee and non-rendering', () => {
   assert.equal(metseraBofaSource.text_sha256,
     require('node:crypto').createHash('sha256').update(metseraBofaSource.text).digest('hex'));

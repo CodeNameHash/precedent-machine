@@ -4,6 +4,7 @@ import styles from './storyline-review.module.css';
 import route from '../../lib/server/phase1b-review-route.js';
 import runtime from '../../lib/server/phase1b-review-store.js';
 import { PROCESS_EXTRACTION_PROFILE } from '../../lib/storylines/phase1c-process-profile.js';
+import { PHASE2_PROCESS_PROFILE } from '../../lib/storylines/phase2-process-profile.js';
 import transport from '../../lib/storylines/phase1c-review-transport.js';
 
 export async function getServerSideProps({ req, res, query }) {
@@ -53,7 +54,21 @@ const CONCEPT_TITLES = {
   'exclusivity.entered': 'Exclusivity agreement entered',
   'exclusivity.proposed_term_change': 'Proposed exclusivity change',
   'exclusivity.extension': 'Exclusivity extension',
-  'exclusivity.termination': 'Exclusivity termination'
+  'exclusivity.termination': 'Exclusivity termination',
+  'contact.event': 'Contact',
+  'negotiation.event': 'Negotiation',
+  'process.deal_jump': 'Transaction path change',
+  'governance.decision': 'Board or committee decision',
+  'process.signing': 'Agreement signing',
+  'process.material_event': 'Material process event',
+  'adviser.engagement': 'Adviser engagement',
+  'adviser.advice': 'Adviser advice',
+  'adviser.fee': 'Adviser fee',
+  'adviser.opinion': 'Adviser opinion disclosure',
+  'process.disclosed_interest': 'Disclosed process interest',
+  'projection.version_count': 'Disclosed projection versions',
+  'process.consideration_calculation': 'Source-reported calculation',
+  'process.important_event': 'Important process event'
 };
 
 const SOURCE_ROLE_TITLES = { MERGER_PROXY_DEFINITIVE: 'Definitive merger proxy' };
@@ -69,6 +84,15 @@ const DISPLAY_VALUES = {
 
 const FIXED_SOURCE_FIELDS = new Set(['date_qualifier', 'basis', 'timing_reference', 'modality', 'willingness', 'relationship']);
 const FIELD_LABELS = { date_qualifier: 'Date wording', timing_reference: 'Timing wording', modality: 'Qualification', willingness: 'Action', relationship: 'Proposed order' };
+
+export function selectedProcessProfile(metadata) {
+  if (metadata == null) return PROCESS_EXTRACTION_PROFILE;
+  const expected = PHASE2_PROCESS_PROFILE;
+  if (metadata.profile_id === expected.profile_id && metadata.version === expected.version
+    && metadata.process_contract_version === expected.process_contract_version
+    && metadata.occurrence_identity_version === expected.occurrence_identity_version) return expected;
+  throw new Error('PROCESS_PROFILE_UNSUPPORTED');
+}
 
 function formatSecCutoff(value) {
   if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) return null;
@@ -110,16 +134,20 @@ function processConceptTitle(conceptId, value = {}) {
   return CONCEPT_TITLES[conceptId] || conceptId;
 }
 
-function ProcessValue({ value }) {
+function ProcessValue({ value, readableObjects = false }) {
   if (value == null || value === '') return <>Not stated</>;
   if (Array.isArray(value)) {
     return value.length === 0 ? <>Not stated</> : <ul>{value.map((item, index) => (
       <li key={typeof item === 'object' ? `${item.evidence_span_id || index}` : `${item}-${index}`}>
-        <ProcessValue value={item} />
+        <ProcessValue value={item} readableObjects={readableObjects} />
       </li>
     ))}</ul>;
   }
-  if (typeof value === 'object') return <code>{JSON.stringify(value)}</code>;
+  if (typeof value === 'object') return readableObjects
+    ? <dl>{Object.entries(value).map(([field, item]) =>
+      <div key={field}><dt>{fieldLabel(field)}</dt><dd><ProcessValue value={item}
+        readableObjects /></dd></div>)}</dl>
+    : <code>{JSON.stringify(value)}</code>;
   return <>{DISPLAY_VALUES[value] || value}</>;
 }
 
@@ -137,24 +165,84 @@ function ProcessReferenceValue({ value, checkedReferences, field }) {
   })}</ul>;
 }
 
-function ProcessValueList({ conceptId, value, checkedReferences = [] }) {
-  const schema = PROCESS_EXTRACTION_PROFILE.concepts[conceptId]?.value_schema;
+function ProcessValueList({ conceptId, value, checkedReferences = [], profile = PROCESS_EXTRACTION_PROFILE }) {
+  const schema = profile.concepts[conceptId]?.value_schema;
   const fields = schema ? Object.keys(schema) : Object.keys(value || {});
   return <dl className={styles.acceptedValue}>{fields.map((field) => <div key={field}>
     <dt>{fieldLabel(field)}</dt><dd>{['reference', 'reference_array'].includes(schema?.[field]?.type)
       ? <ProcessReferenceValue value={value?.[field]} checkedReferences={checkedReferences} field={field} />
-      : <ProcessValue value={value?.[field]} />}</dd>
+      : <ProcessValue value={value?.[field]}
+        readableObjects={['money_component_array', 'conversion_input_array'].includes(schema?.[field]?.type)} />}</dd>
   </div>)}</dl>;
 }
 
-function ProcessValueEditor({ conceptId, value, onChange, checkedReferences = [] }) {
-  const schema = PROCESS_EXTRACTION_PROFILE.concepts[conceptId]?.value_schema || {};
+export function parseProcessFieldValue(fieldSchema, raw) {
+  if (raw === '') return fieldSchema.nullable ? null : '';
+  if (fieldSchema.type === 'positive_integer') return Number(raw);
+  return raw;
+}
+
+export function createStructuredArrayItem(itemSchema) {
+  return Object.fromEntries(Object.entries(itemSchema).map(([field, definition]) =>
+    [field, definition.nullable ? null : '']));
+}
+
+export function addStructuredArrayItem(value, field, itemSchema) {
+  return { ...value, [field]: [...(value[field] || []), createStructuredArrayItem(itemSchema)] };
+}
+
+export function removeStructuredArrayItem(value, field, index) {
+  return { ...value, [field]: (value[field] || []).filter((_item, itemIndex) => itemIndex !== index) };
+}
+
+export function updateStructuredArrayItem(value, field, index, itemField, raw, itemSchema) {
+  return { ...value, [field]: (value[field] || []).map((item, itemIndex) => itemIndex === index
+    ? { ...item, [itemField]: parseProcessFieldValue(itemSchema[itemField], raw) } : item) };
+}
+
+function StructuredArrayEditor({ field, current, onChange, value, itemSchema }) {
+  const update = (index, itemField, next) => onChange(
+    updateStructuredArrayItem(value, field, index, itemField, next, itemSchema));
+  return <fieldset><legend>{fieldLabel(field)}</legend>{current.length === 0 ? <p>Not stated</p>
+    : current.map((item, index) => <div key={`${field}-${index}`}>
+      {Object.entries(itemSchema).map(([itemField, definition]) => <label key={itemField}>
+        <span>{fieldLabel(itemField)}</span>{definition.type === 'enum'
+          ? <select value={item[itemField] ?? ''}
+            onChange={(event) => update(index, itemField, event.target.value)}>
+            {definition.nullable
+              ? <option value="">Not stated</option>
+              : (item[itemField] == null || item[itemField] === '')
+                && <option value="" disabled>Select…</option>}
+            {definition.values.map(option => <option key={option} value={option}>
+              {DISPLAY_VALUES[option] || option.replaceAll('_', ' ').toLowerCase()}
+            </option>)}</select>
+          : <input value={item[itemField] ?? ''} placeholder="Not stated"
+            onChange={(event) => update(index, itemField, event.target.value)} />}</label>)}
+      <button type="button" onClick={() => onChange(removeStructuredArrayItem(value, field, index))}>
+        Remove {fieldLabel(field)} item
+      </button>
+    </div>)}
+    <button type="button" onClick={() => onChange(addStructuredArrayItem(value, field, itemSchema))}>
+      Add {fieldLabel(field)} item
+    </button>
+  </fieldset>;
+}
+
+function ProcessValueEditor({ conceptId, value, onChange, checkedReferences = [],
+  profile = PROCESS_EXTRACTION_PROFILE }) {
+  const schema = profile.concepts[conceptId]?.value_schema || {};
   return <div className={styles.fields}>{Object.entries(schema).map(([field, fieldSchema]) => {
     const current = value?.[field];
     if (fieldSchema.type === 'reference' || fieldSchema.type === 'reference_array') {
       return <div key={field}><span>{fieldLabel(field)}</span><ProcessReferenceValue value={current}
         checkedReferences={checkedReferences} field={field} /></div>;
     }
+    if (fieldSchema.type === 'money_component_array') return <StructuredArrayEditor key={field}
+      field={field} current={current || []} value={value} onChange={onChange}
+      itemSchema={fieldSchema.item_schema} />;
+    if (fieldSchema.type === 'conversion_input_array') return <StructuredArrayEditor key={field}
+      field={field} current={current || []} value={value} onChange={onChange}
+      itemSchema={fieldSchema.item_schema} />;
     if (fieldSchema.type === 'string_array') return <label key={field} className={styles.wideField}>
       <span>{fieldLabel(field)}</span>
       <textarea rows={Math.max(2, current?.length || 2)} value={(current || []).join('\n')}
@@ -167,6 +255,11 @@ function ProcessValueEditor({ conceptId, value, onChange, checkedReferences = []
         {fieldSchema.nullable && <option value="">Not stated</option>}
         {fieldSchema.values.map(option => <option key={option} value={option}>{DISPLAY_VALUES[option] || option}</option>)}
       </select>
+    </label>;
+    if (fieldSchema.type === 'positive_integer') return <label key={field}>
+      <span>{fieldLabel(field)}</span><input type="number" min="1" step="1" value={current ?? ''}
+        placeholder="Not stated" onChange={(event) => onChange({ ...value,
+          [field]: parseProcessFieldValue(fieldSchema, event.target.value) })} />
     </label>;
     return <label key={field} className={field === 'consideration' ? styles.wideField : undefined}>
       <span>{fieldLabel(field)}</span><input value={current || ''} placeholder="Not stated"
@@ -256,12 +349,19 @@ export function ProcessSourceContextControl({ sourceUnitId, state = 'idle', pass
 function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason, setReason,
   comment, setComment, busy, error, act, saveComment, processSourceContexts, requestProcessSourceContext }) {
   const blocked = item?.review_blockers?.length > 0;
+  let processProfile;
+  try {
+    processProfile = selectedProcessProfile(workspace.process_profile);
+  } catch {
+    return <UnsupportedProcessProfileView workspace={workspace} />;
+  }
   const processStatus = workspace.process_status;
   const readingState = processStatus?.reading_status === 'COMPLETE' ? 'complete' : 'partial';
   return <main className={styles.page}>
     <header className={styles.header}>
       <div><p className={styles.eyebrow}>Private lawyer workspace</p><h1>Metsera / Pfizer</h1></div>
-      <div className={styles.status}><span>Phase 1C</span><strong>Process draft, not published</strong></div>
+      <div className={styles.status}><span>{processProfile === PHASE2_PROCESS_PROFILE
+        ? 'Phase 2' : 'Phase 1C'}</span><strong>Process draft, not published</strong></div>
     </header>
     <nav className={styles.workspaceNav} aria-label="Review workspace">
       <Link prefetch={false} href="/admin/storyline-review">Accepted original</Link>
@@ -316,13 +416,16 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
         : workspace.draft_items.map((draft, index) => <article key={draft.candidate_id}>
           <h2>{index + 1}. {processConceptTitle(draft.proposal.concept_id, draft.current_value)}</h2>
           <ProcessValueList conceptId={draft.proposal.concept_id} value={draft.current_value}
-            checkedReferences={draft.checked_references} />
+            checkedReferences={draft.checked_references} profile={processProfile} />
+          {draft.proposal.concept_id === 'process.consideration_calculation'
+            && <p>This calculation was reported by the source. It has not been machine-verified.</p>}
           <MachineSourceAuditDiagnostic diagnostic={draft.machine_source_audit} />
           {draft.clarification_state === 'UNIQUE' && <p>Later checked context clarified an earlier unknown. The original proposal remains preserved.</p>}
           {draft.clarification_state === 'AMBIGUOUS' && <div role="alert">
             <strong>Competing clarifications.</strong> No option was selected automatically.
             {draft.clarification_options.map(option => <ProcessValueList key={option.revision_id}
-              conceptId={draft.proposal.concept_id} value={option.proposed_value} />)}
+              conceptId={draft.proposal.concept_id} value={option.proposed_value}
+              profile={processProfile} />)}
           </div>}
           <details><summary>Read checked evidence</summary>{draft.evidence_items.map((evidence) => {
             const surrounding = processSourceContexts[evidence.source_unit_id] || { state: 'idle' };
@@ -344,7 +447,8 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
       <p>These items remain visible. They are not typed process facts and cannot be accepted through calibration.</p>
       {workspace.unverified_draft_items.map((draft, index) => <article key={draft.candidate_id}>
         <h2>{index + 1}. {draft.proposal.concept_id}</h2>
-        <ProcessValueList conceptId={draft.proposal.concept_id} value={draft.current_value} />
+        <ProcessValueList conceptId={draft.proposal.concept_id} value={draft.current_value}
+          profile={processProfile} />
         <MachineSourceAuditDiagnostic diagnostic={draft.machine_source_audit} />
         <details><summary>Read proposed source text</summary><p>{draft.proposal.evidence.quotation}</p></details>
       </article>)}
@@ -354,7 +458,7 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
       <h2>{processConceptTitle(item.proposal.concept_id, item.current_value)}</h2>
       {blocked && <p role="alert">This proposal has competing clarifications. Accept and edit are unavailable.</p>}
       <ProcessValueEditor conceptId={item.proposal.concept_id} value={editedValue} onChange={setEditedValue}
-        checkedReferences={item.checked_references} />
+        checkedReferences={item.checked_references} profile={processProfile} />
       <MachineSourceAuditDiagnostic diagnostic={item.machine_source_audit} />
       <label className={styles.reason}><span>Decision reason</span><input value={reason}
         onChange={(event) => setReason(event.target.value)} /></label>
@@ -384,6 +488,31 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
     <section className={styles.card}><p className={styles.label}>Publication</p>
       <p>This child draft cannot be published. Cross-workspace lineage and coverage rules are not implemented.</p>
     </section>
+  </main>;
+}
+
+function ParentBaseReleaseView({ workspace }) {
+  if (!workspace.base_release_view) return null;
+  return <section className={styles.card}>
+    <p className={styles.label}>Published parent facts, read-only</p>
+    <p>The exact parent release remains unchanged while this separate process draft is reviewed.</p>
+    {workspace.base_release_view.accepted_facts.map((fact) => <article key={fact.candidate_id}>
+      <h2>{CONCEPT_TITLES[fact.concept_id] || fact.concept_id}</h2>
+      <ProcessValueList conceptId={fact.concept_id} value={fact.value} />
+    </article>)}
+  </section>;
+}
+
+function UnsupportedProcessProfileView({ workspace }) {
+  return <main className={styles.page}>
+    <header className={styles.header}>
+      <div><p className={styles.eyebrow}>Private lawyer workspace</p><h1>Metsera / Pfizer</h1></div>
+      <div className={styles.status}><strong>Review unavailable</strong></div>
+    </header>
+    <section className={styles.notice} role="alert">
+      This draft uses an unsupported or malformed process profile. No review decision is available.
+    </section>
+    <ParentBaseReleaseView workspace={workspace} />
   </main>;
 }
 

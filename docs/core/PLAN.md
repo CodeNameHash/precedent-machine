@@ -1631,9 +1631,20 @@ Reference follow-up now passes independent tests for a stale saved repair,
 competing current repairs, unrelated endpoint evidence and missing supporting
 context. The unchanged Metsera snapshot has nine unique current saved repairs,
 one competing repair and one remaining scalar bid/exclusivity reference in
-this bounded scope. Provider, durable failure recording and successor evidence
-integration remain in progress. No new live call or applied successor is
-claimed. Original audit warnings remain separate.
+this bounded scope. The provider, durable failure recording and successor
+evidence checks passed independent review and 114 focused tests at `53ad5f5`.
+One new bounded live call completed in 17.247 seconds. It linked the August 11
+Party 2 exclusivity request to the expressly named August 11 Party 2 proposal,
+using exact source bytes 147080-147242 and endpoint bytes 146572-147079.
+The saved follow-up bundle is
+`process-reference-followup:4fcedea8d42986c122d45e6b241ae2dba5c42e8487c71c213c596ebb245ab2df`.
+Its proposed successor is
+`revision:1c826cd2e47a65204d275382810f03e60d0715e72492e4e5b4949d9b580c2b1e`.
+The competing current repair remains unresolved, so the bundle is partial.
+A separate cold replay reproduced the same bundle and successor with zero
+transport or model calls. Both frozen extraction and audit stores retain their
+exact prior hashes. No successor has been applied to the live workspace and no
+review decision has been made. Original audit warnings remain separate.
 
 SecureWorks is selected as the distinct calibration deal, not an untouched
 evaluation input. Its released-core admission preserves the definitive merger
@@ -1745,15 +1756,31 @@ reference follow-up remains a bounded improvement alongside Phase 2.
 
 Implementation basis:
 
-The new 2.0 fact definitions have passed independent review and 12 focused
+The new 2.0 fact definitions have passed independent review and 13 focused
 tests. They add the remaining process, adviser, interest, projection-count and
 source-reported calculation records without changing the frozen 1.0 profile.
 Missing input remains incomplete. A premium needs both consideration and a
 comparison price; mixed or unresolved units cannot produce a qualified result.
 Express non-delivery cannot contain invented opinion-delivery fields. The exact
 Metsera BofA and Goldman passages are development fixtures, not evaluation
-evidence. Engine and review integration passes injected source-order and saved
-replay checks; provider, audit and full product integration remain in progress.
+evidence. Engine, review, provider and audit integration now pass independent
+review. The explicit process output contract is 2.0 and audit output contract
+is 1.3. The old profiles, output contracts and request identities are unchanged.
+Saved local-runner tests prove source-order extraction, the exact new audit
+profile, separate extraction and audit output metadata, and zero-call restart.
+Empty candidate sets cannot bypass profile validation. Root reran 131 focused
+checks successfully; the active offline suite passed 722 tests and type checking.
+Fresh private Metsera and SecureWorks run folders retain their exact saved
+source bundles and the explicit canonical 2.0 profile. Preparation made no
+source fetch or model call. The first real Phase 2 Metsera call then completed,
+producing two typed proposals from reading unit one under analysis run
+`analysis-run:2e5d44a64fc16a9b5f30122d9278b91d8c60ca8f26ed91afd9719cab10f68f01`.
+It paused cleanly at its one-call budget and reopened from saved state without
+a model call. Neither proposal has been audited or accepted. All 95 source
+requests passed the full-rendered extraction-size preflight. A separate stress
+case exposed audit prompt overhead outside the old batch-size check; exact
+rendered-prompt-aware audit splitting is being repaired before this run reaches
+audit. Full extraction and product verification remain in progress.
 None of the Phase 2 fact-group completion boxes is yet claimed.
 
 Use SecureWorks as the calibration deal and Metsera as development data. Keep

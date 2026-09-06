@@ -12,7 +12,11 @@ const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { createFileCodexCliResponseJournal } = require('../lib/storylines/codex-cli-response-journal');
 const { validateCandidateSourceAuditOutput } = require('../lib/storylines/phase1c-candidate-source-audit');
+const { CANDIDATE_SOURCE_AUDIT_PROFILE, CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE,
+  PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }
+  = require('../lib/storylines/phase1c-candidate-source-audit');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
+const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
 const { CONTRACT_VERSION: REFERENCE_FOLLOWUP_CONTRACT_VERSION }
   = require('../lib/storylines/phase1c-reference-followup');
 const { createOrderedSectionFixture, createOrderedSectionProvider,
@@ -351,6 +355,48 @@ test('process reconciliation keeps revised values typed under the additive contr
   assert.match(contract.reconciliation_reference_guidance, /evidence_index/);
 });
 
+test('Phase 2 process extraction selects a separate nested-value contract explicitly', async () => {
+  for (const purpose of ['source-unit-extraction', 'section-reconciliation']) {
+    let prompt;
+    const output = purpose === 'source-unit-extraction'
+      ? { candidates: [], unresolved_references: [],
+        proposed_coverage: { state: 'COMPLETE', concept_ids: [] } }
+      : { resolved_reference_ids: [], clarifications: [], links: [] };
+    const provider = createCodexCliModelProvider({ transport: async input => {
+      prompt = input.stdin;
+      return { exitCode: 0, stdout: jsonl(output), stderr: '' };
+    } });
+    const request = purpose === 'source-unit-extraction'
+      ? { purpose, extraction_profile: PHASE2_PROCESS_PROFILE, source_unit: { text: 'The Board met.' } }
+      : { purpose, extraction_profile: PHASE2_PROCESS_PROFILE, work_items: [], evidence_index: [] };
+    const response = await provider.complete(request);
+    assert.equal(response.parameters.output_contract_version,
+      'storylines-codex-cli-process-output/2.0.0');
+    assert.equal(response.parameters.output_contract_digest,
+      'a43813b4d29e871f92664761ff56d93fc7d60fd71e0a59ea82e680e5c9984f69');
+    assert.match(prompt, /money_component_array and conversion_input_array/);
+    assert.match(prompt, /every item_schema field/);
+    assert.match(prompt, /Follow completeness_rules/);
+    const bounded = createCodexCliModelProvider({ maxInputBytes: Buffer.byteLength(prompt, 'utf8') - 1,
+      transport: async () => { throw new Error('must not execute'); } });
+    await assert.rejects(bounded.complete(request), /CODEX_CLI_INPUT_LIMIT_EXCEEDED/);
+    assert.equal(bounded.liveCallCount, 0);
+  }
+});
+
+test('Phase 2 process extraction refuses a changed profile before transport', async () => {
+  let calls = 0;
+  const provider = createCodexCliModelProvider({ transport: async () => {
+    calls += 1; return { exitCode: 0, stdout: jsonl(), stderr: '' };
+  } });
+  const changed = structuredClone(PHASE2_PROCESS_PROFILE);
+  changed.concepts['process.important_event'].semantics = 'changed';
+  await assert.rejects(provider.complete({ purpose: 'source-unit-extraction', extraction_profile: changed,
+    source_unit: { text: 'The Board met.' } }), /PROCESS_PROFILE_UNSUPPORTED/);
+  assert.equal(calls, 0);
+  assert.equal(provider.liveCallCount, 0);
+});
+
 test('candidate source audit selects its own pinned contract and machine-only instructions', async (t) => {
   const directory = temporaryDirectory(t, 'storylines-cli-source-audit-contract-');
   const journal = createFileCodexCliResponseJournal({ directory });
@@ -456,6 +502,110 @@ test('candidate source audit selects its own pinned contract and machine-only in
   assert.equal(stored.provider_invocation.output_contract_digest,
     response.parameters.output_contract_digest);
   assert.deepEqual(response.output, output);
+});
+
+test('Phase 2 source audit binds its 1.3 contract and complete nested schema before transport', async (t) => {
+  const stable = value => {
+    if (Array.isArray(value)) return value.map(stable);
+    if (!value || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])]));
+  };
+  const binding = { profile_id: PHASE2_PROCESS_PROFILE.profile_id,
+    version: PHASE2_PROCESS_PROFILE.version,
+    process_contract_version: PHASE2_PROCESS_PROFILE.process_contract_version,
+    occurrence_identity_version: PHASE2_PROCESS_PROFILE.occurrence_identity_version,
+    concepts_digest: require('node:crypto').createHash('sha256')
+      .update(JSON.stringify(stable(PHASE2_PROCESS_PROFILE.concepts))).digest('hex') };
+  const candidate = { candidate_id: 'candidate:phase2-calculation',
+    concept_id: 'process.consideration_calculation', value: {
+      calculation_kind: 'PRICE', subject: 'reported price', inputs: [], formula: null,
+      result_amount: null, result_unit: 'MONEY', result_currency: 'USD',
+      result_basis: 'PER_SHARE', conversion_inputs: [], conversion_formula: null,
+      result_origin: 'SOURCE_REPORTED', related_event_references: []
+    } };
+  const request = { purpose: 'candidate-source-audit',
+    contract_version: PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE.contract_version,
+    source_audit_profile: PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+    audit_batch_id: 'candidate-source-audit-batch:phase2',
+    target_process_profile_binding: binding,
+    target_candidate_ids: [candidate.candidate_id], candidates: [candidate],
+    reference_candidate_ids: [], reference_candidates: [], source_units: [] };
+  const output = { audit_batch_id: request.audit_batch_id,
+    target_process_profile_binding: binding, findings: [], audit_proposals: [] };
+  let prompt;
+  const directory = temporaryDirectory(t, 'storylines-cli-phase2-source-audit-');
+  const journal = createFileCodexCliResponseJournal({ directory });
+  const provider = createCodexCliModelProvider({ journal, transport: async input => {
+    prompt = input.stdin;
+    return { exitCode: 0, stdout: jsonl(output), stderr: '' };
+  } });
+  const response = await provider.complete(request);
+  assert.equal(response.parameters.output_contract_version,
+    'storylines-codex-cli-candidate-source-audit-output/1.3.0');
+  assert.equal(response.parameters.output_contract_digest,
+    'a44c7f3bf89bc713adc9d44fb80efe9c4f301ab4d2591744c7a8ed8c1a9aab90');
+  const stored = require('node:fs').readdirSync(directory)
+    .map(name => JSON.parse(require('node:fs').readFileSync(path.join(directory, name), 'utf8')))[0];
+  assert.equal(stored.provider_invocation.output_contract_version,
+    response.parameters.output_contract_version);
+  assert.equal(stored.provider_invocation.output_contract_digest,
+    response.parameters.output_contract_digest);
+  const contract = JSON.parse(prompt.split('\n').find(line => line.startsWith('OUTPUT_CONTRACT:'))
+    .slice('OUTPUT_CONTRACT:'.length));
+  assert.ok(Object.hasOwn(contract, 'target_process_profile_binding'));
+  const schemas = JSON.parse(prompt.split('\n').find(line => line.startsWith('TARGET_VALUE_SCHEMAS:'))
+    .slice('TARGET_VALUE_SCHEMAS:'.length));
+  const schema = schemas[candidate.candidate_id];
+  assert.deepEqual(schema.value_schema.inputs.item_schema,
+    PHASE2_PROCESS_PROFILE.concepts[candidate.concept_id].value_schema.inputs.item_schema);
+  assert.deepEqual(schema.value_schema.conversion_inputs.item_schema,
+    PHASE2_PROCESS_PROFILE.concepts[candidate.concept_id].value_schema.conversion_inputs.item_schema);
+  assert.deepEqual(schema.completeness_rules,
+    PHASE2_PROCESS_PROFILE.concepts[candidate.concept_id].completeness_rules);
+  assert.match(prompt, /TARGET_PROCESS_PROFILE_BINDING/);
+  const bounded = createCodexCliModelProvider({ maxInputBytes: Buffer.byteLength(prompt, 'utf8') - 1,
+    transport: async () => { throw new Error('must not execute'); } });
+  await assert.rejects(bounded.complete(request), /CODEX_CLI_SOURCE_AUDIT_INPUT_LIMIT_EXCEEDED/);
+  assert.equal(bounded.liveCallCount, 0);
+
+  for (const mutate of [value => { value.concepts_digest = 'changed'; },
+    value => { delete value.occurrence_identity_version; }]) {
+    let calls = 0;
+    const changed = structuredClone(request);
+    mutate(changed.target_process_profile_binding);
+    const refusing = createCodexCliModelProvider({ transport: async () => {
+      calls += 1; return { exitCode: 0, stdout: jsonl(output), stderr: '' };
+    } });
+    await assert.rejects(refusing.complete(changed),
+      /CODEX_CLI_SOURCE_AUDIT_PROCESS_PROFILE_BINDING_INVALID/);
+    assert.equal(calls, 0);
+    assert.equal(refusing.liveCallCount, 0);
+  }
+});
+
+test('legacy source-audit profiles cannot carry a Phase 2 process binding', async () => {
+  let journalAttempts = 0;
+  let transportCalls = 0;
+  const journal = { prepareAttempt() { journalAttempts += 1; throw new Error('must not journal'); },
+    recordReceived() {}, recordTransportFailure() {}, recordValidation() {} };
+  const profiles = [{ contract_version: 'storylines-candidate-source-audit/1.0.0' },
+    CANDIDATE_SOURCE_AUDIT_PROFILE, CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE];
+  for (const profile of profiles) {
+    const request = { purpose: 'candidate-source-audit', source_audit_profile: profile,
+      ...(profile.version ? { contract_version: profile.contract_version } : {}),
+      target_process_profile_binding: {}, audit_batch_id: 'candidate-source-audit-batch:legacy',
+      target_candidate_ids: [], candidates: [], source_units: [],
+      ...(profile.reference_candidate_selector
+        ? { reference_candidate_ids: [], reference_candidates: [] } : {}) };
+    const provider = createCodexCliModelProvider({ journal, transport: async () => {
+      transportCalls += 1; return { exitCode: 0, stdout: jsonl({}), stderr: '' };
+    } });
+    await assert.rejects(provider.complete(request),
+      /CODEX_CLI_SOURCE_AUDIT_PROCESS_PROFILE_BINDING_INVALID/);
+    assert.equal(provider.liveCallCount, 0);
+  }
+  assert.equal(journalAttempts, 0);
+  assert.equal(transportCalls, 0);
 });
 
 test('candidate source audit validator assigns proposal state without a model-supplied state field', () => {
