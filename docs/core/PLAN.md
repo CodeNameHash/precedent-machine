@@ -2548,6 +2548,15 @@ creation and batch saving must be one atomic operation, with exact-request
 retry and refusal of overlapping selections. Decision saving must preserve
 unsaved edits and recover uncertain replies without repeating human decisions.
 
+The selected-group record and decision core passed independent Sol reviews
+and 46 combined offline checks. The cold reader recomputes candidate,
+revision and evidence identities and refuses executable data. An explicit
+decision applies to the original value shown, even when later model changes
+exist. Reconsideration follows the lawyer's saved decision history. Existing
+review validators and legacy publication behaviour are retained. The ordinary
+screen and durable decision-retry connection remain unfinished. The new
+storage operation is under separate disposable-database verification.
+
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or
 write. It refuses missing required source roles and unsupported section
