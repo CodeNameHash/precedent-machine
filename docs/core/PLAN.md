@@ -2,12 +2,12 @@
 
 Date: 2026-09-04
 
-Status: Automation-first source intake and draft exception display under implementation.
+Status: Phase 2 fact checks and the minimum Phase 3 source-to-screen path are in progress.
 
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 2, remaining source-backed fact groups
+- Current phase: Phase 2 fact checks, with a bounded Phase 3 product path in parallel
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
 - Latest verified product result: Live Preview retains one-action publication;
   Metsera's
@@ -33,6 +33,8 @@ migration, backup or rollback rules. The twelve features in section 1 are the
 complete Deal Storylines scope for this launch.
 
 Each phase depends on the prior phase's exit unless the phase says otherwise.
+The Phase 2 and minimum Phase 3 overlap below is an explicit exception for
+implementation, not permission to claim either phase complete early.
 
 ## 1. Product outcome
 
@@ -93,6 +95,39 @@ continues while no real package exists.
 
 Build one route from source to reviewed product. Prefer the narrowest working
 vertical slice over broad infrastructure.
+
+### Current work order, revised 2026-09-06
+
+Phase 2 proves that the required fact groups work on Metsera and SecureWorks.
+The minimum Phase 3 path makes those results usable in the actual product.
+These tasks may proceed together. Phase numbers do not mean all Phase 3 work
+must wait, or that Phase 2 is complete because supporting code passes tests.
+
+The manager's current order is:
+
+1. Finish the real Phase 2 extraction and source checks. First reproduce the
+   saved Metsera context failure and SecureWorks relationship-check failure
+   without new model calls. Preserve the failed responses. Use corrected,
+   explicitly identified inputs where needed; never alter an old request or
+   weaken the evidence check to make it pass. Then verify each Phase 2 fact
+   group against the saved source and the resulting product output.
+2. In parallel, finish only the minimum Phase 3 path needed to exercise those
+   results: source submission, processing status, automatic draft and exact
+   evidence, optional review with comments, one-action publication of the
+   selected reviewed facts, and reopening the saved result. Keep unqualified
+   automation clearly labelled. Existing bounded changes may finish review;
+   do not start another supporting subsystem before this path works.
+3. Defer broader Phase 3 layout work, Overview expansion and additional review
+   features until the Phase 2 fact checks and this minimum path work together.
+   Later qualification, narrative, search, comparison and 50-deal work retain
+   their stated phase requirements.
+
+Allocate available independent agent work to the two deal runs before further
+Phase 3 expansion. Check progress by newly processed source, checked fact
+groups and usable product behaviour, not test counts or infrastructure alone.
+Keep both phase statuses visible. Tick an item only when its complete wording
+is supported by evidence. The historical implementation notes below are not
+a claim that every described feature is live.
 
 Use AI for meaning, judgement, narrative synthesis, unusual drafting
 recognition and relationships across passages.
@@ -1743,6 +1778,13 @@ reference follow-up remains a bounded improvement alongside Phase 2.
 
 ### Phase 2. Add the remaining internal-release fact groups, 2 to 4 days
 
+Work status: In progress
+
+Current priority: finish and check the Metsera and SecureWorks runs, then
+close the fact-group items against real source and product output. The minimum
+Phase 3 work specified in section 2 proceeds in parallel. The phase exit and
+all eleven checklist requirements remain unchanged.
+
 - [x] Record one distinct calibration deal. Do not yet choose the full 50.
 - [ ] Capture source-linked corrections as development examples and tests;
       distinguish learned-about inputs from untouched evaluation inputs.
@@ -2168,6 +2210,11 @@ Exit:
 ### Phase 3. Make the complete deal usable by a lawyer, 2 to 3 days
 
 Work status: In progress
+
+Parallel scope: only the minimum source-to-screen and selected-review path in
+section 2 proceeds before Phase 2 exits. Broader Phase 3 work waits. This
+exception changes implementation order, not factual acceptance, automation
+qualification, source-coverage requirements or the Phase 3 exit.
 
 Implementation basis:
 
