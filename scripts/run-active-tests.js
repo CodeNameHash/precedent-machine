@@ -73,6 +73,7 @@ const groups = [
       'tests/ordinary-analysis-job-store.test.js',
       'tests/ordinary-analysis-job-migration.test.js',
       'tests/ordinary-analysis-job-route.test.js',
+      'tests/ordinary-analysis-worker.test.js',
       'tests/phase2-local-runner-integration.test.js',
       'tests/local-analysis-status.test.js',
       'tests/local-audit-profile-cli.test.js'

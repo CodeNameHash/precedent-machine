@@ -2194,8 +2194,18 @@ The read-only claim-token lookup now lets an interrupted worker find the one
 job it claimed before it saved that job's ID. It never claims a second job.
 Independent review and hostile-response tests passed, including duplicate
 rows, wrong tokens, wrong states and malformed database replies. The combined
-queue and storage tests pass 34 cases. The worker remains under implementation
-and is not connected to an ordinary user route yet.
+queue and storage tests pass 34 cases.
+
+The one-iteration worker is implemented and independently reviewed. It checks
+source and profile compatibility before provider creation, renews ownership,
+records one durable call allowance and checks ownership after the response is
+saved. Separate process tests prove that a second worker cannot enter the same
+iteration. Crashed locks and uncertain calls require recovery. A reported READY
+result must match the actual saved analysis and selected source audit. Completed
+iterations are archived by their sealed record, so repeated empty polls do not
+collide. The two-empty-polls-then-work regression and 145 neighbouring tests
+passed independent review. This is not yet a running service or a complete
+ordinary user flow; the local command, result delivery and screen remain.
 
 The new private `/api/storylines/analysis-jobs` interface lists configured
 source choices, saves a job and reads its public status. It does not start a
