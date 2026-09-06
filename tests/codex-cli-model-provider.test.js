@@ -8,10 +8,13 @@ const { PassThrough } = require('node:stream');
 const { DEFAULT_BINARY_PATH, createCodexCliModelProvider: createRawCodexCliModelProvider,
   createCodexCliTransport, parseCodexJsonLines } = require('../lib/storylines/codex-cli-model-provider');
 const { createMemoryPhase1AStore, createPhase1AAnalysis } = require('../lib/storylines/phase1a-analysis');
+const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { createFileCodexCliResponseJournal } = require('../lib/storylines/codex-cli-response-journal');
 const { validateCandidateSourceAuditOutput } = require('../lib/storylines/phase1c-candidate-source-audit');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
+const { CONTRACT_VERSION: REFERENCE_FOLLOWUP_CONTRACT_VERSION }
+  = require('../lib/storylines/phase1c-reference-followup');
 const { createOrderedSectionFixture, createOrderedSectionProvider,
   createOrderedSectionSourceCore } = require('./helpers/phase1c-ordered-section-fixture');
 
@@ -110,6 +113,144 @@ test('Codex CLI provider supplies the linkage output contract for linkage reques
   assert.deepEqual(response.output, { links: [] });
   assert.match(prompt, /related_candidate_id/);
   assert.match(prompt, /SAME_PROPOSAL/);
+});
+
+test('Codex CLI provider pins, journals and bounds the process reference follow-up prompt', async (t) => {
+  let prompt;
+  const directory = temporaryDirectory(t, 'storylines-cli-reference-followup-');
+  const journal = createFileCodexCliResponseJournal({ directory });
+  const requestBody = { purpose: 'process-reference-followup', idempotency_key: 'reference:provider',
+    contract_version: REFERENCE_FOLLOWUP_CONTRACT_VERSION,
+    base_analysis_snapshot_id: 'analysis-snapshot:fixture',
+    unresolved_reference_id: 'unresolved-reference:one', candidate_id: 'candidate:target',
+    base_revision_id: 'revision:target', field: 'related_bid_reference',
+    reference_concept: 'bid.proposal',
+    target_candidate: { candidate_id: 'candidate:target' },
+    selected_revision: { candidate_id: 'candidate:target', revision_id: 'revision:target' },
+    reference_candidates: [], required_evidence: [], source_units: [] };
+  const request = { ...requestBody,
+    followup_batch_id: contentId('process-reference-followup-batch', requestBody) };
+  const output = { followup_batch_id: request.followup_batch_id, proposals: [],
+    unresolved: [{ unresolved_reference_id: 'unresolved-reference:one', candidate_id: 'candidate:target',
+      field: 'related_bid_reference', reason: 'NO_EXACT_SOURCE_LINK' }] };
+  const provider = createCodexCliModelProvider({ journal, transport: async input => {
+    prompt = input.stdin;
+    return { exitCode: 0, stdout: jsonl(output), stderr: '' };
+  } });
+  const response = await provider.complete(request);
+  assert.deepEqual(response.output, output);
+  assert.equal(response.parameters.output_contract_version,
+    'storylines-codex-cli-process-reference-followup-output/1.0.0');
+  assert.match(response.parameters.output_contract_digest, /^[a-f0-9]{64}$/);
+  assert.equal(response.codex_cli_response_reference.request_digest,
+    require('node:crypto').createHash('sha256').update(prompt).digest('hex'));
+  assert.equal(response.codex_cli_response_reference.journal_configured, true);
+  const stored = require('node:fs').readdirSync(directory)
+    .map(name => JSON.parse(require('node:fs').readFileSync(path.join(directory, name), 'utf8')))[0];
+  assert.equal(response.codex_cli_response_reference.journal_attempt_id, stored.attempt_id);
+  assert.equal(response.codex_cli_response_reference.request_digest, stored.request_digest);
+  const revalidated = await provider.revalidateSavedResponse(request,
+    response.codex_cli_response_reference);
+  assert.deepEqual(revalidated, response);
+  assert.equal(provider.liveCallCount, 1);
+  await assert.rejects(provider.revalidateSavedResponse(request, {
+    ...response.codex_cli_response_reference,
+    journal_attempt_id: `codex-cli-attempt:${'d'.repeat(64)}`
+  }), /CODEX_CLI_JOURNAL_ATTEMPT_UNKNOWN/);
+  await assert.rejects(provider.revalidateSavedResponse(request, {
+    ...response.codex_cli_response_reference, request_digest: 'e'.repeat(64)
+  }), /CODEX_CLI_SAVED_RESPONSE_REFERENCE_INVALID/);
+  assert.match(prompt, /bounded Storylines process reference follow-up engine/);
+  assert.match(prompt, /exact unresolved-reference source unit/);
+  assert.match(prompt, /does not accept or reject any fact/);
+  assert.match(prompt, /NO_EXACT_SOURCE_LINK/);
+  assert.match(prompt, /REQUEST_JSON/);
+
+  const tooSmall = createCodexCliModelProvider({ journal,
+    maxInputBytes: Buffer.byteLength(prompt, 'utf8') - 1,
+    transport: async () => { throw new Error('must not execute'); } });
+  await assert.rejects(tooSmall.complete(request), /CODEX_CLI_REFERENCE_FOLLOWUP_INPUT_LIMIT_EXCEEDED/);
+  assert.equal(tooSmall.liveCallCount, 0);
+});
+
+test('process reference follow-up refuses a noncanonical request before journal or transport', async () => {
+  let journalAttempts = 0;
+  const journal = { prepareAttempt() { journalAttempts += 1; throw new Error('must not journal'); },
+    recordReceived() {}, recordTransportFailure() {}, recordValidation() {} };
+  const canonicalBody = { purpose: 'process-reference-followup', idempotency_key: 'reference:provider',
+    contract_version: REFERENCE_FOLLOWUP_CONTRACT_VERSION,
+    base_analysis_snapshot_id: 'analysis-snapshot:fixture',
+    unresolved_reference_id: 'unresolved-reference:one', candidate_id: 'candidate:target',
+    base_revision_id: 'revision:target', field: 'related_bid_reference',
+    reference_concept: 'bid.proposal', target_candidate: { candidate_id: 'candidate:target' },
+    selected_revision: { candidate_id: 'candidate:target', revision_id: 'revision:target' },
+    reference_candidates: [], required_evidence: [], source_units: [] };
+  for (const mutate of [body => { delete body.idempotency_key; },
+    body => { body.selected_revision.candidate_id = 'candidate:other'; }]) {
+    const body = structuredClone(canonicalBody);
+    mutate(body);
+    const invalid = { ...body,
+      followup_batch_id: contentId('process-reference-followup-batch', body) };
+    const provider = createCodexCliModelProvider({ journal,
+      transport: async () => { throw new Error('must not execute'); } });
+    await assert.rejects(provider.complete(invalid), /CODEX_CLI_REFERENCE_FOLLOWUP_REQUEST_INVALID/);
+    assert.equal(provider.liveCallCount, 0);
+  }
+  assert.equal(journalAttempts, 0);
+});
+
+test('concurrent identical follow-up calls retain separate response references', async () => {
+  const body = { purpose: 'process-reference-followup', idempotency_key: 'reference:concurrent',
+    contract_version: REFERENCE_FOLLOWUP_CONTRACT_VERSION,
+    base_analysis_snapshot_id: 'analysis-snapshot:fixture',
+    unresolved_reference_id: 'unresolved-reference:one', candidate_id: 'candidate:target',
+    base_revision_id: 'revision:target', field: 'related_bid_reference',
+    reference_concept: 'bid.proposal', target_candidate: { candidate_id: 'candidate:target' },
+    selected_revision: { candidate_id: 'candidate:target', revision_id: 'revision:target' },
+    reference_candidates: [], required_evidence: [], source_units: [] };
+  const request = { ...body, followup_batch_id: contentId('process-reference-followup-batch', body) };
+  const output = { followup_batch_id: request.followup_batch_id, proposals: [],
+    unresolved: [{ unresolved_reference_id: request.unresolved_reference_id,
+      candidate_id: request.candidate_id, field: request.field, reason: 'NO_EXACT_SOURCE_LINK' }] };
+  const waiting = [];
+  let promptDigest;
+  let attempts = 0;
+  const journal = { prepareAttempt() {
+    attempts += 1;
+    return { action: 'EXECUTE', attempt_id: `codex-cli-attempt:${String(attempts).repeat(64)}` };
+  }, readReceivedAttempt() {}, recordReceived() {}, recordTransportFailure() {}, recordValidation() {} };
+  const provider = createCodexCliModelProvider({ journal, transport: input => new Promise(resolve => {
+    promptDigest = require('node:crypto').createHash('sha256').update(input.stdin).digest('hex');
+    waiting.push(() => resolve({ exitCode: 0, stdout: jsonl(output), stderr: '' }));
+    if (waiting.length === 2) queueMicrotask(() => waiting.forEach(release => release()));
+  }) });
+  const responses = await Promise.all([provider.complete(request), provider.complete(request)]);
+  assert.equal(provider.liveCallCount, 2);
+  responses.forEach(response => {
+    assert.equal(response.codex_cli_response_reference.request_digest, promptDigest);
+    assert.equal(response.codex_cli_response_reference.journal_configured, true);
+  });
+  assert.equal(new Set(responses.map(response =>
+    response.codex_cli_response_reference.journal_attempt_id)).size, 2);
+});
+
+test('reference follow-up requires a readable journal before any transport', async () => {
+  const body = { purpose: 'process-reference-followup', idempotency_key: 'reference:journal-required',
+    contract_version: REFERENCE_FOLLOWUP_CONTRACT_VERSION,
+    base_analysis_snapshot_id: 'analysis-snapshot:fixture',
+    unresolved_reference_id: 'unresolved-reference:one', candidate_id: 'candidate:target',
+    base_revision_id: 'revision:target', field: 'related_bid_reference',
+    reference_concept: 'bid.proposal', target_candidate: { candidate_id: 'candidate:target' },
+    selected_revision: { candidate_id: 'candidate:target', revision_id: 'revision:target' },
+    reference_candidates: [], required_evidence: [], source_units: [] };
+  const request = { ...body, followup_batch_id: contentId('process-reference-followup-batch', body) };
+  for (const journal of [null, { prepareAttempt() { throw new Error('must not prepare'); },
+    recordReceived() {}, recordTransportFailure() {}, recordValidation() {} }]) {
+    const provider = createCodexCliModelProvider({ ...(journal ? { journal } : {}),
+      transport: async () => { throw new Error('must not execute'); } });
+    await assert.rejects(provider.complete(request), /CODEX_CLI_DURABLE_JOURNAL_REQUIRED/);
+    assert.equal(provider.liveCallCount, 0);
+  }
 });
 
 test('legacy extraction keeps its exact prompt, contract digest and saved journal identity', async (t) => {
@@ -837,4 +978,20 @@ test('received journal records never retain raw stderr', async (t) => {
   const stored = require('node:fs').readdirSync(journal.directory)
     .map((name) => require('node:fs').readFileSync(path.join(journal.directory, name), 'utf8')).join('\n');
   assert.doesNotMatch(stored, /credential|secret-token|secret-host/);
+});
+
+test('CLI failure exposes only the content-bound journal attempt reference', async (t) => {
+  const directory = temporaryDirectory(t, 'storylines-cli-failure-reference-');
+  const journal = createFileCodexCliResponseJournal({ directory });
+  const provider = createCodexCliModelProvider({ journal, transport: async () => ({
+    exitCode: 9, stdout: '', stderr: 'credential secret-token'
+  }) });
+  await assert.rejects(provider.complete({ purpose: 'cross-unit-linkage', candidates: [], passages: [] }), error => {
+    assert.match(error.codex_cli_failure_reference.request_digest, /^[a-f0-9]{64}$/);
+    assert.match(error.codex_cli_failure_reference.journal_attempt_id,
+      /^codex-cli-attempt:[a-f0-9]{64}$/);
+    assert.equal(error.codex_cli_failure_reference.journal_configured, true);
+    assert.doesNotMatch(JSON.stringify(error.codex_cli_failure_reference), /credential|secret-token/);
+    return true;
+  });
 });

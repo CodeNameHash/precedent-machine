@@ -69,6 +69,34 @@ test('journal refuses hidden retry after an unresolved or transport-failed attem
   assert.equal(changedInvocation.action, 'EXECUTE');
 });
 
+test('read-only received lookup verifies exact attempt, request and invocation without a write', (t) => {
+  const journal = createFileCodexCliResponseJournal({ directory: temporaryDirectory(t) });
+  const digest = requestDigest('read-only');
+  const prepared = journal.prepareAttempt({ request_digest: digest, provider_invocation: identity });
+  journal.recordReceived({ attempt_id: prepared.attempt_id, stdout: 'saved stdout',
+    final_response: 'saved final', final_response_state: 'PRESENT',
+    exit_code: 0, exit_signal: null, exit_classification: null });
+  const file = path.join(journal.directory, `${prepared.attempt_id.split(':').at(-1)}.json`);
+  const before = fs.readFileSync(file);
+  const received = journal.readReceivedAttempt({ attempt_id: prepared.attempt_id,
+    request_digest: digest, provider_invocation: identity });
+  assert.equal(received.response.stdout, 'saved stdout');
+  assert.equal(received.response.final_response, 'saved final');
+  assert.deepEqual(fs.readFileSync(file), before);
+  assert.throws(() => journal.readReceivedAttempt({ attempt_id: prepared.attempt_id,
+    request_digest: requestDigest('other'), provider_invocation: identity }),
+  /CODEX_CLI_JOURNAL_INVOCATION_MISMATCH/);
+  assert.throws(() => journal.readReceivedAttempt({ attempt_id: prepared.attempt_id,
+    request_digest: digest, provider_invocation: { ...identity, model: 'changed' } }),
+  /CODEX_CLI_JOURNAL_INVOCATION_MISMATCH/);
+
+  const pending = journal.prepareAttempt({ request_digest: requestDigest('still-pending'),
+    provider_invocation: identity });
+  assert.throws(() => journal.readReceivedAttempt({ attempt_id: pending.attempt_id,
+    request_digest: requestDigest('still-pending'), provider_invocation: identity }),
+  /CODEX_CLI_JOURNAL_RECEIVED_REQUIRED/);
+});
+
 test('journal refuses oversized, changed and tampered received responses', (t) => {
   const journal = createFileCodexCliResponseJournal({ directory: temporaryDirectory(t), maxResponseBytes: 32 });
   const oversized = journal.prepareAttempt({ request_digest: requestDigest('large'), provider_invocation: identity });

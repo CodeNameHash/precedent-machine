@@ -14,9 +14,11 @@ const { createPhase1BReviewRuntime, createSupabasePhase1BStore,
   METSERA_PHASE1C_WORKSPACE_KEY } = require('../lib/server/phase1b-review-store');
 const { createOrderedSectionFixture, createOrderedSectionProvider,
   createOrderedSectionSourceCore } = require('./helpers/phase1c-ordered-section-fixture');
-const { createMemoryPhase1AStore, createPhase1AAnalysis } = require('../lib/storylines/phase1a-analysis');
+const { createMemoryPhase1AStore, createOccurrenceId, createPhase1AAnalysis, createRevisionId,
+  verifyQuotation } = require('../lib/storylines/phase1a-analysis');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
+const { runProcessReferenceFollowup } = require('../lib/storylines/phase1c-reference-followup');
 
 const PARENT_KEY = 'metsera-phase1b-bid-refinement';
 const CHILD_KEY = 'metsera-phase1c-process';
@@ -112,6 +114,78 @@ async function engineClarifiedChildSnapshot(parent) {
     idempotency_key: 'child-install-clarification-shape', ordered_section: fixture.orderedSection });
   const result = await analysis.resumeStorylineAnalysis(started.analysis_run_id);
   return analysis.store.getSnapshot(result.analysis_snapshot_id);
+}
+
+function processCandidate(conceptId, value, sourceUnit, quotation, modelRunId) {
+  const evidence = verifyQuotation(sourceUnit, quotation);
+  const identity = { concept_id: conceptId, value: structuredClone(value),
+    document_id: sourceUnit.document_id, source_unit_id: sourceUnit.source_unit_id, evidence,
+    producer_model_run_id: modelRunId, extraction_profile_id: PROCESS_EXTRACTION_PROFILE.profile_id,
+    extraction_profile_version: PROCESS_EXTRACTION_PROFILE.version,
+    field_evidence: Object.fromEntries(Object.keys(value).map(field => [field,
+      { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }])) };
+  return { candidate_id: contentId('candidate', identity), ...identity, review_state: 'PROPOSED',
+    disposition: 'resolved', disposition_reason: 'KNOWN_CONCEPT_EXACT_PROOF',
+    route_provenance: { router: 'BOUNDED_SOURCE_UNIT/V1', source_unit_id: sourceUnit.source_unit_id,
+      model_run_id: modelRunId, extraction_profile_id: PROCESS_EXTRACTION_PROFILE.profile_id,
+      extraction_profile_version: PROCESS_EXTRACTION_PROFILE.version },
+    context_field_support: {}, supporting_evidence: [], supporting_evidence_span_ids: [] };
+}
+
+async function producedReferenceFollowupChild(parent) {
+  let child = childSnapshot(parent);
+  child.extraction_profile = structuredClone(PROCESS_EXTRACTION_PROFILE);
+  const sourceUnit = child.source_units[0];
+  const bid = processCandidate('bid.proposal', { bidder: 'Party A', target: 'Target',
+    proposal_date: '2026-09-05', consideration: 'unspecified', proposal_label: 'initial approach' },
+  sourceUnit, 'initial approach', 'model-run:bid');
+  const request = processCandidate('exclusivity.request', { request_date: '2026-09-05', requester: 'Party A',
+    counterparty: 'Target', related_bid_reference: null, scheduled_end_at: 'not stated' },
+  sourceUnit, 'timing not stated', 'model-run:request');
+  child.candidates = [bid, request];
+  child.occurrences = child.candidates.map(candidate => ({
+    occurrence_id: createOccurrenceId(candidate, PROCESS_EXTRACTION_PROFILE.occurrence_identity_version),
+    concept_id: candidate.concept_id, document_id: candidate.document_id,
+    source_unit_id: candidate.source_unit_id, review_state: 'PROPOSED'
+  }));
+  child.revisions = child.candidates.map((candidate, index) => ({
+    revision_id: createRevisionId(candidate, child.occurrences[index].occurrence_id),
+    occurrence_id: child.occurrences[index].occurrence_id, candidate_id: candidate.candidate_id,
+    proposed_value: structuredClone(candidate.value), evidence_span_id: candidate.evidence.evidence_span_id,
+    evidence_span_ids: [candidate.evidence.evidence_span_id], field_evidence: structuredClone(candidate.field_evidence),
+    context_field_support: {}, producer_model_run_id: candidate.producer_model_run_id,
+    disposition: candidate.disposition, disposition_reason: candidate.disposition_reason, review_state: 'PROPOSED'
+  }));
+  const referenceEvidence = verifyQuotation(sourceUnit, 'initial approach');
+  const referenceText = 'exclusivity.request.related_bid_reference:UNAVAILABLE_REFERENCE:bid.proposal:initial approach';
+  const referenceBody = { reference_text: referenceText, related_candidate_id: request.candidate_id,
+    document_id: sourceUnit.document_id, source_unit_id: sourceUnit.source_unit_id,
+    evidence_span_id: referenceEvidence.evidence_span_id };
+  child.unresolved_references = [{ unresolved_reference_id: contentId('unresolved-reference', referenceBody),
+    ...referenceBody,
+    evidence: referenceEvidence, state: 'UNRESOLVED' }];
+  child.clarification_queue = [];
+  child = readdressSnapshot(child);
+  const produced = await runProcessReferenceFollowup({ analysis_snapshot: child,
+    idempotency_key: 'child-workspace-real-producer', provider: { complete: async providerRequest => ({
+      followup_batch_id: providerRequest.followup_batch_id, proposals: [{
+        unresolved_reference_id: child.unresolved_references[0].unresolved_reference_id,
+        candidate_id: request.candidate_id, base_revision_id: child.revisions[1].revision_id,
+        field: 'related_bid_reference', reference: { candidate_id: bid.candidate_id,
+          concept_id: bid.concept_id, evidence_span_id: bid.evidence.evidence_span_id },
+        relation_evidence: { source_unit_id: sourceUnit.source_unit_id,
+          quotation: 'an initial approach, with timing not stated' }
+      }], unresolved: []
+    }) } });
+  const successor = produced.bundle.successor_revisions[0];
+  child.revisions.push(successor);
+  child.unresolved_references[0].state = 'RESOLVED';
+  child.clarification_queue.push({ clarification_revision_id: successor.revision_id,
+    candidate_id: successor.candidate_id, prior_revision_id: successor.prior_revision_id,
+    unresolved_reference_id: successor.unresolved_reference_id,
+    unresolved_reference_evidence_span_id: successor.unresolved_reference_evidence_span_id,
+    review_state: 'PROPOSED' });
+  return { child: readdressSnapshot(child), produced };
 }
 
 function releasedParent(snapshot) {
@@ -365,6 +439,68 @@ test('normal reconciliation output retains every clarification support and rejec
     /CHILD_SOURCE_INTEGRITY_MISMATCH/);
 });
 
+test('installer admits exact reference follow-up provenance without adding child trust', async () => {
+  const parent = await parentStore();
+  const { child, produced } = await producedReferenceFollowupChild(parent.snapshot);
+  assert.equal(produced.status, 'ready');
+  assert.deepEqual(child.revisions.at(-1), produced.bundle.successor_revisions[0]);
+  const installed = await parent.store.installChildWorkspace(input(parent, child));
+  const successor = installed.state.analysis_snapshot.revisions.find(revision =>
+    revision.reference_followup_provenance);
+  assert.ok(successor);
+  assert.equal(successor.review_state, 'PROPOSED');
+  assert.ok(successor.prior_revision_id);
+  assert.deepEqual(installed.state.review_overlays, []);
+  assert.deepEqual(installed.state.review_comments, []);
+  assert.deepEqual(installed.state.trust_envelopes, {});
+  assert.deepEqual(installed.state.reviewed_snapshots, {});
+  assert.deepEqual(installed.state.releases, {});
+});
+
+test('installer rejects forged or ambiguous reference follow-up evidence', async () => {
+  const baseParent = await parentStore();
+  const { child: valid } = await producedReferenceFollowupChild(baseParent.snapshot);
+  const mutations = [
+    ['forged relation evidence', child => {
+      const successor = child.revisions.find(revision => revision.reference_followup_provenance);
+      successor.reference_followup_provenance.relation_evidence.quotation = 'forged relation';
+    }],
+    ['ambiguous relation evidence', child => {
+      const successor = child.revisions.find(revision => revision.reference_followup_provenance);
+      const evidence = successor.reference_followup_provenance.relation_evidence;
+      const unit = child.source_units.find(row => row.source_unit_id === evidence.source_unit_id);
+      unit.text = `${unit.text} ${evidence.quotation}`;
+      unit.end_byte = unit.start_byte + Buffer.byteLength(unit.text, 'utf8');
+      unit.text_sha256 = crypto.createHash('sha256').update(Buffer.from(unit.text)).digest('hex');
+    }],
+    ['unknown provenance property', child => {
+      const successor = child.revisions.find(revision => revision.reference_followup_provenance);
+      successor.reference_followup_provenance.review_state = 'ACCEPTED';
+    }]
+  ];
+  for (const [name, mutate] of mutations) {
+    const parent = await parentStore();
+    const changed = structuredClone(valid);
+    mutate(changed);
+    const successor = changed.revisions.find(revision => revision.reference_followup_provenance);
+    delete successor.revision_id;
+    successor.revision_id = contentId('revision', successor);
+    const queue = changed.clarification_queue.find(row => row.candidate_id === successor.candidate_id);
+    queue.clarification_revision_id = successor.revision_id;
+    await assert.rejects(parent.store.installChildWorkspace(input(parent, readdressSnapshot(changed))),
+      /CHILD_SOURCE_INTEGRITY_MISMATCH/, name);
+  }
+  const forgedIdentityParent = await parentStore();
+  const forgedIdentity = structuredClone(valid);
+  const successor = forgedIdentity.revisions.find(revision => revision.reference_followup_provenance);
+  const queue = forgedIdentity.clarification_queue.find(row => row.clarification_revision_id === successor.revision_id);
+  successor.revision_id = 'revision:forged-followup';
+  queue.clarification_revision_id = successor.revision_id;
+  await assert.rejects(forgedIdentityParent.store.installChildWorkspace(
+    input(forgedIdentityParent, readdressSnapshot(forgedIdentity))
+  ), /CHILD_SOURCE_INTEGRITY_MISMATCH/);
+});
+
 test('completed resolved references cannot install without their clarification revisions and queue rows', async () => {
   const parent = await parentStore();
   const child = await engineClarifiedChildSnapshot(parent.snapshot);
@@ -513,6 +649,17 @@ test('database function atomically installs one child, is idempotent, and preser
     expected_parent: { ...request.expected_parent, version: 8 } }), /PARENT_WORKSPACE_STALE/);
   const childAfter = await database.query('select * from public.storyline_review_workspaces where workspace_key = $1', [CHILD_KEY]);
   assert.deepEqual(childAfter.rows, childBefore.rows);
+
+  const { child: followupChild } = await producedReferenceFollowupChild(parent.snapshot);
+  const followupRequest = input(parent, followupChild);
+  followupRequest.child_workspace_key = `${CHILD_KEY}-reference-followup`;
+  const followupInstalled = await store.installChildWorkspace(followupRequest);
+  assert.ok(followupInstalled.state.analysis_snapshot.revisions.some(revision =>
+    revision.reference_followup_provenance));
+  assert.deepEqual(followupInstalled.state.review_overlays, []);
+  assert.deepEqual(followupInstalled.state.trust_envelopes, {});
+  assert.deepEqual(followupInstalled.state.reviewed_snapshots, {});
+  assert.deepEqual(followupInstalled.state.releases, {});
 
   const privileges = await database.query("select has_function_privilege('anon', 'public.storyline_install_child_workspace(text,text,bigint,text,text,jsonb,text,text,text,jsonb)', 'execute') as anon_install, has_function_privilege('authenticated', 'public.storyline_install_child_workspace(text,text,bigint,text,text,jsonb,text,text,text,jsonb)', 'execute') as authenticated_install, has_function_privilege('service_role', 'public.storyline_install_child_workspace(text,text,bigint,text,text,jsonb,text,text,text,jsonb)', 'execute') as service_install");
   assert.deepEqual(privileges.rows[0], { anon_install: false, authenticated_install: false, service_install: true });
