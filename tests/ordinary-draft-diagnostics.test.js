@@ -12,7 +12,10 @@ const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createRevisionId } = require('../lib/storylines/phase1a-analysis');
 const { projectCandidateSourceAuditIssues } = require('../lib/storylines/phase1c-candidate-source-audit');
-const { projectOrdinaryDraftDiagnostics } = require('../lib/storylines/ordinary-draft-diagnostics');
+const { attachOrdinaryAutomationAssessment, projectOrdinaryDraftDiagnostics }
+  = require('../lib/storylines/ordinary-draft-diagnostics');
+const { assessOrdinaryAutomation }
+  = require('../lib/storylines/ordinary-automation-assessment');
 
 async function fixture(t) {
   const saved = await createOrdinaryAnalysisResultFixture(t);
@@ -82,6 +85,21 @@ test('no recorded audit issue still means an unqualified draft, not a human deci
   }
   assert.deepEqual(Object.keys(result).sort(),
     ['schema', 'analysis_snapshot_id', 'candidate_source_audit_id', 'items'].sort());
+});
+
+test('default automation attaches to diagnostics without changing the legacy projection', async t => {
+  const f = await fixture(t);
+  const base = projectOrdinaryDraftDiagnostics(f);
+  const before = structuredClone(base);
+  const assessed = assessOrdinaryAutomation({ job: f.saved.job, snapshot: f.snapshot,
+    audit: f.audit, draft: f.draft });
+  const connected = attachOrdinaryAutomationAssessment(assessed.diagnostics, assessed.automation);
+  assert.deepEqual(base, before);
+  assert.equal(connected.schema, 'storylines-ordinary-draft-diagnostics/1.1.0');
+  assert.deepEqual(connected.automation, assessed.automation);
+  assert.deepEqual(connected.items, base.items);
+  assert.throws(() => attachOrdinaryAutomationAssessment(base, { ...assessed.automation,
+    assessments: assessed.automation.assessments.slice(1) }), /INVALID/);
 });
 
 test('later revision history keeps the displayed base and is never silently treated as audited', async t => {

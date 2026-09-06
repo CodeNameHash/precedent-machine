@@ -1995,6 +1995,26 @@ comparison must include both passes' time and token usage.
 Full extraction and product verification remain in progress.
 None of the Phase 2 fact-group completion boxes is yet claimed.
 
+The 2026-09-06 restart check reproduced Metsera's same saved field-support
+failure through the current analysis interface with zero provider calls. Its
+85 completed units, original store bytes and partial snapshot stayed unchanged.
+There is no existing validated tail-import path. The manager therefore started
+a separate 2.1 development run on the already verified 120-unit, five-range
+source bundle, with four model calls permitted initially. It uses a private
+code copy of commit `8bab3a9`, Astra at medium reasoning and a 180-second limit
+per call. The old 2.0 source, requests and responses are not reused as if they
+belonged to the changed profile and source scope. The first new unit completed;
+the bounded run is still in progress. No source fetch or review write occurs.
+
+The SecureWorks restart check also reproduced its saved failure with zero
+provider calls and unchanged original bytes. A copied-run experiment recovered
+three valid clarification groups while leaving eight invalid suggestions
+unresolved. It then paused before the next model call. The narrow repair will
+extend the existing invalid-group isolation to the current process output
+contracts. This is not permission to weaken evidence support, accept the
+invalid suggestions or change a retained response. The original run has not
+yet been advanced by that repair.
+
 The recorded development fixture now preserves eight Phase 2-only fact
 families from two exact saved snapshots, plus their direct reference endpoint,
 15 source units and a separate list of ten recurring or collapsed records.
@@ -2215,6 +2235,20 @@ Parallel scope: only the minimum source-to-screen and selected-review path in
 section 2 proceeds before Phase 2 exits. Broader Phase 3 work waits. This
 exception changes implementation order, not factual acceptance, automation
 qualification, source-coverage requirements or the Phase 3 exit.
+
+The default automation assessment is now connected to local result reads.
+It derives factual diagnostics from the exact saved job, snapshot, audit and
+original proposal, then records an explicit unqualified policy and an
+exclusion for every finding. Development, evaluation and legacy inputs remain
+distinct. Even a finding with no factual issue is excluded from automatic
+publication while no policy is qualified. Public output contains no private
+execution settings or invented reviewer. The legacy diagnostics shape remains
+available for existing review callers. Root inspected the eight-file diff and
+the final file hashes; the implementer reported 31 focused passing checks and
+the final four assessment checks passed after the public-contract assertion.
+The new test is included in the active suite. This local connection does not
+qualify automation, persist an automated published version or complete the
+Phase 3 automation item.
 
 Implementation basis:
 

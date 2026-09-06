@@ -114,6 +114,7 @@ const groups = [
       'tests/ordinary-analysis-result-delivery.test.js',
       'tests/ordinary-analysis-result-runtime.test.js',
       'tests/ordinary-draft-diagnostics.test.js',
+      'tests/ordinary-automation-assessment.test.js',
       'tests/ordinary-analysis-result-route.test.js',
       'tests/ordinary-analysis-result-publisher.test.js',
       'tests/phase2-local-runner-integration.test.js',

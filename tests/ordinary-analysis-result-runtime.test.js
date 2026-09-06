@@ -6,8 +6,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
-const { projectOrdinaryDraftDiagnostics }
+const { attachOrdinaryAutomationAssessment }
   = require('../lib/storylines/ordinary-draft-diagnostics');
+const { assessOrdinaryAutomation }
+  = require('../lib/storylines/ordinary-automation-assessment');
 const { createOrdinaryAnalysisResultFixture } = require('./helpers/ordinary-analysis-result-fixture');
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
@@ -111,14 +113,31 @@ test('READY job resolves fixed profiles and returns only its verified draft proj
   assert.equal(result.analysis_snapshot_id, f.saved.job.outcome.analysis_snapshot_id);
   assert.equal(result.result.read_scope.analysis_run_id, f.saved.job.outcome.analysis_run_id);
   assert.equal(result.result.proposals.length > 0, true);
+  assert.equal(result.result.diagnostics.schema, 'storylines-ordinary-draft-diagnostics/1.1.0');
+  assert.equal(result.result.diagnostics.automation.policy.qualification_state, 'UNQUALIFIED');
+  assert.deepEqual(result.result.diagnostics.automation.eligible_revision_ids, []);
+  assert.equal(result.result.diagnostics.automation.assessments.length,
+    result.result.proposals.length);
+  assert.ok(result.result.diagnostics.automation.assessments.every(row =>
+    row.outcome === 'EXCLUDED' && row.reason_codes.includes('NO_QUALIFIED_POLICY')));
   assert.equal(f.releases, 1);
   assert.equal(f.deliveryOpens, 1);
   assert.equal(f.clientCalls.length, 2);
   const serialised = JSON.stringify(result);
   for (const privateName of ['receipt_id', 'request_binding', 'source_bundle_id',
-    'test-only-preview-service-key', f.saved.root, 'model_runs']) {
+    'provider_settings_digest', 'test-only-preview-service-key', f.saved.root, 'model_runs']) {
     assert.equal(serialised.includes(privateName), false, privateName);
   }
+});
+
+test('cold reads reproduce the same unqualified policy and assessment identities without a model call', async t => {
+  const f = await setup(t);
+  const calls = f.saved.provider.callCount;
+  const first = await f.runtime.read({ job_id: f.saved.job.ordinary_analysis_job_id });
+  const second = await f.runtime.read({ job_id: f.saved.job.ordinary_analysis_job_id });
+  assert.deepEqual(second.result.diagnostics.automation, first.result.diagnostics.automation);
+  assert.deepEqual(second.result.facts, []);
+  assert.equal(f.saved.provider.callCount, calls);
 });
 
 test('exact evidence read stays inside the job draft and releases on success or refusal', async t => {
@@ -177,7 +196,8 @@ test('READY draft adds diagnostics rebuilt from its exact saved snapshot and aud
     sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).audit;
   const draft = structuredClone(ready.result);
   delete draft.diagnostics;
-  const expected = projectOrdinaryDraftDiagnostics({ snapshot, audit, draft });
+  const assessed = assessOrdinaryAutomation({ job: f.currentJob, snapshot, audit, draft });
+  const expected = attachOrdinaryAutomationAssessment(assessed.diagnostics, assessed.automation);
 
   assert.deepEqual(ready.result.diagnostics, expected);
   assert.equal(ready.result.diagnostics.items.length, ready.result.proposals.length);

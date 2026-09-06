@@ -12,7 +12,10 @@ const { createSavedStorylineReadScopeReader } = require('../lib/server/storyline
 const { readSavedCandidateSourceAudit } = require('../lib/server/phase1c-saved-source-audit');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
-const { projectOrdinaryDraftDiagnostics } = require('../lib/storylines/ordinary-draft-diagnostics');
+const { attachOrdinaryAutomationAssessment }
+  = require('../lib/storylines/ordinary-draft-diagnostics');
+const { assessOrdinaryAutomation }
+  = require('../lib/storylines/ordinary-automation-assessment');
 
 const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
 const evidenceId = `evidence-span:${'b'.repeat(64)}`;
@@ -51,7 +54,9 @@ test('read-only result route returns bound draft diagnostics and refuses invente
   const draft = await createSavedStorylineReadScopeReader({ directory: saved.sourceDirectory,
     reviewStore: { readByStorylineReleaseId: async () => null } })
     .read({ analysis_run_id: saved.job.outcome.analysis_run_id });
-  draft.diagnostics = projectOrdinaryDraftDiagnostics({ snapshot, audit, draft });
+  const assessed = assessOrdinaryAutomation({ job: saved.job, snapshot, audit, draft });
+  draft.diagnostics = attachOrdinaryAutomationAssessment(assessed.diagnostics,
+    assessed.automation);
   const value = { state: 'READY', ordinary_analysis_job_id: saved.job.ordinary_analysis_job_id,
     analysis_run_id: saved.job.outcome.analysis_run_id,
     analysis_snapshot_id: saved.job.outcome.analysis_snapshot_id, result: draft };
@@ -73,6 +78,22 @@ test('read-only result route returns bound draft diagnostics and refuses invente
   ]) {
     const altered = structuredClone(value);
     change(altered.result.diagnostics);
+    const result = await invokeValue(altered);
+    assert.equal(result.statusCode, 503);
+    assert.deepEqual(result.body, { error: 'analysis_result_unavailable' });
+  }
+  for (const change of [
+    row => { row.policy.qualification_state = 'QUALIFIED'; },
+    row => { row.policy.automation_policy_id = `automation-policy:${'f'.repeat(64)}`; },
+    row => { row.eligible_revision_ids.push(row.assessments[0].selected_revision_id); },
+    row => { row.assessments[0].outcome = 'AUTO_CHECKED'; },
+    row => { row.assessments[0].reason_codes = []; },
+    row => { row.assessments[0].reason_codes = ['NO_QUALIFIED_POLICY']; },
+    row => { row.assessments.push(structuredClone(row.assessments[0])); },
+    row => { row.assessments[0].reviewer_id = 'invented-reviewer'; }
+  ]) {
+    const altered = structuredClone(value);
+    change(altered.result.diagnostics.automation);
     const result = await invokeValue(altered);
     assert.equal(result.statusCode, 503);
     assert.deepEqual(result.body, { error: 'analysis_result_unavailable' });
