@@ -27,6 +27,20 @@ test('ordinary worker module exposes the bounded one-iteration boundary', () => 
 
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 
+function stable(value) {
+  if (Array.isArray(value)) return value.map(stable);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])]));
+  }
+  return value;
+}
+
+function reseal(state) {
+  const { record_sha256: omitted, ...body } = state;
+  return { ...body, record_sha256: require('node:crypto').createHash('sha256')
+    .update(JSON.stringify(stable(body))).digest('hex') };
+}
+
 class MemoryJobStore {
   constructor(job) { this.job = clone(job); this.claimCalls = 0; this.tokenReads = 0; }
   async ensureJob() { throw new Error('unused'); }
@@ -555,4 +569,374 @@ test('host recovery exposes an expired unknown claim as recovery and never reque
   assert.equal(result.status, 'RECOVERY_REQUIRED');
   assert.equal(result.outcome.code, 'ORDINARY_ANALYSIS_LEASE_EXPIRED');
   assert.equal(fixture.store.claimCalls, 0);
+});
+
+test('an exclusive session holds the existing worker lock across owned work and waits', async t => {
+  const fixture = await setup(t);
+  const worker = fixture.make();
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  let entered;
+  const active = new Promise(resolve => { entered = resolve; });
+  const events = [];
+  const sessionRun = worker.withExclusiveSession(async session => {
+    events.push('session');
+    const result = await session.runOneIteration();
+    events.push(result.status);
+    entered();
+    await held;
+    return session.acknowledgeFinalised(result);
+  });
+  await active;
+  await assert.rejects(worker.runOneIteration(), /ORDINARY_ANALYSIS_WORKER_LOCK_ACTIVE/);
+  await assert.rejects(fixture.make().recoverExpiredHostClaim(),
+    /ORDINARY_ANALYSIS_WORKER_LOCK_ACTIVE/);
+  assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), true);
+  release();
+  const archive = await sessionRun;
+  assert.deepEqual(events, ['session', 'PAUSED']);
+  assert.equal(fs.existsSync(archive), true);
+  assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), false);
+});
+
+test('exclusive session releases on return and error and expires its capabilities', async t => {
+  const fixture = await setup(t);
+  const worker = fixture.make();
+  let expired;
+  assert.equal(await worker.withExclusiveSession(session => {
+    expired = session;
+    assert.deepEqual(Object.keys(session).sort(), ['acknowledgeFinalised', 'inspect',
+      'recoverExpiredHostClaim', 'runOneIteration']);
+    return 'done';
+  }), 'done');
+  await assert.rejects(expired.runOneIteration(), /ORDINARY_ANALYSIS_WORKER_SESSION_CLOSED/);
+  assert.throws(() => expired.acknowledgeFinalised({}), /ORDINARY_ANALYSIS_WORKER_SESSION_CLOSED/);
+  assert.throws(() => expired.inspect(), /ORDINARY_ANALYSIS_WORKER_SESSION_CLOSED/);
+  await assert.rejects(expired.recoverExpiredHostClaim(), /ORDINARY_ANALYSIS_WORKER_SESSION_CLOSED/);
+  await assert.rejects(worker.withExclusiveSession(async () => {
+    throw new Error('CALLBACK_FAILED');
+  }), /CALLBACK_FAILED/);
+  assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), false);
+  assert.equal((await worker.runOneIteration()).status, 'PAUSED');
+});
+
+test('a detached owned operation keeps the session lock until settlement and reports misuse', async t => {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  let entered;
+  const started = new Promise(resolve => { entered = resolve; });
+  const fixture = await setup(t, { afterStage: async phase => {
+    if (phase === 'CLAIM_INTENT') { entered(); await held; }
+  } });
+  const worker = fixture.make();
+  let capability;
+  const sessionResult = worker.withExclusiveSession(session => {
+    capability = session;
+    session.runOneIteration();
+    return 'callback-returned';
+  });
+  await started;
+  assert.throws(() => capability.inspect(), /ORDINARY_ANALYSIS_WORKER_SESSION_CLOSED/);
+  await assert.rejects(fixture.make({ afterStage: async () => {} }).runOneIteration(),
+    /ORDINARY_ANALYSIS_WORKER_LOCK_ACTIVE/);
+  release();
+  await assert.rejects(sessionResult, /ORDINARY_ANALYSIS_WORKER_SESSION_OPERATION_DETACHED/);
+  assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), false);
+  assert.equal((await fixture.make({ afterStage: async () => {} }).runOneIteration()).status, 'PAUSED');
+
+  let releaseRecovery;
+  const heldRecovery = new Promise(resolve => { releaseRecovery = resolve; });
+  let enteredRecovery;
+  const recoveryStarted = new Promise(resolve => { enteredRecovery = resolve; });
+  fixture.store.recoverNextExpired = async () => {
+    enteredRecovery();
+    await heldRecovery;
+    throw new Error('RECOVERY_FAILED');
+  };
+  const recoveryWorker = fixture.make({ afterStage: async () => {} });
+  const detachedRecovery = recoveryWorker.withExclusiveSession(session => {
+    session.recoverExpiredHostClaim();
+    return 'callback-returned';
+  });
+  await recoveryStarted;
+  await assert.rejects(fixture.make().runOneIteration(), /ORDINARY_ANALYSIS_WORKER_LOCK_ACTIVE/);
+  releaseRecovery();
+  await assert.rejects(detachedRecovery, error =>
+    /ORDINARY_ANALYSIS_WORKER_SESSION_OPERATION_DETACHED/.test(error.message)
+      && error.cause?.message === 'RECOVERY_FAILED');
+});
+
+test('exclusive session preserves falsy callback failures and releases its lock', async t => {
+  const fixture = await setup(t);
+  const worker = fixture.make();
+  for (const failure of [null, undefined, 0, false]) {
+    let rejected = false;
+    try { await worker.withExclusiveSession(() => { throw failure; }); }
+    catch (error) { rejected = true; assert.equal(error, failure); }
+    assert.equal(rejected, true);
+    assert.equal((await worker.withExclusiveSession(session => session.inspect())).phase, null);
+  }
+});
+
+test('session inspection counts durable reservations across cold restart and uncertain calls', async t => {
+  let transports = 0;
+  const fixture = await setup(t, { transport: async () => {
+    transports += 1;
+    const output = { candidates: [], unresolved_references: [],
+      proposed_coverage: { state: 'COMPLETE', concept_ids: [] } };
+    return { exitCode: 0, exitSignal: null, stdout: jsonl(output), stderr: '' };
+  } });
+  const first = fixture.make();
+  const firstResult = await first.runOneIteration();
+  assert.equal(firstResult.status, 'PAUSED');
+  const current = await first.withExclusiveSession(session => session.inspect());
+  assert.deepEqual(current, { phase: 'FINALISED', terminal_result: firstResult,
+    active_record_reserved_call: true, total_durable_reserved_calls: 1 });
+  assert.equal(current.total_durable_reserved_calls, 1);
+  const activeState = JSON.parse(fs.readFileSync(first.stateFile, 'utf8'));
+  const duplicateArchive = `${first.stateFile}.${activeState.record_sha256}.completed`;
+  fs.copyFileSync(first.stateFile, duplicateArchive);
+  assert.equal((await first.withExclusiveSession(session => session.inspect()))
+    .total_durable_reserved_calls, 1);
+  fs.unlinkSync(duplicateArchive);
+  first.acknowledgeFinalised(firstResult);
+  const reopened = fixture.make();
+  const archived = await reopened.withExclusiveSession(session => session.inspect());
+  assert.deepEqual(archived, { phase: null, terminal_result: null,
+    active_record_reserved_call: false, total_durable_reserved_calls: 1 });
+  assert.equal(transports, 1);
+
+  const uncertain = await setup(t, { afterStage: async phase => {
+    if (phase === 'CALL_RESERVED') throw new Error('ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN');
+  } });
+  const recovery = await uncertain.make().runOneIteration();
+  assert.equal(recovery.status, 'RECOVERY_REQUIRED');
+  const uncertainInspection = await uncertain.make().withExclusiveSession(session => session.inspect());
+  assert.equal(uncertainInspection.phase, 'FINALISED');
+  assert.deepEqual(uncertainInspection.terminal_result, recovery);
+  assert.equal(uncertainInspection.active_record_reserved_call, true);
+  assert.equal(uncertainInspection.total_durable_reserved_calls, 1);
+});
+
+test('session call ceiling refuses a new durable reservation and retains CLAIMED state', async t => {
+  let transports = 0;
+  const empty = await setup(t, { transport: async () => { transports += 1; } });
+  await assert.rejects(empty.make().withExclusiveSession(session =>
+    session.runOneIteration({ maxTotalReservedCalls: 0 })),
+  /ORDINARY_ANALYSIS_WORKER_DURABLE_CALL_LIMIT_REACHED/);
+  assert.equal(transports, 0);
+  const emptyInspection = await empty.make().withExclusiveSession(session => session.inspect());
+  assert.equal(emptyInspection.phase, 'CLAIMED');
+  assert.equal(emptyInspection.active_record_reserved_call, false);
+  assert.equal(emptyInspection.total_durable_reserved_calls, 0);
+
+  const capped = await setup(t, { transport: async () => {
+    transports += 1;
+    const output = { candidates: [], unresolved_references: [],
+      proposed_coverage: { state: 'COMPLETE', concept_ids: [] } };
+    return { exitCode: 0, exitSignal: null, stdout: jsonl(output), stderr: '' };
+  } });
+  const first = capped.make();
+  const paused = await first.runOneIteration();
+  first.acknowledgeFinalised(paused);
+  const before = transports;
+  await assert.rejects(capped.make({ randomUUID: () =>
+    'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' }).withExclusiveSession(session =>
+    session.runOneIteration({ maxTotalReservedCalls: 1 })),
+  /ORDINARY_ANALYSIS_WORKER_DURABLE_CALL_LIMIT_REACHED/);
+  assert.equal(transports, before);
+  const inspection = await capped.make().withExclusiveSession(session => session.inspect());
+  assert.equal(inspection.phase, 'CLAIMED');
+  assert.equal(inspection.active_record_reserved_call, false);
+  assert.equal(inspection.total_durable_reserved_calls, 1);
+  await assert.rejects(capped.make().withExclusiveSession(session =>
+    session.runOneIteration({ maxTotalReservedCalls: Infinity })), /SESSION_OPTIONS_INVALID/);
+});
+
+test('a saved CALL_RESERVED zero-call continuation remains allowed at the ceiling', async t => {
+  const fixture = await setup(t);
+  let captured;
+  let providerCalls = 0;
+  let runnerCalls = 0;
+  const overrides = {
+    afterStage: async (phase, state) => {
+      if (phase === 'CALL_RESERVED' && !captured) captured = clone(state);
+    },
+    createProvider: () => ({
+      durableInvocationIdentity: clone(fixture.execution.durable_invocation_identity),
+      async complete() { providerCalls += 1; return {}; }
+    }),
+    runAnalysis: async ({ provider }) => {
+      runnerCalls += 1;
+      if (runnerCalls === 1) await provider.complete({});
+      return { status: 'partial', analysis_status: 'partial', paused: true,
+        completed_source_units: runnerCalls, total_source_units: 10,
+        interrupted_call_requires_recovery: false, source_audit: { status: 'not_run' } };
+    }
+  };
+  const first = await fixture.make(overrides).runOneIteration();
+  assert.equal(first.status, 'PAUSED');
+  assert.equal(providerCalls, 1);
+  assert.equal(captured.phase, 'CALL_RESERVED');
+  fixture.store.job = clone(captured.job);
+  fs.writeFileSync(fixture.make().stateFile, `${JSON.stringify(captured)}\n`, { mode: 0o600 });
+  const replayed = await fixture.make(overrides).withExclusiveSession(session =>
+    session.runOneIteration({ maxTotalReservedCalls: 1 }));
+  assert.equal(replayed.status, 'PAUSED');
+  assert.equal(providerCalls, 1);
+  assert.equal(runnerCalls, 2);
+});
+
+test('terminal records cannot hide or change the exact one-call reservation', async t => {
+  const fixture = await setup(t);
+  const worker = fixture.make();
+  await worker.runOneIteration();
+  const original = JSON.parse(fs.readFileSync(worker.stateFile, 'utf8'));
+  assert.equal(original.call.reserved_calls, 1);
+  const invalidCalls = [{ ...original.call, reserved_calls: 0 },
+    { ...original.call, reserved_calls: 2 }, { ...original.call, reserved_calls: '1' },
+    { reserved_calls: 0 }, { ...original.call, extra: true }];
+  for (const phase of ['FINALISED', 'RECOVERY_REQUIRED']) {
+    for (const call of invalidCalls) {
+      const state = reseal({ ...original, phase, call,
+        ...(phase === 'RECOVERY_REQUIRED' ? { result: { status: 'RECOVERY_REQUIRED',
+          outcome: { code: 'ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN' },
+          ordinary_analysis_job_id: original.job.ordinary_analysis_job_id,
+          version: original.job.version } } : {}) });
+      fs.writeFileSync(worker.stateFile, JSON.stringify(state), { mode: 0o600 });
+      await assert.rejects(worker.withExclusiveSession(session => session.inspect()), /STATE_INVALID/);
+    }
+  }
+  const idle = reseal({ ...original, job: null, result: {
+    status: 'IDLE', outcome: null, ordinary_analysis_job_id: null, version: null } });
+  fs.writeFileSync(worker.stateFile, JSON.stringify(idle), { mode: 0o600 });
+  await assert.rejects(worker.withExclusiveSession(session => session.inspect()), /STATE_INVALID/);
+  fs.unlinkSync(worker.stateFile);
+  for (const call of invalidCalls) {
+    const state = reseal({ ...original, call });
+    const archive = `${worker.stateFile}.${state.record_sha256}.completed`;
+    fs.writeFileSync(archive, JSON.stringify(state), { mode: 0o600 });
+    await assert.rejects(worker.withExclusiveSession(session => session.inspect()), /ARCHIVE_INVALID/);
+    fs.unlinkSync(archive);
+  }
+});
+
+test('saved terminal claims must match their original intent and worker', async t => {
+  const fixture = await setup(t);
+  const worker = fixture.make();
+  await worker.runOneIteration();
+  const original = JSON.parse(fs.readFileSync(worker.stateFile, 'utf8'));
+  const invalid = [
+    { ...original, claim_intent: { ...original.claim_intent,
+      claim_token: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' } },
+    { ...original, claim_intent: { ...original.claim_intent, lease_expires_at: 'invalid' } },
+    { ...original, job: { ...original.job,
+      claim: { ...original.job.claim, worker_id: 'changed-worker' } } }
+  ];
+  for (const value of invalid) {
+    const state = reseal(value);
+    fs.writeFileSync(worker.stateFile, JSON.stringify(state), { mode: 0o600 });
+    await assert.rejects(worker.withExclusiveSession(session => session.inspect()), /STATE_INVALID/);
+    fs.unlinkSync(worker.stateFile);
+    const archive = `${worker.stateFile}.${state.record_sha256}.completed`;
+    fs.writeFileSync(archive, JSON.stringify(state), { mode: 0o600 });
+    await assert.rejects(worker.withExclusiveSession(session => session.inspect()), /ARCHIVE_INVALID/);
+    fs.unlinkSync(archive);
+  }
+});
+
+test('session inspection refuses unsafe or conflicting completed lifecycle records', async t => {
+  async function completedFixture() {
+    const fixture = await setup(t);
+    const worker = fixture.make();
+    const result = await worker.runOneIteration();
+    const archive = worker.acknowledgeFinalised(result);
+    return { fixture, archive, state: JSON.parse(fs.readFileSync(archive, 'utf8')) };
+  }
+
+  {
+    const { fixture, archive } = await completedFixture();
+    fs.writeFileSync(archive, '{', { mode: 0o600 });
+    await assert.rejects(fixture.make().withExclusiveSession(session => session.inspect()),
+      /ORDINARY_ANALYSIS_WORKER_ARCHIVE_INVALID/);
+  }
+  {
+    const { fixture, archive } = await completedFixture();
+    const target = `${archive}.target`;
+    fs.renameSync(archive, target);
+    fs.symlinkSync(target, archive);
+    await assert.rejects(fixture.make().withExclusiveSession(session => session.inspect()),
+      /ORDINARY_ANALYSIS_WORKER_ARCHIVE_UNSAFE/);
+  }
+  {
+    const { fixture, archive } = await completedFixture();
+    const originalOpen = fs.openSync;
+    let swapped = false;
+    fs.openSync = function openWithFifoSwap(target, flags, ...rest) {
+      if (!swapped && target === archive && (flags & fs.constants.O_RDONLY) === fs.constants.O_RDONLY) {
+        swapped = true;
+        fs.unlinkSync(archive);
+        const made = spawnSync('mkfifo', [archive], { encoding: 'utf8' });
+        assert.equal(made.status, 0, made.stderr);
+        fs.chmodSync(archive, 0o600);
+      }
+      return originalOpen.call(this, target, flags, ...rest);
+    };
+    try {
+      await assert.rejects(fixture.make().withExclusiveSession(session => session.inspect()),
+        /ORDINARY_ANALYSIS_WORKER_ARCHIVE_UNSAFE/);
+    } finally { fs.openSync = originalOpen; }
+    assert.equal(swapped, true);
+  }
+  {
+    const { fixture, archive } = await completedFixture();
+    fs.renameSync(archive, archive.replace(/[a-f0-9]{64}\.completed$/,
+      `${'f'.repeat(64)}.completed`));
+    await assert.rejects(fixture.make().withExclusiveSession(session => session.inspect()),
+      /ORDINARY_ANALYSIS_WORKER_ARCHIVE_FILENAME_INVALID/);
+  }
+  {
+    const { fixture, archive, state } = await completedFixture();
+    fs.unlinkSync(archive);
+    const changed = reseal({ ...state, worker_id: 'changed-worker',
+      job: { ...state.job, claim: { ...state.job.claim, worker_id: 'changed-worker' } } });
+    fs.writeFileSync(`${fixture.make().stateFile}.${changed.record_sha256}.completed`,
+      `${JSON.stringify(changed)}\n`, { mode: 0o600 });
+    await assert.rejects(fixture.make().withExclusiveSession(session => session.inspect()),
+      /ORDINARY_ANALYSIS_WORKER_ARCHIVE_BINDING_MISMATCH/);
+  }
+  {
+    const { fixture, archive, state } = await completedFixture();
+    const conflict = reseal({ ...state, result: { ...state.result,
+      outcome: { ...state.result.outcome, completed_source_units: 0 } } });
+    fs.writeFileSync(`${fixture.make().stateFile}.${conflict.record_sha256}.completed`,
+      `${JSON.stringify(conflict)}\n`, { mode: 0o600 });
+    await assert.rejects(fixture.make().withExclusiveSession(session => session.inspect()),
+      /ORDINARY_ANALYSIS_WORKER_ARCHIVE_CONFLICT/);
+    assert.equal(fs.existsSync(archive), true);
+  }
+});
+
+test('a hard process exit inside an exclusive session retains the stale existing lock', async t => {
+  const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-worker-session-crash-')));
+  t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+  const stateDirectory = path.join(parent, 'state');
+  const modulePath = path.resolve(__dirname, '../lib/storylines/ordinary-analysis-worker.js');
+  const child = spawnSync(process.execPath, ['-e', `
+    const { createOrdinaryAnalysisWorker } = require(${JSON.stringify(modulePath)});
+    const store = { ensureJob(){}, claimNext(){}, readJob(){}, readJobByClaimToken(){}, compareAndSwapClaim(){} };
+    const worker = createOrdinaryAnalysisWorker({ store, catalogue:{resolve(){}},
+      executionCatalogue:{resolve(){}}, hostId:'host', workerId:'worker', providerTimeoutMs:60000,
+      leaseMs:120000, stateDirectory:${JSON.stringify(stateDirectory)} });
+    worker.withExclusiveSession(() => process.exit(0));
+  `], { encoding: 'utf8' });
+  assert.equal(child.status, 0, child.stderr);
+  assert.equal(fs.existsSync(path.join(stateDirectory, 'ordinary-analysis-worker.lock')), true);
+  const worker = createOrdinaryAnalysisWorker({
+    store: { ensureJob() {}, claimNext() {}, readJob() {}, readJobByClaimToken() {}, compareAndSwapClaim() {} },
+    catalogue: { resolve() {} }, executionCatalogue: { resolve() {} }, hostId: 'host', workerId: 'worker',
+    providerTimeoutMs: 60_000, leaseMs: 120_000, stateDirectory
+  });
+  await assert.rejects(worker.withExclusiveSession(() => {}), /ORDINARY_ANALYSIS_WORKER_LOCK_ACTIVE/);
+  assert.equal(fs.existsSync(path.join(stateDirectory, 'ordinary-analysis-worker.lock')), true);
 });

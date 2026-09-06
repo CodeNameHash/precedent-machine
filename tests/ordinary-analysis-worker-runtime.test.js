@@ -113,11 +113,19 @@ test('worker runtime binds the private execution to the exact public selection b
       },
       workerFactory(input) {
         received = input;
-        return { stateFile: path.join(state, 'ordinary-analysis-worker-state.json'),
+        const worker = { stateFile: path.join(state, 'ordinary-analysis-worker-state.json'),
           async runOneIteration() { return { status: 'IDLE', outcome: null,
             ordinary_analysis_job_id: null, version: null }; },
           acknowledgeFinalised() { throw new Error('unused'); },
-          async recoverExpiredHostClaim() { throw new Error('unused'); } };
+          async recoverExpiredHostClaim() { throw new Error('unused'); },
+          async withExclusiveSession(callback) {
+            return callback(Object.freeze({ runOneIteration: worker.runOneIteration,
+              acknowledgeFinalised: worker.acknowledgeFinalised,
+              recoverExpiredHostClaim: worker.recoverExpiredHostClaim,
+              inspect: () => ({ phase: null, terminal_result: null,
+                active_record_reserved_call: false, total_durable_reserved_calls: 0 }) }));
+          } };
+        return worker;
       }
     });
 
@@ -132,6 +140,9 @@ test('worker runtime binds the private execution to the exact public selection b
       executionRows[0].directory);
     assert.deepEqual(await runtime.runOneIteration(), { status: 'IDLE', outcome: null,
       ordinary_analysis_job_id: null, version: null });
+    assert.deepEqual(await runtime.withExclusiveSession(session => session.inspect()), {
+      phase: null, terminal_result: null,
+      active_record_reserved_call: false, total_durable_reserved_calls: 0 });
 
     let networkCalls = 0;
     const actual = createOrdinaryAnalysisWorkerRuntime({

@@ -2294,6 +2294,17 @@ running ordinary service. Automatic local worker continuation and delivery
 are next. They will reuse the existing lock and durable records, require a
 finite saved-call ceiling, and retain uncertain work for recovery.
 
+The worker now holds its existing lock across a complete service session,
+including result delivery and waits. Saved current and completed records
+supply the model-call count across restarts. A finite limit is checked again
+immediately before a new reservation; saved responses and result delivery can
+continue without another call. Independent review found and repaired malformed
+archive accounting and mismatched claim details. The manager reran 61 worker,
+command, service and real offline integration checks successfully. Separate
+database-backed tests verify the bounded host-job reader, including ordered
+pagination and unchanged stored rows. This does not activate a service. The
+foreground command and startup recovery checks remain under verification.
+
 Ten new offline source regressions preserve the exact Metsera advice, express
 non-binding proposal and Board-copy/update examples. They run from committed
 fixtures without a local extraction directory. They also preserve the known

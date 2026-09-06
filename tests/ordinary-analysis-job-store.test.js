@@ -387,3 +387,234 @@ test('direct reads canonicalise valid database timestamps and reject invalid tim
   await assert.rejects(store.readJob(queued.ordinary_analysis_job_id),
     /ORDINARY_ANALYSIS_JOB_STORE_READ_RESULT_INVALID/);
 });
+
+const listFields = 'schema_version,ordinary_analysis_job_id,request,status,version,created_at,updated_at,claim,outcome';
+
+function hostListJob(index, status = 'READY', hostId = binding.host_id) {
+  const queued = createOrdinaryAnalysisJob({ request: {
+    selection_key: 'metsera-process-development',
+    request_nonce: `${index.toString(16).padStart(8, '0')}-1111-4111-8111-111111111111`
+  }, catalogue: { resolve: () => ({ ...structuredClone(binding), host_id: hostId }) },
+  clock: () => '2026-09-07T12:00:00.000Z' });
+  const job = { ...structuredClone(queued), status, version: 3 };
+  if (status === 'READY') job.outcome = {
+    analysis_run_id: `analysis-run:${'1'.repeat(64)}`,
+    analysis_snapshot_id: `analysis-snapshot:${'2'.repeat(64)}`,
+    candidate_source_audit_id: `candidate-source-audit:${'3'.repeat(64)}`,
+    completed_source_units: 3, total_source_units: 3
+  };
+  if (status === 'RUNNING') job.claim = {
+    claim_token: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', worker_id: 'worker-one', host_id: hostId,
+    provider_timeout_ms: 300_000, claimed_at: '2026-09-07T12:00:00.000Z',
+    lease_expires_at: '2026-09-07T12:06:00.000Z'
+  };
+  if (status === 'RECOVERY_REQUIRED') job.outcome = { code: 'ORDINARY_ANALYSIS_LEASE_EXPIRED' };
+  return job;
+}
+
+function hostListTableRow(job) {
+  const { schema, ...row } = structuredClone(job);
+  return { schema_version: schema, ...row };
+}
+
+function hostListStore(response) {
+  const calls = [];
+  const store = createSupabaseOrdinaryAnalysisJobStore({ client: {
+    rpc() { assert.fail('Host listing must not write or call an RPC'); },
+    from(table) {
+      calls.push(['from', table]);
+      return {
+        select(fields) { calls.push(['select', fields]); return this; },
+        eq(column, value) { calls.push(['eq', column, value]); return this; },
+        gt(column, value) { calls.push(['gt', column, value]); return this; },
+        order(column, options) { calls.push(['order', column, options]); return this; },
+        async limit(value) {
+          calls.push(['limit', value]);
+          return typeof response === 'function' ? response(calls) : response;
+        }
+      };
+    }
+  } });
+  return { store, calls };
+}
+
+test('host listing uses a fixed bounded query and preserves whole validated rows', async () => {
+  for (const status of ['RUNNING', 'RECOVERY_REQUIRED', 'READY']) {
+    const job = hostListJob(1, status);
+    const row = hostListTableRow(job);
+    row.created_at = '2026-09-07T08:00:00.000-04:00';
+    row.updated_at = '2026-09-07T12:00:00.000+00:00';
+    const before = structuredClone(row);
+    const { store, calls } = hostListStore({ data: [row], error: null });
+    assert.deepEqual(await store.listHostJobs({ host_id: binding.host_id, status }),
+      { jobs: [job], next_after_job_id: null });
+    assert.deepEqual(calls, [
+      ['from', 'storyline_analysis_jobs'], ['select', listFields],
+      ['eq', 'host_id', binding.host_id], ['eq', 'status', status],
+      ['order', 'ordinary_analysis_job_id', { ascending: true }], ['limit', 26]
+    ]);
+    assert.deepEqual(row, before);
+  }
+});
+
+test('host listing rejects closed-input violations before database access', async () => {
+  const valid = { host_id: binding.host_id, status: 'READY' };
+  const { store, calls } = hostListStore({ data: [], error: null });
+  const invalid = [undefined, null, [], 'host', 1, {}, { status: 'READY' },
+    { host_id: binding.host_id }, Object.create(valid),
+    ...['', ' host', 'host\n', 'host\r', 'a'.repeat(129), 'host,status.eq.READY', null, 1]
+      .map(host_id => ({ ...valid, host_id })),
+    ...['QUEUED', 'PAUSED', 'FAILED', 'ready', ['READY'], null].map(status => ({ ...valid, status })),
+    ...[0, 51, -1, 1.5, '25', null, undefined, Infinity, NaN].map(limit => ({ ...valid, limit })),
+    ...['', 'ordinary-analysis-job:abc', `ordinary-analysis-job:${'A'.repeat(64)}`,
+      `ordinary-analysis-job:${'a'.repeat(64)}\n`,
+      `ordinary-analysis-job:${'a'.repeat(64)},status.eq.RUNNING`, 1, undefined, {}]
+      .map(after_job_id => ({ ...valid, after_job_id })),
+    ...['filters', 'order', 'offset', 'path', 'provider_settings', 'model', 'cursor']
+      .map(key => ({ ...valid, [key]: 'caller-controlled' })),
+    { ...valid, [Symbol('filter')]: 'unexpected' }
+  ];
+  for (const input of invalid) {
+    await assert.rejects(store.listHostJobs(input), /ORDINARY_ANALYSIS_JOB_STORE_LIST_HOST_INPUT_INVALID/);
+  }
+  assert.deepEqual(calls, []);
+});
+
+test('host listing validates the lookahead row and advances from the last returned ID without skipping', async () => {
+  const jobs = Array.from({ length: 51 }, (_, index) => hostListJob(index + 1))
+    .sort((a, b) => a.ordinary_analysis_job_id < b.ordinary_analysis_job_id ? -1 : 1);
+  const rows = jobs.map(hostListTableRow);
+  const { store, calls } = hostListStore(records => {
+    const cursor = records.findLast(row => row[0] === 'gt')?.[2];
+    const maximum = records.at(-1)[1];
+    return { data: rows.filter(row => !cursor || row.ordinary_analysis_job_id > cursor).slice(0, maximum), error: null };
+  });
+  const first = await store.listHostJobs({ host_id: binding.host_id, status: 'READY', limit: 50 });
+  assert.deepEqual(first, { jobs: jobs.slice(0, 50), next_after_job_id: jobs[49].ordinary_analysis_job_id });
+  const second = await store.listHostJobs({ host_id: binding.host_id, status: 'READY', limit: 50,
+    after_job_id: first.next_after_job_id });
+  assert.deepEqual(second, { jobs: jobs.slice(50), next_after_job_id: null });
+  assert.deepEqual(calls.slice(-7), [
+    ['from', 'storyline_analysis_jobs'], ['select', listFields],
+    ['eq', 'host_id', binding.host_id], ['eq', 'status', 'READY'],
+    ['gt', 'ordinary_analysis_job_id', first.next_after_job_id],
+    ['order', 'ordinary_analysis_job_id', { ascending: true }], ['limit', 51]
+  ]);
+  const empty = await store.listHostJobs({ host_id: binding.host_id, status: 'READY', limit: 1,
+    after_job_id: jobs[50].ordinary_analysis_job_id });
+  assert.deepEqual(empty, { jobs: [], next_after_job_id: null });
+  const restarted = hostListStore({ data: rows.slice(0, 2), error: null });
+  assert.deepEqual(await restarted.store.listHostJobs({ host_id: binding.host_id, status: 'READY',
+    after_job_id: null, limit: 1 }), { jobs: [jobs[0]], next_after_job_id: jobs[0].ordinary_analysis_job_id });
+});
+
+test('host listing refuses foreign, malformed, unordered and non-advancing rows including hidden lookahead', async () => {
+  const rows = [hostListJob(1), hostListJob(2), hostListJob(3)]
+    .sort((a, b) => a.ordinary_analysis_job_id < b.ordinary_analysis_job_id ? -1 : 1)
+    .map(hostListTableRow);
+  const corruptBinding = structuredClone(rows[0]);
+  corruptBinding.request.binding.provider_settings_digest = 'e'.repeat(64);
+  const validInput = { host_id: binding.host_id, status: 'READY', limit: 1 };
+  const cases = [
+    { data: null }, { data: {} }, { data: [undefined] }, { data: [null] }, { data: [[]] },
+    { data: [{ ...rows[0], unexpected: true }] },
+    { data: [{ ...rows[0], schema_version: undefined }] },
+    { data: [{ ...rows[0], updated_at: 'invalid-date' }] },
+    { data: [{ ...rows[0], outcome: null }] }, { data: [corruptBinding] },
+    { data: [hostListTableRow(hostListJob(4, 'READY', 'other-host'))] },
+    { data: [hostListTableRow(hostListJob(4, 'RUNNING'))] },
+    { data: rows }, { data: [rows[0], rows[0]] }, { data: [rows[1], rows[0]] },
+    { data: [rows[0]], after_job_id: rows[0].ordinary_analysis_job_id },
+    { data: [rows[0]], after_job_id: rows[1].ordinary_analysis_job_id },
+    { data: [rows[0], { ...rows[1], version: -1 }] },
+    { data: [rows[0], hostListTableRow(hostListJob(4, 'READY', 'other-host'))] },
+    { data: [rows[0], hostListTableRow(hostListJob(4, 'RECOVERY_REQUIRED'))] }
+  ];
+  for (const { data, ...input } of cases) {
+    const { store } = hostListStore({ data, error: null });
+    await assert.rejects(store.listHostJobs({ ...validInput, ...input }),
+      /ORDINARY_ANALYSIS_JOB_STORE_LIST_HOST_RESULT_INVALID/);
+  }
+});
+
+test('host listing never turns missing or failed database responses into an empty page', async () => {
+  const input = { host_id: binding.host_id, status: 'READY' };
+  for (const response of [undefined, null, [], {}, { data: [] }, { error: null },
+    { data: undefined, error: null }, { data: [], error: undefined }]) {
+    await assert.rejects(hostListStore(response).store.listHostJobs(input),
+      /ORDINARY_ANALYSIS_JOB_STORE_LIST_HOST_RESULT_INVALID/);
+  }
+  for (const response of [{ data: [], error: new Error('database secret') },
+    () => { throw new Error('transport secret'); }]) {
+    const error = await hostListStore(response).store.listHostJobs(input).catch(value => value);
+    assert.equal(error.message, 'ORDINARY_ANALYSIS_JOB_STORE_LIST_HOST_FAILED');
+  }
+});
+
+test('host listing fixes its input before awaiting the database', async () => {
+  const job = hostListJob(1);
+  let deliver;
+  const response = new Promise(resolve => { deliver = resolve; });
+  const { store } = hostListStore(() => response);
+  const input = { host_id: binding.host_id, status: 'READY', limit: 1 };
+  const pending = store.listHostJobs(input);
+  Object.assign(input, { host_id: 'other-host', status: 'RUNNING', limit: 50 });
+  deliver({ data: [hostListTableRow(job)], error: null });
+  assert.deepEqual(await pending, { jobs: [job], next_after_job_id: null });
+});
+
+test('host listing pages against the unchanged migration using real host, status and ID columns', async t => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.exec('create role anon; create role authenticated; create role service_role bypassrls;');
+  await db.exec(fs.readFileSync(migrationPath, 'utf8'));
+  const jobs = Array.from({ length: 51 }, (_, index) => hostListJob(index + 1));
+  jobs.push(hostListJob(52, 'RUNNING'), hostListJob(53, 'RECOVERY_REQUIRED'),
+    hostListJob(54, 'READY', 'other-host'));
+  for (const job of jobs) {
+    await db.query(`insert into public.storyline_analysis_jobs
+      (schema_version, ordinary_analysis_job_id, selection_key, request_nonce, host_id,
+       request, status, version, created_at, updated_at, claim, outcome)
+      values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9::timestamptz, $10::timestamptz, $11::jsonb, $12::jsonb)`,
+    [job.schema, job.ordinary_analysis_job_id, job.request.public.selection_key,
+      job.request.public.request_nonce, job.request.binding.host_id, JSON.stringify(job.request),
+      job.status, job.version, job.created_at, job.updated_at,
+      job.claim === null ? null : JSON.stringify(job.claim),
+      job.outcome === null ? null : JSON.stringify(job.outcome)]);
+  }
+  const before = (await db.query('select * from public.storyline_analysis_jobs order by ordinary_analysis_job_id')).rows;
+  const { store } = hostListStore(async calls => {
+    const page = calls.slice(calls.findLastIndex(row => row[0] === 'from'));
+    assert.deepEqual(page[0], ['from', 'storyline_analysis_jobs']);
+    assert.deepEqual(page[1], ['select', listFields]);
+    assert.deepEqual(page[2].slice(0, 2), ['eq', 'host_id']);
+    assert.deepEqual(page[3].slice(0, 2), ['eq', 'status']);
+    assert.deepEqual(page.at(-2), ['order', 'ordinary_analysis_job_id', { ascending: true }]);
+    const cursor = page.find(row => row[0] === 'gt');
+    if (cursor) assert.equal(cursor[1], 'ordinary_analysis_job_id');
+    const params = [page[2][2], page[3][2], ...(cursor ? [cursor[2]] : []), page.at(-1)[1]];
+    const result = await db.query(`select ${listFields} from public.storyline_analysis_jobs
+      where host_id = $1 and status = $2 ${cursor ? 'and ordinary_analysis_job_id > $3' : ''}
+      order by ordinary_analysis_job_id asc limit $${params.length}`, params);
+    return { data: result.rows.map(row => ({ ...row,
+      created_at: row.created_at.toISOString(), updated_at: row.updated_at.toISOString() })), error: null };
+  });
+  for (const limit of [1, 50]) {
+    const received = [];
+    let cursor = null;
+    do {
+      const page = await store.listHostJobs({ host_id: binding.host_id, status: 'READY', limit,
+        after_job_id: cursor });
+      received.push(...page.jobs);
+      cursor = page.next_after_job_id;
+    } while (cursor !== null);
+    const expected = jobs.filter(job => job.request.binding.host_id === binding.host_id && job.status === 'READY')
+      .sort((a, b) => a.ordinary_analysis_job_id < b.ordinary_analysis_job_id ? -1 : 1);
+    assert.deepEqual(received, expected);
+  }
+  for (const status of ['RUNNING', 'RECOVERY_REQUIRED']) {
+    assert.deepEqual((await store.listHostJobs({ host_id: binding.host_id, status, limit: 1 })).jobs,
+      jobs.filter(job => job.status === status));
+  }
+  assert.deepEqual((await db.query('select * from public.storyline_analysis_jobs order by ordinary_analysis_job_id')).rows, before);
+});
