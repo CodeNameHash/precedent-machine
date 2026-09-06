@@ -2359,6 +2359,26 @@ without running them. Independent review and 23 focused intake and queue tests
 passed. This record does not create a transaction or document identity, and
 the durable intake processor is not yet connected.
 
+The shared source database migration passes independent review and 15 offline
+tests against its actual SQL. It preserves immutable transaction, locator,
+document and admission records. One transaction lock serialises version
+updates. A failed batch leaves no partial database write. An exact existing
+admission can be replayed without changing its retained version history.
+Browser roles have no table or function access. Tests also refuse competing
+transaction ownership, changed source roles, missing or foreign parents,
+duplicate admission members and incorrectly typed identity fields. These
+single-backend tests do not prove overlapping live-lock behaviour. The
+migration has not been applied online.
+
+Ordinary intake will save the verified package at the released component's
+existing store interface before committing its registry batch. This preserves
+the exact bytes, metadata, source map, retrieval time and component-produced
+identities for recovery without another fetch. It does not preserve a raw
+response that the component refused before producing a package. Such a failure
+must stay visible and must not claim a captured package. An interrupted
+operation without a saved package requires recovery, not automatic refetch.
+The component's private network implementation will remain unchanged.
+
 Each worker iteration first resolves any saved unfinished iteration. It saves
 its claim token before requesting a job, then saves the returned job and
 version before processing. It binds the exact native provider identity and
