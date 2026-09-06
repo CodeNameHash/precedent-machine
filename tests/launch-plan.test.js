@@ -31,7 +31,7 @@ test('launch plan derives phases, tasks and product outcomes from PLAN.md', asyn
   assert.equal(plan.observedResult, resultField[1].replace(/\s+/g, ' ').trim());
 });
 
-test('launch plan task and phase state changes only with PLAN.md checkboxes', () => {
+test('launch plan task completion derives only from PLAN.md checkboxes', () => {
   const plan = parseLaunchPlan(`
 # Plan
 - Current phase: Phase 2, remaining source-backed fact groups
@@ -65,6 +65,26 @@ Exit:
   assert.equal(plan.phases[1].state, 'not_started');
   assert.equal(plan.currentPhase, 'Phase 2, remaining source-backed fact groups');
   assert.equal(plan.observedResult, 'one real source loaded through the shared boundary with exact bytes');
+});
+
+test('declared work in progress does not claim a completed task or phase', () => {
+  const plan = parseLaunchPlan(`
+## 7. Delivery checklist
+### Phase 2. Fact groups, 2 days
+- [x] Done.
+### Phase 3. Ordinary use, 2 days
+Work status: In progress
+- [ ] Finish the ordinary flow.
+Exit:
+- Usable without a developer.
+### Phase 4. Later work, 2 days
+- [ ] Later task.
+## 8. Lean verification
+`);
+  assert.equal(plan.phases[1].state, 'in_progress');
+  assert.equal(plan.phases[2].state, 'not_started');
+  assert.equal(plan.counts.completeTasks, 1);
+  assert.equal(plan.counts.completePhases, 1);
 });
 
 test('launch checklist application route is visible only in development and previews', async () => {

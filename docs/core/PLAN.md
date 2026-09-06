@@ -2167,6 +2167,8 @@ Exit:
 
 ### Phase 3. Make the complete deal usable by a lawyer, 2 to 3 days
 
+Work status: In progress
+
 Implementation basis:
 
 The ordinary screen submits a selected source and a unique request key to a
