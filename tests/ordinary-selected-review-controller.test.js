@@ -136,6 +136,145 @@ test('rapid comment edits persist in order and one decision click sends the late
   assert.equal(controller.getState().draftsByCandidateId[ids[0]].dirty, false);
 });
 
+test('a terminal decision opens locally and only one explicit save submits its replacement', async () => {
+  const f = fixture();
+  const item = f.record.server_view.items[0];
+  item.current_review_state = 'DEFERRED';
+  item.current_displayed_revision_id = `reviewed-revision:${'8'.repeat(64)}`;
+  f.record.server_view.overlay_head_id = `review-overlay:${'9'.repeat(64)}`;
+  f.record.candidates[0].operation = { status: 'ACKNOWLEDGED', captured_draft_revision: 1,
+    decision_request_id: '11111111-1111-4111-8111-111111111111', acknowledgement: {
+      overlay: { review_state: 'DEFERRED', reason: 'Saved terminal note.' }
+    } };
+  f.record.candidates[0].draft_revision = 1;
+  f.record.candidates[0].draft = { decision: 'DEFER', reason: 'Retained unsent note.', edited_value: null };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  const before = f.calls.length;
+  controller.beginTerminalEdit(ids[0]);
+  assert.equal(f.calls.length, before);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, true);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].reason, 'Retained unsent note.');
+  controller.closeTerminalEdit(ids[0]);
+  assert.equal(f.calls.length, before);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, false);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].reason, 'Retained unsent note.');
+  controller.beginTerminalEdit(ids[0]);
+  await controller.decide({ candidateId: ids[0], decision: 'ACCEPT',
+    revisionIntent: 'REPLACE_TERMINAL' });
+  assert.deepEqual(f.calls.filter(call => call.decision).map(call => call.decision), [{
+    job_id: jobId, selected_review_batch_id: batchId, candidate_id: ids[0],
+    expected_draft_revision: 2, revision_intent: 'REPLACE_TERMINAL'
+  }]);
+});
+
+test('a cold terminal conflict exposes only explicit new intent before replacement', async () => {
+  const f = fixture();
+  const item = f.record.server_view.items[0];
+  item.current_review_state = 'REJECTED';
+  item.current_displayed_revision_id = `reviewed-revision:${'8'.repeat(64)}`;
+  f.record.server_view.overlay_head_id = `review-overlay:${'9'.repeat(64)}`;
+  f.record.candidates[0].draft_revision = 2;
+  f.record.candidates[0].draft = { decision: 'DEFER', reason: 'Retained cold draft.', edited_value: null };
+  f.record.candidates[0].operation = { status: 'REBASE_REQUIRED', captured_draft_revision: 2,
+    decision_request_id: '11111111-1111-4111-8111-111111111111', acknowledgement: null };
+  f.client.beginNewIntent = async input => {
+    f.calls.push({ newIntent: input });
+    f.record.candidates[0].operation = null;
+  };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, false);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].conflict, true);
+  await controller.decide({ candidateId: ids[0], decision: 'DEFER',
+    revisionIntent: 'REPLACE_TERMINAL' });
+  assert.equal(f.calls.some(call => call.decision), false);
+  await controller.beginNewIntent(ids[0]);
+  assert.equal(f.calls.filter(call => call.newIntent).length, 1);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, true);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].reason, 'Retained cold draft.');
+  assert.equal(f.calls.some(call => call.decision), false);
+});
+
+test('closing a clean terminal editor is local and restores new-group availability', async () => {
+  const f = fixture();
+  const item = f.record.server_view.items[0];
+  item.current_review_state = 'DEFERRED';
+  item.current_displayed_revision_id = `reviewed-revision:${'8'.repeat(64)}`;
+  f.record.server_view.overlay_head_id = `review-overlay:${'9'.repeat(64)}`;
+  f.record.candidates[0].operation = { status: 'ACKNOWLEDGED', captured_draft_revision: 0,
+    decision_request_id: '11111111-1111-4111-8111-111111111111', acknowledgement: {
+      overlay: { review_state: 'DEFERRED', reason: 'Saved note.' }
+    } };
+  f.client.beginNewSelection = async input => {
+    f.calls.push({ newGroup: input }); f.create = { status: 'READY_FOR_NEW_SELECTION' };
+  };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  controller.beginTerminalEdit(ids[0]);
+  await controller.beginNewSelection();
+  assert.equal(f.calls.some(call => call.newGroup), false);
+  controller.closeTerminalEdit(ids[0]);
+  await controller.beginNewSelection();
+  assert.equal(f.calls.filter(call => call.newGroup).length, 1);
+  assert.equal(controller.getState().state, 'UNSAVED');
+});
+
+test('closing one terminal editor is not blocked by another candidate save', async () => {
+  const f = fixture();
+  for (const [index, item] of f.record.server_view.items.entries()) {
+    item.current_review_state = 'DEFERRED';
+    item.current_displayed_revision_id = `reviewed-revision:${String(index + 8).repeat(64)}`;
+  }
+  f.record.server_view.overlay_head_id = `review-overlay:${'9'.repeat(64)}`;
+  let finish;
+  f.decisionWait = new Promise(resolve => { finish = resolve; });
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  controller.beginTerminalEdit(ids[0]);
+  controller.beginTerminalEdit(ids[1]);
+  const saving = controller.decide({ candidateId: ids[0], decision: 'ACCEPT',
+    revisionIntent: 'REPLACE_TERMINAL' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].saving, true);
+  controller.closeTerminalEdit(ids[0]);
+  controller.closeTerminalEdit(ids[1]);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, true);
+  assert.equal(controller.getState().draftsByCandidateId[ids[1]].editingTerminal, false);
+  finish();
+  await saving;
+});
+
+test('a terminal replacement conflict needs a new explicit intent after refresh', async () => {
+  const f = fixture();
+  const item = f.record.server_view.items[0];
+  item.current_review_state = 'ACCEPTED';
+  item.current_displayed_revision_id = `reviewed-revision:${'8'.repeat(64)}`;
+  f.record.server_view.overlay_head_id = `review-overlay:${'9'.repeat(64)}`;
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  controller.beginTerminalEdit(ids[0]);
+  f.record.candidates[0].draft_revision++;
+  f.record.candidates[0].draft.reason = 'Other tab note';
+  await controller.updateDraft(ids[0], { reason: 'My replacement note' });
+  await controller.refresh();
+  await controller.decide({ candidateId: ids[0], decision: 'DEFER',
+    revisionIntent: 'REPLACE_TERMINAL' });
+  assert.equal(f.calls.some(call => call.decision), false);
+  await controller.beginNewIntent(ids[0]);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, true);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].conflict, false);
+  await controller.decide({ candidateId: ids[0], decision: 'DEFER',
+    revisionIntent: 'REPLACE_TERMINAL' });
+  assert.equal(f.calls.filter(call => call.decision).length, 1);
+  assert.equal(f.calls.find(call => call.decision).decision.revision_intent, 'REPLACE_TERMINAL');
+});
+
 test('later typing survives an earlier decision acknowledgement and remains visibly unsaved', async () => {
   const f = fixture();
   let finish;

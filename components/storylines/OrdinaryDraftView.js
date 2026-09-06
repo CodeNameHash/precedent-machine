@@ -36,6 +36,8 @@ function Inner({ jobId, scopeView, ...props }) {
     onCreate: () => controllerRef.current?.create(),
     onRetryCreate: () => controllerRef.current?.retryCreate(),
     onDraftChange: (candidateId, patch) => controllerRef.current?.updateDraft(candidateId, patch),
+    onEditTerminal: candidateId => controllerRef.current?.beginTerminalEdit(candidateId),
+    onCloseTerminal: candidateId => controllerRef.current?.closeTerminalEdit(candidateId),
     onDecide: input => controllerRef.current?.decide(input),
     onRefresh: () => controllerRef.current?.refresh(),
     onRetry: candidateId => controllerRef.current?.retryPending(candidateId),

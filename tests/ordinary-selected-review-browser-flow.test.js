@@ -25,12 +25,23 @@ test('optional selection, one-click notes and cold reopening use the actual save
   assert.equal(controller.getState().state, 'SAVED', controller.getState().message);
   assert.equal(controller.getState().batch.items[0].current_review_state, 'DEFERRED');
   assert.equal(controller.getState().draftsByCandidateId[ids[0]].acknowledgement.overlay.reason, 'My optional note.');
+  const requestsBeforeEdit = f.requests.length;
+  controller.beginTerminalEdit(ids[0]);
+  assert.equal(f.requests.length, requestsBeforeEdit);
+  await controller.updateDraft(ids[0], { reason: 'Later explicit decision.' });
+  await controller.decide({ candidateId: ids[0], decision: 'ACCEPT',
+    revisionIntent: 'REPLACE_TERMINAL' });
+  assert.equal(controller.getState().batch.items[0].current_review_state, 'ACCEPTED');
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].acknowledgement.overlay.reason,
+    'Later explicit decision.');
   await controller.decide({ candidateId: ids[1], decision: 'DEFER' });
   assert.equal(controller.getState().state, 'SAVED', controller.getState().message);
-  assert.ok(controller.getState().batch.items.every(row => row.current_review_state === 'DEFERRED'));
+  assert.deepEqual(controller.getState().batch.items.map(row => row.current_review_state),
+    ['ACCEPTED', 'DEFERRED']);
   const decisions = f.requests.filter(row => row.body?.action === 'append_decision');
-  assert.equal(decisions.length, 2);
-  assert.equal(decisions[1].body.expected_overlay_head_id,
+  assert.equal(decisions.length, 3);
+  assert.equal(decisions[1].body.revision_intent, 'REPLACE_TERMINAL');
+  assert.equal(decisions[2].body.expected_overlay_head_id,
     controller.getState().draftsByCandidateId[ids[0]].acknowledgement.overlay.review_overlay_id);
   const savedGroup = controller.getState().batch;
   controller.dispose();
@@ -38,7 +49,7 @@ test('optional selection, one-click notes and cold reopening use the actual save
   await reopened.initialise();
   assert.equal(reopened.getState().state, 'SAVED', reopened.getState().message);
   assert.deepEqual(reopened.getState().batch, savedGroup);
-  assert.equal(f.requests.filter(row => row.method === 'POST').length, 3);
+  assert.equal(f.requests.filter(row => row.method === 'POST').length, 4);
   assert.ok(f.scopeView.proposals.every(row => row.review_state === 'PROPOSED'));
   reopened.dispose();
 });
@@ -80,6 +91,53 @@ test('a saved EDIT with a lost acknowledgement retains its exact request and lat
   assert.equal(controller.getState().draftsByCandidateId[id].acknowledgement.overlay.reason, 'Original submitted note.');
   assert.equal(controller.getState().draftsByCandidateId[id].dirty, true);
   controller.dispose();
+});
+
+test('a terminal replacement retry keeps its exact request and a later unsent note across reopening', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  let dropReplacement = true;
+  const client = createOrdinarySelectedReviewClient({ ...f, fetcher: async (url, options) => {
+    const request = options?.body ? JSON.parse(options.body) : null;
+    const response = await f.fetcher(url, options);
+    if (request?.action === 'append_decision'
+      && request.revision_intent === 'REPLACE_TERMINAL' && dropReplacement) {
+      dropReplacement = false;
+      throw new Error('Synthetic lost replacement acknowledgement');
+    }
+    return response;
+  } });
+  const createController = () => createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client, eventTarget: f.eventTarget });
+  const controller = createController();
+  await controller.initialise();
+  const id = f.scopeView.proposals[0].candidate_id;
+  controller.toggle(id);
+  await controller.create();
+  await controller.decide({ candidateId: id, decision: 'DEFER' });
+  controller.beginTerminalEdit(id);
+  await controller.updateDraft(id, { reason: 'Submitted replacement note.' });
+  await controller.decide({ candidateId: id, decision: 'ACCEPT',
+    revisionIntent: 'REPLACE_TERMINAL' });
+  assert.equal(controller.getState().state, 'REFRESH_REQUIRED');
+  assert.equal(controller.getState().draftsByCandidateId[id].pending, true);
+  assert.equal(controller.getState().draftsByCandidateId[id].pendingDraft.reason,
+    'Submitted replacement note.');
+  await controller.updateDraft(id, { reason: 'Later note, not submitted.' });
+  await controller.retryPending(id);
+  const replacements = f.requests.filter(row => row.body?.revision_intent === 'REPLACE_TERMINAL');
+  assert.equal(replacements.length, 2);
+  assert.equal(replacements[0].request_json, replacements[1].request_json);
+  assert.equal(controller.getState().draftsByCandidateId[id].reason, 'Later note, not submitted.');
+  assert.equal(controller.getState().draftsByCandidateId[id].dirty, true);
+  controller.dispose();
+  const reopened = createController();
+  await reopened.initialise();
+  assert.equal(reopened.getState().batch.items[0].current_review_state, 'ACCEPTED');
+  assert.equal(reopened.getState().draftsByCandidateId[id].reason, 'Later note, not submitted.');
+  assert.equal(reopened.getState().draftsByCandidateId[id].editingTerminal, false);
+  reopened.beginTerminalEdit(id);
+  assert.equal(reopened.getState().draftsByCandidateId[id].reason, 'Later note, not submitted.');
+  reopened.dispose();
 });
 
 test('refresh cannot silently bind this tab\'s note to another tab\'s newer draft', async t => {

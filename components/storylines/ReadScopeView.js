@@ -300,7 +300,8 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
   const freshSubmissionBlocked = controller.busy || controller.state !== 'SAVED'
     || anySaving || anyPending || anyConflict;
   const canStartNewSelection = controller.state === 'SAVED' && !controller.busy
-    && batchDrafts.every(draft => !draft.dirty && !draft.conflict && !draft.pending && !draft.saving);
+    && batchDrafts.every(draft => !draft.dirty && !draft.conflict && !draft.pending && !draft.saving
+      && !draft.editingTerminal);
   return h('section', { className: styles.card, 'aria-label': 'Selected review decisions' },
     h('p', { className: styles.label }, 'Optional selected review'),
     h('p', null, `${controller.batch.mode === 'EXCEPTION' ? 'Exception' : 'Calibration'} review. `,
@@ -335,6 +336,7 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
         !terminal && confirmedNote && h('div', null, h('p', { className: styles.label },
           'Confirmed saved note'), h('p', null, confirmedNote)),
         terminal ? h(React.Fragment, null,
+          h('p', { className: styles.label }, 'Saved decision'),
           h(ProcessValue, { value: item.current_value, readableObjects: true }),
           h('p', null, terminalLabel(item.current_review_state)),
           draft.pending && pendingDraft && h('div', { role: 'status' },
@@ -355,7 +357,50 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
             note.trim() && h('p', null, note)),
           draft.pending && h('button', { type: 'button',
             disabled: controller.busy || draft.saving,
-            onClick: () => controller.onRetry(item.candidate_id) }, 'Retry unchanged decision'))
+            onClick: () => controller.onRetry(item.candidate_id) }, 'Retry unchanged decision'),
+          !draft.pending && draft.editingTerminal && h(React.Fragment, null,
+            draft.conflict && h('div', { role: 'alert' },
+              h('strong', null, 'The saved review changed.'),
+              h('p', null, 'Your unsent note and edit are preserved. Review the latest saved value, then continue explicitly.')),
+            h('label', null, h('span', null, 'New decision'), h('select', {
+              value: draft.decision || 'ACCEPT', disabled: controller.busy,
+              onChange: event => controller.onDraftChange(item.candidate_id,
+                { decision: event.target.value })
+            }, h('option', { value: 'ACCEPT' }, 'Accept as shown'),
+            h('option', { value: 'EDIT' }, 'Edit and accept'),
+            h('option', { value: 'REJECT' }, 'Reject'),
+            h('option', { value: 'DEFER' }, 'Defer'))),
+            draft.decision === 'EDIT'
+              ? h(ProcessValueEditor, { conceptId: item.concept_id, value: editedValue,
+                onChange: value => controller.onDraftChange(item.candidate_id,
+                  { edited_value: value, dirty: true }) })
+              : h(ProcessValue, { value: item.current_value, readableObjects: true }),
+            h('label', { className: styles.commentEditor },
+              h('span', null, 'New decision note, optional'), h('textarea', { rows: 3, maxLength: 4096,
+                value: note, onChange: event => controller.onDraftChange(item.candidate_id,
+                  { reason: event.target.value, dirty: true }) })),
+            !note.trim() && h('p', null, `Saved note if left blank: ${fallback}`),
+            draft.conflict && controller.state === 'SAVED'
+              ? h('button', { type: 'button', disabled: controller.busy || anySaving || anyPending,
+                onClick: () => controller.onBeginNewIntent(item.candidate_id) },
+              'Use this draft for a new decision')
+              : controller.state === 'SAVED' && h('button', { type: 'button',
+                disabled: freshSubmissionBlocked,
+                onClick: () => controller.onDecide({ candidateId: item.candidate_id,
+                  decision: draft.decision || 'ACCEPT', revisionIntent: 'REPLACE_TERMINAL' }) },
+              'Save new decision'),
+            h('button', { type: 'button', disabled: controller.busy || draft.saving,
+              onClick: () => controller.onCloseTerminal(item.candidate_id) }, 'Close editor')),
+          !draft.pending && !draft.editingTerminal && draft.conflict && controller.state === 'SAVED'
+            && h(React.Fragment, null,
+              h('div', { role: 'alert' }, h('strong', null, 'The saved review changed.'),
+                h('p', null, 'Your retained draft needs a new explicit decision intent.')),
+              h('button', { type: 'button', disabled: controller.busy || anySaving || anyPending,
+                onClick: () => controller.onBeginNewIntent(item.candidate_id) },
+              'Use this draft for a new decision')),
+          !draft.pending && !draft.editingTerminal && !draft.conflict && controller.state === 'SAVED'
+            && h('button', { type: 'button', disabled: controller.busy || anySaving || anyPending,
+              onClick: () => controller.onEditTerminal(item.candidate_id) }, 'Edit decision'))
           : h(React.Fragment, null,
             draft.conflict && h('div', { role: 'alert' },
               h('strong', null, 'The saved review changed.'),

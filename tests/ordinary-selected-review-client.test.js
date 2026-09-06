@@ -667,7 +667,8 @@ test('another tab cannot hide dirty, pending or conflicted review work in a new 
   const rejectedSubmission = assert.rejects(submitting, /REQUEST_UNCERTAIN/);
   while (!reachedPending) await new Promise(resolve => setImmediate(resolve));
   await assert.rejects(createOrdinarySelectedReviewClient(pendingOptions).beginNewSelection({
-    job_id: JOB, expected_selected_review_batch_id: BATCH }), /UNSETTLED_REVIEW/);
+    job_id: JOB, expected_selected_review_batch_id: BATCH,
+    preserve_terminal_drafts: true }), /UNSETTLED_REVIEW/);
   await rejectedSubmission;
 
   const conflictStorage = memoryStorage();
@@ -688,7 +689,8 @@ test('another tab cannot hide dirty, pending or conflicted review work in a new 
   await assert.rejects(conflictClient.prepareDecision({ ...dirtyScope, expected_draft_revision: 1 }),
     /REBASE_REQUIRED/);
   await assert.rejects(createOrdinarySelectedReviewClient(conflictOptions).beginNewSelection({
-    job_id: JOB, expected_selected_review_batch_id: BATCH }), /UNSETTLED_REVIEW/);
+    job_id: JOB, expected_selected_review_batch_id: BATCH,
+    preserve_terminal_drafts: true }), /UNSETTLED_REVIEW/);
 });
 
 test('an acknowledged unchanged decision permits an explicit new group', async () => {
@@ -710,6 +712,142 @@ test('an acknowledged unchanged decision permits an explicit new group', async (
   await createOrdinarySelectedReviewClient(options).beginNewSelection({ job_id: JOB,
     expected_selected_review_batch_id: BATCH });
   assert.equal((await client.readCreate({ job_id: JOB })).status, 'READY_FOR_NEW_SELECTION');
+});
+
+test('an explicit terminal-draft archive preserves the old batch through a cold next group', async () => {
+  const storage = memoryStorage();
+  const ids = [REQUEST_ID, '22222222-2222-4222-8222-222222222222',
+    '33333333-3333-4333-8333-333333333333'];
+  let createCalls = 0;
+  let postCalls = 0;
+  const options = { storage, locks: immediateLocks(), uuidFactory: () => ids.shift(),
+    fetcher: async (_url, fetchOptions = {}) => {
+      if (!fetchOptions.method) {
+        return { status: 200, async json() { return terminalGroupResponse(); } };
+      }
+      postCalls++;
+      const request = JSON.parse(fetchOptions.body);
+      if (request.action === 'append_decision') {
+        return { status: 200, async json() { return decisionResponse(request); } };
+      }
+      const response = groupResponse(request);
+      if (++createCalls === 2) response.result.selected_review_batch_id = SECOND_BATCH;
+      return { status: 200, async json() { return response; } };
+    } };
+  const client = createOrdinarySelectedReviewClient(options);
+  const scope = { job_id: JOB, selected_review_batch_id: BATCH, candidate_id: CANDIDATE };
+  await client.prepareCreate({ job_id: JOB, mode: 'CALIBRATION',
+    selected_candidate_ids: [CANDIDATE] });
+  await client.updateDraft({ ...scope, expected_draft_revision: 0,
+    draft: { decision: 'DEFER', reason: 'Submitted decision.', edited_value: null } });
+  await client.prepareDecision({ ...scope, expected_draft_revision: 1 });
+  await client.refreshBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  await client.updateDraft({ ...scope, expected_draft_revision: 1,
+    draft: { decision: 'EDIT', reason: 'Retained later draft.',
+      edited_value: { subject: 'Later terminal edit' } } });
+
+  const createKey = [...storage.values.keys()].find(key => key.includes(':create:v1:'));
+  const batchKey = [...storage.values.keys()].find(key => key.includes(':batch:v1:')
+    && key.endsWith(BATCH));
+  const oldBatchBytes = storage.values.get(batchKey);
+  const beforeRefusal = new Map(storage.values);
+  await assert.rejects(client.beginNewSelection({ job_id: JOB,
+    expected_selected_review_batch_id: BATCH }), /UNSETTLED_REVIEW/);
+  assert.deepEqual(storage.values, beforeRefusal);
+
+  await createOrdinarySelectedReviewClient(options).beginNewSelection({ job_id: JOB,
+    expected_selected_review_batch_id: BATCH, preserve_terminal_drafts: true });
+  assert.equal(postCalls, 2);
+  assert.equal(storage.values.get(batchKey), oldBatchBytes);
+  const archivedCreate = JSON.parse(storage.values.get(createKey));
+  assert.equal(archivedCreate.status, 'READY_FOR_NEW_SELECTION');
+  assert.equal(archivedCreate.history.length, 1);
+  assert.equal(archivedCreate.history[0].request_id, REQUEST_ID);
+  assert.equal(archivedCreate.history[0].selected_review_batch_id, BATCH);
+  const archivedCreateBytes = storage.values.get(createKey);
+  await assert.rejects(client.beginNewSelection({ job_id: JOB,
+    expected_selected_review_batch_id: BATCH, preserve_terminal_drafts: true }), /STATE_CHANGED/);
+  assert.equal(storage.values.get(createKey), archivedCreateBytes);
+  assert.equal(storage.values.get(batchKey), oldBatchBytes);
+
+  const coldClient = createOrdinarySelectedReviewClient(options);
+  const retained = await coldClient.readBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  assert.equal(retained.candidates[0].draft_revision, 2);
+  assert.equal(retained.candidates[0].draft.reason, 'Retained later draft.');
+  assert.equal(retained.candidates[0].operation.status, 'ACKNOWLEDGED');
+  await coldClient.prepareCreate({ job_id: JOB, mode: 'EXCEPTION',
+    selected_candidate_ids: [SECOND_CANDIDATE] });
+  assert.equal(postCalls, 3);
+  assert.equal(storage.values.get(batchKey), oldBatchBytes);
+  assert.equal((await coldClient.readBatch({ job_id: JOB,
+    selected_review_batch_id: SECOND_BATCH })).candidates[0].candidate_id, SECOND_CANDIDATE);
+  const currentCreate = await coldClient.readCreate({ job_id: JOB });
+  assert.equal(currentCreate.selected_review_batch_id, SECOND_BATCH);
+  assert.deepEqual(currentCreate.history, archivedCreate.history);
+});
+
+test('terminal-draft archiving refuses invalid, unsettled and stale state without mutation', async () => {
+  const dirty = await createdClient();
+  const scope = { job_id: JOB, selected_review_batch_id: BATCH, candidate_id: CANDIDATE };
+  await dirty.client.updateDraft({ ...scope, expected_draft_revision: 0,
+    draft: { decision: 'DEFER', reason: 'Still proposed.', edited_value: null } });
+  for (const input of [
+    { job_id: JOB, expected_selected_review_batch_id: BATCH, preserve_terminal_drafts: false },
+    { job_id: JOB, expected_selected_review_batch_id: BATCH, preserve_terminal_drafts: 'true' },
+    { job_id: JOB, expected_selected_review_batch_id: SECOND_BATCH,
+      preserve_terminal_drafts: true },
+    { job_id: JOB, expected_selected_review_batch_id: BATCH, preserve_terminal_drafts: true }
+  ]) {
+    const before = new Map(dirty.storage.values);
+    await assert.rejects(createOrdinarySelectedReviewClient(dirty.options).beginNewSelection(input),
+      /INPUT_INVALID|STATE_CHANGED|UNSETTLED_REVIEW/);
+    assert.deepEqual(dirty.storage.values, before);
+  }
+
+  const corrupt = await createdClient();
+  const corruptKey = [...corrupt.storage.values.keys()].find(key => key.includes(':batch:v1:'));
+  const corruptRecord = JSON.parse(corrupt.storage.values.get(corruptKey));
+  corruptRecord.candidates[0].operation = { status: 'ACKNOWLEDGED' };
+  corrupt.storage.values.set(corruptKey, JSON.stringify(corruptRecord));
+  const corruptBytes = new Map(corrupt.storage.values);
+  await assert.rejects(corrupt.client.beginNewSelection({ job_id: JOB,
+    expected_selected_review_batch_id: BATCH, preserve_terminal_drafts: true }), /STATE_INVALID/);
+  assert.deepEqual(corrupt.storage.values, corruptBytes);
+});
+
+test('terminal-draft archiving refuses an acknowledged item that is currently proposed', async () => {
+  const storage = memoryStorage();
+  const ids = [REQUEST_ID, '22222222-2222-4222-8222-222222222222'];
+  const options = { storage, locks: immediateLocks(), uuidFactory: () => ids.shift(),
+    fetcher: async (_url, fetchOptions = {}) => {
+      if (!fetchOptions.method) {
+        const reconsidered = groupResponse({ mode: 'CALIBRATION',
+          selected_candidate_ids: [CANDIDATE] });
+        reconsidered.result.store_version = 2;
+        reconsidered.result.overlay_head_id = OVERLAY;
+        return { status: 200, async json() { return reconsidered; } };
+      }
+      const request = JSON.parse(fetchOptions.body);
+      return { status: 200, async json() {
+        return request.action === 'create_batch' ? groupResponse(request) : decisionResponse(request);
+      } };
+    } };
+  const client = createOrdinarySelectedReviewClient(options);
+  const scope = { job_id: JOB, selected_review_batch_id: BATCH, candidate_id: CANDIDATE };
+  await client.prepareCreate({ job_id: JOB, mode: 'CALIBRATION',
+    selected_candidate_ids: [CANDIDATE] });
+  await client.updateDraft({ ...scope, expected_draft_revision: 0,
+    draft: { decision: 'DEFER', reason: 'Former terminal decision.', edited_value: null } });
+  await client.prepareDecision({ ...scope, expected_draft_revision: 1 });
+  await client.refreshBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  await client.updateDraft({ ...scope, expected_draft_revision: 1,
+    draft: { decision: 'EDIT', reason: 'Dirty reconsidered draft.',
+      edited_value: { subject: 'Not terminal now' } } });
+  const before = new Map(storage.values);
+  await assert.rejects(client.beginNewSelection({ job_id: JOB,
+    expected_selected_review_batch_id: BATCH, preserve_terminal_drafts: true }),
+  /UNSETTLED_REVIEW/);
+  assert.deepEqual(storage.values, before);
 });
 
 test('storage and response failures preserve intent and never send unsaved or private state', async () => {

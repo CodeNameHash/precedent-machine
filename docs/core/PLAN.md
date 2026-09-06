@@ -2635,8 +2635,24 @@ fields. Review caught and repaired a check that incorrectly required an edited
 value to equal its prior value. The connected protected-route test now passes
 through the actual runtime, saved package and decision writer. It verifies the
 changed value and note, one atomic save, unchanged source proposals, exact retry
-and fresh read. Independent Sol review cleared the connection. Browser controls
-are still unfinished; this capability is not yet available in the product interface.
+and fresh read. Independent Sol review cleared the connection.
+
+The local browser now edits a saved decision through one explicit save, leaving
+the prior decision current until that save succeeds. Opening and closing the
+editor make no server write. A lost-reply test confirmed an identical retry
+without submitting a later unsent note. Reload retained the corrected value,
+confirmed note and separate unsent draft. Saved source evidence opened without
+a fetch. Desktop and 390-pixel phone checks found no horizontal overflow or
+page errors. Independent review found and repaired a close-button mismatch:
+another item's save must not prevent closing an unrelated editor. Its focused
+two-item regression passes. All nine active offline test groups completed,
+with 1,492 passes and no failures or skips, before that narrow repair; the
+affected 44 checks, type checking and lint pass afterwards. The test wrapper's
+final shell assignment failed after the tests, so its exit code is not reported
+as a successful test-process exit. These are synthetic local checks, not online
+review actions or automation qualification. Earlier review-group navigation
+and explicit retention of unfinished notes when starting another group remain
+under implementation. The deployed application is unchanged.
 
 All three new server-choice catalogues require an explicit DEVELOPMENT or
 EVALUATION designation. The saved intake carries that choice into the dynamic

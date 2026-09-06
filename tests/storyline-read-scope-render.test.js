@@ -98,7 +98,7 @@ function selectedReview(overrides = {}) {
     busy: false, createPending: false, createConflict: false, message: null, draftsByCandidateId: {},
     onToggle() {}, onModeChange() {}, onCreate() {}, onRetryCreate() {}, onDraftChange() {},
     onDecide() {}, onRetry() {}, onRefresh() {}, onBeginNewIntent() {}, onNewSelection() {},
-    onNewCreateIntent() {},
+    onNewCreateIntent() {}, onEditTerminal() {}, onCloseTerminal() {},
     ...overrides
   };
 }
@@ -188,7 +188,7 @@ test('optional selected review adds explicit source-bounded selection without ch
     .filter((_index, element) => conflicted(element).attr('disabled') === 'disabled').length, 2);
 });
 
-test('saved selected review shows evidence, dirty conflicts, pending retry and terminal read-only states', () => {
+test('saved selected review shows evidence, dirty conflicts, pending retry and terminal replacement controls', () => {
   const { ReadScopeView } = loadReviewPage();
   const view = diagnosticDraftView();
   const proposal = view.proposals[0];
@@ -232,6 +232,7 @@ test('saved selected review shows evidence, dirty conflicts, pending retry and t
       batch: { ...batch, items: [terminalItem] }, draftsByCandidateId: {
         [proposal.candidate_id]: { decision: 'EDIT', reason: 'Later local note.',
           edited_value: edited, dirty: true, conflict: false, pending: false, saving: false,
+          editingTerminal: false,
           acknowledgement: { overlay: { reason: 'Confirmed saved note.' } } }
       } })
   })));
@@ -243,7 +244,25 @@ test('saved selected review shows evidence, dirty conflicts, pending retry and t
   assert.match(terminalPanel.text(), /2025-09-22/);
   assert.equal(terminalPanel.find('input, textarea, select').length, 0);
   assert.equal(terminalPanel.find('button').filter((_index, element) =>
-    /Accept as shown|Save edit and accept|Retry unchanged decision/.test(terminal(element).text())).length, 0);
+    terminal(element).text() === 'Edit decision').length, 1);
+
+  const terminalEditor = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED',
+      batch: { ...batch, items: [terminalItem] }, draftsByCandidateId: {
+        [proposal.candidate_id]: { decision: 'EDIT', reason: 'Later local note.',
+          edited_value: edited, dirty: true, conflict: false, pending: false, saving: false,
+          editingTerminal: true, acknowledgement: { overlay: { reason: 'Confirmed saved note.' } } }
+      } })
+  })));
+  const terminalEditorPanel = terminalEditor('[aria-label="Selected review decisions"]');
+  assert.match(terminalEditorPanel.text(), /Saved decision/);
+  assert.match(terminalEditorPanel.text(), /Confirmed saved note/);
+  assert.equal(terminalEditorPanel.find('input[value="2025-09-22"]').length, 1);
+  assert.equal(terminalEditorPanel.find('textarea').val(), 'Later local note.');
+  assert.equal(terminalEditorPanel.find('button').filter((_index, element) =>
+    terminalEditor(element).text() === 'Save new decision').length, 1);
+  assert.equal(terminalEditorPanel.find('button').filter((_index, element) =>
+    terminalEditor(element).text() === 'Close editor').length, 1);
 
   const unresolvedTerminal = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
     scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'REFRESH_REQUIRED',
@@ -279,6 +298,21 @@ test('saved selected review shows evidence, dirty conflicts, pending retry and t
   assert.match(newerTerminalPanel.text(), /2025-09-22/);
   assert.match(newerTerminalPanel.text(), /Newer local changes were not submitted/);
   assert.match(newerTerminalPanel.text(), /Newer local note/);
+
+  const conflictedTerminal = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED',
+      batch: { ...batch, items: [terminalItem] }, draftsByCandidateId: {
+        [proposal.candidate_id]: { decision: 'DEFER', reason: 'Retained replacement note.',
+          edited_value: null, dirty: true, conflict: true, pending: false, saving: false,
+          editingTerminal: false, acknowledgement: null }
+      } })
+  })));
+  const conflictedTerminalPanel = conflictedTerminal('[aria-label="Selected review decisions"]');
+  assert.match(conflictedTerminalPanel.text(), /new explicit decision intent/i);
+  assert.equal(conflictedTerminalPanel.find('button').filter((_index, element) =>
+    conflictedTerminal(element).text() === 'Use this draft for a new decision').length, 1);
+  assert.equal(conflictedTerminalPanel.find('button').filter((_index, element) =>
+    conflictedTerminal(element).text() === 'Save new decision').length, 0);
 });
 
 test('a refresh-required pending decision keeps its exact retry and editable draft visible', () => {
