@@ -2624,6 +2624,17 @@ unknown, legacy-undesignated and evaluation jobs cannot create new development
 review groups. This removes the per-job configuration step without treating
 evaluation input as development data.
 
+The selected-review decision writer now saves a replacement and its history in
+one atomic update. Initial decisions keep their existing request and response
+format. A failed save leaves the old decision current. An exact retry returns
+the original saved result without replacing a later correction. Independent
+manager inspection and a separate cold-reopen history regression verify two
+successive value edits and an older retry, with unchanged source proposals.
+The protected route checks both history records and returns only safe display
+fields. Review caught and repaired a check that incorrectly required an edited
+value to equal its prior value. Runtime and browser integration are still
+unfinished; this capability is not yet available in the product interface.
+
 The optional editor now recognises the existing 2.1 bid and advice schemas.
 It preserves the proposal's express binding wording and the separate state
 for whether advice substance was disclosed. Four rendered-component checks

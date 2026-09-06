@@ -79,6 +79,92 @@ function internalDecision() {
   return { input, response: { ...group, result: { decision_request_id: input.decision_request_id,
     selected_review_batch_id: batchId, candidate_id: item.candidate_id, overlay } } };
 }
+function internalReplacementDecision() {
+  const terminal = internalDecision();
+  const prior = terminal.response.result.overlay;
+  const input = {
+    ...terminal.input,
+    decision_request_id: '33333333-3333-4333-8333-333333333333',
+    expected_displayed_revision_id: prior.reviewed_revision_id,
+    expected_displayed_value_id: contentId('ordinary-draft-value', prior.reviewed_value),
+    expected_overlay_head_id: prior.review_overlay_id,
+    revision_intent: 'REPLACE_TERMINAL',
+    decision: 'EDIT',
+    edited_value: { ...prior.reviewed_value, action: 'Corrected after later review.' },
+    reason: 'Confirmed after later review.'
+  };
+  const reviewedAt = '2026-09-06T15:02:00.000Z';
+  const reconsiderationBody = {
+    analysis_snapshot_id: terminal.response.analysis_snapshot_id,
+    candidate_id: input.candidate_id,
+    occurrence_id: prior.occurrence_id,
+    prior_revision_id: prior.reviewed_revision_id,
+    reviewed_revision_id: prior.reviewed_revision_id,
+    evidence_span_id: prior.evidence_span_id,
+    admission_set_id: prior.admission_set_id,
+    previous_overlay_head_id: prior.review_overlay_id,
+    decision: 'RECONSIDER',
+    review_state: 'PROPOSED',
+    reviewed_value: structuredClone(prior.reviewed_value),
+    reviewer_id: prior.reviewer_id,
+    reviewed_at: reviewedAt,
+    reason: 'Replaced by a later explicit selected-review decision.',
+    reconsidered_review_overlay_id: prior.review_overlay_id,
+    replay_key: structuredClone(prior.replay_key)
+  };
+  const reconsiderationOverlay = {
+    review_overlay_id: contentId('review-overlay', reconsiderationBody), ...reconsiderationBody
+  };
+  const revision = {
+    occurrence_id: prior.occurrence_id,
+    prior_revision_id: prior.reviewed_revision_id,
+    value: structuredClone(input.edited_value),
+    evidence_span_id: prior.evidence_span_id,
+    evidence_span_ids: structuredClone(prior.evidence_span_ids),
+    review_state: 'ACCEPTED',
+    reviewer_id: prior.reviewer_id,
+    reviewed_at: reviewedAt,
+    reason: input.reason
+  };
+  const finalBody = {
+    analysis_snapshot_id: terminal.response.analysis_snapshot_id,
+    candidate_id: input.candidate_id,
+    occurrence_id: prior.occurrence_id,
+    prior_revision_id: prior.reviewed_revision_id,
+    reviewed_revision_id: contentId('reviewed-revision', revision),
+    evidence_span_id: prior.evidence_span_id,
+    evidence_span_ids: structuredClone(prior.evidence_span_ids),
+    admission_set_id: prior.admission_set_id,
+    previous_overlay_head_id: reconsiderationOverlay.review_overlay_id,
+    decision: input.decision,
+    reviewed_value: structuredClone(input.edited_value),
+    reviewer_id: prior.reviewer_id,
+    reviewed_at: reviewedAt,
+    reason: input.reason,
+    replay_key: structuredClone(prior.replay_key)
+  };
+  const overlay = {
+    review_overlay_id: contentId('review-overlay', finalBody), ...finalBody, review_state: 'ACCEPTED'
+  };
+  return { input, response: { ...terminal.response, result: {
+    decision_request_id: input.decision_request_id,
+    selected_review_batch_id: input.selected_review_batch_id,
+    candidate_id: input.candidate_id,
+    reconsideration_overlay: reconsiderationOverlay,
+    overlay
+  } } };
+}
+function resignReplacementPair(result) {
+  const reconsideration = result.reconsideration_overlay;
+  delete reconsideration.review_overlay_id;
+  reconsideration.review_overlay_id = contentId('review-overlay', reconsideration);
+  const final = result.overlay;
+  final.previous_overlay_head_id = reconsideration.review_overlay_id;
+  const { review_overlay_id: omittedId, review_state: omittedState, ...body } = final;
+  void omittedId;
+  void omittedState;
+  final.review_overlay_id = contentId('review-overlay', body);
+}
 function request(changes = {}) {
   return { method: 'GET', query: {}, headers: {
     authorization: `Basic ${Buffer.from('test-user:test-only-selected-review-secret').toString('base64')}`,
@@ -241,6 +327,87 @@ test('decision acknowledgement is bound to the exact request and omits private a
   }
 });
 
+test('replacement acknowledgement exposes the safe consecutive reconsideration and final decision', async () => {
+  const { input, response: saved } = internalReplacementDecision();
+  const handler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider: () => ({ async appendDecision() { return saved; } }) });
+  const response = await invoke(handler, request({ method: 'POST', body: input }));
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(Object.keys(response.body.result).sort(), [
+    'candidate_id', 'decision_request_id', 'overlay', 'reconsideration_overlay',
+    'selected_review_batch_id'
+  ]);
+  assert.deepEqual(Object.keys(response.body.result.reconsideration_overlay).sort(), [
+    'decision', 'reason', 'reconsidered_review_overlay_id', 'review_overlay_id',
+    'review_state', 'reviewed_at', 'reviewed_revision_id'
+  ]);
+  assert.equal(response.body.result.reconsideration_overlay.reconsidered_review_overlay_id,
+    saved.result.reconsideration_overlay.reconsidered_review_overlay_id);
+  assert.equal(response.body.result.overlay.review_overlay_id, saved.result.overlay.review_overlay_id);
+  assert.notDeepEqual(saved.result.reconsideration_overlay.reviewed_value,
+    saved.result.overlay.reviewed_value);
+  assert.deepEqual(saved.result.overlay.reviewed_value, input.edited_value);
+  for (const key of ['reviewer_id', 'replay_key', 'admission_set_id',
+    'previous_overlay_head_id', 'selected_review_decision_operations']) {
+    assert.equal(JSON.stringify(response.body).includes(key), false);
+  }
+});
+
+test('replacement acknowledgement refuses malformed history pairs and private values', async t => {
+  const changes = [
+    ['missing reconsideration', result => { delete result.reconsideration_overlay; }],
+    ['wrong reconsideration candidate', result => {
+      result.reconsideration_overlay.candidate_id = `candidate:${'f'.repeat(64)}`;
+    }],
+    ['nonconsecutive final', result => {
+      result.overlay.previous_overlay_head_id = result.reconsideration_overlay.reconsidered_review_overlay_id;
+    }],
+    ['different timestamps', result => {
+      result.reconsideration_overlay.reviewed_at = '2026-09-06T15:03:00.000Z';
+      resignReplacementPair(result);
+    }],
+    ['changed mechanical reason', result => {
+      result.reconsideration_overlay.reason = 'Changed history.';
+      resignReplacementPair(result);
+    }],
+    ['wrong terminal target', result => {
+      result.reconsideration_overlay.reconsidered_review_overlay_id
+        = result.reconsideration_overlay.review_overlay_id;
+    }],
+    ['different replay binding', result => {
+      result.reconsideration_overlay.replay_key.evidence_span_id = `evidence-span:${'9'.repeat(64)}`;
+    }],
+    ['private final value', result => {
+      result.overlay.reviewed_value.secret = 'private';
+      result.reconsideration_overlay.reviewed_value.secret = 'private';
+    }],
+    ['unexpected private field', result => { result.reconsideration_overlay.private_path = '/private'; }]
+  ];
+  for (const [name, change] of changes) {
+    await t.test(name, async () => {
+      const { input, response: saved } = internalReplacementDecision();
+      change(saved.result);
+      const handler = createOrdinarySelectedReviewHandler({ env,
+        runtimeProvider: () => ({ async appendDecision() { return saved; } }) });
+      const response = await invoke(handler, request({ method: 'POST', body: input }));
+      assert.equal(response.statusCode, 503);
+      assert.deepEqual(response.body, { error: 'selected_review_unavailable' });
+    });
+  }
+});
+
+test('exact replacement retries return the same safe public response', async () => {
+  const { input, response: saved } = internalReplacementDecision();
+  let calls = 0;
+  const handler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider: () => ({ async appendDecision() { calls++; return saved; } }) });
+  const first = await invoke(handler, request({ method: 'POST', body: input }));
+  const second = await invoke(handler, request({ method: 'POST', body: structuredClone(input) }));
+  assert.equal(first.statusCode, 200);
+  assert.deepEqual(second.body, first.body);
+  assert.equal(calls, 2);
+});
+
 test('wrong decision acknowledgements and altered accepted-state labels are never reported as saved', async () => {
   for (const change of [
     result => { result.decision_request_id = createRequest.request_id; },
@@ -389,6 +556,7 @@ test('paused processing stays pending and known review conflicts have safe actio
     ['STALE_OVERLAY_HEAD', 409, 'review_changed'],
     ['PHASE1B_STORE_STALE_VERSION', 409, 'review_changed'],
     ['REVIEW_ITEM_ALREADY_DECIDED', 409, 'review_changed'],
+    ['SELECTED_REVIEW_REPLACEMENT_NOT_AVAILABLE', 409, 'review_changed'],
     ['SELECTED_REVIEW_DISPLAY_MISMATCH', 409, 'review_changed'],
     ['SELECTED_REVIEW_DECISION_IDEMPOTENCY_CONFLICT', 409, 'request_conflict'],
     ['SELECTED_REVIEW_BATCH_REQUEST_CONFLICT', 409, 'request_conflict'],
