@@ -219,10 +219,10 @@ create table if not exists public.storyline_source_intake_packages (
     jsonb_typeof(record) = 'object' and octet_length(record::text) <= 1048576
     and record ?& array['schema','ordinary_source_package_journal_id','version','state',
       'intake_request','requested_at','producer','core_release','transaction_id','admission_set_id',
-      'document_ids','objects','registry_batch','package_digest','confirmation','record_sha256']
+      'registry_admission_basis','document_ids','objects','registry_batch','package_digest','confirmation','record_sha256']
     and record - array['schema','ordinary_source_package_journal_id','version','state',
       'intake_request','requested_at','producer','core_release','transaction_id','admission_set_id',
-      'document_ids','objects','registry_batch','package_digest','confirmation','record_sha256'] = '{}'::jsonb
+      'registry_admission_basis','document_ids','objects','registry_batch','package_digest','confirmation','record_sha256'] = '{}'::jsonb
     and record->>'schema' = 'storylines-ordinary-source-package-journal/1.0.0'
     and jsonb_typeof(record->'ordinary_source_package_journal_id') = 'string'
     and record->>'ordinary_source_package_journal_id' = ordinary_source_package_journal_id
@@ -231,6 +231,8 @@ create table if not exists public.storyline_source_intake_packages (
     and record->>'transaction_id' ~ '^[a-f0-9]{64}$'
     and jsonb_typeof(record->'admission_set_id') = 'string'
     and record->>'admission_set_id' ~ '^[a-f0-9]{64}$'
+    and jsonb_typeof(record->'registry_admission_basis') = 'string'
+    and record->>'registry_admission_basis' in ('NEW_ADMISSION','WHOLE_EXISTING_ADMISSION')
     and record->'producer' = '{"producer_id":"storylines-ordinary-source-package-journal","version":"1.0.0"}'::jsonb
     and record->'core_release' = '{"component_version":"SHARED_SEC_INGEST/V1.0.3","component_digest":"232c75328b0c9301eededb83dfe3534358666cc2c5f619029cc1c7b24f12f3b4"}'::jsonb
     and jsonb_typeof(record->'document_ids') = 'array' and jsonb_array_length(record->'document_ids') = 1
@@ -270,7 +272,7 @@ begin
     raise exception 'SOURCE_INTAKE_PACKAGE_BINDING_INVALID';
   end if;
   select * into saved_transaction from public.shared_source_transactions
-    where transaction_id = new.record->>'transaction_id';
+    where transaction_id = new.record->>'transaction_id' for update;
   if not found or jsonb_build_object(
       'target_identity', saved_transaction.record->'target_identity',
       'transaction_anchor', saved_transaction.record->'transaction_anchor',
@@ -284,6 +286,11 @@ begin
       or (intake.claim->>'lease_expires_at')::timestamptz <= clock_timestamp() then
       raise exception 'SOURCE_INTAKE_PACKAGE_RESERVATION_INVALID';
     end if;
+    if new.record->>'registry_admission_basis' = 'NEW_ADMISSION'
+      and exists (select 1 from public.shared_source_admissions
+        where admission_set_id = new.record->>'admission_set_id') then
+      raise exception 'SOURCE_INTAKE_PACKAGE_REGISTRY_MISMATCH';
+    end if;
   else
     if new.ordinary_source_package_journal_id is distinct from old.ordinary_source_package_journal_id
       or new.ordinary_source_intake_id is distinct from old.ordinary_source_intake_id
@@ -293,6 +300,8 @@ begin
       or intake.status not in ('FETCH_RESERVED','RECOVERY_REQUIRED') then
       raise exception 'SOURCE_INTAKE_PACKAGE_IMMUTABLE';
     end if;
+  end if;
+  if tg_op = 'UPDATE' or new.record->>'registry_admission_basis' = 'WHOLE_EXISTING_ADMISSION' then
     select * into saved_admission from public.shared_source_admissions
       where admission_set_id = new.record->>'admission_set_id';
     descriptor := new.record#>'{registry_batch,documents,0}';
@@ -304,8 +313,10 @@ begin
       or saved_document.document_id is null
       or saved_document.transaction_id is distinct from saved_admission.transaction_id
       or saved_document.immutable_sha256 is distinct from descriptor->>'immutable_sha256'
-      or (saved_document.metadata - array['version_ordinal','predecessor_document_id']) is distinct from
-        ((descriptor->'metadata') - array['version_ordinal','predecessor_document_id']) then
+      or (case when new.record->>'registry_admission_basis' = 'WHOLE_EXISTING_ADMISSION'
+        then (saved_document.metadata - array['version_ordinal','predecessor_document_id']) is distinct from
+          ((descriptor->'metadata') - array['version_ordinal','predecessor_document_id'])
+        else saved_document.metadata is distinct from descriptor->'metadata' end) then
       raise exception 'SOURCE_INTAKE_PACKAGE_REGISTRY_MISMATCH';
     end if;
   end if;

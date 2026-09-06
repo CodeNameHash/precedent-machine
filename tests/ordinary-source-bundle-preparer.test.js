@@ -34,6 +34,7 @@ function resign(record) {
   const value = structuredClone(record);
   value.package_digest = digest(Buffer.from(codec.canonicalJson({
     transaction_id: value.transaction_id, admission_set_id: value.admission_set_id,
+    registry_admission_basis: value.registry_admission_basis,
     document_ids: value.document_ids, objects: value.objects,
     registry_batch: value.registry_batch
   }), 'utf8'));
@@ -146,6 +147,8 @@ test('only valid lineage differences may reconcile a confirmed journal descripto
     /ORDINARY_SOURCE_BUNDLE_PREPARER_COMMITTED_SOURCE_DRIFT/);
 
   const committed = await fixture.core_store.getDocument(fixture.journal_record.document_ids[0]);
+  const wholeAdmission = structuredClone(fixture.journal_record);
+  wholeAdmission.registry_admission_basis = 'WHOLE_EXISTING_ADMISSION';
   const lineage = { ...structuredClone(committed), version_ordinal: 2,
     predecessor_document_id: 'f'.repeat(64) };
   const coreStore = {
@@ -153,7 +156,11 @@ test('only valid lineage differences may reconcile a confirmed journal descripto
     getAdmission: id => fixture.core_store.getAdmission(id),
     async getDocument() { return lineage; }
   };
+  assert.equal(fixture.journal_record.registry_admission_basis, 'NEW_ADMISSION');
   await assert.rejects(prepareOrdinarySourceBundle({ ...fixture, core_store: coreStore }),
+    /ORDINARY_SOURCE_BUNDLE_PREPARER_COMMITTED_SOURCE_DRIFT/);
+  await assert.rejects(prepareOrdinarySourceBundle({ ...fixture,
+    journal_record: resign(wholeAdmission), core_store: coreStore }),
     /ORDINARY_SOURCE_BUNDLE_PREPARER_STRUCTURAL_PROFILE_UNSUPPORTED/);
 });
 

@@ -11,7 +11,8 @@ const { createOrdinarySourceIntakeRequest } = require('../lib/storylines/ordinar
 const { createOrdinaryAnalysisJob } = require('../lib/storylines/ordinary-analysis-job');
 const { ORDINARY_SOURCE_INTAKE_JOB_SCHEMA, assertOrdinarySourceIntakeJob }
   = require('../lib/storylines/ordinary-source-intake-job');
-const { createOrdinarySourcePackageJournal } = require('../lib/storylines/ordinary-source-package-journal');
+const { createOrdinarySourcePackageJournal, assertOrdinarySourcePackageJournalRecord }
+  = require('../lib/storylines/ordinary-source-package-journal');
 const { createSharedSourceRecordCodec } = require('../lib/storylines/shared-source-record-codec');
 
 const migration = name => fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', name), 'utf8');
@@ -19,6 +20,18 @@ const migrationName = '20260906111207_ordinary_source_intakes.sql';
 const tables = ['storyline_source_intakes', 'storyline_source_intake_packages'];
 const clone = value => structuredClone(value);
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
+const codec = createSharedSourceRecordCodec();
+function resealPackage(record) {
+  const body = { transaction_id: record.transaction_id, admission_set_id: record.admission_set_id,
+    registry_admission_basis: record.registry_admission_basis, document_ids: record.document_ids,
+    objects: record.objects, registry_batch: record.registry_batch };
+  record.package_digest = hash(codec.canonicalJson(body));
+  const { record_sha256: omitted, ...recordBody } = record;
+  void omitted;
+  record.record_sha256 = hash(codec.canonicalJson(recordBody));
+  return assertOrdinarySourcePackageJournalRecord(record, {
+    intake_request: record.intake_request, requested_at: record.requested_at });
+}
 const token = '22222222-2222-4222-8222-222222222222';
 const otherToken = '33333333-3333-4333-8333-333333333333';
 const host = 'source-test-host';
@@ -371,11 +384,58 @@ test('confirmation requires matching committed source rows and preserves immutab
   assert.deepEqual(await snapshot(db), complete);
 });
 
+test('a new source package cannot confirm against different stored document lineage', async t => {
+  const { db, saved, confirmed } = await readyFixture(t);
+  const actualRegistry = clone(saved.registry_batch);
+  saved.registry_batch.documents[0].metadata.version_ordinal = 2;
+  confirmed.registry_batch.documents[0].metadata.version_ordinal = 2;
+  resealPackage(saved); resealPackage(confirmed);
+  await savePackage(db, saved);
+  await writeRegistry(db, actualRegistry);
+  const before = await snapshot(db);
+  await assert.rejects(confirmPackage(db, confirmed), /SOURCE_INTAKE_PACKAGE_REGISTRY_MISMATCH/);
+  assert.deepEqual(await snapshot(db), before);
+});
+
+test('only an already complete admission can use the whole-admission lineage exception', async t => {
+  const { db, saved, confirmed } = await readyFixture(t);
+  const actualRegistry = clone(saved.registry_batch);
+  saved.registry_admission_basis = 'WHOLE_EXISTING_ADMISSION';
+  confirmed.registry_admission_basis = 'WHOLE_EXISTING_ADMISSION';
+  saved.registry_batch.documents[0].metadata.version_ordinal = 2;
+  confirmed.registry_batch.documents[0].metadata.version_ordinal = 2;
+  resealPackage(saved); resealPackage(confirmed);
+  let before = await snapshot(db);
+  await assert.rejects(savePackage(db, saved), /SOURCE_INTAKE_PACKAGE_REGISTRY_MISMATCH/);
+  assert.deepEqual(await snapshot(db), before);
+  await writeRegistry(db, actualRegistry);
+  await savePackage(db, saved);
+  before = await snapshot(db);
+  assert.deepEqual(await confirmPackage(db, confirmed), confirmed);
+  const after = await snapshot(db);
+  assert.deepEqual(after.shared_source_documents, before.shared_source_documents);
+  assert.deepEqual(after.shared_source_admissions, before.shared_source_admissions);
+});
+
+test('a source admission already present at package save cannot be labelled new', async t => {
+  const { db, saved } = await readyFixture(t);
+  await writeRegistry(db, saved.registry_batch);
+  const before = await snapshot(db);
+  await assert.rejects(savePackage(db, saved), /SOURCE_INTAKE_PACKAGE_REGISTRY_MISMATCH/);
+  assert.deepEqual(await snapshot(db), before);
+  saved.registry_admission_basis = 'WHOLE_EXISTING_ADMISSION';
+  resealPackage(saved);
+  assert.deepEqual(await savePackage(db, saved), saved);
+});
+
 test('package save rejects malformed identity and body descriptors atomically', async t => {
   const { db, saved } = await readyFixture(t);
   const before = await snapshot(db);
   for (const mutate of [
     value => { value.extra = true; },
+    value => { delete value.registry_admission_basis; },
+    value => { value.registry_admission_basis = 'UNKNOWN'; },
+    value => { value.registry_admission_basis = null; },
     value => { value.document_ids[0] = 123; },
     value => { value.objects[0] = null; },
     value => { value.objects[0].byte_length = -1; },

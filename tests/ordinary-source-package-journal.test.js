@@ -157,6 +157,11 @@ test('actual Core saves one exact package before registry forwarding and confirm
   assert.ok(bodyPut >= 0 && bodyPut < journalPut && journalPut < registryWrite);
   assert.equal(f.bodies.files.size, 1);
   const fullRecord = clone([...f.journals.rows.values()][0]);
+  assert.equal(fullRecord.registry_admission_basis, 'NEW_ADMISSION');
+  assert.equal(fullRecord.package_digest,
+    '211acb0ac46a76065f48b65a7224a9aeab587c8f528320429c86fff0aa89eb4d');
+  assert.equal(fullRecord.record_sha256,
+    'e8268f54a9ba8b43b47adef993240f508123b86040a078b39e9c4d3869b2cb30');
   assert.deepEqual(assertOrdinarySourcePackageJournalRecord(fullRecord, {
     intake_request: f.intakeRequest,
     requested_at: REQUESTED_AT
@@ -229,6 +234,37 @@ test('confirmed reads reverify every registry row and every immutable saved obje
   await assert.rejects(second.journal.readState(), /OBJECT_READ_FAILED|OBJECT_INVALID/);
 });
 
+test('new admission confirmation requires exact registry lineage', async () => {
+  const f = fixture();
+  const result = await f.run();
+  const document = [...f.registry.documentsById.values()][0];
+  document.version_ordinal += 1;
+
+  await assert.rejects(result.journal.confirmCoreResult({
+    admission_set_id: result.admissionSetId
+  }), /REGISTRY_MISMATCH/);
+  assert.equal((await result.journal.readState()).state, 'PACKAGE_SAVED');
+});
+
+test('pending new admission refuses lineage-different component re-entry', async () => {
+  const f = fixture();
+  const journal = f.wrapper();
+  const sourceCore = f.core(journal);
+  const transactionId = await sourceCore.registerTransaction(BINDING.transaction_input);
+  f.registry.failAdmission = 'BEFORE';
+  await assert.rejects(sourceCore.admitDealSources({ transaction_id: transactionId,
+    sources: [{ sec_url: URL, source_role: BINDING.source_role }] }));
+
+  const document = JSON.parse([...f.bodies.files.values()][0].toString('utf8'));
+  document.version_ordinal += 1;
+  const admissions = clone([...f.journals.rows.values()][0].registry_batch.admissions);
+  f.registry.failAdmission = null;
+
+  await assert.rejects(journal.store.writeBatch({ documents: [document], admissions }),
+    /JOURNAL_CONFLICT/);
+  assert.equal(f.registry.admissions.size, 0);
+});
+
 test('same intake refuses another fingerprint or package and multi-document batches before writes', async () => {
   const f = fixture();
   const first = await f.run();
@@ -258,14 +294,15 @@ test('cold reopen refuses a re-signed internally valid package from another requ
   const f = fixture();
   const first = await f.run();
   const foreignInput = { ...BINDING.transaction_input, announced_transaction_ordinal: 1 };
-  const foreignUrl = URL.replace('254790/metsera-20251029', '254791/foreign');
-  const foreignCore = coreFor(f.registry, { bytes: '<html><body>Foreign filing</body></html>',
+  const foreignRegistry = fixture().registry;
+  const foreignCore = coreFor(foreignRegistry, { bytes: '<html><body>Foreign filing</body></html>',
     clock: '2026-09-06T10:05:00.000Z' });
   const foreignTransactionId = await foreignCore.registerTransaction(foreignInput);
   const foreignAdmissionId = await foreignCore.admitDealSources({ transaction_id: foreignTransactionId,
-    sources: [{ sec_url: foreignUrl, source_role: 'OTHER_ROLE' }] });
-  const foreignAdmission = await f.registry.getAdmission(foreignAdmissionId);
-  const foreignDocument = await f.registry.getDocument(foreignAdmission.document_ids[0]);
+    sources: [{ sec_url: URL, source_role: BINDING.source_role }] });
+  const foreignAdmission = await foreignRegistry.getAdmission(foreignAdmissionId);
+  const foreignDocument = await foreignRegistry.getDocument(foreignAdmission.document_ids[0]);
+  await f.registry.writeBatch({ transactions: [await foreignRegistry.getTransaction(foreignTransactionId)] });
   const foreignDescriptor = codec.documentDescriptor(foreignDocument);
   const object = { document_id: foreignDocument.document_id,
     key: `objects/${foreignDescriptor.row.object_sha256}.json`,
@@ -281,7 +318,8 @@ test('cold reopen refuses a re-signed internally valid package from another requ
   forged.objects = [object];
   forged.registry_batch = { documents: [foreignDescriptor.row], admissions: [foreignAdmission] };
   const packageBody = { transaction_id: forged.transaction_id,
-    admission_set_id: forged.admission_set_id, document_ids: forged.document_ids,
+    admission_set_id: forged.admission_set_id, registry_admission_basis: forged.registry_admission_basis,
+    document_ids: forged.document_ids,
     objects: forged.objects, registry_batch: forged.registry_batch };
   forged.package_digest = sha256(Buffer.from(codec.canonicalJson(packageBody)));
   const { record_sha256: omitted, ...recordBody } = forged;
@@ -289,7 +327,7 @@ test('cold reopen refuses a re-signed internally valid package from another requ
   f.journals.rows.set(journalId, forged);
 
   await assert.rejects(first.journal.readState(),
-    /RECORD_INVALID|PACKAGE_BINDING_MISMATCH|REGISTRY_TRANSACTION_INVALID/);
+    /PACKAGE_BINDING_MISMATCH|REGISTRY_TRANSACTION_INVALID/);
 });
 
 test('existing whole-admission replay ignores only valid lineage and preserves confirmation', async () => {
@@ -316,6 +354,7 @@ test('existing whole-admission replay ignores only valid lineage and preserves c
   assert.equal(await replayCore.registerTransaction(BINDING.transaction_input), transactionId);
   assert.equal(await replayCore.admitDealSources({ transaction_id: transactionId,
     sources: [{ sec_url: URL, source_role: BINDING.source_role }] }), originalAdmissionId);
+  assert.equal([...f.journals.rows.values()][0].registry_admission_basis, 'WHOLE_EXISTING_ADMISSION');
   const incoming = JSON.parse([...f.bodies.files.values()][0].toString('utf8'));
   assert.notEqual(incoming.version_ordinal, originalDocument.version_ordinal);
   assert.notEqual(incoming.predecessor_document_id, originalDocument.predecessor_document_id);
