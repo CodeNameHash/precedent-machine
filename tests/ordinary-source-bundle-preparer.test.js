@@ -20,6 +20,12 @@ const { defaultHtml } = require('./helpers/background-section-structure-fixture'
 const requestedAt = '2026-09-06T12:00:00.000Z';
 const supportedFile = path.resolve(__dirname, '..', '.extract-runs',
   'metsera-phase1c-process', 'local-source-bundle.json');
+const expandedMetseraFile = path.resolve(__dirname, '..', '.extract-runs',
+  'ordinary-service-development', 'sources', 'metsera', 'local-source-bundle.json');
+const PREPARATION_POLICY_IDENTITY = Object.freeze({
+  policy_id: 'ordinary-source-preparation', version: '1.0.0',
+  digest: '9e9c97d617dcf7861875fc0a24391575f4ffda3358ab2dc890c610fe9a8d2497'
+});
 
 class CoreStore extends MemoryStore {
   async getDocument(id) {
@@ -44,7 +50,8 @@ function resign(record) {
   return value;
 }
 
-async function admittedFixture({ oldDocument = null, expectedRoles, html } = {}) {
+async function admittedFixture({ oldDocument = null, expectedRoles, html,
+  sourcePolicy = null } = {}) {
   const sourceRole = oldDocument?.sec_identity.source_role || 'MERGER_PROXY_DEFINITIVE';
   const issuer = oldDocument?.sec_identity.issuer_cik || '0002040807';
   const accession = oldDocument?.sec_identity.accession_number || '0001193125-25-210030';
@@ -58,7 +65,8 @@ async function admittedFixture({ oldDocument = null, expectedRoles, html } = {})
     request_nonce: '11111111-1111-4111-8111-111111111111'
   }, catalogue: { resolve: () => ({ transaction_input: transactionInput,
     source_role: sourceRole, expected_source_roles: expectedRoles || [sourceRole],
-    source_policy: { policy_id: 'bounded-source', version: '1.0.0', digest: 'a'.repeat(64) },
+    source_policy: sourcePolicy || {
+      policy_id: 'bounded-source', version: '1.0.0', digest: 'a'.repeat(64) },
     execution_policy: { policy_id: 'bounded-run', version: '1.0.0', digest: 'b'.repeat(64) }
   }) } });
   const store = new CoreStore();
@@ -80,8 +88,9 @@ async function admittedFixture({ oldDocument = null, expectedRoles, html } = {})
       },
       async read({ key }) { return Buffer.from(bodies.get(key)); }
     } });
-  const raw = oldDocument ? Buffer.from(oldDocument.exact_response_bytes_base64, 'base64')
-    : Buffer.from(html || '<html><body><p>Unsupported synthetic source.</p></body></html>');
+  const raw = html ? Buffer.from(html) : oldDocument
+    ? Buffer.from(oldDocument.exact_response_bytes_base64, 'base64')
+    : Buffer.from('<html><body><p>Unsupported synthetic source.</p></body></html>');
   const core = createSharedSourceCore({ store: journal.store,
     clock: () => new Date('2026-09-06T12:01:00.000Z'),
     lookup: async () => [{ address: '23.62.25.91', family: 4 }],
@@ -204,7 +213,51 @@ test('a supported committed recapture produces one immutable bundle and scope',
     assert.ok(result.bundle.source_units.length > 0);
     assert.equal(result.bundle.ordered_section.collection_version,
       'storylines-ordered-structural-range-collection/1.0.0');
+    assert.equal(result.bundle.ordered_section.selection_profile_version, '1.1.0');
     assert.equal(Object.isFrozen(result), true);
     assert.equal(Object.isFrozen(result.bundle.source_units), true);
     assert.equal(fs.readFileSync(supportedFile).equals(originalBytes), true);
+  });
+
+test('the opt-in source preparation policy selects the approved Metsera 1.2 ranges',
+  { skip: !fs.existsSync(expandedMetseraFile) }, async () => {
+    const saved = JSON.parse(fs.readFileSync(expandedMetseraFile));
+    assert.equal(saved.ordered_section.selection_profile_version, '1.2.0');
+    const fixture = await admittedFixture({ oldDocument: saved.package_document,
+      sourcePolicy: PREPARATION_POLICY_IDENTITY });
+    const result = await prepareOrdinarySourceBundle(fixture);
+    assert.equal(result.scope.source_policy.policy_id, 'ordinary-source-preparation');
+    assert.equal(result.bundle.ordered_section.selection_profile_version, '1.2.0');
+  });
+
+test('the opt-in policy keeps genuine unknown sources on the guarded Background fallback',
+  async () => {
+    const fixture = await admittedFixture({ html: defaultHtml(),
+      sourcePolicy: PREPARATION_POLICY_IDENTITY });
+    const result = await prepareOrdinarySourceBundle(fixture);
+    assert.equal(Object.hasOwn(result.bundle.ordered_section, 'collection_version'), false);
+    assert.equal(result.bundle.ordered_section.structural_provenance.locator_version,
+      'background-section-structure/1.0.0');
+  });
+
+test('a changed recognised source policy fails instead of using legacy or Background selection',
+  async () => {
+    for (const sourcePolicy of [
+      { ...PREPARATION_POLICY_IDENTITY, version: '9.9.9' },
+      { ...PREPARATION_POLICY_IDENTITY, digest: 'f'.repeat(64) },
+      { ...PREPARATION_POLICY_IDENTITY, policy_id: 'ordinary-source-preparatiox' }
+    ]) {
+      const fixture = await admittedFixture({ html: defaultHtml(), sourcePolicy });
+      await assert.rejects(prepareOrdinarySourceBundle(fixture),
+        { message: 'ORDINARY_SOURCE_BUNDLE_PREPARER_SOURCE_POLICY_UNSUPPORTED' });
+    }
+  });
+
+test('the opt-in policy refuses a recognised Metsera locator with different verified bytes',
+  { skip: !fs.existsSync(expandedMetseraFile) }, async () => {
+    const saved = JSON.parse(fs.readFileSync(expandedMetseraFile));
+    const fixture = await admittedFixture({ oldDocument: saved.package_document,
+      html: defaultHtml(), sourcePolicy: PREPARATION_POLICY_IDENTITY });
+    await assert.rejects(prepareOrdinarySourceBundle(fixture),
+      { message: 'ORDINARY_SOURCE_BUNDLE_PREPARER_SOURCE_POLICY_VERIFICATION_FAILED' });
   });

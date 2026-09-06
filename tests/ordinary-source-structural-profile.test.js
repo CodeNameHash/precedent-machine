@@ -6,7 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { createSharedSourceCore, MemoryStore } = require('@precedent-machine/shared-source-core');
-const { resolveOrdinarySourceStructuralProfile }
+const { resolveOrdinarySourceStructuralProfile,
+  resolveOrdinarySourceStructuralProfileVersion }
   = require('../lib/storylines/ordinary-source-structural-profile');
 const { getProcessStructuralRangeProfile }
   = require('../lib/storylines/process-structural-range-profiles');
@@ -35,6 +36,9 @@ for (const name of ['metsera-phase1c-process', 'secureworks-calibration-source']
       const originalJson = JSON.stringify(original);
       assert.equal(resolveOrdinarySourceStructuralProfile(old), original);
       const expanded = getProcessStructuralRangeProfile(old.document_id, '1.2.0');
+      assert.equal(resolveOrdinarySourceStructuralProfileVersion(old, '1.2.0'), expanded);
+      assert.throws(() => resolveOrdinarySourceStructuralProfileVersion(old, '9.9.9'),
+        { message: 'STRUCTURAL_RANGE_PROFILE_VERSION_NOT_AVAILABLE' });
       assert.equal(resolveOrdinarySourceStructuralProfile(old, {
         profile_id: expanded.profile_id, version: expanded.version,
         profile_digest: expanded.profile_digest
@@ -89,6 +93,8 @@ for (const name of ['metsera-phase1c-process', 'secureworks-calibration-source']
         version: expanded.version,
         profile_digest: contentId('structural-range-selection-profile', reboundBody)
       });
+      assert.deepEqual(resolveOrdinarySourceStructuralProfileVersion(saved, '1.2.0'),
+        reboundExpanded);
       assert.equal(reboundExpanded.version, '1.2.0');
       assert.equal(Object.isFrozen(profile.ranges), true);
       const collection = buildOrderedStructuralRangeCollection({ document: projectDocument(saved),
