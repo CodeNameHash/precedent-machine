@@ -29,6 +29,8 @@ const groups = [
       'tests/ordinary-source-intake-catalogue.test.js',
       'tests/shared-source-body-storage.test.js',
       'tests/shared-source-registry-migration.test.js',
+      'tests/shared-source-store.test.js',
+      'tests/ordinary-source-scope.test.js',
       'tests/storylines/span-window.test.js',
       'tests/storylines/context-clamp.test.js'
     ]

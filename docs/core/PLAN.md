@@ -2376,6 +2376,19 @@ duplicate admission members and incorrectly typed identity fields. These
 single-backend tests do not prove overlapping live-lock behaviour. The
 migration has not been applied online.
 
+The six-method database adapter now passes independent review and 41 combined
+offline checks. It verifies full source objects, exact database query results,
+component records and admission membership. Replaying an old, already saved
+admission after a later version changes no object or database row. A new
+admission cannot use that exception to change retained history. The manager
+also reran 14 store and source-scope tests plus type checking.
+
+A separate scope check reports missing required source roles against the named
+intake policy. It checks the exact transaction, admission, requested URL and
+source role before assessing the submitted source. It does not interpret legal
+coverage or claim completeness. Three actual-component tests and an independent
+valid-but-unrelated-record probe passed. No live intake path is activated.
+
 Ordinary intake will save the verified package at the released component's
 existing store interface before committing its registry batch. This preserves
 the exact bytes, metadata, source map, retrieval time and component-produced
