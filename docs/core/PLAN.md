@@ -2734,6 +2734,28 @@ No model call or online source request occurred. This provides Background-only
 input for other structurally supported filings, not supplemental-section or
 full-filing coverage. Routine extraction accuracy remains unqualified.
 
+The four saved source-registry, intake, selected-review-group and assessment-
+designation migrations are now installed in Preview project
+`ioszocoyphyxbgsugumg`. Before installation, one database transaction loaded
+all four, checked private access and existing workspace contents, then rolled
+back successfully. Installation retained the same three workspace versions
+and complete state checksums. The six new tables have row-level protection
+and no browser-role access. The review-group function is server-only. The
+security check reports only informational missing-policy notices, consistent
+with this private server-only design.
+
+The separate `shared-source-records` bucket is private, accepts JSON only and
+has the existing 52,428,800-byte limit. The actual source-storage adapter passed
+exact save/readback, repeat preservation, changed-byte refusal and anonymous
+and public-read refusal. Its single synthetic object was removed by exact key,
+and the bucket is empty again. A rolled-back server-role check also verified
+legacy, development and evaluation jobs, exact retry, changed-request refusal,
+source reservation, refusal of a repeated reservation and exact terminal retry.
+No synthetic job or intake remains. These are single-connection checks, not
+proof of overlapping writers. No source capture, model call, user-review write,
+web deployment or production change occurred. Service configuration and the
+ordinary online source-to-result flow remain unfinished.
+
 Each worker iteration first resolves any saved unfinished iteration. It saves
 its claim token before requesting a job, then saves the returned job and
 version before processing. It binds the exact native provider identity and
