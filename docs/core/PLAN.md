@@ -2002,6 +2002,21 @@ The integrated checkpoint passed all 804 active offline tests with no skips,
 type checking and the diff check. All 65 original user-owned files retain
 their exact saved contents.
 
+Preview deployment `dpl_GNBiDmS3JEUjxXE3ttoGmuyGPwz8`, commit `49a9a45`,
+passed its remote build and authenticated HTTP scope checks. It now serves
+the stable Preview alias. Draft and reviewed reads retain exactly 345 proposals
+and three facts respectively, never mixed. Exact scoped source, denied
+unauthenticated reads and refusal of mixed or unknown scopes all pass. All
+three saved workspace versions and state checksums remain unchanged.
+Production remains on `dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj` with unchanged
+hostnames. The separate queue is not connected to a route or worker yet.
+
+Database-integration preparation reproduced a JSON object-key ordering defect
+in the queue coordinator. Validated records now compare complete content
+without depending on object-key order. Arrays, types and values remain exact;
+changed worker claims are refused. The regression failed before the repair,
+then all 16 focused tests passed. Independent review cleared the two-file fix.
+
 Use SecureWorks as the calibration deal and Metsera as development data. Keep
 all five later evaluation deals unselected. Extend the existing extraction
 interface under a new explicit profile and occurrence version. Frozen 1.0

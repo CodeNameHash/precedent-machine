@@ -72,6 +72,49 @@ function fixture() {
   return { coordinator, store, advance(milliseconds) { now += milliseconds; } };
 }
 
+function reorderObjectKeys(value) {
+  if (Array.isArray(value)) return value.map(reorderObjectKeys);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().reverse()
+      .map(key => [key, reorderObjectKeys(value[key])]));
+  }
+  return value;
+}
+
+test('stored JSON key order does not alter enqueue, claim, renewal or finalisation', async () => {
+  const { coordinator, store, advance } = fixture();
+  for (const method of ['ensureJob', 'readJob', 'claimNext', 'compareAndSwapClaim']) {
+    const original = store[method];
+    store[method] = async (...args) => reorderObjectKeys(await original(...args));
+  }
+  const queued = await coordinator.enqueue(request);
+  assert.deepEqual(await coordinator.enqueue(request), queued);
+  const claimed = await coordinator.claimNext({ host_id: binding.host_id, worker_id: 'worker-one',
+    provider_timeout_ms: 300_000, lease_ms: 360_000 });
+  advance(1_000);
+  const renewed = await coordinator.renew({ ordinary_analysis_job_id: queued.ordinary_analysis_job_id,
+    claim_token: claimed.claim_token, version: claimed.job.version, lease_ms: 360_000 });
+  const outcome = { code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE', completed_source_units: 1,
+    total_source_units: 120 };
+  const paused = await coordinator.finalise({ ordinary_analysis_job_id: queued.ordinary_analysis_job_id,
+    claim_token: renewed.claim_token, version: renewed.job.version, status: 'PAUSED', outcome });
+  assert.deepEqual(paused.outcome, outcome);
+  assert.deepEqual(await coordinator.read(queued.ordinary_analysis_job_id), paused);
+});
+
+test('reordered JSON with changed claim values still fails closed', async () => {
+  const { coordinator, store } = fixture();
+  await coordinator.enqueue(request);
+  const original = store.claimNext;
+  store.claimNext = input => {
+    const row = reorderObjectKeys(original(input));
+    row.claim.worker_id = 'different-worker';
+    return row;
+  };
+  await assert.rejects(coordinator.claimNext({ host_id: binding.host_id, worker_id: 'worker-one',
+    provider_timeout_ms: 300_000, lease_ms: 360_000 }), /ORDINARY_ANALYSIS_JOB_STORE_CLAIM_INVALID/);
+});
+
 test('duplicate enqueue returns one job and public reads expose no execution secrets', async () => {
   const { coordinator } = fixture();
   const first = await coordinator.enqueue(request);
