@@ -4,6 +4,7 @@ const React = require('react');
 const LinkModule = require('next/link');
 const { PROCESS_EXTRACTION_PROFILE } = require('../../lib/storylines/phase1c-process-profile');
 const { PHASE2_PROCESS_PROFILE } = require('../../lib/storylines/phase2-process-profile');
+const { DISCLOSURE_PROCESS_PROFILE } = require('../../lib/storylines/phase2-disclosure-profile');
 const { assertOrdinaryDraftDiagnostics }
   = require('../../lib/storylines/ordinary-draft-diagnostics-public');
 const styles = require('../../pages/admin/storyline-review.module.css');
@@ -143,7 +144,7 @@ function StructuredArrayEditor({ field, current, onChange, value, itemSchema }) 
 }
 function inferredProcessProfile(conceptId, value) {
   const valueFields = Object.keys(value || {}).sort().join('\0');
-  return [PROCESS_EXTRACTION_PROFILE, PHASE2_PROCESS_PROFILE].find(profile => {
+  return [PROCESS_EXTRACTION_PROFILE, PHASE2_PROCESS_PROFILE, DISCLOSURE_PROCESS_PROFILE].find(profile => {
     const schema = profile.concepts[conceptId]?.value_schema;
     return schema && Object.keys(schema).sort().join('\0') === valueFields;
   }) || PROCESS_EXTRACTION_PROFILE;

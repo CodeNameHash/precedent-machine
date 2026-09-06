@@ -142,6 +142,7 @@ const groups = [
       'tests/ordinary-selected-review-controller.test.js',
       'tests/ordinary-selected-review-browser-flow.test.js',
       'tests/ordinary-draft-view.test.js',
+      'tests/ordinary-disclosure-editor.test.js',
       'tests/storyline-release-locator-migration.test.js',
       'tests/phase1b-source-context.test.js',
       'tests/phase1c-saved-source-context.test.js',

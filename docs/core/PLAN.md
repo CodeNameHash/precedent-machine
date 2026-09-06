@@ -2612,6 +2612,25 @@ with no SEC fetch, model call or online write. Independent Sol review cleared
 the client, controller, route and display changes. The joined offline tests
 also refuse another tab's changed draft without explicit new intent.
 
+Two ordinary-use gaps remain in this local connection. A later unsent note
+on a decided item is preserved but has no supported next action. Editing a
+saved decision must leave that decision current until one explicit save
+records the replacement and its history together. New jobs also require a
+manual configuration entry before review is available. The next implementation
+binds a server-selected development or evaluation designation into a new
+version of the immutable intake and analysis request. The browser cannot choose
+that designation. Existing requests keep their identities and saved reviews;
+unknown, legacy-undesignated and evaluation jobs cannot create new development
+review groups. This removes the per-job configuration step without treating
+evaluation input as development data.
+
+The optional editor now recognises the existing 2.1 bid and advice schemas.
+It preserves the proposal's express binding wording and the separate state
+for whether advice substance was disclosed. Four rendered-component checks
+cover the new controls and unchanged 2.0 fields. A browser inspection of the
+actual editor confirmed the supplied values and disclosure choices. No source
+meaning, extraction profile or saved decision changed.
+
 Source recovery now records whether a package introduces a new admission or
 reuses an already complete admission. Only complete reuse permits differences
 in the two retained version-history fields. The database checks this while
