@@ -14,7 +14,7 @@ Execution view:
   coverage; the separate full-Background draft is installed in Preview with
   345 source-linked proposals and a complete original-value source check;
   unresolved links remain visible and routine automation is not yet qualified
-- Last verified: 2026-09-05
+- Last verified: 2026-09-06
 
 This file is the single executable checklist for the build. Update it in
 place. Do not create another plan, status ledger, work-order tree, authority,
@@ -1603,11 +1603,19 @@ trust. The complete uncompressed page is 3,332,671 bytes; its API payload is
 inventory contains only the two intended private source files and excludes
 the full extraction store, model journals and secret environment files.
 The later Preview deployment `dpl_EiagAMCNjYg2Yv5XwcxLc14mfGPy`, from commit
-`2f6d885`, now serves the stable authenticated Preview alias. Its page, API
+`2f6d885`, served the stable authenticated Preview alias. Its page, API
 and all 95 saved context passages pass the same checks. The original and
 refinement screens link to the separate Process draft. Alias readback confirms
 the exact deployment and project. The production deployment and all three
 production hostnames remain unchanged.
+
+Preview deployment `dpl_FDnivJ13WcAgAiEsorByaYd91dRX`, from commit `071b238`,
+now serves that same authenticated Preview alias. Its page and API again
+agree on the exact saved draft, all 95 source passages load, and unauthenticated
+API access returns 401. The online checklist reports Phase 2 and all seven
+Phase 1C capability checks complete. Alias readback confirms this deployment;
+the production deployment and hostnames remain unchanged. The private source
+package and frozen extraction and audit stores are unchanged.
 
 The first three remaining Phase 1C capability checks are now complete. The
 real ordered run, saved resume records, bounded reconciliation and live draft
@@ -1736,6 +1744,17 @@ reference follow-up remains a bounded improvement alongside Phase 2.
       exact canonical-byte ranges.
 
 Implementation basis:
+
+The new 2.0 fact definitions have passed independent review and 12 focused
+tests. They add the remaining process, adviser, interest, projection-count and
+source-reported calculation records without changing the frozen 1.0 profile.
+Missing input remains incomplete. A premium needs both consideration and a
+comparison price; mixed or unresolved units cannot produce a qualified result.
+Express non-delivery cannot contain invented opinion-delivery fields. The exact
+Metsera BofA and Goldman passages are development fixtures, not evaluation
+evidence. Engine and review integration passes injected source-order and saved
+replay checks; provider, audit and full product integration remain in progress.
+None of the Phase 2 fact-group completion boxes is yet claimed.
 
 Use SecureWorks as the calibration deal and Metsera as development data. Keep
 all five later evaluation deals unselected. Extend the existing extraction
