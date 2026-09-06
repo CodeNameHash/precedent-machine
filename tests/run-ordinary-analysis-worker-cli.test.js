@@ -38,6 +38,29 @@ test('local worker command performs exactly one iteration and does not acknowled
   }
 });
 
+test('local worker command reports exact recovery results before database finalisation', async () => {
+  const recovery = { status: 'RECOVERY_REQUIRED',
+    outcome: { code: 'ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN' } };
+  const results = [
+    { ...recovery, ordinary_analysis_job_id: null, version: null },
+    { ...recovery, ordinary_analysis_job_id: `ordinary-analysis-job:${'d'.repeat(64)}`, version: 1 }
+  ];
+  for (const result of results) {
+    let output = '';
+    assert.deepEqual(await main([], { env: {}, stdout: { write(value) { output += value; } },
+      runtimeFactory: () => ({ async runOneIteration() { return structuredClone(result); } }) }), result);
+    assert.equal(output, `${JSON.stringify(result)}\n`);
+  }
+
+  for (const result of [
+    { ...recovery, ordinary_analysis_job_id: null, version: 1 },
+    { ...recovery, ordinary_analysis_job_id: `ordinary-analysis-job:${'d'.repeat(64)}`, version: null }
+  ]) {
+    await assert.rejects(main([], { env: {}, stdout: { write() {} },
+      runtimeFactory: () => ({ async runOneIteration() { return result; } }) }), /RESULT_INVALID/);
+  }
+});
+
 test('acknowledgement archives only the exact saved terminal result', async () => {
   let runs = 0;
   let acknowledged;
@@ -82,7 +105,17 @@ test('acknowledgement refuses unsafe or non-terminal result files before runtime
     fs.writeFileSync(running, JSON.stringify({ status: 'RUNNING', outcome: null,
       ordinary_analysis_job_id: `ordinary-analysis-job:${'c'.repeat(64)}`, version: 2 }),
     { mode: 0o600 });
-    for (const file of [invalid, open, linked, running, path.join(root, 'missing.json')]) {
+    const localRecovery = path.join(root, 'local-recovery.json');
+    fs.writeFileSync(localRecovery, JSON.stringify({ status: 'RECOVERY_REQUIRED',
+      outcome: { code: 'ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN' },
+      ordinary_analysis_job_id: null, version: null }), { mode: 0o600 });
+    const claimedRecovery = path.join(root, 'claimed-recovery.json');
+    fs.writeFileSync(claimedRecovery, JSON.stringify({ status: 'RECOVERY_REQUIRED',
+      outcome: { code: 'ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN' },
+      ordinary_analysis_job_id: `ordinary-analysis-job:${'c'.repeat(64)}`, version: 1 }),
+    { mode: 0o600 });
+    for (const file of [invalid, open, linked, running, localRecovery, claimedRecovery,
+      path.join(root, 'missing.json')]) {
       let created = 0;
       await assert.rejects(main(['--acknowledge-result', file], {
         env: {}, stdout: { write() {} }, runtimeFactory() {

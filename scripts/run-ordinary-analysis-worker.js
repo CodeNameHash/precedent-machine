@@ -23,7 +23,7 @@ function exactKeys(value, keys) {
     && Object.keys(value).sort().join('\0') === [...keys].sort().join('\0');
 }
 
-function assertTerminal(result) {
+function assertTerminal(result, { allowLocalRecovery = false } = {}) {
   if (!exactKeys(result, ['status', 'outcome', 'ordinary_analysis_job_id', 'version'])) {
     throw new Error('ORDINARY_ANALYSIS_WORKER_RESULT_INVALID');
   }
@@ -38,6 +38,12 @@ function assertTerminal(result) {
   }
   try { assertOrdinaryAnalysisOutcome(result.status, result.outcome); } catch {
     throw new Error('ORDINARY_ANALYSIS_WORKER_RESULT_INVALID');
+  }
+  if (allowLocalRecovery && result.status === 'RECOVERY_REQUIRED'
+    && ((result.ordinary_analysis_job_id === null && result.version === null)
+      || (/^ordinary-analysis-job:[a-f0-9]{64}$/.test(result.ordinary_analysis_job_id || '')
+        && Number.isSafeInteger(result.version) && result.version >= 1))) {
+    return result;
   }
   if (!/^ordinary-analysis-job:[a-f0-9]{64}$/.test(result.ordinary_analysis_job_id || '')
     || !Number.isSafeInteger(result.version) || result.version < 2) {
@@ -85,7 +91,7 @@ async function main(argv = process.argv.slice(2), {
   const savedTerminal = options.acknowledge ? readTerminal(options.resultFile) : null;
   const runtime = runtimeFactory({ env });
   if (!options.acknowledge) {
-    const terminal = assertTerminal(await runtime.runOneIteration());
+    const terminal = assertTerminal(await runtime.runOneIteration(), { allowLocalRecovery: true });
     stdout.write(`${JSON.stringify(terminal)}\n`);
     return terminal;
   }

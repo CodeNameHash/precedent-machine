@@ -2213,6 +2213,10 @@ result and does not poll or claim another job. The local runtime checks the
 source, profile, model connection and complete website selection before
 creating its Preview database client. Independent inspection and 33 focused
 worker/runtime/command tests pass. No live model run has used this command.
+The command also reports legitimate local recovery before a database result
+exists, including no job identity or the first claimed version. Such output
+does not authorise acknowledgement; the saved worker must still be finalised.
+Four command tests verify this distinction and reject malformed identity pairs.
 
 The saved source-audit reader and private three-file package now accept the
 explicit selected audit profile. Independent inspection and seven focused
