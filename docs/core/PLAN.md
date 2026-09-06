@@ -2166,6 +2166,14 @@ Both continue from those exact saved states with sixteen more calls each.
 The original SecureWorks source audit has completed 28 of 59 batches and its
 next request is running. No completed request was repeated.
 
+Metsera has now completed all 120 selected source units and fourteen of its
+27 relationship-check batches. It paused cleanly at snapshot
+`analysis-snapshot:994c791fadc5c511d7b304dfb246035f93175b97b9a37c26c7049ebb00d1e6f1`.
+The original SecureWorks source audit reached 34 of 59 batches and paused
+cleanly. Both continue from their saved work under separate sixteen-call
+allowances. Source reading is complete for this Metsera input, but relationship
+checks and source review are not. The expanded SecureWorks run also continues.
+
 Root checked all 35 original proposals and saved audit findings in SecureWorks
 batches thirteen through eighteen against eleven complete source passages.
 The two indemnity-agreement dates retain their correct respective advisers.
@@ -2603,6 +2611,16 @@ review and the manager's public preparation checks pass, including retained
 recaptures. The new test is included in the active suite. The full suite passed
 1,570 tests before the last narrow policy/provider repairs; the affected checks
 passed afterwards. No source was refetched or accepted during these checks.
+
+The four local source-worker settings are now installed in the private service
+configuration. The actual command-line configuration check passed with network
+access blocked and zero model calls; every pre-existing setting was preserved.
+The two remaining web settings, worker host and Metsera source-intake catalogue,
+are installed only for Preview. Exact readback confirms their values and scope,
+with no branch override. The source policy selects the verified 1.2 ranges and
+the execution policy remains 2.1. The worker remains stopped at a zero-call
+ceiling. A new deployment and a real ordinary submission-to-result check are
+still required. All 65 pre-existing user-owned file contents remain unchanged.
 
 Implementation basis:
 
