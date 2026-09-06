@@ -2398,6 +2398,31 @@ must stay visible and must not claim a captured package. An interrupted
 operation without a saved package requires recovery, not automatic refetch.
 The component's private network implementation will remain unchanged.
 
+The verified package journal now implements that restart boundary. It binds
+the complete intake request, transaction, original URL and source role on both
+first save and cold reopening. Confirmation requires the committed registry
+and verified source objects, not an admission ID alone. An exact committed
+admission can retain different version-history fields from the proposed batch;
+the registry's immutable history stays authoritative. No new admission gets
+permission to rewrite history. Independent review and eight journal tests pass.
+
+The pure intake job record distinguishes one fetch reservation from later
+saved-work recovery. Recovery retains the original claim and cannot authorise
+another fetch. Closed data checks now also reject inherited array methods
+before they can execute. The manager reran 42 journal, record, intake and codec
+tests plus lint. The database intake processor and ordinary screen connection
+remain under implementation.
+
+Exact recaptures of the two supported filings can now reuse their approved
+section boundaries. The resolver requires matching full raw and canonical
+hashes, source map, released conversion profile and filing identity. It derives
+a new selection-profile identity for the new component-produced document ID,
+while preserving the original ranges, exclusions and profile version. Changed
+or unknown content is refused. Both real offline recaptures and cold bundle
+reopening passed using the retained Metsera and SecureWorks fixtures. Those
+two tests explicitly skip when the local fixtures are absent; the unknown-source
+refusal test does not. No filing was fetched or copied into the repository.
+
 Each worker iteration first resolves any saved unfinished iteration. It saves
 its claim token before requesting a job, then saves the returned job and
 version before processing. It binds the exact native provider identity and

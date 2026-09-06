@@ -208,3 +208,20 @@ test('accessor properties are refused without running catalogue or request gette
     { message: 'ORDINARY_SOURCE_INTAKE_RECORD_INVALID' });
   assert.equal(reads, 0);
 });
+
+test('role arrays cannot replace validation or serialisation through an inherited method', () => {
+  let calls = 0;
+  for (const method of ['some', 'map', Symbol.iterator]) {
+    const binding = structuredClone(BINDING);
+    const prototype = Object.create(Array.prototype);
+    Object.defineProperty(prototype, method, { get() {
+      calls += 1;
+      throw new Error('private inherited getter');
+    } });
+    Object.setPrototypeOf(binding.expected_source_roles, prototype);
+    assert.throws(() => createOrdinarySourceIntakeRequest({ request: PUBLIC_REQUEST,
+      catalogue: { resolve: () => binding } }),
+    { message: 'ORDINARY_SOURCE_INTAKE_BINDING_INVALID' });
+  }
+  assert.equal(calls, 0);
+});
