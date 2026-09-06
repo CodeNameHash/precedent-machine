@@ -84,6 +84,41 @@ function intake(policy, options = {}) {
   }) } });
 }
 
+test('installed execution can reuse an owner-controlled sign-in without copying credentials', t => {
+  const root = temporaryRoot(t);
+  const first = installedPolicy(root);
+  const codexHome = first.provider_options.parentEnv.CODEX_HOME;
+  const authFile = path.join(codexHome, 'auth.json');
+  fs.writeFileSync(authFile, 'synthetic private credential', { mode: 0o600 });
+  fs.chmodSync(codexHome, 0o755);
+  const reconstruct = () => createOrdinarySourceInstalledExecutionPolicy({
+    policy_id: first.policy_id, version: first.version,
+    durable_invocation_identity: first.durable_invocation_identity,
+    provider_options: first.provider_options
+  });
+
+  assert.deepEqual(reconstruct(), first);
+  assert.equal(fs.statSync(codexHome).mode & 0o777, 0o755);
+  assert.equal(fs.readFileSync(authFile, 'utf8'), 'synthetic private credential');
+  fs.writeFileSync(authFile, 'synthetic refreshed credential');
+  assert.deepEqual(reconstruct(), first);
+
+  fs.chmodSync(authFile, 0o640);
+  assert.throws(reconstruct, /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID/);
+  fs.chmodSync(authFile, 0o600);
+  fs.chmodSync(codexHome, 0o775);
+  assert.throws(reconstruct, /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID/);
+  fs.chmodSync(codexHome, 0o755);
+
+  fs.renameSync(authFile, path.join(root, 'retained-auth.json'));
+  assert.throws(reconstruct, /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID/);
+  fs.symlinkSync(path.join(root, 'retained-auth.json'), authFile);
+  assert.throws(reconstruct, /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID/);
+  fs.unlinkSync(authFile);
+  fs.linkSync(path.join(root, 'retained-auth.json'), authFile);
+  assert.throws(reconstruct, /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID/);
+});
+
 async function sourceBundleWithTransaction(transactionInput) {
   const rawBytes = Buffer.from(defaultHtml(), 'utf8');
   const core = createReleasedSharedSourceCore({ verificationMode: OFFLINE_VERIFICATION_MODE,
