@@ -6,7 +6,8 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { PGlite } = require('@electric-sql/pglite');
-const { createSharedSourceCore } = require('@precedent-machine/shared-source-core');
+const { createClient } = require('@supabase/supabase-js');
+const { createSharedSourceCore, MemoryStore } = require('@precedent-machine/shared-source-core');
 const { createSupabaseSharedSourceStore }
   = require('../lib/server/shared-source-store');
 
@@ -182,6 +183,34 @@ test('actual released Core round trip persists full bodies outside the registry'
   }
 });
 
+test('installed Supabase success envelopes work for registry RPC and table reads', async () => {
+  const memory = new MemoryStore();
+  const sourceCore = createSharedSourceCore({ store: memory });
+  const transactionId = await sourceCore.registerTransaction(transactionInput);
+  const transaction = await memory.getTransaction(transactionId);
+  const requests = [];
+  const store = createSupabaseSharedSourceStore({ env: previewEnv,
+    bodyStorage: memoryBodies(),
+    clientFactory(url, key, options) {
+      return createClient(url, key, { ...options, global: { fetch: async (request, init) => {
+        requests.push(String(request));
+        if (String(request).includes('/rpc/shared_source_write_batch')) {
+          assert.deepEqual(JSON.parse(init.body), { batch: { transactions: [transaction] } });
+          return new Response(JSON.stringify({ state: 'COMMITTED', transaction_id: transactionId }),
+            { status: 200, headers: { 'content-type': 'application/json' } });
+        }
+        return new Response(JSON.stringify([{ record: transaction }]),
+          { status: 200, headers: { 'content-type': 'application/json' } });
+      } } });
+    } });
+  assert.deepEqual(await store.writeBatch({ transactions: [transaction] }),
+    { state: 'COMMITTED', transaction_id: transactionId });
+  assert.deepEqual(await store.getTransaction(transactionId), transaction);
+  assert.equal(requests.length, 2);
+  assert.match(requests[0], /\/rpc\/shared_source_write_batch$/);
+  assert.match(requests[1], /shared_source_transactions\?select=record/);
+});
+
 test('cold fixed-time replay is a whole-admission zero-write no-op', async t => {
   const db = await database(t);
   const bodies = memoryBodies();
@@ -322,7 +351,10 @@ test('corrupt objects and malformed or wrong-shape reads fail closed', async t =
   await assert.rejects(store.getDocument(documentId),
     error => error.message === 'SHARED_SOURCE_STORE_READ_FAILED');
   for (const response of [{ data: undefined, error: null }, { data: [], error: null },
-    { data: { record: { unexpected: true } }, error: null }]) {
+    { data: { record: { unexpected: true } }, error: null },
+    { success: false, error: null, data: null, count: null, status: 200, statusText: 'OK' },
+    { success: true, error: null, data: null, count: null, status: 500,
+      statusText: 'Server Error' }]) {
     const malformed = storeWith(pgliteClient(db, { beforeQuery: () => response }), bodies);
     await assert.rejects(malformed.getTransaction(admission.transaction_id),
       error => error.message === 'SHARED_SOURCE_STORE_READ_FAILED');
@@ -334,6 +366,15 @@ test('corrupt objects and malformed or wrong-shape reads fail closed', async t =
   const accessorStore = storeWith(pgliteClient(db,
     { beforeQuery: () => accessorResponse }), bodies);
   await assert.rejects(accessorStore.getTransaction(admission.transaction_id),
+    error => error.message === 'SHARED_SOURCE_STORE_READ_FAILED');
+  const installedAccessor = {
+    error: null, data: null, count: null, status: 200, statusText: 'OK'
+  };
+  Object.defineProperty(installedAccessor, 'success', { enumerable: true,
+    get() { responseGetterCalls += 1; return true; } });
+  const installedAccessorStore = storeWith(pgliteClient(db,
+    { beforeQuery: () => installedAccessor }), bodies);
+  await assert.rejects(installedAccessorStore.getTransaction(admission.transaction_id),
     error => error.message === 'SHARED_SOURCE_STORE_READ_FAILED');
   assert.equal(responseGetterCalls, 0);
 });

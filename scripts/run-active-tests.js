@@ -28,6 +28,10 @@ const groups = [
       'tests/ordinary-source-intake-request.test.js',
       'tests/ordinary-source-intake-catalogue.test.js',
       'tests/ordinary-source-intake-job.test.js',
+      'tests/ordinary-source-intake-job-store.test.js',
+      'tests/ordinary-source-intake-migration.test.js',
+      'tests/ordinary-source-intake-coordinator.test.js',
+      'tests/ordinary-source-intake-runtime.test.js',
       'tests/shared-source-body-storage.test.js',
       'tests/shared-source-registry-migration.test.js',
       'tests/shared-source-store.test.js',
@@ -35,6 +39,7 @@ const groups = [
       'tests/ordinary-source-scope.test.js',
       'tests/ordinary-source-structural-profile.test.js',
       'tests/ordinary-source-package-journal.test.js',
+      'tests/ordinary-source-package-journal-store.test.js',
       'tests/storylines/span-window.test.js',
       'tests/storylines/context-clamp.test.js'
     ]

@@ -2413,6 +2413,22 @@ before they can execute. The manager reran 42 journal, record, intake and codec
 tests plus lint. The database intake processor and ordinary screen connection
 remain under implementation.
 
+The private intake database and its adapters now preserve one irreversible
+fetch reservation, the exact saved package and the original request time.
+Package confirmation requires the registered transaction, matching admission
+and immutable source records. Tests cover malformed nested fields, a valid
+package from another transaction, direct database writes that try to bypass
+time or source checks, and delayed exact retries. Browser database roles have
+no access. Independent review and 70 combined offline checks passed; the
+manager also reran the active regression suite and type checking.
+
+The intake coordinator and server runtime can queue and read a source request
+without fetching it. Public progress excludes the request nonce, claim,
+credentials and execution settings. The source and package adapters now also
+have tests through the installed Supabase client, not only database doubles.
+The migration has not been applied online. The web endpoint, bounded source
+worker and dynamic analysis connection remain under implementation.
+
 Exact recaptures of the two supported filings can now reuse their approved
 section boundaries. The resolver requires matching full raw and canonical
 hashes, source map, released conversion profile and filing identity. It derives

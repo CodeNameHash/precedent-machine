@@ -7,7 +7,7 @@ const { createSharedSourceCore, MemoryStore }
   = require('@precedent-machine/shared-source-core');
 const { createOrdinarySourceIntakeRequest }
   = require('../lib/storylines/ordinary-source-intake-request');
-const { createOrdinarySourcePackageJournal }
+const { assertOrdinarySourcePackageJournalRecord, createOrdinarySourcePackageJournal }
   = require('../lib/storylines/ordinary-source-package-journal');
 const { createSharedSourceRecordCodec }
   = require('../lib/storylines/shared-source-record-codec');
@@ -156,6 +156,14 @@ test('actual Core saves one exact package before registry forwarding and confirm
   const registryWrite = f.events.indexOf('registry:admission');
   assert.ok(bodyPut >= 0 && bodyPut < journalPut && journalPut < registryWrite);
   assert.equal(f.bodies.files.size, 1);
+  const fullRecord = clone([...f.journals.rows.values()][0]);
+  assert.deepEqual(assertOrdinarySourcePackageJournalRecord(fullRecord, {
+    intake_request: f.intakeRequest,
+    requested_at: REQUESTED_AT
+  }), fullRecord);
+  await assert.rejects(async () => assertOrdinarySourcePackageJournalRecord({
+    ...fullRecord, extra: true
+  }, { intake_request: f.intakeRequest, requested_at: REQUESTED_AT }), /RECORD_INVALID/);
   const fullDocument = JSON.parse([...f.bodies.files.values()][0].toString('utf8'));
   assert.equal(fullDocument.requested_url, URL);
   assert.equal(fullDocument.sec_identity.source_role, BINDING.source_role);
@@ -281,7 +289,7 @@ test('cold reopen refuses a re-signed internally valid package from another requ
   f.journals.rows.set(journalId, forged);
 
   await assert.rejects(first.journal.readState(),
-    /PACKAGE_BINDING_MISMATCH|REGISTRY_TRANSACTION_INVALID/);
+    /RECORD_INVALID|PACKAGE_BINDING_MISMATCH|REGISTRY_TRANSACTION_INVALID/);
 });
 
 test('existing whole-admission replay ignores only valid lineage and preserves confirmation', async () => {
