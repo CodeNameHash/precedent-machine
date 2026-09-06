@@ -163,3 +163,34 @@ test('reopen refuses extra files, traversal, oversized claims, changed bytes and
   fs.symlinkSync(path.join(saved.sourceDirectory, 'analysis/phase1a-analysis.json'), target);
   await assert.rejects(open(receipt), /RESULT_PACKAGE_FILE_UNSAFE/);
 });
+
+test('outer receipt verification refuses to delete a replacement package directory', async t => {
+  const saved = await createOrdinaryAnalysisResultFixture(t);
+  const outputDirectory = path.join(saved.root, 'replacement-package');
+  const movedDirectory = path.join(saved.root, 'moved-owned-package');
+  const sourceModulePath = require.resolve('../lib/server/phase1c-preview-source-package');
+  const resultModulePath = require.resolve('../lib/server/ordinary-analysis-result-package');
+  const sourceModule = require(sourceModulePath);
+  const original = sourceModule.prepareProcessSourcePackage;
+  sourceModule.prepareProcessSourcePackage = async input => {
+    const packed = await original(input);
+    fs.renameSync(outputDirectory, movedDirectory);
+    fs.mkdirSync(outputDirectory, { mode: 0o700 });
+    fs.writeFileSync(path.join(outputDirectory, 'unrelated-user-file'), 'keep', { mode: 0o600 });
+    return packed;
+  };
+  delete require.cache[resultModulePath];
+  const isolated = require(resultModulePath);
+  try {
+    await assert.rejects(isolated.prepareOrdinaryAnalysisResultPackage({ job: saved.job,
+      sourceDirectory: saved.sourceDirectory, outputDirectory,
+      extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+      sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }),
+    /RESULT_PACKAGE_OUTPUT_DIRECTORY_REPLACED/);
+    assert.equal(fs.readFileSync(path.join(outputDirectory, 'unrelated-user-file'), 'utf8'), 'keep');
+    assert.equal(fs.existsSync(path.join(movedDirectory, 'local-source-bundle.json')), true);
+  } finally {
+    sourceModule.prepareProcessSourcePackage = original;
+    delete require.cache[resultModulePath];
+  }
+});

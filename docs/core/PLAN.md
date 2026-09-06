@@ -2252,6 +2252,12 @@ returning a draft. The availability marker is written only after the three
 objects are saved. Temporary cleanup checks the created directory identity
 and refuses to delete a replacement. The web result reader is next.
 
+The two package-creation failure paths now use the original directory identity
+as well. Independent replacement-folder tests reproduced the old deletion
+defect and now preserve the unrelated replacement and its contents. An internal
+ownership token does not change package JSON, receipt fields or saved bytes.
+The manager reran 24 package, delivery, publisher and saved-audit tests.
+
 The authenticated read-only result route and local publishing command now
 pass independent review and 15 focused tests. The route returns only the
 selected draft or its exact evidence, and removes its temporary package on

@@ -230,6 +230,26 @@ test('explicit concept-fit audit selection packages and reopens only the exact s
   assert.equal(saved.provider.callCount, beforeCalls);
 });
 
+test('legacy package cleanup refuses a replacement output directory', async t => {
+  const saved = await setupConceptFit(t);
+  const outputDirectory = path.join(saved.directory, 'replacement-package');
+  const movedDirectory = path.join(saved.directory, 'moved-owned-package');
+  const pending = prepareProcessSourcePackage({ sourceDirectory: saved.directory,
+    analysisSnapshot: saved.snapshot, outputDirectory,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  for (let attempts = 0; !fs.existsSync(outputDirectory) && attempts < 1000; attempts++) {
+    await Promise.resolve();
+  }
+  assert.equal(fs.existsSync(outputDirectory), true);
+  fs.renameSync(outputDirectory, movedDirectory);
+  fs.mkdirSync(outputDirectory, { mode: 0o700 });
+  const sentinel = path.join(outputDirectory, 'unrelated-user-file');
+  fs.writeFileSync(sentinel, 'keep', { mode: 0o600 });
+  await assert.rejects(pending, /PROCESS_SOURCE_PACKAGE_OUTPUT_DIRECTORY_REPLACED/);
+  assert.equal(fs.readFileSync(sentinel, 'utf8'), 'keep');
+  assert.equal(fs.existsSync(path.join(movedDirectory, 'local-source-bundle.json')), true);
+});
+
 test('scoped draft reading refuses a packaged run from a different persisted workspace snapshot', async t => {
   const { directory, snapshot } = await setup(t);
   const selectedBody = structuredClone(snapshot);
