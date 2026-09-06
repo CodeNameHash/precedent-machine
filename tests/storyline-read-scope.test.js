@@ -145,6 +145,95 @@ function fixture() {
     acceptedEvidence, excludedEvidence };
 }
 
+function selectedReleaseFixture({ withGap = false } = {}) {
+  const base = fixture();
+  const sourceScope = { basis: 'SELECTED_STRUCTURAL_RANGES', state: 'PARTIAL',
+    whole_filing_complete: false, selected_ranges: [{ range_id: 'range:selected' }],
+    excluded_ranges: [{ exclusion_id: 'range:omitted' }] };
+  const sourceGap = { gap_type: 'MISSING_EXPECTED_SOURCE', source_role: 'OTHER_MATERIAL_SOURCE' };
+  const snapshot = reidentifySnapshot(base.snapshot, body => {
+    body.source_scope = sourceScope;
+    body.execution_coverage.source_gaps = withGap ? [sourceGap] : [];
+  });
+  const candidate = snapshot.candidates[0];
+  const occurrence = snapshot.occurrences[0];
+  const revision = snapshot.revisions[0];
+  const reviewedAt = '2026-09-06T05:00:00.000Z';
+  const revisionBody = { occurrence_id: occurrence.occurrence_id,
+    prior_revision_id: revision.revision_id, value: candidate.value,
+    evidence_span_id: candidate.evidence.evidence_span_id,
+    evidence_span_ids: [candidate.evidence.evidence_span_id], review_state: 'ACCEPTED',
+    reviewer_id: 'lawyer', reviewed_at: reviewedAt, reason: 'Checked exact evidence.' };
+  const reviewedRevisionId = contentId('reviewed-revision', revisionBody);
+  const overlayBody = { analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    candidate_id: candidate.candidate_id, occurrence_id: occurrence.occurrence_id,
+    prior_revision_id: revision.revision_id, reviewed_revision_id: reviewedRevisionId,
+    evidence_span_id: candidate.evidence.evidence_span_id,
+    evidence_span_ids: [candidate.evidence.evidence_span_id],
+    admission_set_id: snapshot.admission_set_id, previous_overlay_head_id: null,
+    decision: 'ACCEPT', reviewed_value: candidate.value, reviewer_id: 'lawyer',
+    reviewed_at: reviewedAt, reason: 'Checked exact evidence.', replay_key: {
+      evidence_span_id: candidate.evidence.evidence_span_id,
+      admission_set_id: snapshot.admission_set_id,
+      occurrence_context: { concept_id: occurrence.concept_id, relevant_actors: {},
+        event_anchor: null, document_context: { document_id: occurrence.document_id,
+          source_unit_id: occurrence.source_unit_id } }
+    } };
+  const overlay = { review_overlay_id: contentId('review-overlay', overlayBody),
+    ...overlayBody, review_state: 'ACCEPTED' };
+  const batchId = contentId('ordinary-selected-review-batch', { selected: candidate.candidate_id });
+  const accepted = { occurrence_id: occurrence.occurrence_id, revision_id: reviewedRevisionId,
+    candidate_id: candidate.candidate_id, concept_id: candidate.concept_id,
+    value: candidate.value, evidence_span_id: candidate.evidence.evidence_span_id,
+    evidence_span_ids: [candidate.evidence.evidence_span_id] };
+  const humanReviewScope = {
+    schema: 'storylines-selected-human-review-scope/1.0.0',
+    selected_review_batch_id: batchId, qualification_effect: 'NONE', coverage_state: 'PARTIAL',
+    legal_coverage_confirmed: false, absence_confirmed: false,
+    included_revision_ids: [reviewedRevisionId],
+    selected_included_candidate_ids: [candidate.candidate_id], carried_candidate_ids: [],
+    selected_excluded_candidate_ids: [],
+    unselected_candidate_ids: [snapshot.candidates[1].candidate_id],
+    prior_outcomes: [], relationship_outcomes: []
+  };
+  const excluded = snapshot.candidates[1];
+  const trust = identified('trust-envelope', 'trust_envelope_id', {
+    analysis_snapshot_id: snapshot.analysis_snapshot_id, admission_set_id: snapshot.admission_set_id,
+    execution_coverage: snapshot.execution_coverage, coverage_confirmation_ids: [], confirmed_coverage: [],
+    source_gaps: snapshot.execution_coverage.source_gaps, failed_source_unit_ids: [],
+    excluded_items: [{ candidate_id: excluded.candidate_id,
+      occurrence_id: snapshot.occurrences[1].occurrence_id, concept_id: excluded.concept_id,
+      review_state: 'PROPOSED', disposition: excluded.disposition, disposition_reason: null }],
+    source_scope: sourceScope, human_review_scope: humanReviewScope
+  });
+  const reviewed = identified('reviewed-snapshot', 'reviewed_snapshot_id', {
+    analysis_snapshot_id: snapshot.analysis_snapshot_id, admission_set_id: snapshot.admission_set_id,
+    review_head_id: overlay.review_overlay_id, coverage_confirmation_ids: [],
+    trust_envelope_id: trust.trust_envelope_id, narrative_revision_id: null,
+    accepted_revisions: [accepted], selected_review_provenance: {
+      schema: 'storylines-selected-review-provenance/1.0.0',
+      selected_review_batch_ids: [batchId], items: [{ candidate_id: candidate.candidate_id,
+        revision_id: reviewedRevisionId, review_overlay_id: overlay.review_overlay_id }]
+    }, sealed_by: 'lawyer', sealed_at: reviewedAt
+  });
+  const release = identified('storyline-release', 'storyline_release_id', {
+    transaction_id: snapshot.transaction_id, analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    reviewed_snapshot_id: reviewed.reviewed_snapshot_id, parent_release_id: null,
+    release_state: 'REVIEWED', published_by: 'lawyer', published_at: reviewedAt
+  });
+  const state = initialState(snapshot);
+  state.overlay_head_id = overlay.review_overlay_id;
+  state.review_overlays = [overlay];
+  state.trust_envelopes[trust.trust_envelope_id] = trust;
+  state.reviewed_snapshots[reviewed.reviewed_snapshot_id] = reviewed;
+  state.releases[release.storyline_release_id] = release;
+  state.release_pointer.active_release_id = release.storyline_release_id;
+  const reviewStore = { readByStorylineReleaseId: async id => id === release.storyline_release_id
+    ? { analysis_snapshot_id: snapshot.analysis_snapshot_id, version: 1,
+      state: structuredClone(state) } : null };
+  return { ...base, snapshot, trust, reviewed, release, overlay, state, reviewStore };
+}
+
 function analysisStoreFor(run, snapshot, calls = {}) {
   return {
     getRun(id) { calls.getRun = (calls.getRun || 0) + 1; return id === run.analysis_run_id
@@ -311,6 +400,79 @@ test('a release returns only its immutable reviewed facts and exact saved trust'
   const legacyResult = await legacy.reader.read({ storyline_release_id: legacy.release.storyline_release_id });
   assert.equal(Object.hasOwn(legacyResult.facts[0], 'evidence_span_ids'), false);
   assert.deepEqual(legacyResult.evidence_span_ids, [fx.acceptedEvidence.evidence_span_id]);
+
+  const legacyGapBody = structuredClone(fx.trust);
+  delete legacyGapBody.trust_envelope_id;
+  const sourceGap = { gap_type: 'MISSING_EXPECTED_SOURCE', source_role: 'OTHER_MATERIAL_SOURCE' };
+  legacyGapBody.source_gaps = [sourceGap];
+  legacyGapBody.execution_coverage.source_gaps = [sourceGap];
+  const legacyGapTrust = identified('trust-envelope', 'trust_envelope_id', legacyGapBody);
+  const legacyGapReviewedBody = structuredClone(fx.reviewed);
+  delete legacyGapReviewedBody.reviewed_snapshot_id;
+  legacyGapReviewedBody.trust_envelope_id = legacyGapTrust.trust_envelope_id;
+  const legacyGapReviewed = identified('reviewed-snapshot', 'reviewed_snapshot_id',
+    legacyGapReviewedBody);
+  const legacyGap = forgedReader(legacyGapReviewed, legacyGapTrust);
+  await assert.rejects(legacyGap.reader.read({ storyline_release_id:
+    legacyGap.release.storyline_release_id }), /READ_SCOPE_TRUST_ENVELOPE_STRUCTURE_INVALID/);
+});
+
+test('a selected reviewed release preserves partial source scope and visible source gaps', async () => {
+  const fx = selectedReleaseFixture({ withGap: true });
+  const reader = createStorylineReadScopeReader({
+    analysisStore: analysisStoreFor(fx.run, fx.snapshot), reviewStore: fx.reviewStore,
+    loadCanonicalSource: async () => ({ document: fx.document,
+      canonicalBytes: Buffer.from(fx.canonicalBytes) })
+  });
+  const result = await reader.read({ storyline_release_id: fx.release.storyline_release_id });
+  assert.deepEqual(result.facts, fx.reviewed.accepted_revisions);
+  assert.deepEqual(result.trust.source_scope, fx.trust.source_scope);
+  assert.deepEqual(result.trust.source_gaps, fx.snapshot.execution_coverage.source_gaps);
+  assert.equal(result.trust.human_review_scope.coverage_state, 'PARTIAL');
+  assert.equal(result.trust.human_review_scope.legal_coverage_confirmed, false);
+  assert.equal(result.trust.human_review_scope.absence_confirmed, false);
+});
+
+test('selected release scope, execution arrays and individual review provenance fail closed on drift', async () => {
+  for (const variant of ['gap', 'execution', 'scope', 'provenance']) {
+    const fx = selectedReleaseFixture({ withGap: true });
+    const state = structuredClone(fx.state);
+    const trust = structuredClone(fx.trust);
+    const reviewed = structuredClone(fx.reviewed);
+    if (variant === 'gap') trust.source_gaps = [];
+    if (variant === 'execution') {
+      trust.execution_coverage.source_gaps = [];
+      trust.source_gaps = [];
+    }
+    if (variant === 'scope') trust.source_scope.selected_ranges = [];
+    if (variant === 'provenance') {
+      reviewed.selected_review_provenance.items[0].review_overlay_id
+        = `review-overlay:${'f'.repeat(64)}`;
+    }
+    delete trust.trust_envelope_id;
+    const nextTrust = identified('trust-envelope', 'trust_envelope_id', trust);
+    reviewed.trust_envelope_id = nextTrust.trust_envelope_id;
+    delete reviewed.reviewed_snapshot_id;
+    const nextReviewed = identified('reviewed-snapshot', 'reviewed_snapshot_id', reviewed);
+    const release = structuredClone(fx.release);
+    release.reviewed_snapshot_id = nextReviewed.reviewed_snapshot_id;
+    delete release.storyline_release_id;
+    const nextRelease = identified('storyline-release', 'storyline_release_id', release);
+    state.trust_envelopes = { [nextTrust.trust_envelope_id]: nextTrust };
+    state.reviewed_snapshots = { [nextReviewed.reviewed_snapshot_id]: nextReviewed };
+    state.releases = { [nextRelease.storyline_release_id]: nextRelease };
+    state.release_pointer.active_release_id = nextRelease.storyline_release_id;
+    const reader = createStorylineReadScopeReader({
+      analysisStore: analysisStoreFor(fx.run, fx.snapshot),
+      reviewStore: { readByStorylineReleaseId: async () => ({
+        analysis_snapshot_id: fx.snapshot.analysis_snapshot_id, version: 2, state }) },
+      loadCanonicalSource: async () => ({ document: fx.document,
+        canonicalBytes: Buffer.from(fx.canonicalBytes) })
+    });
+    await assert.rejects(reader.read({ storyline_release_id: nextRelease.storyline_release_id }),
+      variant === 'provenance' ? /READ_SCOPE_SELECTED_REVIEW_PROVENANCE_INVALID/
+        : /READ_SCOPE_(?:TRUST_ENVELOPE_STRUCTURE|SELECTED_REVIEW_SCOPE)_INVALID/);
+  }
 });
 
 test('an accepted candidate cannot borrow a same-concept occurrence from another candidate', async () => {

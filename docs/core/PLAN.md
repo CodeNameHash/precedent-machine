@@ -2031,6 +2031,16 @@ unchanged. The new partial snapshot is
 `analysis-snapshot:b4c657306f7383cd0cb8933c01abd07283b2914b9a3d2d24b81a189717dbe8f6`.
 The next batch is a clean pause, not a failed response awaiting a silent retry.
 
+The next four real requests completed and advanced SecureWorks to six of
+sixteen relationship batches. The saved snapshot is
+`analysis-snapshot:f6c02da7108ca247ce5935c4beec5a4f0d510d13924c811f3d711a7708367454`.
+It retains all 325 original candidates, adds fifteen clarification revisions
+and four unapplied issues, and records twenty resolved and 105 unresolved
+references. Planned or supplied batches are not counted as completed work.
+The run paused cleanly. The manager then permitted the ten remaining
+relationship calls on the same saved profile and frozen code, with no retry
+of earlier calls. Source meaning and the full source audit remain unchecked.
+
 The recorded development fixture now preserves eight Phase 2-only fact
 families from two exact saved snapshots, plus their direct reference endpoint,
 15 source units and a separate list of ten recurring or collapsed records.
@@ -2276,6 +2286,23 @@ the final four assessment checks passed after the public-contract assertion.
 The new test is included in the active suite. This local connection does not
 qualify automation, persist an automated published version or complete the
 Phase 3 automation item.
+
+The selected-review publication core now supports one atomic publication
+operation over the displayed accepted findings. It records each human
+decision, all excluded findings and partial source scope. A later group may
+carry only unchanged, currently accepted facts from its prior published
+version. Changed or rejected facts are excluded; old versions stay readable.
+Exact retries return the original result without replacing a later version.
+No complete-coverage or absence confirmation is invented.
+
+Independent review found that a changed prior version could pass the writer's
+checks while the saved reader refused it. The writer now uses that same saved
+reader validation before carrying any fact. The exact regression failed
+before the repair and passed afterwards. All 52 selected-publication and
+read-scope checks pass after this repair. The manager inspected the four-file
+diff and verified all 65 original user-owned file contents unchanged. This
+is local core behaviour; the ordinary route and Publish control are not yet
+connected, and no live review state or deployment changed.
 
 Implementation basis:
 

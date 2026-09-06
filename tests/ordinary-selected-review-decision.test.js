@@ -108,6 +108,27 @@ function decisionInput(fixture, overrides = {}) {
   };
 }
 
+function selectedPublicationInput(fixture, summary, overrides = {}) {
+  return {
+    analysis_snapshot_id: fixture.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: fixture.batch.selected_review_batch_id,
+    publication_confirmation_id: summary.publication_confirmation_id,
+    expected_store_version: summary.expected_store_version,
+    expected_overlay_head_id: summary.expected_overlay_head_id,
+    expected_active_release_id: summary.expected_active_release_id,
+    reviewer_id: fixture.batch.reviewer_id,
+    ...overrides
+  };
+}
+
+function getSelectedPublicationSummary(fixture, batch = fixture.batch) {
+  return fixture.review.getSelectedPublicationSummary({
+    analysis_snapshot_id: fixture.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: batch.selected_review_batch_id,
+    reviewer_id: batch.reviewer_id
+  });
+}
+
 async function fixture(t, { clarificationSubjects = [], selectedCount = 1 } = {}) {
   const saved = await createOrdinaryAnalysisResultFixture(t);
   const packageDirectory = path.join(saved.root, 'selected-review-decision-package');
@@ -144,7 +165,8 @@ async function fixture(t, { clarificationSubjects = [], selectedCount = 1 } = {}
   state.selected_review_batches = [structuredClone(batch)];
   await store.compareAndSwap(snapshot.analysis_snapshot_id, entry.version, state);
   const review = createReviewWorkflow({ store, clock: () => '2026-09-06T14:30:00.000Z' });
-  return { snapshot, batch, store, review };
+  return { snapshot, batch, store, review, job: saved.job, sourceDirectory: saved.sourceDirectory,
+    receipt, audit, draft };
 }
 
 test('a unique later clarification does not displace the exact selected base revision', async t => {
@@ -831,4 +853,335 @@ test('legacy appendReviewDecision keeps its established leaf-selection behaviour
     reason: 'Legacy regression.'
   });
   assert.equal(overlay.prior_revision_id, later.revision_id);
+});
+
+test('a selected review publishes only its accepted scope and records every unseen proposal', async t => {
+  const f = await fixture(t, { selectedCount: 2 });
+  const first = await f.review.appendSelectedBatchDecision(decisionInput(f));
+  const secondItem = f.batch.items[1];
+  await f.review.appendSelectedBatchDecision(decisionInput(f, {
+    candidate_id: secondItem.candidate_id,
+    expected_displayed_revision_id: secondItem.selected_revision_id,
+    expected_displayed_value_id: secondItem.selected_value_id,
+    decision_request_id: '66666666-6666-4666-8666-666666666666',
+    expected_overlay_head_id: first.review_overlay_id,
+    decision: 'DEFER', reason: 'Not included in this reviewed version.'
+  }));
+  const summary = await getSelectedPublicationSummary(f);
+  assert.equal(summary.status, 'READY');
+  assert.equal(summary.review_scope, 'SELECTED_REVIEW_BATCH');
+  assert.equal(summary.coverage_state, 'PARTIAL');
+  assert.equal(summary.qualification_effect, 'NONE');
+  assert.equal(summary.legal_coverage_confirmation, 'NONE');
+  assert.equal(summary.absence_confirmation, 'NONE');
+  assert.deepEqual(summary.included_revisions.map(row => row.candidate_id),
+    [f.batch.items[0].candidate_id]);
+  assert.deepEqual(summary.selected_exclusions.map(row => row.candidate_id),
+    [secondItem.candidate_id]);
+  assert.equal(summary.unselected_candidates.length,
+    f.snapshot.candidates.length - f.batch.items.length);
+  assert.deepEqual(summary.source_gaps, f.snapshot.execution_coverage.source_gaps);
+  assert.deepEqual(summary.failed_source_unit_ids,
+    f.snapshot.execution_coverage.failed_source_unit_ids);
+
+  const before = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  const published = await f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(f, summary));
+  const after = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  assert.equal(after.version, before.version + 1);
+  assert.equal(after.state.release_pointer.active_release_id, published.storyline_release_id);
+  assert.equal(after.state.release_pointer.former_release_id, null);
+  assert.deepEqual(after.state.reviewed_snapshots[published.reviewed_snapshot_id]
+    .accepted_revisions.map(row => row.candidate_id), [f.batch.items[0].candidate_id]);
+  const trust = after.state.trust_envelopes[published.trust_envelope_id];
+  assert.deepEqual(trust.coverage_confirmation_ids, []);
+  assert.deepEqual(trust.confirmed_coverage, []);
+  assert.equal(trust.human_review_scope.coverage_state, 'PARTIAL');
+  assert.equal(trust.human_review_scope.legal_coverage_confirmed, false);
+  assert.equal(trust.human_review_scope.absence_confirmed, false);
+  assert.equal(trust.excluded_items.length, f.snapshot.candidates.length - 1);
+  const releaseView = await createSavedStorylineReadScopeReader({ directory: f.sourceDirectory,
+    reviewStore: f.store }).read({ storyline_release_id: published.storyline_release_id });
+  assert.deepEqual(releaseView.facts.map(row => row.candidate_id),
+    [f.batch.items[0].candidate_id]);
+  assert.equal(releaseView.trust.human_review_scope.coverage_state, 'PARTIAL');
+  assert.deepEqual(releaseView.proposals, []);
+  assert.deepEqual(await f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(f, summary)), published);
+  assert.deepEqual(await f.store.readVersioned(f.snapshot.analysis_snapshot_id), after);
+});
+
+test('selected publication blocks incomplete scope, stale confirmation and failed atomic writes', async t => {
+  const empty = await fixture(t);
+  await empty.review.appendSelectedBatchDecision(decisionInput(empty, { decision: 'REJECT' }));
+  const emptySummary = await getSelectedPublicationSummary(empty);
+  assert.equal(emptySummary.status, 'BLOCKED');
+  assert.ok(emptySummary.blockers.includes('NO_ACCEPTED_SELECTED_REVISIONS'));
+
+  const f = await fixture(t, { selectedCount: 2 });
+  let summary = await getSelectedPublicationSummary(f);
+  assert.equal(summary.status, 'BLOCKED');
+  assert.ok(summary.blockers.includes('SELECTED_REVIEW_DECISIONS_INCOMPLETE'));
+  await assert.rejects(f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(f, summary)), /SELECTED_PUBLICATION_NOT_AVAILABLE/);
+  const first = await f.review.appendSelectedBatchDecision(decisionInput(f));
+  const secondItem = f.batch.items[1];
+  await f.review.appendSelectedBatchDecision(decisionInput(f, {
+    candidate_id: secondItem.candidate_id,
+    expected_displayed_revision_id: secondItem.selected_revision_id,
+    expected_displayed_value_id: secondItem.selected_value_id,
+    decision_request_id: '66666666-6666-4666-8666-666666666666',
+    expected_overlay_head_id: first.review_overlay_id,
+    decision: 'REJECT'
+  }));
+  summary = await getSelectedPublicationSummary(f);
+  const input = selectedPublicationInput(f, summary);
+  const before = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  await assert.rejects(f.review.publishSelectedReviewedVersion({ ...input,
+    publication_confirmation_id: `selected-publication-confirmation:${'f'.repeat(64)}` }),
+  /SELECTED_PUBLICATION_CONFIRMATION_MISMATCH/);
+  await assert.rejects(f.review.publishSelectedReviewedVersion({ ...input,
+    expected_overlay_head_id: null }), /STALE_OVERLAY_HEAD/);
+  await assert.rejects(f.review.publishSelectedReviewedVersion({ ...input,
+    expected_store_version: input.expected_store_version - 1 }), /PHASE1B_STORE_STALE_VERSION/);
+  await assert.rejects(f.review.publishSelectedReviewedVersion({ ...input,
+    expected_active_release_id: `storyline-release:${'f'.repeat(64)}` }), /STALE_ACTIVE_RELEASE/);
+  const failing = createReviewWorkflow({ store: { ...f.store,
+    async compareAndSwap() { throw new Error('SIMULATED_CAS_FAILURE'); } },
+  clock: () => '2026-09-06T14:30:00.000Z' });
+  await assert.rejects(failing.publishSelectedReviewedVersion(input), /SIMULATED_CAS_FAILURE/);
+  assert.deepEqual(await f.store.readVersioned(f.snapshot.analysis_snapshot_id), before);
+});
+
+test('a current selected release remains blocked when decision provenance is missing', async t => {
+  const f = await fixture(t);
+  await f.review.appendSelectedBatchDecision(decisionInput(f));
+  const summary = await getSelectedPublicationSummary(f);
+  await f.review.publishSelectedReviewedVersion(selectedPublicationInput(f, summary));
+  const entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  const state = structuredClone(entry.state);
+  state.selected_review_decision_operations = {};
+  await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id, entry.version, state);
+
+  const blocked = await getSelectedPublicationSummary(f);
+  assert.ok(blocked.blockers.includes('SELECTED_REVIEW_DECISION_PROVENANCE_MISSING'));
+  assert.equal(blocked.status, 'BLOCKED');
+});
+
+test('a selected publication retry refuses a re-signed operation with a false saved result', async t => {
+  const f = await fixture(t);
+  await f.review.appendSelectedBatchDecision(decisionInput(f));
+  const summary = await getSelectedPublicationSummary(f);
+  const input = selectedPublicationInput(f, summary);
+  await f.review.publishSelectedReviewedVersion(input);
+  const entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  const state = structuredClone(entry.state);
+  const operation = state.publication_operations[input.publication_confirmation_id];
+  operation.result.trust_envelope_id = `trust-envelope:${'f'.repeat(64)}`;
+  delete operation.operation_id;
+  operation.operation_id = contentId('selected-publication-operation', operation);
+  await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id, entry.version, state);
+  await assert.rejects(f.review.publishSelectedReviewedVersion(input),
+    /SELECTED_PUBLICATION_IDEMPOTENCY_CONFLICT/);
+});
+
+test('selected publication input is closed and copied before the first store read', async t => {
+  const f = await fixture(t);
+  await f.review.appendSelectedBatchDecision(decisionInput(f));
+  const summary = await getSelectedPublicationSummary(f);
+  let releaseRead;
+  const readGate = new Promise(resolve => { releaseRead = resolve; });
+  let started;
+  const readStarted = new Promise(resolve => { started = resolve; });
+  const review = createReviewWorkflow({ store: { ...f.store,
+    async readVersioned(...args) {
+      started();
+      await readGate;
+      return f.store.readVersioned(...args);
+    }
+  }, clock: () => '2026-09-06T14:30:00.000Z' });
+  const input = selectedPublicationInput(f, summary);
+  const pending = review.publishSelectedReviewedVersion(input);
+  await readStarted;
+  input.reviewer_id = 'mutated-lawyer';
+  input.publication_confirmation_id = `selected-publication-confirmation:${'f'.repeat(64)}`;
+  releaseRead();
+  const result = await pending;
+  assert.equal(result.publication_confirmation_id, summary.publication_confirmation_id);
+  await assert.rejects(f.review.publishSelectedReviewedVersion({
+    ...selectedPublicationInput(f, await getSelectedPublicationSummary(f)), extra: true
+  }), /SELECTED_PUBLICATION_INPUT_INVALID/);
+});
+
+test('a successor removes a stale accepted fact after a current selected replacement', async t => {
+  const f = await fixture(t, { selectedCount: 2 });
+  const accepted = await f.review.appendSelectedBatchDecision(decisionInput(f));
+  const secondItem = f.batch.items[1];
+  const deferred = await f.review.appendSelectedBatchDecision(decisionInput(f, {
+    candidate_id: secondItem.candidate_id,
+    expected_displayed_revision_id: secondItem.selected_revision_id,
+    expected_displayed_value_id: secondItem.selected_value_id,
+    decision_request_id: '66666666-6666-4666-8666-666666666666',
+    expected_overlay_head_id: accepted.review_overlay_id,
+    decision: 'DEFER'
+  }));
+  let summary = await getSelectedPublicationSummary(f);
+  const firstRelease = await f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(f, summary));
+  const rejected = await f.review.appendSelectedBatchDecision(decisionInput(f, {
+    decision_request_id: '77777777-7777-4777-8777-777777777777',
+    expected_displayed_revision_id: accepted.reviewed_revision_id,
+    expected_displayed_value_id: contentId('ordinary-draft-value', accepted.reviewed_value),
+    expected_overlay_head_id: deferred.review_overlay_id,
+    revision_intent: 'REPLACE_TERMINAL', decision: 'REJECT',
+    reason: 'The prior accepted fact is no longer included.'
+  }));
+  await f.review.appendSelectedBatchDecision(decisionInput(f, {
+    candidate_id: secondItem.candidate_id,
+    decision_request_id: '88888888-8888-4888-8888-888888888888',
+    expected_displayed_revision_id: deferred.reviewed_revision_id,
+    expected_displayed_value_id: contentId('ordinary-draft-value', deferred.reviewed_value),
+    expected_overlay_head_id: rejected.overlay.review_overlay_id,
+    revision_intent: 'REPLACE_TERMINAL', decision: 'ACCEPT',
+    reason: 'Include the second checked fact.'
+  }));
+  summary = await getSelectedPublicationSummary(f);
+  assert.equal(summary.status, 'READY');
+  assert.deepEqual(summary.included_revisions.map(row => row.candidate_id),
+    [secondItem.candidate_id]);
+  assert.deepEqual(summary.prior_version.outcomes.map(row => row.outcome),
+    ['EXCLUDED_BY_CURRENT_DECISION']);
+  const successor = await f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(f, summary));
+  const state = await f.store.read(f.snapshot.analysis_snapshot_id);
+  assert.equal(successor.parent_release_id, firstRelease.storyline_release_id);
+  assert.equal(successor.former_release_id, firstRelease.storyline_release_id);
+  assert.deepEqual(state.reviewed_snapshots[successor.reviewed_snapshot_id]
+    .accepted_revisions.map(row => row.candidate_id), [secondItem.candidate_id]);
+  assert.equal(Object.keys(state.releases).length, 2);
+});
+
+test('a successor refuses a re-signed parent whose saved review scope is invalid', async t => {
+  const f = await fixture(t);
+  const first = await f.review.appendSelectedBatchDecision(decisionInput(f));
+  const published = await f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(f, await getSelectedPublicationSummary(f)));
+  const secondBatch = prepareSelectedReviewBatch({ snapshot: f.snapshot, job: f.job,
+    receipt: f.receipt, audit: f.audit, draft: f.draft, mode: 'CALIBRATION',
+    assessment_partition: 'DEVELOPMENT', selected_candidate_ids: [f.snapshot.candidates[1].candidate_id],
+    request_id: '33333333-3333-4333-8333-333333333333', reviewer_id: 'lawyer-ben',
+    created_at: '2026-09-06T14:01:00.000Z' });
+  const entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  const state = structuredClone(entry.state);
+  function resign(prefix, key, record) {
+    const body = structuredClone(record);
+    delete body[key];
+    return { [key]: contentId(prefix, body), ...body };
+  }
+  const trustBody = structuredClone(state.trust_envelopes[published.trust_envelope_id]);
+  trustBody.human_review_scope.included_revision_ids = [];
+  const trust = resign('trust-envelope', 'trust_envelope_id', trustBody);
+  const reviewed = resign('reviewed-snapshot', 'reviewed_snapshot_id', {
+    ...state.reviewed_snapshots[published.reviewed_snapshot_id],
+    trust_envelope_id: trust.trust_envelope_id
+  });
+  const release = resign('storyline-release', 'storyline_release_id', {
+    ...state.releases[published.storyline_release_id],
+    reviewed_snapshot_id: reviewed.reviewed_snapshot_id
+  });
+  state.trust_envelopes[trust.trust_envelope_id] = trust;
+  state.reviewed_snapshots[reviewed.reviewed_snapshot_id] = reviewed;
+  state.releases[release.storyline_release_id] = release;
+  state.release_pointer.active_release_id = release.storyline_release_id;
+  state.selected_review_batches.push(secondBatch);
+  await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id, entry.version, state);
+  const reader = createSavedStorylineReadScopeReader({ directory: f.sourceDirectory,
+    reviewStore: f.store });
+  await assert.rejects(reader.read({ storyline_release_id: release.storyline_release_id }),
+    /READ_SCOPE_SELECTED_REVIEW_SCOPE_INVALID/);
+  const secondFixture = { ...f, batch: secondBatch };
+  await f.review.appendSelectedBatchDecision(decisionInput(secondFixture, {
+    decision_request_id: '66666666-6666-4666-8666-666666666666',
+    expected_overlay_head_id: first.review_overlay_id
+  }));
+  const summary = await getSelectedPublicationSummary(f, secondBatch);
+  assert.equal(summary.status, 'BLOCKED');
+  assert.ok(summary.blockers.includes('SELECTED_PUBLICATION_PARENT_INVALID'));
+  assert.equal(summary.included_revisions.some(row =>
+    row.candidate_id === f.batch.items[0].candidate_id), false);
+  const beforeAttempt = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  await assert.rejects(f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(secondFixture, summary)), /SELECTED_PUBLICATION_NOT_AVAILABLE/);
+  assert.deepEqual(await f.store.readVersioned(f.snapshot.analysis_snapshot_id), beforeAttempt);
+});
+
+test('a later selected group carries only a predecessor fact whose current revision still matches', async t => {
+  const f = await fixture(t);
+  const firstAccepted = await f.review.appendSelectedBatchDecision(decisionInput(f));
+  let summary = await getSelectedPublicationSummary(f);
+  const firstPublicationInput = selectedPublicationInput(f, summary);
+  const firstRelease = await f.review.publishSelectedReviewedVersion(
+    firstPublicationInput);
+  const secondBatch = prepareSelectedReviewBatch({ snapshot: f.snapshot, job: f.job,
+    receipt: f.receipt, audit: f.audit, draft: f.draft, mode: 'CALIBRATION',
+    assessment_partition: 'DEVELOPMENT',
+    selected_candidate_ids: [f.snapshot.candidates[1].candidate_id],
+    request_id: '33333333-3333-4333-8333-333333333333', reviewer_id: 'lawyer-ben',
+    created_at: '2026-09-06T14:01:00.000Z' });
+  let entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  const withSecondBatch = structuredClone(entry.state);
+  withSecondBatch.selected_review_batches.push(secondBatch);
+  await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id, entry.version, withSecondBatch);
+  const secondFixture = { ...f, batch: secondBatch };
+  const secondAccepted = await f.review.appendSelectedBatchDecision(decisionInput(secondFixture, {
+    decision_request_id: '66666666-6666-4666-8666-666666666666',
+    expected_overlay_head_id: firstAccepted.review_overlay_id,
+    reason: 'Accept the second selected finding.'
+  }));
+  summary = await getSelectedPublicationSummary(f, secondBatch);
+  assert.deepEqual(summary.included_revisions.map(row => row.candidate_id),
+    [f.batch.items[0].candidate_id, secondBatch.items[0].candidate_id]);
+  assert.deepEqual(summary.prior_version.outcomes.map(row => row.outcome),
+    ['CARRIED_CURRENT_ACCEPTED_REVISION']);
+  const carriedRelease = await f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(secondFixture, summary));
+  assert.equal(carriedRelease.parent_release_id, firstRelease.storyline_release_id);
+  entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  const carriedTrust = entry.state.trust_envelopes[carriedRelease.trust_envelope_id];
+  assert.deepEqual(carriedTrust.human_review_scope.carried_candidate_ids,
+    [f.batch.items[0].candidate_id]);
+  assert.equal(carriedTrust.human_review_scope.unselected_candidate_ids
+    .includes(f.batch.items[0].candidate_id), false);
+  const carriedView = await createSavedStorylineReadScopeReader({ directory: f.sourceDirectory,
+    reviewStore: f.store }).read({ storyline_release_id: carriedRelease.storyline_release_id });
+  assert.deepEqual(carriedView.facts.map(row => row.candidate_id),
+    [f.batch.items[0].candidate_id, secondBatch.items[0].candidate_id]);
+
+  const removed = await f.review.appendSelectedBatchDecision(decisionInput(f, {
+    decision_request_id: '77777777-7777-4777-8777-777777777777',
+    expected_displayed_revision_id: firstAccepted.reviewed_revision_id,
+    expected_displayed_value_id: contentId('ordinary-draft-value', firstAccepted.reviewed_value),
+    expected_overlay_head_id: secondAccepted.review_overlay_id,
+    revision_intent: 'REPLACE_TERMINAL', decision: 'DEFER',
+    reason: 'Remove the old accepted finding from the next release.'
+  }));
+  const secondRead = await f.review.getSelectedReviewBatch({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: secondBatch.selected_review_batch_id,
+    reviewer_id: secondBatch.reviewer_id
+  });
+  summary = await getSelectedPublicationSummary(f, secondBatch);
+  assert.equal(summary.status, 'READY');
+  assert.deepEqual(summary.included_revisions.map(row => row.candidate_id),
+    [secondBatch.items[0].candidate_id]);
+  assert.deepEqual(summary.prior_version.outcomes.map(row => row.outcome),
+    ['EXCLUDED_BY_CURRENT_DECISION', 'RECONFIRMED_BY_CURRENT_SELECTION']);
+  assert.equal(secondRead.overlay_head_id, removed.overlay.review_overlay_id);
+  const corrected = await f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(secondFixture, summary));
+  entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  assert.equal(corrected.parent_release_id, carriedRelease.storyline_release_id);
+  assert.deepEqual(entry.state.reviewed_snapshots[corrected.reviewed_snapshot_id]
+    .accepted_revisions.map(row => row.candidate_id), [secondBatch.items[0].candidate_id]);
+  assert.deepEqual(await f.review.publishSelectedReviewedVersion(firstPublicationInput), firstRelease);
 });
