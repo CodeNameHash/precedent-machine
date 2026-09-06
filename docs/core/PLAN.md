@@ -2437,6 +2437,18 @@ route and request tests pass, including the installed database client with
 offline responses and rejection of private or mismatched result fields. The
 endpoint has not been deployed or connected to the ordinary screen yet.
 
+The source capture now has a bounded child-process implementation. It checks
+the supplied database reservation twice,
+refuses an existing saved package, and uses the unchanged released downloader
+once. The parent enforces the deadline, stops and waits for its own child,
+and refuses another capture under the same claim. An unconfirmed child exit
+blocks further work in that process instance. Twenty offline runtime, entry
+and process tests pass, including real harmless child processes and a delayed
+timer regression. Independent review passed. The parent must still prove the
+saved journal and source records before preparing or queuing analysis. The
+unfinished intake driver must grant capture only from a fresh reservation
+response, never from a saved claim or a restart read.
+
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or
 write. It refuses missing required source roles and unsupported section
