@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 const phase1c = require('../lib/storylines/phase1c-process-profile');
 const phase2 = require('../lib/storylines/phase2-process-profile');
+const clarified = require('../lib/storylines/phase2-clarified-profile');
 const runtime = require('../lib/storylines/process-profile-runtime');
 
 const profile2 = phase2.PHASE2_PROCESS_PROFILE;
@@ -36,6 +37,25 @@ test('runtime recognises the process family but fails closed for unsupported con
     assert.equal(runtime.isSupportedProcessProfile(changed), false);
     assert.throws(() => runtime.getProcessProfileDefinition(changed), /PROCESS_PROFILE_UNSUPPORTED/);
   }
+});
+
+test('runtime selects only the exact clarified 2.2 profile', () => {
+  const profile = clarified.CLARIFIED_PROCESS_PROFILE;
+  assert.equal(runtime.isSupportedProcessProfile(profile), true);
+  assert.strictEqual(runtime.getProcessProfileDefinition(profile), profile);
+  const altered = structuredClone(profile);
+  altered.concepts['adviser.advice'].semantics += ' changed';
+  assert.equal(runtime.isSupportedProcessProfile(altered), false);
+  assert.throws(() => runtime.getProcessProfileDefinition(altered), /PROCESS_PROFILE_UNSUPPORTED/);
+
+  const advice = Object.fromEntries(Object.entries(profile.concepts['adviser.advice'].value_schema)
+    .map(([field, definition]) => [field, definition.type.endsWith('_array') ? [] : null]));
+  Object.assign(advice, { relative_time: 'thereafter', adviser: 'Goldman Sachs',
+    recipient: 'Metsera', subject: 'various proposals',
+    substance_disclosure: 'ADVICE_REPORTED_ONLY', occurrence_scope: 'RECURRING_ACTIVITY',
+    attribution_mode: 'ADVISER_ONLY' });
+  assert.deepEqual(runtime.validateProcessValueForProfile(profile, 'adviser.advice', advice), advice);
+  assert.equal(runtime.isProcessValueCompleteForProfile(profile, 'adviser.advice', advice), false);
 });
 
 test('every Phase 1C operation delegates with its existing result and errors', () => {

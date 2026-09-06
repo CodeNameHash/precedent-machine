@@ -15,9 +15,10 @@ const { SOURCE_AUDIT_PROMPT, candidateSourceAuditRenderedPromptByteCount,
   runCandidateSourceAudit } = require('../lib/storylines/phase1c-candidate-source-audit-runner');
 const { projectCandidateSourceAuditForReview } = require('../lib/storylines/phase1c-source-audit-review');
 const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
+const { CLARIFIED_PROCESS_PROFILE } = require('../lib/storylines/phase2-clarified-profile');
 const { renderCandidateSourceAuditPrompt } = require('../lib/storylines/candidate-source-audit-prompt');
 
-function candidate(unit, conceptId, value, label) {
+function candidate(unit, conceptId, value, label, profile = PHASE2_PROCESS_PROFILE) {
   const evidenceBody = { document_id: unit.document_id, source_unit_id: unit.source_unit_id,
     start_byte: unit.start_byte, end_byte: unit.end_byte, quotation: unit.text,
     quotation_sha256: unit.text_sha256, verification_state: 'EXACT_UNIQUE_MATCH' };
@@ -25,10 +26,33 @@ function candidate(unit, conceptId, value, label) {
     source_unit_id: unit.source_unit_id,
     evidence: { evidence_span_id: contentId('evidence-span', evidenceBody), ...evidenceBody },
     producer_model_run_id: `model-run:${label}`,
-    extraction_profile_id: PHASE2_PROCESS_PROFILE.profile_id,
-    extraction_profile_version: PHASE2_PROCESS_PROFILE.version };
+    extraction_profile_id: profile.profile_id,
+    extraction_profile_version: profile.version };
   return { candidate_id: contentId('candidate', body), ...body,
     supporting_evidence: [], supporting_evidence_span_ids: [] };
+}
+
+function clarifiedFixture() {
+  const text = 'Thereafter, Goldman Sachs provided advice and analyses concerning various proposals.';
+  const unit = { source_unit_id: 'source-unit:clarified', document_id: 'document:clarified',
+    sequence_index: 0, start_byte: 0, end_byte: Buffer.byteLength(text), text,
+    text_sha256: crypto.createHash('sha256').update(text).digest('hex') };
+  const value = Object.fromEntries(Object.entries(
+    CLARIFIED_PROCESS_PROFILE.concepts['adviser.advice'].value_schema)
+    .map(([field, definition]) => [field, definition.type.endsWith('_array') ? [] : null]));
+  Object.assign(value, { relative_time: 'thereafter', adviser: 'Goldman Sachs',
+    recipient: 'Metsera', subject: 'various proposals',
+    substance_disclosure: 'ADVICE_REPORTED_ONLY', occurrence_scope: 'RECURRING_ACTIVITY',
+    attribution_mode: 'ADVISER_ONLY' });
+  const candidates = [candidate(unit, 'adviser.advice', value, 'clarified', CLARIFIED_PROCESS_PROFILE)];
+  const body = { status: 'completed', extraction_profile: CLARIFIED_PROCESS_PROFILE,
+    execution_coverage: { status: 'COMPLETE', processed_source_unit_ids: [unit.source_unit_id],
+      failed_source_unit_ids: [], source_gaps: [] },
+    section_manifest: { section_manifest_id: 'section-manifest:clarified', units: [{
+      source_unit_id: unit.source_unit_id, document_id: unit.document_id, start_byte: unit.start_byte,
+      end_byte: unit.end_byte, text_sha256: unit.text_sha256, sequence_index: 0 }] },
+    source_units: [unit], candidates };
+  return { analysis_snapshot_id: contentId('analysis-snapshot', body), ...body };
 }
 
 function fixture() {
@@ -148,6 +172,53 @@ test('concept-fit audit is opt-in, source-bound and cold-replayable', async t =>
     provider: { complete() { replayCalls += 1; throw new Error('UNEXPECTED_MODEL_CALL'); } } });
   assert.equal(replay.audit.candidate_source_audit_id, first.audit.candidate_source_audit_id);
   assert.equal(replayCalls, 0);
+});
+
+test('2.1 concept-fit audit accepts only the exact explicitly bound 2.2 target profile', () => {
+  const snapshot = clarifiedFixture();
+  const batch = plannedBatch(snapshot);
+  assert.equal(batch.target_process_profile_binding.process_contract_version,
+    CLARIFIED_PROCESS_PROFILE.process_contract_version);
+  assert.doesNotThrow(() => audit.validateCandidateSourceAuditOutput({ batch,
+    output: validOutput(batch, 'SUPPORTED') }));
+  const changed = structuredClone(snapshot);
+  changed.extraction_profile.concepts['adviser.advice'].semantics += ' changed';
+  const { analysis_snapshot_id: ignored, ...body } = changed;
+  changed.analysis_snapshot_id = contentId('analysis-snapshot', body);
+  assert.throws(() => plannedBatch(changed), /PROCESS_PROFILE_UNSUPPORTED|PROFILE_BINDING_INVALID/);
+});
+
+test('planner and provider render the exact clarified target under the existing audit contract', async () => {
+  const snapshot = clarifiedFixture();
+  const profile = audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE;
+  const batch = audit.planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id), profile,
+    rendered_prompt_byte_count: candidateBatch => candidateSourceAuditRenderedPromptByteCount({
+      analysis_snapshot: snapshot, profile, batch: candidateBatch }) })[0];
+  const request = { purpose: 'candidate-source-audit', contract_version: profile.contract_version,
+    source_audit_profile: structuredClone(profile), prompt: structuredClone(SOURCE_AUDIT_PROMPT),
+    base_analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    base_analysis_snapshot_digest: contentId('candidate-source-audit-base-snapshot', snapshot),
+    target_scope: 'ORIGINAL_CANDIDATE_PROPOSALS', ...structuredClone(batch) };
+  request.request_digest = modelRequestDigest(request);
+  let rendered;
+  const output = validOutput(batch, 'SUPPORTED');
+  const provider = createCodexCliModelProvider({ transport: async input => {
+    rendered = input.stdin;
+    const lines = [{ type: 'thread.started', thread_id: 'thread:clarified' },
+      { type: 'turn.started' },
+      { type: 'item.completed', item: { type: 'agent_message', text: JSON.stringify(output) } },
+      { type: 'turn.completed', usage: { input_tokens: 1, cached_input_tokens: 0,
+        cache_write_input_tokens: 0, output_tokens: 1, reasoning_output_tokens: 0 } }];
+    return { exitCode: 0, stdout: lines.map(JSON.stringify).join('\n'), stderr: '' };
+  }, nativeFinalReader: async () => ({ state: 'PRESENT', text: JSON.stringify(output) }) });
+  const response = await provider.complete(request);
+  assert.equal(response.parameters.output_contract_version,
+    format.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION);
+  assert.match(rendered, /"occurrence_scope":\{"type":"enum"/);
+  assert.match(rendered, /occurrence_scope distinguishes one disclosed occurrence/);
+  assert.equal(Buffer.byteLength(rendered, 'utf8'), candidateSourceAuditRenderedPromptByteCount({
+    analysis_snapshot: snapshot, profile, batch }));
 });
 
 test('concept-fit prompt includes canonical semantics and preserves unknown-concept uncertainty', () => {
