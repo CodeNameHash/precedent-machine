@@ -74,6 +74,8 @@ const groups = [
       'tests/ordinary-analysis-job-migration.test.js',
       'tests/ordinary-analysis-job-route.test.js',
       'tests/ordinary-analysis-worker.test.js',
+      'tests/ordinary-analysis-worker-runtime.test.js',
+      'tests/run-ordinary-analysis-worker-cli.test.js',
       'tests/ordinary-analysis-result-storage.test.js',
       'tests/ordinary-analysis-result-package.test.js',
       'tests/ordinary-analysis-result-delivery.test.js',

@@ -2207,6 +2207,13 @@ collide. The two-empty-polls-then-work regression and 145 neighbouring tests
 passed independent review. This is not yet a running service or a complete
 ordinary user flow; the local command, result delivery and screen remain.
 
+The local command now performs exactly one worker iteration. A separate
+acknowledgement accepts a private file containing the exact previous terminal
+result and does not poll or claim another job. The local runtime checks the
+source, profile, model connection and complete website selection before
+creating its Preview database client. Independent inspection and 33 focused
+worker/runtime/command tests pass. No live model run has used this command.
+
 The saved source-audit reader and private three-file package now accept the
 explicit selected audit profile. Independent inspection and seven focused
 tests confirm that a non-empty 2.1 extraction packages and reopens its selected

@@ -1,0 +1,236 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const { createOrdinaryAnalysisWorkerExecutionCatalogue, createOrdinaryAnalysisWorkerRuntime }
+  = require('../lib/server/ordinary-analysis-worker-runtime');
+
+test('private execution catalogue resolves one exact disclosure execution and binding', () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-worker-runtime-')));
+  try {
+    const auth = path.join(root, 'auth');
+    const state = path.join(root, 'state');
+    fs.mkdirSync(auth, { mode: 0o700 });
+    fs.mkdirSync(state, { mode: 0o700 });
+    const binary = path.join(root, 'codex');
+    fs.writeFileSync(binary, '#!/bin/sh\nexit 1\n', { mode: 0o700 });
+    const directory = path.resolve('.extract-runs/metsera-phase2-disclosure-2_1-ranges');
+    const serialised = JSON.stringify([{
+      selection_key: 'metsera-disclosure-2.1', directory,
+      extraction_profile_key: 'phase2-disclosure/2.1',
+      source_audit_profile_key: 'phase2-concept-fit/2.1',
+      binary_path: binary, codex_home: auth, model: 'gpt-5.4', reasoning_effort: 'high',
+      max_input_bytes: 131072, max_stdout_bytes: 1048576, max_stderr_bytes: 65536
+    }]);
+
+    const catalogue = createOrdinaryAnalysisWorkerExecutionCatalogue(serialised, {
+      hostId: 'ben-local-host'
+    });
+    const execution = catalogue.resolve('metsera-disclosure-2.1');
+    const binding = catalogue.bindingFor('metsera-disclosure-2.1');
+
+    assert.equal(execution.directory, directory);
+    assert.equal(execution.provider_options.binaryPath, binary);
+    assert.deepEqual(execution.provider_options.parentEnv, { CODEX_HOME: auth });
+    assert.equal(execution.extraction_profile.version, '2.1.0');
+    assert.equal(execution.source_audit_profile.version, '2.1.0');
+    assert.equal(binding.host_id, 'ben-local-host');
+    assert.equal(binding.source_bundle_id,
+      'local-source-bundle:f458c56d4023b960e2ba1f77795a6ea23bb36a96f7c0f69343f0e3ba812ecad2');
+    assert.equal(binding.extraction_profile_identity.version, '2.1.0');
+    assert.equal(binding.source_audit_profile_identity.version, '2.1.0');
+    assert.match(binding.provider_settings_digest, /^[a-f0-9]{64}$/);
+    execution.provider_options.parentEnv.CODEX_HOME = '/changed';
+    assert.deepEqual(catalogue.resolve('metsera-disclosure-2.1').provider_options.parentEnv,
+      { CODEX_HOME: auth });
+    assert.equal(catalogue.resolve('unknown'), null);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('worker runtime binds the private execution to the exact public selection before use', async () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-worker-runtime-')));
+  try {
+    const auth = path.join(root, 'auth');
+    const state = path.join(root, 'state');
+    fs.mkdirSync(auth, { mode: 0o700 });
+    fs.mkdirSync(state, { mode: 0o700 });
+    const binary = path.join(root, 'codex');
+    fs.writeFileSync(binary, '#!/bin/sh\nexit 1\n', { mode: 0o700 });
+    const executionRows = [{ selection_key: 'metsera-disclosure-2.1',
+      directory: path.resolve('.extract-runs/metsera-phase2-disclosure-2_1-ranges'),
+      extraction_profile_key: 'phase2-disclosure/2.1',
+      source_audit_profile_key: 'phase2-concept-fit/2.1',
+      binary_path: binary, codex_home: auth, model: 'gpt-5.4', reasoning_effort: 'high',
+      max_input_bytes: 131072, max_stdout_bytes: 1048576, max_stderr_bytes: 65536 }];
+    const privateCatalogue = createOrdinaryAnalysisWorkerExecutionCatalogue(
+      JSON.stringify(executionRows), { hostId: 'ben-local-host' });
+    const selections = [{ selection_key: 'metsera-disclosure-2.1', label: 'Metsera disclosure',
+      binding: privateCatalogue.bindingFor('metsera-disclosure-2.1') }];
+    let received;
+    let clientFactories = 0;
+    const runtime = createOrdinaryAnalysisWorkerRuntime({
+      env: {
+        VERCEL_ENV: 'preview', STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
+        STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
+        STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'offline-test-secret',
+        STORYLINES_ANALYSIS_SELECTIONS_JSON: JSON.stringify(selections),
+        STORYLINES_ANALYSIS_WORKER_EXECUTIONS_JSON: JSON.stringify(executionRows),
+        STORYLINES_ANALYSIS_WORKER_HOST_ID: 'ben-local-host',
+        STORYLINES_ANALYSIS_WORKER_ID: 'worker-one',
+        STORYLINES_ANALYSIS_WORKER_STATE_DIR: state,
+        STORYLINES_ANALYSIS_WORKER_PROVIDER_TIMEOUT_MS: '60000',
+        STORYLINES_ANALYSIS_WORKER_LEASE_MS: '120000'
+      },
+      clientFactory(url, credential, options) {
+        clientFactories += 1;
+        assert.equal(url, 'https://ioszocoyphyxbgsugumg.supabase.co');
+        assert.equal(credential, 'offline-test-secret');
+        assert.deepEqual(options, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+        });
+        return { rpc() { throw new Error('NETWORK_MUST_NOT_RUN'); }, from() {
+          throw new Error('NETWORK_MUST_NOT_RUN');
+        } };
+      },
+      workerFactory(input) {
+        received = input;
+        return { stateFile: path.join(state, 'ordinary-analysis-worker-state.json'),
+          async runOneIteration() { return { status: 'IDLE', outcome: null,
+            ordinary_analysis_job_id: null, version: null }; },
+          acknowledgeFinalised() { throw new Error('unused'); },
+          async recoverExpiredHostClaim() { throw new Error('unused'); } };
+      }
+    });
+
+    assert.equal(received.hostId, 'ben-local-host');
+    assert.equal(clientFactories, 1);
+    assert.equal(received.workerId, 'worker-one');
+    assert.equal(received.providerTimeoutMs, 60000);
+    assert.equal(received.leaseMs, 120000);
+    assert.equal(received.stateDirectory, state);
+    assert.deepEqual(received.catalogue.resolve('metsera-disclosure-2.1'), selections[0].binding);
+    assert.equal(received.executionCatalogue.resolve('metsera-disclosure-2.1').directory,
+      executionRows[0].directory);
+    assert.deepEqual(await runtime.runOneIteration(), { status: 'IDLE', outcome: null,
+      ordinary_analysis_job_id: null, version: null });
+
+    let networkCalls = 0;
+    const actual = createOrdinaryAnalysisWorkerRuntime({
+      env: {
+        VERCEL_ENV: 'preview', STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
+        STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
+        STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'offline-test-secret',
+        STORYLINES_ANALYSIS_SELECTIONS_JSON: JSON.stringify(selections),
+        STORYLINES_ANALYSIS_WORKER_EXECUTIONS_JSON: JSON.stringify(executionRows),
+        STORYLINES_ANALYSIS_WORKER_HOST_ID: 'ben-local-host',
+        STORYLINES_ANALYSIS_WORKER_ID: 'worker-one', STORYLINES_ANALYSIS_WORKER_STATE_DIR: state,
+        STORYLINES_ANALYSIS_WORKER_PROVIDER_TIMEOUT_MS: '60000',
+        STORYLINES_ANALYSIS_WORKER_LEASE_MS: '120000'
+      },
+      clientFactory: (url, credential, options) => {
+        assert.equal(url, 'https://ioszocoyphyxbgsugumg.supabase.co');
+        assert.equal(credential, 'offline-test-secret');
+        assert.deepEqual(options, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+        });
+        return { rpc() { networkCalls += 1; }, from() { networkCalls += 1; } };
+      }
+    });
+    assert.equal(actual.stateFile, path.join(state, 'ordinary-analysis-worker-state.json'));
+    assert.equal(networkCalls, 0);
+    assert.equal(fs.existsSync(actual.stateFile), false);
+
+    assert.throws(() => createOrdinaryAnalysisWorkerRuntime({
+      env: {
+        VERCEL_ENV: 'preview', STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
+        STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
+        STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'offline-test-secret',
+        STORYLINES_ANALYSIS_SELECTIONS_JSON: JSON.stringify(selections),
+        STORYLINES_ANALYSIS_WORKER_EXECUTIONS_JSON: JSON.stringify(executionRows),
+        STORYLINES_ANALYSIS_WORKER_HOST_ID: 'ben-local-host',
+        STORYLINES_ANALYSIS_WORKER_ID: 'worker-one', STORYLINES_ANALYSIS_WORKER_STATE_DIR: state,
+        STORYLINES_ANALYSIS_WORKER_PROVIDER_TIMEOUT_MS: '60000',
+        STORYLINES_ANALYSIS_WORKER_LEASE_MS: '120000'
+      },
+      client: { rpc() {}, from() {} }
+    }), /RUNTIME_CONFIG_INVALID/);
+
+    selections[0].binding.provider_settings_digest = '0'.repeat(64);
+    assert.throws(() => createOrdinaryAnalysisWorkerRuntime({
+      env: { VERCEL_ENV: 'preview', STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
+        STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
+        STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'offline-test-secret',
+        STORYLINES_ANALYSIS_SELECTIONS_JSON: JSON.stringify(selections),
+        STORYLINES_ANALYSIS_WORKER_EXECUTIONS_JSON: JSON.stringify(executionRows),
+        STORYLINES_ANALYSIS_WORKER_HOST_ID: 'ben-local-host',
+        STORYLINES_ANALYSIS_WORKER_ID: 'worker-one', STORYLINES_ANALYSIS_WORKER_STATE_DIR: state,
+        STORYLINES_ANALYSIS_WORKER_PROVIDER_TIMEOUT_MS: '60000',
+        STORYLINES_ANALYSIS_WORKER_LEASE_MS: '120000' },
+      clientFactory() { throw new Error('CLIENT_MUST_NOT_CREATE'); },
+      workerFactory() { throw new Error('MUST_NOT_CREATE'); }
+    }), /SELECTION_BINDING_MISMATCH/);
+
+    const extraSelections = [{ ...selections[0],
+      binding: privateCatalogue.bindingFor('metsera-disclosure-2.1') }, {
+      selection_key: 'unexecutable-selection', label: 'Must not be advertised',
+      binding: privateCatalogue.bindingFor('metsera-disclosure-2.1')
+    }];
+    assert.throws(() => createOrdinaryAnalysisWorkerRuntime({
+      env: { VERCEL_ENV: 'preview', STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
+        STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
+        STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'offline-test-secret',
+        STORYLINES_ANALYSIS_SELECTIONS_JSON: JSON.stringify(extraSelections),
+        STORYLINES_ANALYSIS_WORKER_EXECUTIONS_JSON: JSON.stringify(executionRows),
+        STORYLINES_ANALYSIS_WORKER_HOST_ID: 'ben-local-host',
+        STORYLINES_ANALYSIS_WORKER_ID: 'worker-one', STORYLINES_ANALYSIS_WORKER_STATE_DIR: state,
+        STORYLINES_ANALYSIS_WORKER_PROVIDER_TIMEOUT_MS: '60000',
+        STORYLINES_ANALYSIS_WORKER_LEASE_MS: '120000' },
+      clientFactory() { throw new Error('CLIENT_MUST_NOT_CREATE'); },
+      workerFactory() { throw new Error('MUST_NOT_CREATE'); }
+    }), /SELECTION_BINDING_MISMATCH/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('private execution catalogue rejects ambiguous files, profiles and rows', () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-worker-runtime-')));
+  try {
+    const auth = path.join(root, 'auth');
+    fs.mkdirSync(auth, { mode: 0o755 });
+    const binary = path.join(root, 'codex-real');
+    fs.writeFileSync(binary, '#!/bin/sh\nexit 1\n', { mode: 0o700 });
+    const linkedBinary = path.join(root, 'codex');
+    fs.symlinkSync(binary, linkedBinary);
+    const row = { selection_key: 'metsera-disclosure-2.1',
+      directory: path.resolve('.extract-runs/metsera-phase2-disclosure-2_1-ranges'),
+      extraction_profile_key: 'phase2-disclosure/2.1',
+      source_audit_profile_key: 'phase2-concept-fit/2.1',
+      binary_path: linkedBinary, codex_home: auth, model: 'gpt-5.4', reasoning_effort: 'high',
+      max_input_bytes: 131072, max_stdout_bytes: 1048576, max_stderr_bytes: 65536 };
+    const accepted = createOrdinaryAnalysisWorkerExecutionCatalogue(JSON.stringify([row]), {
+      hostId: 'ben-local-host'
+    });
+    assert.equal(accepted.resolve(row.selection_key).provider_options.binaryPath, linkedBinary);
+
+    const badBinary = path.join(root, 'not-executable');
+    fs.writeFileSync(badBinary, 'text', { mode: 0o600 });
+    const linkedAuth = path.join(root, 'linked-auth');
+    fs.symlinkSync(auth, linkedAuth);
+    for (const rows of [[], [row, row], [{ ...row, unexpected: true }],
+      [{ ...row, extraction_profile_key: 'unknown' }],
+      [{ ...row, source_audit_profile_key: 'unknown' }],
+      [{ ...row, directory: 'relative' }], [{ ...row, binary_path: badBinary }],
+      [{ ...row, codex_home: linkedAuth }], [{ ...row, max_input_bytes: 0 }]]) {
+      assert.throws(() => createOrdinaryAnalysisWorkerExecutionCatalogue(JSON.stringify(rows), {
+        hostId: 'ben-local-host'
+      }), /EXECUTION_CONFIG_INVALID/);
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
