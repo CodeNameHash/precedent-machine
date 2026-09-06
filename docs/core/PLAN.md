@@ -2429,6 +2429,12 @@ have tests through the installed Supabase client, not only database doubles.
 The migration has not been applied online. The web endpoint, bounded source
 worker and dynamic analysis connection remain under implementation.
 
+A confirmed source package can now produce the analysis bundle directly from
+the committed source records. This preparation makes no fetch, model call or
+write. It refuses missing required source roles and unsupported section
+profiles. Six offline tests pass, including a new capture of the retained
+Metsera fixture. The original fixture bytes remain unchanged.
+
 Exact recaptures of the two supported filings can now reuse their approved
 section boundaries. The resolver requires matching full raw and canonical
 hashes, source map, released conversion profile and filing identity. It derives
