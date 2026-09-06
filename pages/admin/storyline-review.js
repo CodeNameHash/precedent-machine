@@ -7,10 +7,14 @@ import { PROCESS_EXTRACTION_PROFILE } from '../../lib/storylines/phase1c-process
 import { PHASE2_PROCESS_PROFILE } from '../../lib/storylines/phase2-process-profile.js';
 import transport from '../../lib/storylines/phase1c-review-transport.js';
 import { CONCEPT_TITLES, DISPLAY_VALUES, FIELD_LABELS, ProcessReferenceValue,
-  ProcessValueList, ReadScopeNavigation, ReadScopeView, SelectedSourceScope, fieldLabel, loadScopedEvidence,
-  processConceptTitle } from '../../components/storylines/ReadScopeView.js';
+  ProcessValueEditor, ProcessValueList, ReadScopeNavigation, ReadScopeView, SelectedSourceScope,
+  addStructuredArrayItem, createStructuredArrayItem, fieldLabel, loadScopedEvidence,
+  parseProcessFieldValue, processConceptTitle, removeStructuredArrayItem,
+  updateStructuredArrayItem } from '../../components/storylines/ReadScopeView.js';
 
-export { ReadScopeView, SelectedSourceScope, loadScopedEvidence };
+export { ReadScopeView, SelectedSourceScope, addStructuredArrayItem, createStructuredArrayItem,
+  loadScopedEvidence, parseProcessFieldValue, removeStructuredArrayItem,
+  updateStructuredArrayItem };
 
 export async function getServerSideProps({ req, res, query }) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
@@ -99,99 +103,6 @@ function JsonValueEditor({ conceptId, value, onChange }) {
       ))}
     </div>
   );
-}
-
-export function parseProcessFieldValue(fieldSchema, raw) {
-  if (raw === '') return fieldSchema.nullable ? null : '';
-  if (fieldSchema.type === 'positive_integer') return Number(raw);
-  return raw;
-}
-
-export function createStructuredArrayItem(itemSchema) {
-  return Object.fromEntries(Object.entries(itemSchema).map(([field, definition]) =>
-    [field, definition.nullable ? null : '']));
-}
-
-export function addStructuredArrayItem(value, field, itemSchema) {
-  return { ...value, [field]: [...(value[field] || []), createStructuredArrayItem(itemSchema)] };
-}
-
-export function removeStructuredArrayItem(value, field, index) {
-  return { ...value, [field]: (value[field] || []).filter((_item, itemIndex) => itemIndex !== index) };
-}
-
-export function updateStructuredArrayItem(value, field, index, itemField, raw, itemSchema) {
-  return { ...value, [field]: (value[field] || []).map((item, itemIndex) => itemIndex === index
-    ? { ...item, [itemField]: parseProcessFieldValue(itemSchema[itemField], raw) } : item) };
-}
-
-function StructuredArrayEditor({ field, current, onChange, value, itemSchema }) {
-  const update = (index, itemField, next) => onChange(
-    updateStructuredArrayItem(value, field, index, itemField, next, itemSchema));
-  return <fieldset><legend>{fieldLabel(field)}</legend>{current.length === 0 ? <p>Not stated</p>
-    : current.map((item, index) => <div key={`${field}-${index}`}>
-      {Object.entries(itemSchema).map(([itemField, definition]) => <label key={itemField}>
-        <span>{fieldLabel(itemField)}</span>{definition.type === 'enum'
-          ? <select value={item[itemField] ?? ''}
-            onChange={(event) => update(index, itemField, event.target.value)}>
-            {definition.nullable
-              ? <option value="">Not stated</option>
-              : (item[itemField] == null || item[itemField] === '')
-                && <option value="" disabled>Select…</option>}
-            {definition.values.map(option => <option key={option} value={option}>
-              {DISPLAY_VALUES[option] || option.replaceAll('_', ' ').toLowerCase()}
-            </option>)}</select>
-          : <input value={item[itemField] ?? ''} placeholder="Not stated"
-            onChange={(event) => update(index, itemField, event.target.value)} />}</label>)}
-      <button type="button" onClick={() => onChange(removeStructuredArrayItem(value, field, index))}>
-        Remove {fieldLabel(field)} item
-      </button>
-    </div>)}
-    <button type="button" onClick={() => onChange(addStructuredArrayItem(value, field, itemSchema))}>
-      Add {fieldLabel(field)} item
-    </button>
-  </fieldset>;
-}
-
-function ProcessValueEditor({ conceptId, value, onChange, checkedReferences = [],
-  profile = PROCESS_EXTRACTION_PROFILE }) {
-  const schema = profile.concepts[conceptId]?.value_schema || {};
-  return <div className={styles.fields}>{Object.entries(schema).map(([field, fieldSchema]) => {
-    const current = value?.[field];
-    if (fieldSchema.type === 'reference' || fieldSchema.type === 'reference_array') {
-      return <div key={field}><span>{fieldLabel(field)}</span><ProcessReferenceValue value={current}
-        checkedReferences={checkedReferences} field={field} /></div>;
-    }
-    if (fieldSchema.type === 'money_component_array') return <StructuredArrayEditor key={field}
-      field={field} current={current || []} value={value} onChange={onChange}
-      itemSchema={fieldSchema.item_schema} />;
-    if (fieldSchema.type === 'conversion_input_array') return <StructuredArrayEditor key={field}
-      field={field} current={current || []} value={value} onChange={onChange}
-      itemSchema={fieldSchema.item_schema} />;
-    if (fieldSchema.type === 'string_array') return <label key={field} className={styles.wideField}>
-      <span>{fieldLabel(field)}</span>
-      <textarea rows={Math.max(2, current?.length || 2)} value={(current || []).join('\n')}
-        placeholder="Not stated" onChange={(event) => onChange({ ...value,
-          [field]: event.target.value.split('\n').map(item => item.trim()).filter(Boolean) })} />
-    </label>;
-    if (fieldSchema.type === 'enum') return <label key={field}>
-      <span>{fieldLabel(field)}</span><select value={current || ''}
-        onChange={(event) => onChange({ ...value, [field]: event.target.value || null })}>
-        {fieldSchema.nullable && <option value="">Not stated</option>}
-        {fieldSchema.values.map(option => <option key={option} value={option}>{DISPLAY_VALUES[option] || option}</option>)}
-      </select>
-    </label>;
-    if (fieldSchema.type === 'positive_integer') return <label key={field}>
-      <span>{fieldLabel(field)}</span><input type="number" min="1" step="1" value={current ?? ''}
-        placeholder="Not stated" onChange={(event) => onChange({ ...value,
-          [field]: parseProcessFieldValue(fieldSchema, event.target.value) })} />
-    </label>;
-    return <label key={field} className={field === 'consideration' ? styles.wideField : undefined}>
-      <span>{fieldLabel(field)}</span><input value={current || ''} placeholder="Not stated"
-        onChange={(event) => onChange({ ...value,
-          [field]: event.target.value || (fieldSchema.nullable ? null : '') })} />
-    </label>;
-  })}</div>;
 }
 
 function repairIssueDescription(code) {

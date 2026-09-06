@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import styles from './storyline-analysis.module.css';
 import pageServer from '../../lib/server/ordinary-analysis-page.js';
-import { ReadScopeView } from '../../components/storylines/ReadScopeView.js';
+import { OrdinaryDraftView } from '../../components/storylines/OrdinaryDraftView.js';
 import Link from 'next/link';
 import analysisClient from '../../lib/client/ordinary-analysis-client.js';
 
@@ -242,7 +242,7 @@ export default function StorylineAnalysis({ unavailable }) {
   }
   if (unavailable) return <main className={styles.unavailable}><h1>Analysis unavailable</h1>
     <p>{unavailable}</p></main>;
-  if (scopeView) return <ReadScopeView scopeView={scopeView} navigation={null}
+  if (scopeView) return <OrdinaryDraftView jobId={saved.job_id} scopeView={scopeView} navigation={null}
     displayTitle={selectionLabel} evidenceLoader={({ readScope, evidenceSpanId }) =>
       loadOrdinaryEvidence({ jobId: saved.job_id, readScope, evidenceSpanId })} />;
   return <AnalysisPageView selections={selections} job={job} message={message} error={error}

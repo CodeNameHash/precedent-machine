@@ -16,8 +16,9 @@ Execution view:
   345 source-linked proposals and a complete original-value source check;
   unresolved links remain visible. Local checks now cover filing intake,
   saved-package recovery, dynamic result delivery and unqualified draft
-  diagnostics. These additions are not yet deployed. Routine automation is
-  not yet qualified, and ordinary selected-batch review is not yet connected
+  diagnostics. Optional selected review is now connected locally, with notes,
+  exact-request retry and reload preservation checked in the browser. These
+  additions are not yet deployed. Routine automation is not yet qualified
 - Last verified: 2026-09-06
 
 This file is the single executable checklist for the build. Update it in
@@ -2536,7 +2537,7 @@ credentials with outgoing network blocked; it is not an accuracy evaluation.
 All 65 original user-owned files remain unchanged. This slice is not deployed
 and does not qualify automation or enable publication.
 
-Optional selected-group review is the next connection. Opening a draft will
+Optional selected-group review is implemented locally. Opening a draft will
 not create a review workspace. An explicit selection will bind each original
 displayed value, base revision, evidence, saved job and audit. Later model
 clarifications must not replace the value being reviewed. Calibration and
@@ -2596,9 +2597,30 @@ retry after the later save, reopen both decisions and preserve the original
 draft. Private source/model fields, malformed copied data, wrong source links
 and stale request identities are refused. Lint, type checking and the complete
 active offline test suite pass, with the new runtime and route tests included.
-Browser selection controls and draft persistence are the next connection;
+Browser selection controls and draft persistence are now connected locally;
 they are not yet available in the deployed application. These checks do not
 establish extraction accuracy or qualify automation.
+
+The local browser now selects a review group without changing the ordinary
+draft. One decision action saves its optional note. A deliberately lost reply
+retained the exact original request; retry confirmed the same decision and
+note without submitting later text. Reload preserved the saved decisions,
+edited value and separate unsent note. Exact evidence opened from the saved
+source. Desktop and 390-pixel phone checks showed no horizontal overflow or
+page errors. These checks used synthetic records and the real local route,
+with no SEC fetch, model call or online write. Independent Sol review cleared
+the client, controller, route and display changes. The joined offline tests
+also refuse another tab's changed draft without explicit new intent.
+
+Source recovery now records whether a package introduces a new admission or
+reuses an already complete admission. Only complete reuse permits differences
+in the two retained version-history fields. The database checks this while
+holding the same transaction-row lock as the registry writer. The bundle
+reader applies the same distinction. A new lineage-only regression reproduced
+and repaired the reader's overly broad exception. The six focused bundle
+checks and the complete active offline suite pass after this repair.
+No migration has been applied online. Disposable single-backend tests do not
+prove two-connection contention. All 65 pre-existing user files are unchanged.
 
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or

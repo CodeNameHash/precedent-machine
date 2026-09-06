@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import styles from './storyline-analysis.module.css';
 import pageServer from '../../lib/server/ordinary-analysis-page.js';
-import { ReadScopeView } from '../../components/storylines/ReadScopeView.js';
+import { OrdinaryDraftView } from '../../components/storylines/OrdinaryDraftView.js';
 import analysisClient from '../../lib/client/ordinary-analysis-client.js';
 import intakeClient from '../../lib/client/ordinary-source-intake-client.js';
 
@@ -104,7 +104,7 @@ function IntakeResult({ scopeView, jobId, title, onChooseNew }) {
       <Link prefetch={false} href="/admin/storyline-analysis">Use the prepared source</Link>
       <button type="button" onClick={onChooseNew}>Analyse another filing</button>
     </nav>
-    <ReadScopeView key={jobId} scopeView={scopeView} navigation={null} displayTitle={title}
+    <OrdinaryDraftView jobId={jobId} scopeView={scopeView} navigation={null} displayTitle={title}
       evidenceLoader={({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({ jobId, readScope,
         evidenceSpanId, fetcher: createIntakeFetcher({ signal: lifetime.current?.signal }) })} />
   </>;

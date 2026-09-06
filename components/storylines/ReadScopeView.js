@@ -3,6 +3,7 @@
 const React = require('react');
 const LinkModule = require('next/link');
 const { PROCESS_EXTRACTION_PROFILE } = require('../../lib/storylines/phase1c-process-profile');
+const { PHASE2_PROCESS_PROFILE } = require('../../lib/storylines/phase2-process-profile');
 const { assertOrdinaryDraftDiagnostics }
   = require('../../lib/storylines/ordinary-draft-diagnostics-public');
 const styles = require('../../pages/admin/storyline-review.module.css');
@@ -99,6 +100,90 @@ function ProcessValueList({ conceptId, value, checkedReferences = [],
           readableObjects: ['money_component_array', 'conversion_input_array']
             .includes(schema?.[field]?.type) })))));
 }
+function parseProcessFieldValue(fieldSchema, raw) {
+  if (raw === '') return fieldSchema.nullable ? null : '';
+  if (fieldSchema.type === 'positive_integer') return Number(raw);
+  return raw;
+}
+function createStructuredArrayItem(itemSchema) {
+  return Object.fromEntries(Object.entries(itemSchema).map(([field, definition]) =>
+    [field, definition.nullable ? null : '']));
+}
+function addStructuredArrayItem(value, field, itemSchema) {
+  return { ...value, [field]: [...(value[field] || []), createStructuredArrayItem(itemSchema)] };
+}
+function removeStructuredArrayItem(value, field, index) {
+  return { ...value, [field]: (value[field] || []).filter((_item, itemIndex) => itemIndex !== index) };
+}
+function updateStructuredArrayItem(value, field, index, itemField, raw, itemSchema) {
+  return { ...value, [field]: (value[field] || []).map((item, itemIndex) => itemIndex === index
+    ? { ...item, [itemField]: parseProcessFieldValue(itemSchema[itemField], raw) } : item) };
+}
+function StructuredArrayEditor({ field, current, onChange, value, itemSchema }) {
+  const update = (index, itemField, next) => onChange(
+    updateStructuredArrayItem(value, field, index, itemField, next, itemSchema));
+  return h('fieldset', null, h('legend', null, fieldLabel(field)), current.length === 0
+    ? h('p', null, 'Not stated')
+    : current.map((item, index) => h('div', { key: `${field}-${index}` },
+      Object.entries(itemSchema).map(([itemField, definition]) => h('label', { key: itemField },
+        h('span', null, fieldLabel(itemField)), definition.type === 'enum'
+          ? h('select', { value: item[itemField] ?? '', onChange: event => update(index,
+            itemField, event.target.value) }, definition.nullable
+            ? h('option', { value: '' }, 'Not stated')
+            : (item[itemField] == null || item[itemField] === '')
+              && h('option', { value: '', disabled: true }, 'Select…'),
+          definition.values.map(option => h('option', { key: option, value: option },
+            DISPLAY_VALUES[option] || option.replaceAll('_', ' ').toLowerCase())))
+          : h('input', { value: item[itemField] ?? '', placeholder: 'Not stated',
+            onChange: event => update(index, itemField, event.target.value) }))),
+      h('button', { type: 'button', onClick: () => onChange(
+        removeStructuredArrayItem(value, field, index)) }, `Remove ${fieldLabel(field)} item`))),
+  h('button', { type: 'button', onClick: () => onChange(
+    addStructuredArrayItem(value, field, itemSchema)) }, `Add ${fieldLabel(field)} item`));
+}
+function inferredProcessProfile(conceptId, value) {
+  const valueFields = Object.keys(value || {}).sort().join('\0');
+  return [PROCESS_EXTRACTION_PROFILE, PHASE2_PROCESS_PROFILE].find(profile => {
+    const schema = profile.concepts[conceptId]?.value_schema;
+    return schema && Object.keys(schema).sort().join('\0') === valueFields;
+  }) || PROCESS_EXTRACTION_PROFILE;
+}
+function ProcessValueEditor({ conceptId, value, onChange, checkedReferences = [], profile = null }) {
+  const selectedProfile = profile || inferredProcessProfile(conceptId, value);
+  const schema = selectedProfile.concepts[conceptId]?.value_schema || {};
+  return h('div', { className: styles.fields }, Object.entries(schema).map(([field, fieldSchema]) => {
+    const current = value?.[field];
+    if (fieldSchema.type === 'reference' || fieldSchema.type === 'reference_array') {
+      return h('div', { key: field }, h('span', null, fieldLabel(field)),
+        h(ProcessReferenceValue, { value: current, checkedReferences, field }));
+    }
+    if (['money_component_array', 'conversion_input_array'].includes(fieldSchema.type)) {
+      return h(StructuredArrayEditor, { key: field, field, current: current || [], value, onChange,
+        itemSchema: fieldSchema.item_schema });
+    }
+    if (fieldSchema.type === 'string_array') return h('label', { key: field,
+      className: styles.wideField }, h('span', null, fieldLabel(field)), h('textarea', {
+      rows: Math.max(2, current?.length || 2), value: (current || []).join('\n'),
+      placeholder: 'Not stated', onChange: event => onChange({ ...value,
+        [field]: event.target.value.split('\n').map(item => item.trim()).filter(Boolean) })
+    }));
+    if (fieldSchema.type === 'enum') return h('label', { key: field },
+      h('span', null, fieldLabel(field)), h('select', { value: current || '',
+        onChange: event => onChange({ ...value, [field]: event.target.value || null }) },
+      fieldSchema.nullable && h('option', { value: '' }, 'Not stated'),
+      fieldSchema.values.map(option => h('option', { key: option, value: option },
+        DISPLAY_VALUES[option] || option))));
+    if (fieldSchema.type === 'positive_integer') return h('label', { key: field },
+      h('span', null, fieldLabel(field)), h('input', { type: 'number', min: '1', step: '1',
+        value: current ?? '', placeholder: 'Not stated', onChange: event => onChange({ ...value,
+          [field]: parseProcessFieldValue(fieldSchema, event.target.value) }) }));
+    return h('label', { key: field,
+      className: field === 'consideration' ? styles.wideField : undefined },
+    h('span', null, fieldLabel(field)), h('input', { value: current || '', placeholder: 'Not stated',
+      onChange: event => onChange({ ...value,
+        [field]: event.target.value || (fieldSchema.nullable ? null : '') }) }));
+  }));
+}
 function scopeQuery(scope, workspaceKey, evidenceSpanId = null) {
   const params = new URLSearchParams({ workspace: workspaceKey, ...scope });
   if (evidenceSpanId) params.set('evidence_span_id', evidenceSpanId);
@@ -145,6 +230,173 @@ function ScopeEvidence({ evidenceSpanId, readScope, workspaceKey, value, setValu
   return h('button', { type: 'button', onClick: requestEvidence },
     current.state === 'error' ? 'Retry checked evidence' : 'Read checked evidence');
 }
+function decisionLabel(decision) {
+  if (decision === 'EDIT') return 'Save edit and accept';
+  if (decision === 'REJECT') return 'Reject';
+  if (decision === 'DEFER') return 'Defer';
+  return 'Accept as shown';
+}
+function terminalLabel(state) {
+  if (state === 'ACCEPTED') return 'Accepted';
+  if (state === 'REJECTED') return 'Rejected';
+  if (state === 'DEFERRED') return 'Deferred';
+  return state;
+}
+function draftChoiceLabel(decision) {
+  if (decision === 'EDIT') return 'Edit';
+  if (decision === 'REJECT') return 'Reject';
+  if (decision === 'DEFER') return 'Defer';
+  return 'Accept';
+}
+function SelectedReviewPanel({ controller, items, diagnostics, scopeView, evidence,
+  updateEvidence, evidenceLoader, workspaceKey }) {
+  if (!controller) return null;
+  const selectedIds = new Set(controller.selectedCandidateIds || []);
+  const diagnosticsByCandidate = new Map((diagnostics?.items || [])
+    .map(item => [item.candidate_id, item]));
+  if (!controller.batch && controller.createPending) return h('section', { className: styles.card,
+    'aria-label': 'Optional selected review' },
+  h('p', { className: styles.label }, 'Optional selected review'),
+  h('p', null, 'The saved result for this exact selection is not yet confirmed.'),
+  controller.message && h('p', { role: 'status' }, controller.message),
+  h('button', { type: 'button', disabled: controller.busy,
+    onClick: () => controller.onRetryCreate() }, 'Retry saved selection'));
+  if (!controller.batch && controller.createConflict) return h('section', { className: styles.card,
+    'aria-label': 'Optional selected review' },
+  h('p', { className: styles.label }, 'Optional selected review'),
+  controller.message && h('p', { role: 'status' }, controller.message),
+  h('button', { type: 'button', disabled: controller.busy,
+    onClick: () => controller.onNewCreateIntent() }, 'Choose a new selection'));
+  if (controller.state === 'UNSAVED') return h('section', { className: styles.card,
+    'aria-label': 'Optional selected review' },
+  h('p', { className: styles.label }, 'Optional selected review'),
+  h('p', null, 'Choose proposals for a separate optional review. This does not change the required review count.'),
+  h('label', null, h('span', null, 'Review mode'), h('select', { value: controller.mode,
+    disabled: controller.busy || controller.createPending,
+    onChange: event => controller.onModeChange(event.target.value) },
+  h('option', { value: 'CALIBRATION' }, 'Calibration'),
+  h('option', { value: 'EXCEPTION' }, 'Exception'))),
+  controller.message && h('p', { role: 'status' }, controller.message),
+  h('button', { type: 'button', disabled: controller.busy || selectedIds.size === 0,
+    onClick: () => controller.onCreate() }, 'Create selected review'));
+  if (controller.state === 'LOADING') return h('section', { className: styles.card,
+    'aria-label': 'Selected review decisions' }, h('p', { role: 'status' },
+  controller.message || 'Loading selected review…'));
+  if (!['SAVED', 'REFRESH_REQUIRED'].includes(controller.state) || !controller.batch) return h('section', {
+    className: styles.notice, 'aria-label': 'Selected review decisions', role: 'status'
+  }, h('p', null, controller.message || 'Selected review is unavailable. The draft remains unchanged.'),
+  controller.state === 'REFRESH_REQUIRED' && h('button', { type: 'button', disabled: controller.busy,
+    onClick: () => controller.onRefresh() }, 'Refresh saved review'));
+  const draftFor = item => controller.draftsByCandidateId?.[item.candidate_id] || {
+    decision: 'ACCEPT', reason: '', edited_value: item.current_value,
+    dirty: false, conflict: false, pending: false, saving: false, acknowledgement: null,
+    pendingDraft: null
+  };
+  const batchDrafts = controller.batch.items.map(draftFor);
+  const anySaving = batchDrafts.some(draft => draft.saving);
+  const anyPending = batchDrafts.some(draft => draft.pending);
+  const anyConflict = batchDrafts.some(draft => draft.conflict);
+  const freshSubmissionBlocked = controller.busy || controller.state !== 'SAVED'
+    || anySaving || anyPending || anyConflict;
+  const canStartNewSelection = controller.state === 'SAVED' && !controller.busy
+    && batchDrafts.every(draft => !draft.dirty && !draft.conflict && !draft.pending && !draft.saving);
+  return h('section', { className: styles.card, 'aria-label': 'Selected review decisions' },
+    h('p', { className: styles.label }, 'Optional selected review'),
+    h('p', null, `${controller.batch.mode === 'EXCEPTION' ? 'Exception' : 'Calibration'} review. `,
+      'These decisions apply only to this saved selection.'),
+    controller.message && h('p', { role: 'status' }, controller.message),
+    controller.state === 'REFRESH_REQUIRED' && h('button', { type: 'button',
+      disabled: controller.busy, onClick: () => controller.onRefresh() }, 'Refresh saved review'),
+    controller.batch.items.map(item => {
+      const proposal = items.find(row => row.candidate_id === item.candidate_id);
+      const diagnostic = diagnosticsByCandidate.get(item.candidate_id);
+      const draft = draftFor(item);
+      const terminal = item.current_review_state !== 'PROPOSED';
+      const newerDraft = !proposal || diagnostic?.selected_revision_id !== item.original_selected_revision_id
+        || diagnostic?.selected_value_id !== item.original_selected_value_id;
+      const editedValue = draft.edited_value || item.current_value;
+      const note = draft.reason || '';
+      const confirmedNote = draft.acknowledgement?.overlay?.reason || '';
+      const pendingDraft = draft.pendingDraft;
+      const fallback = `Selected review decision: ${draft.decision || 'ACCEPT'}.`;
+      const evidenceElements = (item.current_evidence_span_ids || []).map(id => h('div', { key: id },
+        h('code', { className: styles.evidenceId }, id), h(ScopeEvidence, {
+          evidenceSpanId: id, readScope: scopeView.read_scope, workspaceKey,
+          value: evidence[id], setValue: value => updateEvidence(id, value), evidenceLoader
+        })));
+      return h('article', { key: item.candidate_id },
+        h('h2', null, processConceptTitle(item.concept_id, item.current_value)),
+        newerDraft && h('p', { role: 'status' },
+          'A newer or different draft value is not part of this saved review.'),
+        controller.state === 'REFRESH_REQUIRED' && draft.acknowledgement && h('p', {
+          role: 'status'
+        }, 'Decision save is confirmed. Refresh the saved review to show its current result.'),
+        !terminal && confirmedNote && h('div', null, h('p', { className: styles.label },
+          'Confirmed saved note'), h('p', null, confirmedNote)),
+        terminal ? h(React.Fragment, null,
+          h(ProcessValue, { value: item.current_value, readableObjects: true }),
+          h('p', null, terminalLabel(item.current_review_state)),
+          draft.pending && pendingDraft && h('div', { role: 'status' },
+            h('p', { className: styles.label }, 'Pending saved request'),
+            h('p', null, `Pending decision choice: ${draftChoiceLabel(pendingDraft.decision)}.`),
+            pendingDraft.decision === 'EDIT' && pendingDraft.edited_value && h(ProcessValue, {
+              value: pendingDraft.edited_value, readableObjects: true
+            }),
+            pendingDraft.reason?.trim() && h('p', null, pendingDraft.reason)),
+          confirmedNote && h('div', null, h('p', { className: styles.label },
+            'Confirmed saved note'), h('p', null, confirmedNote)),
+          draft.dirty && h('div', { role: 'status' },
+            h('p', null, 'Newer local changes were not submitted.'),
+            h('p', null, `Local decision choice: ${draftChoiceLabel(draft.decision)}.`),
+            draft.decision === 'EDIT' && h(ProcessValue, {
+              value: editedValue, readableObjects: true
+            }),
+            note.trim() && h('p', null, note)),
+          draft.pending && h('button', { type: 'button',
+            disabled: controller.busy || draft.saving,
+            onClick: () => controller.onRetry(item.candidate_id) }, 'Retry unchanged decision'))
+          : h(React.Fragment, null,
+            draft.conflict && h('div', { role: 'alert' },
+              h('strong', null, 'The saved review changed.'),
+              h('p', null, 'Your unsent note and edit are preserved. Review the latest saved value, then retry explicitly.'),
+              h('p', { className: styles.label }, 'Latest saved value'),
+              h(ProcessValue, { value: item.current_value, readableObjects: true })),
+            h('label', null, h('span', null, 'Decision'), h('select', { value: draft.decision || 'ACCEPT',
+              disabled: controller.busy || draft.pending,
+              onChange: event => controller.onDraftChange(item.candidate_id,
+                { decision: event.target.value }) },
+            h('option', { value: 'ACCEPT' }, 'Accept as shown'),
+            h('option', { value: 'EDIT' }, 'Edit and accept'),
+            h('option', { value: 'REJECT' }, 'Reject'),
+            h('option', { value: 'DEFER' }, 'Defer'))),
+            draft.decision === 'EDIT'
+              ? h(ProcessValueEditor, { conceptId: item.concept_id, value: editedValue,
+                onChange: value => controller.onDraftChange(item.candidate_id,
+                  { edited_value: value, dirty: true }) })
+              : h(ProcessValue, { value: item.current_value, readableObjects: true }),
+            h('label', { className: styles.commentEditor },
+              h('span', null, 'Decision note, optional'), h('textarea', { rows: 3, maxLength: 4096,
+                value: note,
+                onChange: event => controller.onDraftChange(item.candidate_id,
+                  { reason: event.target.value, dirty: true }) })),
+            !note.trim() && h('p', null, `Saved note if left blank: ${fallback}`),
+            draft.dirty && h('p', { role: 'status' }, 'Unsaved changes.'),
+            draft.pending
+              ? h('button', { type: 'button', disabled: controller.busy || anySaving,
+                onClick: () => controller.onRetry(item.candidate_id) }, 'Retry unchanged decision')
+              : draft.conflict && controller.state === 'SAVED'
+                ? h('button', { type: 'button', disabled: controller.busy || anySaving || anyPending,
+                  onClick: () => controller.onBeginNewIntent(item.candidate_id) },
+                'Use this draft for a new decision')
+              : controller.state === 'SAVED' && h('button', { type: 'button',
+                disabled: freshSubmissionBlocked,
+                onClick: () => controller.onDecide({ candidateId: item.candidate_id,
+                  decision: draft.decision || 'ACCEPT' }) }, decisionLabel(draft.decision))),
+        evidenceElements);
+    }),
+    canStartNewSelection && h('button', { type: 'button', onClick: () => controller.onNewSelection() },
+      'Start another review group'));
+}
 function SelectedSourceScope({ scope }) {
   if (scope == null) return null;
   if (scope.basis !== 'SELECTED_STRUCTURAL_RANGES' || scope.state !== 'PARTIAL'
@@ -171,7 +423,7 @@ function ReadScopeView(props) {
     JSON.stringify(props.scopeView.read_scope)}:${props.scopeView.diagnostics?.candidate_source_audit_id || ''}` });
 }
 
-function ReadScopeContent({ scopeView, navigation,
+function ReadScopeContent({ scopeView, navigation, selectedReview = null,
   workspaceKey = 'metsera-phase1c-process', evidenceLoader = loadScopedEvidence,
   displayTitle = 'Metsera / Pfizer' }) {
   const [evidence, setEvidence] = React.useState({});
@@ -204,6 +456,14 @@ function ReadScopeContent({ scopeView, navigation,
             workspaceKey, value: evidence[id], setValue: value => updateEvidence(id, value),
             evidenceLoader })));
       return h('article', { key: item.candidate_id || item.revision_id },
+        draft && selectedReview?.state === 'UNSAVED' && h('label', null,
+          h('input', { type: 'checkbox', checked: (selectedReview.selectedCandidateIds || [])
+            .includes(item.candidate_id), disabled: selectedReview.busy || selectedReview.createPending
+              || selectedReview.createConflict
+              || (selectedReview.mode === 'EXCEPTION' && diagnostic?.exception_state !== 'FLAGGED'),
+          'aria-label': `Select ${item.candidate_id} for optional review`,
+          onChange: () => selectedReview.onToggle(item.candidate_id) }),
+        ' Select for optional review'),
         h('h2', null, `${index + 1}. ${processConceptTitle(item.concept_id, item.value)}`),
         h(ProcessValue, { value: item.value, readableObjects: true }), diagnostic && h('div', {
           'aria-label': 'Saved draft checks'
@@ -244,9 +504,13 @@ function ReadScopeContent({ scopeView, navigation,
       h('button', { type: 'button', 'aria-pressed': flaggedOnly,
         className: !flaggedOnly ? styles.secondary : undefined,
         onClick: () => setFlaggedOnly(true) }, `Flagged only (${flaggedCount})`)),
-    itemElements));
+    itemElements),
+    draft && h(SelectedReviewPanel, { controller: selectedReview, items, diagnostics, scopeView,
+      evidence, updateEvidence, evidenceLoader, workspaceKey }));
 }
 
 module.exports = { CONCEPT_TITLES, DISPLAY_VALUES, FIELD_LABELS, ProcessReferenceValue,
-  ProcessValue, ProcessValueList, ReadScopeNavigation, ReadScopeView, SelectedSourceScope, fieldLabel,
-  loadScopedEvidence, processConceptTitle };
+  ProcessValue, ProcessValueEditor, ProcessValueList, ReadScopeNavigation, ReadScopeView,
+  SelectedSourceScope, addStructuredArrayItem, createStructuredArrayItem, fieldLabel,
+  loadScopedEvidence, parseProcessFieldValue, processConceptTitle, removeStructuredArrayItem,
+  updateStructuredArrayItem };

@@ -1,0 +1,110 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createOrdinarySelectedReviewClient } = require('../lib/client/ordinary-selected-review-client');
+const { createOrdinarySelectedReviewController } = require('../lib/client/ordinary-selected-review-controller');
+const { createOrdinarySelectedReviewBrowserFixture } = require('./helpers/ordinary-selected-review-browser-fixture');
+
+test('optional selection, one-click notes and cold reopening use the actual saved package and server route', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  const client = createOrdinarySelectedReviewClient(f);
+  const createController = () => createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client, eventTarget: f.eventTarget });
+  const controller = createController();
+  await controller.initialise();
+  assert.equal(controller.getState().state, 'UNSAVED');
+  const ids = f.scopeView.proposals.slice(0, 2).map(row => row.candidate_id);
+  for (const id of ids) controller.toggle(id);
+  await controller.create();
+  assert.equal(controller.getState().state, 'SAVED', controller.getState().message);
+  assert.equal(controller.getState().batch.items.length, 2);
+  assert.equal(controller.getState().batch.qualification_effect, 'NONE');
+  await controller.updateDraft(ids[0], { reason: 'My optional note.' });
+  await controller.decide({ candidateId: ids[0], decision: 'DEFER' });
+  assert.equal(controller.getState().state, 'SAVED', controller.getState().message);
+  assert.equal(controller.getState().batch.items[0].current_review_state, 'DEFERRED');
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].acknowledgement.overlay.reason, 'My optional note.');
+  await controller.decide({ candidateId: ids[1], decision: 'DEFER' });
+  assert.equal(controller.getState().state, 'SAVED', controller.getState().message);
+  assert.ok(controller.getState().batch.items.every(row => row.current_review_state === 'DEFERRED'));
+  const decisions = f.requests.filter(row => row.body?.action === 'append_decision');
+  assert.equal(decisions.length, 2);
+  assert.equal(decisions[1].body.expected_overlay_head_id,
+    controller.getState().draftsByCandidateId[ids[0]].acknowledgement.overlay.review_overlay_id);
+  const savedGroup = controller.getState().batch;
+  controller.dispose();
+  const reopened = createController();
+  await reopened.initialise();
+  assert.equal(reopened.getState().state, 'SAVED', reopened.getState().message);
+  assert.deepEqual(reopened.getState().batch, savedGroup);
+  assert.equal(f.requests.filter(row => row.method === 'POST').length, 3);
+  assert.ok(f.scopeView.proposals.every(row => row.review_state === 'PROPOSED'));
+  reopened.dispose();
+});
+
+test('a saved EDIT with a lost acknowledgement retains its exact request and later unsent note', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  let drop = true;
+  const client = createOrdinarySelectedReviewClient({ ...f, fetcher: async (url, options) => {
+    const response = await f.fetcher(url, options);
+    if (options?.body && JSON.parse(options.body).action === 'append_decision' && drop) {
+      drop = false;
+      throw new Error('Synthetic lost acknowledgement');
+    }
+    return response;
+  } });
+  const controller = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client, eventTarget: f.eventTarget });
+  await controller.initialise();
+  const id = f.scopeView.proposals[0].candidate_id;
+  controller.toggle(id);
+  await controller.create();
+  const edited = { ...controller.getState().batch.items[0].current_value, subject: 'Synthetic corrected subject.' };
+  await controller.updateDraft(id, { decision: 'EDIT' });
+  assert.deepEqual(controller.getState().draftsByCandidateId[id].edited_value,
+    controller.getState().batch.items[0].current_value);
+  await controller.updateDraft(id, { edited_value: edited, reason: 'Original submitted note.' });
+  await controller.decide({ candidateId: id, decision: 'EDIT' });
+  assert.equal(controller.getState().state, 'REFRESH_REQUIRED');
+  assert.equal(controller.getState().draftsByCandidateId[id].pending, true);
+  await controller.updateDraft(id, { reason: 'Later note, not submitted.' });
+  await controller.refresh();
+  assert.equal(controller.getState().batch.items[0].current_review_state, 'ACCEPTED');
+  assert.deepEqual(controller.getState().batch.items[0].current_value, edited);
+  assert.equal(controller.getState().draftsByCandidateId[id].reason, 'Later note, not submitted.');
+  await controller.retryPending(id);
+  const decisions = f.requests.filter(row => row.body?.action === 'append_decision');
+  assert.equal(decisions.length, 2);
+  assert.equal(decisions[0].request_json, decisions[1].request_json);
+  assert.equal(controller.getState().draftsByCandidateId[id].acknowledgement.overlay.reason, 'Original submitted note.');
+  assert.equal(controller.getState().draftsByCandidateId[id].dirty, true);
+  controller.dispose();
+});
+
+test('refresh cannot silently bind this tab\'s note to another tab\'s newer draft', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  const client = createOrdinarySelectedReviewClient(f);
+  const other = createOrdinarySelectedReviewClient(f);
+  const controller = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client, eventTarget: f.eventTarget });
+  await controller.initialise();
+  const id = f.scopeView.proposals[0].candidate_id;
+  controller.toggle(id);
+  await controller.create();
+  await controller.updateDraft(id, { reason: 'This tab\'s note.' });
+  const scope = { job_id: f.jobId, selected_review_batch_id: controller.getState().batch.selected_review_batch_id };
+  await other.updateDraft({ ...scope, candidate_id: id, expected_draft_revision: 1,
+    draft: { decision: 'DEFER', reason: 'Other tab\'s newer note.', edited_value: null } });
+  await controller.refresh();
+  assert.equal(controller.getState().draftsByCandidateId[id].reason, 'This tab\'s note.');
+  assert.equal(controller.getState().draftsByCandidateId[id].conflict, true);
+  await controller.decide({ candidateId: id, decision: 'DEFER' });
+  assert.equal(f.requests.filter(row => row.body?.action === 'append_decision').length, 0);
+  assert.equal((await client.readBatch(scope)).candidates[0].draft.reason, 'Other tab\'s newer note.');
+  await controller.beginNewIntent(id);
+  assert.equal((await client.readBatch(scope)).candidates[0].draft.reason, 'This tab\'s note.');
+  await controller.decide({ candidateId: id, decision: 'DEFER' });
+  assert.equal(controller.getState().draftsByCandidateId[id].acknowledgement.overlay.reason, 'This tab\'s note.');
+  controller.dispose();
+});

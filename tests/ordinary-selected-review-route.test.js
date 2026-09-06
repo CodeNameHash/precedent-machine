@@ -387,6 +387,7 @@ test('paused processing stays pending and known review conflicts have safe actio
   assert.deepEqual(response.body, pending);
   for (const [message, status, error] of [
     ['STALE_OVERLAY_HEAD', 409, 'review_changed'],
+    ['PHASE1B_STORE_STALE_VERSION', 409, 'review_changed'],
     ['REVIEW_ITEM_ALREADY_DECIDED', 409, 'review_changed'],
     ['SELECTED_REVIEW_DISPLAY_MISMATCH', 409, 'review_changed'],
     ['SELECTED_REVIEW_DECISION_IDEMPOTENCY_CONFLICT', 409, 'request_conflict'],

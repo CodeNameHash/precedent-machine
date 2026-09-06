@@ -92,6 +92,30 @@ function diagnosticDraftView() {
   return view;
 }
 
+function selectedReview(overrides = {}) {
+  return {
+    state: 'UNSAVED', mode: 'CALIBRATION', selectedCandidateIds: [], batch: null,
+    busy: false, createPending: false, createConflict: false, message: null, draftsByCandidateId: {},
+    onToggle() {}, onModeChange() {}, onCreate() {}, onRetryCreate() {}, onDraftChange() {},
+    onDecide() {}, onRetry() {}, onRefresh() {}, onBeginNewIntent() {}, onNewSelection() {},
+    onNewCreateIntent() {},
+    ...overrides
+  };
+}
+
+test('a confirmed selected group with a failed local read offers refresh, not a new create', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: diagnosticDraftView(), navigation: null,
+    selectedReview: selectedReview({ state: 'REFRESH_REQUIRED', batch: null,
+      message: 'Review group saved. Refresh to load it.' })
+  })));
+  const panel = $('[aria-label="Selected review decisions"]');
+  assert.match(panel.text(), /Review group saved/);
+  assert.equal(panel.find('button').text(), 'Refresh saved review');
+  assert.doesNotMatch(panel.text(), /Create selected review|Retry saved selection/);
+});
+
 test('ordinary diagnostics show unreviewed drafts, readable reasons and optional proposal filters', () => {
   const { ReadScopeView } = loadReviewPage();
   const view = diagnosticDraftView();
@@ -110,6 +134,315 @@ test('ordinary diagnostics show unreviewed drafts, readable reasons and optional
   assert.equal($('a[href*="storyline-review"]').length, 0);
   assert.doesNotMatch($.root().text(), /Accept calibration|Reject|Defer|Publish reviewed version|AUTO_CHECKED/);
   assert.deepEqual(view, before);
+});
+
+test('optional selected review adds explicit source-bounded selection without changing the draft default', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const first = view.proposals[0].candidate_id;
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({
+      mode: 'EXCEPTION', selectedCandidateIds: [first]
+    })
+  })));
+  const controls = $('[aria-label="Optional selected review"]');
+  assert.equal(controls.length, 1);
+  assert.match(controls.text(), /Optional selected review/);
+  assert.match(controls.text(), /does not change the required review count/i);
+  assert.equal($('[aria-label="Draft proposals"] input[type="checkbox"]').length, 2);
+  assert.equal($(`[aria-label="Select ${first} for optional review"]`).attr('checked'), 'checked');
+  assert.equal($('[aria-label="Draft proposals"] input[type="checkbox"]').eq(1).attr('disabled'), 'disabled');
+  assert.equal(controls.find('select').val(), 'EXCEPTION');
+  assert.equal(controls.find('button').filter((_index, element) =>
+    $(element).text() === 'Create selected review').length, 1);
+  assert.doesNotMatch(controls.text(), /mandatory queue|review queue/i);
+
+  const unresolved = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({
+      state: 'UNSAVED', mode: 'EXCEPTION', selectedCandidateIds: [first], createPending: true
+    })
+  })));
+  const unresolvedControls = unresolved('[aria-label="Optional selected review"]');
+  assert.equal(unresolvedControls.find('button').filter((_index, element) =>
+    unresolved(element).text() === 'Retry saved selection').length, 1);
+  assert.equal(unresolvedControls.find('button').filter((_index, element) =>
+    unresolved(element).text() === 'Create selected review').length, 0);
+  assert.equal(unresolvedControls.find('select').length, 0);
+  assert.equal(unresolved('[aria-label="Draft proposals"] input[type="checkbox"]').length, 2);
+  assert.equal(unresolved('[aria-label="Draft proposals"] input[type="checkbox"]')
+    .filter((_index, element) => unresolved(element).attr('disabled') === 'disabled').length, 2);
+
+  const conflicted = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({
+      state: 'UNSAVED', mode: 'EXCEPTION', createConflict: true,
+      message: 'The saved selection conflicts with current review state.'
+    })
+  })));
+  const conflictedControls = conflicted('[aria-label="Optional selected review"]');
+  assert.match(conflictedControls.text(), /saved selection conflicts/);
+  assert.equal(conflictedControls.find('button').filter((_index, element) =>
+    conflicted(element).text() === 'Choose a new selection').length, 1);
+  assert.equal(conflictedControls.find('button').filter((_index, element) =>
+    /Create selected review|Retry saved selection/.test(conflicted(element).text())).length, 0);
+  assert.equal(conflicted('[aria-label="Draft proposals"] input[type="checkbox"]')
+    .filter((_index, element) => conflicted(element).attr('disabled') === 'disabled').length, 2);
+});
+
+test('saved selected review shows evidence, dirty conflicts, pending retry and terminal read-only states', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const proposal = view.proposals[0];
+  const base = view.diagnostics.items[0];
+  const savedItem = {
+    candidate_id: proposal.candidate_id, concept_id: proposal.concept_id,
+    original_selected_revision_id: base.selected_revision_id,
+    original_selected_value_id: base.selected_value_id,
+    current_displayed_revision_id: base.selected_revision_id,
+    current_displayed_value_id: base.selected_value_id,
+    current_value: structuredClone(proposal.value), current_evidence_span_ids: [evidenceId],
+    current_review_state: 'PROPOSED'
+  };
+  const batch = { selected_review_batch_id: `ordinary-selected-review-batch:${'9'.repeat(64)}`,
+    mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT', qualification_effect: 'NONE',
+    store_version: 2, overlay_head_id: null, items: [savedItem] };
+  const edited = { ...proposal.value, meeting_date: '2025-09-22' };
+  const pending = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED', batch,
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: 'EDIT', reason: 'Keep this note.',
+        edited_value: edited, dirty: true, conflict: true, pending: true } }
+    })
+  })));
+  const panel = pending('[aria-label="Selected review decisions"]');
+  assert.match(panel.text(), /Unsaved changes/);
+  assert.match(panel.text(), /latest saved value/i);
+  assert.match(panel.text(), /Keep this note/);
+  assert.equal(panel.find('input[value="2025-09-22"]').length, 1);
+  assert.equal(panel.find('input[value="2025-09-22"]').attr('disabled'), undefined);
+  assert.equal(panel.find('textarea').attr('disabled'), undefined);
+  assert.match(panel.text(), /Retry unchanged decision/);
+  assert.equal(panel.find('button').filter((_index, element) =>
+    pending(element).text() === 'Retry unchanged decision').length, 1);
+  assert.equal(panel.find('button').filter((_index, element) =>
+    pending(element).text() === 'Read checked evidence').length, 1);
+
+  const terminalItem = { ...savedItem, current_displayed_revision_id: `reviewed-revision:${'8'.repeat(64)}`,
+    current_review_state: 'DEFERRED' };
+  const terminal = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED',
+      batch: { ...batch, items: [terminalItem] }, draftsByCandidateId: {
+        [proposal.candidate_id]: { decision: 'EDIT', reason: 'Later local note.',
+          edited_value: edited, dirty: true, conflict: false, pending: false, saving: false,
+          acknowledgement: { overlay: { reason: 'Confirmed saved note.' } } }
+      } })
+  })));
+  const terminalPanel = terminal('[aria-label="Selected review decisions"]');
+  assert.match(terminalPanel.text(), /Deferred/);
+  assert.match(terminalPanel.text(), /Newer local changes were not submitted/);
+  assert.match(terminalPanel.text(), /Confirmed saved note/);
+  assert.match(terminalPanel.text(), /Later local note/);
+  assert.match(terminalPanel.text(), /2025-09-22/);
+  assert.equal(terminalPanel.find('input, textarea, select').length, 0);
+  assert.equal(terminalPanel.find('button').filter((_index, element) =>
+    /Accept as shown|Save edit and accept|Retry unchanged decision/.test(terminal(element).text())).length, 0);
+
+  const unresolvedTerminal = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'REFRESH_REQUIRED',
+      batch: { ...batch, items: [terminalItem] }, draftsByCandidateId: {
+        [proposal.candidate_id]: { decision: 'EDIT', reason: 'Exact pending note.',
+          edited_value: edited, dirty: false, conflict: false, pending: true, saving: false,
+          acknowledgement: null, pendingDraft: { decision: 'EDIT', reason: 'Exact pending note.',
+            edited_value: edited } }
+      } })
+  })));
+  const unresolvedTerminalPanel = unresolvedTerminal('[aria-label="Selected review decisions"]');
+  assert.match(unresolvedTerminalPanel.text(), /Deferred/);
+  assert.match(unresolvedTerminalPanel.text(), /Pending saved request/);
+  assert.match(unresolvedTerminalPanel.text(), /Exact pending note/);
+  assert.match(unresolvedTerminalPanel.text(), /2025-09-22/);
+  assert.doesNotMatch(unresolvedTerminalPanel.text(), /Newer local changes were not submitted/);
+  assert.equal(unresolvedTerminalPanel.find('button').filter((_index, element) =>
+    unresolvedTerminal(element).text() === 'Retry unchanged decision').length, 1);
+  assert.equal(unresolvedTerminalPanel.find('input, textarea, select').length, 0);
+
+  const newerTerminal = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'REFRESH_REQUIRED',
+      batch: { ...batch, items: [terminalItem] }, draftsByCandidateId: {
+        [proposal.candidate_id]: { decision: 'DEFER', reason: 'Newer local note.',
+          edited_value: null, dirty: true, conflict: false, pending: true, saving: false,
+          acknowledgement: null, pendingDraft: { decision: 'EDIT', reason: 'Exact pending note.',
+            edited_value: edited } }
+      } })
+  })));
+  const newerTerminalPanel = newerTerminal('[aria-label="Selected review decisions"]');
+  assert.match(newerTerminalPanel.text(), /Pending saved request/);
+  assert.match(newerTerminalPanel.text(), /Exact pending note/);
+  assert.match(newerTerminalPanel.text(), /2025-09-22/);
+  assert.match(newerTerminalPanel.text(), /Newer local changes were not submitted/);
+  assert.match(newerTerminalPanel.text(), /Newer local note/);
+});
+
+test('a refresh-required pending decision keeps its exact retry and editable draft visible', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const proposal = view.proposals[0];
+  const diagnostic = view.diagnostics.items[0];
+  const batch = { selected_review_batch_id: `ordinary-selected-review-batch:${'6'.repeat(64)}`,
+    mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT', qualification_effect: 'NONE',
+    store_version: 2, overlay_head_id: null, items: [{
+      candidate_id: proposal.candidate_id, concept_id: proposal.concept_id,
+      original_selected_revision_id: diagnostic.selected_revision_id,
+      original_selected_value_id: diagnostic.selected_value_id,
+      current_displayed_revision_id: diagnostic.selected_revision_id,
+      current_displayed_value_id: diagnostic.selected_value_id,
+      current_value: structuredClone(proposal.value), current_evidence_span_ids: [evidenceId],
+      current_review_state: 'PROPOSED'
+    }] };
+  const edited = { ...proposal.value, meeting_date: '2025-09-22' };
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({
+      state: 'REFRESH_REQUIRED', batch, message: 'The save could not be fully confirmed.',
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: 'EDIT', reason: 'Later note.',
+        edited_value: edited, dirty: true, conflict: false, pending: true, saving: false,
+        acknowledgement: null } }
+    })
+  })));
+  const panel = $('[aria-label="Selected review decisions"]');
+  assert.match(panel.text(), /The save could not be fully confirmed/);
+  assert.equal(panel.find('input[value="2025-09-22"]').attr('disabled'), undefined);
+  assert.equal(panel.find('textarea').attr('disabled'), undefined);
+  assert.equal(panel.find('button').filter((_index, element) =>
+    $(element).text() === 'Refresh saved review').length, 1);
+  assert.equal(panel.find('button').filter((_index, element) =>
+    $(element).text() === 'Retry unchanged decision').length, 1);
+  assert.equal(panel.find('button').filter((_index, element) =>
+    $(element).text() === 'Save edit and accept').length, 0);
+
+  const acknowledged = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({
+      state: 'REFRESH_REQUIRED', batch,
+      message: 'The decision was saved, but the current review could not be refreshed.',
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: 'DEFER',
+        reason: 'Confirmed local note.', edited_value: null, dirty: false, conflict: false,
+        pending: false, saving: false,
+        acknowledgement: { overlay: { reason: 'Confirmed local note.' } } } }
+    })
+  })));
+  const acknowledgedPanel = acknowledged('[aria-label="Selected review decisions"]');
+  assert.match(acknowledgedPanel.text(), /Decision save is confirmed/);
+  assert.match(acknowledgedPanel.text(), /Confirmed saved note/);
+  assert.match(acknowledgedPanel.text(), /Confirmed local note/);
+  assert.doesNotMatch(acknowledgedPanel.text(), /Retry unchanged decision/);
+  assert.equal(acknowledgedPanel.find('button').filter((_index, element) =>
+    acknowledged(element).text() === 'Refresh saved review').length, 1);
+});
+
+test('a refreshed conflict needs explicit new decision intent before it can submit', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const proposal = view.proposals[0];
+  const diagnostic = view.diagnostics.items[0];
+  const batch = { selected_review_batch_id: `ordinary-selected-review-batch:${'6'.repeat(64)}`,
+    mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT', qualification_effect: 'NONE',
+    store_version: 3, overlay_head_id: `review-overlay:${'5'.repeat(64)}`, items: [{
+      candidate_id: proposal.candidate_id, concept_id: proposal.concept_id,
+      original_selected_revision_id: diagnostic.selected_revision_id,
+      original_selected_value_id: diagnostic.selected_value_id,
+      current_displayed_revision_id: diagnostic.selected_revision_id,
+      current_displayed_value_id: diagnostic.selected_value_id,
+      current_value: structuredClone(proposal.value), current_evidence_span_ids: [evidenceId],
+      current_review_state: 'PROPOSED'
+    }] };
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED', batch,
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: 'DEFER', reason: 'Keep this note.',
+        edited_value: null, dirty: true, conflict: true, pending: false, saving: false,
+        acknowledgement: null } }
+    })
+  })));
+  const panel = $('[aria-label="Selected review decisions"]');
+  assert.equal(panel.find('button').filter((_index, element) =>
+    $(element).text() === 'Use this draft for a new decision').length, 1);
+  assert.equal(panel.find('button').filter((_index, element) =>
+    $(element).text() === 'Defer').length, 0);
+  assert.doesNotMatch(panel.text(), /Retry unchanged decision/);
+  assert.doesNotMatch(panel.text(), /Start another review group/);
+});
+
+test('fresh decisions and a new group wait for all local review work to settle', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const batchItems = view.proposals.map((proposal, index) => ({
+    candidate_id: proposal.candidate_id, concept_id: proposal.concept_id,
+    original_selected_revision_id: view.diagnostics.items[index].selected_revision_id,
+    original_selected_value_id: view.diagnostics.items[index].selected_value_id,
+    current_displayed_revision_id: view.diagnostics.items[index].selected_revision_id,
+    current_displayed_value_id: view.diagnostics.items[index].selected_value_id,
+    current_value: structuredClone(proposal.value), current_evidence_span_ids: [evidenceId],
+    current_review_state: 'PROPOSED'
+  }));
+  const batch = { selected_review_batch_id: `ordinary-selected-review-batch:${'4'.repeat(64)}`,
+    mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT', qualification_effect: 'NONE',
+    store_version: 2, overlay_head_id: null, items: batchItems };
+  const first = view.proposals[0].candidate_id;
+  const second = view.proposals[1].candidate_id;
+  const saving = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED', batch,
+      draftsByCandidateId: {
+        [first]: { decision: 'ACCEPT', reason: '', edited_value: null, dirty: false,
+          conflict: false, pending: false, saving: true, acknowledgement: null },
+        [second]: { decision: 'ACCEPT', reason: '', edited_value: null, dirty: false,
+          conflict: false, pending: false, saving: false, acknowledgement: null }
+      } })
+  })));
+  const savingPanel = saving('[aria-label="Selected review decisions"]');
+  assert.equal(savingPanel.find('button').filter((_index, element) =>
+    saving(element).text() === 'Accept as shown').length, 2);
+  assert.equal(savingPanel.find('button').filter((_index, element) =>
+    saving(element).text() === 'Accept as shown' && saving(element).attr('disabled') === 'disabled').length, 2);
+  assert.doesNotMatch(savingPanel.text(), /Start another review group/);
+
+  const settled = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED', batch,
+      draftsByCandidateId: Object.fromEntries([first, second].map(candidateId => [candidateId,
+        { decision: 'ACCEPT', reason: '', edited_value: null, dirty: false,
+          conflict: false, pending: false, saving: false, acknowledgement: null }]))
+    })
+  })));
+  assert.equal(settled('[aria-label="Selected review decisions"] button')
+    .filter((_index, element) => settled(element).text() === 'Start another review group').length, 1);
+});
+
+test('selected review editor supports a newer saved process category without server profile data', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const proposal = view.proposals[0];
+  proposal.concept_id = 'contact.event';
+  proposal.value = { contact_date: '2025-09-21', relative_time: null,
+    actors: ['Party 1'], contact_form: 'Telephone', subject: 'Potential transaction',
+    conditions: [], related_event_references: [] };
+  proposal.revisions[0].proposed_value = structuredClone(proposal.value);
+  const diagnostic = view.diagnostics.items[0];
+  const batch = { selected_review_batch_id: `ordinary-selected-review-batch:${'7'.repeat(64)}`,
+    mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT', qualification_effect: 'NONE',
+    store_version: 2, overlay_head_id: null, items: [{
+      candidate_id: proposal.candidate_id, concept_id: proposal.concept_id,
+      original_selected_revision_id: diagnostic.selected_revision_id,
+      original_selected_value_id: diagnostic.selected_value_id,
+      current_displayed_revision_id: diagnostic.selected_revision_id,
+      current_displayed_value_id: diagnostic.selected_value_id,
+      current_value: structuredClone(proposal.value), current_evidence_span_ids: [evidenceId],
+      current_review_state: 'PROPOSED'
+    }] };
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED', batch,
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: 'EDIT', reason: '',
+        edited_value: structuredClone(proposal.value), dirty: false, conflict: false, pending: false } }
+    })
+  })));
+  const panel = $('[aria-label="Selected review decisions"]');
+  assert.equal(panel.find('input[value="Potential transaction"]').length, 1);
+  assert.equal(panel.find('textarea').filter((_index, element) =>
+    $(element).val() === 'Party 1').length, 1);
 });
 
 test('invalid draft checks never render an apparently clean proposal list', () => {
