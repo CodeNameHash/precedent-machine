@@ -1,7 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 
 const { contentId } = require('../lib/storylines/phase0-analysis');
+const { buildCandidateSourceAuditBundle,
+  planCandidateSourceAuditBatches } = require('../lib/storylines/phase1c-candidate-source-audit');
 const { projectCandidateSourceAuditForReview } = require('../lib/storylines/phase1c-source-audit-review');
 
 function fixture() {
@@ -32,6 +35,78 @@ function fixture() {
   const audit = { candidate_source_audit_id: contentId('candidate-source-audit', auditBody), ...auditBody };
   return { snapshot, audit, disputed, change };
 }
+
+function rebindAuditId(audit) {
+  const body = Object.fromEntries(Object.entries(audit)
+    .filter(([key]) => key !== 'candidate_source_audit_id'));
+  return { candidate_source_audit_id: contentId('candidate-source-audit', body), ...body };
+}
+
+function builderOrderFixture() {
+  const units = ['First source passage.', 'Second source passage.'].map((text, index) => ({
+    source_unit_id: `source-unit:${index + 1}`, document_id: 'document:one',
+    start_byte: index * 100, end_byte: index * 100 + Buffer.byteLength(text), text,
+    text_sha256: crypto.createHash('sha256').update(text).digest('hex')
+  }));
+  const candidate = (unit, label) => {
+    const quotationSha256 = crypto.createHash('sha256').update(unit.text).digest('hex');
+    const evidenceBody = { document_id: unit.document_id, source_unit_id: unit.source_unit_id,
+      start_byte: unit.start_byte, end_byte: unit.end_byte, quotation: unit.text,
+      quotation_sha256: quotationSha256, verification_state: 'EXACT_UNIQUE_MATCH' };
+    const identity = { concept_id: 'process.other', value: { label }, document_id: unit.document_id,
+      source_unit_id: unit.source_unit_id,
+      evidence: { evidence_span_id: contentId('evidence-span', evidenceBody), ...evidenceBody },
+      producer_model_run_id: `model-run:${label}`, extraction_profile_id: 'storylines-process-extraction',
+      extraction_profile_version: '1.0.0', field_evidence: {
+        label: { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }
+      } };
+    return { candidate_id: contentId('candidate', identity), ...identity,
+      supporting_evidence: [], supporting_evidence_span_ids: [] };
+  };
+  const first = candidate(units[0], 'first');
+  const second = candidate(units[1], 'second');
+  const body = { section_manifest: { section_manifest_id: 'section-manifest:one',
+    units: units.map((unit, sequence_index) => ({ ...unit, sequence_index, text: undefined }))
+      .map(unit => Object.fromEntries(Object.entries(unit).filter(([, value]) => value !== undefined))) },
+  source_units: units, candidates: [second, first] };
+  const snapshot = { analysis_snapshot_id: contentId('analysis-snapshot', body), ...body };
+  const batches = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id) });
+  return { snapshot, first, audit: buildCandidateSourceAuditBundle({
+    analysis_snapshot: snapshot, batches, outputs: []
+  }) };
+}
+
+test('projection accepts real builder output in source order rather than snapshot order', () => {
+  const { snapshot, audit, first } = builderOrderFixture();
+  assert.notDeepEqual(audit.candidates.map(row => row.candidate_id),
+    snapshot.candidates.map(row => row.candidate_id));
+  const projection = projectCandidateSourceAuditForReview({ analysis_snapshot: snapshot,
+    candidate_source_audit: audit, selected_proposals: [{
+      candidate_id: first.candidate_id, revision_id: 'revision:first-base',
+      proposed_value: first.value, clarification_state: 'NONE', is_original_revision: true
+    }] });
+  assert.equal(projection.item_diagnostics[0].candidate_id, first.candidate_id);
+});
+
+test('projection rejects missing, duplicate or changed candidate content after audit id rebinding', () => {
+  const { snapshot, audit, disputed } = fixture();
+  const selection = [{ candidate_id: disputed.candidate_id, revision_id: 'revision:disputed-base',
+    proposed_value: disputed.value, clarification_state: 'NONE', is_original_revision: true }];
+  const changed = structuredClone(audit.candidates);
+  changed[0].value.bidder = 'Changed';
+  const invalidCandidates = [
+    audit.candidates.slice(1),
+    [structuredClone(audit.candidates[0]), structuredClone(audit.candidates[0])],
+    changed
+  ];
+  for (const candidates of invalidCandidates) {
+    const rebound = rebindAuditId({ ...audit, candidates });
+    assert.throws(() => projectCandidateSourceAuditForReview({ analysis_snapshot: snapshot,
+      candidate_source_audit: rebound, selected_proposals: selection }),
+    /SOURCE_AUDIT_REVIEW_BUNDLE_INVALID/);
+  }
+});
 
 test('projection distinguishes raw audit from a later selected revision and derives only a warning', () => {
   const { snapshot, audit, disputed, change } = fixture();

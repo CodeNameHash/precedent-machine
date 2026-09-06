@@ -1448,6 +1448,32 @@ the current page component also confirms that later context opens by click,
 shows attribution, timing and quotation, and keeps a separate field-support
 issue distinct. This is not a ready-audit online route check.
 
+Five audit groups are now saved, covering 89 original candidates: 87 field
+assessments are supported and two are partial because citation-origin labels
+failed validation. Three value repairs remain machine proposals: one passes
+validation and two do not. None is applied. Independent source review of the
+fourth group confirmed its proposed collective label correctly links the
+August 11 Pfizer and Party 2 proposals. Its exclusivity repair has a citation
+label error, not a demonstrated error in the stated date or terms.
+
+Output contract 1.2 supplies the exact current field schemas, completeness
+rules and citation-origin definitions. Its pinned digest is
+b0b55070f68c7373034e4ab8fe7e3ebde15071e4e55dc1d98a8abd22824fa41c.
+Historical 1.0 and 1.1 results retain their exact replay and receipt identities.
+Independent review and 587 active offline tests pass, with type checking and
+lint. A fake-transport measurement of all 30 exact requests made zero model
+calls: the largest complete prompt is 103,615 bytes against a 131,072-byte
+limit. Existing request identities, saved extraction and user files are intact.
+
+The real-snapshot display check also found and fixed an ordering mismatch.
+The audit lists candidates in source order; the snapshot has another order.
+Review now compares the same unique candidate set and each full candidate
+record, not array position. Missing, duplicate or changed records still fail
+even with a recalculated audit ID. Independent review and actual in-memory
+builder-to-review projection pass without reordering or changing either input.
+The partial four-group page-data estimate is 3,547,575 bytes. Measure the real
+ready result again before deployment; this is not a final size forecast.
+
 Ben requested an adversarial Astra architecture comparison while the current
 run continues. One paragraph per model call is a testable design choice, not
 the product requirement. Compare it with consecutive-paragraph batches and a

@@ -219,16 +219,29 @@ test('candidate source audit selects its own pinned contract and machine-only in
     prompt = input.stdin;
     return { exitCode: 0, stdout: jsonl(output), stderr: '' };
   } });
-  const candidate = { candidate_id: 'candidate:audit-fixture', value: { label: 'Alpha',
-    proposal_reference: { kind: 'CANDIDATE', candidate_id: 'candidate:proposal',
-      concept_id: 'bid.proposal', evidence_span_id: 'evidence:proposal' } } };
+  const candidate = { candidate_id: 'candidate:audit-fixture', concept_id: 'bid.proposal', value: {
+    bidder: 'Pfizer', target: 'Metsera', proposal_date: null, consideration: null } };
+  const unknown = { candidate_id: 'candidate:unknown', concept_id: 'process.unknown',
+    value: { label: 'Alpha' } };
+  const inheritedNames = ['constructor', '__proto__'].map((concept_id, index) => ({
+    candidate_id: `candidate:inherited-${index}`, concept_id, value: { label: 'Alpha' }
+  }));
+  const change = { candidate_id: 'candidate:change', concept_id: 'bid.change',
+    value: { change_date: null, prior_bid_reference: null, revised_bid_reference: null,
+      change_type: null, description: null } };
+  const conditional = { candidate_id: 'candidate:conditional',
+    concept_id: 'exclusivity.conditional_authorisation', value: {
+      authorisation_date: null, decision_maker: null, authorised_counterparty: null,
+      related_bid_reference: null, scheduled_end_at: null, conditions: []
+    } };
+  const candidates = [candidate, unknown, ...inheritedNames, change, conditional];
   const response = await provider.complete({ purpose: 'candidate-source-audit',
     source_audit_profile: { contract_version: 'storylines-candidate-source-audit/1.0.0' },
-    audit_batch_id: output.audit_batch_id, target_candidate_ids: [candidate.candidate_id],
-    source_units: [], candidates: [candidate] });
+    audit_batch_id: output.audit_batch_id, target_candidate_ids: candidates.map(row => row.candidate_id),
+    source_units: [], candidates });
   assert.equal(response.parameters.output_contract_version,
-    'storylines-codex-cli-candidate-source-audit-output/1.1.0');
-  assert.equal(response.parameters.output_contract_digest,
+    'storylines-codex-cli-candidate-source-audit-output/1.2.0');
+  assert.notEqual(response.parameters.output_contract_digest,
     '30add73707c298322210b283c7c9ae094272e556c588215e4a2822adc78ae65c');
   assert.match(prompt, /bounded Storylines candidate source audit engine/);
   assert.match(prompt, /exact unique quotation/);
@@ -244,13 +257,56 @@ test('candidate source audit selects its own pinned contract and machine-only in
     .slice('OUTPUT_CONTRACT:'.length));
   assert.deepEqual(Object.keys(contract).sort(), ['audit_batch_id', 'audit_proposals', 'findings']);
   assert.match(contract.findings[0].field_support, /typed reference object is one atomic leaf/);
+  assert.match(contract.findings[0].field_support,
+    /CANDIDATE_QUOTATION requires every citation to be fully inside the candidate\.evidence byte interval/);
+  assert.match(contract.findings[0].field_support,
+    /Every origin other than UNSUPPORTED requires at least one citation/);
+  assert.match(contract.findings[0].field_support,
+    /SAME_UNIT_CONTEXT requires every citation to be in the candidate source unit and not fully inside/);
+  assert.match(contract.findings[0].field_support,
+    /OTHER_UNIT_CONTEXT requires every citation to be in another source unit/);
+  assert.match(contract.findings[0].field_support,
+    /MULTI_UNIT_COMPOSITION requires at least one citation fully inside.*and at least one citation from another source unit/);
+  assert.match(contract.findings[0].field_support, /UNSUPPORTED requires an empty citations array/);
+  assert.match(contract.findings[0].field_support, /Never guess support for a missing fact/);
   const pointers = JSON.parse(prompt.split('\n').find(line => line.startsWith('FIELD_SUPPORT_JSON_POINTERS:'))
     .slice('FIELD_SUPPORT_JSON_POINTERS:'.length));
-  assert.deepEqual(pointers, { [candidate.candidate_id]: ['/label', '/proposal_reference'] });
+  assert.deepEqual(pointers[candidate.candidate_id], ['/bidder', '/target']);
+  assert.deepEqual(pointers[unknown.candidate_id], ['/label']);
+  const schemas = JSON.parse(prompt.split('\n').find(line => line.startsWith('TARGET_VALUE_SCHEMAS:'))
+    .slice('TARGET_VALUE_SCHEMAS:'.length));
+  assert.equal(schemas[candidate.candidate_id].concept_id, 'bid.proposal');
+  assert.equal(schemas[candidate.candidate_id].value_schema.consideration.type, 'string');
+  assert.equal(schemas[candidate.candidate_id].value_schema.consideration.nullable, true);
+  assert.equal(schemas[candidate.candidate_id].value_schema.consideration.required, true);
+  assert.deepEqual(schemas[candidate.candidate_id].required_value_fields,
+    ['bidder', 'target', 'proposal_date', 'consideration']);
+  assert.deepEqual(schemas[unknown.candidate_id], { concept_id: 'process.unknown',
+    schema_status: 'UNKNOWN_CONCEPT_NO_SCHEMA', value_schema: null,
+    rule: 'Do not invent a known schema, fields or types.' });
+  for (const inherited of inheritedNames) {
+    assert.deepEqual(schemas[inherited.candidate_id], { concept_id: inherited.concept_id,
+      schema_status: 'UNKNOWN_CONCEPT_NO_SCHEMA', value_schema: null,
+      rule: 'Do not invent a known schema, fields or types.' });
+  }
+  assert.equal(schemas[change.candidate_id].value_schema.change_type.nullable, true);
+  assert.equal(schemas[change.candidate_id].value_schema.change_type.values.includes(null), false);
+  assert.equal(schemas[conditional.candidate_id].value_schema.conditions.required, true);
+  assert.equal(schemas[conditional.candidate_id].value_schema.conditions.required_for_completeness, false);
+  assert.match(prompt, /A string field must be a non-empty JSON string or null only when its schema says nullable/);
+  assert.match(prompt, /exactly \{kind: SOURCE_ANCHOR, concept_id, quotation\}/);
+  assert.match(prompt, /\{kind: SOURCE_ANCHOR, concept_id, document_id, source_unit_id, evidence_span_id\}/);
+  assert.match(prompt, /\{kind: CANDIDATE, candidate_id, concept_id, evidence_span_id\}/);
+  assert.match(prompt, /required_for_completeness/);
+  assert.match(prompt, /enum uses only its listed values, or null when its schema says nullable/);
+  assert.match(prompt, /string_array contains only non-empty strings/);
+  assert.match(prompt, /only an array marked required_for_completeness must be non-empty/);
   assert.equal(Object.hasOwn(JSON.parse(prompt.split('\n').find(line => line.startsWith('REQUEST_JSON:'))
     .slice('REQUEST_JSON:'.length)), 'field_support_json_pointers'), false);
   assert.match(contract.findings[0].source_findings, /later source unit/);
   assert.match(contract.audit_proposals[0].consideration_components, /COUNT_ONCE/);
+  assert.match(contract.audit_proposals[0].proposed_value,
+    /only an array marked required_for_completeness must be non-empty/);
   assert.equal(Object.hasOwn(contract.audit_proposals[0], 'proposal_state'), false);
   const stored = require('node:fs').readdirSync(directory)
     .map(name => JSON.parse(require('node:fs').readFileSync(path.join(directory, name), 'utf8')))[0];
