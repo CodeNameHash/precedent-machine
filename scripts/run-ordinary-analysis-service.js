@@ -9,10 +9,19 @@ const REASONS = new Set(['SIGNAL', 'RECOVERY_REQUIRED', 'FAILED', 'ITERATION_LIM
   'RESERVATION_LIMIT']);
 
 function fail(code) { throw new Error(`ORDINARY_ANALYSIS_SERVICE_CLI_${code}`); }
-function exactKeys(value, keys) {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    && Reflect.ownKeys(value).length === keys.length
-    && keys.every(key => Object.hasOwn(value, key));
+function plainData(value, keys) {
+  try {
+    if (!value || typeof value !== 'object' || Array.isArray(value)
+      || ![Object.prototype, null].includes(Object.getPrototypeOf(value))
+      || Reflect.ownKeys(value).length !== keys.length) return null;
+    const output = {};
+    for (const key of keys) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) return null;
+      output[key] = descriptor.value;
+    }
+    return output;
+  } catch { return null; }
 }
 
 function argumentsFrom(argv) {
@@ -23,21 +32,23 @@ function argumentsFrom(argv) {
 }
 
 function validConfigResult(value) {
-  if (!exactKeys(value, ['status']) || value.status !== 'CONFIG_OK') fail('RESULT_INVALID');
-  return value;
+  const output = plainData(value, ['status']);
+  if (!output || output.status !== 'CONFIG_OK') fail('RESULT_INVALID');
+  return output;
 }
 
 function validServiceResult(value) {
-  if (!exactKeys(value, ['status', 'reason', 'iterations', 'total_durable_reserved_calls',
-    'last_job_id']) || value.status !== 'STOPPED' || !REASONS.has(value.reason)
-    || !Number.isSafeInteger(value.iterations) || value.iterations < 0
-    || !Number.isSafeInteger(value.total_durable_reserved_calls)
-    || value.total_durable_reserved_calls < 0
-    || (value.last_job_id !== null && (typeof value.last_job_id !== 'string'
-      || !JOB_ID.test(value.last_job_id)))) {
+  const output = plainData(value, ['status', 'reason', 'iterations',
+    'total_durable_reserved_calls', 'last_job_id']);
+  if (!output || output.status !== 'STOPPED' || !REASONS.has(output.reason)
+    || !Number.isSafeInteger(output.iterations) || output.iterations < 0
+    || !Number.isSafeInteger(output.total_durable_reserved_calls)
+    || output.total_durable_reserved_calls < 0
+    || (output.last_job_id !== null && (typeof output.last_job_id !== 'string'
+      || !JOB_ID.test(output.last_job_id)))) {
     fail('RESULT_INVALID');
   }
-  return value;
+  return output;
 }
 
 async function main(argv = process.argv.slice(2), { env = process.env, stdout = process.stdout,

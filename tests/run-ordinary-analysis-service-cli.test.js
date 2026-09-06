@@ -36,6 +36,22 @@ test('check-config is read-only and prints one closed result', async () => {
   assert.equal(output, '{"status":"CONFIG_OK"}\n');
 });
 
+test('check-config refuses inherited serialization and accessor fields', async () => {
+  let accessed = 0;
+  const inherited = Object.assign(Object.create({ toJSON() {
+    return { leaked: '/private/source' };
+  } }), { status: 'CONFIG_OK' });
+  const accessor = {};
+  Object.defineProperty(accessor, 'status', { enumerable: true, get() {
+    accessed += 1; return 'CONFIG_OK';
+  } });
+  for (const result of [inherited, accessor]) {
+    await assert.rejects(main(['--check-config'], { env: {}, stdout: { write() {} },
+      runtimeFactory: () => ({ checkConfig: () => result, async run() {} }) }), /RESULT_INVALID/);
+  }
+  assert.equal(accessed, 0);
+});
+
 test('serve installs graceful signals before construction and removes them after draining', async () => {
   const signals = new EventEmitter();
   let output = '';
@@ -61,11 +77,23 @@ test('serve installs graceful signals before construction and removes them after
 test('service command refuses malformed output and redacts every private failure', async () => {
   const symbolResult = { ...stopped };
   symbolResult[Symbol('private')] = '/private/source';
+  const inheritedResult = Object.assign(Object.create({ toJSON() {
+    return { leaked: '/private/source' };
+  } }), stopped);
+  let accessed = 0;
+  const accessorResult = { ...stopped };
+  Object.defineProperty(accessorResult, 'last_job_id', { enumerable: true, get() {
+    accessed += 1; return null;
+  } });
   for (const runtimeFactory of [
     () => ({ checkConfig: () => ({ status: 'CONFIG_OK' }),
       async run() { return { ...stopped, private_path: '/private/source' }; } }),
     () => ({ checkConfig: () => ({ status: 'CONFIG_OK' }),
       async run() { return symbolResult; } }),
+    () => ({ checkConfig: () => ({ status: 'CONFIG_OK' }),
+      async run() { return inheritedResult; } }),
+    () => ({ checkConfig: () => ({ status: 'CONFIG_OK' }),
+      async run() { return accessorResult; } }),
     () => ({ checkConfig: () => ({ status: 'CONFIG_OK' }),
       async run() { return { ...stopped,
         last_job_id: { toString: () => `ordinary-analysis-job:${'a'.repeat(64)}` } }; } }),
@@ -86,4 +114,5 @@ test('service command refuses malformed output and redacts every private failure
     assert.equal(signals.listenerCount('SIGINT'), 0);
     assert.equal(signals.listenerCount('SIGTERM'), 0);
   }
+  assert.equal(accessed, 0);
 });
