@@ -109,6 +109,12 @@ function rangeFixture() {
   return fixture;
 }
 
+function refreshRangeCollectionId(section) {
+  const body = Object.fromEntries(Object.entries(section)
+    .filter(([key]) => key !== 'section_id'));
+  section.section_id = contentId('ordered-structural-range-collection', body);
+}
+
 function oversizedNextUnitFixture() {
   const fixture = createOrderedSectionFixture();
   const paragraphs = [fixture.paragraphs[0], 'y'.repeat(20 * 1024), fixture.paragraphs[2]];
@@ -394,6 +400,75 @@ test('tampered substantive exclusions fail before a model call', async () => {
     await assert.rejects(start(fixture, model), /ORDERED_SECTION_(EXCLUSION_INVALID|RANGE_COLLECTION_GAP)/);
     assert.equal(model.callCount, 0);
   }
+});
+
+test('structural heading key order does not change manifest, request or prompt identity', async () => {
+  const baselineFixture = rangeFixture();
+  const baseline = await start(baselineFixture, provider());
+  const baselineResult = await baseline.analysis.resumeStorylineAnalysis(
+    baseline.started.analysis_run_id);
+  assert.equal(baselineResult.status, 'ready');
+
+  const reorderedFixture = rangeFixture();
+  for (const row of reorderedFixture.orderedSection.unit_provenance) {
+    const heading = row.range_ref.structural_heading;
+    row.range_ref.structural_heading = {
+      text_sha256: heading.text_sha256,
+      end_byte: heading.end_byte,
+      label: heading.label,
+      start_byte: heading.start_byte
+    };
+  }
+  assert.notEqual(
+    JSON.stringify(reorderedFixture.orderedSection.unit_provenance[0].range_ref.structural_heading),
+    JSON.stringify(baselineFixture.orderedSection.unit_provenance[0].range_ref.structural_heading));
+  const reordered = await start(reorderedFixture, provider());
+  const reorderedResult = await reordered.analysis.resumeStorylineAnalysis(
+    reordered.started.analysis_run_id);
+  assert.equal(reorderedResult.status, 'ready');
+
+  const baselineRun = baseline.analysis.store.getRun(baseline.started.analysis_run_id);
+  const reorderedRun = reordered.analysis.store.getRun(reordered.started.analysis_run_id);
+  assert.equal(reorderedRun.section_manifest.section_manifest_id,
+    baselineRun.section_manifest.section_manifest_id);
+  const baselineRecords = baseline.analysis.store.listModelRuns(baseline.started.analysis_run_id);
+  const reorderedRecords = reordered.analysis.store.listModelRuns(reordered.started.analysis_run_id);
+  assert.deepEqual(reorderedRecords.map(record => record.request_digest),
+    baselineRecords.map(record => record.request_digest));
+  assert.deepEqual(reorderedRecords.map(record => record.prompt_template_digest),
+    baselineRecords.map(record => record.prompt_template_digest));
+  assert.deepEqual(reorderedRecords.map(record => record.request.prompt_template.template_id),
+    baselineRecords.map(record => record.request.prompt_template.template_id));
+});
+
+test('structural heading shape and exclusion lists remain exact', async t => {
+  for (const [name, mutate] of [
+    ['extra heading field', heading => { heading.unexpected = true; }],
+    ['missing heading field', heading => { delete heading.text_sha256; }],
+    ['wrong heading field type', heading => { heading.start_byte = String(heading.start_byte); }]
+  ]) {
+    await t.test(name, async () => {
+      const fixture = rangeFixture();
+      mutate(fixture.orderedSection.unit_provenance[0].range_ref.structural_heading);
+      refreshRangeCollectionId(fixture.orderedSection);
+      const model = provider();
+      await assert.rejects(start(fixture, model), /ORDERED_SECTION_RANGE_PROVENANCE_INVALID/);
+      assert.equal(model.callCount, 0);
+    });
+  }
+
+  await t.test('changed exclusion array contents', async () => {
+    const fixture = rangeFixture();
+    const rangeRef = fixture.orderedSection.unit_provenance[1].range_ref;
+    rangeRef.preceding_exclusion_ids = [
+      `structural-range-exclusion:${'f'.repeat(64)}`,
+      ...rangeRef.preceding_exclusion_ids
+    ];
+    refreshRangeCollectionId(fixture.orderedSection);
+    const model = provider();
+    await assert.rejects(start(fixture, model), /ORDERED_SECTION_RANGE_PROVENANCE_INVALID/);
+    assert.equal(model.callCount, 0);
+  });
 });
 
 test('range collection cold resume repeats the exact next new request without using a legacy response', async (t) => {

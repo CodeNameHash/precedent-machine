@@ -30,6 +30,13 @@ const { createOrdinarySourceIntakeCompletion }
   = require('../lib/server/ordinary-source-intake-completion');
 const { createOrdinarySourceIntakeDriver }
   = require('../lib/server/ordinary-source-intake-driver');
+const { ORDINARY_SOURCE_PREPARATION_POLICY }
+  = require('../lib/storylines/ordinary-source-preparation-policy');
+const { createFilePhase1AStore } = require('../lib/storylines/phase1a-analysis');
+const { buildOrderedSectionManifest } = require('../lib/storylines/phase1a-section-context');
+const { loadLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { runLocalStorylineAnalysis }
+  = require('../lib/storylines/local-analysis-runner');
 const { defaultHtml } = require('./helpers/background-section-structure-fixture');
 
 const START = Date.parse('2026-09-06T12:00:00.000Z');
@@ -293,10 +300,11 @@ test('public intake keeps missing, ambiguous and empty Background structures uns
   }
 });
 
-test('offline intake reaches one exact analysis queue entry and restart performs no recapture',
+test('offline intake reaches the real runner and restart performs no recapture',
   { skip: !fs.existsSync(SUPPORTED_SOURCE) }, async t => {
     const root = temporaryRoot(t);
-    const retained = JSON.parse(fs.readFileSync(SUPPORTED_SOURCE, 'utf8'));
+    const retainedPackageBytesBefore = fs.readFileSync(SUPPORTED_SOURCE);
+    const retained = JSON.parse(retainedPackageBytesBefore.toString('utf8'));
     const sourceDocument = retained.package_document;
     const sourceUrl = sourceDocument.requested_url;
     const codexHome = path.join(root, 'codex-home');
@@ -314,7 +322,7 @@ test('offline intake reaches one exact analysis queue entry and restart performs
         accession_number: '0001193125-25-210030', document_role: 'MERGER_AGREEMENT' },
       announced_transaction_ordinal: 0 }, source_role: sourceDocument.sec_identity.source_role,
     expected_source_roles: [sourceDocument.sec_identity.source_role],
-    source_policy: { policy_id: 'synthetic-source', version: '1.0.0', digest: 'a'.repeat(64) },
+    source_policy: clone(ORDINARY_SOURCE_PREPARATION_POLICY.identity),
     execution_policy: policy.identity, assessment_partition: 'DEVELOPMENT' };
     const catalogue = { resolve: key => key === 'synthetic-proxy' ? clone(binding) : null };
     const browserRequest = assertOrdinarySourceIntakePublicRequest({
@@ -392,6 +400,73 @@ test('offline intake reaches one exact analysis queue entry and restart performs
     assert.equal(analysis.request.public.request_nonce, NONCE);
     assert.equal(analysis.request.public.selection_key,
       `intake/${queued.ordinary_source_intake_id.split(':')[1]}`);
+
+    const selectionKey = analysis.request.public.selection_key;
+    const selected = executionRegistry.resolve(selectionKey);
+    assert.equal(selected.binding.source_bundle_id, analysis.request.binding.source_bundle_id);
+    const sourcePackagePath = path.join(selected.execution.directory, 'local-source-bundle.json');
+    const sourcePackageBytesBefore = fs.readFileSync(sourcePackagePath);
+    const loadedSourceBefore = loadLocalSourceBundle({ directory: selected.execution.directory });
+    const sourceBundleBefore = clone(loadedSourceBefore.bundle);
+    const sourceDocumentBefore = clone(loadedSourceBefore.document);
+    const rawSourceBefore = loadedSourceBefore.readRawBytes();
+    const canonicalSourceBefore = loadedSourceBefore.readCanonicalBytes();
+    const queuedAnalysisBefore = await analysisStore.readJob(analysis.ordinary_analysis_job_id);
+    const registrySelectionBefore = clone(selected);
+    const manifestBefore = buildOrderedSectionManifest({
+      admission: {
+        documents: [sourceDocumentBefore],
+        sourceUnits: sourceBundleBefore.source_units,
+        documentBytes: new Map([[sourceDocumentBefore.document_id, canonicalSourceBefore]])
+      },
+      admissionSetId: sourceBundleBefore.admission_set_id,
+      orderedSection: sourceBundleBefore.ordered_section
+    });
+    let modelCalls = 0;
+    let requestBeforeStop = null;
+    const stopped = await runLocalStorylineAnalysis({
+      directory: selected.execution.directory,
+      extractionProfile: selected.execution.extraction_profile,
+      sourceAuditProfile: selected.execution.source_audit_profile,
+      provider: {
+        model: 'offline-stop-before-model', liveCallCount: 0, replayCallCount: 0,
+        async complete(request) {
+          modelCalls += 1;
+          requestBeforeStop = clone(request);
+          throw new Error('OFFLINE_TEST_STOP');
+        }
+      },
+      maxModelCalls: 1
+    });
+    assert.equal(modelCalls, 1);
+    assert.equal(stopped.status, 'partial');
+    assert.equal(stopped.failure.message, 'OFFLINE_TEST_STOP');
+    assert.ok(requestBeforeStop);
+    assert.equal(requestBeforeStop.section_manifest_id, manifestBefore.section_manifest_id);
+
+    assert.deepEqual(fs.readFileSync(sourcePackagePath), sourcePackageBytesBefore);
+    const loadedSourceAfter = loadLocalSourceBundle({ directory: selected.execution.directory });
+    assert.deepEqual(loadedSourceAfter.bundle, sourceBundleBefore);
+    assert.deepEqual(loadedSourceAfter.document, sourceDocumentBefore);
+    assert.deepEqual(loadedSourceAfter.readRawBytes(), rawSourceBefore);
+    assert.deepEqual(loadedSourceAfter.readCanonicalBytes(), canonicalSourceBefore);
+    assert.deepEqual(await analysisStore.readJob(analysis.ordinary_analysis_job_id),
+      queuedAnalysisBefore);
+    assert.deepEqual(executionRegistry.resolve(selectionKey), registrySelectionBefore);
+
+    const phase1aStore = createFilePhase1AStore({
+      directory: path.join(selected.execution.directory, 'analysis'), readOnly: true
+    });
+    const savedRun = phase1aStore.getRun(stopped.analysis_run_id);
+    assert.deepEqual(savedRun.section_manifest, manifestBefore);
+    const failedModelRun = phase1aStore.listModelRuns(stopped.analysis_run_id)
+      .find(record => record.status === 'FAILED');
+    assert.ok(failedModelRun);
+    assert.deepEqual(failedModelRun.request, requestBeforeStop);
+    assert.equal(failedModelRun.request_digest, requestBeforeStop.request_digest);
+    assert.equal(failedModelRun.prompt_template_digest,
+      requestBeforeStop.prompt_template.digest);
+    assert.deepEqual(fs.readFileSync(SUPPORTED_SOURCE), retainedPackageBytesBefore);
 
     const reopened = createOrdinarySourceIntakeDriver(driverOptions);
     assert.deepEqual(await reopened.runOneIteration(),

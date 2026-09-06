@@ -394,6 +394,48 @@ test('exact acknowledgement archives the result before the next paused iteration
   assert.equal(transports, 2);
 });
 
+test('a failed terminal with no call archives locally without changing the remote failed job', async t => {
+  let runnerCalls = 0;
+  const fixture = await setup(t);
+  const worker = fixture.make({ runAnalysis: async () => {
+    runnerCalls += 1;
+    return { status: 'FAILED', outcome: { code: 'ORDINARY_ANALYSIS_RUN_FAILED' } };
+  } });
+  const failed = await worker.runOneIteration();
+  assert.equal(failed.status, 'FAILED');
+  assert.deepEqual(failed.outcome, { code: 'ORDINARY_ANALYSIS_RUN_FAILED' });
+  assert.equal(runnerCalls, 1);
+  const remoteFailed = clone(fixture.store.job);
+  assert.equal(remoteFailed.status, 'FAILED');
+  const stateFile = worker.stateFile;
+  const saved = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  assert.equal(saved.phase, 'FINALISED');
+  assert.equal(saved.call, null);
+  const inspection = await worker.withExclusiveSession(session => session.inspect());
+  assert.equal(inspection.phase, 'FINALISED');
+  assert.equal(inspection.active_record_reserved_call, false);
+  assert.equal(inspection.total_durable_reserved_calls, 0);
+  const archive = worker.acknowledgeFinalised(failed);
+  assert.equal(fs.existsSync(stateFile), false);
+  assert.equal(fs.existsSync(archive), true);
+  assert.deepEqual(fixture.store.job, remoteFailed);
+  const archivedInspection = await fixture.make().withExclusiveSession(session => session.inspect());
+  assert.equal(archivedInspection.phase, null);
+  assert.equal(archivedInspection.total_durable_reserved_calls, 0);
+  assert.equal(runnerCalls, 1);
+
+  const secondFixture = await setup(t);
+  const secondWorker = secondFixture.make({ runAnalysis: async () => ({
+    status: 'FAILED', outcome: { code: 'ORDINARY_ANALYSIS_RUN_FAILED' }
+  }) });
+  const secondFailed = await secondWorker.runOneIteration();
+  const before = fs.readFileSync(secondWorker.stateFile);
+  assert.throws(() => secondWorker.acknowledgeFinalised({ ...secondFailed,
+    outcome: { code: 'ORDINARY_ANALYSIS_INPUT_INVALID' } }), /ACKNOWLEDGEMENT_INVALID/);
+  assert.deepEqual(fs.readFileSync(secondWorker.stateFile), before);
+  assert.equal(fs.readdirSync(secondFixture.stateDirectory).filter(name => name.endsWith('.completed')).length, 0);
+});
+
 test('successive idle acknowledgements preserve distinct iterations before later work', async t => {
   let emptyClaims = 2;
   const fixture = await setup(t);

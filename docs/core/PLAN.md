@@ -18,8 +18,12 @@ Execution view:
   saved-package recovery, dynamic result delivery and unqualified draft
   diagnostics. Optional selected review and publication are connected locally,
   with notes, exact-request retry, reload preservation and old-version evidence
-  checked in the browser. These
-  additions are not yet deployed. Routine automation is not yet qualified
+  checked in the browser. The minimum intake path is deployed at a separate
+  private Preview URL. The first submission exposed a storage-order defect
+  before any model call. Its repair passes independent review. A separate
+  explicit submission has saved four of 229 source passages through the
+  ordinary worker and shows its clean pause in the live page. Routine
+  automation is not yet qualified
 - Last verified: 2026-09-06
 
 This file is the single executable checklist for the build. Update it in
@@ -109,9 +113,10 @@ The manager's current order is:
 1. Finish the real Phase 2 extraction and source checks. The saved Metsera
    request-size failure and SecureWorks relationship-check failure have been
    reproduced and repaired. Metsera's omitted-context check is complete, with
-   the limitation recorded below; continue its saved development run from the
-   clean 70-of-120-unit pause. Complete the original SecureWorks source audit
-   and continue the expanded six-range run from its saved 20-of-312-unit pause.
+   the limitation recorded below. Its 120-unit reading and 27 relationship
+   checks are complete; continue the separately identified smaller source
+   audit. Complete the original SecureWorks source audit and continue its
+   expanded six-range run, now past the clean 212-of-312-unit pause.
    Preserve failed responses and completed requests. Use separately
    identified inputs when a profile changes; never weaken the evidence check
    to make a result pass. Verify each Phase 2 fact group against the saved
@@ -2174,6 +2179,40 @@ cleanly. Both continue from their saved work under separate sixteen-call
 allowances. Source reading is complete for this Metsera input, but relationship
 checks and source review are not. The expanded SecureWorks run also continues.
 
+Metsera has since completed all 27 relationship checks. Its ready extraction
+snapshot is
+`analysis-snapshot:91ac1ca117e72130667d55544a2698bd36c221064c950fd9de5cf3e7dd3f0d4b`.
+The first larger source-audit request timed out with no final response and zero
+of 21 batches completed. Its exact request and failed journal remain saved.
+A separately identified six-candidate configuration has completed its first
+five of 81 batches and continues. It does not retry the failed request or
+change the completed extraction. The expanded SecureWorks run reached 164
+of 312 source units, snapshot
+`analysis-snapshot:d7e9100ee3a7cca59f9363a4ffc29b258b740bca842decb9d3f545e266b3d6dd`,
+then resumed with sixteen more calls permitted. These are development results,
+not accepted facts or completed fact-group checks.
+
+Root checked SecureWorks original-audit batches 29 through 44 against saved
+source. Draft financing documents remain distinct from executed agreements.
+Three disclosed financing meetings must not become one arbitrary attendance
+event: a saved repair selects October 9 from an October 1, 4 and 9 passage.
+That repair remains unapplied, despite passing structural validation. The
+October 14 offer has a different effect for each shareholder group: Dell's
+price rises from $7.50 to $8.25, while other holders' price falls from $9.00
+to $8.25. The saved audit proposes that mixed-change description. It is not
+applied. The later adviser discussion reports an increase from $7.50, which
+must retain its attribution rather than erase the earlier differing prices.
+Missing meeting links, uncertain multi-contact records and invalid citation
+identities remain visible issues, not accepted corrections.
+
+The expanded SecureWorks run has since reached 212 of 312 source units at
+snapshot
+`analysis-snapshot:25826fc343304cccad2d6f73355b55f820105396873b86794febfc6aee1acac2`.
+Its next sixteen-call chunk continues from that clean pause. The original
+SecureWorks audit completed 50 of 59 batches and now continues with its nine
+remaining calls. Neither continuation repeats a completed request. Metsera's
+separate smaller audit remains in progress under its frozen configuration.
+
 Root checked all 35 original proposals and saved audit findings in SecureWorks
 batches thirteen through eighteen against eleven complete source passages.
 The two indemnity-agreement dates retain their correct respective advisers.
@@ -2621,6 +2660,52 @@ with no branch override. The source policy selects the verified 1.2 ranges and
 the execution policy remains 2.1. The worker remains stopped at a zero-call
 ceiling. A new deployment and a real ordinary submission-to-result check are
 still required. All 65 pre-existing user-owned file contents remain unchanged.
+
+Preview deployment `dpl_2bL6r8btYqzveKMc8gUPxvqeVvtA`, commit `89e26ba`,
+passed its remote build. Its private filing page and source catalogue pass
+authenticated HTTP and browser checks; unauthenticated API access returns 401.
+The online checklist matches the committed plan at 46/116 tasks and 4/9 phases.
+The upload contains the three intended private source files, not model journals
+or credentials. Independent live reads preserve the old 345-proposal draft,
+three reviewed facts, exact scoped evidence and unchanged review workspace.
+The stable Preview alias has not moved to this deployment.
+
+One real browser submission saved Metsera through the shared source component
+and created analysis job
+`ordinary-analysis-job:3bc8d369837ada5a682e77079a725e726d8ce65dddbb6e0232193c2a957f30c5`.
+The initial service had an absolute four-call allowance and five iterations.
+It stopped FAILED after one iteration with zero reserved model calls. The page
+shows the failed analysis without presenting a draft. The source package and
+original request are retained. A copied-source, zero-call reproduction identifies
+`ORDERED_SECTION_RANGE_PROVENANCE_INVALID`: the ordered reader compares heading
+objects by JSON key order after storage has sorted those keys. The bounded repair
+must accept identical field content without weakening source or range checks.
+No failed job is reset, no source is silently refetched and no review is supplied.
+
+The content-comparison fix passed independent production-code review, the
+active product suite and type checking. Root's isolated replay reaches the
+first extraction unit with one offline stop stub and zero real model calls;
+the original captured source and empty analysis remain byte-identical. Review
+requested stronger tracked identity-preservation tests. Those now pass the
+manager's guarded 22-test run and independent review. Reordering heading keys
+preserves the manifest, request and prompt identities; extra, missing and
+wrong-typed fields remain refused. The capture-to-real-runner test also checks
+unchanged source bytes, document, queue, registry and saved request. That full
+chain uses a retained local fixture and skips if it is absent; the synthetic
+identity and refusal regressions are tracked and do not have that limitation.
+The existing explicit acknowledgement operation archived only the exact local
+FAILED result with network access blocked. The online failed job remains
+version three. A separate explicit browser submission created intake
+`ordinary-source-intake:be73a737d144d20f8db57d071dd9e161a94ad98caea3070847787dd59acd8521`
+and analysis job
+`ordinary-analysis-job:48a690facd9f6196ee6bd060fcf1abbbcf22625d398a270623960e01ef465103`.
+This is a new capture and request, not a retry under the old identity. Its
+ordinary worker saved four source-unit results and stopped cleanly at the
+four-call ceiling. The remote job is PAUSED at version twelve, and the live
+page displays four of 229 passages. The old failed job remains FAILED at
+version three. The next local allowance is twenty calls in total, permitting
+sixteen additional calls without changing any other private setting. A complete
+ordinary result is not yet proved.
 
 Implementation basis:
 
