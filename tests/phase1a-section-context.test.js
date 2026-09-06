@@ -157,6 +157,8 @@ test('reconciliation refuses to retarget a reference bound to a different candid
   const snapshot = analysis.store.getSnapshot(result.analysis_snapshot_id);
   assert.match(snapshot.trust_envelope.failure.message, /RECONCILIATION_CLARIFICATION_INVALID/);
   assert.equal(snapshot.unresolved_references[0].state, 'UNRESOLVED');
+  assert.ok(snapshot.candidates.some(candidate => candidate.candidate_id
+    === snapshot.unresolved_references[0].related_candidate_id));
   assert.equal(snapshot.clarification_queue.length, 0);
 });
 

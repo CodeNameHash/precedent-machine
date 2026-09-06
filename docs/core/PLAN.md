@@ -2042,6 +2042,14 @@ but contained in another could still resolve through the legacy matcher.
 The new path remains unaccepted until ambiguity suppresses that resolution.
 Old profiles and saved responses remain unchanged.
 
+The repair now suppresses only the failed reference, counts the owner's own
+quotation as a competing match, and retains exact owner, field, array index
+and original-anchor provenance. Original values pass their existing validator
+before normalisation. A malformed Phase 2 reference cannot disappear into a
+valid empty array. The raw response remains unchanged; model-supplied metadata
+cannot claim internally derived provenance. Focused checks and cold replay
+pass. The flag remains opt-in, not applied to either stopped development run.
+
 The separate relationship-pass experiment passed 54 offline checks and all
 four exact prompt comparisons. Its crash review then found that changing the
 model authentication context could create another native attempt after a lost
@@ -2049,6 +2057,16 @@ wrapper response. No live calls are authorised for that revision. A new
 revision must persist the native invocation identity before transport and
 enforce the two-plus-two call limit across restarts. Prior experiment records
 remain unchanged.
+
+The replacement experiment revision `relationship-recovery-06kyo187` passed
+all 65 offline checks and root verified its 179 frozen files and four exact
+prompt comparisons. Its freeze checksum is
+`609fbc0945a279845583df8725d15db396cf627f9bc07fcf2a0017b83668a312`.
+The manager authorised only its fixed `smoke-deferred-v100-1` live run, capped
+at two extraction calls and two relationship calls. No retries, changed run
+names, baseline reruns, source-audit calls or contamination tests are included.
+The stored provider identity and four reserved call slots must survive a
+restart. Missing or uncertain state is refused, not silently retried.
 
 A separate draft 2.1.0 extraction definition adds the source's express binding
 characterisation of a proposal, including scope and exceptions, or null when

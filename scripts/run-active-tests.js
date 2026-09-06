@@ -44,6 +44,7 @@ const groups = [
       'tests/phase2-process-profile.test.js',
       'tests/phase2-disclosure-profile.test.js',
       'tests/phase2-process-runtime.test.js',
+      'tests/process-same-unit-source-anchor.test.js',
       'tests/phase2-analysis-integration.test.js',
       'tests/phase2-recorded-fact-families.test.js',
       'tests/phase2-recorded-adviser-facts.test.js',
