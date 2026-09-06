@@ -597,6 +597,48 @@ test('a new selection requires an explicit action and retains the prior batch st
     selected_review_batch_id: SECOND_BATCH })).candidates[0].candidate_id, SECOND_CANDIDATE);
 });
 
+test('a later identical selection cannot reuse an archived batch identity', async () => {
+  const storage = memoryStorage();
+  const secondRequestId = '22222222-2222-4222-8222-222222222222';
+  const ids = [REQUEST_ID, secondRequestId];
+  const client = createOrdinarySelectedReviewClient({ storage, locks: immediateLocks(),
+    uuidFactory: () => ids.shift(), fetcher: async (_url, options) => {
+      const request = JSON.parse(options.body);
+      return { status: 200, async json() { return groupResponse(request); } };
+    } });
+  const input = { job_id: JOB, mode: 'CALIBRATION', selected_candidate_ids: [CANDIDATE] };
+  await client.prepareCreate(input);
+  await client.beginNewSelection({ job_id: JOB, expected_selected_review_batch_id: BATCH });
+  const batchKey = [...storage.values.keys()].find(key => key.includes(':batch:v1:'));
+  const batchBytes = storage.values.get(batchKey);
+  const archived = await client.readCreate({ job_id: JOB });
+  await assert.rejects(client.prepareCreate(input), /STATE_CHANGED|RESPONSE_INVALID/);
+  const pending = await client.readCreate({ job_id: JOB });
+  assert.equal(pending.status, 'PENDING');
+  assert.equal(pending.request_id, secondRequestId);
+  assert.equal(JSON.parse(pending.request_json).request_id, secondRequestId);
+  assert.deepEqual(pending.history, archived.history);
+  assert.equal(storage.values.get(batchKey), batchBytes);
+});
+
+test('cold create history rejects two acknowledged requests bound to one batch', async () => {
+  const storage = memoryStorage();
+  const { client } = await createdClient({ storage });
+  await client.beginNewSelection({ job_id: JOB, expected_selected_review_batch_id: BATCH });
+  const [key, text] = [...storage.values.entries()].find(([candidate]) => candidate.includes(':create:v1:'));
+  const record = JSON.parse(text);
+  const secondRequestId = '22222222-2222-4222-8222-222222222222';
+  const secondRequest = { ...JSON.parse(record.request_json), request_id: secondRequestId };
+  const second = { status: 'ACKNOWLEDGED', request_id: secondRequestId,
+    request_json: JSON.stringify(secondRequest), selected_review_batch_id: BATCH };
+  record.history.push(second);
+  Object.assign(record, second, { status: 'READY_FOR_NEW_SELECTION' });
+  storage.values.set(key, JSON.stringify(record));
+  const before = new Map(storage.values);
+  await assert.rejects(client.readCreate({ job_id: JOB }), /STATE_INVALID/);
+  assert.deepEqual(storage.values, before);
+});
+
 test('cold create history binds the archived request bytes to its identity', async () => {
   const storage = memoryStorage();
   const { client } = await createdClient({ storage });
