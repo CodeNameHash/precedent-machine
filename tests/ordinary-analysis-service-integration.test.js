@@ -327,3 +327,23 @@ test('real worker service resumes, publishes before acknowledgement and retries 
   assert.equal(fixture.transport.count(), callsAtReady);
   assert.equal(fs.existsSync(stateFile), false);
 });
+
+test('unreaped source capture retains the real worker lock across a source-disabled restart', async t => {
+  const fixture = await setup(t);
+  const sourceIntakeDriver = { async runOneIteration() {
+    throw new Error('ORDINARY_SOURCE_INTAKE_DRIVER_CAPTURE_NOT_REAPED');
+  } };
+  const stopped = await runOrdinaryAnalysisService({ worker: fixture.makeWorker(),
+    publisher: fixture.makePublisher(), sourceIntakeDriver,
+    maxTotalReservedCalls: 1, maxIterations: 1, wait: async () => {} });
+  assert.equal(stopped.reason, 'SOURCE_RECOVERY_REQUIRED');
+  assert.equal(fixture.transport.count(), 0);
+  const lock = path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock');
+  assert.equal(fs.existsSync(lock), true);
+  const savedLock = fs.readFileSync(lock);
+  await assert.rejects(runOrdinaryAnalysisService({ worker: fixture.makeWorker(),
+    publisher: fixture.makePublisher(), maxTotalReservedCalls: 1,
+    maxIterations: 1, wait: async () => {} }), /ORDINARY_ANALYSIS_SERVICE_SESSION_FAILED/);
+  assert.equal(fixture.transport.count(), 0);
+  assert.deepEqual(fs.readFileSync(lock), savedLock);
+});

@@ -36,7 +36,8 @@ function fixture({ results = [idle], initial = null, usage = 0, onRun, onPublish
       assert.equal(locked, true); assert.deepEqual(result, active.result);
       events.push(['ack', result.status]); active = null;
       return '/private/test/worker.completed';
-    }
+    },
+    quarantineSourceCapture() { assert.equal(locked, true); events.push(['quarantine']); }
   };
   return { events, session,
     worker: { async withExclusiveSession(callback) {
@@ -140,6 +141,60 @@ test('bounded backlog ticks consume the iteration allowance without a new claim'
   assert.equal(ticks, 2);
   assert.equal(result.iterations, 2);
   assert.equal(result.reason, 'ITERATION_LIMIT');
+  assert.deepEqual(saved.events, []);
+});
+
+test('source intake runs inside the session after reconciliation and budget check', async () => {
+  const saved = fixture();
+  const sourceIntakeDriver = { async runOneIteration() {
+    saved.events.push(['source']);
+    return { state: 'WAITING', ordinary_source_intake_id:
+      `ordinary-source-intake:${'f'.repeat(64)}` };
+  } };
+  const reconciler = { async reconcile() { saved.events.push(['reconcile']);
+    return { state: 'CLEAR', ordinary_analysis_job_id: null }; } };
+  await run(saved, { sourceIntakeDriver, reconciler });
+  assert.deepEqual(saved.events.map(row => row[0]), ['reconcile', 'source', 'run', 'ack']);
+
+  const blocked = fixture();
+  let sourceCalls = 0;
+  const result = await run(blocked, { sourceIntakeDriver: { async runOneIteration() {
+    sourceCalls += 1; return { state: 'IDLE', ordinary_source_intake_id: null };
+  } }, maxTotalReservedCalls: 0 });
+  assert.equal(result.reason, 'RESERVATION_LIMIT');
+  assert.equal(sourceCalls, 0);
+  assert.deepEqual(blocked.events, []);
+});
+
+test('source failure is redacted and stops without claiming analysis work', async () => {
+  for (const sourceIntakeDriver of [
+    { async runOneIteration() { throw new Error('/private/source/path'); } },
+    { async runOneIteration() { return { state: 'BROKEN', ordinary_source_intake_id: null }; } },
+    { async runOneIteration() { return { state: 'STOPPED', ordinary_source_intake_id: null }; } }
+  ]) {
+    const saved = fixture();
+    const result = await run(saved, { sourceIntakeDriver });
+    assert.equal(result.reason, 'SOURCE_RECOVERY_REQUIRED');
+    assert.deepEqual(saved.events, []);
+  }
+});
+
+test('an unreaped source child retains the host quarantine before service stop', async () => {
+  const saved = fixture();
+  const result = await run(saved, { sourceIntakeDriver: { async runOneIteration() {
+    throw new Error('ORDINARY_SOURCE_INTAKE_DRIVER_CAPTURE_NOT_REAPED');
+  } } });
+  assert.equal(result.reason, 'SOURCE_RECOVERY_REQUIRED');
+  assert.deepEqual(saved.events.map(row => row[0]), ['quarantine']);
+});
+
+test('a signal raised by source work stops before an analysis claim', async () => {
+  const controller = new AbortController();
+  const saved = fixture();
+  const result = await run(saved, { signal: controller.signal,
+    sourceIntakeDriver: { async runOneIteration() { controller.abort();
+      return { state: 'IDLE', ordinary_source_intake_id: null }; } } });
+  assert.equal(result.reason, 'SIGNAL');
   assert.deepEqual(saved.events, []);
 });
 

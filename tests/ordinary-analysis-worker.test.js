@@ -599,6 +599,58 @@ test('an exclusive session holds the existing worker lock across owned work and 
   assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), false);
 });
 
+test('an unconfirmed source child retains the existing lock across graceful stop and restart', async t => {
+  const fixture = await setup(t);
+  let session;
+  await fixture.make().withExclusiveSession(async current => {
+    session = current;
+    current.quarantineSourceCapture();
+    await assert.rejects(current.runOneIteration(), /SOURCE_CAPTURE_QUARANTINED$/);
+    assert.throws(() => current.inspect(), /SOURCE_CAPTURE_QUARANTINED$/);
+  });
+  const lock = path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock');
+  assert.equal(fs.existsSync(lock), true);
+  const savedLock = fs.readFileSync(lock);
+  assert.equal(fixture.store.claimCalls, 0);
+  const restarted = fixture.make();
+  await assert.rejects(restarted.runOneIteration(), /LOCK/);
+  let entered = false;
+  await assert.rejects(restarted.withExclusiveSession(() => { entered = true; }), /LOCK/);
+  assert.equal(entered, false);
+  assert.equal(fixture.store.claimCalls, 0);
+  assert.deepEqual(fs.readFileSync(lock), savedLock);
+  assert.throws(() => session.quarantineSourceCapture(), /SESSION_CLOSED$/);
+});
+
+test('source quarantine also retains the lock when its session callback fails', async t => {
+  const fixture = await setup(t);
+  await assert.rejects(fixture.make().withExclusiveSession(current => {
+    current.quarantineSourceCapture();
+    throw new Error('SOURCE_PROCESS_UNCONFIRMED');
+  }), /SOURCE_PROCESS_UNCONFIRMED$/);
+  assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), true);
+  assert.equal(fixture.store.claimCalls, 0);
+});
+
+test('the actual service retains the lock after an unreaped source, including a source-disabled restart', async t => {
+  const { runOrdinaryAnalysisService } = require('../lib/server/ordinary-analysis-service');
+  const fixture = await setup(t);
+  let sourceCalls = 0;
+  const options = { worker: fixture.make(), publisher: { publish() { assert.fail('NO_PUBLISH'); } },
+    maxTotalReservedCalls: 1, maxIterations: 1,
+    sourceIntakeDriver: { runOneIteration() {
+      sourceCalls += 1;
+      throw new Error('ORDINARY_SOURCE_INTAKE_DRIVER_CAPTURE_NOT_REAPED');
+    } } };
+  assert.equal((await runOrdinaryAnalysisService(options)).reason, 'SOURCE_RECOVERY_REQUIRED');
+  const restarted = { ...options, worker: fixture.make() };
+  delete restarted.sourceIntakeDriver;
+  await assert.rejects(runOrdinaryAnalysisService(restarted), /SESSION_FAILED$/);
+  assert.equal(sourceCalls, 1);
+  assert.equal(fixture.store.claimCalls, 0);
+  assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), true);
+});
+
 test('exclusive session releases on return and error and expires its capabilities', async t => {
   const fixture = await setup(t);
   const worker = fixture.make();
@@ -606,7 +658,7 @@ test('exclusive session releases on return and error and expires its capabilitie
   assert.equal(await worker.withExclusiveSession(session => {
     expired = session;
     assert.deepEqual(Object.keys(session).sort(), ['acknowledgeFinalised', 'inspect',
-      'recoverExpiredHostClaim', 'runOneIteration']);
+      'quarantineSourceCapture', 'recoverExpiredHostClaim', 'runOneIteration']);
     return 'done';
   }), 'done');
   await assert.rejects(expired.runOneIteration(), /ORDINARY_ANALYSIS_WORKER_SESSION_CLOSED/);

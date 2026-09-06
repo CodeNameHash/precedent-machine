@@ -74,6 +74,16 @@ test('serve installs graceful signals before construction and removes them after
   assert.equal(output, `${JSON.stringify({ ...stopped, reason: 'SIGNAL' })}\n`);
 });
 
+test('service command exposes the fixed source recovery reason', async () => {
+  const signals = new EventEmitter();
+  let output = '';
+  const result = { ...stopped, reason: 'SOURCE_RECOVERY_REQUIRED' };
+  await main(['--serve'], { env: {}, signals, stdout: { write(value) { output += value; } },
+    runtimeFactory: () => ({ checkConfig: () => ({ status: 'CONFIG_OK' }),
+      async run() { return result; } }) });
+  assert.equal(output, `${JSON.stringify(result)}\n`);
+});
+
 test('service command refuses malformed output and redacts every private failure', async () => {
   const symbolResult = { ...stopped };
   symbolResult[Symbol('private')] = '/private/source';

@@ -115,6 +115,41 @@ test('service runtime wires startup reconciliation from the frozen preview resou
   assert.notEqual(clients[0].options.global.fetch, clients[1].options.global.fetch);
 });
 
+test('source settings are all-or-none and wire the dynamic runtime', async () => {
+  const keys = ['STORYLINES_SOURCE_INTAKE_SELECTIONS_JSON',
+    'STORYLINES_SOURCE_INTAKE_WORKER_ID', 'STORYLINES_SOURCE_EXECUTION_REGISTRY_DIR',
+    'STORYLINES_SOURCE_EXECUTION_POLICY_JSON'];
+  for (const missing of keys) {
+    const env = environment();
+    keys.forEach(key => { if (key !== missing) env[key] = 'value'; });
+    assert.throws(() => createOrdinaryAnalysisServiceRuntime({ env }), /CONFIG_INVALID/);
+  }
+  const env = { ...environment(), STORYLINES_SOURCE_INTAKE_SELECTIONS_JSON: '[]',
+    STORYLINES_SOURCE_INTAKE_WORKER_ID: 'source-worker',
+    STORYLINES_SOURCE_EXECUTION_REGISTRY_DIR: '/private/registry',
+    STORYLINES_SOURCE_EXECUTION_POLICY_JSON: '{}' };
+  const source = { sourceIntakeDriver: { runOneIteration() {} },
+    selectionCatalogue: { resolve() {}, listSelections() { return []; } },
+    executionCatalogue: { resolve() {}, bindingFor() {}, assertSelectionCatalogue() {} },
+    checkConfig: () => ({ status: 'CONFIG_OK' }) };
+  let sourceOptions;
+  let workerOptions;
+  let serviceOptions;
+  const runtime = createOrdinaryAnalysisServiceRuntime({ env,
+    clientFactory: () => supabaseClient({}),
+    sourceWorkerRuntimeFactory(options) { sourceOptions = options; return source; },
+    workerRuntimeFactory(options) { workerOptions = options; return { withExclusiveSession() {} }; },
+    publisherFactory: () => ({ publish() {} }),
+    serviceRunner: async options => { serviceOptions = options; return { status: 'STOPPED' }; } });
+  runtime.checkConfig();
+  await runtime.run();
+  assert.equal(typeof sourceOptions.queueClientFactory, 'function');
+  assert.equal(typeof sourceOptions.storageClientFactory, 'function');
+  assert.equal(workerOptions.additionalSelectionCatalogue, source.selectionCatalogue);
+  assert.equal(workerOptions.additionalExecutionCatalogue, source.executionCatalogue);
+  assert.equal(serviceOptions.sourceIntakeDriver, source.sourceIntakeDriver);
+});
+
 test('service limits and private environment fail before runtime construction', () => {
   for (const [key, value] of [
     ['STORYLINES_ANALYSIS_SERVICE_MAX_TOTAL_RESERVED_CALLS', '-1'],

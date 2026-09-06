@@ -6,7 +6,7 @@ const { createOrdinaryAnalysisServiceRuntime }
 
 const JOB_ID = /^ordinary-analysis-job:[a-f0-9]{64}$/;
 const REASONS = new Set(['SIGNAL', 'RECOVERY_REQUIRED', 'FAILED', 'ITERATION_LIMIT',
-  'RESERVATION_LIMIT']);
+  'RESERVATION_LIMIT', 'SOURCE_RECOVERY_REQUIRED']);
 
 function fail(code) { throw new Error(`ORDINARY_ANALYSIS_SERVICE_CLI_${code}`); }
 function plainData(value, keys) {

@@ -7,8 +7,35 @@ const { createBackgroundSourceFixture } = require('./helpers/background-section-
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
 
-const { createOrdinaryAnalysisWorkerExecutionCatalogue, createOrdinaryAnalysisWorkerRuntime }
+const { composeOrdinaryAnalysisWorkerCatalogues,
+  createOrdinaryAnalysisWorkerExecutionCatalogue, createOrdinaryAnalysisWorkerRuntime }
   = require('../lib/server/ordinary-analysis-worker-runtime');
+
+test('worker catalogue composition reserves intake keys and exposes live registry rows', () => {
+  const staticBinding = { host_id: 'host' };
+  const dynamicBinding = { host_id: 'host', source_bundle_id: 'bundle' };
+  let dynamicRows = [];
+  const staticSelection = { resolve: key => key === 'saved' ? staticBinding : null,
+    listSelections: () => [{ selection_key: 'saved' }] };
+  const dynamicSelection = { resolve: key => key === `intake/${'a'.repeat(64)}`
+    ? dynamicBinding : null, listSelections: () => structuredClone(dynamicRows) };
+  function execution(selection, value) { return { resolve: key => selection.resolve(key) ? value : null,
+    bindingFor: key => selection.resolve(key), assertSelectionCatalogue(candidate) {
+      assert.equal(candidate, selection); return candidate; } }; }
+  const combined = composeOrdinaryAnalysisWorkerCatalogues({
+    staticSelectionCatalogue: staticSelection,
+    staticExecutionCatalogue: execution(staticSelection, { directory: '/saved' }),
+    dynamicSelectionCatalogue: dynamicSelection,
+    dynamicExecutionCatalogue: execution(dynamicSelection, { directory: '/dynamic' }) });
+  assert.deepEqual(combined.selectionCatalogue.listSelections(), [{ selection_key: 'saved' }]);
+  dynamicRows = [{ selection_key: `intake/${'a'.repeat(64)}` }];
+  assert.equal(combined.selectionCatalogue.resolve(dynamicRows[0].selection_key), dynamicBinding);
+  assert.equal(combined.executionCatalogue.resolve(dynamicRows[0].selection_key).directory, '/dynamic');
+  assert.deepEqual(combined.selectionCatalogue.listSelections(), [
+    { selection_key: 'saved' }, dynamicRows[0]
+  ]);
+  assert.equal(combined.selectionCatalogue.resolve('intake/not-a-digest'), null);
+});
 
 async function sourceFixture(root) {
   const fixture = await createBackgroundSourceFixture();
