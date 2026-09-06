@@ -1826,8 +1826,23 @@ Unknown or mixed query fields, scoped writes and a mismatched run snapshot are
 refused. No scoped view serialises the calibration workspace. Local browser,
 focused tests, the full active suite and type checks pass. The private Preview
 package contains exactly three files totalling 35,256,178 bytes, with the exact
-full snapshot but no raw CLI history. Deployment verification is next; the
-live replacement is not yet claimed.
+full snapshot but no raw CLI history. Preview deployment
+`dpl_UsgsQYso2w5B6EpmY42qAQYnQGUf`, commit `2a2c01b`, now serves these views
+at the stable authenticated Preview alias. The first deployment omitted the
+non-secret source-directory setting and correctly refused source reads. The
+replacement sets `STORYLINES_PROCESS_SOURCE_BUNDLE_DIR` to
+`server-data/metsera-phase1c-process` for that deployment only. Root verified
+matching page and API results, 345 draft proposals with no facts, three parent
+facts with no proposals, exact scoped evidence and visible partial coverage.
+Unauthenticated requests returned 401; mixed, duplicate and unknown scope or
+evidence IDs were refused. All three Preview workspace versions and state
+checksums stayed unchanged. Production remains on its prior deployment and
+hostnames. Local browser navigation passed; a fresh live-browser check is
+pending the optional task-local Vercel CLI upgrade. Live evidence reads are
+correct but slow, about 14 seconds including CLI overhead. A read-only local
+measurement attributes most processing time to full bundle verification;
+safe reuse of verified bytes is being investigated without weakening changed
+source refusal.
 Concept-fit audit 2.1 is implemented separately from audit 2.0. Its output
 contract is 1.4 and its saved issue version is 1.2. Unsupported or uncertain
 classification stays distinct from literal field support. Malformed or
@@ -1891,6 +1906,28 @@ paired development comparison. Old pilot results remain inconclusive and are
 not relabelled as the new control.
 Full extraction and product verification remain in progress.
 None of the Phase 2 fact-group completion boxes is yet claimed.
+
+The recorded development fixture now preserves eight Phase 2-only fact
+families from two exact saved snapshots, plus their direct reference endpoint,
+15 source units and a separate list of ten recurring or collapsed records.
+Six other families are explicitly not yet observed in those selected
+snapshots, not absent. Root matched every included record back to the saved
+snapshots and ran the focused test. Recorded field-origin and split-event
+cautions remain visible; none of these examples is legally adjudicated or
+automation qualification evidence.
+
+The next source path uses five ordered structural ranges from each existing
+admitted filing. It adds adviser general disclosures, projection introduction
+prose and the disclosed-interest introduction to Background. Substantive gaps
+are explicit exclusions, never page furniture. At one call per source unit,
+the combined inputs would require 120 Metsera and 182 SecureWorks extraction
+calls rather than 1,566 contiguous calls through out-of-scope analyses and
+tables. These are planning counts, not completed calls. New combined manifests
+require new request identities and cannot reuse old Background responses as
+if they were replay. Offline implementation proceeds while the architecture
+comparison tests execution choices. The continuing original development runs
+use a private code copy of commit `2a2c01b`, so in-progress parser changes
+cannot alter their next requests.
 
 Use SecureWorks as the calibration deal and Metsera as development data. Keep
 all five later evaluation deals unselected. Extend the existing extraction
