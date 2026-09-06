@@ -2262,6 +2262,16 @@ marker; a lost marker reply is accepted only after exact readback. Neither
 path starts a model call, changes the job or writes lawyer review decisions.
 The screen and full browser-to-source verification remain in progress.
 
+Ten new offline source regressions preserve the exact Metsera advice, express
+non-binding proposal and Board-copy/update examples. They run from committed
+fixtures without a local extraction directory. They also preserve the known
+limits: structural checks do not detect falsely labelled advice substance or
+an omitted binding qualifier. Truthful reported-only advice stays incomplete,
+and the existing audit proposal validator refuses that incomplete correction.
+Human acceptance alone does not establish completeness. No existing audit,
+profile, candidate or source identity was changed, and these injected semantic
+judgements are not evidence of automatic detector accuracy.
+
 Each worker iteration first resolves any saved unfinished iteration. It saves
 its claim token before requesting a job, then saves the returned job and
 version before processing. It binds the exact native provider identity and
