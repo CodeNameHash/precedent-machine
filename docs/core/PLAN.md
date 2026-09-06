@@ -2081,13 +2081,16 @@ names, baseline reruns, source-audit calls or contamination tests are included.
 The stored provider identity and four reserved call slots must survive a
 restart. Missing or uncertain state is refused, not silently retried.
 
-A separate draft 2.1.0 extraction definition adds the source's express binding
+A separate opt-in 2.1.0 extraction definition adds the source's express binding
 characterisation of a proposal, including scope and exceptions, or null when
 unstated. It also distinguishes disclosed advice substance from advice merely
 reported. Reported-only advice retains null substance and remains incomplete.
-The draft definition and offline tests do not enable this profile in a live
-runner. Integration must bind validation, identity and source-review guidance
-to the saved profile while preserving 2.0.0 records. A mechanically complete
+Runtime integration now binds validation, identity and source-review guidance
+to the saved profile while preserving 2.0.0 records. Independent review passed,
+including the boolean profile-support check and the precise refusal from the
+definition lookup. Focused offline tests preserve the fixed 2.0.0 prompt hashes
+and occurrence ID, and reopen a separate nonempty 2.1.0 run without new calls.
+No existing live extraction was resumed or rewritten. A mechanically complete
 value still needs source review; the new state cannot by itself detect a model
 that falsely labels a generic advice statement as disclosed substance.
 
