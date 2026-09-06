@@ -2446,8 +2446,12 @@ blocks further work in that process instance. Twenty offline runtime, entry
 and process tests pass, including real harmless child processes and a delayed
 timer regression. Independent review passed. The parent must still prove the
 saved journal and source records before preparing or queuing analysis. The
-unfinished intake driver must grant capture only from a fresh reservation
-response, never from a saved claim or a restart read.
+intake driver now grants capture only from a fresh reservation response,
+never from a saved claim or a restart read. A saved live reservation waits
+for expiry; an expired one can only complete from saved data. An uncertain
+reservation or an unconfirmed child exit stops that driver instance. Eleven
+offline driver tests and independent review passed. The driver still needs
+connection inside the service's existing exclusive worker session.
 
 The child output now has one exact JSON-line representation. Added whitespace
 or a different field order is refused. The private execution registry can
