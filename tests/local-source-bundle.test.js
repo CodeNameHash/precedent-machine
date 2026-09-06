@@ -226,3 +226,27 @@ test('round trips a pinned structural-range collection without changing the save
     overwrite(directory, changed);
     assert.throws(() => loadLocalSourceBundle({ directory }), /LOCAL_SOURCE_BUNDLE_SECTION_MISMATCH/);
   });
+
+test('round trips an explicit 1.2 structural-range collection and binds its saved profile',
+  { skip: !fs.existsSync(path.resolve(__dirname,
+    '../.extract-runs/metsera-phase1c-process/local-source-bundle.json')) }, (t) => {
+    const sourceDirectory = path.resolve(__dirname, '../.extract-runs/metsera-phase1c-process');
+    const loaded = loadLocalSourceBundle({ directory: sourceDirectory });
+    const section = buildOrderedStructuralRangeCollection({ document: loaded.document,
+      canonicalBytes: loaded.readCanonicalBytes(), rawBytes: loaded.readRawBytes(),
+      selectionProfile: getProcessStructuralRangeProfile(loaded.document.document_id, '1.2.0') });
+    const bundle = createLocalSourceBundle({ transactionId: loaded.bundle.transaction_id,
+      admissionSetId: loaded.bundle.admission_set_id, packageDocument: loaded.bundle.package_document,
+      sourceUnits: section.source_units, orderedSection: section.ordered_section,
+      sourceGaps: loaded.bundle.source_gaps });
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-range-v1-2-bundle-'));
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    saveLocalSourceBundle({ directory, bundle });
+    assert.deepEqual(loadLocalSourceBundle({ directory }).bundle, bundle);
+
+    const changed = structuredClone(bundle);
+    changed.ordered_section.selection_profile_version = '1.1.0';
+    resign(changed);
+    overwrite(directory, changed);
+    assert.throws(() => loadLocalSourceBundle({ directory }), /LOCAL_SOURCE_BUNDLE_BACKGROUND_INVALID/);
+  });

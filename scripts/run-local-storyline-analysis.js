@@ -22,7 +22,7 @@ function argumentsFrom(argv) {
     const key = argv[index];
     if (['--help', '--prepare-metsera', '--status'].includes(key)) options[key.slice(2)] = true;
     else if (['--directory', '--profile', '--audit-profile', '--retry-failed-attempt',
-      '--prepare-structural-ranges-from',
+      '--prepare-structural-ranges-from', '--structural-profile-version',
       '--max-model-calls', '--binary'].includes(key)) {
       const value = argv[++index];
       if (!value || value.startsWith('--')) throw new Error(`Missing value for ${key}`);
@@ -42,6 +42,7 @@ function readProfile(file, label) {
 async function main(argv = process.argv.slice(2)) {
   const options = argumentsFrom(argv);
   if (options.help) {
+    console.log('Structural-range preparation defaults to version 1.1.0. Add --structural-profile-version 1.2.0 to include the Board recommendation and reasons without changing an existing bundle.');
     console.log('Optional audit selection for run or status: --audit-profile AUDIT_PROFILE.json. Extraction and audit profiles are separate.');
     console.log('Explicit recovery: --retry-failed-attempt CODEX_CLI_ATTEMPT_ID. This preserves the failed attempt and creates a separate linked attempt. It never retries a pending call.');
     console.log('Inspect saved progress without a model call:\n  node scripts/run-local-storyline-analysis.js --directory PATH --status [--audit-profile AUDIT_PROFILE.json]');
@@ -49,6 +50,9 @@ async function main(argv = process.argv.slice(2)) {
     return;
   }
   if (!options.directory) throw new Error('--directory is required');
+  if (options['structural-profile-version'] && !options['prepare-structural-ranges-from']) {
+    throw new Error('--structural-profile-version requires --prepare-structural-ranges-from');
+  }
   const directory = path.resolve(options.directory);
   const auditSelection = options['audit-profile']
     ? { sourceAuditProfile: readProfile(options['audit-profile'], 'Audit') } : {};
@@ -101,7 +105,8 @@ async function main(argv = process.argv.slice(2)) {
       document: loaded.document,
       canonicalBytes: loaded.readCanonicalBytes(),
       rawBytes: loaded.readRawBytes(),
-      selectionProfile: getProcessStructuralRangeProfile(loaded.document.document_id)
+      selectionProfile: getProcessStructuralRangeProfile(loaded.document.document_id,
+        options['structural-profile-version'])
     });
     const bundle = createLocalSourceBundle({
       transactionId: loaded.bundle.transaction_id,

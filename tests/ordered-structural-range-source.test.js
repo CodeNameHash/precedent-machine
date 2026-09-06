@@ -40,9 +40,17 @@ function repackSourceMap(document, compact) {
 
 const cases = [
   { name: 'Metsera', directory: '.extract-runs/metsera-phase1c-process', total: 120,
-    counts: [95, 13, 6, 5, 1], legacyCount: 95 },
+    counts: [95, 13, 6, 5, 1], legacyCount: 95,
+    expandedTotal: 229, expandedCounts: [95, 109, 13, 6, 5, 1],
+    boardRange: { start: 196515, end: 223368, bytes: 26853,
+      hash: '4043557c97290515caea831bdd8808be9435bab485dc41775fc85bce47102aed',
+      endHeading: 'Opinion of Goldman Sachs' } },
   { name: 'SecureWorks', directory: '.extract-runs/secureworks-calibration-source', total: 182,
-    counts: [121, 13, 19, 16, 13], legacyCount: 121 }
+    counts: [121, 13, 19, 16, 13], legacyCount: 121,
+    expandedTotal: 312, expandedCounts: [121, 130, 13, 19, 16, 13],
+    boardRange: { start: 161346, end: 182329, bytes: 20983,
+      hash: '0e349686c01ff48d94527ca6de4df60838772de81764dc486c7adedf1e285ad9',
+      endHeading: 'Opinion of Morgan Stanley' } }
 ];
 
 function available(relative) {
@@ -105,6 +113,37 @@ for (const row of cases) {
           .find((range) => range.range_key === 'PROJECTION_INTRODUCTION')
           .structural_provenance.end_boundary.boundary_kind, 'PROSE_BLOCK');
       }
+  });
+
+  test(`${row.name} explicit 1.2 profile adds the exact Board-reasons range without changing 1.1`,
+    { skip: !available(row.directory) }, () => {
+      const directory = path.resolve(__dirname, '..', row.directory);
+      const loaded = loadLocalSourceBundle({ directory });
+      const legacy = getProcessStructuralRangeProfile(loaded.document.document_id);
+      const legacyJson = JSON.stringify(legacy);
+      const selected = getProcessStructuralRangeProfile(loaded.document.document_id, '1.2.0');
+      const collection = buildOrderedStructuralRangeCollection({ document: loaded.document,
+        canonicalBytes: loaded.readCanonicalBytes(), rawBytes: loaded.readRawBytes(),
+        selectionProfile: selected });
+      assert.equal(selected.version, '1.2.0');
+      assert.equal(collection.source_units.length, row.expandedTotal);
+      assert.deepEqual(collection.ordered_section.ranges.map(range => range.source_unit_ids.length),
+        row.expandedCounts);
+      const board = collection.ordered_section.ranges[1];
+      assert.equal(board.range_key, 'BOARD_RECOMMENDATION_REASONS');
+      assert.equal(board.scope_role, 'BOARD_RECOMMENDATION_REASONS');
+      assert.equal(board.start_byte, row.boardRange.start);
+      assert.equal(board.end_byte, row.boardRange.end);
+      assert.equal(board.end_byte - board.start_byte, row.boardRange.bytes);
+      assert.equal(board.text_sha256, row.boardRange.hash);
+      assert.equal(board.structural_provenance.end_boundary.label, row.boardRange.endHeading);
+      const boardText = collection.source_units
+        .filter(unit => board.source_unit_ids.includes(unit.source_unit_id))
+        .map(unit => unit.text).join(' ');
+      assert.match(boardText, /premium/i);
+      assert.equal(JSON.stringify(getProcessStructuralRangeProfile(loaded.document.document_id)), legacyJson);
+      assert.throws(() => getProcessStructuralRangeProfile(loaded.document.document_id, '9.9.9'),
+        /STRUCTURAL_RANGE_PROFILE_NOT_AVAILABLE/);
     });
 }
 

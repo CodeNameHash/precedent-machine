@@ -15,6 +15,7 @@ const { buildOrderedStructuralRangeCollection }
   = require('../lib/storylines/ordered-structural-range-source');
 const { createLocalSourceBundle, saveLocalSourceBundle, loadLocalSourceBundle }
   = require('../lib/storylines/local-source-bundle');
+const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 
 test('unknown valid source content has no inherited structural profile', async () => {
@@ -33,6 +34,23 @@ for (const name of ['metsera-phase1c-process', 'secureworks-calibration-source']
       const original = getProcessStructuralRangeProfile(old.document_id);
       const originalJson = JSON.stringify(original);
       assert.equal(resolveOrdinarySourceStructuralProfile(old), original);
+      const expanded = getProcessStructuralRangeProfile(old.document_id, '1.2.0');
+      assert.equal(resolveOrdinarySourceStructuralProfile(old, {
+        profile_id: expanded.profile_id, version: expanded.version,
+        profile_digest: expanded.profile_digest
+      }), expanded);
+      const otherDocumentId = old.document_id.startsWith('3d7aa015')
+        ? 'a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf'
+        : '3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b';
+      const crossDocument = getProcessStructuralRangeProfile(otherDocumentId, '1.2.0');
+      for (const binding of [
+        { profile_id: expanded.profile_id, version: '9.9.9', profile_digest: expanded.profile_digest },
+        { profile_id: expanded.profile_id, version: expanded.version, profile_digest: 'f'.repeat(64) },
+        { profile_id: 'other-profile', version: expanded.version, profile_digest: expanded.profile_digest },
+        { profile_id: crossDocument.profile_id, version: crossDocument.version,
+          profile_digest: crossDocument.profile_digest }
+      ]) assert.throws(() => resolveOrdinarySourceStructuralProfile(old, binding),
+        { message: 'STRUCTURAL_RANGE_PROFILE_NOT_AVAILABLE' });
       const rawBytes = Buffer.from(old.exact_response_bytes_base64, 'base64');
       const store = new MemoryStore();
       let fetches = 0;
@@ -59,6 +77,19 @@ for (const name of ['metsera-phase1c-process', 'secureworks-calibration-source']
       assert.equal(profile.version, original.version);
       assert.deepEqual(profile.ranges, original.ranges);
       assert.deepEqual(profile.exclusions, original.exclusions);
+      const recaptureProfileId = contentId('recapture-structural-range-profile', {
+        template_profile_digest: expanded.profile_digest,
+        document_id: saved.document_id
+      });
+      const { profile_digest: omitted, ...expandedBody } = expanded;
+      const reboundBody = { ...structuredClone(expandedBody),
+        profile_id: recaptureProfileId, document_id: saved.document_id };
+      const reboundExpanded = resolveOrdinarySourceStructuralProfile(saved, {
+        profile_id: recaptureProfileId,
+        version: expanded.version,
+        profile_digest: contentId('structural-range-selection-profile', reboundBody)
+      });
+      assert.equal(reboundExpanded.version, '1.2.0');
       assert.equal(Object.isFrozen(profile.ranges), true);
       const collection = buildOrderedStructuralRangeCollection({ document: projectDocument(saved),
         rawBytes, canonicalBytes: Buffer.from(saved.canonical_utf8_base64, 'base64'), selectionProfile: profile });

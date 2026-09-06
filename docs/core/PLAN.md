@@ -2068,12 +2068,33 @@ Ready here means extraction has finished, not reviewed or publishable facts.
 The saved seventeen-batch audit of original candidate proposals has started
 under a six-call allowance. It does not prove complete disclosure coverage.
 
+Its first request timed out after 300 seconds, with no final response and no
+completed audit batch. The failure journal is preserved. That request contained
+26 candidates and 88,324 request bytes. The manager selected the separately
+saved six-candidate audit profile, preserving the same audit rules and source
+windows, with a distinct audit identity. Its 59-batch plan covers the original
+325 proposals; the first smaller batch completed. Neither audit replaces the
+ready extraction snapshot, and no received response was silently retried.
+
 Source inspection found a gap in the five-range selection: SecureWorks'
 disclosed 28 percent premium is in the Board's reasons after the Background.
 The manager has authorised an explicit 1.2 source-selection profile that adds
 the Board recommendation and reasons for both deals. The 1.1 defaults, saved
 bundles and running inputs must remain unchanged. The new profile must pass
 source-boundary and cold-reopen checks before a new full-scope run starts.
+
+The explicit 1.2 selection is now verified locally. It includes 229 Metsera
+units and 312 SecureWorks units across six ranges each. The implementation's
+thirty focused checks pass; a separate five-check run verifies the new version
+selection and persisted bundle binding. Root independently confirmed exact
+1.1 profile equality with the committed definitions, read both added ranges'
+boundaries, checked the reduced exclusions' byte hashes, and prepared and cold
+reopened both new bundles with zero model or network calls. The verified bundle
+identities are `local-source-bundle:7da3075b8d12a45863e5e2d59393ce2d0998fbf347202afe434b63f7de659d6f`
+for Metsera and `local-source-bundle:af69050bd28f8a24b98709793c58579e53aa22266837245e8130fe4335910fb5`
+for SecureWorks. This expands disclosed source scope, not factual acceptance or
+automation qualification. Existing running inputs and ordinary default source
+selection remain unchanged.
 
 The development correction examples now include the exact 1,164-byte Metsera
 passage for the September 21 Pfizer conversation and the following Board
