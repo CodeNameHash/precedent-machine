@@ -77,6 +77,69 @@ function builderOrderFixture() {
   }) };
 }
 
+function sourceAnchorFixture(anchorValue, { duplicateTarget = false } = {}) {
+  const text = 'Party 1 indicated it was interested in acquiring Metsera for up to $10.5 billion, and would agree to a fee.';
+  const unit = { source_unit_id: 'source-unit:anchor', document_id: 'document:anchor',
+    start_byte: 100, end_byte: 100 + Buffer.byteLength(text), text,
+    text_sha256: crypto.createHash('sha256').update(text).digest('hex') };
+  function evidence(quotation) {
+    const offset = Buffer.from(text).indexOf(Buffer.from(quotation));
+    const body = { document_id: unit.document_id, source_unit_id: unit.source_unit_id,
+      start_byte: unit.start_byte + offset, end_byte: unit.start_byte + offset + Buffer.byteLength(quotation),
+      quotation, quotation_sha256: crypto.createHash('sha256').update(quotation).digest('hex'),
+      verification_state: 'EXACT_UNIQUE_MATCH' };
+    return { evidence_span_id: contentId('evidence-span', body), ...body };
+  }
+  function candidate(conceptId, value, quotation, label) {
+    const identity = { concept_id: conceptId, value, document_id: unit.document_id,
+      source_unit_id: unit.source_unit_id, evidence: evidence(quotation),
+      producer_model_run_id: `model-run:${label}`, extraction_profile_id: 'storylines-process-extraction',
+      extraction_profile_version: '1.0.0', field_evidence: {} };
+    return { candidate_id: contentId('candidate', identity), ...identity,
+      supporting_evidence: [], supporting_evidence_span_ids: [] };
+  }
+  const targetQuotation = 'Party 1 indicated it was interested in acquiring Metsera for up to $10.5 billion';
+  const target = candidate('bid.proposal', { bidder: 'Party 1' }, targetQuotation, 'target');
+  const duplicates = duplicateTarget
+    ? [candidate('bid.proposal', { bidder: 'Party 1', label: 'other' }, targetQuotation, 'duplicate')]
+    : [];
+  const owner = candidate('bid.regulatory_reverse_termination_fee_term',
+    { proposal_reference: anchorValue(target, targetQuotation), fee_amount: '$500 million' }, text, 'owner');
+  const snapshotBody = { source_units: [unit], candidates: [target, ...duplicates, owner] };
+  const snapshot = { analysis_snapshot_id: contentId('analysis-snapshot', snapshotBody), ...snapshotBody };
+  const auditBody = { schema: 'storylines-candidate-source-audit/1.0.0',
+    target_scope: 'ORIGINAL_CANDIDATE_PROPOSALS', base_analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    base_analysis_snapshot_digest: contentId('candidate-source-audit-base-snapshot', snapshot),
+    candidates: structuredClone(snapshot.candidates),
+    field_support_assessments: snapshot.candidates.map(row => ({ candidate_id: row.candidate_id,
+      evidence_state: 'SUPPORTED', validation_errors: [] })), evidence_spans: [], audit_proposals: [],
+    issue_projection: { candidate_issues: [{ candidate_id: target.candidate_id,
+      issue_codes: ['NEGOTIATING_POSITION_NOT_PROPOSAL'] }], dependency_issues: [] }, batch_ids: ['batch:anchor'] };
+  return { snapshot, audit: { candidate_source_audit_id: contentId('candidate-source-audit', auditBody),
+    ...auditBody }, target, owner };
+}
+
+function projectAnchorFixture(fixture) {
+  return projectCandidateSourceAuditForReview({ analysis_snapshot: fixture.snapshot,
+    candidate_source_audit: fixture.audit, selected_proposals: [{ candidate_id: fixture.owner.candidate_id,
+      revision_id: 'revision:anchor', proposed_value: fixture.owner.value,
+      clarification_state: 'NONE', is_original_revision: true }] })
+    .item_diagnostics[0].derived_warnings;
+}
+
+function rebindAnchorFixture(fixture) {
+  const snapshotBody = Object.fromEntries(Object.entries(fixture.snapshot)
+    .filter(([key]) => key !== 'analysis_snapshot_id'));
+  fixture.snapshot = { analysis_snapshot_id: contentId('analysis-snapshot', snapshotBody), ...snapshotBody };
+  const auditBody = { ...fixture.audit,
+    base_analysis_snapshot_id: fixture.snapshot.analysis_snapshot_id,
+    base_analysis_snapshot_digest: contentId('candidate-source-audit-base-snapshot', fixture.snapshot),
+    candidates: structuredClone(fixture.snapshot.candidates) };
+  delete auditBody.candidate_source_audit_id;
+  fixture.audit = { candidate_source_audit_id: contentId('candidate-source-audit', auditBody), ...auditBody };
+  return fixture;
+}
+
 test('projection accepts real builder output in source order rather than snapshot order', () => {
   const { snapshot, audit, first } = builderOrderFixture();
   assert.notDeepEqual(audit.candidates.map(row => row.candidate_id),
@@ -163,4 +226,113 @@ test('projection fails closed on a bundle bound to different snapshot content', 
     selected_proposals: [{ candidate_id: change.candidate_id, revision_id: 'revision:change-base',
       proposed_value: change.value, clarification_state: 'NONE', is_original_revision: true }] };
   assert.throws(() => projectCandidateSourceAuditForReview(input), /SOURCE_AUDIT_REVIEW_BUNDLE_INVALID/);
+});
+
+test('quotation source anchor derives only a unique same-unit evidence-overlap warning', () => {
+  const fixture = sourceAnchorFixture((target, quotation) => ({ kind: 'SOURCE_ANCHOR',
+    concept_id: target.concept_id, quotation: quotation.slice(0, quotation.indexOf(', and')) }));
+  const before = JSON.stringify({ snapshot: fixture.snapshot, audit: fixture.audit });
+  assert.deepEqual(projectAnchorFixture(fixture), [{
+    code: 'CURRENT_PROPOSED_SOURCE_REFERENCE_OVERLAPS_AUDIT_ISSUE',
+    candidate_id: fixture.owner.candidate_id, revision_id: 'revision:anchor',
+    json_pointer: '/proposal_reference',
+    overlapping_candidate_id: fixture.target.candidate_id,
+    overlapping_issue_codes: ['NEGOTIATING_POSITION_NOT_PROPOSAL'],
+    basis: 'SOURCE_SPAN_OVERLAP_NOT_EVENT_IDENTITY',
+    referenced_scope: 'ORIGINAL_CANDIDATE_AUDIT',
+    reference_source_unit_id: 'source-unit:anchor',
+    reference_start_byte: 100,
+    reference_end_byte: 179
+  }]);
+  assert.equal(JSON.stringify({ snapshot: fixture.snapshot, audit: fixture.audit }), before);
+});
+
+test('canonical source anchor requires exact evidence identity and same source scope', () => {
+  const exact = sourceAnchorFixture(target => ({ kind: 'SOURCE_ANCHOR', concept_id: target.concept_id,
+    document_id: target.document_id, source_unit_id: target.source_unit_id,
+    evidence_span_id: target.evidence.evidence_span_id }));
+  assert.deepEqual(projectAnchorFixture(exact)[0], {
+    code: 'CURRENT_PROPOSED_SOURCE_REFERENCE_OVERLAPS_AUDIT_ISSUE',
+    candidate_id: exact.owner.candidate_id, revision_id: 'revision:anchor',
+    json_pointer: '/proposal_reference', overlapping_candidate_id: exact.target.candidate_id,
+    overlapping_issue_codes: ['NEGOTIATING_POSITION_NOT_PROPOSAL'],
+    basis: 'SOURCE_SPAN_OVERLAP_NOT_EVENT_IDENTITY', referenced_scope: 'ORIGINAL_CANDIDATE_AUDIT',
+    reference_source_unit_id: 'source-unit:anchor', reference_start_byte: 100,
+    reference_end_byte: 180
+  });
+  for (const field of ['document_id', 'source_unit_id', 'evidence_span_id']) {
+    const wrong = sourceAnchorFixture(target => ({ kind: 'SOURCE_ANCHOR', concept_id: target.concept_id,
+      document_id: target.document_id, source_unit_id: target.source_unit_id,
+      evidence_span_id: target.evidence.evidence_span_id, [field]: 'wrong' }));
+    assert.deepEqual(projectAnchorFixture(wrong), []);
+  }
+  const wrongConcept = sourceAnchorFixture(target => ({ kind: 'SOURCE_ANCHOR', concept_id: 'meeting.occurrence',
+    document_id: target.document_id, source_unit_id: target.source_unit_id,
+    evidence_span_id: target.evidence.evidence_span_id }));
+  assert.deepEqual(projectAnchorFixture(wrongConcept), []);
+  const extra = sourceAnchorFixture(target => ({ kind: 'SOURCE_ANCHOR', concept_id: target.concept_id,
+    document_id: target.document_id, source_unit_id: target.source_unit_id,
+    evidence_span_id: target.evidence.evidence_span_id, quotation: target.evidence.quotation }));
+  assert.deepEqual(projectAnchorFixture(extra), []);
+});
+
+test('canonical source anchor can identify exact earlier-unit evidence but refuses a mismatched unit', () => {
+  const fixture = sourceAnchorFixture(target => ({ kind: 'SOURCE_ANCHOR', concept_id: target.concept_id,
+    document_id: target.document_id, source_unit_id: target.source_unit_id,
+    evidence_span_id: target.evidence.evidence_span_id }));
+  const laterUnit = { ...structuredClone(fixture.snapshot.source_units[0]),
+    source_unit_id: 'source-unit:later', start_byte: 300 };
+  laterUnit.end_byte = laterUnit.start_byte + Buffer.byteLength(laterUnit.text);
+  fixture.owner.source_unit_id = laterUnit.source_unit_id;
+  fixture.owner.evidence.source_unit_id = laterUnit.source_unit_id;
+  fixture.owner.evidence.start_byte = laterUnit.start_byte;
+  fixture.owner.evidence.end_byte = laterUnit.end_byte;
+  const { evidence_span_id: omitted, ...evidenceBody } = fixture.owner.evidence;
+  fixture.owner.evidence.evidence_span_id = contentId('evidence-span', evidenceBody);
+  fixture.snapshot.source_units.push(laterUnit);
+  rebindAnchorFixture(fixture);
+  assert.equal(projectAnchorFixture(fixture)[0].reference_source_unit_id, 'source-unit:anchor');
+
+  fixture.owner.value.proposal_reference.source_unit_id = laterUnit.source_unit_id;
+  rebindAnchorFixture(fixture);
+  assert.deepEqual(projectAnchorFixture(fixture), []);
+});
+
+test('ambiguous quotation overlap does not select a flagged candidate endpoint', () => {
+  const fixture = sourceAnchorFixture((target, quotation) => ({ kind: 'SOURCE_ANCHOR',
+    concept_id: target.concept_id, quotation }), { duplicateTarget: true });
+  assert.deepEqual(projectAnchorFixture(fixture), []);
+});
+
+test('changed target evidence identity, hash or source slice cannot produce an overlap warning', () => {
+  for (const change of [
+    fixture => { fixture.target.evidence.evidence_span_id = 'evidence-span:changed'; },
+    fixture => { fixture.target.evidence.quotation_sha256 = '0'.repeat(64); },
+    fixture => { fixture.target.evidence.start_byte += 1; }
+  ]) {
+    const fixture = sourceAnchorFixture((target, quotation) => ({ kind: 'SOURCE_ANCHOR',
+      concept_id: target.concept_id, quotation }));
+    change(fixture);
+    assert.deepEqual(projectAnchorFixture(rebindAnchorFixture(fixture)), []);
+  }
+});
+
+test('self anchors are refused and distinct JSON pointers remain distinct warnings', () => {
+  const fixture = sourceAnchorFixture(target => ({ kind: 'SOURCE_ANCHOR', concept_id: target.concept_id,
+    document_id: target.document_id, source_unit_id: target.source_unit_id,
+    evidence_span_id: target.evidence.evidence_span_id }));
+  const anchor = structuredClone(fixture.owner.value.proposal_reference);
+  fixture.owner.value = { first: anchor, nested: [structuredClone(anchor), structuredClone(anchor)] };
+  rebindAnchorFixture(fixture);
+  assert.deepEqual(projectAnchorFixture(fixture).map(row => row.json_pointer),
+    ['/first', '/nested/0', '/nested/1']);
+
+  fixture.owner.concept_id = fixture.target.concept_id;
+  fixture.owner.value = { self: { kind: 'SOURCE_ANCHOR', concept_id: fixture.owner.concept_id,
+    document_id: fixture.owner.document_id, source_unit_id: fixture.owner.source_unit_id,
+    evidence_span_id: fixture.owner.evidence.evidence_span_id } };
+  fixture.audit.issue_projection.candidate_issues.push({ candidate_id: fixture.owner.candidate_id,
+    issue_codes: ['SELF_ISSUE'] });
+  rebindAnchorFixture(fixture);
+  assert.deepEqual(projectAnchorFixture(fixture), []);
 });

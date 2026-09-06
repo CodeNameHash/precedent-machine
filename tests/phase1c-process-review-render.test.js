@@ -102,7 +102,14 @@ function workspace() {
       code: 'CURRENT_PROPOSED_VALUE_REFERENCES_AUDIT_ISSUE', candidate_id: attendance.candidate_id,
       revision_id: 'revision:attendance-clarified', referenced_candidate_id: 'candidate:meeting',
       referenced_issue_codes: ['FIELD_SUPPORT_INCOMPLETE'], basis: 'CURRENT_PROPOSED_VALUE_REFERENCE',
-      referenced_scope: 'ORIGINAL_CANDIDATE_AUDIT' }] };
+      referenced_scope: 'ORIGINAL_CANDIDATE_AUDIT' }, {
+      code: 'CURRENT_PROPOSED_SOURCE_REFERENCE_OVERLAPS_AUDIT_ISSUE',
+      candidate_id: attendance.candidate_id, revision_id: 'revision:attendance-clarified',
+      json_pointer: '/meeting_reference', overlapping_candidate_id: 'candidate:overlapping-meeting',
+      overlapping_issue_codes: ['FIELD_SUPPORT_INCOMPLETE'],
+      basis: 'SOURCE_SPAN_OVERLAP_NOT_EVENT_IDENTITY',
+      referenced_scope: 'ORIGINAL_CANDIDATE_AUDIT', reference_source_unit_id: 'source-unit:meeting',
+      reference_start_byte: 10, reference_end_byte: 42 }] };
   unknown.machine_source_audit = { candidate_id: unknown.candidate_id,
     original_candidate_evidence_state: 'PARTIAL',
     original_candidate_issue_codes: ['FIELD_SUPPORT_INCOMPLETE'],
@@ -153,6 +160,11 @@ test('process draft renders typed values, immutable links and separate parent fa
   assert.match(auditDiagnostic.first().text(), /later reference repair/);
   assert.match(auditDiagnostic.first().text(), /not source-audited/);
   assert.match(auditDiagnostic.first().text(), /original proposal that the machine source audit flagged for review/);
+  const overlapWarning = auditDiagnostic.first().find('[role="alert"]').filter((_index, element) =>
+    /source reference overlaps/.test($(element).text())).first();
+  assert.equal(overlapWarning.text().trim(),
+    'The source reference overlaps an original item flagged by the machine check. This does not establish that they describe the same event.');
+  assert.doesNotMatch(overlapWarning.text(), /refers to an original proposal/i);
   assert.doesNotMatch(auditDiagnostic.text(), /current proposed value (?:was|is) source-audited/i);
   assert.match($.root().text(), /source-linked proposals, not reviewed or published facts/i);
   const readingStatus = $('[aria-label="Source reading status"]');

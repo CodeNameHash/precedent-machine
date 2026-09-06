@@ -224,10 +224,15 @@ function MachineSourceAuditDiagnostic({ diagnostic }) {
     </details>}
     {later && <p>This current proposed value comes from a later reference repair. That repair was not source-audited.</p>}
     {competing && <p>Competing reference repairs were not source-audited. No repair was selected.</p>}
-    {diagnostic.derived_warnings.map(warning => <p role="alert"
-      key={`${warning.revision_id}:${warning.referenced_candidate_id}`}>
-      The current proposed value refers to an original proposal that the machine source audit flagged for review.
-    </p>)}
+    {diagnostic.derived_warnings.map(warning => warning.code
+      === 'CURRENT_PROPOSED_SOURCE_REFERENCE_OVERLAPS_AUDIT_ISSUE'
+      ? <p role="alert"
+        key={`${warning.revision_id}:${warning.json_pointer}:${warning.overlapping_candidate_id}`}>
+        The source reference overlaps an original item flagged by the machine check. This does not establish that they describe the same event.
+      </p>
+      : <p role="alert" key={`${warning.revision_id}:${warning.referenced_candidate_id}`}>
+        The current proposed value refers to an original proposal that the machine source audit flagged for review.
+      </p>)}
   </div>;
 }
 

@@ -1519,6 +1519,27 @@ focused rendering checks, type checking and lint pass. Automation qualification
 must test event meaning as well as values before such output can be current
 without review.
 
+Sixteen audit groups are saved, covering 181 original candidates: 175
+supported field assessments and six partial assessments. Ten value repairs
+remain machine proposals, five valid and five invalid, none applied. Source
+review through the sixteenth group distinguishes unsupported reference links
+from citation-format failures. It does not convert those results into human
+acceptance or automatic factual publication.
+
+The fee-term example from Party 1's August 17 communication exposed a missing
+display warning. Its source reference uses an exact quotation, not a candidate
+ID, so the existing dependency warnings did not reach it. The new review-only
+warning verifies source bytes and primary evidence before checking whether a
+source reference overlaps exactly one flagged original item. It counts all
+matches before considering flags, refuses ambiguous or self matches, and says
+overlap does not establish event identity. Explicit evidence references may
+cross source units within the same document; quotation-only references remain
+scoped to the owner unit. No audit state, issue-projection version, raw value or
+request identity changes. Independent review, 601 active offline tests, type
+checking and lint pass. A zero-call check on the real sixteen-group result
+produces five such warnings where both items have been assessed, including
+the fee example, and preserves all saved outputs and model records.
+
 Ben requested an adversarial Astra architecture comparison while the current
 run continues. One paragraph per model call is a testable design choice, not
 the product requirement. Compare it with consecutive-paragraph batches and a
