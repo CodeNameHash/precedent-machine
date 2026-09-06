@@ -11,6 +11,8 @@ const { createModelProvider } = require('../lib/storylines/phase1a-model-provide
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 const { argumentsFrom, main } = require('../scripts/run-local-storyline-analysis');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
+const { SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST, SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION }
+  = require('../lib/storylines/phase1c-candidate-source-audit-format');
 
 const profile = { ...ORDERED_SECTION_EXTRACTION_PROFILE, profile_id: 'local-runner-test',
   concepts: { 'test.fact': { required_value_fields: ['label'] } } };
@@ -37,7 +39,9 @@ function provider(before = async () => {}) {
 }
 
 function processAndAuditProvider({ failAudit = false } = {}) {
-  return createModelProvider({ provider: 'offline-test', model: 'process-audit-fixture', complete: async request => {
+  return createModelProvider({ provider: 'offline-test', model: 'process-audit-fixture', parameters: {
+    output_contract_version: SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+    output_contract_digest: SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST }, complete: async request => {
     if (request.purpose === 'candidate-source-audit') {
       if (failAudit) throw new Error('SOURCE_AUDIT_FIXTURE_FAILURE');
       return { audit_batch_id: request.audit_batch_id, findings: request.candidates.map(candidate => ({

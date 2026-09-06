@@ -219,13 +219,17 @@ test('candidate source audit selects its own pinned contract and machine-only in
     prompt = input.stdin;
     return { exitCode: 0, stdout: jsonl(output), stderr: '' };
   } });
+  const candidate = { candidate_id: 'candidate:audit-fixture', value: { label: 'Alpha',
+    proposal_reference: { kind: 'CANDIDATE', candidate_id: 'candidate:proposal',
+      concept_id: 'bid.proposal', evidence_span_id: 'evidence:proposal' } } };
   const response = await provider.complete({ purpose: 'candidate-source-audit',
     source_audit_profile: { contract_version: 'storylines-candidate-source-audit/1.0.0' },
-    audit_batch_id: output.audit_batch_id, target_candidate_ids: [], source_units: [], candidates: [] });
+    audit_batch_id: output.audit_batch_id, target_candidate_ids: [candidate.candidate_id],
+    source_units: [], candidates: [candidate] });
   assert.equal(response.parameters.output_contract_version,
-    'storylines-codex-cli-candidate-source-audit-output/1.0.0');
+    'storylines-codex-cli-candidate-source-audit-output/1.1.0');
   assert.equal(response.parameters.output_contract_digest,
-    'f42dca93cb0744476ffaa86c953f6c498889cb2532e509114c8c03157a68379f');
+    '30add73707c298322210b283c7c9ae094272e556c588215e4a2822adc78ae65c');
   assert.match(prompt, /bounded Storylines candidate source audit engine/);
   assert.match(prompt, /exact unique quotation/);
   assert.match(prompt, /JSON Pointer/);
@@ -239,7 +243,12 @@ test('candidate source audit selects its own pinned contract and machine-only in
   const contract = JSON.parse(prompt.split('\n').find(line => line.startsWith('OUTPUT_CONTRACT:'))
     .slice('OUTPUT_CONTRACT:'.length));
   assert.deepEqual(Object.keys(contract).sort(), ['audit_batch_id', 'audit_proposals', 'findings']);
-  assert.match(contract.findings[0].field_support, /every leaf value JSON Pointer/);
+  assert.match(contract.findings[0].field_support, /typed reference object is one atomic leaf/);
+  const pointers = JSON.parse(prompt.split('\n').find(line => line.startsWith('FIELD_SUPPORT_JSON_POINTERS:'))
+    .slice('FIELD_SUPPORT_JSON_POINTERS:'.length));
+  assert.deepEqual(pointers, { [candidate.candidate_id]: ['/label', '/proposal_reference'] });
+  assert.equal(Object.hasOwn(JSON.parse(prompt.split('\n').find(line => line.startsWith('REQUEST_JSON:'))
+    .slice('REQUEST_JSON:'.length)), 'field_support_json_pointers'), false);
   assert.match(contract.findings[0].source_findings, /later source unit/);
   assert.match(contract.audit_proposals[0].consideration_components, /COUNT_ONCE/);
   assert.equal(Object.hasOwn(contract.audit_proposals[0], 'proposal_state'), false);

@@ -12,7 +12,10 @@ const { CANDIDATE_SOURCE_AUDIT_PROFILE, SOURCE_AUDIT_CONTRACT_VERSION,
 const { createMemoryCandidateSourceAuditStore,
   createFileCandidateSourceAuditStore } = require('../lib/storylines/phase1c-candidate-source-audit-store');
 const { SOURCE_AUDIT_PROMPT, readCandidateSourceAuditStatus,
-  runCandidateSourceAudit } = require('../lib/storylines/phase1c-candidate-source-audit-runner');
+  readCandidateSourceAuditResult, runCandidateSourceAudit } = require('../lib/storylines/phase1c-candidate-source-audit-runner');
+const { LEGACY_OUTPUT_CONTRACT_DIGEST, LEGACY_OUTPUT_CONTRACT_VERSION,
+  SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST, SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION }
+  = require('../lib/storylines/phase1c-candidate-source-audit-format');
 
 function sha256(text) {
   return crypto.createHash('sha256').update(Buffer.from(text, 'utf8')).digest('hex');
@@ -54,9 +57,21 @@ function remintSnapshot(snapshot) {
   snapshot.analysis_snapshot_id = contentId('analysis-snapshot', snapshot);
 }
 
+function remintCandidate(candidate) {
+  const body = { concept_id: candidate.concept_id, value: structuredClone(candidate.value),
+    document_id: candidate.document_id, source_unit_id: candidate.source_unit_id,
+    evidence: structuredClone(candidate.evidence), producer_model_run_id: candidate.producer_model_run_id,
+    extraction_profile_id: candidate.extraction_profile_id,
+    extraction_profile_version: candidate.extraction_profile_version,
+    field_evidence: structuredClone(candidate.field_evidence) };
+  Object.assign(candidate, { candidate_id: contentId('candidate', body), ...body });
+}
+
 function providerFixture({ invalid = false, fail = false } = {}) {
   const requests = [];
-  const provider = createModelProvider({ provider: 'fixture', model: 'fixture-audit', parameters: { live: false },
+  const provider = createModelProvider({ provider: 'fixture', model: 'fixture-audit', parameters: { live: false,
+    output_contract_version: SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+    output_contract_digest: SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST },
     complete: async request => {
       requests.push(request);
       if (fail) throw new Error('FIXTURE_TRANSPORT_FAILURE');
@@ -125,6 +140,55 @@ test('runner persists each response, pauses on a call budget, and cold-resumes t
   assert.equal(never.provider.callCount, 0);
 });
 
+test('runner derives a legacy reference response once and resumes at the next unchanged batch', async () => {
+  const snapshot = snapshotFixture();
+  const firstCandidate = snapshot.candidates[0];
+  firstCandidate.value = { proposal_reference: { kind: 'CANDIDATE', candidate_id: 'candidate:prior',
+    concept_id: 'bid.proposal', evidence_span_id: 'evidence:prior' } };
+  firstCandidate.field_evidence = { proposal_reference: { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] } };
+  remintCandidate(firstCandidate);
+  remintSnapshot(snapshot);
+  const store = createMemoryCandidateSourceAuditStore();
+  const legacy = createModelProvider({ provider: 'fixture', model: 'legacy-audit', parameters: {
+    output_contract_version: LEGACY_OUTPUT_CONTRACT_VERSION,
+    output_contract_digest: LEGACY_OUTPUT_CONTRACT_DIGEST }, complete: async request => ({
+    audit_batch_id: request.audit_batch_id,
+    findings: request.candidates.map(candidate => ({ candidate_id: candidate.candidate_id,
+      field_support: candidate === request.candidates[0] ? Object.keys(candidate.value.proposal_reference).map(key => ({
+        json_pointer: `/proposal_reference/${key}`, origin: 'CANDIDATE_QUOTATION', citations: [{
+          source_unit_id: candidate.source_unit_id, quotation: candidate.evidence.quotation }] })) : [{
+        json_pointer: '/label', origin: 'CANDIDATE_QUOTATION', citations: [{
+          source_unit_id: candidate.source_unit_id, quotation: candidate.evidence.quotation }] }],
+      source_findings: [] })), audit_proposals: []
+  }) });
+  const first = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: legacy, store,
+    idempotency_key: 'audit:legacy-resume', max_model_calls: 1 });
+  assert.equal(first.status, 'partial');
+  const saved = store.findRunByIdempotencyKey('audit:legacy-resume');
+  const firstBatchId = saved.completed_batch_ids[0];
+  const rawOutput = structuredClone(saved.batch_outputs[firstBatchId]);
+  const modelRecord = structuredClone(store.listModelRuns(saved.audit_run_id)[0]);
+  const originalRunId = saved.audit_run_id;
+  const originalBatchIds = structuredClone(saved.batch_ids);
+  store.updateRun(saved.audit_run_id, saved.version, { batch_output_derivations: {} });
+  const modern = providerFixture();
+  const resumed = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: modern.provider, store,
+    idempotency_key: 'audit:legacy-resume' });
+  assert.equal(resumed.status, 'ready');
+  assert.equal(modern.provider.callCount, 1);
+  assert.equal(modern.requests[0].batch_index, 1);
+  const finalRun = store.findRunByIdempotencyKey('audit:legacy-resume');
+  assert.equal(finalRun.audit_run_id, originalRunId);
+  assert.deepEqual(finalRun.batch_ids, originalBatchIds);
+  assert.deepEqual(finalRun.batch_outputs[firstBatchId], rawOutput);
+  assert.deepEqual(store.listModelRuns(saved.audit_run_id)[0], modelRecord);
+  const receipt = finalRun.batch_output_derivations[firstBatchId];
+  assert.equal(receipt.source_output_contract_version, LEGACY_OUTPUT_CONTRACT_VERSION);
+  assert.equal(receipt.reference_normalisations[0].raw_rows.length, 4);
+  assert.equal(resumed.audit.field_support_assessments.find(row => row.candidate_id === firstCandidate.candidate_id)
+    .validation_errors.length, 0);
+});
+
 test('runner records invalid output and transport failure once, then refuses a hidden retry', async () => {
   for (const mode of ['invalid', 'fail']) {
     const snapshot = snapshotFixture(1);
@@ -175,6 +239,23 @@ test('read-only status validates saved identities without changing the sidecar',
   const file = path.join(root, 'candidate-source-audit.json');
   const before = fs.readFileSync(file);
   const readOnly = createFileCandidateSourceAuditStore({ directory: root, readOnly: true });
+  let auditReads = 0;
+  const getAudit = readOnly.getAudit.bind(readOnly);
+  readOnly.getAudit = id => {
+    auditReads += 1;
+    if (auditReads > 1) throw new Error('SECOND_AUDIT_READ');
+    return getAudit(id);
+  };
+  const result = readCandidateSourceAuditResult({ analysis_snapshot: snapshot, store: readOnly,
+    idempotency_key: 'audit:status' });
+  assert.deepEqual(result.audit, ready.audit);
+  assert.equal(auditReads, 1);
+  result.audit.candidates.length = 0;
+  auditReads = 0;
+  assert.ok(readCandidateSourceAuditResult({ analysis_snapshot: snapshot, store: readOnly,
+    idempotency_key: 'audit:status' }).audit.candidates.length > 0);
+  assert.equal(auditReads, 1);
+  auditReads = 0;
   const status = readCandidateSourceAuditStatus({ analysis_snapshot: snapshot, store: readOnly,
     idempotency_key: 'audit:status' });
   assert.deepEqual(status, { audit_run_id: ready.audit_run_id, status: 'ready',
@@ -190,6 +271,61 @@ test('read-only status validates saved identities without changing the sidecar',
   const tampered = createFileCandidateSourceAuditStore({ directory: root, readOnly: true });
   assert.throws(() => readCandidateSourceAuditStatus({ analysis_snapshot: snapshot, store: tampered,
     idempotency_key: 'audit:status' }), /SOURCE_AUDIT_STORED_RUN_INVALID/);
+});
+
+test('read-only result rejects a substantively forged audit with a recomputed identity', async (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'source-audit-forged-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const snapshot = snapshotFixture(1);
+  const store = createFileCandidateSourceAuditStore({ directory: root });
+  const ready = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: providerFixture().provider,
+    store, idempotency_key: 'audit:forged', clock: () => '2026-09-05T20:00:00.000Z' });
+  const file = path.join(root, 'candidate-source-audit.json');
+  const state = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const originalId = ready.audit.candidate_source_audit_id;
+  const forgedBody = structuredClone(state.audits[originalId]);
+  delete forgedBody.candidate_source_audit_id;
+  forgedBody.coverage.absence_of_other_contradictions = 'FORGED_CLAIM';
+  const forgedId = contentId('candidate-source-audit', forgedBody);
+  state.audits = { [forgedId]: { candidate_source_audit_id: forgedId, ...forgedBody } };
+  state.runs[ready.audit_run_id].candidate_source_audit_id = forgedId;
+  fs.writeFileSync(file, `${JSON.stringify(state)}\n`);
+  const readOnly = createFileCandidateSourceAuditStore({ directory: root, readOnly: true });
+  assert.throws(() => readCandidateSourceAuditResult({ analysis_snapshot: snapshot, store: readOnly,
+    idempotency_key: 'audit:forged' }), /SOURCE_AUDIT_STORED_AUDIT_INVALID/);
+});
+
+test('read-only result accepts unchanged snapshot content after database object-key reordering', async () => {
+  const snapshot = snapshotFixture(1);
+  const store = createMemoryCandidateSourceAuditStore();
+  const ready = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: providerFixture().provider,
+    store, idempotency_key: 'audit:object-order', clock: () => '2026-09-05T20:00:00.000Z' });
+  function reorder(value) {
+    if (Array.isArray(value)) return value.map(reorder);
+    if (!value || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.entries(value).reverse().map(([key, item]) => [key, reorder(item)]));
+  }
+  const reordered = reorder(snapshot);
+  assert.equal(contentId('same-snapshot', reordered), contentId('same-snapshot', snapshot));
+  assert.deepEqual(readCandidateSourceAuditResult({ analysis_snapshot: reordered, store,
+    idempotency_key: 'audit:object-order' }).audit, ready.audit);
+});
+
+test('ready reconstruction needs derivation receipts but no packaged model records', async (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'source-audit-packaged-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const snapshot = snapshotFixture(1);
+  const store = createFileCandidateSourceAuditStore({ directory: root });
+  const ready = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: providerFixture().provider,
+    store, idempotency_key: 'audit:packaged' });
+  const file = path.join(root, 'candidate-source-audit.json');
+  const state = JSON.parse(fs.readFileSync(file, 'utf8'));
+  state.model_runs = {};
+  state.model_run_order = [];
+  fs.writeFileSync(file, `${JSON.stringify(state)}\n`);
+  const packaged = createFileCandidateSourceAuditStore({ directory: root, readOnly: true });
+  assert.deepEqual(readCandidateSourceAuditResult({ analysis_snapshot: snapshot, store: packaged,
+    idempotency_key: 'audit:packaged' }).audit, ready.audit);
 });
 
 test('atomic batch ownership permits only one concurrent provider call', async () => {
@@ -247,7 +383,8 @@ test('an interrupted claim recovers only from its exact saved response', async (
   const response = await savedProvider.provider.complete(request);
   store.putModelRun({ model_run_id: 'candidate-source-audit-model-run:saved-after-crash',
     audit_run_id: run.audit_run_id, audit_batch_id: batch.audit_batch_id,
-    request_digest: request.request_digest, request, status: 'COMPLETED', raw_response: response });
+    request_digest: request.request_digest, request, status: 'COMPLETED', raw_response: response,
+    parameters: response.parameters });
   assert.equal(readCandidateSourceAuditStatus({ analysis_snapshot: snapshot, store,
     idempotency_key: 'audit:claimed' }).pause_reason, 'SAVED_RESPONSE_AWAITING_RECOVERY');
   const never = providerFixture({ fail: true });

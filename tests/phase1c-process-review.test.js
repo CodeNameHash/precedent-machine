@@ -82,9 +82,23 @@ function processSnapshot({ competing = false, corruptReferencedEvidence = false 
   };
 }
 
-async function workflowFor(snapshot) {
+async function workflowFor(snapshot, loadCandidateSourceAudit) {
   const store = createMemoryPhase1BStore({ analysisSnapshots: [snapshot] });
-  return { store, review: createReviewWorkflow({ store }) };
+  return { store, review: createReviewWorkflow({ store, ...(loadCandidateSourceAudit
+    ? { loadCandidateSourceAudit } : {}) }) };
+}
+
+function auditFor(snapshot) {
+  const body = { schema: 'storylines-candidate-source-audit/1.0.0',
+    target_scope: 'ORIGINAL_CANDIDATE_PROPOSALS', base_analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    base_analysis_snapshot_digest: contentId('candidate-source-audit-base-snapshot', snapshot),
+    candidates: structuredClone(snapshot.candidates),
+    field_support_assessments: snapshot.candidates.map(candidate => ({ candidate_id: candidate.candidate_id,
+      evidence_state: candidate.candidate_id === 'candidate:meeting' ? 'PARTIAL' : 'SUPPORTED',
+      validation_errors: [] })), audit_proposals: [],
+    issue_projection: { candidate_issues: [{ candidate_id: 'candidate:meeting',
+      issue_codes: ['FIELD_SUPPORT_INCOMPLETE'] }], dependency_issues: [] }, batch_ids: ['batch:one'] };
+  return { candidate_source_audit_id: contentId('candidate-source-audit', body), ...body };
 }
 
 test('review evidence preserves repeated-reference context without changing the primary evidence', async () => {
@@ -126,6 +140,49 @@ test('process review uses one clarification leaf while preserving original uncer
     publication_confirmation_id: 'publication:blocked', expected_store_version: 0,
     expected_overlay_head_id: null, expected_active_release_id: null, reviewer_id: 'lawyer-ben' }),
   /PROCESS_DRAFT_PUBLICATION_DISABLED/);
+});
+
+test('process review attaches raw-only audit diagnostics without auditing or changing the clarification', async () => {
+  const snapshot = processSnapshot();
+  const audit = auditFor(snapshot);
+  const loader = async () => ({ status: 'ready', audit });
+  const { review } = await workflowFor(snapshot, loader);
+  let workspace = await review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  assert.deepEqual(workspace.source_audit, { status: 'ready',
+    candidate_source_audit_id: audit.candidate_source_audit_id,
+    scope: 'ORIGINAL_CANDIDATE_PROPOSALS', clarification_revision_scope: 'NOT_AUDITED' });
+  let attendance = workspace.draft_items.find(item => item.candidate_id === 'candidate:attendance');
+  assert.equal(attendance.machine_source_audit.selected_value_scope, 'LATER_REVISION_NOT_AUDITED');
+  assert.deepEqual(attendance.machine_source_audit.derived_warnings[0].referenced_issue_codes,
+    ['FIELD_SUPPORT_INCOMPLETE']);
+  assert.equal(attendance.proposal.value.meeting_reference, null);
+  assert.equal(attendance.current_value.meeting_reference.candidate_id, 'candidate:meeting');
+
+  await review.appendReviewDecision({ analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    candidate_id: attendance.candidate_id, decision: 'ACCEPT', expected_overlay_head_id: null,
+    reviewer_id: 'lawyer-ben', reason: 'Calibration remains independent.' });
+  workspace = await review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  attendance = workspace.draft_items.find(item => item.candidate_id === 'candidate:attendance');
+  assert.equal(attendance.machine_source_audit.selected_revision_id, 'revision:attendance-clarified');
+  assert.equal(attendance.machine_source_audit.selected_value_scope, 'LATER_REVISION_NOT_AUDITED');
+  assert.equal(attendance.current_review_state, 'ACCEPTED');
+});
+
+test('incomplete audit status stays visible and non-blocking without audit data', async () => {
+  const snapshot = processSnapshot();
+  const { review } = await workflowFor(snapshot, async () => ({ status: 'partial', audit: null,
+    candidate_source_audit_id: 'audit:partial', completed_batches: 2, total_batches: 4,
+    pause_reason: 'MODEL_CALL_BUDGET_REACHED' }));
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+  assert.deepEqual(workspace.source_audit, { status: 'partial', candidate_source_audit_id: 'audit:partial',
+    scope: 'ORIGINAL_CANDIDATE_PROPOSALS', clarification_revision_scope: 'NOT_AUDITED',
+    completed_batches: 2, total_batches: 4, pause_reason: 'MODEL_CALL_BUDGET_REACHED', failure: null });
+  assert.equal(workspace.draft_items.some(item => item.machine_source_audit), false);
+  assert.deepEqual(workspace.review_queue[0].review_blockers, []);
+
+  const invalid = await workflowFor(snapshot, async () => ({ status: 'ready', audit: null }));
+  await assert.rejects(invalid.review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id }),
+    /PROCESS_SOURCE_AUDIT_LOADER_INVALID/);
 });
 
 test('normal partial process workspace is serializable without a governed source scope', async () => {

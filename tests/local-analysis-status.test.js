@@ -11,6 +11,8 @@ const { ORDERED_SECTION_EXTRACTION_PROFILE } = require('../lib/storylines/phase1
 const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
+const { SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST, SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION }
+  = require('../lib/storylines/phase1c-candidate-source-audit-format');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 
 const profile = { ...ORDERED_SECTION_EXTRACTION_PROFILE, profile_id: 'status-test',
@@ -136,7 +138,9 @@ test('status refuses a changed saved bundle, section or run identity', async t =
 
 test('process audit status matches execution and CLI without calls or saved-byte changes', async t => {
   const { directory, bundle } = await setup(t);
-  const calls = createModelProvider({ provider: 'offline-test', model: 'audit-status', complete: async request => {
+  const calls = createModelProvider({ provider: 'offline-test', model: 'audit-status', parameters: {
+    output_contract_version: SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+    output_contract_digest: SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST }, complete: async request => {
     if (request.purpose !== 'candidate-source-audit') return (await provider().complete(request)).output;
     return { audit_batch_id: request.audit_batch_id, findings: request.candidates.map(candidate => ({
       candidate_id: candidate.candidate_id, source_findings: [],
@@ -221,7 +225,9 @@ test('status reports a persisted incomplete audit claim without another provider
   let entered;
   const held = new Promise(resolve => { release = resolve; });
   const started = new Promise(resolve => { entered = resolve; });
-  const calls = createModelProvider({ provider: 'offline-test', model: 'claimed-audit', complete: async request => {
+  const calls = createModelProvider({ provider: 'offline-test', model: 'claimed-audit', parameters: {
+    output_contract_version: SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+    output_contract_digest: SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST }, complete: async request => {
     if (request.purpose !== 'candidate-source-audit') return (await provider().complete(request)).output;
     entered();
     await held;

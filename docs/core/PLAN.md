@@ -1328,6 +1328,68 @@ four earlier snapshots and 98 earlier saved files are unchanged. All 65
 pre-existing user-owned files also remain unchanged. These checks authorise
 the first bounded local audit batch, not publication or legal qualification.
 
+The first audit packet completed in 400.886 seconds and saved all 19 candidate
+findings. The run then paused at its one-call limit, with one of 30 packets
+complete. Reported usage was 33,174 input and 13,185 output tokens; dollar cost
+is unknown. Six findings failed field-support validation because the model
+listed the scalar fields inside seven reference objects, while the validator
+requires each reference object as one field. The 28 original child rows and
+all their citations remain saved. This is a reproduced output-format mismatch,
+not evidence that those six source claims are unsupported.
+
+The bounded repair keeps the original output, request, batch and run identities.
+A versioned derivation may combine only complete, independently valid legacy
+reference groups. It retains every original row and its citation mapping in
+the derivation record. Future CLI output guidance will state the exact atomic
+reference pointers. Modern malformed output remains invalid. Verify the saved
+first packet with zero new calls before resuming at packet two. The audit does
+not change original proposals or create human acceptance.
+
+The review integration now distinguishes original-candidate audit findings
+from later clarification values, and can warn when a current reference points
+to a disputed original candidate. Independent review cleared this projection.
+The saved-audit reader reconstructs the expected result from retained batch
+outputs and returns the exact validated object, without a second storage read.
+It accepts equivalent object-key order but refuses changed content even when
+an identifier is recalculated.
+
+The manager's actual local browser check loaded the completed process draft
+without a context request or framework error. One explicit surrounding-source
+action made one successful authenticated request and displayed the verified
+saved passage. No SEC fetch occurred. The disposable workspace stayed at
+version zero with no decisions, comments or publications. The page supplied
+3.29 MB of data, so full-deal page size remains a measured performance concern.
+Private packaging verifies the saved source and ready audit, excludes model
+records and CLI logs, and refuses an existing destination. Actual online
+packaging and child installation remain pending audit completion.
+
+The format repair passed independent review and ordinary-runner replay on a
+copy of the real audit store. It made zero provider calls, kept the same run
+and all 30 batch IDs, and preserved the first raw output and model record.
+The derived first packet retains seven reference groups and all 28 child rows;
+all 19 findings now pass format validation. This is not an independent legal
+assessment of those findings. The actual saved store is still unchanged and
+paused after the first packet. CLI audit output 1.1 has pinned digest
+30add73707c298322210b283c7c9ae094272e556c588215e4a2822adc78ae65c.
+
+Preview preparation now traces only the two exact private server files for
+both review routes. The runtime resolves its configured source directory to
+an absolute path. A regression reproduced and fixed the prior relative-path
+failure. Independent review cleared both changes. The generated private files
+will be copied into a clean staging checkout after audit completion, not
+committed or copied from the dirty checkout wholesale. The 3.29 MB page-data
+measurement contains no raw model or audit records; repeated review items and
+evidence text account for most of it. Optimisation must retain the same saved
+source, decisions and history.
+
+The combined slice passed all 574 active offline tests after three offline
+providers were updated to declare the required audit output contract. A later
+focused rendering regression also passes: competing repairs must not be
+described as a selected repair. The process page now displays audit warnings
+for untyped proposals as well as typed proposals, and shows completed audit
+groups separately from completed source reading. Neither display adds an
+acceptance control or an accuracy claim. Type checks and focused lint pass.
+
 Ben requested an adversarial Astra architecture comparison while the current
 run continues. One paragraph per model call is a testable design choice, not
 the product requirement. Compare it with consecutive-paragraph batches and a

@@ -1,3 +1,8 @@
+const processSourceFiles = [
+  'server-data/metsera-phase1c-process/local-source-bundle.json',
+  'server-data/metsera-phase1c-process/analysis/candidate-source-audit.json',
+];
+
 /** @type {import('next').NextConfig} */
 module.exports = {
   reactStrictMode: true,
@@ -29,6 +34,8 @@ module.exports = {
         'docs/reports/w13-tranches/**',
       ],
       '/admin/launch-plan': ['docs/core/PLAN.md'],
+      '/admin/storyline-review': processSourceFiles,
+      '/api/storylines/review': processSourceFiles,
     },
   },
 };

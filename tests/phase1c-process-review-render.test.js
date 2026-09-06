@@ -52,8 +52,10 @@ function workspace() {
       concept_id: 'meeting.occurrence', evidence_span_id: 'evidence:meeting' }],
     evidence_items: [
       { evidence_span_id: 'evidence:attendance', quotation: 'Metsera management attended.',
+        source_unit_id: 'source-unit:attendance',
         exact_passage: 'Metsera management attended the Board meeting.' },
       { evidence_span_id: 'evidence:meeting', quotation: 'The Board met with Party 2.',
+        source_unit_id: 'source-unit:meeting',
         exact_passage: 'The Board met with Party 2.', reference_contexts: [{
           unresolved_reference_id: 'reference:repeated', reported_quotation: 'the proposal',
           reported_quotation_match_count: 3, evidence_role: 'CONTEXT_ONLY'
@@ -93,6 +95,19 @@ function workspace() {
     evidence_span_ids: ['evidence:party-one-bid'], evidence_items: [{ evidence_span_id: 'evidence:party-one-bid',
       quotation: 'Party 1 made a proposal.', exact_passage: 'Party 1 made a proposal.' }]
   };
+  attendance.machine_source_audit = { candidate_id: attendance.candidate_id,
+    original_candidate_evidence_state: 'SUPPORTED', original_candidate_issue_codes: [],
+    original_normalisation_summaries: [], selected_revision_id: 'revision:attendance-clarified',
+    selected_value_scope: 'LATER_REVISION_NOT_AUDITED', derived_warnings: [{
+      code: 'CURRENT_PROPOSED_VALUE_REFERENCES_AUDIT_ISSUE', candidate_id: attendance.candidate_id,
+      revision_id: 'revision:attendance-clarified', referenced_candidate_id: 'candidate:meeting',
+      referenced_issue_codes: ['FIELD_SUPPORT_INCOMPLETE'], basis: 'CURRENT_PROPOSED_VALUE_REFERENCE',
+      referenced_scope: 'ORIGINAL_CANDIDATE_AUDIT' }] };
+  unknown.machine_source_audit = { candidate_id: unknown.candidate_id,
+    original_candidate_evidence_state: 'PARTIAL',
+    original_candidate_issue_codes: ['FIELD_SUPPORT_INCOMPLETE'],
+    original_normalisation_summaries: [], selected_revision_id: 'revision:unknown-base',
+    selected_value_scope: 'ORIGINAL_AUDITED', derived_warnings: [] };
   return {
     analysis_snapshot_id: 'analysis-snapshot:child', workspace_key: 'metsera-phase1c-process',
     workspace_mode: 'process_draft', store_version: 0, overlay_head_id: null,
@@ -109,6 +124,8 @@ function workspace() {
       accepted_facts: [{ candidate_id: 'candidate:parent-bid', concept_id: 'bid.proposal',
         value: { bidder: 'Pfizer', target: 'Metsera', proposal_date: '2025-09-21', consideration: '$47.50' } }],
       trust_envelope: { trust_envelope_id: 'trust:parent' } },
+    source_audit: { status: 'ready', candidate_source_audit_id: 'audit:one',
+      scope: 'ORIGINAL_CANDIDATE_PROPOSALS', clarification_revision_scope: 'NOT_AUDITED' },
     publication_summary: { status: 'BLOCKED', blockers: ['PROCESS_DRAFT_PUBLICATION_DISABLED'],
       accepted_items: [], excluded_items: [], coverage: null }
   };
@@ -122,6 +139,14 @@ test('process draft renders typed values, immutable links and separate parent fa
     { workspace: input, unavailable: null })));
   assert.match($.root().text(), /Process draft, not published/);
   assert.match($.root().text(), /Automatic source-order draft/);
+  const auditStatus = $('[aria-label="Machine source audit status"]');
+  assert.match(auditStatus.text(), /Machine source audit complete for original proposals/);
+  assert.match(auditStatus.text(), /Later reference repairs were not audited/);
+  const auditDiagnostic = $('[aria-label="Machine source audit diagnostic"]');
+  assert.match(auditDiagnostic.first().text(), /later reference repair/);
+  assert.match(auditDiagnostic.first().text(), /not source-audited/);
+  assert.match(auditDiagnostic.first().text(), /original proposal that the machine source audit flagged for review/);
+  assert.doesNotMatch(auditDiagnostic.text(), /current proposed value (?:was|is) source-audited/i);
   assert.match($.root().text(), /source-linked proposals, not reviewed or published facts/i);
   const readingStatus = $('[aria-label="Source reading status"]');
   assert.match(readingStatus.text(), /Reading partial: 3 of 95 source units/);
@@ -143,6 +168,8 @@ test('process draft renders typed values, immutable links and separate parent fa
   assert.match($.root().text(), /"kind":"PRIOR_CONTEXT"/);
   const unverified = $('[aria-label="Unverified process proposals"]');
   assert.match(unverified.text(), /Outside current categories, unverified proposals/);
+  assert.match(unverified.text(), /Machine source audit of the original proposal: partial/);
+  assert.match(unverified.text(), /1 source-audit issue for review/);
   assert.equal(unverified.find('button').length, 0);
   assert.match($.root().text(), /Published parent facts, read-only/);
   assert.match($.root().text(), /Optional calibration review/);
@@ -151,7 +178,65 @@ test('process draft renders typed values, immutable links and separate parent fa
     /\[object Object\]/);
   assert.deepEqual(input, before);
   assert.equal(shouldLoadSourceContext(input.analysis_snapshot_id, input.workspace_mode), false);
+  assert.equal(shouldLoadSourceContext(input.analysis_snapshot_id, input.workspace_mode, true), true);
   assert.equal(shouldLoadSourceContext(input.analysis_snapshot_id, 'legacy_review'), true);
+  assert.ok($('button').filter((_index, button) => $(button).text() === 'Read surrounding source').length > 0);
+  assert.doesNotMatch($.root().text(), /Loading surrounding source/);
+});
+
+test('partial audit status reports completed source-audit groups without a fact or accuracy claim', () => {
+  const { default: StorylineReview } = loadReviewPage();
+  const input = workspace();
+  input.source_audit = { status: 'partial', candidate_source_audit_id: null,
+    scope: 'ORIGINAL_CANDIDATE_PROPOSALS', clarification_revision_scope: 'NOT_AUDITED',
+    completed_batches: 1, total_batches: 30, pause_reason: 'PAUSE_REQUESTED', failure: null };
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview,
+    { workspace: input, unavailable: null })));
+  const status = $('[aria-label="Machine source audit status"]');
+  assert.match(status.text(), /1 of 30 source-audit groups complete/);
+  assert.doesNotMatch(status.text(), /\d+%|facts complete|accuracy/i);
+});
+
+test('competing source-audit revisions do not claim a later repair was selected', () => {
+  const { default: StorylineReview } = loadReviewPage();
+  const input = workspace();
+  input.draft_items.find(row => row.machine_source_audit).machine_source_audit.selected_value_scope
+    = 'COMPETING_REVISIONS_NOT_AUDITED';
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview,
+    { workspace: input, unavailable: null })));
+  const diagnostic = $('[aria-label="Machine source audit diagnostic"]').first();
+  assert.match(diagnostic.text(), /Competing reference repairs were not source-audited. No repair was selected/);
+  assert.doesNotMatch(diagnostic.text(), /current proposed value comes from a later reference repair/);
+});
+
+test('explicit process source access validates the requested saved passage with one request', async () => {
+  const { loadVerifiedSourceContext } = loadReviewPage();
+  const calls = [];
+  const body = { analysis_snapshot_id: 'analysis-snapshot:child', verification_state: 'MATCHES_SAVED_SOURCE',
+    passages: [{ source_unit_id: 'source-unit:attendance', text: 'Saved context before and after.' }] };
+  const loaded = await loadVerifiedSourceContext({ snapshotId: body.analysis_snapshot_id,
+    workspaceKey: 'metsera-phase1c-process', sourceUnitId: 'source-unit:attendance',
+    fetcher: async (url, options) => { calls.push({ url, options }); return { ok: true, json: async () => body }; } });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, '/api/storylines/review?context=1&workspace=metsera-phase1c-process');
+  assert.deepEqual(calls[0].options, { credentials: 'same-origin' });
+  assert.equal(loaded.requested_passage.text, 'Saved context before and after.');
+
+  await assert.rejects(loadVerifiedSourceContext({ snapshotId: body.analysis_snapshot_id,
+    workspaceKey: 'metsera-phase1c-process', sourceUnitId: 'source-unit:missing',
+    fetcher: async () => ({ ok: true, json: async () => body }) }), /SOURCE_CONTEXT_NOT_VERIFIED/);
+});
+
+test('process source control exposes loading, error, retry and verified states', () => {
+  const { ProcessSourceContextControl } = loadReviewPage();
+  const render = props => cheerio.load(renderToStaticMarkup(React.createElement(ProcessSourceContextControl,
+    { sourceUnitId: 'source-unit:attendance', onRequest: () => {}, ...props })));
+  assert.equal(render({ state: 'idle' })('button').text(), 'Read surrounding source');
+  assert.match(render({ state: 'loading' }).root().text(), /Loading surrounding source/);
+  assert.equal(render({ state: 'error', error: 'Saved source could not be verified.' })('button').text(), 'Retry surrounding source');
+  const ready = render({ state: 'ready', passage: { text: 'Verified saved context.' } });
+  assert.match(ready.root().text(), /Verified saved surrounding source/);
+  assert.match(ready('[aria-label="Verified saved surrounding source"]').text(), /Verified saved context/);
 });
 
 test('repair issues remain visible without reporting complete source reading as failed', () => {

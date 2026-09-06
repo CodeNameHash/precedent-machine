@@ -183,8 +183,40 @@ function repairIssueDescription(code) {
   return 'The proposed repair did not pass the evidence or format checks.';
 }
 
+function MachineSourceAuditDiagnostic({ diagnostic }) {
+  if (!diagnostic) return null;
+  const later = diagnostic.selected_value_scope === 'LATER_REVISION_NOT_AUDITED';
+  const competing = diagnostic.selected_value_scope === 'COMPETING_REVISIONS_NOT_AUDITED';
+  return <div aria-label="Machine source audit diagnostic">
+    <p>Machine source audit of the original proposal: {diagnostic.original_candidate_evidence_state.toLowerCase()}.</p>
+    {diagnostic.original_candidate_issue_codes.length > 0
+      && <p>The original proposal has {diagnostic.original_candidate_issue_codes.length} source-audit {diagnostic.original_candidate_issue_codes.length === 1 ? 'issue' : 'issues'} for review.</p>}
+    {later && <p>This current proposed value comes from a later reference repair. That repair was not source-audited.</p>}
+    {competing && <p>Competing reference repairs were not source-audited. No repair was selected.</p>}
+    {diagnostic.derived_warnings.map(warning => <p role="alert"
+      key={`${warning.revision_id}:${warning.referenced_candidate_id}`}>
+      The current proposed value refers to an original proposal that the machine source audit flagged for review.
+    </p>)}
+  </div>;
+}
+
+export function ProcessSourceContextControl({ sourceUnitId, state = 'idle', passage = null,
+  error = '', onRequest }) {
+  if (!sourceUnitId) return null;
+  if (state === 'ready' && passage) return <div>
+    <p className={styles.contextStatus}>Verified saved surrounding source.</p>
+    <p className={styles.sourceText} role="region" aria-label="Verified saved surrounding source"
+      tabIndex={0}>{passage.text}</p>
+  </div>;
+  if (state === 'loading') return <p role="status">Loading surrounding source…</p>;
+  if (state === 'error') return <div role="status"><p>{error}</p>
+    <button type="button" onClick={() => onRequest(sourceUnitId)}>Retry surrounding source</button>
+  </div>;
+  return <button type="button" onClick={() => onRequest(sourceUnitId)}>Read surrounding source</button>;
+}
+
 function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason, setReason,
-  comment, setComment, busy, error, act, saveComment }) {
+  comment, setComment, busy, error, act, saveComment, processSourceContexts, requestProcessSourceContext }) {
   const blocked = item?.review_blockers?.length > 0;
   const processStatus = workspace.process_status;
   const readingState = processStatus?.reading_status === 'COMPLETE' ? 'complete' : 'partial';
@@ -213,6 +245,15 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
       {processStatus.context_delivery_state && processStatus.context_delivery_state !== 'FULL'
         && <p>Saved context delivery is {String(processStatus.context_delivery_state).toLowerCase()}.</p>}
     </section>}
+    {workspace.source_audit && <section className={styles.notice} aria-label="Machine source audit status">
+      <strong>{workspace.source_audit.status === 'ready' ? 'Machine source audit complete for original proposals.'
+        : workspace.source_audit.status === 'partial' ? 'Machine source audit is incomplete.'
+          : workspace.source_audit.status === 'failed' ? 'Machine source audit needs attention.'
+            : 'Machine source audit has not run.'}</strong>
+      {workspace.source_audit.status !== 'ready' && workspace.source_audit.total_batches > 0
+        && <p>{workspace.source_audit.completed_batches} of {workspace.source_audit.total_batches} source-audit groups complete.</p>}
+      <p>Machine source audit of original proposals. Later reference repairs were not audited.</p>
+    </section>}
     {processStatus?.reconciliation_issue_count > 0 && <section className={styles.notice} aria-label="Reference repair issues">
       <strong>{processStatus.reconciliation_issue_count} repair {processStatus.reconciliation_issue_count === 1 ? 'issue remains' : 'issues remain'}.</strong>
       <p>These proposed repairs were not applied. Other checked repairs remain available.</p>
@@ -238,20 +279,26 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
           <h2>{index + 1}. {processConceptTitle(draft.proposal.concept_id, draft.current_value)}</h2>
           <ProcessValueList conceptId={draft.proposal.concept_id} value={draft.current_value}
             checkedReferences={draft.checked_references} />
+          <MachineSourceAuditDiagnostic diagnostic={draft.machine_source_audit} />
           {draft.clarification_state === 'UNIQUE' && <p>Later checked context clarified an earlier unknown. The original proposal remains preserved.</p>}
           {draft.clarification_state === 'AMBIGUOUS' && <div role="alert">
             <strong>Competing clarifications.</strong> No option was selected automatically.
             {draft.clarification_options.map(option => <ProcessValueList key={option.revision_id}
               conceptId={draft.proposal.concept_id} value={option.proposed_value} />)}
           </div>}
-          <details><summary>Read checked evidence</summary>{draft.evidence_items.map((evidence) => <div
-            id={`evidence-${encodeURIComponent(evidence.evidence_span_id)}`} key={evidence.evidence_span_id}>
+          <details><summary>Read checked evidence</summary>{draft.evidence_items.map((evidence) => {
+            const surrounding = processSourceContexts[evidence.source_unit_id] || { state: 'idle' };
+            return <div id={`evidence-${encodeURIComponent(evidence.evidence_span_id)}`}
+              key={evidence.evidence_span_id}>
             {evidence.reference_contexts?.map(context => <p key={context.unresolved_reference_id}>
               Context for repeated reference: &ldquo;{context.reported_quotation}&rdquo; appears {context.reported_quotation_match_count} times. No occurrence was selected.
             </p>)}
             <p>{evidence.quotation}</p>{evidence.exact_passage && evidence.exact_passage !== evidence.quotation
               && <p>{evidence.exact_passage}</p>}
-          </div>)}</details>
+            <ProcessSourceContextControl sourceUnitId={evidence.source_unit_id} state={surrounding.state}
+              passage={surrounding.passage} error={surrounding.error}
+              onRequest={requestProcessSourceContext} />
+          </div>})}</details>
         </article>)}
     </section>
     {workspace.unverified_draft_items?.length > 0 && <section className={styles.card} aria-label="Unverified process proposals">
@@ -260,6 +307,7 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
       {workspace.unverified_draft_items.map((draft, index) => <article key={draft.candidate_id}>
         <h2>{index + 1}. {draft.proposal.concept_id}</h2>
         <ProcessValueList conceptId={draft.proposal.concept_id} value={draft.current_value} />
+        <MachineSourceAuditDiagnostic diagnostic={draft.machine_source_audit} />
         <details><summary>Read proposed source text</summary><p>{draft.proposal.evidence.quotation}</p></details>
       </article>)}
     </section>}
@@ -269,6 +317,7 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
       {blocked && <p role="alert">This proposal has competing clarifications. Accept and edit are unavailable.</p>}
       <ProcessValueEditor conceptId={item.proposal.concept_id} value={editedValue} onChange={setEditedValue}
         checkedReferences={item.checked_references} />
+      <MachineSourceAuditDiagnostic diagnostic={item.machine_source_audit} />
       <label className={styles.reason}><span>Decision reason</span><input value={reason}
         onChange={(event) => setReason(event.target.value)} /></label>
       <div className={styles.actions}>
@@ -315,8 +364,26 @@ export default function StorylineReview(props) {
   return <ReviewWorkspace key={props.workspace?.analysis_snapshot_id || 'unavailable'} {...props} />;
 }
 
-export function shouldLoadSourceContext(analysisSnapshotId, workspaceMode) {
-  return Boolean(analysisSnapshotId) && workspaceMode !== 'process_draft';
+export function shouldLoadSourceContext(analysisSnapshotId, workspaceMode, explicitProcessRequest = false) {
+  return Boolean(analysisSnapshotId)
+    && (workspaceMode !== 'process_draft' || explicitProcessRequest);
+}
+
+export async function loadVerifiedSourceContext({ snapshotId, workspaceKey, sourceUnitId = null,
+  fetcher = fetch }) {
+  const workspace = workspaceKey && workspaceKey !== 'metsera-phase1b'
+    ? `&workspace=${encodeURIComponent(workspaceKey)}` : '';
+  const response = await fetcher(`/api/storylines/review?context=1${workspace}`, { credentials: 'same-origin' });
+  const body = await response.json();
+  const requestedPassage = sourceUnitId && Array.isArray(body.passages)
+    ? body.passages.find(passage => passage?.source_unit_id === sourceUnitId
+      && typeof passage.text === 'string') : null;
+  if (!response.ok || body.analysis_snapshot_id !== snapshotId
+    || body.verification_state !== 'MATCHES_SAVED_SOURCE' || !Array.isArray(body.passages)
+    || (sourceUnitId && !requestedPassage)) {
+    throw new Error('SOURCE_CONTEXT_NOT_VERIFIED');
+  }
+  return sourceUnitId ? { ...body, requested_passage: requestedPassage } : body;
 }
 
 function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
@@ -329,6 +396,7 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
   const [sourceContext, setSourceContext] = useState(null);
   const [contextError, setContextError] = useState('');
   const [contextAttempt, setContextAttempt] = useState(0);
+  const [processSourceContexts, setProcessSourceContexts] = useState({});
   const snapshotId = workspace?.analysis_snapshot_id;
   const workspaceQuery = workspace?.workspace_key && workspace.workspace_key !== 'metsera-phase1b'
     ? `?workspace=${encodeURIComponent(workspace.workspace_key)}` : '';
@@ -336,12 +404,8 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
     if (!shouldLoadSourceContext(snapshotId, workspace?.workspace_mode)) return undefined;
     let cancelled = false;
     setContextError('');
-    fetch(`/api/storylines/review?context=1${workspaceQuery ? `&workspace=${encodeURIComponent(workspace.workspace_key)}` : ''}`, { credentials: 'same-origin' })
-      .then(async (response) => {
-        const body = await response.json();
-        if (!response.ok || body.analysis_snapshot_id !== snapshotId || body.verification_state !== 'MATCHES_SAVED_SOURCE') {
-          throw new Error('Wider source could not be verified against the saved filing. The saved passages remain unchanged.');
-        }
+    loadVerifiedSourceContext({ snapshotId, workspaceKey: workspace?.workspace_key })
+      .then((body) => {
         if (!cancelled) setSourceContext(body);
       })
       .catch(() => {
@@ -353,6 +417,22 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
   const [reason, setReason] = useState('Confirmed against the cited SEC context.');
   const [comment, setComment] = useState('');
   const activeRelease = workspace?.release_pointer?.active_release_id || null;
+
+  async function requestProcessSourceContext(sourceUnitId) {
+    const current = processSourceContexts[sourceUnitId];
+    if (current?.state === 'ready' || current?.state === 'loading'
+      || !shouldLoadSourceContext(snapshotId, workspace?.workspace_mode, true)) return;
+    setProcessSourceContexts(value => ({ ...value, [sourceUnitId]: { state: 'loading' } }));
+    try {
+      const body = await loadVerifiedSourceContext({ snapshotId, workspaceKey: workspace?.workspace_key,
+        sourceUnitId });
+      setProcessSourceContexts(value => ({ ...value,
+        [sourceUnitId]: { state: 'ready', passage: body.requested_passage } }));
+    } catch {
+      setProcessSourceContexts(value => ({ ...value, [sourceUnitId]: { state: 'error',
+        error: 'Wider source could not be verified against the saved filing. The saved passages remain unchanged.' } }));
+    }
+  }
 
   async function refresh({ preserveProposalEdit = false } = {}) {
     const response = await fetch(`/api/storylines/review${workspaceQuery}`, { credentials: 'same-origin' });
@@ -418,7 +498,8 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
   if (workspace.workspace_mode === 'process_draft') return <ProcessDraftView
     workspace={workspace} item={item} editedValue={editedValue} setEditedValue={setEditedValue}
     reason={reason} setReason={setReason} comment={comment} setComment={setComment}
-    busy={busy} error={error} act={act} saveComment={saveComment} />;
+    busy={busy} error={error} act={act} saveComment={saveComment}
+    processSourceContexts={processSourceContexts} requestProcessSourceContext={requestProcessSourceContext} />;
 
   const undecidedExcluded = workspace.excluded_items.find((excluded) => excluded.current_review_state === 'PROPOSED' || excluded.review_state === 'PROPOSED');
   const reconsiderableItem = workspace.excluded_items.find((excluded) => CONCEPT_FIELDS[excluded.concept_id] && ['REJECTED', 'DEFERRED'].includes(excluded.review_state));

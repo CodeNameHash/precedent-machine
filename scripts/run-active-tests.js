@@ -41,6 +41,7 @@ const groups = [
       'tests/phase1a-repeated-reference-recovery.test.js',
       'tests/phase1c-reconciliation-recovery.test.js',
       'tests/phase1c-candidate-source-audit.test.js',
+      'tests/phase1c-candidate-source-audit-format.test.js',
       'tests/phase1c-candidate-source-audit-store.test.js',
       'tests/phase1c-candidate-source-audit-runner.test.js',
       'tests/codex-cli-model-provider.test.js',
@@ -57,11 +58,14 @@ const groups = [
       'tests/phase1b-server.test.js',
       'tests/phase1b-source-context.test.js',
       'tests/phase1c-saved-source-context.test.js',
+      'tests/phase1c-saved-source-audit.test.js',
+      'tests/phase1c-preview-tracing.test.js',
       'tests/metsera-bid-refinement.test.js',
       'tests/phase1b-review-render.test.js',
       'tests/phase1b-workspace-selection.test.js',
       'tests/phase1c-child-workspace-store.test.js',
       'tests/phase1c-process-review.test.js',
+      'tests/phase1c-source-audit-review.test.js',
       'tests/phase1c-process-review-render.test.js'
     ]
   },
