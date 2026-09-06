@@ -2499,6 +2499,21 @@ second Core or transport call. The manager reran it successfully. It uses
 in-memory adapter storage and skips explicitly if the retained fixture is
 absent; database integration and online operation are not proved by this test.
 
+The local service now runs source intake inside its existing exclusive worker
+session, after unfinished analysis recovery and the model-call limit check.
+It combines prepared and newly ingested source choices without rewriting
+configuration. An unconfirmed source-child exit preserves the existing durable
+worker lock, including across a restart with source processing disabled. No
+automatic lock removal or process-ID-based termination is introduced. Offline
+service, worker and restart tests pass. Three source-runtime tests also cover
+the actual default constructors, with no database, storage or model request.
+Independent review found that result publication still used only prepared
+choices. Publication now uses the same live catalogue pair as the worker,
+including during startup recovery. The direct dynamic-job publication test and
+runtime wiring tests pass; independent review found no remaining defect there.
+The two new database migrations, separate source bucket, web deployment and
+live source-service configuration remain unapplied.
+
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or
 write. It refuses missing required source roles and unsupported section

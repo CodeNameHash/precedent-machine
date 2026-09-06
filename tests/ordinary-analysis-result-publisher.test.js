@@ -138,6 +138,41 @@ test('publisher uses separate queue and storage client factories', async t => {
   assert.equal(constructed, 0);
 });
 
+test('publisher resolves a dynamic intake job through the exact additional catalogues', async t => {
+  const f = await setup(t);
+  const staticExecution = createOrdinaryAnalysisWorkerExecutionCatalogue(
+    f.env.STORYLINES_ANALYSIS_WORKER_EXECUTIONS_JSON, { hostId: 'test-host' });
+  const key = `intake/${'a'.repeat(64)}`;
+  const binding = staticExecution.bindingFor('fixture');
+  const execution = staticExecution.resolve('fixture');
+  const selectionCatalogue = { resolve: value => value === key ? structuredClone(binding) : null,
+    listSelections: () => [{ selection_key: key, label: 'Dynamic intake' }] };
+  const executionCatalogue = { resolve: value => value === key ? structuredClone(execution) : null,
+    bindingFor: value => value === key ? structuredClone(binding) : null,
+    assertSelectionCatalogue(value) {
+      assert.equal(value, selectionCatalogue);
+      return value;
+    } };
+  const queued = createOrdinaryAnalysisJob({ request: { selection_key: key,
+    request_nonce: '11111111-1111-4111-8111-111111111111' }, catalogue: selectionCatalogue });
+  f.setJob({ ...queued, status: 'READY', version: 3, outcome: f.saved.job.outcome });
+  const publisher = createOrdinaryAnalysisResultPublisher({ env: f.env,
+    clientFactory: f.clientFactory, additionalSelectionCatalogue: selectionCatalogue,
+    additionalExecutionCatalogue: executionCatalogue });
+  assert.equal((await publisher.publish(f.job().ordinary_analysis_job_id)).state, 'DELIVERED');
+  assert.equal(f.writes.length, 4);
+});
+
+test('publisher rejects a half dynamic catalogue pair before client construction', async t => {
+  const f = await setup(t);
+  let clients = 0;
+  assert.throws(() => createOrdinaryAnalysisResultPublisher({ env: f.env,
+    clientFactory() { clients += 1; },
+    additionalSelectionCatalogue: { resolve() { return null; }, listSelections() { return []; } } }),
+  /BINDING_MISMATCH/);
+  assert.equal(clients, 0);
+});
+
 test('publisher command rejects browser-style controls and malformed output before printing', async () => {
   let output = '';
   let constructed = 0;

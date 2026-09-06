@@ -134,12 +134,13 @@ test('source settings are all-or-none and wire the dynamic runtime', async () =>
     checkConfig: () => ({ status: 'CONFIG_OK' }) };
   let sourceOptions;
   let workerOptions;
+  let publisherOptions;
   let serviceOptions;
   const runtime = createOrdinaryAnalysisServiceRuntime({ env,
     clientFactory: () => supabaseClient({}),
     sourceWorkerRuntimeFactory(options) { sourceOptions = options; return source; },
     workerRuntimeFactory(options) { workerOptions = options; return { withExclusiveSession() {} }; },
-    publisherFactory: () => ({ publish() {} }),
+    publisherFactory(options) { publisherOptions = options; return { publish() {} }; },
     serviceRunner: async options => { serviceOptions = options; return { status: 'STOPPED' }; } });
   runtime.checkConfig();
   await runtime.run();
@@ -147,6 +148,8 @@ test('source settings are all-or-none and wire the dynamic runtime', async () =>
   assert.equal(typeof sourceOptions.storageClientFactory, 'function');
   assert.equal(workerOptions.additionalSelectionCatalogue, source.selectionCatalogue);
   assert.equal(workerOptions.additionalExecutionCatalogue, source.executionCatalogue);
+  assert.equal(publisherOptions.additionalSelectionCatalogue, source.selectionCatalogue);
+  assert.equal(publisherOptions.additionalExecutionCatalogue, source.executionCatalogue);
   assert.equal(serviceOptions.sourceIntakeDriver, source.sourceIntakeDriver);
 });
 
