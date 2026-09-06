@@ -2,10 +2,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { createPhase1BReviewHandler } = require('../lib/server/phase1b-review-route');
+const { decodePhase1CReviewTransport } = require('../lib/storylines/phase1c-review-transport');
 
 const credentials = { STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify([{ login: 'ben', reviewer_id: 'lawyer-ben', secret: 'a-strong-review-secret-123456' }]) };
 const auth = `Basic ${Buffer.from('ben:a-strong-review-secret-123456').toString('base64')}`;
-const keys = ['metsera-phase1b', 'metsera-phase1b-bid-refinement'];
+const keys = ['metsera-phase1b', 'metsera-phase1b-bid-refinement', 'metsera-phase1c-process'];
 
 function response() {
   return { headers: {}, statusCode: null, body: null, setHeader(k, v) { this.headers[k] = v; }, status(s) { this.statusCode = s; return this; }, json(b) { this.body = b; return this; } };
@@ -18,7 +19,11 @@ function request(overrides = {}) {
 function handlerFor(calls, stats = {}) {
   return createPhase1BReviewHandler({ env: credentials, runtimeProvider: async (key) => {
     calls.push(key);
-    return { workspace_key: key, analysis_snapshot_id: key === keys[0] ? 'parent-snapshot' : 'child-snapshot', readSourceContext: async () => ({ workspace_key: key }), review: { getReviewWorkspace: async () => ({ workspace_key: key }), appendReviewComment: async (input) => { stats.appends = (stats.appends || 0) + 1; return { ...input, workspace_key: key }; } } };
+    const process = key === keys[2];
+    return { workspace_key: key, analysis_snapshot_id: key === keys[0] ? 'parent-snapshot' : 'child-snapshot', readSourceContext: async () => ({ workspace_key: key }), review: { getReviewWorkspace: async () => process
+      ? { workspace_mode: 'process_draft', review_queue: [{ candidate_id: 'candidate:one', value: 1 }],
+        draft_items: [{ candidate_id: 'candidate:one', value: 1 }] }
+      : { workspace_key: key }, appendReviewComment: async (input) => { stats.appends = (stats.appends || 0) + 1; return { ...input, workspace_key: key }; } } };
   } });
 }
 
@@ -33,6 +38,16 @@ test('GET and context GET select default, explicit parent, and explicit child wo
   }
   const defaultContext = response(); await handler(request({ query: { context: '1' } }), defaultContext); assert.equal(defaultContext.body.workspace_key, keys[0]);
   assert.deepEqual(calls, [keys[0], keys[0], keys[1], keys[0], keys[1], keys[0]]);
+});
+
+test('process GET uses compact transport and decodes to the ordinary full workspace', async () => {
+  const calls = []; const handler = handlerFor(calls); const out = response();
+  await handler(request({ query: { workspace: keys[2] } }), out);
+  assert.equal(out.statusCode, 200);
+  assert.equal(out.body.schema, 'storylines-phase1c-review-transport/1.0.0');
+  assert.deepEqual(decodePhase1CReviewTransport(out.body).review_queue,
+    [{ candidate_id: 'candidate:one', value: 1 }]);
+  assert.deepEqual(calls, [keys[2]]);
 });
 
 test('POST selects parent or child runtime and rejects a cross-workspace snapshot before append', async () => {

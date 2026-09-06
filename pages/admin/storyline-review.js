@@ -4,6 +4,7 @@ import styles from './storyline-review.module.css';
 import route from '../../lib/server/phase1b-review-route.js';
 import runtime from '../../lib/server/phase1b-review-store.js';
 import { PROCESS_EXTRACTION_PROFILE } from '../../lib/storylines/phase1c-process-profile.js';
+import transport from '../../lib/storylines/phase1c-review-transport.js';
 
 export async function getServerSideProps({ req, res, query }) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
@@ -16,7 +17,8 @@ export async function getServerSideProps({ req, res, query }) {
     const workspace = await reviewRuntime.review.getReviewWorkspace({
       analysis_snapshot_id: reviewRuntime.analysis_snapshot_id
     });
-    return { props: { workspace: route.redactPrivateFields({ ...workspace, workspace_key: workspaceKey }), unavailable: null } };
+    const publicWorkspace = route.redactPrivateFields({ ...workspace, workspace_key: workspaceKey });
+    return { props: { workspace: transport.encodePhase1CReviewTransport(publicWorkspace), unavailable: null } };
   } catch (error) {
     if (error?.message === 'PHASE1B_AUTH_REQUIRED') {
       res.statusCode = 401;
@@ -396,8 +398,14 @@ function CompleteSourceContext({ item }) {
   );
 }
 
+export function decodeReviewWorkspacePayload(value) {
+  return transport.decodePhase1CReviewTransport(value);
+}
+
 export default function StorylineReview(props) {
-  return <ReviewWorkspace key={props.workspace?.analysis_snapshot_id || 'unavailable'} {...props} />;
+  const workspace = decodeReviewWorkspacePayload(props.workspace);
+  return <ReviewWorkspace key={workspace?.analysis_snapshot_id || 'unavailable'}
+    {...props} workspace={workspace} />;
 }
 
 export function shouldLoadSourceContext(analysisSnapshotId, workspaceMode, explicitProcessRequest = false) {
@@ -474,8 +482,9 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
     const response = await fetch(`/api/storylines/review${workspaceQuery}`, { credentials: 'same-origin' });
     const body = await response.json();
     if (!response.ok) throw new Error(body.error || 'Unable to reload the review.');
-    setWorkspace(body);
-    if (!preserveProposalEdit && body.review_queue?.[0]) setEditedValue(body.review_queue[0].current_value);
+    const decoded = decodeReviewWorkspacePayload(body);
+    setWorkspace(decoded);
+    if (!preserveProposalEdit && decoded.review_queue?.[0]) setEditedValue(decoded.review_queue[0].current_value);
   }
 
   async function saveComment() {

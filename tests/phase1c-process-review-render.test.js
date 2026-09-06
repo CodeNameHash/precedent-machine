@@ -8,6 +8,7 @@ const cheerio = require('cheerio');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const swc = require('next/dist/build/swc');
+const { encodePhase1CReviewTransport } = require('../lib/storylines/phase1c-review-transport');
 
 function loadReviewPage() {
   const filename = path.resolve(__dirname, '../pages/admin/storyline-review.js');
@@ -148,7 +149,7 @@ test('process draft renders typed values, immutable links and separate parent fa
   const input = workspace();
   const before = structuredClone(input);
   const $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview,
-    { workspace: input, unavailable: null })));
+    { workspace: encodePhase1CReviewTransport(input), unavailable: null })));
   assert.match($.root().text(), /Process draft, not published/);
   assert.match($.root().text(), /Automatic source-order draft/);
   const auditStatus = $('[aria-label="Machine source audit status"]');
@@ -216,7 +217,7 @@ test('partial audit status reports completed source-audit groups without a fact 
     scope: 'ORIGINAL_CANDIDATE_PROPOSALS', clarification_revision_scope: 'NOT_AUDITED',
     completed_batches: 1, total_batches: 30, pause_reason: 'PAUSE_REQUESTED', failure: null };
   const $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview,
-    { workspace: input, unavailable: null })));
+    { workspace: encodePhase1CReviewTransport(input), unavailable: null })));
   const status = $('[aria-label="Machine source audit status"]');
   assert.match(status.text(), /1 of 30 source-audit groups complete/);
   assert.doesNotMatch(status.text(), /\d+%|facts complete|accuracy/i);
@@ -257,7 +258,7 @@ test('competing source-audit revisions do not claim a later repair was selected'
   input.draft_items.find(row => row.machine_source_audit).machine_source_audit.selected_value_scope
     = 'COMPETING_REVISIONS_NOT_AUDITED';
   const $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview,
-    { workspace: input, unavailable: null })));
+    { workspace: encodePhase1CReviewTransport(input), unavailable: null })));
   const diagnostic = $('[aria-label="Machine source audit diagnostic"]').first();
   assert.match(diagnostic.text(), /Competing reference repairs were not source-audited. No repair was selected/);
   assert.doesNotMatch(diagnostic.text(), /current proposed value comes from a later reference repair/);
@@ -302,7 +303,7 @@ test('repair issues remain visible without reporting complete source reading as 
     reconciliation_issues: [{ reconciliation_issue_id: 'issue:wrong-source', reference_text: 'the proposal',
       code: 'CURRENT_EVIDENCE_NOT_CANDIDATE_PRIMARY', quotation: 'The Board discussed the proposal.' }] });
   const render = () => cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview,
-    { workspace: input, unavailable: null })));
+    { workspace: encodePhase1CReviewTransport(input), unavailable: null })));
   let $ = render();
   const status = $('[aria-label="Source reading status"]');
   assert.match(status.text(), /Reading complete: 95 of 95/);

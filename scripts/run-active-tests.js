@@ -41,6 +41,7 @@ const groups = [
       'tests/phase1a-repeated-reference-recovery.test.js',
       'tests/phase1c-reconciliation-recovery.test.js',
       'tests/phase1c-candidate-source-audit.test.js',
+      'tests/phase1c-candidate-source-audit-reference-planner.test.js',
       'tests/phase1c-candidate-source-audit-format.test.js',
       'tests/phase1c-candidate-source-audit-store.test.js',
       'tests/phase1c-candidate-source-audit-runner.test.js',
@@ -67,6 +68,7 @@ const groups = [
       'tests/phase1b-workspace-selection.test.js',
       'tests/phase1c-child-workspace-store.test.js',
       'tests/phase1c-process-review.test.js',
+      'tests/phase1c-review-transport.test.js',
       'tests/phase1c-source-audit-review.test.js',
       'tests/phase1c-process-review-render.test.js'
     ]

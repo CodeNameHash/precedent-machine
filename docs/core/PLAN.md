@@ -1519,12 +1519,53 @@ focused rendering checks, type checking and lint pass. Automation qualification
 must test event meaning as well as values before such output can be current
 without review.
 
-Sixteen audit groups are saved, covering 181 original candidates: 175
-supported field assessments and six partial assessments. Ten value repairs
-remain machine proposals, five valid and five invalid, none applied. Source
-review through the sixteenth group distinguishes unsupported reference links
+Twenty-four audit groups are saved, covering 249 original candidates: 238
+supported field assessments and eleven partial assessments. Twelve value repairs
+remain machine proposals, seven valid and five invalid, none applied. Source
+review distinguishes unsupported reference links
 from citation-format failures. It does not convert those results into human
 acceptance or automatic factual publication.
+
+The apparent missing September 14 revised-offer link is already filled by a
+unique proposed clarification. The original null and later repair remain
+separate; the audit does not claim to check that later value. The manager also
+verified the saved preview login with an authenticated read. The existing
+workspaces retain their exact version-two and version-nine checksums. All 65
+original user-owned files, the complete extraction store and the first five
+raw audit outputs and model records remain unchanged.
+
+The September 10 Pfizer prior-offer check exposed a packet limitation: exact
+supporting text is supplied, but a non-target linked candidate's record is
+not. The checker therefore cannot independently verify the candidate, concept
+and evidence identity together. A new opt-in packet format will include those
+verified reference records separately from audit targets and count their bytes
+and source units against the same limits. This frozen run keeps its original
+packets and results. Such a flag is not proof that the source link is false.
+
+The full draft's current server-rendered response is at least 3,793,763 bytes,
+before completed-audit diagnostics and the framework shell. The same 130
+known proposals occupy 782,383 bytes in each of two lists. The permitted repair
+compacts only the server-to-browser representation and reconstructs the exact
+complete workspace before rendering. No finding, trust field or history is
+removed. Measure the real ready response and actual preview response before
+accepting deployment.
+
+The lossless transfer change and opt-in reference planner passed independent
+review, 609 active offline tests, type checking and focused lint. The transfer
+restores every record and field, including queue order, separate parent facts,
+trust, history and audit warnings. Its measured partial-audit payload is
+2,526,796 bytes, down from 3,290,052 bytes. The next planner preserves all 30
+current packet IDs exactly. Its separate opt-in profile fits 345 targets into
+16 packets, with at most 97,502 bytes, 12 source units and 32 combined target
+and reference records per packet. It is not yet connected to the runner and
+has made no model call. The current run stays on its frozen profile.
+
+The manager's local browser verified the encoded initial page, an ordinary
+test-comment save, the decoded refresh and reload with all 130 known proposals
+still present. The isolated local workspace reached version one with one test
+comment, no decisions and no publications. There were no browser errors.
+The local server and browser are closed. This is not an online child install;
+the complete ready-audit response size is still to be measured.
 
 The fee-term example from Party 1's August 17 communication exposed a missing
 display warning. Its source reference uses an exact quotation, not a candidate
