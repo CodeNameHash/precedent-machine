@@ -10,11 +10,19 @@ const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/story
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { runLocalStorylineAnalysis } = require('../lib/storylines/local-analysis-runner');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
+const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
+const { candidateSourceAuditValuePointers, PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+  PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
+  = require('../lib/storylines/phase1c-candidate-source-audit');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
-const { SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION, SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST }
+const { SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION, SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST,
+  PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+  PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST }
   = require('../lib/storylines/phase1c-candidate-source-audit-format');
+const { DISCLOSURE_PROCESS_OUTPUT_CONTRACT_VERSION, DISCLOSURE_PROCESS_OUTPUT_CONTRACT_DIGEST }
+  = require('../lib/storylines/codex-cli-model-provider');
 const { createFilePhase1BStore } = require('../lib/storylines/phase1b-store');
 const { createPhase1BReviewRuntime, METSERA_PHASE1C_WORKSPACE_KEY } = require('../lib/server/phase1b-review-store');
 const { createSavedStorylineReadScopeReader } = require('../lib/server/storyline-read-scope');
@@ -42,6 +50,52 @@ async function setup(t) {
   const snapshot = createFilePhase1AStore({ directory: path.join(directory, 'analysis'), readOnly: true })
     .getSnapshot(result.analysis_snapshot_id);
   return { directory, snapshot, provider };
+}
+
+async function setupConceptFit(t) {
+  const fixture = await createBackgroundSourceFixture();
+  const section = buildBackgroundSection(fixture);
+  const bundle = createLocalSourceBundle({ transactionId: fixture.transactionId,
+    admissionSetId: fixture.admissionSetId, packageDocument: [...fixture.core.store.documents.values()][0],
+    sourceUnits: section.source_units, orderedSection: section.ordered_section });
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-concept-fit-package-')));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  saveLocalSourceBundle({ directory, bundle });
+  const extractionProvider = createModelProvider({ provider: 'offline-test', model: 'disclosure-package',
+    parameters: { output_contract_version: DISCLOSURE_PROCESS_OUTPUT_CONTRACT_VERSION,
+      output_contract_digest: DISCLOSURE_PROCESS_OUTPUT_CONTRACT_DIGEST }, complete: async request => {
+      const value = { contact_date: null, relative_time: request.source_unit.text,
+        actors: [request.source_unit.text.split(/\s+/u)[0]], contact_form: null,
+        subject: request.source_unit.text, conditions: [], related_event_references: [] };
+      return { candidates: [{ concept_id: 'contact.event', value, quotation: request.source_unit.text,
+        field_evidence: Object.fromEntries(Object.keys(value).map(field => [field,
+          { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }])) }], unresolved_references: [],
+      proposed_coverage: { state: 'COMPLETE', concept_ids: ['contact.event'] } };
+    } });
+  const auditProvider = createModelProvider({ provider: 'offline-test', model: 'concept-fit-package',
+    parameters: { output_contract_version: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+      output_contract_digest: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST },
+    complete: async request => ({ audit_batch_id: request.audit_batch_id,
+      target_process_profile_binding: request.target_process_profile_binding,
+      findings: request.candidates.map(candidate => ({ candidate_id: candidate.candidate_id,
+        field_support: candidateSourceAuditValuePointers(candidate.value).map(jsonPointer => ({
+          json_pointer: jsonPointer, origin: 'CANDIDATE_QUOTATION', citations: [{
+            source_unit_id: candidate.source_unit_id, quotation: candidate.evidence.quotation }] })),
+        source_findings: [], concept_fit: { state: 'UNCERTAIN',
+          reason: 'Synthetic package fixture. No semantic conclusion is claimed.', citations: [{
+            source_unit_id: candidate.source_unit_id, quotation: candidate.evidence.quotation }] } })),
+      audit_proposals: [] }) });
+  const provider = { get callCount() { return extractionProvider.callCount + auditProvider.callCount; },
+    complete: request => request.purpose === 'candidate-source-audit'
+      ? auditProvider.complete(request) : extractionProvider.complete(request) };
+  const result = await runLocalStorylineAnalysis({ directory,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE, provider });
+  assert.equal(result.status, 'ready', JSON.stringify(result));
+  const snapshot = createFilePhase1AStore({ directory: path.join(directory, 'analysis'), readOnly: true })
+    .getSnapshot(result.analysis_snapshot_id);
+  assert.ok(snapshot.candidates.length > 0);
+  return { directory, provider, result, snapshot };
 }
 
 test('review audit loader returns only a ready validated bundle and never mutates saved state', async t => {
@@ -135,6 +189,45 @@ test('private source packaging verifies both records, excludes model logs and re
   await assert.rejects(prepareProcessSourcePackage({ sourceDirectory: directory,
     analysisSnapshot: snapshot, outputDirectory }), /PROCESS_SOURCE_PACKAGE_OUTPUT_EXISTS/);
   assert.deepEqual(fs.readFileSync(file), before);
+});
+
+test('explicit concept-fit audit selection packages and reopens only the exact saved 2.1 audit', async t => {
+  const saved = await setupConceptFit(t);
+  const beforeCalls = saved.provider.callCount;
+  const selected = readSavedCandidateSourceAudit({ snapshot: saved.snapshot,
+    directory: saved.directory, sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.equal(selected.status, 'ready');
+  assert.equal(selected.audit.audit_profile.contract_version,
+    PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE.contract_version);
+  assert.equal(readSavedCandidateSourceAudit({ snapshot: saved.snapshot,
+    directory: saved.directory, sourceAuditProfile: PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }).status,
+  'not_run');
+
+  const outputDirectory = path.join(saved.directory, 'concept-fit-package');
+  const wrongOutput = path.join(saved.directory, 'wrong-audit-package');
+  await assert.rejects(prepareProcessSourcePackage({ sourceDirectory: saved.directory,
+    analysisSnapshot: saved.snapshot, outputDirectory: wrongOutput,
+    sourceAuditProfile: PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }),
+  /PROCESS_SOURCE_PACKAGE_AUDIT_NOT_READY/);
+  assert.equal(fs.existsSync(wrongOutput), false);
+  const packed = await prepareProcessSourcePackage({ sourceDirectory: saved.directory,
+    analysisSnapshot: saved.snapshot, outputDirectory,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.equal(packed.candidate_source_audit_id, selected.candidate_source_audit_id);
+  const reopened = readSavedCandidateSourceAudit({ snapshot: saved.snapshot,
+    directory: outputDirectory, sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.equal(reopened.candidate_source_audit_id, selected.candidate_source_audit_id);
+  assert.equal(readSavedCandidateSourceAudit({ snapshot: saved.snapshot,
+    directory: outputDirectory, sourceAuditProfile: PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }).status,
+  'not_run');
+  const auditBytes = fs.readFileSync(path.join(outputDirectory, 'analysis/candidate-source-audit.json'));
+  assert.equal(readSavedCandidateSourceAudit({ snapshot: saved.snapshot,
+    directory: outputDirectory,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).candidate_source_audit_id,
+  selected.candidate_source_audit_id);
+  assert.deepEqual(fs.readFileSync(path.join(outputDirectory,
+    'analysis/candidate-source-audit.json')), auditBytes);
+  assert.equal(saved.provider.callCount, beforeCalls);
 });
 
 test('scoped draft reading refuses a packaged run from a different persisted workspace snapshot', async t => {

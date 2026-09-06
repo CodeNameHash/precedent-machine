@@ -2207,6 +2207,12 @@ collide. The two-empty-polls-then-work regression and 145 neighbouring tests
 passed independent review. This is not yet a running service or a complete
 ordinary user flow; the local command, result delivery and screen remain.
 
+The saved source-audit reader and private three-file package now accept the
+explicit selected audit profile. Independent inspection and seven focused
+tests confirm that a non-empty 2.1 extraction packages and reopens its selected
+2.1 audit with no additional model calls. Asking for a different audit does not
+fall back or create output. The legacy default package path remains unchanged.
+
 The new private `/api/storylines/analysis-jobs` interface lists configured
 source choices, saves a job and reads its public status. It does not start a
 model or expose worker actions. Authentication and production hiding precede
