@@ -2,15 +2,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import styles from './storyline-analysis.module.css';
 import pageServer from '../../lib/server/ordinary-analysis-page.js';
 import { ReadScopeView } from '../../components/storylines/ReadScopeView.js';
+import Link from 'next/link';
+import analysisClient from '../../lib/client/ordinary-analysis-client.js';
+
+const { selectionResponse, jobResponse } = analysisClient;
+export const { pollDelay, statusMessage, loadSavedJob, readyResult,
+  decodeResultResponse, loadOrdinaryEvidence } = analysisClient;
 
 const STORAGE_KEY = 'storylines:ordinary-analysis-request:v1';
 const STORAGE_SCHEMA = 'storylines-ordinary-analysis-browser-request/1.0.0';
 const JOB_ID = /^ordinary-analysis-job:[a-f0-9]{64}$/;
-const RUN_ID = /^analysis-run:[a-f0-9]{64}$/;
-const SNAPSHOT_ID = /^analysis-snapshot:[a-f0-9]{64}$/;
-const EVIDENCE_ID = /^evidence-span:[a-f0-9]{64}$/;
-const DOCUMENT_ID = /^[a-f0-9]{64}$/;
-const SOURCE_UNIT_ID = /^source-unit:[a-f0-9]{64}$/;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const SAFE_NAME = /^[a-z0-9][a-z0-9._/-]{0,127}$/i;
 const ACTIVE = new Set(['QUEUED', 'RUNNING', 'PAUSED']);
@@ -57,135 +58,6 @@ export function removeStoredBrowserRequest(storage) {
   }
 }
 
-export function pollDelay(attempt) {
-  return [1000, 2000, 4000, 8000][attempt] || 15000;
-}
-
-export function statusMessage(job) {
-  if (job?.status === 'QUEUED') return 'Queued. The local analysis worker has not started yet.';
-  if (job?.status === 'RUNNING') return 'Running locally. This page only reads saved progress.';
-  if (job?.status === 'PAUSED') return `Paused after ${job.outcome?.completed_source_units || 0} of ${
-    job.outcome?.total_source_units || 0} source passages.`;
-  if (job?.status === 'READY') return 'Analysis complete. Opening the saved result.';
-  if (job?.status === 'RECOVERY_REQUIRED') return 'Recovery is needed before this analysis can continue.';
-  if (job?.status === 'FAILED') return 'Analysis failed. No draft result was presented.';
-  return 'Ready to start.';
-}
-
-function selectionResponse(body) {
-  if (!exactKeys(body, ['selections']) || !Array.isArray(body.selections)
-    || body.selections.length !== 1 || !exactKeys(body.selections[0], ['selection_key', 'label'])
-    || !SAFE_NAME.test(body.selections[0].selection_key || '')
-    || typeof body.selections[0].label !== 'string' || !body.selections[0].label.trim()) {
-    throw new Error('ORDINARY_ANALYSIS_SELECTION_RESPONSE_INVALID');
-  }
-  return body.selections;
-}
-
-function jobResponse(body, expectedId = null) {
-  if (!exactKeys(body, ['ordinary_analysis_job_id', 'selection_key', 'status', 'version',
-    'created_at', 'updated_at', 'outcome']) || !JOB_ID.test(body.ordinary_analysis_job_id || '')
-    || (expectedId && body.ordinary_analysis_job_id !== expectedId)
-    || !SAFE_NAME.test(body.selection_key || '')
-    || !['QUEUED', 'RUNNING', 'PAUSED', 'READY', 'FAILED', 'RECOVERY_REQUIRED'].includes(body.status)
-    || !Number.isSafeInteger(body.version) || body.version < 0) {
-    throw new Error('ORDINARY_ANALYSIS_JOB_RESPONSE_INVALID');
-  }
-  return body;
-}
-
-export async function loadSavedJob(request, fetcher = fetch) {
-  if (!request || !JOB_ID.test(request.job_id || '') || !SAFE_NAME.test(request.selection_key || '')) {
-    throw new Error('ORDINARY_ANALYSIS_JOB_SCOPE_MISMATCH');
-  }
-  const response = await fetcher(`/api/storylines/analysis-jobs?job_id=${
-    encodeURIComponent(request.job_id)}`, { credentials: 'same-origin' });
-  const body = await response.json();
-  if (!response.ok) throw new Error('ORDINARY_ANALYSIS_JOB_UNAVAILABLE');
-  const job = jobResponse(body, request.job_id);
-  if (job.selection_key !== request.selection_key) {
-    throw new Error('ORDINARY_ANALYSIS_JOB_SCOPE_MISMATCH');
-  }
-  return job;
-}
-
-function pendingResult(body, expectedId) {
-  const valid = exactKeys(body, ['status', 'ordinary_analysis_job_id', 'analysis_status', 'reason'])
-    && body.status === 'pending' && body.ordinary_analysis_job_id === expectedId
-    && ['QUEUED', 'RUNNING', 'PAUSED', 'FAILED', 'RECOVERY_REQUIRED', 'READY']
-      .includes(body.analysis_status)
-    && ['ANALYSIS_NOT_READY', 'RESULT_NOT_DELIVERED'].includes(body.reason)
-    && (body.reason === 'RESULT_NOT_DELIVERED' ? body.analysis_status === 'READY'
-      : body.analysis_status !== 'READY');
-  if (!valid) throw new Error('ORDINARY_ANALYSIS_RESULT_RESPONSE_INVALID');
-  return body;
-}
-
-export function readyResult(body, expectedId) {
-  if (!exactKeys(body, ['status', 'ordinary_analysis_job_id', 'analysis_run_id',
-    'analysis_snapshot_id', 'result']) || body.status !== 'ready'
-    || body.ordinary_analysis_job_id !== expectedId || !RUN_ID.test(body.analysis_run_id || '')
-    || !SNAPSHOT_ID.test(body.analysis_snapshot_id || '')
-    || !exactKeys(body.result, ['schema', 'read_scope', 'scope_kind', 'transaction_id',
-      'analysis_snapshot_id', 'status', 'release', 'facts', 'proposals', 'execution_coverage',
-      'trust', 'evidence_span_ids'])
-    || body.result.schema !== 'storylines-read-scope/1.0.0'
-    || !exactKeys(body.result.read_scope, ['analysis_run_id'])
-    || body.result.scope_kind !== 'ANALYSIS_RUN'
-    || body.result?.read_scope?.analysis_run_id !== body.analysis_run_id
-    || body.result.analysis_snapshot_id !== body.analysis_snapshot_id
-    || body.result.status !== 'ready' || body.result.release !== null
-    || !Array.isArray(body.result.facts) || body.result.facts.length !== 0
-    || !Array.isArray(body.result.proposals) || !Array.isArray(body.result.evidence_span_ids)) {
-    throw new Error('ORDINARY_ANALYSIS_RESULT_RESPONSE_INVALID');
-  }
-  return body;
-}
-
-export function decodeResultResponse(status, body, expectedId) {
-  if (status === 202) return pendingResult(body, expectedId);
-  if (status === 200) return readyResult(body, expectedId);
-  throw new Error('ORDINARY_ANALYSIS_RESULT_RESPONSE_INVALID');
-}
-
-export async function loadOrdinaryEvidence({ jobId, readScope, evidenceSpanId, fetcher = fetch }) {
-  if (!JOB_ID.test(jobId || '') || !exactKeys(readScope, ['analysis_run_id'])
-    || !RUN_ID.test(readScope.analysis_run_id || '') || !EVIDENCE_ID.test(evidenceSpanId || '')) {
-    throw new Error('ORDINARY_ANALYSIS_EVIDENCE_NOT_VERIFIED');
-  }
-  const query = new URLSearchParams({ job_id: jobId, evidence_span_id: evidenceSpanId });
-  const response = await fetcher(`/api/storylines/analysis-result?${query}`, {
-    credentials: 'same-origin'
-  });
-  const body = await response.json();
-  if (!response.ok || response.status !== 200
-    || !exactKeys(body, ['status', 'ordinary_analysis_job_id', 'analysis_run_id',
-    'analysis_snapshot_id', 'result']) || body.status !== 'ready'
-    || body.ordinary_analysis_job_id !== jobId || !RUN_ID.test(body.analysis_run_id || '')
-    || body.analysis_run_id !== readScope.analysis_run_id
-    || !SNAPSHOT_ID.test(body.analysis_snapshot_id || '')
-    || !exactKeys(body.result, ['schema', 'read_scope', 'evidence_span_id', 'document_id',
-      'source_unit_id', 'start_byte', 'end_byte', 'quotation', 'context_start_byte',
-      'context_end_byte', 'context_text'])
-    || body.result.schema !== 'storylines-scoped-evidence/1.0.0'
-    || !exactKeys(body.result.read_scope, ['analysis_run_id'])
-    || body.result.read_scope.analysis_run_id !== readScope.analysis_run_id
-    || body.result?.evidence_span_id !== evidenceSpanId
-    || !DOCUMENT_ID.test(body.result.document_id || '')
-    || !SOURCE_UNIT_ID.test(body.result.source_unit_id || '')
-    || !Number.isSafeInteger(body.result.start_byte) || body.result.start_byte < 0
-    || !Number.isSafeInteger(body.result.end_byte) || body.result.end_byte <= body.result.start_byte
-    || !Number.isSafeInteger(body.result.context_start_byte)
-    || body.result.context_start_byte < 0
-    || !Number.isSafeInteger(body.result.context_end_byte)
-    || body.result.context_end_byte < body.result.end_byte
-    || body.result.context_start_byte > body.result.start_byte
-    || typeof body.result?.quotation !== 'string' || typeof body.result?.context_text !== 'string') {
-    throw new Error('ORDINARY_ANALYSIS_EVIDENCE_NOT_VERIFIED');
-  }
-  return body.result;
-}
-
 export function AnalysisPageView({ selections, job, message, error, busy, stopped,
   requestStateReady, hasSavedRequest, savedJobId, onStart, onCheck, onClear,
   onRetryStorage }) {
@@ -196,6 +68,9 @@ export function AnalysisPageView({ selections, job, message, error, busy, stoppe
     <header className={styles.header}>
       <p className={styles.eyebrow}>Private lawyer workspace</p>
       <h1>Analyse a deal</h1>
+      <nav className={styles.navigation} aria-label="Analysis pages">
+        <Link prefetch={false} href="/admin/storyline-ingest">Analyse a filing from an SEC URL</Link>
+      </nav>
     </header>
     <section className={`${styles.card}${error ? ` ${styles.error}` : ''}`}>
       <p className={styles.label}>Source</p>

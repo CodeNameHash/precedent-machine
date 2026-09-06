@@ -2435,7 +2435,19 @@ progress. It reuses the existing private access and same-origin write checks.
 It does not fetch a filing or run analysis inside the web request. Eighteen
 route and request tests pass, including the installed database client with
 offline responses and rejection of private or mismatched result fields. The
-endpoint has not been deployed or connected to the ordinary screen yet.
+endpoint has not been deployed. The new private `/admin/storyline-ingest` page
+uses it for source choices and saved progress. The existing prepared-source
+page and browser state remain separate.
+
+The intake page has one filing submission action, then bounded progress checks
+and the existing source-backed result view. It saves the original request
+before submission and retains that identity after an uncertain response or
+storage failure. A late reply cannot overwrite another tab's different saved
+request. Unsupported filings and uncertain saved state stop visibly. Forty-five
+focused client, page, request and route tests pass. Local desktop and mobile
+browser checks passed with synthetic credentials and responses, including
+same-request retry and refresh after removal of the original source choice.
+These checks did not fetch SEC material, use the model or write online data.
 
 The source capture now has a bounded child-process implementation. It checks
 the supplied database reservation twice,
