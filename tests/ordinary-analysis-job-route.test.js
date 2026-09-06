@@ -12,7 +12,8 @@ const binding = {
     contract_version: 'storylines-process-extraction/2.1.0', digest: 'b'.repeat(64) },
   source_audit_profile_identity: { profile_id: 'storylines-candidate-source-audit', version: '2.1.0',
     contract_version: 'storylines-candidate-source-audit/2.1.0', digest: 'c'.repeat(64) },
-  runner_version: 'storylines-local-analysis-runner/1.0.0', provider_settings_digest: 'd'.repeat(64)
+  runner_version: 'storylines-local-analysis-runner/1.0.0', provider_settings_digest: 'd'.repeat(64),
+  assessment_partition: 'DEVELOPMENT'
 };
 const selection = { selection_key: 'metsera-process', label: 'Metsera, full source', binding };
 const env = {
@@ -170,6 +171,9 @@ test('server catalogue validates exact bindings and exposes only copied keys and
   assert.equal(catalogue.resolve(selection.selection_key).host_id, binding.host_id);
   for (const rows of [null, [], [selection, selection], [{ ...selection, label: '' }],
     [{ ...selection, label: 'bad\nlabel' }], [{ ...selection, directory: '/tmp' }],
+    [{ ...selection, binding: { ...binding, assessment_partition: 'UNKNOWN' } }],
+    [{ ...selection, binding: (() => { const value = { ...binding }; delete value.assessment_partition;
+      return value; })() }],
     [{ ...selection, binding: { ...binding, provider_settings_digest: 'invalid' } }]]) {
     assert.throws(() => createOrdinaryAnalysisSelectionCatalogue(JSON.stringify(rows)),
       /ORDINARY_ANALYSIS_SELECTION_CONFIG_INVALID/);

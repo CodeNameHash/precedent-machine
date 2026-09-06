@@ -78,7 +78,9 @@ function intake(policy, options = {}) {
     source_role: 'MERGER_PROXY_DEFINITIVE',
     expected_source_roles: ['MERGER_PROXY_DEFINITIVE'],
     source_policy: { policy_id: 'synthetic-source', version: '1.0.0', digest: 'a'.repeat(64) },
-    execution_policy: policy.identity
+    execution_policy: policy.identity,
+    ...(options.assessment_partition
+      ? { assessment_partition: options.assessment_partition } : {})
   }) } });
 }
 
@@ -185,6 +187,22 @@ test('install creates one immutable intake-keyed selection and both synchronous 
   assert.equal(fs.statSync(path.join(path.dirname(record), 'source')).mode & 0o077, 0);
   assert.equal(fs.statSync(path.join(path.dirname(record), 'source',
     'local-source-bundle.json')).mode & 0o077, 0);
+});
+
+test('install binds the saved server assessment partition into the dynamic job selection', async t => {
+  const root = temporaryRoot(t);
+  const policy = installedPolicy(root);
+  const request = intake(policy, { assessment_partition: 'DEVELOPMENT' });
+  const bundle = await sourceBundle();
+  const registry = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy });
+  const installed = registry.install(installInput(request, bundle));
+  assert.equal(request.schema, 'storylines-ordinary-source-intake-request/1.1.0');
+  assert.equal(installed.binding.assessment_partition, 'DEVELOPMENT');
+  assert.equal(registry.resolve(installed.selection_key).binding.assessment_partition,
+    'DEVELOPMENT');
+  assert.equal(registry.resolve(installed.selection_key).execution.assessment_partition,
+    'DEVELOPMENT');
 });
 
 test('policy binding is verified before the registry creates an intake path', async t => {

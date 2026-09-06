@@ -115,6 +115,7 @@ async function setup(t) {
   saveLocalSourceBundle({ directory: sourceDirectory, bundle });
   const transport = scriptedBinary(root);
   const rows = [{ selection_key: 'fixture', directory: sourceDirectory,
+    assessment_partition: 'DEVELOPMENT',
     extraction_profile_key: 'phase2-disclosure/2.1',
     source_audit_profile_key: 'phase2-concept-fit/2.1', binary_path: transport.binary,
     codex_home: authDirectory, model: 'gpt-5.4', reasoning_effort: 'high',

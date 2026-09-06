@@ -27,6 +27,7 @@ const BINDING = {
   source_policy: { policy_id: 'metsera-source', version: '1.0.0', digest: 'a'.repeat(64) },
   execution_policy: { policy_id: 'disclosure-2.1', version: '2.1.0', digest: 'b'.repeat(64) }
 };
+const DESIGNATED_BINDING = { ...BINDING, assessment_partition: 'DEVELOPMENT' };
 
 function catalogue(binding = BINDING) {
   return { resolve(key) {
@@ -73,6 +74,23 @@ test('one public source choice creates one immutable content-bound intake reques
   externalBinding.source_role = 'CHANGED';
   assert.equal(intake.public.source_url, PUBLIC_REQUEST.source_url);
   assert.equal(intake.binding.source_role, BINDING.source_role);
+});
+
+test('a server-owned assessment partition creates an exact 1.1 request', () => {
+  const intake = createOrdinarySourceIntakeRequest({ request: PUBLIC_REQUEST,
+    catalogue: catalogue(DESIGNATED_BINDING) });
+  assert.equal(intake.schema, 'storylines-ordinary-source-intake-request/1.1.0');
+  assert.equal(intake.binding.assessment_partition, 'DEVELOPMENT');
+  assert.equal(intake.ordinary_source_intake_id,
+    'ordinary-source-intake:5aa7b9ae02cf348e277676555a7024f0cb344a117c2bd77a18bcd88796aa233e');
+  assert.equal(intake.request_digest,
+    '1e9261c4e09567630bed123e3e7144299b7fe20b47bce56298b410e94ef99db3');
+  assert.equal(assertOrdinarySourceIntakeRequest(intake), intake);
+  for (const assessment_partition of [null, 'UNKNOWN', 'CALIBRATION']) {
+    const binding = { ...BINDING, assessment_partition };
+    assert.throws(() => createOrdinarySourceIntakeRequest({ request: PUBLIC_REQUEST,
+      catalogue: catalogue(binding) }), /ORDINARY_SOURCE_INTAKE_BINDING_INVALID/);
+  }
 });
 
 test('the nonce identifies one intake while changed public or server bindings change its digest', () => {

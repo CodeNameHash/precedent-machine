@@ -18,6 +18,7 @@ async function setup(t) {
   const binary = path.join(saved.root, 'never-run');
   fs.writeFileSync(binary, '#!/bin/sh\nexit 1\n', { mode: 0o700 });
   const rows = [{ selection_key: 'fixture', directory: saved.sourceDirectory,
+    assessment_partition: 'DEVELOPMENT',
     extraction_profile_key: 'phase2-disclosure/2.1', source_audit_profile_key: 'phase2-concept-fit/2.1',
     binary_path: binary, codex_home: auth, model: 'gpt-5.4', reasoning_effort: 'high',
     max_input_bytes: 131072, max_stdout_bytes: 1048576, max_stderr_bytes: 65536 }];

@@ -61,6 +61,7 @@ test('private execution catalogue resolves one exact disclosure execution and bi
     const { directory, bundle } = await sourceFixture(root);
     const serialised = JSON.stringify([{
       selection_key: 'metsera-disclosure-2.1', directory,
+      assessment_partition: 'DEVELOPMENT',
       extraction_profile_key: 'phase2-disclosure/2.1',
       source_audit_profile_key: 'phase2-concept-fit/2.1',
       binary_path: binary, codex_home: auth, model: 'gpt-5.4', reasoning_effort: 'high',
@@ -79,6 +80,7 @@ test('private execution catalogue resolves one exact disclosure execution and bi
     assert.equal(execution.extraction_profile.version, '2.1.0');
     assert.equal(execution.source_audit_profile.version, '2.1.0');
     assert.equal(binding.host_id, 'ben-local-host');
+    assert.equal(binding.assessment_partition, 'DEVELOPMENT');
     assert.equal(binding.source_bundle_id, bundle.bundle_id);
     assert.equal(binding.extraction_profile_identity.version, '2.1.0');
     assert.equal(binding.source_audit_profile_identity.version, '2.1.0');
@@ -104,6 +106,7 @@ test('worker runtime binds the private execution to the exact public selection b
     const { directory } = await sourceFixture(root);
     const executionRows = [{ selection_key: 'metsera-disclosure-2.1',
       directory,
+      assessment_partition: 'DEVELOPMENT',
       extraction_profile_key: 'phase2-disclosure/2.1',
       source_audit_profile_key: 'phase2-concept-fit/2.1',
       binary_path: binary, codex_home: auth, model: 'gpt-5.4', reasoning_effort: 'high',
@@ -262,6 +265,7 @@ test('private execution catalogue rejects ambiguous files, profiles and rows', a
     const { directory } = await sourceFixture(root);
     const row = { selection_key: 'metsera-disclosure-2.1',
       directory,
+      assessment_partition: 'DEVELOPMENT',
       extraction_profile_key: 'phase2-disclosure/2.1',
       source_audit_profile_key: 'phase2-concept-fit/2.1',
       binary_path: linkedBinary, codex_home: auth, model: 'gpt-5.4', reasoning_effort: 'high',
@@ -276,6 +280,7 @@ test('private execution catalogue rejects ambiguous files, profiles and rows', a
     const linkedAuth = path.join(root, 'linked-auth');
     fs.symlinkSync(auth, linkedAuth);
     for (const rows of [[], [row, row], [{ ...row, unexpected: true }],
+      [{ ...row, assessment_partition: 'UNKNOWN' }],
       [{ ...row, extraction_profile_key: 'unknown' }],
       [{ ...row, source_audit_profile_key: 'unknown' }],
       [{ ...row, directory: 'relative' }], [{ ...row, binary_path: badBinary }],

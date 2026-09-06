@@ -16,7 +16,8 @@ const binding = {
   },
   source_role: 'MERGER_PROXY_DEFINITIVE', expected_source_roles: ['MERGER_PROXY_DEFINITIVE'],
   source_policy: { policy_id: 'metsera-source', version: '1.0.0', digest: 'a'.repeat(64) },
-  execution_policy: { policy_id: 'disclosure-2.1', version: '2.1.0', digest: 'b'.repeat(64) }
+  execution_policy: { policy_id: 'disclosure-2.1', version: '2.1.0', digest: 'b'.repeat(64) },
+  assessment_partition: 'DEVELOPMENT'
 };
 const row = { source_selection_key: 'metsera-proxy', label: 'Metsera proxy', binding };
 
@@ -39,6 +40,7 @@ test('server catalogue lists only public source scope and preserves isolated pri
     request_nonce: '11111111-1111-4111-8111-111111111111'
   }, catalogue });
   assert.deepEqual(request.binding, binding);
+  assert.equal(request.schema, 'storylines-ordinary-source-intake-request/1.1.0');
 });
 
 test('catalogue rejects malformed configuration, duplicate choices and invalid complete bindings', () => {
@@ -47,6 +49,9 @@ test('catalogue rejects malformed configuration, duplicate choices and invalid c
     [{ ...row, label: '  ' }], [{ ...row, label: 'x'.repeat(161) }],
     [{ ...row, label: 'private\nlabel' }], [{ ...row, source_selection_key: '../private' }],
     [{ ...row, binding: { ...binding, source_role: 'OTHER' } }],
+    [{ ...row, binding: { ...binding, assessment_partition: 'UNKNOWN' } }],
+    [{ ...row, binding: (() => { const value = { ...binding }; delete value.assessment_partition;
+      return value; })() }],
     [{ ...row, binding: { ...binding, source_policy: { ...binding.source_policy, digest: 'secret' } } }]];
   for (const value of ['not JSON', ...invalidRows.map(value => JSON.stringify(value))]) {
     assert.throws(() => createOrdinarySourceIntakeCatalogue(value),

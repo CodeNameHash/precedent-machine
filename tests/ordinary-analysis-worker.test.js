@@ -78,7 +78,8 @@ function jsonl(output) {
 
 async function setup(t, { transport, afterStage, afterClaim, changedBinding = {},
   providerOptions = {}, extractionProfile = DISCLOSURE_PROCESS_PROFILE,
-  sourceAuditProfile = PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE } = {}) {
+  sourceAuditProfile = PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+  assessmentPartition = null } = {}) {
   const fixture = await createBackgroundSourceFixture();
   const section = buildBackgroundSection(fixture);
   const bundle = createLocalSourceBundle({ transactionId: fixture.transactionId,
@@ -103,7 +104,9 @@ async function setup(t, { transport, afterStage, afterClaim, changedBinding = {}
     extraction_profile_identity: ordinaryAnalysisProfileIdentity(extractionProfile),
     source_audit_profile_identity: ordinaryAnalysisProfileIdentity(sourceAuditProfile),
     runner_version: LOCAL_ANALYSIS_RUNNER_VERSION,
-    provider_settings_digest: ordinaryAnalysisProviderSettingsDigest(identity, options), ...changedBinding };
+    provider_settings_digest: ordinaryAnalysisProviderSettingsDigest(identity, options),
+    ...(assessmentPartition === null ? {} : { assessment_partition: assessmentPartition }),
+    ...changedBinding };
   const catalogue = { resolve: () => clone(binding) };
   const queued = createOrdinaryAnalysisJob({ request: { selection_key: 'fixture',
     request_nonce: '11111111-1111-4111-8111-111111111111' }, catalogue,
@@ -112,7 +115,8 @@ async function setup(t, { transport, afterStage, afterClaim, changedBinding = {}
   const execution = { directory, extraction_profile: extractionProfile,
     source_audit_profile: sourceAuditProfile,
     runner_version: LOCAL_ANALYSIS_RUNNER_VERSION, durable_invocation_identity: clone(identity),
-    provider_options: options };
+    provider_options: options,
+    ...(assessmentPartition === null ? {} : { assessment_partition: assessmentPartition }) };
   const make = overrides => createOrdinaryAnalysisWorker({ store, catalogue,
     executionCatalogue: { resolve: () => execution }, hostId: 'test-host', workerId: 'worker-one',
     providerTimeoutMs: 60_000, leaseMs: 120_000, stateDirectory,
@@ -200,6 +204,27 @@ test('binding or provider identity drift fails before transport', async t => {
   let transports = 0;
   const fixture = await setup(t, { transport: async () => { transports += 1; } });
   fixture.execution.durable_invocation_identity.requested_model = 'changed-model';
+  const result = await fixture.make().runOneIteration();
+  assert.equal(result.status, 'FAILED');
+  assert.equal(result.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
+  assert.equal(transports, 0);
+});
+
+test('changed assessment partition is binding drift before transport', async t => {
+  let transports = 0;
+  const fixture = await setup(t, { assessmentPartition: 'DEVELOPMENT',
+    transport: async () => { transports += 1; } });
+  fixture.execution.assessment_partition = 'EVALUATION';
+  const result = await fixture.make().runOneIteration();
+  assert.equal(result.status, 'FAILED');
+  assert.equal(result.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
+  assert.equal(transports, 0);
+});
+
+test('present invalid assessment partition is never treated as a legacy omission', async t => {
+  let transports = 0;
+  const fixture = await setup(t, { transport: async () => { transports += 1; } });
+  fixture.execution.assessment_partition = '';
   const result = await fixture.make().runOneIteration();
   assert.equal(result.status, 'FAILED');
   assert.equal(result.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');

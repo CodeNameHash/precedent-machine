@@ -9,13 +9,14 @@ const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../../lib/storylines/phase1c-candidate-source-audit');
 const { prepareOrdinaryAnalysisResultPackage }
   = require('../../lib/server/ordinary-analysis-result-package');
-const { DESIGNATIONS_ENV, createOrdinarySelectedReviewRuntime }
+const { createOrdinarySelectedReviewRuntime }
   = require('../../lib/server/ordinary-selected-review-runtime');
 const { createOrdinaryAnalysisResultFixture }
   = require('./ordinary-analysis-result-fixture');
 
-async function createOrdinarySelectedReviewRuntimeFixture(t, { designations = true } = {}) {
-  const saved = await createOrdinaryAnalysisResultFixture(t);
+async function createOrdinarySelectedReviewRuntimeFixture(t,
+  { assessmentPartition = 'DEVELOPMENT' } = {}) {
+  const saved = await createOrdinaryAnalysisResultFixture(t, { assessmentPartition });
   const packageDirectory = path.join(saved.root, 'selected-review-runtime-package');
   const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
     sourceDirectory: saved.sourceDirectory, outputDirectory: packageDirectory,
@@ -87,10 +88,7 @@ async function createOrdinarySelectedReviewRuntimeFixture(t, { designations = tr
     VERCEL_ENV: 'preview', STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
     STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
     STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'test-only-preview-service-key',
-    STORYLINES_ANALYSIS_RESULT_CACHE_DIR: saved.root,
-    ...(designations ? { [DESIGNATIONS_ENV]: JSON.stringify([{
-      job_id: saved.job.ordinary_analysis_job_id, assessment_partition: 'DEVELOPMENT'
-    }]) } : {})
+    STORYLINES_ANALYSIS_RESULT_CACHE_DIR: saved.root
   };
   function createRuntime(runtimeEnv = env) {
     return createOrdinarySelectedReviewRuntime({ env: runtimeEnv,

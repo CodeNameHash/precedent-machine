@@ -118,7 +118,7 @@ test('default source runtime constructs offline with no database, storage or mod
     announced_transaction_ordinal: 0 }, source_role: 'MERGER_PROXY_DEFINITIVE',
   expected_source_roles: ['MERGER_PROXY_DEFINITIVE'],
   source_policy: { policy_id: 'source', version: '1.0.0', digest: 'b'.repeat(64) },
-  execution_policy: policy.identity };
+  execution_policy: policy.identity, assessment_partition: 'DEVELOPMENT' };
   const env = { VERCEL_ENV: 'preview', STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
     STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
     STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'offline-key',

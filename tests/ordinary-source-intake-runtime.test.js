@@ -10,7 +10,8 @@ const binding = {
     document_role: 'MERGER_PROXY_DEFINITIVE' }, announced_transaction_ordinal: 0 },
   source_role: 'MERGER_PROXY_DEFINITIVE', expected_source_roles: ['MERGER_PROXY_DEFINITIVE'],
   source_policy: { policy_id: 'source', version: '1.0.0', digest: 'a'.repeat(64) },
-  execution_policy: { policy_id: 'execution', version: '1.0.0', digest: 'b'.repeat(64) }
+  execution_policy: { policy_id: 'execution', version: '1.0.0', digest: 'b'.repeat(64) },
+  assessment_partition: 'DEVELOPMENT'
 };
 const env = {
   STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',

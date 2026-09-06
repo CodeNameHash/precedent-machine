@@ -189,7 +189,7 @@ test('offline intake reaches one exact analysis queue entry and restart performs
       announced_transaction_ordinal: 0 }, source_role: sourceDocument.sec_identity.source_role,
     expected_source_roles: [sourceDocument.sec_identity.source_role],
     source_policy: { policy_id: 'synthetic-source', version: '1.0.0', digest: 'a'.repeat(64) },
-    execution_policy: policy.identity };
+    execution_policy: policy.identity, assessment_partition: 'DEVELOPMENT' };
     const catalogue = { resolve: key => key === 'synthetic-proxy' ? clone(binding) : null };
     const browserRequest = assertOrdinarySourceIntakePublicRequest({
       source_selection_key: 'synthetic-proxy', source_url: sourceUrl, request_nonce: NONCE });
@@ -198,6 +198,8 @@ test('offline intake reaches one exact analysis queue entry and restart performs
       catalogue, host_id: HOST, clock: () => new Date(START - 1000).toISOString() });
     const queued = await coordinator.enqueue(browserRequest);
     assert.equal(queued.status, 'QUEUED');
+    assert.equal((await intakeStore.readJob(queued.ordinary_source_intake_id)).intake_request.schema,
+      'storylines-ordinary-source-intake-request/1.1.0');
 
     const coreStore = new RegistryStore();
     const journalStore = createJournalStore();
@@ -259,6 +261,8 @@ test('offline intake reaches one exact analysis queue entry and restart performs
     assert.equal(provider.liveCallCount, 0);
     const analysis = [...analysisStore.jobs.values()][0];
     assert.equal(analysis.ordinary_analysis_job_id, completed.analysis_job_id);
+    assert.equal(analysis.schema, 'storylines-ordinary-analysis-job/1.1.0');
+    assert.equal(analysis.request.binding.assessment_partition, 'DEVELOPMENT');
     assert.equal(analysis.request.public.request_nonce, NONCE);
     assert.equal(analysis.request.public.selection_key,
       `intake/${queued.ordinary_source_intake_id.split(':')[1]}`);

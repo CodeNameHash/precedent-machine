@@ -2612,11 +2612,11 @@ with no SEC fetch, model call or online write. Independent Sol review cleared
 the client, controller, route and display changes. The joined offline tests
 also refuse another tab's changed draft without explicit new intent.
 
-Two ordinary-use gaps remain in this local connection. A later unsent note
+The browser check exposed two ordinary-use gaps in this local connection. A later unsent note
 on a decided item is preserved but has no supported next action. Editing a
 saved decision must leave that decision current until one explicit save
-records the replacement and its history together. New jobs also require a
-manual configuration entry before review is available. The next implementation
+records the replacement and its history together. New jobs also required a
+manual configuration entry before review was available. The local implementation now
 binds a server-selected development or evaluation designation into a new
 version of the immutable intake and analysis request. The browser cannot choose
 that designation. Existing requests keep their identities and saved reviews;
@@ -2632,8 +2632,22 @@ manager inspection and a separate cold-reopen history regression verify two
 successive value edits and an older retry, with unchanged source proposals.
 The protected route checks both history records and returns only safe display
 fields. Review caught and repaired a check that incorrectly required an edited
-value to equal its prior value. Runtime and browser integration are still
-unfinished; this capability is not yet available in the product interface.
+value to equal its prior value. The connected protected-route test now passes
+through the actual runtime, saved package and decision writer. It verifies the
+changed value and note, one atomic save, unchanged source proposals, exact retry
+and fresh read. Independent Sol review cleared the connection. Browser controls
+are still unfinished; this capability is not yet available in the product interface.
+
+All three new server-choice catalogues require an explicit DEVELOPMENT or
+EVALUATION designation. The saved intake carries that choice into the dynamic
+execution record and new analysis job. The worker refuses changed or invalid
+designations before calling the provider. New review groups require a verified
+DEVELOPMENT job; legacy groups remain readable and editable. The old per-job
+environment map is removed. The forward database change accepts the new request
+format without rewriting old records. Disposable database checks verify legacy
+preservation, transaction rollback, changed-request refusal and private access.
+Actual local service and dynamic intake tests pass with the new format. This
+change has not been applied online and does not qualify automation.
 
 The optional editor now recognises the existing 2.1 bid and advice schemas.
 It preserves the proposal's express binding wording and the separate state

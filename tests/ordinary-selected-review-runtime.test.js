@@ -9,7 +9,13 @@ const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { prepareOrdinaryAnalysisResultPackage }
   = require('../lib/server/ordinary-analysis-result-package');
-const { DESIGNATIONS_ENV } = require('../lib/server/ordinary-selected-review-runtime');
+const { prepareSelectedReviewBatch }
+  = require('../lib/storylines/ordinary-selected-review-batch');
+const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
+const { readSavedCandidateSourceAudit }
+  = require('../lib/server/phase1c-saved-source-audit');
+const { createSavedStorylineReadScopeReader }
+  = require('../lib/server/storyline-read-scope');
 const { createOrdinarySelectedReviewRuntimeFixture: setup }
   = require('./helpers/ordinary-selected-review-runtime-fixture');
 
@@ -106,6 +112,8 @@ test('invalid batch and decision fields fail before opening a private result pac
     () => f.runtime.readBatch({ job_id: f.saved.job.ordinary_analysis_job_id,
       selected_review_batch_id: 'not-a-batch' }, reviewer),
     () => f.runtime.appendDecision({ ...validDecision, decision: 'RECONSIDER' }, reviewer),
+    () => f.runtime.appendDecision({ ...validDecision, revision_intent: 'RECONSIDER' }, reviewer),
+    () => f.runtime.appendDecision({ ...validDecision, revision_intent: null }, reviewer),
     () => f.runtime.appendDecision({ ...validDecision, decision: 'EDIT',
       edited_value: { text: 'x'.repeat(131072) } }, reviewer),
     () => f.runtime.appendDecision({ ...validDecision, decision: 'EDIT', edited_value: nested }, reviewer)
@@ -145,35 +153,48 @@ test('closed public and authenticated inputs reject accessors without invoking t
   assert.equal(f.opens, 0);
 });
 
-test('designation map is closed, bounded and required only for creating a batch', async t => {
+test('immutable job designation is required only for creating a batch', async t => {
   const f = await setup(t);
-  f.env[DESIGNATIONS_ENV] = JSON.stringify([{ job_id: f.saved.job.ordinary_analysis_job_id,
-    assessment_partition: 'EVALUATION' }]);
   const created = await f.runtime.createBatch(createInput(f), reviewer);
-  const withoutMap = await setup(t, { designations: false });
+  const withoutMap = await setup(t, { assessmentPartition: 'EVALUATION' });
   await assert.rejects(withoutMap.runtime.createBatch(createInput(withoutMap), reviewer),
-    /ORDINARY_SELECTED_REVIEW_RUNTIME_DESIGNATIONS_INVALID/);
-  const changedEnv = { ...f.env };
-  delete changedEnv[DESIGNATIONS_ENV];
-  const reopened = f.createRuntime(changedEnv);
+    /ORDINARY_SELECTED_REVIEW_RUNTIME_JOB_NOT_DESIGNATED/);
+  const reopened = f.createRuntime({ ...f.env,
+    STORYLINES_SELECTED_REVIEW_JOB_DESIGNATIONS: 'hostile-ignored-value' });
   const read = await reopened.readBatch({ job_id: f.saved.job.ordinary_analysis_job_id,
     selected_review_batch_id: created.result.batch.selected_review_batch_id }, reviewer);
   assert.equal(created.result.batch.assessment_partition, 'DEVELOPMENT');
   assert.equal(read.result.batch.selected_review_batch_id, created.result.batch.selected_review_batch_id);
+});
 
-  for (const designation of [
-    'not-json',
-    JSON.stringify([{ job_id: f.saved.job.ordinary_analysis_job_id,
-      assessment_partition: 'EVALUATION' }]),
-    JSON.stringify([
-      { job_id: f.saved.job.ordinary_analysis_job_id, assessment_partition: 'DEVELOPMENT' },
-      { job_id: f.saved.job.ordinary_analysis_job_id, assessment_partition: 'DEVELOPMENT' }
-    ])
-  ]) {
-    const invalid = f.createRuntime({ ...f.env, [DESIGNATIONS_ENV]: designation });
-    await assert.rejects(invalid.createBatch(createInput(f), reviewer),
-      /ORDINARY_SELECTED_REVIEW_RUNTIME_DESIGNATIONS_INVALID/);
-  }
+test('legacy jobs cannot create but can read and decide an existing saved group', async t => {
+  const f = await setup(t, { assessmentPartition: null });
+  await assert.rejects(f.runtime.createBatch(createInput(f), reviewer),
+    /ORDINARY_SELECTED_REVIEW_RUNTIME_JOB_NOT_DESIGNATED/);
+  const packageDirectory = path.join(f.saved.root, 'selected-review-runtime-package');
+  const snapshot = createFilePhase1AStore({ directory: path.join(packageDirectory, 'analysis'),
+    readOnly: true }).getSnapshot(f.saved.job.outcome.analysis_snapshot_id);
+  const audit = readSavedCandidateSourceAudit({ snapshot, directory: packageDirectory,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).audit;
+  const draft = await createSavedStorylineReadScopeReader({ directory: packageDirectory,
+    reviewStore: { readByStorylineReleaseId: async () => null } })
+    .read({ analysis_run_id: f.saved.job.outcome.analysis_run_id });
+  const batch = prepareSelectedReviewBatch({ snapshot, job: f.saved.job, receipt: f.receipt,
+    audit, draft, mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT',
+    selected_candidate_ids: [snapshot.candidates[0].candidate_id],
+    request_id: '44444444-4444-4444-8444-444444444444', reviewer_id: reviewer.reviewer_id,
+    created_at: '2026-09-06T15:00:00.000Z' });
+  await f.memory.appendSelectedReviewBatch({ snapshot, batch });
+  const read = await f.runtime.readBatch({ job_id: f.saved.job.ordinary_analysis_job_id,
+    selected_review_batch_id: batch.selected_review_batch_id }, reviewer);
+  const item = read.result.items[0];
+  const decided = await f.runtime.appendDecision({ job_id: f.saved.job.ordinary_analysis_job_id,
+    selected_review_batch_id: batch.selected_review_batch_id, candidate_id: item.candidate_id,
+    decision_request_id: '55555555-5555-4555-8555-555555555555',
+    expected_displayed_revision_id: item.current_displayed_revision_id,
+    expected_displayed_value_id: item.current_displayed_value_id,
+    expected_overlay_head_id: null, decision: 'DEFER', reason: 'Legacy saved group.' }, reviewer);
+  assert.equal(decided.result.overlay.review_state, 'DEFERRED');
 });
 
 test('wrong delivered identity and changed stored snapshot are refused and released', async t => {

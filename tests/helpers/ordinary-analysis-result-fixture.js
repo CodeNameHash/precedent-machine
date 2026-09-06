@@ -28,7 +28,7 @@ function profileIdentity(profile) {
     digest: contentId('ordinary-analysis-profile', profile).split(':')[1] };
 }
 
-async function createOrdinaryAnalysisResultFixture(t) {
+async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = null } = {}) {
   const source = await createBackgroundSourceFixture();
   const section = buildBackgroundSection(source);
   const bundle = createLocalSourceBundle({ transactionId: source.transactionId,
@@ -73,7 +73,8 @@ async function createOrdinaryAnalysisResultFixture(t) {
     extraction_profile_identity: profileIdentity(DISCLOSURE_PROCESS_PROFILE),
     source_audit_profile_identity: profileIdentity(PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE),
     runner_version: 'storylines-local-analysis-runner/1.0.0',
-    provider_settings_digest: 'd'.repeat(64) };
+    provider_settings_digest: 'd'.repeat(64),
+    ...(assessmentPartition === null ? {} : { assessment_partition: assessmentPartition }) };
   const queued = createOrdinaryAnalysisJob({ request: { selection_key: 'metsera-process',
     request_nonce: '11111111-1111-4111-8111-111111111111' },
   catalogue: { resolve: () => binding }, clock: () => '2026-09-06T10:00:00.000Z' });

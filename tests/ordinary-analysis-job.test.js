@@ -26,6 +26,8 @@ const CATALOGUE_BINDING = Object.freeze({
   runner_version: 'storylines-local-analysis-runner/1.0.0',
   provider_settings_digest: 'd'.repeat(64)
 });
+const DESIGNATED_BINDING = Object.freeze({ ...CATALOGUE_BINDING,
+  assessment_partition: 'DEVELOPMENT' });
 
 test('public selection resolves to one immutable deterministic ordinary analysis job', () => {
   const catalogue = {
@@ -46,6 +48,24 @@ test('public selection resolves to one immutable deterministic ordinary analysis
   assert.deepEqual(first.request.binding, CATALOGUE_BINDING);
   assert.equal(Object.isFrozen(first), true);
   assert.match(first.ordinary_analysis_job_id, /^ordinary-analysis-job:[a-f0-9]{64}$/);
+  assert.equal(first.ordinary_analysis_job_id,
+    'ordinary-analysis-job:64a6920a4b80b2791a4521c79a332e433d37054a0e2c616e4672e51575ad0b80');
+});
+
+test('server designation is content-bound in a new request version', () => {
+  const job = createOrdinaryAnalysisJob({ request: PUBLIC_REQUEST,
+    catalogue: { resolve: () => structuredClone(DESIGNATED_BINDING) },
+    clock: () => '2026-09-07T12:00:00.000Z' });
+  assert.equal(job.schema, 'storylines-ordinary-analysis-job/1.1.0');
+  assert.equal(job.request.schema, 'storylines-ordinary-analysis-job-request/1.1.0');
+  assert.equal(job.request.binding.assessment_partition, 'DEVELOPMENT');
+  assert.equal(job.ordinary_analysis_job_id,
+    'ordinary-analysis-job:424961411889e86de8beb53519489f2468c474e135524b701ede1854d8f76a12');
+  for (const assessment_partition of [null, 'UNKNOWN', 'CALIBRATION']) {
+    assert.throws(() => createOrdinaryAnalysisJob({ request: PUBLIC_REQUEST,
+      catalogue: { resolve: () => ({ ...CATALOGUE_BINDING, assessment_partition }) } }),
+    /ORDINARY_ANALYSIS_JOB_BINDING_INVALID/);
+  }
 });
 
 test('job request and trusted catalogue binding are exact and fail closed', () => {
