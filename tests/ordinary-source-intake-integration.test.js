@@ -1,0 +1,275 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { isDeepStrictEqual } = require('node:util');
+const { MemoryStore } = require('@precedent-machine/shared-source-core');
+const { createCodexCliModelProvider }
+  = require('../lib/storylines/codex-cli-model-provider');
+const { assertOrdinaryAnalysisJob } = require('../lib/storylines/ordinary-analysis-job');
+const { assertOrdinarySourceIntakeJob }
+  = require('../lib/storylines/ordinary-source-intake-job');
+const { createOrdinarySourceIntakeCoordinator }
+  = require('../lib/storylines/ordinary-source-intake-coordinator');
+const { assertOrdinarySourceIntakePublicRequest }
+  = require('../lib/storylines/ordinary-source-intake-public-request');
+const { createOrdinarySourcePackageJournal }
+  = require('../lib/storylines/ordinary-source-package-journal');
+const { OFFLINE_VERIFICATION_MODE, createReleasedSharedSourceCore }
+  = require('../lib/storylines/released-shared-source-core');
+const { assertOrdinarySourceCaptureChildOutput, runOrdinarySourceCapture }
+  = require('../lib/server/ordinary-source-capture-runtime');
+const { createOrdinarySourceExecutionRegistry,
+  createOrdinarySourceInstalledExecutionPolicy }
+  = require('../lib/server/ordinary-source-execution-registry');
+const { createOrdinarySourceIntakeCompletion }
+  = require('../lib/server/ordinary-source-intake-completion');
+const { createOrdinarySourceIntakeDriver }
+  = require('../lib/server/ordinary-source-intake-driver');
+
+const START = Date.parse('2026-09-06T12:00:00.000Z');
+const HOST = 'offline-source-host';
+const WORKER = 'offline-source-worker';
+const NONCE = '11111111-1111-4111-8111-111111111111';
+const CLAIM_TOKEN = '22222222-2222-4222-8222-222222222222';
+const SUPPORTED_SOURCE = path.resolve(__dirname, '..', '.extract-runs',
+  'metsera-phase1c-process', 'local-source-bundle.json');
+
+function clone(value) { return structuredClone(value); }
+function sha256(bytes) { return crypto.createHash('sha256').update(bytes).digest('hex'); }
+
+class RegistryStore extends MemoryStore {
+  constructor() {
+    super();
+    this.documentsById = new Map();
+  }
+  async writeBatch(batch) {
+    await super.writeBatch(batch);
+    for (const document of batch.documents || []) {
+      if (!this.documentsById.has(document.document_id)) {
+        this.documentsById.set(document.document_id, clone(document));
+      }
+    }
+  }
+  async getDocument(id) { return clone(this.documentsById.get(id) || null); }
+  async getAdmission(id) { return clone(this.admissions.get(id) || null); }
+}
+
+function createJournalStore() {
+  const rows = new Map();
+  return {
+    async get(id) { return rows.has(id) ? clone(rows.get(id)) : null; },
+    async putIfAbsent(id, record) { if (!rows.has(id)) rows.set(id, clone(record)); },
+    async compareAndSwap(id, version, record) {
+      if (rows.get(id)?.version !== version) throw new Error('STALE_JOURNAL');
+      rows.set(id, clone(record));
+    }
+  };
+}
+
+function createBodyStorage() {
+  const rows = new Map();
+  return {
+    async put({ key, bytes }) {
+      const value = Buffer.from(bytes);
+      if (rows.has(key)) assert.deepEqual(rows.get(key), value);
+      else rows.set(key, value);
+      return { key, sha256: sha256(value), byte_length: value.length };
+    },
+    async read({ key, sha256: digest, byteLength }) {
+      const value = rows.get(key);
+      if (!value) return null;
+      assert.equal(sha256(value), digest);
+      assert.equal(value.length, byteLength);
+      return Buffer.from(value);
+    }
+  };
+}
+
+function createIntakeStore() {
+  const jobs = new Map();
+  let reservedSnapshot = null;
+  return {
+    async ensureJob(job) {
+      assertOrdinarySourceIntakeJob(job);
+      const current = jobs.get(job.ordinary_source_intake_id);
+      if (current && (!isDeepStrictEqual(current.intake_request, job.intake_request)
+        || current.host_id !== job.host_id)) throw new Error('INTAKE_CONFLICT');
+      if (!current) jobs.set(job.ordinary_source_intake_id, clone(job));
+      return clone(jobs.get(job.ordinary_source_intake_id));
+    },
+    async readJob(id) { return clone(jobs.get(id) || null); },
+    async listHostIntakes({ host_id: hostId, status, after_intake_id: afterId, limit }) {
+      assert.equal(hostId, HOST);
+      assert.equal(limit, 1);
+      const selected = [...jobs.values()].filter(job => job.host_id === hostId
+        && job.status === status && (!afterId || job.ordinary_source_intake_id > afterId))
+        .sort((left, right) => left.ordinary_source_intake_id
+          .localeCompare(right.ordinary_source_intake_id));
+      return { intakes: clone(selected.slice(0, 1)),
+        next_after_intake_id: selected.length > 1
+          ? selected[0].ordinary_source_intake_id : null };
+    },
+    async reserveNext(claim) {
+      const job = [...jobs.values()].find(item => item.host_id === claim.host_id
+        && item.status === 'QUEUED');
+      if (!job) return null;
+      Object.assign(job, { status: 'FETCH_RESERVED', version: 1,
+        updated_at: claim.claimed_at, claim: clone(claim) });
+      assertOrdinarySourceIntakeJob(job);
+      reservedSnapshot = clone(job);
+      return clone(job);
+    },
+    async findByClaimToken({ host_id: hostId, worker_id: workerId, claim_token: token }) {
+      const job = [...jobs.values()].find(item => item.host_id === hostId
+        && item.claim?.worker_id === workerId && item.claim?.claim_token === token);
+      return clone(job || null);
+    },
+    async finish(input) {
+      const job = jobs.get(input.ordinary_source_intake_id);
+      assert.equal(job.claim.claim_token, input.claim_token);
+      assert.equal(job.version, input.expected_version);
+      Object.assign(job, { status: input.status, version: job.version + 1,
+        updated_at: input.updated_at, outcome: clone(input.outcome) });
+      if (input.status === 'ANALYSIS_ENQUEUED') job.analysis_job_id = input.analysis_job_id;
+      assertOrdinarySourceIntakeJob(job);
+      return clone(job);
+    },
+    reservedSnapshot: () => clone(reservedSnapshot)
+  };
+}
+
+function createAnalysisStore() {
+  const jobs = new Map();
+  return {
+    async ensureJob(job) {
+      assertOrdinaryAnalysisJob(job);
+      const current = jobs.get(job.ordinary_analysis_job_id);
+      if (current && !isDeepStrictEqual(current.request, job.request)) {
+        throw new Error('ANALYSIS_CONFLICT');
+      }
+      if (!current) jobs.set(job.ordinary_analysis_job_id, clone(job));
+      return clone(jobs.get(job.ordinary_analysis_job_id));
+    },
+    async readJob(id) { return clone(jobs.get(id) || null); },
+    jobs
+  };
+}
+
+function temporaryRoot(t) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'source-intake-e2e-')));
+  fs.chmodSync(root, 0o700);
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+
+test('offline intake reaches one exact analysis queue entry and restart performs no recapture',
+  { skip: !fs.existsSync(SUPPORTED_SOURCE) }, async t => {
+    const root = temporaryRoot(t);
+    const retained = JSON.parse(fs.readFileSync(SUPPORTED_SOURCE, 'utf8'));
+    const sourceDocument = retained.package_document;
+    const sourceUrl = sourceDocument.requested_url;
+    const codexHome = path.join(root, 'codex-home');
+    fs.mkdirSync(codexHome, { mode: 0o700 });
+    const providerOptions = { model: 'gpt-5.4', reasoningEffort: 'high',
+      binaryPath: process.execPath, parentEnv: { CODEX_HOME: codexHome },
+      maxInputBytes: 262144, maxStdoutBytes: 1048576, maxStderrBytes: 65536 };
+    const provider = createCodexCliModelProvider(providerOptions);
+    const policy = createOrdinarySourceInstalledExecutionPolicy({
+      policy_id: 'disclosure-process', version: '2.1.0',
+      durable_invocation_identity: provider.durableInvocationIdentity,
+      provider_options: providerOptions });
+    const binding = { transaction_input: { target_identity: sourceDocument.sec_identity.issuer_cik,
+      transaction_anchor: { issuer_cik: sourceDocument.sec_identity.issuer_cik,
+        accession_number: '0001193125-25-210030', document_role: 'MERGER_AGREEMENT' },
+      announced_transaction_ordinal: 0 }, source_role: sourceDocument.sec_identity.source_role,
+    expected_source_roles: [sourceDocument.sec_identity.source_role],
+    source_policy: { policy_id: 'synthetic-source', version: '1.0.0', digest: 'a'.repeat(64) },
+    execution_policy: policy.identity };
+    const catalogue = { resolve: key => key === 'synthetic-proxy' ? clone(binding) : null };
+    const browserRequest = assertOrdinarySourceIntakePublicRequest({
+      source_selection_key: 'synthetic-proxy', source_url: sourceUrl, request_nonce: NONCE });
+    const intakeStore = createIntakeStore();
+    const coordinator = createOrdinarySourceIntakeCoordinator({ store: intakeStore,
+      catalogue, host_id: HOST, clock: () => new Date(START - 1000).toISOString() });
+    const queued = await coordinator.enqueue(browserRequest);
+    assert.equal(queued.status, 'QUEUED');
+
+    const coreStore = new RegistryStore();
+    const journalStore = createJournalStore();
+    const bodyStorage = createBodyStorage();
+    const analysisStore = createAnalysisStore();
+    const executionRegistry = createOrdinarySourceExecutionRegistry({ directory: root,
+      host_id: HOST, installed_policy: policy });
+    const completion = createOrdinarySourceIntakeCompletion({ intakeStore, analysisStore,
+      executionRegistry, clock: () => new Date(START).toISOString(),
+      sourceContextFactory({ intake_request: intakeRequest, requested_at: requestedAt }) {
+        return { journal: createOrdinarySourcePackageJournal({ core_store: coreStore,
+          journal_store: journalStore, body_storage: bodyStorage,
+          intake_request: intakeRequest, requested_at: requestedAt }),
+        journalStore, coreStore };
+      } });
+
+    let captureCalls = 0;
+    let coreConstructions = 0;
+    let transportCalls = 0;
+    const html = Buffer.from(sourceDocument.exact_response_bytes_base64, 'base64');
+    const previewEnv = { STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
+      STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
+      STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'offline-test-only' };
+    const captureProcess = { async run(input) {
+      captureCalls += 1;
+      const output = await runOrdinarySourceCapture({ input, env: previewEnv,
+        clock: () => new Date(START + 1000).toISOString(), dependencies: {
+          intakeStore, journalStore, bodyStorage, coreStore,
+          coreFactory(options) {
+            coreConstructions += 1;
+            return createReleasedSharedSourceCore({ ...options,
+              verificationMode: OFFLINE_VERIFICATION_MODE,
+              clock: () => new Date(START + 1000),
+              lookup: async () => [{ address: '23.62.25.91', family: 4 }],
+              transport: async () => {
+                transportCalls += 1;
+                return new Response(html, { status: 200, headers: {
+                  ...sourceDocument.response_metadata.headers,
+                  'content-length': String(html.length)
+                } });
+              }
+            });
+          }
+        } });
+      assertOrdinarySourceCaptureChildOutput(output, input);
+    } };
+    const driverOptions = { intakeStore, completion, captureProcess, host_id: HOST,
+      worker_id: WORKER, clock: () => START, uuid: () => CLAIM_TOKEN };
+    const first = await createOrdinarySourceIntakeDriver(driverOptions).runOneIteration();
+    assert.deepEqual(first, { state: 'PROGRESSED',
+      ordinary_source_intake_id: queued.ordinary_source_intake_id });
+    const completed = await intakeStore.readJob(queued.ordinary_source_intake_id);
+    assert.equal(completed.status, 'ANALYSIS_ENQUEUED');
+    assert.equal(captureCalls, 1);
+    assert.equal(coreConstructions, 1);
+    assert.equal(transportCalls, 1);
+    assert.equal(analysisStore.jobs.size, 1);
+    assert.equal(provider.callCount, 0);
+    assert.equal(provider.liveCallCount, 0);
+    const analysis = [...analysisStore.jobs.values()][0];
+    assert.equal(analysis.ordinary_analysis_job_id, completed.analysis_job_id);
+    assert.equal(analysis.request.public.request_nonce, NONCE);
+    assert.equal(analysis.request.public.selection_key,
+      `intake/${queued.ordinary_source_intake_id.split(':')[1]}`);
+
+    const reopened = createOrdinarySourceIntakeDriver(driverOptions);
+    assert.deepEqual(await reopened.runOneIteration(),
+      { state: 'IDLE', ordinary_source_intake_id: null });
+    const terminal = await completion.completeSaved(intakeStore.reservedSnapshot());
+    assert.equal(terminal.analysis_job_id, completed.analysis_job_id);
+    assert.equal(captureCalls, 1);
+    assert.equal(coreConstructions, 1);
+    assert.equal(transportCalls, 1);
+    assert.equal(analysisStore.jobs.size, 1);
+  });

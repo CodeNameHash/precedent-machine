@@ -2483,6 +2483,15 @@ offline checks pass, including lost queue and final-link responses, changed
 package identities and executable scalar rejection. Independent findings were
 repaired and checked by the manager. Joined service verification is pending.
 
+One joined offline test now takes the retained Metsera filing from the public
+request through a fresh reservation, the actual capture runtime and released
+Core, the saved journal, default bundle preparation, private execution registry
+and analysis queue. It retains the original nonce and keeps the agreement
+anchor separate from the proxy source. Restart and terminal replay make no
+second Core or transport call. The manager reran it successfully. It uses
+in-memory adapter storage and skips explicitly if the retained fixture is
+absent; database integration and online operation are not proved by this test.
+
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or
 write. It refuses missing required source roles and unsupported section
