@@ -1255,6 +1255,21 @@ issue. There were no browser errors or review decisions. The browser received
 3.21 MB of page data, which is a measured page-size concern for the full-deal
 interface, not a failed render. No online installation or data write occurred.
 
+The resumed run saved three more valid repair batches before a fourth
+response used a candidate-bound exclusivity question to clarify an unrelated
+collective offer label. Its supplied IDs exist, but the declared target does
+not match that question. The reference stays unresolved and neither row in
+that group may apply. Known process contract 1.1 now uses the same per-reference
+failure isolation as 1.0, without legacy normalisation or relaxed validation.
+An unknown or unsupplied candidate ID remains fatal to the batch. The manager's
+copied replay used zero provider calls, preserved all 102 original model records
+and five historical snapshots, and retained ten resolved references, twelve
+clarifications and two visible issues. An independent source review checked
+all seven clarifications from the three new valid batches and found no concrete
+unsupported change. The saved failed response is not rewritten or called again.
+The group-isolation repair passed independent review, nine focused recovery
+tests, 526 active offline tests, type checking and focused lint.
+
 The source-audit repair will be separate from reference clarification. Its
 first implementation is a pure, content-addressed machine-audit module and
 focused tests. It preserves the original snapshot and groups candidates by

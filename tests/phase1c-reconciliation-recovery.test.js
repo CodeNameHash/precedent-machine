@@ -49,11 +49,12 @@ function current(fields) {
   return Object.fromEntries(fields.map(field => [field, { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }]));
 }
 
-async function runProcess(complete, key, profile = structuredClone(PROCESS_EXTRACTION_PROFILE)) {
+async function runProcess(complete, key, profile = structuredClone(PROCESS_EXTRACTION_PROFILE),
+  outputContract = LEGACY_PROCESS_CONTRACT) {
   const text = 'Pfizer base. Party 1 base. Pfizer terms. Party 1 terms. Meeting base. Meeting date context. Change base. Collective base. the following terms. meeting date.';
   const fixture = fixtureFor(text);
   const provider = createModelProvider({ provider: 'offline-test', model: key,
-    parameters: { live_call: false, output_contract_version: LEGACY_PROCESS_CONTRACT }, complete,
+    parameters: { live_call: false, output_contract_version: outputContract }, complete,
     usageFor: () => ({ input_tokens: 1, output_tokens: 1, cost_usd: 0 }) });
   const store = createMemoryPhase1AStore();
   const analysis = createPhase1AAnalysis({ sourceCore: createOrderedSectionSourceCore(fixture), provider, store,
@@ -177,6 +178,62 @@ test('an out-of-batch resolved ID remains a fatal batch error', async () => {
   assert.equal(run.result.status, 'partial');
   assert.equal(run.analysis.store.getRun(run.result.analysis_run_id).failure.message,
     'RECONCILIATION_REFERENCE_OUTSIDE_BATCH');
+});
+
+test('contract 1.1 isolates an invalid candidate-bound group and keeps independent repairs', async () => {
+  const run = await runProcess(async request => {
+    if (request.purpose !== 'section-reconciliation') {
+      const output = extractionOutput();
+      output.candidates.push({ concept_id: 'exclusivity.request', quotation: 'Change base.', value: {
+        request_date: null, requester: 'Party 1', counterparty: 'Metsera', scheduled_end_at: null,
+        related_bid_reference: { kind: 'SOURCE_ANCHOR', concept_id: 'bid.proposal', quotation: 'missing bid' }
+      }, field_evidence: current(['request_date', 'requester', 'counterparty', 'scheduled_end_at', 'related_bid_reference']) });
+      return output;
+    }
+    const owner = request.evidence_index.find(row => row.concept_id === 'exclusivity.request');
+    const bound = request.work_items.find(row => row.related_candidate_id === owner.candidate_id);
+    const meeting = request.evidence_index.find(row => row.concept_id === 'meeting.occurrence');
+    const separate = request.work_items.find(row => row.reference_text === 'meeting date');
+    const row = (candidate, reference) => ({ candidate_id: candidate.candidate_id,
+      unresolved_reference_id: reference.unresolved_reference_id, revised_value: candidate.value,
+      field_evidence: current(Object.keys(candidate.value)) });
+    const ownRow = row(owner, bound);
+    const bid = request.evidence_index.find(item => item.concept_id === 'bid.proposal');
+    ownRow.revised_value = { ...owner.value, related_bid_reference: { kind: 'PRIOR_CONTEXT',
+      candidate_id: bid.candidate_id, concept_id: bid.concept_id, evidence_span_id: bid.evidence_span_id } };
+    ownRow.field_evidence.related_bid_reference = { origin: 'PRIOR_CONTEXT', evidence_span_ids: [bid.evidence_span_id] };
+    return { resolved_reference_ids: [bound.unresolved_reference_id, separate.unresolved_reference_id],
+      clarifications: [ownRow, row(meeting, bound), row(meeting, separate)], links: [] };
+  }, 'canonical-reference-group-isolation', structuredClone(PROCESS_EXTRACTION_PROFILE),
+  'storylines-codex-cli-process-output/1.1.0');
+  assert.equal(run.result.status, 'ready');
+  const revisions = run.snapshot.revisions.filter(row => row.prior_revision_id);
+  assert.equal(revisions.length, 1);
+  assert.equal(run.snapshot.candidates.find(row => row.candidate_id === revisions[0].candidate_id).concept_id,
+    'meeting.occurrence');
+  assert.equal(run.snapshot.reconciliation_issues.length, 1,
+    JSON.stringify(run.snapshot.reconciliation_issues.map(row => row.code)));
+  assert.equal(run.snapshot.reconciliation_issues[0].code, 'RECONCILIATION_CLARIFICATION_INVALID');
+  assert.equal(run.snapshot.reconciliation_issues[0].normalization_version, null);
+  assert.equal(run.snapshot.unresolved_references.find(row => row.related_candidate_id).state, 'UNRESOLVED');
+  assert.equal(run.snapshot.unresolved_references.find(row => row.reference_text === 'meeting date').state, 'RESOLVED');
+});
+
+test('process group isolation still refuses candidate IDs outside the supplied batch', async () => {
+  for (const version of ['1.0.0', '1.1.0']) {
+    const run = await runProcess(async request => {
+      if (request.purpose !== 'section-reconciliation') return extractionOutput();
+      const referenceId = request.work_items[0].unresolved_reference_id;
+      return { resolved_reference_ids: [referenceId], clarifications: [{
+        unresolved_reference_id: referenceId, candidate_id: 'candidate:outside',
+        revised_value: {}, field_evidence: {}
+      }], links: [] };
+    }, `candidate-outside-${version}`, structuredClone(PROCESS_EXTRACTION_PROFILE),
+    `storylines-codex-cli-process-output/${version}`);
+    assert.equal(run.result.status, 'partial');
+    assert.equal(run.analysis.store.getRun(run.result.analysis_run_id).failure.message,
+      'RECONCILIATION_CANDIDATE_OUTSIDE_BATCH');
+  }
 });
 
 async function runReferenceShape({ key, conceptId, revise, fieldEvidence }) {
