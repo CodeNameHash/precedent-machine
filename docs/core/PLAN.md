@@ -2223,6 +2223,14 @@ configuration or screen has been enabled. Result delivery must also make the
 saved draft, selected source audit and exact source references available to
 the website; a queue READY identifier alone does not complete that user flow.
 
+The private result byte store is implemented and independently reviewed.
+It constructs its own connection from the checked Preview settings, refuses
+public buckets, writes without replacement and accepts a save only after
+the downloaded bytes match. Twelve offline tests include the installed
+Supabase library, lost upload replies, conflicting writes, access failures,
+invalid paths and size limits. No bucket has been created or object uploaded.
+Result package delivery and the ordinary screen still need integration.
+
 Each worker iteration first resolves any saved unfinished iteration. It saves
 its claim token before requesting a job, then saves the returned job and
 version before processing. It binds the exact native provider identity and
