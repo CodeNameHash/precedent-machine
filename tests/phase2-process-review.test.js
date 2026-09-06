@@ -46,6 +46,37 @@ test('Phase 2 source audit starts not_run', async () => {
   assert.equal(workspace.source_audit?.status, 'not_run');
 });
 
+test('selected ranges remain distinct from legally confirmed admission scope in calibration', async () => {
+  const base = fixture();
+  const body = structuredClone(base);
+  delete body.analysis_snapshot_id;
+  delete body.admission_scope;
+  body.source_scope = { state: 'PARTIAL', basis: 'SELECTED_STRUCTURAL_RANGES',
+    whole_filing_complete: false, document_id: base.documents[0].document_id,
+    selected_source_unit_ids: base.source_units.map(unit => unit.source_unit_id),
+    selected_ranges: [{ range_id: 'range:background', range_key: 'BACKGROUND',
+      scope_role: 'BACKGROUND', start_byte: 0, end_byte: 86, text_sha256: 'a'.repeat(64) }],
+    excluded_ranges: [{ exclusion_id: 'exclusion:opinion', start_byte: 86, end_byte: 100,
+      text_sha256: 'b'.repeat(64), classification: 'SUBSTANTIVE_NOT_SELECTED',
+      opening_heading: 'Opinion analysis' }] };
+  body.trust_envelope.source_scope = structuredClone(body.source_scope);
+  const analysisSnapshot = { analysis_snapshot_id: contentId('analysis-snapshot', body), ...body };
+  const store = createMemoryPhase1BStore({ analysisSnapshots: [analysisSnapshot] });
+  const review = createReviewWorkflow({ store });
+  const before = await store.readVersioned(analysisSnapshot.analysis_snapshot_id);
+  const workspace = await review.getReviewWorkspace({ analysis_snapshot_id: analysisSnapshot.analysis_snapshot_id });
+  assert.deepEqual(workspace.selected_source_scope, body.source_scope);
+  assert.equal(workspace.source_scope, null);
+  workspace.selected_source_scope.selected_ranges[0].range_key = 'changed';
+  assert.deepEqual(await store.readVersioned(analysisSnapshot.analysis_snapshot_id), before);
+  await assert.rejects(review.confirmCoverage({ analysis_snapshot_id: analysisSnapshot.analysis_snapshot_id,
+    expected_store_version: 0, expected_overlay_head_id: null, concept_id: 'contact.event',
+    coverage_state: 'COMPLETE', source_roles: ['MERGER_PROXY_DEFINITIVE'],
+    governed_source_unit_ids: base.source_units.map(unit => unit.source_unit_id),
+    sec_cutoff: '2026-09-06T00:00:00.000Z', reviewer_id: 'reviewer', reason: 'synthetic test' }),
+  /GOVERNED_SOURCE_SCOPE_MISSING/);
+});
+
 test('Phase 2 seal remains disabled', async () => {
   const { analysisSnapshot, review } = await workflow();
   await assert.rejects(review.sealReviewedStoryline({ analysis_snapshot_id: analysisSnapshot.analysis_snapshot_id,

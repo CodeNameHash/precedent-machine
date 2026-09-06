@@ -102,6 +102,21 @@ test('legacy metadata absence selects the unchanged Phase 1C schema', () => {
   assert.equal(Object.hasOwn(selected.concepts, 'process.consideration_calculation'), false);
 });
 
+test('calibration preserves the selected-range warning through review transport', () => {
+  const { default: StorylineReview } = loadPage();
+  const input = workspace();
+  input.selected_source_scope = { state: 'PARTIAL', basis: 'SELECTED_STRUCTURAL_RANGES',
+    whole_filing_complete: false,
+    selected_ranges: [{ range_id: 'range:background', range_key: 'BACKGROUND' }],
+    excluded_ranges: [{ exclusion_id: 'exclusion:opinion', opening_heading: 'Opinion analysis' }] };
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview,
+    { workspace: encodePhase1CReviewTransport(input), unavailable: null })));
+  const warning = $('[aria-label="Selected source ranges"]');
+  assert.equal(warning.length, 1);
+  assert.match(warning.text(), /Full-filing coverage is not confirmed/);
+  assert.match(warning.text(), /Opinion analysis/);
+});
+
 test('editor conversion preserves integer, decimal-string and null types', () => {
   const { parseProcessFieldValue, addStructuredArrayItem, removeStructuredArrayItem,
     updateStructuredArrayItem } = loadPage();

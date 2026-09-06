@@ -396,6 +396,7 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
     <ReadScopeNavigation navigation={readScopeNavigation}
       workspaceKey="metsera-phase1c-process" />
     <section className={styles.notice}><strong>Automatic source-order draft.</strong> These are source-linked proposals, not reviewed or published facts. Review is optional calibration. Notes and decisions apply only to this draft.</section>
+    <SelectedSourceScope scope={workspace.selected_source_scope} />
     {processStatus && <section className={styles.notice} aria-label="Source reading status">
       <strong>Reading {readingState}: {processStatus.processed_source_unit_count} of {processStatus.total_source_unit_count} source units.</strong>
       <p>A source unit is one saved segment of the filing.</p>
@@ -647,6 +648,32 @@ function ScopeEvidence({ evidenceSpanId, readScope, workspaceKey, value, setValu
   </button>;
 }
 
+export function SelectedSourceScope({ scope }) {
+  if (scope == null) return null;
+  if (scope.basis !== 'SELECTED_STRUCTURAL_RANGES' || scope.state !== 'PARTIAL'
+    || scope.whole_filing_complete !== false || !Array.isArray(scope.selected_ranges)
+    || !Array.isArray(scope.excluded_ranges)) {
+    return <section className={styles.notice} role="status">Selected source scope could not be verified. Full-filing coverage is not confirmed.</section>;
+  }
+  return <section className={styles.notice} aria-label="Selected source ranges">
+    <strong>Selected source ranges only. Full-filing coverage is not confirmed.</strong>
+    <p>A range is a continuous part of the filing. It can cover all or part of several sections.</p>
+    <p>{scope.selected_ranges.length} selected ranges. {scope.excluded_ranges.length} omitted {scope.excluded_ranges.length === 1 ? 'range' : 'ranges'} between them. Other filing text is outside this selection.</p>
+    <details><summary>Show selected and omitted ranges</summary>
+      <p>Selected range labels, not filing headings:</p>
+      <ul>{scope.selected_ranges.map(range => <li key={range.range_id}>
+        {String(range.range_key || 'Unnamed selected range').replaceAll('_', ' ')}
+      </li>)}</ul>
+      {scope.excluded_ranges.length > 0 && <>
+        <p>Omitted, not processed:</p>
+        <ul>{scope.excluded_ranges.map(range => <li key={range.exclusion_id}>
+          Starts at: {range.opening_heading || 'Unnamed boundary'}
+        </li>)}</ul>
+      </>}
+    </details>
+  </section>;
+}
+
 export function ReadScopeView({ scopeView, navigation,
   workspaceKey = 'metsera-phase1c-process' }) {
   const [evidence, setEvidence] = useState({});
@@ -668,6 +695,7 @@ export function ReadScopeView({ scopeView, navigation,
         : 'Reviewed facts from this immutable release.'}</strong>
       <p>{draft ? 'These are not reviewed facts.' : 'No draft proposals are included.'}</p>
     </section>
+    <SelectedSourceScope scope={scopeView.trust?.source_scope} />
     <section className={styles.card} aria-label="Trust for selected saved view">
       <p className={styles.label}>Trust for this view only</p>
       {draft ? <>

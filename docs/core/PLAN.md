@@ -1887,7 +1887,18 @@ records, source bytes, profile files and journal bytes were preserved. The
 original store remained unchanged during this check. Working-run recovery
 continues from the retained response, not a new model call.
 
-Metsera has saved 55 of 95 source units and continues in bounded chunks.
+Metsera has saved 85 of 95 source units. The next retained response failed a
+prior-context field-support check correctly: it used a CONTEXT_ONLY unresolved
+reference as factual evidence. The delivered context held 49 unresolved
+references and zero candidates, omitting all nine immediately preceding
+candidates. The source continues a prior sentence, but the selected packet
+withheld the exact factual support. The next explicit context version must
+prioritise immediately preceding-unit items before the older unresolved
+backlog and state that CONTEXT_ONLY evidence cannot support a value field.
+The old selector, profile, request and invalid response remain unchanged.
+SecureWorks
+has saved 106 of 121 units and continues in bounded chunks. Neither partial run
+is treated as complete, and no failed response is silently corrected or retried.
 The smaller concept-fit configuration also passes a no-call batch preflight
 on both prior saved drafts: 152 Metsera candidates fit in 32 batches, largest
 rendered prompt 61,395 bytes; 151 SecureWorks candidates fit in 28 batches,
@@ -1904,6 +1915,16 @@ source context, references, validators and later checks. Offline preparation
 is authorised first, then a bounded engineering smoke test before the full
 paired development comparison. Old pilot results remain inconclusive and are
 not relabelled as the new control.
+The first compatible-CLI engineering smoke made four serial and two grouped
+calls. Serial processing accepted three units, then refused an extra top-level
+output field on unit four. Grouped processing accepted eight units. For the
+first four units, grouped wall time was 206,018 milliseconds against 195,317
+for the four serial responses, with 21,346 versus 89,927 input tokens. This is
+not a valid accuracy winner or a complete eight-unit speed comparison. All six
+responses cold-replayed with zero transport calls and unchanged saved bytes.
+A new explicit output-contract revision separates instruction metadata from
+the allowed output shape. It keeps the strict validator and all substantive
+rules unchanged, then repeats the bounded smoke under fresh identities.
 Full extraction and product verification remain in progress.
 None of the Phase 2 fact-group completion boxes is yet claimed.
 
@@ -1928,6 +1949,21 @@ if they were replay. Offline implementation proceeds while the architecture
 comparison tests execution choices. The continuing original development runs
 use a private code copy of commit `2a2c01b`, so in-progress parser changes
 cannot alter their next requests.
+
+Independent review confirmed exact original Background units and complete
+selected/excluded byte accounting, but found three defects before first live
+use: adjacent evidence can be displaced by old unresolved work; supporting
+spans need their own cross-gap context labels; and selection profiles must pin
+the exact raw structural start and end descriptors, including the expressly
+selected prose-block boundary. Repairs are in progress without changing the
+legacy selector or saved runs. Draft display now preserves selected source
+scope separately from legal admission scope and warns that full-filing
+coverage is not confirmed. Independent review confirmed the authority and
+state separation; its wording correction now labels continuous selected and
+omitted ranges rather than claiming each is a complete filing section. The
+display change does not supply a cutoff, confirm coverage or enable
+publication. Sixteen focused tests pass after the correction. It is not yet
+deployed.
 
 Use SecureWorks as the calibration deal and Metsera as development data. Keep
 all five later evaluation deals unselected. Extend the existing extraction

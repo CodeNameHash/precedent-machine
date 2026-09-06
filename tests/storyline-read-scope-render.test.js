@@ -127,3 +127,30 @@ test('checked evidence must return the same scope and evidence identity', async 
     fetcher: async () => ({ ok: true, json: async () => changed }) }),
   /SCOPED_EVIDENCE_NOT_VERIFIED/);
 });
+
+test('saved draft visibly separates selected ranges from full-filing coverage', () => {
+  const { ReadScopeView, SelectedSourceScope } = loadReviewPage();
+  const view = draftView();
+  const sourceScope = { state: 'PARTIAL', basis: 'SELECTED_STRUCTURAL_RANGES',
+    whole_filing_complete: false,
+    selected_ranges: [{ range_id: 'range:background', range_key: 'BACKGROUND' },
+      { range_id: 'range:adviser', range_key: 'GOLDMAN_SACHS_GENERAL' }],
+    excluded_ranges: [{ exclusion_id: 'excluded:opinion', opening_heading: 'Opinion analysis' }] };
+  view.trust.source_scope = sourceScope;
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
+    { scopeView: view, navigation })));
+  const region = $('[aria-label="Selected source ranges"]');
+  assert.equal(region.length, 1);
+  assert.match(region.text(), /Full-filing coverage is not confirmed/);
+  assert.match(region.text(), /2 selected ranges/);
+  assert.match(region.text(), /1 omitted range/);
+  assert.match(region.text(), /Starts at: Opinion analysis/);
+  assert.match(region.text(), /range labels, not filing headings/);
+  assert.match(region.text(), /GOLDMAN SACHS GENERAL/);
+  assert.equal(region.find('button, input').length, 0);
+  assert.equal(renderToStaticMarkup(React.createElement(SelectedSourceScope, { scope: null })), '');
+  const invalid = renderToStaticMarkup(React.createElement(SelectedSourceScope,
+    { scope: { ...sourceScope, whole_filing_complete: true } }));
+  assert.match(invalid, /Selected source scope could not be verified/);
+  assert.doesNotMatch(invalid, /2 selected ranges/);
+});
