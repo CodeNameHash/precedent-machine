@@ -10,6 +10,7 @@ const { ORDERED_SECTION_EXTRACTION_PROFILE, createFilePhase1AStore } = require('
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 const { argumentsFrom, main } = require('../scripts/run-local-storyline-analysis');
+const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
 
 const profile = { ...ORDERED_SECTION_EXTRACTION_PROFILE, profile_id: 'local-runner-test',
   concepts: { 'test.fact': { required_value_fields: ['label'] } } };
@@ -20,7 +21,7 @@ async function setup(t) {
   const bundle = createLocalSourceBundle({ transactionId: fixture.transactionId,
     admissionSetId: fixture.admissionSetId, packageDocument: [...fixture.core.store.documents.values()][0],
     sourceUnits: section.source_units, orderedSection: section.ordered_section });
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-local-runner-'));
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-local-runner-')));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   saveLocalSourceBundle({ directory, bundle });
   return { directory, bundle };
@@ -34,6 +35,68 @@ function provider(before = async () => {}) {
     unresolved_references: [], proposed_coverage: { state: 'COMPLETE', concept_ids: ['test.fact'] } };
   } });
 }
+
+function processAndAuditProvider({ failAudit = false } = {}) {
+  return createModelProvider({ provider: 'offline-test', model: 'process-audit-fixture', complete: async request => {
+    if (request.purpose === 'candidate-source-audit') {
+      if (failAudit) throw new Error('SOURCE_AUDIT_FIXTURE_FAILURE');
+      return { audit_batch_id: request.audit_batch_id, findings: request.candidates.map(candidate => ({
+        candidate_id: candidate.candidate_id,
+        field_support: [{ json_pointer: '/label', origin: 'CANDIDATE_QUOTATION',
+          citations: [{ source_unit_id: candidate.source_unit_id, quotation: candidate.evidence.quotation }] }],
+        source_findings: []
+      })), audit_proposals: [] };
+    }
+    assert.equal(request.purpose, 'source-unit-extraction');
+    return { candidates: [{ concept_id: 'test.fact', value: { label: request.source_unit.text },
+      quotation: request.source_unit.text, field_evidence: { label: { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] } } }],
+    unresolved_references: [], proposed_coverage: { state: 'COMPLETE', concept_ids: ['test.fact'] } };
+  } });
+}
+
+test('process reading and grouped source audit share one call budget and resume without repeating completed work', async t => {
+  const { directory, bundle } = await setup(t);
+  const firstProvider = processAndAuditProvider();
+  const first = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE,
+    provider: firstProvider, maxModelCalls: bundle.source_units.length });
+  assert.equal(first.analysis_status, 'ready');
+  assert.equal(first.status, 'partial');
+  assert.equal(first.paused, true);
+  assert.equal(first.source_audit.status, 'partial');
+  assert.equal(first.source_audit.completed_batches, 0);
+  assert.equal(first.provider_requests_started, bundle.source_units.length);
+  const file = path.join(directory, 'analysis/phase1a-analysis.json');
+  const originalAnalysis = fs.readFileSync(file);
+  const secondProvider = processAndAuditProvider();
+  const second = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE,
+    provider: secondProvider });
+  assert.equal(second.status, 'ready');
+  assert.equal(second.source_audit.target_scope, 'ORIGINAL_CANDIDATE_PROPOSALS');
+  assert.equal(second.source_audit.completed_batches, second.source_audit.total_batches);
+  assert.equal(secondProvider.callCount, second.source_audit.total_batches);
+  assert.ok(secondProvider.callCount < bundle.source_units.length);
+  assert.deepEqual(fs.readFileSync(file), originalAnalysis);
+  assert.equal(Object.hasOwn(second.source_audit, 'audit'), false);
+  const thirdProvider = processAndAuditProvider();
+  const third = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE,
+    provider: thirdProvider });
+  assert.equal(third.source_audit.candidate_source_audit_id, second.source_audit.candidate_source_audit_id);
+  assert.equal(thirdProvider.callCount, 0);
+});
+
+test('an audit failure remains separate from ready source reading and cannot silently retry', async t => {
+  const { directory } = await setup(t);
+  const result = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE,
+    provider: processAndAuditProvider({ failAudit: true }) });
+  assert.equal(result.status, 'partial');
+  assert.equal(result.analysis_status, 'ready');
+  assert.equal(result.source_audit.status, 'failed');
+  assert.equal(result.paused, false);
+  const retry = processAndAuditProvider();
+  const reopened = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE, provider: retry });
+  assert.equal(reopened.source_audit.failure.code, 'SOURCE_AUDIT_FIXTURE_FAILURE');
+  assert.equal(retry.callCount, 0);
+});
 
 test('local run reads the full saved section and resumes after a bounded pause without repeating completed calls', async t => {
   const { directory, bundle } = await setup(t);

@@ -10,6 +10,7 @@ const { buildBackgroundSection } = require('../lib/storylines/background-section
 const { ORDERED_SECTION_EXTRACTION_PROFILE } = require('../lib/storylines/phase1a-analysis');
 const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
+const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 
 const profile = { ...ORDERED_SECTION_EXTRACTION_PROFILE, profile_id: 'status-test',
@@ -22,7 +23,7 @@ async function setup(t) {
   const bundle = createLocalSourceBundle({ transactionId: fixture.transactionId,
     admissionSetId: fixture.admissionSetId, packageDocument: [...fixture.core.store.documents.values()][0],
     sourceUnits: section.source_units, orderedSection: section.ordered_section });
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-status-'));
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-status-')));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   saveLocalSourceBundle({ directory, bundle });
   return { directory, bundle };
@@ -131,4 +132,115 @@ test('status refuses a changed saved bundle, section or run identity', async t =
   }
   store.updateRun(result.analysis_run_id, 'partial', original);
   assert.equal(readLocalStorylineStatus({ directory }).runs[0].analysis_run_id, result.analysis_run_id);
+});
+
+test('process audit status matches execution and CLI without calls or saved-byte changes', async t => {
+  const { directory, bundle } = await setup(t);
+  const calls = createModelProvider({ provider: 'offline-test', model: 'audit-status', complete: async request => {
+    if (request.purpose !== 'candidate-source-audit') return (await provider().complete(request)).output;
+    return { audit_batch_id: request.audit_batch_id, findings: request.candidates.map(candidate => ({
+      candidate_id: candidate.candidate_id, source_findings: [],
+      field_support: [{ json_pointer: '/label', origin: 'CANDIDATE_QUOTATION', citations: [{
+        source_unit_id: candidate.source_unit_id, quotation: candidate.evidence.quotation }] }]
+    })), audit_proposals: [] };
+  } });
+  const paused = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE,
+    provider: calls, maxModelCalls: bundle.source_units.length });
+  assert.equal(paused.source_audit.status, 'partial');
+  const firstStatus = readLocalStorylineStatus({ directory }).runs[0];
+  assert.deepEqual(firstStatus.source_audit, paused.source_audit);
+  assert.equal(firstStatus.status, 'partial');
+  assert.equal(firstStatus.paused, true);
+  const ready = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE, provider: calls });
+  const analysisDirectory = path.join(directory, 'analysis');
+  const files = fs.readdirSync(analysisDirectory).sort();
+  const bytes = files.map(name => fs.readFileSync(path.join(analysisDirectory, name)));
+  const count = calls.callCount;
+  const status = readLocalStorylineStatus({ directory });
+  assert.deepEqual(status.runs[0].source_audit, ready.source_audit);
+  assert.equal(status.runs[0].saved_status, 'ready');
+  assert.equal(status.runs[0].status, 'ready');
+  assert.equal(status.runs[0].paused, false);
+  const result = spawnSync(process.execPath, [cli, '--directory', directory, '--status'], {
+    encoding: 'utf8', cwd: path.join(__dirname, '..'),
+    env: { ...process.env, NODE_OPTIONS: '--require=./tests/helpers/ci-no-network-guard.cjs' }
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), status);
+  assert.equal(calls.callCount, count);
+  assert.deepEqual(fs.readdirSync(analysisDirectory).sort(), files);
+  files.forEach((name, index) => assert.deepEqual(fs.readFileSync(path.join(analysisDirectory, name)), bytes[index]));
+  const auditFile = path.join(analysisDirectory, 'candidate-source-audit.json');
+  const retained = fs.readFileSync(auditFile);
+  fs.unlinkSync(auditFile);
+  assert.deepEqual(readLocalStorylineStatus({ directory }).runs[0].source_audit, { status: 'not_run' });
+  assert.equal(fs.existsSync(auditFile), false);
+  fs.writeFileSync(auditFile, retained);
+  const state = JSON.parse(retained);
+  Object.values(state.runs)[0].binding_digest = 'wrong-snapshot';
+  fs.writeFileSync(auditFile, JSON.stringify(state));
+  assert.throws(() => readLocalStorylineStatus({ directory }), /SOURCE_AUDIT_STORED_RUN_INVALID/);
+  fs.writeFileSync(auditFile, '{invalid');
+  assert.throws(() => readLocalStorylineStatus({ directory }), /CANDIDATE_SOURCE_AUDIT_STORE_INVALID/);
+  assert.equal(fs.readFileSync(auditFile, 'utf8'), '{invalid');
+  fs.unlinkSync(auditFile);
+  const target = path.join(directory, 'retained-audit.json');
+  fs.writeFileSync(target, retained);
+  fs.symlinkSync(target, auditFile);
+  assert.throws(() => readLocalStorylineStatus({ directory }), /AUDIT_STORE_PATH_UNSAFE/);
+  assert.ok(fs.lstatSync(auditFile).isSymbolicLink());
+  assert.deepEqual(fs.readFileSync(target), retained);
+  assert.equal(calls.callCount, count);
+});
+
+test('a zero-candidate process audit remains ready on read-only reopen without an audit call', async t => {
+  const { directory, bundle } = await setup(t);
+  const calls = createModelProvider({ provider: 'offline-test', model: 'no-candidates', complete: async request => {
+    assert.equal(request.purpose, 'source-unit-extraction');
+    return { candidates: [], unresolved_references: [], proposed_coverage: { state: 'PARTIAL', concept_ids: [] } };
+  } });
+  const result = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE, provider: calls });
+  assert.equal(result.status, 'ready');
+  assert.equal(result.source_audit.total_batches, 0);
+  assert.equal(result.source_audit.completed_batches, 0);
+  assert.equal(calls.callCount, bundle.source_units.length);
+  const auditFile = path.join(directory, 'analysis/candidate-source-audit.json');
+  const bytes = fs.readFileSync(auditFile);
+  const state = JSON.parse(bytes);
+  assert.equal(Object.values(state.audits)[0].coverage.state, 'NO_CANDIDATES');
+  assert.equal(readLocalStorylineStatus({ directory }).runs[0].source_audit.status, 'ready');
+  const reopened = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE, provider: calls });
+  assert.equal(reopened.source_audit.candidate_source_audit_id, result.source_audit.candidate_source_audit_id);
+  assert.equal(calls.callCount, bundle.source_units.length);
+  assert.deepEqual(fs.readFileSync(auditFile), bytes);
+});
+
+test('status reports a persisted incomplete audit claim without another provider call', async t => {
+  const { directory, bundle } = await setup(t);
+  let release;
+  let entered;
+  const held = new Promise(resolve => { release = resolve; });
+  const started = new Promise(resolve => { entered = resolve; });
+  const calls = createModelProvider({ provider: 'offline-test', model: 'claimed-audit', complete: async request => {
+    if (request.purpose !== 'candidate-source-audit') return (await provider().complete(request)).output;
+    entered();
+    await held;
+    return { audit_batch_id: request.audit_batch_id, findings: [], audit_proposals: [] };
+  } });
+  await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE,
+    provider: calls, maxModelCalls: bundle.source_units.length });
+  const running = runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE, provider: calls });
+  await started;
+  try {
+    const before = calls.callCount;
+    const status = readLocalStorylineStatus({ directory });
+    assert.equal(status.writer_lock_present, true);
+    assert.equal(status.runs[0].source_audit.pause_reason, 'BATCH_OWNERSHIP_UNRESOLVED');
+    assert.equal(status.runs[0].paused, true);
+    assert.equal(calls.callCount, before);
+  } finally { release(); }
+  const result = await running;
+  assert.equal(result.status, 'ready');
+  assert.equal(result.paused, false);
+  assert.equal(readLocalStorylineStatus({ directory }).runs[0].source_audit.pause_reason, null);
 });

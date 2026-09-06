@@ -1270,6 +1270,26 @@ unsupported change. The saved failed response is not rewritten or called again.
 The group-isolation repair passed independent review, nine focused recovery
 tests, 526 active offline tests, type checking and focused lint.
 
+The real run has now completed all 95 source units and all 11 reconciliation
+batches. Its immutable completed snapshot is
+analysis-snapshot:0916786bb257205894f76aba8e822a361753a8eff8a4f44f311d683daea2e7de.
+It retains 345 original candidates, 26 clarification revisions, 24 resolved
+references, 64 unresolved references and two unapplied repair issues. The
+ordinary child installer passed against this actual snapshot in isolated
+PostgreSQL: exact retry, unchanged parent and no inherited review decisions,
+comments or publications. It renders 130 typed and 215 unverified draft items.
+No online child installation has occurred.
+
+Independent source checking examined the 14 latest clarification revisions.
+One adds a revised-bid reference to Party 1's negotiating willingness, carrying
+the existing proposal-origin error into a bid-change link. Another bid-change
+description says Pfizer "increased" where its cited source says "would
+increase"; that wording was already in the original candidate, not introduced
+by reconciliation. Preserve these proposed values and expose their source
+issues. Raw-candidate audit scope does not cover later clarification values.
+The review integration must separately warn when a current proposed reference
+depends on a disputed candidate, including references added by clarification.
+
 The source-audit repair will be separate from reference clarification. Its
 first implementation is a pure, content-addressed machine-audit module and
 focused tests. It preserves the original snapshot and groups candidates by
@@ -1281,6 +1301,32 @@ the checked source scope. Missing support affects the candidate and its
 dependent links, not read access to the whole draft. The audit is not legal
 qualification and creates no lawyer decision. Provider, storage and review
 integration follow independent verification of this small interface.
+
+The audit producer, durable local store and separate CLI contract now check
+all original candidates in bounded source-order groups. Required supporting
+passages remain in each candidate's packet even when they precede its local
+window. The completed Metsera snapshot plans 30 packets for 345 candidates;
+the largest is 86,351 bytes and no supporting source unit is omitted. This is
+planned coverage, not a completed audit or an accuracy qualification. Audit
+calls share the local command's existing call limit. Status remains read-only
+and distinguishes source-reading completion from audit completion, pauses and
+failures. An atomic claim precedes each audit call; an uncertain claim cannot
+silently trigger another paid request.
+
+The process source-context reader now uses the immutable saved bundle through
+the existing verifier. It checks the exact snapshot, document, admission,
+source units, source gaps and ordered section before returning context. It
+never calls the old live source loader. The configured bundle path stays on
+the server. The actual completed snapshot reopens all 95 passages locally.
+Online packaging and deployment remain to be verified.
+
+Final integration verification passed 554 active offline tests, type checking
+and focused lint. Independent review cleared the audit producer, paid-call
+ownership, persisted status and saved-source reader. The manager verified that
+all 95 first-pass results, 96 context checkpoints, 98 earlier model records,
+four earlier snapshots and 98 earlier saved files are unchanged. All 65
+pre-existing user-owned files also remain unchanged. These checks authorise
+the first bounded local audit batch, not publication or legal qualification.
 
 Ben requested an adversarial Astra architecture comparison while the current
 run continues. One paragraph per model call is a testable design choice, not

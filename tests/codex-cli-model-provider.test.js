@@ -10,6 +10,7 @@ const { DEFAULT_BINARY_PATH, createCodexCliModelProvider: createRawCodexCliModel
 const { createMemoryPhase1AStore, createPhase1AAnalysis } = require('../lib/storylines/phase1a-analysis');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { createFileCodexCliResponseJournal } = require('../lib/storylines/codex-cli-response-journal');
+const { validateCandidateSourceAuditOutput } = require('../lib/storylines/phase1c-candidate-source-audit');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
 const { createOrderedSectionFixture, createOrderedSectionProvider,
   createOrderedSectionSourceCore } = require('./helpers/phase1c-ordered-section-fixture');
@@ -178,6 +179,8 @@ test('process extraction selects typed input guidance and a separate journal ide
     stored.provider_invocation.output_contract_version);
   assert.equal(response.parameters.output_contract_digest,
     stored.provider_invocation.output_contract_digest);
+  assert.equal(response.parameters.output_contract_digest,
+    '1fedfddfe67e49efc1aa63a93e0679a52d6ad35c897877c7751b6de72d8f6418');
 });
 
 test('process reconciliation keeps revised values typed under the additive contract', async () => {
@@ -205,6 +208,94 @@ test('process reconciliation keeps revised values typed under the additive contr
     .slice('OUTPUT_CONTRACT:'.length));
   assert.equal(Object.hasOwn(contract.clarifications[0], 'reference_inputs'), false);
   assert.match(contract.reconciliation_reference_guidance, /evidence_index/);
+});
+
+test('candidate source audit selects its own pinned contract and machine-only instructions', async (t) => {
+  const directory = temporaryDirectory(t, 'storylines-cli-source-audit-contract-');
+  const journal = createFileCodexCliResponseJournal({ directory });
+  let prompt;
+  const output = { audit_batch_id: 'candidate-source-audit-batch:fixture', findings: [], audit_proposals: [] };
+  const provider = createCodexCliModelProvider({ journal, transport: async input => {
+    prompt = input.stdin;
+    return { exitCode: 0, stdout: jsonl(output), stderr: '' };
+  } });
+  const response = await provider.complete({ purpose: 'candidate-source-audit',
+    source_audit_profile: { contract_version: 'storylines-candidate-source-audit/1.0.0' },
+    audit_batch_id: output.audit_batch_id, target_candidate_ids: [], source_units: [], candidates: [] });
+  assert.equal(response.parameters.output_contract_version,
+    'storylines-codex-cli-candidate-source-audit-output/1.0.0');
+  assert.equal(response.parameters.output_contract_digest,
+    'f42dca93cb0744476ffaa86c953f6c498889cb2532e509114c8c03157a68379f');
+  assert.match(prompt, /bounded Storylines candidate source audit engine/);
+  assert.match(prompt, /exact unique quotation/);
+  assert.match(prompt, /JSON Pointer/);
+  assert.match(prompt, /PROPOSAL_BASIS/);
+  assert.match(prompt, /DOCUMENT_ORIGIN/);
+  assert.match(prompt, /COMMUNICATION_FORM/);
+  assert.match(prompt, /ATTRIBUTED_LATER_NEGATIVE/);
+  assert.match(prompt, /COMPOSITION/);
+  assert.match(prompt, /MACHINE_PROPOSED/);
+  assert.match(prompt, /does not decide legal meaning or review acceptance/);
+  const contract = JSON.parse(prompt.split('\n').find(line => line.startsWith('OUTPUT_CONTRACT:'))
+    .slice('OUTPUT_CONTRACT:'.length));
+  assert.deepEqual(Object.keys(contract).sort(), ['audit_batch_id', 'audit_proposals', 'findings']);
+  assert.match(contract.findings[0].field_support, /every leaf value JSON Pointer/);
+  assert.match(contract.findings[0].source_findings, /later source unit/);
+  assert.match(contract.audit_proposals[0].consideration_components, /COUNT_ONCE/);
+  assert.equal(Object.hasOwn(contract.audit_proposals[0], 'proposal_state'), false);
+  const stored = require('node:fs').readdirSync(directory)
+    .map(name => JSON.parse(require('node:fs').readFileSync(path.join(directory, name), 'utf8')))[0];
+  assert.equal(stored.provider_invocation.output_contract_version,
+    response.parameters.output_contract_version);
+  assert.equal(stored.provider_invocation.output_contract_digest,
+    response.parameters.output_contract_digest);
+  assert.deepEqual(response.output, output);
+});
+
+test('candidate source audit validator assigns proposal state without a model-supplied state field', () => {
+  const source = { source_unit_id: 'unit:audit', document_id: 'document:audit', sequence_index: 0,
+    start_byte: 0, end_byte: 5, text: 'Alpha' };
+  const candidate = { candidate_id: 'candidate:audit', concept_id: 'process.audit_fixture',
+    source_unit_id: source.source_unit_id, document_id: source.document_id,
+    evidence: { evidence_span_id: 'evidence:audit', source_unit_id: source.source_unit_id,
+      document_id: source.document_id, start_byte: 0, end_byte: 5, quotation: 'Alpha' } };
+  const batch = { audit_batch_id: 'candidate-source-audit-batch:fixture', candidates: [candidate],
+    target_candidate_ids: [candidate.candidate_id], source_units: [source] };
+  const validated = validateCandidateSourceAuditOutput({ batch, output: {
+    audit_batch_id: batch.audit_batch_id, findings: [], audit_proposals: [{
+      proposal_kind: 'NORMALISED_CANDIDATE_VALUE', candidate_id: candidate.candidate_id,
+      proposed_value: { label: 'Alpha' }, field_support: [{ json_pointer: '/label',
+        origin: 'CANDIDATE_QUOTATION', citations: [{ source_unit_id: source.source_unit_id,
+          quotation: 'Alpha' }] }], consideration_components: []
+    }]
+  } });
+  assert.equal(validated.audit_proposals[0].proposal_state, 'MACHINE_PROPOSED');
+  assert.equal(Object.hasOwn(validated.audit_proposals[0], 'review_state'), false);
+});
+
+test('candidate source audit refuses unsupported contracts and requests above 128 KiB before journal or transport', async () => {
+  let transports = 0;
+  let journalAttempts = 0;
+  const journal = {
+    prepareAttempt() { journalAttempts += 1; throw new Error('must not journal'); },
+    recordReceived() {}, recordTransportFailure() {}, recordValidation() {}
+  };
+  const provider = createCodexCliModelProvider({ maxInputBytes: 256 * 1024, journal,
+    transport: async () => { transports += 1; return { exitCode: 0, stdout: jsonl({}), stderr: '' }; } });
+  for (const sourceAuditProfile of [undefined, { contract_version: 'storylines-candidate-source-audit/9.9.9' }]) {
+    await assert.rejects(provider.complete({ purpose: 'candidate-source-audit',
+      source_audit_profile: sourceAuditProfile, source_units: [], candidates: [] }),
+    /CODEX_CLI_SOURCE_AUDIT_CONTRACT_UNSUPPORTED/);
+  }
+  const oversizedAuditRequest = { purpose: 'candidate-source-audit',
+    source_audit_profile: { contract_version: 'storylines-candidate-source-audit/1.0.0' },
+    source_units: [{ source_unit_id: 'unit:large', text: 'x'.repeat(127 * 1024) }], candidates: [] };
+  assert.ok(Buffer.byteLength(JSON.stringify(oversizedAuditRequest), 'utf8') < 128 * 1024);
+  await assert.rejects(provider.complete(oversizedAuditRequest),
+  /CODEX_CLI_SOURCE_AUDIT_INPUT_LIMIT_EXCEEDED/);
+  assert.equal(journalAttempts, 0);
+  assert.equal(transports, 0);
+  assert.equal(provider.liveCallCount, 0);
 });
 
 test('unknown process contract version is refused before a live call', async () => {
