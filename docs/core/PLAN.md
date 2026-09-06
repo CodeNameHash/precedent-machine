@@ -2150,6 +2150,14 @@ disclosed-advice errors. More processed text is not counted as a completed fact
 group until the meaning and evidence checks pass. This run remains separate from
 the earlier 121-unit extraction and its 59-batch source audit.
 
+The next saved Metsera pause reached 86 of 120 units, snapshot
+`analysis-snapshot:db1006693132a1d388f1fb91707fab19eaddde62fdc4819836f411f02c6ccbb8`.
+The expanded SecureWorks run reached 36 of 312, snapshot
+`analysis-snapshot:d18b5e1cd980f2fe9197e488652522b723f7ad1322395056e3a99ef3277bd486`.
+The original SecureWorks audit reached eighteen of 59 batches. All three
+paused cleanly and now continue from those exact saved states under separate
+sixteen-call allowances. These counts are processing progress, not accepted facts.
+
 Root also read the seven original Metsera exclusivity proposals in the saved
 70-unit snapshot against their full source passages. Requests, conditional
 Board authority, a proposed shorter period, an executed agreement and its later
@@ -2161,6 +2169,31 @@ duration from an end date. The agreement link on the termination is still null,
 with the reference retained for the later relationship check. These remaining
 representation and linking issues prevent a complete-product claim; the manager
 has not changed or accepted the original proposals.
+
+The manager has now read the thirteen recorded Metsera advice proposals and
+the six disputed calculation passages from the same 70-unit snapshot. Correct
+substance-disclosure labels do not prove that a record is an individual advice
+event: the post-IPO financial-adviser passage describes recurring activity.
+Mixed management, Board and adviser statements must not become adviser-only
+advice. A professional briefing to the Board may remain reported-only advice
+without inventing a recommendation. Four recorded meeting links remain missing.
+The disputed calculations have correct sums. Their `UPFRONT` values expose an
+ambiguous field definition, not six proved arithmetic errors. A fixed component
+must be separate from any expressly stated payment time. The September 14 CVR's
+$20 aggregate maximum is a valid input, but its disclosed $5, $7 and $8 triggers
+and deadlines must remain available without being counted twice.
+
+An explicit, opt-in 2.2 profile clarification is authorised through the existing
+profile, validation, extraction and audit interfaces. It distinguishes recurring
+advice from individual occurrences, adviser-only from joint attribution, fixed
+from contingent components separately from payment-time wording, and exclusivity
+durations from end dates. Unknown classification remains null, not forced into
+a category. FIXED means the disclosed base/non-milestone component, not an
+unconditional payment. Existing 2.0 and 2.1 definitions, prompts, identities and
+saved runs must remain unchanged. The extraction output protocol stays 1.4.
+The existing 2.1 audit may check 2.2 only with the exact target profile bound into
+the request identity. This is current Phase 2 corrective work, not a new subsystem,
+default upgrade or authority for additional model calls on changed inputs.
 
 The development correction examples now include the exact 1,164-byte Metsera
 passage for the September 21 Pfizer conversation and the following Board
