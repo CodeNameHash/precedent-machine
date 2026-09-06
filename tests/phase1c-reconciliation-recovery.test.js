@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const { createMemoryPhase1AStore, createPhase1AAnalysis } = require('../lib/storylines/phase1a-analysis');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
+const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
+const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
 const { sha256 } = require('../lib/storylines/utf8-coordinates');
 const { createOrderedSectionFixture, createOrderedSectionSourceCore } = require('./helpers/phase1c-ordered-section-fixture');
 
@@ -219,16 +221,97 @@ test('contract 1.1 isolates an invalid candidate-bound group and keeps independe
   assert.equal(run.snapshot.unresolved_references.find(row => row.reference_text === 'meeting date').state, 'RESOLVED');
 });
 
-test('process group isolation still refuses candidate IDs outside the supplied batch', async () => {
-  for (const version of ['1.0.0', '1.1.0']) {
+test('current process contracts isolate same-span attendance repairs and keep an independent repair', async () => {
+  for (const [version, profile] of [
+    ['2.0.0', PHASE2_PROCESS_PROFILE],
+    ['2.1.0', DISCLOSURE_PROCESS_PROFILE]
+  ]) {
     const run = await runProcess(async request => {
-      if (request.purpose !== 'section-reconciliation') return extractionOutput();
+      if (request.purpose !== 'section-reconciliation') {
+        const output = extractionOutput();
+        if (version === '2.1.0') {
+          for (const bid of output.candidates.filter(row => row.concept_id === 'bid.proposal')) {
+            bid.value.source_binding_characterisation = null;
+            bid.field_evidence.source_binding_characterisation = {
+              origin: 'CURRENT_EVIDENCE', evidence_span_ids: []
+            };
+          }
+        }
+        output.candidates.push(...['Company management', 'Paul, Weiss', 'Piper Sandler', 'Morgan Stanley']
+          .map(attendee_name => ({ concept_id: 'meeting.attendance', quotation: 'Meeting base.', value: {
+            meeting_reference: null, attendee_name, attendee_role: null
+          }, field_evidence: current(['meeting_reference', 'attendee_name', 'attendee_role']) })));
+        output.proposed_coverage.concept_ids.push('meeting.attendance');
+        return output;
+      }
+      const meeting = request.evidence_index.find(row => row.concept_id === 'meeting.occurrence');
+      const attendances = request.evidence_index.filter(row => row.concept_id === 'meeting.attendance');
+      const bound = request.work_items.find(row => row.related_candidate_id === attendances[0].candidate_id);
+      const separate = request.work_items.find(row => row.reference_text === 'meeting date');
+      const dateSupport = request.evidence_index.find(row => row.concept_id === 'process.meeting_date_context');
+      const attendanceRows = attendances.map(candidate => ({
+        unresolved_reference_id: bound.unresolved_reference_id,
+        candidate_id: candidate.candidate_id,
+        revised_value: { ...candidate.value, meeting_reference: { kind: 'PRIOR_CONTEXT',
+          candidate_id: meeting.candidate_id, concept_id: meeting.concept_id,
+          evidence_span_id: meeting.evidence_span_id } },
+        field_evidence: {
+          meeting_reference: { origin: 'PRIOR_CONTEXT', evidence_span_ids: [meeting.evidence_span_id] },
+          attendee_name: { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] },
+          attendee_role: { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }
+        }
+      }));
+      return { resolved_reference_ids: [bound.unresolved_reference_id, separate.unresolved_reference_id],
+        clarifications: [...attendanceRows, {
+          unresolved_reference_id: separate.unresolved_reference_id,
+          candidate_id: meeting.candidate_id,
+          revised_value: { ...meeting.value, meeting_date: '2025-09-08' },
+          field_evidence: {
+            meeting_date: { origin: 'PRIOR_CONTEXT', evidence_span_ids: [dateSupport.evidence_span_id] },
+            meeting_label: { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }
+          }
+        }], links: [] };
+    }, `current-same-span-group-isolation-${version}`, structuredClone(profile),
+    `storylines-codex-cli-process-output/${version}`);
+    assert.equal(run.result.status, 'ready', version);
+    assert.equal(run.snapshot.revisions.filter(row => row.prior_revision_id).length, 1, version);
+    assert.equal(run.snapshot.reconciliation_issues.length, 4, version);
+    assert.deepEqual([...new Set(run.snapshot.reconciliation_issues.map(row => row.code))].sort(),
+      ['RECONCILIATION_CLARIFICATION_INVALID', 'RECONCILIATION_SUPPORT_INVALID'], version);
+    const issueReferenceIds = new Set(run.snapshot.reconciliation_issues.map(row => row.unresolved_reference_id));
+    assert.equal(run.snapshot.unresolved_references.find(row => issueReferenceIds.has(row.unresolved_reference_id)).state,
+      'UNRESOLVED', version);
+    assert.equal(run.snapshot.unresolved_references.find(row => row.reference_text === 'meeting date').state,
+      'RESOLVED', version);
+  }
+});
+
+test('process group isolation still refuses candidate IDs outside the supplied batch', async () => {
+  for (const [version, profile] of [
+    ['1.0.0', PROCESS_EXTRACTION_PROFILE],
+    ['1.1.0', PROCESS_EXTRACTION_PROFILE],
+    ['2.0.0', PHASE2_PROCESS_PROFILE],
+    ['2.1.0', DISCLOSURE_PROCESS_PROFILE]
+  ]) {
+    const run = await runProcess(async request => {
+      if (request.purpose !== 'section-reconciliation') {
+        const output = extractionOutput();
+        if (version === '2.1.0') {
+          for (const bid of output.candidates.filter(row => row.concept_id === 'bid.proposal')) {
+            bid.value.source_binding_characterisation = null;
+            bid.field_evidence.source_binding_characterisation = {
+              origin: 'CURRENT_EVIDENCE', evidence_span_ids: []
+            };
+          }
+        }
+        return output;
+      }
       const referenceId = request.work_items[0].unresolved_reference_id;
       return { resolved_reference_ids: [referenceId], clarifications: [{
         unresolved_reference_id: referenceId, candidate_id: 'candidate:outside',
         revised_value: {}, field_evidence: {}
       }], links: [] };
-    }, `candidate-outside-${version}`, structuredClone(PROCESS_EXTRACTION_PROFILE),
+    }, `candidate-outside-${version}`, structuredClone(profile),
     `storylines-codex-cli-process-output/${version}`);
     assert.equal(run.result.status, 'partial');
     assert.equal(run.analysis.store.getRun(run.result.analysis_run_id).failure.message,

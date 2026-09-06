@@ -2003,17 +2003,33 @@ a separate 2.1 development run on the already verified 120-unit, five-range
 source bundle, with four model calls permitted initially. It uses a private
 code copy of commit `8bab3a9`, Astra at medium reasoning and a 180-second limit
 per call. The old 2.0 source, requests and responses are not reused as if they
-belonged to the changed profile and source scope. The first new unit completed;
-the bounded run is still in progress. No source fetch or review write occurs.
+belonged to the changed profile and source scope. The first four units completed
+in four calls and paused at the limit. A subsequent sixteen-call allowance
+completed two more units, then stopped before the seventh call because the
+complete request was 98,684 bytes against a 98,304-byte limit. Root reproduced
+that exact failure with zero provider calls and unchanged original bytes. The
+request-size planner must account for the profile, source, context checkpoint
+and other fields together. Six received responses and all executed request
+identities must be preserved. No source fetch or review write occurred.
 
 The SecureWorks restart check also reproduced its saved failure with zero
-provider calls and unchanged original bytes. A copied-run experiment recovered
-three valid clarification groups while leaving eight invalid suggestions
-unresolved. It then paused before the next model call. The narrow repair will
-extend the existing invalid-group isolation to the current process output
-contracts. This is not permission to weaken evidence support, accept the
-invalid suggestions or change a retained response. The original run has not
-yet been advanced by that repair.
+provider calls and unchanged original bytes. The narrow repair now extends
+existing invalid-group isolation to process output versions 2.0 and 2.1.
+Independent review confirmed unchanged candidate, value and evidence checks.
+The focused regression passed 10 checks after first failing; 45 neighbouring
+checks passed. A wider test run stopped at 303 of 305 checks: the real-child
+termination and package-creation timing checks failed under load. Their two
+test files passed all 19 checks when run separately. This is not a clean full
+suite claim.
+
+Root then backed up the original SecureWorks store and recovered its saved
+response through the ordinary local runner, with provider calls forbidden.
+The run now has two of sixteen relationship batches processed. Three valid
+clarifications were retained; eight invalid suggestions remain unresolved.
+All 325 original candidates, earlier snapshots and model records remained
+unchanged. The new partial snapshot is
+`analysis-snapshot:b4c657306f7383cd0cb8933c01abd07283b2914b9a3d2d24b81a189717dbe8f6`.
+The next batch is a clean pause, not a failed response awaiting a silent retry.
 
 The recorded development fixture now preserves eight Phase 2-only fact
 families from two exact saved snapshots, plus their direct reference endpoint,
@@ -2235,6 +2251,17 @@ Parallel scope: only the minimum source-to-screen and selected-review path in
 section 2 proceeds before Phase 2 exits. Broader Phase 3 work waits. This
 exception changes implementation order, not factual acceptance, automation
 qualification, source-coverage requirements or the Phase 3 exit.
+
+The online checklist was refreshed separately on Preview deployment
+`dpl_HDwGybP1QvgPZzbQ9B3bjhX1LPTM`, commit `1d7ece9`. It retains the existing
+deployed application code and exact three-file source package from `49a9a45`;
+only the checklist text, status parser and its tests changed. The protected
+page matched the plan from `b6c612f` exactly, and the stable Preview alias
+passed the same HTTP check. Root refreshed Ben's open browser tab and observed
+both Phase 2 and Phase 3 marked In progress, with unchanged completion counts
+of 45/116 tasks and 4/9 phases. Unauthenticated access still redirects to sign-in;
+the application review API still refuses a request without its reviewer login.
+No production hostname or review data changed.
 
 The default automation assessment is now connected to local result reads.
 It derives factual diagnostics from the exact saved job, snapshot, audit and
