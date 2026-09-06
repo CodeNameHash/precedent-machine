@@ -60,6 +60,7 @@ const groups = [
       'tests/phase1c-saved-source-context.test.js',
       'tests/phase1c-saved-source-audit.test.js',
       'tests/prepare-process-source-package.test.js',
+      'tests/install-process-review-child.test.js',
       'tests/phase1c-preview-tracing.test.js',
       'tests/metsera-bid-refinement.test.js',
       'tests/phase1b-review-render.test.js',

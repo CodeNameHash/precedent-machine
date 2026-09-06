@@ -1474,6 +1474,38 @@ builder-to-review projection pass without reordering or changing either input.
 The partial four-group page-data estimate is 3,547,575 bytes. Measure the real
 ready result again before deployment; this is not a final size forecast.
 
+The continued audit has saved 12 of 30 groups, covering 126 original
+candidates: 122 supported field assessments and four partial assessments.
+Four proposed value repairs remain unapplied, two valid and two invalid.
+Independent source checks through group 11 found no concrete new meaning
+error. Two further partial findings concern an uncited unknown document
+origin and an extra pointer for a null field. The valid new repair links the
+August 15 and August 16 Party 2 proposals without changing their terms.
+The first five raw outputs and model records remain unchanged. All 65
+original user-owned files and the complete extraction store remain unchanged.
+
+A clean detached preview checkout is prepared at commit 1c145d5. It has no
+full analysis store or model journals. Frozen dependencies installed from the
+local package cache without application secrets. The authenticated Supabase
+CLI can supply the exact preview branch key privately to a subprocess;
+Vercel's sensitive settings are not returned by its local environment command.
+A read-only REST check retrieved the complete 10,540,617-byte parent record at
+version nine and confirmed that the process child is still absent. No online
+installation or deployment has occurred. Respect the no-local-build standing
+instruction: verify the exact tracing configuration, uploaded file inventory
+and actual runtime source reads after a normal remote preview build. The
+deployment file-list endpoint describes uploaded source, not built function
+contents, and must not be represented as proof of the latter.
+
+The explicit preview-child installer passed independent review, all 595 active
+offline tests, type checking and focused lint. Its default mode validates only
+the original analysis snapshot and the prepared package's ready audit and
+exact source bytes. The separate apply switch uses the existing atomic
+installer against only the named preview project. It checks identical retry,
+unchanged full parent state, version-zero child state and empty decisions,
+comments, coverage confirmations, replay history, trust and publications.
+Unexpected failures print a fixed error code, not credentials or source data.
+
 Ben requested an adversarial Astra architecture comparison while the current
 run continues. One paragraph per model call is a testable design choice, not
 the product requirement. Compare it with consecutive-paragraph batches and a
