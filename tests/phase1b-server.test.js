@@ -46,6 +46,12 @@ function createFakeSupabase() {
   return {
     rows,
     async rpc(name, args) {
+      if (name === 'storyline_review_workspace_by_release') {
+        return { data: [...rows.values()]
+          .filter(row => Object.hasOwn(row.state?.releases || {}, args.p_storyline_release_id))
+          .slice(0, 2).map(row => ({ analysis_snapshot_id: row.analysis_snapshot_id,
+            version: row.version, state: structuredClone(row.state) })), error: null };
+      }
       assert.equal(name, 'storyline_replay_compare_and_swap');
       const source = rows.get(args.p_source_id);
       const target = rows.get(args.p_target_id);
@@ -169,6 +175,45 @@ test('database compare-and-swap allows one concurrent writer and preserves the w
   assert.equal(results.filter((row) => row.status === 'fulfilled').length, 1);
   assert.equal(results.filter((row) => row.status === 'rejected')[0].reason.message, 'PHASE1B_STORE_STALE_VERSION');
   assert.equal(['winner-one', 'winner-two'].includes((await store.read(snapshot.analysis_snapshot_id)).overlay_head_id), true);
+});
+
+test('database release locator reads one historical workspace directly and rejects duplicates', async () => {
+  const client = createFakeSupabase();
+  const store = createSupabasePhase1BStore({ client });
+  const first = analysisSnapshot({ analysis_snapshot_id: 'analysis-snapshot:release-one' });
+  const second = analysisSnapshot({ analysis_snapshot_id: 'analysis-snapshot:release-two' });
+  await store.ensureWorkspace(first, 'release-one');
+  await store.ensureWorkspace(second, 'release-two');
+  const firstEntry = await store.readVersioned(first.analysis_snapshot_id);
+  const firstState = structuredClone(firstEntry.state);
+  firstState.releases['storyline-release:historical'] = { storyline_release_id: 'storyline-release:historical' };
+  await store.compareAndSwap(first.analysis_snapshot_id, firstEntry.version, firstState);
+  assert.equal((await store.readByStorylineReleaseId('storyline-release:historical')).analysis_snapshot_id,
+    first.analysis_snapshot_id);
+  assert.equal(await store.readByStorylineReleaseId('storyline-release:missing'), null);
+  const secondEntry = await store.readVersioned(second.analysis_snapshot_id);
+  const secondState = structuredClone(secondEntry.state);
+  secondState.releases['storyline-release:historical'] = { storyline_release_id: 'storyline-release:historical' };
+  await store.compareAndSwap(second.analysis_snapshot_id, secondEntry.version, secondState);
+  await assert.rejects(store.readByStorylineReleaseId('storyline-release:historical'),
+    /PHASE1B_RELEASE_LOCATION_AMBIGUOUS/);
+});
+
+test('release locator migration is invoker-only, bounded and granted only to service role', () => {
+  const migration = fs.readFileSync(path.join(__dirname, '..', 'migrations',
+    '20260906045108_storyline_release_read_locator.sql'), 'utf8');
+  const rollback = fs.readFileSync(path.join(__dirname, '..', 'migrations',
+    '20260906045108_storyline_release_read_locator_down'), 'utf8');
+  assert.match(migration, /using gin \(\(state -> 'releases'\)\)/);
+  assert.match(migration, /security invoker/);
+  assert.match(migration, /set search_path = ''/);
+  assert.match(migration, /limit 2/);
+  assert.match(migration, /from public, anon, authenticated/);
+  assert.match(migration, /to service_role/);
+  assert.doesNotMatch(migration, /security definer/);
+  assert.match(rollback, /drop function if exists public\.storyline_review_workspace_by_release\(text\)/);
+  assert.match(rollback, /drop index if exists public\.storyline_review_workspaces_releases_gin/);
+  assert.doesNotMatch(rollback, /drop table|delete from|truncate/i);
 });
 
 test('concurrent first initialisers converge on the workspace-key winner', async () => {

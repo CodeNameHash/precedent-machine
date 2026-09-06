@@ -1,0 +1,4 @@
+revoke execute on function public.storyline_review_workspace_by_release(text)
+  from service_role;
+drop function if exists public.storyline_review_workspace_by_release(text);
+drop index if exists public.storyline_review_workspaces_releases_gin;
