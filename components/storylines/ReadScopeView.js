@@ -270,6 +270,66 @@ function ReviewGroupNavigation({ controller }) {
       && h('button', { type: 'button', disabled: controller.reviewGroupNavigationBlocked,
         onClick: () => controller.onShowCurrentReview() }, 'Return to new review group'));
 }
+function PublicationPanel({ controller }) {
+  const publication = controller?.publication;
+  if (!publication || publication.state === 'UNAVAILABLE' || publication.state === 'LOADING') {
+    return publication?.state === 'LOADING' && h('section', { className: styles.notice,
+      'aria-label': 'Reviewed version publication' }, h('p', { role: 'status' }, publication.message));
+  }
+  const summary = publication.summary;
+  const accepted = summary?.included_accepted_facts || [];
+  const exclusions = summary?.selected_exclusions || [];
+  const prior = summary?.prior_version || null;
+  return h('section', { className: styles.notice, 'aria-label': 'Reviewed version publication' },
+    h('p', { className: styles.label }, 'Reviewed version'),
+    h('strong', null, publication.state === 'PUBLISHED' ? 'Published'
+      : publication.state === 'CURRENT' ? 'Current reviewed version'
+        : publication.state === 'BLOCKED' ? 'Not ready to publish'
+          : publication.state === 'PENDING' ? 'Publication result uncertain'
+            : publication.state === 'REBASE_REQUIRED' ? 'Saved publication needs a new summary'
+              : 'Ready to publish'),
+    publication.message && h('p', { role: 'status' }, publication.message),
+    summary && h(React.Fragment, null,
+      h('p', null, `${accepted.length} accepted ${accepted.length === 1 ? 'fact' : 'facts'} included. ${
+        exclusions.length} selected ${exclusions.length === 1 ? 'item is' : 'items are'} excluded. ${
+        summary.unselected_candidate_count} unselected ${summary.unselected_candidate_count === 1
+          ? 'candidate remains' : 'candidates remain'} outside this review group.`),
+      accepted.length > 0 && h('ul', null, accepted.map(fact => h('li', { key: fact.candidate_id },
+        h('strong', null, processConceptTitle(fact.concept_id, fact.value)),
+        h(ProcessValue, { value: fact.value, readableObjects: true })))),
+      exclusions.length > 0 && h('ul', null, exclusions.map(item => h('li', { key: item.candidate_id },
+        `${processConceptTitle(item.concept_id, {})}: ${terminalLabel(item.review_state)}.`))),
+      h('p', null, 'Coverage is partial. Legal coverage is not confirmed. Absence is not confirmed.'),
+      h(SelectedSourceScope, { scope: summary.source_scope }),
+      summary.source_gaps.length > 0 && h('p', null,
+        `${summary.source_gaps.length} source ${summary.source_gaps.length === 1 ? 'gap is' : 'gaps are'} recorded.`),
+      summary.failed_source_unit_ids.length > 0 && h('p', null,
+        `${summary.failed_source_unit_ids.length} source ${summary.failed_source_unit_ids.length === 1
+          ? 'unit failed' : 'units failed'}.`),
+      summary.relationship_outcomes.length > 0 && h('ul', null, summary.relationship_outcomes.map((row, index) =>
+        h('li', { key: `${row.relationship}:${row.candidate_id}:${index}` }, `${row.relationship.replaceAll('_', ' ')}: ${
+          row.candidate_included && row.related_candidate_included ? 'both linked items included'
+            : 'linked items are not both included'}.`))),
+      prior?.outcomes?.length > 0 && h('div', null,
+        h('p', null, 'Prior reviewed version outcomes:'),
+        h('ul', null, prior.outcomes.map(outcome => h('li', { key: outcome.candidate_id },
+          outcome.outcome.replaceAll('_', ' ').toLowerCase())))),
+      publication.state === 'BLOCKED' && summary.blockers.length > 0
+        && h('ul', null, summary.blockers.map(code => h('li', { key: code }, code.replaceAll('_', ' ').toLowerCase()))),
+      prior && h('button', { type: 'button', disabled: controller.busy,
+        onClick: () => controller.onOpenRelease?.(prior.storyline_release_id) }, 'Open prior reviewed version')),
+    publication.state === 'READY' && !publication.canPublish && h('p', { role: 'status' },
+      'Finish or close the current review work before publication.'),
+    publication.state === 'READY' && publication.canPublish && h('button', { type: 'button',
+      onClick: () => controller.onPublish() }, 'Publish reviewed version'),
+    publication.state === 'PENDING' && h('button', { type: 'button', disabled: controller.busy,
+      onClick: () => controller.onRetryPublication() }, 'Retry saved publication'),
+    publication.state === 'REBASE_REQUIRED' && h('button', { type: 'button', disabled: controller.busy,
+      onClick: () => controller.onBeginNewPublicationIntent() }, 'Load a new publication summary'),
+    publication.acknowledgement && h('button', { type: 'button', disabled: controller.busy,
+      onClick: () => controller.onOpenRelease?.(
+        publication.acknowledgement.storyline_release_id) }, 'Open reviewed version'));
+}
 function SelectedReviewPanel({ controller, items, diagnostics, scopeView, evidence,
   updateEvidence, evidenceLoader, workspaceKey }) {
   if (!controller) return null;
@@ -469,7 +529,8 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
       'Start another review group'),
     controller.canRetainTerminalDrafts && h('button', { type: 'button',
       onClick: () => controller.onNewSelection({ preserveTerminalDrafts: true }) },
-    'Retain unsent terminal drafts and start another group'));
+    'Retain unsent terminal drafts and start another group'),
+    h(PublicationPanel, { controller }));
 }
 function SelectedSourceScope({ scope }) {
   if (scope == null) return null;

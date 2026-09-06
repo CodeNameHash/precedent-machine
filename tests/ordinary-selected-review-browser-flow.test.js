@@ -173,7 +173,7 @@ test('a retained terminal draft reopens from history without moving the current 
   assert.equal(reopened.draftsByCandidateId[firstId].editingTerminal, true);
   assert.equal(f.values.get(createKey), createPointerBytes);
   assert.equal(f.requests.filter(row => row.method === 'POST').length, postsBeforeOpen);
-  assert.equal(f.requests.filter(row => row.method === 'GET').length, getsBeforeOpen + 1);
+  assert.equal(f.requests.filter(row => row.method === 'GET').length, getsBeforeOpen + 2);
   assert.doesNotMatch(JSON.stringify(reopened.reviewGroups), /request_json|create_batch/);
   assert.equal(reopened.canRetainTerminalDrafts, false);
   await controller.beginNewSelection({ preserveTerminalDrafts: true });
@@ -214,4 +214,51 @@ test('refresh cannot silently bind this tab\'s note to another tab\'s newer draf
   await controller.decide({ candidateId: id, decision: 'DEFER' });
   assert.equal(controller.getState().draftsByCandidateId[id].acknowledgement.overlay.reason, 'This tab\'s note.');
   controller.dispose();
+});
+
+test('one publication click persists an exact uncertain request and a cold retry confirms it', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  let loseFirstPublication = true;
+  const client = createOrdinarySelectedReviewClient({ ...f, fetcher: async (url, options) => {
+    const request = options?.body ? JSON.parse(options.body) : null;
+    const response = await f.fetcher(url, options);
+    if (request?.action === 'publish_reviewed_version' && loseFirstPublication) {
+      loseFirstPublication = false;
+      throw new Error('Synthetic lost publication acknowledgement');
+    }
+    return response;
+  } });
+  const createController = () => createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client, eventTarget: f.eventTarget });
+  const controller = createController();
+  await controller.initialise();
+  const id = f.scopeView.proposals[0].candidate_id;
+  controller.toggle(id);
+  await controller.create();
+  await controller.decide({ candidateId: id, decision: 'ACCEPT' });
+  assert.equal(controller.getState().publication.state, 'READY');
+  assert.equal(controller.getState().publication.canPublish, true);
+  controller.beginTerminalEdit(id);
+  assert.equal(controller.getState().publication.canPublish, false);
+  controller.closeTerminalEdit(id);
+  assert.equal(controller.getState().publication.canPublish, true);
+  await controller.publishReviewedVersion();
+  assert.equal(controller.getState().publication.state, 'PENDING');
+  controller.dispose();
+
+  const reopened = createController();
+  await reopened.initialise();
+  assert.equal(reopened.getState().publication.state, 'PENDING');
+  await reopened.retryPublication();
+  const state = reopened.getState();
+  assert.equal(state.publication.state, 'PUBLISHED');
+  assert.match(state.publication.acknowledgement.storyline_release_id,
+    /^storyline-release:[a-f0-9]{64}$/);
+  const publications = f.requests.filter(row => row.body?.action === 'publish_reviewed_version');
+  assert.equal(publications.length, 2);
+  assert.equal(publications[1].request_json, publications[0].request_json);
+  const saved = await f.memory.readVersioned(f.snapshot.analysis_snapshot_id);
+  assert.equal(saved.state.release_pointer.active_release_id,
+    state.publication.acknowledgement.storyline_release_id);
+  reopened.dispose();
 });

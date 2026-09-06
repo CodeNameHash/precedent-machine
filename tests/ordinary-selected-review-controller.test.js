@@ -906,3 +906,53 @@ test('pending state exposes only the exact captured decision draft, separate fro
   assert.equal(draft.reason, 'Newer local note');
   assert.equal(draft.dirty, true);
 });
+
+test('publication is available only for a clean saved review and opens from one acknowledgement', async () => {
+  const f = fixture();
+  f.record.server_view.items[0].current_review_state = 'ACCEPTED';
+  f.record.server_view.items[1].current_review_state = 'DEFERRED';
+  const releaseId = `storyline-release:${'7'.repeat(64)}`;
+  const summary = { status: 'READY', publication_confirmation_id:
+    `selected-publication-confirmation:${'8'.repeat(64)}`,
+  expected_store_version: 3, expected_overlay_head_id: null, expected_active_release_id: null,
+  blockers: [], included_accepted_facts: [], selected_exclusions: [], unselected_candidate_count: 0,
+  relationship_outcomes: [], source_scope: null, source_gaps: [], failed_source_unit_ids: [],
+  prior_version: null };
+  f.client.readPublication = async () => null;
+  f.client.loadPublicationSummary = async () => ({ analysis_snapshot_id: snapshotId, summary });
+  f.client.preparePublication = async input => {
+    f.calls.push({ publication: structuredClone(input) });
+    return { storyline_release_id: releaseId };
+  };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  assert.equal(controller.getState().publication.state, 'READY');
+  assert.equal(controller.getState().publication.canPublish, true);
+  controller.beginTerminalEdit(ids[0]);
+  assert.equal(controller.getState().publication.canPublish, false);
+  controller.closeTerminalEdit(ids[0]);
+  assert.equal(controller.getState().publication.canPublish, true);
+  await controller.publishReviewedVersion();
+  assert.equal(controller.getState().publication.state, 'PUBLISHED');
+  assert.equal(controller.getState().publication.acknowledgement.storyline_release_id, releaseId);
+  assert.deepEqual(f.calls.filter(call => call.publication), [{ publication: {
+    job_id: jobId, selected_review_batch_id: batchId,
+    publication_summary: { analysis_snapshot_id: snapshotId, summary }
+  } }]);
+});
+
+test('an unavailable publication summary does not hide or change the saved review', async () => {
+  const f = fixture();
+  f.client.readPublication = async () => null;
+  f.client.loadPublicationSummary = async () => { throw new Error('offline'); };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  const state = controller.getState();
+  assert.equal(state.state, 'SAVED');
+  assert.equal(state.batch.selected_review_batch_id, batchId);
+  assert.equal(state.publication.state, 'UNAVAILABLE');
+  assert.match(state.publication.message, /saved review remains open/i);
+  assert.equal(f.calls.some(call => call.decision || call.create), false);
+});

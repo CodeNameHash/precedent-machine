@@ -335,6 +335,63 @@ test('ordinary evidence loader accepts the canonical shared-source document iden
   assert.deepEqual(loaded, evidence);
 });
 
+test('ordinary loaders bind one reviewed release and its evidence to the exact job scope', async () => {
+  const { loadOrdinaryEvidence } = loadPage();
+  const { loadOrdinaryReviewedRelease }
+    = require('../lib/client/ordinary-analysis-client');
+  const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+  const runId = `analysis-run:${'b'.repeat(64)}`;
+  const snapshotId = `analysis-snapshot:${'c'.repeat(64)}`;
+  const storylineReleaseId = `storyline-release:${'d'.repeat(64)}`;
+  const evidenceSpanId = `evidence-span:${'e'.repeat(64)}`;
+  const readScope = { storyline_release_id: storylineReleaseId };
+  const release = { analysis_snapshot_id: snapshotId, parent_release_id: null,
+    published_at: '2026-09-06T12:00:00.000Z', release_state: 'REVIEWED',
+    reviewed_snapshot_id: `reviewed-snapshot:${'f'.repeat(64)}`,
+    storyline_release_id: storylineReleaseId, transaction_id: 'transaction:test' };
+  const result = { schema: 'storylines-read-scope/1.0.0', read_scope: readScope,
+    scope_kind: 'STORYLINE_RELEASE', transaction_id: 'transaction:test',
+    analysis_snapshot_id: snapshotId, status: 'ready', release, facts: [], proposals: [],
+    execution_coverage: {}, trust: {}, evidence_span_ids: [evidenceSpanId] };
+  const body = { status: 'ready', ordinary_analysis_job_id: jobId,
+    analysis_run_id: runId, analysis_snapshot_id: snapshotId, result };
+  const requested = [];
+  const fetcher = async (url, options) => {
+    requested.push({ url, options });
+    return { ok: true, status: 200, json: async () => structuredClone(body) };
+  };
+  const loaded = await loadOrdinaryReviewedRelease({ jobId, storylineReleaseId, fetcher });
+  assert.deepEqual(loaded, body);
+  const evidence = { schema: 'storylines-scoped-evidence/1.0.0', read_scope: readScope,
+    evidence_span_id: evidenceSpanId, document_id: '1'.repeat(64),
+    source_unit_id: `source-unit:${'2'.repeat(64)}`, start_byte: 0, end_byte: 5,
+    quotation: 'Exact', context_start_byte: 0, context_end_byte: 5,
+    context_text: 'Exact' };
+  const loadedEvidence = await loadOrdinaryEvidence({ jobId, readScope, evidenceSpanId,
+    fetcher: async (url, options) => {
+      requested.push({ url, options });
+      return { ok: true, status: 200, json: async () => ({ ...body, result: evidence }) };
+    } });
+  assert.deepEqual(loadedEvidence, evidence);
+  assert.deepEqual(requested.map(row => row.url), [
+    `/api/storylines/analysis-result?job_id=${encodeURIComponent(jobId)
+    }&storyline_release_id=${encodeURIComponent(storylineReleaseId)}`,
+    `/api/storylines/analysis-result?job_id=${encodeURIComponent(jobId)
+    }&storyline_release_id=${encodeURIComponent(storylineReleaseId)
+    }&evidence_span_id=${encodeURIComponent(evidenceSpanId)}`
+  ]);
+  const altered = structuredClone(body);
+  altered.result.release.published_by = 'private-reviewer';
+  await assert.rejects(loadOrdinaryReviewedRelease({ jobId, storylineReleaseId,
+    fetcher: async () => ({ ok: true, status: 200,
+      json: async () => altered }) }), /RELEASE_NOT_VERIFIED/);
+  const nested = structuredClone(body);
+  nested.result.facts.push({ reviewer_id: 'private-reviewer' });
+  await assert.rejects(loadOrdinaryReviewedRelease({ jobId, storylineReleaseId,
+    fetcher: async () => ({ ok: true, status: 200,
+      json: async () => nested }) }), /RELEASE_NOT_VERIFIED/);
+});
+
 test('server page hides production before authentication and always disables caching', async () => {
   const { resolveOrdinaryAnalysisPage } = require('../lib/server/ordinary-analysis-page');
   const credentials = [{ login: 'ben', reviewer_id: 'reviewer-ben',

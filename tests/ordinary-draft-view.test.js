@@ -8,8 +8,8 @@ const fs = require('node:fs');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 
-function loadView() {
-  const filename = path.resolve(__dirname, '../components/storylines/OrdinaryDraftView.js');
+function loadComponent(relativePath, exportName) {
+  const filename = path.resolve(__dirname, relativePath);
   const previous = require.extensions['.css'];
   require.extensions['.css'] = value => { value.exports = new Proxy({}, { get: (_target, key) => String(key) }); };
   try {
@@ -17,11 +17,15 @@ function loadView() {
     loaded.filename = filename;
     loaded.paths = Module._nodeModulePaths(path.dirname(filename));
     loaded._compile(fs.readFileSync(filename, 'utf8'), filename);
-    return loaded.exports.OrdinaryDraftView;
+    return loaded.exports[exportName];
   } finally {
     if (previous) require.extensions['.css'] = previous;
     else delete require.extensions['.css'];
   }
+}
+
+function loadView() {
+  return loadComponent('../components/storylines/OrdinaryDraftView.js', 'OrdinaryDraftView');
 }
 
 function scope(snapshot = 'analysis-snapshot:' + 'a'.repeat(64)) {
@@ -52,4 +56,45 @@ test('public wrapper key changes only when job or snapshot changes', () => {
   assert.equal(first.key, same.key);
   assert.notEqual(first.key, nextSnapshot.key);
   assert.notEqual(first.key, nextJob.key);
+});
+
+test('saved review shows one publication action and the exact partial scope', () => {
+  const ReadScopeView = loadComponent('../components/storylines/ReadScopeView.js', 'ReadScopeView');
+  const candidateId = 'candidate:' + 'c'.repeat(64);
+  const batchId = 'ordinary-selected-review-batch:' + 'e'.repeat(64);
+  const currentValue = { text: 'Synthetic proposal' };
+  const summary = { status: 'READY', blockers: [], included_accepted_facts: [{ candidate_id: candidateId,
+    concept_id: 'meeting_label', value: currentValue }], selected_exclusions: [],
+  unselected_candidate_count: 12, coverage_state: 'PARTIAL', legal_coverage_confirmation: 'NONE',
+  absence_confirmation: 'NONE', source_scope: { basis: 'SELECTED_STRUCTURAL_RANGES',
+    state: 'PARTIAL', whole_filing_complete: false, selected_ranges: [{ range_id: 'range:one',
+      range_key: 'BACKGROUND' }], excluded_ranges: [{ exclusion_id: 'range:two',
+      opening_heading: 'Other filing text' }] }, source_gaps: [], failed_source_unit_ids: [],
+  relationship_outcomes: [], prior_version: null };
+  const selectedReview = { state: 'SAVED', mode: 'CALIBRATION', selectedCandidateIds: [],
+    busy: false, message: null, createPending: false, createConflict: false,
+    activeSelectedReviewBatchId: batchId, displayedSelectedReviewBatchId: batchId,
+    reviewGroups: [], reviewGroupNavigationBlocked: false, canRetainTerminalDrafts: false,
+    batch: { mode: 'CALIBRATION', items: [{ candidate_id: candidateId,
+      concept_id: 'meeting_label', current_value: currentValue, current_review_state: 'ACCEPTED',
+      current_evidence_span_ids: [], original_selected_revision_id: 'revision:one',
+      original_selected_value_id: 'ordinary-draft-value:one' }] },
+    draftsByCandidateId: { [candidateId]: { decision: 'ACCEPT', reason: '', edited_value: null,
+      dirty: false, conflict: false, pending: false, saving: false, editingTerminal: false,
+      acknowledgement: null, pendingDraft: null } },
+    publication: { state: 'READY', summary, acknowledgement: null, canPublish: true },
+    onPublish() {}, onOpenRelease() {}, onEditTerminal() {}, onNewSelection() {} };
+  const html = renderToStaticMarkup(React.createElement(ReadScopeView, { scopeView: scope(),
+    selectedReview, navigation: null }));
+  assert.equal((html.match(/Publish reviewed version/g) || []).length, 1);
+  assert.match(html, /1 accepted fact included/);
+  assert.match(html, /12 unselected candidates remain outside this review group/);
+  assert.match(html, /Coverage is partial\. Legal coverage is not confirmed\. Absence is not confirmed\./);
+  assert.match(html, /Selected source ranges only\. Full-filing coverage is not confirmed\./);
+  assert.doesNotMatch(html, /Retry saved publication|Load a new publication summary/);
+  selectedReview.publication.canPublish = false;
+  const blockedHtml = renderToStaticMarkup(React.createElement(ReadScopeView, { scopeView: scope(),
+    selectedReview, navigation: null }));
+  assert.doesNotMatch(blockedHtml, /Publish reviewed version/);
+  assert.match(blockedHtml, /Finish or close the current review work before publication/);
 });

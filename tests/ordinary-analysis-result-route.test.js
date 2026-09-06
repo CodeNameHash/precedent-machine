@@ -19,6 +19,8 @@ const { assessOrdinaryAutomation }
 
 const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
 const evidenceId = `evidence-span:${'b'.repeat(64)}`;
+const releaseId = `storyline-release:${'7'.repeat(64)}`;
+const reviewedSnapshotId = `reviewed-snapshot:${'8'.repeat(64)}`;
 const env = { VERCEL_ENV: 'preview', NODE_ENV: 'production',
   STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify([{ login: 'ben',
     reviewer_id: 'reviewer-ben', secret: 'a-long-test-only-secret-for-review' }]) };
@@ -142,6 +144,51 @@ test('authenticated GET maps ready draft and exact evidence results without priv
   }
 });
 
+test('authenticated GET reopens one job-bound reviewed release and its exact evidence', async () => {
+  const runId = `analysis-run:${'c'.repeat(64)}`;
+  const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
+  const calls = [];
+  const handler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
+    async read(input) {
+      calls.push(structuredClone(input));
+      const readScope = { storyline_release_id: releaseId };
+      const result = input.evidence_span_id
+        ? { schema: 'storylines-scoped-evidence/1.0.0', read_scope: readScope,
+          evidence_span_id: input.evidence_span_id, document_id: 'e'.repeat(64),
+          source_unit_id: `source-unit:${'f'.repeat(64)}`, start_byte: 0, end_byte: 12,
+          quotation: 'Exact source.', context_start_byte: 0, context_end_byte: 12,
+          context_text: 'Exact source.' }
+        : { schema: 'storylines-read-scope/1.0.0', read_scope: readScope,
+          scope_kind: 'STORYLINE_RELEASE', transaction_id: 'transaction:test',
+          analysis_snapshot_id: snapshotId, status: 'ready', release: {
+            analysis_snapshot_id: snapshotId, parent_release_id: null,
+            published_at: '2026-09-06T12:00:00.000Z', published_by: 'lawyer-ben',
+            release_state: 'REVIEWED', reviewed_snapshot_id: reviewedSnapshotId,
+            storyline_release_id: releaseId, transaction_id: 'transaction:test' },
+          facts: [{ candidate_id: `candidate:${'1'.repeat(64)}`,
+            concept_id: 'contact.event', evidence_span_id: evidenceId,
+            evidence_span_ids: [evidenceId], occurrence_id: `occurrence:${'2'.repeat(64)}`,
+            revision_id: `reviewed-revision:${'3'.repeat(64)}`, value: { actor: 'Party 1' } }],
+          proposals: [], execution_coverage: { status: 'COMPLETE' },
+          trust: { confirmed_coverage: [], excluded_items: [] }, evidence_span_ids: [evidenceId] };
+      return { state: 'READY', ordinary_analysis_job_id: jobId,
+        analysis_run_id: runId, analysis_snapshot_id: snapshotId, result };
+    } }) });
+  const release = await invoke(handler, request({ query: { job_id: jobId,
+    storyline_release_id: releaseId } }));
+  assert.equal(release.statusCode, 200);
+  assert.equal(release.body.result.scope_kind, 'STORYLINE_RELEASE');
+  assert.equal(release.body.result.release.storyline_release_id, releaseId);
+  assert.equal(Object.hasOwn(release.body.result.release, 'published_by'), false);
+  assert.equal(release.body.result.facts.length, 1);
+  const evidence = await invoke(handler, request({ query: { job_id: jobId,
+    storyline_release_id: releaseId, evidence_span_id: evidenceId } }));
+  assert.equal(evidence.statusCode, 200);
+  assert.deepEqual(evidence.body.result.read_scope, { storyline_release_id: releaseId });
+  assert.deepEqual(calls, [{ job_id: jobId, storyline_release_id: releaseId },
+    { job_id: jobId, storyline_release_id: releaseId, evidence_span_id: evidenceId }]);
+});
+
 test('evidence route refuses identities that the ordinary browser cannot read', async () => {
   for (const change of [
     { document_id: `document:${'e'.repeat(64)}` },
@@ -195,6 +242,8 @@ test('production, authentication, method and exact query gates run before runtim
   assert.equal(method.headers.Allow, 'GET');
   for (const query of [{}, { job_id: 'bad' }, { job_id: [jobId] },
     { job_id: jobId, evidence_span_id: 'bad' }, { job_id: jobId, directory: '/tmp' },
+    { job_id: jobId, storyline_release_id: 'bad' },
+    { job_id: jobId, storyline_release_id: releaseId, release_view: 'current' },
     { job_id: jobId, profile: '2.1' }, { job_id: jobId, model: 'x' },
     { job_id: jobId, source_url: 'https://example.com' },
     { job_id: jobId, claim_token: 'x' }]) {

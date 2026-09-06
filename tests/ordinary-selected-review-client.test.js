@@ -20,6 +20,31 @@ const EVIDENCE = `evidence-span:${'1'.repeat(64)}`;
 const OVERLAY = `review-overlay:${'3'.repeat(64)}`;
 const REVIEWED_REVISION = `reviewed-revision:${'4'.repeat(64)}`;
 const REQUEST_ID = '11111111-1111-4111-8111-111111111111';
+const CONFIRMATION = `selected-publication-confirmation:${'6'.repeat(64)}`;
+const RELEASE = `storyline-release:${'7'.repeat(64)}`;
+
+function publicationSummary() {
+  return { state: 'READY', ordinary_analysis_job_id: JOB, analysis_snapshot_id: SNAPSHOT,
+    result: { publication_confirmation_id: CONFIRMATION, status: 'READY', blockers: [],
+      review_scope: 'SELECTED_REVIEW_BATCH', qualification_effect: 'NONE', coverage_state: 'PARTIAL',
+      legal_coverage_confirmation: 'NONE', absence_confirmation: 'NONE', expected_store_version: 1,
+      expected_overlay_head_id: null, expected_active_release_id: null,
+      included_accepted_facts: [{ occurrence_id: `occurrence:${'8'.repeat(64)}`,
+        revision_id: REVIEWED_REVISION, candidate_id: CANDIDATE, concept_id: 'process.event',
+        value: structuredClone(INITIAL_VALUE), evidence_span_id: EVIDENCE, evidence_span_ids: [EVIDENCE] }],
+      selected_exclusions: [], unselected_candidate_count: 2, relationship_outcomes: [],
+      source_scope: null, source_gaps: [], failed_source_unit_ids: [], prior_version: null } };
+}
+
+function publicationResponse(request) {
+  return { state: 'READY', ordinary_analysis_job_id: JOB, analysis_snapshot_id: SNAPSHOT,
+    result: { publication_confirmation_id: request.publication_confirmation_id,
+      trust_envelope_id: `trust-envelope:${'9'.repeat(64)}`,
+      reviewed_snapshot_id: `reviewed-snapshot:${'a'.repeat(64)}`,
+      storyline_release_id: RELEASE, parent_release_id: null,
+      active_release_id: RELEASE, former_release_id: null,
+      published_at: '2026-09-06T16:00:00.000Z' } };
+}
 
 function memoryStorage() {
   const values = new Map();
@@ -1231,4 +1256,79 @@ test('a late conflict cannot downgrade an acknowledged decision', async () => {
   assert.deepEqual(await first, accepted);
   const saved = await client.readBatch({ job_id: JOB, selected_review_batch_id: BATCH });
   assert.equal(saved.candidates[0].operation.status, 'ACKNOWLEDGED');
+});
+
+test('a publication request is saved before transport and an uncertain cold retry uses identical bytes', async () => {
+  const storage = memoryStorage();
+  const sent = [];
+  const { client, options } = await createdClient({ storage, fetcher: async (url, options) => {
+    if (options?.body && JSON.parse(options.body).action === 'create_batch') {
+      return { status: 200, async json() { return groupResponse(JSON.parse(options.body)); } };
+    }
+    if (url.includes('view=publication_summary')) {
+      return { status: 200, async json() { return publicationSummary(); } };
+    }
+    sent.push(options.body);
+    throw new Error('lost publication response');
+  } });
+  const displayed = await client.loadPublicationSummary({ job_id: JOB, selected_review_batch_id: BATCH });
+  await assert.rejects(client.preparePublication({ job_id: JOB,
+    selected_review_batch_id: BATCH, publication_summary: displayed }), /REQUEST_UNCERTAIN/);
+  const pending = await client.readPublication({ job_id: JOB, selected_review_batch_id: BATCH });
+  assert.equal(pending.operation.status, 'PENDING');
+  assert.equal(pending.operation.summary_json, JSON.stringify(displayed));
+  const cold = createOrdinarySelectedReviewClient({ ...options, fetcher: async (_url, request) => {
+    sent.push(request.body); throw new Error('still uncertain');
+  } });
+  await assert.rejects(cold.retryPublication({ job_id: JOB,
+    selected_review_batch_id: BATCH }), /REQUEST_UNCERTAIN/);
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1], sent[0]);
+  assert.deepEqual(await cold.readPublication({ job_id: JOB, selected_review_batch_id: BATCH }), pending);
+});
+
+test('publication acknowledgement is durable and a conflict never fetches a replacement summary', async () => {
+  const storage = memoryStorage();
+  let conflict = false;
+  let summaryCalls = 0;
+  const { client } = await createdClient({ storage, fetcher: async (url, options) => {
+    const request = options?.body ? JSON.parse(options.body) : null;
+    if (request?.action === 'create_batch') {
+      return { status: 200, async json() { return groupResponse(request); } };
+    }
+    if (url.includes('view=publication_summary')) {
+      summaryCalls++;
+      return { status: 200, async json() { return publicationSummary(); } };
+    }
+    if (conflict) return { status: 409, async json() { return { error: 'review_changed' }; } };
+    return { status: 200, async json() { return publicationResponse(request); } };
+  } });
+  const displayed = await client.loadPublicationSummary({ job_id: JOB, selected_review_batch_id: BATCH });
+  const published = await client.preparePublication({ job_id: JOB,
+    selected_review_batch_id: BATCH, publication_summary: displayed });
+  assert.equal(published.storyline_release_id, RELEASE);
+  assert.equal((await client.readPublication({ job_id: JOB,
+    selected_review_batch_id: BATCH })).operation.status, 'ACKNOWLEDGED');
+
+  const next = structuredClone(displayed);
+  next.summary.publication_confirmation_id = `selected-publication-confirmation:${'b'.repeat(64)}`;
+  next.summary.expected_store_version = 2;
+  next.summary.expected_overlay_head_id = OVERLAY;
+  const key = [...storage.values.keys()].find(value => value.includes(':batch:'));
+  const batch = JSON.parse(storage.getItem(key));
+  batch.server_view.store_version = 2;
+  batch.server_view.overlay_head_id = OVERLAY;
+  storage.setItem(key, JSON.stringify(batch));
+  conflict = true;
+  await assert.rejects(client.preparePublication({ job_id: JOB,
+    selected_review_batch_id: BATCH, publication_summary: next }), /REBASE_REQUIRED/);
+  assert.equal(summaryCalls, 1);
+  const refused = await client.readPublication({ job_id: JOB, selected_review_batch_id: BATCH });
+  assert.equal(refused.operation.status, 'REBASE_REQUIRED');
+  assert.equal(refused.history.length, 1);
+  await client.beginNewPublicationIntent({ job_id: JOB, selected_review_batch_id: BATCH,
+    expected_publication_confirmation_id: next.summary.publication_confirmation_id });
+  const cleared = await client.readPublication({ job_id: JOB, selected_review_batch_id: BATCH });
+  assert.equal(cleared.operation, null);
+  assert.equal(cleared.history.length, 2);
 });

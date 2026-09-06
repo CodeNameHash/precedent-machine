@@ -6,6 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
+const { prepareSelectedReviewBatch } = require('../lib/storylines/ordinary-selected-review-batch');
+const { createReviewWorkflow } = require('../lib/storylines/phase1b-review');
+const { createMemoryPhase1BStore } = require('../lib/storylines/phase1b-store');
 const { attachOrdinaryAutomationAssessment }
   = require('../lib/storylines/ordinary-draft-diagnostics');
 const { assessOrdinaryAutomation }
@@ -18,6 +21,8 @@ const { prepareOrdinaryAnalysisResultPackage }
   = require('../lib/server/ordinary-analysis-result-package');
 const { createOrdinaryAnalysisResultRuntime }
   = require('../lib/server/ordinary-analysis-result-runtime');
+const { createSavedStorylineReadScopeReader }
+  = require('../lib/server/storyline-read-scope');
 const { readSavedCandidateSourceAudit }
   = require('../lib/server/phase1c-saved-source-audit');
 
@@ -28,8 +33,8 @@ const preview = {
   STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'test-only-preview-service-key'
 };
 
-async function setup(t, { selectionKey } = {}) {
-  const saved = await createOrdinaryAnalysisResultFixture(t);
+async function setup(t, { selectionKey, assessmentPartition = null } = {}) {
+  const saved = await createOrdinaryAnalysisResultFixture(t, { assessmentPartition });
   if (selectionKey) {
     saved.job.request.public.selection_key = selectionKey;
     saved.job.ordinary_analysis_job_id = contentId('ordinary-analysis-job', saved.job.request);
@@ -48,8 +53,14 @@ async function setup(t, { selectionKey } = {}) {
   let openedAnalysisRunId = saved.job.outcome.analysis_run_id;
   let openedAnalysisSnapshotId = saved.job.outcome.analysis_snapshot_id;
   let openedCandidateSourceAuditId = saved.job.outcome.candidate_source_audit_id;
+  let reviewEntry = null;
   const client = {
-    async rpc() { throw new Error('read-only runtime must not call RPC'); },
+    async rpc(name, input) {
+      assert.equal(name, 'storyline_review_workspace_by_release');
+      const release = reviewEntry?.state.releases?.[input.p_storyline_release_id];
+      return { data: release ? [{ analysis_snapshot_id: reviewEntry.analysis_snapshot_id,
+        version: reviewEntry.version, state: structuredClone(reviewEntry.state) }] : [], error: null };
+    },
     from(name) {
       assert.equal(name, 'storyline_analysis_jobs');
       let selectedId;
@@ -95,13 +106,59 @@ async function setup(t, { selectionKey } = {}) {
           release() { releases++; } };
       } };
     } });
-  return { saved, runtime, packageDirectory, clientCalls, get currentJob() { return currentJob; },
+  return { saved, runtime, packageDirectory, receipt, clientCalls,
+    get currentJob() { return currentJob; },
     set currentJob(value) { currentJob = value; },
     get releases() { return releases; }, get deliveryOpens() { return deliveryOpens; },
     set delivered(value) { delivered = value; },
     set openedAnalysisRunId(value) { openedAnalysisRunId = value; },
     set openedAnalysisSnapshotId(value) { openedAnalysisSnapshotId = value; },
-    set openedCandidateSourceAuditId(value) { openedCandidateSourceAuditId = value; } };
+    set openedCandidateSourceAuditId(value) { openedCandidateSourceAuditId = value; },
+    set reviewEntry(value) { reviewEntry = value; } };
+}
+
+async function publishOneSelectedFact(f) {
+  const snapshot = createFilePhase1AStore({ directory: path.join(f.packageDirectory, 'analysis'),
+    readOnly: true }).getSnapshot(f.saved.job.outcome.analysis_snapshot_id);
+  const loadedAudit = readSavedCandidateSourceAudit({ snapshot, directory: f.packageDirectory,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  const draft = await createSavedStorylineReadScopeReader({ directory: f.packageDirectory,
+    reviewStore: { readByStorylineReleaseId: async () => null } })
+    .read({ analysis_run_id: f.saved.job.outcome.analysis_run_id });
+  const candidate = snapshot.candidates[0];
+  const batch = prepareSelectedReviewBatch({ snapshot, job: f.currentJob, receipt: f.receipt,
+    audit: loadedAudit.audit, draft, mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT',
+    selected_candidate_ids: [candidate.candidate_id],
+    request_id: '11111111-1111-4111-8111-111111111111', reviewer_id: 'lawyer-ben',
+    created_at: '2026-09-06T11:00:00.000Z' });
+  const store = createMemoryPhase1BStore();
+  await store.appendSelectedReviewBatch({ snapshot, batch });
+  const review = createReviewWorkflow({ store, clock: () => '2026-09-06T11:05:00.000Z' });
+  const selected = await review.getSelectedReviewBatch({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    selected_review_batch_id: batch.selected_review_batch_id, reviewer_id: 'lawyer-ben' });
+  const item = selected.items[0];
+  const overlay = await review.appendSelectedBatchDecision({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    selected_review_batch_id: batch.selected_review_batch_id,
+    candidate_id: candidate.candidate_id,
+    decision_request_id: '22222222-2222-4222-8222-222222222222',
+    expected_displayed_revision_id: item.current_displayed_revision_id,
+    expected_displayed_value_id: item.current_displayed_value_id,
+    expected_overlay_head_id: null, decision: 'ACCEPT',
+    reason: 'Checked against the exact cited source.', reviewer_id: 'lawyer-ben' });
+  const summary = await review.getSelectedPublicationSummary({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    selected_review_batch_id: batch.selected_review_batch_id, reviewer_id: 'lawyer-ben' });
+  const published = await review.publishSelectedReviewedVersion({
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    selected_review_batch_id: batch.selected_review_batch_id,
+    publication_confirmation_id: summary.publication_confirmation_id,
+    expected_store_version: summary.expected_store_version,
+    expected_overlay_head_id: overlay.review_overlay_id,
+    expected_active_release_id: null, reviewer_id: 'lawyer-ben' });
+  const entry = await store.readVersioned(snapshot.analysis_snapshot_id);
+  return { published, entry: { analysis_snapshot_id: snapshot.analysis_snapshot_id, ...entry } };
 }
 
 test('READY job resolves fixed profiles and returns only its verified draft projection', async t => {
@@ -122,7 +179,7 @@ test('READY job resolves fixed profiles and returns only its verified draft proj
     row.outcome === 'EXCLUDED' && row.reason_codes.includes('NO_QUALIFIED_POLICY')));
   assert.equal(f.releases, 1);
   assert.equal(f.deliveryOpens, 1);
-  assert.equal(f.clientCalls.length, 2);
+  assert.equal(f.clientCalls.length, 3);
   const serialised = JSON.stringify(result);
   for (const privateName of ['receipt_id', 'request_binding', 'source_bundle_id',
     'provider_settings_digest', 'test-only-preview-service-key', f.saved.root, 'model_runs']) {
@@ -151,6 +208,32 @@ test('exact evidence read stays inside the job draft and releases on success or 
   assert.equal(evidence.result.read_scope.analysis_run_id, f.saved.job.outcome.analysis_run_id);
   await assert.rejects(f.runtime.read({ job_id: f.saved.job.ordinary_analysis_job_id,
     evidence_span_id: `evidence-span:${'f'.repeat(64)}` }), /READ_SCOPE_EVIDENCE_NOT_ALLOWED/);
+  assert.equal(f.releases, 3);
+});
+
+test('reviewed release and its evidence reopen read-only only for the job snapshot', async t => {
+  const f = await setup(t, { assessmentPartition: 'DEVELOPMENT' });
+  const { published, entry } = await publishOneSelectedFact(f);
+  f.reviewEntry = entry;
+  const release = await f.runtime.read({ job_id: f.saved.job.ordinary_analysis_job_id,
+    storyline_release_id: published.storyline_release_id });
+  assert.equal(release.state, 'READY');
+  assert.deepEqual(release.result.read_scope,
+    { storyline_release_id: published.storyline_release_id });
+  assert.equal(release.result.scope_kind, 'STORYLINE_RELEASE');
+  assert.equal(release.result.release.storyline_release_id, published.storyline_release_id);
+  assert.equal(release.result.facts.length, 1);
+  assert.deepEqual(release.result.proposals, []);
+  assert.equal(Object.hasOwn(release.result, 'diagnostics'), false);
+  const evidenceId = release.result.facts[0].evidence_span_ids[0];
+  const evidence = await f.runtime.read({ job_id: f.saved.job.ordinary_analysis_job_id,
+    storyline_release_id: published.storyline_release_id, evidence_span_id: evidenceId });
+  assert.deepEqual(evidence.result.read_scope,
+    { storyline_release_id: published.storyline_release_id });
+  assert.equal(evidence.result.evidence_span_id, evidenceId);
+  f.reviewEntry = { ...entry, analysis_snapshot_id: `analysis-snapshot:${'f'.repeat(64)}` };
+  await assert.rejects(f.runtime.read({ job_id: f.saved.job.ordinary_analysis_job_id,
+    storyline_release_id: published.storyline_release_id }), /RELEASE_SNAPSHOT_MISMATCH/);
   assert.equal(f.releases, 3);
 });
 
@@ -267,6 +350,12 @@ test('missing, unfinished and undelivered jobs return explicit non-ready states 
 
 test('wrong saved profile binding fails before delivery and arbitrary clients are not accepted', async t => {
   const f = await setup(t);
+  await assert.rejects(f.runtime.read({ job_id: f.currentJob.ordinary_analysis_job_id,
+    storyline_release_id: 'bad' }), /RESULT_RUNTIME_INPUT_INVALID/);
+  await assert.rejects(f.runtime.read({ job_id: f.currentJob.ordinary_analysis_job_id,
+    storyline_release_id: `storyline-release:${'f'.repeat(64)}`, reviewer_id: 'attacker' }),
+  /RESULT_RUNTIME_INPUT_INVALID/);
+  assert.equal(f.deliveryOpens, 0);
   f.currentJob = structuredClone(f.saved.job);
   f.currentJob.request.binding.extraction_profile_identity.digest = 'f'.repeat(64);
   f.currentJob.ordinary_analysis_job_id = contentId('ordinary-analysis-job', f.currentJob.request);
