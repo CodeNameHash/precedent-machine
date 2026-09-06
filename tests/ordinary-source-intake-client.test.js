@@ -271,3 +271,78 @@ test('unknown source choices preserve the saved request and cannot silently crea
     fetcher: async () => response({ error: 'selection_unavailable' }, 422) }), /SELECTION_UNAVAILABLE/);
   assert.equal(store.getItem(client.STORAGE_KEY), original);
 });
+
+test('lost response followed by a removed choice recovers one matching saved intake before analysis reads', async () => {
+  const { store, request } = pending();
+  const original = store.getItem(client.STORAGE_KEY);
+  const calls = [];
+  let committed = false;
+  const fetcher = async (url, options) => {
+    calls.push({ url, method: options.method || 'GET', body: options.body });
+    if (options.method === 'POST') {
+      assert.equal(options.body, JSON.stringify(publicRequest));
+      assert.equal(store.getItem(client.STORAGE_KEY), original);
+      if (!committed) { committed = true; throw new Error('reply lost after commit'); }
+      return response({ error: 'selection_unavailable' }, 422);
+    }
+    assert.equal(url, `/api/storylines/source-intakes?intake_id=${encodeURIComponent(expectedId)}`);
+    return response(linked());
+  };
+  await assert.rejects(client.pollIntakeRequest(request, { storage: store, cryptoProvider: webcrypto, fetcher }),
+    /REQUEST_UNAVAILABLE/);
+  assert.equal(store.getItem(client.STORAGE_KEY), original);
+  const result = await client.pollIntakeRequest(client.readStoredIntakeRequest(store), {
+    storage: store, cryptoProvider: webcrypto, fetcher });
+  assert.equal(result.request.intake_id, expectedId);
+  assert.equal(result.request.request_nonce, publicRequest.request_nonce);
+  assert.equal(result.intake.status, 'ANALYSIS_ENQUEUED');
+  assert.equal(result.analysisJob, null);
+  assert.equal(result.again, true);
+  assert.deepEqual(calls.map(call => call.method), ['POST', 'POST', 'GET']);
+  assert.equal(calls.some(call => call.url.includes('analysis-jobs')), false);
+});
+
+test('removed-choice readback misses, timeout and changed rows retain the pending identity without another POST', async () => {
+  for (const scenario of ['missing', 'error', 'timeout', 'wrong-id', 'wrong-url', 'wrong-choice', 'wrong-state']) {
+    const { store, request } = pending();
+    const original = store.getItem(client.STORAGE_KEY);
+    const calls = [];
+    let readSignal;
+    const fetcher = async (url, options) => {
+      calls.push({ url, method: options.method || 'GET' });
+      if (options.method === 'POST') return response({ error: 'selection_unavailable' }, 422);
+      readSignal = options.signal;
+      assert.equal(url, `/api/storylines/source-intakes?intake_id=${encodeURIComponent(expectedId)}`);
+      if (scenario === 'missing') return response({ error: 'intake_not_found' }, 404);
+      if (scenario === 'error') throw new Error('private read error');
+      if (scenario === 'timeout') return { status: 200, ok: true, json: () => new Promise(() => {}) };
+      const patches = {
+        'wrong-id': { ordinary_source_intake_id: `ordinary-source-intake:${'f'.repeat(64)}` },
+        'wrong-url': { source_url: publicRequest.source_url.replace('source.htm', 'other.htm') },
+        'wrong-choice': { source_selection_key: 'another-choice' },
+        'wrong-state': { status: 'FETCH_RESERVED', version: 0 }
+      };
+      return response(progress(patches[scenario]));
+    };
+    await assert.rejects(client.pollIntakeRequest(request, { storage: store, cryptoProvider: webcrypto,
+      timeout_ms: 5, fetcher }), /SELECTION_UNAVAILABLE|RESPONSE_INVALID/);
+    assert.deepEqual(calls.map(call => call.method), ['POST', 'GET']);
+    assert.equal(store.getItem(client.STORAGE_KEY), original);
+    if (scenario === 'timeout') assert.equal(readSignal.aborted, true);
+  }
+});
+
+test('aborting removed-choice readback prevents acknowledgement and preserves the saved request', async () => {
+  const { store, request } = pending();
+  const original = store.getItem(client.STORAGE_KEY);
+  const controller = new AbortController();
+  const calls = [];
+  await assert.rejects(client.pollIntakeRequest(request, { storage: store, cryptoProvider: webcrypto,
+    signal: controller.signal, fetcher: async (_url, options) => {
+      calls.push(options.method || 'GET');
+      if (options.method === 'POST') return response({ error: 'selection_unavailable' }, 422);
+      return { status: 200, ok: true, json: async () => { controller.abort(); return progress(); } };
+    } }), /CANCELLED/);
+  assert.deepEqual(calls, ['POST', 'GET']);
+  assert.equal(store.getItem(client.STORAGE_KEY), original);
+});

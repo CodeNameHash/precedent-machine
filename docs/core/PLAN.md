@@ -2449,6 +2449,13 @@ browser checks passed with synthetic credentials and responses, including
 same-request retry and refresh after removal of the original source choice.
 These checks did not fetch SEC material, use the model or write online data.
 
+A submission whose reply was lost can now recover its original saved intake
+even if the server has since removed that source choice. A rejected retry makes
+one bounded read by the original intake identity. Only an exact matching reply
+can update browser state. Missing, changed, timed-out or cancelled replies keep
+the pending request without creating a new request identity. The manager reran
+all twenty intake client and page tests successfully.
+
 The source capture now has a bounded child-process implementation. It checks
 the supplied database reservation twice,
 refuses an existing saved package, and uses the unchanged released downloader
