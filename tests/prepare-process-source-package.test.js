@@ -14,12 +14,13 @@ const { readSavedCandidateSourceAudit } = require('../lib/server/phase1c-saved-s
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 const { SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION, SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST }
   = require('../lib/storylines/phase1c-candidate-source-audit-format');
+const { migratePhase1AStore } = require('../scripts/migrate-phase1a-store');
 
 const root = path.resolve(__dirname, '..');
 const script = path.join(root, 'scripts/prepare-process-source-package.js');
 const networkGuard = path.join(root, 'tests/helpers/ci-no-network-guard.cjs');
 
-async function savedSource(t) {
+async function savedSource(t, { storeFormat } = {}) {
   const fixture = await createBackgroundSourceFixture();
   const section = buildBackgroundSection(fixture);
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-package-cli-')));
@@ -31,6 +32,7 @@ async function savedSource(t) {
     sourceUnits: section.source_units,
     orderedSection: section.ordered_section
   }) });
+  if (storeFormat) createFilePhase1AStore({ directory: path.join(directory, 'analysis'), format: storeFormat });
   const provider = createModelProvider({
     provider: 'offline-test',
     model: 'saved-package-cli',
@@ -101,6 +103,23 @@ test('CLI creates one verified private package and prints safe metadata only', a
   assert.equal(result.stdout.includes('model_runs'), false);
   assert.equal(result.stdout.includes('quotation'), false);
   assert.deepEqual(fs.readdirSync(output).sort(), ['analysis', 'local-source-bundle.json']);
+});
+
+test('a content-addressed source exports the unchanged thin legacy package', async t => {
+  const saved = await savedSource(t, { storeFormat: 'legacy-v1' });
+  await runLocalStorylineAnalysis({ directory: saved.directory,
+    extractionProfile: PROCESS_EXTRACTION_PROFILE, provider: saved.provider });
+  const analysisDirectory = path.join(saved.directory, 'analysis');
+  assert.equal(migratePhase1AStore({ directory: analysisDirectory }).status, 'migrated');
+  const output = path.join(saved.directory, 'content-addressed-private-package');
+  const result = run(argsFor(saved.directory, saved.snapshot.analysis_snapshot_id, output));
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(fs.readdirSync(path.join(output, 'analysis')).sort(),
+    ['candidate-source-audit.json', 'phase1a-analysis.json']);
+  const exported = JSON.parse(fs.readFileSync(path.join(output, 'analysis/phase1a-analysis.json')));
+  assert.equal(exported.schema, 'storylines-phase1a-store/1.0.0');
+  assert.deepEqual(exported.model_runs, {});
+  assert.deepEqual(exported.model_run_order, []);
 });
 
 const fixtureSecretMarker = 'SHOULD_NOT_APPEAR_IN_OUTPUT';

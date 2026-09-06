@@ -17,13 +17,13 @@ const passages = [
   'On June 3, 2025, Target and Party Alpha signed the Merger Agreement.'
 ];
 
-function sourceFixture() {
+function sourceFixture(selectedPassages = passages) {
   const fixture = createOrderedSectionFixture();
-  fixture.bytes = Buffer.from(passages.join('\n'));
+  fixture.bytes = Buffer.from(selectedPassages.join('\n'));
   fixture.document.canonical_sha256 = sha256(fixture.bytes);
   fixture.document.canonical_byte_derivation.canonical_byte_length = fixture.bytes.length;
   let offset = 0;
-  fixture.source_units = passages.map((text, index) => {
+  fixture.source_units = selectedPassages.map((text, index) => {
     const start = offset;
     offset += Buffer.byteLength(text);
     const unit = { ...fixture.source_units[index], text, start_byte: start, end_byte: offset,
@@ -161,6 +161,63 @@ test('Phase 2 occurrence IDs survive proposal order changes and saved replay mak
   const repeated = await run(replay);
   assert.deepEqual(repeated.snapshot, first.snapshot);
   assert.equal(replay.liveCallCount, 0);
+});
+
+test('same anchored bid changes and price points share occurrences but retain distinct revisions', async () => {
+  const selectedPassages = [
+    'Thoma Bravo/Sophos and Party A did not increase their respective offer price as compared to their Initial IOIs.',
+    'Thoma Bravo/Sophos increased its offer price from $8.25 per share to $8.35 per share.',
+    'No further proposal was described.'
+  ];
+  async function analyse(reverse) {
+    const fixture = sourceFixture(selectedPassages);
+    const provider = createModelProvider({ provider: 'offline-phase2', model: 'shared-occurrence-fixture',
+      complete: async request => {
+        let candidates = [];
+        if (request.sequence_index === 0) candidates = [
+          proposal('bid.change', { change_date: null, prior_bid_reference: null,
+            revised_bid_reference: null, change_type: 'SAME_CONSIDERATION',
+            description: 'Party A did not increase its offer price compared with its Initial IOI.' },
+          request.source_unit.text),
+          proposal('bid.change', { change_date: null, prior_bid_reference: null,
+            revised_bid_reference: null, change_type: 'SAME_CONSIDERATION',
+            description: 'Thoma Bravo/Sophos did not increase its offer price compared with its Initial IOI.' },
+          request.source_unit.text)
+        ];
+        if (request.sequence_index === 1) candidates = [
+          proposal('bid.proposal', { bidder: 'Thoma Bravo/Sophos', target: 'the Company',
+            proposal_date: null, consideration: '$8.25 per share', proposal_label: null }, request.source_unit.text),
+          proposal('bid.proposal', { bidder: 'Thoma Bravo/Sophos', target: 'the Company',
+            proposal_date: null, consideration: '$8.35 per share', proposal_label: null }, request.source_unit.text)
+        ];
+        if (reverse) candidates.reverse();
+        return { candidates, unresolved_references: [], proposed_coverage: { state: 'COMPLETE',
+          concept_ids: [...new Set(candidates.map(row => row.concept_id))] } };
+      } });
+    const store = createMemoryPhase1AStore();
+    const analysis = createPhase1AAnalysis({ sourceCore: createOrderedSectionSourceCore(fixture),
+      store, provider, extractionProfile: PHASE2_PROCESS_PROFILE });
+    const started = await analysis.startStorylineAnalysis({ transaction_id: fixture.transactionId,
+      admission_set_id: fixture.admissionSetId, extraction_profile_id: PHASE2_PROCESS_PROFILE.profile_id,
+      idempotency_key: 'shared-occurrences', ordered_section: fixture.orderedSection });
+    const result = await analysis.resumeStorylineAnalysis(started.analysis_run_id);
+    assert.equal(result.status, 'ready');
+    return store.getSnapshot(result.analysis_snapshot_id);
+  }
+  const first = await analyse(false);
+  const reversed = await analyse(true);
+  assert.equal(first.candidates.length, 4);
+  assert.equal(first.occurrences.length, 2);
+  assert.equal(first.revisions.length, 4);
+  for (const occurrence of first.occurrences) {
+    const revisions = first.revisions.filter(row => row.occurrence_id === occurrence.occurrence_id);
+    assert.equal(revisions.length, 2);
+    assert.equal(new Set(revisions.map(row => row.candidate_id)).size, 2);
+  }
+  assert.deepEqual(first.candidates.map(row => row.value), first.revisions.map(row => row.proposed_value));
+  assert.deepEqual(reversed.candidates.map(row => row.value), reversed.revisions.map(row => row.proposed_value));
+  assert.deepEqual(first.occurrences.map(row => row.occurrence_id).sort(),
+    reversed.occurrences.map(row => row.occurrence_id).sort());
 });
 
 test('an unknown process contract is refused before any provider call', async () => {

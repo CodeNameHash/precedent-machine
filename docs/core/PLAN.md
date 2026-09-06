@@ -22,7 +22,13 @@ Execution view:
   private Preview URL. The first submission exposed a storage-order defect
   before any model call. Its repair passes independent review. A separate
   explicit submission has saved four of 229 source passages through the
-  ordinary worker and shows its clean pause in the live page. Routine
+  ordinary worker and shows its clean pause in the live page. The same worker
+  has since saved twenty-two passages locally. The lossless storage repair is
+  verified and installed locally. The next received response is preserved
+  after a reference-provenance check failed. The repair now replays that exact
+  response in an isolated copy with no new model call, reaching twenty-three
+  passages. The original failed job has not been reset.
+  Routine
   automation is not yet qualified
 - Last verified: 2026-09-06
 
@@ -2210,8 +2216,179 @@ snapshot
 `analysis-snapshot:25826fc343304cccad2d6f73355b55f820105396873b86794febfc6aee1acac2`.
 Its next sixteen-call chunk continues from that clean pause. The original
 SecureWorks audit completed 50 of 59 batches and now continues with its nine
-remaining calls. Neither continuation repeats a completed request. Metsera's
-separate smaller audit remains in progress under its frozen configuration.
+remaining calls. Neither continuation repeats a completed request.
+
+The expanded SecureWorks run subsequently stopped at 257 of 312 completed
+units, snapshot
+`analysis-snapshot:d7e32567e1160bb0a8ce9e586c99493054063621f8874c528323f481562a85b3`.
+The next received response failed the existing adviser-opinion value validator.
+Its exact output remains saved for zero-call diagnosis. No retry or change to
+the saved proposal is authorised by this observation. The original smaller
+SecureWorks audit is separately running its final, ninth continuation call.
+
+That smaller SecureWorks audit has now completed all 59 batches, covering
+325 original proposals once each. Its ready audit is
+`candidate-source-audit:4391aa3084a5f9d9fa7fe36b9719223783f59ebc07c79eeb33ce4b0a72b6ad58`.
+Root read the final 26 proposed values, five repairs and sixteen complete
+request-source passages. The two fairness-opinion records retain their
+different shareholder exclusions, qualifications and later written
+confirmation without an invented written date. Introductions remain uncertain
+as one contact. Three attendance repairs and the page-break decision repair
+retain field-support errors; the management attendance repair is valid but
+unapplied. The page-break decision and its continuation also describe the
+same determination in two proposals. The source audit checks individual
+proposals, not cross-proposal duplication. Neither completion nor exact
+quotation matching qualifies these findings for automatic publication.
+
+The original SecureWorks result now passes the existing private package
+builder and saved product reader locally. The three-file package retains the
+exact ready snapshot and selected audit, with 325 proposals, zero facts and
+256 evidence records. An evidence read preserves the selected draft scope and
+exact quotation. No model call, source fetch, online installation or review
+write occurred. This proves the saved result can enter the product reader,
+not that the expanded fact groups or browser flow are complete.
+
+The expanded run's opinion refusal is reproduced from the retained response.
+Independent source review identifies an opinion-scope limitation, not an
+absence of the delivered fairness opinion. Removing the relative-time field
+would pass the old shape check without fixing that meaning. The authorised
+recovery therefore preserves the invalid row as an explicit exclusion, not a
+corrected candidate. Only a well-formed known-concept row with the exact
+profile-value error and an exact unique quotation can use this containment.
+Envelope, provenance, quotation and same-unit dependency ambiguity remain
+fatal. The other independently valid rows retain their exact identities.
+The excluded row, original index, error, source, model and profile are saved
+in the existing unit result and snapshot. No candidate or occurrence is minted
+for it. Source processing may complete, but semantic coverage stays partial
+and the ordinary draft shows the exclusion, raw value and evidence without
+review controls. Its source-audit coverage must state that the excluded row
+was not audited. No profile, model request, raw response or older snapshot is
+rewritten. Prove copied zero-call recovery and visible scoped evidence before
+resuming the original expanded run.
+
+The first complete test run exposed a malformed reference being contained as
+an excluded value. The actual copied response exposed a second defect: the
+partition was incorrectly limited to profiles with the optional same-unit
+anchor setting. Both repairs are independently cleared. Structural field and
+reference failures remain fatal; only valid field shapes with the specified
+cross-field error are contained. The unmodified saved 2.1 profile now works.
+The actual copy advances from 257 to 258 units without a provider call,
+preserving the five survivor identities and retaining the index-three row as
+an exclusion with partial semantic coverage. Earlier results, snapshots and
+model records are unchanged. The required product read then reveals an older
+defect: the original snapshot already contains 400 occurrence rows but only
+398 distinct occurrence IDs. The new copy has 405 rows and 403 distinct IDs.
+The reader correctly refuses this invalid structure. Diagnose those exact
+duplicate rows before any repair; do not relax identity uniqueness or change
+historical snapshots. The original expanded run remains paused.
+The duplicates are byte-identical occurrence rows with distinct candidate
+revisions under the existing identity rule. Snapshot assembly now retains one
+row per identical occurrence ID while preserving every candidate and revision
+in order. A divergent row with the same ID remains fatal. The realistic
+two-pattern regression first failed at four occurrence rows instead of two;
+it now passes, including reversed proposal order. Historical snapshots are
+not rewritten. Independent review clears the repair. The copied saved-data
+reader and browser proof remain required before the original run resumes.
+The actual copied result now passes both. It contains 258 completed units,
+405 proposals, one exclusion, unique occurrence rows and all candidate
+revisions. Root loaded the production component against the copied read-only
+store in a temporary local browser page. The exact exclusion quotation opens
+through its evidence API; the screen states partial semantic coverage and no
+later audit of the excluded row. There are no review controls for that row.
+No page error or framework error screen remains. The temporary page needed
+export and module-loading corrections, which did not change product code or
+saved data. The original expanded run may now continue within its next
+sixteen-call bound using the independently cleared runtime.
+
+The globally network-blocked full suite then exposed a compatibility defect:
+the structural check incorrectly required an optional proposal label. Root
+reproduced it through the public analysis interface and restored only the
+schema's explicit optional-field rule. Omitted, null and string labels retain
+their exact raw values; missing required fields and unknown keys still fail.
+The ten previously failing reconciliation tests pass. Root corrected two
+delegated test weaknesses: retaining the omitted-label case, and matching
+field provenance so invalid values reach the actual structural validator.
+Independent review clears the production repair. A further full-suite failure
+showed that the structural check also rejected the existing wrong-concept
+reference behaviour. That reference must remain unresolved, not become a
+link. Root restored that compatibility and verified all three saved profile
+versions, while malformed reference shapes remain fatal. The complete active
+suite now passes with the network guard enabled for every group: 1,632 tests,
+zero failures and zero skips. These checks do not qualify any fact group.
+The clean deployment copy also passes: 1,611 checks passed, 21 existing
+source-fixture checks skipped and none failed. Those same checks ran in the
+working-tree suite above. The clean copy excludes every original user-owned
+change and all local worker records; its type check passes.
+
+Metsera's smaller audit subsequently stopped after ten of 81 batches. The
+retained native record proves a 300,044-millisecond timeout, SIGTERM and no
+final response. Its 58,661-byte rendered request contained six targets and
+seven source units. There is no received answer to recover offline.
+The failed attempt remains
+`codex-cli-attempt:4acbe72ca66c03bc14db28cdce327e3acc4cba3050d5fa338774897e380b66c6`.
+The existing journal supports explicit linked retries, but the audit runner
+stops at its earlier FAILED record. A bounded recovery extension is authorised:
+bind the exact failed run, version, batch, request, model record and native
+attempt; retain those records and completed batches; record an immutable
+recovery entry before permitting one explicitly linked retry. Pending or
+uncertain transport, conflicting claims, changed source/profile/request and
+unknown lineage must remain refused. Resume must select only the authorised
+retry lineage, never the first failed row or an arbitrary later response.
+First prove this on a copied store with zero real model calls. A live recovery
+still requires the manager's exact one-call dispatch after independent review.
+
+Independent review of that recovery extension found four defects: a second
+failed batch could invalidate earlier recovery history; a zero call allowance
+or pause could be ignored; the existing extraction retry could be misrouted;
+and an exact completed retry could fail or accept an unrelated attempt. The
+manager repaired these through the existing runner and append-only store.
+A further regression reproduced cancellation during the asynchronous pause
+check and now prevents reservation or transport. Twenty focused recovery,
+journal and local-runner checks pass, with lint. A fresh copy of the actual
+Metsera run advances from ten to eleven of 81 audit batches using one synthetic
+offline response. Repeating the exact recovery writes nothing and makes no
+further call. All 163 original files, the ten earlier audit outputs and all
+earlier model records remain unchanged. The frozen repair awaits independent
+review. No live retry has been dispatched.
+
+The next independent review reproduced two simultaneous cold recovery callers
+creating two completed model records for one received response. The manager's
+repair saves the model record and completed recovery update in one atomic
+store operation. A competing caller validates the exact saved completion and
+does not write another record. Two-worker regressions cover a final batch and
+a batch with more work remaining. Collision and stale-version failures leave
+both the run and model history unchanged. The copied actual Metsera check
+again advances ten to eleven of 81 with one synthetic response, no real model
+call and all 163 original files unchanged. Exact reopening writes nothing.
+Independent review cleared the frozen repair after 27 recovery, store and
+runner checks, eight CLI-profile checks, lint and type checking. The manager
+dispatched exactly one linked live retry from a frozen runtime. It keeps the
+same failed request, profile, native model and sign-in identity, with a
+600-second timeout and one-call ceiling. The original failed attempt and ten
+completed batches remain protected. The retry completed successfully in one
+live call, advancing the audit to eleven of 81 batches. Its separate native
+attempt is
+`codex-cli-attempt:51ec64168cccb74c87aaef264b68acfc8d27bff81241680432669a1b89834e7e`.
+The extraction file, source bundle, earlier response files, ten prior outputs
+and earlier model records are unchanged. Root and the independent reader
+checked the six target values against all seven supplied passages. Both
+calculation proposals use UPFRONT timing, but the cited passages state base
+consideration without expressly stating payment timing. The received audit
+cites those passages as support and does not flag either timing field. This
+is a retained development support question, not qualified automation or a
+lawyer decision. Maximum value, contingent milestones, unspecified payment
+mix, tentative exclusivity and source-attributed positions must stay distinct.
+The two complete timing proposals, received audit findings and seven source
+units are now retained in a development-only recorded test. Root verifies
+exact equality with the saved request and findings. Two guarded tests preserve
+the request and candidate identities, source bytes and model observations.
+They do not assert that the timing classification is legally correct. The
+next ordinary audit continuation is limited to eight calls from eleven of 81,
+with the same source, profile and native model identity, and no retry argument.
+That continuation completed successfully: eight actual calls, no replay,
+eleven to nineteen of 81 audit batches, no failure and no outstanding claim.
+All eleven earlier outputs, model records, native response bytes, extraction
+file, source bundle and audit profile remain unchanged.
 
 Root checked all 35 original proposals and saved audit findings in SecureWorks
 batches thirteen through eighteen against eleven complete source passages.
@@ -2321,6 +2498,26 @@ match the saved source. Unknown fields remain null. Independent review and
 the focused test pass. The earlier eight-family fixture remains unchanged.
 These two further observed families do not establish complete coverage or
 legal acceptance.
+
+The saved SecureWorks interest example now has a complete recorded fixture.
+Root matched the entire candidate and source unit to the expanded snapshot,
+then verified content-derived candidate and evidence identities and exact
+UTF-8 bounds. It preserves "some" directors and officers, non-exhaustive
+employment and compensation wording, and an unknown disclosure date. It does
+not invent named people or classify the disclosed interests as legal conflicts.
+The focused development test passes; it is not qualification evidence.
+
+Root also checked all 34 fee, opinion and interest proposals in the ready
+120-unit Metsera extraction against thirteen complete source passages. The
+historical approximately $6 million and $14 million compensation disclosures,
+and the less-than-$15-million amount, remain distinct from transaction fees.
+Goldman's transaction fee retains its approximately $30 million estimate and
+closing condition; Guggenheim's $30 million and BofA's $10 million fees retain
+their own conditions. Express BofA non-delivery stays separate from Goldman
+and Guggenheim's delivered opinions. Potential future holdings and services
+do not become actual holdings or legal conflicts. The five selected forecast
+introduction units state no explicit version count. That bounded observation
+does not establish absence elsewhere or complete the projection-count item.
 
 The next source path uses five ordered structural ranges from each existing
 admitted filing. It adds adviser general disclosures, projection introduction
@@ -2706,6 +2903,108 @@ page displays four of 229 passages. The old failed job remains FAILED at
 version three. The next local allowance is twenty calls in total, permitting
 sixteen additional calls without changing any other private setting. A complete
 ordinary result is not yet proved.
+
+The same ordinary service has now saved eighteen of 229 source-unit results.
+Its local analysis file is 205,523,168 bytes because every saved partial
+snapshot repeats the full document. This measured growth will exceed the
+existing read limit before the filing finishes. The current twenty-call total
+ceiling stays fixed while a lossless storage change is designed. It must retain
+every historical snapshot, source, model record and identity, preserve cold
+reopening and keep the existing private result-package contract. Raising the
+file limit or deleting history is not the solution.
+
+The service stopped cleanly at twenty completed units and twenty reserved
+calls, snapshot
+`analysis-snapshot:aca3c6203b1a107fa0ff380a599ec24f271e5fe60c08626ce3645fc71b3cbb33`.
+Root verified unchanged hashes for the first four unit results, five context
+checkpoints, eight model records, four snapshots and original source bundle.
+All 65 pre-existing user-owned files also retain their original hashes.
+
+The authorised storage repair keeps the existing store methods. A versioned
+local format stores immutable records by exact-byte hash and uses a small
+index to find them. Ordered collection references share repeated documents,
+source units and historical items without changing their reconstructed JSON
+or domain identities. Reads verify hashes and refuse changed or unsafe files.
+Writes take an exclusive store lock, save durable record files first, then
+atomically replace the index. Interrupted writes cannot expose an index that
+points to missing records. An explicit offline migration retains the exact old
+file and verifies every reconstructed run, model record and snapshot. It must
+not migrate a live writer or remove old history. The private result packager
+continues to export its existing thin three-file format. Test migration,
+preservation, interrupted writes, conflicting writers and cold reopening on
+copies before changing the paused ordinary store or raising its call ceiling.
+
+The manager independently inspected the storage implementation and verified
+a separate copy of the actual twenty-unit ordinary store. All one run,
+twenty snapshots and forty model records reconstruct exactly, including their
+order and identities. The exact 228,761,313-byte legacy file remains as a
+backup. Active storage is 15,293,546 bytes: a 16,960-byte index and 981 shared
+record files. The ordinary status reader reopens twenty of 229 units as paused
+without a writer lock or file changes. The original store is unchanged.
+Sixty-five focused checks pass. Review identified three new tests whose
+default inputs already used the new format; those tests must start explicitly
+in the old format and prove migration before their migration claims are
+accepted. Those three tests now explicitly create the old format, assert that
+migration occurred, and pass the manager's focused run. The exact paused
+ordinary store has now migrated successfully. Independent readback verifies
+the same run, twenty snapshots, forty model records, original snapshot ID and
+byte-identical legacy backup. The call ceiling is now thirty-six in total,
+permitting sixteen further calls with all other private settings unchanged.
+The frozen worker configuration passed its check. After the independently
+cleared exclusion repairs were installed into that runtime with matching file
+hashes, the manager started the bounded worker continuation. New passage
+progress is now verified: twenty-two of 229 passages are saved, with twenty-three
+reserved calls in total. The service stopped after three further calls and
+reported the job failed. The next received response is retained exactly; its
+mixed current-source and prior-context references exposed a provenance check
+failure. The resolver correctly keeps unavailable prior references unresolved,
+but a later check then rejects the unchanged prior-context provenance after
+only the current-source reference survives. Prepare a zero-call reproduction
+and a narrow repair without inventing a link or changing the saved profile.
+The failed job is not reset or automatically retried. No private credential
+was copied or changed.
+The mixed-reference repair now passes a red-to-green integration regression
+and independent review. It preserves raw declared prior support only when
+the original field actually attempted that prior reference and its evidence
+was supplied. The unavailable link remains unresolved and bound to its owning
+proposal; no target is invented. A pure current-source field cannot borrow
+unrelated earlier evidence. The actual copied ordinary run now advances from
+twenty-two to twenty-three of 229 units using the exact saved response and no
+provider call, then pauses before another call. Its product reader retains
+the current Board-meeting reference, keeps the unavailable earlier references
+unresolved, and returns the exact August 13 meeting quotation. All 1,108 files
+in the original intake tree remain byte-identical. The new copied snapshot is
+`analysis-snapshot:5a2f2c03a9546addd713c9218a8b5c6c7b38794bc185be22407c7c52a3ea81e9`.
+The original failed job is still unchanged; its normal recovery route remains
+under inspection. All forty original model records, twenty
+unit results and twenty-one checkpoints remain exact after the real worker
+continuation. The old source bundle and legacy backup are also unchanged.
+
+The minimum product recovery will append a linked successor analysis job from
+the existing intake page. The failed job, outcome and intake binding remain
+unchanged. A server-only transaction derives the source and profile binding
+from that failed parent, permits one successor, and returns that same successor
+for an exact repeated request. The page saves its retry intent before sending
+and shows the failed attempt as history after reopening. A worker may replay
+only a positively identified completed response with exact source, request and
+native-response identity. Its first recovery step makes no provider call and
+pauses before ordinary continuation. Missing, pending, failed or conflicting
+transport evidence requires recovery attention, not a new call. Repeated
+failure remains a new failed attempt, never a rewritten success. Prove atomic
+creation, concurrent refusal, crash recovery, no refetch, no model call during
+replay and browser reload before installing this repair in Preview. No live
+job change or database migration is authorised by implementation dispatch.
+
+Preview commit `8d0561a` is deployed as
+`dpl_DXBdcKCkNQXCKg2pFT8JpwuvLWk1` and now serves the stable Preview alias.
+Its remote build passed in 43 seconds. The authenticated intake page,
+catalogue and exact committed checklist pass live HTTP checks; unauthenticated
+catalogue reads return 401. Draft scope retains 345 proposals and zero facts;
+the process reader's reviewed scope retains three facts and zero proposals.
+Mixed scopes remain refused. A request through the separate refinement reader
+correctly refuses that process-reader release scope. The three private source
+files retain their exact hashes. Live browser inspection shows the intake form
+without creating another request. No review or production write occurred.
 
 Implementation basis:
 

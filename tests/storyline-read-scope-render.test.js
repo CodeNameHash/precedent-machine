@@ -640,6 +640,36 @@ test('saved draft and release views stay separate and contain no review actions'
   assert.doesNotMatch(ordinary.root().text(), /Back to calibration/);
 });
 
+test('a saved draft shows pre-candidate exclusions as read-only partial semantic coverage', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = draftView();
+  view.candidate_exclusions = [{ candidate_exclusion_id: `candidate-exclusion:${'f'.repeat(64)}`,
+    output_candidate_index: 3, concept_id: 'adviser.opinion',
+    validation_error: 'PHASE2_PROCESS_VALUE_INVALID:adviser.opinion',
+    validation_stage: 'PROFILE_VALUE_VALIDATION', raw_value: {
+      adviser: 'Morgan Stanley', delivery_state: 'EXPRESSLY_NOT_DELIVERED',
+      relative_time: 'during these negotiations'
+    }, evidence_span_id: evidenceId, source_unit_id: 'source-unit:one',
+  candidate_identity_state: 'NOT_MINTED', occurrence_identity_state: 'NOT_MINTED',
+  source_audit_scope: 'NOT_AUDITED' }];
+  view.semantic_coverage = { state: 'PARTIAL', basis: 'PROFILE_VALUE_EXCLUSIONS' };
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
+    { scopeView: view, navigation })));
+  const panel = $('[aria-label="Excluded before candidate creation"]');
+  assert.equal(panel.length, 1);
+  assert.match(panel.text(), /saved diagnostics, not proposals or reviewed facts/i);
+  assert.match(panel.text(), /model row failed the saved value rules/i);
+  assert.match(panel.text(), /No fact was created/i);
+  assert.match(panel.text(), /not checked by the later source audit/i);
+  assert.match(panel.text(), /EXPRESSLY_NOT_DELIVERED/);
+  assert.match(panel.text(), /during these negotiations/);
+  assert.equal(panel.find('input, select, textarea').length, 0);
+  assert.equal(panel.find('button').length, 1);
+  assert.equal(panel.find('button').text(), 'Read checked evidence');
+  assert.match($('[aria-label="Trust for selected saved view"]').text(),
+    /Semantic coverage is partial\. 1 model row was excluded before candidate creation\./);
+});
+
 test('checked evidence must return the same scope and evidence identity', async () => {
   const { loadScopedEvidence } = loadReviewPage();
   const readScope = { analysis_run_id: runId };

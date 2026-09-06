@@ -17,6 +17,7 @@ const { createOccurrenceId } = require('../lib/storylines/phase1a-analysis');
 const { processOccurrenceDiscriminatorForProfile } = require('../lib/storylines/process-profile-runtime');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { runLocalStorylineAnalysis } = require('../lib/storylines/local-analysis-runner');
+const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
 const { createLocalSourceBundle, saveLocalSourceBundle }
   = require('../lib/storylines/local-source-bundle');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
@@ -29,6 +30,20 @@ const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
 function blank(conceptId) {
   return Object.fromEntries(Object.entries(CLARIFIED_PROCESS_PROFILE.concepts[conceptId].value_schema)
     .map(([field, definition]) => [field, definition.type.endsWith('_array') ? [] : null]));
+}
+
+function fileInventory(directory) {
+  const rows = [];
+  const visit = relative => {
+    const absolute = path.join(directory, relative);
+    const stat = fs.lstatSync(absolute);
+    if (stat.isSymbolicLink()) throw new Error('FIXTURE_INVENTORY_SYMLINK_REFUSED');
+    rows.push({ relative, type: stat.isDirectory() ? 'directory' : 'file',
+      sha256: stat.isFile() ? crypto.createHash('sha256').update(fs.readFileSync(absolute)).digest('hex') : null });
+    if (stat.isDirectory()) fs.readdirSync(absolute).sort().forEach(name => visit(path.join(relative, name)));
+  };
+  fs.readdirSync(directory).sort().forEach(name => visit(name));
+  return rows;
 }
 
 function clarifiedBinding() {
@@ -308,8 +323,9 @@ test('full extraction accepts a non-empty 2.2 result and cold resume makes no ca
   const auditPath = path.join(directory, 'analysis/candidate-source-audit.json');
   const beforeAnalysis = fs.readFileSync(analysisPath);
   const beforeAudit = fs.readFileSync(auditPath);
-  const store = JSON.parse(beforeAnalysis);
-  const snapshot = store.snapshots[completed.analysis_snapshot_id];
+  const beforeFiles = fileInventory(directory);
+  const store = createFilePhase1AStore({ directory: path.join(directory, 'analysis'), readOnly: true });
+  const snapshot = store.getSnapshot(completed.analysis_snapshot_id);
   assert.equal(snapshot.candidates.length, 1);
   assert.deepEqual(snapshot.candidates[0].value, value);
   assert.equal(snapshot.occurrences.length, 1);
@@ -325,6 +341,7 @@ test('full extraction accepts a non-empty 2.2 result and cold resume makes no ca
   assert.equal(calls, 0);
   assert.deepEqual(fs.readFileSync(analysisPath), beforeAnalysis);
   assert.deepEqual(fs.readFileSync(auditPath), beforeAudit);
+  assert.deepEqual(fileInventory(directory), beforeFiles);
 });
 
 test('empty 2.2 extraction cold-reopens exactly and refuses a changed audit selection', async t => {
@@ -352,8 +369,9 @@ test('empty 2.2 extraction cold-reopens exactly and refuses a changed audit sele
   const auditPath = path.join(directory, 'analysis/candidate-source-audit.json');
   const beforeAnalysis = fs.readFileSync(analysisPath);
   const beforeAudit = fs.readFileSync(auditPath);
-  const saved = JSON.parse(beforeAnalysis);
-  assert.deepEqual(saved.snapshots[completed.analysis_snapshot_id].extraction_profile,
+  const beforeFiles = fileInventory(directory);
+  const store = createFilePhase1AStore({ directory: path.join(directory, 'analysis'), readOnly: true });
+  assert.deepEqual(store.getSnapshot(completed.analysis_snapshot_id).extraction_profile,
     CLARIFIED_PROCESS_PROFILE);
   let calls = 0;
   const refusing = { async complete() { calls += 1; throw new Error('MODEL_MUST_NOT_RUN'); } };
@@ -365,6 +383,7 @@ test('empty 2.2 extraction cold-reopens exactly and refuses a changed audit sele
   assert.equal(calls, 0);
   assert.deepEqual(fs.readFileSync(analysisPath), beforeAnalysis);
   assert.deepEqual(fs.readFileSync(auditPath), beforeAudit);
+  assert.deepEqual(fileInventory(directory), beforeFiles);
   await assert.rejects(runLocalStorylineAnalysis({ directory,
     extractionProfile: CLARIFIED_PROCESS_PROFILE,
     sourceAuditProfile: audit.PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE, provider: refusing }),
@@ -372,6 +391,7 @@ test('empty 2.2 extraction cold-reopens exactly and refuses a changed audit sele
   assert.equal(calls, 0);
   assert.deepEqual(fs.readFileSync(analysisPath), beforeAnalysis);
   assert.deepEqual(fs.readFileSync(auditPath), beforeAudit);
+  assert.deepEqual(fileInventory(directory), beforeFiles);
 });
 
 test('2.0 and 2.1 extraction requests keep their rendered prompt bytes and identities', async () => {

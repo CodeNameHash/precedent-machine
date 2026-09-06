@@ -8,13 +8,19 @@ const path = require('node:path');
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createModelProvider, modelRequestDigest } = require('../lib/storylines/phase1a-model-provider');
 const { CANDIDATE_SOURCE_AUDIT_PROFILE, LEGACY_SOURCE_AUDIT_ISSUE_PROJECTION_VERSION,
-  SOURCE_AUDIT_CONTRACT_VERSION, SOURCE_AUDIT_ISSUE_PROJECTION_VERSION, buildCandidateSourceAuditBundle,
+  PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE, SOURCE_AUDIT_CONTRACT_VERSION,
+  SOURCE_AUDIT_ISSUE_PROJECTION_VERSION, buildCandidateSourceAuditBundle,
   planCandidateSourceAuditBatches } = require('../lib/storylines/phase1c-candidate-source-audit');
+const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
+const { partitionProcessCandidateProposals } = require('../lib/storylines/phase1a-candidate-exclusion');
+const { verifyQuotation } = require('../lib/storylines/phase1a-analysis');
 const { createMemoryCandidateSourceAuditStore,
   createFileCandidateSourceAuditStore } = require('../lib/storylines/phase1c-candidate-source-audit-store');
 const { SOURCE_AUDIT_PROMPT, readCandidateSourceAuditStatus,
   readCandidateSourceAuditResult, runCandidateSourceAudit } = require('../lib/storylines/phase1c-candidate-source-audit-runner');
 const { LEGACY_OUTPUT_CONTRACT_DIGEST, LEGACY_OUTPUT_CONTRACT_VERSION,
+  PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST,
+  PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
   SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST, SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION }
   = require('../lib/storylines/phase1c-candidate-source-audit-format');
 
@@ -102,12 +108,103 @@ test('runner requires a final complete snapshot and handles no candidates withou
   const empty = snapshotFixture(0);
   const result = await runCandidateSourceAudit({ analysis_snapshot: empty, provider: fixture.provider, store,
     idempotency_key: 'audit:empty' });
-  assert.equal(result.status, 'ready');
+  assert.equal(result.status, 'ready', JSON.stringify(result));
   assert.equal(result.audit.coverage.state, 'NO_CANDIDATES');
   assert.equal(result.audit.coverage.absence_of_other_contradictions, 'NOT_CLAIMED');
   assert.equal(fixture.provider.callCount, 0);
   assert.equal(readCandidateSourceAuditStatus({ analysis_snapshot: empty, store,
     idempotency_key: 'audit:empty' }).status, 'ready');
+});
+
+test('a retained extraction exclusion makes semantic audit coverage partial without another target call', async () => {
+  const snapshot = snapshotFixture(1);
+  snapshot.extraction_profile = DISCLOSURE_PROCESS_PROFILE;
+  const schema = DISCLOSURE_PROCESS_PROFILE.concepts['adviser.opinion'].value_schema;
+  const value = Object.fromEntries(Object.entries(schema).map(([field, definition]) => [field,
+    ['string_array', 'reference_array'].includes(definition.type) ? [] : null]));
+  value.delivery_state = 'EXPRESSLY_NOT_DELIVERED';
+  value.relative_time = 'during these negotiations';
+  const source = snapshot.source_units[0];
+  const exclusion = partitionProcessCandidateProposals({ proposals: [{ concept_id: 'adviser.opinion',
+    value, quotation: source.text, field_evidence: Object.fromEntries(Object.keys(value).map(field =>
+      [field, { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }])) }], unit: source,
+  model_run_id: 'model-run:excluded', extraction_profile: DISCLOSURE_PROCESS_PROFILE,
+  verify_quotation: verifyQuotation }).exclusions[0];
+  snapshot.candidate_exclusions = [exclusion];
+  snapshot.semantic_coverage = { state: 'PARTIAL', basis: 'PROFILE_VALUE_EXCLUSIONS',
+    candidate_exclusion_ids: [exclusion.candidate_exclusion_id],
+    affected_source_unit_ids: [source.source_unit_id], absence_of_other_exclusions: 'NOT_CLAIMED' };
+  remintSnapshot(snapshot);
+  const requests = [];
+  const provider = createModelProvider({ provider: 'fixture', model: 'fixture-phase2-audit',
+    parameters: {
+      output_contract_version: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+      output_contract_digest: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST
+    },
+    complete: async request => {
+      requests.push(request);
+      return { audit_batch_id: request.audit_batch_id,
+        target_process_profile_binding: request.target_process_profile_binding,
+        findings: request.candidates.map(candidate => ({ candidate_id: candidate.candidate_id,
+          field_support: [{ json_pointer: '/label', origin: 'CANDIDATE_QUOTATION',
+            citations: [{ source_unit_id: candidate.source_unit_id,
+              quotation: candidate.evidence.quotation }] }], source_findings: [] })),
+        audit_proposals: [] };
+    }, usageFor: () => ({ input_tokens: 1, output_tokens: 1, cost_usd: 0 }) });
+  const result = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider,
+    store: createMemoryCandidateSourceAuditStore(), idempotency_key: 'audit:excluded-row',
+    profile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.equal(result.status, 'ready', JSON.stringify(result));
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].target_candidate_ids.length, 1);
+  assert.equal(result.audit.coverage.state, 'PARTIAL');
+  assert.equal(result.audit.coverage.extraction_candidate_exclusion_scope, 'NOT_AUDITED');
+  assert.deepEqual(result.audit.coverage.extraction_candidate_exclusion_ids,
+    [exclusion.candidate_exclusion_id]);
+});
+
+test('zero surviving candidates retain exclusion coverage with no provider call and cold-read parity', async (t) => {
+  const snapshot = snapshotFixture(1);
+  snapshot.extraction_profile = DISCLOSURE_PROCESS_PROFILE;
+  const schema = DISCLOSURE_PROCESS_PROFILE.concepts['adviser.opinion'].value_schema;
+  const value = Object.fromEntries(Object.entries(schema).map(([field, definition]) => [field,
+    ['string_array', 'reference_array'].includes(definition.type) ? [] : null]));
+  value.delivery_state = 'EXPRESSLY_NOT_DELIVERED';
+  value.relative_time = 'during these negotiations';
+  const source = snapshot.source_units[0];
+  const exclusion = partitionProcessCandidateProposals({ proposals: [{ concept_id: 'adviser.opinion',
+    value, quotation: source.text, field_evidence: Object.fromEntries(Object.keys(value).map(field =>
+      [field, { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }])) }], unit: source,
+  model_run_id: 'model-run:excluded-only', extraction_profile: DISCLOSURE_PROCESS_PROFILE,
+  verify_quotation: verifyQuotation }).exclusions[0];
+  snapshot.candidates = [];
+  snapshot.candidate_exclusions = [exclusion];
+  snapshot.semantic_coverage = { state: 'PARTIAL', basis: 'PROFILE_VALUE_EXCLUSIONS',
+    candidate_exclusion_ids: [exclusion.candidate_exclusion_id],
+    affected_source_unit_ids: [source.source_unit_id], absence_of_other_exclusions: 'NOT_CLAIMED' };
+  remintSnapshot(snapshot);
+
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'source-audit-excluded-only-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const fixture = providerFixture();
+  const result = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: fixture.provider,
+    store: createFileCandidateSourceAuditStore({ directory: root }),
+    idempotency_key: 'audit:excluded-only', profile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.equal(result.status, 'ready', JSON.stringify(result));
+  assert.equal(fixture.provider.callCount, 0);
+  assert.equal(result.audit.coverage.state, 'PARTIAL');
+  assert.equal(result.audit.coverage.field_support_state, 'PARTIAL');
+  assert.equal(result.audit.coverage.proposal_semantics_state, 'PARTIAL');
+  assert.equal(result.audit.coverage.normalisation_state, 'PARTIAL');
+  assert.equal(result.audit.coverage.extraction_candidate_exclusion_scope, 'NOT_AUDITED');
+  assert.deepEqual(result.audit.coverage.extraction_candidate_exclusion_ids,
+    [exclusion.candidate_exclusion_id]);
+  const cold = readCandidateSourceAuditResult({ analysis_snapshot: snapshot,
+    store: createFileCandidateSourceAuditStore({ directory: root, readOnly: true }),
+    idempotency_key: 'audit:excluded-only', profile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.equal(cold.status, result.status);
+  assert.equal(cold.audit_run_id, result.audit_run_id);
+  assert.deepEqual(cold.audit, result.audit);
 });
 
 test('runner persists each response, pauses on a call budget, and cold-resumes the exact next batch', async (t) => {

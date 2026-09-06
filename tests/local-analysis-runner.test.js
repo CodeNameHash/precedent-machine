@@ -16,6 +16,7 @@ const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-proces
 const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
 const { SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST, SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION }
   = require('../lib/storylines/phase1c-candidate-source-audit-format');
+const { migratePhase1AStore } = require('../scripts/migrate-phase1a-store');
 
 const profile = { ...ORDERED_SECTION_EXTRACTION_PROFILE, profile_id: 'local-runner-test',
   concepts: { 'test.fact': { required_value_fields: ['label'] } } };
@@ -38,7 +39,7 @@ test('status refuses an explicit incompatible audit on ready non-process and par
   }
 });
 
-async function setup(t) {
+async function setup(t, { storeFormat } = {}) {
   const fixture = await createBackgroundSourceFixture();
   const section = buildBackgroundSection(fixture);
   const bundle = createLocalSourceBundle({ transactionId: fixture.transactionId,
@@ -47,6 +48,7 @@ async function setup(t) {
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-local-runner-')));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   saveLocalSourceBundle({ directory, bundle });
+  if (storeFormat) createFilePhase1AStore({ directory: path.join(directory, 'analysis'), format: storeFormat });
   return { directory, bundle };
 }
 
@@ -191,6 +193,26 @@ test('local run reads the full saved section and resumes after a bounded pause w
   const reopened = await runLocalStorylineAnalysis({ directory, extractionProfile: profile, provider: finalProvider });
   assert.equal(reopened.analysis_snapshot_id, completed.analysis_snapshot_id);
   assert.equal(finalProvider.callCount, 0);
+});
+
+test('a migrated partial run cold-reopens and pauses before the next call', async t => {
+  const { directory } = await setup(t, { storeFormat: 'legacy-v1' });
+  const first = await runLocalStorylineAnalysis({ directory, extractionProfile: profile,
+    provider: provider(), maxModelCalls: 1 });
+  const analysisDirectory = path.join(directory, 'analysis');
+  const originalSnapshot = createFilePhase1AStore({ directory: analysisDirectory, readOnly: true })
+    .getSnapshot(first.analysis_snapshot_id);
+  assert.equal(migratePhase1AStore({ directory: analysisDirectory }).status, 'migrated');
+  let calls = 0;
+  const abort = new AbortController();
+  abort.abort();
+  const reopened = await runLocalStorylineAnalysis({ directory, extractionProfile: profile,
+    signal: abort.signal, provider: { async complete() { calls += 1; throw new Error('MUST_NOT_RUN'); } } });
+  const store = createFilePhase1AStore({ directory: analysisDirectory, readOnly: true });
+  assert.equal(calls, 0);
+  assert.equal(reopened.paused, true);
+  assert.equal(reopened.completed_source_units, 1);
+  assert.deepEqual(store.getSnapshot(first.analysis_snapshot_id), originalSnapshot);
 });
 
 test('local run excludes a second writer while the first model call is active', async t => {

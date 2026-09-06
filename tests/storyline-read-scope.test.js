@@ -5,6 +5,9 @@ const { contentId } = require('../lib/storylines/phase0-analysis');
 const { sha256 } = require('../lib/storylines/utf8-coordinates');
 const { createStorylineReadScopeReader } = require('../lib/storylines/read-scope');
 const { createMemoryPhase1BStore, initialState } = require('../lib/storylines/phase1b-store');
+const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
+const { partitionProcessCandidateProposals } = require('../lib/storylines/phase1a-candidate-exclusion');
+const { verifyQuotation } = require('../lib/storylines/phase1a-analysis');
 
 function identified(kind, field, body) {
   return { [field]: contentId(kind, body), ...body };
@@ -294,6 +297,90 @@ test('ReadScope is exact and an analysis run returns immutable proposals, not fa
   }, reviewStore, loadCanonicalSource: async () => { throw new Error('SOURCE_MUST_NOT_BE_READ'); } });
   await assert.rejects(readyReader.read({ analysis_run_id: invalidReady.analysis_run_id }),
     /READ_SCOPE_READY_RUN_SNAPSHOT_REQUIRED/);
+});
+
+function draftWithCandidateExclusion() {
+  const fx = fixture();
+  const profile = DISCLOSURE_PROCESS_PROFILE;
+  const source = fx.snapshot.source_units[0];
+  const schema = profile.concepts['adviser.opinion'].value_schema;
+  const value = Object.fromEntries(Object.entries(schema).map(([field, definition]) => [field,
+    ['string_array', 'reference_array'].includes(definition.type) ? [] : null]));
+  value.delivery_state = 'EXPRESSLY_NOT_DELIVERED';
+  value.relative_time = 'during the negotiations';
+  const exclusion = partitionProcessCandidateProposals({ proposals: [{ concept_id: 'adviser.opinion',
+    value, quotation: 'café', field_evidence: Object.fromEntries(Object.keys(value).map(field =>
+      [field, { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }])) }], unit: source,
+  model_run_id: 'model-run:excluded', extraction_profile: profile,
+  verify_quotation: verifyQuotation }).exclusions[0];
+  const runBody = {
+    contract_version: fx.run.contract_version,
+    transaction_id: fx.run.transaction_id,
+    admission_set_id: fx.run.admission_set_id,
+    extraction_profile_id: profile.profile_id,
+    idempotency_key: fx.run.idempotency_key,
+    source_bundle_id: fx.run.source_bundle_id,
+    ordered_section: fx.run.ordered_section,
+    extraction_profile_version: profile.version,
+    extraction_profile_digest: contentId('extraction-profile', profile),
+    occurrence_identity_version: profile.occurrence_identity_version,
+    section_manifest_id: fx.run.section_manifest.section_manifest_id
+  };
+  const runId = contentId('analysis-run', runBody);
+  const snapshot = reidentifySnapshot(fx.snapshot, body => {
+    body.analysis_run_id = runId;
+    body.extraction_profile = profile;
+    body.occurrence_identity_version = profile.occurrence_identity_version;
+    body.candidate_exclusions = [exclusion];
+    body.semantic_coverage = { state: 'PARTIAL', basis: 'PROFILE_VALUE_EXCLUSIONS',
+      candidate_exclusion_ids: [exclusion.candidate_exclusion_id],
+      affected_source_unit_ids: [source.source_unit_id], absence_of_other_exclusions: 'NOT_CLAIMED' };
+    body.trust_envelope.semantic_coverage_state = 'PARTIAL';
+    body.trust_envelope.candidate_exclusion_ids = [exclusion.candidate_exclusion_id];
+  });
+  const run = { ...fx.run, analysis_run_id: runId, extraction_profile_id: profile.profile_id,
+    extraction_profile: profile, occurrence_identity_version: profile.occurrence_identity_version,
+    analysis_snapshot_id: snapshot.analysis_snapshot_id };
+  return { ...fx, run, snapshot, exclusion };
+}
+
+test('analysis read scope exposes retained exclusions and permits only their checked evidence', async () => {
+  const fx = draftWithCandidateExclusion();
+  const reader = createStorylineReadScopeReader({ analysisStore: analysisStoreFor(fx.run, fx.snapshot),
+    reviewStore: { readByStorylineReleaseId: async () => null },
+    loadCanonicalSource: async () => ({ document: fx.document,
+      canonicalBytes: Buffer.from(fx.canonicalBytes) }) });
+  const scope = { analysis_run_id: fx.run.analysis_run_id };
+  const view = await reader.read(scope);
+  assert.equal(view.candidate_exclusions.length, 1);
+  assert.deepEqual(view.candidate_exclusions[0], {
+    candidate_exclusion_id: fx.exclusion.candidate_exclusion_id,
+    output_candidate_index: fx.exclusion.output_candidate_index,
+    concept_id: fx.exclusion.concept_id,
+    validation_error: fx.exclusion.validation_error,
+    validation_stage: fx.exclusion.validation_stage,
+    raw_value: fx.exclusion.raw_candidate.value,
+    evidence_span_id: fx.exclusion.evidence.evidence_span_id,
+    evidence_span_ids: [fx.exclusion.evidence.evidence_span_id],
+    source_unit_id: fx.exclusion.source_unit_id,
+    candidate_identity_state: 'NOT_MINTED', occurrence_identity_state: 'NOT_MINTED',
+    source_audit_scope: 'NOT_AUDITED'
+  });
+  assert.equal(view.semantic_coverage.state, 'PARTIAL');
+  assert.ok(view.evidence_span_ids.includes(fx.exclusion.evidence.evidence_span_id));
+  const evidence = await reader.readEvidence(scope, fx.exclusion.evidence.evidence_span_id);
+  assert.equal(evidence.quotation, fx.exclusion.evidence.quotation);
+
+  const changed = reidentifySnapshot(fx.snapshot, body => {
+    body.candidate_exclusions[0].raw_candidate.value.relative_time = null;
+  });
+  const invalidRun = { ...fx.run, analysis_snapshot_id: changed.analysis_snapshot_id };
+  const invalidReader = createStorylineReadScopeReader({
+    analysisStore: analysisStoreFor(invalidRun, changed),
+    reviewStore: { readByStorylineReleaseId: async () => null },
+    loadCanonicalSource: async () => ({ document: fx.document, canonicalBytes: fx.canonicalBytes })
+  });
+  await assert.rejects(invalidReader.read(scope), /READ_SCOPE_ANALYSIS_SNAPSHOT_STRUCTURE_INVALID/);
 });
 
 test('a release returns only its immutable reviewed facts and exact saved trust', async () => {

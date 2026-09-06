@@ -15,6 +15,7 @@ const { DISCLOSURE_PROCESS_PROFILE } = require('../../lib/storylines/phase2-disc
 const { candidateSourceAuditValuePointers, PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../../lib/storylines/phase1c-candidate-source-audit');
 const { createModelProvider } = require('../../lib/storylines/phase1a-model-provider');
+const { createFilePhase1AStore } = require('../../lib/storylines/phase1a-store');
 const { DISCLOSURE_PROCESS_OUTPUT_CONTRACT_VERSION, DISCLOSURE_PROCESS_OUTPUT_CONTRACT_DIGEST }
   = require('../../lib/storylines/codex-cli-model-provider');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
@@ -28,7 +29,7 @@ function profileIdentity(profile) {
     digest: contentId('ordinary-analysis-profile', profile).split(':')[1] };
 }
 
-async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = null } = {}) {
+async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = null, storeFormat = null } = {}) {
   const source = await createBackgroundSourceFixture();
   const section = buildBackgroundSection(source);
   const bundle = createLocalSourceBundle({ transactionId: source.transactionId,
@@ -38,6 +39,7 @@ async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = nu
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const sourceDirectory = path.join(root, 'source');
   saveLocalSourceBundle({ directory: sourceDirectory, bundle });
+  if (storeFormat) createFilePhase1AStore({ directory: path.join(sourceDirectory, 'analysis'), format: storeFormat });
   const extractionProvider = createModelProvider({ provider: 'offline-test', model: 'result-extraction',
     parameters: { output_contract_version: DISCLOSURE_PROCESS_OUTPUT_CONTRACT_VERSION,
       output_contract_digest: DISCLOSURE_PROCESS_OUTPUT_CONTRACT_DIGEST }, complete: async request => {

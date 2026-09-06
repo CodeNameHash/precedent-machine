@@ -580,6 +580,21 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
   const updateEvidence = (id, value) => setEvidence(current => ({ ...current, [id]: value }));
   const visibleItems = items.map((item, index) => ({ item, index, diagnostic: diagnostics?.items[index] }))
     .filter(({ diagnostic }) => !diagnostics || !flaggedOnly || diagnostic.exception_state === 'FLAGGED');
+  const candidateExclusions = draft ? scopeView.candidate_exclusions || [] : [];
+  const exclusionElements = candidateExclusions.map((item, index) => h('article', {
+    key: item.candidate_exclusion_id
+  },
+  h('h2', null, `${index + 1}. ${item.concept_id}`),
+  h(ProcessValue, { value: item.raw_value, readableObjects: true }),
+  h('p', null, 'The source unit was processed. This model row failed the saved value rules. No fact was created.'),
+  h('p', null, 'This row was not checked by the later source audit.'),
+  h('code', null, item.validation_error),
+  ...(item.evidence_span_ids || [item.evidence_span_id]).map(evidenceSpanId => h('div', {
+    key: evidenceSpanId
+  }, h('code', { className: styles.evidenceId }, evidenceSpanId),
+  h(ScopeEvidence, { evidenceSpanId, readScope: scopeView.read_scope,
+    workspaceKey, value: evidence[evidenceSpanId],
+    setValue: value => updateEvidence(evidenceSpanId, value), evidenceLoader })))));
   const itemElements = items.length === 0
     ? h('p', null, draft ? 'No proposal was saved.' : 'No reviewed fact was saved.')
     : visibleItems.length === 0
@@ -625,7 +640,10 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         ? h(React.Fragment, null, h('p', null, `Extraction status: ${scopeView.status}.`),
           h('p', null, `${execution?.processed_source_unit_ids?.length || 0} source units processed. ${
             execution?.failed_source_unit_ids?.length || 0} failed. ${
-            execution?.source_gaps?.length || 0} source gaps recorded.`))
+            execution?.source_gaps?.length || 0} source gaps recorded.`),
+          candidateExclusions.length > 0 && h('p', null,
+            `Semantic coverage is partial. ${candidateExclusions.length} model ${
+              candidateExclusions.length === 1 ? 'row was' : 'rows were'} excluded before candidate creation.`))
         : h(React.Fragment, null, h('p', null, `Coverage: ${releaseCoverage.length === 0
           ? 'not confirmed' : releaseCoverage.map(value => String(value).toLowerCase()).join(', ')}.`),
         h('p', null, `${scopeView.trust?.excluded_items?.length || 0} excluded items.`))),
@@ -640,6 +658,11 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         className: !flaggedOnly ? styles.secondary : undefined,
         onClick: () => setFlaggedOnly(true) }, `Flagged only (${flaggedCount})`)),
     itemElements),
+    candidateExclusions.length > 0 && h('section', { className: styles.card,
+      'aria-label': 'Excluded before candidate creation' },
+    h('p', { className: styles.label }, 'Excluded before candidate creation'),
+    h('p', null, 'These are saved diagnostics, not proposals or reviewed facts.'),
+    exclusionElements),
     draft && h(React.Fragment, null,
       h(ReviewGroupNavigation, { controller: selectedReview }),
       h(SelectedReviewPanel, { controller: selectedReview, items, diagnostics, scopeView,

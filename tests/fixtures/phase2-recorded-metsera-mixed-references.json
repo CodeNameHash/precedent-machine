@@ -1,0 +1,3742 @@
+{
+  "fixture_schema": "storylines-recorded-metsera-mixed-references/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "observation": "Mixed current-source and unavailable prior references stop at PROCESS_REFERENCE_EVIDENCE_INVALID.",
+  "analysis_run_id": "analysis-run:b456cf959e092deb345f08b5999005b91ac899e6358487c7f90a069abd47d569",
+  "analysis_snapshot_id": "analysis-snapshot:f802969757e6872d209cdd05e35205d6c2d01704e41ab259f9de113810f9fa8a",
+  "model_run_id": "model-run:3ec71de2b1d6ae565505fc923b3e439f4938fa161323fc3009f49d2da064c178",
+  "request_digest": "model-request:c3918d34e0851f4a946ada3628bb20a9d2d8465b7d0d185b2b82dc89962f783c",
+  "request": {
+    "purpose": "source-unit-extraction",
+    "extraction_profile": {
+      "bounded_input": "ONE_ORDERED_SOURCE_UNIT_WITH_PRIOR_CONTEXT",
+      "concepts": {
+        "adviser.advice": {
+          "completeness_rules": [
+            {
+              "fields": [
+                "advice_date",
+                "relative_time"
+              ],
+              "type": "DATE_OR_RELATIVE"
+            },
+            {
+              "state_field": "substance_disclosure",
+              "substance_field": "disclosed_substance",
+              "type": "ADVICE_SUBSTANCE_DISCLOSED"
+            }
+          ],
+          "required_value_fields": [
+            "adviser",
+            "recipient",
+            "subject",
+            "disclosed_substance",
+            "substance_disclosure"
+          ],
+          "semantics": "One disclosed advice event. Preserve adviser, recipient, subject, substance and any linked meeting. Substance is an actual disclosed recommendation, conclusion or analytical point, not the fact that advice was given or its topic. Use SUBSTANCE_STATED only for disclosed substance. Use ADVICE_REPORTED_ONLY when advice is reported without its substance, and keep disclosed_substance null. If the disclosure state is unknown, use null for both fields. A disclosed recommendation remains substance even if its supporting analyses are not disclosed.",
+          "value_schema": {
+            "advice_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "adviser": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "disclosed_substance": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "meeting_reference": {
+              "nullable": true,
+              "reference_concepts": [
+                "meeting.occurrence"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            },
+            "recipient": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "relative_time": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "subject": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "substance_disclosure": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "enum",
+              "values": [
+                "SUBSTANCE_STATED",
+                "ADVICE_REPORTED_ONLY"
+              ]
+            }
+          }
+        },
+        "adviser.engagement": {
+          "completeness_rules": [],
+          "required_value_fields": [
+            "adviser",
+            "client",
+            "disclosed_role"
+          ],
+          "semantics": "One disclosed adviser engagement, the client served and the disclosed role.",
+          "value_schema": {
+            "adviser": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "client": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "conditions": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "disclosed_role": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "engagement_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "related_event_reference": {
+              "nullable": true,
+              "reference_concepts": [
+                "contact.event",
+                "negotiation.event",
+                "governance.decision",
+                "process.signing",
+                "process.deal_jump",
+                "process.material_event",
+                "meeting.occurrence",
+                "bid.proposal",
+                "exclusivity.entered"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            }
+          }
+        },
+        "adviser.fee": {
+          "completeness_rules": [
+            {
+              "amount_field": "amount",
+              "basis_field": "amount_basis",
+              "currency_field": "currency",
+              "formula_field": "formula",
+              "type": "MONEY_AMOUNT_OR_FORMULA"
+            }
+          ],
+          "required_value_fields": [
+            "adviser",
+            "client",
+            "amount_basis"
+          ],
+          "semantics": "One disclosed adviser fee. Keep amount or formula, basis and payment conditions separate from opinion delivery.",
+          "value_schema": {
+            "adviser": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "amount": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "decimal_string"
+            },
+            "amount_basis": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "enum",
+              "values": [
+                "PER_SHARE",
+                "AGGREGATE"
+              ]
+            },
+            "client": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "currency": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "engagement_reference": {
+              "nullable": true,
+              "reference_concepts": [
+                "adviser.engagement"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            },
+            "formula": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "payment_conditions": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "payment_timing": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "enum",
+              "values": [
+                "UPFRONT",
+                "CONTINGENT",
+                "MIXED"
+              ]
+            }
+          }
+        },
+        "adviser.opinion": {
+          "completeness_rules": [
+            {
+              "date_fields": [
+                "opinion_date",
+                "relative_time"
+              ],
+              "delivered_fields": [
+                "recipient",
+                "opinion_form"
+              ],
+              "delivery_state_field": "delivery_state",
+              "type": "OPINION_DISCLOSURE"
+            }
+          ],
+          "required_value_fields": [
+            "adviser",
+            "subject",
+            "delivery_state"
+          ],
+          "semantics": "One expressly disclosed opinion delivery or non-delivery. Missing disclosure is not non-delivery.",
+          "value_schema": {
+            "advice_reference": {
+              "nullable": true,
+              "reference_concepts": [
+                "adviser.advice"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            },
+            "adviser": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "delivery_state": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "enum",
+              "values": [
+                "EXPRESSLY_DELIVERED",
+                "EXPRESSLY_NOT_DELIVERED"
+              ]
+            },
+            "disclosed_conclusion": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "opinion_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "opinion_form": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "enum",
+              "values": [
+                "ORAL",
+                "WRITTEN",
+                "ORAL_CONFIRMED_IN_WRITING"
+              ]
+            },
+            "qualifications": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "recipient": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "relative_time": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "subject": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "written_opinion_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            }
+          }
+        },
+        "bid.change": {
+          "required_value_fields": [
+            "change_date",
+            "change_type"
+          ],
+          "semantics": "A disclosed change or same-consideration relationship between offer rounds.",
+          "value_schema": {
+            "change_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "change_type": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "enum",
+              "values": [
+                "SAME_CONSIDERATION",
+                "INCREASE",
+                "DECREASE",
+                "MIXED",
+                "OTHER"
+              ]
+            },
+            "description": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "prior_bid_reference": {
+              "nullable": true,
+              "reference_concept": "bid.proposal",
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            },
+            "revised_bid_reference": {
+              "nullable": true,
+              "reference_concept": "bid.proposal",
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            }
+          }
+        },
+        "bid.collective_offer_label": {
+          "required_value_fields": [
+            "label",
+            "member_bid_references"
+          ],
+          "semantics": "An explicit source label that names two or more offer rounds together.",
+          "value_schema": {
+            "label": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "member_bid_references": {
+              "nullable": false,
+              "reference_concept": "bid.proposal",
+              "required": true,
+              "required_for_completeness": true,
+              "type": "reference_array"
+            }
+          }
+        },
+        "bid.proposal": {
+          "required_value_fields": [
+            "bidder",
+            "target",
+            "proposal_date",
+            "consideration"
+          ],
+          "semantics": "A disclosed offer with bidder, target, date and consideration. Preserve anonymous party labels. Preserve the source's express characterisation of this proposal's binding nature in source_binding_characterisation, including its scope and exceptions. Otherwise use null. This records source language, not a legal conclusion. Signing a separate agreement does not establish that the proposal is binding.",
+          "value_schema": {
+            "bidder": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "consideration": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "proposal_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "proposal_label": {
+              "nullable": true,
+              "required": false,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "source_binding_characterisation": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "target": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            }
+          }
+        },
+        "contact.event": {
+          "completeness_rules": [
+            {
+              "fields": [
+                "contact_date",
+                "relative_time"
+              ],
+              "type": "DATE_OR_RELATIVE"
+            }
+          ],
+          "required_value_fields": [
+            "actors",
+            "subject"
+          ],
+          "semantics": "One disclosed contact. It is not a negotiation, offer or agreement unless the source states that separately.",
+          "value_schema": {
+            "actors": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string_array"
+            },
+            "conditions": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "contact_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "contact_form": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "related_event_references": {
+              "nullable": false,
+              "reference_concepts": [
+                "contact.event",
+                "negotiation.event",
+                "governance.decision",
+                "process.signing",
+                "process.deal_jump",
+                "process.material_event",
+                "meeting.occurrence",
+                "bid.proposal",
+                "exclusivity.entered"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference_array"
+            },
+            "relative_time": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "subject": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            }
+          }
+        },
+        "entity.alias": {
+          "required_value_fields": [
+            "entity_name",
+            "alias"
+          ],
+          "semantics": "An alias stated expressly in the source. Do not infer an undisclosed identity.",
+          "value_schema": {
+            "alias": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "entity_name": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            }
+          }
+        },
+        "exclusivity.conditional_authorisation": {
+          "required_value_fields": [
+            "authorisation_date",
+            "decision_maker",
+            "authorised_counterparty"
+          ],
+          "semantics": "Authority to enter exclusivity only if stated conditions are met.",
+          "value_schema": {
+            "authorisation_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "authorised_counterparty": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "conditions": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "decision_maker": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "related_bid_reference": {
+              "nullable": true,
+              "reference_concept": "bid.proposal",
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            },
+            "scheduled_end_at": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            }
+          }
+        },
+        "exclusivity.entered": {
+          "required_value_fields": [
+            "entered_date",
+            "parties"
+          ],
+          "semantics": "A disclosed entry into an exclusivity agreement with a scheduled end.",
+          "value_schema": {
+            "entered_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "parties": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string_array"
+            },
+            "related_bid_reference": {
+              "nullable": true,
+              "reference_concept": "bid.proposal",
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            },
+            "scheduled_end_at": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            }
+          }
+        },
+        "exclusivity.extension": {
+          "required_value_fields": [
+            "extension_date",
+            "parties"
+          ],
+          "semantics": "A disclosed agreed extension. Do not infer it from a proposed later end.",
+          "value_schema": {
+            "agreement_reference": {
+              "nullable": true,
+              "reference_concept": "exclusivity.entered",
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            },
+            "extension_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "parties": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string_array"
+            },
+            "prior_scheduled_end_at": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "scheduled_end_at": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            }
+          }
+        },
+        "exclusivity.proposed_term_change": {
+          "required_value_fields": [
+            "proposal_date",
+            "proposer",
+            "change_type"
+          ],
+          "semantics": "A proposed change to exclusivity terms. It is not an agreed change.",
+          "value_schema": {
+            "agreement_reference": {
+              "nullable": true,
+              "reference_concept": "exclusivity.entered",
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            },
+            "change_type": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "enum",
+              "values": [
+                "SHORTEN",
+                "EXTEND",
+                "OTHER"
+              ]
+            },
+            "proposal_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "proposed_scheduled_end_at": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "proposer": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            }
+          }
+        },
+        "exclusivity.request": {
+          "required_value_fields": [
+            "request_date",
+            "requester",
+            "counterparty"
+          ],
+          "semantics": "A request to negotiate exclusively. It is not an agreement.",
+          "value_schema": {
+            "counterparty": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "related_bid_reference": {
+              "nullable": true,
+              "reference_concept": "bid.proposal",
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            },
+            "request_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "requester": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "scheduled_end_at": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            }
+          }
+        },
+        "exclusivity.termination": {
+          "required_value_fields": [
+            "termination_date",
+            "parties",
+            "actual_end_at"
+          ],
+          "semantics": "A disclosed actual termination. Keep actual end distinct from scheduled end.",
+          "value_schema": {
+            "actual_end_at": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "agreement_reference": {
+              "nullable": true,
+              "reference_concept": "exclusivity.entered",
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            },
+            "parties": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string_array"
+            },
+            "prior_scheduled_end_at": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "termination_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            }
+          }
+        },
+        "governance.decision": {
+          "completeness_rules": [
+            {
+              "fields": [
+                "decision_date",
+                "relative_time"
+              ],
+              "type": "DATE_OR_RELATIVE"
+            }
+          ],
+          "required_value_fields": [
+            "decision_body",
+            "decision_action",
+            "subject"
+          ],
+          "semantics": "One expressly disclosed Board or committee decision, including its decision maker and action.",
+          "value_schema": {
+            "conditions": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "decision_action": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "decision_body": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "decision_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "related_event_references": {
+              "nullable": false,
+              "reference_concepts": [
+                "contact.event",
+                "negotiation.event",
+                "governance.decision",
+                "process.signing",
+                "process.deal_jump",
+                "process.material_event",
+                "meeting.occurrence",
+                "bid.proposal",
+                "exclusivity.entered"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference_array"
+            },
+            "relative_time": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "subject": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            }
+          }
+        },
+        "meeting.attendance": {
+          "required_value_fields": [
+            "meeting_reference",
+            "attendee_name"
+          ],
+          "semantics": "One person or group expressly stated to be present at a linked meeting.",
+          "value_schema": {
+            "attendee_name": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "attendee_role": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "meeting_reference": {
+              "nullable": true,
+              "reference_concept": "meeting.occurrence",
+              "required": true,
+              "required_for_completeness": true,
+              "type": "reference"
+            }
+          }
+        },
+        "meeting.occurrence": {
+          "required_value_fields": [
+            "meeting_date"
+          ],
+          "semantics": "One disclosed meeting. Do not infer attendees from later contacts.",
+          "value_schema": {
+            "meeting_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "meeting_label": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            }
+          }
+        },
+        "negotiation.event": {
+          "completeness_rules": [
+            {
+              "fields": [
+                "negotiation_date",
+                "relative_time"
+              ],
+              "type": "DATE_OR_RELATIVE"
+            }
+          ],
+          "required_value_fields": [
+            "actors",
+            "position_owner",
+            "subject",
+            "disclosed_position"
+          ],
+          "semantics": "One disclosed negotiation or negotiating position. Keep willingness, direction and execution distinct.",
+          "value_schema": {
+            "actors": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string_array"
+            },
+            "conditions": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "disclosed_position": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "negotiation_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "position_owner": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "related_event_references": {
+              "nullable": false,
+              "reference_concepts": [
+                "contact.event",
+                "negotiation.event",
+                "governance.decision",
+                "process.signing",
+                "process.deal_jump",
+                "process.material_event",
+                "meeting.occurrence",
+                "bid.proposal",
+                "exclusivity.entered"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference_array"
+            },
+            "relative_time": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "subject": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            }
+          }
+        },
+        "process.consideration_calculation": {
+          "completeness_rules": [
+            {
+              "field": "inputs",
+              "type": "COMPLETE_MONEY_COMPONENTS"
+            },
+            {
+              "conversion_formula_field": "conversion_formula",
+              "conversion_inputs_field": "conversion_inputs",
+              "field": "inputs",
+              "type": "CONSISTENT_CALCULATION_UNITS"
+            },
+            {
+              "type": "COMPLETE_CALCULATION_RESULT"
+            }
+          ],
+          "required_value_fields": [
+            "calculation_kind",
+            "subject",
+            "inputs",
+            "formula",
+            "result_amount",
+            "result_unit",
+            "result_origin"
+          ],
+          "semantics": "One expressly disclosed price, consideration or premium calculation. Preserve visible inputs and formula without calculating or classifying legal value.",
+          "value_schema": {
+            "calculation_kind": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "enum",
+              "values": [
+                "PRICE",
+                "CONSIDERATION",
+                "PREMIUM"
+              ]
+            },
+            "conversion_formula": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "conversion_inputs": {
+              "item_schema": {
+                "factor": {
+                  "nullable": false,
+                  "required": true,
+                  "required_for_completeness": true,
+                  "type": "decimal_string"
+                },
+                "from_unit": {
+                  "nullable": false,
+                  "required": true,
+                  "required_for_completeness": true,
+                  "type": "string"
+                },
+                "label": {
+                  "nullable": false,
+                  "required": true,
+                  "required_for_completeness": true,
+                  "type": "string"
+                },
+                "to_unit": {
+                  "nullable": false,
+                  "required": true,
+                  "required_for_completeness": true,
+                  "type": "string"
+                }
+              },
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "conversion_input_array"
+            },
+            "formula": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "inputs": {
+              "item_schema": {
+                "amount": {
+                  "nullable": true,
+                  "required": true,
+                  "required_for_completeness": true,
+                  "type": "decimal_string"
+                },
+                "amount_basis": {
+                  "nullable": true,
+                  "required": true,
+                  "required_for_completeness": true,
+                  "type": "enum",
+                  "values": [
+                    "PER_SHARE",
+                    "AGGREGATE"
+                  ]
+                },
+                "currency": {
+                  "nullable": true,
+                  "required": true,
+                  "required_for_completeness": true,
+                  "type": "string"
+                },
+                "input_role": {
+                  "nullable": false,
+                  "required": true,
+                  "required_for_completeness": true,
+                  "type": "enum",
+                  "values": [
+                    "COMPARISON_PRICE",
+                    "CONSIDERATION_COMPONENT"
+                  ]
+                },
+                "label": {
+                  "nullable": false,
+                  "required": true,
+                  "required_for_completeness": true,
+                  "type": "string"
+                },
+                "payment_timing": {
+                  "nullable": true,
+                  "required": true,
+                  "required_for_completeness": false,
+                  "type": "enum",
+                  "values": [
+                    "UPFRONT",
+                    "CONTINGENT"
+                  ]
+                }
+              },
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "money_component_array"
+            },
+            "related_event_references": {
+              "nullable": false,
+              "reference_concepts": [
+                "contact.event",
+                "negotiation.event",
+                "governance.decision",
+                "process.signing",
+                "process.deal_jump",
+                "process.material_event",
+                "meeting.occurrence",
+                "bid.proposal",
+                "exclusivity.entered"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference_array"
+            },
+            "result_amount": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "decimal_string"
+            },
+            "result_basis": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "enum",
+              "values": [
+                "PER_SHARE",
+                "AGGREGATE"
+              ]
+            },
+            "result_currency": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "result_origin": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "enum",
+              "values": [
+                "SOURCE_REPORTED"
+              ]
+            },
+            "result_unit": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "enum",
+              "values": [
+                "MONEY",
+                "PERCENT"
+              ]
+            },
+            "subject": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            }
+          }
+        },
+        "process.deal_jump": {
+          "completeness_rules": [
+            {
+              "fields": [
+                "jump_date",
+                "relative_time"
+              ],
+              "type": "DATE_OR_RELATIVE"
+            }
+          ],
+          "required_value_fields": [
+            "actor",
+            "from_subject",
+            "to_subject"
+          ],
+          "semantics": "One expressly disclosed change from one transaction path or counterparty to another. Preserve the source reason without inferring it.",
+          "value_schema": {
+            "actor": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "conditions": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "disclosed_reason": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "from_subject": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "jump_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "related_event_references": {
+              "nullable": false,
+              "reference_concepts": [
+                "contact.event",
+                "negotiation.event",
+                "governance.decision",
+                "process.signing",
+                "process.deal_jump",
+                "process.material_event",
+                "meeting.occurrence",
+                "bid.proposal",
+                "exclusivity.entered"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference_array"
+            },
+            "relative_time": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "to_subject": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            }
+          }
+        },
+        "process.disclosed_interest": {
+          "completeness_rules": [],
+          "required_value_fields": [
+            "interested_person",
+            "interest_description",
+            "process_relevance"
+          ],
+          "semantics": "One source-disclosed conflict or process interest. Preserve the disclosure without inventing a legal classification.",
+          "value_schema": {
+            "conditions": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "disclosure_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "interest_description": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "interested_person": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "process_relevance": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "related_event_references": {
+              "nullable": false,
+              "reference_concepts": [
+                "contact.event",
+                "negotiation.event",
+                "governance.decision",
+                "process.signing",
+                "process.deal_jump",
+                "process.material_event",
+                "meeting.occurrence",
+                "bid.proposal",
+                "exclusivity.entered"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference_array"
+            },
+            "source_characterisation": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            }
+          }
+        },
+        "process.important_event": {
+          "completeness_rules": [
+            {
+              "fields": [
+                "event_date",
+                "relative_time"
+              ],
+              "type": "DATE_OR_RELATIVE"
+            }
+          ],
+          "required_value_fields": [
+            "actors",
+            "subject",
+            "description",
+            "importance_reason"
+          ],
+          "semantics": "One residual important process event with a proposed importance reason. It is not labelled unusual.",
+          "value_schema": {
+            "actors": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string_array"
+            },
+            "conditions": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "description": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "event_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "importance_reason": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "related_event_references": {
+              "nullable": false,
+              "reference_concepts": [
+                "contact.event",
+                "negotiation.event",
+                "governance.decision",
+                "process.signing",
+                "process.deal_jump",
+                "process.material_event",
+                "meeting.occurrence",
+                "bid.proposal",
+                "exclusivity.entered"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference_array"
+            },
+            "relative_time": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "subject": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            }
+          }
+        },
+        "process.material_event": {
+          "completeness_rules": [
+            {
+              "fields": [
+                "event_date",
+                "relative_time"
+              ],
+              "type": "DATE_OR_RELATIVE"
+            }
+          ],
+          "required_value_fields": [
+            "actors",
+            "subject",
+            "description"
+          ],
+          "semantics": "One other source-disclosed material process event, without classifying it as unusual.",
+          "value_schema": {
+            "actors": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string_array"
+            },
+            "conditions": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "description": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "event_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "related_event_references": {
+              "nullable": false,
+              "reference_concepts": [
+                "contact.event",
+                "negotiation.event",
+                "governance.decision",
+                "process.signing",
+                "process.deal_jump",
+                "process.material_event",
+                "meeting.occurrence",
+                "bid.proposal",
+                "exclusivity.entered"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference_array"
+            },
+            "relative_time": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "subject": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            }
+          }
+        },
+        "process.signing": {
+          "completeness_rules": [
+            {
+              "fields": [
+                "signing_date",
+                "relative_time"
+              ],
+              "type": "DATE_OR_RELATIVE"
+            }
+          ],
+          "required_value_fields": [
+            "parties",
+            "agreement_name"
+          ],
+          "semantics": "One expressly disclosed signing or execution event. A direction or authorisation is not execution.",
+          "value_schema": {
+            "agreement_name": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "conditions": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string_array"
+            },
+            "parties": {
+              "nullable": false,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string_array"
+            },
+            "related_event_references": {
+              "nullable": false,
+              "reference_concepts": [
+                "contact.event",
+                "negotiation.event",
+                "governance.decision",
+                "process.signing",
+                "process.deal_jump",
+                "process.material_event",
+                "meeting.occurrence",
+                "bid.proposal",
+                "exclusivity.entered"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference_array"
+            },
+            "relative_time": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "signing_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            }
+          }
+        },
+        "projection.version_count": {
+          "completeness_rules": [],
+          "required_value_fields": [
+            "version_count",
+            "count_basis"
+          ],
+          "semantics": "One count of projection versions expressly stated by the source. Draft references are not counted.",
+          "value_schema": {
+            "count_basis": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "string"
+            },
+            "disclosure_date": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "preparer": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": false,
+              "type": "string"
+            },
+            "related_event_reference": {
+              "nullable": true,
+              "reference_concepts": [
+                "contact.event",
+                "negotiation.event",
+                "governance.decision",
+                "process.signing",
+                "process.deal_jump",
+                "process.material_event",
+                "meeting.occurrence",
+                "bid.proposal",
+                "exclusivity.entered"
+              ],
+              "required": true,
+              "required_for_completeness": false,
+              "type": "reference"
+            },
+            "version_count": {
+              "nullable": true,
+              "required": true,
+              "required_for_completeness": true,
+              "type": "positive_integer"
+            }
+          }
+        }
+      },
+      "context_selector_version": "ordered-section-context/2.0.0",
+      "limits": {
+        "max_context_bytes": 65536,
+        "max_context_items": 64,
+        "max_extraction_request_bytes": 98304,
+        "max_linkage_candidates": 128,
+        "max_reconciliation_batch_bytes": 65536,
+        "max_reconciliation_batch_items": 8,
+        "max_reconciliation_evidence_items": 64,
+        "max_reconciliation_request_bytes": 131072,
+        "max_source_unit_bytes": 16384
+      },
+      "mode": "ordered-section-v1",
+      "occurrence_identity_version": "4.0.0",
+      "process_contract_version": "storylines-process-extraction/2.1.0",
+      "profile_id": "storylines-process-extraction",
+      "version": "2.1.0"
+    },
+    "section_manifest_id": "ordered-section-manifest:6813ef65d0457b65ea7530b084b39795fa32d4fc02b05288896dba3b0883d978",
+    "sequence_index": 22,
+    "preceding_context_checkpoint": {
+      "context_checkpoint_id": "section-context-checkpoint:4c5cede35606a7aa85eb455a3e5f2806b4f8490ccf449c66681a57d8fc16eec5",
+      "section_manifest_id": "ordered-section-manifest:6813ef65d0457b65ea7530b084b39795fa32d4fc02b05288896dba3b0883d978",
+      "reducer_version": "ordered-structural-range-context/1.0.0",
+      "next_sequence_index": 22,
+      "current_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+      "current_source_unit_digest": "40a8c84cf69a1adde00525b1d92109277ab5af46ccd3858eeef9880fad7b43ba",
+      "prior_result_count": 22,
+      "prior_result_digest": "ordered-section-prior-results:f3163eef09aacf236f32b446557efb1d4b12274957d8db57fb74fec4e9db96fe",
+      "included_item_count": 17,
+      "included_item_digest": "ordered-context-included:c9b455cf96a31655edd4db39eae3f29331595033576e6e1acda1e230473cb247",
+      "context_delivery": {
+        "state": "BOUNDED",
+        "omitted_item_count": 68,
+        "omitted_item_digest": "ordered-context-omissions:b728a1d414fad225431bde873cc67c317e383bd2f649beef70d3461b4ca3d689",
+        "mandatory_items_omitted": 0
+      },
+      "collection_version": "storylines-ordered-structural-range-collection/1.0.0",
+      "current_range_ref": {
+        "noncontiguous_with_prior_selected_range": false,
+        "preceding_exclusion_ids": [],
+        "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+        "range_key": "BACKGROUND",
+        "scope_role": "BACKGROUND",
+        "structural_heading": {
+          "end_byte": 139289,
+          "label": "Background of the Merger",
+          "start_byte": 139265,
+          "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+        }
+      },
+      "source_scope_digest": "ordered-range-source-scope:405b861a8144034c46330e7f24e122304d1b87bcf67966f59d4f8aae25b6104f"
+    },
+    "section_context": {
+      "context_checkpoint_id": "section-context-checkpoint:4c5cede35606a7aa85eb455a3e5f2806b4f8490ccf449c66681a57d8fc16eec5",
+      "candidates": [
+        {
+          "kind": "candidate",
+          "sequence_index": 21,
+          "candidate_id": "candidate:0179aec424baee6f3d7300ce0048e8ea9bd36cbaa6b360fe6633b9a955736017",
+          "concept_id": "governance.decision",
+          "value": {
+            "conditions": [],
+            "decision_action": "Noted that clinical trial-related risk should be minimized.",
+            "decision_body": "the Board",
+            "decision_date": "2025-08-12",
+            "related_event_references": [
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:903c8f667f36ccc5aa83a577b9b66e2cfec6d54bafe3a89f22f81851ab310b38",
+                "concept_id": "meeting.occurrence",
+                "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337"
+              },
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:2f9ad24340e8d2a9c0eefad494db3a9a02302768b33f3aee2b790c6e22aca1d5",
+                "concept_id": "bid.proposal",
+                "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282"
+              }
+            ],
+            "relative_time": null,
+            "subject": "Clinical trial-related risk in Party 2’s proposal"
+          },
+          "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+          "evidence_span_id": "evidence-span:4a2c5f93ae37e7e21cd629e32938dc2467996b8f67437da370f89c14adfc0268",
+          "quotation": "(iii) noted that clinical trial-related risk should be minimized",
+          "evidence": {
+            "evidence_span_id": "evidence-span:4a2c5f93ae37e7e21cd629e32938dc2467996b8f67437da370f89c14adfc0268",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+            "start_byte": 150192,
+            "end_byte": 150256,
+            "quotation": "(iii) noted that clinical trial-related risk should be minimized",
+            "quotation_sha256": "b3371f40ec9080472e1850710d56931bc3842ac56e4f249bdf192eed100e30ad",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "field_evidence": {
+            "conditions": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "decision_action": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "decision_body": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:dc717b3f073489ead0f937987d614b59a3b2a1dbdbf77a42c6a34db55502736b"
+              ]
+            },
+            "decision_date": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337"
+              ]
+            },
+            "related_event_references": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+                "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282"
+              ]
+            },
+            "relative_time": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "subject": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            }
+          },
+          "supporting_evidence": [
+            {
+              "evidence_span_id": "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:701494eb5869ea7c35c120918624dcc16a2e0467592e5697b2ffee3b2e17f219",
+              "start_byte": 145577,
+              "end_byte": 145690,
+              "quotation": "On August 11, 2025, both Pfizer and Party 2 sent non-binding proposals to acquire Metsera on the following terms:",
+              "quotation_sha256": "cf020b3e3fbcf2d98f38e94f934e3adbf2b4583ca46f45ed04efa761f3d5e395",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:e5872fd9cf5dca1128912eba17b769229c8856adc3c2d47873885c439c34cef8",
+              "start_byte": 147832,
+              "end_byte": 148048,
+              "quotation": "On August 12, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), legal counsel to the Company, were present.",
+              "quotation_sha256": "0160c7ac7a9ec3f49a84b7e096f34a49c16557079124e5d8207c10936ed7dcd2",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:53ca5c3393d51ade9a8c03eeb971ee1b17de829b29cad1b4d3c804e7d116d49a",
+              "start_byte": 146572,
+              "end_byte": 147079,
+              "quotation": "Party 2 proposed (the “August 11 Party 2 Proposal,” and together with the August 11 Pfizer Proposal, the “August 11 Proposals”) to acquire Metsera for up to $90.00 per share of Metsera common stock, consisting of (i) $45.00 in an unspecified mix of Party 2 stock and cash, plus (ii) one non-tradeable CVR representing the right to receive up to $45.00 in an unspecified mix of Party 2 stock and cash payable upon the achievement of certain clinical development milestones with no specific deadlines.",
+              "quotation_sha256": "ccbfa212a8b9e22e9970829636a0cccce45af157bc1084418cd03dccf04cf71b",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:dc717b3f073489ead0f937987d614b59a3b2a1dbdbf77a42c6a34db55502736b",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:3d83f1019115933179685161a830625d993d463f33b46852211252fa2330b912",
+              "start_byte": 149440,
+              "end_byte": 149795,
+              "quotation": "Following discussion, the Board (i) noted that the value of the potential payments under the CVR in the August 11 Party 2 Proposal represented a significant portion of the value of the August 11 Party 2 Proposal and also represented a significantly greater portion of the total consideration as compared with other precedent biopharmaceutical transactions",
+              "quotation_sha256": "f724419f8fd188ffc45a0157a79b804e5faea20a528079f13783356d269d2077",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            }
+          ],
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "candidate",
+          "sequence_index": 21,
+          "candidate_id": "candidate:69036d818f5b18c4305d77701eaf5452d7a5de88be7024a41bbd183a00193996",
+          "concept_id": "governance.decision",
+          "value": {
+            "conditions": [],
+            "decision_action": "Determined to direct its financial advisors to provide preliminary financial analyses relating to Metsera and the August 11 Proposals at a Board meeting the next day, following which the Board would determine next steps.",
+            "decision_body": "the Board",
+            "decision_date": "2025-08-12",
+            "related_event_references": [
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:903c8f667f36ccc5aa83a577b9b66e2cfec6d54bafe3a89f22f81851ab310b38",
+                "concept_id": "meeting.occurrence",
+                "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337"
+              },
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:2f9ad24340e8d2a9c0eefad494db3a9a02302768b33f3aee2b790c6e22aca1d5",
+                "concept_id": "bid.proposal",
+                "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282"
+              },
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:bf4a0fa6769b66ef66818b67785eadfa1126cdc5b9e705a7e1eac6fbc9894e1d",
+                "concept_id": "bid.proposal",
+                "evidence_span_id": "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53"
+              }
+            ],
+            "relative_time": null,
+            "subject": "Direction to financial advisors to provide preliminary financial analyses"
+          },
+          "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+          "evidence_span_id": "evidence-span:9a0ebf3e813600191bfba743d44cfb8c90afc1a2adfafc3d49b4ff7f4eb86b35",
+          "quotation": "(iv) determined to direct its financial advisors to provide their preliminary financial analyses relating to Metsera and the August 11 Proposals at a meeting of the Board the next day, following which the Board would determine next steps.",
+          "evidence": {
+            "evidence_span_id": "evidence-span:9a0ebf3e813600191bfba743d44cfb8c90afc1a2adfafc3d49b4ff7f4eb86b35",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+            "start_byte": 150512,
+            "end_byte": 150750,
+            "quotation": "(iv) determined to direct its financial advisors to provide their preliminary financial analyses relating to Metsera and the August 11 Proposals at a meeting of the Board the next day, following which the Board would determine next steps.",
+            "quotation_sha256": "45fc3b247d856afdfdf162b4341f7920ee8e8a11e7e9e9d0d5439b191db0f4e6",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "field_evidence": {
+            "conditions": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "decision_action": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "decision_body": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "decision_date": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337"
+              ]
+            },
+            "related_event_references": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+                "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282",
+                "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53"
+              ]
+            },
+            "relative_time": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "subject": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            }
+          },
+          "supporting_evidence": [
+            {
+              "evidence_span_id": "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:701494eb5869ea7c35c120918624dcc16a2e0467592e5697b2ffee3b2e17f219",
+              "start_byte": 145577,
+              "end_byte": 145690,
+              "quotation": "On August 11, 2025, both Pfizer and Party 2 sent non-binding proposals to acquire Metsera on the following terms:",
+              "quotation_sha256": "cf020b3e3fbcf2d98f38e94f934e3adbf2b4583ca46f45ed04efa761f3d5e395",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:e5872fd9cf5dca1128912eba17b769229c8856adc3c2d47873885c439c34cef8",
+              "start_byte": 147832,
+              "end_byte": 148048,
+              "quotation": "On August 12, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), legal counsel to the Company, were present.",
+              "quotation_sha256": "0160c7ac7a9ec3f49a84b7e096f34a49c16557079124e5d8207c10936ed7dcd2",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:e4286c353b582d111445c8eef5ed303f97187d8d47ac0e1b31467dd38ce09499",
+              "start_byte": 145695,
+              "end_byte": 146036,
+              "quotation": "Pfizer proposed (the “August 11 Pfizer Proposal”) to acquire Metsera for up to $39.00 per share of Metsera common stock, consisting of (i) $34.00 in cash plus (ii) one non-tradeable contingent value right (“CVR”) representing the right to receive up to $5.00 in cash upon the achievement of certain milestones by specified deadlines.",
+              "quotation_sha256": "21f2a4405c2b603ff5270320c8d2f78cfbeff0efac94a6009a16d30228ae1189",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:53ca5c3393d51ade9a8c03eeb971ee1b17de829b29cad1b4d3c804e7d116d49a",
+              "start_byte": 146572,
+              "end_byte": 147079,
+              "quotation": "Party 2 proposed (the “August 11 Party 2 Proposal,” and together with the August 11 Pfizer Proposal, the “August 11 Proposals”) to acquire Metsera for up to $90.00 per share of Metsera common stock, consisting of (i) $45.00 in an unspecified mix of Party 2 stock and cash, plus (ii) one non-tradeable CVR representing the right to receive up to $45.00 in an unspecified mix of Party 2 stock and cash payable upon the achievement of certain clinical development milestones with no specific deadlines.",
+              "quotation_sha256": "ccbfa212a8b9e22e9970829636a0cccce45af157bc1084418cd03dccf04cf71b",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            }
+          ],
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "candidate",
+          "sequence_index": 21,
+          "candidate_id": "candidate:98b8eccda32f5d6602807ab286a68d1e65de9b4a80701e3c21ec95b9ea6b0839",
+          "concept_id": "governance.decision",
+          "value": {
+            "conditions": [
+              "If the Board would agree to exclusivity at all"
+            ],
+            "decision_action": "Noted that a month long period of exclusivity was longer than it was prepared to agree to.",
+            "decision_body": "the Board",
+            "decision_date": "2025-08-12",
+            "related_event_references": [
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:903c8f667f36ccc5aa83a577b9b66e2cfec6d54bafe3a89f22f81851ab310b38",
+                "concept_id": "meeting.occurrence",
+                "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337"
+              },
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:2f9ad24340e8d2a9c0eefad494db3a9a02302768b33f3aee2b790c6e22aca1d5",
+                "concept_id": "bid.proposal",
+                "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282"
+              }
+            ],
+            "relative_time": null,
+            "subject": "Length of potential exclusivity with Party 2"
+          },
+          "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+          "evidence_span_id": "evidence-span:485fd4bb86f0b83620659e9da77a61a643018ded64867edc7bbb6c2cd248c0a9",
+          "quotation": "a month long period of exclusivity was longer than it was prepared to agree to if it would agree to exclusivity at all",
+          "evidence": {
+            "evidence_span_id": "evidence-span:485fd4bb86f0b83620659e9da77a61a643018ded64867edc7bbb6c2cd248c0a9",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+            "start_byte": 150389,
+            "end_byte": 150507,
+            "quotation": "a month long period of exclusivity was longer than it was prepared to agree to if it would agree to exclusivity at all",
+            "quotation_sha256": "9dfdc5792628b2995e0500798368b0903963bb6dc095219af00d29379527db81",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "field_evidence": {
+            "conditions": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "decision_action": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "decision_body": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:dc717b3f073489ead0f937987d614b59a3b2a1dbdbf77a42c6a34db55502736b"
+              ]
+            },
+            "decision_date": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337"
+              ]
+            },
+            "related_event_references": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+                "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282"
+              ]
+            },
+            "relative_time": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "subject": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            }
+          },
+          "supporting_evidence": [
+            {
+              "evidence_span_id": "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:701494eb5869ea7c35c120918624dcc16a2e0467592e5697b2ffee3b2e17f219",
+              "start_byte": 145577,
+              "end_byte": 145690,
+              "quotation": "On August 11, 2025, both Pfizer and Party 2 sent non-binding proposals to acquire Metsera on the following terms:",
+              "quotation_sha256": "cf020b3e3fbcf2d98f38e94f934e3adbf2b4583ca46f45ed04efa761f3d5e395",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:e5872fd9cf5dca1128912eba17b769229c8856adc3c2d47873885c439c34cef8",
+              "start_byte": 147832,
+              "end_byte": 148048,
+              "quotation": "On August 12, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), legal counsel to the Company, were present.",
+              "quotation_sha256": "0160c7ac7a9ec3f49a84b7e096f34a49c16557079124e5d8207c10936ed7dcd2",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:53ca5c3393d51ade9a8c03eeb971ee1b17de829b29cad1b4d3c804e7d116d49a",
+              "start_byte": 146572,
+              "end_byte": 147079,
+              "quotation": "Party 2 proposed (the “August 11 Party 2 Proposal,” and together with the August 11 Pfizer Proposal, the “August 11 Proposals”) to acquire Metsera for up to $90.00 per share of Metsera common stock, consisting of (i) $45.00 in an unspecified mix of Party 2 stock and cash, plus (ii) one non-tradeable CVR representing the right to receive up to $45.00 in an unspecified mix of Party 2 stock and cash payable upon the achievement of certain clinical development milestones with no specific deadlines.",
+              "quotation_sha256": "ccbfa212a8b9e22e9970829636a0cccce45af157bc1084418cd03dccf04cf71b",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:dc717b3f073489ead0f937987d614b59a3b2a1dbdbf77a42c6a34db55502736b",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:3d83f1019115933179685161a830625d993d463f33b46852211252fa2330b912",
+              "start_byte": 149440,
+              "end_byte": 149795,
+              "quotation": "Following discussion, the Board (i) noted that the value of the potential payments under the CVR in the August 11 Party 2 Proposal represented a significant portion of the value of the August 11 Party 2 Proposal and also represented a significantly greater portion of the total consideration as compared with other precedent biopharmaceutical transactions",
+              "quotation_sha256": "f724419f8fd188ffc45a0157a79b804e5faea20a528079f13783356d269d2077",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            }
+          ],
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "candidate",
+          "sequence_index": 21,
+          "candidate_id": "candidate:98e5f36e1781cbc852bf686a37f69d064c7405c935e5f4c302512f1be49b6a71",
+          "concept_id": "negotiation.event",
+          "value": {
+            "actors": [
+              "Party 2",
+              "Metsera"
+            ],
+            "conditions": [],
+            "disclosed_position": "Metsera would be operated as a free-standing business unit.",
+            "negotiation_date": null,
+            "position_owner": "Party 2",
+            "related_event_references": [
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:2f9ad24340e8d2a9c0eefad494db3a9a02302768b33f3aee2b790c6e22aca1d5",
+                "concept_id": "bid.proposal",
+                "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282"
+              }
+            ],
+            "relative_time": "Before the August 12, 2025 Board discussion",
+            "subject": "Operation of Metsera under Party 2’s proposal"
+          },
+          "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+          "evidence_span_id": "evidence-span:bc1a3137a3d4e5fc5d31f98ca63a8b1b620ee829d7430ad42c42559c72cda363",
+          "quotation": "Party 2’s proposal that Metsera be operated as a free-standing business unit",
+          "evidence": {
+            "evidence_span_id": "evidence-span:bc1a3137a3d4e5fc5d31f98ca63a8b1b620ee829d7430ad42c42559c72cda363",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+            "start_byte": 150112,
+            "end_byte": 150190,
+            "quotation": "Party 2’s proposal that Metsera be operated as a free-standing business unit",
+            "quotation_sha256": "27d66de4edc36d6bbdcb54c8ac3ad75a207c36ce2c53d7d4dd82a4a6225982b3",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "field_evidence": {
+            "actors": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "conditions": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "disclosed_position": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "negotiation_date": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "position_owner": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "related_event_references": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282"
+              ]
+            },
+            "relative_time": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+                "evidence-span:f302fef0495174d4109fdfdc2157f9896acc5554003c7299712f6cc4c45ecd26"
+              ]
+            },
+            "subject": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            }
+          },
+          "supporting_evidence": [
+            {
+              "evidence_span_id": "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:701494eb5869ea7c35c120918624dcc16a2e0467592e5697b2ffee3b2e17f219",
+              "start_byte": 145577,
+              "end_byte": 145690,
+              "quotation": "On August 11, 2025, both Pfizer and Party 2 sent non-binding proposals to acquire Metsera on the following terms:",
+              "quotation_sha256": "cf020b3e3fbcf2d98f38e94f934e3adbf2b4583ca46f45ed04efa761f3d5e395",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:e5872fd9cf5dca1128912eba17b769229c8856adc3c2d47873885c439c34cef8",
+              "start_byte": 147832,
+              "end_byte": 148048,
+              "quotation": "On August 12, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), legal counsel to the Company, were present.",
+              "quotation_sha256": "0160c7ac7a9ec3f49a84b7e096f34a49c16557079124e5d8207c10936ed7dcd2",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:53ca5c3393d51ade9a8c03eeb971ee1b17de829b29cad1b4d3c804e7d116d49a",
+              "start_byte": 146572,
+              "end_byte": 147079,
+              "quotation": "Party 2 proposed (the “August 11 Party 2 Proposal,” and together with the August 11 Pfizer Proposal, the “August 11 Proposals”) to acquire Metsera for up to $90.00 per share of Metsera common stock, consisting of (i) $45.00 in an unspecified mix of Party 2 stock and cash, plus (ii) one non-tradeable CVR representing the right to receive up to $45.00 in an unspecified mix of Party 2 stock and cash payable upon the achievement of certain clinical development milestones with no specific deadlines.",
+              "quotation_sha256": "ccbfa212a8b9e22e9970829636a0cccce45af157bc1084418cd03dccf04cf71b",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:f302fef0495174d4109fdfdc2157f9896acc5554003c7299712f6cc4c45ecd26",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:3d83f1019115933179685161a830625d993d463f33b46852211252fa2330b912",
+              "start_byte": 149797,
+              "end_byte": 150090,
+              "quotation": "(ii) noted that, given the value of the potential payments under the CVR, it was important to have meaningful commitments from Party 2 as to the efforts to be expended to cause the payments under the CVR to become payable, including the incentivization and retention of Metsera employees given",
+              "quotation_sha256": "0b3250ca05435813ab00bc468991ca809601381c7d1991aae99a20d8510731e9",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            }
+          ],
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "candidate",
+          "sequence_index": 21,
+          "candidate_id": "candidate:f01f97cc4982e7454b7a37af6714f9f5bcffef30edc02da4dba4aefa23273a07",
+          "concept_id": "governance.decision",
+          "value": {
+            "conditions": [],
+            "decision_action": "Noted that any termination fee must not preclude further bidders emerging following the signing of any merger agreement with Party 2.",
+            "decision_body": "the Board",
+            "decision_date": "2025-08-12",
+            "related_event_references": [
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:903c8f667f36ccc5aa83a577b9b66e2cfec6d54bafe3a89f22f81851ab310b38",
+                "concept_id": "meeting.occurrence",
+                "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337"
+              },
+              {
+                "kind": "CANDIDATE",
+                "candidate_id": "candidate:2f9ad24340e8d2a9c0eefad494db3a9a02302768b33f3aee2b790c6e22aca1d5",
+                "concept_id": "bid.proposal",
+                "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282"
+              }
+            ],
+            "relative_time": null,
+            "subject": "Termination fee in any merger agreement with Party 2"
+          },
+          "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+          "evidence_span_id": "evidence-span:7406c037108433e45835cd152784e69b43cfb619e972615ba87fc5410f5d7aa5",
+          "quotation": "any termination fee must not preclude further bidders emerging following the signing of any merger agreement with Party 2",
+          "evidence": {
+            "evidence_span_id": "evidence-span:7406c037108433e45835cd152784e69b43cfb619e972615ba87fc5410f5d7aa5",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+            "start_byte": 150258,
+            "end_byte": 150379,
+            "quotation": "any termination fee must not preclude further bidders emerging following the signing of any merger agreement with Party 2",
+            "quotation_sha256": "c1846c001eacb214ce13efa0992fd92b99cb44a2db0f20546484745a1a792ff1",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "field_evidence": {
+            "conditions": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "decision_action": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "decision_body": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:dc717b3f073489ead0f937987d614b59a3b2a1dbdbf77a42c6a34db55502736b"
+              ]
+            },
+            "decision_date": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337"
+              ]
+            },
+            "related_event_references": {
+              "origin": "PRIOR_CONTEXT",
+              "evidence_span_ids": [
+                "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+                "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282"
+              ]
+            },
+            "relative_time": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "subject": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            }
+          },
+          "supporting_evidence": [
+            {
+              "evidence_span_id": "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:701494eb5869ea7c35c120918624dcc16a2e0467592e5697b2ffee3b2e17f219",
+              "start_byte": 145577,
+              "end_byte": 145690,
+              "quotation": "On August 11, 2025, both Pfizer and Party 2 sent non-binding proposals to acquire Metsera on the following terms:",
+              "quotation_sha256": "cf020b3e3fbcf2d98f38e94f934e3adbf2b4583ca46f45ed04efa761f3d5e395",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:e5872fd9cf5dca1128912eba17b769229c8856adc3c2d47873885c439c34cef8",
+              "start_byte": 147832,
+              "end_byte": 148048,
+              "quotation": "On August 12, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), legal counsel to the Company, were present.",
+              "quotation_sha256": "0160c7ac7a9ec3f49a84b7e096f34a49c16557079124e5d8207c10936ed7dcd2",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:53ca5c3393d51ade9a8c03eeb971ee1b17de829b29cad1b4d3c804e7d116d49a",
+              "start_byte": 146572,
+              "end_byte": 147079,
+              "quotation": "Party 2 proposed (the “August 11 Party 2 Proposal,” and together with the August 11 Pfizer Proposal, the “August 11 Proposals”) to acquire Metsera for up to $90.00 per share of Metsera common stock, consisting of (i) $45.00 in an unspecified mix of Party 2 stock and cash, plus (ii) one non-tradeable CVR representing the right to receive up to $45.00 in an unspecified mix of Party 2 stock and cash payable upon the achievement of certain clinical development milestones with no specific deadlines.",
+              "quotation_sha256": "ccbfa212a8b9e22e9970829636a0cccce45af157bc1084418cd03dccf04cf71b",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            },
+            {
+              "evidence_span_id": "evidence-span:dc717b3f073489ead0f937987d614b59a3b2a1dbdbf77a42c6a34db55502736b",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:3d83f1019115933179685161a830625d993d463f33b46852211252fa2330b912",
+              "start_byte": 149440,
+              "end_byte": 149795,
+              "quotation": "Following discussion, the Board (i) noted that the value of the potential payments under the CVR in the August 11 Party 2 Proposal represented a significant portion of the value of the August 11 Party 2 Proposal and also represented a significantly greater portion of the total consideration as compared with other precedent biopharmaceutical transactions",
+              "quotation_sha256": "f724419f8fd188ffc45a0157a79b804e5faea20a528079f13783356d269d2077",
+              "verification_state": "EXACT_UNIQUE_MATCH"
+            }
+          ],
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "candidate",
+          "sequence_index": 19,
+          "candidate_id": "candidate:1419c8ac41d2c1af43ffcaaa9d2ed20bd361e97c811370129e69474abe0c3676",
+          "concept_id": "meeting.attendance",
+          "value": {
+            "attendee_name": "members of Metsera management",
+            "attendee_role": "Metsera management",
+            "meeting_reference": {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "meeting.occurrence",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:e5872fd9cf5dca1128912eba17b769229c8856adc3c2d47873885c439c34cef8",
+              "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337"
+            }
+          },
+          "source_unit_id": "source-unit:e5872fd9cf5dca1128912eba17b769229c8856adc3c2d47873885c439c34cef8",
+          "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+          "quotation": "On August 12, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), legal counsel to the Company, were present.",
+          "evidence": {
+            "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:e5872fd9cf5dca1128912eba17b769229c8856adc3c2d47873885c439c34cef8",
+            "start_byte": 147832,
+            "end_byte": 148048,
+            "quotation": "On August 12, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Rifkind, Wharton & Garrison LLP (“Paul, Weiss”), legal counsel to the Company, were present.",
+            "quotation_sha256": "0160c7ac7a9ec3f49a84b7e096f34a49c16557079124e5d8207c10936ed7dcd2",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "field_evidence": {
+            "attendee_name": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "attendee_role": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "meeting_reference": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            }
+          },
+          "supporting_evidence": [],
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "candidate",
+          "sequence_index": 10,
+          "candidate_id": "candidate:d9c91c67a18da4987a0addbce80226924cf81c42cb743fdfe138a9f40ecb07c0",
+          "concept_id": "meeting.attendance",
+          "value": {
+            "attendee_name": "members of Metsera management",
+            "attendee_role": "Metsera management",
+            "meeting_reference": null
+          },
+          "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+          "evidence_span_id": "evidence-span:04c93df6ace34e910a56ace08b9d3b09189cee261c05269bc128983315c7bda1",
+          "quotation": "On June 3, 2025, the Board held a meeting at which members of Metsera management were present.",
+          "evidence": {
+            "evidence_span_id": "evidence-span:04c93df6ace34e910a56ace08b9d3b09189cee261c05269bc128983315c7bda1",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+            "start_byte": 144105,
+            "end_byte": 144199,
+            "quotation": "On June 3, 2025, the Board held a meeting at which members of Metsera management were present.",
+            "quotation_sha256": "6c3c7b9fc49f26bfcbd08aae7b7f0c0ad15bacbc39ce815f90b9133c1a7efea3",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "field_evidence": {
+            "attendee_name": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "attendee_role": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "meeting_reference": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            }
+          },
+          "supporting_evidence": [],
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "candidate",
+          "sequence_index": 4,
+          "candidate_id": "candidate:8251e3f3a80ae4f9309bf0fcf0841c78737023c3e33c705de6a6868da31ef030",
+          "concept_id": "meeting.attendance",
+          "value": {
+            "attendee_name": "members of Metsera management",
+            "attendee_role": "Metsera management",
+            "meeting_reference": {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "meeting.occurrence",
+              "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+              "source_unit_id": "source-unit:a416aafa2d9113864b1d3787f6b3bb509e93bb782847bb9d69e2ca2a14f037bf",
+              "evidence_span_id": "evidence-span:87bd8a3e1a628255f4c583eb6cd1e948e501b45b45ed63ac0b22ebd16d018536"
+            }
+          },
+          "source_unit_id": "source-unit:a416aafa2d9113864b1d3787f6b3bb509e93bb782847bb9d69e2ca2a14f037bf",
+          "evidence_span_id": "evidence-span:87bd8a3e1a628255f4c583eb6cd1e948e501b45b45ed63ac0b22ebd16d018536",
+          "quotation": "Later on January 23, 2025, the Board held a meeting at which members of Metsera management were present.",
+          "evidence": {
+            "evidence_span_id": "evidence-span:87bd8a3e1a628255f4c583eb6cd1e948e501b45b45ed63ac0b22ebd16d018536",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:a416aafa2d9113864b1d3787f6b3bb509e93bb782847bb9d69e2ca2a14f037bf",
+            "start_byte": 141188,
+            "end_byte": 141292,
+            "quotation": "Later on January 23, 2025, the Board held a meeting at which members of Metsera management were present.",
+            "quotation_sha256": "c4f34324bf8f011069b3bc7b6ecbfb1604dfc9f34e4e6293ec468eeb3d9e015e",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "field_evidence": {
+            "attendee_name": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "attendee_role": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "meeting_reference": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            }
+          },
+          "supporting_evidence": [],
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "candidate",
+          "sequence_index": 4,
+          "candidate_id": "candidate:98ad136493a12d1a3b0523407554f1c6c5907b4fbfd4d44cc2f08f2988376658",
+          "concept_id": "meeting.occurrence",
+          "value": {
+            "meeting_date": "2025-01-23",
+            "meeting_label": "Board meeting later on January 23, 2025"
+          },
+          "source_unit_id": "source-unit:a416aafa2d9113864b1d3787f6b3bb509e93bb782847bb9d69e2ca2a14f037bf",
+          "evidence_span_id": "evidence-span:87bd8a3e1a628255f4c583eb6cd1e948e501b45b45ed63ac0b22ebd16d018536",
+          "quotation": "Later on January 23, 2025, the Board held a meeting at which members of Metsera management were present.",
+          "evidence": {
+            "evidence_span_id": "evidence-span:87bd8a3e1a628255f4c583eb6cd1e948e501b45b45ed63ac0b22ebd16d018536",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:a416aafa2d9113864b1d3787f6b3bb509e93bb782847bb9d69e2ca2a14f037bf",
+            "start_byte": 141188,
+            "end_byte": 141292,
+            "quotation": "Later on January 23, 2025, the Board held a meeting at which members of Metsera management were present.",
+            "quotation_sha256": "c4f34324bf8f011069b3bc7b6ecbfb1604dfc9f34e4e6293ec468eeb3d9e015e",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "field_evidence": {
+            "meeting_date": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            },
+            "meeting_label": {
+              "origin": "CURRENT_EVIDENCE",
+              "evidence_span_ids": []
+            }
+          },
+          "supporting_evidence": [],
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        }
+      ],
+      "unresolved_references": [
+        {
+          "kind": "unresolved_reference",
+          "sequence_index": 20,
+          "unresolved_reference_id": "unresolved-reference:b772595184122e11b4a741f5f20e42190230aaca96355fb7fc1dd6c5b8467406",
+          "reference_text": "given",
+          "related_candidate_id": null,
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:3d83f1019115933179685161a830625d993d463f33b46852211252fa2330b912",
+          "evidence_span_id": "evidence-span:becfa2a8e807e3cc2f202dbc7baeb18230a2c9eed1fbd2d9eb037de258426b0d",
+          "evidence": {
+            "evidence_span_id": "evidence-span:becfa2a8e807e3cc2f202dbc7baeb18230a2c9eed1fbd2d9eb037de258426b0d",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:3d83f1019115933179685161a830625d993d463f33b46852211252fa2330b912",
+            "start_byte": 150020,
+            "end_byte": 150090,
+            "quotation": "including the incentivization and retention of Metsera employees given",
+            "quotation_sha256": "1a4820b02244f4e2fc7943f46d14d23d087b5fbdc20805315a961b42e79c7ad3",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "state": "UNRESOLVED",
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "unresolved_reference",
+          "sequence_index": 14,
+          "unresolved_reference_id": "unresolved-reference:5cdffd07eb72e51b13fdd3f042937181f0ff7535584c86f1697b28d075fd96bc",
+          "reference_text": "the following terms",
+          "related_candidate_id": null,
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:701494eb5869ea7c35c120918624dcc16a2e0467592e5697b2ffee3b2e17f219",
+          "evidence_span_id": "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+          "evidence": {
+            "evidence_span_id": "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:701494eb5869ea7c35c120918624dcc16a2e0467592e5697b2ffee3b2e17f219",
+            "start_byte": 145577,
+            "end_byte": 145690,
+            "quotation": "On August 11, 2025, both Pfizer and Party 2 sent non-binding proposals to acquire Metsera on the following terms:",
+            "quotation_sha256": "cf020b3e3fbcf2d98f38e94f934e3adbf2b4583ca46f45ed04efa761f3d5e395",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "state": "UNRESOLVED",
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "unresolved_reference",
+          "sequence_index": 12,
+          "unresolved_reference_id": "unresolved-reference:f0bc0c04c9ed1a94684d6d510f673e21c6803f3d6d956e5c118dd51097eced5a",
+          "reference_text": "Following those",
+          "related_candidate_id": null,
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:207911e598115ecdd0de4dff1a912d3711d9e3a705f5fd5bcd046b0b827bcc9d",
+          "evidence_span_id": "evidence-span:2c7f1d377fa7ca3a6ac5cf52ea6437a6ca1bc05ce14118ad1baa0d503bcbebe6",
+          "evidence": {
+            "evidence_span_id": "evidence-span:2c7f1d377fa7ca3a6ac5cf52ea6437a6ca1bc05ce14118ad1baa0d503bcbebe6",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:207911e598115ecdd0de4dff1a912d3711d9e3a705f5fd5bcd046b0b827bcc9d",
+            "start_byte": 145319,
+            "end_byte": 145334,
+            "quotation": "Following those",
+            "quotation_sha256": "bcae8fd036caac693bc1a0c50ae1cbba74e0e7506c5efc468d5feaec44e88cc8",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "state": "UNRESOLVED",
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "unresolved_reference",
+          "sequence_index": 10,
+          "unresolved_reference_id": "unresolved-reference:013372388ae046de457995f373ae98aecd35d30a9a0c75b2c84f855a4ec90d0f",
+          "reference_text": "meeting.attendance.meeting_reference:UNAVAILABLE_REFERENCE:meeting.occurrence:On June 3, 2025, the Board held a meeting at which members of Metsera management were present.",
+          "related_candidate_id": "candidate:d9c91c67a18da4987a0addbce80226924cf81c42cb743fdfe138a9f40ecb07c0",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+          "evidence_span_id": "evidence-span:04c93df6ace34e910a56ace08b9d3b09189cee261c05269bc128983315c7bda1",
+          "evidence": {
+            "evidence_span_id": "evidence-span:04c93df6ace34e910a56ace08b9d3b09189cee261c05269bc128983315c7bda1",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+            "start_byte": 144105,
+            "end_byte": 144199,
+            "quotation": "On June 3, 2025, the Board held a meeting at which members of Metsera management were present.",
+            "quotation_sha256": "6c3c7b9fc49f26bfcbd08aae7b7f0c0ad15bacbc39ce815f90b9133c1a7efea3",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "state": "UNRESOLVED",
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "unresolved_reference",
+          "sequence_index": 10,
+          "unresolved_reference_id": "unresolved-reference:28feae4c7ae34552fabefadb5bd0396012914ef0a061f538d679964228057740",
+          "reference_text": "governance.decision.related_event_references:UNAVAILABLE_REFERENCE:meeting.occurrence:On June 3, 2025, the Board held a meeting at which members of Metsera management were present.",
+          "related_candidate_id": "candidate:c32112e3e08cbd51c36d6302e8d60cd55fefb1ac513b8de96c033da4eb158f34",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+          "evidence_span_id": "evidence-span:7b49d5969a2d7f6acbea8986084be4631b4c3582a21799e2c4bec52e2ca7a279",
+          "evidence": {
+            "evidence_span_id": "evidence-span:7b49d5969a2d7f6acbea8986084be4631b4c3582a21799e2c4bec52e2ca7a279",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+            "start_byte": 144263,
+            "end_byte": 144536,
+            "quotation": "Following discussion, the Board determined to (i) communicate to Pfizer that the June 2 Pfizer Proposal was insufficient, (ii) continue to engage with Pfizer with a view to improving Pfizer’s proposal and (iii) continue to assess opportunities for strategic transactions.",
+            "quotation_sha256": "4cf5fa5dc17fddda8da2325dfa3170fad9e20e6e47b6965b3ce18d0aa8846afa",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "state": "UNRESOLVED",
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "unresolved_reference",
+          "sequence_index": 10,
+          "unresolved_reference_id": "unresolved-reference:57e7594cfc171fcc6493ff51dbfb42e68e8f56ddb1d076fecf0a6fd783cf1e9f",
+          "reference_text": "governance.decision.related_event_references:UNAVAILABLE_REFERENCE:meeting.occurrence:On June 3, 2025, the Board held a meeting at which members of Metsera management were present.",
+          "related_candidate_id": "candidate:6e01072be81ed2701abdb31e3182275e9b4680afb87cdc6e6a12b1083042df9f",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+          "evidence_span_id": "evidence-span:7b49d5969a2d7f6acbea8986084be4631b4c3582a21799e2c4bec52e2ca7a279",
+          "evidence": {
+            "evidence_span_id": "evidence-span:7b49d5969a2d7f6acbea8986084be4631b4c3582a21799e2c4bec52e2ca7a279",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+            "start_byte": 144263,
+            "end_byte": 144536,
+            "quotation": "Following discussion, the Board determined to (i) communicate to Pfizer that the June 2 Pfizer Proposal was insufficient, (ii) continue to engage with Pfizer with a view to improving Pfizer’s proposal and (iii) continue to assess opportunities for strategic transactions.",
+            "quotation_sha256": "4cf5fa5dc17fddda8da2325dfa3170fad9e20e6e47b6965b3ce18d0aa8846afa",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "state": "UNRESOLVED",
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "unresolved_reference",
+          "sequence_index": 10,
+          "unresolved_reference_id": "unresolved-reference:e1eb863298e409833b182bb4500d897333d7215728aceef0ff7a10ce617b9de4",
+          "reference_text": "governance.decision.related_event_references:UNAVAILABLE_REFERENCE:meeting.occurrence:On June 3, 2025, the Board held a meeting at which members of Metsera management were present.",
+          "related_candidate_id": "candidate:10ea741b611c5109607342f243f6e4e8bdf93596b431e293fc4ee7ba72e42778",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+          "evidence_span_id": "evidence-span:7b49d5969a2d7f6acbea8986084be4631b4c3582a21799e2c4bec52e2ca7a279",
+          "evidence": {
+            "evidence_span_id": "evidence-span:7b49d5969a2d7f6acbea8986084be4631b4c3582a21799e2c4bec52e2ca7a279",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+            "start_byte": 144263,
+            "end_byte": 144536,
+            "quotation": "Following discussion, the Board determined to (i) communicate to Pfizer that the June 2 Pfizer Proposal was insufficient, (ii) continue to engage with Pfizer with a view to improving Pfizer’s proposal and (iii) continue to assess opportunities for strategic transactions.",
+            "quotation_sha256": "4cf5fa5dc17fddda8da2325dfa3170fad9e20e6e47b6965b3ce18d0aa8846afa",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "state": "UNRESOLVED",
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        },
+        {
+          "kind": "unresolved_reference",
+          "sequence_index": 10,
+          "unresolved_reference_id": "unresolved-reference:f243dc57c880a30f1cfac00c9b12d05710cae5ec053bb3f399855aa1cb760dd7",
+          "reference_text": "negotiation.event.related_event_references:UNAVAILABLE_REFERENCE:meeting.occurrence:On June 3, 2025, the Board held a meeting at which members of Metsera management were present.",
+          "related_candidate_id": "candidate:9e824b0a86a48f2869127491fa2263ab7275908f1b3190c1d2d44cf19a73a6b6",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+          "evidence_span_id": "evidence-span:02a2dd2d322d89d173fce24167c944f2dd152789289bd95347f3dce5dd7d53bc",
+          "evidence": {
+            "evidence_span_id": "evidence-span:02a2dd2d322d89d173fce24167c944f2dd152789289bd95347f3dce5dd7d53bc",
+            "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+            "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+            "start_byte": 144537,
+            "end_byte": 144744,
+            "quotation": "Following the Board meeting, representatives of Metsera management sent a letter to representatives of Pfizer rejecting the June 2 Pfizer Proposal, noting that the proposal significantly undervalued Metsera.",
+            "quotation_sha256": "a411b2265d6c045d838ae3add4c5b72f0b95a8e39c2edc254e8790348904c456",
+            "verification_state": "EXACT_UNIQUE_MATCH"
+          },
+          "state": "UNRESOLVED",
+          "context_scope": "CONTIGUOUS_PRIOR_CONTEXT",
+          "crossed_exclusion_ids": []
+        }
+      ],
+      "evidence_scope_index": [
+        {
+          "evidence_span_id": "evidence-span:02a2dd2d322d89d173fce24167c944f2dd152789289bd95347f3dce5dd7d53bc",
+          "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:04c93df6ace34e910a56ace08b9d3b09189cee261c05269bc128983315c7bda1",
+          "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:19dc6ca36402636bc1dfda6af65e4cc085e3a471d1d3890796f4d842fcbcc8ef",
+          "source_unit_id": "source-unit:701494eb5869ea7c35c120918624dcc16a2e0467592e5697b2ffee3b2e17f219",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:2c7f1d377fa7ca3a6ac5cf52ea6437a6ca1bc05ce14118ad1baa0d503bcbebe6",
+          "source_unit_id": "source-unit:207911e598115ecdd0de4dff1a912d3711d9e3a705f5fd5bcd046b0b827bcc9d",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:485fd4bb86f0b83620659e9da77a61a643018ded64867edc7bbb6c2cd248c0a9",
+          "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:4a2c5f93ae37e7e21cd629e32938dc2467996b8f67437da370f89c14adfc0268",
+          "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:7406c037108433e45835cd152784e69b43cfb619e972615ba87fc5410f5d7aa5",
+          "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:7a37af710e80065e2420b366884897fa8852ff2828d8dbd4e6328ffc5245a337",
+          "source_unit_id": "source-unit:e5872fd9cf5dca1128912eba17b769229c8856adc3c2d47873885c439c34cef8",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:7b49d5969a2d7f6acbea8986084be4631b4c3582a21799e2c4bec52e2ca7a279",
+          "source_unit_id": "source-unit:877ebd45e2be1cf6ff29c3fc54121ec3a2963f7a1a9cd4442d805d51bbc25e9c",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53",
+          "source_unit_id": "source-unit:e4286c353b582d111445c8eef5ed303f97187d8d47ac0e1b31467dd38ce09499",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:87bd8a3e1a628255f4c583eb6cd1e948e501b45b45ed63ac0b22ebd16d018536",
+          "source_unit_id": "source-unit:a416aafa2d9113864b1d3787f6b3bb509e93bb782847bb9d69e2ca2a14f037bf",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282",
+          "source_unit_id": "source-unit:53ca5c3393d51ade9a8c03eeb971ee1b17de829b29cad1b4d3c804e7d116d49a",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:9a0ebf3e813600191bfba743d44cfb8c90afc1a2adfafc3d49b4ff7f4eb86b35",
+          "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:bc1a3137a3d4e5fc5d31f98ca63a8b1b620ee829d7430ad42c42559c72cda363",
+          "source_unit_id": "source-unit:a228910813fc959b7d8a4a2d1e280ad05ef7bc2b26a20120103e55a6b9436f10",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:becfa2a8e807e3cc2f202dbc7baeb18230a2c9eed1fbd2d9eb037de258426b0d",
+          "source_unit_id": "source-unit:3d83f1019115933179685161a830625d993d463f33b46852211252fa2330b912",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:dc717b3f073489ead0f937987d614b59a3b2a1dbdbf77a42c6a34db55502736b",
+          "source_unit_id": "source-unit:3d83f1019115933179685161a830625d993d463f33b46852211252fa2330b912",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        },
+        {
+          "evidence_span_id": "evidence-span:f302fef0495174d4109fdfdc2157f9896acc5554003c7299712f6cc4c45ecd26",
+          "source_unit_id": "source-unit:3d83f1019115933179685161a830625d993d463f33b46852211252fa2330b912",
+          "range_ref": {
+            "noncontiguous_with_prior_selected_range": false,
+            "preceding_exclusion_ids": [],
+            "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+            "range_key": "BACKGROUND",
+            "scope_role": "BACKGROUND",
+            "structural_heading": {
+              "end_byte": 139289,
+              "label": "Background of the Merger",
+              "start_byte": 139265,
+              "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+            }
+          },
+          "anchor_scopes": [
+            {
+              "anchor_source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+              "sequence_relation": "BEFORE",
+              "selected_range_relation": "SAME_RANGE",
+              "crossed_exclusion_ids": []
+            }
+          ]
+        }
+      ],
+      "delivery_summary": {
+        "state": "BOUNDED",
+        "omitted_item_count": 68,
+        "omitted_item_digest": "ordered-context-omissions:b728a1d414fad225431bde873cc67c317e383bd2f649beef70d3461b4ca3d689",
+        "mandatory_items_omitted": 0
+      }
+    },
+    "selected_source_scope": {
+      "state": "SELECTED_RANGES_ONLY",
+      "whole_document_complete": false,
+      "selected_range_ids": [
+        "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+        "structural-range:7789f067897075e639e6e4bc665a9ce0945cf048f4260dfd8174d27cc51b712d",
+        "structural-range:74b3da6261a209a3a295d3ffde895326e9b6a57c03160fc10e904a1771f1a72e",
+        "structural-range:58971630866cf9bbd9f7a2b795a8cb817c55368e52c6463f4fec91b84bad9f6c",
+        "structural-range:65b782ba75f34063a73ba3dbe8f15e064fc25e022b8618f6d74553d6610c55fe",
+        "structural-range:4bbbe63a8e6318de5be5b9378aebde728f4d2cb5e1e4becbbaae1d5325f490a8"
+      ],
+      "excluded_range_ids": [
+        "structural-range-exclusion:48204d3b1c331d8d427e5f83d2df0af64f93a219ac195b3387a5f3530fe3cf12",
+        "structural-range-exclusion:f8c211353c84ff5ebe1e075f377d0854cb6974347deb68dd7e9045d2a0ffd1d5",
+        "structural-range-exclusion:236dc9a302301b10c4884d1b6e9b4a2fe6a5cf1e51b1fb49a60a61ff9f8639b1"
+      ]
+    },
+    "source_unit": {
+      "source_unit_id": "source-unit:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "start_byte": 150751,
+      "end_byte": 153245,
+      "text_sha256": "40a8c84cf69a1adde00525b1d92109277ab5af46ccd3858eeef9880fad7b43ba",
+      "text": "On August 13, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss and Goldman Sachs were present. At the meeting, members of Metsera management and the Board and representatives of Goldman Sachs reviewed a draft version of Metsera management’s projections for Metsera (the “Forecasts”), including the assumptions underlying the same, which were prepared at the Board’s request (as further described in the section of this proxy statement entitled “Proposal 1: Adoption of the Merger Agreement—Certain Financial Forecasts”). Representatives of Goldman Sachs also presented Goldman Sachs’ preliminary financial analyses relating to Metsera, based on the Forecasts, and the August 11 Proposals. Following discussion, the Board determined (i) that the Forecasts were reasonably prepared in good faith on a basis reflecting the best available estimates and judgments of the members of Metsera management at the time of preparation, and presented as of the time of preparation, as to the expected future financial performance of Metsera on a standalone basis, and approved the Forecasts and directed that its financial advisors should use and rely on the Forecasts in performing financial analyses relating to the rendering of their fairness opinions to the Board, (ii) that the August 11 Party 2 Proposal was significantly superior to both the August 11 Pfizer Proposal, which was insufficient, and the $30.88 closing price of shares of Metsera common stock on August 12, 2025, (iii) to seek to negotiate with Party 2 to try to increase the value of its Proposal, to resolve the August 11 Party 2 Open Items and to obtain clarity on the deadlines for the CVR milestones and improve their other terms, (iv) that while Pfizer’s offer was inadequate, Metsera should otherwise continue its discussions with Pfizer in case Pfizer was able to improve its proposal, (v) that no other potential strategic partner would be able to engage on the timeline desired by Party 2 given their advanced stage of due diligence and (vi) on the assumption that satisfactory resolution could be achieved on the August 11 Party 2 Open Items, and that if no superior proposal emerged, to negotiate the terms of the Party 2 Exclusivity Agreement, including to seek to reduce the length of the exclusivity period. Following the meeting, representatives of Metsera conveyed to representatives of Pfizer that the August 11 Pfizer Proposal was insufficient.",
+      "paragraph_ref": {
+        "end_byte": 153245,
+        "fragment_count": 1,
+        "fragment_index": 0,
+        "paragraph_id": "source-paragraph:f72ab72950ab235cef11a276f6b3b15545a98d46931e9884e418629c003158e6",
+        "start_byte": 150751,
+        "text_kind": "paragraph"
+      },
+      "range_ref": {
+        "noncontiguous_with_prior_selected_range": false,
+        "preceding_exclusion_ids": [],
+        "range_id": "structural-range:d8cf1924a3bb623bbd75ca7424a10f598718a2d6260dcfbe2805ec5ab7c83ac7",
+        "range_key": "BACKGROUND",
+        "scope_role": "BACKGROUND",
+        "structural_heading": {
+          "end_byte": 139289,
+          "label": "Background of the Merger",
+          "start_byte": 139265,
+          "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+        }
+      }
+    },
+    "prompt_template": {
+      "template_id": "storylines-ordered-structural-range-source-unit",
+      "version": "1.0.0",
+      "text": "Read only the current selected source unit and supplied preceding context. Selected ranges can be separated by disclosed substantive exclusions. Treat NONCONTIGUOUS_PRIOR_RANGE_CONTEXT as earlier evidence, not continuous prose. Propose atomic meanings with a verbatim quotation from the current unit. For every value field, state CURRENT_EVIDENCE or map PRIOR_CONTEXT to exact earlier evidence span IDs. CONTEXT_ONLY evidence cannot support field_evidence. Per-span range and exclusion scope is metadata, not evidence. Do not infer temporal or legal meaning across an exclusion from words such as thereafter. Record an unresolved reference unless exact supplied evidence supports the link. A heading is structural context, not standalone proof of an event. A range key and scope role are selection metadata, not evidence for any candidate field. A projection version count requires an express prose count and must not be inferred from table years. Do not use future text or accept legal meaning.",
+      "digest": "prompt-template:2cc33a3b56109809cb0cd8df541bbaccca09cdd86248e868466835c7a2d44dff"
+    },
+    "request_digest": "model-request:c3918d34e0851f4a946ada3628bb20a9d2d8465b7d0d185b2b82dc89962f783c"
+  },
+  "response_output": {
+    "candidates": [
+      {
+        "concept_id": "meeting.occurrence",
+        "value": {
+          "meeting_date": "2025-08-13",
+          "meeting_label": "Board meeting"
+        },
+        "quotation": "On August 13, 2025, the Board held a meeting",
+        "field_evidence": {
+          "meeting_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "meeting_label": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "meeting.attendance",
+        "value": {
+          "attendee_name": "members of Metsera management",
+          "attendee_role": "Metsera management",
+          "meeting_reference": {
+            "kind": "SOURCE_ANCHOR",
+            "concept_id": "meeting.occurrence",
+            "quotation": "On August 13, 2025, the Board held a meeting"
+          }
+        },
+        "quotation": "On August 13, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss and Goldman Sachs were present.",
+        "field_evidence": {
+          "attendee_name": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "attendee_role": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "meeting_reference": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "meeting.attendance",
+        "value": {
+          "attendee_name": "representatives of Paul, Weiss",
+          "attendee_role": null,
+          "meeting_reference": {
+            "kind": "SOURCE_ANCHOR",
+            "concept_id": "meeting.occurrence",
+            "quotation": "On August 13, 2025, the Board held a meeting"
+          }
+        },
+        "quotation": "On August 13, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss and Goldman Sachs were present.",
+        "field_evidence": {
+          "attendee_name": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "attendee_role": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "meeting_reference": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "meeting.attendance",
+        "value": {
+          "attendee_name": "representatives of Goldman Sachs",
+          "attendee_role": null,
+          "meeting_reference": {
+            "kind": "SOURCE_ANCHOR",
+            "concept_id": "meeting.occurrence",
+            "quotation": "On August 13, 2025, the Board held a meeting"
+          }
+        },
+        "quotation": "On August 13, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss and Goldman Sachs were present.",
+        "field_evidence": {
+          "attendee_name": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "attendee_role": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "meeting_reference": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "process.material_event",
+        "value": {
+          "actors": [
+            "members of Metsera management",
+            "the Board",
+            "representatives of Goldman Sachs"
+          ],
+          "conditions": [],
+          "description": "Reviewed a draft version of Metsera management’s projections, called the Forecasts, including their underlying assumptions. The projections were prepared at the Board’s request.",
+          "event_date": "2025-08-13",
+          "related_event_references": [
+            {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "meeting.occurrence",
+              "quotation": "On August 13, 2025, the Board held a meeting"
+            }
+          ],
+          "relative_time": "At the meeting",
+          "subject": "Review of draft Forecasts"
+        },
+        "quotation": "At the meeting, members of Metsera management and the Board and representatives of Goldman Sachs reviewed a draft version of Metsera management’s projections for Metsera (the “Forecasts”), including the assumptions underlying the same, which were prepared at the Board’s request",
+        "field_evidence": {
+          "actors": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "description": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "event_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "adviser.advice",
+        "value": {
+          "advice_date": "2025-08-13",
+          "adviser": "Goldman Sachs",
+          "disclosed_substance": null,
+          "meeting_reference": {
+            "kind": "SOURCE_ANCHOR",
+            "concept_id": "meeting.occurrence",
+            "quotation": "On August 13, 2025, the Board held a meeting"
+          },
+          "recipient": "the Board",
+          "relative_time": "At the meeting",
+          "subject": "Preliminary financial analyses relating to Metsera, based on the Forecasts, and the August 11 Proposals",
+          "substance_disclosure": "ADVICE_REPORTED_ONLY"
+        },
+        "quotation": "Representatives of Goldman Sachs also presented Goldman Sachs’ preliminary financial analyses relating to Metsera, based on the Forecasts, and the August 11 Proposals.",
+        "field_evidence": {
+          "advice_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "adviser": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "disclosed_substance": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "meeting_reference": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "recipient": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "substance_disclosure": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "governance.decision",
+        "value": {
+          "conditions": [],
+          "decision_action": "Determined that the Forecasts were reasonably prepared in good faith using management’s best available estimates and judgments at preparation as to Metsera’s expected standalone financial performance; approved the Forecasts and directed its financial advisors to use and rely on them for financial analyses relating to their fairness opinions to the Board.",
+          "decision_body": "the Board",
+          "decision_date": "2025-08-13",
+          "related_event_references": [
+            {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "meeting.occurrence",
+              "quotation": "On August 13, 2025, the Board held a meeting"
+            }
+          ],
+          "relative_time": "Following discussion",
+          "subject": "Approval and use of the Forecasts"
+        },
+        "quotation": "Following discussion, the Board determined (i) that the Forecasts were reasonably prepared in good faith on a basis reflecting the best available estimates and judgments of the members of Metsera management at the time of preparation, and presented as of the time of preparation, as to the expected future financial performance of Metsera on a standalone basis, and approved the Forecasts and directed that its financial advisors should use and rely on the Forecasts in performing financial analyses relating to the rendering of their fairness opinions to the Board",
+        "field_evidence": {
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_action": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_body": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "governance.decision",
+        "value": {
+          "conditions": [],
+          "decision_action": "Determined that the August 11 Party 2 Proposal was significantly superior to the insufficient August 11 Pfizer Proposal and to the $30.88 closing price of Metsera common stock on August 12, 2025.",
+          "decision_body": "the Board",
+          "decision_date": "2025-08-13",
+          "related_event_references": [
+            {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "meeting.occurrence",
+              "quotation": "On August 13, 2025, the Board held a meeting"
+            },
+            {
+              "kind": "PRIOR_CONTEXT",
+              "candidate_id": "candidate:2f9ad24340e8d2a9c0eefad494db3a9a02302768b33f3aee2b790c6e22aca1d5",
+              "concept_id": "bid.proposal",
+              "evidence_span_id": "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282"
+            },
+            {
+              "kind": "PRIOR_CONTEXT",
+              "candidate_id": "candidate:bf4a0fa6769b66ef66818b67785eadfa1126cdc5b9e705a7e1eac6fbc9894e1d",
+              "concept_id": "bid.proposal",
+              "evidence_span_id": "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53"
+            }
+          ],
+          "relative_time": "Following discussion",
+          "subject": "Comparison of the August 11 Proposals and Metsera’s closing share price"
+        },
+        "quotation": "(ii) that the August 11 Party 2 Proposal was significantly superior to both the August 11 Pfizer Proposal, which was insufficient, and the $30.88 closing price of shares of Metsera common stock on August 12, 2025",
+        "field_evidence": {
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_action": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_body": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "PRIOR_CONTEXT",
+            "evidence_span_ids": [
+              "evidence-span:96a0848a17385b9807951053d075d65d1fac465960aa98e87dabfbb928696282",
+              "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53"
+            ]
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "governance.decision",
+        "value": {
+          "conditions": [],
+          "decision_action": "Determined to seek negotiations with Party 2 to increase its proposal’s value, resolve the August 11 Party 2 Open Items, clarify CVR milestone deadlines and improve the milestones’ other terms.",
+          "decision_body": "the Board",
+          "decision_date": "2025-08-13",
+          "related_event_references": [
+            {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "meeting.occurrence",
+              "quotation": "On August 13, 2025, the Board held a meeting"
+            }
+          ],
+          "relative_time": "Following discussion",
+          "subject": "Further negotiations with Party 2"
+        },
+        "quotation": "(iii) to seek to negotiate with Party 2 to try to increase the value of its Proposal, to resolve the August 11 Party 2 Open Items and to obtain clarity on the deadlines for the CVR milestones and improve their other terms",
+        "field_evidence": {
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_action": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_body": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "governance.decision",
+        "value": {
+          "conditions": [],
+          "decision_action": "Determined that Pfizer’s offer was inadequate but Metsera should continue discussions with Pfizer in case Pfizer could improve its proposal.",
+          "decision_body": "the Board",
+          "decision_date": "2025-08-13",
+          "related_event_references": [
+            {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "meeting.occurrence",
+              "quotation": "On August 13, 2025, the Board held a meeting"
+            }
+          ],
+          "relative_time": "Following discussion",
+          "subject": "Continued discussions with Pfizer"
+        },
+        "quotation": "(iv) that while Pfizer’s offer was inadequate, Metsera should otherwise continue its discussions with Pfizer in case Pfizer was able to improve its proposal",
+        "field_evidence": {
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_action": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_body": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "governance.decision",
+        "value": {
+          "conditions": [],
+          "decision_action": "Determined that no other potential strategic partner could engage on Party 2’s desired timeline given Party 2’s advanced stage of due diligence.",
+          "decision_body": "the Board",
+          "decision_date": "2025-08-13",
+          "related_event_references": [
+            {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "meeting.occurrence",
+              "quotation": "On August 13, 2025, the Board held a meeting"
+            }
+          ],
+          "relative_time": "Following discussion",
+          "subject": "Ability of other potential strategic partners to engage within Party 2’s timeline"
+        },
+        "quotation": "(v) that no other potential strategic partner would be able to engage on the timeline desired by Party 2 given their advanced stage of due diligence",
+        "field_evidence": {
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_action": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_body": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "governance.decision",
+        "value": {
+          "conditions": [
+            "Satisfactory resolution could be achieved on the August 11 Party 2 Open Items",
+            "No superior proposal emerged"
+          ],
+          "decision_action": "Determined to negotiate the terms of the Party 2 Exclusivity Agreement, including seeking a shorter exclusivity period.",
+          "decision_body": "the Board",
+          "decision_date": "2025-08-13",
+          "related_event_references": [
+            {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "meeting.occurrence",
+              "quotation": "On August 13, 2025, the Board held a meeting"
+            }
+          ],
+          "relative_time": "Following discussion",
+          "subject": "Conditional negotiation of Party 2 exclusivity terms"
+        },
+        "quotation": "(vi) on the assumption that satisfactory resolution could be achieved on the August 11 Party 2 Open Items, and that if no superior proposal emerged, to negotiate the terms of the Party 2 Exclusivity Agreement, including to seek to reduce the length of the exclusivity period.",
+        "field_evidence": {
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_action": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_body": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "decision_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      },
+      {
+        "concept_id": "negotiation.event",
+        "value": {
+          "actors": [
+            "representatives of Metsera",
+            "representatives of Pfizer"
+          ],
+          "conditions": [],
+          "disclosed_position": "The August 11 Pfizer Proposal was insufficient.",
+          "negotiation_date": "2025-08-13",
+          "position_owner": "Metsera",
+          "related_event_references": [
+            {
+              "kind": "SOURCE_ANCHOR",
+              "concept_id": "meeting.occurrence",
+              "quotation": "On August 13, 2025, the Board held a meeting"
+            },
+            {
+              "kind": "PRIOR_CONTEXT",
+              "candidate_id": "candidate:bf4a0fa6769b66ef66818b67785eadfa1126cdc5b9e705a7e1eac6fbc9894e1d",
+              "concept_id": "bid.proposal",
+              "evidence_span_id": "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53"
+            }
+          ],
+          "relative_time": "Following the meeting",
+          "subject": "Communication of the insufficiency of the August 11 Pfizer Proposal"
+        },
+        "quotation": "Following the meeting, representatives of Metsera conveyed to representatives of Pfizer that the August 11 Pfizer Proposal was insufficient.",
+        "field_evidence": {
+          "actors": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "conditions": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "disclosed_position": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "negotiation_date": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "position_owner": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "related_event_references": {
+            "origin": "PRIOR_CONTEXT",
+            "evidence_span_ids": [
+              "evidence-span:7dab0e6d514d16411b083b828047d01cccf0ff8f4c8b47471eaebc10b79c2e53"
+            ]
+          },
+          "relative_time": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          },
+          "subject": {
+            "origin": "CURRENT_EVIDENCE",
+            "evidence_span_ids": []
+          }
+        }
+      }
+    ],
+    "unresolved_references": [
+      {
+        "reference_text": "August 11 Party 2 Open Items",
+        "quotation": "to resolve the August 11 Party 2 Open Items"
+      },
+      {
+        "reference_text": "Party 2 Exclusivity Agreement",
+        "quotation": "to negotiate the terms of the Party 2 Exclusivity Agreement"
+      },
+      {
+        "reference_text": "Proposal 1: Adoption of the Merger Agreement—Certain Financial Forecasts",
+        "quotation": "as further described in the section of this proxy statement entitled “Proposal 1: Adoption of the Merger Agreement—Certain Financial Forecasts”"
+      }
+    ],
+    "proposed_coverage": {
+      "state": "COMPLETE",
+      "concept_ids": [
+        "meeting.occurrence",
+        "meeting.attendance",
+        "process.material_event",
+        "adviser.advice",
+        "governance.decision",
+        "negotiation.event"
+      ]
+    }
+  }
+}

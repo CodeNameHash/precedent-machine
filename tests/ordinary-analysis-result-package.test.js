@@ -12,6 +12,7 @@ const { createOrdinaryAnalysisResultFixture }
 const { prepareOrdinaryAnalysisResultPackage, reopenOrdinaryAnalysisResultPackage,
   validateOrdinaryAnalysisResultReceipt }
   = require('../lib/server/ordinary-analysis-result-package');
+const { migratePhase1AStore } = require('../scripts/migrate-phase1a-store');
 
 function reseal(receipt) {
   const body = Object.fromEntries(Object.entries(receipt).filter(([key]) => key !== 'receipt_id'));
@@ -51,6 +52,26 @@ test('READY result becomes one content-addressed private three-file receipt and 
     assert.ok(row.byte_length > 0 && row.byte_length <= 64 * 1024 * 1024);
     assert.match(row.sha256, /^[a-f0-9]{64}$/);
     assert.equal(fs.statSync(path.join(outputDirectory, row.relative_path)).mode & 0o777, 0o600);
+  }
+});
+
+test('legacy and content-addressed sources produce the same three-file receipt', async t => {
+  const saved = await createOrdinaryAnalysisResultFixture(t, { storeFormat: 'legacy-v1' });
+  const legacyDirectory = path.join(saved.root, 'legacy-package');
+  const legacyReceipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
+    sourceDirectory: saved.sourceDirectory, outputDirectory: legacyDirectory,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.equal(migratePhase1AStore({ directory: path.join(saved.sourceDirectory, 'analysis') }).status, 'migrated');
+  const currentDirectory = path.join(saved.root, 'content-addressed-package');
+  const currentReceipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
+    sourceDirectory: saved.sourceDirectory, outputDirectory: currentDirectory,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.deepEqual(currentReceipt, legacyReceipt);
+  for (const row of legacyReceipt.files) {
+    assert.deepEqual(fs.readFileSync(path.join(currentDirectory, row.relative_path)),
+      fs.readFileSync(path.join(legacyDirectory, row.relative_path)));
   }
 });
 

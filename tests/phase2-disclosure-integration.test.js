@@ -20,6 +20,7 @@ const { PHASE2_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION, PHASE2_SOURCE_AUDIT_OUTPUT_
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { sha256 } = require('../lib/storylines/utf8-coordinates');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
+const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
 const { runLocalStorylineAnalysis } = require('../lib/storylines/local-analysis-runner');
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
@@ -211,9 +212,10 @@ test('local runner keeps the 2.0 run immutable and reopens a separate 2.1 occurr
   const original = await runLocalStorylineAnalysis({ directory, extractionProfile: PHASE2_PROCESS_PROFILE,
     provider: originalProvider });
   assert.equal(original.status, 'ready');
-  const analysisPath = path.join(directory, 'analysis/phase1a-analysis.json');
+  const analysisDirectory = path.join(directory, 'analysis');
   const auditPath = path.join(directory, 'analysis/candidate-source-audit.json');
-  const beforeAnalysis = JSON.parse(fs.readFileSync(analysisPath, 'utf8'));
+  const beforeAnalysis = createFilePhase1AStore({ directory: analysisDirectory, readOnly: true })
+    .exportLegacyState();
   const beforeAudit = JSON.parse(fs.readFileSync(auditPath, 'utf8'));
   const bid = { bidder: 'Party A', target: 'Target', proposal_date: '2025-01-01',
     consideration: '$10 per share', proposal_label: null,
@@ -248,13 +250,14 @@ test('local runner keeps the 2.0 run immutable and reopens a separate 2.1 occurr
   assert.notEqual(disclosure.analysis_run_id, original.analysis_run_id);
   assert.notEqual(disclosure.analysis_snapshot_id, original.analysis_snapshot_id);
   assert.notEqual(disclosure.source_audit.audit_run_id, original.source_audit.audit_run_id);
-  const disclosureSnapshot = JSON.parse(fs.readFileSync(analysisPath, 'utf8'))
-    .snapshots[disclosure.analysis_snapshot_id];
+  const disclosureSnapshot = createFilePhase1AStore({ directory: analysisDirectory, readOnly: true })
+    .getSnapshot(disclosure.analysis_snapshot_id);
   assert.equal(disclosureSnapshot.occurrences.length, 1);
   assert.equal(disclosureSnapshot.occurrences[0].concept_id, 'bid.proposal');
   assert.deepEqual(disclosureSnapshot.revisions.find(revision =>
     revision.occurrence_id === disclosureSnapshot.occurrences[0].occurrence_id).proposed_value, bid);
-  const afterAnalysis = JSON.parse(fs.readFileSync(analysisPath, 'utf8'));
+  const afterAnalysis = createFilePhase1AStore({ directory: analysisDirectory, readOnly: true })
+    .exportLegacyState();
   const afterAudit = JSON.parse(fs.readFileSync(auditPath, 'utf8'));
   for (const collection of ['runs', 'snapshots', 'model_runs']) {
     for (const [id, value] of Object.entries(beforeAnalysis[collection])) {

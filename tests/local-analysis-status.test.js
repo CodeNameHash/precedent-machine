@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const crypto = require('node:crypto');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -18,6 +19,21 @@ const { createBackgroundSourceFixture } = require('./helpers/background-section-
 const profile = { ...ORDERED_SECTION_EXTRACTION_PROFILE, profile_id: 'status-test',
   concepts: { 'test.fact': { required_value_fields: ['label'] } } };
 const cli = path.join(__dirname, '..', 'scripts', 'run-local-storyline-analysis.js');
+
+function inventory(directory) {
+  const rows = [];
+  const visit = relative => {
+    const absolute = path.join(directory, relative);
+    const stat = fs.lstatSync(absolute);
+    if (stat.isSymbolicLink()) throw new Error('INVENTORY_SYMLINK_REFUSED');
+    rows.push({ relative, type: stat.isDirectory() ? 'directory' : 'file',
+      sha256: stat.isFile() ? crypto.createHash('sha256').update(fs.readFileSync(absolute)).digest('hex') : null });
+    if (stat.isDirectory()) fs.readdirSync(absolute).sort()
+      .forEach(name => visit(path.join(relative, name)));
+  };
+  fs.readdirSync(directory).sort().forEach(name => visit(name));
+  return rows;
+}
 
 async function setup(t) {
   const fixture = await createBackgroundSourceFixture();
@@ -108,7 +124,7 @@ test('status conflicts and corrupt or symlink analysis files fail closed', async
   fs.mkdirSync(analysisDirectory);
   const file = path.join(analysisDirectory, 'phase1a-analysis.json');
   fs.writeFileSync(file, '{bad');
-  assert.throws(() => readLocalStorylineStatus({ directory }), /PHASE1A_STORE_READ_INVALID/);
+  assert.throws(() => readLocalStorylineStatus({ directory }), /PHASE1A_STORE_READ_(?:INVALID|UNSAFE)/);
   assert.equal(fs.readFileSync(file, 'utf8'), '{bad');
   fs.unlinkSync(file);
   fs.symlinkSync(path.join(directory, 'missing-status-target'), file);
@@ -130,7 +146,8 @@ test('status refuses a changed saved bundle, section or run identity', async t =
     { analysis_run_id: 'another-run' }
   ]) {
     store.updateRun(result.analysis_run_id, 'partial', { ...original, ...patch });
-    assert.throws(() => readLocalStorylineStatus({ directory }), /LOCAL_RUN_STATUS_SCOPE_MISMATCH/);
+    assert.throws(() => readLocalStorylineStatus({ directory }),
+      /(?:LOCAL_RUN_STATUS_SCOPE_MISMATCH|PHASE1A_STORE_RECORD_IDENTITY_MISMATCH)/);
   }
   store.updateRun(result.analysis_run_id, 'partial', original);
   assert.equal(readLocalStorylineStatus({ directory }).runs[0].analysis_run_id, result.analysis_run_id);
@@ -157,8 +174,7 @@ test('process audit status matches execution and CLI without calls or saved-byte
   assert.equal(firstStatus.paused, true);
   const ready = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE, provider: calls });
   const analysisDirectory = path.join(directory, 'analysis');
-  const files = fs.readdirSync(analysisDirectory).sort();
-  const bytes = files.map(name => fs.readFileSync(path.join(analysisDirectory, name)));
+  const files = inventory(analysisDirectory);
   const count = calls.callCount;
   const status = readLocalStorylineStatus({ directory });
   assert.deepEqual(status.runs[0].source_audit, ready.source_audit);
@@ -172,8 +188,7 @@ test('process audit status matches execution and CLI without calls or saved-byte
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(JSON.parse(result.stdout), status);
   assert.equal(calls.callCount, count);
-  assert.deepEqual(fs.readdirSync(analysisDirectory).sort(), files);
-  files.forEach((name, index) => assert.deepEqual(fs.readFileSync(path.join(analysisDirectory, name)), bytes[index]));
+  assert.deepEqual(inventory(analysisDirectory), files);
   const auditFile = path.join(analysisDirectory, 'candidate-source-audit.json');
   const retained = fs.readFileSync(auditFile);
   fs.unlinkSync(auditFile);

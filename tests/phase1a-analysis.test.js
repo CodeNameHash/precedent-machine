@@ -361,6 +361,26 @@ test('one provider failure leaves an honest durable partial run and resume keeps
   assert.equal(reopened.listModelRuns(first.runId).filter((row) => row.status === 'FAILED').length, 1);
 });
 
+test('content-addressed persistence keeps analysis identities and reconstructed snapshots unchanged', async t => {
+  const fixture = await sourceFixture();
+  const legacy = await runAnalysis({ fixture, provider: successfulProvider(),
+    store: createMemoryPhase1AStore(), idempotencyKey: 'content-addressed-parity' });
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-phase1a-v2-')));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const durable = await runAnalysis({ fixture, provider: successfulProvider(),
+    store: createFilePhase1AStore({ directory, format: 'content-addressed-v2' }),
+    idempotencyKey: 'content-addressed-parity' });
+  const reopened = createFilePhase1AStore({ directory, readOnly: true });
+  assert.equal(durable.result.analysis_snapshot_id, legacy.result.analysis_snapshot_id);
+  assert.deepEqual(reopened.getSnapshot(durable.result.analysis_snapshot_id),
+    legacy.analysis.store.getSnapshot(legacy.result.analysis_snapshot_id));
+  const durableModels = reopened.listModelRuns(durable.runId);
+  const legacyModels = legacy.analysis.store.listModelRuns(legacy.runId);
+  assert.deepEqual(durableModels.map(row => row.model_run_id), legacyModels.map(row => row.model_run_id));
+  assert.deepEqual(durableModels.map(row => row.request), legacyModels.map(row => row.request));
+  assert.deepEqual(durableModels.map(row => row.response), legacyModels.map(row => row.response));
+});
+
 test('durable recorded responses reproduce the same immutable snapshot with zero model calls', async (t) => {
   const fixture = await sourceFixture();
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-phase1a-replay-'));
@@ -399,13 +419,14 @@ test('snapshot and durable model records are immutable deep clones', async () =>
   assert.equal(run.analysis.store.listModelRuns(run.runId)[0].response.output.candidates[0].value.bidder, 'Pfizer');
 });
 
-test('new durable store bootstraps its schema, preserves state and rolls back failed transitions', (t) => {
+test('new durable store bootstraps its content-addressed schema, preserves state and rolls back failed transitions', (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-phase1a-store-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const store = createFilePhase1AStore({ directory });
   store.putRun({ analysis_run_id: 'run-1', idempotency_key: 'key-1', status: 'queued' });
   const file = path.join(directory, 'phase1a-analysis.json');
-  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).schema, 'storylines-phase1a-store/1.0.0');
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).schema,
+    'storylines-phase1a-content-addressed-store/2.0.0');
   const committed = fs.readFileSync(file);
   assert.throws(() => store.updateRun('run-1', 'running', { status: 'ready' }), /STATUS_CONFLICT/);
   assert.equal(fs.readFileSync(file).equals(committed), true);

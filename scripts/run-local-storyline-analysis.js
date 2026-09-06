@@ -140,6 +140,8 @@ async function main(argv = process.argv.slice(2)) {
       ...(options['retry-failed-attempt'] ? { retryFailedAttemptId: options['retry-failed-attempt'] } : {}) });
     const provider = createCodexCliModelProvider({ journal, ...(options.binary ? { binaryPath: options.binary } : {}) });
     const result = await runLocalStorylineAnalysis({ directory, extractionProfile, ...auditSelection, provider, maxModelCalls,
+      ...(options['retry-failed-attempt'] ? { sourceAuditRecovery: {
+        journal, failed_attempt_id: options['retry-failed-attempt'] } } : {}),
       signal: abort.signal, onProgress: progress => console.log(JSON.stringify(progress)) });
     console.log(JSON.stringify(result));
     if (result.status !== 'ready' && !result.paused) process.exitCode = 1;

@@ -10,6 +10,7 @@ const { createLocalSourceBundle, saveLocalSourceBundle }
   = require('../lib/storylines/local-source-bundle');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
+const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
 const { candidateSourceAuditValuePointers, PHASE2_SOURCE_AUDIT_CONTRACT_VERSION,
   PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
@@ -101,16 +102,16 @@ test('local runner binds Phase 2 extraction and audit, then reopens without a pr
       PHASE2_PROCESS_PROFILE.process_contract_version);
   }
 
-  const savedAnalysis = JSON.parse(fs.readFileSync(path.join(directory,
-    'analysis/phase1a-analysis.json'), 'utf8'));
-  const savedRun = Object.values(savedAnalysis.runs)[0];
+  const savedAnalysis = createFilePhase1AStore({ directory: path.join(directory, 'analysis'),
+    readOnly: true });
+  const savedRun = savedAnalysis.listRuns()[0];
   assert.equal(savedRun.extraction_profile.process_contract_version,
     PHASE2_PROCESS_PROFILE.process_contract_version);
-  const savedSnapshot = savedAnalysis.snapshots[ready.analysis_snapshot_id];
+  const savedSnapshot = savedAnalysis.getSnapshot(ready.analysis_snapshot_id);
   assert.ok(savedSnapshot.candidates.length > 0);
   assert.ok(savedSnapshot.candidates.every(candidate => candidate.concept_id === 'contact.event'
     && candidate.value.contact_date === null && Array.isArray(candidate.value.actors)));
-  assert.ok(Object.values(savedAnalysis.model_runs).every(record =>
+  assert.ok(savedAnalysis.listModelRuns(savedRun.analysis_run_id).every(record =>
     record.response.parameters.output_contract_version === PHASE2_PROCESS_OUTPUT_CONTRACT_VERSION
     && record.response.parameters.output_contract_digest === PHASE2_PROCESS_OUTPUT_CONTRACT_DIGEST));
   const savedAudit = JSON.parse(fs.readFileSync(path.join(directory,
