@@ -17,6 +17,7 @@ const { createSharedSourceRecordCodec } = require('../lib/storylines/shared-sour
 
 const migration = name => fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', name), 'utf8');
 const migrationName = '20260906111207_ordinary_source_intakes.sql';
+const lineageRepairMigrationName = '20260906184259_repair_source_package_lineage_guard.sql';
 const tables = ['storyline_source_intakes', 'storyline_source_intake_packages'];
 const clone = value => structuredClone(value);
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -57,7 +58,8 @@ async function database(t) {
   t.after(() => db.close());
   await db.exec('create role anon; create role authenticated; create role service_role bypassrls;');
   for (const name of ['20260906071647_ordinary_analysis_jobs.sql',
-    '20260906103108_shared_source_registry.sql', migrationName]) await db.exec(migration(name));
+    '20260906103108_shared_source_registry.sql', migrationName,
+    lineageRepairMigrationName]) await db.exec(migration(name));
   await db.exec('set role service_role');
   return db;
 }
@@ -395,6 +397,69 @@ test('a new source package cannot confirm against different stored document line
   const before = await snapshot(db);
   await assert.rejects(confirmPackage(db, confirmed), /SOURCE_INTAKE_PACKAGE_REGISTRY_MISMATCH/);
   assert.deepEqual(await snapshot(db), before);
+});
+
+test('forward migration repairs an already installed source package constraint and guard', async t => {
+  const { db, saved, confirmed } = await readyFixture(t);
+  await db.exec(`reset role;
+    alter table public.storyline_source_intake_packages
+    drop constraint source_intake_package_shape;
+    alter table public.storyline_source_intake_packages
+    add constraint source_intake_package_shape check (record ? 'schema');
+    create or replace function public.source_intake_package_guard()
+    returns trigger language plpgsql security invoker set search_path = '' as $$
+    begin return new; end;
+    $$;`);
+  await db.exec(migration(lineageRepairMigrationName));
+  await db.exec('set role service_role');
+
+  const malformed = clone(saved);
+  delete malformed.registry_admission_basis;
+  await assert.rejects(savePackage(db, malformed), /source_intake_package_shape/);
+
+  const actualRegistry = clone(saved.registry_batch);
+  saved.registry_batch.documents[0].metadata.version_ordinal = 2;
+  confirmed.registry_batch.documents[0].metadata.version_ordinal = 2;
+  resealPackage(saved); resealPackage(confirmed);
+  await savePackage(db, saved);
+  await writeRegistry(db, actualRegistry);
+  const before = await snapshot(db);
+  await assert.rejects(confirmPackage(db, confirmed), /SOURCE_INTAKE_PACKAGE_REGISTRY_MISMATCH/);
+  assert.deepEqual(await snapshot(db), before);
+});
+
+test('forward migration refuses legacy package rows without inferring their lineage basis', async t => {
+  const { db, saved } = await readyFixture(t);
+  await db.exec(`reset role;
+    alter table public.storyline_source_intake_packages
+    drop constraint source_intake_package_shape;
+    alter table public.storyline_source_intake_packages
+    add constraint source_intake_package_shape check (record ? 'schema');
+    create or replace function public.source_intake_package_guard()
+    returns trigger language plpgsql security invoker set search_path = '' as $$
+    begin return new; end;
+    $$;
+    set role service_role;`);
+  const legacy = clone(saved);
+  delete legacy.registry_admission_basis;
+  assert.deepEqual(await savePackage(db, legacy), legacy);
+  await db.exec('reset role');
+  const before = await snapshot(db);
+  const definitions = await db.query(`select c.oid::regclass::text as relation,
+      pg_get_constraintdef(c.oid) as definition
+    from pg_constraint c where c.conname = 'source_intake_package_shape'
+    union all
+    select 'source_intake_package_guard', pg_get_functiondef(
+      'public.source_intake_package_guard()'::regprocedure)`);
+  await assert.rejects(db.exec(migration(lineageRepairMigrationName)),
+    /SOURCE_INTAKE_PACKAGE_LINEAGE_MIGRATION_REQUIRES_EMPTY_TABLE/);
+  assert.deepEqual(await snapshot(db), before);
+  assert.deepEqual(await db.query(`select c.oid::regclass::text as relation,
+      pg_get_constraintdef(c.oid) as definition
+    from pg_constraint c where c.conname = 'source_intake_package_shape'
+    union all
+    select 'source_intake_package_guard', pg_get_functiondef(
+      'public.source_intake_package_guard()'::regprocedure)`), definitions);
 });
 
 test('only an already complete admission can use the whole-admission lineage exception', async t => {
