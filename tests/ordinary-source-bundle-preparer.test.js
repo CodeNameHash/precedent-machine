@@ -15,6 +15,7 @@ const { createSharedSourceRecordCodec }
   = require('../lib/storylines/shared-source-record-codec');
 const { prepareOrdinarySourceBundle }
   = require('../lib/storylines/ordinary-source-bundle-preparer');
+const { defaultHtml } = require('./helpers/background-section-structure-fixture');
 
 const requestedAt = '2026-09-06T12:00:00.000Z';
 const supportedFile = path.resolve(__dirname, '..', '.extract-runs',
@@ -98,6 +99,21 @@ test('a confirmed synthetic Core source with complete policy is typed unsupporte
   const fixture = await admittedFixture();
   await assert.rejects(prepareOrdinarySourceBundle(fixture),
     /ORDINARY_SOURCE_BUNDLE_PREPARER_STRUCTURAL_PROFILE_UNSUPPORTED/);
+});
+
+test('a new committed source with one ordinary Background produces a bounded legacy section', async () => {
+  const fixture = await admittedFixture({ html: defaultHtml() });
+  const result = await prepareOrdinarySourceBundle(fixture);
+  assert.equal(result.scope.status, 'SOURCE_SCOPE_SATISFIED');
+  assert.equal(Object.hasOwn(result.bundle.ordered_section, 'collection_version'), false);
+  assert.equal(result.bundle.ordered_section.structural_provenance.locator_version,
+    'background-section-structure/1.0.0');
+  const selectedText = result.bundle.source_units.map(unit => unit.text).join('\n');
+  assert.match(selectedText, /On 3 September, Café Alpha made an initial approach/);
+  assert.match(selectedText, /The narrative continued after the page furniture/);
+  assert.doesNotMatch(selectedText, /Summary text that is outside the full narrative/);
+  assert.doesNotMatch(selectedText, /Material after the selected section/);
+  assert.equal(Object.isFrozen(result.bundle), true);
 });
 
 test('source gaps stop before structural selection and disclose no stored record', async () => {
@@ -186,6 +202,8 @@ test('a supported committed recapture produces one immutable bundle and scope',
     assert.equal(result.bundle.admission_set_id, result.scope.admission_set_id);
     assert.equal(result.bundle.package_document.document_id, fixture.journal_record.document_ids[0]);
     assert.ok(result.bundle.source_units.length > 0);
+    assert.equal(result.bundle.ordered_section.collection_version,
+      'storylines-ordered-structural-range-collection/1.0.0');
     assert.equal(Object.isFrozen(result), true);
     assert.equal(Object.isFrozen(result.bundle.source_units), true);
     assert.equal(fs.readFileSync(supportedFile).equals(originalBytes), true);

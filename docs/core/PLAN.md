@@ -2700,6 +2700,20 @@ reopening passed using the retained Metsera and SecureWorks fixtures. Those
 two tests explicitly skip when the local fixtures are absent; the unknown-source
 refusal test does not. No filing was fetched or copied into the repository.
 
+A new filing no longer needs to match either frozen filing to prepare its
+Background section. After committed source identity, bytes and required roles
+pass, the preparer first tries the exact range resolver. Only its explicit
+unknown-profile result permits the existing structural Background reader.
+The saved bundle retains the same verified Background format and reopens
+through the existing verifier. Missing, duplicate or empty section structure
+remains unsupported; source-integrity failures remain failures. The two frozen
+multi-range profiles are unchanged. Independent manager inspection and sixteen
+guarded offline checks pass, including both real retained recaptures, public
+synthetic intake, cold completion without recapture and unsupported structures.
+No model call or online source request occurred. This provides Background-only
+input for other structurally supported filings, not supplemental-section or
+full-filing coverage. Routine extraction accuracy remains unqualified.
+
 Each worker iteration first resolves any saved unfinished iteration. It saves
 its claim token before requesting a job, then saves the returned job and
 version before processing. It binds the exact native provider identity and

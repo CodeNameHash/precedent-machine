@@ -30,6 +30,7 @@ const { createOrdinarySourceIntakeCompletion }
   = require('../lib/server/ordinary-source-intake-completion');
 const { createOrdinarySourceIntakeDriver }
   = require('../lib/server/ordinary-source-intake-driver');
+const { defaultHtml } = require('./helpers/background-section-structure-fixture');
 
 const START = Date.parse('2026-09-06T12:00:00.000Z');
 const HOST = 'offline-source-host';
@@ -166,6 +167,131 @@ function temporaryRoot(t) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return root;
 }
+
+async function runSyntheticPublicIntake(t, html) {
+  const root = temporaryRoot(t);
+  const sourceUrl = 'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/proxy.htm';
+  const codexHome = path.join(root, 'codex-home');
+  fs.mkdirSync(codexHome, { mode: 0o700 });
+  const providerOptions = { model: 'gpt-5.4', reasoningEffort: 'high',
+    binaryPath: process.execPath, parentEnv: { CODEX_HOME: codexHome },
+    maxInputBytes: 262144, maxStdoutBytes: 1048576, maxStderrBytes: 65536 };
+  const provider = createCodexCliModelProvider(providerOptions);
+  const policy = createOrdinarySourceInstalledExecutionPolicy({
+    policy_id: 'disclosure-process', version: '2.1.0',
+    durable_invocation_identity: provider.durableInvocationIdentity,
+    provider_options: providerOptions });
+  const binding = { transaction_input: { target_identity: '0000000001',
+    transaction_anchor: { issuer_cik: '0000000001',
+      accession_number: '0000000001-26-000001', document_role: 'MERGER_PROXY_DEFINITIVE' },
+    announced_transaction_ordinal: 0 }, source_role: 'MERGER_PROXY_DEFINITIVE',
+  expected_source_roles: ['MERGER_PROXY_DEFINITIVE'],
+  source_policy: { policy_id: 'synthetic-source', version: '1.0.0', digest: 'a'.repeat(64) },
+  execution_policy: policy.identity, assessment_partition: 'DEVELOPMENT' };
+  const catalogue = { resolve: key => key === 'synthetic-background' ? clone(binding) : null };
+  const browserRequest = assertOrdinarySourceIntakePublicRequest({
+    source_selection_key: 'synthetic-background', source_url: sourceUrl, request_nonce: NONCE });
+  const intakeStore = createIntakeStore();
+  const coordinator = createOrdinarySourceIntakeCoordinator({ store: intakeStore,
+    catalogue, host_id: HOST, clock: () => new Date(START - 1000).toISOString() });
+  const queued = await coordinator.enqueue(browserRequest);
+  const coreStore = new RegistryStore();
+  const journalStore = createJournalStore();
+  const bodyStorage = createBodyStorage();
+  const analysisStore = createAnalysisStore();
+  const executionRegistry = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: HOST, installed_policy: policy });
+  const completion = createOrdinarySourceIntakeCompletion({ intakeStore, analysisStore,
+    executionRegistry, clock: () => new Date(START).toISOString(),
+    sourceContextFactory({ intake_request: intakeRequest, requested_at: requestedAt }) {
+      return { journal: createOrdinarySourcePackageJournal({ core_store: coreStore,
+        journal_store: journalStore, body_storage: bodyStorage,
+        intake_request: intakeRequest, requested_at: requestedAt }),
+      journalStore, coreStore };
+    } });
+  const sourceBytes = Buffer.from(html, 'utf8');
+  let captureCalls = 0;
+  const previewEnv = { STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
+    STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
+    STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'offline-test-only' };
+  const captureProcess = { async run(input) {
+    captureCalls += 1;
+    const output = await runOrdinarySourceCapture({ input, env: previewEnv,
+      clock: () => new Date(START + 1000).toISOString(), dependencies: {
+        intakeStore, journalStore, bodyStorage, coreStore,
+        coreFactory(options) {
+          return createReleasedSharedSourceCore({ ...options,
+            verificationMode: OFFLINE_VERIFICATION_MODE,
+            clock: () => new Date(START + 1000),
+            lookup: async () => [{ address: '23.62.25.91', family: 4 }],
+            transport: async () => new Response(sourceBytes, { status: 200, headers: {
+              'content-type': 'text/html', 'content-length': String(sourceBytes.length)
+            } })
+          });
+        }
+      } });
+    assertOrdinarySourceCaptureChildOutput(output, input);
+  } };
+  const driverOptions = { intakeStore, completion, captureProcess, host_id: HOST,
+    worker_id: WORKER, clock: () => START, uuid: () => CLAIM_TOKEN };
+  const first = await createOrdinarySourceIntakeDriver(driverOptions).runOneIteration();
+  const completed = await intakeStore.readJob(queued.ordinary_source_intake_id);
+  return { root, provider, intakeStore, analysisStore, executionRegistry, completion,
+    driverOptions, first, completed, queued, captureCalls: () => captureCalls };
+}
+
+test('public intake accepts a new released-Core filing with one ordinary Background section', async t => {
+  const result = await runSyntheticPublicIntake(t, defaultHtml());
+  assert.deepEqual(result.first, { state: 'PROGRESSED',
+    ordinary_source_intake_id: result.queued.ordinary_source_intake_id });
+  assert.equal(result.completed.status, 'ANALYSIS_ENQUEUED');
+  assert.equal(result.analysisStore.jobs.size, 1);
+  assert.equal(result.provider.callCount, 0);
+  const selectionKey = `intake/${result.queued.ordinary_source_intake_id.split(':')[1]}`;
+  const selected = result.executionRegistry.resolve(selectionKey);
+  const bundle = JSON.parse(fs.readFileSync(path.join(selected.execution.directory,
+    'local-source-bundle.json'), 'utf8'));
+  const selectedText = bundle.source_units.map(unit => unit.text).join('\n');
+  assert.match(selectedText, /On 3 September, Café Alpha made an initial approach/);
+  assert.match(selectedText, /The narrative continued after the page furniture/);
+  assert.doesNotMatch(selectedText, /Summary text that is outside the full narrative/);
+  assert.doesNotMatch(selectedText, /Material after the selected section/);
+  assert.equal(Object.hasOwn(bundle.ordered_section, 'collection_version'), false);
+  const reopened = createOrdinarySourceIntakeDriver(result.driverOptions);
+  assert.deepEqual(await reopened.runOneIteration(),
+    { state: 'IDLE', ordinary_source_intake_id: null });
+  const terminal = await result.completion.completeSaved(result.intakeStore.reservedSnapshot());
+  assert.equal(terminal.analysis_job_id, result.completed.analysis_job_id);
+  assert.equal(result.captureCalls(), 1);
+});
+
+test('public intake keeps missing, ambiguous and empty Background structures unsupported', async t => {
+  const cases = [
+    ['missing', defaultHtml({ includeFullHeading: false })],
+    ['ambiguous', defaultHtml({ duplicateFullHeading: true })],
+    ['empty', `<!doctype html><html><body>
+<p style="margin-top:18pt;margin-left:4%"><b><a name="background"></a>Background of the Merger</b></p>
+<p style="margin-top:18pt;margin-left:4%"><b><i>Recommendation of the Board</i></b></p>
+</body></html>`]
+  ];
+  for (const [name, html] of cases) {
+    await t.test(name, async t => {
+      const result = await runSyntheticPublicIntake(t, html);
+      assert.deepEqual(result.first, { state: 'PROGRESSED',
+        ordinary_source_intake_id: result.queued.ordinary_source_intake_id });
+      assert.equal(result.completed.status, 'SOURCE_UNSUPPORTED');
+      assert.deepEqual(result.completed.outcome,
+        { code: 'ORDINARY_SOURCE_INTAKE_SOURCE_UNSUPPORTED' });
+      assert.equal(result.analysisStore.jobs.size, 0);
+      assert.equal(result.provider.callCount, 0);
+      const selectionKey = `intake/${result.queued.ordinary_source_intake_id.split(':')[1]}`;
+      assert.equal(result.executionRegistry.resolve(selectionKey), null);
+      const terminal = await result.completion.completeSaved(result.intakeStore.reservedSnapshot());
+      assert.equal(terminal.status, 'SOURCE_UNSUPPORTED');
+      assert.equal(result.captureCalls(), 1);
+    });
+  }
+});
 
 test('offline intake reaches one exact analysis queue entry and restart performs no recapture',
   { skip: !fs.existsSync(SUPPORTED_SOURCE) }, async t => {
