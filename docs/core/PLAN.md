@@ -1519,9 +1519,9 @@ focused rendering checks, type checking and lint pass. Automation qualification
 must test event meaning as well as values before such output can be current
 without review.
 
-Twenty-four audit groups are saved, covering 249 original candidates: 238
-supported field assessments and eleven partial assessments. Twelve value repairs
-remain machine proposals, seven valid and five invalid, none applied. Source
+All thirty audit groups are saved, covering all 345 original candidates: 332
+supported field assessments and thirteen partial assessments. Thirteen value repairs
+remain machine proposals, eight valid and five invalid, none applied. Source
 review distinguishes unsupported reference links
 from citation-format failures. It does not convert those results into human
 acceptance or automatic factual publication.
@@ -1565,7 +1565,21 @@ test-comment save, the decoded refresh and reload with all 130 known proposals
 still present. The isolated local workspace reached version one with one test
 comment, no decisions and no publications. There were no browser errors.
 The local server and browser are closed. This is not an online child install;
-the complete ready-audit response size is still to be measured.
+the actual online response is still to be measured.
+
+The complete ready audit is
+`candidate-source-audit:31be17c1d5b2708fa4ce774e40ac8972eb42561a0c8fcb51912860d2b4249a50`.
+Independent full-source review now covers all thirty groups. The complete
+lossless browser payload is 2,711,573 bytes and the rendered page plus embedded
+data is 3,280,738 bytes before the framework shell. This includes the separately
+verified parent publication, original proposal warnings and later-reference
+warnings. Child decisions, comments and publications remain empty in this
+local proof. The private source package contains only the verified source
+bundle and ready audit store, with no model records. Its installer dry run
+passed without a remote write. The guarded installation function is now
+applied only to the separate Preview database. Its empty search path and
+server-role-only execute permission were verified. Row-level protection
+remains enabled; ordinary browser roles have no table or function access.
 
 The fee-term example from Party 1's August 17 communication exposed a missing
 display warning. Its source reference uses an exact quotation, not a candidate
