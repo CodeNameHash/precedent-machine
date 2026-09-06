@@ -2081,6 +2081,27 @@ names, baseline reruns, source-audit calls or contamination tests are included.
 The stored provider identity and four reserved call slots must survive a
 restart. Missing or uncertain state is refused, not silently retried.
 
+The authorised second-pass experiment completed exactly four model calls:
+two fact-extraction calls and two linking calls. Total model time was 564,491
+milliseconds, with 128,298 input tokens and 18,019 output tokens. This was 1.27
+times the grouped run's time and 2.69 times its input tokens on the same eight
+source units. Dollar cost was not reported. Four cold response replays made
+zero transport calls, and reconstruction from the raw responses matched the
+saved facts and final state. The 34 original candidates stayed unchanged.
+
+The extra pass proposed 39 directed links, but link counts are not accuracy
+scores. Source review found seven new signing-to-discussion associations
+supported by the text, but also loss of the explicit sequence from the Board
+receiving a proposal copy to its later updates. Links to a pooled access event
+do not encode which party's own signing precedes its access. The separate
+non-binding omission and false advice-substance completeness remain scalar
+extraction defects. No overall accuracy winner is established. The next
+offline fixture holds facts and source constant and tests explicit relation
+type and party scope, not merely first-pass versus second-pass wording.
+Context-supported references must be distinguished from genuine ambiguity;
+repeating an earlier proposal's full name is not required when its antecedent
+is unique. No further live calls are authorised by this fixture preparation.
+
 A separate opt-in 2.1.0 extraction definition adds the source's express binding
 characterisation of a proposal, including scope and exceptions, or null when
 unstated. It also distinguishes disclosed advice substance from advice merely
@@ -2160,9 +2181,14 @@ and no callable trigger function. The security checker reports only the
 intentional absence of browser row policies for private tables. A rolled-back
 server-role test passed exact repeated enqueue, claim, refusal of the wrong
 owner, clean pause, resume and ready completion. All three existing review
-versions and state checksums stayed unchanged. A two-connection attempt did
-not overlap, so real concurrent-lock verification is still pending. Synthetic
-test jobs were removed by their exact IDs; the queue was empty afterwards.
+versions and state checksums stayed unchanged. A connector-based concurrency
+attempt did not overlap and was not counted as proof. A later direct PostgreSQL
+check used two distinct sessions with transaction-local server roles. The
+second claim took the other job while the first transaction still held its
+row lock. Expired-host recovery passed the same overlapping-transaction check.
+Running jobs were not reclaimed, and exhausted host reads returned null.
+Synthetic test jobs were removed by their exact IDs; the queue was empty
+afterwards. No model calls were made by these database checks.
 
 The read-only claim-token lookup now lets an interrupted worker find the one
 job it claimed before it saved that job's ID. It never claims a second job.
@@ -2170,6 +2196,16 @@ Independent review and hostile-response tests passed, including duplicate
 rows, wrong tokens, wrong states and malformed database replies. The combined
 queue and storage tests pass 34 cases. The worker remains under implementation
 and is not connected to an ordinary user route yet.
+
+The new private `/api/storylines/analysis-jobs` interface lists configured
+source choices, saves a job and reads its public status. It does not start a
+model or expose worker actions. Authentication and production hiding precede
+runtime creation; writes require the same origin, a small JSON body and exactly
+a selection key plus request nonce. The server alone owns source and execution
+bindings. Six offline tests and independent review passed. No live selection
+configuration or screen has been enabled. Result delivery must also make the
+saved draft, selected source audit and exact source references available to
+the website; a queue READY identifier alone does not complete that user flow.
 
 Each worker iteration first resolves any saved unfinished iteration. It saves
 its claim token before requesting a job, then saves the returned job and
