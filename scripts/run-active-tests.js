@@ -25,6 +25,8 @@ const groups = [
       'tests/ordered-structural-range-source.test.js',
       'tests/metsera-phase1c-process-excerpts.test.js',
       'tests/local-source-bundle.test.js',
+      'tests/ordinary-source-intake-request.test.js',
+      'tests/shared-source-body-storage.test.js',
       'tests/storylines/span-window.test.js',
       'tests/storylines/context-clamp.test.js'
     ]

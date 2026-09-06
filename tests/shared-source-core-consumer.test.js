@@ -2,8 +2,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
+const { once } = require('node:events');
 
 const fixture = require('@precedent-machine/shared-source-core/fixtures/metsera');
+const { MemoryStore } = require('@precedent-machine/shared-source-core');
 const { createStorylineAnalysis } = require('../lib/storylines/phase0-analysis');
 const {
   OFFLINE_VERIFICATION_MODE,
@@ -28,7 +31,7 @@ const sourceInput = {
   source_role: fixture.source.source_role
 };
 
-function fixtureCore() {
+function fixtureCore(options = {}) {
   return createReleasedSharedSourceCore({
     verificationMode: OFFLINE_VERIFICATION_MODE,
     clock: () => new Date(fixture.source.retrieved_at),
@@ -40,8 +43,51 @@ function fixtureCore() {
         'content-length': String(fixtureBytes.length),
         date: new Date(fixture.source.retrieved_at).toUTCString()
       }
-    })
+    }),
+    ...options
   });
+}
+
+function asyncStore() {
+  const backing = new MemoryStore();
+  const calls = [];
+  async function later(value) { await Promise.resolve(); return value; }
+  return {
+    calls,
+    async getTransaction(id) {
+      calls.push('getTransaction'); return later(backing.getTransaction(id));
+    },
+    async getDocumentByLocator(locator) {
+      calls.push('getDocumentByLocator'); return later(backing.getDocumentByLocator(locator));
+    },
+    async getLatestDocumentVersion(key) {
+      calls.push('getLatestDocumentVersion'); return later(backing.getLatestDocumentVersion(key));
+    },
+    async writeBatch(batch) {
+      calls.push('writeBatch'); await Promise.resolve(); return backing.writeBatch(batch);
+    },
+    async getDocument(id) {
+      calls.push('getDocument'); await Promise.resolve();
+      return [...backing.documents.values()].find(row => row.document_id === id) || null;
+    },
+    async getAdmission(id) {
+      calls.push('getAdmission'); await Promise.resolve();
+      return backing.admissions.get(id) || null;
+    }
+  };
+}
+
+async function compactInflationBomb() {
+  const compressor = zlib.createDeflateRaw();
+  const chunks = [];
+  compressor.on('data', chunk => chunks.push(chunk));
+  const input = Buffer.alloc(1024 * 1024);
+  for (let count = 0; count < 65; count += 1) {
+    if (!compressor.write(input)) await once(compressor, 'drain');
+  }
+  compressor.end();
+  await once(compressor, 'end');
+  return Buffer.concat(chunks);
 }
 
 test('Storylines consumes the exact released Shared Source Core package', () => {
@@ -126,6 +172,82 @@ test('Storylines reproduces the pinned Metsera conformance values and immutable 
   assert.deepEqual(snapshot.model_runs, []);
 });
 
+test('released wrapper uses an asynchronous durable store for admission and document reads', async () => {
+  const store = asyncStore();
+  const sourceCore = fixtureCore({ store });
+  const transactionId = await sourceCore.registerTransaction(transactionInput);
+  const admissionSetId = await sourceCore.admitDealSources({
+    transaction_id: transactionId, sources: [sourceInput]
+  });
+  const admission = await sourceCore.getAdmissionSet(admissionSetId);
+  const document = admission.documents[0];
+  const bytes = await sourceCore.readCanonicalBytes(document.document_id);
+  const text = bytes.toString('utf8');
+  const unitText = 'WHEREAS the respective Boards of Directors of Parent, Merger Sub and the Company have approved and declared advisable the acquisition of the Company by Parent on the terms and subject to the conditions set forth in this Agreement;';
+  const startChar = text.indexOf(unitText);
+  const range = charRangeToByteRange(text, startChar, startChar + unitText.length);
+  const unit = { source_unit_id: `source-unit:${sha256(Buffer.from(
+    `${document.document_id}:${range.startByte}:${range.endByte}`))}`,
+    document_id: document.document_id, start_byte: range.startByte, end_byte: range.endByte,
+    text_sha256: sha256(Buffer.from(unitText)), text: unitText };
+  assert.doesNotThrow(() => sourceCore.attachSourceUnits(admissionSetId, [unit]));
+  assert.deepEqual((await sourceCore.getAdmissionSet(admissionSetId)).source_units, [unit]);
+
+  const cold = fixtureCore({ store });
+  assert.throws(() => cold.attachSourceUnits(admissionSetId, [unit]),
+    /Unknown shared admission set/);
+  assert.equal((await cold.getAdmissionSet(admissionSetId)).documents[0].document_id,
+    fixture.expected.document_id);
+  assert.equal((await cold.readCanonicalBytes(document.document_id)).equals(bytes), true);
+  assert.deepEqual((await cold.getAdmissionSet(admissionSetId)).source_units, []);
+  await assert.rejects(cold.getAdmissionSet('missing-admission'), /Unknown shared admission set/);
+  await assert.rejects(cold.readCanonicalBytes('missing-document'), /Missing shared document/);
+  assert.equal(store.calls.includes('getAdmission'), true);
+  assert.equal(store.calls.includes('getDocument'), true);
+});
+
+test('custom reads refuse wrong identities and a foreign transaction before caching', async () => {
+  const store = asyncStore();
+  const sourceCore = fixtureCore({ store });
+  const transactionId = await sourceCore.registerTransaction(transactionInput);
+  const admissionSetId = await sourceCore.admitDealSources({ transaction_id: transactionId,
+    sources: [sourceInput] });
+  const admission = await sourceCore.getAdmissionSet(admissionSetId);
+  const documentId = admission.documents[0].document_id;
+  const getAdmission = store.getAdmission.bind(store);
+  const getDocument = store.getDocument.bind(store);
+
+  store.getAdmission = async id => ({ ...await getAdmission(id), component_digest: '0'.repeat(64) });
+  await assert.rejects(fixtureCore({ store }).getAdmissionSet(admissionSetId),
+    /SHARED_SOURCE_ADMISSION_RELEASE_MISMATCH/);
+  store.getAdmission = async id => ({ ...await getAdmission(id), admission_set_id: 'wrong' });
+  await assert.rejects(fixtureCore({ store }).getAdmissionSet(admissionSetId),
+    /SHARED_SOURCE_ADMISSION_ID_MISMATCH/);
+  store.getAdmission = getAdmission;
+  store.getDocument = async id => ({ ...await getDocument(id), document_id: 'wrong' });
+  await assert.rejects(fixtureCore({ store }).getAdmissionSet(admissionSetId),
+    /SHARED_SOURCE_DOCUMENT_ID_MISMATCH/);
+  store.getDocument = async id => ({ ...await getDocument(id), transaction_id: 'foreign' });
+  const foreignCore = fixtureCore({ store });
+  await assert.rejects(foreignCore.getAdmissionSet(admissionSetId),
+    /SHARED_SOURCE_DOCUMENT_TRANSACTION_MISMATCH/);
+  assert.throws(() => foreignCore.attachSourceUnits(admissionSetId, [{
+    source_unit_id: 'attacker-unit', document_id: documentId
+  }]), /Unknown shared admission set/);
+  assert.equal(typeof documentId, 'string');
+});
+
+test('custom store requires the complete asynchronous read contract before core construction', () => {
+  const required = ['getTransaction', 'getDocumentByLocator', 'getLatestDocumentVersion',
+    'writeBatch', 'getDocument', 'getAdmission'];
+  for (const missing of required) {
+    const store = asyncStore();
+    delete store[missing];
+    assert.throws(() => fixtureCore({ store }), /SHARED_SOURCE_CORE_STORE_INVALID/);
+    assert.deepEqual(store.calls, []);
+  }
+});
+
 test('Storylines recomputes stored-byte and source-map digests before projection', async () => {
   const sourceCore = fixtureCore();
   const transactionId = await sourceCore.registerTransaction(transactionInput);
@@ -134,6 +256,23 @@ test('Storylines recomputes stored-byte and source-map digests before projection
   const changed = JSON.parse(JSON.stringify(packageDocument));
   changed.canonical_utf8_base64 = Buffer.from('changed').toString('base64');
   assert.throws(() => projectDocument(changed), /SHARED_SOURCE_DOCUMENT_CONTENT_MISMATCH/);
+});
+
+test('persisted package bytes have bounded canonical base64 and source-map inflation', async () => {
+  const sourceCore = fixtureCore();
+  const transactionId = await sourceCore.registerTransaction(transactionInput);
+  await sourceCore.admitDealSources({ transaction_id: transactionId, sources: [sourceInput] });
+  const document = [...sourceCore.store.documents.values()][0];
+  const compressed = await compactInflationBomb();
+  assert.ok(compressed.length < 128 * 1024);
+
+  assert.throws(() => projectDocument({ ...document, canonical_utf8_base64: '!!!!' }),
+    /SHARED_SOURCE_DOCUMENT_BASE64_INVALID/);
+  assert.throws(() => projectDocument({ ...document,
+    raw_byte_length: document.raw_byte_length + 1 }), /SHARED_SOURCE_DOCUMENT_CONTENT_MISMATCH/);
+  assert.throws(() => projectDocument({ ...document,
+    canonical_to_raw_source_map_base64: compressed.toString('base64'),
+    source_map_compressed_sha256: sha256(compressed) }), /SHARED_SOURCE_DOCUMENT_SOURCE_MAP_TOO_LARGE/);
 });
 
 test('Storylines reaches the installed component hostile-fetch controls without creating an admission', async () => {

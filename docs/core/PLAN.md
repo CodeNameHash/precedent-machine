@@ -206,9 +206,13 @@ admitDealSources({
 `registerTransaction` is idempotent for the same target identity, transaction
 anchor and announced-transaction ordinal. A competing identity for that anchor
 returns a typed conflict and writes nothing. `admitDealSources` reuses an exact
-existing admission. New response bytes create a new document version linked to
-the earlier version. A role, accession or transaction mismatch returns a typed
-conflict and writes nothing.
+existing admission. In released version 1.0.3, the capture receipt includes its
+retrieval time and contributes to document identity. A later retrieval can
+therefore create a new version even when the response bytes are unchanged.
+The intake retry must reuse its saved capture and retrieval time. It must not
+refetch and describe the result as the same capture. New versions link to the
+earlier accepted version. A role, accession or transaction mismatch returns a
+typed conflict and writes nothing.
 
 Phase 0 interface correction: released Shared Source Core version 1.0.3 makes
 its immutable `document_id` the exact admitted document-version identity.
@@ -2331,6 +2335,29 @@ and the existing audit proposal validator refuses that incomplete correction.
 Human acceptance alone does not establish completeness. No existing audit,
 profile, candidate or source identity was changed, and these injected semantic
 judgements are not evidence of automatic detector accuracy.
+
+Persistent source preparation is now under implementation. The existing
+Shared Source Core wrapper accepts a complete asynchronous store interface.
+It checks document ownership before caching an admission and bounds saved
+binary fields and source-map expansion. The manager reran the source wrapper,
+bundle, intake and Phase 0 tests, 30 checks, plus type checking and lint.
+
+Source bodies now have a separate fixed private object store. The common byte
+storage code preserves the existing result-store interface, limits and error
+codes. Both stores require exact readback and refuse replacement. Independent
+review passed, and the manager reran 33 storage, delivery and publishing tests.
+The source store has not been created online. The database record adapter,
+durable intake and ordinary URL-to-analysis connection remain unfinished.
+
+The intake request record now separates its retry identity from its complete
+content fingerprint. Reusing the request key with a changed URL or server
+selection can therefore be refused before another fetch. The server owns the
+transaction anchor, source role and policy versions. The browser supplies only
+the selected source key, canonical SEC document URL and request key. Closed
+data validation rejects hidden fields, sparse arrays and accessor properties
+without running them. Independent review and 23 focused intake and queue tests
+passed. This record does not create a transaction or document identity, and
+the durable intake processor is not yet connected.
 
 Each worker iteration first resolves any saved unfinished iteration. It saves
 its claim token before requesting a job, then saves the returned job and
