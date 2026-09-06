@@ -2554,8 +2554,23 @@ revision and evidence identities and refuses executable data. An explicit
 decision applies to the original value shown, even when later model changes
 exist. Reconsideration follows the lawyer's saved decision history. Existing
 review validators and legacy publication behaviour are retained. The ordinary
-screen and durable decision-retry connection remain unfinished. The new
-storage operation is under separate disposable-database verification.
+screen and durable decision-retry connection remain unfinished.
+
+The local selected-group storage operation now creates the workspace and
+saves its first group in one database transaction. Exact retries return the
+original group. Changed requests, overlapping selections, conflicting
+assessment labels and legacy workspace keys are refused. Independent review
+found and repaired ambiguous saved requests, malformed review history, an
+incomplete evidence union and malformed success replies. A second review
+found that retries also needed to refuse conflicting ownership and assessment
+labels already present in saved groups. The manager added these checks to
+both stores and the history check to the memory test store. Sixteen focused
+storage checks and 50 combined storage and legacy checks pass. Lint and type
+checking also pass. The disposable database runs requests serially; this is not proof
+of two independent database connections writing at once. No local PostgreSQL
+server tools are installed. The new migration is local only. Its rollback
+removes the new function and preserves saved rows. All 65 original user-owned
+files remain unchanged.
 
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or
