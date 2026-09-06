@@ -22,6 +22,7 @@ const groups = [
       'tests/locate-sections.test.js',
       'tests/classify-paragraphs.test.js',
       'tests/background-section-source.test.js',
+      'tests/ordered-structural-range-source.test.js',
       'tests/metsera-phase1c-process-excerpts.test.js',
       'tests/local-source-bundle.test.js',
       'tests/storylines/span-window.test.js',
@@ -34,6 +35,7 @@ const groups = [
     files: [
       'tests/phase1a-analysis.test.js',
       'tests/phase1a-continuation-evidence.test.js',
+      'tests/phase1a-range-collection.test.js',
       'tests/phase1a-section-context.test.js',
       'tests/phase1a-section-provenance.test.js',
       'tests/phase1a-recent-context.test.js',
@@ -61,6 +63,8 @@ const groups = [
       'tests/codex-cli-response-journal.test.js',
       'tests/codex-cli-explicit-retry.test.js',
       'tests/local-analysis-runner.test.js',
+      'tests/ordinary-analysis-job.test.js',
+      'tests/ordinary-analysis-coordinator.test.js',
       'tests/phase2-local-runner-integration.test.js',
       'tests/local-analysis-status.test.js',
       'tests/local-audit-profile-cli.test.js'
@@ -74,6 +78,7 @@ const groups = [
       'tests/phase1b-server.test.js',
       'tests/storyline-read-scope.test.js',
       'tests/storyline-read-scope-server.test.js',
+      'tests/storyline-read-scope-cache.test.js',
       'tests/storyline-read-scope-render.test.js',
       'tests/storyline-release-locator-migration.test.js',
       'tests/phase1b-source-context.test.js',

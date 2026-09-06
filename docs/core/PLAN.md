@@ -1896,8 +1896,11 @@ withheld the exact factual support. The next explicit context version must
 prioritise immediately preceding-unit items before the older unresolved
 backlog and state that CONTEXT_ONLY evidence cannot support a value field.
 The old selector, profile, request and invalid response remain unchanged.
-SecureWorks
-has saved 106 of 121 units and continues in bounded chunks. Neither partial run
+SecureWorks has saved all 121 source units and 325 proposals. Its second
+relationship-check response was retained but rejected with
+RECONCILIATION_SUPPORT_INVALID. The resulting partial snapshot is
+`analysis-snapshot:a3c1c8fe6b681c0fd4c26957dbfc289497487a595d7eefd90b86e55aa677991d`.
+No new call is authorised merely to replace that response. Neither partial run
 is treated as complete, and no failed response is silently corrected or retried.
 The smaller concept-fit configuration also passes a no-call batch preflight
 on both prior saved drafts: 152 Metsera candidates fit in 32 batches, largest
@@ -1925,6 +1928,19 @@ responses cold-replayed with zero transport calls and unchanged saved bytes.
 A new explicit output-contract revision separates instruction metadata from
 the allowed output shape. It keeps the strict validator and all substantive
 rules unchanged, then repeats the bounded smoke under fresh identities.
+The revised smoke completed both eight-unit arms without failure: eight
+serial calls and two grouped calls. Serial took 473,047 milliseconds with
+200,753 input and 14,459 output tokens. Grouped took 445,308 milliseconds with
+47,773 input and 14,547 output tokens. Grouping reduced elapsed time by about
+5.9 percent and input tokens by about 76.2 percent in this one development
+sample. Dollar cost is unknown. All ten responses cold-replayed without a
+transport call; prior records remained unchanged. Both arms omitted a
+non-binding qualifier from structured values while retaining the quotation.
+Grouped also filled an undisclosed advice-substance field with a generic
+unknown statement, making its completeness flag misleading. These are shared
+audit cases, not a demonstrated accuracy winner. The separately requested
+relationship-second-pass comparison is now in offline preparation; its
+comparison must include both passes' time and token usage.
 Full extraction and product verification remain in progress.
 None of the Phase 2 fact-group completion boxes is yet claimed.
 
@@ -1955,8 +1971,11 @@ selected/excluded byte accounting, but found three defects before first live
 use: adjacent evidence can be displaced by old unresolved work; supporting
 spans need their own cross-gap context labels; and selection profiles must pin
 the exact raw structural start and end descriptors, including the expressly
-selected prose-block boundary. Repairs are in progress without changing the
-legacy selector or saved runs. Draft display now preserves selected source
+selected prose-block boundary. All three repairs passed independent review
+and 50 focused offline checks. The new selector prioritises adjacent items,
+gives each supporting span its own range and exclusion context, and verifies
+pinned raw boundary descriptors before preparing selected text. The legacy
+selector and saved runs remain unchanged. Draft display now preserves selected source
 scope separately from legal admission scope and warns that full-filing
 coverage is not confirmed. Independent review confirmed the authority and
 state separation; its wording correction now labels continuous selected and
@@ -1964,6 +1983,24 @@ omitted ranges rather than claiming each is a complete filing section. The
 display change does not supply a cutoff, confirm coverage or enable
 publication. Sixteen focused tests pass after the correction. It is not yet
 deployed.
+
+Verified source-bundle reuse also passed independent review. Every read still
+checks the file and hashes its complete current bytes. Only an exact match
+can reuse the fully verified immutable object. Changed content is refused,
+including same-size changes with restored modification time. On the real
+package, the first local load took 1,989 milliseconds; four later loads took
+191 to 201 milliseconds. These are local measurements, not live timings.
+
+The ordinary-analysis queue core passed independent review and 14 focused
+tests after a final-state defect was repaired. An owner cannot return a job
+to QUEUED or leave it RUNNING without ownership. Source, profile, provider and
+runner identities are fixed when the job is created. Updates require the
+current version, owner token and an unexpired lease. Uncertain execution is
+reported as RECOVERY_REQUIRED, never silently retried. The database adapter
+is now offline implementation work; no ordinary-run route or worker is live.
+The integrated checkpoint passed all 804 active offline tests with no skips,
+type checking and the diff check. All 65 original user-owned files retain
+their exact saved contents.
 
 Use SecureWorks as the calibration deal and Metsera as development data. Keep
 all five later evaluation deals unselected. Extend the existing extraction

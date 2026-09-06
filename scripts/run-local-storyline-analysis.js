@@ -3,7 +3,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadMetseraPhase1BSource } = require('../lib/storylines/metsera-phase1b-seed');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
-const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { buildOrderedStructuralRangeCollection }
+  = require('../lib/storylines/ordered-structural-range-source');
+const { getProcessStructuralRangeProfile }
+  = require('../lib/storylines/process-structural-range-profiles');
+const { createLocalSourceBundle, loadLocalSourceBundle, saveLocalSourceBundle }
+  = require('../lib/storylines/local-source-bundle');
 const { createCodexCliModelProvider } = require('../lib/storylines/codex-cli-model-provider');
 const { createFileCodexCliResponseJournal } = require('../lib/storylines/codex-cli-response-journal');
 const { readLocalStorylineStatus, runLocalStorylineAnalysis } = require('../lib/storylines/local-analysis-runner');
@@ -17,6 +22,7 @@ function argumentsFrom(argv) {
     const key = argv[index];
     if (['--help', '--prepare-metsera', '--status'].includes(key)) options[key.slice(2)] = true;
     else if (['--directory', '--profile', '--audit-profile', '--retry-failed-attempt',
+      '--prepare-structural-ranges-from',
       '--max-model-calls', '--binary'].includes(key)) {
       const value = argv[++index];
       if (!value || value.startsWith('--')) throw new Error(`Missing value for ${key}`);
@@ -39,7 +45,7 @@ async function main(argv = process.argv.slice(2)) {
     console.log('Optional audit selection for run or status: --audit-profile AUDIT_PROFILE.json. Extraction and audit profiles are separate.');
     console.log('Explicit recovery: --retry-failed-attempt CODEX_CLI_ATTEMPT_ID. This preserves the failed attempt and creates a separate linked attempt. It never retries a pending call.');
     console.log('Inspect saved progress without a model call:\n  node scripts/run-local-storyline-analysis.js --directory PATH --status [--audit-profile AUDIT_PROFILE.json]');
-    console.log('Prepare the complete Metsera Background once:\n  node scripts/run-local-storyline-analysis.js --directory PATH --prepare-metsera\nRun or resume saved source with an ordered extraction profile:\n  node scripts/run-local-storyline-analysis.js --directory PATH --profile PROFILE.json [--max-model-calls N] [--binary ABSOLUTE_PATH]\nRuns locally through the saved Codex sign-in. Ctrl-C requests a pause after the current call is saved. No review decisions or online data are changed.');
+    console.log('Prepare the complete Metsera Background once:\n  node scripts/run-local-storyline-analysis.js --directory PATH --prepare-metsera\nPrepare pinned structural ranges from an existing verified bundle, without a network call:\n  node scripts/run-local-storyline-analysis.js --directory NEW_PATH --prepare-structural-ranges-from EXISTING_PATH\nRun or resume saved source with an ordered extraction profile:\n  node scripts/run-local-storyline-analysis.js --directory PATH --profile PROFILE.json [--max-model-calls N] [--binary ABSOLUTE_PATH]\nRuns locally through the saved Codex sign-in. Ctrl-C requests a pause after the current call is saved. No review decisions or online data are changed.');
     return;
   }
   if (!options.directory) throw new Error('--directory is required');
@@ -50,7 +56,8 @@ async function main(argv = process.argv.slice(2)) {
     assertCandidateSourceAuditProfile(auditSelection.sourceAuditProfile);
   }
   if (options.status) {
-    if (['profile', 'binary', 'max-model-calls', 'prepare-metsera', 'retry-failed-attempt']
+    if (['profile', 'binary', 'max-model-calls', 'prepare-metsera',
+      'prepare-structural-ranges-from', 'retry-failed-attempt']
       .some(key => options[key] != null)) {
       throw new Error('--status cannot be combined with run or preparation options');
     }
@@ -58,6 +65,9 @@ async function main(argv = process.argv.slice(2)) {
     return;
   }
   if (options['prepare-metsera']) {
+    if (options['prepare-structural-ranges-from']) {
+      throw new Error('Source preparation options cannot be combined');
+    }
     if (options['audit-profile']) throw new Error('--audit-profile cannot be combined with source preparation');
     if (options['retry-failed-attempt']) throw new Error('--retry-failed-attempt cannot be combined with source preparation');
     if (fs.existsSync(directory)) throw new Error('Preparation requires a new directory; existing source is never replaced');
@@ -73,6 +83,39 @@ async function main(argv = process.argv.slice(2)) {
       sourceGaps: admission.source_gaps || [] });
     const file = saveLocalSourceBundle({ directory, bundle });
     console.log(JSON.stringify({ stage: 'source-saved', source_bundle_id: bundle.bundle_id,
+      source_units: bundle.source_units.length, file, model_calls: 0 }));
+    return;
+  }
+  if (options['prepare-structural-ranges-from']) {
+    if (options['audit-profile'] || options.profile || options.binary || options['max-model-calls']) {
+      throw new Error('--prepare-structural-ranges-from cannot be combined with run options');
+    }
+    if (options['retry-failed-attempt']) {
+      throw new Error('--retry-failed-attempt cannot be combined with source preparation');
+    }
+    if (fs.existsSync(directory)) throw new Error('Preparation requires a new directory; existing source is never replaced');
+    const sourceDirectory = path.resolve(options['prepare-structural-ranges-from']);
+    if (sourceDirectory === directory) throw new Error('Preparation source and destination must differ');
+    const loaded = loadLocalSourceBundle({ directory: sourceDirectory });
+    const section = buildOrderedStructuralRangeCollection({
+      document: loaded.document,
+      canonicalBytes: loaded.readCanonicalBytes(),
+      rawBytes: loaded.readRawBytes(),
+      selectionProfile: getProcessStructuralRangeProfile(loaded.document.document_id)
+    });
+    const bundle = createLocalSourceBundle({
+      transactionId: loaded.bundle.transaction_id,
+      admissionSetId: loaded.bundle.admission_set_id,
+      packageDocument: loaded.bundle.package_document,
+      sourceUnits: section.source_units,
+      orderedSection: section.ordered_section,
+      sourceGaps: loaded.bundle.source_gaps
+    });
+    const file = saveLocalSourceBundle({ directory, bundle });
+    console.log(JSON.stringify({ stage: 'source-saved', source_bundle_id: bundle.bundle_id,
+      collection_version: bundle.ordered_section.collection_version,
+      selected_ranges: bundle.ordered_section.ranges.length,
+      substantive_exclusions: bundle.ordered_section.exclusions.length,
       source_units: bundle.source_units.length, file, model_calls: 0 }));
     return;
   }

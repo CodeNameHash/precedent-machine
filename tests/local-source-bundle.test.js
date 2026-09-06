@@ -6,6 +6,10 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
+const { buildOrderedStructuralRangeCollection }
+  = require('../lib/storylines/ordered-structural-range-source');
+const { getProcessStructuralRangeProfile }
+  = require('../lib/storylines/process-structural-range-profiles');
 const {
   BUNDLE_FILENAME,
   createLocalSourceBundle,
@@ -196,3 +200,29 @@ test('refuses wrong transaction, admission, document and multi-document scope', 
     orderedSection: section.ordered_section
   }), /LOCAL_SOURCE_BUNDLE_PACKAGE_INVALID/);
 });
+
+test('round trips a pinned structural-range collection without changing the saved Background bundle',
+  { skip: !fs.existsSync(path.resolve(__dirname,
+    '../.extract-runs/metsera-phase1c-process/local-source-bundle.json')) }, (t) => {
+    const sourceDirectory = path.resolve(__dirname, '../.extract-runs/metsera-phase1c-process');
+    const originalBytes = fs.readFileSync(path.join(sourceDirectory, BUNDLE_FILENAME));
+    const loaded = loadLocalSourceBundle({ directory: sourceDirectory });
+    const section = buildOrderedStructuralRangeCollection({ document: loaded.document,
+      canonicalBytes: loaded.readCanonicalBytes(), rawBytes: loaded.readRawBytes(),
+      selectionProfile: getProcessStructuralRangeProfile(loaded.document.document_id) });
+    const bundle = createLocalSourceBundle({ transactionId: loaded.bundle.transaction_id,
+      admissionSetId: loaded.bundle.admission_set_id, packageDocument: loaded.bundle.package_document,
+      sourceUnits: section.source_units, orderedSection: section.ordered_section,
+      sourceGaps: loaded.bundle.source_gaps });
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-range-bundle-'));
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    saveLocalSourceBundle({ directory, bundle });
+    assert.deepEqual(loadLocalSourceBundle({ directory }).bundle, bundle);
+    assert.equal(fs.readFileSync(path.join(sourceDirectory, BUNDLE_FILENAME)).equals(originalBytes), true);
+
+    const changed = structuredClone(bundle);
+    changed.ordered_section.exclusions[0].classification = 'furniture';
+    resign(changed);
+    overwrite(directory, changed);
+    assert.throws(() => loadLocalSourceBundle({ directory }), /LOCAL_SOURCE_BUNDLE_SECTION_MISMATCH/);
+  });

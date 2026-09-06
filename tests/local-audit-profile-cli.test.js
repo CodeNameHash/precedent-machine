@@ -57,6 +57,10 @@ test('CLI parses audit profile and status arguments', () => {
   assert.deepEqual(argumentsFrom(['--retry-failed-attempt', 'codex-cli-attempt:' + 'a'.repeat(64)]), {
     'retry-failed-attempt': 'codex-cli-attempt:' + 'a'.repeat(64)
   });
+  assert.deepEqual(argumentsFrom(['--directory', '/tmp/new-source',
+    '--prepare-structural-ranges-from', '/tmp/verified-source']), {
+    directory: '/tmp/new-source', 'prepare-structural-ranges-from': '/tmp/verified-source'
+  });
 });
 
 test('CLI refuses retry selection on status or source preparation before writes', async t => {
@@ -115,3 +119,27 @@ test('CLI refuses audit profile with source preparation', async t => {
   assert.match(result.stderr, /cannot be combined with source preparation/);
   assert.deepEqual(fs.readdirSync(directory).sort(), ['local-source-bundle.json']);
 });
+
+test('CLI prepares pinned structural ranges from saved source with zero network or model calls',
+  { skip: !fs.existsSync(path.resolve(__dirname,
+    '../.extract-runs/metsera-phase1c-process/local-source-bundle.json')) }, (t) => {
+    const source = path.resolve(__dirname, '../.extract-runs/metsera-phase1c-process');
+    const sourceFile = path.join(source, 'local-source-bundle.json');
+    const sourceBytes = fs.readFileSync(sourceFile);
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-range-preparation-'));
+    const destination = path.join(parent, 'prepared');
+    t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+    const result = runCli(['--directory', destination, '--prepare-structural-ranges-from', source]);
+    assert.equal(result.status, 0, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.model_calls, 0);
+    assert.equal(report.source_units, 120);
+    assert.equal(report.selected_ranges, 5);
+    assert.equal(report.substantive_exclusions, 3);
+    const loaded = require('../lib/storylines/local-source-bundle').loadLocalSourceBundle({ directory: destination });
+    assert.equal(loaded.bundle.ordered_section.collection_version,
+      'storylines-ordered-structural-range-collection/1.0.0');
+    assert.equal(fs.readFileSync(sourceFile).equals(sourceBytes), true);
+    assert.equal(fs.existsSync(path.join(destination, 'analysis')), false);
+    assert.equal(fs.existsSync(path.join(destination, 'cli-responses')), false);
+  });
