@@ -2266,7 +2266,29 @@ The publishing command reads a ready job, verifies the local execution and
 uploads its checked package. Partial uploads cannot create an availability
 marker; a lost marker reply is accepted only after exact readback. Neither
 path starts a model call, changes the job or writes lawyer review decisions.
-The screen and full browser-to-source verification remain in progress.
+The ordinary screen is now verified locally against the real Preview queue
+and private result store. One Start click created one synthetic job. Reload
+preserved its request and job identity. A saved synthetic result appeared
+without review actions, and its exact evidence opened through the new route.
+Cold browser reopening passed with no JavaScript errors. Authentication,
+wrong-job and mixed-scope refusals passed. Browser storage read, write and
+reset failures remained visible and recoverable; a mocked lost submission
+reply retried the identical saved request and never offered a second run.
+The browser check found and fixed a server-only import in the client build
+and an invented document-ID prefix; the evidence test now uses real saved
+Shared Source Core output. The final 23 focused tests and type check passed,
+after the full active suite passed before the last narrow scope check.
+
+All four synthetic result objects, the exact synthetic job and its private
+local fixture were removed. The normal service account correctly has no
+queue DELETE permission, so only the identified test row was removed through
+the authorised Preview test connection. The queue and private bucket are
+empty again. All three existing review versions and state checksums are
+unchanged. No live model call, lawyer-review write or deployment was made.
+This proves browser-to-saved-result integration, not model accuracy or a
+running ordinary service. Automatic local worker continuation and delivery
+are next. They will reuse the existing lock and durable records, require a
+finite saved-call ceiling, and retain uncertain work for recovery.
 
 Ten new offline source regressions preserve the exact Metsera advice, express
 non-binding proposal and Board-copy/update examples. They run from committed

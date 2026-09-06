@@ -103,6 +103,12 @@ test('saved draft and release views stay separate and contain no review actions'
     { scopeView: withoutConfirmation, navigation })));
   assert.match(unconfirmed('[aria-label="Trust for selected saved view"]').text(),
     /Coverage: not confirmed\./i);
+
+  const ordinary = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
+    { scopeView: draftView(), navigation: null, displayTitle: 'Selected filing' })));
+  assert.equal(ordinary('h1').text(), 'Selected filing');
+  assert.equal(ordinary('nav[aria-label="Saved storyline views"]').length, 0);
+  assert.doesNotMatch(ordinary.root().text(), /Back to calibration/);
 });
 
 test('checked evidence must return the same scope and evidence identity', async () => {

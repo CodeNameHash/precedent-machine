@@ -1,0 +1,13 @@
+.page, .unavailable { min-height: 100vh; background: #f5f5f2; color: #111; padding: 40px; font-family: 'DM Sans', Arial, sans-serif; }
+.header { border-bottom: 2px solid #111; padding-bottom: 20px; margin-bottom: 24px; }
+.header h1 { margin: 4px 0 0; font-size: clamp(34px, 5vw, 64px); letter-spacing: -.04em; }
+.eyebrow, .label { margin: 0; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; font-weight: 700; }
+.card { max-width: 760px; border: 1px solid #bbb; background: #fff; padding: 24px; margin-bottom: 18px; }
+.choice { font-size: 22px; font-weight: 700; margin: 8px 0 20px; }
+.message { line-height: 1.5; }
+.error { border-color: #8b1a1a; color: #6f1111; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.actions button { border: 1px solid #111; background: #111; color: #fff; padding: 11px 16px; font-weight: 700; cursor: pointer; }
+.actions button:disabled { opacity: .4; cursor: not-allowed; }
+.actions .secondary { background: #fff; color: #111; }
+@media (max-width: 720px) { .page, .unavailable { padding: 22px; } }
