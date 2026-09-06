@@ -1,0 +1,117 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
+const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
+const { CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE } = require('../lib/storylines/phase1c-candidate-source-audit');
+const { ORDERED_SECTION_EXTRACTION_PROFILE } = require('../lib/storylines/phase1a-analysis');
+const { argumentsFrom } = require('../scripts/run-local-storyline-analysis');
+
+const cli = path.resolve(__dirname, '../scripts/run-local-storyline-analysis.js');
+
+async function setup(t) {
+  const fixture = await createBackgroundSourceFixture();
+  const section = buildBackgroundSection(fixture);
+  const bundle = createLocalSourceBundle({
+    transactionId: fixture.transactionId,
+    admissionSetId: fixture.admissionSetId,
+    packageDocument: [...fixture.core.store.documents.values()][0],
+    sourceUnits: section.source_units,
+    orderedSection: section.ordered_section
+  });
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-audit-profile-')));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  saveLocalSourceBundle({ directory, bundle });
+  return { directory, bundle };
+}
+
+function runCli(args) {
+  return spawnSync(process.execPath, [cli, ...args], {
+    cwd: path.resolve(__dirname, '..'),
+    encoding: 'utf8',
+    env: { ...process.env, NODE_OPTIONS: '--require=./tests/helpers/ci-no-network-guard.cjs' }
+  });
+}
+
+function writeProfile(t, profile) {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-audit-profile-file-'));
+  const file = path.join(directory, 'profile.json');
+  const descriptor = fs.openSync(file, 'wx', 0o600);
+  try {
+    fs.writeFileSync(descriptor, JSON.stringify(profile));
+  } finally {
+    fs.closeSync(descriptor);
+  }
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  return file;
+}
+
+test('CLI parses audit profile and status arguments', () => {
+  assert.deepEqual(argumentsFrom(['--directory', '/tmp/source', '--status', '--audit-profile', 'audit.json']), {
+    directory: '/tmp/source', status: true, 'audit-profile': 'audit.json'
+  });
+  assert.deepEqual(argumentsFrom(['--retry-failed-attempt', 'codex-cli-attempt:' + 'a'.repeat(64)]), {
+    'retry-failed-attempt': 'codex-cli-attempt:' + 'a'.repeat(64)
+  });
+});
+
+test('CLI refuses retry selection on status or source preparation before writes', async t => {
+  const { directory } = await setup(t);
+  const before = fs.readdirSync(directory).sort();
+  for (const action of ['--status', '--prepare-metsera']) {
+    const result = runCli(['--directory', directory, action,
+      '--retry-failed-attempt', 'codex-cli-attempt:' + 'a'.repeat(64)]);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /cannot be combined/);
+    assert.deepEqual(fs.readdirSync(directory).sort(), before);
+  }
+});
+
+test('CLI accepts audit profile for read-only status without model calls or writes', async t => {
+  const { directory } = await setup(t);
+  const auditProfile = writeProfile(t, CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE);
+  const before = fs.readdirSync(directory).sort();
+  const result = runCli(['--directory', directory, '--status', '--audit-profile', auditProfile]);
+  assert.equal(result.status, 0, result.stderr);
+  const status = JSON.parse(result.stdout);
+  assert.deepEqual(status.runs, []);
+  assert.deepEqual(fs.readdirSync(directory).sort(), before);
+  assert.equal(fs.existsSync(path.join(directory, 'analysis')), false);
+  assert.equal(fs.existsSync(path.join(directory, 'cli-responses')), false);
+});
+
+test('CLI refuses invalid audit profile before creating run files', async t => {
+  const { directory } = await setup(t);
+  const auditProfile = writeProfile(t, { profile_id: 'invalid' });
+  const before = fs.readdirSync(directory).sort();
+  const result = runCli(['--directory', directory, '--profile', auditProfile, '--audit-profile', auditProfile]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /candidate source audit profile|profile/i);
+  assert.deepEqual(fs.readdirSync(directory).sort(), before);
+});
+
+test('CLI refuses a valid audit profile with incompatible extraction profile before writes', async t => {
+  const { directory } = await setup(t);
+  const extractionProfile = writeProfile(t, ORDERED_SECTION_EXTRACTION_PROFILE);
+  const auditProfile = writeProfile(t, CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE);
+  const before = fs.readdirSync(directory).sort();
+  const result = runCli(['--directory', directory, '--profile', extractionProfile, '--audit-profile', auditProfile]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /LOCAL_RUN_AUDIT_PROFILE_REQUIRES_PROCESS/);
+  assert.deepEqual(fs.readdirSync(directory).sort(), before);
+  assert.equal(fs.existsSync(path.join(directory, 'analysis')), false);
+  assert.equal(fs.existsSync(path.join(directory, 'cli-responses')), false);
+});
+
+test('CLI refuses audit profile with source preparation', async t => {
+  const { directory } = await setup(t);
+  const auditProfile = writeProfile(t, CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE);
+  const result = runCli(['--directory', directory, '--prepare-metsera', '--audit-profile', auditProfile]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /cannot be combined with source preparation/);
+  assert.deepEqual(fs.readdirSync(directory).sort(), ['local-source-bundle.json']);
+});

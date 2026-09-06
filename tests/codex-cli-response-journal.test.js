@@ -33,6 +33,62 @@ function reseal(record) {
     .update(JSON.stringify(stable(body))).digest('hex') };
 }
 
+test('explicit failed-attempt retry preserves the failed record and reopens without another attempt', t => {
+  const directory = temporaryDirectory(t);
+  const journal = createFileCodexCliResponseJournal({ directory });
+  const input = { request_digest: requestDigest('retry'), provider_invocation: identity };
+  const first = journal.prepareAttempt(input);
+  journal.recordTransportFailure({ attempt_id: first.attempt_id, failure_code: 'CODEX_CLI_TIMEOUT' });
+  const failedFile = path.join(directory, first.attempt_id.split(':')[1] + '.json');
+  const failedBytes = fs.readFileSync(failedFile);
+  const retry = createFileCodexCliResponseJournal({ directory, retryFailedAttemptId: first.attempt_id });
+  const second = retry.prepareAttempt(input);
+  assert.equal(second.action, 'EXECUTE');
+  assert.notEqual(second.attempt_id, first.attempt_id);
+  const record = JSON.parse(fs.readFileSync(path.join(directory, second.attempt_id.split(':')[1] + '.json')));
+  assert.equal(record.schema, 'storylines-codex-cli-response-journal/1.1.0');
+  assert.equal(record.retry_of_attempt_id, first.attempt_id);
+  assert.deepEqual(record.provider_invocation, identity);
+  assert.throws(() => retry.prepareAttempt({ ...input,
+    provider_invocation: { ...identity, model: 'changed' } }), /INVOCATION_MISMATCH/);
+  assert.throws(() => retry.prepareAttempt(input), /ATTEMPT_PENDING/);
+  retry.recordReceived({ attempt_id: second.attempt_id, stdout: 'saved retry', exit_code: 0,
+    exit_signal: null, exit_classification: null });
+  const reopened = createFileCodexCliResponseJournal({ directory, retryFailedAttemptId: first.attempt_id });
+  assert.equal(reopened.prepareAttempt(input).action, 'REUSE_RECEIVED');
+  assert.equal(reopened.readReceivedAttempt({ ...input, attempt_id: second.attempt_id }).response.stdout, 'saved retry');
+  assert.deepEqual(fs.readFileSync(failedFile), failedBytes);
+  assert.throws(() => journal.prepareAttempt(input), /TRANSPORT_FAILURE_RETRY_REFUSED/);
+  const other = retry.prepareAttempt({ ...input, request_digest: requestDigest('different') });
+  const otherRecord = JSON.parse(fs.readFileSync(path.join(directory, other.attempt_id.split(':')[1] + '.json')));
+  assert.equal(otherRecord.schema, 'storylines-codex-cli-response-journal/1.0.0');
+  assert.equal(Object.hasOwn(otherRecord, 'retry_of_attempt_id'), false);
+  const retryFile = path.join(directory, second.attempt_id.split(':')[1] + '.json');
+  const retryBytes = fs.readFileSync(retryFile);
+  const changedParent = JSON.parse(fs.readFileSync(failedFile));
+  changedParent.transport_failure.failure_code = 'tampered';
+  fs.writeFileSync(failedFile, JSON.stringify(reseal(changedParent)));
+  assert.throws(() => reopened.prepareAttempt(input), /RECORD_INVALID/);
+  assert.deepEqual(fs.readFileSync(retryFile), retryBytes);
+});
+
+test('explicit retry refuses pending, received, missing and invalid parent selections', t => {
+  const directory = temporaryDirectory(t);
+  const journal = createFileCodexCliResponseJournal({ directory });
+  const input = { request_digest: requestDigest('retry-refusal'), provider_invocation: identity };
+  const pending = journal.prepareAttempt(input);
+  assert.throws(() => createFileCodexCliResponseJournal({ directory,
+    retryFailedAttemptId: pending.attempt_id }), /RETRY_FAILED_ATTEMPT_REQUIRED/);
+  journal.recordReceived({ attempt_id: pending.attempt_id, stdout: 'valid', exit_code: 0,
+    exit_signal: null, exit_classification: null });
+  assert.throws(() => createFileCodexCliResponseJournal({ directory,
+    retryFailedAttemptId: pending.attempt_id }), /RETRY_FAILED_ATTEMPT_REQUIRED/);
+  assert.throws(() => createFileCodexCliResponseJournal({ directory,
+    retryFailedAttemptId: 'codex-cli-attempt:' + '0'.repeat(64) }), /ATTEMPT_UNKNOWN/);
+  assert.throws(() => createFileCodexCliResponseJournal({ directory,
+    retryFailedAttemptId: '' }), /ATTEMPT_UNKNOWN/);
+});
+
 test('journal durably receives a bounded response and reuses only its exact invocation', (t) => {
   const journal = createFileCodexCliResponseJournal({ directory: temporaryDirectory(t), maxResponseBytes: 1024 });
   const prepared = journal.prepareAttempt({ request_digest: requestDigest('one'), provider_invocation: identity });

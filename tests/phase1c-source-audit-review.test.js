@@ -187,6 +187,8 @@ test('projection distinguishes raw audit from a later selected revision and deri
     scope: 'ORIGINAL_CANDIDATE_PROPOSALS', clarification_revision_scope: 'NOT_AUDITED'
   });
   const disputedDiagnostic = projection.item_diagnostics.find(row => row.candidate_id === disputed.candidate_id);
+  assert.deepEqual(disputedDiagnostic.original_concept_fit,
+    { state: 'NOT_CHECKED', reason: null, evidence_items: [] });
   assert.equal(disputedDiagnostic.selected_value_scope, 'ORIGINAL_AUDITED');
   assert.deepEqual(disputedDiagnostic.original_candidate_issue_codes, ['NEGOTIATING_POSITION_NOT_PROPOSAL']);
   assert.equal(disputedDiagnostic.original_normalisation_summaries[0].proposal_state, 'MACHINE_PROPOSED');
@@ -206,6 +208,19 @@ test('projection distinguishes raw audit from a later selected revision and deri
   }]);
   assert.equal(audit.candidates.find(row => row.candidate_id === change.candidate_id).value.revised_bid_reference, null);
   assert.equal(JSON.stringify({ snapshot, audit }), before);
+});
+
+test('historical audit content cannot opt itself into concept-fit display', () => {
+  const { snapshot, audit, disputed } = fixture();
+  audit.field_support_assessments[0].concept_fit = { state: 'SUPPORTED', reason: 'Injected.',
+    evidence_span_ids: ['audit-evidence:later-context'] };
+  const rebound = rebindAuditId(audit);
+  const projection = projectCandidateSourceAuditForReview({ analysis_snapshot: snapshot,
+    candidate_source_audit: rebound, selected_proposals: [{ candidate_id: disputed.candidate_id,
+      revision_id: 'revision:base', proposed_value: disputed.value,
+      clarification_state: 'NONE', is_original_revision: true }] });
+  assert.deepEqual(projection.item_diagnostics[0].original_concept_fit,
+    { state: 'NOT_CHECKED', reason: null, evidence_items: [] });
 });
 
 test('competing revisions remain unaudited and no selected repair is invented', () => {

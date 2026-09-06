@@ -3,7 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { runLocalStorylineAnalysis } = require('../lib/storylines/local-analysis-runner');
+const { runLocalStorylineAnalysis, readLocalStorylineStatus } = require('../lib/storylines/local-analysis-runner');
+const { CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE }
+  = require('../lib/storylines/phase1c-candidate-source-audit');
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { ORDERED_SECTION_EXTRACTION_PROFILE, createFilePhase1AStore } = require('../lib/storylines/phase1a-analysis');
@@ -11,11 +13,30 @@ const { createModelProvider } = require('../lib/storylines/phase1a-model-provide
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 const { argumentsFrom, main } = require('../scripts/run-local-storyline-analysis');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
+const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
 const { SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST, SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION }
   = require('../lib/storylines/phase1c-candidate-source-audit-format');
 
 const profile = { ...ORDERED_SECTION_EXTRACTION_PROFILE, profile_id: 'local-runner-test',
   concepts: { 'test.fact': { required_value_fields: ['label'] } } };
+
+test('status refuses an explicit incompatible audit on ready non-process and partial process runs', async t => {
+  for (const [extractionProfile, budget, expected] of [
+    [profile, Infinity, /LOCAL_RUN_AUDIT_PROFILE_REQUIRES_PROCESS/],
+    [PHASE2_PROCESS_PROFILE, 1, /SOURCE_AUDIT_PROCESS_PROFILE_SELECTION_REQUIRED/]
+  ]) {
+    const { directory } = await setup(t);
+    const result = await runLocalStorylineAnalysis({ directory, extractionProfile,
+      provider: provider(), maxModelCalls: budget });
+    assert.equal(result.status, budget === Infinity ? 'ready' : 'partial');
+    const file = path.join(directory, 'analysis/phase1a-analysis.json');
+    const before = fs.readFileSync(file);
+    assert.throws(() => readLocalStorylineStatus({ directory,
+      sourceAuditProfile: CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE }), expected);
+    assert.deepEqual(fs.readFileSync(file), before);
+    assert.equal(fs.existsSync(path.join(directory, 'analysis/candidate-source-audit.json')), false);
+  }
+});
 
 async function setup(t) {
   const fixture = await createBackgroundSourceFixture();
@@ -100,6 +121,52 @@ test('an audit failure remains separate from ready source reading and cannot sil
   const reopened = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE, provider: retry });
   assert.equal(reopened.source_audit.failure.code, 'SOURCE_AUDIT_FIXTURE_FAILURE');
   assert.equal(retry.callCount, 0);
+});
+
+test('explicit audit selection keeps extraction and prior audits unchanged', async t => {
+  const { directory } = await setup(t);
+  const original = await runLocalStorylineAnalysis({ directory,
+    extractionProfile: PROCESS_EXTRACTION_PROFILE, provider: processAndAuditProvider() });
+  const analysisPath = path.join(directory, 'analysis/phase1a-analysis.json');
+  const analysisBytes = fs.readFileSync(analysisPath);
+  const requests = [];
+  const selectedProvider = processAndAuditProvider();
+  const selected = await runLocalStorylineAnalysis({ directory,
+    extractionProfile: PROCESS_EXTRACTION_PROFILE,
+    sourceAuditProfile: CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE,
+    provider: { complete(request) { requests.push(request); return selectedProvider.complete(request); } } });
+  assert.equal(selected.status, 'ready');
+  assert.equal(selected.analysis_run_id, original.analysis_run_id);
+  assert.equal(selected.analysis_snapshot_id, original.analysis_snapshot_id);
+  assert.notEqual(selected.source_audit.audit_run_id, original.source_audit.audit_run_id);
+  assert.ok(requests.length > 0);
+  assert.ok(requests.every(request => request.purpose === 'candidate-source-audit'
+    && request.source_audit_profile.contract_version === CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE.contract_version));
+  assert.deepEqual(fs.readFileSync(analysisPath), analysisBytes);
+  assert.equal(readLocalStorylineStatus({ directory }).runs[0].source_audit.audit_run_id,
+    original.source_audit.audit_run_id);
+  assert.equal(readLocalStorylineStatus({ directory,
+    sourceAuditProfile: CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE }).runs[0].source_audit.audit_run_id,
+  selected.source_audit.audit_run_id);
+  const auditPath = path.join(directory, 'analysis/candidate-source-audit.json');
+  const auditBytes = fs.readFileSync(auditPath);
+  const replay = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE,
+    sourceAuditProfile: CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE,
+    provider: { complete() { assert.fail('replay must not call a model'); } } });
+  assert.equal(replay.source_audit.candidate_source_audit_id, selected.source_audit.candidate_source_audit_id);
+  assert.deepEqual(fs.readFileSync(auditPath), auditBytes);
+});
+
+test('invalid audit selection fails before creating a lock or analysis store', async t => {
+  const { directory } = await setup(t);
+  const before = fs.readdirSync(directory).sort();
+  await assert.rejects(runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE,
+    sourceAuditProfile: { ...CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE, version: 'unknown' },
+    provider: provider() }), /SOURCE_AUDIT_PROFILE_VERSION_UNSUPPORTED/);
+  await assert.rejects(runLocalStorylineAnalysis({ directory, extractionProfile: profile,
+    sourceAuditProfile: CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE, provider: provider() }),
+  /LOCAL_RUN_AUDIT_PROFILE_REQUIRES_PROCESS/);
+  assert.deepEqual(fs.readdirSync(directory).sort(), before);
 });
 
 test('local run reads the full saved section and resumes after a bounded pause without repeating completed calls', async t => {

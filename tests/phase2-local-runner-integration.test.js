@@ -10,10 +10,13 @@ const { createLocalSourceBundle, saveLocalSourceBundle }
   = require('../lib/storylines/local-source-bundle');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
-const { candidateSourceAuditValuePointers, PHASE2_SOURCE_AUDIT_CONTRACT_VERSION }
+const { candidateSourceAuditValuePointers, PHASE2_SOURCE_AUDIT_CONTRACT_VERSION,
+  PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { PHASE2_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST,
-  PHASE2_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION }
+  PHASE2_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+  PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST,
+  PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION }
   = require('../lib/storylines/phase1c-candidate-source-audit-format');
 const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
 const { PHASE2_PROCESS_OUTPUT_CONTRACT_DIGEST, PHASE2_PROCESS_OUTPUT_CONTRACT_VERSION }
@@ -32,7 +35,7 @@ async function setup(t) {
   return { directory, bundle };
 }
 
-function provider(onRequest = () => {}) {
+function provider(onRequest = () => {}, conceptFit = false) {
   const complete = async request => {
       onRequest(request);
       if (request.purpose === 'candidate-source-audit') {
@@ -40,7 +43,10 @@ function provider(onRequest = () => {}) {
           field_support: candidateSourceAuditValuePointers(candidate.value).map(jsonPointer => ({
             json_pointer: jsonPointer, origin: 'CANDIDATE_QUOTATION', citations: [{
               source_unit_id: candidate.source_unit_id, quotation: candidate.evidence.quotation }] })),
-          source_findings: [] }));
+          source_findings: [], ...(conceptFit ? { concept_fit: { state: 'UNCERTAIN',
+            reason: 'Synthetic plumbing fixture, no semantic qualification is claimed.',
+            citations: [{ source_unit_id: candidate.source_unit_id,
+              quotation: candidate.evidence.quotation }] } } : {}) }));
         return { audit_batch_id: request.audit_batch_id,
           target_process_profile_binding: request.target_process_profile_binding,
           findings, audit_proposals: [] };
@@ -60,8 +66,10 @@ function provider(onRequest = () => {}) {
       output_contract_digest: PHASE2_PROCESS_OUTPUT_CONTRACT_DIGEST }, complete });
   const auditProvider = createModelProvider({ provider: 'offline-phase2-test',
     model: 'deterministic-fixture', parameters: {
-      output_contract_version: PHASE2_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
-      output_contract_digest: PHASE2_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST }, complete });
+      output_contract_version: conceptFit ? PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION
+        : PHASE2_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+      output_contract_digest: conceptFit ? PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST
+        : PHASE2_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST }, complete });
   return { provider: processProvider.provider, model: processProvider.model,
     parameters: processProvider.parameters,
     get callCount() { return processProvider.callCount + auditProvider.callCount; },
@@ -126,4 +134,50 @@ test('local runner binds Phase 2 extraction and audit, then reopens without a pr
   const status = readLocalStorylineStatus({ directory }).runs[0];
   assert.equal(status.saved_status, 'ready');
   assert.equal(status.source_audit.status, 'ready');
+});
+
+test('explicit concept-fit audit leaves Phase 2 extraction and earlier audit records unchanged', async t => {
+  const { directory } = await setup(t);
+  const original = await runLocalStorylineAnalysis({ directory,
+    extractionProfile: PHASE2_PROCESS_PROFILE, provider: provider() });
+  assert.equal(original.status, 'ready');
+  const analysisFile = path.join(directory, 'analysis/phase1a-analysis.json');
+  const auditFile = path.join(directory, 'analysis/candidate-source-audit.json');
+  const analysisBefore = fs.readFileSync(analysisFile);
+  const oldAudit = JSON.parse(fs.readFileSync(auditFile));
+  const calls = [];
+  const selected = await runLocalStorylineAnalysis({ directory,
+    extractionProfile: PHASE2_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    provider: provider(request => {
+      assert.equal(request.purpose, 'candidate-source-audit');
+      assert.equal(request.contract_version, PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE.contract_version);
+      calls.push(request);
+    }, true) });
+  assert.equal(selected.status, 'ready');
+  assert.ok(calls.length > 0);
+  assert.equal(selected.analysis_snapshot_id, original.analysis_snapshot_id);
+  assert.notEqual(selected.source_audit.candidate_source_audit_id,
+    original.source_audit.candidate_source_audit_id);
+  assert.deepEqual(fs.readFileSync(analysisFile), analysisBefore);
+  const newAudit = JSON.parse(fs.readFileSync(auditFile));
+  for (const collection of ['runs', 'audits', 'model_runs']) {
+    for (const [id, record] of Object.entries(oldAudit[collection])) {
+      assert.deepEqual(newAudit[collection][id], record);
+    }
+  }
+  const auditBeforeReplay = fs.readFileSync(auditFile);
+  const replay = await runLocalStorylineAnalysis({ directory,
+    extractionProfile: PHASE2_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    provider: { complete() { assert.fail('cold reopen must not call the model'); } } });
+  assert.equal(replay.source_audit.candidate_source_audit_id,
+    selected.source_audit.candidate_source_audit_id);
+  assert.deepEqual(fs.readFileSync(auditFile), auditBeforeReplay);
+  assert.deepEqual(fs.readFileSync(analysisFile), analysisBefore);
+  assert.equal(readLocalStorylineStatus({ directory }).runs[0].source_audit.candidate_source_audit_id,
+    original.source_audit.candidate_source_audit_id);
+  assert.equal(readLocalStorylineStatus({ directory,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).runs[0].source_audit.candidate_source_audit_id,
+  selected.source_audit.candidate_source_audit_id);
 });

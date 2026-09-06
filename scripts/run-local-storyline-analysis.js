@@ -7,13 +7,17 @@ const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/story
 const { createCodexCliModelProvider } = require('../lib/storylines/codex-cli-model-provider');
 const { createFileCodexCliResponseJournal } = require('../lib/storylines/codex-cli-response-journal');
 const { readLocalStorylineStatus, runLocalStorylineAnalysis } = require('../lib/storylines/local-analysis-runner');
+const { assertCandidateSourceAuditProfile, assertCandidateSourceAuditSnapshotProfile }
+  = require('../lib/storylines/phase1c-candidate-source-audit');
+const { isProcessProfileFamily } = require('../lib/storylines/process-profile-runtime');
 
 function argumentsFrom(argv) {
   const options = {};
   for (let index = 0; index < argv.length; index += 1) {
     const key = argv[index];
     if (['--help', '--prepare-metsera', '--status'].includes(key)) options[key.slice(2)] = true;
-    else if (['--directory', '--profile', '--max-model-calls', '--binary'].includes(key)) {
+    else if (['--directory', '--profile', '--audit-profile', '--retry-failed-attempt',
+      '--max-model-calls', '--binary'].includes(key)) {
       const value = argv[++index];
       if (!value || value.startsWith('--')) throw new Error(`Missing value for ${key}`);
       options[key.slice(2)] = value;
@@ -22,23 +26,40 @@ function argumentsFrom(argv) {
   return options;
 }
 
+function readProfile(file, label) {
+  const profilePath = path.resolve(file);
+  const stat = fs.statSync(profilePath);
+  if (!stat.isFile() || stat.size > 256 * 1024) throw new Error(`${label} profile file is invalid`);
+  return JSON.parse(fs.readFileSync(profilePath, 'utf8'));
+}
+
 async function main(argv = process.argv.slice(2)) {
   const options = argumentsFrom(argv);
   if (options.help) {
-    console.log('Inspect saved progress without a model call:\n  node scripts/run-local-storyline-analysis.js --directory PATH --status');
+    console.log('Optional audit selection for run or status: --audit-profile AUDIT_PROFILE.json. Extraction and audit profiles are separate.');
+    console.log('Explicit recovery: --retry-failed-attempt CODEX_CLI_ATTEMPT_ID. This preserves the failed attempt and creates a separate linked attempt. It never retries a pending call.');
+    console.log('Inspect saved progress without a model call:\n  node scripts/run-local-storyline-analysis.js --directory PATH --status [--audit-profile AUDIT_PROFILE.json]');
     console.log('Prepare the complete Metsera Background once:\n  node scripts/run-local-storyline-analysis.js --directory PATH --prepare-metsera\nRun or resume saved source with an ordered extraction profile:\n  node scripts/run-local-storyline-analysis.js --directory PATH --profile PROFILE.json [--max-model-calls N] [--binary ABSOLUTE_PATH]\nRuns locally through the saved Codex sign-in. Ctrl-C requests a pause after the current call is saved. No review decisions or online data are changed.');
     return;
   }
   if (!options.directory) throw new Error('--directory is required');
   const directory = path.resolve(options.directory);
+  const auditSelection = options['audit-profile']
+    ? { sourceAuditProfile: readProfile(options['audit-profile'], 'Audit') } : {};
+  if (auditSelection.sourceAuditProfile !== undefined) {
+    assertCandidateSourceAuditProfile(auditSelection.sourceAuditProfile);
+  }
   if (options.status) {
-    if (['profile', 'binary', 'max-model-calls', 'prepare-metsera'].some(key => options[key] != null)) {
+    if (['profile', 'binary', 'max-model-calls', 'prepare-metsera', 'retry-failed-attempt']
+      .some(key => options[key] != null)) {
       throw new Error('--status cannot be combined with run or preparation options');
     }
-    console.log(JSON.stringify(readLocalStorylineStatus({ directory })));
+    console.log(JSON.stringify(readLocalStorylineStatus({ directory, ...auditSelection })));
     return;
   }
   if (options['prepare-metsera']) {
+    if (options['audit-profile']) throw new Error('--audit-profile cannot be combined with source preparation');
+    if (options['retry-failed-attempt']) throw new Error('--retry-failed-attempt cannot be combined with source preparation');
     if (fs.existsSync(directory)) throw new Error('Preparation requires a new directory; existing source is never replaced');
     const loaded = await loadMetseraPhase1BSource();
     const packageDocument = [...loaded.core.store.documents.values()]
@@ -56,19 +77,21 @@ async function main(argv = process.argv.slice(2)) {
     return;
   }
   if (!options.profile) throw new Error('--profile is required for a model run');
-  const profilePath = path.resolve(options.profile);
-  const stat = fs.statSync(profilePath);
-  if (!stat.isFile() || stat.size > 256 * 1024) throw new Error('Extraction profile file is invalid');
-  const extractionProfile = JSON.parse(fs.readFileSync(profilePath, 'utf8'));
+  const extractionProfile = readProfile(options.profile, 'Extraction');
+  if (auditSelection.sourceAuditProfile !== undefined) {
+    if (!isProcessProfileFamily(extractionProfile)) throw new Error('LOCAL_RUN_AUDIT_PROFILE_REQUIRES_PROCESS');
+    assertCandidateSourceAuditSnapshotProfile({ extraction_profile: extractionProfile }, auditSelection.sourceAuditProfile);
+  }
   const maxModelCalls = options['max-model-calls'] == null ? Infinity : Number(options['max-model-calls']);
   const abort = new AbortController();
   const stop = () => abort.abort();
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
   try {
-    const journal = createFileCodexCliResponseJournal({ directory: path.join(directory, 'cli-responses') });
+    const journal = createFileCodexCliResponseJournal({ directory: path.join(directory, 'cli-responses'),
+      ...(options['retry-failed-attempt'] ? { retryFailedAttemptId: options['retry-failed-attempt'] } : {}) });
     const provider = createCodexCliModelProvider({ journal, ...(options.binary ? { binaryPath: options.binary } : {}) });
-    const result = await runLocalStorylineAnalysis({ directory, extractionProfile, provider, maxModelCalls,
+    const result = await runLocalStorylineAnalysis({ directory, extractionProfile, ...auditSelection, provider, maxModelCalls,
       signal: abort.signal, onProgress: progress => console.log(JSON.stringify(progress)) });
     console.log(JSON.stringify(result));
     if (result.status !== 'ready' && !result.paused) process.exitCode = 1;

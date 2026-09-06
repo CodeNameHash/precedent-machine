@@ -1783,9 +1783,14 @@ planner and provider now share one exact prompt renderer. Independent review
 confirmed deterministic splitting, single-target refusal and zero-call replay,
 with unchanged legacy prompt identities. The saved 345-candidate preflight fits
 in 16 batches, with a largest rendered prompt of 122,566 bytes under 131,072.
-The new Metsera run has saved nine source units and 40 proposals in nine live
-calls, then paused at its explicit budget. Dollar cost is not reported by the
-CLI. Independent review of the first completed unit also found two recurring
+The new Metsera run has saved 22 source units and 83 proposals in 22 completed
+live calls. The next call reached the 120-second limit without a final response.
+Its failed record is preserved. Completed calls used 1,024,504 milliseconds,
+846,627 reported input tokens, 149,504 cached input tokens and 30,503 output
+tokens. SecureWorks saved its first 18 units and 66 proposals, then paused at
+its explicit budget; its next bounded chunk is running. Dollar cost is not
+reported by the CLI. These are development measurements, not accuracy scores.
+Independent review of the first completed unit also found two recurring
 patterns typed as singular events. The contact subject depends on antecedent
 words outside its selected quotation. Literal field support alone cannot
 express the recurring-pattern classification error; it must not be simulated
@@ -1795,6 +1800,28 @@ audit version adds concept fit separately from literal field support, using
 supported, unsupported or uncertain states with exact citations and a reason.
 Old audits retain their identities and display concept fit as not checked.
 No concept-fit result accepts a fact or changes the frozen extraction profile.
+The local runner now accepts an explicit separate audit profile. Tests prove
+that selecting another compatible audit leaves extraction and earlier audit
+records unchanged. Status refuses incompatible selections even on partial
+runs. A separately versioned journal retry path passed independent review: it names one
+failed attempt, retains that record and creates a new linked attempt. Default
+reopening still refuses hidden retries. Ten offline checks prove one-call
+explicit retry, unchanged invocation and zero-call saved-response reopening.
+The explicit ReadScope reader also passed independent review. A root check against
+the real saved Metsera parent returns its three reviewed facts and three exact
+evidence spans, without mixing in draft proposals. Earlier identity and
+cross-candidate-evidence attacks are refused. Database migration, live reader
+replacement and browser verification are not yet complete.
+Concept-fit audit 2.1 is implemented separately from audit 2.0. Its output
+contract is 1.4 and its saved issue version is 1.2. Unsupported or uncertain
+classification stays distinct from literal field support. Malformed or
+unproved classifications produce visible warnings. Exact prompt-size parity,
+unknown-concept refusal, legacy not-checked display, saved-record preservation
+and zero-call reopening pass. Root ran 758 active offline tests, followed by
+the final narrow reader and CLI checks. The two private development runs now
+explicitly select audit 2.1 for their eventual full audit. A separate one-batch
+live probe is in progress against the preserved partial Metsera snapshot. It
+does not claim a completed audit or change any review state.
 Full extraction and product verification remain in progress.
 None of the Phase 2 fact-group completion boxes is yet claimed.
 

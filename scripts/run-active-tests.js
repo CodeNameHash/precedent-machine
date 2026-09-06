@@ -48,6 +48,7 @@ const groups = [
       'tests/phase1c-reference-followup-runner.test.js',
       'tests/phase1c-candidate-source-audit.test.js',
       'tests/phase2-source-audit.test.js',
+      'tests/phase2-concept-fit-audit.test.js',
       'tests/phase1c-candidate-source-audit-reference-planner.test.js',
       'tests/phase1c-candidate-source-audit-v1_1-integration.test.js',
       'tests/phase1c-candidate-source-audit-format.test.js',
@@ -55,9 +56,11 @@ const groups = [
       'tests/phase1c-candidate-source-audit-runner.test.js',
       'tests/codex-cli-model-provider.test.js',
       'tests/codex-cli-response-journal.test.js',
+      'tests/codex-cli-explicit-retry.test.js',
       'tests/local-analysis-runner.test.js',
       'tests/phase2-local-runner-integration.test.js',
-      'tests/local-analysis-status.test.js'
+      'tests/local-analysis-status.test.js',
+      'tests/local-audit-profile-cli.test.js'
     ]
   },
   {
@@ -66,6 +69,8 @@ const groups = [
     files: [
       'tests/phase1b-review.test.js',
       'tests/phase1b-server.test.js',
+      'tests/storyline-read-scope.test.js',
+      'tests/storyline-read-scope-server.test.js',
       'tests/phase1b-source-context.test.js',
       'tests/phase1c-saved-source-context.test.js',
       'tests/phase1c-saved-source-audit.test.js',

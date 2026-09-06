@@ -158,6 +158,7 @@ test('process draft renders typed values, immutable links and separate parent fa
   assert.doesNotMatch(auditStatus.text(), /source audit complete for original proposals/i);
   const auditDiagnostic = $('[aria-label="Machine source audit diagnostic"]');
   assert.match(auditDiagnostic.first().text(), /Source support for original recorded values: supported/);
+  assert.match(auditDiagnostic.first().text(), /Concept fit: not checked/);
   assert.match(auditDiagnostic.first().text(), /later reference repair/);
   assert.match(auditDiagnostic.first().text(), /not source-audited/);
   assert.match(auditDiagnostic.first().text(), /original proposal that the machine source audit flagged for review/);
@@ -235,6 +236,9 @@ test('machine audit issue codes have neutral plain-English descriptions', () => 
     'PROPOSAL_SOURCE_AUDIT_INCOMPLETE',
     'SOURCE_AUDIT_FINDING_INVALID',
     'SOURCE_AUDIT_PROPOSAL_INVALID',
+    'CONCEPT_FIT_UNSUPPORTED',
+    'CONCEPT_FIT_UNCERTAIN',
+    'CONCEPT_FIT_INVALID',
     'DEPENDENCY_SOURCE_AUDIT_ISSUE'
   ];
   for (const code of codes) {

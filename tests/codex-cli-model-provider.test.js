@@ -13,7 +13,7 @@ const { createModelProvider } = require('../lib/storylines/phase1a-model-provide
 const { createFileCodexCliResponseJournal } = require('../lib/storylines/codex-cli-response-journal');
 const { validateCandidateSourceAuditOutput } = require('../lib/storylines/phase1c-candidate-source-audit');
 const { CANDIDATE_SOURCE_AUDIT_PROFILE, CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE,
-  PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }
+  PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE, PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
 const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
@@ -583,6 +583,42 @@ test('Phase 2 source audit binds its 1.3 contract and complete nested schema bef
     assert.equal(calls, 0);
     assert.equal(refusing.liveCallCount, 0);
   }
+});
+
+test('concept-fit audit selects only its 1.4 contract and supplies canonical semantics', async () => {
+  const stable = value => Array.isArray(value) ? value.map(stable)
+    : value && typeof value === 'object'
+      ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value;
+  const binding = { profile_id: PHASE2_PROCESS_PROFILE.profile_id,
+    version: PHASE2_PROCESS_PROFILE.version,
+    process_contract_version: PHASE2_PROCESS_PROFILE.process_contract_version,
+    occurrence_identity_version: PHASE2_PROCESS_PROFILE.occurrence_identity_version,
+    concepts_digest: require('node:crypto').createHash('sha256')
+      .update(JSON.stringify(stable(PHASE2_PROCESS_PROFILE.concepts))).digest('hex') };
+  const candidate = { candidate_id: 'candidate:fit-meeting', concept_id: 'meeting.occurrence',
+    value: { meeting_date: 'January 4', meeting_label: 'Meeting' } };
+  const request = { purpose: 'candidate-source-audit',
+    contract_version: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE.contract_version,
+    source_audit_profile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    audit_batch_id: 'candidate-source-audit-batch:fit', target_process_profile_binding: binding,
+    target_candidate_ids: [candidate.candidate_id], candidates: [candidate],
+    reference_candidate_ids: [], reference_candidates: [], source_units: [] };
+  let prompt;
+  const provider = createCodexCliModelProvider({ transport: async input => {
+    prompt = input.stdin;
+    return { exitCode: 0, stdout: jsonl({ audit_batch_id: request.audit_batch_id,
+      target_process_profile_binding: binding, findings: [], audit_proposals: [] }), stderr: '' };
+  } });
+  const response = await provider.complete(request);
+  assert.equal(response.parameters.output_contract_version,
+    'storylines-codex-cli-candidate-source-audit-output/1.4.0');
+  assert.equal(response.parameters.output_contract_digest,
+    '16be46ab4f488b609299b6cc5d43146c04e7260f6e174545fd3e199e6cb03c31');
+  assert.match(prompt, /TARGET_CONCEPT_SEMANTICS:/);
+  assert.match(prompt, /One disclosed meeting/);
+  const contract = JSON.parse(prompt.split('\n').find(line => line.startsWith('OUTPUT_CONTRACT:'))
+    .slice('OUTPUT_CONTRACT:'.length));
+  assert.match(contract.findings[0].concept_fit, /SUPPORTED, UNSUPPORTED, or UNCERTAIN/);
 });
 
 test('legacy source-audit profiles cannot carry a Phase 2 process binding', async () => {

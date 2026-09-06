@@ -289,6 +289,9 @@ export function sourceAuditIssueDescription(code) {
     PROPOSAL_SOURCE_AUDIT_INCOMPLETE: 'The machine check did not return all required proposal-meaning classifications.',
     SOURCE_AUDIT_FINDING_INVALID: 'A machine source finding did not pass the evidence or format checks.',
     SOURCE_AUDIT_PROPOSAL_INVALID: 'A machine-proposed revised value did not pass the source or format checks.',
+    CONCEPT_FIT_UNSUPPORTED: 'The machine check found that the source passage does not fit the recorded concept.',
+    CONCEPT_FIT_UNCERTAIN: 'The machine check could not determine whether the source passage fits the recorded concept.',
+    CONCEPT_FIT_INVALID: 'The machine concept-fit result did not pass the evidence or format checks.',
     DEPENDENCY_SOURCE_AUDIT_ISSUE: 'The machine check found that this proposal refers to another original proposal with a source-audit issue.'
   };
   return descriptions[code]
@@ -301,6 +304,11 @@ function MachineSourceAuditDiagnostic({ diagnostic }) {
   const competing = diagnostic.selected_value_scope === 'COMPETING_REVISIONS_NOT_AUDITED';
   return <div aria-label="Machine source audit diagnostic">
     <p>Source support for original recorded values: {diagnostic.original_candidate_evidence_state.toLowerCase()}.</p>
+    <p>Concept fit: {(diagnostic.original_concept_fit?.state || 'NOT_CHECKED').toLowerCase().replace('_', ' ')}.</p>
+    {diagnostic.original_concept_fit?.reason
+      && <p>{diagnostic.original_concept_fit.reason}</p>}
+    {diagnostic.original_concept_fit?.evidence_items?.map(item => <p className={styles.sourceText}
+      key={`concept-fit:${item.evidence_span_id}`}>{item.quotation}</p>)}
     {diagnostic.original_candidate_issue_codes.length > 0
       && <p>The original proposal has {diagnostic.original_candidate_issue_codes.length} source-audit {diagnostic.original_candidate_issue_codes.length === 1 ? 'issue' : 'issues'} for review.</p>}
     {diagnostic.original_candidate_issue_codes.length > 0 && <ul aria-label="Machine source-audit findings">
