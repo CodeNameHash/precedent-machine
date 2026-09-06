@@ -253,6 +253,68 @@ test('a lost claim response reads back only its generated claim token', async t 
     where status = 'QUEUED'`)).rows[0].count, 1);
 });
 
+test('claim-token lookup returns only its exact validated RUNNING job', async t => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  await db.exec('create role anon; create role authenticated; create role service_role bypassrls;');
+  await db.exec(fs.readFileSync(migrationPath, 'utf8'));
+  const store = createSupabaseOrdinaryAnalysisJobStore({ client: pgliteClient(db) });
+  const now = new Date((await db.query('select clock_timestamp() as value')).rows[0].value);
+  const coordinator = createOrdinaryAnalysisCoordinator({ store,
+    catalogue: { resolve: () => structuredClone(binding) }, clock: () => now.toISOString(),
+    randomUUID: () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' });
+  await coordinator.enqueue({ selection_key: 'metsera-process-development',
+    request_nonce: '11111111-1111-4111-8111-111111111111' });
+  const claimed = await coordinator.claimNext({ host_id: binding.host_id, worker_id: 'worker-one',
+    provider_timeout_ms: 300_000, lease_ms: 360_000 });
+  assert.deepEqual(await store.readJobByClaimToken(claimed.claim_token), claimed.job);
+  assert.equal(await store.readJobByClaimToken('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'), null);
+  await assert.rejects(store.readJobByClaimToken('not-a-token'),
+    /ORDINARY_ANALYSIS_JOB_STORE_CLAIM_TOKEN_INVALID/);
+});
+
+test('claim-token lookup refuses duplicate, mismatched, malformed and missing database results', async () => {
+  const claimToken = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const otherToken = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const queued = createOrdinaryAnalysisJob({ request: {
+    selection_key: 'metsera-process-development',
+    request_nonce: '11111111-1111-4111-8111-111111111111'
+  }, catalogue: { resolve: () => structuredClone(binding) },
+  clock: () => '2026-09-07T12:00:00.000Z' });
+  const running = { ...structuredClone(queued), status: 'RUNNING', version: 1,
+    updated_at: '2026-09-07T12:00:01.000Z', claim: { claim_token: claimToken,
+      worker_id: 'worker-one', host_id: binding.host_id, provider_timeout_ms: 300_000,
+      claimed_at: '2026-09-07T12:00:01.000Z', lease_expires_at: '2026-09-07T12:06:01.000Z' } };
+  const tableRow = job => {
+    const { schema, ...row } = structuredClone(job);
+    return { schema_version: schema, ...row };
+  };
+  const storeFor = result => createSupabaseOrdinaryAnalysisJobStore({ client: {
+    rpc: async () => ({ data: null, error: null }),
+    from: () => ({ select() { return this; }, eq() { return this; }, contains() { return this; },
+      maybeSingle: async () => result })
+  } });
+
+  const duplicate = storeFor({ data: null, error: new Error('duplicate row secret') });
+  const duplicateError = await duplicate.readJobByClaimToken(claimToken).catch(error => error);
+  assert.match(duplicateError.message, /ORDINARY_ANALYSIS_JOB_STORE_READ_CLAIM_FAILED/);
+  assert.equal(duplicateError.message.includes('duplicate row secret'), false);
+
+  const wrongToken = { ...running, claim: { ...running.claim, claim_token: otherToken } };
+  await assert.rejects(storeFor({ data: tableRow(wrongToken), error: null })
+    .readJobByClaimToken(claimToken), /ORDINARY_ANALYSIS_JOB_STORE_READ_CLAIM_RESULT_INVALID/);
+  await assert.rejects(storeFor({ data: tableRow(queued), error: null })
+    .readJobByClaimToken(claimToken), /ORDINARY_ANALYSIS_JOB_STORE_READ_CLAIM_RESULT_INVALID/);
+  await assert.rejects(storeFor({ data: { status: 'RUNNING' }, error: null })
+    .readJobByClaimToken(claimToken), /ORDINARY_ANALYSIS_JOB_STORE_READ_CLAIM_RESULT_INVALID/);
+
+  for (const result of [undefined, null, {}, [], { data: null }, { error: null },
+    { data: undefined, error: null }, { data: null, error: undefined }]) {
+    await assert.rejects(storeFor(result).readJobByClaimToken(claimToken),
+      /ORDINARY_ANALYSIS_JOB_STORE_READ_CLAIM_RESULT_INVALID/);
+  }
+});
+
 test('host recovery discovers an expired claim without its lost claim identity', async t => {
   const db = new PGlite();
   t.after(() => db.close());

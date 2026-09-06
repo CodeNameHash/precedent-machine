@@ -2153,6 +2153,24 @@ reclaim. Normal clean pauses can resume saved work without repeating completed
 calls. The first database slice is offline code and disposable tests only.
 Routes and the worker follow verified storage, with no production writes.
 
+The queue migration is now installed only in Preview project
+`ioszocoyphyxbgsugumg`. The real database confirms row-level security, no browser
+role privileges, five server-only functions that use the caller's permissions,
+and no callable trigger function. The security checker reports only the
+intentional absence of browser row policies for private tables. A rolled-back
+server-role test passed exact repeated enqueue, claim, refusal of the wrong
+owner, clean pause, resume and ready completion. All three existing review
+versions and state checksums stayed unchanged. A two-connection attempt did
+not overlap, so real concurrent-lock verification is still pending. Synthetic
+test jobs were removed by their exact IDs; the queue was empty afterwards.
+
+The read-only claim-token lookup now lets an interrupted worker find the one
+job it claimed before it saved that job's ID. It never claims a second job.
+Independent review and hostile-response tests passed, including duplicate
+rows, wrong tokens, wrong states and malformed database replies. The combined
+queue and storage tests pass 34 cases. The worker remains under implementation
+and is not connected to an ordinary user route yet.
+
 Each worker iteration first resolves any saved unfinished iteration. It saves
 its claim token before requesting a job, then saves the returned job and
 version before processing. It binds the exact native provider identity and
