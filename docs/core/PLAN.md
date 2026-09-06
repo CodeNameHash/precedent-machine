@@ -2252,6 +2252,16 @@ returning a draft. The availability marker is written only after the three
 objects are saved. Temporary cleanup checks the created directory identity
 and refuses to delete a replacement. The web result reader is next.
 
+The authenticated read-only result route and local publishing command now
+pass independent review and 15 focused tests. The route returns only the
+selected draft or its exact evidence, and removes its temporary package on
+success or refusal. Pending delivery and required recovery remain visible.
+The publishing command reads a ready job, verifies the local execution and
+uploads its checked package. Partial uploads cannot create an availability
+marker; a lost marker reply is accepted only after exact readback. Neither
+path starts a model call, changes the job or writes lawyer review decisions.
+The screen and full browser-to-source verification remain in progress.
+
 Each worker iteration first resolves any saved unfinished iteration. It saves
 its claim token before requesting a job, then saves the returned job and
 version before processing. It binds the exact native provider identity and
