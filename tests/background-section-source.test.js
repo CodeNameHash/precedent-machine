@@ -60,8 +60,45 @@ test('finds the one structural full Background section after TOC and summary dup
   assert.doesNotMatch(text, /Summary text/);
   assert.doesNotMatch(text, /Recommendation of the Board/);
   assert.equal(result.ordered_section.structural_provenance.start_heading.named_anchor, 'background');
+  assert.equal(result.ordered_section.structural_provenance.locator_version, 'background-section-structure/1.0.0');
   assert.equal(result.ordered_section.structural_provenance.end_heading.label, 'Recommendation of the Board');
   assertCompleteAccounting(result);
+});
+
+test('finds matching bold div section headings without invented anchors', async () => {
+  const fixture = await createBackgroundSourceFixture({ styledDivHeadings: true });
+  const result = buildBackgroundSection(fixture);
+  assert.equal(result.ordered_section.structural_provenance.locator_version, 'background-section-structure/1.1.0');
+  assert.equal(result.ordered_section.structural_provenance.start_heading.named_anchor, null);
+  assert.equal(result.ordered_section.structural_provenance.start_heading.tag_name, 'div');
+  assert.equal(result.ordered_section.structural_provenance.end_heading.tag_name, 'div');
+  assert.match(exactSectionText(result, fixture.canonicalBytes), /The narrative continued after the page furniture\./);
+  assertCompleteAccounting(result);
+});
+
+test('excludes a matching bold div TOC heading with an href and selects the full body', async () => {
+  const toc = '<div style="margin-left:20pt;margin-top:12pt;width:436pt;line-height:12pt;font-weight:bold"><a href="#background">Background of the Merger</a></div>';
+  const fixture = await createBackgroundSourceFixture({
+    html: defaultHtml({ styledDivHeadings: true }).replace('<p>Summary text', `${toc}<p>Summary text`)
+  });
+  const result = buildBackgroundSection(fixture);
+  assert.equal(result.ordered_section.structural_provenance.start_heading.tag_name, 'div');
+  assert.match(exactSectionText(result, fixture.canonicalBytes), /On 3 September, Café Alpha/);
+  assert.doesNotMatch(exactSectionText(result, fixture.canonicalBytes), /Summary text/);
+});
+
+test('rejects duplicate structurally matching full div headings as ambiguous', async () => {
+  const fixture = await createBackgroundSourceFixture({ styledDivHeadings: true, duplicateFullHeading: true });
+  assert.throws(() => buildBackgroundSection(fixture), /BACKGROUND_SECTION_STRUCTURE_AMBIGUOUS/);
+});
+
+test('refuses a missing or mismatched styled ending heading without falling back to filing end', async () => {
+  const html = defaultHtml({ styledDivHeadings: true }).replace(
+    /<div style="margin-left:20pt;margin-top:12pt;width:436pt;line-height:12pt;font-weight:bold"><font>Recommendation of the Board<\/font><\/div>/,
+    '<div style="margin-left:20pt;margin-top:12pt;width:436pt;line-height:12pt;font-weight:normal"><font>Recommendation of the Board</font></div>'
+  );
+  const fixture = await createBackgroundSourceFixture({ html });
+  assert.throws(() => buildBackgroundSection(fixture), /BACKGROUND_SECTION_STRUCTURE_MISSING/);
 });
 
 test('returns exact immutable source units compatible with the ordered-section manifest', async () => {

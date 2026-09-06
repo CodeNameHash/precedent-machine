@@ -953,10 +953,10 @@ pass. No artificial live successor is required.
 - [x] Extend the same analysis interface with an ordered paragraph reading
       pass and bounded evidence-linked working context. Preserve earlier
       uncertainty and reconcile later clarification without invented facts.
-- [ ] Prove complete Background-section accounting, multiple fact types per
+- [x] Prove complete Background-section accounting, multiple fact types per
       paragraph, context-aware resume and separately bounded reconciliation.
-- [ ] Add offer changes, bidders and bid terms through the same interface.
-- [ ] Add meetings and disclosed attendance through the same interface.
+- [x] Add offer changes, bidders and bid terms through the same interface.
+- [x] Add meetings and disclosed attendance through the same interface.
 - [ ] Add exclusivity grants, extensions, expiry and linked offer rounds.
 - [ ] Prove that an implied but unstated attendee does not become a fact.
 - [ ] Prove that aliases and offer rounds crossing passages remain linked to
@@ -1602,7 +1602,42 @@ trust. The complete uncompressed page is 3,332,671 bytes; its API payload is
 2,711,573 bytes. Unauthenticated API access returns 401. The uploaded source
 inventory contains only the two intended private source files and excludes
 the full extraction store, model journals and secret environment files.
-The stable Preview alias has not yet moved to this deployment.
+The later Preview deployment `dpl_EiagAMCNjYg2Yv5XwcxLc14mfGPy`, from commit
+`2f6d885`, now serves the stable authenticated Preview alias. Its page, API
+and all 95 saved context passages pass the same checks. The original and
+refinement screens link to the separate Process draft. Alias readback confirms
+the exact deployment and project. The production deployment and all three
+production hostnames remain unchanged.
+
+The first three remaining Phase 1C capability checks are now complete. The
+real ordered run, saved resume records, bounded reconciliation and live draft
+provide the observed result. This does not qualify accuracy or imply that all
+reference questions are resolved. The unstated-attendee test now injects Pfizer
+into a real paragraph that discloses a Board meeting and a separate later
+Pfizer contact. An explicitly unsupported source assessment leaves that
+proposal warned and unpublished. This proves containment after an assessment,
+not that the model reliably detects implied attendance. The earlier injected
+provider that simply omitted Pfizer was not such a negative test.
+
+Reference follow-up now passes independent tests for a stale saved repair,
+competing current repairs, unrelated endpoint evidence and missing supporting
+context. The unchanged Metsera snapshot has nine unique current saved repairs,
+one competing repair and one remaining scalar bid/exclusivity reference in
+this bounded scope. Provider, durable failure recording and successor evidence
+integration remain in progress. No new live call or applied successor is
+claimed. Original audit warnings remain separate.
+
+SecureWorks is selected as the distinct calibration deal, not an untouched
+evaluation input. Its released-core admission preserves the definitive merger
+information statement, accession `0001104659-24-121884`, with 926,082 canonical
+bytes. Its unanchored bold block headings now use structural locator version
+1.1. The saved bundle is
+`local-source-bundle:b61c5fe8c48f0068422a61c594e720b683283a00768b8824272194e60f31f695`:
+121 reading units over bytes 104847 to 161346, ending at the Board recommendation
+heading. Exact save and reopen made no fetch or model call. The legacy locator
+version and all Metsera units and section metadata remain unchanged. Focused
+source, bundle and excerpt checks pass, including duplicate-heading and missing
+end-heading refusals. Independent review found no blocker.
 
 The reference-complete audit profile is now explicitly selectable through the
 existing provider and runner. Its tests cover target/reference separation,

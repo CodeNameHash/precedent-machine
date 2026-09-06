@@ -3,8 +3,13 @@ const { OFFLINE_VERIFICATION_MODE, createReleasedSharedSourceCore } = require('.
 const SEC_URL = 'https://www.sec.gov/Archives/edgar/data/0000000001/000000000126000001/example.htm';
 
 function defaultHtml({ duplicateFullHeading = false, includeFullHeading = true, falseFurniture = false,
-  internalSubheading = false, multilineParagraph = false } = {}) {
-  const fullHeading = '<p style="margin-top:18pt;margin-left:4%"><b><a name="background"></a>Background of the Merger</b></p>';
+  internalSubheading = false, multilineParagraph = false, styledDivHeadings = false } = {}) {
+  const fullHeading = styledDivHeadings
+    ? '<div style="margin-left:20pt;margin-top:12pt;width:436pt;line-height:12pt;font-weight:bold"><font>Background of the Merger</font></div>'
+    : '<p style="margin-top:18pt;margin-left:4%"><b><a name="background"></a>Background of the Merger</b></p>';
+  const endHeading = styledDivHeadings
+    ? '<div style="margin-left:20pt;margin-top:12pt;width:436pt;line-height:12pt;font-weight:bold"><font>Recommendation of the Board</font></div>'
+    : '<p style="margin-top:18pt;margin-left:4%"><b><i><a name="recommendation"></a>Recommendation of the Board</i></b></p>';
   return `<!doctype html><html><body>
 <p><b><a href="#background">Background of the Merger</a></b></p>
 <p><b>Background of the Merger</b></p>
@@ -19,7 +24,7 @@ ${falseFurniture ? '<p>Table of Contents</p>' : ''}
 <p align="center">34</p><h5><a href="#toc">Table of Contents</a></h5>
 <p>The narrative continued after the page furniture.</p>
 ${duplicateFullHeading ? `${fullHeading}<p>A second candidate makes the section ambiguous.</p>` : ''}
-<p style="margin-top:18pt;margin-left:4%"><b><i><a name="recommendation"></a>Recommendation of the Board</i></b></p>
+${endHeading}
 <p>Material after the selected section.</p>
 </body></html>`;
 }
