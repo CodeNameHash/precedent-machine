@@ -78,6 +78,7 @@ const groups = [
       'tests/phase1c-child-workspace-store.test.js',
       'tests/phase1c-process-review.test.js',
       'tests/phase2-process-review.test.js',
+      'tests/phase2-recurring-process-evidence.test.js',
       'tests/phase1c-review-transport.test.js',
       'tests/phase1c-source-audit-review.test.js',
       'tests/phase1c-implied-attendance.test.js',

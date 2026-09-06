@@ -1778,9 +1778,24 @@ producing two typed proposals from reading unit one under analysis run
 It paused cleanly at its one-call budget and reopened from saved state without
 a model call. Neither proposal has been audited or accepted. All 95 source
 requests passed the full-rendered extraction-size preflight. A separate stress
-case exposed audit prompt overhead outside the old batch-size check; exact
-rendered-prompt-aware audit splitting is being repaired before this run reaches
-audit. Full extraction and product verification remain in progress.
+case exposed audit prompt overhead outside the old batch-size check. The repaired
+planner and provider now share one exact prompt renderer. Independent review
+confirmed deterministic splitting, single-target refusal and zero-call replay,
+with unchanged legacy prompt identities. The saved 345-candidate preflight fits
+in 16 batches, with a largest rendered prompt of 122,566 bytes under 131,072.
+The new Metsera run has saved nine source units and 40 proposals in nine live
+calls, then paused at its explicit budget. Dollar cost is not reported by the
+CLI. Independent review of the first completed unit also found two recurring
+patterns typed as singular events. The contact subject depends on antecedent
+words outside its selected quotation. Literal field support alone cannot
+express the recurring-pattern classification error; it must not be simulated
+by falsely marking the expressly stated relative-time words unsupported.
+The antecedent-support case is a containment regression. The approved next
+audit version adds concept fit separately from literal field support, using
+supported, unsupported or uncertain states with exact citations and a reason.
+Old audits retain their identities and display concept fit as not checked.
+No concept-fit result accepts a fact or changes the frozen extraction profile.
+Full extraction and product verification remain in progress.
 None of the Phase 2 fact-group completion boxes is yet claimed.
 
 Use SecureWorks as the calibration deal and Metsera as development data. Keep

@@ -10,6 +10,9 @@ const { createMemoryCandidateSourceAuditStore, createFileCandidateSourceAuditSto
   = require('../lib/storylines/phase1c-candidate-source-audit-store');
 const { runCandidateSourceAudit, readCandidateSourceAuditResult }
   = require('../lib/storylines/phase1c-candidate-source-audit-runner');
+const { candidateSourceAuditRenderedPromptByteCount }
+  = require('../lib/storylines/phase1c-candidate-source-audit-runner');
+const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -181,4 +184,113 @@ test('empty Phase 2 audit refuses altered extraction definitions', async () => {
     store: createMemoryCandidateSourceAuditStore(),
     provider: { complete() { throw new Error('UNEXPECTED_MODEL_CALL'); } },
     idempotency_key: 'phase2:changed' }), /PROCESS_PROFILE_UNSUPPORTED/);
+});
+
+function phase2BatchingSnapshot(candidateCount, conditions = []) {
+  const quotations = Array.from({ length: candidateCount }, (_, index) =>
+    `Calculation ${String(index).padStart(2, '0')}.`);
+  const text = `${quotations.join(' ')} ${'source context '.repeat(700)}`;
+  const source = { source_unit_id: 'source-unit:phase2-batching', document_id: 'document:phase2-batching',
+    start_byte: 0, end_byte: Buffer.byteLength(text), text, text_sha256: crypto.createHash('sha256')
+      .update(Buffer.from(text)).digest('hex') };
+  const candidates = quotations.map((quotation, index) => {
+    const startByte = Buffer.byteLength(text.slice(0, text.indexOf(quotation)));
+    const evidenceBody = { document_id: source.document_id, source_unit_id: source.source_unit_id,
+      start_byte: startByte, end_byte: startByte + Buffer.byteLength(quotation), quotation,
+      quotation_sha256: crypto.createHash('sha256').update(Buffer.from(quotation)).digest('hex'),
+      verification_state: 'EXACT_UNIQUE_MATCH' };
+    const value = conditions.length > 0 ? { contact_date: null, relative_time: 'during the source passage',
+      actors: ['Target'], contact_form: null, subject: 'calculation', conditions,
+      related_event_references: [] } : { calculation_kind: 'PRICE', subject: 'reported price', inputs: [],
+      formula: null, result_amount: null, result_unit: 'MONEY', result_currency: null,
+      result_basis: null, conversion_inputs: [], conversion_formula: null,
+      result_origin: 'SOURCE_REPORTED', related_event_references: [] };
+    const candidateBody = { concept_id: conditions.length > 0 ? 'contact.event'
+      : 'process.consideration_calculation', value, document_id: source.document_id,
+    source_unit_id: source.source_unit_id,
+    evidence: { evidence_span_id: contentId('evidence-span', evidenceBody), ...evidenceBody },
+    producer_model_run_id: `model-run:phase2-batching-${index}`,
+    extraction_profile_id: PHASE2_PROCESS_PROFILE.profile_id,
+    extraction_profile_version: PHASE2_PROCESS_PROFILE.version };
+    return { candidate_id: contentId('candidate', candidateBody), ...candidateBody,
+      supporting_evidence: [], supporting_evidence_span_ids: [] };
+  });
+  const body = { status: 'completed', extraction_profile: PHASE2_PROCESS_PROFILE,
+    execution_coverage: { status: 'COMPLETE', processed_source_unit_ids: [source.source_unit_id],
+      failed_source_unit_ids: [], source_gaps: [] },
+    section_manifest: { section_manifest_id: 'section-manifest:phase2-batching',
+      units: [{ ...source, text: undefined, sequence_index: 0 }] },
+    source_units: [source], candidates };
+  delete body.section_manifest.units[0].text;
+  return { analysis_snapshot_id: contentId('analysis-snapshot', body), ...body };
+}
+
+function planPhase2(snapshot) {
+  const profile = audit.PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE;
+  return audit.planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id), profile,
+    rendered_prompt_byte_count: batch => candidateSourceAuditRenderedPromptByteCount({
+      analysis_snapshot: snapshot, profile, batch }) });
+}
+
+test('Phase 2 batching uses the exact rendered prompt bound and is deterministic', () => {
+  const snapshot = phase2BatchingSnapshot(32);
+  assert.throws(() => audit.planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id),
+    profile: audit.PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }),
+  /SOURCE_AUDIT_RENDERED_PROMPT_SIZER_REQUIRED/);
+  assert.throws(() => audit.planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id),
+    profile: audit.PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: () => Number.NaN }),
+  /SOURCE_AUDIT_RENDERED_PROMPT_SIZE_INVALID/);
+  const first = planPhase2(snapshot);
+  const second = planPhase2(snapshot);
+  assert.deepEqual(second, first);
+  assert.ok(first.length > 1);
+  assert.ok(first.every(planned => candidateSourceAuditRenderedPromptByteCount({
+    analysis_snapshot: snapshot, profile: audit.PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+    batch: planned }) <= 128 * 1024));
+});
+
+test('Phase 2 refuses one irreducible rendered prompt before any provider call', async () => {
+  const snapshot = phase2BatchingSnapshot(1, Array.from({ length: 7000 }, () => 'x'));
+  let calls = 0;
+  await assert.rejects(runCandidateSourceAudit({ analysis_snapshot: snapshot,
+    profile: audit.PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+    store: createMemoryCandidateSourceAuditStore(), idempotency_key: 'phase2:oversized',
+    provider: { complete() { calls += 1; throw new Error('UNEXPECTED_MODEL_CALL'); } } }),
+  /SOURCE_AUDIT_RENDERED_PROMPT_BOUND_EXCEEDED/);
+  assert.equal(calls, 0);
+});
+
+test('Phase 2 split batches cold-reopen without changing IDs or making calls', async t => {
+  const snapshot = phase2BatchingSnapshot(32);
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'phase2-split-audit-')));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const responseProvider = createModelProvider({ provider: 'phase2-split-fixture', model: 'offline',
+    parameters: { output_contract_version: format.PHASE2_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+      output_contract_digest: format.PHASE2_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST },
+    complete: request => ({ audit_batch_id: request.audit_batch_id,
+      target_process_profile_binding: request.target_process_profile_binding,
+      findings: request.candidates.map(candidate => ({ candidate_id: candidate.candidate_id,
+        field_support: audit.candidateSourceAuditValuePointers(candidate.value).map(jsonPointer => ({
+          json_pointer: jsonPointer, origin: 'CANDIDATE_QUOTATION', citations: [{
+            source_unit_id: candidate.source_unit_id, quotation: candidate.evidence.quotation }] })),
+        source_findings: [] })), audit_proposals: [] }) });
+  const first = await runCandidateSourceAudit({ analysis_snapshot: snapshot,
+    profile: audit.PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+    store: createFileCandidateSourceAuditStore({ directory }), provider: responseProvider,
+    idempotency_key: 'phase2:split' });
+  assert.equal(first.status, 'ready');
+  assert.ok(responseProvider.callCount > 1);
+  let replayCalls = 0;
+  const reopened = await runCandidateSourceAudit({ analysis_snapshot: snapshot,
+    profile: audit.PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+    store: createFileCandidateSourceAuditStore({ directory }),
+    provider: { complete() { replayCalls += 1; throw new Error('UNEXPECTED_MODEL_CALL'); } },
+    idempotency_key: 'phase2:split' });
+  assert.equal(reopened.audit.candidate_source_audit_id, first.audit.candidate_source_audit_id);
+  assert.deepEqual(reopened.audit.batch_ids, first.audit.batch_ids);
+  assert.equal(replayCalls, 0);
 });

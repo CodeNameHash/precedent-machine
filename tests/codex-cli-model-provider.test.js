@@ -428,6 +428,8 @@ test('candidate source audit selects its own pinned contract and machine-only in
     source_units: [], candidates });
   assert.equal(response.parameters.output_contract_version,
     'storylines-codex-cli-candidate-source-audit-output/1.2.0');
+  assert.equal(require('node:crypto').createHash('sha256').update(prompt).digest('hex'),
+    'e1cf4815cfd44f3e1f99a316b0c0774472bc3df84c0c4e97976384677abd6e1d');
   assert.notEqual(response.parameters.output_contract_digest,
     '30add73707c298322210b283c7c9ae094272e556c588215e4a2822adc78ae65c');
   assert.match(prompt, /bounded Storylines candidate source audit engine/);
