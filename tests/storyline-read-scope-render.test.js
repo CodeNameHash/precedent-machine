@@ -69,6 +69,97 @@ function releaseView() {
   };
 }
 
+function diagnosticDraftView() {
+  const view = draftView();
+  view.proposals = ['First saved proposal', 'Second saved proposal'].map((label, index) => {
+    const candidateId = `candidate:${String(index + 1).repeat(64)}`;
+    const value = { meeting_date: '2025-09-21', meeting_body: label };
+    return { candidate_id: candidateId, concept_id: 'meeting.occurrence', value,
+      disposition: 'resolved', review_state: 'PROPOSED', evidence_span_ids: [evidenceId],
+      revisions: [{ revision_id: `revision:${String(index + 3).repeat(64)}`,
+        candidate_id: candidateId, proposed_value: structuredClone(value),
+        disposition: 'resolved', review_state: 'PROPOSED' }] };
+  });
+  view.diagnostics = { schema: 'storylines-ordinary-draft-diagnostics/1.0.0',
+    analysis_snapshot_id: view.analysis_snapshot_id,
+    candidate_source_audit_id: `candidate-source-audit:${'e'.repeat(64)}`,
+    items: view.proposals.map((proposal, index) => ({ candidate_id: proposal.candidate_id,
+      selected_revision_id: proposal.revisions[0].revision_id,
+      selected_value_id: `ordinary-draft-value:${String(index + 5).repeat(64)}`,
+      qualification: 'UNQUALIFIED', stage: 'DRAFT',
+      exception_state: index === 0 ? 'FLAGGED' : 'NONE_RECORDED',
+      reason_codes: index === 0 ? ['CONCEPT_FIT_NOT_SUPPORTED'] : [] })) };
+  return view;
+}
+
+test('ordinary diagnostics show unreviewed drafts, readable reasons and optional proposal filters', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const before = structuredClone(view);
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
+    { scopeView: view, navigation: null, displayTitle: 'Selected filing' })));
+  assert.match($.root().text(), /Unqualified draft/);
+  assert.match($.root().text(), /All proposals remain unreviewed/);
+  assert.match($.root().text(), /has not confirmed that the passage fits this proposal type/);
+  assert.match($.root().text(), /No exception recorded. Still an unreviewed draft/);
+  assert.equal($('button[aria-pressed="true"]').text(), 'All proposals (2)');
+  assert.equal($('button[aria-pressed="false"]').text(), 'Flagged only (1)');
+  assert.equal($('[aria-label="Draft proposals"] article').length, 2);
+  assert.equal($('[aria-label="Draft proposals"] article button').length, 2);
+  assert.equal($('form, input, textarea').length, 0);
+  assert.equal($('a[href*="storyline-review"]').length, 0);
+  assert.doesNotMatch($.root().text(), /Accept calibration|Reject|Defer|Publish reviewed version|AUTO_CHECKED/);
+  assert.deepEqual(view, before);
+});
+
+test('invalid draft checks never render an apparently clean proposal list', () => {
+  const { ReadScopeView } = loadReviewPage();
+  for (const change of [
+    view => { view.diagnostics = null; },
+    view => { view.diagnostics.items.pop(); },
+    view => { view.diagnostics.items[0].reason_codes = ['UNKNOWN_REASON']; },
+    view => { view.diagnostics.items[0].qualification = 'AUTO_CHECKED'; },
+    view => { view.diagnostics.items[0].exception_state = 'NONE_RECORDED'; },
+    view => { view.diagnostics.analysis_snapshot_id = `analysis-snapshot:${'f'.repeat(64)}`; }
+  ]) {
+    const view = diagnosticDraftView();
+    change(view);
+    const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
+      { scopeView: view, navigation: null })));
+    assert.match($('[role="alert"]').text(), /could not be verified/);
+    assert.equal($('article, button[aria-pressed]').length, 0);
+    assert.doesNotMatch($.root().text(), /No exception recorded|All proposals \(/);
+  }
+});
+
+test('all public draft reasons have readable text and a different saved view resets local controls', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const reasons = ['ORIGINAL_EXTRACTION_FINDING', 'LATER_REVISIONS_NOT_DISPLAYED',
+    'COMPETING_REVISIONS', 'UNVERIFIED_CANDIDATE', 'FIELD_SUPPORT_INCOMPLETE',
+    'CONCEPT_FIT_NOT_SUPPORTED', 'ORIGINAL_AUDIT_FINDING', 'DEPENDENCY_AUDIT_FINDING',
+    'CURRENT_REFERENCE_FINDING'].sort();
+  view.diagnostics.items[0].reason_codes = reasons;
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
+    { scopeView: view, navigation: null })));
+  const messages = $('[aria-label="Saved draft checks"] li').toArray().map(element => $(element).text());
+  assert.equal(messages.length, reasons.length);
+  assert.equal(messages.every(message => message.length > 20), true);
+  assert.equal(new Set(messages).size, reasons.length);
+  for (const code of reasons) assert.doesNotMatch($.root().text(), new RegExp(code));
+  assert.match($.root().text(), /Later revisions are saved. The original value is shown/);
+  assert.match($.root().text(), /Saved later revisions conflict. No later version has been selected/);
+  const current = ReadScopeView({ scopeView: view, navigation: null });
+  const other = structuredClone(view);
+  other.analysis_snapshot_id = `analysis-snapshot:${'f'.repeat(64)}`;
+  other.diagnostics.analysis_snapshot_id = other.analysis_snapshot_id;
+  assert.notEqual(current.key, ReadScopeView({ scopeView: other, navigation: null }).key);
+  other.analysis_snapshot_id = view.analysis_snapshot_id;
+  other.diagnostics.analysis_snapshot_id = view.analysis_snapshot_id;
+  other.diagnostics.candidate_source_audit_id = `candidate-source-audit:${'f'.repeat(64)}`;
+  assert.notEqual(current.key, ReadScopeView({ scopeView: other, navigation: null }).key);
+});
+
 test('saved draft and release views stay separate and contain no review actions', () => {
   const { ReadScopeView, default: StorylineReview } = loadReviewPage();
   for (const [view, expected, absent, region] of [

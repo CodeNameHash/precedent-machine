@@ -2,18 +2,22 @@
 
 Date: 2026-09-04
 
-Status: Phase 1C capability verified; automation-first implementation continues.
+Status: Automation-first source intake and draft exception display under implementation.
 
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
 - Current phase: Phase 2, remaining source-backed fact groups
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
-- Latest verified product result: One-action publication is live; Metsera's
+- Latest verified product result: Live Preview retains one-action publication;
+  Metsera's
   three accepted bid items and deferred Board item are preserved with partial
   coverage; the separate full-Background draft is installed in Preview with
   345 source-linked proposals and a complete original-value source check;
-  unresolved links remain visible and routine automation is not yet qualified
+  unresolved links remain visible. Local checks now cover filing intake,
+  saved-package recovery, dynamic result delivery and unqualified draft
+  diagnostics. These additions are not yet deployed. Routine automation is
+  not yet qualified, and ordinary selected-batch review is not yet connected
 - Last verified: 2026-09-06
 
 This file is the single executable checklist for the build. Update it in
@@ -2520,9 +2524,29 @@ audit. Uncertain meaning, unsupported fields, extraction warnings and linked
 audit issues remain visible. Later or competing revisions are shown as history,
 not silently chosen or treated as audited. Every item stays an unqualified
 draft, including items with no recorded exception. Seven new tests and twelve
-existing source-audit review tests pass independent review. The result-reader
-and browser connection are being added; this does not create a human decision,
-qualify an automation policy or enable publication.
+existing source-audit review tests pass independent review. The result reader
+now rebuilds these checks from the exact saved snapshot and audit. The browser
+offers All or Flagged only without another request or a review write. It keeps
+original proposal numbers and opens their checked evidence. Independent review
+found and repaired accepted-state inconsistency, nested private reviewer fields
+and evidence-ID grammar mismatch. Forty-one combined result, client and render
+tests, type checking and lint pass. Local desktop and 390-pixel phone checks
+pass after wrapping long evidence IDs. The browser used synthetic data and
+credentials with outgoing network blocked; it is not an accuracy evaluation.
+All 65 original user-owned files remain unchanged. This slice is not deployed
+and does not qualify automation or enable publication.
+
+Optional selected-group review is the next connection. Opening a draft will
+not create a review workspace. An explicit selection will bind each original
+displayed value, base revision, evidence, saved job and audit. Later model
+clarifications must not replace the value being reviewed. Calibration and
+exception modes stay separate; development and untouched evaluation labels
+come from the server's saved designation and never imply qualification.
+Batch records and decisions reuse the existing append-only review store.
+Legacy workspaces and publication behaviour remain unchanged. First-use
+creation and batch saving must be one atomic operation, with exact-request
+retry and refusal of overlapping selections. Decision saving must preserve
+unsaved edits and recover uncertain replies without repeating human decisions.
 
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or

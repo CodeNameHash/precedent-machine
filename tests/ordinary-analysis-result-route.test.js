@@ -6,6 +6,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createOrdinaryAnalysisResultHandler }
   = require('../lib/server/ordinary-analysis-result-route');
+const { createOrdinaryAnalysisResultFixture } = require('./helpers/ordinary-analysis-result-fixture');
+const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
+const { createSavedStorylineReadScopeReader } = require('../lib/server/storyline-read-scope');
+const { readSavedCandidateSourceAudit } = require('../lib/server/phase1c-saved-source-audit');
+const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
+  = require('../lib/storylines/phase1c-candidate-source-audit');
+const { projectOrdinaryDraftDiagnostics } = require('../lib/storylines/ordinary-draft-diagnostics');
 
 const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
 const evidenceId = `evidence-span:${'b'.repeat(64)}`;
@@ -35,6 +42,50 @@ async function invoke(handler, req) {
   return res;
 }
 
+test('read-only result route returns bound draft diagnostics and refuses invented qualification or private fields', async t => {
+  const saved = await createOrdinaryAnalysisResultFixture(t);
+  const snapshot = createFilePhase1AStore({ directory: path.join(saved.sourceDirectory, 'analysis'), readOnly: true })
+    .getSnapshot(saved.job.outcome.analysis_snapshot_id);
+  const audit = readSavedCandidateSourceAudit({ snapshot, directory: saved.sourceDirectory,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).audit;
+  const draft = await createSavedStorylineReadScopeReader({ directory: saved.sourceDirectory,
+    reviewStore: { readByStorylineReleaseId: async () => null } })
+    .read({ analysis_run_id: saved.job.outcome.analysis_run_id });
+  draft.diagnostics = projectOrdinaryDraftDiagnostics({ snapshot, audit, draft });
+  const value = { state: 'READY', ordinary_analysis_job_id: saved.job.ordinary_analysis_job_id,
+    analysis_run_id: saved.job.outcome.analysis_run_id,
+    analysis_snapshot_id: saved.job.outcome.analysis_snapshot_id, result: draft };
+  const calls = saved.provider.callCount;
+  const req = request({ query: { job_id: value.ordinary_analysis_job_id } });
+  const invokeValue = current => invoke(createOrdinaryAnalysisResultHandler({ env,
+    runtimeProvider: () => ({ read: async () => current }) }), req);
+  const good = await invokeValue(value);
+  assert.equal(good.statusCode, 200);
+  assert.deepEqual(good.body.result.diagnostics, draft.diagnostics);
+  assert.equal(saved.provider.callCount, calls);
+  for (const change of [
+    row => { row.items[0].qualification = 'AUTO_CHECKED'; },
+    row => { row.items[0].stage = 'ACCEPTED'; },
+    row => { row.items[0].directory = '/private/worker'; },
+    row => { row.items.pop(); },
+    row => { row.analysis_snapshot_id = `analysis-snapshot:${'f'.repeat(64)}`; },
+    row => { row.items[0].reason_codes = ['UNKNOWN_SILENT_SUCCESS']; }
+  ]) {
+    const altered = structuredClone(value);
+    change(altered.result.diagnostics);
+    const result = await invokeValue(altered);
+    assert.equal(result.statusCode, 503);
+    assert.deepEqual(result.body, { error: 'analysis_result_unavailable' });
+  }
+  for (const key of ['reviewer_id', 'sealed_by', 'published_by', 'activated_by']) {
+    const altered = structuredClone(value);
+    altered.result.proposals[0].revisions[0][key] = 'private-reviewer';
+    const result = await invokeValue(altered);
+    assert.equal(result.statusCode, 503, key);
+    assert.deepEqual(result.body, { error: 'analysis_result_unavailable' });
+  }
+});
+
 test('authenticated GET maps ready draft and exact evidence results without private metadata', async () => {
   const calls = [];
   const handler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
@@ -45,7 +96,7 @@ test('authenticated GET maps ready draft and exact evidence results without priv
         analysis_snapshot_id: `analysis-snapshot:${'d'.repeat(64)}`,
         result: input.evidence_span_id ? { schema: 'storylines-scoped-evidence/1.0.0',
           read_scope: { analysis_run_id: `analysis-run:${'c'.repeat(64)}` },
-          evidence_span_id: input.evidence_span_id, document_id: `document:${'e'.repeat(64)}`,
+          evidence_span_id: input.evidence_span_id, document_id: 'e'.repeat(64),
           source_unit_id: `source-unit:${'f'.repeat(64)}`, start_byte: 0, end_byte: 12,
           quotation: 'Exact source.', context_start_byte: 0, context_end_byte: 12,
           context_text: 'Exact source.' }
@@ -67,6 +118,28 @@ test('authenticated GET maps ready draft and exact evidence results without priv
   const serialised = JSON.stringify([draft.body, evidence.body]);
   for (const privateName of ['receipt', 'binding', 'directory', 'service_role', 'model_run']) {
     assert.equal(serialised.includes(privateName), false);
+  }
+});
+
+test('evidence route refuses identities that the ordinary browser cannot read', async () => {
+  for (const change of [
+    { document_id: `document:${'e'.repeat(64)}` },
+    { document_id: 'E'.repeat(64) },
+    { source_unit_id: 'source-unit:x' },
+    { source_unit_id: 'f'.repeat(64) }
+  ]) {
+    const result = { schema: 'storylines-scoped-evidence/1.0.0',
+      read_scope: { analysis_run_id: `analysis-run:${'c'.repeat(64)}` },
+      evidence_span_id: evidenceId, document_id: 'e'.repeat(64),
+      source_unit_id: `source-unit:${'f'.repeat(64)}`, start_byte: 0, end_byte: 1,
+      quotation: 'x', context_start_byte: 0, context_end_byte: 1, context_text: 'x', ...change };
+    const handler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
+      read: async () => ({ state: 'READY', ordinary_analysis_job_id: jobId,
+        analysis_run_id: result.read_scope.analysis_run_id,
+        analysis_snapshot_id: `analysis-snapshot:${'d'.repeat(64)}`, result }) }) });
+    const reply = await invoke(handler, request({ query: { job_id: jobId, evidence_span_id: evidenceId } }));
+    assert.equal(reply.statusCode, 503, JSON.stringify(change));
+    assert.deepEqual(reply.body, { error: 'analysis_result_unavailable' });
   }
 });
 

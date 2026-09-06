@@ -181,6 +181,106 @@ test('result decoders accept only the exact public pending and ready grammar', (
   }
 });
 
+async function diagnosticResponse(t) {
+  const { createOrdinaryAnalysisResultFixture } = require('./helpers/ordinary-analysis-result-fixture');
+  const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
+  const { createSavedStorylineReadScopeReader } = require('../lib/server/storyline-read-scope');
+  const { readSavedCandidateSourceAudit } = require('../lib/server/phase1c-saved-source-audit');
+  const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
+    = require('../lib/storylines/phase1c-candidate-source-audit');
+  const { projectOrdinaryDraftDiagnostics } = require('../lib/storylines/ordinary-draft-diagnostics');
+  const saved = await createOrdinaryAnalysisResultFixture(t);
+  const snapshot = createFilePhase1AStore({ directory: path.join(saved.sourceDirectory, 'analysis'),
+    readOnly: true }).getSnapshot(saved.job.outcome.analysis_snapshot_id);
+  const audit = readSavedCandidateSourceAudit({ snapshot, directory: saved.sourceDirectory,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).audit;
+  const result = await createSavedStorylineReadScopeReader({ directory: saved.sourceDirectory,
+    reviewStore: { readByStorylineReleaseId: async () => null } })
+    .read({ analysis_run_id: saved.job.outcome.analysis_run_id });
+  result.diagnostics = projectOrdinaryDraftDiagnostics({ snapshot, audit, draft: result });
+  return { status: 'ready', ordinary_analysis_job_id: saved.job.ordinary_analysis_job_id,
+    analysis_run_id: saved.job.outcome.analysis_run_id,
+    analysis_snapshot_id: saved.job.outcome.analysis_snapshot_id, result };
+}
+
+test('the ready decoder accepts actual saved draft diagnostics without changing them', async t => {
+  const { readyResult } = loadPage();
+  const body = await diagnosticResponse(t);
+  const before = structuredClone(body);
+  assert.deepEqual(readyResult(body, body.ordinary_analysis_job_id), before);
+  assert.deepEqual(body, before);
+});
+
+test('diagnostics cannot hide items, change their scope or imply acceptance', async t => {
+  const { readyResult } = loadPage();
+  const original = await diagnosticResponse(t);
+  const changes = [
+    body => { body.result.diagnostics = null; },
+    body => { body.result.diagnostics.schema = 'unknown'; },
+    body => { body.result.diagnostics.analysis_snapshot_id = `analysis-snapshot:${'f'.repeat(64)}`; },
+    body => { body.result.diagnostics.candidate_source_audit_id = 'not-an-audit'; },
+    body => { body.result.diagnostics.receipt = {}; },
+    body => { body.result.diagnostics.items.pop(); },
+    body => { body.result.diagnostics.items.reverse(); },
+    body => { body.result.diagnostics.items[1] = structuredClone(body.result.diagnostics.items[0]); },
+    body => { body.result.diagnostics.items[0].candidate_id = `candidate:${'f'.repeat(64)}`; },
+    body => { body.result.diagnostics.items[0].selected_revision_id = `revision:${'f'.repeat(64)}`; },
+    body => { body.result.diagnostics.items[0].selected_value_id = 'incorrect'; },
+    body => { body.result.diagnostics.items[0].qualification = 'AUTO_CHECKED'; },
+    body => { body.result.diagnostics.items[0].stage = 'ACCEPTED'; },
+    body => { body.result.diagnostics.items[0].reviewer_id = 'private'; },
+    body => { body.result.diagnostics.items[0].reason_codes = ['UNKNOWN_REASON']; },
+    body => { body.result.diagnostics.items[0].reason_codes = ['ORIGINAL_AUDIT_FINDING', 'CONCEPT_FIT_NOT_SUPPORTED']; },
+    body => { body.result.diagnostics.items[0].reason_codes = ['CONCEPT_FIT_NOT_SUPPORTED', 'CONCEPT_FIT_NOT_SUPPORTED']; },
+    body => { body.result.diagnostics.items[0].exception_state = 'NONE_RECORDED'; },
+    body => { body.result.diagnostics.items[0].reason_codes = []; },
+    body => { body.result.proposals[0].value.subject = 'Unbound edited value'; },
+    body => { body.result.proposals[0].revisions = []; },
+    body => { body.result.proposals[0].revisions.push(structuredClone(body.result.proposals[0].revisions[0])); },
+    body => { body.result.proposals[0].revisions[0].candidate_id = `candidate:${'f'.repeat(64)}`; },
+    body => { body.result.diagnostics.items = new Array(body.result.proposals.length); },
+    body => {
+      body.result.proposals[0].review_state = 'ACCEPTED';
+      body.result.proposals[0].revisions[0].review_state = 'ACCEPTED';
+    }
+  ];
+  for (const [index, change] of changes.entries()) {
+    const body = structuredClone(original);
+    change(body);
+    assert.throws(() => readyResult(body, original.ordinary_analysis_job_id),
+      /RESULT_RESPONSE_INVALID/, `diagnostic change ${index}`);
+  }
+  const legacy = structuredClone(original);
+  delete legacy.result.diagnostics;
+  legacy.result.proposals[0].review_state = 'ACCEPTED';
+  legacy.result.proposals[0].revisions[0].review_state = 'ACCEPTED';
+  assert.deepEqual(readyResult(legacy, original.ordinary_analysis_job_id), legacy);
+});
+
+test('diagnostic-bearing drafts refuse reviewer metadata throughout revision data', async t => {
+  const { readyResult } = loadPage();
+  const original = await diagnosticResponse(t);
+  for (const key of ['reviewer_id', 'sealed_by', 'published_by', 'activated_by']) {
+    for (const location of ['base', 'nested-producer', 'later-revision']) {
+      const body = structuredClone(original);
+      const revisions = body.result.proposals[0].revisions;
+      if (location === 'base') revisions[0][key] = 'private-reviewer';
+      else if (location === 'nested-producer') {
+        revisions[0].producer_model_run_id = { producer: { records: [{ [key]: 'private-reviewer' }] } };
+      } else {
+        revisions.push({ ...structuredClone(revisions[0]),
+          revision_id: `revision:${'f'.repeat(64)}`, prior_revision_id: revisions[0].revision_id,
+          producer: [{ metadata: { [key]: 'private-reviewer' } }] });
+      }
+      assert.throws(() => readyResult(body, body.ordinary_analysis_job_id),
+        /RESULT_RESPONSE_INVALID/, `${location}: ${key}`);
+      const legacy = structuredClone(body);
+      delete legacy.result.diagnostics;
+      assert.deepEqual(readyResult(legacy, legacy.ordinary_analysis_job_id), legacy);
+    }
+  }
+});
+
 test('ordinary evidence loader binds exact public identities without key-order assumptions', async () => {
   const { loadOrdinaryEvidence } = loadPage();
   const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;

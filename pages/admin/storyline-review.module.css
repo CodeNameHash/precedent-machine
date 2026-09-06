@@ -22,6 +22,7 @@
 .acceptedValue dd { margin: 4px 0 0; line-height: 1.5; }
 .contextStatus { font-size: 13px; color: #555; }
 .sourceText { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; overflow-y: auto; }
+.evidenceId { overflow-wrap: anywhere; }
 .reason { margin-top: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .actions button, .card button { border: 1px solid #111; background: #111; color: #fff; padding: 10px 14px; font-weight: 700; cursor: pointer; }

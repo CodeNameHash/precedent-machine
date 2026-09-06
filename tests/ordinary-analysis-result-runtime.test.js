@@ -5,6 +5,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
+const { projectOrdinaryDraftDiagnostics }
+  = require('../lib/storylines/ordinary-draft-diagnostics');
 const { createOrdinaryAnalysisResultFixture } = require('./helpers/ordinary-analysis-result-fixture');
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
@@ -13,6 +16,8 @@ const { prepareOrdinaryAnalysisResultPackage }
   = require('../lib/server/ordinary-analysis-result-package');
 const { createOrdinaryAnalysisResultRuntime }
   = require('../lib/server/ordinary-analysis-result-runtime');
+const { readSavedCandidateSourceAudit }
+  = require('../lib/server/phase1c-saved-source-audit');
 
 const preview = {
   VERCEL_ENV: 'preview',
@@ -21,8 +26,12 @@ const preview = {
   STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'test-only-preview-service-key'
 };
 
-async function setup(t) {
+async function setup(t, { selectionKey } = {}) {
   const saved = await createOrdinaryAnalysisResultFixture(t);
+  if (selectionKey) {
+    saved.job.request.public.selection_key = selectionKey;
+    saved.job.ordinary_analysis_job_id = contentId('ordinary-analysis-job', saved.job.request);
+  }
   const packageDirectory = path.join(saved.root, 'package');
   const cacheDirectory = path.join(saved.root, 'cache');
   fs.mkdirSync(cacheDirectory, { mode: 0o700 });
@@ -35,6 +44,8 @@ async function setup(t) {
   let deliveryOpens = 0;
   let delivered = true;
   let openedAnalysisRunId = saved.job.outcome.analysis_run_id;
+  let openedAnalysisSnapshotId = saved.job.outcome.analysis_snapshot_id;
+  let openedCandidateSourceAuditId = saved.job.outcome.candidate_source_audit_id;
   const client = {
     async rpc() { throw new Error('read-only runtime must not call RPC'); },
     from(name) {
@@ -76,17 +87,19 @@ async function setup(t) {
         if (!delivered) return null;
         return { receipt, directory: packageDirectory,
           analysis_run_id: openedAnalysisRunId,
-          analysis_snapshot_id: saved.job.outcome.analysis_snapshot_id,
-          candidate_source_audit_id: saved.job.outcome.candidate_source_audit_id,
+          analysis_snapshot_id: openedAnalysisSnapshotId,
+          candidate_source_audit_id: openedCandidateSourceAuditId,
           source_bundle_id: saved.job.request.binding.source_bundle_id,
           release() { releases++; } };
       } };
     } });
-  return { saved, runtime, clientCalls, get currentJob() { return currentJob; },
+  return { saved, runtime, packageDirectory, clientCalls, get currentJob() { return currentJob; },
     set currentJob(value) { currentJob = value; },
     get releases() { return releases; }, get deliveryOpens() { return deliveryOpens; },
     set delivered(value) { delivered = value; },
-    set openedAnalysisRunId(value) { openedAnalysisRunId = value; } };
+    set openedAnalysisRunId(value) { openedAnalysisRunId = value; },
+    set openedAnalysisSnapshotId(value) { openedAnalysisSnapshotId = value; },
+    set openedCandidateSourceAuditId(value) { openedCandidateSourceAuditId = value; } };
 }
 
 test('READY job resolves fixed profiles and returns only its verified draft projection', async t => {
@@ -120,6 +133,97 @@ test('exact evidence read stays inside the job draft and releases on success or 
   await assert.rejects(f.runtime.read({ job_id: f.saved.job.ordinary_analysis_job_id,
     evidence_span_id: `evidence-span:${'f'.repeat(64)}` }), /READ_SCOPE_EVIDENCE_NOT_ALLOWED/);
   assert.equal(f.releases, 3);
+});
+
+test('dynamic intake result reopens its delivered draft and exact evidence without a catalogue or promotion', async t => {
+  const selectionKey = `intake/${'a'.repeat(64)}`;
+  const f = await setup(t, { selectionKey });
+  const callsBeforeRead = f.saved.provider.callCount;
+  assert.equal(f.currentJob.request.public.selection_key, selectionKey);
+
+  const draft = await f.runtime.read({ job_id: f.currentJob.ordinary_analysis_job_id });
+  const evidenceId = draft.result.proposals[0].evidence_span_ids[0];
+  const evidence = await f.runtime.read({ job_id: f.currentJob.ordinary_analysis_job_id,
+    evidence_span_id: evidenceId });
+
+  assert.equal(draft.state, 'READY');
+  assert.equal(draft.result.scope_kind, 'ANALYSIS_RUN');
+  assert.equal(draft.result.release, null);
+  assert.deepEqual(draft.result.facts, []);
+  assert.equal(draft.result.proposals.length > 0, true);
+  assert.equal(draft.result.proposals.every(proposal => proposal.review_state === 'PROPOSED'), true);
+  assert.equal(JSON.stringify(draft).includes('AUTO_CHECKED'), false);
+  assert.equal(evidence.result.evidence_span_id, evidenceId);
+  assert.equal(evidence.result.read_scope.analysis_run_id, draft.analysis_run_id);
+  assert.equal(Buffer.byteLength(evidence.result.quotation),
+    evidence.result.end_byte - evidence.result.start_byte);
+  const contextBytes = Buffer.from(evidence.result.context_text);
+  const quotationOffset = evidence.result.start_byte - evidence.result.context_start_byte;
+  assert.equal(contextBytes.subarray(quotationOffset,
+    quotationOffset + Buffer.byteLength(evidence.result.quotation)).toString(),
+  evidence.result.quotation);
+  assert.equal(f.saved.provider.callCount, callsBeforeRead);
+  assert.equal(f.deliveryOpens, 2);
+  assert.equal(f.releases, 2);
+});
+
+test('READY draft adds diagnostics rebuilt from its exact saved snapshot and audit', async t => {
+  const f = await setup(t);
+  const callsBeforeRead = f.saved.provider.callCount;
+  const ready = await f.runtime.read({ job_id: f.currentJob.ordinary_analysis_job_id });
+  const snapshot = createFilePhase1AStore({ directory: path.join(f.packageDirectory, 'analysis'),
+    readOnly: true }).getSnapshot(f.currentJob.outcome.analysis_snapshot_id);
+  const audit = readSavedCandidateSourceAudit({ snapshot, directory: f.packageDirectory,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).audit;
+  const draft = structuredClone(ready.result);
+  delete draft.diagnostics;
+  const expected = projectOrdinaryDraftDiagnostics({ snapshot, audit, draft });
+
+  assert.deepEqual(ready.result.diagnostics, expected);
+  assert.equal(ready.result.diagnostics.items.length, ready.result.proposals.length);
+  for (const item of ready.result.diagnostics.items) {
+    assert.equal(item.stage, 'DRAFT');
+    assert.equal(item.qualification, 'UNQUALIFIED');
+    assert.equal(item.exception_state, 'FLAGGED');
+    assert.ok(item.reason_codes.includes('CONCEPT_FIT_NOT_SUPPORTED'));
+  }
+  const evidence = await f.runtime.read({ job_id: f.currentJob.ordinary_analysis_job_id,
+    evidence_span_id: ready.result.proposals[0].evidence_span_ids[0] });
+  assert.equal(Object.hasOwn(evidence.result, 'diagnostics'), false);
+  assert.equal(f.saved.provider.callCount, callsBeforeRead);
+  assert.equal(f.releases, 2);
+});
+
+test('diagnostics refuse wrong saved bindings and release every opened package', async t => {
+  async function refuseDraft(f) {
+    await assert.rejects(f.runtime.read({ job_id: f.currentJob.ordinary_analysis_job_id }),
+      /RESULT_RUNTIME_/);
+    assert.equal(f.releases, 1);
+  }
+  await t.test('audit id', async child => {
+    const f = await setup(child);
+    const wrong = `candidate-source-audit:${'f'.repeat(64)}`;
+    f.currentJob = { ...f.currentJob,
+      outcome: { ...f.currentJob.outcome, candidate_source_audit_id: wrong } };
+    f.openedCandidateSourceAuditId = wrong;
+    await refuseDraft(f);
+  });
+  await t.test('audit profile', async child => {
+    const f = await setup(child);
+    const file = path.join(f.packageDirectory, 'analysis/candidate-source-audit.json');
+    const saved = JSON.parse(fs.readFileSync(file));
+    Object.values(saved.audits)[0].audit_profile.version = '99.0.0';
+    fs.writeFileSync(file, JSON.stringify(saved));
+    await refuseDraft(f);
+  });
+  await t.test('foreign snapshot', async child => {
+    const f = await setup(child);
+    const wrong = `analysis-snapshot:${'f'.repeat(64)}`;
+    f.currentJob = { ...f.currentJob,
+      outcome: { ...f.currentJob.outcome, analysis_snapshot_id: wrong } };
+    f.openedAnalysisSnapshotId = wrong;
+    await refuseDraft(f);
+  });
 });
 
 test('missing, unfinished and undelivered jobs return explicit non-ready states without source reads', async t => {

@@ -97,5 +97,5 @@ test('browser helper dependency graph contains no server modules or Node builtin
   }
   inspect(path.resolve(__dirname, '../lib/client/ordinary-analysis-client.js'));
   inspect(path.resolve(__dirname, '../lib/client/ordinary-source-intake-client.js'));
-  assert.equal(visited.size, 3);
+  assert.ok(visited.has(require.resolve('../lib/storylines/ordinary-draft-diagnostics-public')));
 });

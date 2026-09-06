@@ -3,10 +3,24 @@
 const React = require('react');
 const LinkModule = require('next/link');
 const { PROCESS_EXTRACTION_PROFILE } = require('../../lib/storylines/phase1c-process-profile');
+const { assertOrdinaryDraftDiagnostics }
+  = require('../../lib/storylines/ordinary-draft-diagnostics-public');
 const styles = require('../../pages/admin/storyline-review.module.css');
 
 const Link = LinkModule.default || LinkModule;
 const h = React.createElement;
+
+const DIAGNOSTIC_REASONS = Object.freeze({
+  ORIGINAL_EXTRACTION_FINDING: 'The original extraction flagged this proposal.',
+  LATER_REVISIONS_NOT_DISPLAYED: 'Later revisions are saved. The original value is shown.',
+  COMPETING_REVISIONS: 'Saved later revisions conflict. No later version has been selected.',
+  UNVERIFIED_CANDIDATE: 'The proposal did not pass the saved checks for its category, required details or source text.',
+  FIELD_SUPPORT_INCOMPLETE: 'Source support is incomplete for one or more original fields.',
+  CONCEPT_FIT_NOT_SUPPORTED: 'The source check has not confirmed that the passage fits this proposal type.',
+  ORIGINAL_AUDIT_FINDING: 'The source check recorded an issue with the original proposal.',
+  DEPENDENCY_AUDIT_FINDING: 'A referenced original proposal has a source-check issue.',
+  CURRENT_REFERENCE_FINDING: 'The saved checks flagged a reference in the displayed value.'
+});
 
 const CONCEPT_TITLES = Object.freeze({
   'bid.proposal': 'September 21 Pfizer proposal',
@@ -152,27 +166,50 @@ function SelectedSourceScope({ scope }) {
         h('p', null, 'Omitted, not processed:'), h('ul', null, scope.excluded_ranges.map(range =>
           h('li', { key: range.exclusion_id }, `Starts at: ${range.opening_heading || 'Unnamed boundary'}`))))));
 }
-function ReadScopeView({ scopeView, navigation,
+function ReadScopeView(props) {
+  return h(ReadScopeContent, { ...props, key: `${props.scopeView.analysis_snapshot_id}:${
+    JSON.stringify(props.scopeView.read_scope)}:${props.scopeView.diagnostics?.candidate_source_audit_id || ''}` });
+}
+
+function ReadScopeContent({ scopeView, navigation,
   workspaceKey = 'metsera-phase1c-process', evidenceLoader = loadScopedEvidence,
   displayTitle = 'Metsera / Pfizer' }) {
   const [evidence, setEvidence] = React.useState({});
+  const [flaggedOnly, setFlaggedOnly] = React.useState(false);
+  let diagnostics = null;
+  if (Object.hasOwn(scopeView, 'diagnostics')) {
+    try { diagnostics = assertOrdinaryDraftDiagnostics(scopeView.diagnostics, scopeView); }
+    catch {
+      return h('main', { className: styles.page }, h('h1', null, 'Saved view unavailable'),
+        h('p', { role: 'alert' }, 'Saved draft checks could not be verified. No flag status is available.'));
+    }
+  }
   const draft = scopeView.scope_kind === 'ANALYSIS_RUN';
   const items = draft ? scopeView.proposals : scopeView.facts;
+  const flaggedCount = diagnostics?.items.filter(item => item.exception_state === 'FLAGGED').length || 0;
   const execution = scopeView.execution_coverage;
   const releaseCoverage = [...new Set((scopeView.trust?.confirmed_coverage || [])
     .map(row => row.coverage_state).filter(Boolean))];
   const updateEvidence = (id, value) => setEvidence(current => ({ ...current, [id]: value }));
+  const visibleItems = items.map((item, index) => ({ item, index, diagnostic: diagnostics?.items[index] }))
+    .filter(({ diagnostic }) => !diagnostics || !flaggedOnly || diagnostic.exception_state === 'FLAGGED');
   const itemElements = items.length === 0
     ? h('p', null, draft ? 'No proposal was saved.' : 'No reviewed fact was saved.')
-    : items.map((item, index) => {
+    : visibleItems.length === 0
+      ? h('p', { role: 'status' }, 'No flagged proposals in these saved checks. All proposals remain unreviewed.')
+      : visibleItems.map(({ item, index, diagnostic }) => {
       const evidenceElements = (item.evidence_span_ids || [item.evidence_span_id])
-        .filter(Boolean).map(id => h('div', { key: id }, h('code', null, id),
+        .filter(Boolean).map(id => h('div', { key: id }, h('code', { className: styles.evidenceId }, id),
           h(ScopeEvidence, { evidenceSpanId: id, readScope: scopeView.read_scope,
             workspaceKey, value: evidence[id], setValue: value => updateEvidence(id, value),
             evidenceLoader })));
       return h('article', { key: item.candidate_id || item.revision_id },
         h('h2', null, `${index + 1}. ${processConceptTitle(item.concept_id, item.value)}`),
-        h(ProcessValue, { value: item.value, readableObjects: true }), evidenceElements);
+        h(ProcessValue, { value: item.value, readableObjects: true }), diagnostic && h('div', {
+          'aria-label': 'Saved draft checks'
+        }, diagnostic.reason_codes.length > 0
+          ? h('ul', null, diagnostic.reason_codes.map(code => h('li', { key: code }, DIAGNOSTIC_REASONS[code])))
+          : h('p', null, 'No exception recorded. Still an unreviewed draft.')), evidenceElements);
     });
   return h('main', { className: styles.page },
     h('header', { className: styles.header }, h('div', null,
@@ -183,6 +220,10 @@ function ReadScopeView({ scopeView, navigation,
     h('section', { className: styles.notice }, h('strong', null, draft
       ? 'Proposals from this saved analysis run.' : 'Reviewed facts from this immutable release.'),
     h('p', null, draft ? 'These are not reviewed facts.' : 'No draft proposals are included.')),
+    diagnostics && h('section', { className: styles.notice, 'aria-label': 'Draft qualification' },
+      h('strong', null, 'Unqualified draft.'),
+      h('p', null, 'Accuracy has not been established. All proposals remain unreviewed.'),
+      h('p', null, 'An absence of flags does not establish accuracy or full-filing coverage.')),
     h(SelectedSourceScope, { scope: scopeView.trust?.source_scope }),
     h('section', { className: styles.card, 'aria-label': 'Trust for selected saved view' },
       h('p', { className: styles.label }, 'Trust for this view only'), draft
@@ -196,6 +237,13 @@ function ReadScopeView({ scopeView, navigation,
     h('section', { className: styles.card,
       'aria-label': draft ? 'Draft proposals' : 'Reviewed facts' },
     h('p', { className: styles.label }, draft ? 'Draft proposals' : 'Reviewed facts'),
+    diagnostics && h('div', { className: styles.actions, role: 'group', 'aria-label': 'Show proposals' },
+      h('button', { type: 'button', 'aria-pressed': !flaggedOnly,
+        className: flaggedOnly ? styles.secondary : undefined,
+        onClick: () => setFlaggedOnly(false) }, `All proposals (${items.length})`),
+      h('button', { type: 'button', 'aria-pressed': flaggedOnly,
+        className: !flaggedOnly ? styles.secondary : undefined,
+        onClick: () => setFlaggedOnly(true) }, `Flagged only (${flaggedCount})`)),
     itemElements));
 }
 
