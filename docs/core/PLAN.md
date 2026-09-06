@@ -1810,8 +1810,15 @@ explicit retry, unchanged invocation and zero-call saved-response reopening.
 The explicit ReadScope reader also passed independent review. A root check against
 the real saved Metsera parent returns its three reviewed facts and three exact
 evidence spans, without mixing in draft proposals. Earlier identity and
-cross-candidate-evidence attacks are refused. Database migration, live reader
-replacement and browser verification are not yet complete.
+cross-candidate-evidence attacks are refused. The release lookup migration is
+applied only to Preview project `ioszocoyphyxbgsugumg`. Local PostgreSQL tests
+execute its install, restart, browser-role refusal, rollback and reinstall.
+The live function uses caller privileges and an empty search path. Only the
+server role can execute it. It returns the exact parent workspace; all three
+existing workspace versions and state checksums are unchanged. The security
+check reports only informational missing-policy notices on private tables,
+including the intentionally server-only review table. Live reader replacement
+and browser verification are not yet complete.
 Concept-fit audit 2.1 is implemented separately from audit 2.0. Its output
 contract is 1.4 and its saved issue version is 1.2. Unsupported or uncertain
 classification stays distinct from literal field support. Malformed or
@@ -1820,8 +1827,27 @@ unknown-concept refusal, legacy not-checked display, saved-record preservation
 and zero-call reopening pass. Root ran 758 active offline tests, followed by
 the final narrow reader and CLI checks. The two private development runs now
 explicitly select audit 2.1 for their eventual full audit. A separate one-batch
-live probe is in progress against the preserved partial Metsera snapshot. It
-does not claim a completed audit or change any review state.
+live probe against the preserved partial Metsera snapshot timed out after
+300 seconds with no final response: 24 targets, eight source units and 130,003
+prompt bytes. The failed journal remains unchanged. A separate six-target
+development probe is running with four source units and 38,716 prompt bytes.
+Its explicit smaller profile leaves the original profile and probe intact.
+Neither probe claims a completed audit or changes a review state. The explicit
+Metsera extraction retry succeeded in 137,071 milliseconds and saved unit 23.
+Its original and retry journal entries have the same request and invocation.
+Root reopened the successful response with zero live calls, identical output
+and both journal files unchanged. The next extraction chunks are running.
+
+Astra's read-only architecture review found that repeated context accounts
+for about 63 percent of request JSON in the measured prefixes. The Phase 2
+profile adds about 28 KB of fixed instructions per call. Completed-call time
+tracks output tokens much more closely than input size in these observations.
+This is not a causal speed claim. The next controlled comparison uses one
+common adapter for one or four consecutive paragraphs, identical preceding
+source context, references, validators and later checks. Offline preparation
+is authorised first, then a bounded engineering smoke test before the full
+paired development comparison. Old pilot results remain inconclusive and are
+not relabelled as the new control.
 Full extraction and product verification remain in progress.
 None of the Phase 2 fact-group completion boxes is yet claimed.
 
