@@ -134,6 +134,9 @@ test('capture protocol validators reject added keys and output binding drift', (
     document_ids: ['f'.repeat(64)], package_digest: '1'.repeat(64),
     confirmation: { basis: 'CORE_RETURN_AND_REGISTRY', admission_set_id: 'e'.repeat(64) } };
   assert.deepEqual(assertOrdinarySourceCaptureChildOutput(output, input), output);
+  const reversed = Object.fromEntries(Object.entries(output).reverse());
+  assert.deepEqual(Object.keys(assertOrdinarySourceCaptureChildOutput(reversed, input)),
+    Object.keys(output));
   assert.throws(() => assertOrdinarySourceCaptureChildOutput({ ...output,
     ordinary_source_package_journal_id: `ordinary-source-package-journal:${'c'.repeat(64)}` }, input),
   /OUTPUT_INVALID/);

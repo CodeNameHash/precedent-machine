@@ -1,0 +1,391 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
+const { createCodexCliModelProvider } = require('../lib/storylines/codex-cli-model-provider');
+const { createLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { OFFLINE_VERIFICATION_MODE, createReleasedSharedSourceCore }
+  = require('../lib/storylines/released-shared-source-core');
+const { createOrdinarySourceIntakeRequest }
+  = require('../lib/storylines/ordinary-source-intake-request');
+const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createBackgroundSourceFixture, defaultHtml }
+  = require('./helpers/background-section-structure-fixture');
+const {
+  createOrdinarySourceExecutionRegistry,
+  createOrdinarySourceInstalledExecutionPolicy
+} = require('../lib/server/ordinary-source-execution-registry');
+
+const SOURCE_URL = 'https://www.sec.gov/Archives/edgar/data/0000000001/000000000126000001/example.htm';
+
+function clone(value) {
+  return structuredClone(value);
+}
+
+function stable(value) {
+  if (Array.isArray(value)) return value.map(stable);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])]));
+  }
+  return value;
+}
+
+function canonicalJson(value) {
+  return JSON.stringify(stable(value));
+}
+
+function temporaryRoot(t) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'source-execution-registry-')));
+  fs.chmodSync(root, 0o700);
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+
+function durableIdentity(providerOptions) {
+  return createCodexCliModelProvider(providerOptions).durableInvocationIdentity;
+}
+
+function installedPolicy(root, suffix = '', overrides = {}) {
+  const codexHome = path.join(root, `codex-home${suffix}`);
+  fs.mkdirSync(codexHome, { mode: 0o700 });
+  const providerOptions = { model: 'gpt-5.4', reasoningEffort: 'high',
+    binaryPath: process.execPath, parentEnv: { CODEX_HOME: codexHome },
+    maxInputBytes: 262144, maxStdoutBytes: 1048576, maxStderrBytes: 65536,
+    ...overrides };
+  return createOrdinarySourceInstalledExecutionPolicy({
+    policy_id: 'disclosure-process', version: '2.1.0',
+    durable_invocation_identity: durableIdentity(providerOptions),
+    provider_options: providerOptions
+  });
+}
+
+function intake(policy, options = {}) {
+  const transactionInput = options.transaction_input || {
+    target_identity: '0000000001', transaction_anchor: {
+      issuer_cik: '0000000001', accession_number: '0000000001-26-000001',
+      document_role: 'MERGER_PROXY_DEFINITIVE' }, announced_transaction_ordinal: 0
+  };
+  return createOrdinarySourceIntakeRequest({ request: {
+    source_selection_key: 'synthetic-proxy', source_url: SOURCE_URL,
+    request_nonce: options.request_nonce || '11111111-1111-4111-8111-111111111111'
+  }, catalogue: { resolve: () => ({
+    transaction_input: transactionInput,
+    source_role: 'MERGER_PROXY_DEFINITIVE',
+    expected_source_roles: ['MERGER_PROXY_DEFINITIVE'],
+    source_policy: { policy_id: 'synthetic-source', version: '1.0.0', digest: 'a'.repeat(64) },
+    execution_policy: policy.identity
+  }) } });
+}
+
+async function sourceBundleWithTransaction(transactionInput) {
+  const rawBytes = Buffer.from(defaultHtml(), 'utf8');
+  const core = createReleasedSharedSourceCore({ verificationMode: OFFLINE_VERIFICATION_MODE,
+    clock: () => new Date('2026-09-05T12:00:00.000Z'),
+    lookup: async () => [{ address: '23.62.25.91', family: 4 }],
+    transport: async () => new Response(rawBytes, { status: 200, headers: {
+      'content-type': 'text/html', 'content-length': String(rawBytes.length)
+    } }) });
+  const transactionId = await core.registerTransaction(transactionInput);
+  const admissionSetId = await core.admitDealSources({ transaction_id: transactionId,
+    sources: [{ sec_url: SOURCE_URL, source_role: 'MERGER_PROXY_DEFINITIVE' }] });
+  const admission = await core.getAdmissionSet(admissionSetId);
+  const document = admission.documents[0];
+  const canonicalBytes = await core.readCanonicalBytes(document.admitted_source_id);
+  const section = buildBackgroundSection({ document, canonicalBytes, rawBytes });
+  return createLocalSourceBundle({ transactionId, admissionSetId,
+    packageDocument: [...core.store.documents.values()][0], sourceUnits: section.source_units,
+    orderedSection: section.ordered_section });
+}
+
+async function sourceBundle(options = {}) {
+  const source = await createBackgroundSourceFixture(options);
+  const section = buildBackgroundSection({ document: source.document,
+    canonicalBytes: source.canonicalBytes, rawBytes: source.rawBytes });
+  return createLocalSourceBundle({ transactionId: source.transactionId,
+    admissionSetId: source.admissionSetId,
+    packageDocument: [...source.core.store.documents.values()][0],
+    sourceUnits: section.source_units, orderedSection: section.ordered_section });
+}
+
+function journalId(request) {
+  return contentId('ordinary-source-package-journal', {
+    ordinary_source_intake_id: request.ordinary_source_intake_id
+  });
+}
+
+function installInput(request, bundle) {
+  return { intake_request: request, source_package_journal_id: journalId(request),
+    source_bundle: bundle };
+}
+
+async function installedRegistry(t) {
+  const root = temporaryRoot(t);
+  const policy = installedPolicy(root);
+  const request = intake(policy);
+  const bundle = await sourceBundle();
+  const registry = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy });
+  const installed = registry.install(installInput(request, bundle));
+  const digest = request.ordinary_source_intake_id.split(':')[1];
+  return { root, policy, request, bundle, registry, installed,
+    selectionKey: `intake/${digest}`, entryDirectory: path.join(root, 'intake', digest),
+    sourceFile: path.join(root, 'intake', digest, 'source', 'local-source-bundle.json'),
+    recordFile: path.join(root, 'intake', digest, 'execution.json') };
+}
+
+test('install creates one immutable intake-keyed selection and both synchronous projections', async t => {
+  const root = temporaryRoot(t);
+  const policy = installedPolicy(root);
+  const request = intake(policy);
+  const bundle = await sourceBundle();
+  const registry = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy });
+  const installed = registry.install(installInput(request, bundle));
+  const selectionKey = `intake/${request.ordinary_source_intake_id.split(':')[1]}`;
+  assert.equal(installed.selection_key, selectionKey);
+  assert.deepEqual(registry.selectionCatalogue.resolve(selectionKey), installed.binding);
+  const execution = registry.executionCatalogue.resolve(selectionKey);
+  assert.equal(execution.directory,
+    path.join(root, 'intake', request.ordinary_source_intake_id.split(':')[1], 'source'));
+  assert.equal(execution.runner_version, installed.binding.runner_version);
+  assert.equal(execution.extraction_profile.profile_id,
+    installed.binding.extraction_profile_identity.profile_id);
+  assert.equal(execution.source_audit_profile.profile_id,
+    installed.binding.source_audit_profile_identity.profile_id);
+  assert.deepEqual(registry.executionCatalogue.bindingFor(selectionKey), installed.binding);
+  assert.equal(registry.executionCatalogue.assertSelectionCatalogue(registry.selectionCatalogue),
+    registry.selectionCatalogue);
+  const composedCatalogue = { resolve: key => key === selectionKey
+    ? registry.selectionCatalogue.resolve(key) : { static: true },
+  listSelections: () => [{ selection_key: 'existing-static', label: 'Existing static' },
+    ...registry.selectionCatalogue.listSelections()] };
+  assert.equal(registry.executionCatalogue.assertSelectionCatalogue(composedCatalogue),
+    composedCatalogue);
+  assert.throws(() => registry.executionCatalogue.assertSelectionCatalogue({
+    resolve: () => ({ wrong: true }), listSelections: registry.selectionCatalogue.listSelections
+  }), /ORDINARY_SOURCE_EXECUTION_REGISTRY_CATALOGUE_BINDING_MISMATCH/);
+  assert.deepEqual(registry.selectionCatalogue.listSelections(), [{ selection_key: selectionKey,
+    label: `Source intake ${request.ordinary_source_intake_id.split(':')[1].slice(0, 12)}` }]);
+  assert.deepEqual(registry.resolve(selectionKey), { binding: installed.binding, execution });
+
+  const reopened = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy });
+  assert.deepEqual(reopened.resolve(selectionKey), { binding: installed.binding, execution });
+  execution.provider_options.model = 'changed';
+  assert.equal(registry.executionCatalogue.resolve(selectionKey).provider_options.model, 'gpt-5.4');
+  const record = path.join(root, 'intake', request.ordinary_source_intake_id.split(':')[1],
+    'execution.json');
+  assert.equal(fs.statSync(record).mode & 0o077, 0);
+  assert.equal(fs.statSync(path.dirname(record)).mode & 0o077, 0);
+  assert.equal(fs.statSync(path.join(path.dirname(record), 'source')).mode & 0o077, 0);
+  assert.equal(fs.statSync(path.join(path.dirname(record), 'source',
+    'local-source-bundle.json')).mode & 0o077, 0);
+});
+
+test('policy binding is verified before the registry creates an intake path', async t => {
+  const root = temporaryRoot(t);
+  const requestedPolicy = installedPolicy(root, '-request');
+  const activePolicy = installedPolicy(root, '-active');
+  const request = intake(requestedPolicy);
+  const bundle = await sourceBundle();
+  const registry = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: activePolicy });
+  assert.throws(() => registry.install(installInput(request, bundle)),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_BINDING_MISMATCH/);
+  assert.equal(fs.existsSync(path.join(root, 'intake')), false);
+});
+
+test('journal and bundle validation finish before any intake path write', async t => {
+  const root = temporaryRoot(t);
+  const policy = installedPolicy(root);
+  const request = intake(policy);
+  const bundle = await sourceBundle();
+  const registry = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy });
+  assert.throws(() => registry.install({ ...installInput(request, bundle),
+    source_package_journal_id: `ordinary-source-package-journal:${'0'.repeat(64)}` }),
+  /ORDINARY_SOURCE_EXECUTION_REGISTRY_INPUT_INVALID/);
+  const invalidBundle = clone(bundle);
+  invalidBundle.bundle_id = `local-source-bundle:${'0'.repeat(64)}`;
+  assert.throws(() => registry.install(installInput(request, invalidBundle)),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_BUNDLE_INVALID/);
+  const wrongTransaction = createOrdinarySourceIntakeRequest({ request: request.public,
+    catalogue: { resolve: () => ({ ...clone(request.binding), transaction_input: {
+      ...clone(request.binding.transaction_input), announced_transaction_ordinal: 1
+    } }) } });
+  assert.throws(() => registry.install(installInput(wrongTransaction, bundle)),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_BUNDLE_BINDING_MISMATCH/);
+  const gappedBundle = createLocalSourceBundle({ transactionId: bundle.transaction_id,
+    admissionSetId: bundle.admission_set_id, packageDocument: bundle.package_document,
+    sourceUnits: bundle.source_units, orderedSection: bundle.ordered_section,
+    sourceGaps: [{ code: 'SOURCE_SECTION_INCOMPLETE' }] });
+  assert.throws(() => registry.install(installInput(request, gappedBundle)),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_BUNDLE_INVALID/);
+  assert.equal(fs.existsSync(path.join(root, 'intake')), false);
+});
+
+test('transaction anchor remains distinct from the captured proxy identity', async t => {
+  const root = temporaryRoot(t);
+  const policy = installedPolicy(root);
+  const transactionInput = { target_identity: '0000000001', transaction_anchor: {
+    issuer_cik: '0000000001', accession_number: '0000000001-26-000002',
+    document_role: 'MERGER_AGREEMENT' }, announced_transaction_ordinal: 0 };
+  const request = intake(policy, { transaction_input: transactionInput });
+  const bundle = await sourceBundleWithTransaction(transactionInput);
+  assert.notEqual(bundle.package_document.sec_identity.accession_number,
+    transactionInput.transaction_anchor.accession_number);
+  assert.notEqual(bundle.package_document.sec_identity.source_role,
+    transactionInput.transaction_anchor.document_role);
+  const registry = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy });
+  const installed = registry.install(installInput(request, bundle));
+  assert.equal(registry.resolve(installed.selection_key).binding.source_bundle_id,
+    bundle.bundle_id);
+});
+
+test('exact install retry is a no-op and conflicting immutable inputs do not overwrite it', async t => {
+  const setup = await installedRegistry(t);
+  const beforeRecord = fs.readFileSync(setup.recordFile);
+  const beforeBundle = fs.readFileSync(setup.sourceFile);
+  assert.deepEqual(setup.registry.install(installInput(setup.request, setup.bundle)), setup.installed);
+  assert.deepEqual(fs.readFileSync(setup.recordFile), beforeRecord);
+  assert.deepEqual(fs.readFileSync(setup.sourceFile), beforeBundle);
+
+  const changedRequest = createOrdinarySourceIntakeRequest({ request: {
+    ...setup.request.public, source_selection_key: 'different-public-source'
+  }, catalogue: { resolve: () => ({ ...clone(setup.request.binding) }) } });
+  assert.equal(changedRequest.ordinary_source_intake_id, setup.request.ordinary_source_intake_id);
+  assert.throws(() => setup.registry.install(installInput(changedRequest, setup.bundle)),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_RECORD_CONFLICT/);
+  assert.deepEqual(fs.readFileSync(setup.recordFile), beforeRecord);
+
+  const changedBundle = await sourceBundle({ styledDivHeadings: true });
+  assert.notEqual(changedBundle.bundle_id, setup.bundle.bundle_id);
+  assert.throws(() => setup.registry.install(installInput(setup.request, changedBundle)),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_BUNDLE_CONFLICT/);
+  assert.deepEqual(fs.readFileSync(setup.sourceFile), beforeBundle);
+});
+
+test('resolve refuses changed record data even with a recomputed checksum', async t => {
+  const setup = await installedRegistry(t);
+  const record = JSON.parse(fs.readFileSync(setup.recordFile, 'utf8'));
+  record.host_id = 'other-host';
+  const body = clone(record);
+  delete body.record_sha256;
+  record.record_sha256 = crypto.createHash('sha256').update(canonicalJson(body)).digest('hex');
+  fs.writeFileSync(setup.recordFile, `${canonicalJson(record)}\n`, { mode: 0o600 });
+  assert.throws(() => setup.registry.resolve(setup.selectionKey),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_RECORD_INVALID/);
+});
+
+test('resolve requires the exact installed host and policy', async t => {
+  const setup = await installedRegistry(t);
+  const otherHost = createOrdinarySourceExecutionRegistry({ directory: setup.root,
+    host_id: 'other-host', installed_policy: setup.policy });
+  assert.throws(() => otherHost.resolve(setup.selectionKey),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_RECORD_INVALID/);
+  const otherPolicy = installedPolicy(setup.root, '-replacement');
+  const changedPolicy = createOrdinarySourceExecutionRegistry({ directory: setup.root,
+    host_id: 'source-host', installed_policy: otherPolicy });
+  assert.throws(() => changedPolicy.resolve(setup.selectionKey),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_RECORD_INVALID/);
+});
+
+test('resolve binds exact private bundle bytes and refuses mode changes', async t => {
+  const changed = await installedRegistry(t);
+  fs.appendFileSync(changed.sourceFile, ' ');
+  assert.throws(() => changed.registry.resolve(changed.selectionKey),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_RECORD_INVALID/);
+
+  const publicFile = await installedRegistry(t);
+  fs.chmodSync(publicFile.sourceFile, 0o644);
+  assert.throws(() => publicFile.registry.resolve(publicFile.selectionKey),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_RECORD_INVALID/);
+});
+
+test('resolve refuses intermediate symbolic links and arbitrary selection paths', async t => {
+  const setup = await installedRegistry(t);
+  const moved = `${setup.entryDirectory}.moved`;
+  fs.renameSync(setup.entryDirectory, moved);
+  fs.symlinkSync(moved, setup.entryDirectory);
+  assert.throws(() => setup.registry.resolve(setup.selectionKey),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_PATH_UNSAFE/);
+  assert.throws(() => setup.registry.resolve('../outside'),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_SELECTION_KEY_INVALID/);
+  assert.equal(setup.registry.resolve(`intake/${'f'.repeat(64)}`), null);
+});
+
+test('installed policy is content-bound to exact executable settings and private auth directory', t => {
+  const root = temporaryRoot(t);
+  const first = installedPolicy(root, '-one');
+  const second = installedPolicy(root, '-two', { maxInputBytes: 262145 });
+  assert.notEqual(first.identity.digest, second.identity.digest);
+  assert.notEqual(first.provider_settings_digest, second.provider_settings_digest);
+
+  const changed = clone(first);
+  changed.identity.digest = '0'.repeat(64);
+  assert.throws(() => createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: changed }),
+  /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID/);
+
+  let policyGetterCalls = 0;
+  const accessorPolicy = clone(first);
+  const policyDigest = accessorPolicy.identity.digest;
+  Object.defineProperty(accessorPolicy.identity, 'digest', { enumerable: true, get() {
+    policyGetterCalls += 1;
+    return policyDigest;
+  } });
+  assert.throws(() => createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: accessorPolicy }),
+  /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID/);
+  assert.equal(policyGetterCalls, 0);
+
+  const weakened = clone(first);
+  weakened.durable_invocation_identity.disabled_features.pop();
+  assert.throws(() => createOrdinarySourceInstalledExecutionPolicy({
+    policy_id: weakened.policy_id, version: weakened.version,
+    durable_invocation_identity: weakened.durable_invocation_identity,
+    provider_options: weakened.provider_options
+  }), /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID/);
+
+  let getterCalls = 0;
+  const accessorIdentity = clone(first.durable_invocation_identity);
+  Object.defineProperty(accessorIdentity, 'provider', { enumerable: true, get() {
+    getterCalls += 1;
+    return 'codex-cli';
+  } });
+  assert.throws(() => createOrdinarySourceInstalledExecutionPolicy({
+    policy_id: first.policy_id, version: first.version,
+    durable_invocation_identity: accessorIdentity, provider_options: first.provider_options
+  }), /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID/);
+  assert.equal(getterCalls, 0);
+
+  const binaryLink = path.join(root, 'node-link');
+  fs.symlinkSync(process.execPath, binaryLink);
+  const codexHome = path.join(root, 'codex-home-link-test');
+  fs.mkdirSync(codexHome, { mode: 0o700 });
+  assert.throws(() => createOrdinarySourceInstalledExecutionPolicy({
+    policy_id: 'disclosure-process', version: '2.1.0',
+    durable_invocation_identity: durableIdentity({ ...first.provider_options,
+      binaryPath: binaryLink, parentEnv: { CODEX_HOME: codexHome } }),
+    provider_options: { ...first.provider_options, binaryPath: binaryLink,
+      parentEnv: { CODEX_HOME: codexHome } }
+  }), /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID/);
+
+  const realHome = path.join(root, 'real-home');
+  const linkedHome = path.join(root, 'linked-home');
+  fs.mkdirSync(realHome, { mode: 0o700 });
+  fs.symlinkSync(realHome, linkedHome);
+  assert.throws(() => createOrdinarySourceInstalledExecutionPolicy({
+    policy_id: 'disclosure-process', version: '2.1.0',
+    durable_invocation_identity: durableIdentity({ ...first.provider_options,
+      parentEnv: { CODEX_HOME: linkedHome } }),
+    provider_options: { ...first.provider_options,
+      parentEnv: { CODEX_HOME: linkedHome } }
+  }), /ORDINARY_SOURCE_EXECUTION_REGISTRY_POLICY_INVALID/);
+});

@@ -42,6 +42,7 @@ const groups = [
       'tests/ordinary-source-package-journal.test.js',
       'tests/ordinary-source-package-journal-store.test.js',
       'tests/ordinary-source-bundle-preparer.test.js',
+      'tests/ordinary-source-execution-registry.test.js',
       'tests/ordinary-source-capture-runtime.test.js',
       'tests/ordinary-source-capture-process.test.js',
       'tests/run-ordinary-source-capture-child.test.js',

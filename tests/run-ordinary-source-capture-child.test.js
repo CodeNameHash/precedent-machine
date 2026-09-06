@@ -50,7 +50,11 @@ test('entry accepts one bounded message and emits one bounded confirmed line', a
   assert.deepEqual(Object.keys(received.env), CHILD_ENV_KEYS);
   assert.equal(Object.hasOwn(received.env, 'NODE_OPTIONS'), false);
   assert.equal(io.values().stderr, '');
-  assert.equal(JSON.parse(io.values().stdout).request_digest, selected.request_digest);
+  const parsed = JSON.parse(io.values().stdout);
+  assert.equal(parsed.request_digest, selected.request_digest);
+  assert.deepEqual(Object.keys(parsed), ['schema', 'state', 'ordinary_source_intake_id',
+    'request_digest', 'ordinary_source_package_journal_id', 'transaction_id',
+    'admission_set_id', 'document_ids', 'package_digest', 'confirmation']);
 });
 
 test('entry rejects arguments and oversized input without calling runtime', async () => {

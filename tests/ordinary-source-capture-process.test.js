@@ -95,7 +95,10 @@ test('malformed output, private fields, wrong binding and stderr are redacted', 
   const selected = input();
   for (const value of ['not json', JSON.stringify({ ...output(selected), private_key: 'private-error' }),
     JSON.stringify({ ...output(selected), ordinary_source_intake_id: `ordinary-source-intake:${'f'.repeat(64)}` }),
-    JSON.stringify({ ...output(selected), request_digest: 'f'.repeat(64) })]) {
+    JSON.stringify({ ...output(selected), request_digest: 'f'.repeat(64) }),
+    ` ${JSON.stringify(output(selected))}\n`,
+    `${JSON.stringify(Object.fromEntries(Object.entries(output(selected)).reverse()))}\n`,
+    `${JSON.stringify(output(selected))}\n `]) {
     const runner = createOrdinarySourceCaptureProcess({ env, spawnImpl: () => fakeChild((bytes, child) => {
       child.stdout.write(value); child.emit('exit', 0, null); child.emit('close', 0, null);
     }) });

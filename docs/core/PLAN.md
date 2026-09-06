@@ -2449,6 +2449,14 @@ saved journal and source records before preparing or queuing analysis. The
 unfinished intake driver must grant capture only from a fresh reservation
 response, never from a saved claim or a restart read.
 
+The child output now has one exact JSON-line representation. Added whitespace
+or a different field order is refused. The private execution registry can
+install and reopen an intake-specific source bundle without changing the
+existing prepared-source configuration. It checks the complete installed
+execution policy, the source request and exact bundle bytes. It refuses source
+gaps before creating a directory. Ten registry checks and twenty capture
+checks passed offline. The service connection remains under implementation.
+
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or
 write. It refuses missing required source roles and unsupported section
