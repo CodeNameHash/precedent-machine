@@ -16,8 +16,9 @@ Execution view:
   345 source-linked proposals and a complete original-value source check;
   unresolved links remain visible. Local checks now cover filing intake,
   saved-package recovery, dynamic result delivery and unqualified draft
-  diagnostics. Optional selected review is now connected locally, with notes,
-  exact-request retry and reload preservation checked in the browser. These
+  diagnostics. Optional selected review and publication are connected locally,
+  with notes, exact-request retry, reload preservation and old-version evidence
+  checked in the browser. These
   additions are not yet deployed. Routine automation is not yet qualified
 - Last verified: 2026-09-06
 
@@ -105,12 +106,16 @@ must wait, or that Phase 2 is complete because supporting code passes tests.
 
 The manager's current order is:
 
-1. Finish the real Phase 2 extraction and source checks. First reproduce the
-   saved Metsera context failure and SecureWorks relationship-check failure
-   without new model calls. Preserve the failed responses. Use corrected,
-   explicitly identified inputs where needed; never alter an old request or
-   weaken the evidence check to make it pass. Then verify each Phase 2 fact
-   group against the saved source and the resulting product output.
+1. Finish the real Phase 2 extraction and source checks. The saved Metsera
+   request-size failure and SecureWorks relationship-check failure have been
+   reproduced and repaired. Metsera's omitted-context check is complete, with
+   the limitation recorded below; continue its saved development run from the
+   clean 70-of-120-unit pause. Complete the original SecureWorks source audit
+   and continue the expanded six-range run from its saved 20-of-312-unit pause.
+   Preserve failed responses and completed requests. Use separately
+   identified inputs when a profile changes; never weaken the evidence check
+   to make a result pass. Verify each Phase 2 fact group against the saved
+   source and the resulting product output.
 2. In parallel, finish only the minimum Phase 3 path needed to exercise those
    results: source submission, processing status, automatic draft and exact
    evidence, optional review with comments, one-action publication of the
@@ -128,6 +133,12 @@ groups and usable product behaviour, not test counts or infrastructure alone.
 Keep both phase statuses visible. Tick an item only when its complete wording
 is supported by evidence. The historical implementation notes below are not
 a claim that every described feature is live.
+
+The reason for this overlap is to test extraction in the product Ben will use.
+A source-backed fact must be readable, correctable and recoverable after a
+reload. Screen work alone does not prove that the extracted meaning is right.
+The current Phase 3 work is limited to that end-to-end check, not a separate
+priority above factual reliability.
 
 Use AI for meaning, judgement, narrative synthesis, unusual drafting
 recognition and relationships across passages.
@@ -2030,6 +2041,28 @@ reaching 22 of 120 with a clean pause and no failed response. Its saved snapshot
 is `analysis-snapshot:1f7afb890dd5e9c0ab91946bd65b12f83f9f43b9cf250f3074d79b50fe58834c`.
 This proves the repaired request can progress, not that its facts are correct.
 
+The same saved Metsera run has now reached 70 of 120 units and paused cleanly.
+Its latest snapshot is
+`analysis-snapshot:84de262ae3224d01e532b7de88e87c49b19b1448390177c7f1531c5690aee16b`.
+Request size now fits, but this is not proof of complete context delivery.
+The saved context first omitted a required item at checkpoint 23; checkpoint
+54 omitted 44 and checkpoint 66 omitted 69. The selector treats unresolved
+references from the entire processed prefix as required, alongside the current
+paragraph and immediately preceding unit. The manager is checking which omitted
+items matter to the next passage. Existing requests, responses and checkpoints
+remain unchanged.
+
+That inspection confirms all immediately preceding items are present at
+checkpoints 23, 54, 66 and 69. These units have no earlier fragment in the same
+paragraph. The omitted items are older unresolved references, all retained in
+the saved results. A zero-call experiment retained all 106 references for the
+later relationship check. Redefining only local continuation items as required
+changed the delivery label but selected exactly the same context. The manager
+did not adopt that label-only change or alter an executed request. The original
+development run continues under a further sixteen-call allowance, retaining its
+context limitation. This does not prove that omitted distant context is irrelevant
+to meaning or qualify the extraction.
+
 The SecureWorks restart check also reproduced its saved failure with zero
 provider calls and unchanged original bytes. The narrow repair now extends
 existing invalid-group isolation to process output versions 2.0 and 2.1.
@@ -2076,6 +2109,19 @@ windows, with a distinct audit identity. Its 59-batch plan covers the original
 325 proposals; the first smaller batch completed. Neither audit replaces the
 ready extraction snapshot, and no received response was silently retried.
 
+The smaller audit has now completed 12 of 59 batches and paused cleanly.
+Source inspection of the first six confirms that some original proposals
+incorrectly turn recurring contact into a single event or combine separate
+events. These are factual issues to resolve, not successful qualification.
+Inspection of batches seven through twelve found that the audit correctly
+refused several combined events, but inconsistently supported two Board-only
+discussions as contacts while marking a similar discussion uncertain. The
+saved concept definition does not expressly resolve internal deliberations.
+This is a semantic rule gap, not a malformed-response failure. The
+original findings and audit verdicts remain unchanged. The inconsistency needs
+a source-backed development check before any automation claim. The next six
+audit calls use the same saved smaller profile, without retrying prior responses.
+
 Source inspection found a gap in the five-range selection: SecureWorks'
 disclosed 28 percent premium is in the Board's reasons after the Background.
 The manager has authorised an explicit 1.2 source-selection profile that adds
@@ -2095,6 +2141,26 @@ for Metsera and `local-source-bundle:af69050bd28f8a24b98709793c58579e53aa2226683
 for SecureWorks. This expands disclosed source scope, not factual acceptance or
 automation qualification. Existing running inputs and ordinary default source
 selection remain unchanged.
+
+The expanded SecureWorks development run has now processed 20 of 312 units
+and paused cleanly. Its snapshot is
+`analysis-snapshot:95cb7db09c05524738a96b1f6617eaa4710fd580208a011f6f3b90ed8312d619`.
+Inspection of its first four units found remaining recurring-contact and
+disclosed-advice errors. More processed text is not counted as a completed fact
+group until the meaning and evidence checks pass. This run remains separate from
+the earlier 121-unit extraction and its 59-batch source audit.
+
+Root also read the seven original Metsera exclusivity proposals in the saved
+70-unit snapshot against their full source passages. Requests, conditional
+Board authority, a proposed shorter period, an executed agreement and its later
+termination remain distinct. The conditional authority retains both conditions,
+and actual termination remains September 3 after the call, not the scheduled
+September 8 end. A fourteen-day request is still stored under `scheduled_end_at`
+and rendered as "scheduled end at: 14 days". That field does not distinguish a
+duration from an end date. The agreement link on the termination is still null,
+with the reference retained for the later relationship check. These remaining
+representation and linking issues prevent a complete-product claim; the manager
+has not changed or accepted the original proposals.
 
 The development correction examples now include the exact 1,164-byte Metsera
 passage for the September 21 Pfizer conversation and the following Board
@@ -2390,6 +2456,33 @@ pass after the size repair, and an independent three-case check covers these
 boundaries and the saved-package publication history. The Publish control and
 saved-version browser path are still being connected. Nothing in this paragraph
 claims a deployed feature or a live lawyer-review write.
+
+The ordinary browser publication path is now implemented at `8d5386a`.
+Separate standards and plan reviews found no blocking defect in the fourteen
+changed files. Root then checked the actual Next.js page in an isolated local
+browser with a disposable saved package. The page opened a prior version with
+one accepted fact and exact evidence, returned to the draft, and saved the exact
+publication request before a simulated lost response. After a reload, the page
+offered only the saved retry. Both request bodies were identical. The returned
+version contained two accepted facts, no draft proposals or review controls,
+and exact evidence for each fact. Returning to the draft preserved the review.
+No browser error or framework error screen appeared.
+
+This browser check used captured responses from the real route and in-memory
+store, not a live database write at each click. It proves the browser behaviour
+alongside the joined route and storage tests, not a deployed end-to-end flow.
+The temporary browser adapter required UTF-8 decoding to preserve accented text;
+its packet and application code were unchanged. Ben's existing browser session,
+local checklist server and live review data were not used by this check.
+
+The private local worker configuration also passes its actual command-line
+configuration check and a read-only connection to the Preview queue. Its two
+explicit 1.2 sources contain 229 Metsera and 312 SecureWorks units, both marked
+development. Starting with a zero-call ceiling stopped before any job claim or
+model call. This is configuration evidence only: no ongoing worker or complete
+ordinary filing submission flow is claimed. Temporary duplicate credential
+files were removed; only the private worker configuration retains its Preview
+connection settings.
 
 Implementation basis:
 
