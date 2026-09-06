@@ -128,6 +128,9 @@ test('review page keeps complete saved source context beside pending and accepte
     const input = workspace({ willingnessAccepted });
     const before = structuredClone(input);
     const $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview, { workspace: input, unavailable: null })));
+    const processLink = $('nav[aria-label="Review workspace"] a[href="/admin/storyline-review?workspace=metsera-phase1c-process"]');
+    assert.equal(processLink.text(), 'Process draft');
+    assert.equal(processLink.attr('aria-current'), undefined);
     const card = cardForWillingness($);
     const context = card.find('[role="region"][aria-label="Complete saved source context"]');
 

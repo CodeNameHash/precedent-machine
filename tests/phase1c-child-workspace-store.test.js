@@ -481,6 +481,8 @@ test('database function atomically installs one child, is idempotent, and preser
     '20260905135935_phase1b_review_store.sql'), 'utf8'));
   await database.exec(fs.readFileSync(path.join(__dirname, '..', 'migrations',
     '20260905214528_phase1c_child_workspace_install.sql'), 'utf8'));
+  await database.exec(fs.readFileSync(path.join(__dirname, '..', 'migrations',
+    '20260906031202_optimise_phase1c_child_json_access.sql'), 'utf8'));
   const parent = await parentStore();
   const parentEntry = await parent.store.readByWorkspaceKey(PARENT_KEY);
   await database.query(
@@ -514,11 +516,35 @@ test('database function atomically installs one child, is idempotent, and preser
 
   const privileges = await database.query("select has_function_privilege('anon', 'public.storyline_install_child_workspace(text,text,bigint,text,text,jsonb,text,text,text,jsonb)', 'execute') as anon_install, has_function_privilege('authenticated', 'public.storyline_install_child_workspace(text,text,bigint,text,text,jsonb,text,text,text,jsonb)', 'execute') as authenticated_install, has_function_privilege('service_role', 'public.storyline_install_child_workspace(text,text,bigint,text,text,jsonb,text,text,text,jsonb)', 'execute') as service_install");
   assert.deepEqual(privileges.rows[0], { anon_install: false, authenticated_install: false, service_install: true });
+  const installedDefinition = await database.query("select pg_get_functiondef('public.storyline_install_child_workspace(text,text,bigint,text,text,jsonb,text,text,text,jsonb)'::regprocedure) as definition");
+  assert.match(installedDefinition.rows[0].definition, /child_source_units := child_analysis_snapshot -> 'source_units'/);
+  assert.doesNotMatch(installedDefinition.rows[0].definition,
+    /jsonb_array_elements\(p_child_state #> '\{analysis_snapshot,source_units\}'\)/);
   for (const role of ['anon', 'authenticated']) {
     await database.exec(`set role ${role}`);
     await assert.rejects(database.query('select public.storyline_install_child_workspace(null, null, null, null, null, null, null, null, null, null)'), /permission denied/);
     await database.exec('reset role');
   }
+});
+
+test('optimisation migration refuses installer definition drift before replacing the function', async t => {
+  const database = new PGlite();
+  t.after(() => database.close());
+  await database.exec('create role anon; create role authenticated; create role service_role;');
+  await database.exec(fs.readFileSync(path.join(__dirname, '..', 'migrations',
+    '20260905135935_phase1b_review_store.sql'), 'utf8'));
+  const installer = fs.readFileSync(path.join(__dirname, '..', 'migrations',
+    '20260905214528_phase1c_child_workspace_install.sql'), 'utf8');
+  await database.exec(installer.replace('  child_document_ids_json text;',
+    '   child_document_ids_json text;'));
+  const definition = async () => (await database.query(
+    "select pg_get_functiondef('public.storyline_install_child_workspace(text,text,bigint,text,text,jsonb,text,text,text,jsonb)'::regprocedure) as value"
+  )).rows[0].value;
+  const before = await definition();
+  await assert.rejects(database.exec(fs.readFileSync(path.join(__dirname, '..', 'migrations',
+    '20260906031202_optimise_phase1c_child_json_access.sql'), 'utf8')),
+  /PHASE1C_INSTALLER_DEFINITION_UNEXPECTED/);
+  assert.equal(await definition(), before);
 });
 
 test('concurrent different database installs select one winner without a partial child', async t => {
@@ -529,6 +555,8 @@ test('concurrent different database installs select one winner without a partial
     '20260905135935_phase1b_review_store.sql'), 'utf8'));
   await database.exec(fs.readFileSync(path.join(__dirname, '..', 'migrations',
     '20260905214528_phase1c_child_workspace_install.sql'), 'utf8'));
+  await database.exec(fs.readFileSync(path.join(__dirname, '..', 'migrations',
+    '20260906031202_optimise_phase1c_child_json_access.sql'), 'utf8'));
   const parent = await parentStore();
   const parentEntry = await parent.store.readByWorkspaceKey(PARENT_KEY);
   await database.query(
@@ -563,6 +591,8 @@ test('database function refuses a changed checkpoint and its down migration pres
     '20260905214528_phase1c_child_workspace_install_down'), 'utf8');
   await database.exec(baseUp);
   await database.exec(childUp);
+  await database.exec(fs.readFileSync(path.join(__dirname, '..', 'migrations',
+    '20260906031202_optimise_phase1c_child_json_access.sql'), 'utf8'));
   const parent = await parentStore();
   const parentEntry = await parent.store.readByWorkspaceKey(PARENT_KEY);
   await database.query(

@@ -565,6 +565,7 @@ function ReviewWorkspace({ workspace: initialWorkspace, unavailable }) {
       <nav className={styles.workspaceNav} aria-label="Review workspace">
         <Link prefetch={false} aria-current={workspace.workspace_key === 'metsera-phase1b' ? 'page' : undefined} href="/admin/storyline-review">Accepted original</Link>
         <Link prefetch={false} aria-current={workspace.workspace_key === 'metsera-phase1b-bid-refinement' ? 'page' : undefined} href="/admin/storyline-review?workspace=metsera-phase1b-bid-refinement">Bid refinements</Link>
+        <Link prefetch={false} href="/admin/storyline-review?workspace=metsera-phase1c-process">Process draft</Link>
       </nav>
 
       <section className={styles.notice}>

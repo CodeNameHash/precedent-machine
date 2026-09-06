@@ -11,8 +11,9 @@ Execution view:
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
 - Latest verified product result: One-action publication is live; Metsera's
   three accepted bid items and deferred Board item are preserved with partial
-  coverage; successor publication passes an isolated database test; routine
-  ingestion automation remains to be implemented
+  coverage; the separate full-Background draft is installed in Preview with
+  345 source-linked proposals and a complete original-value source check;
+  unresolved links remain visible and routine automation is not yet qualified
 - Last verified: 2026-09-05
 
 This file is the single executable checklist for the build. Update it in
@@ -1580,6 +1581,33 @@ passed without a remote write. The guarded installation function is now
 applied only to the separate Preview database. Its empty search path and
 server-role-only execute permission were verified. Row-level protection
 remains enabled; ordinary browser roles have no table or function access.
+
+The real installation first hit PostgreSQL's eight-second statement timeout.
+The small forward repair binds the large source arrays once, retaining every
+validation, lock and result. A rolled-back Preview measurement took 3,906 ms
+where the original scalar-result call timed out. Exact migration anchors and
+a definition-drift refusal test prevent an incomplete rewrite. The actual
+installer then completed in 21,271 ms including two identical calls and fresh
+verification reads. Both existing workspace checksums are unchanged. The new
+`metsera-phase1c-process` workspace is version zero, with no comments, decisions
+or active publication; its state checksum is
+`0327f8e0781d04ee4daad3f558ec6a9e`. All 613 active tests, type checking and
+focused lint pass. No production state or hostname changed.
+
+Preview deployment `dpl_7h4Lxmxx8nntJPMLWz9MB6KbLQGJ`, from commit `8f3c84e`,
+serves the installed draft successfully. Authenticated HTTP verifies the exact
+same 130 typed and 215 unverified proposals through both the page and API,
+all 95 saved source-context passages, separate parent facts and empty child
+trust. The complete uncompressed page is 3,332,671 bytes; its API payload is
+2,711,573 bytes. Unauthenticated API access returns 401. The uploaded source
+inventory contains only the two intended private source files and excludes
+the full extraction store, model journals and secret environment files.
+The stable Preview alias has not yet moved to this deployment.
+
+The reference-complete audit profile is now explicitly selectable through the
+existing provider and runner. Its tests cover target/reference separation,
+version mismatch refusal, fresh execution and zero-call reopening. The
+original ready audit reopens byte-identically; no new live audit was run.
 
 The fee-term example from Party 1's August 17 communication exposed a missing
 display warning. Its source reference uses an exact quotation, not a candidate
