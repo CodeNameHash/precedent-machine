@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
 
 const {
   getLaunchPlanServerSideProps,
@@ -9,11 +10,17 @@ const {
 
 test('launch plan derives phases, tasks and product outcomes from PLAN.md', async () => {
   const plan = await loadLaunchPlan(process.cwd());
+  const source = await fs.readFile('docs/core/PLAN.md', 'utf8');
+  const phaseField = source.match(/^- Current phase: (.+)$/m);
+  const resultField = source.match(/^- Latest verified product result: (.*(?:\n[ \t]+[^\n]+)*)/m);
+  assert.ok(phaseField);
+  assert.ok(resultField);
 
   assert.equal(plan.sourcePath, 'docs/core/PLAN.md');
   assert.equal(plan.phases[0].label, 'Phase 0');
   assert.equal(plan.phases[0].dependency, 'None');
   assert.equal(plan.phases[1].dependency, 'Phase 0 exit');
+  assert.equal(plan.currentPhase, phaseField[1]);
   assert.deepEqual(plan.phases.map((phase) => phase.label), [
     'Phase 0', 'Phase 1A', 'Phase 1B', 'Phase 1C', 'Phase 2',
     'Phase 3', 'Phase 4', 'Phase 5', 'Phase 6'
@@ -21,16 +28,13 @@ test('launch plan derives phases, tasks and product outcomes from PLAN.md', asyn
   assert.equal(plan.outcomes.length, 12);
   assert.ok(plan.phases[0].tasks.length >= 10);
   assert.ok(plan.phases[0].exit.some((line) => line.includes('No model call occurs')));
-  assert.equal(
-    plan.observedResult,
-    "One-action publication is live; Metsera's three accepted bid items and deferred Board item are preserved with partial coverage; successor publication passes an isolated database test; routine ingestion automation remains to be implemented"
-  );
+  assert.equal(plan.observedResult, resultField[1].replace(/\s+/g, ' ').trim());
 });
 
 test('launch plan task and phase state changes only with PLAN.md checkboxes', () => {
   const plan = parseLaunchPlan(`
 # Plan
-- Current phase: Phase 0
+- Current phase: Phase 2, remaining source-backed fact groups
 - Forecast: first result after Phase 1
 - Latest verified product result: one real source loaded through the
   shared boundary with exact bytes
@@ -59,6 +63,7 @@ Exit:
   assert.equal(plan.counts.completeTasks, 1);
   assert.equal(plan.counts.tasks, 3);
   assert.equal(plan.phases[1].state, 'not_started');
+  assert.equal(plan.currentPhase, 'Phase 2, remaining source-backed fact groups');
   assert.equal(plan.observedResult, 'one real source loaded through the shared boundary with exact bytes');
 });
 

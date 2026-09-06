@@ -2,12 +2,12 @@
 
 Date: 2026-09-04
 
-Status: Phase 1B verified; automation-first implementation continues.
+Status: Phase 1C capability verified; automation-first implementation continues.
 
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Current phase: Phase 1C, extending source-backed proposals
+- Current phase: Phase 2, remaining source-backed fact groups
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
 - Latest verified product result: One-action publication is live; Metsera's
   three accepted bid items and deferred Board item are preserved with partial
@@ -957,9 +957,9 @@ pass. No artificial live successor is required.
       paragraph, context-aware resume and separately bounded reconciliation.
 - [x] Add offer changes, bidders and bid terms through the same interface.
 - [x] Add meetings and disclosed attendance through the same interface.
-- [ ] Add exclusivity grants, extensions, expiry and linked offer rounds.
-- [ ] Prove that an implied but unstated attendee does not become a fact.
-- [ ] Prove that aliases and offer rounds crossing passages remain linked to
+- [x] Add exclusivity grants, extensions, expiry and linked offer rounds.
+- [x] Prove that an implied but unstated attendee does not become a fact.
+- [x] Prove that aliases and offer rounds crossing passages remain linked to
       all supporting evidence.
 
 Verified first slice on 2026-09-05: the ordered reader passed independent
@@ -1700,9 +1700,22 @@ changes, bidders, meetings, disclosed attendance and exclusivity. Each result
 has exact evidence, one routing disposition, a review state and separate
 coverage.
 
+Phase 1C capability exit is verified. The real live draft supplies the named
+fact groups with exact source, proposal state and separate coverage. A
+synthetic analysis-to-review test separately exercises entry, agreed extension
+and express actual expiry, retaining all linked passages without treating
+document order as event order. Its earlier call cannot see the later extension
+or invent the prior scheduled end. This does not claim Metsera discloses every
+possible exclusivity stage. The negative-attendance assessment test preserves
+the warned proposal and refuses publication. Cross-passage reference tests
+retain both source anchors, while unresolved or competing links remain visible.
+These checks prove engineering capability, not reliable autonomous semantic
+judgement, completed review or automatic-publication qualification. Durable
+reference follow-up remains a bounded improvement alongside Phase 2.
+
 ### Phase 2. Add the remaining internal-release fact groups, 2 to 4 days
 
-- [ ] Record one distinct calibration deal. Do not yet choose the full 50.
+- [x] Record one distinct calibration deal. Do not yet choose the full 50.
 - [ ] Capture source-linked corrections as development examples and tests;
       distinguish learned-about inputs from untouched evaluation inputs.
 - [ ] Add contacts, negotiations, deal jumps, board or committee decisions,
@@ -1721,6 +1734,42 @@ coverage.
 - [ ] Replace the live L2, source-context and trust readers with one explicit
       `ReadScope`. Evidence clicks resolve immutable evidence-span identity and
       exact canonical-byte ranges.
+
+Implementation basis:
+
+Use SecureWorks as the calibration deal and Metsera as development data. Keep
+all five later evaluation deals unselected. Extend the existing extraction
+interface under a new explicit profile and occurrence version. Frozen 1.0
+process runs retain their exact schemas, identities, requests and responses.
+Read each complete Background in order. Do not classify the 215 existing
+untyped Metsera proposals by word substitutions or treat them as a complete
+inventory of what the source says.
+
+Keep contacts, negotiation positions, Board decisions and executed agreements
+distinct. A direction to negotiate is not agreement execution, and a party's
+willingness is not automatically an offer. Preserve actors, exact or relative
+timing, conditions, subject and linked earlier events as evidenced fields.
+The observed source-order versus event-order and negotiating-position errors
+are regression cases for this profile, not amendments to the saved run.
+
+An adviser engagement records whom the adviser serves and its disclosed role.
+A fee records its amount or formula and payment conditions separately. An
+advice event records adviser, recipient, subject, disclosed substance and any
+meeting link. An opinion record preserves whether delivery or non-delivery
+is expressly disclosed, its date, recipient, subject and qualifications.
+BofA's disclosed engagement and fee must not imply that it gave a fairness
+opinion. A source statement that no opinion was given is different from
+inferring non-delivery because no opinion was found. Missing disclosure remains
+unknown and cannot become an absence claim.
+
+Preserve disclosed conflicts and interests without inventing a legal conflict
+classification. Count projection versions only where the source expressly
+states a count. Do not count references to drafts as distinct versions. Price,
+consideration and premium calculations must show their exact inputs, currency,
+per-share or aggregate basis, formula and contingent versus upfront amounts.
+An unresolved unit or missing input prevents a calculated answer. Residual
+important events retain a proposed reason and review status, never an unusual
+label without the named comparison universe.
 
 Exit:
 
