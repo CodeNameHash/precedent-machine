@@ -8,6 +8,8 @@ const {
   createMemoryCandidateSourceAuditStore,
   createFileCandidateSourceAuditStore
 } = require('../lib/storylines/phase1c-candidate-source-audit-store');
+const { SOURCE_AUDIT_ISSUE_PROJECTION_VERSION }
+  = require('../lib/storylines/phase1c-candidate-source-audit');
 
 function run() {
   return { audit_run_id: 'audit-run:one', idempotency_key: 'request:one', version: 0,
@@ -21,6 +23,12 @@ test('memory store keeps immutable history and rejects stale run updates', () =>
   const updated = store.updateRun('audit-run:one', 0, { status: 'partial', completed_batch_ids: ['batch:one'] });
   assert.equal(updated.version, 1);
   assert.throws(() => store.updateRun('audit-run:one', 0, { status: 'ready' }), /AUDIT_RUN_VERSION_CONFLICT/);
+  const pinned = store.updateRun('audit-run:one', 1,
+    { issue_projection_version: SOURCE_AUDIT_ISSUE_PROJECTION_VERSION });
+  for (const version of ['storylines-candidate-source-audit-issue-projection/1.0.0', undefined]) {
+    assert.throws(() => store.updateRun('audit-run:one', pinned.version,
+      { issue_projection_version: version }), /AUDIT_RUN_ISSUE_PROJECTION_VERSION_IMMUTABLE/);
+  }
 
   const model = { model_run_id: 'model-run:one', audit_run_id: 'audit-run:one', status: 'COMPLETED' };
   store.putModelRun(model);

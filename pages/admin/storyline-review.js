@@ -183,6 +183,23 @@ function repairIssueDescription(code) {
   return 'The proposed repair did not pass the evidence or format checks.';
 }
 
+export function sourceAuditIssueDescription(code) {
+  const descriptions = {
+    FIELD_SUPPORT_INCOMPLETE: 'The machine check did not find complete source support for every stored field.',
+    PROPOSAL_BASIS_NOT_ESTABLISHED: 'The machine check has not established this item as a proposal.',
+    NEGOTIATING_POSITION_NOT_PROPOSAL: 'The machine check identifies a negotiating position, not a proposal.',
+    TARGET_ORIGINATED_TERM_SHEET: 'The machine check identifies a target-originated term sheet, not a bidder-originated proposal.',
+    ATTRIBUTED_LATER_NEGATIVE: 'The machine check found a later attributed source statement that may qualify or contradict the proposed meaning.',
+    PROPOSAL_COMPOSITION_INCOMPLETE: 'The proposal combines earlier terms with later changes. The machine check has not combined them into one complete value.',
+    PROPOSAL_SOURCE_AUDIT_INCOMPLETE: 'The machine check did not return all required proposal-meaning classifications.',
+    SOURCE_AUDIT_FINDING_INVALID: 'A machine source finding did not pass the evidence or format checks.',
+    SOURCE_AUDIT_PROPOSAL_INVALID: 'A machine-proposed revised value did not pass the source or format checks.',
+    DEPENDENCY_SOURCE_AUDIT_ISSUE: 'The machine check found that this proposal refers to another original proposal with a source-audit issue.'
+  };
+  return descriptions[code]
+    || 'The machine source check returned an unrecognised issue. Review the cited source before relying on this proposal.';
+}
+
 function MachineSourceAuditDiagnostic({ diagnostic }) {
   if (!diagnostic) return null;
   const later = diagnostic.selected_value_scope === 'LATER_REVISION_NOT_AUDITED';
@@ -191,6 +208,20 @@ function MachineSourceAuditDiagnostic({ diagnostic }) {
     <p>Machine source audit of the original proposal: {diagnostic.original_candidate_evidence_state.toLowerCase()}.</p>
     {diagnostic.original_candidate_issue_codes.length > 0
       && <p>The original proposal has {diagnostic.original_candidate_issue_codes.length} source-audit {diagnostic.original_candidate_issue_codes.length === 1 ? 'issue' : 'issues'} for review.</p>}
+    {diagnostic.original_candidate_issue_codes.length > 0 && <ul aria-label="Machine source-audit findings">
+      {diagnostic.original_candidate_issue_codes.map(code => <li key={code}>{sourceAuditIssueDescription(code)}</li>)}
+    </ul>}
+    {diagnostic.original_later_context?.length > 0 && <details>
+      <summary>Later source context</summary>
+      <p>This context is not, by itself, a finding that no concrete proposal existed.</p>
+      {diagnostic.original_later_context.map((context, index) => <div
+        key={`${context.attribution}:${context.temporal_wording}:${index}`}>
+        <p>Source attribution: {context.attribution}</p>
+        <p>Source timing: {context.temporal_wording}</p>
+        {context.evidence_items.map(item => <p className={styles.sourceText}
+          key={item.evidence_span_id}>{item.quotation}</p>)}
+      </div>)}
+    </details>}
     {later && <p>This current proposed value comes from a later reference repair. That repair was not source-audited.</p>}
     {competing && <p>Competing reference repairs were not source-audited. No repair was selected.</p>}
     {diagnostic.derived_warnings.map(warning => <p role="alert"

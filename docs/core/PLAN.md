@@ -1390,6 +1390,45 @@ for untyped proposals as well as typed proposals, and shows completed audit
 groups separately from completed source reading. Neither display adds an
 acceptance control or an accuracy claim. Type checks and focused lint pass.
 
+The next real audit group completed in 299.893 seconds under output contract
+1.1. All 21 findings passed format checks, including six atomic references.
+Usage was 35,308 input and 9,837 output tokens; dollar cost is unknown. The run
+paused cleanly with two of 30 groups complete. The first group was not called
+again. The exact final pre-resume code commit passed 575 active offline tests.
+
+Independent source checks covered the first 40 candidates. They found no
+concrete wrong actor, value, date or reference endpoint, but exposed an audit
+classification problem: ordinary Board rejection and refusal to revise were
+treated as challenges to whether the original proposal existed. Both saved
+groups contain such findings under the existing `OTHER` value. That value
+does not establish a contradiction. The next versioned issue projection will
+flag only the explicit `SOURCE_REPORTS_NO_CONCRETE_PROPOSAL` value this way.
+Retain other later findings as unclassified source context, with attribution,
+timing and verified quotations visible. Do not declare that they are harmless
+or that no other contradiction exists. This change is not legal qualification
+or an AutomationPolicy approval.
+
+The manager's zero-call replay of those 40 candidates removes two automatic
+issue flags and nine resulting dependency warnings while preserving all four
+later-context findings and the entire saved sidecar. Source profile, model
+requests, candidate identities and raw responses stay fixed. Pin the new
+issue-projection version in the derived result and preserve exact legacy ready
+reconstruction. The check also identified typed-value limitations: non-binding
+status, non-exhaustive wording and within-day timing are present in exact
+quotations but not fully represented in the current value fields. Preserve
+those as development findings for the next profile; do not silently rewrite
+the frozen extraction or describe a source-backed paraphrase as a false quote.
+
+Issue projection 1.1 and the neutral later-context display passed independent
+review, 579 active offline tests, type checking and focused lint. Active runs
+pin the projection version before another model call. Store updates cannot
+change or remove it. Unknown versions fail before transport, including empty
+candidate runs. Versionless completed legacy runs retain their exact old IDs.
+A disposable copy of the real two-group run resumed with zero model calls,
+retained all 40 findings and all original model records, and reopened at two
+of 30 groups. The real saved files and all 65 original user-owned file contents
+remained unchanged during this verification.
+
 Ben requested an adversarial Astra architecture comparison while the current
 run continues. One paragraph per model call is a testable design choice, not
 the product requirement. Compare it with consecutive-paragraph batches and a

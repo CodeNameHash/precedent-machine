@@ -16,9 +16,15 @@ function fixture() {
     base_analysis_snapshot_digest: contentId('candidate-source-audit-base-snapshot', snapshot),
     candidates: structuredClone(snapshot.candidates),
     field_support_assessments: [
-      { candidate_id: disputed.candidate_id, evidence_state: 'PARTIAL', validation_errors: ['FIELD_SUPPORT_INCOMPLETE'] },
+      { candidate_id: disputed.candidate_id, evidence_state: 'PARTIAL', validation_errors: ['FIELD_SUPPORT_INCOMPLETE'],
+        source_findings: [{ kind: 'ATTRIBUTED_LATER_NEGATIVE', value: 'OTHER',
+          attribution: 'the Board', temporal_wording: 'Later that day',
+          evidence_span_ids: ['audit-evidence:later-context'] }] },
       { candidate_id: change.candidate_id, evidence_state: 'SUPPORTED', validation_errors: [] }
     ],
+    evidence_spans: [{ evidence_span_id: 'audit-evidence:later-context',
+      source_unit_id: 'source-unit:later', quotation: 'The Board found the proposal insufficient.',
+      verification_state: 'EXACT_UNIQUE_MATCH' }],
     audit_proposals: [{ audit_proposal_id: 'audit-proposal:one', candidate_id: disputed.candidate_id,
       proposal_state: 'MACHINE_PROPOSED', validation_errors: [] }],
     issue_projection: { candidate_issues: [{ candidate_id: disputed.candidate_id,
@@ -46,6 +52,12 @@ test('projection distinguishes raw audit from a later selected revision and deri
   assert.equal(disputedDiagnostic.selected_value_scope, 'ORIGINAL_AUDITED');
   assert.deepEqual(disputedDiagnostic.original_candidate_issue_codes, ['NEGOTIATING_POSITION_NOT_PROPOSAL']);
   assert.equal(disputedDiagnostic.original_normalisation_summaries[0].proposal_state, 'MACHINE_PROPOSED');
+  assert.deepEqual(disputedDiagnostic.original_later_context, [{ classification: 'UNCLASSIFIED_LATER_CONTEXT',
+    attribution: 'the Board', temporal_wording: 'Later that day', evidence_items: [{
+      evidence_span_id: 'audit-evidence:later-context', source_unit_id: 'source-unit:later',
+      quotation: 'The Board found the proposal insufficient.', verification_state: 'EXACT_UNIQUE_MATCH'
+    }] }]);
+  assert.equal(disputedDiagnostic.original_candidate_issue_codes.includes('ATTRIBUTED_LATER_NEGATIVE'), false);
   const changeDiagnostic = projection.item_diagnostics.find(row => row.candidate_id === change.candidate_id);
   assert.equal(changeDiagnostic.selected_value_scope, 'LATER_REVISION_NOT_AUDITED');
   assert.deepEqual(changeDiagnostic.derived_warnings, [{

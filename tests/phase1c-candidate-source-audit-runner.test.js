@@ -7,7 +7,8 @@ const path = require('node:path');
 
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createModelProvider, modelRequestDigest } = require('../lib/storylines/phase1a-model-provider');
-const { CANDIDATE_SOURCE_AUDIT_PROFILE, SOURCE_AUDIT_CONTRACT_VERSION,
+const { CANDIDATE_SOURCE_AUDIT_PROFILE, LEGACY_SOURCE_AUDIT_ISSUE_PROJECTION_VERSION,
+  SOURCE_AUDIT_CONTRACT_VERSION, SOURCE_AUDIT_ISSUE_PROJECTION_VERSION, buildCandidateSourceAuditBundle,
   planCandidateSourceAuditBatches } = require('../lib/storylines/phase1c-candidate-source-audit');
 const { createMemoryCandidateSourceAuditStore,
   createFileCandidateSourceAuditStore } = require('../lib/storylines/phase1c-candidate-source-audit-store');
@@ -326,6 +327,96 @@ test('ready reconstruction needs derivation receipts but no packaged model recor
   const packaged = createFileCandidateSourceAuditStore({ directory: root, readOnly: true });
   assert.deepEqual(readCandidateSourceAuditResult({ analysis_snapshot: snapshot, store: packaged,
     idempotency_key: 'audit:packaged' }).audit, ready.audit);
+});
+
+test('ready reconstruction preserves an exact legacy projection and rejects an unknown version', async (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'source-audit-legacy-projection-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const snapshot = snapshotFixture(1);
+  const store = createFileCandidateSourceAuditStore({ directory: root });
+  const ready = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: providerFixture().provider,
+    store, idempotency_key: 'audit:legacy-projection' });
+  const batches = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id) });
+  const file = path.join(root, 'candidate-source-audit.json');
+  const state = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const run = state.runs[ready.audit_run_id];
+  const legacy = buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches,
+    outputs: batches.map(batch => run.batch_outputs[batch.audit_batch_id]),
+    issue_projection_version: LEGACY_SOURCE_AUDIT_ISSUE_PROJECTION_VERSION });
+  state.audits = { [legacy.candidate_source_audit_id]: legacy };
+  run.candidate_source_audit_id = legacy.candidate_source_audit_id;
+  delete run.issue_projection_version;
+  fs.writeFileSync(file, `${JSON.stringify(state)}\n`);
+  const legacyStore = createFileCandidateSourceAuditStore({ directory: root, readOnly: true });
+  assert.deepEqual(readCandidateSourceAuditResult({ analysis_snapshot: snapshot, store: legacyStore,
+    idempotency_key: 'audit:legacy-projection' }).audit, legacy);
+  state.runs[ready.audit_run_id].issue_projection_version = 'unknown';
+  fs.writeFileSync(file, `${JSON.stringify(state)}\n`);
+  const invalidStore = createFileCandidateSourceAuditStore({ directory: root, readOnly: true });
+  assert.throws(() => readCandidateSourceAuditResult({ analysis_snapshot: snapshot, store: invalidStore,
+    idempotency_key: 'audit:legacy-projection' }), /SOURCE_AUDIT_ISSUE_PROJECTION_VERSION_UNSUPPORTED/);
+});
+
+test('zero-candidate legacy ready identity remains readable and an unknown version is refused', async (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'source-audit-zero-legacy-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const snapshot = snapshotFixture(0);
+  const store = createFileCandidateSourceAuditStore({ directory: root });
+  const ready = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: providerFixture().provider,
+    store, idempotency_key: 'audit:zero-legacy' });
+  const file = path.join(root, 'candidate-source-audit.json');
+  const state = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const run = state.runs[ready.audit_run_id];
+  const legacyBody = structuredClone(ready.audit);
+  delete legacyBody.candidate_source_audit_id;
+  delete legacyBody.issue_projection.projection_version;
+  const legacy = { candidate_source_audit_id: contentId('candidate-source-audit', legacyBody), ...legacyBody };
+  state.audits = { [legacy.candidate_source_audit_id]: legacy };
+  run.candidate_source_audit_id = legacy.candidate_source_audit_id;
+  delete run.issue_projection_version;
+  fs.writeFileSync(file, `${JSON.stringify(state)}\n`);
+  assert.deepEqual(readCandidateSourceAuditResult({ analysis_snapshot: snapshot,
+    store: createFileCandidateSourceAuditStore({ directory: root, readOnly: true }),
+    idempotency_key: 'audit:zero-legacy' }).audit, legacy);
+  run.issue_projection_version = 'unknown';
+  fs.writeFileSync(file, `${JSON.stringify(state)}\n`);
+  assert.throws(() => readCandidateSourceAuditResult({ analysis_snapshot: snapshot,
+    store: createFileCandidateSourceAuditStore({ directory: root, readOnly: true }),
+    idempotency_key: 'audit:zero-legacy' }), /SOURCE_AUDIT_ISSUE_PROJECTION_VERSION_UNSUPPORTED/);
+});
+
+test('unfinished runs reject explicit non-current projection versions before a provider call', async (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'source-audit-projection-downgrade-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const snapshot = snapshotFixture(1);
+  const store = createFileCandidateSourceAuditStore({ directory: root });
+  await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: providerFixture().provider, store,
+    idempotency_key: 'audit:projection-downgrade', max_model_calls: 0 });
+  const file = path.join(root, 'candidate-source-audit.json');
+  const original = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const version of [LEGACY_SOURCE_AUDIT_ISSUE_PROJECTION_VERSION, 'unknown']) {
+    const changed = structuredClone(original);
+    Object.values(changed.runs)[0].issue_projection_version = version;
+    fs.writeFileSync(file, `${JSON.stringify(changed)}\n`);
+    const never = providerFixture();
+    await assert.rejects(runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: never.provider,
+      store: createFileCandidateSourceAuditStore({ directory: root }),
+      idempotency_key: 'audit:projection-downgrade' }), /SOURCE_AUDIT_ISSUE_PROJECTION_VERSION_UNSUPPORTED/);
+    assert.equal(never.provider.callCount, 0);
+  }
+  const missing = structuredClone(original);
+  delete Object.values(missing.runs)[0].issue_projection_version;
+  fs.writeFileSync(file, `${JSON.stringify(missing)}\n`);
+  const never = providerFixture();
+  const pinned = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: never.provider,
+    store: createFileCandidateSourceAuditStore({ directory: root }),
+    idempotency_key: 'audit:projection-downgrade', max_model_calls: 0 });
+  assert.equal(pinned.status, 'partial');
+  assert.equal(never.provider.callCount, 0);
+  assert.equal(createFileCandidateSourceAuditStore({ directory: root, readOnly: true })
+    .findRunByIdempotencyKey('audit:projection-downgrade').issue_projection_version,
+  SOURCE_AUDIT_ISSUE_PROJECTION_VERSION);
 });
 
 test('atomic batch ownership permits only one concurrent provider call', async () => {

@@ -6,6 +6,8 @@ const developmentExcerpts = require('./fixtures/metsera-phase1c-process-excerpts
 
 const {
   CANDIDATE_SOURCE_AUDIT_PROFILE,
+  LEGACY_SOURCE_AUDIT_ISSUE_PROJECTION_VERSION,
+  SOURCE_AUDIT_ISSUE_PROJECTION_VERSION,
   planCandidateSourceAuditBatches,
   buildCandidateSourceAuditBundle,
   projectCandidateSourceAuditIssues
@@ -364,6 +366,39 @@ test('bundle preserves raw candidates while projecting source-backed proposal, r
     depends_on_candidate_id: termSheet.candidate_id,
     issue_codes: ['DEPENDENCY_SOURCE_AUDIT_ISSUE']
   }]);
+  assert.equal(projection.projection_version, SOURCE_AUDIT_ISSUE_PROJECTION_VERSION);
+  const neutral = structuredClone(bundle);
+  const neutralAssessment = neutral.field_support_assessments
+    .find(row => row.candidate_id === willingness.candidate_id);
+  neutralAssessment.source_findings.find(row => row.kind === 'PROPOSAL_BASIS').value = 'BIDDER_COMMUNICATION';
+  neutralAssessment.source_findings.find(row => row.kind === 'COMMUNICATION_FORM').value = 'CONCRETE_PROPOSAL';
+  neutralAssessment.source_findings.find(row => row.kind === 'ATTRIBUTED_LATER_NEGATIVE').value = 'OTHER';
+  neutral.candidates.find(row => row.candidate_id === change.candidate_id)
+    .value.prior_bid_reference.candidate_id = willingness.candidate_id;
+  const neutralProjection = projectCandidateSourceAuditIssues(neutral);
+  assert.equal(neutralAssessment.source_findings.some(row => row.kind === 'ATTRIBUTED_LATER_NEGATIVE'
+    && row.value === 'OTHER'), true);
+  assert.equal(neutralProjection.candidate_issues.some(row => row.candidate_id === willingness.candidate_id), false);
+  assert.equal(neutralProjection.dependency_issues.some(row => row.candidate_id === change.candidate_id
+    && row.depends_on_candidate_id === willingness.candidate_id), false);
+  const independent = structuredClone(neutral);
+  independent.field_support_assessments.find(row => row.candidate_id === willingness.candidate_id)
+    .source_findings.find(row => row.kind === 'PROPOSAL_BASIS').value = 'NONE';
+  const independentProjection = projectCandidateSourceAuditIssues(independent);
+  assert.deepEqual(independentProjection.candidate_issues.find(row => row.candidate_id === willingness.candidate_id)
+    .issue_codes, ['PROPOSAL_BASIS_NOT_ESTABLISHED']);
+  assert.ok(independentProjection.dependency_issues.some(row => row.candidate_id === change.candidate_id
+    && row.depends_on_candidate_id === willingness.candidate_id));
+  const legacyProjection = projectCandidateSourceAuditIssues(neutral,
+    { issue_projection_version: LEGACY_SOURCE_AUDIT_ISSUE_PROJECTION_VERSION });
+  assert.ok(legacyProjection.candidate_issues.find(row => row.candidate_id === willingness.candidate_id)
+    .issue_codes.includes('ATTRIBUTED_LATER_NEGATIVE'));
+  assert.ok(legacyProjection.dependency_issues.some(row => row.candidate_id === change.candidate_id
+    && row.depends_on_candidate_id === willingness.candidate_id));
+  assert.equal(Object.hasOwn(legacyProjection, 'projection_version'), false);
+  assert.throws(() => projectCandidateSourceAuditIssues(neutral,
+    { issue_projection_version: 'storylines-candidate-source-audit-issue-projection/unknown' }),
+  /SOURCE_AUDIT_ISSUE_PROJECTION_VERSION_UNSUPPORTED/);
   assert.equal(JSON.stringify(bundle).includes('ACCEPTED'), false);
   assert.equal(JSON.stringify(bundle).includes('REJECTED'), false);
   assert.equal(JSON.stringify(bundle).includes('reviewer_id'), false);

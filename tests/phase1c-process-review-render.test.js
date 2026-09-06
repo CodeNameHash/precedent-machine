@@ -107,7 +107,12 @@ function workspace() {
     original_candidate_evidence_state: 'PARTIAL',
     original_candidate_issue_codes: ['FIELD_SUPPORT_INCOMPLETE'],
     original_normalisation_summaries: [], selected_revision_id: 'revision:unknown-base',
-    selected_value_scope: 'ORIGINAL_AUDITED', derived_warnings: [] };
+    selected_value_scope: 'ORIGINAL_AUDITED', derived_warnings: [],
+    original_later_context: [{ classification: 'UNCLASSIFIED_LATER_CONTEXT',
+      attribution: 'the Board', temporal_wording: 'Later that day', evidence_items: [{
+        evidence_span_id: 'audit-evidence:later', source_unit_id: 'source-unit:later',
+        quotation: 'The Board found the proposal insufficient.', verification_state: 'EXACT_UNIQUE_MATCH'
+      }] }] };
   return {
     analysis_snapshot_id: 'analysis-snapshot:child', workspace_key: 'metsera-phase1c-process',
     workspace_mode: 'process_draft', store_version: 0, overlay_head_id: null,
@@ -170,6 +175,12 @@ test('process draft renders typed values, immutable links and separate parent fa
   assert.match(unverified.text(), /Outside current categories, unverified proposals/);
   assert.match(unverified.text(), /Machine source audit of the original proposal: partial/);
   assert.match(unverified.text(), /1 source-audit issue for review/);
+  assert.match(unverified.text(), /did not find complete source support for every stored field/);
+  assert.match(unverified.text(), /Later source context/);
+  assert.match(unverified.text(), /not, by itself, a finding that no concrete proposal existed/);
+  assert.match(unverified.text(), /the Board/);
+  assert.match(unverified.text(), /Later that day/);
+  assert.match(unverified.text(), /The Board found the proposal insufficient/);
   assert.equal(unverified.find('button').length, 0);
   assert.match($.root().text(), /Published parent facts, read-only/);
   assert.match($.root().text(), /Optional calibration review/);
@@ -195,6 +206,35 @@ test('partial audit status reports completed source-audit groups without a fact 
   const status = $('[aria-label="Machine source audit status"]');
   assert.match(status.text(), /1 of 30 source-audit groups complete/);
   assert.doesNotMatch(status.text(), /\d+%|facts complete|accuracy/i);
+});
+
+test('machine audit issue codes have neutral plain-English descriptions', () => {
+  const { sourceAuditIssueDescription } = loadReviewPage();
+  const codes = [
+    'FIELD_SUPPORT_INCOMPLETE',
+    'PROPOSAL_BASIS_NOT_ESTABLISHED',
+    'NEGOTIATING_POSITION_NOT_PROPOSAL',
+    'TARGET_ORIGINATED_TERM_SHEET',
+    'ATTRIBUTED_LATER_NEGATIVE',
+    'PROPOSAL_COMPOSITION_INCOMPLETE',
+    'PROPOSAL_SOURCE_AUDIT_INCOMPLETE',
+    'SOURCE_AUDIT_FINDING_INVALID',
+    'SOURCE_AUDIT_PROPOSAL_INVALID',
+    'DEPENDENCY_SOURCE_AUDIT_ISSUE'
+  ];
+  for (const code of codes) {
+    assert.match(sourceAuditIssueDescription(code), /machine/i);
+    assert.doesNotMatch(sourceAuditIssueDescription(code), /accepted fact/i);
+  }
+  assert.match(sourceAuditIssueDescription('NEGOTIATING_POSITION_NOT_PROPOSAL'),
+    /negotiating position, not a proposal/i);
+  assert.match(sourceAuditIssueDescription('ATTRIBUTED_LATER_NEGATIVE'), /may qualify or contradict/i);
+  assert.doesNotMatch(sourceAuditIssueDescription('ATTRIBUTED_LATER_NEGATIVE'), /no offer/i);
+  assert.match(sourceAuditIssueDescription('UNKNOWN_NEW_CODE'), /unrecognised issue/i);
+  assert.equal(sourceAuditIssueDescription('PROPOSAL_BASIS_NOT_ESTABLISHED'),
+    'The machine check has not established this item as a proposal.');
+  assert.equal(sourceAuditIssueDescription('PROPOSAL_COMPOSITION_INCOMPLETE'),
+    'The proposal combines earlier terms with later changes. The machine check has not combined them into one complete value.');
 });
 
 test('competing source-audit revisions do not claim a later repair was selected', () => {
