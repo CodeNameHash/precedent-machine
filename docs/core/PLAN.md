@@ -2231,6 +2231,14 @@ Supabase library, lost upload replies, conflicting writes, access failures,
 invalid paths and size limits. No bucket has been created or object uploaded.
 Result package delivery and the ordinary screen still need integration.
 
+The result receipt and delivery path now pass independent review and 25
+combined offline tests. The receipt binds the exact ready job, source,
+profiles, saved analysis, audit and three file hashes. Downloads validate
+the receipt before creating local files and recheck the saved records before
+returning a draft. The availability marker is written only after the three
+objects are saved. Temporary cleanup checks the created directory identity
+and refuses to delete a replacement. The web result reader is next.
+
 Each worker iteration first resolves any saved unfinished iteration. It saves
 its claim token before requesting a job, then saves the returned job and
 version before processing. It binds the exact native provider identity and

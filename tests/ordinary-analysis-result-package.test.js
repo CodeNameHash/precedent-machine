@@ -1,0 +1,165 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const { contentId } = require('../lib/storylines/phase0-analysis');
+const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
+const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
+  = require('../lib/storylines/phase1c-candidate-source-audit');
+const { createOrdinaryAnalysisResultFixture }
+  = require('./helpers/ordinary-analysis-result-fixture');
+const { prepareOrdinaryAnalysisResultPackage, reopenOrdinaryAnalysisResultPackage,
+  validateOrdinaryAnalysisResultReceipt }
+  = require('../lib/server/ordinary-analysis-result-package');
+
+function reseal(receipt) {
+  const body = Object.fromEntries(Object.entries(receipt).filter(([key]) => key !== 'receipt_id'));
+  return { receipt_id: contentId('ordinary-analysis-result-package-receipt', body), ...body };
+}
+
+test('READY result becomes one content-addressed private three-file receipt and reopens offline', async t => {
+  const saved = await createOrdinaryAnalysisResultFixture(t);
+  const outputDirectory = path.join(saved.root, 'package');
+  const calls = saved.provider.callCount;
+  const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
+    sourceDirectory: saved.sourceDirectory, outputDirectory,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.deepEqual(Object.keys(receipt).sort(), ['files', 'job_version', 'ordinary_analysis_job_id',
+    'ready_outcome', 'receipt_id', 'request_binding', 'schema']);
+  assert.match(receipt.receipt_id, /^ordinary-analysis-result-package-receipt:[a-f0-9]{64}$/);
+  assert.equal(JSON.stringify(receipt).includes(saved.root), false);
+  assert.deepEqual(receipt.files.map(row => row.relative_path), [
+    'local-source-bundle.json', 'analysis/phase1a-analysis.json',
+    'analysis/candidate-source-audit.json'
+  ]);
+  assert.deepEqual(validateOrdinaryAnalysisResultReceipt({ job: saved.job, receipt,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }), receipt);
+  const reopened = await reopenOrdinaryAnalysisResultPackage({ job: saved.job,
+    directory: outputDirectory, receipt, extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.deepEqual(reopened, { receipt,
+    analysis_run_id: saved.job.outcome.analysis_run_id,
+    analysis_snapshot_id: saved.job.outcome.analysis_snapshot_id,
+    candidate_source_audit_id: saved.job.outcome.candidate_source_audit_id,
+    source_bundle_id: saved.job.request.binding.source_bundle_id });
+  assert.equal(saved.provider.callCount, calls);
+  assert.equal(fs.statSync(outputDirectory).mode & 0o777, 0o700);
+  for (const row of receipt.files) {
+    assert.ok(row.byte_length > 0 && row.byte_length <= 64 * 1024 * 1024);
+    assert.match(row.sha256, /^[a-f0-9]{64}$/);
+    assert.equal(fs.statSync(path.join(outputDirectory, row.relative_path)).mode & 0o777, 0o600);
+  }
+});
+
+test('public operations are server-only and invalid receipts fail before filesystem access', async t => {
+  const saved = await createOrdinaryAnalysisResultFixture(t);
+  const invalid = { receipt_id: 'invalid' };
+  assert.throws(() => validateOrdinaryAnalysisResultReceipt({ job: saved.job, receipt: invalid,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }), /RESULT_PACKAGE_RECEIPT_INVALID/);
+  await assert.rejects(reopenOrdinaryAnalysisResultPackage({ job: saved.job,
+    directory: path.join(saved.root, 'does-not-exist'), receipt: invalid,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }), /RESULT_PACKAGE_RECEIPT_INVALID/);
+  global.window = {};
+  try {
+    assert.throws(() => validateOrdinaryAnalysisResultReceipt({}), /RESULT_PACKAGE_SERVER_ONLY/);
+    await assert.rejects(prepareOrdinaryAnalysisResultPackage({}), /RESULT_PACKAGE_SERVER_ONLY/);
+    await assert.rejects(reopenOrdinaryAnalysisResultPackage({}), /RESULT_PACKAGE_SERVER_ONLY/);
+  } finally {
+    delete global.window;
+  }
+});
+
+test('reopen uses immutable input copies across saved-reader awaits', async t => {
+  const saved = await createOrdinaryAnalysisResultFixture(t);
+  const outputDirectory = path.join(saved.root, 'package');
+  const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
+    sourceDirectory: saved.sourceDirectory, outputDirectory,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  const mutableJob = structuredClone(saved.job);
+  const mutableReceipt = structuredClone(receipt);
+  const mutableExtraction = structuredClone(DISCLOSURE_PROCESS_PROFILE);
+  const mutableAudit = structuredClone(PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE);
+  const pending = reopenOrdinaryAnalysisResultPackage({ job: mutableJob, directory: outputDirectory,
+    receipt: mutableReceipt, extractionProfile: mutableExtraction, sourceAuditProfile: mutableAudit });
+  mutableJob.outcome.analysis_run_id = `analysis-run:${'f'.repeat(64)}`;
+  mutableReceipt.files[0].sha256 = 'f'.repeat(64);
+  mutableExtraction.version = 'changed';
+  mutableAudit.version = 'changed';
+  const reopened = await pending;
+  assert.equal(reopened.analysis_run_id, saved.job.outcome.analysis_run_id);
+  assert.deepEqual(reopened.receipt, receipt);
+});
+
+test('receipt refuses wrong READY state, version, profile and content identity', async t => {
+  const saved = await createOrdinaryAnalysisResultFixture(t);
+  const outputDirectory = path.join(saved.root, 'package');
+  const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
+    sourceDirectory: saved.sourceDirectory, outputDirectory,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  const paused = { ...saved.job, status: 'PAUSED', outcome: {
+    code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE', completed_source_units: 1,
+    total_source_units: saved.job.outcome.total_source_units } };
+  await assert.rejects(reopenOrdinaryAnalysisResultPackage({ job: paused,
+    directory: outputDirectory, receipt, extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }), /RESULT_PACKAGE_JOB_NOT_READY/);
+  await assert.rejects(reopenOrdinaryAnalysisResultPackage({ job: { ...saved.job, version: 4 },
+    directory: outputDirectory, receipt, extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }), /RESULT_PACKAGE_JOB_MISMATCH/);
+  await assert.rejects(reopenOrdinaryAnalysisResultPackage({ job: saved.job,
+    directory: outputDirectory, receipt, extractionProfile: { ...DISCLOSURE_PROCESS_PROFILE,
+      version: 'wrong' }, sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }),
+  /RESULT_PACKAGE_PROFILE_MISMATCH/);
+  await assert.rejects(reopenOrdinaryAnalysisResultPackage({ job: saved.job,
+    directory: outputDirectory, receipt: { ...receipt, job_version: 4 },
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }), /RESULT_PACKAGE_RECEIPT_INVALID/);
+  const changed = reseal({ ...receipt, ready_outcome: { ...receipt.ready_outcome,
+    analysis_snapshot_id: `analysis-snapshot:${'f'.repeat(64)}` } });
+  await assert.rejects(reopenOrdinaryAnalysisResultPackage({ job: saved.job,
+    directory: outputDirectory, receipt: changed, extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }), /RESULT_PACKAGE_JOB_MISMATCH/);
+  const wrongCount = saved.job.outcome.total_source_units + 1;
+  const countJob = { ...saved.job, outcome: { ...saved.job.outcome,
+    completed_source_units: wrongCount, total_source_units: wrongCount } };
+  const countOutput = path.join(saved.root, 'wrong-count-package');
+  await assert.rejects(prepareOrdinaryAnalysisResultPackage({ job: countJob,
+    sourceDirectory: saved.sourceDirectory, outputDirectory: countOutput,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }),
+  /RESULT_PACKAGE_ANALYSIS_MISMATCH/);
+  assert.equal(fs.existsSync(countOutput), false);
+});
+
+test('reopen refuses extra files, traversal, oversized claims, changed bytes and symlinks', async t => {
+  const saved = await createOrdinaryAnalysisResultFixture(t);
+  const outputDirectory = path.join(saved.root, 'package');
+  const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
+    sourceDirectory: saved.sourceDirectory, outputDirectory,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  const open = changed => reopenOrdinaryAnalysisResultPackage({ job: saved.job,
+    directory: outputDirectory, receipt: changed, extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  const traversed = structuredClone(receipt);
+  traversed.files[0].relative_path = '../local-source-bundle.json';
+  await assert.rejects(open(reseal(traversed)), /RESULT_PACKAGE_RECEIPT_INVALID/);
+  const oversized = structuredClone(receipt);
+  oversized.files[0].byte_length = 64 * 1024 * 1024 + 1;
+  await assert.rejects(open(reseal(oversized)), /RESULT_PACKAGE_SIZE_EXCEEDED/);
+  fs.writeFileSync(path.join(outputDirectory, 'extra.json'), '{}', { mode: 0o600 });
+  await assert.rejects(open(receipt), /RESULT_PACKAGE_FILE_INVENTORY_INVALID/);
+  fs.unlinkSync(path.join(outputDirectory, 'extra.json'));
+  const target = path.join(outputDirectory, 'analysis/phase1a-analysis.json');
+  fs.appendFileSync(target, '\n');
+  await assert.rejects(open(receipt), /RESULT_PACKAGE_FILE_MISMATCH/);
+  fs.unlinkSync(target);
+  fs.symlinkSync(path.join(saved.sourceDirectory, 'analysis/phase1a-analysis.json'), target);
+  await assert.rejects(open(receipt), /RESULT_PACKAGE_FILE_UNSAFE/);
+});
