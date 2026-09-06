@@ -2359,6 +2359,12 @@ without running them. Independent review and 23 focused intake and queue tests
 passed. This record does not create a transaction or document identity, and
 the durable intake processor is not yet connected.
 
+The server-owned source catalogue is implemented and independently reviewed.
+Its public list exposes only labels and expected source roles. Transaction and
+policy bindings remain server-side. Duplicate choices and invalid bindings are
+refused. Nine catalogue and request tests pass. No live source selection has
+been configured.
+
 The shared source database migration passes independent review and 15 offline
 tests against its actual SQL. It preserves immutable transaction, locator,
 document and admission records. One transaction lock serialises version

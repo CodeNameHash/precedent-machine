@@ -26,6 +26,7 @@ const groups = [
       'tests/metsera-phase1c-process-excerpts.test.js',
       'tests/local-source-bundle.test.js',
       'tests/ordinary-source-intake-request.test.js',
+      'tests/ordinary-source-intake-catalogue.test.js',
       'tests/shared-source-body-storage.test.js',
       'tests/shared-source-registry-migration.test.js',
       'tests/storylines/span-window.test.js',
