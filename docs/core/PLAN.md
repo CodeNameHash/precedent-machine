@@ -2158,6 +2158,45 @@ The original SecureWorks audit reached eighteen of 59 batches. All three
 paused cleanly and now continue from those exact saved states under separate
 sixteen-call allowances. These counts are processing progress, not accepted facts.
 
+The following clean pauses reached 118 of 120 Metsera units, snapshot
+`analysis-snapshot:50c8d34d18fdc2bb38927410582006e88dc7ea8f010de02ef2bd83fb34914cc8`,
+and 84 of 312 expanded SecureWorks units, snapshot
+`analysis-snapshot:4609103955147f7075526c562f122b6a180f7a247c1172f79913352056be716f`.
+Both continue from those exact saved states with sixteen more calls each.
+The original SecureWorks source audit has completed 28 of 59 batches and its
+next request is running. No completed request was repeated.
+
+Root checked all 35 original proposals and saved audit findings in SecureWorks
+batches thirteen through eighteen against eleven complete source passages.
+The two indemnity-agreement dates retain their correct respective advisers.
+Several due-diligence sessions must not become one event. Bid prices and the
+different implied per-share values retain their different share-count bases.
+Three calculation records still lack a formula or denominator. Currency-support
+flags concern the bounded evidence packet, not a proved wrong currency. A
+proposed collective-label repair supplies only two of the four disclosed
+members and remains unapplied. Advice topics are not proof of disclosed advice
+substance. These source checks do not accept the proposals or qualify automation.
+
+The next source review covers all 47 proposals in SecureWorks batches nineteen
+through twenty-eight. It preserves the distinction between an adviser relaying
+a position and the company whose future choice is described. The consultation
+with the Company is retained in an introduction record's wording but not its
+actor list; that is an actor-scope limitation, not proof that the Company joined
+every introduction. A professional Board briefing is not disqualified solely
+because no recommendation is stated. The saved audit's contrary uncertainty
+remains visible rather than being overwritten under the newer definition.
+
+The later passages retain the Board's conditional direction concerning Party D,
+the separate August 28 meeting, Party D's proposed tender structure and its
+unspecified dividend, and Morgan Stanley's attributed criticism. Criticism does
+not mean the bid was never submitted. Two refusals to comment remain uncertain
+as one contact. A draft agreement is not an executed agreement. The September
+10 access sentence keeps both source fragments and limits the additional
+financing sources to Party A. The Board-direction timing repair remains an
+unapplied proposal and does not invent an exact decision date. The original
+bid-change record still has no revised-bid link; source support for the price
+increase does not resolve that missing relationship.
+
 Root also read the seven original Metsera exclusivity proposals in the saved
 70-unit snapshot against their full source passages. Requests, conditional
 Board authority, a proposed shorter period, an executed agreement and its later
@@ -2190,10 +2229,22 @@ from contingent components separately from payment-time wording, and exclusivity
 durations from end dates. Unknown classification remains null, not forced into
 a category. FIXED means the disclosed base/non-milestone component, not an
 unconditional payment. Existing 2.0 and 2.1 definitions, prompts, identities and
-saved runs must remain unchanged. The extraction output protocol stays 1.4.
+saved runs must remain unchanged. The extraction output protocol stays 2.1;
+the concept-fit audit output protocol stays 1.4.
 The existing 2.1 audit may check 2.2 only with the exact target profile bound into
 the request identity. This is current Phase 2 corrective work, not a new subsystem,
 default upgrade or authority for additional model calls on changed inputs.
+
+The opt-in 2.2 implementation now passes separate standards and plan reviews.
+Review found and repaired a direct-provider mismatch: every supplied target and
+reference must carry the exact 2.2 extraction identity before a 2.2 source-check
+request can reach the model. Both nonempty and empty ordinary runs reopen
+without another call and preserve their saved stores. Older audit selection is
+refused. The manager reran 32 affected checks after the final repair. Independent
+captured-prompt comparisons retain exact 2.0 and 2.1 extraction bytes, request
+identities and occurrence IDs, plus concept-fit 2.1 audit/output 1.4 bytes.
+This is an implemented development profile, not measured automatic accuracy.
+The existing running inputs and ordinary worker still use their saved 2.1 profile.
 
 The development correction examples now include the exact 1,164-byte Metsera
 passage for the September 21 Pfizer conversation and the following Board
@@ -2516,6 +2567,42 @@ model call. This is configuration evidence only: no ongoing worker or complete
 ordinary filing submission flow is claimed. Temporary duplicate credential
 files were removed; only the private worker configuration retains its Preview
 connection settings.
+
+The local source worker can now use the existing protected CLI sign-in without
+copying credentials or changing global permissions. Commit `0ad4255` retains
+the model's denial of access to the complete sign-in directory. The configured
+directory is owned by the current user and is not group- or other-writable;
+its real, single-link credential file is private to that user. The exact paths
+also passed a separate no-ACL check. Twelve focused tests and independent Sol
+review pass. This verifies configuration and identity stability, not an actual
+credential-refresh event or an active service.
+
+Four ordinary-analysis settings are now installed only for Vercel Preview:
+the Preview store designation, database URL, sensitive server credential and
+one Metsera development selection. Readback confirmed Preview-only scope and
+no branch override. Production settings were not changed. Dynamic source
+choices and the host setting still await the reviewed source-preparation
+configuration. No new web deployment or ordinary model job is claimed.
+
+The combined configuration now passes the actual service command's check with
+all network access blocked, zero model calls and unchanged saved configuration.
+Preview still has no ordinary jobs, intakes or source packages. Its three
+existing review versions and complete state checksums remain unchanged, and
+the private tables and buckets retain browser-role refusal. The deployed
+package constraint and complete guard function body match the forward lineage
+repair exactly. That repair's separate migration-history entry is absent;
+the actual definitions already contain the repair, so no redundant schema write
+was performed or installation event claimed.
+
+Source-preparation commit `9824997` now binds the ordinary opt-in policy to the
+expanded 1.2 ranges. The exact new identity is required; a changed ID cannot
+reuse its content digest to select the old 1.1 path. Genuine legacy identities
+retain their saved behaviour. Changed recognised source bytes fail. Only a
+genuinely unknown source may use the guarded Background-only reader. Independent
+review and the manager's public preparation checks pass, including retained
+recaptures. The new test is included in the active suite. The full suite passed
+1,570 tests before the last narrow policy/provider repairs; the affected checks
+passed afterwards. No source was refetched or accepted during these checks.
 
 Implementation basis:
 
