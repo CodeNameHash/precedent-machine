@@ -45,6 +45,7 @@ const groups = [
       'tests/phase2-process-runtime.test.js',
       'tests/phase2-analysis-integration.test.js',
       'tests/phase2-recorded-fact-families.test.js',
+      'tests/phase2-recorded-adviser-facts.test.js',
       'tests/phase1a-repeated-reference-recovery.test.js',
       'tests/phase1c-reconciliation-recovery.test.js',
       'tests/phase1c-reference-followup.test.js',

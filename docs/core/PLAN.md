@@ -1953,6 +1953,14 @@ snapshots and ran the focused test. Recorded field-origin and split-event
 cautions remain visible; none of these examples is legally adjudicated or
 automation qualification evidence.
 
+A separate recorded fixture now adds the later Metsera BofA fee and express
+opinion non-delivery proposals from the unchanged 85-unit snapshot. Both full
+candidate records, the source unit and all evidence identities and byte slices
+match the saved source. Unknown fields remain null. Independent review and
+the focused test pass. The earlier eight-family fixture remains unchanged.
+These two further observed families do not establish complete coverage or
+legal acceptance.
+
 The next source path uses five ordered structural ranges from each existing
 admitted filing. It adds adviser general disclosures, projection introduction
 prose and the disclosed-interest introduction to Background. Substantive gaps
@@ -2010,6 +2018,10 @@ unauthenticated reads and refusal of mixed or unknown scopes all pass. All
 three saved workspace versions and state checksums remain unchanged.
 Production remains on `dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj` with unchanged
 hostnames. The separate queue is not connected to a route or worker yet.
+The stable checklist matches its committed plan exactly. Three subsequent
+draft-evidence requests returned identical bytes in 2,800, 2,659 and 2,775
+milliseconds including command overhead. The first cold draft-evidence check
+took 13,563 milliseconds; warm measurements are not a cold-load guarantee.
 
 Database-integration preparation reproduced a JSON object-key ordering defect
 in the queue coordinator. Validated records now compare complete content
