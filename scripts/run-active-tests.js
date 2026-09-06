@@ -30,6 +30,7 @@ const groups = [
       'tests/ordinary-source-intake-job.test.js',
       'tests/ordinary-source-intake-job-store.test.js',
       'tests/ordinary-source-intake-driver.test.js',
+      'tests/ordinary-source-intake-completion.test.js',
       'tests/ordinary-source-intake-migration.test.js',
       'tests/ordinary-source-intake-coordinator.test.js',
       'tests/ordinary-source-intake-runtime.test.js',

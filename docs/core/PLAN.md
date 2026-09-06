@@ -2461,6 +2461,16 @@ execution policy, the source request and exact bundle bytes. It refuses source
 gaps before creating a directory. Ten registry checks and twenty capture
 checks passed offline. The service connection remains under implementation.
 
+Saved-package completion can now confirm or replay the saved admission,
+prepare its committed source bundle, install its private execution selection
+and enqueue analysis with the original request nonce. It binds the saved,
+confirmed, full-record and prepared-package identities before installation.
+Expired ownership first becomes visible recovery; later completion retains
+the original claim. Missing packages never cause another download. Twenty-three
+offline checks pass, including lost queue and final-link responses, changed
+package identities and executable scalar rejection. Independent findings were
+repaired and checked by the manager. Joined service verification is pending.
+
 A confirmed source package can now produce the analysis bundle directly from
 the committed source records. This preparation makes no fetch, model call or
 write. It refuses missing required source roles and unsupported section
