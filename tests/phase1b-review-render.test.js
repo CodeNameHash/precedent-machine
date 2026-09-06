@@ -8,8 +8,10 @@ const cheerio = require('cheerio');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const swc = require('next/dist/build/swc');
+const sourceFixture = require('./fixtures/metsera-phase1c-process-excerpts.json');
 
-const COMPLETE_SOURCE_CONTEXT = 'Later in the evening of September 21, 2025, representatives of Metsera contacted representatives of Pfizer and encouraged Pfizer to improve its proposal. As part of that discussion, the representative of Pfizer explained that this improved proposal was made on the basis that Metsera would announce a transaction with Pfizer on or around September 22, 2025 and that Pfizer may not be prepared to enter into a transaction with Metsera thereafter.';
+const WILLINGNESS_SOURCE = sourceFixture.excerpts.find(excerpt => excerpt.source_unit_id === 'source-unit:8159556a3d60cfa03e0ce36c467a73dadf8f14c3d0ef0ecc3f73fa87d68a35cd');
+const COMPLETE_SOURCE_CONTEXT = WILLINGNESS_SOURCE.text;
 const WILLINGNESS_QUOTATION = 'Pfizer may not be prepared to enter into a transaction with Metsera thereafter';
 
 function loadReviewPage() {
@@ -46,7 +48,7 @@ function reviewItem(conceptId, candidateId, currentValue, quotation, exactParagr
     proposal: { concept_id: conceptId, evidence: { quotation } },
     current_value: currentValue,
     exact_paragraph: exactParagraph,
-    wider_filing_url: 'https://www.sec.gov/example',
+    wider_filing_url: sourceFixture.document.source_url,
     related_context: []
   };
 }
@@ -140,6 +142,11 @@ test('review page keeps complete saved source context beside pending and accepte
     assert.equal(context.length, 1, 'complete source context must have one visible region in the willingness card');
     assert.equal(context.closest('details').length, 0, 'complete source context must not be hidden in a collapsed disclosure');
     assert.equal(context.text(), COMPLETE_SOURCE_CONTEXT, 'the visible source context must be the supplied exact paragraph verbatim');
+    assert.equal(WILLINGNESS_SOURCE.guidance_origin, 'USER_CLARIFICATION_IN_PROJECT_CONVERSATION');
+    assert.equal(WILLINGNESS_SOURCE.is_saved_review_overlay, false);
+    assert.equal(WILLINGNESS_SOURCE.source_unit_id, 'source-unit:8159556a3d60cfa03e0ce36c467a73dadf8f14c3d0ef0ecc3f73fa87d68a35cd');
+    assert.equal(sourceFixture.assessment_partition, 'DEVELOPMENT');
+    assert.equal(sourceFixture.qualification_eligible, false);
     assert.equal(card.find('h2').first().text(), "Pfizer's stated willingness to transact");
     assert.deepEqual(input, before, 'rendering must not mutate the supplied review workspace');
 
@@ -149,6 +156,31 @@ test('review page keeps complete saved source context beside pending and accepte
     assert.match(renderedValues, /Thereafter/);
     assert.match(renderedValues, /Enter into a transaction/);
   }
+});
+
+test('source-linked Board discussion stays related context without accepting its separate facts', () => {
+  const StorylineReview = loadReviewPage();
+  const fragment = sourceFixture.excerpts.find(excerpt => excerpt.source_unit_id
+    === 'source-unit:f8345b282294fcca872ee2da20fb0f34d04616c206ba27166c4af8931bc7757b');
+  const input = workspace();
+  input.accepted_items[0].related_context = [{
+    candidate_id: 'board-context',
+    concept_id: 'bid.board_discussion',
+    source_unit_id: fragment.source_unit_id,
+    exact_passage: fragment.text
+  }];
+  const before = structuredClone(input);
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview,
+    { workspace: input, unavailable: null })));
+  const related = $('summary').filter((_index, element) => $(element).text()
+    === 'Related Board discussion').closest('details');
+  assert.equal(related.length, 1);
+  assert.equal(related.find('[aria-label="Related filing text"]').text(), fragment.text);
+  assert.match(related.text(), /This passage concerns the accepted proposal\./);
+  assert.match(related.text(), /Its separate facts have not been accepted\./);
+  assert.equal(input.accepted_items.some(item => item.proposal.concept_id
+    === 'bid.board_discussion'), false);
+  assert.deepEqual(input, before);
 });
 
 test('review page publishes the displayed decision and partial source summary with one action', () => {

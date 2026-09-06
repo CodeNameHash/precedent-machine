@@ -1,6 +1,8 @@
 {
   "schema": "storylines-public-sec-development-excerpts/1.0.0",
   "usage": "PUBLIC_SEC_DEVELOPMENT_EXAMPLES",
+  "assessment_partition": "DEVELOPMENT",
+  "qualification_eligible": false,
   "bundle_id": "local-source-bundle:a04607e3db4b646199544b109a804790326ef71a9b06e5d2549f0329c4c148a2",
   "document": {
     "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
@@ -208,6 +210,22 @@
     },
     {
       "example_labels": [
+        "source_linked_willingness_correction",
+        "qualified_announcement_timing"
+      ],
+      "source_unit_id": "source-unit:8159556a3d60cfa03e0ce36c467a73dadf8f14c3d0ef0ecc3f73fa87d68a35cd",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 191234,
+      "end_byte": 192398,
+      "utf8_byte_length": 1164,
+      "text_sha256": "65dc0973b5ca3a76274c180375308a5720a7eadbfd4f02204c1d6afa49920eaf",
+      "guidance_origin": "USER_CLARIFICATION_IN_PROJECT_CONVERSATION",
+      "is_saved_review_overlay": false,
+      "guidance": "Later in the evening introduces the September 21 conversation. The announcement basis is expressly on or around September 22. Thereafter refers to after September 22, with may not preserving qualified willingness, not a hard expiry.",
+      "text": "Later in the evening of September 21, 2025, representatives of Metsera contacted representatives of Pfizer and encouraged Pfizer to improve its proposal in light of the competitive dynamics of the proposals being considered by Metsera. Representatives of Pfizer conveyed that Pfizer would increase its proposal to acquire Metsera so that it would pay up to $70.00 per share of Metsera common stock, consisting of (i) $47.50 in cash, plus (ii) one non-tradeable CVR representing the right to receive up to $22.50 in cash; which had a risk-adjusted net present value of $54.66 per share, as calculated by Goldman Sachs, and $54.76, as calculated by Guggenheim Securities, each representing approximately a 64% premium to the closing price of shares of Metsera common stock on September 19, 2025 (the “September 21 Pfizer Proposal”), in both cases based on the Forecasts. As part of that discussion, the representative of Pfizer explained that this improved proposal was made on the basis that Metsera would announce a transaction with Pfizer on or around September 22, 2025 and that Pfizer may not be prepared to enter into a transaction with Metsera thereafter."
+    },
+    {
+      "example_labels": [
         "board_page_continuation_start",
         "explicit_meeting_attendance",
         "proposal_comparison"
@@ -245,6 +263,9 @@
       "end_byte": 193045,
       "utf8_byte_length": 646,
       "text_sha256": "a5f5ed16553ae65c49e954e036376c5809dfefa7b1babc2904e383b4bc15a15a",
+      "guidance_origin": "USER_CLARIFICATION_IN_PROJECT_CONVERSATION",
+      "is_saved_review_overlay": false,
+      "guidance": "This discussion concerns the same September 21 Pfizer Proposal. This guidance does not accept a Board event or attendance fact.",
       "text": "Still later in the evening of September 21, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss, Goldman Sachs and Guggenheim Securities were present. At the meeting, members of Metsera management and the Board described the September 21 Pfizer Proposal and the statements made by the representative of Pfizer when providing that proposal. The Board then discussed the terms of the September 21 Pfizer Proposal, the September 20 Party 1 Proposal and the various factors discussed at the Board earlier that evening as well as prior meetings. In particular, the Board weighed the statements made"
     },
     {
@@ -262,4 +283,3 @@
     }
   ]
 }
-

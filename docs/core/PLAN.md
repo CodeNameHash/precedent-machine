@@ -1786,7 +1786,7 @@ Phase 3 work specified in section 2 proceeds in parallel. The phase exit and
 all eleven checklist requirements remain unchanged.
 
 - [x] Record one distinct calibration deal. Do not yet choose the full 50.
-- [ ] Capture source-linked corrections as development examples and tests;
+- [x] Capture source-linked corrections as development examples and tests;
       distinguish learned-about inputs from untouched evaluation inputs.
 - [ ] Add contacts, negotiations, deal jumps, board or committee decisions,
       signing and material process events.
@@ -2023,6 +2023,13 @@ checks, type checking and lint. Root's copied real-run proof made zero model
 calls and fitted the seventh request to 98,063 bytes under 98,304. The original
 store, six completed requests and their checkpoints remained unchanged.
 
+Root then applied the same recovery to the original Metsera run with provider
+calls forbidden. All earlier responses, snapshots and completed checkpoints
+remained unchanged. The next sixteen real calls completed sixteen more units,
+reaching 22 of 120 with a clean pause and no failed response. Its saved snapshot
+is `analysis-snapshot:1f7afb890dd5e9c0ab91946bd65b12f83f9f43b9cf250f3074d79b50fe58834c`.
+This proves the repaired request can progress, not that its facts are correct.
+
 The SecureWorks restart check also reproduced its saved failure with zero
 provider calls and unchanged original bytes. The narrow repair now extends
 existing invalid-group isolation to process output versions 2.0 and 2.1.
@@ -2051,6 +2058,34 @@ references. Planned or supplied batches are not counted as completed work.
 The run paused cleanly. The manager then permitted the ten remaining
 relationship calls on the same saved profile and frozen code, with no retry
 of earlier calls. Source meaning and the full source audit remain unchecked.
+
+All ten remaining relationship calls completed. SecureWorks now has all 121
+source units and all sixteen relationship batches processed, with the same
+325 original candidates. It records 48 resolved and 77 unresolved references,
+378 revisions and 32 unapplied relationship issues. Its ready analysis snapshot
+is `analysis-snapshot:caad9262a3488c8de3f25e207451f40ee67769a30c844d602cb7b03a536c76a6`.
+Ready here means extraction has finished, not reviewed or publishable facts.
+The saved seventeen-batch audit of original candidate proposals has started
+under a six-call allowance. It does not prove complete disclosure coverage.
+
+Source inspection found a gap in the five-range selection: SecureWorks'
+disclosed 28 percent premium is in the Board's reasons after the Background.
+The manager has authorised an explicit 1.2 source-selection profile that adds
+the Board recommendation and reasons for both deals. The 1.1 defaults, saved
+bundles and running inputs must remain unchanged. The new profile must pass
+source-boundary and cold-reopen checks before a new full-scope run starts.
+
+The development correction examples now include the exact 1,164-byte Metsera
+passage for the September 21 Pfizer conversation and the following Board
+discussion fragment. Guidance comes from Ben's project conversation, not an
+invented saved review decision. These examples are marked DEVELOPMENT and
+ineligible for qualification; the five later evaluation deals remain unselected.
+Root matched all nineteen excerpts against the verified local source bundle
+and canonical byte slices. Five focused checks pass, including visible exact
+context, qualified timing and willingness, and related Board text without
+accepting its separate facts. Existing typed-value tests separately refuse an
+exact deadline or hard expiry. This completes the correction-example item,
+not any fact-family or automation-qualification item.
 
 The recorded development fixture now preserves eight Phase 2-only fact
 families from two exact saved snapshots, plus their direct reference endpoint,
