@@ -2029,6 +2029,37 @@ without depending on object-key order. Arrays, types and values remain exact;
 changed worker claims are refused. The regression failed before the repair,
 then all 16 focused tests passed. Independent review cleared the two-file fix.
 
+The first offline database review found numeric-string coercion, unsafe
+runtime configuration, malformed-response handling and expired-claim recovery
+defects. The four-file slice is being repaired before any remote application.
+Disposable single-instance database tests are not a multi-session lock proof.
+The next check must revalidate expiry after acquiring the row lock.
+
+The optional same-unit reference rule preserves an explicit short quotation
+and its derivation from one uniquely containing candidate quotation. Root's
+mixed-span counterexample found that a short quotation equal to one target
+but contained in another could still resolve through the legacy matcher.
+The new path remains unaccepted until ambiguity suppresses that resolution.
+Old profiles and saved responses remain unchanged.
+
+The separate relationship-pass experiment passed 54 offline checks and all
+four exact prompt comparisons. Its crash review then found that changing the
+model authentication context could create another native attempt after a lost
+wrapper response. No live calls are authorised for that revision. A new
+revision must persist the native invocation identity before transport and
+enforce the two-plus-two call limit across restarts. Prior experiment records
+remain unchanged.
+
+A separate draft 2.1.0 extraction definition adds the source's express binding
+characterisation of a proposal, including scope and exceptions, or null when
+unstated. It also distinguishes disclosed advice substance from advice merely
+reported. Reported-only advice retains null substance and remains incomplete.
+The draft definition and offline tests do not enable this profile in a live
+runner. Integration must bind validation, identity and source-review guidance
+to the saved profile while preserving 2.0.0 records. A mechanically complete
+value still needs source review; the new state cannot by itself detect a model
+that falsely labels a generic advice statement as disclosed substance.
+
 Use SecureWorks as the calibration deal and Metsera as development data. Keep
 all five later evaluation deals unselected. Extend the existing extraction
 interface under a new explicit profile and occurrence version. Frozen 1.0
@@ -2071,6 +2102,22 @@ Exit:
 - No deal-specific keyword patch is needed to make either deal work.
 
 ### Phase 3. Make the complete deal usable by a lawyer, 2 to 3 days
+
+Implementation basis:
+
+The ordinary screen submits a selected source and a unique request key to a
+durable queue in the separate Preview database. A named local worker processes
+that queue using the authenticated local model connection. Web requests only
+save or read queue state; they do not start a model process. The browser cannot
+choose a local file path, model binary, prompt, retry or execution budget.
+The worker verifies the complete saved source, profiles and execution settings
+against the job before it creates a provider. Each iteration permits one model
+call and retains the existing local single-writer lock and response journal.
+A lost or uncertain response cannot trigger another call. Expired ownership,
+an unsafe lock or an interrupted run requires visible recovery, not automatic
+reclaim. Normal clean pauses can resume saved work without repeating completed
+calls. The first database slice is offline code and disposable tests only.
+Routes and the worker follow verified storage, with no production writes.
 
 - [ ] Add or adapt authenticated transaction, source URL, document-role and
       run-status screens. Let the user freeze the admission set and see typed

@@ -42,6 +42,7 @@ const groups = [
       'tests/phase1a-recent-context-resume.test.js',
       'tests/phase1c-process-profile.test.js',
       'tests/phase2-process-profile.test.js',
+      'tests/phase2-disclosure-profile.test.js',
       'tests/phase2-process-runtime.test.js',
       'tests/phase2-analysis-integration.test.js',
       'tests/phase2-recorded-fact-families.test.js',
