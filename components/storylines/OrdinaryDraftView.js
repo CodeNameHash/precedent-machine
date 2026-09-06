@@ -42,7 +42,9 @@ function Inner({ jobId, scopeView, ...props }) {
     onRefresh: () => controllerRef.current?.refresh(),
     onRetry: candidateId => controllerRef.current?.retryPending(candidateId),
     onBeginNewIntent: candidateId => controllerRef.current?.beginNewIntent?.(candidateId),
-    onNewSelection: () => controllerRef.current?.beginNewSelection?.(),
+    onNewSelection: input => controllerRef.current?.beginNewSelection?.(input),
+    onOpenReviewGroup: input => controllerRef.current?.openReviewGroup?.(input),
+    onShowCurrentReview: () => controllerRef.current?.showCurrentReview?.(),
     onNewCreateIntent: () => controllerRef.current?.beginNewCreateIntent?.()
   };
   return React.createElement(ReadScopeView, { ...props, scopeView, selectedReview });

@@ -98,7 +98,10 @@ function selectedReview(overrides = {}) {
     busy: false, createPending: false, createConflict: false, message: null, draftsByCandidateId: {},
     onToggle() {}, onModeChange() {}, onCreate() {}, onRetryCreate() {}, onDraftChange() {},
     onDecide() {}, onRetry() {}, onRefresh() {}, onBeginNewIntent() {}, onNewSelection() {},
-    onNewCreateIntent() {}, onEditTerminal() {}, onCloseTerminal() {},
+    onNewCreateIntent() {}, onEditTerminal() {}, onCloseTerminal() {}, onOpenReviewGroup() {},
+    onShowCurrentReview() {}, reviewGroups: [], activeSelectedReviewBatchId: null,
+    displayedSelectedReviewBatchId: null, canRetainTerminalDrafts: false,
+    reviewGroupNavigationBlocked: false,
     ...overrides
   };
 }
@@ -437,6 +440,8 @@ test('fresh decisions and a new group wait for all local review work to settle',
 
   const settled = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
     scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED', batch,
+      activeSelectedReviewBatchId: batch.selected_review_batch_id,
+      displayedSelectedReviewBatchId: batch.selected_review_batch_id,
       draftsByCandidateId: Object.fromEntries([first, second].map(candidateId => [candidateId,
         { decision: 'ACCEPT', reason: '', edited_value: null, dirty: false,
           conflict: false, pending: false, saving: false, acknowledgement: null }]))
@@ -444,6 +449,72 @@ test('fresh decisions and a new group wait for all local review work to settle',
   })));
   assert.equal(settled('[aria-label="Selected review decisions"] button')
     .filter((_index, element) => settled(element).text() === 'Start another review group').length, 1);
+});
+
+test('previous review groups and retained-terminal action are explicit without raw identities', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const proposal = view.proposals[0];
+  const diagnostic = view.diagnostics.items[0];
+  const currentId = `ordinary-selected-review-batch:${'8'.repeat(64)}`;
+  const previousId = `ordinary-selected-review-batch:${'9'.repeat(64)}`;
+  const terminalItem = { candidate_id: proposal.candidate_id, concept_id: proposal.concept_id,
+    original_selected_revision_id: diagnostic.selected_revision_id,
+    original_selected_value_id: diagnostic.selected_value_id,
+    current_displayed_revision_id: `reviewed-revision:${'7'.repeat(64)}`,
+    current_displayed_value_id: diagnostic.selected_value_id,
+    current_value: structuredClone(proposal.value), current_evidence_span_ids: [evidenceId],
+    current_review_state: 'DEFERRED' };
+  const common = { state: 'SAVED', batch: { selected_review_batch_id: currentId,
+    mode: 'CALIBRATION', items: [terminalItem] }, reviewGroups: [
+    { selected_review_batch_id: currentId, mode: 'CALIBRATION', selectedCandidateCount: 1,
+      isCurrent: true, isDisplayed: true },
+    { selected_review_batch_id: previousId, mode: 'EXCEPTION', selectedCandidateCount: 2,
+      isCurrent: false, isDisplayed: false }
+  ], activeSelectedReviewBatchId: currentId, displayedSelectedReviewBatchId: currentId,
+  canRetainTerminalDrafts: true, draftsByCandidateId: { [proposal.candidate_id]: {
+    decision: 'EDIT', reason: 'Retained later note.', edited_value: proposal.value,
+    dirty: true, conflict: false, pending: false, saving: false, editingTerminal: true,
+    acknowledgement: { overlay: { reason: 'Saved note.' } }
+  } } };
+  const current = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview(common)
+  })));
+  const navigation = current('[aria-label="Saved review groups"]');
+  assert.match(navigation.text(), /Current group/);
+  assert.match(navigation.text(), /Previous group/);
+  assert.match(navigation.text(), /Calibration, 1 finding/);
+  assert.match(navigation.text(), /Exception, 2 findings/);
+  assert.doesNotMatch(navigation.text(), /ordinary-selected-review-batch|create_batch|request_json/);
+  assert.equal(navigation.find('button').filter((_index, element) =>
+    current(element).text() === 'Open previous group').length, 1);
+  assert.equal(current('[aria-label="Selected review decisions"] button')
+    .filter((_index, element) => current(element).text()
+      === 'Retain unsent terminal drafts and start another group').length, 1);
+
+  const previous = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ ...common,
+      batch: { ...common.batch, selected_review_batch_id: previousId },
+      reviewGroups: common.reviewGroups.map(group => ({ ...group,
+        isDisplayed: group.selected_review_batch_id === previousId })),
+      displayedSelectedReviewBatchId: previousId, canRetainTerminalDrafts: false })
+  })));
+  assert.equal(previous('[aria-label="Saved review groups"] button')
+    .filter((_index, element) => previous(element).text() === 'Return to current group').length, 1);
+  assert.match(previous('[aria-label="Selected review decisions"]').text(), /Previous review group/);
+  assert.doesNotMatch(previous('[aria-label="Selected review decisions"]').text(),
+    /Retain unsent terminal drafts and start another group|Start another review group/);
+
+  const noActiveGroup = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ ...common,
+      activeSelectedReviewBatchId: null, displayedSelectedReviewBatchId: previousId,
+      reviewGroups: [{ ...common.reviewGroups[1], isDisplayed: true }],
+      batch: { ...common.batch, selected_review_batch_id: previousId },
+      canRetainTerminalDrafts: false })
+  })));
+  assert.equal(noActiveGroup('[aria-label="Saved review groups"] button')
+    .filter((_index, element) => noActiveGroup(element).text()
+      === 'Return to new review group').length, 1);
 });
 
 test('selected review editor supports a newer saved process category without server profile data', () => {

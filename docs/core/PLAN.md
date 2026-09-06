@@ -2653,8 +2653,28 @@ affected 44 checks, type checking and lint pass afterwards. The test wrapper's
 final shell assignment failed after the tests, so its exit code is not reported
 as a successful test-process exit. These are synthetic local checks, not online
 review actions or automation qualification. Earlier review-group navigation
-and explicit retention of unfinished notes when starting another group remain
-under implementation. The deployed application is unchanged.
+and explicit retention of unfinished notes when starting another group were
+still under implementation at that checkpoint. The deployed application is unchanged.
+
+Previous review groups are now available in the local ordinary screen. Opening
+one does not change the current selection. A separate explicit action can
+retain an unfinished note on a decided item while starting another group.
+Browser checks verified the saved note and separate unsent text after a cold
+reload, then saved that retained note with one replacement action. The current
+selection record stayed byte-identical. Navigation made no review write, and
+the earlier group's exact evidence remained available. Desktop and 390-pixel
+phone checks found no horizontal overflow or page errors. Contradictory group
+identities in saved browser history are refused without replacing a pending
+request. Original source proposals remain unchanged.
+
+Independent review cleared the navigation changes after delayed-read checks
+were repaired. A note save that fails and settles during a navigation read
+must leave its group, conflict and exact text visible. The full active offline
+suite finished with exit zero and 1,512 passes, with no failures or skips,
+before that final two-file repair. The affected 52 checks, lint and type check
+pass afterwards; the independent reviewer also ran the two direct race cases.
+All 65 original user-owned file contents remain unchanged. This is local
+synthetic verification, not deployed review or automation qualification.
 
 All three new server-choice catalogues require an explicit DEVELOPMENT or
 EVALUATION designation. The saved intake carries that choice into the dynamic

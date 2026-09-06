@@ -140,6 +140,55 @@ test('a terminal replacement retry keeps its exact request and a later unsent no
   reopened.dispose();
 });
 
+test('a retained terminal draft reopens from history without moving the current group', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  const client = createOrdinarySelectedReviewClient(f);
+  const controller = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client, eventTarget: f.eventTarget });
+  await controller.initialise();
+  const [firstId, secondId] = f.scopeView.proposals.slice(0, 2).map(row => row.candidate_id);
+  controller.toggle(firstId);
+  await controller.create();
+  const previousBatchId = controller.getState().activeSelectedReviewBatchId;
+  await controller.decide({ candidateId: firstId, decision: 'DEFER' });
+  controller.beginTerminalEdit(firstId);
+  await controller.updateDraft(firstId, { reason: 'Retained historical draft.' });
+  assert.equal(controller.getState().canRetainTerminalDrafts, true);
+  await controller.beginNewSelection({ preserveTerminalDrafts: true });
+  controller.toggle(secondId);
+  await controller.create();
+  const currentBatchId = controller.getState().activeSelectedReviewBatchId;
+  assert.notEqual(currentBatchId, previousBatchId);
+  const createKey = [...f.values.keys()].find(key => key.includes(':create:v1:'));
+  const createPointerBytes = f.values.get(createKey);
+  const postsBeforeOpen = f.requests.filter(row => row.method === 'POST').length;
+  const getsBeforeOpen = f.requests.filter(row => row.method === 'GET').length;
+
+  await controller.openReviewGroup({ selected_review_batch_id: previousBatchId });
+  const reopened = controller.getState();
+  assert.equal(reopened.activeSelectedReviewBatchId, currentBatchId);
+  assert.equal(reopened.displayedSelectedReviewBatchId, previousBatchId);
+  assert.equal(reopened.draftsByCandidateId[firstId].reason, 'Retained historical draft.');
+  assert.equal(reopened.draftsByCandidateId[firstId].dirty, true);
+  assert.equal(reopened.draftsByCandidateId[firstId].editingTerminal, true);
+  assert.equal(f.values.get(createKey), createPointerBytes);
+  assert.equal(f.requests.filter(row => row.method === 'POST').length, postsBeforeOpen);
+  assert.equal(f.requests.filter(row => row.method === 'GET').length, getsBeforeOpen + 1);
+  assert.doesNotMatch(JSON.stringify(reopened.reviewGroups), /request_json|create_batch/);
+  assert.equal(reopened.canRetainTerminalDrafts, false);
+  await controller.beginNewSelection({ preserveTerminalDrafts: true });
+  assert.equal(controller.getState().displayedSelectedReviewBatchId, previousBatchId);
+  assert.equal(f.requests.filter(row => row.method === 'POST').length, postsBeforeOpen);
+
+  await controller.showCurrentReview();
+  assert.equal(controller.getState().displayedSelectedReviewBatchId, currentBatchId);
+  assert.equal(f.values.get(createKey), createPointerBytes);
+  await controller.beginNewSelection();
+  assert.equal(controller.getState().state, 'UNSAVED');
+  assert.equal(controller.getState().batch, null);
+  controller.dispose();
+});
+
 test('refresh cannot silently bind this tab\'s note to another tab\'s newer draft', async t => {
   const f = await createOrdinarySelectedReviewBrowserFixture(t);
   const client = createOrdinarySelectedReviewClient(f);

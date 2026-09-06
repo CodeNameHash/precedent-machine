@@ -71,8 +71,8 @@ test('restoring an optional group reads its exact scope without submitting a dec
   assert.equal(state.state, 'SAVED');
   assert.equal(state.batch.selected_review_batch_id, batchId);
   assert.deepEqual(state.selectedCandidateIds, []);
-  assert.deepEqual(f.calls, ['readCreate', 'readBatch', 'readCreate',
-    'refreshBatch', 'readBatch', 'readCreate']);
+  assert.deepEqual(f.calls, ['readCreate', 'readCreate', 'readBatch', 'readCreate',
+    'refreshBatch', 'readCreate', 'readBatch', 'readCreate']);
 });
 
 test('a saved group for another displayed snapshot or original value stays unavailable', async () => {
@@ -273,6 +273,336 @@ test('a terminal replacement conflict needs a new explicit intent after refresh'
     revisionIntent: 'REPLACE_TERMINAL' });
   assert.equal(f.calls.filter(call => call.decision).length, 1);
   assert.equal(f.calls.find(call => call.decision).decision.revision_intent, 'REPLACE_TERMINAL');
+});
+
+test('previous groups open without moving the active pointer and keep candidate state scoped', async () => {
+  const f = fixture();
+  const previousBatchId = `ordinary-selected-review-batch:${'7'.repeat(64)}`;
+  const previous = structuredClone(f.record);
+  previous.selected_review_batch_id = previousBatchId;
+  previous.server_view.selected_review_batch_id = previousBatchId;
+  previous.server_view.mode = 'EXCEPTION';
+  previous.server_view.items[0].current_review_state = 'REJECTED';
+  previous.server_view.items[0].current_displayed_revision_id = `reviewed-revision:${'7'.repeat(64)}`;
+  previous.candidates[0].draft_revision = 1;
+  previous.candidates[0].draft = { decision: 'REJECT', reason: 'Previous group note.',
+    edited_value: null };
+  previous.candidates[0].operation = { status: 'ACKNOWLEDGED', captured_draft_revision: 1,
+    decision_request_id: '77777777-7777-4777-8777-777777777777', acknowledgement: {
+      overlay: { review_state: 'REJECTED', reason: 'Previous group note.' }
+    } };
+  previous.candidates[1].draft_revision = 1;
+  previous.candidates[1].draft = { decision: 'DEFER', reason: 'Pending previous request.',
+    edited_value: null };
+  previous.candidates[1].operation = { status: 'PENDING', captured_draft_revision: 1,
+    decision_request_id: '66666666-6666-4666-8666-666666666666', acknowledgement: null,
+    request_json: JSON.stringify({ decision: 'DEFER', reason: 'Pending previous request.' }) };
+  f.record.server_view.items[0].current_review_state = 'DEFERRED';
+  f.record.server_view.items[0].current_displayed_revision_id = `reviewed-revision:${'8'.repeat(64)}`;
+  f.record.candidates[0].draft = { decision: 'DEFER', reason: 'Current group note.', edited_value: null };
+  const create = { status: 'ACKNOWLEDGED', selected_review_batch_id: batchId,
+    request_json: JSON.stringify({ mode: 'CALIBRATION', selected_candidate_ids: ids }), history: [{
+    status: 'ACKNOWLEDGED', selected_review_batch_id: previousBatchId,
+    request_json: JSON.stringify({ mode: 'EXCEPTION', selected_candidate_ids: [ids[0]] })
+  }] };
+  f.create = create;
+  const records = new Map([[batchId, f.record], [previousBatchId, previous]]);
+  f.client.readBatch = async input => {
+    f.calls.push({ readGroup: input.selected_review_batch_id });
+    return structuredClone(records.get(input.selected_review_batch_id));
+  };
+  f.client.refreshBatch = async input => {
+    f.calls.push({ refreshGroup: input.selected_review_batch_id });
+    return structuredClone(records.get(input.selected_review_batch_id));
+  };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  controller.beginTerminalEdit(ids[0]);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, true);
+  const pointerBefore = structuredClone(create);
+
+  await controller.openReviewGroup({ selected_review_batch_id: previousBatchId });
+  let state = controller.getState();
+  assert.equal(state.activeSelectedReviewBatchId, batchId);
+  assert.equal(state.displayedSelectedReviewBatchId, previousBatchId);
+  assert.deepEqual(state.reviewGroups.map(group => ({ id: group.selected_review_batch_id,
+    current: group.isCurrent, displayed: group.isDisplayed, mode: group.mode,
+    count: group.selectedCandidateCount })), [
+    { id: batchId, current: true, displayed: false, mode: 'CALIBRATION', count: 2 },
+    { id: previousBatchId, current: false, displayed: true, mode: 'EXCEPTION', count: 1 }
+  ]);
+  assert.equal(state.draftsByCandidateId[ids[0]].reason, 'Previous group note.');
+  assert.equal(state.draftsByCandidateId[ids[0]].editingTerminal, false);
+  assert.equal(state.draftsByCandidateId[ids[1]].pending, true);
+  assert.equal(state.draftsByCandidateId[ids[1]].pendingDraft.reason, 'Pending previous request.');
+  controller.beginTerminalEdit(ids[0]);
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, true);
+
+  await controller.showCurrentReview();
+  state = controller.getState();
+  assert.equal(state.displayedSelectedReviewBatchId, batchId);
+  assert.equal(state.draftsByCandidateId[ids[0]].reason, 'Current group note.');
+  assert.equal(state.draftsByCandidateId[ids[0]].editingTerminal, true);
+  assert.equal(state.draftsByCandidateId[ids[1]].pending, false);
+  await controller.openReviewGroup({ selected_review_batch_id: previousBatchId });
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, true);
+  assert.equal(controller.getState().draftsByCandidateId[ids[1]].pending, true);
+  assert.deepEqual(create, pointerBefore);
+  assert.equal(f.calls.filter(call => call.refreshGroup === previousBatchId).length, 2);
+});
+
+test('explicit retain and start archives only a fully persisted terminal draft', async () => {
+  const f = fixture();
+  const item = f.record.server_view.items[0];
+  item.current_review_state = 'DEFERRED';
+  item.current_displayed_revision_id = `reviewed-revision:${'8'.repeat(64)}`;
+  f.record.server_view.overlay_head_id = `review-overlay:${'9'.repeat(64)}`;
+  f.record.candidates[0].draft_revision = 1;
+  f.record.candidates[0].draft = { decision: 'DEFER', reason: 'Saved decision.', edited_value: null };
+  f.record.candidates[0].operation = { status: 'ACKNOWLEDGED', captured_draft_revision: 1,
+    decision_request_id: '11111111-1111-4111-8111-111111111111', acknowledgement: {
+      overlay: { review_state: 'DEFERRED', reason: 'Saved decision.' }
+    } };
+  const createRequest = JSON.stringify({ mode: 'CALIBRATION', selected_candidate_ids: ids });
+  f.create = { status: 'ACKNOWLEDGED', selected_review_batch_id: batchId,
+    request_json: createRequest, history: [] };
+  f.client.beginNewSelection = async input => {
+    f.calls.push({ newGroup: structuredClone(input) });
+    f.create = { status: 'READY_FOR_NEW_SELECTION', selected_review_batch_id: batchId,
+      request_json: createRequest, history: [{ status: 'ACKNOWLEDGED',
+        selected_review_batch_id: batchId, request_json: createRequest }] };
+  };
+  const emitted = [];
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client, onChange: value => emitted.push(value) });
+  await controller.initialise();
+  await controller.updateDraft(ids[0], { decision: 'EDIT', reason: 'Retain this later draft.',
+    edited_value: { subject: 'Retained edit' } });
+  assert.equal(controller.getState().canRetainTerminalDrafts, true);
+  assert.equal(emitted.at(-1).canRetainTerminalDrafts, true);
+  await controller.beginNewSelection({ preserveTerminalDrafts: true });
+  assert.deepEqual(f.calls.find(call => call.newGroup).newGroup, { job_id: jobId,
+    expected_selected_review_batch_id: batchId, preserve_terminal_drafts: true });
+  assert.equal(controller.getState().state, 'UNSAVED');
+  assert.equal(controller.getState().batch, null);
+  assert.equal(controller.getState().reviewGroups.length, 1);
+
+  await controller.openReviewGroup({ selected_review_batch_id: batchId });
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].reason,
+    'Retain this later draft.');
+  assert.deepEqual(controller.getState().draftsByCandidateId[ids[0]].edited_value,
+    { subject: 'Retained edit' });
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].dirty, true);
+});
+
+test('retain and start refuses proposed, pending, conflicted and failed-save drafts', async () => {
+  for (const kind of ['PROPOSED', 'PENDING', 'REBASE_REQUIRED']) {
+    const f = fixture();
+    const item = f.record.server_view.items[0];
+    item.current_review_state = kind === 'PROPOSED' ? 'PROPOSED' : 'DEFERRED';
+    if (item.current_review_state === 'DEFERRED') {
+      item.current_displayed_revision_id = `reviewed-revision:${'8'.repeat(64)}`;
+    }
+    f.record.candidates[0].draft_revision = 2;
+    f.record.candidates[0].draft = { decision: 'DEFER', reason: `${kind} draft.`, edited_value: null };
+    f.record.candidates[0].operation = { status: kind === 'PROPOSED' ? 'ACKNOWLEDGED' : kind,
+      captured_draft_revision: 1, decision_request_id: '11111111-1111-4111-8111-111111111111',
+      acknowledgement: kind === 'PROPOSED' ? { overlay: { review_state: 'DEFERRED' } } : null };
+    f.client.beginNewSelection = async input => { f.calls.push({ newGroup: input }); };
+    const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+      scopeView: f.scopeView, client: f.client });
+    await controller.initialise();
+    assert.equal(controller.getState().canRetainTerminalDrafts, false);
+    await controller.beginNewSelection({ preserveTerminalDrafts: true });
+    assert.equal(f.calls.some(call => call.newGroup), false);
+  }
+
+  const failed = fixture();
+  failed.record.server_view.items[0].current_review_state = 'DEFERRED';
+  failed.record.server_view.items[0].current_displayed_revision_id = `reviewed-revision:${'8'.repeat(64)}`;
+  failed.record.candidates[0].operation = { status: 'ACKNOWLEDGED', captured_draft_revision: 0,
+    decision_request_id: '11111111-1111-4111-8111-111111111111', acknowledgement: {
+      overlay: { review_state: 'DEFERRED' }
+    } };
+  failed.client.updateDraft = async () => { throw new Error('storage failed'); };
+  failed.client.beginNewSelection = async input => { failed.calls.push({ newGroup: input }); };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: failed.scopeView, client: failed.client });
+  await controller.initialise();
+  await controller.updateDraft(ids[0], { reason: 'Not stored.' });
+  assert.equal(controller.getState().canRetainTerminalDrafts, false);
+  await controller.beginNewSelection({ preserveTerminalDrafts: true });
+  assert.equal(failed.calls.some(call => call.newGroup), false);
+});
+
+test('historical membership lost during a read keeps the displayed group and sends no request', async () => {
+  const f = fixture();
+  const previousBatchId = `ordinary-selected-review-batch:${'7'.repeat(64)}`;
+  const previous = structuredClone(f.record);
+  previous.selected_review_batch_id = previousBatchId;
+  previous.server_view.selected_review_batch_id = previousBatchId;
+  const currentRequest = JSON.stringify({ mode: 'CALIBRATION', selected_candidate_ids: ids });
+  const previousRequest = JSON.stringify({ mode: 'CALIBRATION', selected_candidate_ids: ids });
+  let create = { status: 'ACKNOWLEDGED', selected_review_batch_id: batchId,
+    request_json: currentRequest, history: [{ status: 'ACKNOWLEDGED',
+      selected_review_batch_id: previousBatchId, request_json: previousRequest }] };
+  f.create = create;
+  const readBatch = f.client.readBatch;
+  f.client.readBatch = async input => {
+    if (input.selected_review_batch_id !== previousBatchId) return readBatch(input);
+    f.calls.push({ historicalRead: previousBatchId });
+    create = { ...create, history: [] };
+    f.create = create;
+    return structuredClone(previous);
+  };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  const displayedBefore = controller.getState().displayedSelectedReviewBatchId;
+  const refreshesBefore = f.calls.filter(call => call === 'refreshBatch').length;
+  await controller.openReviewGroup({ selected_review_batch_id: previousBatchId });
+  assert.equal(controller.getState().state, 'REFRESH_REQUIRED');
+  assert.equal(controller.getState().displayedSelectedReviewBatchId, displayedBefore);
+  assert.equal(f.calls.filter(call => call === 'refreshBatch').length, refreshesBefore);
+  assert.equal(f.calls.some(call => call.decision || call.create || call.newGroup), false);
+});
+
+test('opening history does not change a pending new selection mode or candidates', async () => {
+  const f = fixture();
+  const previousBatchId = `ordinary-selected-review-batch:${'7'.repeat(64)}`;
+  const previous = structuredClone(f.record);
+  previous.selected_review_batch_id = previousBatchId;
+  previous.server_view.selected_review_batch_id = previousBatchId;
+  previous.server_view.mode = 'EXCEPTION';
+  const request = JSON.stringify({ mode: 'EXCEPTION', selected_candidate_ids: [ids[0]] });
+  f.create = { status: 'READY_FOR_NEW_SELECTION', selected_review_batch_id: previousBatchId,
+    request_json: request, history: [{ status: 'ACKNOWLEDGED',
+      selected_review_batch_id: previousBatchId, request_json: request }] };
+  f.client.readBatch = async () => structuredClone(previous);
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  controller.toggle(ids[1]);
+  await controller.openReviewGroup({ selected_review_batch_id: previousBatchId });
+  await controller.showCurrentReview();
+  assert.equal(controller.getState().mode, 'CALIBRATION');
+  assert.deepEqual(controller.getState().selectedCandidateIds, [ids[1]]);
+});
+
+test('returning to new selection cannot overtake a draft save started during its pointer read', async () => {
+  const f = fixture();
+  const previousBatchId = `ordinary-selected-review-batch:${'7'.repeat(64)}`;
+  const previous = structuredClone(f.record);
+  previous.selected_review_batch_id = previousBatchId;
+  previous.server_view.selected_review_batch_id = previousBatchId;
+  const request = JSON.stringify({ mode: 'CALIBRATION', selected_candidate_ids: ids });
+  const ready = { status: 'READY_FOR_NEW_SELECTION', selected_review_batch_id: previousBatchId,
+    request_json: request, history: [{ status: 'ACKNOWLEDGED',
+      selected_review_batch_id: previousBatchId, request_json: request }] };
+  f.create = ready;
+  f.client.readBatch = async () => structuredClone(previous);
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  await controller.openReviewGroup({ selected_review_batch_id: previousBatchId });
+  let finishPointerRead;
+  let pointerReads = 0;
+  const readCreate = f.client.readCreate;
+  f.client.readCreate = async () => {
+    pointerReads++;
+    return new Promise(resolve => { finishPointerRead = resolve; });
+  };
+  const updateDraft = f.client.updateDraft;
+  let finishDraftSave;
+  f.client.updateDraft = async input => {
+    await new Promise(resolve => { finishDraftSave = resolve; });
+    return updateDraft(input);
+  };
+  const returning = controller.showCurrentReview();
+  while (!finishPointerRead) await new Promise(resolve => setImmediate(resolve));
+  await controller.showCurrentReview();
+  assert.equal(pointerReads, 1);
+  const saving = controller.updateDraft(ids[0], { reason: 'Save started during pointer read.' });
+  while (!finishDraftSave) await new Promise(resolve => setImmediate(resolve));
+  finishPointerRead(structuredClone(ready));
+  await returning;
+  assert.equal(controller.getState().displayedSelectedReviewBatchId, previousBatchId);
+  f.client.readCreate = readCreate;
+  finishDraftSave();
+  await saving;
+  assert.equal(controller.getState().draftsByCandidateId[ids[0]].reason,
+    'Save started during pointer read.');
+});
+
+test('returning to new selection cannot erase a draft failure settled during its pointer read', async () => {
+  const f = fixture();
+  const previousBatchId = `ordinary-selected-review-batch:${'7'.repeat(64)}`;
+  const previous = structuredClone(f.record);
+  previous.selected_review_batch_id = previousBatchId;
+  previous.server_view.selected_review_batch_id = previousBatchId;
+  const request = JSON.stringify({ mode: 'CALIBRATION', selected_candidate_ids: ids });
+  const ready = { status: 'READY_FOR_NEW_SELECTION', selected_review_batch_id: previousBatchId,
+    request_json: request, history: [{ status: 'ACKNOWLEDGED',
+      selected_review_batch_id: previousBatchId, request_json: request }] };
+  f.create = ready;
+  f.client.readBatch = async () => structuredClone(previous);
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  await controller.openReviewGroup({ selected_review_batch_id: previousBatchId });
+  let finishPointerRead;
+  f.client.readCreate = async () => new Promise(resolve => { finishPointerRead = resolve; });
+  f.client.updateDraft = async () => { throw new Error('storage failed'); };
+  const returning = controller.showCurrentReview();
+  while (!finishPointerRead) await new Promise(resolve => setImmediate(resolve));
+  assert.equal(await controller.updateDraft(ids[0], {
+    reason: 'Failed note retained during pointer read.',
+  }), false);
+  await new Promise(resolve => setImmediate(resolve));
+  finishPointerRead(structuredClone(ready));
+  await returning;
+  const state = controller.getState();
+  assert.equal(state.displayedSelectedReviewBatchId, previousBatchId);
+  assert.equal(state.state, 'REFRESH_REQUIRED');
+  assert.equal(state.draftsByCandidateId[ids[0]].reason,
+    'Failed note retained during pointer read.');
+});
+
+test('a late older create event cannot replace the newest active group index', async () => {
+  const f = fixture();
+  let onCreateChange;
+  f.client.subscribeCreate = (_scope, listener) => {
+    onCreateChange = listener;
+    return () => {};
+  };
+  const originalRequest = JSON.stringify({ mode: 'CALIBRATION', selected_candidate_ids: ids });
+  const original = { status: 'ACKNOWLEDGED', selected_review_batch_id: batchId,
+    request_json: originalRequest, history: [] };
+  f.create = original;
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  const nextBatchId = `ordinary-selected-review-batch:${'6'.repeat(64)}`;
+  const nextRequest = JSON.stringify({ mode: 'EXCEPTION', selected_candidate_ids: [ids[0]] });
+  const newest = { status: 'ACKNOWLEDGED', selected_review_batch_id: nextBatchId,
+    request_json: nextRequest, history: [{ status: 'ACKNOWLEDGED',
+      selected_review_batch_id: batchId, request_json: originalRequest }] };
+  let finishOldRead;
+  let eventReads = 0;
+  f.client.readCreate = async () => {
+    if (++eventReads === 1) return new Promise(resolve => { finishOldRead = resolve; });
+    return structuredClone(newest);
+  };
+  onCreateChange();
+  while (!finishOldRead) await new Promise(resolve => setImmediate(resolve));
+  onCreateChange();
+  await new Promise(resolve => setImmediate(resolve));
+  finishOldRead(structuredClone(original));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(controller.getState().activeSelectedReviewBatchId, nextBatchId);
+  assert.equal(controller.getState().displayedSelectedReviewBatchId, batchId);
+  assert.equal(controller.getState().state, 'SAVED');
 });
 
 test('later typing survives an earlier decision acknowledgement and remains visibly unsaved', async () => {

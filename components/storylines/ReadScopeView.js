@@ -249,6 +249,27 @@ function draftChoiceLabel(decision) {
   if (decision === 'DEFER') return 'Defer';
   return 'Accept';
 }
+function ReviewGroupNavigation({ controller }) {
+  const groups = controller?.reviewGroups || [];
+  if (groups.length === 0) return null;
+  return h('section', { className: styles.card, 'aria-label': 'Saved review groups' },
+    h('p', { className: styles.label }, 'Saved review groups'),
+    h('p', null, 'Opening a group does not change which group is current.'),
+    h('ul', null, groups.map((group, index) => h('li', {
+      key: group.selected_review_batch_id
+    }, h('strong', null, group.isCurrent ? 'Current group' : `Previous group ${groups.length - index}`),
+    h('span', null, ` ${group.mode === 'EXCEPTION' ? 'Exception' : 'Calibration'}, ${
+      group.selectedCandidateCount} ${group.selectedCandidateCount === 1 ? 'finding' : 'findings'}. `),
+    group.isDisplayed ? h('span', null, 'Shown') : h('button', { type: 'button',
+      disabled: controller.reviewGroupNavigationBlocked,
+      onClick: () => group.isCurrent ? controller.onShowCurrentReview()
+        : controller.onOpenReviewGroup({ selected_review_batch_id: group.selected_review_batch_id })
+    }, group.isCurrent ? 'Return to current group' : 'Open previous group')))),
+    controller.activeSelectedReviewBatchId === null
+      && controller.displayedSelectedReviewBatchId !== null
+      && h('button', { type: 'button', disabled: controller.reviewGroupNavigationBlocked,
+        onClick: () => controller.onShowCurrentReview() }, 'Return to new review group'));
+}
 function SelectedReviewPanel({ controller, items, diagnostics, scopeView, evidence,
   updateEvidence, evidenceLoader, workspaceKey }) {
   if (!controller) return null;
@@ -300,12 +321,16 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
   const freshSubmissionBlocked = controller.busy || controller.state !== 'SAVED'
     || anySaving || anyPending || anyConflict;
   const canStartNewSelection = controller.state === 'SAVED' && !controller.busy
+    && controller.activeSelectedReviewBatchId !== null
+    && controller.activeSelectedReviewBatchId === controller.displayedSelectedReviewBatchId
     && batchDrafts.every(draft => !draft.dirty && !draft.conflict && !draft.pending && !draft.saving
       && !draft.editingTerminal);
   return h('section', { className: styles.card, 'aria-label': 'Selected review decisions' },
     h('p', { className: styles.label }, 'Optional selected review'),
     h('p', null, `${controller.batch.mode === 'EXCEPTION' ? 'Exception' : 'Calibration'} review. `,
       'These decisions apply only to this saved selection.'),
+    controller.activeSelectedReviewBatchId !== controller.displayedSelectedReviewBatchId
+      && h('p', { role: 'status' }, 'Previous review group. The current group was not changed.'),
     controller.message && h('p', { role: 'status' }, controller.message),
     controller.state === 'REFRESH_REQUIRED' && h('button', { type: 'button',
       disabled: controller.busy, onClick: () => controller.onRefresh() }, 'Refresh saved review'),
@@ -441,7 +466,10 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
         evidenceElements);
     }),
     canStartNewSelection && h('button', { type: 'button', onClick: () => controller.onNewSelection() },
-      'Start another review group'));
+      'Start another review group'),
+    controller.canRetainTerminalDrafts && h('button', { type: 'button',
+      onClick: () => controller.onNewSelection({ preserveTerminalDrafts: true }) },
+    'Retain unsent terminal drafts and start another group'));
 }
 function SelectedSourceScope({ scope }) {
   if (scope == null) return null;
@@ -551,8 +579,10 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         className: !flaggedOnly ? styles.secondary : undefined,
         onClick: () => setFlaggedOnly(true) }, `Flagged only (${flaggedCount})`)),
     itemElements),
-    draft && h(SelectedReviewPanel, { controller: selectedReview, items, diagnostics, scopeView,
-      evidence, updateEvidence, evidenceLoader, workspaceKey }));
+    draft && h(React.Fragment, null,
+      h(ReviewGroupNavigation, { controller: selectedReview }),
+      h(SelectedReviewPanel, { controller: selectedReview, items, diagnostics, scopeView,
+        evidence, updateEvidence, evidenceLoader, workspaceKey })));
 }
 
 module.exports = { CONCEPT_TITLES, DISPLAY_VALUES, FIELD_LABELS, ProcessReferenceValue,
