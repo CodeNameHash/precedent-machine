@@ -10,6 +10,8 @@ const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclos
 const { partitionProcessCandidateProposals } = require('../lib/storylines/phase1a-candidate-exclusion');
 const { createOccurrenceId, createRevisionId, verifyQuotation }
   = require('../lib/storylines/phase1a-analysis');
+const { REFERENCE_FOLLOWUP_PROFILE_V1_1, runProcessReferenceFollowup }
+  = require('../lib/storylines/phase1c-reference-followup');
 
 function identified(kind, field, body) {
   return { [field]: contentId(kind, body), ...body };
@@ -471,6 +473,133 @@ test('ReadScope is exact and an analysis run returns immutable proposals, not fa
   }, reviewStore, loadCanonicalSource: async () => { throw new Error('SOURCE_MUST_NOT_BE_READ'); } });
   await assert.rejects(readyReader.read({ analysis_run_id: invalidReady.analysis_run_id }),
     /READ_SCOPE_READY_RUN_SNAPSHOT_REQUIRED/);
+});
+
+test('analysis read scope validates one exact 1.1 parent-set successor', async () => {
+  const fx = await selectedLegacyRepeatedOccurrenceFixture();
+  fx.snapshot = reidentifySnapshot(fx.snapshot, body => {
+    body.status = 'completed';
+    body.unresolved_references ||= [];
+    body.execution_coverage = { status: 'COMPLETE',
+      processed_source_unit_ids: body.source_units.map(row => row.source_unit_id),
+      failed_source_unit_ids: [], source_gaps: [] };
+  });
+  fx.run = { ...fx.run, status: 'ready', analysis_snapshot_id: fx.snapshot.analysis_snapshot_id };
+  const base = fx.snapshot.revisions[0];
+  const produced = await runProcessReferenceFollowup({ analysis_snapshot: fx.snapshot,
+    reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1, repair_targets: [{
+      candidate_id: base.candidate_id, current_leaf_revision_ids: [base.revision_id],
+      editable_fields: ['contact_form'], reference_candidate_ids: [], required_evidence_span_ids: [] }],
+    idempotency_key: 'read-scope-v11-produced', provider: { complete: async request => ({
+      followup_batch_id: request.followup_batch_id, unresolved: [], proposals: [{
+        candidate_id: base.candidate_id, prior_revision_ids: [base.revision_id],
+        proposed_value: structuredClone(base.proposed_value),
+        field_support: Object.entries(base.proposed_value).map(([field, value]) => ({ field,
+          origin: 'CURRENT_EVIDENCE', citations: value == null
+            || (Array.isArray(value) && value.length === 0) ? [] : [{
+              source_unit_id: fx.acceptedEvidence.source_unit_id,
+              quotation: fx.acceptedEvidence.quotation }] })) }] }) } });
+  const successor = produced.bundle.successor_revisions[0];
+  const snapshot = reidentifySnapshot(fx.snapshot, snapshotBody => {
+    snapshotBody.revisions.push(successor);
+  });
+  const run = { ...fx.run, analysis_snapshot_id: snapshot.analysis_snapshot_id };
+  const reader = createStorylineReadScopeReader({ analysisStore: analysisStoreFor(run, snapshot, {}),
+    reviewStore: await reviewStoreFor(fx), loadCanonicalSource: async () => ({ document: fx.document,
+      canonicalBytes: Buffer.from(fx.canonicalBytes) }) });
+  const result = await reader.read({ analysis_run_id: run.analysis_run_id });
+  assert.equal(result.proposals[0].revisions.at(-1).revision_id, successor.revision_id);
+
+  for (const [name, mutate] of [
+    ['self reference candidate', changed => {
+      changed.reference_followup_provenance.reference_candidate_ids = [changed.candidate_id];
+    }],
+    ['unused candidate-scoped evidence', changed => {
+      changed.reference_followup_provenance.evidence.push(structuredClone(fx.excludedEvidence));
+      changed.reference_followup_provenance.evidence.sort((a, b) =>
+        a.evidence_span_id.localeCompare(b.evidence_span_id));
+      changed.evidence_span_ids.push(fx.excludedEvidence.evidence_span_id);
+      changed.evidence_span_ids.sort();
+    }]
+  ]) {
+    const changedSnapshot = reidentifySnapshot(snapshot, snapshotBody => {
+      const changed = snapshotBody.revisions.at(-1);
+      mutate(changed);
+      delete changed.revision_id;
+      changed.revision_id = contentId('revision', changed);
+    });
+    const changedRun = { ...run, analysis_snapshot_id: changedSnapshot.analysis_snapshot_id };
+    const changedReader = createStorylineReadScopeReader({ analysisStore:
+      analysisStoreFor(changedRun, changedSnapshot, {}), reviewStore: await reviewStoreFor(fx),
+    loadCanonicalSource: async () => ({ document: fx.document,
+      canonicalBytes: Buffer.from(fx.canonicalBytes) }) });
+    await assert.rejects(changedReader.read({ analysis_run_id: changedRun.analysis_run_id }),
+      /READ_SCOPE_ANALYSIS_REVISION_IDENTITY_INVALID/, name);
+  }
+
+  const invalidSnapshot = reidentifySnapshot(snapshot, snapshotBody => {
+    const changed = snapshotBody.revisions.at(-1);
+    delete changed.field_evidence.contact_form;
+    changed.reference_followup_provenance.field_evidence = structuredClone(changed.field_evidence);
+    delete changed.revision_id;
+    changed.revision_id = contentId('revision', changed);
+  });
+  const invalidRun = { ...run, analysis_snapshot_id: invalidSnapshot.analysis_snapshot_id };
+  const invalidReader = createStorylineReadScopeReader({ analysisStore:
+    analysisStoreFor(invalidRun, invalidSnapshot, {}), reviewStore: await reviewStoreFor(fx),
+  loadCanonicalSource: async () => ({ document: fx.document,
+    canonicalBytes: Buffer.from(fx.canonicalBytes) }) });
+  await assert.rejects(invalidReader.read({ analysis_run_id: invalidRun.analysis_run_id }),
+    /READ_SCOPE_ANALYSIS_REVISION_IDENTITY_INVALID/);
+
+  const forgedSnapshot = reidentifySnapshot(snapshot, snapshotBody => {
+    const changed = snapshotBody.revisions.at(-1);
+    changed.proposed_value.forged_field = 'forged';
+    changed.field_evidence.forged_field = { origin: 'CURRENT_EVIDENCE',
+      evidence_span_ids: [fx.acceptedEvidence.evidence_span_id] };
+    changed.reference_followup_provenance.editable_fields = ['forged_field'];
+    changed.reference_followup_provenance.field_evidence = structuredClone(changed.field_evidence);
+    delete changed.revision_id;
+    changed.revision_id = contentId('revision', changed);
+  });
+  const forgedRun = { ...run, analysis_snapshot_id: forgedSnapshot.analysis_snapshot_id };
+  const forgedReader = createStorylineReadScopeReader({ analysisStore:
+    analysisStoreFor(forgedRun, forgedSnapshot, {}), reviewStore: await reviewStoreFor(fx),
+  loadCanonicalSource: async () => ({ document: fx.document,
+    canonicalBytes: Buffer.from(fx.canonicalBytes) }) });
+  await assert.rejects(forgedReader.read({ analysis_run_id: forgedRun.analysis_run_id }),
+    /READ_SCOPE_ANALYSIS_REVISION_IDENTITY_INVALID/);
+});
+
+test('analysis read scope retains exact legacy follow-up provenance evidence', async () => {
+  const fx = fixture();
+  const base = fx.snapshot.revisions[0];
+  const unresolved = { unresolved_reference_id: 'unresolved-reference:legacy',
+    related_candidate_id: base.candidate_id, source_unit_id: fx.acceptedEvidence.source_unit_id,
+    evidence_span_id: fx.acceptedEvidence.evidence_span_id,
+    evidence: structuredClone(fx.acceptedEvidence), state: 'UNRESOLVED' };
+  const body = { occurrence_id: base.occurrence_id, candidate_id: base.candidate_id,
+    prior_revision_id: base.revision_id, unresolved_reference_id: unresolved.unresolved_reference_id,
+    unresolved_reference_evidence_span_id: unresolved.evidence_span_id,
+    proposed_value: structuredClone(base.proposed_value), evidence_span_id: base.evidence_span_id,
+    evidence_span_ids: [base.evidence_span_id], field_evidence: {}, context_field_support: {},
+    reference_followup_provenance: {
+      original_unresolved_reference_evidence: structuredClone(fx.acceptedEvidence),
+      endpoint_evidence: structuredClone(fx.acceptedEvidence),
+      relation_evidence: structuredClone(fx.acceptedEvidence) },
+    producer_model_run_id: 'model-run:legacy-followup', disposition: 'review_queue',
+    disposition_reason: 'POST_READ_REFERENCE_FOLLOWUP_PROPOSED', review_state: 'PROPOSED' };
+  const successor = { revision_id: contentId('revision', body), ...body };
+  const snapshot = reidentifySnapshot(fx.snapshot, snapshotBody => {
+    snapshotBody.unresolved_references = [unresolved];
+    snapshotBody.revisions.push(successor);
+  });
+  const run = { ...fx.run, analysis_snapshot_id: snapshot.analysis_snapshot_id };
+  const reader = createStorylineReadScopeReader({ analysisStore: analysisStoreFor(run, snapshot, {}),
+    reviewStore: await reviewStoreFor(fx), loadCanonicalSource: async () => ({ document: fx.document,
+      canonicalBytes: Buffer.from(fx.canonicalBytes) }) });
+  const result = await reader.read({ analysis_run_id: run.analysis_run_id });
+  assert.equal(result.proposals[0].revisions.at(-1).revision_id, successor.revision_id);
 });
 
 test('legacy identical occurrence rows preserve each distinct candidate proposal', async () => {

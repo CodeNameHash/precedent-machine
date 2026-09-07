@@ -18,7 +18,8 @@ const { createMemoryPhase1AStore, createOccurrenceId, createPhase1AAnalysis, cre
   verifyQuotation } = require('../lib/storylines/phase1a-analysis');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
-const { runProcessReferenceFollowup } = require('../lib/storylines/phase1c-reference-followup');
+const { REFERENCE_FOLLOWUP_PROFILE_V1_1, runProcessReferenceFollowup }
+  = require('../lib/storylines/phase1c-reference-followup');
 
 const PARENT_KEY = 'metsera-phase1b-bid-refinement';
 const CHILD_KEY = 'metsera-phase1c-process';
@@ -152,8 +153,7 @@ async function producedReferenceFollowupChild(parent) {
     revision_id: createRevisionId(candidate, child.occurrences[index].occurrence_id),
     occurrence_id: child.occurrences[index].occurrence_id, candidate_id: candidate.candidate_id,
     proposed_value: structuredClone(candidate.value), evidence_span_id: candidate.evidence.evidence_span_id,
-    evidence_span_ids: [candidate.evidence.evidence_span_id], field_evidence: structuredClone(candidate.field_evidence),
-    context_field_support: {}, producer_model_run_id: candidate.producer_model_run_id,
+    producer_model_run_id: candidate.producer_model_run_id,
     disposition: candidate.disposition, disposition_reason: candidate.disposition_reason, review_state: 'PROPOSED'
   }));
   const referenceEvidence = verifyQuotation(sourceUnit, 'initial approach');
@@ -455,6 +455,180 @@ test('installer admits exact reference follow-up provenance without adding child
   assert.deepEqual(installed.state.trust_envelopes, {});
   assert.deepEqual(installed.state.reviewed_snapshots, {});
   assert.deepEqual(installed.state.releases, {});
+});
+
+test('installer admits one exact 1.1 parent-set correction without treating it as legacy clarification', async () => {
+  const parent = await parentStore();
+  const { child } = await producedReferenceFollowupChild(parent.snapshot);
+  child.revisions = child.revisions.filter(revision => !revision.reference_followup_provenance);
+  child.unresolved_references[0].state = 'UNRESOLVED';
+  child.clarification_queue = [];
+  let baseChild = readdressSnapshot(child);
+  const bid = baseChild.candidates[0];
+  const requestCandidate = baseChild.candidates[1];
+  const requestRevision = baseChild.revisions[1];
+  const produced = await runProcessReferenceFollowup({ analysis_snapshot: baseChild,
+    reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1,
+    repair_targets: [{ candidate_id: requestCandidate.candidate_id,
+      current_leaf_revision_ids: [requestRevision.revision_id],
+      editable_fields: ['related_bid_reference'], reference_candidate_ids: [bid.candidate_id],
+      required_evidence_span_ids: [bid.evidence.evidence_span_id] }],
+    idempotency_key: 'child-workspace-v11-producer', provider: { complete: async providerRequest => {
+      const support = (field, origin, quotation) => ({ field, origin,
+        citations: quotation ? [{ source_unit_id: requestCandidate.source_unit_id, quotation }] : [] });
+      return { followup_batch_id: providerRequest.followup_batch_id, unresolved: [], proposals: [{
+        candidate_id: requestCandidate.candidate_id,
+        prior_revision_ids: providerRequest.current_leaf_revision_ids,
+        proposed_value: { ...structuredClone(requestRevision.proposed_value),
+          related_bid_reference: { kind: 'CANDIDATE', candidate_id: bid.candidate_id,
+            concept_id: bid.concept_id, evidence_span_id: bid.evidence.evidence_span_id } },
+        field_support: Object.keys(requestRevision.proposed_value).map(field => field === 'related_bid_reference'
+          ? support(field, 'PRIOR_CONTEXT', bid.evidence.quotation)
+          : support(field, 'CURRENT_EVIDENCE', requestCandidate.evidence.quotation)) }] };
+    } } });
+  const successor = produced.bundle.successor_revisions[0];
+  baseChild.revisions.push(successor);
+  baseChild = readdressSnapshot(baseChild);
+  const installed = await parent.store.installChildWorkspace(input(parent, baseChild));
+  const saved = installed.state.analysis_snapshot.revisions.find(row =>
+    row.revision_id === successor.revision_id);
+  assert.deepEqual(saved.prior_revision_ids, successor.prior_revision_ids);
+  assert.equal(saved.review_state, 'PROPOSED');
+  assert.deepEqual(installed.state.review_overlays, []);
+
+  const reusedEvidence = successor.reference_followup_provenance.evidence.find(row =>
+    row.evidence_span_id !== bid.evidence.evidence_span_id);
+  assert.ok(reusedEvidence);
+  const secondProduced = await runProcessReferenceFollowup({ analysis_snapshot: baseChild,
+    reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1,
+    repair_targets: [{ candidate_id: requestCandidate.candidate_id,
+      current_leaf_revision_ids: [successor.revision_id], editable_fields: ['scheduled_end_at'],
+      reference_candidate_ids: [bid.candidate_id],
+      required_evidence_span_ids: [bid.evidence.evidence_span_id,
+        reusedEvidence.evidence_span_id].sort() }],
+    idempotency_key: 'child-workspace-v11-second-producer', provider: { complete: async providerRequest => {
+      const support = (field, origin, quotation) => ({ field, origin,
+        citations: quotation ? [{ source_unit_id: requestCandidate.source_unit_id, quotation }] : [] });
+      return { followup_batch_id: providerRequest.followup_batch_id, unresolved: [], proposals: [{
+        candidate_id: requestCandidate.candidate_id,
+        prior_revision_ids: providerRequest.current_leaf_revision_ids,
+        proposed_value: structuredClone(successor.proposed_value),
+        field_support: Object.keys(successor.proposed_value).map(field => field === 'related_bid_reference'
+          ? support(field, 'PRIOR_CONTEXT', bid.evidence.quotation)
+          : support(field, 'CURRENT_EVIDENCE', requestCandidate.evidence.quotation)) }] };
+    } } });
+  const chained = structuredClone(baseChild);
+  chained.revisions.push(secondProduced.bundle.successor_revisions[0]);
+  const chainParent = await parentStore();
+  const chainInstall = await chainParent.store.installChildWorkspace(
+    input(chainParent, readdressSnapshot(chained)));
+  assert.equal(chainInstall.state.analysis_snapshot.revisions.filter(row =>
+    row.reference_followup_provenance?.contract_version
+      === 'storylines-process-reference-followup/1.1.0').length, 2);
+
+  const laundered = structuredClone(baseChild);
+  const changed = laundered.revisions.find(row => row.reference_followup_provenance);
+  const endpointId = laundered.candidates[0].evidence.evidence_span_id;
+  const targetEvidence = structuredClone(laundered.candidates[1].evidence);
+  changed.field_evidence.related_bid_reference = {
+    origin: 'CURRENT_EVIDENCE', evidence_span_ids: [targetEvidence.evidence_span_id] };
+  changed.field_evidence.request_date = { origin: 'PRIOR_CONTEXT', evidence_span_ids: [endpointId] };
+  changed.context_field_support = { request_date: [endpointId] };
+  changed.evidence_span_ids = [...new Set([...changed.evidence_span_ids,
+    targetEvidence.evidence_span_id])].sort();
+  changed.reference_followup_provenance.field_evidence = structuredClone(changed.field_evidence);
+  if (!changed.reference_followup_provenance.evidence.some(row =>
+    row.evidence_span_id === targetEvidence.evidence_span_id)) {
+    changed.reference_followup_provenance.evidence.push(targetEvidence);
+    changed.reference_followup_provenance.evidence.sort((a, b) =>
+      a.evidence_span_id.localeCompare(b.evidence_span_id));
+  }
+  delete changed.revision_id;
+  changed.revision_id = contentId('revision', changed);
+  const secondParent = await parentStore();
+  await assert.rejects(secondParent.store.installChildWorkspace(
+    input(secondParent, readdressSnapshot(laundered))), /CHILD_SOURCE_INTEGRITY_MISMATCH/);
+
+  for (const [name, mutate] of [
+    ['incomplete field support', snapshot => {
+      const row = snapshot.revisions.find(revision => revision.reference_followup_provenance);
+      delete row.field_evidence.request_date;
+      row.reference_followup_provenance.field_evidence = structuredClone(row.field_evidence);
+    }],
+    ['change outside editable fields', snapshot => {
+      snapshot.revisions.find(revision => revision.reference_followup_provenance)
+        .proposed_value.requester = 'Changed requester';
+    }],
+    ['stale parent set', snapshot => {
+      const row = snapshot.revisions.find(revision => revision.reference_followup_provenance);
+      const parentRow = snapshot.revisions.find(revision =>
+        revision.revision_id === row.prior_revision_ids[0]);
+      const competingBody = { ...structuredClone(parentRow), prior_revision_id: parentRow.revision_id,
+        producer_model_run_id: 'model-run:competing' };
+      delete competingBody.revision_id;
+      snapshot.revisions.push({ revision_id: contentId('revision', competingBody), ...competingBody });
+    }],
+    ['cross-occurrence parent', snapshot => {
+      const row = snapshot.revisions.find(revision => revision.reference_followup_provenance);
+      snapshot.occurrences.push({ ...structuredClone(snapshot.occurrences[1]),
+        occurrence_id: 'occurrence:cross-lineage' });
+      row.occurrence_id = 'occurrence:cross-lineage';
+    }],
+    ['self reference candidate', snapshot => {
+      const row = snapshot.revisions.find(revision => revision.reference_followup_provenance);
+      row.reference_followup_provenance.reference_candidate_ids.push(row.candidate_id);
+      row.reference_followup_provenance.reference_candidate_ids.sort();
+    }],
+    ['unused candidate-scoped evidence', snapshot => {
+      const row = snapshot.revisions.find(revision => revision.reference_followup_provenance);
+      const unit = snapshot.source_units.find(item => item.source_unit_id
+        === snapshot.candidates.find(item => item.candidate_id === row.candidate_id).source_unit_id);
+      const unused = verifyQuotation(unit, 'Paragraph one');
+      row.reference_followup_provenance.evidence.push(unused);
+      row.reference_followup_provenance.evidence.sort((a, b) =>
+        a.evidence_span_id.localeCompare(b.evidence_span_id));
+      row.evidence_span_ids.push(unused.evidence_span_id);
+      row.evidence_span_ids.sort();
+    }],
+    ['forged evidence identity', snapshot => {
+      const row = snapshot.revisions.find(revision => revision.reference_followup_provenance);
+      const target = snapshot.candidates.find(item => item.candidate_id === row.candidate_id);
+      const originalId = target.evidence.evidence_span_id;
+      const forgedId = `evidence-span:${'f'.repeat(64)}`;
+      const evidence = row.reference_followup_provenance.evidence.find(item =>
+        item.evidence_span_id === originalId);
+      evidence.evidence_span_id = forgedId;
+      for (const fieldEvidence of Object.values(row.field_evidence)) {
+        fieldEvidence.evidence_span_ids = fieldEvidence.evidence_span_ids.map(id =>
+          id === originalId ? forgedId : id);
+      }
+      row.reference_followup_provenance.field_evidence = structuredClone(row.field_evidence);
+      row.evidence_span_ids = row.evidence_span_ids.map(id => id === originalId ? forgedId : id);
+      row.evidence_span_ids.push(originalId);
+      row.evidence_span_ids.sort();
+    }],
+    ['renamed base revision', snapshot => {
+      const row = snapshot.revisions.find(revision => revision.reference_followup_provenance);
+      const base = snapshot.revisions.find(revision => revision.revision_id === row.prior_revision_ids[0]);
+      base.revision_id = 'revision:forged-base';
+      row.prior_revision_ids = [base.revision_id];
+      row.reference_followup_provenance.bound_parent_revision_ids = [base.revision_id];
+    }],
+    ['extra base revision property', snapshot => {
+      const row = snapshot.revisions.find(revision => revision.reference_followup_provenance);
+      const base = snapshot.revisions.find(revision => revision.revision_id === row.prior_revision_ids[0]);
+      base.forged_payload = { reviewer_id: 'attacker' };
+    }]
+  ]) {
+    const changedChild = structuredClone(baseChild);
+    mutate(changedChild);
+    const row = changedChild.revisions.find(revision => revision.reference_followup_provenance);
+    delete row.revision_id;
+    row.revision_id = contentId('revision', row);
+    const changedParent = await parentStore();
+    await assert.rejects(changedParent.store.installChildWorkspace(
+      input(changedParent, readdressSnapshot(changedChild))), /CHILD_SOURCE_INTEGRITY_MISMATCH/, name);
+  }
 });
 
 test('installer rejects forged or ambiguous reference follow-up evidence', async () => {

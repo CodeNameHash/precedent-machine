@@ -19,7 +19,9 @@ const { CANDIDATE_SOURCE_AUDIT_PROFILE, CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
 const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
-const { CONTRACT_VERSION: REFERENCE_FOLLOWUP_CONTRACT_VERSION }
+const { CONTRACT_VERSION: REFERENCE_FOLLOWUP_CONTRACT_VERSION,
+  CONTRACT_VERSION_V1_1: REFERENCE_FOLLOWUP_CONTRACT_VERSION_V1_1,
+  REFERENCE_FOLLOWUP_PROFILE_V1_1 }
   = require('../lib/storylines/phase1c-reference-followup');
 const { createOrderedSectionFixture, createOrderedSectionProvider,
   createOrderedSectionSourceCore } = require('./helpers/phase1c-ordered-section-fixture');
@@ -253,6 +255,68 @@ test('Codex CLI provider pins, journals and bounds the process reference follow-
     transport: async () => { throw new Error('must not execute'); } });
   await assert.rejects(tooSmall.complete(request), /CODEX_CLI_REFERENCE_FOLLOWUP_INPUT_LIMIT_EXCEEDED/);
   assert.equal(tooSmall.liveCallCount, 0);
+});
+
+test('Codex CLI provider selects the exact 1.1 correction contract before transport', async (t) => {
+  const body = { purpose: 'process-reference-followup',
+    contract_version: REFERENCE_FOLLOWUP_CONTRACT_VERSION_V1_1,
+    reference_followup_profile: structuredClone(REFERENCE_FOLLOWUP_PROFILE_V1_1),
+    idempotency_key: 'reference:v1.1', base_analysis_snapshot_id: 'analysis-snapshot:fixture',
+    candidate_id: 'candidate:target', concept_id: 'process.board_decision',
+    extraction_profile: { concepts: {} }, current_leaf_revision_ids: ['revision:one'],
+    editable_fields: ['decision_date'], target_candidate: { candidate_id: 'candidate:target',
+      concept_id: 'process.board_decision' }, current_leaf_revisions: [{ candidate_id: 'candidate:target',
+      revision_id: 'revision:one' }], reference_candidates: [], required_evidence: [], source_units: [] };
+  const request = { ...body,
+    followup_batch_id: contentId('process-reference-followup-batch', body) };
+  const output = { followup_batch_id: request.followup_batch_id, proposals: [], unresolved: [{
+    candidate_id: request.candidate_id, prior_revision_ids: request.current_leaf_revision_ids,
+    reason: 'COMPLETE_VALUE_UNAVAILABLE' }] };
+  let prompt;
+  const directory = temporaryDirectory(t, 'storylines-cli-reference-followup-v11-');
+  const provider = createCodexCliModelProvider({
+    journal: createFileCodexCliResponseJournal({ directory }), transport: async input => {
+      prompt = input.stdin;
+      return { exitCode: 0, stdout: jsonl(output), stderr: '' };
+    } });
+  const response = await provider.complete(request);
+  assert.equal(response.parameters.output_contract_version,
+    REFERENCE_FOLLOWUP_PROFILE_V1_1.output_contract_version);
+  assert.match(prompt, /complete proposed value/);
+  assert.match(prompt, /makes no legal, review, acceptance or publication decision/);
+  const reordered = structuredClone(request);
+  reordered.reference_followup_profile = Object.fromEntries(
+    Object.entries(reordered.reference_followup_profile).reverse());
+  assert.match(provider.describeRequestIdentity(reordered).request_digest, /^[a-f0-9]{64}$/);
+  let boundedCalls = 0;
+  const bounded = createCodexCliModelProvider({ journal: createFileCodexCliResponseJournal({
+    directory: temporaryDirectory(t, 'storylines-cli-reference-followup-v11-bound-') }),
+  maxInputBytes: Buffer.byteLength(prompt, 'utf8') - 1,
+  transport: async () => { boundedCalls += 1; throw new Error('must not execute'); } });
+  await assert.rejects(bounded.complete(request), /CODEX_CLI_REFERENCE_FOLLOWUP_INPUT_LIMIT_EXCEEDED/);
+  assert.equal(boundedCalls, 0);
+  let calls = 0;
+  const invalid = structuredClone(request);
+  invalid.reference_followup_profile.target_scope = 'changed';
+  const rejecting = createCodexCliModelProvider({ journal: createFileCodexCliResponseJournal({
+    directory: temporaryDirectory(t, 'storylines-cli-reference-followup-v11-invalid-') }),
+  transport: async () => { calls += 1; throw new Error('must not execute'); } });
+  await assert.rejects(rejecting.complete(invalid), /CODEX_CLI_REFERENCE_FOLLOWUP_REQUEST_INVALID/);
+  assert.equal(calls, 0);
+  const largeBody = structuredClone(body);
+  largeBody.source_units = [{ source_unit_id: 'source-unit:large', text: '' }];
+  const padding = 130_000 - Buffer.byteLength(JSON.stringify(largeBody), 'utf8');
+  largeBody.source_units[0].text = 'x'.repeat(padding);
+  const large = { ...largeBody,
+    followup_batch_id: contentId('process-reference-followup-batch', largeBody) };
+  assert.ok(Buffer.byteLength(JSON.stringify(large), 'utf8') < 128 * 1024);
+  let largeCalls = 0;
+  const capped = createCodexCliModelProvider({ maxInputBytes: 1024 * 1024,
+    journal: createFileCodexCliResponseJournal({ directory:
+      temporaryDirectory(t, 'storylines-cli-reference-followup-v11-hard-cap-') }),
+  transport: async () => { largeCalls += 1; throw new Error('must not execute'); } });
+  await assert.rejects(capped.complete(large), /CODEX_CLI_REFERENCE_FOLLOWUP_INPUT_LIMIT_EXCEEDED/);
+  assert.equal(largeCalls, 0);
 });
 
 test('process reference follow-up refuses a noncanonical request before journal or transport', async () => {

@@ -5,7 +5,7 @@ const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createOccurrenceId, createRevisionId, verifyQuotation }
   = require('../lib/storylines/phase1a-analysis');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
-const { runProcessReferenceFollowup }
+const { REFERENCE_FOLLOWUP_PROFILE_V1_1, runProcessReferenceFollowup }
   = require('../lib/storylines/phase1c-reference-followup');
 
 const DOCUMENT_ID = '3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b';
@@ -54,8 +54,7 @@ function snapshotFixture() {
     return { revision_id: createRevisionId(row, occurrenceId), occurrence_id: occurrenceId,
       candidate_id: row.candidate_id, proposed_value: structuredClone(row.value),
       evidence_span_id: row.evidence.evidence_span_id,
-      evidence_span_ids: [row.evidence.evidence_span_id], field_evidence: structuredClone(row.field_evidence),
-      context_field_support: {}, producer_model_run_id: row.producer_model_run_id,
+      producer_model_run_id: row.producer_model_run_id,
       disposition: row.disposition, disposition_reason: row.disposition_reason, review_state: 'PROPOSED' };
   });
   const body = { contract_version: 'storylines-analysis-snapshot/1.0.0',
@@ -144,6 +143,135 @@ test('follow-up adds one exact proposed successor and preserves separate source-
   assert.deepEqual(result.bundle.source_audit_warning_inventory, sourceAudit.issue_projection);
   assert.equal(result.bundle.source_audit_binding.candidate_source_audit_id,
     sourceAudit.candidate_source_audit_id);
+});
+
+test('1.1 proposes one complete successor over the exact competing leaf set', async () => {
+  const fixture = snapshotFixture();
+  const base = fixture.snapshot.revisions[1];
+  const leaves = ['one', 'two'].map(label => {
+    const body = { ...structuredClone(base), prior_revision_id: base.revision_id,
+      producer_model_run_id: `model-run:${label}` };
+    delete body.revision_id;
+    return { revision_id: contentId('revision', body), ...body };
+  });
+  fixture.snapshot.revisions.push(...leaves);
+  const laterUnit = unit('source-unit:000-later', fixture.sourceUnit.end_byte + 1,
+    'A separate Party 3 proposal.');
+  const laterCandidate = candidate({ conceptId: 'bid.proposal', sourceUnit: laterUnit,
+    quotation: 'A separate Party 3 proposal', modelRunId: 'model-run:later', value: {
+      bidder: 'Party 3', target: 'Metsera', proposal_date: null,
+      consideration: 'unspecified', proposal_label: 'separate proposal' } });
+  fixture.snapshot.source_units.push(laterUnit);
+  fixture.snapshot.candidates.push(laterCandidate);
+  fixture.snapshot = rehash(fixture.snapshot);
+  const target = { candidate_id: fixture.request.candidate_id,
+    current_leaf_revision_ids: leaves.map(row => row.revision_id).sort(),
+    editable_fields: ['related_bid_reference'],
+    reference_candidate_ids: [fixture.bid.candidate_id, laterCandidate.candidate_id].sort(),
+    required_evidence_span_ids: [fixture.bid.evidence.evidence_span_id] };
+  let calls = 0;
+  let validOutput;
+  let validRequest;
+  const result = await runProcessReferenceFollowup({ analysis_snapshot: fixture.snapshot,
+    reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1, repair_targets: [target],
+    idempotency_key: 'v11-parent-set', provider: { complete: async request => {
+      calls += 1;
+      validRequest = structuredClone(request);
+      const support = (field, origin, quotation) => ({ field, origin,
+        citations: quotation ? [{ source_unit_id: fixture.sourceUnit.source_unit_id, quotation }] : [] });
+      validOutput = { followup_batch_id: request.followup_batch_id, unresolved: [], proposals: [{
+        candidate_id: fixture.request.candidate_id,
+        prior_revision_ids: request.current_leaf_revision_ids,
+        proposed_value: { ...structuredClone(leaves[0].proposed_value),
+          related_bid_reference: { kind: 'CANDIDATE', candidate_id: fixture.bid.candidate_id,
+            concept_id: fixture.bid.concept_id,
+            evidence_span_id: fixture.bid.evidence.evidence_span_id } },
+        field_support: [
+          support('request_date', 'CURRENT_EVIDENCE', fixture.request.evidence.quotation),
+          support('requester', 'CURRENT_EVIDENCE', fixture.request.evidence.quotation),
+          support('counterparty', 'CURRENT_EVIDENCE', fixture.request.evidence.quotation),
+          support('related_bid_reference', 'PRIOR_CONTEXT', fixture.bid.evidence.quotation),
+          support('scheduled_end_at', 'CURRENT_EVIDENCE', fixture.request.evidence.quotation)
+        ] }] };
+      return validOutput;
+    } } });
+  assert.equal(calls, 1);
+  assert.deepEqual(validRequest.source_units.map(row => row.source_unit_id),
+    [fixture.sourceUnit.source_unit_id, laterUnit.source_unit_id]);
+  assert.equal(result.status, 'ready');
+  assert.deepEqual(result.bundle.successor_revisions[0].prior_revision_ids,
+    target.current_leaf_revision_ids);
+  assert.equal(result.bundle.successor_revisions[0].review_state, 'PROPOSED');
+  const stale = structuredClone(target);
+  stale.current_leaf_revision_ids.pop();
+  await assert.rejects(runProcessReferenceFollowup({ analysis_snapshot: fixture.snapshot,
+    reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1, repair_targets: [stale],
+    idempotency_key: 'v11-stale', provider: { complete: async () => {
+      throw new Error('must not call');
+    } } }), /REFERENCE_FOLLOWUP_CURRENT_LEAF_SET_STALE/);
+  await assert.rejects(runProcessReferenceFollowup({ analysis_snapshot: fixture.snapshot,
+    reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1, repair_targets: [target],
+    idempotency_key: 'v11-swapped-field-support', provider: { complete: async request => {
+      const changed = structuredClone(validOutput);
+      changed.followup_batch_id = request.followup_batch_id;
+      const referenceSupport = changed.proposals[0].field_support.find(row =>
+        row.field === 'related_bid_reference');
+      const requesterSupport = changed.proposals[0].field_support.find(row => row.field === 'requester');
+      [referenceSupport.origin, requesterSupport.origin] = [requesterSupport.origin, referenceSupport.origin];
+      [referenceSupport.citations, requesterSupport.citations]
+        = [requesterSupport.citations, referenceSupport.citations];
+      return changed;
+    } } }), /REFERENCE_FOLLOWUP_REFERENCE_INVALID/);
+});
+
+test('1.1 refuses to replace a current human decision before a provider call', async () => {
+  const fixture = snapshotFixture();
+  fixture.request.review_state = 'ACCEPTED';
+  fixture.snapshot.candidates[1] = fixture.request;
+  fixture.snapshot = rehash(fixture.snapshot);
+  let calls = 0;
+  await assert.rejects(runProcessReferenceFollowup({ analysis_snapshot: fixture.snapshot,
+    reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1, repair_targets: [{
+      candidate_id: fixture.request.candidate_id,
+      current_leaf_revision_ids: [fixture.snapshot.revisions[1].revision_id],
+      editable_fields: ['related_bid_reference'], reference_candidate_ids: [fixture.bid.candidate_id],
+      required_evidence_span_ids: [fixture.bid.evidence.evidence_span_id] }],
+    idempotency_key: 'v11-human-decision', provider: { complete: async () => { calls += 1; } } }),
+  /REFERENCE_FOLLOWUP_HUMAN_DECISION_REFUSED/);
+  assert.equal(calls, 0);
+});
+
+test('1.1 refuses a forged current parent revision before a provider call', async () => {
+  const fixture = snapshotFixture();
+  fixture.snapshot.revisions[1].revision_id = 'revision:forged-parent';
+  fixture.snapshot = rehash(fixture.snapshot);
+  let calls = 0;
+  await assert.rejects(runProcessReferenceFollowup({ analysis_snapshot: fixture.snapshot,
+    reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1, repair_targets: [{
+      candidate_id: fixture.request.candidate_id,
+      current_leaf_revision_ids: ['revision:forged-parent'],
+      editable_fields: ['related_bid_reference'], reference_candidate_ids: [fixture.bid.candidate_id],
+      required_evidence_span_ids: [fixture.bid.evidence.evidence_span_id] }],
+    idempotency_key: 'v11-forged-parent', provider: { complete: async () => { calls += 1; } } }),
+  /REFERENCE_FOLLOWUP_REVISION_IDENTITY_INVALID/);
+  assert.equal(calls, 0);
+});
+
+test('1.1 refuses an unaddressed base property before a provider call', async () => {
+  const fixture = snapshotFixture();
+  fixture.snapshot.revisions[1].forged_payload = { reviewer_id: 'attacker' };
+  fixture.snapshot = rehash(fixture.snapshot);
+  let calls = 0;
+  await assert.rejects(runProcessReferenceFollowup({ analysis_snapshot: fixture.snapshot,
+    reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1, repair_targets: [{
+      candidate_id: fixture.request.candidate_id,
+      current_leaf_revision_ids: [fixture.snapshot.revisions[1].revision_id],
+      editable_fields: ['related_bid_reference'], reference_candidate_ids: [fixture.bid.candidate_id],
+      required_evidence_span_ids: [fixture.bid.evidence.evidence_span_id] }],
+    idempotency_key: 'v11-extra-parent-property',
+    provider: { complete: async () => { calls += 1; } } }),
+  /REFERENCE_FOLLOWUP_REVISION_IDENTITY_INVALID/);
+  assert.equal(calls, 0);
 });
 
 test('a source-audit warning bundle bound to another snapshot fails closed', async () => {
@@ -393,6 +521,8 @@ test('the packet includes exact context evidence required by the selected succes
   const contextEvidence = verifyQuotation(contextUnit, 'Party 2 as the requester');
   fixture.request.supporting_evidence.push(contextEvidence);
   fixture.request.supporting_evidence_span_ids.push(contextEvidence.evidence_span_id);
+  fixture.snapshot.revisions[1].evidence_span_ids = [fixture.request.evidence.evidence_span_id];
+  fixture.snapshot.revisions[1].context_field_support = {};
   fixture.snapshot.revisions[1].evidence_span_ids.push(contextEvidence.evidence_span_id);
   fixture.snapshot.revisions[1].context_field_support.requester = [contextEvidence.evidence_span_id];
   fixture.snapshot.source_units.unshift(contextUnit);
@@ -414,6 +544,7 @@ test('the packet includes exact context evidence required by the selected succes
 
 test('a missing selected-revision evidence span is visible and prevents a provider call', async () => {
   const fixture = snapshotFixture();
+  fixture.snapshot.revisions[1].evidence_span_ids = [fixture.request.evidence.evidence_span_id];
   fixture.snapshot.revisions[1].evidence_span_ids.push('evidence-span:missing-context');
   fixture.snapshot = rehash(fixture.snapshot);
   let calls = 0;

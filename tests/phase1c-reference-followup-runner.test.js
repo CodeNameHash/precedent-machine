@@ -8,9 +8,11 @@ const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createOccurrenceId, createRevisionId, verifyQuotation }
   = require('../lib/storylines/phase1a-analysis');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
-const { runProcessReferenceFollowup } = require('../lib/storylines/phase1c-reference-followup');
+const { REFERENCE_FOLLOWUP_PROFILE_V1_1, runProcessReferenceFollowup }
+  = require('../lib/storylines/phase1c-reference-followup');
 const { createCodexCliModelProvider, REFERENCE_FOLLOWUP_OUTPUT_CONTRACT_DIGEST,
-  REFERENCE_FOLLOWUP_OUTPUT_CONTRACT_VERSION }
+  REFERENCE_FOLLOWUP_OUTPUT_CONTRACT_VERSION, REFERENCE_FOLLOWUP_OUTPUT_CONTRACT_DIGEST_V1_1,
+  REFERENCE_FOLLOWUP_OUTPUT_CONTRACT_VERSION_V1_1 }
   = require('../lib/storylines/codex-cli-model-provider');
 const { createFileCodexCliResponseJournal }
   = require('../lib/storylines/codex-cli-response-journal');
@@ -49,8 +51,6 @@ function fixture() {
     return { revision_id: createRevisionId(candidate, occurrenceId), occurrence_id: occurrenceId,
       candidate_id: candidate.candidate_id, proposed_value: structuredClone(candidate.value),
       evidence_span_id: candidate.evidence.evidence_span_id,
-      evidence_span_ids: [candidate.evidence.evidence_span_id],
-      field_evidence: structuredClone(candidate.field_evidence), context_field_support: {},
       producer_model_run_id: candidate.producer_model_run_id, disposition: candidate.disposition,
       disposition_reason: candidate.disposition_reason, review_state: 'PROPOSED' };
   });
@@ -83,6 +83,46 @@ function outputFor(request, data) {
     relation_evidence: { source_unit_id: data.source.source_unit_id,
       quotation: 'The August 11 Party 2 Proposal also included a draft exclusivity agreement' }
   }], unresolved: [] };
+}
+
+function v11Target(data) {
+  return { candidate_id: data.request.candidate_id,
+    current_leaf_revision_ids: [data.snapshot.revisions[1].revision_id],
+    editable_fields: ['related_bid_reference'], reference_candidate_ids: [data.bid.candidate_id],
+    required_evidence_span_ids: [data.bid.evidence.evidence_span_id] };
+}
+
+function v11OutputFor(request, data) {
+  const current = request.current_leaf_revisions[0].proposed_value;
+  const targetQuotation = data.request.evidence.quotation;
+  const support = (field, origin, quotation) => ({ field, origin,
+    citations: quotation ? [{ source_unit_id: data.source.source_unit_id, quotation }] : [] });
+  return { followup_batch_id: request.followup_batch_id, unresolved: [], proposals: [{
+    candidate_id: data.request.candidate_id, prior_revision_ids: request.current_leaf_revision_ids,
+    proposed_value: { ...structuredClone(current), related_bid_reference: { kind: 'CANDIDATE',
+      candidate_id: data.bid.candidate_id, concept_id: data.bid.concept_id,
+      evidence_span_id: data.bid.evidence.evidence_span_id } },
+    field_support: [
+      support('request_date', 'CURRENT_EVIDENCE', targetQuotation),
+      support('requester', 'CURRENT_EVIDENCE', targetQuotation),
+      support('counterparty', 'CURRENT_EVIDENCE', targetQuotation),
+      support('related_bid_reference', 'PRIOR_CONTEXT', data.bid.evidence.quotation),
+      support('scheduled_end_at', 'CURRENT_EVIDENCE', null)
+    ] }] };
+}
+
+function v11Provider(data, fail = false) {
+  let calls = 0;
+  const parameters = { output_contract_version: REFERENCE_FOLLOWUP_OUTPUT_CONTRACT_VERSION_V1_1,
+    output_contract_digest: REFERENCE_FOLLOWUP_OUTPUT_CONTRACT_DIGEST_V1_1 };
+  return { provider: 'fixture', model: 'fixture-reference-v11', parameters,
+    get calls() { return calls; }, complete: async request => {
+      calls += 1;
+      if (fail) throw new Error('MODEL_FIXTURE_MUST_NOT_RUN');
+      return { provider: 'fixture', model: 'fixture-reference-v11', parameters,
+        usage: { input_tokens: 12, output_tokens: 4, cost_usd: 0 },
+        output: v11OutputFor(request, data) };
+    } };
 }
 
 function providerFixture(data, { invalid = false, fail = false, metadata = false,
@@ -163,6 +203,82 @@ test('durable runner saves the full provider envelope and replays a ready result
   assert.deepEqual(replay.bundle, first.bundle);
   assert.equal(readProcessReferenceFollowupStatus({ analysis_snapshot: data.snapshot, store,
     idempotency_key: 'reference:ready' }).status, 'ready');
+});
+
+test('durable 1.1 run reopens without a call and refuses cross-profile idempotency reuse', async () => {
+  const data = fixture();
+  const store = createMemoryProcessReferenceFollowupStore();
+  const target = v11Target(data);
+  const provider = v11Provider(data);
+  const input = { analysis_snapshot: data.snapshot, provider, store,
+    idempotency_key: 'reference:v11-ready', reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1,
+    repair_targets: [target] };
+  const first = await runDurableProcessReferenceFollowup(input);
+  assert.equal(first.status, 'ready');
+  assert.equal(provider.calls, 1);
+  assert.deepEqual(first.bundle.successor_revisions[0].prior_revision_ids,
+    target.current_leaf_revision_ids);
+  const never = v11Provider(data, true);
+  const replay = await runDurableProcessReferenceFollowup({ ...input, provider: never });
+  assert.equal(never.calls, 0);
+  assert.deepEqual(replay.bundle, first.bundle);
+  const reorderedProfile = Object.fromEntries(Object.entries(REFERENCE_FOLLOWUP_PROFILE_V1_1).reverse());
+  const reorderedReplay = await runDurableProcessReferenceFollowup({ ...input, provider: never,
+    reference_followup_profile: reorderedProfile });
+  assert.deepEqual(reorderedReplay.bundle, first.bundle);
+  assert.equal(readProcessReferenceFollowupStatus({ analysis_snapshot: data.snapshot, store,
+    idempotency_key: input.idempotency_key,
+    reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1,
+    repair_targets: [target] }).status, 'ready');
+  await assert.rejects(runDurableProcessReferenceFollowup({ analysis_snapshot: data.snapshot,
+    provider: providerFixture(data), store, idempotency_key: input.idempotency_key }),
+  /REFERENCE_FOLLOWUP_RUN_IDEMPOTENCY_CONFLICT/);
+});
+
+test('durable 1.1 runner crosses the CLI journal and cold reopens without transport', async (t) => {
+  const data = fixture();
+  const target = v11Target(data);
+  const journalDirectory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),
+    'reference-followup-v11-journal-')));
+  const storeDirectory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),
+    'reference-followup-v11-store-')));
+  t.after(() => fs.rmSync(journalDirectory, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(storeDirectory, { recursive: true, force: true }));
+  const journal = createFileCodexCliResponseJournal({ directory: journalDirectory });
+  let finalText;
+  let liveTransportCalls = 0;
+  const provider = createCodexCliModelProvider({ journal, transport: async input => {
+    liveTransportCalls += 1;
+    const request = JSON.parse(input.stdin.split('\n').find(row => row.startsWith('REQUEST_JSON:'))
+      .slice('REQUEST_JSON:'.length));
+    finalText = JSON.stringify(v11OutputFor(request, data));
+    return { exitCode: 0, stderr: '', stdout: [
+      { type: 'thread.started', thread_id: 'thread:v11-fixture' },
+      { type: 'turn.started' },
+      { type: 'item.completed', item: { type: 'agent_message', text: finalText } },
+      { type: 'turn.completed', usage: { input_tokens: 50, cached_input_tokens: 0,
+        cache_write_input_tokens: 0, output_tokens: 20, reasoning_output_tokens: 0 } }
+    ].map(JSON.stringify).join('\n') };
+  }, nativeFinalReader: async () => ({ state: 'PRESENT', text: finalText }) });
+  const store = createFileProcessReferenceFollowupStore({ directory: storeDirectory });
+  const input = { analysis_snapshot: data.snapshot, provider, store,
+    idempotency_key: 'reference:v11-cli-journal',
+    reference_followup_profile: REFERENCE_FOLLOWUP_PROFILE_V1_1, repair_targets: [target] };
+  const first = await runDurableProcessReferenceFollowup(input);
+  assert.equal(first.status, 'ready');
+  assert.equal(liveTransportCalls, 1);
+  const storeFile = path.join(storeDirectory, 'process-reference-followup.json');
+  const storedBefore = fs.readFileSync(storeFile);
+  let coldTransportCalls = 0;
+  const coldProvider = createCodexCliModelProvider({ journal, transport: async () => {
+    coldTransportCalls += 1;
+    throw new Error('transport must not execute');
+  }, nativeFinalReader: async () => { throw new Error('native final must not be read'); } });
+  const replay = await runDurableProcessReferenceFollowup({ ...input, provider: coldProvider,
+    store: createFileProcessReferenceFollowupStore({ directory: storeDirectory, readOnly: true }) });
+  assert.equal(coldTransportCalls, 0);
+  assert.deepEqual(replay.bundle, first.bundle);
+  assert.deepEqual(fs.readFileSync(storeFile), storedBefore);
 });
 
 test('malformed output, envelope and transport failures are durable and never retried', async () => {

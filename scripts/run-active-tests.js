@@ -91,6 +91,7 @@ const groups = [
       'tests/phase1a-repeated-reference-recovery.test.js',
       'tests/phase1c-reconciliation-recovery.test.js',
       'tests/phase1c-reference-followup.test.js',
+      'tests/revision-lineage.test.js',
       'tests/phase1c-reference-followup-store.test.js',
       'tests/phase1c-reference-followup-runner.test.js',
       'tests/phase1c-candidate-source-audit.test.js',

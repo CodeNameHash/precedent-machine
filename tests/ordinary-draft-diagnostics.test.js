@@ -16,6 +16,8 @@ const { attachOrdinaryAutomationAssessment, projectOrdinaryDraftDiagnostics }
   = require('../lib/storylines/ordinary-draft-diagnostics');
 const { assessOrdinaryAutomation }
   = require('../lib/storylines/ordinary-automation-assessment');
+const { assertOrdinaryDraftDiagnostics }
+  = require('../lib/storylines/ordinary-draft-diagnostics-public');
 
 async function fixture(t) {
   const saved = await createOrdinaryAnalysisResultFixture(t);
@@ -199,6 +201,17 @@ test('competing later leaves retain the base display and broken parent links are
   assert.equal(result.items[0].selected_revision_id, base.revision_id);
   assert.ok(result.items[0].reason_codes.includes('COMPETING_REVISIONS'));
   assert.ok(result.items[0].reason_codes.includes('LATER_REVISIONS_NOT_DISPLAYED'));
+  const mergedBody = { candidate_id: base.candidate_id, occurrence_id: base.occurrence_id,
+    prior_revision_ids: later.map(row => row.revision_id).sort(),
+    proposed_value: structuredClone(later[0].proposed_value) };
+  const merged = { revision_id: contentId('revision', mergedBody), ...mergedBody };
+  f.snapshot.revisions.push(merged);
+  f.draft.proposals[0].revisions.push(structuredClone(merged));
+  rebindSnapshot(f);
+  const mergedResult = projectOrdinaryDraftDiagnostics(f);
+  assert.equal(mergedResult.items[0].reason_codes.includes('COMPETING_REVISIONS'), false);
+  assert.ok(mergedResult.items[0].reason_codes.includes('LATER_REVISIONS_NOT_DISPLAYED'));
+  assert.deepEqual(assertOrdinaryDraftDiagnostics(mergedResult, f.draft), mergedResult);
   const broken = f.snapshot.revisions.at(-1);
   broken.prior_revision_id = f.snapshot.revisions[1].revision_id;
   broken.revision_id = contentId('revision', Object.fromEntries(Object.entries(broken)

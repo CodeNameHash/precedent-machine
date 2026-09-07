@@ -30,9 +30,10 @@ Execution view:
   passages. The deployed retry button has now created one linked recovery job.
   The ordinary worker replayed the saved answer and paused at twenty-three
   passages with zero new model calls. The original failed job remains intact.
-  Three further thirteen-call continuations completed, reaching 62 of 229
+  Five further thirteen-call continuations completed, reaching 88 of 229
   passages without a retry. All prior responses and saved results remain
-  unchanged.
+  unchanged. The deployed saved-job link reopens this exact attempt and its
+  original failed parent without a new submission.
   Routine
   automation is not yet qualified
 - Last verified: 2026-09-07
@@ -1882,6 +1883,54 @@ Those eight calls completed with exit zero and no replay. The audit is paused
 at eight of 94 batches. The completed extraction, old 2.0 audit plan, original
 journals, stored objects and legacy backup remain unchanged. The next separate
 continuation permits eight further calls under the same identities.
+Those next eight responses are now saved, reaching sixteen of 94 batches.
+The verification helper then failed because it required the complete derived
+audit-history map to remain unchanged, although new entries must be added.
+Before that failure, the earlier model records, outputs, native responses,
+stored objects, source and legacy backup all passed preservation checks.
+Root then recomputed all sixteen derived records from the saved responses
+without a model call or file change. All sixteen model records are complete,
+375 native response records remain, and no batch claim is outstanding. The
+failed helper's final live/replay counters were not captured and are not
+inferred. The corrected next continuation permits eight calls, from sixteen
+to at most twenty-four, preserving each earlier derived record separately.
+
+That continuation completed with exit zero at twenty-four of 94 batches,
+with eight live calls and no replay. All prior responses, derived records,
+stored objects, source bytes and the legacy backup passed preservation checks.
+The next separately bounded continuation permits eight calls, to at most
+thirty-two, under the same profile and run identities.
+
+Root read the supplied source and proposed values for batches 16-23. The
+third-party financing was sought, not secured. Party D's first offer covered
+Dell's shares only; the later instruction to change it does not rewrite that
+offer. The August 23 Board decision permits further Party D discussions only
+if the offer is revised to treat all stockholders equally. Discussions beginning
+August 26 are a series, not proof of one meeting with all four counterparties.
+The audit treats this series differently from the earlier active financing
+discussions. That classification inconsistency remains unresolved. The August
+28 attendance repairs identify the disclosed meeting but remain unapplied.
+The advice assessment is checked against its bound 2.1 definition, not the
+later 2.2 briefing rule.
+
+The independent reader confirmed all 36 targets in batches 16-23 and all 294
+finding and repair citations. The index 19 active-financing-discussions
+candidate has a concept-fit defect: the source gives a status and an unspecified
+series, not the one contact required by 2.1. Its saved SUPPORTED verdict remains
+unchanged as development evidence. The dated facilitation event and repeated
+negotiating position are different concepts and remain source-supported.
+
+Root and the independent source reader checked the 48 target proposals in
+zero-based batches 8-15. Root verified all 269 output citations as exact unique
+matches within their supplied source units. The Board-only discussion verdict
+is inconsistent with supported internal-discussion examples under the same
+profile; the candidate does not claim that counterparty outreach occurred.
+The received verdict stays unchanged. The proposed Initial IOIs correction
+names only Party B despite the source's four counterparties and does not fix
+the stated concept mismatch. It remains unapplied diagnostic evidence, not a
+complete corrected group. The different share-count price ranges remain
+source-reported values, not independently verified calculations.
+
 Root checked the next thirty proposals in zero-based audit batches 3-7 against
 their complete supplied source and verified all 149 quoted citations exactly.
 The two business-transformation events retain their connection to the Board's
@@ -1914,6 +1963,30 @@ refuse automatic replacement of a current human decision. Use the existing
 durable runner, response journal and child installer, not a second correction
 store. Verify saved replay, source evidence and product readers before any
 original data changes or new model calls.
+
+The isolated implementation is under independent review. Review reproduced
+an endpoint-evidence error: a linked offer could use evidence listed only for
+a different field. The correction writer now requires the endpoint evidence
+on the field containing that link. Root then reproduced a separate saved-reader
+gap: its positive 1.1 test accepts a full proposed value with empty field
+evidence. The saved reader and child installer must enforce the same complete
+value and evidence rules as the writer. Do not integrate or use this version
+on original records until those checks and independent review pass.
+
+The repaired 1.1 implementation is now integrated locally after independent
+review and root inspection of every production diff. Root reproduced its three
+recorded cases, fifteen refusals and one unresolved result without a native
+model call or original-store change. Seventy-eight focused checks pass,
+including the actual CLI provider, response journal and durable runner through
+an injected test response, followed by cold reopening with zero transport calls.
+The shared revision reader handles exact one-parent and multiple-parent history.
+Saved reads and child installation require complete field-local evidence and
+retain human decision precedence. An extra base-record property is refused
+before any model call. The full integrated active suite and TypeScript check
+pass. All eighteen imported files match the independently reviewed copy;
+the 65 pre-existing user files remain unchanged.
+Prepare three separately stored real correction requests next. Do not replace
+an original snapshot or apply a human decision.
 
 Source review of the final relationship responses confirms two remaining
 defects. The $8.35 offer has a correct linked offer but cites a Party A financing
@@ -3628,6 +3701,55 @@ That link must reopen the exact existing attempt and recovery history without
 a new submission or dependence on browser request storage. The next separate
 continuation may raise only the absolute call ceiling from 62 to 75 after
 tracked implementation edits finish.
+
+That fourth continuation completed with exit zero, reaching 75 of 229 passages
+at child version 159. Exactly thirteen new native calls, response records and
+snapshots were saved, with thirteen completed and thirteen pause model records.
+All prior archive, model, snapshot, source, object, journal and tracked-file
+preservation checks passed. No source capture or hidden retry occurred. The
+live saved-job client reopens that exact paused child and its original failed
+parent using read-only requests. The next separate continuation may raise only
+the absolute ceiling from 75 to 88, retaining the same sixteen-iteration limit.
+Correction implementation remains in its isolated copy while this worker is
+running; tracked integration waits for the worker's clean pause. This keeps
+the two authorised work items parallel without changing their order.
+
+The fifth continuation completed with exit zero at 88 of 229 passages. It
+saved exactly thirteen native calls, thirteen response records, thirteen
+snapshots and twenty-six model records, split equally between completed and
+pause records. Prior archives, models, snapshots, source, runtime and native
+responses are unchanged. There was no source capture or hidden retry.
+Tracked correction integration can now proceed after final verification.
+
+The preceding thirteen completed producer records, for passages 62-74, report
+606,872 milliseconds of combined model time, 578,858 input tokens, 106,624
+cached input tokens and 17,448 output tokens. The CLI does not report dollar
+cost. These measured development calls are not a forecast for final-product
+latency or cost.
+
+Root and the independent reader checked all 61 proposals from passages 75-87
+at snapshot `analysis-snapshot:6d4622eece3a469f494d8988e0e375f0c9ab3b9eeaf01b2f4dfd9dd91c2499ab`.
+There are 61 primary and 50 supporting citations. The September 20 willingness
+to pay is not proved as a concrete proposal or offer-round change; the next
+paragraph expressly says no concrete proposal had followed September 11.
+The various conversations do not establish one contact. The adjusted Party 1
+proposal retains its source label, but its discussion dates do not prove an
+issue date. BofA expense reimbursement and indemnification are separate from
+the $10 million fee's closing condition. Management and Board commentary on
+negotiation history must not all be attributed to Party 1. These six issues
+remain unapplied development findings. The target-originated term sheet,
+conditional CVR payments, unsigned execution versions, Board risk assessments
+and split-sentence context retain their source distinctions.
+
+Root read the thirteen new ordinary passages and their proposed values in
+source order, with the preceding September 13 Board passage for context.
+The September 22 announcement aim is not an executed agreement. The September
+14 target-side counterproposal remains distinct from Pfizer's later proposal.
+The $5, $7 and $8 CVR milestones remain separate from their $20 aggregate.
+Remaining development issues include the split September 10 Pfizer reference,
+multi-day contacts represented as one contact, joint attribution in an adviser
+record and the old profile's UPFRONT classification without express payment
+timing. These are retained for source checking, not accepted or repaired here.
 
 The saved-job link now passes independent review and 36 affected guarded
 checks. It authenticates before accepting one exact job identity, reads the
