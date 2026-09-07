@@ -16,6 +16,8 @@ const { assertOrdinaryDraftDiagnostics }
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { assessOrdinaryAutomation }
   = require('../lib/storylines/ordinary-automation-assessment');
+const { BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
+  = require('../lib/server/ordinary-analysis-profile-resolver');
 
 async function fixture(t, assessmentPartition = 'DEVELOPMENT') {
   const saved = await createOrdinaryAnalysisResultFixture(t, { assessmentPartition });
@@ -73,6 +75,30 @@ test('ordinary automation defaults every exact saved proposal to an attributable
   assert.deepEqual({ job: input.job, snapshot: input.snapshot, audit: input.audit,
     draft: input.draft, diagnostics: input.diagnostics }, before);
   assert.equal(input.saved.provider.callCount, calls);
+});
+
+test('automation accepts only the exact supplied saved audit profile', async t => {
+  const saved = await createOrdinaryAnalysisResultFixture(t,
+    { sourceAuditProfile: BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  const snapshot = createFilePhase1AStore({ directory: path.join(saved.sourceDirectory, 'analysis'),
+    readOnly: true }).getSnapshot(saved.job.outcome.analysis_snapshot_id);
+  const audit = readSavedCandidateSourceAudit({ snapshot, directory: saved.sourceDirectory,
+    sourceAuditProfile: BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).audit;
+  const draft = await createSavedStorylineReadScopeReader({ directory: saved.sourceDirectory,
+    reviewStore: { readByStorylineReleaseId: async () => null } })
+    .read({ analysis_run_id: saved.job.outcome.analysis_run_id });
+  const exact = { job: saved.job, snapshot, audit, draft,
+    sourceAuditProfile: BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE };
+  assert.equal(assessOrdinaryAutomation(exact).automation.assessments.length,
+    snapshot.candidates.length);
+  assert.throws(() => assessOrdinaryAutomation({ ...exact,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }), /INPUT_INVALID/);
+  const unknown = structuredClone(BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE);
+  unknown.limits.max_candidates_per_batch = 7;
+  assert.throws(() => assessOrdinaryAutomation({ ...exact, sourceAuditProfile: unknown }),
+    /INPUT_INVALID/);
+  assert.throws(() => assessOrdinaryAutomation({ job: saved.job, snapshot, audit, draft }),
+    /INPUT_INVALID/);
 });
 
 test('partition changes remain unqualified and legacy input is marked explicitly', async t => {

@@ -2,16 +2,21 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createOrdinaryAnalysisServiceReconciler }
   = require('../lib/server/ordinary-analysis-service-reconciler');
-const { createOrdinaryAnalysisJob } = require('../lib/storylines/ordinary-analysis-job');
+const { assertOrdinaryAnalysisJob, createOrdinaryAnalysisJob }
+  = require('../lib/storylines/ordinary-analysis-job');
 const { ordinaryAnalysisProfileIdentity } = require('../lib/storylines/ordinary-analysis-worker');
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
+const { BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
+  = require('../lib/server/ordinary-analysis-profile-resolver');
 
-function job(number = 1, status = 'READY') {
+function job(number = 1, status = 'READY',
+  sourceAuditProfile = PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+  sourceAuditIdentity = ordinaryAnalysisProfileIdentity(sourceAuditProfile)) {
   const binding = { host_id: 'host', source_bundle_id: `local-source-bundle:${'a'.repeat(64)}`,
     extraction_profile_identity: ordinaryAnalysisProfileIdentity(DISCLOSURE_PROCESS_PROFILE),
-    source_audit_profile_identity: ordinaryAnalysisProfileIdentity(PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE),
+    source_audit_profile_identity: sourceAuditIdentity,
     runner_version: 'storylines-local-analysis-runner/1.0.0', provider_settings_digest: 'b'.repeat(64) };
   const queued = createOrdinaryAnalysisJob({ request: { selection_key: 'test',
     request_nonce: `11111111-1111-4111-8111-${String(number).padStart(12, '0')}` },
@@ -85,6 +90,35 @@ test('cold restart verifies old delivery without republishing or needing current
   assert.equal(saved.events.filter(event => event[0] === 'release').length, 1);
   assert.equal(saved.events.some(event => event[0] === 'publish'), false);
 });
+
+test('READY restart resolves both exact audit profiles and refuses an unknown identity before delivery',
+  async () => {
+    for (const [number, sourceAuditProfile, expectedCandidates] of [
+      [1, PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE, 32],
+      [2, BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE, 6]
+    ]) {
+      const saved = fixture([job(number, 'READY', sourceAuditProfile)]);
+      let openedProfile;
+      saved.delivery.open = async input => {
+        openedProfile = input.sourceAuditProfile;
+        return null;
+      };
+      assert.deepEqual(await saved.make().reconcile({ session: saved.session }),
+        { state: 'CLEAR', ordinary_analysis_job_id: null });
+      assert.equal(openedProfile.limits.max_candidates_per_batch, expectedCandidates);
+      assert.equal(saved.events.filter(event => event[0] === 'publish').length, 1);
+    }
+
+    const mismatched = job(3, 'READY', PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE, {
+      ...ordinaryAnalysisProfileIdentity(PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE),
+      digest: '0'.repeat(64)
+    });
+    assert.doesNotThrow(() => assertOrdinaryAnalysisJob(mismatched));
+    const refused = fixture([mismatched]);
+    await assert.rejects(refused.make().reconcile({ session: refused.session }),
+      /^Error: ORDINARY_ANALYSIS_SERVICE_RECONCILIATION_FAILED$/);
+    assert.equal(refused.events.some(event => ['open', 'publish'].includes(event[0])), false);
+  });
 
 test('startup backlog is bounded at 100 rows per tick, no skips, cold start uses null cursor', async () => {
   const saved = fixture(Array.from({ length: 101 }, (_, index) => job(index + 1)));

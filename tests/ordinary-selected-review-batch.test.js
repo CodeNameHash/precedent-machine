@@ -19,19 +19,21 @@ const { createSavedStorylineReadScopeReader }
   = require('../lib/server/storyline-read-scope');
 const { prepareSelectedReviewBatch, assertSelectedReviewBatch }
   = require('../lib/storylines/ordinary-selected-review-batch');
+const { BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
+  = require('../lib/server/ordinary-analysis-profile-resolver');
 
-async function fixture(t) {
-  const saved = await createOrdinaryAnalysisResultFixture(t);
+async function fixture(t, sourceAuditProfile = PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE) {
+  const saved = await createOrdinaryAnalysisResultFixture(t, { sourceAuditProfile });
   const packageDirectory = path.join(saved.root, 'selected-review-package');
   const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
     sourceDirectory: saved.sourceDirectory, outputDirectory: packageDirectory,
     extractionProfile: DISCLOSURE_PROCESS_PROFILE,
-    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+    sourceAuditProfile });
   const store = createFilePhase1AStore({ directory: path.join(saved.sourceDirectory, 'analysis'),
     readOnly: true });
   const snapshot = store.getSnapshot(saved.job.outcome.analysis_snapshot_id);
   const audit = readSavedCandidateSourceAudit({ snapshot, directory: saved.sourceDirectory,
-    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).audit;
+    sourceAuditProfile }).audit;
   const draft = await createSavedStorylineReadScopeReader({ directory: saved.sourceDirectory,
     reviewStore: { readByStorylineReleaseId: async () => null }
   }).read({ analysis_run_id: saved.job.outcome.analysis_run_id });
@@ -105,6 +107,13 @@ test('prepares one closed batch in canonical snapshot order from the verified sa
   assert.deepEqual(assertSelectedReviewBatch(batch, saved.snapshot), batch);
   assert.equal(JSON.stringify(input(saved)), before);
   assert.equal(fs.existsSync(path.join(saved.sourceDirectory, 'analysis', 'phase1a-analysis.json')), true);
+});
+
+test('prepares a review batch from the saved six-candidate audit profile', async t => {
+  const saved = await fixture(t, BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE);
+  const batch = prepareSelectedReviewBatch(input(saved));
+  assert.equal(batch.items.length, 2);
+  assert.equal(batch.candidate_source_audit_id, saved.audit.candidate_source_audit_id);
 });
 
 test('preserves later and competing revisions but always selects the exact base revision', async t => {

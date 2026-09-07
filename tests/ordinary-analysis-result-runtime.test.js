@@ -17,6 +17,8 @@ const { createOrdinaryAnalysisResultFixture } = require('./helpers/ordinary-anal
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
+const { BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
+  = require('../lib/server/ordinary-analysis-profile-resolver');
 const { prepareOrdinaryAnalysisResultPackage }
   = require('../lib/server/ordinary-analysis-result-package');
 const { createOrdinaryAnalysisResultRuntime }
@@ -33,8 +35,10 @@ const preview = {
   STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'test-only-preview-service-key'
 };
 
-async function setup(t, { selectionKey, assessmentPartition = null } = {}) {
-  const saved = await createOrdinaryAnalysisResultFixture(t, { assessmentPartition });
+async function setup(t, { selectionKey, assessmentPartition = null,
+  sourceAuditProfile = PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE } = {}) {
+  const saved = await createOrdinaryAnalysisResultFixture(t, { assessmentPartition,
+    sourceAuditProfile });
   if (selectionKey) {
     saved.job.request.public.selection_key = selectionKey;
     saved.job.ordinary_analysis_job_id = contentId('ordinary-analysis-job', saved.job.request);
@@ -45,7 +49,7 @@ async function setup(t, { selectionKey, assessmentPartition = null } = {}) {
   const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
     sourceDirectory: saved.sourceDirectory, outputDirectory: packageDirectory,
     extractionProfile: DISCLOSURE_PROCESS_PROFILE,
-    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+    sourceAuditProfile });
   let currentJob = structuredClone(saved.job);
   let releases = 0;
   let deliveryOpens = 0;
@@ -96,7 +100,7 @@ async function setup(t, { selectionKey, assessmentPartition = null } = {}) {
         deliveryOpens++;
         assert.equal(input.job.ordinary_analysis_job_id, saved.job.ordinary_analysis_job_id);
         assert.deepEqual(input.extractionProfile, DISCLOSURE_PROCESS_PROFILE);
-        assert.deepEqual(input.sourceAuditProfile, PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE);
+        assert.deepEqual(input.sourceAuditProfile, sourceAuditProfile);
         if (!delivered) return null;
         return { receipt, directory: packageDirectory,
           analysis_run_id: openedAnalysisRunId,
@@ -185,6 +189,15 @@ test('READY job resolves fixed profiles and returns only its verified draft proj
     'provider_settings_digest', 'test-only-preview-service-key', f.saved.root, 'model_runs']) {
     assert.equal(serialised.includes(privateName), false, privateName);
   }
+});
+
+test('READY job projects diagnostics with the exact saved six-candidate audit profile', async t => {
+  const f = await setup(t, { sourceAuditProfile: BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  const result = await f.runtime.read({ job_id: f.saved.job.ordinary_analysis_job_id });
+  assert.equal(result.state, 'READY');
+  assert.equal(result.result.diagnostics.schema, 'storylines-ordinary-draft-diagnostics/1.1.0');
+  assert.equal(result.result.diagnostics.automation.assessments.length,
+    result.result.proposals.length);
 });
 
 test('cold reads reproduce the same unqualified policy and assessment identities without a model call', async t => {

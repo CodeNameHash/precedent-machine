@@ -29,7 +29,8 @@ function profileIdentity(profile) {
     digest: contentId('ordinary-analysis-profile', profile).split(':')[1] };
 }
 
-async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = null, storeFormat = null } = {}) {
+async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = null, storeFormat = null,
+  sourceAuditProfile = PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE } = {}) {
   const source = await createBackgroundSourceFixture();
   const section = buildBackgroundSection(source);
   const bundle = createLocalSourceBundle({ transactionId: source.transactionId,
@@ -69,11 +70,11 @@ async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = nu
       ? auditProvider.complete(request) : extractionProvider.complete(request) };
   const result = await runLocalStorylineAnalysis({ directory: sourceDirectory,
     extractionProfile: DISCLOSURE_PROCESS_PROFILE,
-    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE, provider });
+    sourceAuditProfile, provider });
   assert.equal(result.status, 'ready', JSON.stringify(result));
   const binding = { host_id: 'test-host', source_bundle_id: bundle.bundle_id,
     extraction_profile_identity: profileIdentity(DISCLOSURE_PROCESS_PROFILE),
-    source_audit_profile_identity: profileIdentity(PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE),
+    source_audit_profile_identity: profileIdentity(sourceAuditProfile),
     runner_version: 'storylines-local-analysis-runner/1.0.0',
     provider_settings_digest: 'd'.repeat(64),
     ...(assessmentPartition === null ? {} : { assessment_partition: assessmentPartition }) };

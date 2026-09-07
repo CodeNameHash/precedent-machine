@@ -1911,6 +1911,30 @@ eight live calls and zero replay. Earlier records and source files passed
 the helper's preservation checks. The next separately bounded continuation
 may make eight calls, to at most forty-eight, with the same frozen runtime.
 
+That continuation completed with exit zero at forty-eight of 94 batches,
+using eight live calls and zero replay. The helper verified preservation of
+the earlier model records, responses, derived results, source and legacy backup.
+The next separate continuation may make eight calls, to at most fifty-six,
+with the same saved identities and frozen runtime. Source meaning remains
+under review; this processing count does not qualify automatic publication.
+
+Root read all supplied passages, 46 proposed values, concept assessments and
+15 raw repairs in indexes 40-47. All 357 source-labelled citations match
+exactly once. Meeting dates remain distinct from the dates of earlier offers
+or discussions. The adviser-reported price increase does not establish its
+date. The meeting-link and split Board-decision repairs remain unapplied.
+The October 17 preferred-equity terms remain proposed, not executed.
+
+The audit proposes removing both an unsupported statement that strategies
+were not disclosed and commentary about a source-unit boundary. These raw
+repairs are present even where a derived accepted-repair list is empty.
+The Party A bid-change description also retains source-unit commentary.
+Paul, Weiss's expressly attributed superior-proposal advice must remain
+distinct from the source's separate description of the consent mechanism;
+the saved advice value combines them. The later $8.50 offer retains assumed
+access and the proposed signing timetable, not completed access or signing.
+These are development observations, not human acceptance or qualification.
+
 Source checks of batches 24-26 cover sixteen proposals and 114 citation
 objects. The statement that a draft was uploaded does not establish the
 additional negative claim that its uploader was not identified. That saved
@@ -2046,6 +2070,27 @@ values and both consent links while preserving predecessors and zero human
 decisions. That proof manually assembled the child snapshot. The ordinary
 bundle-to-child assembly step is still missing and is being implemented in
 an isolated copy; do not claim end-to-end correction installation yet.
+
+The ordinary bundle-to-child builder is now integrated locally. Root's
+network-blocked check uses the actual three saved correction responses and
+the main checkout's builder, installer and review reader. It produces child
+`analysis-snapshot:da2b5f51d23ba0b08888ce6c7bca886d6eeea49377eba4e98ce33eb3d2eb519a`,
+preserves both consent predecessors, and displays all three proposed corrections
+with zero decisions or accepted facts. The parent used for this installation
+check is synthetic and in memory, not a live lawyer publication.
+
+The display now keeps unresolved corrections beside their checked evidence in
+both ordinary and legacy views. Historical result shape is unchanged when no
+correction is present. The route refuses foreign candidate, source, evidence
+and revision identities. Thirty-six focused checks pass in the main checkout,
+with type checking and lint. The actual isolated browser opens the legacy
+evidence anchor and the ordinary checked-evidence control without a review
+write. The full integrated suite passed. Independent boundary review then
+found three gaps: the browser decoder omits the optional correction result;
+public successor IDs need binding to saved revisions; and a valid all-unresolved
+result must permit zero successors. These repairs remain isolated and must
+pass before this correction display is deployed. No correction has been
+installed online and no saved human decision has been replaced.
 
 Source review of the final relationship responses confirms two remaining
 defects. The $8.35 offer has a correct linked offer but cites a Party A financing
@@ -3888,6 +3933,44 @@ isolated copy with zero provider requests. Its immutable result package also
 reopens with the exact saved identities and unchanged original files. This
 has not yet changed the online selection or published a result package.
 The old 345-candidate review workspace and its selected source remain fixed.
+
+The actual saved 447-candidate result has now been delivered through the
+ordinary worker on a separate local worker host, with zero new model calls.
+Job `ordinary-analysis-job:6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f`
+is READY at version three and binds the original 120-passage snapshot and
+81-batch audit. A cold service restart retains that same job and three-file
+result receipt without another enqueue or call. The original 101-passage job,
+its failed parent, intake, source files and three review workspaces are unchanged.
+This is the completed local development extraction, not completion of the
+separate 229-passage ordinary ingest.
+
+Preview `dpl_6V1JWDE9Sm3VHZYAk23KN1BwrXcD`, commit `9b46530`, now serves
+the stable private alias. Its exact committed checklist, old 345-proposal
+draft, three reviewed facts and authenticated intake page pass HTTP checks.
+All 1,395 uploaded source files match the clean staging copy. The three private
+source files, complete review rows, production deployment and production
+hostnames remain unchanged. The new saved-job page and job status return 200,
+but its full result returns 503. An isolated read reproduces the exact cause:
+the draft diagnostic calculation still requires the historical 32-candidate
+audit profile and rejects the correctly bound six-candidate profile. Repair
+that check and verify the actual full result and source click before presenting
+the new link as usable. No selection or source-package replacement is required.
+
+The diagnostic repair is now independently reviewed and integrated locally.
+Root's actual saved-package read returns READY with 447 proposals, 447 source
+diagnostics and 447 unqualified automation assessments. Preparing one optional
+review item in memory succeeds without a database write. Thirty-five affected
+tests, type checking and lint pass. The online deployment still needs this
+repair. A separate correction-flow check found that the browser's closed
+result decoder omits the new optional correction status; that decoder repair
+must pass before the combined correction change is deployed.
+The actual public result route and browser decoder also pass in the isolated
+repaired runtime. Its complete response is 1,417,493 bytes, with all 447
+proposals, diagnostics and assessments retained. An exact source-evidence
+read returns 200 under the same analysis scope. Root inspected that proof;
+the full integrated active suite completed with exit zero. Deploy only the
+independently cleared diagnostics and restart-reader changes while the
+separate correction repairs continue. This does not change the work order.
 The full active suite passed after this import. The intake-to-runner regression
 now uses a deterministic tracked HTML fixture and has no private-file skip.
 Independent review confirmed the real shared capture and runner path. A final
