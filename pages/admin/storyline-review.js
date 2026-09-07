@@ -8,6 +8,7 @@ import { PHASE2_PROCESS_PROFILE } from '../../lib/storylines/phase2-process-prof
 import transport from '../../lib/storylines/phase1c-review-transport.js';
 import { CONCEPT_TITLES, DISPLAY_VALUES, FIELD_LABELS, ProcessReferenceValue,
   ProcessValueEditor, ProcessValueList, ReadScopeNavigation, ReadScopeView, SelectedSourceScope,
+  ReferenceFollowupStatus,
   addStructuredArrayItem, createStructuredArrayItem, fieldLabel, loadScopedEvidence,
   parseProcessFieldValue, processConceptTitle, removeStructuredArrayItem,
   updateStructuredArrayItem } from '../../components/storylines/ReadScopeView.js';
@@ -240,6 +241,7 @@ function ProcessDraftView({ workspace, item, editedValue, setEditedValue, reason
         && <p>{workspace.source_audit.completed_batches} of {workspace.source_audit.total_batches} source-audit groups complete.</p>}
       <p>Non-bid event types and later reference repairs were not checked.</p>
     </section>}
+    <ReferenceFollowupStatus followup={workspace.reference_followup} />
     {processStatus?.reconciliation_issue_count > 0 && <section className={styles.notice} aria-label="Reference repair issues">
       <strong>{processStatus.reconciliation_issue_count} repair {processStatus.reconciliation_issue_count === 1 ? 'issue remains' : 'issues remain'}.</strong>
       <p>These proposed repairs were not applied. Other checked repairs remain available.</p>

@@ -7,6 +7,8 @@ const { PHASE2_PROCESS_PROFILE } = require('../../lib/storylines/phase2-process-
 const { DISCLOSURE_PROCESS_PROFILE } = require('../../lib/storylines/phase2-disclosure-profile');
 const { assertOrdinaryDraftDiagnostics }
   = require('../../lib/storylines/ordinary-draft-diagnostics-public');
+const { projectOrdinaryEventAccount }
+  = require('../../lib/storylines/ordinary-event-account');
 const styles = require('../../pages/admin/storyline-review.module.css');
 
 const Link = LinkModule.default || LinkModule;
@@ -23,6 +25,29 @@ const DIAGNOSTIC_REASONS = Object.freeze({
   DEPENDENCY_AUDIT_FINDING: 'A referenced original proposal has a source-check issue.',
   CURRENT_REFERENCE_FINDING: 'The saved checks flagged a reference in the displayed value.'
 });
+const FOLLOWUP_REASON_TEXT = Object.freeze({
+  NO_EXACT_SOURCE_SUPPORT: 'No exact source support was found for this correction.',
+  AMBIGUOUS_SOURCE_SUPPORT: 'The supplied source supports more than one possible correction.',
+  COMPLETE_VALUE_UNAVAILABLE: 'The supplied source does not support one complete corrected value.'
+});
+
+function ReferenceFollowupStatus({ followup, evidenceControl = row => h('a', {
+  href: `#evidence-${encodeURIComponent(row.evidence_span_id)}`
+}, 'Open its checked source evidence') }) {
+  if (!followup) return null;
+  const unresolved = followup.unresolved_results || [];
+  return h('section', { className: styles.notice, 'aria-label': 'Source-backed correction status' },
+    h('strong', null, followup.status === 'ready'
+      ? 'Saved source-backed corrections are ready for optional review.'
+      : 'Some saved source-backed corrections remain unresolved.'),
+    h('p', null, 'These machine-proposed corrections are not accepted facts. This status does not claim that the draft is complete.'),
+    h('p', null, `${followup.successor_revision_ids.length} proposed ${
+      followup.successor_revision_ids.length === 1 ? 'correction is' : 'corrections are'} available.`),
+    unresolved.length === 0 ? h('p', null, 'No unresolved item remains in this correction bundle.')
+      : h('ul', null, unresolved.map(row => h('li', { key: row.candidate_id },
+        h('p', null, FOLLOWUP_REASON_TEXT[row.reason] || 'This correction remains unresolved.'),
+        evidenceControl(row)))));
+}
 
 const CONCEPT_TITLES = Object.freeze({
   'bid.proposal': 'September 21 Pfizer proposal',
@@ -68,7 +93,7 @@ function ProcessValue({ value, readableObjects = false }) {
       key: typeof item === 'object' ? `${item.evidence_span_id || index}` : `${item}-${index}`
     }, h(ProcessValue, { value: item, readableObjects }))));
   if (typeof value === 'object') return readableObjects
-    ? h('dl', null, Object.entries(value).map(([field, item]) => h('div', { key: field },
+    ? h('dl', { className: styles.acceptedValue }, Object.entries(value).map(([field, item]) => h('div', { key: field },
       h('dt', null, fieldLabel(field)), h('dd', null, h(ProcessValue, {
         value: item, readableObjects: true
       })))))
@@ -605,6 +630,13 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
           h(ScopeEvidence, { evidenceSpanId: id, readScope: scopeView.read_scope,
             workspaceKey, value: evidence[id], setValue: value => updateEvidence(id, value),
             evidenceLoader })));
+      const account = projectOrdinaryEventAccount(item.concept_id, item.value);
+      const accountRows = [...(account.lead ? account.summary.filter(row =>
+        row.text === 'Exact date not stated'
+        || (row.field === 'relative_time' && item.value.relative_time != null
+          && !account.lead.includes(row.text)))
+        : account.summary), ...account.qualifiers];
+      const headingId = `saved-item-${item.candidate_id || item.revision_id}`;
       return h('article', { key: item.candidate_id || item.revision_id },
         draft && selectedReview?.state === 'UNSAVED' && h('label', null,
           h('input', { type: 'checkbox', checked: (selectedReview.selectedCandidateIds || [])
@@ -614,12 +646,26 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
           'aria-label': `Select ${item.candidate_id} for optional review`,
           onChange: () => selectedReview.onToggle(item.candidate_id) }),
         ' Select for optional review'),
-        h('h2', null, `${index + 1}. ${processConceptTitle(item.concept_id, item.value)}`),
-        h(ProcessValue, { value: item.value, readableObjects: true }), diagnostic && h('div', {
+        h('h2', { id: headingId }, `${index + 1}. ${processConceptTitle(item.concept_id, item.value)}`),
+        account.supported ? h('section', { className: styles.eventAccount,
+          'aria-labelledby': headingId }, h('strong', null, account.heading),
+        account.lead && h('p', null, account.lead),
+        h('dl', { className: styles.acceptedValue }, accountRows.flatMap(row => [
+          h('dt', { key: `${row.field}:term` }, fieldLabel(row.field)),
+          h('dd', { key: `${row.field}:value` }, row.text)
+        ]))) : h('section', { className: styles.eventAccount,
+          'aria-labelledby': headingId }, h('p', null,
+          'No short account is available. The full labelled proposal is shown.'),
+        h(ProcessValue, { value: item.value, readableObjects: true })), diagnostic && h('div', {
           'aria-label': 'Saved draft checks'
         }, diagnostic.reason_codes.length > 0
           ? h('ul', null, diagnostic.reason_codes.map(code => h('li', { key: code }, DIAGNOSTIC_REASONS[code])))
-          : h('p', null, 'No exception recorded. Still an unreviewed draft.')), evidenceElements);
+          : h('p', null, 'No exception recorded. Still an unreviewed draft.')),
+        account.supported && h('details', { className: styles.itemDetails },
+          h('summary', null, 'Fully labelled details'),
+          h(ProcessValue, { value: item.value, readableObjects: true })),
+        h('details', { className: styles.itemDetails }, h('summary', null, 'Source'),
+          evidenceElements));
     });
   return h('main', { className: styles.page },
     h('header', { className: styles.header }, h('div', null,
@@ -634,6 +680,10 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
       h('strong', null, 'Unqualified draft.'),
       h('p', null, 'Accuracy has not been established. All proposals remain unreviewed.'),
       h('p', null, 'An absence of flags does not establish accuracy or full-filing coverage.')),
+    draft && h(ReferenceFollowupStatus, { followup: scopeView.reference_followup,
+      evidenceControl: row => h(ScopeEvidence, { evidenceSpanId: row.evidence_span_id,
+        readScope: scopeView.read_scope, workspaceKey, value: evidence[row.evidence_span_id],
+        setValue: value => updateEvidence(row.evidence_span_id, value), evidenceLoader }) }),
     h(SelectedSourceScope, { scope: scopeView.trust?.source_scope }),
     h('section', { className: styles.card, 'aria-label': 'Trust for selected saved view' },
       h('p', { className: styles.label }, 'Trust for this view only'), draft
@@ -671,6 +721,7 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
 
 module.exports = { CONCEPT_TITLES, DISPLAY_VALUES, FIELD_LABELS, ProcessReferenceValue,
   ProcessValue, ProcessValueEditor, ProcessValueList, ReadScopeNavigation, ReadScopeView,
+  ReferenceFollowupStatus,
   SelectedSourceScope, addStructuredArrayItem, createStructuredArrayItem, fieldLabel,
   loadScopedEvidence, parseProcessFieldValue, processConceptTitle, removeStructuredArrayItem,
   updateStructuredArrayItem };

@@ -201,6 +201,7 @@ test('competing later leaves retain the base display and broken parent links are
   assert.equal(result.items[0].selected_revision_id, base.revision_id);
   assert.ok(result.items[0].reason_codes.includes('COMPETING_REVISIONS'));
   assert.ok(result.items[0].reason_codes.includes('LATER_REVISIONS_NOT_DISPLAYED'));
+  assert.equal(result.items[0].reason_codes.includes('CURRENT_REFERENCE_FINDING'), false);
   const mergedBody = { candidate_id: base.candidate_id, occurrence_id: base.occurrence_id,
     prior_revision_ids: later.map(row => row.revision_id).sort(),
     proposed_value: structuredClone(later[0].proposed_value) };

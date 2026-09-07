@@ -6,6 +6,8 @@ const path = require('node:path');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const swc = require('next/dist/build/swc');
+const { planOrdinaryAnalysisDraftPages }
+  = require('../lib/server/ordinary-analysis-draft-pages');
 
 function loadPage(reactOverride = null) {
   const filename = path.resolve(__dirname, '../pages/admin/storyline-analysis.js');
@@ -34,15 +36,17 @@ function loadPage(reactOverride = null) {
   }
 }
 
-async function mountLinkedPage({ linkedJobId, fetcher }) {
+async function mountLinkedPage({ linkedJobId, fetcher, strictEffects = false }) {
   const effects = [];
   const states = [];
   const transitions = [];
+  const refs = [];
   let stateIndex = 0;
   const react = { ...React,
     useCallback: value => value,
     useMemo: value => value(),
     useEffect: effect => { effects.push(effect); },
+    useRef: initial => { const ref = { current: initial }; refs.push(ref); return ref; },
     useState(initial) {
       const index = stateIndex++;
       states[index] = typeof initial === 'function' ? initial() : initial;
@@ -64,11 +68,15 @@ async function mountLinkedPage({ linkedJobId, fetcher }) {
   try {
     page.StorylineAnalysisSession({ unavailable: null, linkedJobId });
     for (const effect of effects) {
-      const cleanup = effect();
+      let cleanup = effect();
+      if (strictEffects) {
+        if (typeof cleanup === 'function') cleanup();
+        cleanup = effect();
+      }
       if (typeof cleanup === 'function') cleanups.push(cleanup);
     }
     await new Promise(resolve => setTimeout(resolve, 25));
-    return { states, transitions, storageCalls };
+    return { states, transitions, storageCalls, mountedBeforeCleanup: refs[0]?.current };
   } finally {
     cleanups.forEach(cleanup => cleanup());
     global.window = originalWindow;
@@ -98,6 +106,152 @@ test('ordinary page has one human source action and no review workflow', () => {
   for (const text of ['Accept', 'Reject', 'Review each fact', 'profile', 'model']) {
     assert.doesNotMatch(html, new RegExp(text, 'i'));
   }
+});
+
+test('a partial draft is read-only, reports progress and retains a failed next-page action', () => {
+  const { PagedDraftView } = loadPage();
+  const scope = linkedResult(linkedJob('a', 'READY')).result;
+  scope.proposals = [{ candidate_id: `candidate:${'1'.repeat(64)}`,
+    concept_id: 'contact.event', value: { contact_date: null, relative_time: 'Later',
+      actors: ['Party 1'], contact_form: 'call', subject: 'the proposal' },
+    review_state: 'PROPOSED', disposition: 'resolved', evidence_span_ids: [], revisions: [] }];
+  const html = renderToStaticMarkup(React.createElement(PagedDraftView, {
+    assembly: { loaded: 1, total: 447, complete: false, result: scope }, busy: false,
+    error: 'The next saved page could not be verified. Loaded proposals remain open.',
+    title: 'Saved analysis', evidenceLoader: async () => {}, onLoadMore() {} }));
+  assert.match(html, /Loaded 1 of 447 proposals/);
+  assert.match(html, /Load more/);
+  assert.match(html, /could not be verified/);
+  assert.doesNotMatch(html, /Select for optional review|Start selected review/);
+});
+
+test('a corrupt final page cannot replace the retryable partial assembly', async () => {
+  const { acceptDraftPage } = loadPage();
+  const ready = linkedJob('a', 'READY');
+  const original = linkedResult(ready);
+  original.result.execution_coverage = { status: 'COMPLETE', processed_source_unit_ids: [],
+    failed_source_unit_ids: [], source_gaps: [] };
+  original.result.trust = { legal_meaning_state: 'PROPOSED' };
+  original.result.proposals = [0, 1].map(index => ({
+    candidate_id: `candidate:${index.toString(16).padStart(64, '0')}`,
+    concept_id: 'process.material_event', value: { description: 'x'.repeat(9000) },
+    review_state: 'PROPOSED', disposition: 'resolved', evidence_span_ids: [], revisions: []
+  }));
+  const pages = planOrdinaryAnalysisDraftPages(original, { targetBytes: 12000 }).pages;
+  const partial = await acceptDraftPage(null, pages[0], ready.ordinary_analysis_job_id);
+  assert.equal(partial.scopeView, null);
+  const retained = structuredClone(partial.assembly);
+  const corrupt = structuredClone(pages[1]);
+  corrupt.result.proposals[0].value.description = 'changed';
+  await assert.rejects(acceptDraftPage(partial.assembly, corrupt,
+    ready.ordinary_analysis_job_id), /DRAFT_PAGE_INVALID/);
+  assert.deepEqual(partial.assembly, retained);
+  const retried = await acceptDraftPage(partial.assembly, pages[1], ready.ordinary_analysis_job_id);
+  assert.equal(retried.scopeView.proposals.length, 2);
+  assert.deepEqual(partial.assembly, retained);
+});
+
+function remainingPagesFixture() {
+  const ready = linkedJob('a', 'READY');
+  const original = linkedResult(ready);
+  original.result.execution_coverage = { status: 'COMPLETE', processed_source_unit_ids: [],
+    failed_source_unit_ids: [], source_gaps: [] };
+  original.result.trust = { legal_meaning_state: 'PROPOSED' };
+  original.result.proposals = [0, 1, 2, 3].map(index => ({
+    candidate_id: `candidate:${index.toString(16).padStart(64, '0')}`,
+    concept_id: 'process.material_event', value: { description: 'x'.repeat(9000) },
+    review_state: 'PROPOSED', disposition: 'resolved', evidence_span_ids: [], revisions: []
+  }));
+  return { ready, pages: planOrdinaryAnalysisDraftPages(original, { targetBytes: 12000 }).pages };
+}
+
+function remainingPagesFetcher(pages, corruptIndex = -1) {
+  const calls = [];
+  const fetcher = async url => {
+    const cursor = new URL(url, 'https://preview.example').searchParams.get('cursor');
+    const index = pages.findIndex(page => page.result.cursor === cursor);
+    calls.push(index);
+    const body = structuredClone(pages[index]);
+    if (index === corruptIndex) {
+      if (index < pages.length - 1) body.result.proposals[0].candidate_id = 'candidate:bad';
+      else body.result.proposals[0].value.description = 'changed';
+    }
+    return { status: 200, json: async () => body };
+  };
+  return { calls, fetcher };
+}
+
+test('load all verifies each page in sequence and enables review only after the full result', async () => {
+  const { acceptDraftPage, loadRemainingDraftPages } = loadPage();
+  const { ready, pages } = remainingPagesFixture();
+  assert.equal(pages.length, 4);
+  const first = await acceptDraftPage(null, pages[0], ready.ordinary_analysis_job_id);
+  const transport = remainingPagesFetcher(pages);
+  const progress = [];
+  const loaded = await loadRemainingDraftPages({ assembly: first.assembly, job: ready,
+    jobId: ready.ordinary_analysis_job_id, fetcher: transport.fetcher, loadAll: true,
+    onProgress: next => progress.push(next.loaded) });
+  assert.deepEqual(transport.calls, [1, 2, 3]);
+  assert.deepEqual(progress, [2, 3]);
+  assert.equal(loaded.scopeView.proposals.length, 4);
+  assert.equal(loaded.assembly.loaded, 3);
+});
+
+for (const [label, corruptIndex, retained] of [
+  ['intermediate', 2, 2], ['final', 3, 3]
+]) {
+  test(`load all retains the latest verified page after a ${label} failure`, async () => {
+    const { acceptDraftPage, loadRemainingDraftPages } = loadPage();
+    const { ready, pages } = remainingPagesFixture();
+    const first = await acceptDraftPage(null, pages[0], ready.ordinary_analysis_job_id);
+    const transport = remainingPagesFetcher(pages, corruptIndex);
+    let latest = first.assembly;
+    await assert.rejects(loadRemainingDraftPages({ assembly: first.assembly, job: ready,
+      jobId: ready.ordinary_analysis_job_id, fetcher: transport.fetcher, loadAll: true,
+      onProgress: next => { latest = next; } }), /DRAFT_PAGE_INVALID/);
+    assert.equal(latest.loaded, retained);
+    assert.equal(latest.state.next_cursor, pages[retained].result.cursor);
+    assert.deepEqual(transport.calls, Array.from({ length: corruptIndex }, (_, index) => index + 1));
+  });
+}
+
+test('load all stops after an unmount without changing the original assembly', async () => {
+  const { acceptDraftPage, loadRemainingDraftPages } = loadPage();
+  const { ready, pages } = remainingPagesFixture();
+  const first = await acceptDraftPage(null, pages[0], ready.ordinary_analysis_job_id);
+  const before = structuredClone(first.assembly);
+  const transport = remainingPagesFetcher(pages);
+  let current = true;
+  const fetcher = async url => {
+    const response = await transport.fetcher(url);
+    current = false;
+    return response;
+  };
+  let progress = 0;
+  const loaded = await loadRemainingDraftPages({ assembly: first.assembly, job: ready,
+    jobId: ready.ordinary_analysis_job_id, fetcher, loadAll: true,
+    isCurrent: () => current, onProgress: () => { progress += 1; } });
+  assert.equal(loaded.cancelled, true);
+  assert.deepEqual(loaded.assembly, before);
+  assert.deepEqual(first.assembly, before);
+  assert.equal(progress, 0);
+  assert.deepEqual(transport.calls, [1]);
+});
+
+test('load all stops before another request when a verified progress update becomes stale', async () => {
+  const { acceptDraftPage, loadRemainingDraftPages } = loadPage();
+  const { ready, pages } = remainingPagesFixture();
+  const first = await acceptDraftPage(null, pages[0], ready.ordinary_analysis_job_id);
+  const transport = remainingPagesFetcher(pages);
+  let current = true;
+  let latest = first.assembly;
+  const loaded = await loadRemainingDraftPages({ assembly: first.assembly, job: ready,
+    jobId: ready.ordinary_analysis_job_id, fetcher: transport.fetcher, loadAll: true,
+    isCurrent: () => current, onProgress: next => { latest = next; current = false; } });
+  assert.equal(loaded.cancelled, true);
+  assert.equal(latest.loaded, 2);
+  assert.deepEqual(loaded.assembly, latest);
+  assert.deepEqual(transport.calls, [1]);
 });
 
 test('uncertain and invalid saved requests cannot silently mint a new request', () => {
@@ -247,7 +401,9 @@ function linkedFetcher(history, { onCall, chain = history, result = null } = {})
       }
       return { ok: true, status: 200, json: async () => ({ jobs: structuredClone(chain) }) };
     }
-    return { ok: true, status: 200, json: async () => structuredClone(result) };
+    const selectedResult = parsed.searchParams.get('draft_page') === '1' && result
+      ? planOrdinaryAnalysisDraftPages(result).pages[0] : result;
+    return { ok: true, status: 200, json: async () => structuredClone(selectedResult) };
   };
 }
 
@@ -350,7 +506,9 @@ test('linked PAUSED, recheck and READY browser paths never access analysis-reque
       linkedJob('b', 'READY', root.ordinary_analysis_job_id)];
     const ready = await loadLinkedPageState(root.ordinary_analysis_job_id);
     assert.equal(ready.job.ordinary_analysis_job_id, history[1].ordinary_analysis_job_id);
-    assert.equal(ready.scopeView.read_scope.analysis_run_id, history[1].outcome.analysis_run_id);
+    assert.equal(ready.scopeView, null);
+    assert.equal(ready.draftPage.result.read_scope.analysis_run_id,
+      history[1].outcome.analysis_run_id);
     assert.equal(ready.recoveryHistory.length, 2);
     assert.equal(calls.some(([, options]) => options?.method === 'POST'), false);
   } finally {
@@ -363,7 +521,7 @@ test('the mounted linked page loads, rechecks and opens READY without browser re
   const paused = await mountLinkedPage({ linkedJobId: root.ordinary_analysis_job_id,
     fetcher: linkedFetcher([root]) });
   assert.equal(paused.storageCalls, 0);
-  assert.deepEqual(paused.transitions[7], [true, false]);
+  assert.deepEqual(paused.transitions[9], [true, false]);
   assert.equal(paused.states[2].status, 'PAUSED');
   assert.equal(paused.states[3], null);
 
@@ -379,8 +537,15 @@ test('the mounted linked page loads, rechecks and opens READY without browser re
   const recheck = await mountLinkedPage({ linkedJobId: current.ordinary_analysis_job_id,
     fetcher: linkedFetcher([root, current], { chain: [root, changed] }) });
   assert.equal(recheck.storageCalls, 0);
-  assert.match(recheck.states[6], /changed while it was opening/i);
+  assert.match(recheck.states[8], /changed while it was opening/i);
   assert.equal(recheck.states[3], null);
+});
+
+test('Strict Mode effect replay keeps asynchronous page commits enabled', async () => {
+  const ready = linkedJob('a', 'READY');
+  const opened = await mountLinkedPage({ linkedJobId: ready.ordinary_analysis_job_id,
+    fetcher: linkedFetcher([ready], { result: linkedResult(ready) }), strictEffects: true });
+  assert.equal(opened.mountedBeforeCleanup, true);
 });
 
 test('a changed link creates a new mounted page session before old state can render', () => {
@@ -416,6 +581,29 @@ test('result decoders accept only the exact public pending and ready grammar', (
       analysis_snapshot_id: snapshotId, status: 'ready', release: null, facts: [], proposals: [],
       execution_coverage: null, trust: null, evidence_span_ids: [] } };
   assert.deepEqual(decodeResultResponse(200, ready, jobId), ready);
+  const candidateId = `candidate:${'d'.repeat(64)}`;
+  const sourceUnitId = `source-unit:${'e'.repeat(64)}`;
+  const evidenceSpanId = `evidence-span:${'f'.repeat(64)}`;
+  const baseRevisionId = `revision:${'1'.repeat(64)}`;
+  const corrected = structuredClone(ready);
+  corrected.result.proposals = [{ candidate_id: candidateId, source_unit_id: sourceUnitId,
+    evidence_span_ids: [evidenceSpanId], revisions: [{ candidate_id: candidateId,
+      revision_id: baseRevisionId }] }];
+  corrected.result.evidence_span_ids = [evidenceSpanId];
+  corrected.result.reference_followup = {
+    schema: 'storylines-public-reference-followup/1.0.0',
+    process_reference_followup_id: `process-reference-followup:${'3'.repeat(64)}`,
+    status: 'partial', successor_revision_ids: [], unresolved_results: [{
+      candidate_id: candidateId, prior_revision_ids: [baseRevisionId],
+      reason: 'NO_EXACT_SOURCE_SUPPORT', source_unit_id: sourceUnitId,
+      evidence_span_id: evidenceSpanId }] };
+  assert.deepEqual(decodeResultResponse(200, corrected, jobId), corrected);
+  const forged = structuredClone(corrected);
+  forged.result.reference_followup.successor_revision_ids.push(`revision:${'4'.repeat(64)}`);
+  assert.throws(() => decodeResultResponse(200, forged, jobId), /RESULT_RESPONSE_INVALID/);
+  const nullResult = structuredClone(corrected);
+  nullResult.result.reference_followup.unresolved_results = [null];
+  assert.throws(() => decodeResultResponse(200, nullResult, jobId), /RESULT_RESPONSE_INVALID/);
   for (const [status, body] of [[202, { ...pending, analysis_status: 'READY' }],
     [202, { ...pending, reason: 'RESULT_NOT_DELIVERED' }],
     [200, { ...ready, extra: true }],
@@ -478,6 +666,77 @@ test('a linked READY job binds an actual diagnostic audit to its saved outcome',
     candidate_source_audit_id: `candidate-source-audit:${'f'.repeat(64)}` } };
   await assert.rejects(loadLinkedAnalysis({ job_id: wrongOutcome.ordinary_analysis_job_id },
     linkedFetcher([wrongOutcome], { result: body })), /RESULT_RESPONSE_INVALID/);
+});
+
+test('paged linked READY data stays bound to the selected job outcome', async t => {
+  const { loadLinkedAnalysis } = loadPage();
+  const body = await diagnosticResponse(t);
+  const ready = { ...linkedJob('a', 'READY'),
+    ordinary_analysis_job_id: body.ordinary_analysis_job_id,
+    outcome: { analysis_run_id: body.analysis_run_id,
+      analysis_snapshot_id: body.analysis_snapshot_id,
+      candidate_source_audit_id: body.result.diagnostics.candidate_source_audit_id,
+      completed_source_units: 229, total_source_units: 229 } };
+  const open = value => loadLinkedAnalysis({ job_id: ready.ordinary_analysis_job_id,
+    draft_page: true }, linkedFetcher([ready], { result: value }));
+  const loaded = await open(body);
+  assert.equal(loaded.draft_page.analysis_run_id, ready.outcome.analysis_run_id);
+  assert.equal(loaded.draft_page.result.diagnostics.candidate_source_audit_id,
+    ready.outcome.candidate_source_audit_id);
+
+  for (const mutate of [
+    value => { value.analysis_run_id = `analysis-run:${'1'.repeat(64)}`;
+      value.result.read_scope.analysis_run_id = value.analysis_run_id; },
+    value => { value.analysis_snapshot_id = `analysis-snapshot:${'2'.repeat(64)}`;
+      value.result.analysis_snapshot_id = value.analysis_snapshot_id;
+      value.result.diagnostics.analysis_snapshot_id = value.analysis_snapshot_id; },
+    value => { delete value.result.diagnostics; },
+    value => { value.result.diagnostics.candidate_source_audit_id
+      = `candidate-source-audit:${'3'.repeat(64)}`; }
+  ]) {
+    const changed = structuredClone(body); mutate(changed);
+    await assert.rejects(open(changed), /RESULT_RESPONSE_INVALID/);
+  }
+
+  const noAuditJob = { ...ready, outcome: { ...ready.outcome } };
+  delete noAuditJob.outcome.candidate_source_audit_id;
+  await assert.rejects(loadLinkedAnalysis({ job_id: noAuditJob.ordinary_analysis_job_id,
+    draft_page: true }, linkedFetcher([noAuditJob], { result: body })),
+  /RESULT_RESPONSE_INVALID/);
+});
+
+test('saved READY paging validates the job outcome before returning a displayable page', async t => {
+  const { loadSavedReadyDraftPage } = loadPage();
+  const body = await diagnosticResponse(t);
+  const ready = { ...linkedJob('a', 'READY'),
+    ordinary_analysis_job_id: body.ordinary_analysis_job_id,
+    outcome: { analysis_run_id: body.analysis_run_id,
+      analysis_snapshot_id: body.analysis_snapshot_id,
+      candidate_source_audit_id: body.result.diagnostics.candidate_source_audit_id,
+      completed_source_units: 229, total_source_units: 229 } };
+  const request = { selection_key: ready.selection_key,
+    job_id: ready.ordinary_analysis_job_id };
+  const open = (job, value) => loadSavedReadyDraftPage(request,
+    linkedFetcher([job], { result: value }));
+  const loaded = await open(ready, body);
+  assert.equal(loaded.page.analysis_snapshot_id, ready.outcome.analysis_snapshot_id);
+
+  for (const mutate of [
+    value => { value.analysis_run_id = `analysis-run:${'1'.repeat(64)}`;
+      value.result.read_scope.analysis_run_id = value.analysis_run_id; },
+    value => { value.analysis_snapshot_id = `analysis-snapshot:${'2'.repeat(64)}`;
+      value.result.analysis_snapshot_id = value.analysis_snapshot_id;
+      value.result.diagnostics.analysis_snapshot_id = value.analysis_snapshot_id; },
+    value => { delete value.result.diagnostics; },
+    value => { value.result.diagnostics.candidate_source_audit_id
+      = `candidate-source-audit:${'3'.repeat(64)}`; }
+  ]) {
+    const changed = structuredClone(body); mutate(changed);
+    await assert.rejects(open(ready, changed), /RESULT_RESPONSE_INVALID/);
+  }
+  const noAuditJob = { ...ready, outcome: { ...ready.outcome } };
+  delete noAuditJob.outcome.candidate_source_audit_id;
+  await assert.rejects(open(noAuditJob, body), /RESULT_RESPONSE_INVALID/);
 });
 
 test('diagnostics cannot hide items, change their scope or imply acceptance', async t => {

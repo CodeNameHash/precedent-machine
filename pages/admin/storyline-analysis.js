@@ -1,11 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styles from './storyline-analysis.module.css';
 import pageServer from '../../lib/server/ordinary-analysis-page.js';
 import { OrdinaryDraftView } from '../../components/storylines/OrdinaryDraftView.js';
+import { ReadScopeView } from '../../components/storylines/ReadScopeView.js';
 import Link from 'next/link';
 import analysisClient from '../../lib/client/ordinary-analysis-client.js';
+import draftPages from '../../lib/client/ordinary-analysis-draft-pages.js';
 
-const { selectionResponse, jobResponse, loadLinkedAnalysis } = analysisClient;
+const { selectionResponse, jobResponse, loadLinkedAnalysis, loadOrdinaryDraftPage,
+  assertOrdinaryDraftPageMatchesJob } = analysisClient;
+const { startOrdinaryAnalysisDraftAssembly, appendOrdinaryAnalysisDraftPage,
+  verifyOrdinaryAnalysisDraftPageSet } = draftPages;
 export const { pollDelay, statusMessage, loadSavedJob, readyResult,
   decodeResultResponse, loadOrdinaryEvidence } = analysisClient;
 export { loadLinkedAnalysis };
@@ -61,12 +66,21 @@ export function removeStoredBrowserRequest(storage) {
 
 export async function loadLinkedPageState(linkedJobId,
   fetcher = window.fetch.bind(window)) {
-  const linked = await loadLinkedAnalysis({ job_id: linkedJobId }, fetcher);
+  const linked = await loadLinkedAnalysis({ job_id: linkedJobId, draft_page: true }, fetcher);
   return { job: linked.job, recoveryHistory: linked.recovery_history,
-    scopeView: linked.scope_view,
+    scopeView: linked.scope_view, draftPage: linked.draft_page || null,
     message: linked.result_pending
       ? 'Analysis complete. The saved result has not been delivered yet.'
       : linked.scope_view ? 'Analysis complete.' : statusMessage(linked.job) };
+}
+
+export async function loadSavedReadyDraftPage(request,
+  fetcher = window.fetch.bind(window)) {
+  const nextJob = await loadSavedJob(request, fetcher);
+  if (nextJob.status !== 'READY') return { job: nextJob, page: null };
+  const page = await loadOrdinaryDraftPage({ jobId: request.job_id, fetcher });
+  if (page.status !== 'pending') assertOrdinaryDraftPageMatchesJob(page, nextJob);
+  return { job: nextJob, page };
 }
 
 export function AnalysisPageView({ selections, job, message, error, busy, stopped,
@@ -109,6 +123,53 @@ export function AnalysisPageView({ selections, job, message, error, busy, stoppe
   </main>;
 }
 
+export function PagedDraftView({ assembly, busy, error, title, evidenceLoader, onLoadMore,
+  onLoadAll }) {
+  return <>
+    <p role="status">Loaded {assembly.loaded} of {assembly.total} proposals.</p>
+    {assembly.result.reference_followup && <p>
+      Saved analysis correction check: {assembly.result.reference_followup.status}. Showing {
+        assembly.loaded} of {assembly.total} proposals.
+    </p>}
+    {error && <p role="alert">{error}</p>}
+    <ReadScopeView scopeView={assembly.result} navigation={null}
+      displayTitle={title} evidenceLoader={evidenceLoader} selectedReview={null} />
+    {!assembly.complete && <div className={styles.actions}>
+      <button type="button" disabled={busy} onClick={onLoadMore}>Load more</button>
+      <button className={styles.secondary} type="button" disabled={busy} onClick={onLoadAll}>
+        Load all remaining rows
+      </button>
+    </div>}
+  </>;
+}
+
+export async function acceptDraftPage(current, page, jobId) {
+  const next = current ? appendOrdinaryAnalysisDraftPage(current, page)
+    : startOrdinaryAnalysisDraftAssembly(page);
+  if (!next.complete) return { assembly: next, scopeView: null };
+  const complete = await verifyOrdinaryAnalysisDraftPageSet(next, page);
+  return { assembly: current, scopeView: readyResult(complete, jobId).result };
+}
+
+export async function loadRemainingDraftPages({ assembly, job, jobId, fetcher,
+  loadAll = false, isCurrent = () => true, onProgress = () => {} }) {
+  let current = assembly;
+  while (current.state.next_cursor) {
+    if (!isCurrent()) return { assembly: current, scopeView: null, cancelled: true };
+    const page = await loadOrdinaryDraftPage({ jobId,
+      cursor: current.state.next_cursor, fetcher });
+    assertOrdinaryDraftPageMatchesJob(page, job);
+    const accepted = await acceptDraftPage(current, page, jobId);
+    if (!isCurrent()) return { assembly: current, scopeView: null, cancelled: true };
+    if (accepted.scopeView) return { assembly: current,
+      scopeView: accepted.scopeView, cancelled: false };
+    current = accepted.assembly;
+    onProgress(current);
+    if (!loadAll) break;
+  }
+  return { assembly: current, scopeView: null, cancelled: false };
+}
+
 export async function getServerSideProps(context) {
   return pageServer.resolveOrdinaryAnalysisPage(context, { allowJobLink: true });
 }
@@ -118,6 +179,8 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
   const [saved, setSaved] = useState(null);
   const [job, setJob] = useState(null);
   const [scopeView, setScopeView] = useState(null);
+  const [draftAssembly, setDraftAssembly] = useState(null);
+  const [pageError, setPageError] = useState('');
   const [recoveryHistory, setRecoveryHistory] = useState([]);
   const [message, setMessage] = useState('Loading available source…');
   const [error, setError] = useState('');
@@ -127,6 +190,13 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
   const [requestStateReady, setRequestStateReady] = useState(false);
   const [resetInvalid, setResetInvalid] = useState(false);
   const [storageReadFailed, setStorageReadFailed] = useState(false);
+  const mounted = useRef(true);
+  const pageRequest = useRef(0);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; pageRequest.current += 1; };
+  }, []);
 
   const restoreFromStorage = useCallback(rows => {
     try {
@@ -178,9 +248,16 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
           (url, options) => window.fetch(url, { ...options, signal: controller.signal }));
         if (controller.signal.aborted) return;
         setJob(loaded.job); setRecoveryHistory(loaded.recoveryHistory);
-        setScopeView(loaded.scopeView); setMessage(loaded.message);
+        if (loaded.draftPage) {
+          const accepted = await acceptDraftPage(null, loaded.draftPage,
+            loaded.job.ordinary_analysis_job_id);
+          if (controller.signal.aborted) return;
+          if (accepted.scopeView) setScopeView(accepted.scopeView);
+          else setDraftAssembly(accepted.assembly);
+        } else setScopeView(loaded.scopeView);
+        setMessage(loaded.draftPage ? 'Analysis complete. Draft page loaded.' : loaded.message);
         const again = ACTIVE.has(loaded.job.status)
-          || (loaded.job.status === 'READY' && loaded.scopeView === null);
+          || (loaded.job.status === 'READY' && loaded.scopeView === null && !loaded.draftPage);
         if (again && pollAttempt + 1 < MAX_POLLS) setPollAttempt(value => value + 1);
         else setStopped(true);
       } catch (failure) {
@@ -216,24 +293,22 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
       setBusy(false); setSaved(nextSaved); setJob(nextJob); setMessage(statusMessage(nextJob));
       return true;
     }
-    const nextJob = await loadSavedJob(request);
+    const loaded = await loadSavedReadyDraftPage(request);
+    const nextJob = loaded.job;
     if (!isCurrent()) return false;
     setJob(nextJob); setMessage(statusMessage(nextJob));
     if (nextJob.status !== 'READY') return ACTIVE.has(nextJob.status);
-    const resultResponse = await fetch(`/api/storylines/analysis-result?job_id=${encodeURIComponent(request.job_id)}`,
-      { credentials: 'same-origin' });
-    const resultBody = await resultResponse.json();
-    if (!isCurrent()) return false;
-    if (resultResponse.status === 202) {
-      const pending = decodeResultResponse(resultResponse.status, resultBody, request.job_id);
-      setMessage(pending.reason === 'RESULT_NOT_DELIVERED'
-        ? 'Analysis complete. The saved result has not been delivered yet.'
-        : 'The analysis result is not ready yet.');
+    const resultResponse = loaded.page;
+    if (resultResponse.status === 'pending') {
+      setMessage('Analysis complete. The saved result has not been delivered yet.');
       return true;
     }
-    if (!resultResponse.ok) throw new Error('RESULT_UNAVAILABLE');
-    const ready = decodeResultResponse(resultResponse.status, resultBody, request.job_id);
-    setScopeView(ready.result); setMessage('Analysis complete.');
+    if (!isCurrent()) return false;
+    const accepted = await acceptDraftPage(null, resultResponse, request.job_id);
+    if (!isCurrent()) return false;
+    if (accepted.scopeView) setScopeView(accepted.scopeView);
+    else setDraftAssembly(accepted.assembly);
+    setMessage(accepted.scopeView ? 'Analysis complete.' : 'Analysis complete. Draft page loaded.');
     return false;
   }, []);
 
@@ -288,9 +363,37 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
   if (unavailable) return <main className={styles.unavailable}><h1>Analysis unavailable</h1>
     <p>{unavailable}</p></main>;
   const displayedJobId = linkedJobId ? job?.ordinary_analysis_job_id : saved?.job_id;
+  const evidenceLoader = ({ readScope, evidenceSpanId }) =>
+    loadOrdinaryEvidence({ jobId: displayedJobId, readScope, evidenceSpanId });
   if (scopeView) return <OrdinaryDraftView jobId={displayedJobId} scopeView={scopeView} navigation={null}
       displayTitle={selectionLabel} evidenceLoader={({ readScope, evidenceSpanId }) =>
       loadOrdinaryEvidence({ jobId: displayedJobId, readScope, evidenceSpanId })} />;
+  if (draftAssembly) {
+    const loadPages = async loadAll => {
+      if (!draftAssembly.state.next_cursor || busy) return;
+      const requestNumber = pageRequest.current + 1;
+      pageRequest.current = requestNumber;
+      setBusy(true); setPageError('');
+      try {
+        const accepted = await loadRemainingDraftPages({ assembly: draftAssembly, job,
+          jobId: displayedJobId, fetcher: window.fetch.bind(window), loadAll,
+          isCurrent: () => mounted.current && pageRequest.current === requestNumber,
+          onProgress: next => setDraftAssembly(next) });
+        if (!mounted.current || pageRequest.current !== requestNumber) return;
+        if (accepted.scopeView) setScopeView(accepted.scopeView);
+        else setDraftAssembly(accepted.assembly);
+      } catch {
+        if (mounted.current && pageRequest.current === requestNumber) {
+          setPageError('The next saved page could not be verified. Loaded proposals remain open.');
+        }
+      } finally {
+        if (mounted.current && pageRequest.current === requestNumber) setBusy(false);
+      }
+    };
+    return <PagedDraftView assembly={draftAssembly} busy={busy} error={pageError}
+      title={selectionLabel} evidenceLoader={evidenceLoader}
+      onLoadMore={() => loadPages(false)} onLoadAll={() => loadPages(true)} />;
+  }
   const displayedSelections = linkedJobId
     ? [{ selection_key: job?.selection_key || 'linked', label: selectionLabel }] : selections;
   return <AnalysisPageView selections={displayedSelections} job={job} message={message} error={error}

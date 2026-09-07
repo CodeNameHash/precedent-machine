@@ -69,6 +69,46 @@ function releaseView() {
   };
 }
 
+test('the short account avoids duplicate fields but keeps timing limits and conditions visible', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = draftView();
+  view.proposals[0].concept_id = 'governance.decision';
+  view.proposals[0].value = { decision_date: null, relative_time: 'Following discussion',
+    decision_body: 'the Board', decision_action: 'Continue discussions', subject: 'the proposal',
+    conditions: ['Only if value improved.'], related_event_references: [] };
+  const before = structuredClone(view);
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
+    { scopeView: view, navigation: null })));
+  const account = $('section[aria-labelledby^="saved-item-"]').first();
+  assert.match(account.find('p').text(), /the Board.*Continue discussions.*the proposal/);
+  assert.deepEqual(account.find('dt').map((_index, element) => $(element).text()).get(),
+    ['decision date', 'conditions']);
+  assert.match(account.text(), /Exact date not stated/);
+  assert.match(account.text(), /Only if value improved/);
+  const details = $('details').filter((_index, element) =>
+    $(element).children('summary').text() === 'Fully labelled details').first();
+  assert.equal(details.attr('open'), undefined);
+  for (const field of Object.keys(view.proposals[0].value)) {
+    assert.ok(details.find('dt').toArray().some(element =>
+      $(element).text() === field.replaceAll('_', ' ')), field);
+  }
+  assert.deepEqual(view, before);
+});
+
+test('a dated short account also keeps separate relative ordering visible', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = draftView();
+  view.proposals[0].concept_id = 'contact.event';
+  view.proposals[0].value = { contact_date: '2025-09-21', relative_time: 'After the Board meeting',
+    actors: ['Pfizer'], contact_form: 'Call', subject: 'the proposal' };
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
+    { scopeView: view, navigation: null })));
+  const account = $('section[aria-labelledby^="saved-item-"]').first();
+  assert.match(account.find('p').text(), /2025-09-21/);
+  assert.match(account.find('dd').text(), /After the Board meeting/);
+  assert.equal(account.find('dt').text(), 'relative time');
+});
+
 function diagnosticDraftView() {
   const view = draftView();
   view.proposals = ['First saved proposal', 'Second saved proposal'].map((label, index) => {
@@ -132,6 +172,15 @@ test('ordinary diagnostics show unreviewed drafts, readable reasons and optional
   assert.equal($('button[aria-pressed="true"]').text(), 'All proposals (2)');
   assert.equal($('button[aria-pressed="false"]').text(), 'Flagged only (1)');
   assert.equal($('[aria-label="Draft proposals"] article').length, 2);
+  assert.equal($('[aria-label="Draft proposals"] section[aria-labelledby^="saved-item-"]').length, 2);
+  assert.match($('section[aria-labelledby^="saved-item-"]').first().text(), /Meeting:/);
+  assert.equal($('[aria-label="Draft proposals"] details > summary')
+    .filter((_index, element) => $(element).text() === 'Fully labelled details').length, 2);
+  assert.equal($('[aria-label="Draft proposals"] details > summary')
+    .filter((_index, element) => $(element).text() === 'Source').length, 2);
+  assert.equal($('[aria-label="Draft proposals"] details[open]').length, 0);
+  assert.equal($('[aria-label="Draft proposals"] details dl').length > 0, true);
+  assert.equal($('[aria-label="Draft proposals"] details dl:not(.acceptedValue)').length, 0);
   assert.equal($('[aria-label="Draft proposals"] article button').length, 2);
   assert.equal($('form, input, textarea').length, 0);
   assert.equal($('a[href*="storyline-review"]').length, 0);
@@ -638,6 +687,28 @@ test('saved draft and release views stay separate and contain no review actions'
   assert.equal(ordinary('h1').text(), 'Selected filing');
   assert.equal(ordinary('nav[aria-label="Saved storyline views"]').length, 0);
   assert.doesNotMatch(ordinary.root().text(), /Back to calibration/);
+});
+
+test('ordinary draft shows source-backed correction exceptions through its evidence loader', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = draftView();
+  view.reference_followup = { schema: 'storylines-public-reference-followup/1.0.0',
+    process_reference_followup_id: `process-reference-followup:${'1'.repeat(64)}`,
+    status: 'partial', successor_revision_ids: [`revision:${'2'.repeat(64)}`],
+    unresolved_results: [{ candidate_id: view.proposals[0].candidate_id,
+      prior_revision_ids: [`revision:${'3'.repeat(64)}`], reason: 'AMBIGUOUS_SOURCE_SUPPORT',
+      source_unit_id: 'source-unit:one', evidence_span_id: evidenceId }] };
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
+    { scopeView: view, navigation: null, evidenceLoader: async () => {
+      throw new Error('STATIC_RENDER_MUST_NOT_LOAD');
+    } })));
+  const panel = $('[aria-label="Source-backed correction status"]');
+  assert.match(panel.text(), /Some saved source-backed corrections remain unresolved/);
+  assert.match(panel.text(), /more than one possible correction/);
+  assert.match(panel.text(), /not accepted facts/);
+  assert.match(panel.text(), /does not claim that the draft is complete/);
+  assert.equal(panel.find('button').text(), 'Read checked evidence');
+  assert.equal(panel.find('a').length, 0);
 });
 
 test('a saved draft shows pre-candidate exclusions as read-only partial semantic coverage', () => {

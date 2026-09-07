@@ -144,6 +144,135 @@ test('authenticated GET maps ready draft and exact evidence results without priv
   }
 });
 
+test('opt-in draft pages are bounded and selected by one opaque cursor', async () => {
+  const runId = `analysis-run:${'c'.repeat(64)}`;
+  const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
+  const proposals = Array.from({ length: 180 }, (_item, index) => ({
+    candidate_id: `candidate:${index.toString(16).padStart(64, '0')}`,
+    value: { description: 'x'.repeat(1800) }, review_state: 'PROPOSED', revisions: []
+  }));
+  const value = { state: 'READY', ordinary_analysis_job_id: jobId, analysis_run_id: runId,
+    analysis_snapshot_id: snapshotId, result: { schema: 'storylines-read-scope/1.0.0',
+      read_scope: { analysis_run_id: runId }, scope_kind: 'ANALYSIS_RUN',
+      transaction_id: 'transaction:test', analysis_snapshot_id: snapshotId, status: 'ready',
+      release: null, facts: [], proposals, execution_coverage: null, trust: null,
+      evidence_span_ids: [] } };
+  let calls = 0;
+  const handler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
+    read: async () => { calls++; return structuredClone(value); } }) });
+  const first = await invoke(handler, request({ query: { job_id: jobId, draft_page: '1' } }));
+  assert.equal(first.statusCode, 200);
+  assert.equal(first.body.result.start_ordinal, 0);
+  assert.ok(first.body.result.proposals.length < proposals.length);
+  assert.ok(Buffer.byteLength(JSON.stringify(first.body)) <= 250000);
+  const second = await invoke(handler, request({ query: { job_id: jobId, draft_page: '1',
+    cursor: first.body.result.next_cursor } }));
+  assert.equal(second.body.result.start_ordinal, first.body.result.proposals.length);
+  assert.equal(calls, 2);
+  const wrong = await invoke(handler, request({ query: { job_id: jobId, draft_page: '1',
+    cursor: `ordinary-analysis-draft-page-cursor:${'f'.repeat(64)}` } }));
+  assert.equal(wrong.statusCode, 503);
+});
+
+test('ordinary draft route accepts only the closed source-linked correction diagnostic', async () => {
+  const runId = `analysis-run:${'c'.repeat(64)}`;
+  const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
+  const base = { schema: 'storylines-read-scope/1.0.0', read_scope: { analysis_run_id: runId },
+    scope_kind: 'ANALYSIS_RUN', transaction_id: 'transaction:test',
+    analysis_snapshot_id: snapshotId, status: 'ready', release: null, facts: [], proposals: [{
+      candidate_id: `candidate:${'3'.repeat(64)}`, evidence_span_id: `evidence-span:${'6'.repeat(64)}`,
+      source_unit_id: `source-unit:${'5'.repeat(64)}`,
+      evidence_span_ids: [`evidence-span:${'6'.repeat(64)}`], revisions: [{
+        candidate_id: `candidate:${'3'.repeat(64)}`,
+        revision_id: `revision:${'4'.repeat(64)}` }] }],
+    execution_coverage: null, trust: null,
+    evidence_span_ids: [`evidence-span:${'6'.repeat(64)}`] };
+  const partial = { schema: 'storylines-public-reference-followup/1.0.0',
+    process_reference_followup_id: `process-reference-followup:${'1'.repeat(64)}`,
+    status: 'partial', successor_revision_ids: [],
+    unresolved_results: [{ candidate_id: `candidate:${'3'.repeat(64)}`,
+      prior_revision_ids: [`revision:${'4'.repeat(64)}`], reason: 'NO_EXACT_SOURCE_SUPPORT',
+      source_unit_id: `source-unit:${'5'.repeat(64)}`,
+      evidence_span_id: `evidence-span:${'6'.repeat(64)}` }] };
+  const invokeDraft = result => invoke(createOrdinaryAnalysisResultHandler({ env,
+    runtimeProvider: () => ({ read: async () => ({ state: 'READY',
+      ordinary_analysis_job_id: jobId, analysis_run_id: runId,
+      analysis_snapshot_id: snapshotId, result }) }) }), request());
+  const partialResult = await invokeDraft({ ...structuredClone(base),
+    reference_followup: structuredClone(partial) });
+  assert.equal(partialResult.statusCode, 200);
+  assert.deepEqual(partialResult.body.result.reference_followup, partial);
+  const readyBase = structuredClone(base);
+  readyBase.proposals[0].revisions.push({ candidate_id: `candidate:${'3'.repeat(64)}`,
+    revision_id: `revision:${'2'.repeat(64)}`, prior_revision_ids: [`revision:${'4'.repeat(64)}`],
+    evidence_span_ids: [`evidence-span:${'6'.repeat(64)}`],
+    reference_followup_provenance: { contract_version: 'storylines-process-reference-followup/1.1.0',
+      reference_followup_profile: {
+        contract_version: 'storylines-process-reference-followup/1.1.0',
+        target_scope: 'EXPLICIT_SOURCE_BACKED_CORRECTIONS',
+        output_contract_version: 'storylines-process-reference-followup-output/1.1.0',
+      output_contract_digest: 'c5d085bb1deac7df3862b7dedd153c142981fe94965e6fd45241e6a28155ad96' },
+      bound_parent_revision_ids: [`revision:${'4'.repeat(64)}`], editable_fields: ['related_reference'],
+      reference_candidate_ids: [], required_evidence: [], field_evidence: { related_reference: {
+        origin: 'CURRENT_EVIDENCE', evidence_span_ids: [`evidence-span:${'6'.repeat(64)}`] } },
+      evidence: [{ evidence_span_id: `evidence-span:${'6'.repeat(64)}`,
+        document_id: 'a'.repeat(64), source_unit_id: `source-unit:${'5'.repeat(64)}`,
+        start_byte: 0, end_byte: 12, quotation: 'Exact source', quotation_sha256: 'b'.repeat(64),
+        verification_state: 'EXACT_UNIQUE_MATCH' }] } });
+  const ready = { ...structuredClone(partial), status: 'ready',
+    successor_revision_ids: [`revision:${'2'.repeat(64)}`], unresolved_results: [] };
+  assert.equal((await invokeDraft({ ...readyBase, reference_followup: ready })).statusCode,
+    200);
+  const mixedBase = structuredClone(readyBase);
+  mixedBase.proposals.push({ candidate_id: `candidate:${'7'.repeat(64)}`,
+    source_unit_id: `source-unit:${'7'.repeat(64)}`,
+    evidence_span_ids: [`evidence-span:${'8'.repeat(64)}`], revisions: [{
+      candidate_id: `candidate:${'7'.repeat(64)}`,
+      revision_id: `revision:${'8'.repeat(64)}` }] });
+  mixedBase.evidence_span_ids.push(`evidence-span:${'8'.repeat(64)}`);
+  const mixed = { ...structuredClone(ready), status: 'partial', unresolved_results: [{
+    candidate_id: `candidate:${'7'.repeat(64)}`, prior_revision_ids: [`revision:${'8'.repeat(64)}`],
+    reason: 'NO_EXACT_SOURCE_SUPPORT', source_unit_id: `source-unit:${'7'.repeat(64)}`,
+    evidence_span_id: `evidence-span:${'8'.repeat(64)}` }] };
+  assert.equal((await invokeDraft({ ...mixedBase, reference_followup: mixed })).statusCode, 200);
+  for (const mutate of [
+    row => { row.unresolved_results[0].reason = 'FORGED_REASON'; },
+    row => { row.model_runs = []; },
+    row => { row.unresolved_results.push(structuredClone(row.unresolved_results[0])); },
+    row => { row.unresolved_results = [null]; },
+    row => { row.successor_revision_ids.push(`revision:${'9'.repeat(64)}`); },
+    row => { row.unresolved_results[0].candidate_id = `candidate:${'7'.repeat(64)}`; },
+    row => { row.unresolved_results[0].source_unit_id = `source-unit:${'7'.repeat(64)}`; },
+    row => { row.unresolved_results[0].evidence_span_id = `evidence-span:${'8'.repeat(64)}`; },
+    row => { row.unresolved_results[0].prior_revision_ids = [`revision:${'9'.repeat(64)}`]; }
+  ]) {
+    const changed = structuredClone(partial);
+    mutate(changed);
+    assert.equal((await invokeDraft({ ...structuredClone(base),
+      reference_followup: changed })).statusCode, 503);
+  }
+  for (const mutate of [
+    ({ followup }) => { followup.unresolved_results = [{ ...structuredClone(partial.unresolved_results[0]) }];
+      followup.status = 'partial'; },
+    ({ result }) => { result.proposals[0].revisions.at(-1).candidate_id = `candidate:${'7'.repeat(64)}`; },
+    ({ result }) => { result.proposals[0].revisions.at(-1)
+      .reference_followup_provenance.reference_candidate_ids = [`candidate:${'3'.repeat(64)}`]; },
+    ({ result }) => { result.proposals[0].revisions.at(-1)
+      .reference_followup_provenance.reference_candidate_ids = [`candidate:${'9'.repeat(64)}`]; },
+    ({ result }) => { delete result.proposals[0].revisions.at(-1)
+      .reference_followup_provenance.field_evidence; },
+    ({ result }) => { result.proposals[0].revisions.at(-1)
+      .reference_followup_provenance.batch_ids = ['private']; },
+    ({ result }) => { result.proposals[0].revisions.at(-1).evidence_span_ids = []; },
+    ({ result }) => { result.evidence_span_ids = []; }
+  ]) {
+    const result = structuredClone(readyBase);
+    const followup = structuredClone(ready);
+    mutate({ result, followup });
+    assert.equal((await invokeDraft({ ...result, reference_followup: followup })).statusCode, 503);
+  }
+});
+
 test('authenticated GET reopens one job-bound reviewed release and its exact evidence', async () => {
   const runId = `analysis-run:${'c'.repeat(64)}`;
   const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
@@ -246,7 +375,9 @@ test('production, authentication, method and exact query gates run before runtim
     { job_id: jobId, storyline_release_id: releaseId, release_view: 'current' },
     { job_id: jobId, profile: '2.1' }, { job_id: jobId, model: 'x' },
     { job_id: jobId, source_url: 'https://example.com' },
-    { job_id: jobId, claim_token: 'x' }]) {
+    { job_id: jobId, claim_token: 'x' }, { job_id: jobId, draft_page: '2' },
+    { job_id: jobId, cursor: `ordinary-analysis-draft-page-cursor:${'f'.repeat(64)}` },
+    { job_id: jobId, draft_page: '1', storyline_release_id: releaseId }]) {
     assert.equal((await invoke(handler, request({ query }))).statusCode, 400, JSON.stringify(query));
   }
   for (const mode of [{ VERCEL_ENV: 'production' }, { VERCEL_ENV: undefined,

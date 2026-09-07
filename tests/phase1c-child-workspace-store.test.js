@@ -20,6 +20,9 @@ const { createModelProvider } = require('../lib/storylines/phase1a-model-provide
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
 const { REFERENCE_FOLLOWUP_PROFILE_V1_1, runProcessReferenceFollowup }
   = require('../lib/storylines/phase1c-reference-followup');
+const { buildReferenceFollowupChildSnapshot }
+  = require('../lib/storylines/phase1c-reference-followup-child');
+const { createReviewWorkflow } = require('../lib/storylines/phase1b-review');
 
 const PARENT_KEY = 'metsera-phase1b-bid-refinement';
 const CHILD_KEY = 'metsera-phase1c-process';
@@ -461,6 +464,8 @@ test('installer admits one exact 1.1 parent-set correction without treating it a
   const parent = await parentStore();
   const { child } = await producedReferenceFollowupChild(parent.snapshot);
   child.revisions = child.revisions.filter(revision => !revision.reference_followup_provenance);
+  delete child.process_reference_followup;
+  delete child.process_reference_followup_history;
   child.unresolved_references[0].state = 'UNRESOLVED';
   child.clarification_queue = [];
   let baseChild = readdressSnapshot(child);
@@ -472,8 +477,15 @@ test('installer admits one exact 1.1 parent-set correction without treating it a
     repair_targets: [{ candidate_id: requestCandidate.candidate_id,
       current_leaf_revision_ids: [requestRevision.revision_id],
       editable_fields: ['related_bid_reference'], reference_candidate_ids: [bid.candidate_id],
-      required_evidence_span_ids: [bid.evidence.evidence_span_id] }],
+      required_evidence_span_ids: [bid.evidence.evidence_span_id] }, {
+      candidate_id: bid.candidate_id, current_leaf_revision_ids: [baseChild.revisions[0].revision_id],
+      editable_fields: ['target'], reference_candidate_ids: [], required_evidence_span_ids: [] }],
     idempotency_key: 'child-workspace-v11-producer', provider: { complete: async providerRequest => {
+      if (providerRequest.candidate_id === bid.candidate_id) {
+        return { followup_batch_id: providerRequest.followup_batch_id, proposals: [], unresolved: [{
+          candidate_id: bid.candidate_id, prior_revision_ids: providerRequest.current_leaf_revision_ids,
+          reason: 'NO_EXACT_SOURCE_SUPPORT' }] };
+      }
       const support = (field, origin, quotation) => ({ field, origin,
         citations: quotation ? [{ source_unit_id: requestCandidate.source_unit_id, quotation }] : [] });
       return { followup_batch_id: providerRequest.followup_batch_id, unresolved: [], proposals: [{
@@ -485,16 +497,53 @@ test('installer admits one exact 1.1 parent-set correction without treating it a
         field_support: Object.keys(requestRevision.proposed_value).map(field => field === 'related_bid_reference'
           ? support(field, 'PRIOR_CONTEXT', bid.evidence.quotation)
           : support(field, 'CURRENT_EVIDENCE', requestCandidate.evidence.quotation)) }] };
-    } } });
+  } } });
   const successor = produced.bundle.successor_revisions[0];
-  baseChild.revisions.push(successor);
-  baseChild = readdressSnapshot(baseChild);
+  assert.equal(produced.status, 'partial');
+  baseChild = await buildReferenceFollowupChildSnapshot({ analysis_snapshot: baseChild,
+    process_reference_followup: produced.bundle });
+  const parentBefore = await parent.store.readByWorkspaceKey(PARENT_KEY);
   const installed = await parent.store.installChildWorkspace(input(parent, baseChild));
+  assert.deepEqual(await parent.store.installChildWorkspace(input(parent, baseChild)), installed);
+  assert.deepEqual(await parent.store.readByWorkspaceKey(PARENT_KEY), parentBefore);
   const saved = installed.state.analysis_snapshot.revisions.find(row =>
     row.revision_id === successor.revision_id);
   assert.deepEqual(saved.prior_revision_ids, successor.prior_revision_ids);
   assert.equal(saved.review_state, 'PROPOSED');
   assert.deepEqual(installed.state.review_overlays, []);
+  assert.deepEqual(installed.state.analysis_snapshot.process_reference_followup.unresolved_results,
+    produced.bundle.unresolved_results);
+  const workspace = await createReviewWorkflow({ store: parent.store }).getReviewWorkspace({
+    analysis_snapshot_id: baseChild.analysis_snapshot_id });
+  assert.deepEqual(Object.keys(workspace.reference_followup).sort(), [
+    'process_reference_followup_id', 'schema', 'status', 'successor_revision_ids',
+    'unresolved_results'
+  ]);
+  assert.deepEqual(workspace.reference_followup.unresolved_results, produced.bundle.unresolved_results
+    .map(row => ({ ...row, source_unit_id: bid.source_unit_id,
+      evidence_span_id: bid.evidence.evidence_span_id })));
+  const publicBytes = JSON.stringify(workspace.reference_followup);
+  for (const privateField of ['model_runs', 'request', 'response', 'prompt', 'batch_ids']) {
+    assert.equal(publicBytes.includes(`\"${privateField}\"`), false);
+  }
+
+  const tamperedState = structuredClone(installed.state);
+  tamperedState.analysis_snapshot.process_reference_followup.unresolved_results[0].reason =
+    'AMBIGUOUS_SOURCE_SUPPORT';
+  delete tamperedState.analysis_snapshot.process_reference_followup.process_reference_followup_id;
+  tamperedState.analysis_snapshot.process_reference_followup.process_reference_followup_id = contentId(
+    'process-reference-followup', tamperedState.analysis_snapshot.process_reference_followup);
+  delete tamperedState.analysis_snapshot.analysis_snapshot_id;
+  tamperedState.analysis_snapshot.analysis_snapshot_id = contentId('analysis-snapshot',
+    tamperedState.analysis_snapshot);
+  const tamperedParent = await parentStore();
+  await assert.rejects(tamperedParent.store.installChildWorkspace(input(tamperedParent,
+    tamperedState.analysis_snapshot)), /CHILD_SOURCE_INTEGRITY_MISMATCH/);
+  const tamperedWorkflow = createReviewWorkflow({ store: { readVersioned: async () => ({
+    state: tamperedState, version: installed.version }), compareAndSwap: async () => false } });
+  await assert.rejects(tamperedWorkflow.getReviewWorkspace({
+    analysis_snapshot_id: tamperedState.analysis_snapshot.analysis_snapshot_id
+  }), /PROCESS_REFERENCE_FOLLOWUP_INVALID/);
 
   const reusedEvidence = successor.reference_followup_provenance.evidence.find(row =>
     row.evidence_span_id !== bid.evidence.evidence_span_id);
@@ -517,11 +566,11 @@ test('installer admits one exact 1.1 parent-set correction without treating it a
           ? support(field, 'PRIOR_CONTEXT', bid.evidence.quotation)
           : support(field, 'CURRENT_EVIDENCE', requestCandidate.evidence.quotation)) }] };
     } } });
-  const chained = structuredClone(baseChild);
-  chained.revisions.push(secondProduced.bundle.successor_revisions[0]);
+  const chained = await buildReferenceFollowupChildSnapshot({ analysis_snapshot: baseChild,
+    process_reference_followup: secondProduced.bundle });
   const chainParent = await parentStore();
   const chainInstall = await chainParent.store.installChildWorkspace(
-    input(chainParent, readdressSnapshot(chained)));
+    input(chainParent, chained));
   assert.equal(chainInstall.state.analysis_snapshot.revisions.filter(row =>
     row.reference_followup_provenance?.contract_version
       === 'storylines-process-reference-followup/1.1.0').length, 2);

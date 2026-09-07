@@ -7,6 +7,7 @@ Status: Phase 2 fact checks and the minimum Phase 3 source-to-screen path are in
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
+- Saved Metsera development draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f
 - Current phase: Phase 2 fact checks, with a bounded Phase 3 product path in parallel
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
 - Latest verified product result: Live Preview retains one-action publication;
@@ -30,10 +31,13 @@ Execution view:
   passages. The deployed retry button has now created one linked recovery job.
   The ordinary worker replayed the saved answer and paused at twenty-three
   passages with zero new model calls. The original failed job remains intact.
-  Six further thirteen-call continuations completed, reaching 101 of 229
+  Ten further thirteen-call continuations completed, reaching 153 of 229
   passages without a retry. All prior responses and saved results remain
   unchanged. The deployed saved-job link reopens this exact attempt and its
   original failed parent without a new submission.
+  The separate completed 120-passage development run now opens online with
+  447 unreviewed proposals, source-check warnings and exact evidence. Its
+  browser reload passes. This is not the completed 229-passage ordinary ingest.
   Routine
   automation is not yet qualified
 - Last verified: 2026-09-07
@@ -1918,6 +1922,36 @@ The next separate continuation may make eight calls, to at most fifty-six,
 with the same saved identities and frozen runtime. Source meaning remains
 under review; this processing count does not qualify automatic publication.
 
+The next continuation completed with exit zero at fifty-six of 94 batches,
+using eight live calls and zero replay. Its preservation checks passed.
+Root separately verified all 164 citations in indexes 53-55 against the exact
+supplied source units. The next separately bounded continuation permits eight
+calls, to at most sixty-four, under the same saved identities and runtime.
+
+The 56-to-64 continuation completed with exit zero: sixty-four of 94 batches,
+eight live calls and zero replay. All saved-prefix preservation checks passed.
+Root read the complete supplied source and findings for indexes 56-58 and
+verified all 87 citations. The repeated October 20 resolutions are not a new
+meeting. The reported premium is not an independently verified calculation.
+Board reasons and forecast risks do not establish separate completed events.
+Later batches still require source review; this count does not qualify them.
+
+Root then read indexes 59-63 in full and verified all 111 citations. Aggregate
+outreach, presentations, confidentiality agreements and bid counts do not
+establish one distinct contact or offer change. The Company's hypothetical
+willingness to engage after a leak is not completed engagement. The Board's
+belief about the best obtainable terms is not the bidder's stated position.
+Dell's holdings retain their August 2 date and approximate percentages.
+The repeated adviser opinions preserve their exclusions and qualifications;
+their written delivery date and recipient remain unresolved in these passages.
+The single raw timing repair remains unapplied.
+
+The recorded index-54 regression now retains three exact candidates, four
+source units, three audit findings and two raw repairs. Root compared them to
+the authoritative saved batch before import. Its three checks pass and are
+registered in the active suite. It preserves reported-only advice separately
+from the proposed opinion-text replacement, with no human adjudication.
+
 Root read all supplied passages, 46 proposed values, concept assessments and
 15 raw repairs in indexes 40-47. All 357 source-labelled citations match
 exactly once. Meeting dates remain distinct from the dates of earlier offers
@@ -1934,6 +1968,29 @@ distinct from the source's separate description of the consent mechanism;
 the saved advice value combines them. The later $8.50 offer retains assumed
 access and the proposed signing timetable, not completed access or signing.
 These are development observations, not human acceptance or qualification.
+
+Root read the complete supplied source, 28 proposed values, concept findings
+and six raw repairs for SecureWorks indexes 48-52. All 178 source-labelled
+citations match exactly once. The October 19 meeting includes the financial
+advisers; its later executive session expressly excludes them. Engagement-letter
+execution on October 20 remains distinct from the unknown start of their
+underlying engagements. The reported financing commitments are not funds drawn.
+Reported-only financial and legal advice retain null disclosed substance.
+The October 20 risk comparison is not an execution or closing event.
+The six meeting-link repairs remain unapplied. Two use an incompatible raw
+source-anchor shape; source support does not make that shape valid. The
+eight UNSUPPORTED field rows in index 50 point only to null or empty values,
+not eight unsupported positive claims. These are development checks.
+
+Root read the supplied source, values and raw repairs through index 55.
+Index 54 proposes copying Piper Sandler's separately recorded fairness opinion
+into its financial-analyses advice record. That is not evidence of the analyses'
+undisclosed substance. Preserve both original records and the unapplied repair.
+The four Board-resolution repairs restore split-sentence wording, the Board
+and its October 20 meeting date, but remain proposals. Signing retains the
+stated pre-market timing without an invented exact date; consent follows both
+agreements, and the November 6 ratification is a separate decision. The later
+Board-reasons paragraph repeats the October 20 resolutions, not a new meeting.
 
 Source checks of batches 24-26 cover sixteen proposals and 114 citation
 objects. The statement that a draft was uploaded does not establish the
@@ -3370,6 +3427,287 @@ section 2 proceeds before Phase 2 exits. Broader Phase 3 work waits. This
 exception changes implementation order, not factual acceptance, automation
 qualification, source-coverage requirements or the Phase 3 exit.
 
+Ben's 2026-09-07 inspection of the 447-proposal page found it difficult to read:
+field headings are unclear and the full result is slow to open. The minimum
+readability pass will show a short draft account of each event, preserve its
+conditions, attribution and uncertainty, and put all labelled fields and
+warnings in an expandable review section. Exact source and surrounding context
+will expand separately. Load a bounded first group, then further groups and
+source on demand, retaining access to every proposal. Measure the actual
+saved-result load before and after; hiding already-downloaded rows is not a
+network-performance fix. A short account is not a newly accepted fact or a
+qualified narrative. Finish the current correction boundary checks first.
+This refinement does not change the task order or start the broader layout work.
+
+The correction boundary passed independent review at validator SHA-256
+`1f2178cfab9f5430918dda605ff0ce76d1788d840822fb2677b044460b32d836`.
+Root imported the nine-file correction patch, preserving the saved-profile
+diagnostics repair. Tracked checks cover distinct partial outcomes, wrong
+owners, self and unknown references, missing evidence and malformed unresolved
+rows. Required request context need not be used by the correction, but must
+remain available in the public evidence inventory. Integrated verification is
+in progress. The separate readability patch is not yet imported or deployed.
+
+Integrated correction verification completed: 61 focused checks, type checking,
+targeted lint and the full active suite passed. The actual three saved
+SecureWorks corrections rebuild and install in an isolated in-memory workspace
+with all three successor values, both consent predecessors and zero accepted
+items. No real review workspace was written. The new recorded regression also
+passes independently. Root rejected the first readability summary because its
+first-four-field rule hid material conditions; concept-aware accounts are being
+implemented separately.
+
+The ordinary continuation preflight passed at 101 of 229 passages, with 103
+archived worker records, 202 model records and 101 native journals. The local
+call ceiling is now 114, permitting thirteen new calls. The continuation must
+preserve all current tracked files while it runs. The separately frozen
+SecureWorks audit may advance from 64 to 72 under its eight-call allowance.
+
+The ordinary 101-to-114 continuation completed with exit zero. It used thirteen
+new native calls and journals, created thirteen snapshots and retained thirteen
+completed model records plus thirteen explicit pause records. It made no new
+source capture and no hidden retry. Prior archives, model and snapshot identities,
+journals, source and tracked files all passed preservation checks. The original
+failed parent and intake remain unchanged. This attempt is still incomplete.
+
+Root read all thirteen new source units and outputs at indexes 101-113. All
+fifteen candidate quotations and seventeen unresolved-reference quotations occur
+in their exact current source units. The CVR maximum remains conditional on
+milestones within their specified periods. The reported 43% and 110% premiums
+retain approximation, nominal consideration and no independently derived formula.
+The two adjacent source fragments supply the CVR increase together, without
+inventing a final offer date. The Board's highest-price belief is not a new
+transaction or bidder statement. Its extraction as a governance decision needs
+the later concept check. Six units contain only a bullet and returned no facts;
+the current fixed run still used a model call for each. Preserve this performance
+observation for the architecture comparison, without changing this run's profile.
+
+An isolated package-reuse experiment reduces the actual saved-447 repeat read
+from 10,215 ms to 2,712 ms and evidence read from 10,098 ms to 3,273 ms. Its first
+read remains 10,276 ms and its response remains 1,417,493 bytes, so the first-load
+target is not met. The experiment retains at most two verified private packages
+for five minutes, rechecks the current job and result record, and rehashes local
+files before reuse. Default publication and selected-review paths are unchanged.
+Independent security and concurrency review is in progress; do not deploy yet.
+
+The package-reuse patch subsequently passed independent security and concurrency
+review and is imported locally. The integrated full active suite and type check
+passed. The readability patch is also imported: all 447 saved proposals have
+a short account and separate, initially collapsed full-details and source panels.
+Read-only browser checks of the first, middle and last records found labelled
+fields and no horizontal overflow. These changes are not deployed. No review
+decisions or source records were changed.
+
+The first-load repair now uses a separate paged draft response. Preserve the
+existing complete result contract and review controller. Each page must stay
+within 250,000 serialised bytes, retain source order and exact evidence, and show
+the loaded and total counts. Partial pages cannot enable selected review. A full
+page sequence must reconstruct and validate the exact existing complete result
+before enabling that controller. This reduces the first network response, not
+the initial server-side source-verification cost. Implementation and adversarial
+checks are in progress in the isolated working copy.
+
+The next ordinary continuation is bounded to thirteen new calls, from 114 to
+127 of 229 passages. Its local ceiling is 127. Main tracked files remain frozen
+during execution; pagination work stays isolated. The separate SecureWorks audit
+has started its next eight-call continuation from 72 towards 80 of 94 batches.
+No completion is claimed until each process returns its preservation result.
+
+The ordinary 114-to-127 continuation returned exit zero with thirteen new
+native calls, thirteen journals, thirteen snapshots, and twenty-six model records
+(thirteen completed calls and thirteen explicit pause records). No source capture
+or hidden retry occurred. All prior archives, source, journals, analysis identities
+and tracked files passed preservation checks. The original failed job is unchanged.
+The ordinary run remains incomplete at 127 of 229 passages.
+
+Root read source units and outputs 114-126. Six candidate quotations and five
+reference quotations are exact unique matches. Board beliefs about alternatives
+and future financing retain their attribution and uncertainty. The aggregate
+contact and negotiation records still need the later concept check: an account
+of a sale process does not establish one discrete contact or its participants.
+Clinical-trial risks are not actual failures. Seven bullet-only units returned
+no candidates; this fixed run's profile remains unchanged.
+
+The next ordinary allowance is thirteen calls, from 127 towards 140 passages.
+Root rejected an incomplete continuation helper before execution, then checked
+its corrected count and identity changes. The local ceiling is 140. Main tracked
+files will remain frozen during the continuation; display work remains isolated.
+
+The first read-only preflight refused incorrect helper expectations for the raw
+configuration hash and object count. Root corrected these from actual file bytes
+and the current 5,463-object inventory. The preflight now passes at 127 passages,
+129 archives, 128 snapshots, 254 model records and 127 journals. No model call
+occurred during the failed checks.
+
+Index 73's malformed citation is handled correctly. Root replayed validation of
+the exact saved audit response: the affected subject field is omitted, evidence
+remains PARTIAL, and SOURCE_AUDIT_CITATION_OUTSIDE_BATCH is recorded. Correctly
+cited fields remain separate. The raw response is retained and no repair or retry
+is required to protect source integrity.
+
+The ordinary 127-to-140 continuation returned exit zero. Thirteen native calls
+produced thirteen saved journals and snapshots, with thirteen completed model
+records and thirteen explicit pause records. No source capture or hidden retry
+occurred. All prior archives, model identities, journals, source and tracked files
+passed preservation checks. The run remains incomplete at 140 of 229 passages.
+
+SecureWorks completed 80 of 94 audit batches with eight new calls and zero replay.
+The next eight-call continuation, towards 88, passed its read-only preflight and
+has started on the separately frozen runtime. Root read source and outputs for
+indexes 72-79: 47 candidates, 256 raw citation instances, 254 exact unique matches.
+The two mistyped source IDs, in indexes 73 and 79, are excluded by the existing
+validator and retain PARTIAL evidence. Four raw repairs in indexes 76-78 remain
+invalid and unapplied. Adviser fee conditions, aggregate historical relationships,
+possible future services, opinion limits and unknown dates remain distinct.
+
+The isolated paging experiment returns six pages for the actual saved447 result.
+Its first response was 224,068 bytes and complete assembly matched the legacy
+result. Browser checks reached all447 rows through Load more without duplicates.
+These are intermediate measurements, not deployment acceptance. Root and the
+independent reviewer required stronger partial validation, retained correction
+status, final content verification and recoverable failure handling. Those repairs
+are in progress. Cold server response time still needs measurement on the final
+patch; a small response alone does not establish fast loading.
+
+Root read ordinary source units and outputs127-139: seven candidate quotations
+and four unresolved-reference quotations are exact unique matches. The regulatory
+risk continuation retains its earlier subject through a saved evidence reference.
+Risks remain prospective, and the material-adverse-effect description retains
+the source's word generally rather than becoming a legal rule. The closing-
+likelihood assessment needs explicit Board/source attribution in the later check;
+it is not an objective prediction. Six bullet-only units returned no candidates.
+
+Root prepared the next thirteen-call ordinary continuation, from 140 towards 153,
+using the actual raw configuration bytes and current 142 archives, 141 snapshots,
+280 model records, 5,878 stored objects and 140 journals. The local ceiling is 153.
+Main tracked files remain frozen during execution. The paging patch stays isolated
+until its independent checks pass and this continuation has stopped.
+
+The ordinary 140-to-153 continuation returned exit zero. Thirteen native calls
+produced thirteen journals and snapshots, thirteen completed model records and
+thirteen explicit pause records. There was no source capture or hidden retry.
+All prior archives, model and snapshot identities, journals, source and tracked
+runtime files passed preservation checks. The run remains incomplete at 153 of
+229 passages. Main tracked files are no longer frozen by this continuation.
+
+Root ran the isolated paging suites: 50 tests passed, including a valid full-page
+assembly and changed-content rejection. This is not acceptance. Root then found
+that the new linked-page branch bypassed the existing selected job's saved run,
+snapshot and audit identity checks. The implementer must restore those checks
+before any partial display and add focused tests. No paging changes are deployed.
+
+Root read SecureWorks source, values and meaning findings for indexes 81-86.
+Adviser assumptions remain attributed assumptions, not verified transaction
+facts. The two compensation-opinion records expose inconsistent classification:
+index 84 calls the incomplete sentence a supported non-delivery; index 85 uses
+its continuation and calls it an unsupported separate opinion event. Retain both
+raw results for reconciliation, not human acceptance. Historical aggregate fees
+and potential securities holdings remain distinct from a single current fee and
+actual holdings. Index 86's one raw repair remains unapplied pending validation.
+
+The recorded index 69/70 regression examples are in the main workspace, not the
+isolated paging copy. Root read their test and ran all three cases successfully.
+They preserve exact identities, source bytes and citations, and remain development
+examples without human adjudication or qualification eligibility. Their test is
+now included in the active suite.
+
+SecureWorks reached 88 of 94 audit batches with exit zero, eight new calls and
+zero replay. Root read the source and values through index 87. The continuation
+of the projections paragraph identifies confidentiality-agreement recipients;
+it does not establish one joint signing by all four anonymous parties. The final
+six-call allowance, towards 94, passed its read-only preflight against the exact
+88-batch store and 447 saved journals. It runs on the frozen audit runtime and
+does not require main display files to be frozen. No raw repair is applied.
+
+Root reduced repeated display text: a short account no longer repeats each of
+its fields immediately below the sentence. Conditions, qualifications and
+unstated exact dates stay visible. All stored fields remain in the labelled
+expandable section. A rendered regression failed before the change and passed
+after it; the three focused readability suites passed 31 tests. Reported-only
+advice retains its date or relative timing in the lead sentence.
+
+Root and the independent reviewer read ordinary units 140-152. Nine candidates
+and eleven unresolved references were returned by seven substantive passages;
+six bullet-only units returned no rows. Unit 140 records Pfizer's commitment to
+pursue approvals but omits the Board factor about the likelihood of obtaining
+them. Keep this omission for later source reconciliation. The support agreements
+retain their unresolved signing date rather than borrowing the September 21
+ownership measurement date. Both advisers' opinions retain their oral-to-written
+sequence, opinion dates, limitations and Pfizer-affiliate exclusions. These checks
+do not establish complete coverage or accept any proposal.
+
+Root independently verified all 256 citation instances in SecureWorks indexes
+80-87 against their exact supplied source bytes. There are 48 candidates and
+three raw repair proposals. Replaying the validator shows all three repairs are
+invalid: index 86 has FIELD_SUPPORT_INVALID and SOURCE_AUDIT_PROPOSAL_VALUE_INVALID;
+both index 87 repairs have FIELD_SUPPORT_INVALID. None is applied. Exact quotation
+matching does not resolve the opinion-event classification discrepancy above.
+
+The final SecureWorks allowance completed with exit zero: six new calls, zero
+replay, and 94 of 94 audit batches. The saved audit is
+`candidate-source-audit:516b0ef195334516f17f54f2cbdc8c9fd45038e592b69f0844ed10b4ad6b5e13`.
+All prior source, analysis objects, audit history and journals passed the helper's
+preservation checks. This finishes this machine audit, not human adjudication or
+Phase 2 qualification. Final source review and repair inventory remain underway.
+
+The combined main readability, verified-package reuse, paging and correction
+changes passed the full active suite and type check. Root independently inspected
+the paging implementation and required selected-job outcome checks and the
+development effect-replay repair before integration. The corrected regression
+tests exercise those checks. Independent review found no remaining concrete
+regression. All 65 pre-existing user files and all three complete saved review
+rows remain unchanged. Private preview deployment is being prepared; production
+still points to `dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj`.
+
+Root's authenticated read-only proof through the actual Preview-backed runtime
+returned nine bounded pages, not the earlier six-page offline projection. The
+first contains 61 rows and 224,066 bytes; the largest is 224,589 bytes. Cold first
+read was 9,911 ms and repeat first read 2,655 ms. Complete reconstruction exactly
+matches the 1,417,493-byte legacy result, with 447 proposals, diagnostics and
+automation assessments, no facts, and exact evidence. Only three package objects
+were downloaded. First-load server verification remains costly. A single optional
+Load all remaining rows action is now implemented so viewing all rows does not
+require eight separate clicks. It retains verified progress and the exact retry
+cursor after an intermediate or final-page failure. Cancellation suppresses state
+changes after an in-flight response and prevents another request. Root's focused
+page, paging and rendered-view suite passes all 67 tests, including both stale
+request regressions. Final browser verification and private deployment remain.
+
+Independent final SecureWorks reconciliation confirms 510 candidate assessments,
+48 machine repair proposals, 19 valid and 29 invalid. There are 191 candidate issue
+rows and two dependency issue rows. All 186 final-batch citation instances match
+their supplied source exactly; all 41 supplied source-unit hashes match. No repair
+is accepted or applied. Source review finds the batch 31 and 39 bid-change repairs
+suitable as machine proposals only: the former avoids inferring an unchanged price
+from 'did not increase'; the latter preserves the different price directions for
+Dell-owned shares and other shares.
+
+Root checked all 182 citation instances across SecureWorks audit indexes 64-71
+against their exact supplied source units: each is an exact unique quotation.
+These batches contain 37 candidates and no repair proposals. Source meaning checks
+retain conditional fees, reported risks, aggregate Board reasoning and adviser
+qualifications. Index 69's termination-right value omits the source's counterfactual
+wording; index 70's Board-factor account omits the non-exhaustive warning and is
+already flagged for unsupported event classification. Neither value is repaired
+or accepted. An additional check of index 73 found one malformed source reference
+among 31 citation instances; its existing validation outcome is being inspected.
+
+The actual saved 447-proposal route baseline returns 1,417,493 bytes. A local
+read through the exact deployed runtime took 9,410 ms; its second full read
+took 8,717 ms and one evidence read took 8,980 ms. These include Preview storage
+access, not browser painting or a network latency guarantee. The first-response
+target is at most 250,000 bytes for a bounded group, retaining all later rows.
+The baseline fails that target. The existing evidence request is separate, but
+each request downloads and verifies the full three-file package again. Measure
+that cost separately before choosing the storage-reuse repair.
+
+The instrumented repeat confirms three object downloads per request, totalling
+39,305,928 bytes, plus a 1,996-byte result record. Storage reads took 2,796 ms
+of a 9,827 ms first result, 1,714 ms of an 8,469 ms second result, and 2,163 ms
+of a 9,239 ms evidence request. The remainder includes verification, assembly
+and other request work. Do not attribute the entire delay to network transfer
+or claim that pagination alone removes repeated verification.
+
 The online checklist was refreshed separately on Preview deployment
 `dpl_HDwGybP1QvgPZzbQ9B3bjhX1LPTM`, commit `1d7ece9`. It retains the existing
 deployed application code and exact three-file source package from `49a9a45`;
@@ -3971,6 +4309,17 @@ read returns 200 under the same analysis scope. Root inspected that proof;
 the full integrated active suite completed with exit zero. Deploy only the
 independently cleared diagnostics and restart-reader changes while the
 separate correction repairs continue. This does not change the work order.
+
+Preview `dpl_CezRpyQembeaGAVscTcXsz1TAvmj`, commit `77f8a37`, now serves
+the stable private alias. The remote build completed successfully in 43 seconds.
+Root verified the actual 447-proposal result through the public client and
+browser, opened exact evidence and reloaded with zero writes or page errors.
+The clean deployment copy passed 48 affected checks and type checking.
+All 1,395 uploaded source files match that copy. Only the same three private
+source files are packaged. The old 345-proposal and three-reviewed-fact views
+remain distinct and their source evidence opens. All three complete review
+rows, the production deployment and its three hostnames remain unchanged.
+The correction display changes are excluded from this deployment.
 The full active suite passed after this import. The intake-to-runner regression
 now uses a deterministic tracked HTML fixture and has no private-file skip.
 Independent review confirmed the real shared capture and runner path. A final

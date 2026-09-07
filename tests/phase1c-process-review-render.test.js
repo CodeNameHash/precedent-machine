@@ -139,6 +139,12 @@ function workspace() {
       trust_envelope: { trust_envelope_id: 'trust:parent' } },
     source_audit: { status: 'ready', candidate_source_audit_id: 'audit:one',
       scope: 'ORIGINAL_CANDIDATE_PROPOSALS', clarification_revision_scope: 'NOT_AUDITED' },
+    reference_followup: { schema: 'storylines-public-reference-followup/1.0.0',
+      process_reference_followup_id: 'followup:one', status: 'partial',
+      successor_revision_ids: ['revision:corrected'], unresolved_results: [{
+        candidate_id: attendance.candidate_id, prior_revision_ids: ['revision:attendance'],
+        reason: 'NO_EXACT_SOURCE_SUPPORT', source_unit_id: 'source-unit:meeting',
+        evidence_span_id: 'evidence:meeting' }] },
     publication_summary: { status: 'BLOCKED', blockers: ['PROCESS_DRAFT_PUBLICATION_DISABLED'],
       accepted_items: [], excluded_items: [], coverage: null }
   };
@@ -156,6 +162,13 @@ test('process draft renders typed values, immutable links and separate parent fa
   assert.match(auditStatus.text(), /Source check complete for original recorded values/);
   assert.match(auditStatus.text(), /Non-bid event types and later reference repairs were not checked/);
   assert.doesNotMatch(auditStatus.text(), /source audit complete for original proposals/i);
+  const followup = $('[aria-label="Source-backed correction status"]');
+  assert.match(followup.text(), /Some saved source-backed corrections remain unresolved/);
+  assert.match(followup.text(), /not accepted facts/);
+  assert.match(followup.text(), /does not claim that the draft is complete/);
+  assert.match(followup.text(), /No exact source support was found/);
+  assert.equal(followup.find('a[href="#evidence-evidence%3Ameeting"]').length, 1);
+  assert.doesNotMatch(followup.text(), /model|prompt|response|batch/i);
   const auditDiagnostic = $('[aria-label="Machine source audit diagnostic"]');
   assert.match(auditDiagnostic.first().text(), /Source support for original recorded values: supported/);
   assert.match(auditDiagnostic.first().text(), /Concept fit: not checked/);
@@ -185,7 +198,7 @@ test('process draft renders typed values, immutable links and separate parent fa
   assert.match($.root().text(), /appears 3 times\. No occurrence was selected/);
   assert.match($.root().text(), /Metsera/);
   assert.match($.root().text(), /Party 2/);
-  assert.equal($('a[href="#evidence-evidence%3Ameeting"]').length, 2);
+  assert.equal($('a[href="#evidence-evidence%3Ameeting"]').length, 3);
   assert.match($.root().text(), /"kind":"PRIOR_CONTEXT"/);
   const unverified = $('[aria-label="Unverified process proposals"]');
   assert.match(unverified.text(), /Outside current categories, unverified proposals/);
@@ -209,6 +222,22 @@ test('process draft renders typed values, immutable links and separate parent fa
   assert.equal(shouldLoadSourceContext(input.analysis_snapshot_id, 'legacy_review'), true);
   assert.ok($('button').filter((_index, button) => $(button).text() === 'Read surrounding source').length > 0);
   assert.doesNotMatch($.root().text(), /Loading surrounding source/);
+});
+
+test('ready source-backed corrections remain proposals and make no completeness claim', () => {
+  const { default: StorylineReview } = loadReviewPage();
+  const input = workspace();
+  input.reference_followup.status = 'ready';
+  input.reference_followup.successor_revision_ids.push('revision:second');
+  input.reference_followup.unresolved_results = [];
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(StorylineReview,
+    { workspace: encodePhase1CReviewTransport(input), unavailable: null })));
+  const followup = $('[aria-label="Source-backed correction status"]');
+  assert.match(followup.text(), /ready for optional review/);
+  assert.match(followup.text(), /2 proposed corrections are available/);
+  assert.match(followup.text(), /No unresolved item remains in this correction bundle/);
+  assert.match(followup.text(), /not accepted facts/);
+  assert.match(followup.text(), /does not claim that the draft is complete/);
 });
 
 test('partial audit status reports completed source-audit groups without a fact or accuracy claim', () => {

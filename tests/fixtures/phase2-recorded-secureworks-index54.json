@@ -1,0 +1,870 @@
+{
+  "fixture_schema": "storylines-phase2-recorded-fixture/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "analysis_snapshot_id": "analysis-snapshot:d84611f30a07f757028dcb60976819ee0d235c86726f80fbe0f085df9e7d02a0",
+  "audit_batch_id": "candidate-source-audit-batch:fd7dd8241551406d3216b81f557c9649c9343c130de8c4f2cf0023e53e9a06d1",
+  "target_process_profile_binding": {
+    "profile_id": "storylines-process-extraction",
+    "version": "2.1.0",
+    "process_contract_version": "storylines-process-extraction/2.1.0",
+    "occurrence_identity_version": "4.0.0",
+    "concepts_digest": "83d81f526d8bac60fd5991cd935cedc50bed67edbf51839cb413f6bfcea033de"
+  },
+  "candidates": [
+    {
+      "candidate_id": "candidate:08a9350d35f59fa6e29684e4f3817d93e9c6349481afd1e1f6d0412a50508834",
+      "concept_id": "adviser.advice",
+      "value": {
+        "advice_date": "October 20, 2024",
+        "relative_time": "At the meeting",
+        "adviser": "Piper Sandler",
+        "recipient": "the Board",
+        "subject": "Financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction",
+        "disclosed_substance": null,
+        "meeting_reference": null,
+        "substance_disclosure": "ADVICE_REPORTED_ONLY"
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+      "evidence": {
+        "evidence_span_id": "evidence-span:cffbbf1b8e12c32adc3077da9d463a63dd609c1a1c52c5500a8b75ea88e67a31",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+        "start_byte": 157955,
+        "end_byte": 158177,
+        "quotation": "At the meeting, representatives of Piper Sandler also provided Piper Sandler’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction.",
+        "quotation_sha256": "0bb88815784a595c447af28a871df8fa333029310727163ff32007f19cc2ff6f",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:e1001c493358dfcca796e2707023db89417279a4eec25c887120c9ed864af242",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "advice_date": {
+          "origin": "PRIOR_CONTEXT",
+          "evidence_span_ids": [
+            "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+          ]
+        },
+        "relative_time": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "recipient": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "disclosed_substance": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "meeting_reference": {
+          "origin": "PRIOR_CONTEXT",
+          "evidence_span_ids": [
+            "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+          ]
+        },
+        "substance_disclosure": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "PROCESS_REFERENCE_UNRESOLVED",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+        "model_run_id": "model-run:e1001c493358dfcca796e2707023db89417279a4eec25c887120c9ed864af242",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {
+        "advice_date": [
+          "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+        ],
+        "meeting_reference": [
+          "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+        ]
+      },
+      "supporting_evidence": [
+        {
+          "evidence_span_id": "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+          "start_byte": 154535,
+          "end_byte": 154727,
+          "quotation": "Also on October 20, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Piper Sandler, Morgan Stanley and Paul, Weiss present.",
+          "quotation_sha256": "8d19332c435c377f12da780e647786f2856ff53354d0dae36486185ce5615d9d",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        }
+      ],
+      "supporting_evidence_span_ids": [
+        "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+      ]
+    },
+    {
+      "candidate_id": "candidate:fefdfc940af8f8982d8975258b94685169b927d1a256c55478e08ca611290499",
+      "concept_id": "adviser.opinion",
+      "value": {
+        "opinion_date": "October 20, 2024",
+        "relative_time": "At the meeting",
+        "adviser": "Piper Sandler",
+        "recipient": "the Board",
+        "subject": "Fairness, from a financial point of view, of the Merger consideration to holders of Class A Common Stock, subject to the stated exclusions",
+        "disclosed_conclusion": "The Merger consideration was fair, from a financial point of view, to the holders of Class A Common Stock other than the expressly excluded holders.",
+        "opinion_form": "ORAL_CONFIRMED_IN_WRITING",
+        "written_opinion_date": null,
+        "delivery_state": "EXPRESSLY_DELIVERED",
+        "qualifications": [
+          "As of October 20, 2024 and based upon and subject to the various assumptions and limitations set forth in its written opinion and other factors Piper Sandler considered relevant.",
+          "Excluded holders of (i) shares owned by Parent, Merger Sub or any other direct or indirect wholly owned subsidiary of Parent or Merger Sub immediately prior to the Effective Time, (ii) shares held in the Company’s treasury immediately prior to the Effective Time, (iii) shares owned by any direct or indirect wholly owned subsidiary of the Company, (iv) any Dissenting Shares and (v) any shares of Class A Common Stock held by Michael S. Dell, Dell or the Majority Stockholder, or any of their respective affiliates."
+        ],
+        "advice_reference": {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "adviser.advice",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+          "evidence_span_id": "evidence-span:cffbbf1b8e12c32adc3077da9d463a63dd609c1a1c52c5500a8b75ea88e67a31"
+        }
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+      "evidence": {
+        "evidence_span_id": "evidence-span:b62101356e9e32f166ec8bee29306d0f9273650d74daac29c536f2227dfe74fc",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+        "start_byte": 158178,
+        "end_byte": 159365,
+        "quotation": "At the Board’s request, Piper Sandler rendered its oral opinion to the Board, which was subsequently confirmed in writing by delivery of its written opinion, to the effect that, as of October 20, 2024 and based upon and subject to the various assumptions and limitations set forth in its written opinion and other factors Piper Sandler considered relevant, the Merger consideration was fair, from a financial point of view, to the holders of Class A Common Stock (other than holders of (i) shares owned by Parent, Merger Sub or any other direct or indirect wholly owned subsidiary of Parent or Merger Sub immediately prior to the Effective Time, (ii) shares held in the Company’s treasury immediately prior to the Effective Time, (iii) shares owned by any direct or indirect wholly owned subsidiary of the Company, (iv) any Dissenting Shares and (v) any shares of Class A Common Stock held by Michael S. Dell, Dell or the Majority Stockholder, or any of their respective affiliates), as more fully described in the section of this information statement entitled “— Opinion of Piper Sandler” and the full text of the opinion is attached as Annex D to this information statement.",
+        "quotation_sha256": "fb695b01f4b42604f2521ec69a3145cb321a2cb6bd2a6a5582a54553d7a1045b",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:e1001c493358dfcca796e2707023db89417279a4eec25c887120c9ed864af242",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "opinion_date": {
+          "origin": "PRIOR_CONTEXT",
+          "evidence_span_ids": [
+            "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+          ]
+        },
+        "relative_time": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "recipient": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "disclosed_conclusion": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "opinion_form": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "written_opinion_date": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "delivery_state": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "qualifications": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "advice_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+        "model_run_id": "model-run:e1001c493358dfcca796e2707023db89417279a4eec25c887120c9ed864af242",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {
+        "opinion_date": [
+          "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+        ]
+      },
+      "supporting_evidence": [
+        {
+          "evidence_span_id": "evidence-span:cffbbf1b8e12c32adc3077da9d463a63dd609c1a1c52c5500a8b75ea88e67a31",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+          "start_byte": 157955,
+          "end_byte": 158177,
+          "quotation": "At the meeting, representatives of Piper Sandler also provided Piper Sandler’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction.",
+          "quotation_sha256": "0bb88815784a595c447af28a871df8fa333029310727163ff32007f19cc2ff6f",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        {
+          "evidence_span_id": "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+          "start_byte": 154535,
+          "end_byte": 154727,
+          "quotation": "Also on October 20, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Piper Sandler, Morgan Stanley and Paul, Weiss present.",
+          "quotation_sha256": "8d19332c435c377f12da780e647786f2856ff53354d0dae36486185ce5615d9d",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        }
+      ],
+      "supporting_evidence_span_ids": [
+        "evidence-span:cffbbf1b8e12c32adc3077da9d463a63dd609c1a1c52c5500a8b75ea88e67a31",
+        "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+      ]
+    },
+    {
+      "candidate_id": "candidate:ccc3ac2e70e0a6b554eab45edafa422c7f29a15396a6e095cdbddfa021cbadb4",
+      "concept_id": "governance.decision",
+      "value": {
+        "decision_date": "October 20, 2024",
+        "relative_time": "After considering the foregoing",
+        "decision_body": "the Board",
+        "decision_action": "Unanimously adopted resolutions determining that the Merger Agreement and the Transactions, including the Merger, are advisable, fair",
+        "subject": "The Merger Agreement and the Transactions, including the Merger",
+        "conditions": [],
+        "related_event_references": []
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+      "evidence": {
+        "evidence_span_id": "evidence-span:84751ea6f7ede1713ca4150b37e8862a5b9787a268141f3192a40ac80aa0f4bf",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+        "start_byte": 159366,
+        "end_byte": 159673,
+        "quotation": "After considering the foregoing and taking into consideration the additional factors described under “Recommendation of the Board; Reasons for the Merger,” the Board unanimously adopted resolutions (i) determining that the Merger Agreement and the Transactions, including the Merger, are advisable, fair",
+        "quotation_sha256": "7f8af591efad9c0a932c5cf9a412ac37730bdfdc63468e280cbd5b0abb6ca4f0",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:279ec104233a2c66a35401db66a0cc40f9425df0a215ccdcbfa92bd8a051dff7",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "decision_date": {
+          "origin": "PRIOR_CONTEXT",
+          "evidence_span_ids": [
+            "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+          ]
+        },
+        "relative_time": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "decision_body": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "decision_action": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "related_event_references": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+        "model_run_id": "model-run:279ec104233a2c66a35401db66a0cc40f9425df0a215ccdcbfa92bd8a051dff7",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {
+        "decision_date": [
+          "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+        ]
+      },
+      "supporting_evidence": [
+        {
+          "evidence_span_id": "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+          "start_byte": 154535,
+          "end_byte": 154727,
+          "quotation": "Also on October 20, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Piper Sandler, Morgan Stanley and Paul, Weiss present.",
+          "quotation_sha256": "8d19332c435c377f12da780e647786f2856ff53354d0dae36486185ce5615d9d",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        }
+      ],
+      "supporting_evidence_span_ids": [
+        "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+      ]
+    }
+  ],
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 154535,
+      "end_byte": 156227,
+      "text_sha256": "ab65f21605e8a574353bc1426345b872f0337a88288878c100f8ed03c790b09f",
+      "text": "Also on October 20, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Piper Sandler, Morgan Stanley and Paul, Weiss present. The Board discussed the advantages and disadvantages of the proposed Strategic Transaction with Thoma Bravo/​Sophos as opposed to the one with Party A. The Board discussed in particular the fact that (i) Party A’s financing remained incomplete and there did not appear to be a path toward obtaining the requisite financing on a timely basis to consummate the Strategic Transaction, even though the Company had continued to support Party A’s efforts to obtain such financing by introducing it to Additional Financing Sources; (ii) the value and terms of Party A’s proposed preferred equity financing remained unclear and required significant due diligence; (iii) the Company and its financial advisors lacked confidence in Party A’s ability to consummate a signing of a Strategic Transaction in a timely manner; (iv) the amount of time it would take between signing and closing of a transaction with Party A was unclear given that Party A had an extensive set of audit and Sarbanes-Oxley requirements to comply with in order to offer the preferred equity to all of the Company’s stockholders in accordance with applicable laws; (v) the timeline to closing a Strategic Transaction with Party A could potentially be longer than the term of the Party A Debt Commitment Letter that the lenders thereunder would be willing to provide; and (vi) the risk of execution, and even if executed, the risk to certainty of closing, are significant relative to the offer presented by Thoma Bravo/Sophos.",
+      "sequence_index": 111
+    },
+    {
+      "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 157955,
+      "end_byte": 159365,
+      "text_sha256": "e0cb4e9a35cd5d84f7d3316c89808cbef0c625fa7ee18cdd55b11f62993ce22a",
+      "text": "At the meeting, representatives of Piper Sandler also provided Piper Sandler’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction. At the Board’s request, Piper Sandler rendered its oral opinion to the Board, which was subsequently confirmed in writing by delivery of its written opinion, to the effect that, as of October 20, 2024 and based upon and subject to the various assumptions and limitations set forth in its written opinion and other factors Piper Sandler considered relevant, the Merger consideration was fair, from a financial point of view, to the holders of Class A Common Stock (other than holders of (i) shares owned by Parent, Merger Sub or any other direct or indirect wholly owned subsidiary of Parent or Merger Sub immediately prior to the Effective Time, (ii) shares held in the Company’s treasury immediately prior to the Effective Time, (iii) shares owned by any direct or indirect wholly owned subsidiary of the Company, (iv) any Dissenting Shares and (v) any shares of Class A Common Stock held by Michael S. Dell, Dell or the Majority Stockholder, or any of their respective affiliates), as more fully described in the section of this information statement entitled “— Opinion of Piper Sandler” and the full text of the opinion is attached as Annex D to this information statement.",
+      "sequence_index": 113
+    },
+    {
+      "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 159366,
+      "end_byte": 159673,
+      "text_sha256": "7f8af591efad9c0a932c5cf9a412ac37730bdfdc63468e280cbd5b0abb6ca4f0",
+      "text": "After considering the foregoing and taking into consideration the additional factors described under “Recommendation of the Board; Reasons for the Merger,” the Board unanimously adopted resolutions (i) determining that the Merger Agreement and the Transactions, including the Merger, are advisable, fair",
+      "sequence_index": 114
+    },
+    {
+      "source_unit_id": "source-unit:7a661a46110f476db95abaf02d7140cf8c7052fcd4c253be237aa9cb12f5f12c",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 159698,
+      "end_byte": 160287,
+      "text_sha256": "1275e1f5296d48d0361d1240bda06cccc8d7b41893a0af3da3f4699e35ab2d90",
+      "text": "to, and in the best interests of the Company and the Company’s stockholders, (ii) approving the Merger Agreement and the Transactions, including the Merger, and declaring that the Merger Agreement and the Transactions, including the Merger, are advisable, fair to and in the best interests of the Company and the Company’s stockholders, (iii) directing that the Merger Agreement be submitted to the Company’s stockholders for its adoption and (iv) resolving to recommend that the Company’s stockholders adopt the Merger Agreement and approve the Merger in accordance with the DGCL.",
+      "sequence_index": 117
+    }
+  ],
+  "audit_findings": [
+    {
+      "candidate_id": "candidate:08a9350d35f59fa6e29684e4f3817d93e9c6349481afd1e1f6d0412a50508834",
+      "field_support": [
+        {
+          "json_pointer": "/advice_date",
+          "origin": "OTHER_UNIT_CONTEXT",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+              "quotation": "Also on October 20, 2024, the Board held a meeting,"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/relative_time",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "At the meeting, representatives of Piper Sandler"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "representatives of Piper Sandler also provided Piper Sandler’s financial analyses"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/recipient",
+          "origin": "MULTI_UNIT_COMPOSITION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "At the meeting, representatives of Piper Sandler also provided Piper Sandler’s financial analyses"
+            },
+            {
+              "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+              "quotation": "Also on October 20, 2024, the Board held a meeting,"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/subject",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction."
+            }
+          ]
+        },
+        {
+          "json_pointer": "/substance_disclosure",
+          "origin": "UNSUPPORTED",
+          "citations": []
+        }
+      ],
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The source reports Piper Sandler's financial presentation to the Board. The same paragraph discloses its fairness conclusion. The supporting analyses are not described, but that does not make the disclosed conclusion advice without substance.",
+        "citations": [
+          {
+            "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+            "quotation": "At the meeting, representatives of Piper Sandler also provided Piper Sandler’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction."
+          },
+          {
+            "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+            "quotation": "the Merger consideration was fair, from a financial point of view, to the holders of Class A Common Stock"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "candidate:fefdfc940af8f8982d8975258b94685169b927d1a256c55478e08ca611290499",
+      "field_support": [
+        {
+          "json_pointer": "/opinion_date",
+          "origin": "MULTI_UNIT_COMPOSITION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+              "quotation": "Also on October 20, 2024, the Board held a meeting,"
+            },
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "At the Board’s request, Piper Sandler rendered its oral opinion to the Board,"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/relative_time",
+          "origin": "SAME_UNIT_CONTEXT",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "At the meeting, representatives of Piper Sandler"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "Piper Sandler rendered its oral opinion to the Board"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/recipient",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "Piper Sandler rendered its oral opinion to the Board"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/subject",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "the Merger consideration was fair, from a financial point of view, to the holders of Class A Common Stock (other than holders of (i) shares owned by Parent, Merger Sub or any other direct or indirect wholly owned subsidiary of Parent or Merger Sub immediately prior to the Effective Time, (ii) shares held in the Company’s treasury immediately prior to the Effective Time, (iii) shares owned by any direct or indirect wholly owned subsidiary of the Company, (iv) any Dissenting Shares and (v) any shares of Class A Common Stock held by Michael S. Dell, Dell or the Majority Stockholder, or any of their respective affiliates)"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/disclosed_conclusion",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "the Merger consideration was fair, from a financial point of view, to the holders of Class A Common Stock (other than holders of (i) shares owned by Parent, Merger Sub or any other direct or indirect wholly owned subsidiary of Parent or Merger Sub immediately prior to the Effective Time, (ii) shares held in the Company’s treasury immediately prior to the Effective Time, (iii) shares owned by any direct or indirect wholly owned subsidiary of the Company, (iv) any Dissenting Shares and (v) any shares of Class A Common Stock held by Michael S. Dell, Dell or the Majority Stockholder, or any of their respective affiliates)"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/opinion_form",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "Piper Sandler rendered its oral opinion to the Board, which was subsequently confirmed in writing by delivery of its written opinion"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/delivery_state",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "Piper Sandler rendered its oral opinion to the Board, which was subsequently confirmed in writing by delivery of its written opinion"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/qualifications/0",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "as of October 20, 2024 and based upon and subject to the various assumptions and limitations set forth in its written opinion and other factors Piper Sandler considered relevant"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/qualifications/1",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "other than holders of (i) shares owned by Parent, Merger Sub or any other direct or indirect wholly owned subsidiary of Parent or Merger Sub immediately prior to the Effective Time, (ii) shares held in the Company’s treasury immediately prior to the Effective Time, (iii) shares owned by any direct or indirect wholly owned subsidiary of the Company, (iv) any Dissenting Shares and (v) any shares of Class A Common Stock held by Michael S. Dell, Dell or the Majority Stockholder, or any of their respective affiliates"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/advice_reference",
+          "origin": "SAME_UNIT_CONTEXT",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "At the meeting, representatives of Piper Sandler also provided Piper Sandler’s financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction."
+            }
+          ]
+        }
+      ],
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The source expressly reports delivery of Piper Sandler's oral opinion to the Board and subsequent written confirmation.",
+        "citations": [
+          {
+            "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+            "quotation": "Piper Sandler rendered its oral opinion to the Board, which was subsequently confirmed in writing by delivery of its written opinion"
+          }
+        ]
+      }
+    },
+    {
+      "candidate_id": "candidate:ccc3ac2e70e0a6b554eab45edafa422c7f29a15396a6e095cdbddfa021cbadb4",
+      "field_support": [
+        {
+          "json_pointer": "/decision_date",
+          "origin": "OTHER_UNIT_CONTEXT",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+              "quotation": "Also on October 20, 2024, the Board held a meeting,"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/relative_time",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+              "quotation": "After considering the foregoing"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/decision_body",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+              "quotation": "the Board unanimously adopted resolutions"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/decision_action",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+              "quotation": "the Board unanimously adopted resolutions (i) determining that the Merger Agreement and the Transactions, including the Merger, are advisable, fair"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/subject",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+              "quotation": "the Merger Agreement and the Transactions, including the Merger"
+            }
+          ]
+        }
+      ],
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "Resolution (i) expressly records a Board determination. Its sentence continues after the page break. The candidate action is literally supported but incomplete.",
+        "citations": [
+          {
+            "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+            "quotation": "the Board unanimously adopted resolutions (i) determining that the Merger Agreement and the Transactions, including the Merger, are advisable, fair"
+          },
+          {
+            "source_unit_id": "source-unit:7a661a46110f476db95abaf02d7140cf8c7052fcd4c253be237aa9cb12f5f12c",
+            "quotation": "to, and in the best interests of the Company and the Company’s stockholders, (ii)"
+          }
+        ]
+      }
+    }
+  ],
+  "audit_proposals": [
+    {
+      "proposal_kind": "NORMALISED_CANDIDATE_VALUE",
+      "candidate_id": "candidate:08a9350d35f59fa6e29684e4f3817d93e9c6349481afd1e1f6d0412a50508834",
+      "proposed_value": {
+        "advice_date": "October 20, 2024",
+        "relative_time": "At the meeting",
+        "adviser": "Piper Sandler",
+        "recipient": "the Board",
+        "subject": "Financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction",
+        "disclosed_substance": "As of October 20, 2024 and based upon and subject to the various assumptions and limitations set forth in its written opinion and other factors Piper Sandler considered relevant, the Merger consideration was fair, from a financial point of view, to the holders of Class A Common Stock (other than holders of (i) shares owned by Parent, Merger Sub or any other direct or indirect wholly owned subsidiary of Parent or Merger Sub immediately prior to the Effective Time, (ii) shares held in the Company’s treasury immediately prior to the Effective Time, (iii) shares owned by any direct or indirect wholly owned subsidiary of the Company, (iv) any Dissenting Shares and (v) any shares of Class A Common Stock held by Michael S. Dell, Dell or the Majority Stockholder, or any of their respective affiliates).",
+        "meeting_reference": {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "meeting.occurrence",
+          "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+          "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+          "evidence_span_id": "evidence-span:d5ae2a53ff2c031012c371c0cfde64b6c311de24cd15b4d1e53ce3446687dee1"
+        },
+        "substance_disclosure": "SUBSTANCE_STATED"
+      },
+      "field_support": [
+        {
+          "json_pointer": "/advice_date",
+          "origin": "OTHER_UNIT_CONTEXT",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+              "quotation": "Also on October 20, 2024, the Board held a meeting,"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/relative_time",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "At the meeting, representatives of Piper Sandler"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "representatives of Piper Sandler also provided Piper Sandler’s financial analyses"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/recipient",
+          "origin": "MULTI_UNIT_COMPOSITION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "At the meeting, representatives of Piper Sandler also provided Piper Sandler’s financial analyses"
+            },
+            {
+              "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+              "quotation": "Also on October 20, 2024, the Board held a meeting,"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/subject",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "financial analyses of the $8.50 per share cash consideration proposed to be paid by Thoma Bravo/Sophos in the proposed Strategic Transaction."
+            }
+          ]
+        },
+        {
+          "json_pointer": "/disclosed_substance",
+          "origin": "SAME_UNIT_CONTEXT",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "as of October 20, 2024 and based upon and subject to the various assumptions and limitations set forth in its written opinion and other factors Piper Sandler considered relevant, the Merger consideration was fair, from a financial point of view, to the holders of Class A Common Stock (other than holders of (i) shares owned by Parent, Merger Sub or any other direct or indirect wholly owned subsidiary of Parent or Merger Sub immediately prior to the Effective Time, (ii) shares held in the Company’s treasury immediately prior to the Effective Time, (iii) shares owned by any direct or indirect wholly owned subsidiary of the Company, (iv) any Dissenting Shares and (v) any shares of Class A Common Stock held by Michael S. Dell, Dell or the Majority Stockholder, or any of their respective affiliates)"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/meeting_reference",
+          "origin": "MULTI_UNIT_COMPOSITION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "At the meeting, representatives of Piper Sandler"
+            },
+            {
+              "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+              "quotation": "Also on October 20, 2024, the Board held a meeting, with certain members of the Company’s senior management team and representatives of Piper Sandler, Morgan Stanley and Paul, Weiss present."
+            }
+          ]
+        },
+        {
+          "json_pointer": "/substance_disclosure",
+          "origin": "SAME_UNIT_CONTEXT",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:7f9e32d771ea5e06d58f8b0d5289c6e0c3066df49ba63c21e38704018263a271",
+              "quotation": "the Merger consideration was fair, from a financial point of view, to the holders of Class A Common Stock"
+            }
+          ]
+        }
+      ],
+      "consideration_components": []
+    },
+    {
+      "proposal_kind": "NORMALISED_CANDIDATE_VALUE",
+      "candidate_id": "candidate:ccc3ac2e70e0a6b554eab45edafa422c7f29a15396a6e095cdbddfa021cbadb4",
+      "proposed_value": {
+        "decision_date": "October 20, 2024",
+        "relative_time": "After considering the foregoing",
+        "decision_body": "the Board",
+        "decision_action": "Unanimously adopted a resolution determining that the Merger Agreement and the Transactions, including the Merger, are advisable, fair to, and in the best interests of the Company and the Company’s stockholders.",
+        "subject": "The Merger Agreement and the Transactions, including the Merger",
+        "conditions": [],
+        "related_event_references": []
+      },
+      "field_support": [
+        {
+          "json_pointer": "/decision_date",
+          "origin": "OTHER_UNIT_CONTEXT",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:995aaea1de099d5d3a64338616e9203bbcbf941d53f1e3f499cbeb5e849ae619",
+              "quotation": "Also on October 20, 2024, the Board held a meeting,"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/relative_time",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+              "quotation": "After considering the foregoing"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/decision_body",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+              "quotation": "the Board unanimously adopted resolutions"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/decision_action",
+          "origin": "MULTI_UNIT_COMPOSITION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+              "quotation": "the Board unanimously adopted resolutions (i) determining that the Merger Agreement and the Transactions, including the Merger, are advisable, fair"
+            },
+            {
+              "source_unit_id": "source-unit:7a661a46110f476db95abaf02d7140cf8c7052fcd4c253be237aa9cb12f5f12c",
+              "quotation": "to, and in the best interests of the Company and the Company’s stockholders, (ii)"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/subject",
+          "origin": "CANDIDATE_QUOTATION",
+          "citations": [
+            {
+              "source_unit_id": "source-unit:3bd80c03c5d0e88b577cce5edbc027f75b6228d576de4dbb3326e3df62e056e1",
+              "quotation": "the Merger Agreement and the Transactions, including the Merger"
+            }
+          ]
+        },
+        {
+          "json_pointer": "/conditions",
+          "origin": "UNSUPPORTED",
+          "citations": []
+        },
+        {
+          "json_pointer": "/related_event_references",
+          "origin": "UNSUPPORTED",
+          "citations": []
+        }
+      ],
+      "consideration_components": []
+    }
+  ],
+  "audit_request_binding": {
+    "purpose": "candidate-source-audit",
+    "contract_version": "storylines-candidate-source-audit/2.1.0",
+    "source_audit_profile": {
+      "profile_id": "storylines-candidate-source-audit",
+      "version": "2.1.0",
+      "contract_version": "storylines-candidate-source-audit/2.1.0",
+      "selector_version": "consecutive-source-window-with-direct-references/1.0.0",
+      "candidate_selector": "ALL_SNAPSHOT_CANDIDATES",
+      "reference_candidate_selector": "DIRECT_CANDIDATE_REFERENCES",
+      "coverage_scope": "CHECKED_SOURCE_UNITS_ONLY",
+      "limits": {
+        "preceding_source_units": 1,
+        "following_source_units": 2,
+        "max_source_units_per_batch": 12,
+        "max_candidates_per_batch": 6,
+        "max_batch_bytes": 98304
+      }
+    },
+    "model_run_id": "candidate-source-audit-model-run:ba620bb3ef092c9082820b513c1121e38d40ba206e01d4e1a4eb4386cc74a4a9"
+  }
+}
