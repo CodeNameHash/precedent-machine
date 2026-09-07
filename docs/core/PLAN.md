@@ -34,8 +34,8 @@ Execution view:
   Fifteen further thirteen-call continuations and the final eleven source
   calls completed, reaching all 229 passages without a retry. There are 533
   original proposals and 336 original reference questions. There are now
-  26 of 42 saved relationship-check results, with 34 references resolved through 36 proposed
-  revisions and eleven unapplied issues. The remaining checks
+  39 of 42 saved relationship-check results, with 50 references resolved through 52 proposed
+  revisions and thirteen unapplied issues. The remaining checks
   precede the source audit. All prior responses and saved
   results remain unchanged. The deployed saved-job link reopens this exact attempt and its
   original failed parent without a new submission.
@@ -3951,6 +3951,34 @@ ceiling of 268 calls. It preserves all source results and the first 26
 relationship results, and stops before the source audit. The local ceiling
 has been raised to 268; no call starts until integration verification finishes.
 
+That continuation has now completed with exit zero. It made thirteen native
+calls and journals, thirteen snapshots and 26 model records: thirteen completed
+answers and thirteen intentional pauses. The durable count is 268. All prior
+archives, model and snapshot identities, native journals, source and runtime
+files passed the preservation checks. There was no source capture or hidden
+retry. There are now 39 of 42 relationship results. The final three remain
+before the source audit. Mechanical evidence checks pass for indexes 26–38;
+rejected reference changes remain unresolved and all revisions remain proposed.
+The current saved snapshot is
+`analysis-snapshot:f1fa88ad9dbbd618a7da92b8de3f6d6df6df88c9d29e61ac9d6a1c562bff63b7`,
+with 50 resolved references, 52 proposed revisions and thirteen issues.
+The added Party 1 September 20–21 proposal attribution preserves the distinction
+between payment to Metsera after signing, the dividend, and the CVR issued at
+closing. Guggenheim's possible holdings remain qualified by “may”, not reported
+as actual holdings. The constraint-on-value statement links to the same
+September 20–21 discussions. These checks do not supply human acceptance.
+The child is PAUSED at version 738. There are 270 archives, 269 snapshots,
+536 model records, 10,466 stored objects and 268 journals. The latest thirteen
+completed calls report 717,101 input tokens, 102,016 cached input tokens,
+11,156 output tokens, 1,103 reasoning output tokens and 414,538 ms of summed
+call duration. Cost is unavailable; pause records are excluded.
+The final three relationship calls, raising only the local ceiling from 268
+to 271, may start after root inspects their guard and a read-only preflight
+passes. They must preserve the first 39 results and stop before any native
+source-audit call. After the last relationship result, extraction may be ready
+while the overall job remains paused for its source audit. Do not confuse these
+two states or invent a forty-third relationship batch.
+
 Root and the independent source reviewer checked the added relationship
 meanings against the supplied text. The Pfizer announcement-timing link keeps
 both “on or around” September 22 and “may not be prepared” thereafter. It is
@@ -4056,6 +4084,59 @@ All 65 original user-owned files remain exact. The full active suite completed
 with exit zero after integration.
 The first real omission experiment remains unexecuted; its proposed sample is
 a negative/duplicate control, not proof of missing-fact recovery or completeness.
+
+The next bounded experiment is now authorised: at most two tool-free CLI calls
+against the private derived sequence-82 sample, using audit profile 2.2 and
+output contract 1.5. Keep all four original candidates. Do not alter the saved
+447-proposal analysis, ordinary service defaults, or any review state. The
+inspected runner has SHA-256
+`e3e687cfd701dd774e18ad46114e6eb1610164e7c3a1a733d8c27c3c8ffd8969`.
+Its read-only preflight verifies source, derived sample, request and code pins.
+It refuses an existing execution directory and permits no replay or hidden
+retry. Preserve received responses before validation. Assess whether the model
+invents a duplicate or mistakes execution versions for signing; do not infer
+positive omission recovery or coverage from this negative control.
+
+The first execution stopped after one native invocation with
+`CODEX_CLI_NONZERO_EXIT:CONFIGURATION_INVALID`. Its journal contains no model
+answer, and token use and cost are unavailable. The audit run is failed, despite
+the wrapper returning exit zero. Preserve that failed attempt. No second call
+or retry has occurred. The runner selected the Homebrew CLI by default rather
+than the explicitly configured binary used by the working ordinary service;
+version 0.145.0 does not recognise disabled-feature flags required by the adapter.
+The ordinary service explicitly uses version 0.153.4. A fresh pinned runner is
+being prepared without changing the disabled-feature list or failed records.
+This is not a model-quality result.
+
+Commit `15dbf9c` is deployed as private Preview
+`dpl_6BeTcuWDBjorQBHfQFcW7Kss2Af6` and serves the stable Preview alias.
+Live trust API and server-page output agree. Authentication and mixed-scope
+refusals pass. The browser loads 447 unique labelled rows, retains collapsed
+details and source text, and recovers from a forced paging failure. Expanded
+trust data fits 390- and 1,280-pixel widths. No remote write occurred. Production
+remains unchanged. The first group still took 29 seconds in this browser run;
+this is not a performance acceptance.
+
+The isolated copy-removal experiment showed no reliable speed gain across
+repeated actual-package measurements and will not be integrated. The next
+read-only design examines precomputed display pages tied to an exact digest
+in authoritative job state. A self-hashed storage receipt is insufficient.
+Existing jobs must retain full verification. No implementation or migration is
+authorised by this design investigation.
+
+The bounded implementation now authorised is the pure serving-object format
+and its hostile-input tests, in an isolated checkout. Reuse the existing draft
+page planner and trust projection without changing displayed meaning. Bind an
+exact ordered page set and content-addressed child bytes to source, run,
+snapshot, audit, profiles and derivation version. The future reader must obtain
+the expected manifest digest from authoritative job state, never from a receipt
+or caller-supplied verification flag. New bound jobs must fail closed on missing
+or altered objects; historical jobs retain the current full verification path.
+This first slice must not change runtime routes, READY outcomes, database state
+or publication. Integrate only after independent architecture review and exact
+output-equality tests. The subsequent worker and database integration remains
+necessary before any first-load improvement can be claimed. Reviewed output
+requires its own immutable release binding and cannot borrow the draft binding.
 
 The source-loading change performs one full released-core document validation
 per load, not two. It retains an immutable copy of the checked identity and
