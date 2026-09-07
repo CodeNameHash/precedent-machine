@@ -123,6 +123,9 @@ test('a partial draft is read-only, reports progress and retains a failed next-p
   assert.match(html, /Load more/);
   assert.match(html, /could not be verified/);
   assert.doesNotMatch(html, /Select for optional review|Start selected review/);
+  assert.equal((html.match(/>Load more</g) || []).length, 1);
+  assert.equal((html.match(/>Load all remaining rows</g) || []).length, 1);
+  assert(html.indexOf('Load all remaining rows') < html.indexOf('<article'));
 });
 
 test('a corrupt final page cannot replace the retryable partial assembly', async () => {

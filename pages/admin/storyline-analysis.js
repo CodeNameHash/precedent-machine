@@ -127,6 +127,12 @@ export function PagedDraftView({ assembly, busy, error, title, evidenceLoader, o
   onLoadAll }) {
   return <>
     <p role="status">Loaded {assembly.loaded} of {assembly.total} proposals.</p>
+    {!assembly.complete && <div className={styles.actions}>
+      <button type="button" disabled={busy} onClick={onLoadMore}>Load more</button>
+      <button className={styles.secondary} type="button" disabled={busy} onClick={onLoadAll}>
+        Load all remaining rows
+      </button>
+    </div>}
     {assembly.result.reference_followup && <p>
       Saved analysis correction check: {assembly.result.reference_followup.status}. Showing {
         assembly.loaded} of {assembly.total} proposals.
@@ -134,12 +140,6 @@ export function PagedDraftView({ assembly, busy, error, title, evidenceLoader, o
     {error && <p role="alert">{error}</p>}
     <ReadScopeView scopeView={assembly.result} navigation={null}
       displayTitle={title} evidenceLoader={evidenceLoader} selectedReview={null} />
-    {!assembly.complete && <div className={styles.actions}>
-      <button type="button" disabled={busy} onClick={onLoadMore}>Load more</button>
-      <button className={styles.secondary} type="button" disabled={busy} onClick={onLoadAll}>
-        Load all remaining rows
-      </button>
-    </div>}
   </>;
 }
 

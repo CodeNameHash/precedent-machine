@@ -3690,7 +3690,15 @@ Independent review is clear. Root's 28 focused runtime/cache/delivery checks pas
 The actual saved 447-row proof remains exact: nine pages, three downloaded objects
 and 123 bytes of checked evidence. Repeat first-page time fell from 2,655 ms to
 460 ms locally; cold first-page time was 11,273 ms and is not improved. The four
-reviewed files are integrated byte-for-byte. Private deployment is pending.
+reviewed files are integrated byte-for-byte. Commit `177edbe` is live privately as
+`dpl_6gkHiUbiZnVEWb259Wx5MRx8AEw9`. The live browser check passed all 447 rows,
+nine response bounds, forced failure/retry, closed panels and exact evidence.
+Initial display took 41,118 ms including browser setup and navigation. After the
+forced failure, loading the remaining rows took 8,883 ms. Evidence completed at
+66,988 ms overall. Cold initial display and uncached evidence remain slow.
+Production remains unchanged. The existing single paging action group has now
+been moved above the proposal list so users need not scroll through 61 cards to
+find it; a rendered-order regression verifies that placement without duplicates.
 
 Independent final SecureWorks reconciliation confirms 510 candidate assessments,
 48 machine repair proposals, 19 valid and 29 invalid. There are 191 candidate issue
