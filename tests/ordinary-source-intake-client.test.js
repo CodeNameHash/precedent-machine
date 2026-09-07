@@ -178,7 +178,7 @@ test('an acknowledged historical intake reads its linked job and saved result wi
     fetcher: async (url, options) => {
       calls.push(url); assert.equal(options.method, undefined);
       if (url.startsWith('/api/storylines/source-intakes?')) return response(linked());
-      if (url.startsWith('/api/storylines/analysis-jobs?')) return response(analysis());
+      if (url.startsWith('/api/storylines/analysis-jobs?')) return response({ jobs: [analysis()] });
       assert.equal(url, `/api/storylines/analysis-result?job_id=${encodeURIComponent(jobId)}`);
       return response(ready());
     } });
@@ -196,8 +196,8 @@ test('the linked job must belong to this intake before the result or evidence pa
     storage: store, cryptoProvider: webcrypto, fetcher: async url => {
       calls += 1;
       if (url.startsWith('/api/storylines/source-intakes?')) return response(linked());
-      assert.equal(url, `/api/storylines/analysis-jobs?job_id=${encodeURIComponent(jobId)}`);
-      return response(analysis({ selection_key: 'prepared-source' }));
+      assert.equal(url, `/api/storylines/analysis-jobs?root_job_id=${encodeURIComponent(jobId)}`);
+      return response({ jobs: [analysis({ selection_key: 'prepared-source' })] });
     } }), /JOB_SCOPE_MISMATCH/);
   assert.equal(calls, 2);
 });
@@ -216,7 +216,7 @@ test('pending delivery continues checking while failed, unsupported and recovery
   const result = await client.pollIntakeRequest(saved, { storage: store, cryptoProvider: webcrypto,
     fetcher: async url => {
       if (url.startsWith('/api/storylines/source-intakes?')) return response(linked());
-      if (url.startsWith('/api/storylines/analysis-jobs?')) return response(analysis());
+      if (url.startsWith('/api/storylines/analysis-jobs?')) return response({ jobs: [analysis()] });
       return response({ status: 'pending', ordinary_analysis_job_id: jobId,
         analysis_status: 'READY', reason: 'RESULT_NOT_DELIVERED' }, 202);
     } });

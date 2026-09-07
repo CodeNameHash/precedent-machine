@@ -11,6 +11,7 @@ const { createOrdinarySourceInstalledExecutionPolicy }
   = require('../lib/server/ordinary-source-execution-registry');
 const { createOrdinarySourceWorkerRuntime }
   = require('../lib/server/ordinary-source-worker-runtime');
+const { runOrdinaryAnalysisService } = require('../lib/server/ordinary-analysis-service');
 
 function fixture(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'source-worker-runtime-')));
@@ -84,6 +85,110 @@ test('source worker runtime binds policy, bounded adapters and lazy per-claim co
   assert.equal(coreStoreCall.bodyStorage, saved.bodyStorage);
   assert.equal(saved.calls.find(row => row[0] === 'bodyStorage')[1].clientFactory,
     saved.options.storageClientFactory);
+});
+
+test('source worker runtime accepts the exact historical policy only in recovery mode', async t => {
+  const saved = fixture(t);
+  const durableInvocationIdentity = { provider: 'bound' };
+  const providerOptions = { model: 'model' };
+  const installedPolicy = {
+    schema: 'storylines-ordinary-source-installed-execution-policy/1.0.0',
+    policy_id: 'source-policy', version: '1.0.0',
+    extraction_profile_identity: { profile_id: 'process', version: '1',
+      contract_version: 'process/1', digest: 'b'.repeat(64) },
+    source_audit_profile_identity: { profile_id: 'audit', version: '1',
+      contract_version: 'audit/1', digest: 'c'.repeat(64) },
+    runner_version: 'runner/1', durable_invocation_identity: durableInvocationIdentity,
+    provider_options: providerOptions,
+    provider_settings_digest: '898df22af974a5ff39394b3545cdd3d49a72426f8a250950830e753db065fe51',
+    identity: { policy_id: 'source-policy', version: '1.0.0',
+      digest: '8e478cf29cf27d2cd33fb133e3d5c9b9d43cd41bba27c368ae7489f38655c436' }
+  };
+  const historicalIdentity = Object.freeze({ policy_id: 'source-policy', version: '1.0.0',
+    digest: 'df4f2ca5dcdcdef675ad3657655c91cc6cae8529ad72be080d5b36e52f366eb7' });
+  const before = JSON.stringify(historicalIdentity);
+  saved.options.providerFactory = () => ({ durableInvocationIdentity });
+  saved.options.policyFactory = () => installedPolicy;
+  saved.options.catalogueFactory = () => ({
+    resolve: key => key === 'source' ? { execution_policy: historicalIdentity } : null,
+    listSelections: () => [{ source_selection_key: 'source' }]
+  });
+  let sourceIterations = 0;
+  saved.options.driverFactory = value => {
+    saved.calls.push(['driver', value]);
+    return { async runOneIteration() { sourceIterations += 1; throw new Error('MUST_NOT_CAPTURE'); } };
+  };
+  const runtime = createOrdinarySourceWorkerRuntime(saved.options);
+  assert.deepEqual(runtime.checkConfig(), { status: 'CONFIG_OK' });
+  assert.deepEqual(await runtime.sourceIntakeDriver.runOneIteration(), {
+    state: 'IDLE', ordinary_source_intake_id: null });
+  await assert.rejects(runtime.sourceIntakeDriver.runOneIteration({ signal: { aborted: false } }),
+    /ORDINARY_SOURCE_INTAKE_DRIVER_INPUT_INVALID/);
+  assert.equal(sourceIterations, 0);
+  assert.deepEqual(runtime.sourceIntakeCatalogue.resolve('source').execution_policy,
+    historicalIdentity);
+  assert.equal(JSON.stringify(historicalIdentity), before);
+  const recovered = { status: 'PAUSED',
+    outcome: { code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE', completed_source_units: 23,
+      total_source_units: 229 },
+    ordinary_analysis_job_id: `ordinary-analysis-job:${'1'.repeat(64)}`, version: 2,
+    retry_of_job_id: `ordinary-analysis-job:${'2'.repeat(64)}`, recovery_replayed: true };
+  let analysisIterations = 0;
+  let state = { phase: null, terminal_result: null, active_record_reserved_call: false,
+    total_durable_reserved_calls: 0 };
+  const session = { inspect: () => structuredClone(state), quarantineSourceCapture() {},
+    async runOneIteration() {
+      analysisIterations += 1;
+      state = { ...state, phase: 'FINALISED', terminal_result: recovered };
+      return structuredClone(recovered);
+    },
+    acknowledgeFinalised() { state = { ...state, phase: null, terminal_result: null }; } };
+  const serviceResult = await runOrdinaryAnalysisService({
+    worker: { withExclusiveSession: callback => callback(session) },
+    publisher: { publish() { throw new Error('MUST_NOT_PUBLISH'); } },
+    sourceIntakeDriver: runtime.sourceIntakeDriver,
+    maxTotalReservedCalls: 1, maxIterations: 2, wait: async () => {} });
+  assert.deepEqual(serviceResult, { status: 'STOPPED', reason: 'RECOVERY_REPLAYED', iterations: 1,
+    total_durable_reserved_calls: 0, last_job_id: recovered.ordinary_analysis_job_id });
+  assert.equal(analysisIterations, 1);
+  assert.equal(sourceIterations, 0);
+});
+
+test('source worker runtime refuses near, future and custom-parser policy identities', t => {
+  const basePolicy = {
+    schema: 'storylines-ordinary-source-installed-execution-policy/1.0.0',
+    policy_id: 'source-policy', version: '1.0.0',
+    extraction_profile_identity: { profile_id: 'process', version: '1',
+      contract_version: 'process/1', digest: 'b'.repeat(64) },
+    source_audit_profile_identity: { profile_id: 'audit', version: '1',
+      contract_version: 'audit/1', digest: 'c'.repeat(64) },
+    runner_version: 'runner/1', durable_invocation_identity: { provider: 'bound' },
+    provider_options: { model: 'model' },
+    provider_settings_digest: '898df22af974a5ff39394b3545cdd3d49a72426f8a250950830e753db065fe51',
+    identity: { policy_id: 'source-policy', version: '1.0.0',
+      digest: '8e478cf29cf27d2cd33fb133e3d5c9b9d43cd41bba27c368ae7489f38655c436' }
+  };
+  const historical = { policy_id: 'source-policy', version: '1.0.0',
+    digest: 'df4f2ca5dcdcdef675ad3657655c91cc6cae8529ad72be080d5b36e52f366eb7' };
+  const cases = [
+    { selected: { ...historical, digest: `${historical.digest.slice(0, -1)}8` }, policy: basePolicy },
+    { selected: { ...historical, version: '1.1.0' }, policy: basePolicy },
+    { selected: historical, policy: { ...basePolicy, provider_options: {
+      model: 'model', parserVersion: 'storylines-codex-cli-jsonl/1.2.0' } } },
+    { selected: historical, policy: { ...basePolicy, provider_options: {
+      model: 'model', responseParser() {} } } }
+  ];
+  for (const item of cases) {
+    const saved = fixture(t);
+    saved.options.providerFactory = () => ({ durableInvocationIdentity: { provider: 'bound' } });
+    saved.options.policyFactory = () => item.policy;
+    saved.options.catalogueFactory = () => ({
+      resolve: key => key === 'source' ? { execution_policy: item.selected } : null,
+      listSelections: () => [{ source_selection_key: 'source' }]
+    });
+    assert.throws(() => createOrdinarySourceWorkerRuntime(saved.options), /CONFIG_INVALID/);
+    assert.equal(saved.calls.some(row => row[0] === 'intakeStore'), false);
+  }
 });
 
 test('source worker runtime rejects policy and catalogue drift before stores', t => {

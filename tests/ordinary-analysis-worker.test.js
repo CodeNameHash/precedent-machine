@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createOrdinaryAnalysisJob } = require('../lib/storylines/ordinary-analysis-job');
+const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createCodexCliModelProvider } = require('../lib/storylines/codex-cli-model-provider');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { runLocalStorylineAnalysis } = require('../lib/storylines/local-analysis-runner');
@@ -17,12 +18,22 @@ const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/story
 
 const workerModule = require('../lib/storylines/ordinary-analysis-worker');
 const { LOCAL_ANALYSIS_RUNNER_VERSION, createOrdinaryAnalysisWorker,
-  ordinaryAnalysisProfileIdentity, ordinaryAnalysisProviderSettingsDigest } = workerModule;
+  ordinaryAnalysisProfileIdentity, ordinaryAnalysisProviderSettingsDigest,
+  isHistoricalParserBinding } = workerModule;
 
 test('ordinary worker module exposes the bounded one-iteration boundary', () => {
   assert.equal(typeof createOrdinaryAnalysisWorker, 'function');
   assert.equal(typeof ordinaryAnalysisProfileIdentity, 'function');
   assert.equal(typeof ordinaryAnalysisProviderSettingsDigest, 'function');
+  const invocation = { provider: 'codex-cli', requested_model: 'model' };
+  const options = { model: 'model' };
+  const historical = ordinaryAnalysisProviderSettingsDigest(invocation,
+    { ...options, parserVersion: 'storylines-codex-cli-jsonl/1.0.0' });
+  assert.equal(isHistoricalParserBinding(historical, invocation, options), true);
+  assert.equal(isHistoricalParserBinding(historical, invocation,
+    { ...options, parserVersion: 'storylines-codex-cli-jsonl/1.2.0' }), false);
+  assert.equal(isHistoricalParserBinding(historical, invocation,
+    { ...options, responseParser() {} }), false);
 });
 
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -147,6 +158,245 @@ test('one native response produces a clean durable pause and a cold reopen makes
   assert.deepEqual(reopened, first);
   assert.equal(transports, 1);
   assert.deepEqual(fs.readFileSync(path.join(fixture.directory, 'cli-responses', journalFiles[0])), rawResponse);
+});
+
+test('a failed job successor replays saved work with an aborted provider and pauses', async t => {
+  for (const historical of [true, false]) await t.test(
+    historical ? 'historical parser transition' : 'same parser proof', async () => {
+  let transports = 0;
+  const fixture = await setup(t, { assessmentPartition: 'DEVELOPMENT', transport: async () => {
+    transports += 1;
+    const output = { candidates: [], unresolved_references: [],
+      proposed_coverage: { state: 'COMPLETE', concept_ids: [] } };
+    return { exitCode: 0, exitSignal: null, stdout: jsonl(output), stderr: '' };
+  } });
+  const first = await fixture.make().runOneIteration();
+  assert.equal(first.status, 'PAUSED');
+  const parent = { ...clone(fixture.store.job), status: 'FAILED', outcome: {
+    code: 'ORDINARY_ANALYSIS_RUN_FAILED' } };
+  if (historical) {
+    parent.request.binding.provider_settings_digest = ordinaryAnalysisProviderSettingsDigest(
+      fixture.execution.durable_invocation_identity,
+      { ...fixture.execution.provider_options,
+        parserVersion: 'storylines-codex-cli-jsonl/1.0.0' });
+  }
+  parent.ordinary_analysis_job_id = contentId('ordinary-analysis-job', parent.request);
+  const childRequest = { schema: 'storylines-ordinary-analysis-job-request/1.2.0',
+    public: { selection_key: parent.request.public.selection_key,
+      request_nonce: '22222222-2222-4222-8222-222222222222',
+      retry_of_job_id: parent.ordinary_analysis_job_id }, binding: clone(parent.request.binding) };
+  const child = { schema: 'storylines-ordinary-analysis-job/1.2.0',
+    ordinary_analysis_job_id: contentId('ordinary-analysis-job', childRequest), request: childRequest,
+    status: 'QUEUED', version: 0, created_at: '2026-09-06T12:00:02.000Z',
+    updated_at: '2026-09-06T12:00:02.000Z', claim: null, outcome: null };
+  const stateFile = path.join(fixture.stateDirectory, 'ordinary-analysis-worker-state.json');
+  const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  fs.writeFileSync(stateFile, `${JSON.stringify(reseal({ ...state,
+    job: { ...state.job, ordinary_analysis_job_id: parent.ordinary_analysis_job_id,
+      request: clone(parent.request) },
+    result: { ...state.result, ordinary_analysis_job_id: parent.ordinary_analysis_job_id,
+      status: 'FAILED', outcome: clone(parent.outcome) } }))}\n`);
+  fixture.store.parent = parent;
+  fixture.store.successor = clone(child);
+  fixture.store.readJob = async id => clone(id === parent.ordinary_analysis_job_id
+    ? fixture.store.parent : id === child.ordinary_analysis_job_id ? fixture.store.successor : null);
+  fixture.store.readJobSuccessor = async id => clone(id === parent.ordinary_analysis_job_id
+    ? fixture.store.successor : null);
+  fixture.store.claimNext = async input => {
+    fixture.store.claimCalls += 1;
+    const current = fixture.store.successor;
+    fixture.store.successor = { ...current, status: 'RUNNING', version: current.version + 1,
+      updated_at: input.claimed_at, claim: { claim_token: input.claim_token,
+        worker_id: input.worker_id, host_id: input.host_id,
+        provider_timeout_ms: input.provider_timeout_ms, claimed_at: input.claimed_at,
+        lease_expires_at: input.lease_expires_at }, outcome: null };
+    return clone(fixture.store.successor);
+  };
+  fixture.store.compareAndSwapClaim = async input => {
+    fixture.store.successor = { ...fixture.store.successor, ...clone(input.patch),
+      version: fixture.store.successor.version + 1 };
+    return clone(fixture.store.successor);
+  };
+  const proof = { analysis_run_id: `analysis-run:${'9'.repeat(64)}`,
+    analysis_snapshot_id: `analysis-snapshot:${'8'.repeat(64)}`,
+    completed_source_units: 1, failed_source_unit_id: fixture.bundle.source_units[1].source_unit_id,
+    model_run_id: `model-run:${'7'.repeat(64)}`,
+    request_digest: '5'.repeat(64),
+    prior_parser_version: historical ? 'storylines-codex-cli-jsonl/1.0.0'
+      : 'storylines-codex-cli-jsonl/1.1.0',
+    target_parser_version: 'storylines-codex-cli-jsonl/1.1.0',
+    compatibility_basis: historical
+      ? 'storylines-codex-cli-parser-compatibility/1.0-to-1.1'
+      : 'storylines-codex-cli-parser-compatibility/same-version',
+    journal_attempt_id: `codex-cli-attempt:${'6'.repeat(64)}` };
+  await assert.rejects(fixture.make({ afterRenew() { throw new Error('CRASH_BEFORE_REPLAY'); },
+    prepareRecovery() { assert.fail('proof must follow durable renewal recovery'); } }).runOneIteration(),
+  /CRASH_BEFORE_REPLAY/);
+  assert.equal(transports, 1, 'crash and reclaim do not use transport before replay proof');
+  let recoveryState = 'PENDING';
+  let recoveryProofValid = true;
+  const checkpointFor = runResult => {
+    const body = { version: 'storylines-ordinary-analysis-replay-checkpoint/1.0.0',
+      analysis_run_id: proof.analysis_run_id,
+      analysis_snapshot_id: `analysis-snapshot:${'4'.repeat(64)}`,
+      completed_source_units: runResult.completed_source_units,
+      total_source_units: runResult.total_source_units,
+      applied_source_unit_id: proof.failed_source_unit_id,
+      producer_model_run_id: proof.model_run_id, state: 'PAUSED' };
+    return { applied_checkpoint_id: contentId('ordinary-analysis-replay-checkpoint', body), ...body };
+  };
+  const recoveryOverrides = { prepareRecovery: () => proof,
+    inspectRecovery: () => recoveryState === 'PENDING' ? { state: 'PENDING' } : {
+      state: 'APPLIED', run_result: { analysis_run_id: proof.analysis_run_id, paused: true,
+        completed_source_units: 2, total_source_units: fixture.bundle.source_units.length } },
+    verifyRecovery: ({ proof: supplied, runResult }) => {
+      if (!recoveryProofValid) throw new Error('SAVED_PROOF_CHANGED');
+      assert.deepEqual({ ...supplied, execution_transition: undefined,
+        applied_checkpoint: undefined }, { ...proof, execution_transition: undefined,
+        applied_checkpoint: undefined });
+      assert.equal(runResult.completed_source_units, 2); return true;
+    }, createRecoveryCheckpoint: ({ runResult }) => checkpointFor(runResult),
+    verifyRecoveryCheckpoint: () => recoveryProofValid,
+    verifyRecoveryProof: () => recoveryProofValid,
+    runAnalysis: async ({ signal }) => {
+      assert.equal(signal.aborted, true);
+      recoveryState = 'APPLIED';
+      return { status: 'partial', paused: true, analysis_run_id: proof.analysis_run_id,
+        completed_source_units: 2,
+        total_source_units: fixture.bundle.source_units.length };
+    } };
+  await assert.rejects(fixture.make({ ...recoveryOverrides,
+    afterAnalysis() { throw new Error('CRASH_AFTER_DURABLE_REPLAY'); } }).runOneIteration(),
+  /CRASH_AFTER_DURABLE_REPLAY/);
+  let recoveryRecord = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  assert.equal(recoveryRecord.phase, 'RECOVERY_REPLAY_RESERVED');
+  assert.deepEqual({ ...recoveryRecord.recovery, execution_transition: undefined },
+    { ...proof, execution_transition: undefined });
+  if (historical) {
+    assert.equal(recoveryRecord.recovery.execution_transition.retry_job_id,
+      child.ordinary_analysis_job_id);
+    assert.equal(recoveryRecord.recovery.execution_transition.retry_of_job_id,
+      parent.ordinary_analysis_job_id);
+    const { execution_transition_id: transitionId, ...transitionBody }
+      = recoveryRecord.recovery.execution_transition;
+    assert.equal(transitionId,
+      contentId('ordinary-analysis-execution-transition', transitionBody));
+  } else assert.equal(Object.hasOwn(recoveryRecord.recovery, 'execution_transition'), false);
+  await assert.rejects(fixture.make({ ...recoveryOverrides,
+    runAnalysis() { assert.fail('applied replay must not run again'); },
+    afterStage(phase) { if (phase === 'RUNNER_RETURNED') throw new Error('CRASH_AFTER_RUNNER_SAVE'); }
+  }).runOneIteration(), /CRASH_AFTER_RUNNER_SAVE/);
+  recoveryRecord = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  assert.equal(recoveryRecord.phase, 'RUNNER_RETURNED');
+  const runningBeforeFinalise = clone(fixture.store.successor);
+  fixture.store.successor = { ...runningBeforeFinalise,
+    status: recoveryRecord.result.status, version: recoveryRecord.job.version + 1,
+    claim: null, outcome: clone(recoveryRecord.result.outcome) };
+  recoveryProofValid = false;
+  const committedBeforeColdRestart = await fixture.make({ ...recoveryOverrides,
+    runAnalysis() { assert.fail('committed finalise must use exact readback'); }
+  }).runOneIteration();
+  assert.equal(committedBeforeColdRestart.status, 'PAUSED');
+  fixture.store.successor = runningBeforeFinalise;
+  fs.writeFileSync(stateFile, `${JSON.stringify(recoveryRecord)}\n`);
+  recoveryProofValid = false;
+  const refusedAtColdRunnerBoundary = await fixture.make({ ...recoveryOverrides,
+    runAnalysis() { assert.fail('saved runner result must not run during cold verification'); }
+  }).runOneIteration();
+  assert.equal(refusedAtColdRunnerBoundary.status, 'RECOVERY_REQUIRED');
+  assert.equal(fixture.store.successor.status, 'RUNNING',
+    'changed proof is refused without finalising the child');
+  fs.writeFileSync(stateFile, `${JSON.stringify(recoveryRecord)}\n`);
+  recoveryProofValid = true;
+  const recovered = await fixture.make({ ...recoveryOverrides,
+    runAnalysis() { assert.fail('saved runner result must finalise without replay'); } }).runOneIteration();
+  assert.equal(recovered.status, 'PAUSED');
+  assert.equal(recovered.outcome.completed_source_units, 2);
+  assert.equal(transports, 1, 'the retry iteration made no new transport call');
+  assert.equal(fixture.store.parent.status, 'FAILED');
+  fixture.make().acknowledgeFinalised(recovered);
+  if (!historical) {
+    const savedChild = clone(fixture.store.successor);
+    const archive = fs.readdirSync(fixture.stateDirectory)
+      .filter(name => name.endsWith('.completed')).find(name =>
+        JSON.parse(fs.readFileSync(path.join(fixture.stateDirectory, name)))
+          .result?.recovery_replayed === true);
+    const archivePath = path.join(fixture.stateDirectory, archive);
+    const archiveBytes = fs.readFileSync(archivePath);
+    fs.unlinkSync(archivePath);
+    const missingRefused = await fixture.make().runOneIteration();
+    assert.equal(missingRefused.status, 'FAILED');
+    assert.equal(missingRefused.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
+    assert.equal(transports, 1, 'missing same-parser proof refuses before transport');
+    fixture.store.successor = clone(savedChild);
+    fs.unlinkSync(stateFile);
+    fs.writeFileSync(archivePath, archiveBytes, { mode: 0o600 });
+    const duplicate = JSON.parse(archiveBytes);
+    duplicate.claim_intent.claim_token = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+    duplicate.job.claim.claim_token = duplicate.claim_intent.claim_token;
+    const sealedDuplicate = reseal(duplicate);
+    const duplicatePath = path.join(fixture.stateDirectory,
+      `ordinary-analysis-worker-state.json.${sealedDuplicate.record_sha256}.completed`);
+    fs.writeFileSync(duplicatePath, `${JSON.stringify(sealedDuplicate)}\n`, { mode: 0o600 });
+    const duplicateRefused = await fixture.make().runOneIteration();
+    assert.equal(duplicateRefused.status, 'FAILED');
+    assert.equal(duplicateRefused.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
+    assert.equal(transports, 1, 'duplicate replay archives refuse before transport');
+    fixture.store.successor = clone(savedChild);
+    fs.unlinkSync(stateFile);
+    fs.unlinkSync(duplicatePath);
+    const falseCount = JSON.parse(archiveBytes);
+    falseCount.result.outcome.completed_source_units += 1;
+    const sealedFalseCount = reseal(falseCount);
+    const falseCountPath = path.join(fixture.stateDirectory,
+      `ordinary-analysis-worker-state.json.${sealedFalseCount.record_sha256}.completed`);
+    fs.unlinkSync(archivePath);
+    fs.writeFileSync(falseCountPath, `${JSON.stringify(sealedFalseCount)}\n`, { mode: 0o600 });
+    const countRefused = await fixture.make().runOneIteration();
+    assert.equal(countRefused.status, 'FAILED');
+    assert.equal(countRefused.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
+    assert.equal(transports, 1, 'false archived counts refuse before transport');
+    fixture.store.successor = clone(savedChild);
+    fs.unlinkSync(stateFile);
+    fs.unlinkSync(falseCountPath);
+    fs.writeFileSync(archivePath, archiveBytes, { mode: 0o600 });
+    const invalid = JSON.parse(archiveBytes);
+    invalid.recovery = null;
+    const sealedInvalid = reseal(invalid);
+    const invalidPath = path.join(fixture.stateDirectory,
+      `ordinary-analysis-worker-state.json.${sealedInvalid.record_sha256}.completed`);
+    fs.unlinkSync(archivePath);
+    fs.writeFileSync(invalidPath, `${JSON.stringify(sealedInvalid)}\n`, { mode: 0o600 });
+    await assert.rejects(fixture.make().runOneIteration(), /WORKER_ARCHIVE_INVALID/);
+    assert.equal(transports, 1, 'null same-parser proof refuses before transport');
+    fixture.store.successor = savedChild;
+    if (fs.existsSync(stateFile)) fs.unlinkSync(stateFile);
+    fs.unlinkSync(invalidPath);
+    fs.writeFileSync(archivePath, archiveBytes, { mode: 0o600 });
+  }
+  const continued = await fixture.make({ prepareRecovery() { assert.fail('replay is complete'); },
+    verifyRecovery: recoveryOverrides.verifyRecovery,
+    verifyRecoveryCheckpoint: recoveryOverrides.verifyRecoveryCheckpoint,
+    verifyRecoveryProof: recoveryOverrides.verifyRecoveryProof,
+    runAnalysis: async ({ signal }) => {
+      assert.equal(signal.aborted, false);
+      return { status: 'partial', paused: true, analysis_run_id: proof.analysis_run_id,
+        completed_source_units: 3, total_source_units: fixture.bundle.source_units.length };
+    } }).runOneIteration();
+  assert.equal(continued.status, 'PAUSED');
+  assert.equal(continued.outcome.completed_source_units, 3);
+  fixture.make().acknowledgeFinalised(continued);
+  const journalDirectory = path.join(fixture.directory, 'cli-responses');
+  const nativeJournal = path.join(journalDirectory,
+    fs.readdirSync(journalDirectory).find(name => name.endsWith('.json')));
+  fs.unlinkSync(nativeJournal);
+  const refused = await fixture.make({
+    runAnalysis() { assert.fail('missing native proof must refuse before the runner'); }
+  }).runOneIteration();
+  assert.equal(refused.status, 'FAILED');
+  assert.equal(refused.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
+  assert.equal(transports, 1, 'later continuation rechecks native proof before transport');
+  });
 });
 
 test('READY requires the exact saved extraction and selected source-audit result', async t => {

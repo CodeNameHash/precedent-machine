@@ -6,7 +6,7 @@ import { OrdinaryDraftView } from '../../components/storylines/OrdinaryDraftView
 import analysisClient from '../../lib/client/ordinary-analysis-client.js';
 import intakeClient from '../../lib/client/ordinary-source-intake-client.js';
 
-const { pollDelay, loadOrdinaryEvidence } = analysisClient;
+const { pollDelay, loadOrdinaryEvidence, retryFailedJob } = analysisClient;
 const { MAX_POLLS, getBrowserStorage, readStoredIntakeRequest, persistNewIntakeRequest, removeStoredIntakeRequest,
   sourceChoicesResponse, createIntakeFetcher, pollIntakeRequest } = intakeClient;
 
@@ -35,8 +35,9 @@ export function browserErrorMessage(error, saved) {
 }
 
 export function IntakePageView({ selections, selectionKey, sourceUrl, saved, intake, analysisJob,
-  message, error, choicesError, busy, stopped, storageReady, editingNew,
-  onSelection, onUrl, onStart, onCheck, onChooseNew, onBack, onReset, onRetryStorage }) {
+  recoveryHistory = [], message, error, choicesError, busy, stopped, storageReady, editingNew,
+  onSelection, onUrl, onStart, onCheck, onRetryFailed, onChooseNew, onBack, onReset,
+  onRetryStorage }) {
   const locked = saved !== null && !editingNew;
   const configured = selections.some(row => row.source_selection_key === selectionKey);
   const canStart = storageReady && configured && !locked && !busy;
@@ -74,10 +75,19 @@ export function IntakePageView({ selections, selectionKey, sourceUrl, saved, int
         <p className={styles.message} role={error ? 'alert' : 'status'}>{error || message}</p>
         {stopped && saved && !error && !editingNew && <p className={styles.help}>
           Automatic checks have stopped. You can check the saved progress again.</p>}
+        {recoveryHistory.length > 1 && <ol aria-label="Recovery history">
+          {recoveryHistory.map((job, index) => <li key={job.ordinary_analysis_job_id}>
+            {index === recoveryHistory.length - 1 ? 'Current attempt' : `Prior attempt ${index + 1}`}: {
+              job.status.toLowerCase()}.</li>)}
+        </ol>}
         <div className={styles.actions}>
           {canStart && <button type="submit">Analyse filing</button>}
           {stopped && saved && storageReady && !editingNew && <button type="button" className={styles.secondary}
             disabled={busy} onClick={onCheck}>{saved.intake_id ? 'Check saved progress' : 'Retry saved request'}</button>}
+          {analysisJob?.status === 'FAILED'
+            && analysisJob?.outcome?.code === 'ORDINARY_ANALYSIS_RUN_FAILED'
+            && saved?.intake_id && !editingNew
+            && <button type="button" disabled={busy} onClick={onRetryFailed}>Retry saved response</button>}
           {canReplace && !editingNew && <button type="button" className={styles.secondary}
             disabled={busy} onClick={onChooseNew}>Choose another filing</button>}
           {editingNew && onBack && <button type="button" className={styles.secondary}
@@ -121,6 +131,7 @@ export default function StorylineIngest({ unavailable }) {
   const [saved, setSaved] = useState(null);
   const [intake, setIntake] = useState(null);
   const [analysisJob, setAnalysisJob] = useState(null);
+  const [recoveryHistory, setRecoveryHistory] = useState([]);
   const [scopeView, setScopeView] = useState(null);
   const [message, setMessage] = useState('Choose a source and filing.');
   const [error, setError] = useState('');
@@ -132,13 +143,16 @@ export default function StorylineIngest({ unavailable }) {
   const [stopped, setStopped] = useState(false);
   const [pollAttempt, setPollAttempt] = useState(0);
   const [editingNew, setEditingNew] = useState(false);
+  const recoveryRequest = useRef(null);
+
+  useEffect(() => () => recoveryRequest.current?.abort(), []);
 
   const restore = useCallback(() => {
     try {
       const restored = readStoredIntakeRequest(getBrowserStorage());
       setSaved(restored); setStorageReady(true); setStorageReadFailed(false); setResetInvalid(false);
       setError(''); setStopped(false); setPollAttempt(0); setEditingNew(false);
-      setIntake(null); setAnalysisJob(null); setScopeView(null);
+      setIntake(null); setAnalysisJob(null); setRecoveryHistory([]); setScopeView(null);
       if (restored) {
         setSelectionKey(restored.source_selection_key); setSourceUrl(restored.source_url);
         setMessage('Opening your saved request.');
@@ -183,6 +197,7 @@ export default function StorylineIngest({ unavailable }) {
         if (controller.signal.aborted) return;
         if (saved.intake_id !== result.request.intake_id) setSaved(result.request);
         setIntake(result.intake); setAnalysisJob(result.analysisJob);
+        setRecoveryHistory(result.recoveryHistory);
         setScopeView(result.scopeView); setMessage(result.message);
         if (result.again && pollAttempt + 1 < MAX_POLLS) setPollAttempt(value => value + 1);
         else setStopped(true);
@@ -209,7 +224,7 @@ export default function StorylineIngest({ unavailable }) {
     try { next = persistNewIntakeRequest(getBrowserStorage(),
       { source_selection_key: selectionKey, source_url: sourceUrl }); }
     catch (failure) { setError(browserErrorMessage(failure, null)); return; }
-    setSaved(next); setIntake(null); setAnalysisJob(null); setScopeView(null);
+    setSaved(next); setIntake(null); setAnalysisJob(null); setRecoveryHistory([]); setScopeView(null);
     setError(''); setStopped(false); setPollAttempt(0); setEditingNew(false);
     setMessage('Submitting your saved request.');
   }
@@ -217,7 +232,7 @@ export default function StorylineIngest({ unavailable }) {
     if (!resetInvalid) return;
     try { removeStoredIntakeRequest(getBrowserStorage()); }
     catch { setError('Saved browser state could not be reset. No new request was created.'); return; }
-    setSaved(null); setIntake(null); setAnalysisJob(null); setScopeView(null);
+    setSaved(null); setIntake(null); setAnalysisJob(null); setRecoveryHistory([]); setScopeView(null);
     setStorageReady(true); setResetInvalid(false); setError(''); setStopped(false); setPollAttempt(0);
     setMessage('Choose a source and filing.');
   }
@@ -230,16 +245,43 @@ export default function StorylineIngest({ unavailable }) {
     setEditingNew(false); setSelectionKey(saved.source_selection_key); setSourceUrl(saved.source_url);
     setError(''); setStopped(false); setPollAttempt(0);
   }
+  async function retryFailed() {
+    if (busy || analysisJob?.status !== 'FAILED' || !saved?.intake_id) return;
+    const controller = new AbortController();
+    recoveryRequest.current?.abort();
+    recoveryRequest.current = controller;
+    setBusy(true); setError('');
+    try {
+      const job = await retryFailedJob({ ordinarySourceIntakeId: saved.intake_id,
+        failedJobId: analysisJob.ordinary_analysis_job_id, storage: getBrowserStorage(),
+        fetcher: createIntakeFetcher({ signal: controller.signal }) });
+      if (controller.signal.aborted || recoveryRequest.current !== controller) return;
+      setAnalysisJob(job); setMessage('Saved response recovery queued.');
+      setRecoveryHistory(history => [...history, job]);
+      setStopped(false); setPollAttempt(0);
+    } catch {
+      if (controller.signal.aborted || recoveryRequest.current !== controller) return;
+      setError('Recovery could not be confirmed. Retry the same saved response.');
+      setStopped(true);
+    } finally {
+      if (recoveryRequest.current === controller) {
+        recoveryRequest.current = null;
+        if (!controller.signal.aborted) setBusy(false);
+      }
+    }
+  }
   if (unavailable) return <main className={styles.unavailable}><h1>Analysis unavailable</h1>
     <p>{unavailable}</p></main>;
   if (scopeView && !editingNew) return <IntakeResult scopeView={scopeView}
     jobId={analysisJob.ordinary_analysis_job_id} onChooseNew={chooseNew}
     title={selections.find(row => row.source_selection_key === saved.source_selection_key)?.label || 'Saved filing analysis'} />;
   return <IntakePageView selections={selections} selectionKey={selectionKey} sourceUrl={sourceUrl}
-    saved={saved} intake={intake} analysisJob={analysisJob} message={message} error={error}
+    saved={saved} intake={intake} analysisJob={analysisJob} recoveryHistory={recoveryHistory}
+    message={message} error={error}
     choicesError={choicesError} busy={busy} stopped={stopped} storageReady={storageReady}
     editingNew={editingNew} onSelection={setSelectionKey} onUrl={setSourceUrl} onStart={start}
     onCheck={() => { setError(''); setStopped(false); setPollAttempt(0); }}
+    onRetryFailed={retryFailed}
     onChooseNew={chooseNew} onBack={saved ? back : null} onReset={resetInvalid ? reset : null}
     onRetryStorage={storageReadFailed ? restore : null} />;
 }

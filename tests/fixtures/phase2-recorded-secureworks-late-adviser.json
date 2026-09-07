@@ -1,0 +1,457 @@
+{
+  "fixture_schema": "storylines-phase2-recorded-fixture/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "analysis_snapshot_id": "analysis-snapshot:c0ee7895e40fdb2265803b2c59522c5a68851ffc2c589ca9fb403f881cb6a223",
+  "candidates": [
+    {
+      "candidate_id": "candidate:9bba149c2b743df9a7ca5adacb9c8cbcba24a4428763f006677bf8ca49742090",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Morgan Stanley",
+        "client": "the Company",
+        "amount": "7500000",
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": "Approximately $7.5 million in total; approximately $1.0 million was earned following delivery of the opinion, and the remainder is contingent upon consummation of the Merger.",
+        "payment_conditions": [
+          "Approximately $1.0 million was earned following delivery of the opinion.",
+          "The remainder is contingent upon the consummation of the Merger."
+        ],
+        "payment_timing": "MIXED",
+        "engagement_reference": null
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+      "evidence": {
+        "evidence_span_id": "evidence-span:e1518c6ece221b15ddd97a261573c9377ccae640ebd49718fa838c7be5fabb7d",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+        "start_byte": 215765,
+        "end_byte": 216102,
+        "quotation": "the Company has agreed to pay Morgan Stanley a fee of approximately $7.5 million for its services, approximately $1.0 million of which was earned following delivery of the opinion described in this section and attached to this information statement as Annex C and the remainder of which is contingent upon the consummation of the Merger.",
+        "quotation_sha256": "a5ba865ccddd4c26cb3ca81001c5d504d484a9500ba124e861e04292f0d0bfa0",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:06d6297cb5d6f4392ba4ba0bf2c33f87c6c5397ba947271e19b91bcd4b95fdb1",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+        "model_run_id": "model-run:06d6297cb5d6f4392ba4ba0bf2c33f87c6c5397ba947271e19b91bcd4b95fdb1",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:a2662590a0d8ffd8b1fe5ca42df219b4d2cc3d42cb70a6e0b791efdecbc34e42",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Morgan Stanley and its affiliates",
+        "client": "Dell",
+        "amount": null,
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": "Between approximately $2 million and $5 million in aggregate fees received for financing services in the two years prior to the date of Morgan Stanley’s opinion.",
+        "payment_conditions": [],
+        "payment_timing": null,
+        "engagement_reference": null
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "evidence": {
+        "evidence_span_id": "evidence-span:257f5cf9354840682492720abce79449705cf1bc862c242de95cb2ada5318584",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "start_byte": 216942,
+        "end_byte": 217200,
+        "quotation": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financing services to Dell and have received aggregate fees of between approximately $2 million and $5 million in connection with such services.",
+        "quotation_sha256": "538a36960ac96d135fb65352247292e44d567bb8977e8cefdb977a4003dd5216",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:0f26e25c50e8775fbcc7419e9089e41d7526e7f30aef4a810c96e1c90a535e9a",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Morgan Stanley and its affiliates",
+        "client": "certain Thoma Bravo Related Entities",
+        "amount": null,
+        "currency": "USD",
+        "amount_basis": "AGGREGATE",
+        "formula": "Between approximately $5 million and $15 million in aggregate fees received for financial advisory and financing services in the two years prior to the date of Morgan Stanley’s opinion.",
+        "payment_conditions": [],
+        "payment_timing": null,
+        "engagement_reference": null
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "evidence": {
+        "evidence_span_id": "evidence-span:82871829e8275ffe6b2d94201a346945a1d9cb247b05afccaa993c73e52c8709",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "start_byte": 217201,
+        "end_byte": 217515,
+        "quotation": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financial advisory and financing services to certain Thoma Bravo Related Entities and have received aggregate fees of between approximately $5 million and $15 million in connection with such services.",
+        "quotation_sha256": "33c34c7225a24a56d316e8fcc8862e5da7aa08d6cb23ee891651b82ab9e33e97",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:218800b1322b306977b37e5771a4857808ea87e2fd54dcedc438e71805c200f8",
+      "concept_id": "adviser.engagement",
+      "value": {
+        "engagement_date": null,
+        "adviser": "Morgan Stanley or an affiliate thereof",
+        "client": "Thoma Bravo and certain of the Thoma Bravo Related Entities",
+        "disclosed_role": "Certain financial advisory and financing assignments, in each case unrelated to the Merger; engaged as of the date of Morgan Stanley’s opinion.",
+        "conditions": [
+          "Morgan Stanley expects to receive fees if such transactions are completed."
+        ],
+        "related_event_reference": null
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "evidence": {
+        "evidence_span_id": "evidence-span:048e7f9721e31252a212895ba863b1c47f49530e459c2ed22331c0b129bda2b6",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "start_byte": 217516,
+        "end_byte": 217968,
+        "quotation": "In addition, as of the date of Morgan Stanley’s opinion, (i) Morgan Stanley was a lender to certain Thoma Bravo Related Entities and to Dell and (ii) Morgan Stanley or an affiliate thereof has been engaged for certain financial advisory and financing assignments for Thoma Bravo and certain of the Thoma Bravo Related Entities, in each case unrelated to the Merger, for which Morgan Stanley expects to receive fees if such transactions are completed.",
+        "quotation_sha256": "d72859c6686915aa39c6ddf5321c1d15ff9e00c98d3f695722f86a44311ee13c",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "engagement_date": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "disclosed_role": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "related_event_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:fe3389bd9680973b7450bf7a1247bd41de00dfe810a48f794467289f480a9011",
+      "concept_id": "process.disclosed_interest",
+      "value": {
+        "disclosure_date": null,
+        "interested_person": "Morgan Stanley",
+        "interest_description": "Morgan Stanley may seek to provide financial advisory and financing services to the Company, Dell, Parent, Thoma Bravo and their respective affiliates in the future and would expect fees for those services.",
+        "process_relevance": "Potential future services and fee relationships with the named parties and their affiliates.",
+        "source_characterisation": null,
+        "conditions": [
+          "Morgan Stanley may seek to provide these services in the future.",
+          "Fees would be expected for rendering these services."
+        ],
+        "related_event_references": []
+      },
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "evidence": {
+        "evidence_span_id": "evidence-span:7548065600a04f85ff15d479914b98df62f2ba29e8530055f93f9fc9b342b5d5",
+        "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "start_byte": 217969,
+        "end_byte": 218208,
+        "quotation": "Morgan Stanley may also seek to provide financial advisory and financing services to the Company, Dell, Parent, Thoma Bravo and their respective affiliates in the future and would expect to receive fees for the rendering of these services.",
+        "quotation_sha256": "37e0a173c56c6e68c3214a7d76357aaa167d4639470aadcfedc9e492b14c0c1f",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "disclosure_date": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "interested_person": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "interest_description": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "process_relevance": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "source_characterisation": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "related_event_references": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "model_run_id": "model-run:c46f279229af5e06229a65c6d508c994e854b04df23148544d10a4d73f6a267c",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    }
+  ],
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 215529,
+      "end_byte": 216700,
+      "text_sha256": "be6a1b02fdb9a06a2c493957f5d1b2f471620993f1a39ec8ade30ddc18673dba",
+      "text": "Under the terms of its engagement letter, Morgan Stanley provided the Board financial advisory services and an opinion, described in this section and attached to this information statement as Annex C, in connection with the Merger, and the Company has agreed to pay Morgan Stanley a fee of approximately $7.5 million for its services, approximately $1.0 million of which was earned following delivery of the opinion described in this section and attached to this information statement as Annex C and the remainder of which is contingent upon the consummation of the Merger. The Company has also agreed to reimburse Morgan Stanley for its expenses, including fees of outside counsel, incurred in connection with its engagement. In addition, the Company has agreed to indemnify Morgan Stanley and its affiliates, its and their respective officers, directors, employees and agents and each other person, if any, controlling Morgan Stanley or any of its affiliates against certain losses, claims, damages, liabilities and expenses related to, arising out of or in connection with Morgan Stanley’s engagement, including certain liabilities under the federal securities laws.",
+      "paragraph_ref": {
+        "paragraph_id": "source-paragraph:fbdcc2627190ba23f75bb63a8d1355fdd918e6c36f4fc2e575cb1f5f69d6428e",
+        "start_byte": 215529,
+        "end_byte": 216700,
+        "fragment_index": 0,
+        "fragment_count": 1,
+        "text_kind": "paragraph"
+      },
+      "range_ref": {
+        "range_id": "structural-range:962f9dfd952a3ba06ad98b6267d4e2ec7010079112f7094a0814bff567b32193",
+        "range_key": "MORGAN_STANLEY_GENERAL",
+        "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+        "structural_heading": {
+          "label": "General",
+          "start_byte": 209665,
+          "end_byte": 209672,
+          "text_sha256": "c910d474dcd724bff83ddedeb06bf1eceaf9fb3af7c76bb282be057f36e6dffa"
+        },
+        "noncontiguous_with_prior_selected_range": false,
+        "preceding_exclusion_ids": []
+      }
+    },
+    {
+      "source_unit_id": "source-unit:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+      "document_id": "a24a8acd78b412cd991fab6a10b68cea45371d9875f3b0bc5aa2a340c37e3ddf",
+      "start_byte": 216701,
+      "end_byte": 218208,
+      "text_sha256": "19c728d1ed947cbcf213e8b7ab8420ab937af766415ea6c9c5dafafdedd8be2c",
+      "text": "In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have not provided financial advisory or financing services to the Company and have not received any fees for such services from the Company. In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financing services to Dell and have received aggregate fees of between approximately $2 million and $5 million in connection with such services. In the two years prior to the date of Morgan Stanley’s opinion, Morgan Stanley and its affiliates have provided financial advisory and financing services to certain Thoma Bravo Related Entities and have received aggregate fees of between approximately $5 million and $15 million in connection with such services. In addition, as of the date of Morgan Stanley’s opinion, (i) Morgan Stanley was a lender to certain Thoma Bravo Related Entities and to Dell and (ii) Morgan Stanley or an affiliate thereof has been engaged for certain financial advisory and financing assignments for Thoma Bravo and certain of the Thoma Bravo Related Entities, in each case unrelated to the Merger, for which Morgan Stanley expects to receive fees if such transactions are completed. Morgan Stanley may also seek to provide financial advisory and financing services to the Company, Dell, Parent, Thoma Bravo and their respective affiliates in the future and would expect to receive fees for the rendering of these services.",
+      "paragraph_ref": {
+        "paragraph_id": "source-paragraph:fe7def44915303fffe285fd82f9e74acfc76ae92a0a50161770e90d3e1152d1f",
+        "start_byte": 216701,
+        "end_byte": 218208,
+        "fragment_index": 0,
+        "fragment_count": 1,
+        "text_kind": "paragraph"
+      },
+      "range_ref": {
+        "range_id": "structural-range:962f9dfd952a3ba06ad98b6267d4e2ec7010079112f7094a0814bff567b32193",
+        "range_key": "MORGAN_STANLEY_GENERAL",
+        "scope_role": "ADVISER_GENERAL_DISCLOSURE",
+        "structural_heading": {
+          "label": "General",
+          "start_byte": 209665,
+          "end_byte": 209672,
+          "text_sha256": "c910d474dcd724bff83ddedeb06bf1eceaf9fb3af7c76bb282be057f36e6dffa"
+        },
+        "noncontiguous_with_prior_selected_range": false,
+        "preceding_exclusion_ids": []
+      }
+    }
+  ]
+}

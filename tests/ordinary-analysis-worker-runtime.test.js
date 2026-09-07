@@ -6,6 +6,8 @@ const path = require('node:path');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { ordinaryAnalysisProviderSettingsDigest }
+  = require('../lib/storylines/ordinary-analysis-worker');
 
 const { composeOrdinaryAnalysisWorkerCatalogues,
   createOrdinaryAnalysisWorkerExecutionCatalogue, createOrdinaryAnalysisWorkerRuntime }
@@ -85,6 +87,20 @@ test('private execution catalogue resolves one exact disclosure execution and bi
     assert.equal(binding.extraction_profile_identity.version, '2.1.0');
     assert.equal(binding.source_audit_profile_identity.version, '2.1.0');
     assert.match(binding.provider_settings_digest, /^[a-f0-9]{64}$/);
+    const historicalBinding = { ...binding,
+      provider_settings_digest: ordinaryAnalysisProviderSettingsDigest(
+        execution.durable_invocation_identity,
+        { ...execution.provider_options,
+          parserVersion: 'storylines-codex-cli-jsonl/1.0.0' }) };
+    const historicalSelection = { resolve: key => key === 'metsera-disclosure-2.1'
+      ? historicalBinding : null,
+    listSelections: () => [{ selection_key: 'metsera-disclosure-2.1' }] };
+    assert.equal(catalogue.assertSelectionCatalogue(historicalSelection), historicalSelection);
+    const customSelection = { ...historicalSelection, resolve: key => key === 'metsera-disclosure-2.1'
+      ? { ...binding, provider_settings_digest: ordinaryAnalysisProviderSettingsDigest(
+        execution.durable_invocation_identity,
+        { ...execution.provider_options, parserVersion: 'custom-parser/1.2.0' }) } : null };
+    assert.throws(() => catalogue.assertSelectionCatalogue(customSelection), /BINDING_MISMATCH/);
     execution.provider_options.parentEnv.CODEX_HOME = '/changed';
     assert.deepEqual(catalogue.resolve('metsera-disclosure-2.1').provider_options.parentEnv,
       { CODEX_HOME: auth });

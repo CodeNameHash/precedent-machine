@@ -5,7 +5,8 @@ const path = require('node:path');
 const { EventEmitter } = require('node:events');
 const { PassThrough } = require('node:stream');
 
-const { DEFAULT_BINARY_PATH, createCodexCliModelProvider: createRawCodexCliModelProvider,
+const { DEFAULT_BINARY_PATH, RESPONSE_PARSER_VERSION,
+  createCodexCliModelProvider: createRawCodexCliModelProvider,
   createCodexCliTransport, parseCodexJsonLines } = require('../lib/storylines/codex-cli-model-provider');
 const { createMemoryPhase1AStore, createPhase1AAnalysis } = require('../lib/storylines/phase1a-analysis');
 const { contentId } = require('../lib/storylines/phase0-analysis');
@@ -17,6 +18,7 @@ const { CANDIDATE_SOURCE_AUDIT_PROFILE, CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
 const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
+const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
 const { CONTRACT_VERSION: REFERENCE_FOLLOWUP_CONTRACT_VERSION }
   = require('../lib/storylines/phase1c-reference-followup');
 const { createOrderedSectionFixture, createOrderedSectionProvider,
@@ -39,6 +41,21 @@ function temporaryDirectory(t, prefix) {
 }
 
 const codeModeDisabledNotice = 'Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`.';
+
+function reconnectJsonl({ startupNotice = false, reconnectAttempts = [2, 3, 4, 5],
+  output = { links: [] } } = {}) {
+  const lines = jsonl(output).split('\n').map(JSON.parse);
+  if (startupNotice) {
+    lines.splice(1, 0, { type: 'item.completed',
+      item: { type: 'error', message: codeModeDisabledNotice } });
+  }
+  const messageIndex = lines.findIndex((event) => event.type === 'item.completed'
+    && event.item?.type === 'agent_message');
+  lines.splice(messageIndex, 0, ...reconnectAttempts.map((attempt) => ({
+    type: 'error', message: `Reconnecting... ${attempt}/5 (request timed out)`
+  })));
+  return lines.map(JSON.stringify).join('\n');
+}
 
 function createCodexCliModelProvider(options = {}) {
   return createRawCodexCliModelProvider({ ...options,
@@ -119,6 +136,61 @@ test('Codex CLI provider supplies the linkage output contract for linkage reques
   assert.match(prompt, /SAME_PROPOSAL/);
 });
 
+test('request identity description matches the journal identity without preparing an attempt', async (t) => {
+  const stable = value => Array.isArray(value) ? value.map(stable)
+    : value && typeof value === 'object'
+      ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value;
+  const disclosureBinding = {
+    profile_id: DISCLOSURE_PROCESS_PROFILE.profile_id,
+    version: DISCLOSURE_PROCESS_PROFILE.version,
+    process_contract_version: DISCLOSURE_PROCESS_PROFILE.process_contract_version,
+    occurrence_identity_version: DISCLOSURE_PROCESS_PROFILE.occurrence_identity_version,
+    concepts_digest: require('node:crypto').createHash('sha256')
+      .update(JSON.stringify(stable(DISCLOSURE_PROCESS_PROFILE.concepts))).digest('hex')
+  };
+  const followupBody = { purpose: 'process-reference-followup', idempotency_key: 'reference:identity',
+    contract_version: REFERENCE_FOLLOWUP_CONTRACT_VERSION,
+    base_analysis_snapshot_id: 'analysis-snapshot:fixture',
+    unresolved_reference_id: 'unresolved-reference:one', candidate_id: 'candidate:target',
+    base_revision_id: 'revision:target', field: 'related_bid_reference',
+    reference_concept: 'bid.proposal', target_candidate: { candidate_id: 'candidate:target' },
+    selected_revision: { candidate_id: 'candidate:target', revision_id: 'revision:target' },
+    reference_candidates: [], required_evidence: [], source_units: [] };
+  const requests = [
+    { name: 'disclosure extraction', request: { purpose: 'source-unit-extraction',
+      extraction_profile: DISCLOSURE_PROCESS_PROFILE, source_unit: { text: 'The Board met.' } } },
+    { name: 'disclosure audit', request: { purpose: 'candidate-source-audit',
+      contract_version: PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE.contract_version,
+      source_audit_profile: PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+      audit_batch_id: 'candidate-source-audit-batch:identity',
+      target_process_profile_binding: disclosureBinding,
+      target_candidate_ids: [], candidates: [], reference_candidate_ids: [],
+      reference_candidates: [], source_units: [] } },
+    { name: 'reference follow-up', request: { ...followupBody,
+      followup_batch_id: contentId('process-reference-followup-batch', followupBody) } }
+  ];
+  for (const { name, request } of requests) {
+    await t.test(name, async (subtest) => {
+      const directory = temporaryDirectory(subtest, 'storylines-cli-request-identity-');
+      const journal = createFileCodexCliResponseJournal({ directory });
+      const provider = createCodexCliModelProvider({ journal, transport: async () => ({
+        exitCode: 0, stdout: jsonl({}), stderr: ''
+      }) });
+      const before = require('node:fs').readdirSync(directory);
+      const described = provider.describeRequestIdentity(request);
+      assert.deepEqual(require('node:fs').readdirSync(directory), before);
+      await provider.complete(request);
+      const stored = JSON.parse(require('node:fs').readFileSync(path.join(directory,
+        require('node:fs').readdirSync(directory)[0]), 'utf8'));
+      assert.equal(described.request_digest, stored.request_digest);
+      assert.deepEqual(described.provider_invocation, stored.provider_invocation);
+      described.provider_invocation.requested_model = 'changed';
+      assert.equal(provider.describeRequestIdentity(request).provider_invocation.requested_model,
+        stored.provider_invocation.requested_model);
+    });
+  }
+});
+
 test('Codex CLI provider pins, journals and bounds the process reference follow-up prompt', async (t) => {
   let prompt;
   const directory = temporaryDirectory(t, 'storylines-cli-reference-followup-');
@@ -153,9 +225,13 @@ test('Codex CLI provider pins, journals and bounds the process reference follow-
     .map(name => JSON.parse(require('node:fs').readFileSync(path.join(directory, name), 'utf8')))[0];
   assert.equal(response.codex_cli_response_reference.journal_attempt_id, stored.attempt_id);
   assert.equal(response.codex_cli_response_reference.request_digest, stored.request_digest);
+  const journalBytesBeforeRevalidation = require('node:fs').readFileSync(path.join(directory,
+    require('node:fs').readdirSync(directory)[0]));
   const revalidated = await provider.revalidateSavedResponse(request,
     response.codex_cli_response_reference);
   assert.deepEqual(revalidated, response);
+  assert.deepEqual(require('node:fs').readFileSync(path.join(directory,
+    require('node:fs').readdirSync(directory)[0])), journalBytesBeforeRevalidation);
   assert.equal(provider.liveCallCount, 1);
   await assert.rejects(provider.revalidateSavedResponse(request, {
     ...response.codex_cli_response_reference,
@@ -164,6 +240,8 @@ test('Codex CLI provider pins, journals and bounds the process reference follow-
   await assert.rejects(provider.revalidateSavedResponse(request, {
     ...response.codex_cli_response_reference, request_digest: 'e'.repeat(64)
   }), /CODEX_CLI_SAVED_RESPONSE_REFERENCE_INVALID/);
+  await assert.rejects(provider.revalidateSavedResponse({ purpose: 'source-unit-extraction' },
+    response.codex_cli_response_reference), /CODEX_CLI_SAVED_RESPONSE_PURPOSE_UNSUPPORTED/);
   assert.match(prompt, /bounded Storylines process reference follow-up engine/);
   assert.match(prompt, /exact unresolved-reference source unit/);
   assert.match(prompt, /does not accept or reject any fact/);
@@ -727,6 +805,88 @@ test('Codex CLI provider retains only the exact pre-turn fail-closed code-mode n
   }]);
 });
 
+test('Codex CLI parser accepts only a complete recovered reconnect sequence before the sole final message', () => {
+  const final = JSON.stringify({ links: [] });
+  const parsed = parseCodexJsonLines(reconnectJsonl({ startupNotice: true }), {
+    nativeFinalState: 'PRESENT', nativeFinalResponse: final
+  });
+  assert.deepEqual(parsed.output, { links: [] });
+  assert.deepEqual(parsed.diagnostics, [
+    { code: 'CODE_MODE_HOST_DISABLED', state: 'FAIL_CLOSED', phase: 'BEFORE_TURN' },
+    { code: 'CODEX_CLI_TRANSIENT_RECONNECT_RECOVERED', state: 'RECOVERED', phase: 'DURING_TURN' }
+  ]);
+  const recoveredBeforeLastRetry = parseCodexJsonLines(reconnectJsonl({ reconnectAttempts: [2, 3, 4] }), {
+    nativeFinalState: 'PRESENT', nativeFinalResponse: final
+  });
+  assert.deepEqual(recoveredBeforeLastRetry.diagnostics, [{
+    code: 'CODEX_CLI_TRANSIENT_RECONNECT_RECOVERED', state: 'RECOVERED', phase: 'DURING_TURN'
+  }]);
+  assert.throws(() => parseCodexJsonLines(reconnectJsonl(), { nativeFinalRequired: false }),
+    /CODEX_CLI_NATIVE_FINAL_MISSING/);
+  assert.throws(() => parseCodexJsonLines(reconnectJsonl(), {
+    nativeFinalState: 'PRESENT', nativeFinalResponse: '{"changed":true}', nativeFinalRequired: false
+  }), /CODEX_CLI_FINAL_MESSAGE_INVALID/);
+});
+
+test('Codex CLI parser refuses altered, incomplete, misplaced or ambiguous reconnect streams', async (t) => {
+  const final = JSON.stringify({ links: [] });
+  const baseOptions = { nativeFinalState: 'PRESENT', nativeFinalResponse: final };
+  const cases = [
+    ['changed text', [
+      { type: 'thread.started', thread_id: 'thread-fixture' },
+      { type: 'turn.started' },
+      { type: 'error', message: 'Reconnecting... 2/5 (different)' },
+      { type: 'item.completed', item: { type: 'agent_message', text: final } },
+      { type: 'turn.completed', usage: { input_tokens: 1, cached_input_tokens: 0,
+        cache_write_input_tokens: 0, output_tokens: 1, reasoning_output_tokens: 0 } }
+    ]],
+    ['starts late', reconnectJsonl({ reconnectAttempts: [3, 4, 5] }).split('\n').map(JSON.parse)],
+    ['gap', reconnectJsonl({ reconnectAttempts: [2, 4, 5] }).split('\n').map(JSON.parse)],
+    ['duplicate', reconnectJsonl({ reconnectAttempts: [2, 3, 3, 4, 5] }).split('\n').map(JSON.parse)],
+    ['before turn', (() => {
+      const lines = reconnectJsonl({ reconnectAttempts: [2] }).split('\n').map(JSON.parse);
+      const notice = lines.splice(2, 1)[0];
+      lines.splice(1, 0, notice);
+      return lines;
+    })()],
+    ['after final message', (() => {
+      const lines = reconnectJsonl({ reconnectAttempts: [2] }).split('\n').map(JSON.parse);
+      const notice = lines.splice(2, 1)[0];
+      lines.splice(lines.length - 1, 0, notice);
+      return lines;
+    })()],
+    ['wrong denominator', (() => {
+      const lines = reconnectJsonl({ reconnectAttempts: [2] }).split('\n').map(JSON.parse);
+      lines[2].message = 'Reconnecting... 2/6 (request timed out)';
+      return lines;
+    })()],
+    ['out of range', (() => {
+      const lines = reconnectJsonl({ reconnectAttempts: [2] }).split('\n').map(JSON.parse);
+      lines[2].message = 'Reconnecting... 6/5 (request timed out)';
+      return lines;
+    })()],
+    ['turn failed too', (() => {
+      const lines = reconnectJsonl().split('\n').map(JSON.parse);
+      lines.splice(lines.length - 1, 0, { type: 'turn.failed', error: 'request failed' });
+      return lines;
+    })()],
+    ['multiple messages', (() => {
+      const lines = reconnectJsonl().split('\n').map(JSON.parse);
+      const finalIndex = lines.findIndex((event) => event.type === 'item.completed'
+        && event.item?.type === 'agent_message');
+      lines.splice(finalIndex, 0, { type: 'item.completed',
+        item: { type: 'agent_message', text: '{"status":"working"}' } });
+      return lines;
+    })()]
+  ];
+  for (const [name, events] of cases) {
+    await t.test(name, () => {
+      assert.throws(() => parseCodexJsonLines(events.map(JSON.stringify).join('\n'), baseOptions),
+        /CODEX_CLI_TURN_FAILED|CODEX_CLI_FINAL_MESSAGE_INVALID/);
+    });
+  }
+});
+
 test('Codex CLI provider refuses changed or post-start error items', async (t) => {
   for (const [name, message, index] of [
     ['changed notice', `${codeModeDisabledNotice} changed`, 1],
@@ -1007,6 +1167,58 @@ test('journal revalidates a received response with a new parser without another 
   assert.equal(liveCalls, 1);
   assert.equal(second.liveCallCount, 0);
   assert.equal(second.replayCallCount, 1);
+});
+
+test('journal appends recovered reconnect acceptance without changing the received response', async (t) => {
+  const directory = temporaryDirectory(t, 'storylines-cli-provider-reconnect-journal-');
+  const journal = createFileCodexCliResponseJournal({ directory });
+  const request = { purpose: 'cross-unit-linkage', candidates: [], passages: [] };
+  const stdout = reconnectJsonl({ startupNotice: true });
+  let liveCalls = 0;
+  const oldParser = createCodexCliModelProvider({ journal,
+    parserVersion: 'storylines-codex-cli-jsonl/1.0.0',
+    responseParser: () => { throw new Error('CODEX_CLI_TURN_FAILED'); },
+    transport: async () => { liveCalls += 1; return { exitCode: 0, stdout, stderr: '' }; } });
+  await assert.rejects(oldParser.complete(request), /CODEX_CLI_TURN_FAILED/);
+  const recordPath = path.join(directory, require('node:fs').readdirSync(directory)[0]);
+  const refusedBytes = require('node:fs').readFileSync(recordPath);
+  const refused = JSON.parse(refusedBytes);
+  assert.equal(refused.state, 'RECEIVED');
+  assert.deepEqual(refused.validations, [{ parser_version: 'storylines-codex-cli-jsonl/1.0.0',
+    state: 'REFUSED', result_code: 'CODEX_CLI_TURN_FAILED' }]);
+
+  const currentParser = createCodexCliModelProvider({ journal, transport: async () => {
+    liveCalls += 1;
+    throw new Error('must not execute');
+  } });
+  const response = await currentParser.complete(request);
+  assert.deepEqual(response.output, { links: [] });
+  assert.deepEqual(response.diagnostics, [
+    { code: 'CODE_MODE_HOST_DISABLED', state: 'FAIL_CLOSED', phase: 'BEFORE_TURN' },
+    { code: 'CODEX_CLI_TRANSIENT_RECONNECT_RECOVERED', state: 'RECOVERED', phase: 'DURING_TURN' }
+  ]);
+  assert.equal(liveCalls, 1);
+  assert.equal(currentParser.liveCallCount, 0);
+  assert.equal(currentParser.replayCallCount, 1);
+  const acceptedBytes = require('node:fs').readFileSync(recordPath);
+  const accepted = JSON.parse(acceptedBytes);
+  assert.equal(accepted.attempt_id, refused.attempt_id);
+  assert.deepEqual(accepted.response, refused.response);
+  assert.deepEqual(accepted.validations, [
+    ...refused.validations,
+    { parser_version: RESPONSE_PARSER_VERSION, state: 'ACCEPTED', result_code: 'ACCEPTED' }
+  ]);
+
+  const coldParser = createCodexCliModelProvider({
+    journal: createFileCodexCliResponseJournal({ directory }),
+    transport: async () => { liveCalls += 1; throw new Error('must not execute'); }
+  });
+  const repeated = await coldParser.complete(request);
+  assert.deepEqual(repeated.output, { links: [] });
+  assert.equal(coldParser.liveCallCount, 0);
+  assert.equal(coldParser.replayCallCount, 1);
+  assert.equal(liveCalls, 1);
+  assert.deepEqual(require('node:fs').readFileSync(recordPath), acceptedBytes);
 });
 
 test('journal refuses an implicit retry after transport failure', async (t) => {

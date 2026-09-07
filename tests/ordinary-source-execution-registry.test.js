@@ -14,6 +14,8 @@ const { OFFLINE_VERIFICATION_MODE, createReleasedSharedSourceCore }
 const { createOrdinarySourceIntakeRequest }
   = require('../lib/storylines/ordinary-source-intake-request');
 const { contentId } = require('../lib/storylines/phase0-analysis');
+const { ordinaryAnalysisProviderSettingsDigest }
+  = require('../lib/storylines/ordinary-analysis-worker');
 const { createBackgroundSourceFixture, defaultHtml }
   = require('./helpers/background-section-structure-fixture');
 const {
@@ -217,6 +219,44 @@ test('install creates one immutable intake-keyed selection and both synchronous 
   assert.equal(registry.executionCatalogue.resolve(selectionKey).provider_options.model, 'gpt-5.4');
   const record = path.join(root, 'intake', request.ordinary_source_intake_id.split(':')[1],
     'execution.json');
+  const historicalDigest = ordinaryAnalysisProviderSettingsDigest(
+    policy.durable_invocation_identity,
+    { ...policy.provider_options, parserVersion: 'storylines-codex-cli-jsonl/1.0.0' });
+  const historicalBody = clone(policy);
+  delete historicalBody.identity;
+  historicalBody.provider_settings_digest = historicalDigest;
+  const historicalPolicy = { ...historicalBody, identity: { policy_id: policy.policy_id,
+    version: policy.version,
+    digest: contentId('ordinary-source-installed-execution-policy', historicalBody).split(':')[1] } };
+  const historicalRecord = JSON.parse(fs.readFileSync(record, 'utf8'));
+  historicalRecord.installed_policy = historicalPolicy;
+  historicalRecord.intake_request = intake(historicalPolicy);
+  historicalRecord.binding.provider_settings_digest = historicalDigest;
+  const historicalRecordBody = clone(historicalRecord);
+  delete historicalRecordBody.record_sha256;
+  historicalRecord.record_sha256 = crypto.createHash('sha256')
+    .update(canonicalJson(historicalRecordBody)).digest('hex');
+  fs.writeFileSync(record, `${canonicalJson(historicalRecord)}\n`, { mode: 0o600 });
+  const compatible = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy }).resolve(selectionKey);
+  assert.equal(compatible.binding.provider_settings_digest, historicalDigest);
+  assert.equal(compatible.execution.provider_options.model, policy.provider_options.model);
+  const custom = clone(historicalRecord);
+  custom.installed_policy.provider_settings_digest = ordinaryAnalysisProviderSettingsDigest(
+    policy.durable_invocation_identity,
+    { ...policy.provider_options, parserVersion: 'custom-parser/1.2.0' });
+  const customPolicyBody = clone(custom.installed_policy);
+  delete customPolicyBody.identity;
+  custom.installed_policy.identity.digest = contentId(
+    'ordinary-source-installed-execution-policy', customPolicyBody).split(':')[1];
+  custom.intake_request = intake(custom.installed_policy);
+  custom.binding.provider_settings_digest = custom.installed_policy.provider_settings_digest;
+  const customRecordBody = clone(custom);
+  delete customRecordBody.record_sha256;
+  custom.record_sha256 = crypto.createHash('sha256').update(canonicalJson(customRecordBody)).digest('hex');
+  fs.writeFileSync(record, `${canonicalJson(custom)}\n`, { mode: 0o600 });
+  assert.throws(() => createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy }).resolve(selectionKey), /RECORD_INVALID/);
   assert.equal(fs.statSync(record).mode & 0o077, 0);
   assert.equal(fs.statSync(path.dirname(record)).mode & 0o077, 0);
   assert.equal(fs.statSync(path.join(path.dirname(record), 'source')).mode & 0o077, 0);

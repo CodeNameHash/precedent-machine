@@ -17,6 +17,20 @@ const { runCandidateSourceAudit }
   = require('../lib/storylines/phase1c-candidate-source-audit-runner');
 const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
 
+function stable(value) {
+  if (Array.isArray(value)) return value.map(stable);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])]));
+  }
+  return value;
+}
+
+function resealJournalRecord(record) {
+  const { record_sha256: omitted, ...body } = record;
+  return { ...body, record_sha256: crypto.createHash('sha256')
+    .update(JSON.stringify(stable(body))).digest('hex') };
+}
+
 function fixture() {
   const text = 'On January 4, representatives of Buyer and Target held a meeting.';
   const unit = { source_unit_id: 'source-unit:recovery', document_id: 'document:recovery',
@@ -63,15 +77,27 @@ function jsonl(output) {
     .map(JSON.stringify).join('\n');
 }
 
-function provider(journal, transport) {
+function provider(journal, transport, options = {}) {
   return createCodexCliModelProvider({ journal, binaryPath: process.execPath,
     model: 'recovery-fixture', reasoningEffort: 'medium', transport,
+    ...options,
     nativeFinalReader: async (_file, _maximum, result) => {
       if (result.exitCode == null) return { state: 'MISSING', text: null };
       const message = result.stdout.split('\n').map(JSON.parse)
         .find(row => row.type === 'item.completed' && row.item?.type === 'agent_message');
       return { state: 'PRESENT', text: message.item.text };
     } });
+}
+
+function recoveredJsonl(output) {
+  const lines = jsonl(output).split('\n').map(JSON.parse);
+  lines.splice(1, 0, { type: 'item.completed', item: { type: 'error', message:
+    'Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`.' } });
+  lines.splice(3, 0,
+    { type: 'error', message: 'Reconnecting... 2/5 (request timed out)' },
+    { type: 'error', message: 'Reconnecting... 3/5 (request timed out)' },
+    { type: 'error', message: 'Reconnecting... 4/5 (request timed out)' });
+  return lines.map(JSON.stringify).join('\n');
 }
 
 async function twoBatchFailure(t, maxCandidates = 1) {
@@ -115,6 +141,378 @@ async function twoBatchFailure(t, maxCandidates = 1) {
   };
   return { input, analysis, responses, attempts, retry, timeout, firstAttempt: attempts()[0] };
 }
+
+async function receivedFailure(t, label, twoBatches = false) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `audit-received-${label}-`)));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const analysis = path.join(root, 'analysis');
+  const responses = path.join(root, 'cli-responses');
+  fs.mkdirSync(analysis, { mode: 0o700 });
+  fs.mkdirSync(responses, { mode: 0o700 });
+  const snapshot = fixture();
+  let profile = audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE;
+  if (twoBatches) {
+    const second = structuredClone(snapshot.candidates[0]);
+    second.value.meeting_label = 'Meeting of Buyer and Target representatives';
+    const { candidate_id: omitted, supporting_evidence: support,
+      supporting_evidence_span_ids: supportIds, ...candidateBody } = second;
+    second.candidate_id = contentId('candidate', candidateBody);
+    snapshot.candidates.push(second);
+    const { analysis_snapshot_id: oldId, ...snapshotBody } = snapshot;
+    snapshot.analysis_snapshot_id = contentId('analysis-snapshot', snapshotBody);
+    profile = { ...profile, limits: { ...profile.limits, max_candidates_per_batch: 1 } };
+  }
+  const store = createFileCandidateSourceAuditStore({ directory: analysis });
+  const input = { analysis_snapshot: snapshot, profile,
+    store, idempotency_key: `received-${label}` };
+  const journal = createFileCodexCliResponseJournal({ directory: responses });
+  let transports = 0;
+  const first = provider(journal, async request => {
+    transports += 1;
+    const value = JSON.parse(request.stdin.slice(request.stdin.lastIndexOf('REQUEST_JSON:') + 13));
+    return { exitCode: 0, exitSignal: null, stderr: '', stdout: recoveredJsonl(outputFor(value)) };
+  }, { parserVersion: 'storylines-codex-cli-jsonl/1.0.0',
+    responseParser: () => { throw new Error('CODEX_CLI_TURN_FAILED'); } });
+  const failed = await runCandidateSourceAudit({ ...input, provider: first });
+  const attempt = fs.readdirSync(responses).map(name => JSON.parse(
+    fs.readFileSync(path.join(responses, name), 'utf8')))[0];
+  const failedRecord = store.listModelRuns(failed.audit_run_id).find(row => row.status === 'FAILED');
+  return { analysis, responses, snapshot, store, input, journal, attempt, failedRecord,
+    transports: () => transports, countTransport: () => { transports += 1; } };
+}
+
+test('a received parser refusal revalidates the same audit attempt with zero transport', async t => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'audit-received-revalidation-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const analysis = path.join(root, 'analysis');
+  const responses = path.join(root, 'cli-responses');
+  fs.mkdirSync(analysis, { mode: 0o700 });
+  fs.mkdirSync(responses, { mode: 0o700 });
+  const snapshot = fixture();
+  const store = createFileCandidateSourceAuditStore({ directory: analysis });
+  const input = { analysis_snapshot: snapshot, profile: audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    store, idempotency_key: 'received-revalidation' };
+  let transportCalls = 0;
+  const journal = createFileCodexCliResponseJournal({ directory: responses });
+  const refusing = provider(journal, async request => {
+    transportCalls += 1;
+    const value = JSON.parse(request.stdin.slice(request.stdin.lastIndexOf('REQUEST_JSON:') + 13));
+    return { exitCode: 0, exitSignal: null, stderr: '', stdout: recoveredJsonl(outputFor(value)) };
+  }, { parserVersion: 'storylines-codex-cli-jsonl/1.0.0',
+    responseParser: () => { throw new Error('CODEX_CLI_TURN_FAILED'); } });
+  const failed = await runCandidateSourceAudit({ ...input, provider: refusing });
+  assert.equal(failed.status, 'failed');
+  assert.equal(transportCalls, 1);
+  const [attemptFile] = fs.readdirSync(responses);
+  const attemptPath = path.join(responses, attemptFile);
+  const refused = JSON.parse(fs.readFileSync(attemptPath));
+  assert.equal(refused.state, 'RECEIVED');
+  assert.deepEqual(refused.validations, [{ parser_version: 'storylines-codex-cli-jsonl/1.0.0',
+    state: 'REFUSED', result_code: 'CODEX_CLI_TURN_FAILED' }]);
+  const responseBefore = structuredClone(refused.response);
+  const journalFileCount = fs.readdirSync(responses).length;
+
+  const replay = provider(journal, async () => {
+    transportCalls += 1;
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const interrupted = { ...replay,
+    async revalidateSavedResponse(request, reference) {
+      await replay.revalidateSavedResponse(request, reference);
+      throw new Error('CRASH_AFTER_RECEIVED_REVALIDATION');
+    } };
+  await assert.rejects(runCandidateSourceAudit({ ...input, provider: interrupted,
+    recovery: { journal, received_attempt_id: refused.attempt_id } }),
+  /CRASH_AFTER_RECEIVED_REVALIDATION/);
+  const reserved = store.findRunByIdempotencyKey(input.idempotency_key);
+  assert.equal(reserved.recovery_lineage.length, 1);
+  assert.equal(reserved.status, 'failed');
+  const resumedReplay = provider(journal, async () => {
+    transportCalls += 1;
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const ready = await runCandidateSourceAudit({ ...input, provider: resumedReplay,
+    recovery: { journal, received_attempt_id: refused.attempt_id } });
+  assert.equal(ready.status, 'ready');
+  assert.equal(transportCalls, 1);
+  assert.equal(replay.liveCallCount, 0);
+  assert.equal(resumedReplay.liveCallCount, 0);
+  assert.equal(resumedReplay.replayCallCount, 0);
+  assert.equal(fs.readdirSync(responses).length, journalFileCount);
+  const accepted = JSON.parse(fs.readFileSync(attemptPath));
+  assert.equal(accepted.attempt_id, refused.attempt_id);
+  assert.deepEqual(accepted.response, responseBefore);
+  assert.deepEqual(accepted.validations, [...refused.validations,
+    { parser_version: 'storylines-codex-cli-jsonl/1.1.0', state: 'ACCEPTED', result_code: 'ACCEPTED' }]);
+  const run = store.findRunByIdempotencyKey(input.idempotency_key);
+  assert.equal(run.recovery_lineage.length, 2);
+  assert.equal(run.recovery_lineage[0].schema, 'storylines-candidate-source-audit-recovery/1.1.0');
+  assert.equal(run.recovery_lineage[0].mode, 'RECEIVED_REVALIDATION');
+  assert.equal(run.recovery_lineage[0].provider_attempt_id, refused.attempt_id);
+  assert.equal(run.recovery_lineage[1].provider_attempt_id, refused.attempt_id);
+  const records = store.listModelRuns(run.audit_run_id);
+  assert.equal(records.filter(row => row.status === 'FAILED').length, 1);
+  assert.equal(records.filter(row => row.status === 'COMPLETED').length, 1);
+  const storeBytes = fs.readFileSync(path.join(analysis, 'candidate-source-audit.json'));
+  const journalBytes = fs.readFileSync(attemptPath);
+
+  const coldJournal = createFileCodexCliResponseJournal({ directory: responses });
+  const coldProvider = provider(coldJournal, async () => {
+    transportCalls += 1;
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const repeated = await runCandidateSourceAudit({ ...input,
+    store: createFileCandidateSourceAuditStore({ directory: analysis }), provider: coldProvider,
+    recovery: { journal: coldJournal, received_attempt_id: refused.attempt_id } });
+  assert.equal(repeated.status, 'ready');
+  assert.equal(transportCalls, 1);
+  assert.equal(coldProvider.liveCallCount, 0);
+  assert.deepEqual(fs.readFileSync(path.join(analysis, 'candidate-source-audit.json')), storeBytes);
+  assert.deepEqual(fs.readFileSync(attemptPath), journalBytes);
+});
+
+test('an unreserved audit recovery refuses an independently accepted parser result', async t => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'audit-preaccepted-revalidation-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const analysis = path.join(root, 'analysis');
+  const responses = path.join(root, 'cli-responses');
+  fs.mkdirSync(analysis, { mode: 0o700 });
+  fs.mkdirSync(responses, { mode: 0o700 });
+  const snapshot = fixture();
+  const store = createFileCandidateSourceAuditStore({ directory: analysis });
+  const input = { analysis_snapshot: snapshot, profile: audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    store, idempotency_key: 'preaccepted-revalidation' };
+  let transports = 0;
+  const journal = createFileCodexCliResponseJournal({ directory: responses });
+  const first = provider(journal, async request => {
+    transports += 1;
+    const value = JSON.parse(request.stdin.slice(request.stdin.lastIndexOf('REQUEST_JSON:') + 13));
+    return { exitCode: 0, exitSignal: null, stderr: '', stdout: recoveredJsonl(outputFor(value)) };
+  }, { parserVersion: 'storylines-codex-cli-jsonl/1.0.0',
+    responseParser: () => { throw new Error('CODEX_CLI_TURN_FAILED'); } });
+  const failed = await runCandidateSourceAudit({ ...input, provider: first });
+  const attempt = fs.readdirSync(responses).map(name => JSON.parse(
+    fs.readFileSync(path.join(responses, name), 'utf8')))[0];
+  const failedRecord = store.listModelRuns(failed.audit_run_id).find(row => row.status === 'FAILED');
+  const current = provider(journal, async () => {
+    transports += 1;
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const described = current.describeRequestIdentity(failedRecord.request);
+  await current.revalidateSavedResponse(failedRecord.request, {
+    request_digest: described.request_digest, journal_attempt_id: attempt.attempt_id,
+    journal_configured: true
+  });
+  const storeBytes = fs.readFileSync(path.join(analysis, 'candidate-source-audit.json'));
+  await assert.rejects(runCandidateSourceAudit({ ...input, provider: current,
+    recovery: { journal, received_attempt_id: attempt.attempt_id } }),
+  /SOURCE_AUDIT_RECEIVED_REVALIDATION_ALREADY_ACCEPTED/);
+  assert.equal(transports, 1);
+  assert.equal(current.liveCallCount, 0);
+  assert.deepEqual(fs.readFileSync(path.join(analysis, 'candidate-source-audit.json')), storeBytes);
+});
+
+test('received revalidation refuses a wrong parser, attempt or described identity before reservation', async t => {
+  for (const name of ['parser', 'attempt', 'request', 'invocation']) {
+    await t.test(name, async subtest => {
+      const state = await receivedFailure(subtest, `wrong-${name}`);
+      const beforeStore = fs.readFileSync(path.join(state.analysis, 'candidate-source-audit.json'));
+      const attemptPath = path.join(state.responses, `${state.attempt.attempt_id.split(':')[1]}.json`);
+      const beforeJournal = fs.readFileSync(attemptPath);
+      const current = provider(state.journal, async () => {
+        state.countTransport();
+        throw new Error('PAID_CALL_FORBIDDEN');
+      }, name === 'parser' ? { parserVersion: 'storylines-codex-cli-jsonl/1.2.0' } : {});
+      let selected = current;
+      let receivedAttemptId = state.attempt.attempt_id;
+      if (name === 'attempt') receivedAttemptId = `codex-cli-attempt:${'0'.repeat(64)}`;
+      if (name === 'request' || name === 'invocation') {
+        selected = { ...current, describeRequestIdentity(request) {
+          const described = current.describeRequestIdentity(request);
+          return name === 'request' ? { ...described, request_digest: '0'.repeat(64) }
+            : { ...described, provider_invocation: {
+              ...described.provider_invocation, requested_model: 'changed' } };
+        } };
+      }
+      await assert.rejects(runCandidateSourceAudit({ ...state.input, provider: selected,
+        recovery: { journal: state.journal, received_attempt_id: receivedAttemptId } }),
+      /SOURCE_AUDIT_RECOVERY_PROVIDER_INVALID|CODEX_CLI_JOURNAL_ATTEMPT_UNKNOWN|CODEX_CLI_JOURNAL_INVOCATION_MISMATCH/);
+      assert.equal(state.transports(), 1);
+      assert.deepEqual(fs.readFileSync(path.join(state.analysis, 'candidate-source-audit.json')), beforeStore);
+      assert.deepEqual(fs.readFileSync(attemptPath), beforeJournal);
+    });
+  }
+});
+
+test('received revalidation refuses non-received and invalid response states before reservation', async t => {
+  for (const stateName of ['pending', 'transport-failed', 'nonzero', 'native-missing',
+    'conflicting-validation']) {
+    await t.test(stateName, async subtest => {
+      const state = await receivedFailure(subtest, `state-${stateName}`);
+      const current = provider(state.journal, async () => {
+        state.countTransport();
+        throw new Error('PAID_CALL_FORBIDDEN');
+      });
+      const described = current.describeRequestIdentity(state.failedRecord.request);
+      const invalidDirectory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),
+        `audit-invalid-${stateName}-`)));
+      subtest.after(() => fs.rmSync(invalidDirectory, { recursive: true, force: true }));
+      const invalidJournal = createFileCodexCliResponseJournal({ directory: invalidDirectory });
+      const prepared = invalidJournal.prepareAttempt(described);
+      const final = JSON.stringify(outputFor(state.failedRecord.request));
+      if (stateName === 'transport-failed') {
+        invalidJournal.recordTransportFailure({ attempt_id: prepared.attempt_id,
+          failure_code: 'CODEX_CLI_TIMEOUT' });
+      } else if (stateName !== 'pending') {
+        invalidJournal.recordReceived({ attempt_id: prepared.attempt_id,
+          stdout: recoveredJsonl(outputFor(state.failedRecord.request)),
+          final_response: stateName === 'native-missing' ? null : final,
+          final_response_state: stateName === 'native-missing' ? 'MISSING' : 'PRESENT',
+          exit_code: stateName === 'nonzero' ? 1 : 0, exit_signal: null,
+          exit_classification: stateName === 'nonzero'
+            ? 'CODEX_CLI_NONZERO_EXIT:UNCLASSIFIED' : null });
+        if (stateName === 'conflicting-validation') {
+          invalidJournal.recordValidation({ attempt_id: prepared.attempt_id,
+            parser_version: 'storylines-codex-cli-jsonl/1.0.0', state: 'REFUSED',
+            result_code: 'CODEX_CLI_TURN_FAILED' });
+          invalidJournal.recordValidation({ attempt_id: prepared.attempt_id,
+            parser_version: 'storylines-codex-cli-jsonl/1.1.0', state: 'REFUSED',
+            result_code: 'CODEX_CLI_FINAL_MESSAGE_INVALID' });
+        }
+      }
+      const beforeStore = fs.readFileSync(path.join(state.analysis, 'candidate-source-audit.json'));
+      const invalidProvider = provider(invalidJournal, async () => {
+        state.countTransport();
+        throw new Error('PAID_CALL_FORBIDDEN');
+      });
+      await assert.rejects(runCandidateSourceAudit({ ...state.input, provider: invalidProvider,
+        recovery: { journal: invalidJournal, received_attempt_id: prepared.attempt_id } }),
+      /CODEX_CLI_JOURNAL_RECEIVED_REQUIRED|SOURCE_AUDIT_RECEIVED_REVALIDATION_ATTEMPT_INVALID|SOURCE_AUDIT_RECEIVED_REVALIDATION_VALIDATION_INVALID/);
+      assert.equal(state.transports(), 1);
+      assert.deepEqual(fs.readFileSync(path.join(state.analysis, 'candidate-source-audit.json')), beforeStore);
+    });
+  }
+});
+
+test('two received revalidation callers with independent stores commit one atomic audit completion', async t => {
+  const state = await receivedFailure(t, 'concurrent');
+  const first = provider(state.journal, async () => {
+    state.countTransport();
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const second = provider(createFileCodexCliResponseJournal({ directory: state.responses }), async () => {
+    state.countTransport();
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const stores = [state.store, createFileCandidateSourceAuditStore({ directory: state.analysis })];
+  const results = await Promise.allSettled([first, second].map((selected, index) => runCandidateSourceAudit({
+    ...state.input, store: stores[index], provider: selected,
+    recovery: { journal: state.journal, received_attempt_id: state.attempt.attempt_id }
+  })));
+  assert.ok(results.some(row => row.status === 'fulfilled' && row.value.status === 'ready'),
+    JSON.stringify(results));
+  const run = state.store.findRunByIdempotencyKey(state.input.idempotency_key);
+  assert.equal(run.status, 'ready');
+  assert.equal(run.recovery_lineage.length, 2);
+  const records = state.store.listModelRuns(run.audit_run_id);
+  assert.equal(records.filter(row => row.status === 'FAILED').length, 1);
+  assert.equal(records.filter(row => row.status === 'COMPLETED').length, 1);
+  assert.equal(state.transports(), 1);
+  assert.equal(first.liveCallCount + second.liveCallCount, 0);
+});
+
+test('received revalidation refuses changed saved response bytes after reservation', async t => {
+  const state = await receivedFailure(t, 'response-mutation');
+  const attemptPath = path.join(state.responses, `${state.attempt.attempt_id.split(':')[1]}.json`);
+  const current = provider(state.journal, async () => {
+    state.countTransport();
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const mutating = { ...current, async revalidateSavedResponse(request, reference) {
+    const response = await current.revalidateSavedResponse(request, reference);
+    const record = JSON.parse(fs.readFileSync(attemptPath, 'utf8'));
+    record.response.final_response += '\n';
+    record.response.final_response_sha256 = crypto.createHash('sha256')
+      .update(record.response.final_response).digest('hex');
+    fs.writeFileSync(attemptPath, `${JSON.stringify(resealJournalRecord(record))}\n`, { mode: 0o600 });
+    return response;
+  } };
+  await assert.rejects(runCandidateSourceAudit({ ...state.input, provider: mutating,
+    recovery: { journal: state.journal, received_attempt_id: state.attempt.attempt_id } }),
+  /SOURCE_AUDIT_RECOVERY_RESPONSE_NOT_DURABLE/);
+  const run = state.store.findRunByIdempotencyKey(state.input.idempotency_key);
+  assert.equal(run.status, 'failed');
+  assert.equal(run.recovery_lineage.length, 1);
+  assert.equal(state.store.listModelRuns(run.audit_run_id).filter(row => row.status === 'COMPLETED').length, 0);
+  assert.equal(state.transports(), 1);
+  assert.equal(current.liveCallCount, 0);
+});
+
+test('an independent file-store CAS winner converges received revalidation on one completion', async t => {
+  const state = await receivedFailure(t, 'cas-conflict');
+  const firstStore = createFileCandidateSourceAuditStore({ directory: state.analysis });
+  const winningStore = createFileCandidateSourceAuditStore({ directory: state.analysis });
+  let conflicts = 0;
+  const wrappedStore = { ...firstStore, completeRecoveryBatch(...args) {
+    winningStore.completeRecoveryBatch(...args);
+    try {
+      return firstStore.completeRecoveryBatch(...args);
+    } catch (error) {
+      conflicts += 1;
+      throw error;
+    }
+  } };
+  const current = provider(state.journal, async () => {
+    state.countTransport();
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const recovered = await runCandidateSourceAudit({ ...state.input, store: wrappedStore,
+    provider: current,
+    recovery: { journal: state.journal, received_attempt_id: state.attempt.attempt_id } });
+  assert.equal(recovered.status, 'partial');
+  assert.equal(conflicts, 1);
+  const run = winningStore.findRunByIdempotencyKey(state.input.idempotency_key);
+  assert.equal(run.recovery_lineage.length, 2);
+  assert.equal(winningStore.listModelRuns(run.audit_run_id)
+    .filter(row => row.status === 'COMPLETED').length, 1);
+  const cold = await runCandidateSourceAudit({ ...state.input, store: winningStore,
+    provider: current, max_model_calls: 0 });
+  assert.equal(cold.status, 'ready');
+  assert.equal(state.transports(), 1);
+  assert.equal(current.liveCallCount, 0);
+});
+
+test('received revalidation completes only its failed batch and cold repeat does not start the next batch', async t => {
+  const state = await receivedFailure(t, 'partial-cold', true);
+  const replay = provider(state.journal, async () => {
+    state.countTransport();
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const recovered = await runCandidateSourceAudit({ ...state.input, provider: replay,
+    recovery: { journal: state.journal, received_attempt_id: state.attempt.attempt_id } });
+  assert.equal(recovered.status, 'partial');
+  const run = state.store.findRunByIdempotencyKey(state.input.idempotency_key);
+  assert.equal(run.completed_batch_ids.length, 1);
+  assert.equal(run.batch_ids.length, 2);
+  assert.equal(state.store.listModelRuns(run.audit_run_id).filter(row => row.status === 'COMPLETED').length, 1);
+  assert.equal(state.transports(), 1);
+  const storeBytes = fs.readFileSync(path.join(state.analysis, 'candidate-source-audit.json'));
+  const attemptPath = path.join(state.responses, `${state.attempt.attempt_id.split(':')[1]}.json`);
+  const journalBytes = fs.readFileSync(attemptPath);
+  const coldJournal = createFileCodexCliResponseJournal({ directory: state.responses });
+  const cold = provider(coldJournal, async () => {
+    state.countTransport();
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const repeated = await runCandidateSourceAudit({ ...state.input,
+    store: createFileCandidateSourceAuditStore({ directory: state.analysis }), provider: cold,
+    recovery: { journal: coldJournal, received_attempt_id: state.attempt.attempt_id } });
+  assert.equal(repeated.status, 'partial');
+  assert.equal(state.transports(), 1);
+  assert.equal(cold.liveCallCount, 0);
+  assert.deepEqual(fs.readFileSync(path.join(state.analysis, 'candidate-source-audit.json')), storeBytes);
+  assert.deepEqual(fs.readFileSync(attemptPath), journalBytes);
+});
 
 test('two cold callers recover one received retry without duplicate model records', async t => {
   const { Worker } = require('node:worker_threads');

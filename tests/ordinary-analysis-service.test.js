@@ -28,8 +28,9 @@ function fixture({ results = [idle], initial = null, usage = 0, onRun, onPublish
       if (onRun) await onRun();
       if (active) return structuredClone(active.result);
       const result = structuredClone(results[index++] || idle);
-      if (result.status !== 'IDLE') used += 1;
-      active = { phase: 'FINALISED', result, reserved: result.status !== 'IDLE' };
+      if (result.status !== 'IDLE' && result.recovery_replayed !== true) used += 1;
+      active = { phase: 'FINALISED', result,
+        reserved: result.status !== 'IDLE' && result.recovery_replayed !== true };
       return result;
     },
     acknowledgeFinalised(result) {
@@ -84,6 +85,23 @@ test('clean PAUSED work continues serially without publishing a partial result',
   await run(saved, { maxIterations: 2 });
   assert.deepEqual(saved.events.map(row => row[0]), ['run', 'ack', 'wait', 'run', 'publish', 'ack']);
   assert.equal(saved.events[2][1], 100);
+});
+
+test('saved-response recovery pauses and returns before an ordinary continuation', async () => {
+  const recovered = { ...structuredClone(paused),
+    retry_of_job_id: `ordinary-analysis-job:${'f'.repeat(64)}`, recovery_replayed: true };
+  const successorPause = { ...structuredClone(paused),
+    retry_of_job_id: recovered.retry_of_job_id };
+  const saved = fixture({ results: [recovered, successorPause, ready] });
+  const first = await run(saved, { maxIterations: 3 });
+  assert.equal(first.reason, 'RECOVERY_REPLAYED');
+  assert.equal(first.total_durable_reserved_calls, 0);
+  assert.deepEqual(saved.events.map(row => row[0]), ['run', 'ack']);
+  const second = await run(saved, { maxIterations: 2 });
+  assert.equal(second.reason, 'ITERATION_LIMIT');
+  assert.equal(second.total_durable_reserved_calls, 2);
+  assert.deepEqual(saved.events.map(row => row[0]),
+    ['run', 'ack', 'run', 'ack', 'wait', 'run', 'publish', 'ack']);
 });
 
 test('delivery failure retains READY and restart repeats delivery without another reservation', async () => {

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { runLocalStorylineAnalysis, readLocalStorylineStatus } = require('../lib/storylines/local-analysis-runner');
-const { CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE }
+const { CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE, PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
@@ -17,6 +17,9 @@ const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-pro
 const { SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST, SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION }
   = require('../lib/storylines/phase1c-candidate-source-audit-format');
 const { migratePhase1AStore } = require('../scripts/migrate-phase1a-store');
+const { createCodexCliModelProvider } = require('../lib/storylines/codex-cli-model-provider');
+const { createFileCodexCliResponseJournal }
+  = require('../lib/storylines/codex-cli-response-journal');
 
 const profile = { ...ORDERED_SECTION_EXTRACTION_PROFILE, profile_id: 'local-runner-test',
   concepts: { 'test.fact': { required_value_fields: ['label'] } } };
@@ -81,6 +84,46 @@ function processAndAuditProvider({ failAudit = false } = {}) {
   } });
 }
 
+function auditOutput(request) {
+  return { audit_batch_id: request.audit_batch_id,
+    target_process_profile_binding: request.target_process_profile_binding,
+    findings: request.candidates.map(candidate => ({ candidate_id: candidate.candidate_id,
+      field_support: [{ json_pointer: '/label', origin: 'CANDIDATE_QUOTATION',
+        citations: [{ source_unit_id: candidate.source_unit_id,
+          quotation: candidate.evidence.quotation }] }],
+      source_findings: [], concept_fit: { state: 'SUPPORTED', reason: 'The passage states the fact.',
+        citations: [{ source_unit_id: candidate.source_unit_id,
+          quotation: candidate.evidence.quotation }] } })), audit_proposals: [] };
+}
+
+function reconnectJsonl(output) {
+  return [{ type: 'thread.started', thread_id: 'thread-local-audit-recovery' },
+    { type: 'turn.started' },
+    { type: 'error', message: 'Reconnecting... 2/5 (request timed out)' },
+    { type: 'error', message: 'Reconnecting... 3/5 (request timed out)' },
+    { type: 'error', message: 'Reconnecting... 4/5 (request timed out)' },
+    { type: 'item.completed', item: { type: 'agent_message', text: JSON.stringify(output) } },
+    { type: 'turn.completed', usage: { input_tokens: 10, cached_input_tokens: 0,
+      cache_write_input_tokens: 0, output_tokens: 5, reasoning_output_tokens: 0 } }]
+    .map(JSON.stringify).join('\n');
+}
+
+function localRecoveryProvider({ journal, transport, parserVersion, responseParser }) {
+  const extraction = processAndAuditProvider();
+  const cli = createCodexCliModelProvider({ journal, binaryPath: process.execPath,
+    model: 'local-audit-recovery', reasoningEffort: 'medium', transport,
+    ...(parserVersion ? { parserVersion } : {}), ...(responseParser ? { responseParser } : {}),
+    nativeFinalReader: async (_file, _maximum, result) => {
+      const message = result.stdout.split('\n').filter(Boolean).map(JSON.parse)
+        .find(row => row.type === 'item.completed' && row.item?.type === 'agent_message');
+      return { state: 'PRESENT', text: message.item.text };
+    } });
+  return { ...cli, async complete(request) {
+    return request.purpose === 'candidate-source-audit'
+      ? cli.complete(request) : extraction.complete(request);
+  } };
+}
+
 test('process reading and grouped source audit share one call budget and resume without repeating completed work', async t => {
   const { directory, bundle } = await setup(t);
   const firstProvider = processAndAuditProvider();
@@ -123,6 +166,47 @@ test('an audit failure remains separate from ready source reading and cannot sil
   const reopened = await runLocalStorylineAnalysis({ directory, extractionProfile: PROCESS_EXTRACTION_PROFILE, provider: retry });
   assert.equal(reopened.source_audit.failure.code, 'SOURCE_AUDIT_FIXTURE_FAILURE');
   assert.equal(retry.callCount, 0);
+});
+
+test('local run passes one received-response recovery through without starting the next audit batch', async t => {
+  const { directory } = await setup(t);
+  const sourceAuditProfile = { ...PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+    limits: { ...PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE.limits, max_candidates_per_batch: 1 } };
+  const responses = path.join(directory, 'cli-responses');
+  fs.mkdirSync(responses, { mode: 0o700 });
+  const journal = createFileCodexCliResponseJournal({ directory: responses });
+  let transports = 0;
+  const refusing = localRecoveryProvider({ journal,
+    parserVersion: 'storylines-codex-cli-jsonl/1.0.0',
+    responseParser: () => { throw new Error('CODEX_CLI_TURN_FAILED'); },
+    transport: async input => {
+      transports += 1;
+      const request = JSON.parse(input.stdin.slice(input.stdin.lastIndexOf('REQUEST_JSON:') + 13));
+      return { exitCode: 0, exitSignal: null, stderr: '',
+        stdout: reconnectJsonl(auditOutput(request)) };
+    } });
+  const failed = await runLocalStorylineAnalysis({ directory,
+    extractionProfile: PHASE2_PROCESS_PROFILE, sourceAuditProfile, provider: refusing });
+  assert.equal(failed.analysis_status, 'ready');
+  assert.equal(failed.source_audit.status, 'failed');
+  assert.equal(transports, 1);
+  const [saved] = fs.readdirSync(responses).map(name => JSON.parse(
+    fs.readFileSync(path.join(responses, name), 'utf8')));
+
+  const current = localRecoveryProvider({ journal, transport: async () => {
+    transports += 1;
+    throw new Error('TRANSPORT_FORBIDDEN');
+  } });
+  const recovered = await runLocalStorylineAnalysis({ directory,
+    extractionProfile: PHASE2_PROCESS_PROFILE, sourceAuditProfile, provider: current, maxModelCalls: 1,
+    sourceAuditRecovery: { journal, received_attempt_id: saved.attempt_id } });
+  assert.equal(recovered.analysis_status, 'ready');
+  assert.equal(recovered.source_audit.status, 'partial');
+  assert.equal(recovered.source_audit.completed_batches, 1);
+  assert.ok(recovered.source_audit.total_batches > 1);
+  assert.equal(recovered.provider_requests_started, 0);
+  assert.equal(transports, 1);
+  assert.equal(current.liveCallCount, 0);
 });
 
 test('explicit audit selection keeps extraction and prior audits unchanged', async t => {

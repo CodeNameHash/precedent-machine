@@ -62,9 +62,11 @@ function fixture() {
       assert.equal(name, 'storyline_analysis_jobs');
       let selectedId;
       return { select() { return this; },
-        eq(field, value) { assert.equal(field, 'ordinary_analysis_job_id'); selectedId = value; return this; },
+        eq(field, value) { assert.ok(['ordinary_analysis_job_id', 'retry_of_job_id'].includes(field));
+          selectedId = { field, value }; return this; },
         async maybeSingle() {
-          const value = jobs.get(selectedId);
+          const value = selectedId.field === 'ordinary_analysis_job_id' ? jobs.get(selectedId.value)
+            : [...jobs.values()].find(job => job.request.public.retry_of_job_id === selectedId.value);
           if (!value) return { data: null, error: null };
           const { schema, ...row } = structuredClone(value);
           return { data: { schema_version: schema, ...row }, error: null };
@@ -96,6 +98,31 @@ test('web enqueue and read use one deterministic durable job and expose no execu
   assert.equal(f.writes(), 2);
   const absent = await invoke(f.handler, request({ query: { job_id: `ordinary-analysis-job:${'f'.repeat(64)}` } }));
   assert.equal(absent.statusCode, 404);
+});
+
+test('web retry appends one successor and root reads resolve the latest server-owned job', async () => {
+  const rootId = `ordinary-analysis-job:${'1'.repeat(64)}`;
+  const childId = `ordinary-analysis-job:${'2'.repeat(64)}`;
+  const failed = { ordinary_analysis_job_id: rootId,
+    selection_key: `intake/${'e'.repeat(64)}`, status: 'FAILED', version: 2,
+    created_at: '2026-09-06T08:00:00.000Z', updated_at: '2026-09-06T08:02:00.000Z',
+    outcome: { code: 'ORDINARY_ANALYSIS_RUN_FAILED' } };
+  const child = { ordinary_analysis_job_id: childId, selection_key: failed.selection_key,
+    retry_of_job_id: rootId, status: 'PAUSED', version: 2,
+    created_at: '2026-09-06T08:03:00.000Z', updated_at: '2026-09-06T08:04:00.000Z',
+    outcome: { code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE', completed_source_units: 23,
+      total_source_units: 229 } };
+  const runtime = { listSelections: () => [], enqueue() {}, read() {},
+    retryFailed: async input => { assert.equal(input.failed_job_id, rootId); return child; },
+    readRecoveryChain: async id => { assert.equal(id, rootId); return [failed, child]; } };
+  const handler = createOrdinaryAnalysisJobHandler({ env, runtimeProvider: () => runtime });
+  const recovered = await invoke(handler, request({ method: 'POST', body: {
+    action: 'RETRY_FAILED', ordinary_source_intake_id: `ordinary-source-intake:${'e'.repeat(64)}`,
+    failed_job_id: rootId, request_nonce: '22222222-2222-4222-8222-222222222222' } }));
+  assert.equal(recovered.statusCode, 202);
+  assert.deepEqual(recovered.body, child);
+  const reopened = await invoke(handler, request({ query: { root_job_id: rootId } }));
+  assert.deepEqual(reopened.body, { jobs: [failed, child] });
 });
 
 test('authentication, production and cross-origin checks run before any runtime access', async () => {
@@ -185,7 +212,8 @@ test('server catalogue validates exact bindings and exposes only copied keys and
 test('framework route limits body size and web runtime exposes no worker methods', () => {
   const page = fs.readFileSync(path.join(__dirname, '../pages/api/storylines/analysis-jobs.js'), 'utf8');
   assert.match(page, /sizeLimit: '2kb'/);
-  assert.deepEqual(Object.keys(fixture().runtime).sort(), ['enqueue', 'listSelections', 'read']);
+  assert.deepEqual(Object.keys(fixture().runtime).sort(),
+    ['enqueue', 'listSelections', 'read', 'readRecoveryChain', 'retryFailed']);
   for (const name of ['ordinary-analysis-job-route.js', 'ordinary-analysis-job-runtime.js']) {
     const source = fs.readFileSync(path.join(__dirname, '../lib/server', name), 'utf8');
     assert.doesNotMatch(source, /child_process|createCodexCli|runLocalStorylineAnalysis|ordinary-analysis-worker/);

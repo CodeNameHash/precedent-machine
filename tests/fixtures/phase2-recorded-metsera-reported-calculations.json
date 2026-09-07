@@ -1,0 +1,680 @@
+{
+  "fixture_schema": "storylines-recorded-metsera-reported-calculations/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "analysis_run_id": "analysis-run:63872f814e3b8b67800041d1f22a5e9f1b9948c4c0a14093d6b8eebd67607d7a",
+  "analysis_snapshot_id": "analysis-snapshot:91ac1ca117e72130667d55544a2698bd36c221064c950fd9de5cf3e7dd3f0d4b",
+  "source_units": [
+    {
+      "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 186900,
+      "end_byte": 187940,
+      "text_sha256": "08b4b3b0aa6774c140a9ac15a764863100c96ecd9b85413323fb1d14becc7754",
+      "text": "In the evening of September 21, 2025, the Board held a meeting at which members of Metsera management and representatives of Paul, Weiss were present. At the meeting, members of Metsera management and the Board provided updates on the status of negotiations with Pfizer and Party 1, including that, among other things: (i) the risk-adjusted net present value of the September 14 Pfizer Proposal per share of Metsera common stock was $51.64 as calculated by Goldman Sachs and $51.73 as calculated by Guggenheim Securities, (ii) the risk-adjusted net present value of the September 20 Party 1 Proposal per share of Metsera common stock was $59.46 as calculated by Goldman Sachs and $59.62 as calculated by Guggenheim Securities, in all cases based on the Forecasts and (iii) that the September 20 Party 1 Proposal was the result of significant negotiation and given the reduction in the value of Party 1’s proposals and the various statements of representatives of Party 1 in respect of value constraints, there was not a realistic prospect",
+      "paragraph_ref": {
+        "paragraph_id": "source-paragraph:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+        "start_byte": 186900,
+        "end_byte": 187940,
+        "fragment_index": 0,
+        "fragment_count": 1,
+        "text_kind": "paragraph"
+      },
+      "range_ref": {
+        "range_id": "structural-range:3da2dac848b436d1b8f0e779b3568a910f6ec0a80bf209ae3ecda18205daa434",
+        "range_key": "BACKGROUND",
+        "scope_role": "BACKGROUND",
+        "structural_heading": {
+          "label": "Background of the Merger",
+          "start_byte": 139265,
+          "end_byte": 139289,
+          "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+        },
+        "noncontiguous_with_prior_selected_range": false,
+        "preceding_exclusion_ids": []
+      }
+    },
+    {
+      "source_unit_id": "source-unit:8159556a3d60cfa03e0ce36c467a73dadf8f14c3d0ef0ecc3f73fa87d68a35cd",
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "start_byte": 191234,
+      "end_byte": 192398,
+      "text_sha256": "65dc0973b5ca3a76274c180375308a5720a7eadbfd4f02204c1d6afa49920eaf",
+      "text": "Later in the evening of September 21, 2025, representatives of Metsera contacted representatives of Pfizer and encouraged Pfizer to improve its proposal in light of the competitive dynamics of the proposals being considered by Metsera. Representatives of Pfizer conveyed that Pfizer would increase its proposal to acquire Metsera so that it would pay up to $70.00 per share of Metsera common stock, consisting of (i) $47.50 in cash, plus (ii) one non-tradeable CVR representing the right to receive up to $22.50 in cash; which had a risk-adjusted net present value of $54.66 per share, as calculated by Goldman Sachs, and $54.76, as calculated by Guggenheim Securities, each representing approximately a 64% premium to the closing price of shares of Metsera common stock on September 19, 2025 (the “September 21 Pfizer Proposal”), in both cases based on the Forecasts. As part of that discussion, the representative of Pfizer explained that this improved proposal was made on the basis that Metsera would announce a transaction with Pfizer on or around September 22, 2025 and that Pfizer may not be prepared to enter into a transaction with Metsera thereafter.",
+      "paragraph_ref": {
+        "paragraph_id": "source-paragraph:8159556a3d60cfa03e0ce36c467a73dadf8f14c3d0ef0ecc3f73fa87d68a35cd",
+        "start_byte": 191234,
+        "end_byte": 192398,
+        "fragment_index": 0,
+        "fragment_count": 1,
+        "text_kind": "paragraph"
+      },
+      "range_ref": {
+        "range_id": "structural-range:3da2dac848b436d1b8f0e779b3568a910f6ec0a80bf209ae3ecda18205daa434",
+        "range_key": "BACKGROUND",
+        "scope_role": "BACKGROUND",
+        "structural_heading": {
+          "label": "Background of the Merger",
+          "start_byte": 139265,
+          "end_byte": 139289,
+          "text_sha256": "93d8f3a930034d00e989cfb810ee447fb5c994f49948aea836ba37d7ba276513"
+        },
+        "noncontiguous_with_prior_selected_range": false,
+        "preceding_exclusion_ids": []
+      }
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "candidate:3c8ffcafc9533a265a0aaeac69f13410538470a3c7b0bfd24f097879d147fa4a",
+      "concept_id": "process.consideration_calculation",
+      "value": {
+        "calculation_kind": "CONSIDERATION",
+        "subject": "Goldman Sachs calculation of the risk-adjusted net present value of the September 14 Pfizer Proposal, based on the Forecasts",
+        "inputs": [],
+        "formula": null,
+        "result_amount": "51.64",
+        "result_unit": "MONEY",
+        "result_currency": "USD",
+        "result_basis": "PER_SHARE",
+        "conversion_inputs": [],
+        "conversion_formula": null,
+        "result_origin": "SOURCE_REPORTED",
+        "related_event_references": []
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+      "evidence": {
+        "evidence_span_id": "evidence-span:bf06ebc824ed58dcdb9972d3874724948e461d0259b7f6849c1bb05db879e48d",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+        "start_byte": 187219,
+        "end_byte": 187662,
+        "quotation": "(i) the risk-adjusted net present value of the September 14 Pfizer Proposal per share of Metsera common stock was $51.64 as calculated by Goldman Sachs and $51.73 as calculated by Guggenheim Securities, (ii) the risk-adjusted net present value of the September 20 Party 1 Proposal per share of Metsera common stock was $59.46 as calculated by Goldman Sachs and $59.62 as calculated by Guggenheim Securities, in all cases based on the Forecasts",
+        "quotation_sha256": "e6ebe9d1c00240b4c7618abae2fa792caaf7d1088a79a122b5459f9c563acada",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:af9b8a9c8185acb44c131e0c8c14feb5c661f1ce6560defba4acce2514ada69a",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "calculation_kind": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_unit": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_origin": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "related_event_references": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+        "model_run_id": "model-run:af9b8a9c8185acb44c131e0c8c14feb5c661f1ce6560defba4acce2514ada69a",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:deca75be9193341afb19ae88e22aa6958e16edc87a15002281c8396d2c65abde",
+      "concept_id": "process.consideration_calculation",
+      "value": {
+        "calculation_kind": "CONSIDERATION",
+        "subject": "Guggenheim Securities calculation of the risk-adjusted net present value of the September 14 Pfizer Proposal, based on the Forecasts",
+        "inputs": [],
+        "formula": null,
+        "result_amount": "51.73",
+        "result_unit": "MONEY",
+        "result_currency": "USD",
+        "result_basis": "PER_SHARE",
+        "conversion_inputs": [],
+        "conversion_formula": null,
+        "result_origin": "SOURCE_REPORTED",
+        "related_event_references": []
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+      "evidence": {
+        "evidence_span_id": "evidence-span:bf06ebc824ed58dcdb9972d3874724948e461d0259b7f6849c1bb05db879e48d",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+        "start_byte": 187219,
+        "end_byte": 187662,
+        "quotation": "(i) the risk-adjusted net present value of the September 14 Pfizer Proposal per share of Metsera common stock was $51.64 as calculated by Goldman Sachs and $51.73 as calculated by Guggenheim Securities, (ii) the risk-adjusted net present value of the September 20 Party 1 Proposal per share of Metsera common stock was $59.46 as calculated by Goldman Sachs and $59.62 as calculated by Guggenheim Securities, in all cases based on the Forecasts",
+        "quotation_sha256": "e6ebe9d1c00240b4c7618abae2fa792caaf7d1088a79a122b5459f9c563acada",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:af9b8a9c8185acb44c131e0c8c14feb5c661f1ce6560defba4acce2514ada69a",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "calculation_kind": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_unit": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_origin": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "related_event_references": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+        "model_run_id": "model-run:af9b8a9c8185acb44c131e0c8c14feb5c661f1ce6560defba4acce2514ada69a",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:4b72a42910a0b5726e24f16723832ad4d760f176b5eaaa09835cea849ed227e8",
+      "concept_id": "process.consideration_calculation",
+      "value": {
+        "calculation_kind": "CONSIDERATION",
+        "subject": "Goldman Sachs calculation of the risk-adjusted net present value of the September 20 Party 1 Proposal, based on the Forecasts",
+        "inputs": [],
+        "formula": null,
+        "result_amount": "59.46",
+        "result_unit": "MONEY",
+        "result_currency": "USD",
+        "result_basis": "PER_SHARE",
+        "conversion_inputs": [],
+        "conversion_formula": null,
+        "result_origin": "SOURCE_REPORTED",
+        "related_event_references": []
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+      "evidence": {
+        "evidence_span_id": "evidence-span:4c766b25745681200ace2b8f1fa403fd0c90c897fcb677882a09099b2d68ed2c",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+        "start_byte": 187422,
+        "end_byte": 187662,
+        "quotation": "(ii) the risk-adjusted net present value of the September 20 Party 1 Proposal per share of Metsera common stock was $59.46 as calculated by Goldman Sachs and $59.62 as calculated by Guggenheim Securities, in all cases based on the Forecasts",
+        "quotation_sha256": "42cf97bd0f6eeb8da424ee1a62e2f2671ae4b73e19e78c69db98b5e42379844e",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:af9b8a9c8185acb44c131e0c8c14feb5c661f1ce6560defba4acce2514ada69a",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "calculation_kind": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_unit": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_origin": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "related_event_references": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+        "model_run_id": "model-run:af9b8a9c8185acb44c131e0c8c14feb5c661f1ce6560defba4acce2514ada69a",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:53ed0a0b3df7b72a6070f261025024fe5368c471c5926cfb31fc51888de33221",
+      "concept_id": "process.consideration_calculation",
+      "value": {
+        "calculation_kind": "CONSIDERATION",
+        "subject": "Guggenheim Securities calculation of the risk-adjusted net present value of the September 20 Party 1 Proposal, based on the Forecasts",
+        "inputs": [],
+        "formula": null,
+        "result_amount": "59.62",
+        "result_unit": "MONEY",
+        "result_currency": "USD",
+        "result_basis": "PER_SHARE",
+        "conversion_inputs": [],
+        "conversion_formula": null,
+        "result_origin": "SOURCE_REPORTED",
+        "related_event_references": []
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+      "evidence": {
+        "evidence_span_id": "evidence-span:4c766b25745681200ace2b8f1fa403fd0c90c897fcb677882a09099b2d68ed2c",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+        "start_byte": 187422,
+        "end_byte": 187662,
+        "quotation": "(ii) the risk-adjusted net present value of the September 20 Party 1 Proposal per share of Metsera common stock was $59.46 as calculated by Goldman Sachs and $59.62 as calculated by Guggenheim Securities, in all cases based on the Forecasts",
+        "quotation_sha256": "42cf97bd0f6eeb8da424ee1a62e2f2671ae4b73e19e78c69db98b5e42379844e",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:af9b8a9c8185acb44c131e0c8c14feb5c661f1ce6560defba4acce2514ada69a",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "calculation_kind": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_unit": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_origin": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "related_event_references": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:d98b9888da1ceaf89e0de1c83816be94ab203bbe2467142d47d295b4570309b1",
+        "model_run_id": "model-run:af9b8a9c8185acb44c131e0c8c14feb5c661f1ce6560defba4acce2514ada69a",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:c365aff675a16bb702ed17bf6fa9ce2e4edf90b2fd7134564bef83689a0d2e0f",
+      "concept_id": "process.consideration_calculation",
+      "value": {
+        "calculation_kind": "PREMIUM",
+        "subject": "Reported approximate premium of Goldman Sachs’ $54.66 risk-adjusted net present value per share over Metsera’s September 19, 2025 closing share price",
+        "inputs": [
+          {
+            "label": "Risk-adjusted net present value per share calculated by Goldman Sachs",
+            "input_role": "CONSIDERATION_COMPONENT",
+            "amount": "54.66",
+            "currency": "USD",
+            "amount_basis": "PER_SHARE",
+            "payment_timing": null
+          },
+          {
+            "label": "Closing price of Metsera common stock on September 19, 2025",
+            "input_role": "COMPARISON_PRICE",
+            "amount": null,
+            "currency": null,
+            "amount_basis": "PER_SHARE",
+            "payment_timing": null
+          }
+        ],
+        "formula": null,
+        "result_amount": "64",
+        "result_unit": "PERCENT",
+        "result_currency": null,
+        "result_basis": null,
+        "conversion_inputs": [],
+        "conversion_formula": null,
+        "result_origin": "SOURCE_REPORTED",
+        "related_event_references": []
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:8159556a3d60cfa03e0ce36c467a73dadf8f14c3d0ef0ecc3f73fa87d68a35cd",
+      "evidence": {
+        "evidence_span_id": "evidence-span:d438a03d7369f2cca85beda31546f837da47557be549ff152d469564fdf4bf2d",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:8159556a3d60cfa03e0ce36c467a73dadf8f14c3d0ef0ecc3f73fa87d68a35cd",
+        "start_byte": 191755,
+        "end_byte": 192026,
+        "quotation": "which had a risk-adjusted net present value of $54.66 per share, as calculated by Goldman Sachs, and $54.76, as calculated by Guggenheim Securities, each representing approximately a 64% premium to the closing price of shares of Metsera common stock on September 19, 2025",
+        "quotation_sha256": "60a580c86ef3f09e4fbde72dda6ea47efc26d4e2bb1a9d6531cffaaf9fb8652c",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:c8f741ae7a3cd669298c2ecd4c25685552f5d0c6c1eef0d29a7d8235109e195c",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "calculation_kind": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_unit": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_origin": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "related_event_references": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "PROCESS_REFERENCE_UNRESOLVED",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:8159556a3d60cfa03e0ce36c467a73dadf8f14c3d0ef0ecc3f73fa87d68a35cd",
+        "model_run_id": "model-run:c8f741ae7a3cd669298c2ecd4c25685552f5d0c6c1eef0d29a7d8235109e195c",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:c8b4911be8a882c65375b4735e9ac1fc4e288077726ade3c46d3a2d153d43d9d",
+      "concept_id": "process.consideration_calculation",
+      "value": {
+        "calculation_kind": "PREMIUM",
+        "subject": "Reported approximate premium of Guggenheim Securities’ $54.76 risk-adjusted net present value per share over Metsera’s September 19, 2025 closing share price",
+        "inputs": [
+          {
+            "label": "Risk-adjusted net present value per share calculated by Guggenheim Securities",
+            "input_role": "CONSIDERATION_COMPONENT",
+            "amount": "54.76",
+            "currency": "USD",
+            "amount_basis": "PER_SHARE",
+            "payment_timing": null
+          },
+          {
+            "label": "Closing price of Metsera common stock on September 19, 2025",
+            "input_role": "COMPARISON_PRICE",
+            "amount": null,
+            "currency": null,
+            "amount_basis": "PER_SHARE",
+            "payment_timing": null
+          }
+        ],
+        "formula": null,
+        "result_amount": "64",
+        "result_unit": "PERCENT",
+        "result_currency": null,
+        "result_basis": null,
+        "conversion_inputs": [],
+        "conversion_formula": null,
+        "result_origin": "SOURCE_REPORTED",
+        "related_event_references": []
+      },
+      "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+      "source_unit_id": "source-unit:8159556a3d60cfa03e0ce36c467a73dadf8f14c3d0ef0ecc3f73fa87d68a35cd",
+      "evidence": {
+        "evidence_span_id": "evidence-span:d438a03d7369f2cca85beda31546f837da47557be549ff152d469564fdf4bf2d",
+        "document_id": "3d7aa015e33327d27d15f8d0c2c2d25d96f28b6e7cd83f4c270f82a35dc96b0b",
+        "source_unit_id": "source-unit:8159556a3d60cfa03e0ce36c467a73dadf8f14c3d0ef0ecc3f73fa87d68a35cd",
+        "start_byte": 191755,
+        "end_byte": 192026,
+        "quotation": "which had a risk-adjusted net present value of $54.66 per share, as calculated by Goldman Sachs, and $54.76, as calculated by Guggenheim Securities, each representing approximately a 64% premium to the closing price of shares of Metsera common stock on September 19, 2025",
+        "quotation_sha256": "60a580c86ef3f09e4fbde72dda6ea47efc26d4e2bb1a9d6531cffaaf9fb8652c",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:c8f741ae7a3cd669298c2ecd4c25685552f5d0c6c1eef0d29a7d8235109e195c",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "calculation_kind": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "subject": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_unit": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_inputs": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "conversion_formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "result_origin": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "related_event_references": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "PROCESS_REFERENCE_UNRESOLVED",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:8159556a3d60cfa03e0ce36c467a73dadf8f14c3d0ef0ecc3f73fa87d68a35cd",
+        "model_run_id": "model-run:c8f741ae7a3cd669298c2ecd4c25685552f5d0c6c1eef0d29a7d8235109e195c",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    }
+  ]
+}

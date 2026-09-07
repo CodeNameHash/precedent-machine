@@ -82,6 +82,32 @@ test('recovery requires checking saved progress and choosing another filing is e
   assert.match(next, />Back to saved request</);
 });
 
+test('a failed analysis exposes the saved-response retry on the existing intake page', () => {
+  const html = render({ saved: { intake_id: `ordinary-source-intake:${'a'.repeat(64)}` },
+    stopped: true, analysisJob: { status: 'FAILED',
+      outcome: { code: 'ORDINARY_ANALYSIS_RUN_FAILED' } },
+    onRetryFailed() {}, onChooseNew() {} });
+  assert.match(html, />Retry saved response</);
+  assert.match(html, />Choose another filing</);
+  assert.doesNotMatch(html, />Analyse filing</);
+});
+
+test('reopen shows compact failed-attempt history and excludes ineligible failures', () => {
+  const root = { ordinary_analysis_job_id: `ordinary-analysis-job:${'1'.repeat(64)}`,
+    status: 'FAILED' };
+  const current = { ordinary_analysis_job_id: `ordinary-analysis-job:${'2'.repeat(64)}`,
+    status: 'PAUSED' };
+  const html = render({ saved: { intake_id: `ordinary-source-intake:${'a'.repeat(64)}` },
+    analysisJob: current, recoveryHistory: [root, current] });
+  assert.match(html, /Recovery history/);
+  assert.match(html, /Prior attempt 1: failed/);
+  assert.match(html, /Current attempt: paused/);
+  const drift = render({ saved: { intake_id: `ordinary-source-intake:${'a'.repeat(64)}` },
+    analysisJob: { status: 'FAILED', outcome: { code: 'ORDINARY_ANALYSIS_BINDING_DRIFT' } },
+    onRetryFailed() {} });
+  assert.doesNotMatch(drift, />Retry saved response</);
+});
+
 test('browser helper dependency graph contains no server modules or Node builtins', () => {
   const visited = new Set();
   function inspect(file) {

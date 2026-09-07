@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -106,6 +107,19 @@ test('journal durably receives a bounded response and reuses only its exact invo
   assert.deepEqual(reusable.attempt.provider_invocation, identity);
   assert.deepEqual(reusable.attempt.validations, [{ parser_version: 'parser/1', state: 'REFUSED',
     result_code: 'FINAL_MESSAGE_INVALID' }]);
+  const received = reopened.readReceivedAttempt({ attempt_id: prepared.attempt_id,
+    request_digest: requestDigest('one'), provider_invocation: identity });
+  assert.equal(received.provider_invocation_digest,
+    crypto.createHash('sha256').update(JSON.stringify(stable(identity))).digest('hex'));
+  assert.deepEqual(received.validations, [{ parser_version: 'parser/1', state: 'REFUSED',
+    result_code: 'FINAL_MESSAGE_INVALID' }]);
+  received.validations[0].state = 'ACCEPTED';
+  received.provider_invocation_digest = 'changed';
+  const reread = reopened.readReceivedAttempt({ attempt_id: prepared.attempt_id,
+    request_digest: requestDigest('one'), provider_invocation: identity });
+  assert.deepEqual(reread.validations, [{ parser_version: 'parser/1', state: 'REFUSED',
+    result_code: 'FINAL_MESSAGE_INVALID' }]);
+  assert.notEqual(reread.provider_invocation_digest, 'changed');
   assert.equal(fs.statSync(journal.directory).mode & 0o777, 0o700);
   for (const name of fs.readdirSync(journal.directory)) {
     assert.equal(fs.statSync(path.join(journal.directory, name)).mode & 0o777, 0o600);
