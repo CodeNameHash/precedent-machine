@@ -1,120 +1,166 @@
-// WP-V5-018c-front-door/019 — the trust report route (scope item 5): a
-// simple server-rendered page over lib/trust/report.js's buildTrustReport()
-// (import only, never modified), rendered with the Mergertrace tokens. Reads
-// the report directly server-side (one call, same process) rather than
-// round-tripping through /api/trust/report — that HTTP route exists too
-// (pages/api/trust/report.js) for external/CLI consumers, matching the
-// scripts/trust-report.js CLI pattern already documented in lib/trust/report.js.
-//
-// Note: buildTrustReport's numbers are NOT the query-exec {value, unit,
-// basis_ref} envelope (IV.5 rule 1 governs SERVING payloads; this is an
-// internal audit report over the lineage ledger, II.8) — TypedNumber is not
-// used here for that reason; every percentage still names its denominator in
-// the report JSON itself (examined_pct/raw_pct, both disclosed), and every
-// null is rendered with its plain-English meaning, never a fabricated 0%.
-
 import Shell from '../../components/chrome/Shell';
 import EmptyState from '../../components/chrome/EmptyState';
-import { getServerClient } from '../../lib/server/data-layer';
-import { buildTrustReport } from '../../lib/trust/report';
 
-export async function getServerSideProps({ query }) {
-  const dealId = typeof query.deal_id === 'string' ? query.deal_id : null;
-  try {
-    const client = getServerClient();
-    const report = await buildTrustReport(client, { deal_id: dealId });
-    return { props: { report } };
-  } catch (err) {
-    return { props: { error: err.message || String(err) } };
-  }
+let scopedTrustPageLoader;
+
+export async function getServerSideProps(context) {
+  const scopedTrust = require('../../lib/server/scoped-trust-report.js');
+  scopedTrustPageLoader ??= scopedTrust.createScopedTrustPageLoader();
+  return scopedTrustPageLoader(context);
 }
 
-function pct(v) {
-  return v === null || v === undefined ? '— (not computed)' : `${(v * 100).toFixed(1)}%`;
+const ERROR_TEXT = {
+  authentication_required: 'Sign in with an authorised reviewer credential.',
+  trust_not_ready: 'The selected saved analysis is not ready.',
+  trust_unavailable: 'The selected saved trust record is unavailable.'
+};
+const PAGE_STYLE = { boxSizing: 'border-box', minWidth: 0, width: '100%',
+  maxWidth: 'calc(100vw - 2 * var(--mtx-space-3))', overflowWrap: 'anywhere' };
+const ID_STYLE = { display: 'block', maxWidth: '100%', whiteSpace: 'normal',
+  overflowWrap: 'anywhere' };
+
+function countLabel(count, singular) {
+  return `${count} ${singular}${count === 1 ? '' : 's'}`;
 }
 
-export default function TrustReportPage({ error, report }) {
-  if (error) {
+function JsonDetails({ label, value }) {
+  return (
+    <details>
+      <summary style={{ overflowWrap: 'anywhere' }}>{label}</summary>
+      <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+        {JSON.stringify(value, null, 2)}
+      </pre>
+    </details>
+  );
+}
+
+function RecordedList({ items, empty, label }) {
+  if (items.length === 0) return <p>{empty}</p>;
+  return (
+    <ul>
+      {items.map((item, index) => (
+        <li key={item.candidate_id || item.candidate_exclusion_id || index}>
+          <JsonDetails label={`${item.concept_id || item.validation_error || label}: ${
+            item.candidate_id || item.candidate_exclusion_id || index + 1}`} value={item} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ScopedTrustReportView({ errorCode, report }) {
+  if (errorCode || !report) {
     return (
       <Shell title="Trust report">
-        <h1 className="mtx-page-title">Trust report</h1>
-        <EmptyState title="Trust report could not load" reason="server_read_error" detail={error} />
+        <div style={PAGE_STYLE}>
+          <h1 className="mtx-page-title">Trust report</h1>
+          <EmptyState title="Trust report could not load" reason={errorCode || 'trust_unavailable'}
+            detail={ERROR_TEXT[errorCode] || ERROR_TEXT.trust_unavailable} />
+        </div>
       </Shell>
     );
   }
 
-  const h = report.headline;
+  const coverage = report.execution_coverage;
+  const trustExcluded = report.recorded_exclusions.trust_excluded_items;
+  const extractionExcluded = report.recorded_exclusions.extraction_exclusions;
+  const human = report.provenance.human_review_scope;
   return (
     <Shell title="Trust report">
-      <h1 className="mtx-page-title">Trust report</h1>
-      <p className="mtx-trust-report-scope">
-        scope: {report.scope.deal_id ? `deal ${report.scope.deal_id}` : `corpus (${h.deals} deals)`} · report version {report.report_version}
-      </p>
+      <div style={PAGE_STYLE} data-testid="scoped-trust-report">
+        <h1 className="mtx-page-title">Trust report</h1>
+        <p className="mtx-trust-report-scope">
+          Selected saved scope: <code style={ID_STYLE}>
+          {JSON.stringify(report.read_scope)}
+          </code>
+        </p>
 
       <div className="mtx-trust-report-headline" data-testid="trust-report-headline">
         <div className="mtx-trust-report-stat">
-          <span className="mtx-trust-report-stat-label">actions</span>
-          <span className="mtx-trust-report-stat-value">{h.actions}</span>
+          <span className="mtx-trust-report-stat-label">scope</span>
+          <span className="mtx-trust-report-stat-value">{report.scope_kind}</span>
         </div>
         <div className="mtx-trust-report-stat">
-          <span className="mtx-trust-report-stat-label">quotes verified</span>
-          <span className="mtx-trust-report-stat-value">{pct(h.quotes_verified_pct)}</span>
+          <span className="mtx-trust-report-stat-label">saved status</span>
+          <span className="mtx-trust-report-stat-value">{report.status}</span>
         </div>
         <div className="mtx-trust-report-stat">
-          <span className="mtx-trust-report-stat-label">quotes unjudgeable (&lt;12 chars)</span>
-          <span className="mtx-trust-report-stat-value">{h.quotes_unjudgeable}</span>
+          <span className="mtx-trust-report-stat-label">source execution</span>
+          <span className="mtx-trust-report-stat-value">{coverage.status}</span>
         </div>
         <div className="mtx-trust-report-stat">
-          <span className="mtx-trust-report-stat-label">chain intact</span>
-          <span className="mtx-trust-report-stat-value">{h.chain_intact ? 'yes' : `no — ${h.chain_exceptions} exception(s)`}</span>
+          <span className="mtx-trust-report-stat-label">processed source units</span>
+          <span className="mtx-trust-report-stat-value">
+            {countLabel(coverage.processed_source_unit_ids.length, 'processed source unit')}
+          </span>
         </div>
         <div className="mtx-trust-report-stat">
-          <span className="mtx-trust-report-stat-label">open receipts</span>
-          <span className="mtx-trust-report-stat-value">{h.open_receipts}</span>
-        </div>
-        <div className="mtx-trust-report-stat">
-          <span className="mtx-trust-report-stat-label">revision law</span>
-          <span className="mtx-trust-report-stat-value">{h.revision_law_ok ? 'ok' : 'mismatches found'}</span>
-        </div>
-        <div className="mtx-trust-report-stat">
-          <span className="mtx-trust-report-stat-label">active release</span>
-          <span className="mtx-trust-report-stat-value">{h.active_release_id || 'none'}</span>
+          <span className="mtx-trust-report-stat-label">failed source units</span>
+          <span className="mtx-trust-report-stat-value">
+            {countLabel(coverage.failed_source_unit_ids.length, 'failed source unit')}
+          </span>
         </div>
       </div>
+      <p>Source execution is a processing status. Even COMPLETE does not mean that the facts are complete.</p>
 
       <section className="mtx-deal-page-section">
-        <p className="mtx-deal-page-section-title">Per-deal ({report.per_deal.length})</p>
-        <table className="mtx-trust-report-table">
-          <thead>
-            <tr>
-              <th>deal</th>
-              <th>actions</th>
-              <th>quotes verified</th>
-              <th>coverage (examined)</th>
-              <th>open-world</th>
-              <th>guard-failed</th>
-            </tr>
-          </thead>
-          <tbody>
-            {report.per_deal.map((d) => (
-              <tr key={d.deal_id}>
-                <td>
-                  <a href={`/storylines/deals/${d.deal_id}`}>{d.target || d.deal_id}</a>
-                </td>
-                <td>{d.actions}</td>
-                <td>{pct(d.quotes.verified_pct)}</td>
-                <td>{pct(d.coverage.examined_pct)}</td>
-                <td>{d.flags.open_world}</td>
-                <td>{d.flags.guard_failed}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <p className="mtx-deal-page-section-title">Saved identity</p>
+        <dl>
+          <div><dt>Transaction</dt><dd><code style={ID_STYLE}>{report.transaction_id}</code></dd></div>
+          <div><dt>Analysis snapshot</dt><dd><code style={ID_STYLE}>{report.analysis_snapshot_id}</code></dd></div>
+          {report.release && <>
+            <div><dt>Storyline release</dt><dd>
+              <code style={ID_STYLE}>{report.release.storyline_release_id}</code>
+            </dd></div>
+            <div><dt>Reviewed snapshot</dt><dd>
+              <code style={ID_STYLE}>{report.release.reviewed_snapshot_id}</code>
+            </dd></div>
+          </>}
+        </dl>
       </section>
 
-      <p className="mtx-trust-report-api-note">
-        machine-readable: <code>/api/trust/report{report.scope.deal_id ? `?deal_id=${report.scope.deal_id}` : ''}</code>
-      </p>
+      <section className="mtx-deal-page-section">
+        <p className="mtx-deal-page-section-title">Saved provenance</p>
+        <p>{report.provenance.machine_draft ? 'Machine draft. No displayed item is a reviewed fact.'
+          : 'Reviewed release. Only its saved accepted revisions are in this scope.'}</p>
+        {human ? <dl>
+          <div><dt>Human review coverage</dt><dd>{human.coverage_state}</dd></div>
+          <div><dt>Legal coverage confirmed</dt><dd>{String(human.legal_coverage_confirmed)}</dd></div>
+          <div><dt>Absence confirmed</dt><dd>{String(human.absence_confirmed)}</dd></div>
+          <div><dt>Qualification effect</dt><dd>{human.qualification_effect}</dd></div>
+        </dl> : <p>No human-review scope is recorded for this saved view.</p>}
+      </section>
+
+      <section className="mtx-deal-page-section">
+        <p className="mtx-deal-page-section-title">
+          {countLabel(trustExcluded.length, 'trust exclusion recorded')}
+        </p>
+        <p>The counts show only findings recorded in this scope. This does not prove that no other issue exists.</p>
+        <RecordedList items={trustExcluded} label="Trust exclusion"
+          empty="No trust exclusion is recorded in this scope. This does not prove that no other issue exists." />
+      </section>
+
+      <section className="mtx-deal-page-section">
+        <p className="mtx-deal-page-section-title">
+          {countLabel(extractionExcluded.length, 'extraction exclusion recorded')}
+        </p>
+        <RecordedList items={extractionExcluded} label="Extraction exclusion"
+          empty="No extraction exclusion is recorded in this scope. This does not prove that no other issue exists." />
+      </section>
+
+      <section className="mtx-deal-page-section">
+        <p className="mtx-deal-page-section-title">Saved source gaps</p>
+        <JsonDetails label={`${countLabel(coverage.source_gaps.length, 'source gap')} recorded`}
+          value={coverage.source_gaps} />
+      </section>
+
+      <section className="mtx-deal-page-section">
+        <p className="mtx-deal-page-section-title">Saved trust record</p>
+        <JsonDetails label="Open exact saved trust data" value={report.trust} />
+      </section>
+      </div>
     </Shell>
   );
 }
+
+export default ScopedTrustReportView;

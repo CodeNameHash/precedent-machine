@@ -31,9 +31,13 @@ Execution view:
   passages. The deployed retry button has now created one linked recovery job.
   The ordinary worker replayed the saved answer and paused at twenty-three
   passages with zero new model calls. The original failed job remains intact.
-  Thirteen further thirteen-call continuations completed, reaching 192 of 229
-  passages without a retry. All prior responses and saved results remain
-  unchanged. The deployed saved-job link reopens this exact attempt and its
+  Fifteen further thirteen-call continuations and the final eleven source
+  calls completed, reaching all 229 passages without a retry. There are 533
+  original proposals and 336 original reference questions. Thirteen of 42
+  relationship-check batches are saved, with 15 references resolved through
+  16 proposed revisions and three unapplied issues. The remaining checks
+  precede the source audit. All prior responses and saved
+  results remain unchanged. The deployed saved-job link reopens this exact attempt and its
   original failed parent without a new submission.
   The separate completed 120-passage development run now opens online with
   447 unreviewed proposals, source-check warnings and exact evidence. Its
@@ -3809,12 +3813,166 @@ assessments, not raw model responses or a reconstructed full request. Its separa
 source-review cautions preserve the currency issue and the less precise audit
 origin for the Guggenheim oral-opinion date. Original records are unchanged.
 
-The next ordinary continuation is prepared, not yet started, for 192 to 205.
-Read-only preflight confirms 194 worker archives, 193 snapshots, 384 model records,
-7,639 objects and 192 journals. The 13-call ceiling remains explicit. Root has
-read the next source slice, including qualified director interests, non-exhaustive
-Board reasoning without relative weights, and an unfinished opinion-methodology
-sentence. Missing continuation text must not become a complete qualification.
+The ordinary 192-to-205 continuation completed with exit zero: 13 native calls,
+13 journals, 13 snapshots and 26 model records, including 13 deliberate pauses.
+All earlier archives, responses, saved identities, source and runtime files remain
+exact. No source capture, replay or hidden retry occurred. Root and the independent
+source reader checked all nine new candidates and their complete source paragraphs.
+Director interests preserve both modal qualifications. Transaction expenses remain
+future and conditional; retention and tax wording retain their stated scope.
+Repeated Board approvals and recommendations are not new decisions. The aggregate
+reasoning proposal omits the non-exhaustive warning and possible different director
+weights, so it must not be presented as a complete factor account. The unfinished
+opinion-methodology sentence produces no candidate and retains its unresolved
+continuation. All these proposals remain unaccepted.
+
+Commit `65ed264` is live on the stable private preview as
+`dpl_5zH9uwVyBLcrWd21DDr4McuK7axL`. The browser check passed all 447 rows,
+nine bounded responses, retained progress after a failed load, retry and exact
+evidence, with no browser errors or writes. Initial display took 33,649 ms including
+browser setup and navigation; all rows loaded by 41,952 ms and evidence by 57,619 ms.
+Cold loading remains slow. The deployed checklist matches 48 of 116 tasks and four
+of nine phases. All three saved review rows and the production deployment remain
+unchanged.
+
+The existing admitted Metsera and SecureWorks candidate inventories contain no
+observed qualifying residual important-event example outside the supported event
+types. This is not an absence claim about either filing. The seller-note discovery
+is already a material event and must not be duplicated merely to fill a fixture.
+The residual concept has implemented rules and synthetic positive tests; its real
+recorded positive example and lawyer-confirmed importance reason remain open.
+
+A separate one-call development experiment completed for Metsera's September 4
+Board discussion after Party 2's September 3 withdrawal and exclusivity termination.
+It adds only a general instruction to compare current actions with supplied prior
+source-backed state. Source, context and extraction profile remain fixed, with a
+new prompt and request identity. It must not imply sole causation from Party 2's
+withdrawal, replace saved output or claim an architecture accuracy winner. The
+experiment's parser is 1.1; the saved baseline used 1.0. The process exited zero
+after exactly one native call and no replay. It returned eight proposals and no
+deal-jump proposal. The general context instruction did not improve the target
+result in this test. Input use was 44,868 tokens and output use was 2,216 tokens;
+cost was not reported. All original source, analysis and audit files remain exact.
+This is a retained negative development result, not an accuracy comparison winner.
+
+The ordinary 205-to-218 continuation completed with exit zero: 13 native calls,
+13 journals, 13 snapshots and 26 model records. All earlier worker archives,
+source, results and tracked runtime files remain exact. There was no source
+capture, replay or hidden retry. The saved snapshot is
+`analysis-snapshot:15c14b713d738ac53f0bb9e1880e5ee03b12e25eb03f3e394a1f9030798614c4`.
+Its thirteen new source units contain 62 proposals and 34 unresolved references.
+Root's source check retains these corrections: historical offering dates are not
+engagement dates; dollar symbols do not alone establish USD; the Goldman
+transaction-fee value omits its estimated, approximate and announcement-date
+qualifications. Repeated Board approvals are not new decisions. Possible future
+holdings and services must remain possible, and limited investment negatives
+must retain their definitions and exclusions. These are unaccepted proposals.
+All 101 quotation instances, representing 88 distinct evidence spans, match
+their exact source bytes and content identities. The 62 proposals comprise
+39 routed to the known-concept path, 11 with incomplete proof and 12 unknown
+concepts. These routing counts are not evidence of semantic completeness.
+Two ambiguous reference strings retain widened full-unit context rather than
+fabricated unique short quotations. All thirteen unit coverage records remain
+PARTIAL.
+
+The final eleven source calls completed with exit zero through their separately
+checked guard. All 229 source units are read. The saved snapshot is
+`analysis-snapshot:c8fc327951206187efa64be7446d2509d04098c85730af64e7e1b47e5c349a03`.
+The run contains 533 proposals and 336 unresolved references. It has no failed
+source unit and has paused before the first of 42 relationship-check batches.
+The final failed model record is that intentional relationship-check pause,
+not a failed source paragraph. No source-audit call has started.
+
+The final eleven calls produced eleven snapshots, eleven native journals and
+22 model records, with no source capture, replay or hidden retry. All prior
+source, results, worker archives and tracked files remain exact. The final
+eleven units contain 27 proposals and twelve unresolved references. Root checked
+41 quotation instances representing 35 distinct evidence spans against exact
+source bytes. The forecasts' preparation, August 13 presentation, adviser use
+and express non-provision to Pfizer remain separate. No projection-version count
+is inferred. Opinion dates and forms remain unknown in the later reliance
+paragraph. Possible adviser holdings and future services retain their modal
+wording. The dollar-symbol currency issue remains open, and repeated Board
+approvals are not new decisions. No proposal is accepted by these checks.
+
+The next allowance is thirteen relationship-check calls through the same ordinary
+service, with the source reading fixed at 229. Its baseline is 231 worker archives,
+230 snapshots, 458 model records, 9,185 shared objects and 229 native journals.
+Keep every source result, source ordering and context checkpoint unchanged.
+Relationship results append separately; the source audit must not start within
+this allowance. Root has inspected the complete continuation guard. It keeps
+all 229 source results and checkpoints fixed and checks the exact first thirteen
+relationship-result identities. The local ceiling may rise from 229 to 242 only.
+That continuation completed with exit zero: thirteen native calls, thirteen
+journals, thirteen snapshots and 26 model records, with no source capture or
+hidden retry. The child is PAUSED at version 660. All 229 source results,
+context checkpoints, prior archives, models, snapshots and source files are
+preserved. Snapshot
+`analysis-snapshot:1c45e3bf46b5d4440567eb66b3dc3b3203cb5bf28dd9b73df24819b72b3d9b8a`
+retains thirteen of 42 relationship results: fifteen resolved references,
+sixteen proposed revisions and three unapplied validation issues. The next
+batch is `section-reconciliation-batch:c5468a97492b6a439c54d539519399bac3f45043c522741df4194730e3216715`.
+No source-audit call has started. The next guard is being prepared separately;
+no additional allowance is inferred from completing this one.
+
+Root checked the proposed relationship changes against their supplied source.
+The September 11 Party 1 consideration now has competing proposals: the earlier
+one carries forward the earlier unspecified CVR milestones, while the later
+one includes the amounts without that condition. The September 11 sentence
+expressly carries forward the amounts, not all earlier terms. Do not label the
+later wording defective merely for omitting that inherited condition. Neither
+saved proposal may silently replace the other. The added currency for the
+$190 million Company Termination Fee still has the dollar-symbol limitation.
+A link to Party 1's stated
+interest is not proved wrong merely because the source lacks the word proposal;
+its existing bid classification remains a concept-fit question. All revisions
+remain PROPOSED, with no human acceptance or automatic qualification.
+
+The corrected trust screen passed the actual local Next page check at mobile
+and desktop widths, including expanded data. The earlier clipped synthetic-shell
+image is not used as proof. A read-only check against the actual saved
+447-proposal Preview job returns identical API and server-page trust data:
+120 source units and 22,450 bytes. Unauthenticated requests return 401 and mixed
+scope returns 400. No remote write occurred. The checked trust files and source
+loading change are now integrated locally, not deployed. Twenty-three focused
+checks, type checking and lint pass. The full active suite completed with exit
+zero after integration. The same actual saved-job trust check also passes from
+the main checkout, with zero remote writes.
+
+A read-only timing probe on the saved 447-proposal package completed with exit
+zero. Cold first-page time was 8,182 ms; repeat time was 403 ms. The complete
+display remained byte-identical. The saved-source context check took 2,670 ms,
+the saved-audit check 1,732 ms and evidence reading 2,915 ms. These measurements
+overlap and must not be added. Cold source and audit validation remain material
+costs; no validation is removed on the strength of this probe.
+
+Two isolated implementation slices are in progress. The trust page and its API
+will require an exact saved job, with an optional reviewed-release identity,
+through the existing checked reader. They will refuse mixed or legacy deal-only
+scope and show recorded exclusions and provenance without completeness claims.
+The omission experiment extends the existing candidate-source audit under a new
+2.2 profile and 1.5 output contract. It assigns every source unit an explicit
+omission-check outcome, including units with no candidates, and keeps any new
+proposals separate from the original snapshot. Existing 2.1 outputs and IDs must
+remain unchanged. Offline tests come first; no further live call or ordinary
+service default change is authorised by this implementation slice. Neither slice
+changes the phase order or qualifies automation.
+
+The omission cold-reopen test found a mismatch between the new profile's scope
+and the stored audit's scope. Its one-line repair retains old profile values.
+Independent review then found four further gaps: clarified snapshots were
+refused, omission outcomes could lack target-passage evidence, the default issue
+reader chose the old version, and producer records were not bound to the complete
+expected request. These repairs remain isolated. Passing the initial eleven
+tests did not establish that the feature was ready to integrate or run live.
+
+The source-loading change performs one full released-core document validation
+per load, not two. It retains an immutable copy of the checked identity and
+still refuses changed source. An actual saved-source test observes exactly one
+validation. The saved 447-proposal result remains byte-identical across all nine
+response groups and all evidence reads. One local cold read took 7,135 ms and
+its repeat took 450 ms. These measurements do not establish a fixed speed gain;
+remote storage and remaining validation still take seconds.
 
 The recorded SecureWorks 84/85 split-opinion fixture is now active. Root compared
 both full candidate identity inputs, four source units, both request windows and
