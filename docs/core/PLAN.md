@@ -34,9 +34,11 @@ Execution view:
   Fifteen further thirteen-call continuations and the final eleven source
   calls completed, reaching all 229 passages without a retry. There are 533
   original proposals and 336 original reference questions. There are now
-  39 of 42 saved relationship-check results, with 50 references resolved through 52 proposed
-  revisions and thirteen unapplied issues. The remaining checks
-  precede the source audit. All prior responses and saved
+  42 of 42 saved relationship-check results, with 53 references resolved through 55 proposed
+  revisions and fourteen unapplied issues. Extraction is complete, but the
+  source audit stopped during planning because one review-queue proposal has
+  ambiguous primary evidence. The ordinary job is failed, not ready. No source
+  audit model call occurred. All prior responses and saved
   results remain unchanged. The deployed saved-job link reopens this exact attempt and its
   original failed parent without a new submission.
   The separate completed 120-passage development run now opens online with
@@ -3978,6 +3980,80 @@ passes. They must preserve the first 39 results and stop before any native
 source-audit call. After the last relationship result, extraction may be ready
 while the overall job remains paused for its source audit. Do not confuse these
 two states or invent a forty-third relationship batch.
+Root inspected and corrected the final guard, SHA-256
+`120d4f6571af0812dbe316dd9c0aece4128961852ac5bad1e9109aee540c0ec5`.
+The existing runner creates an empty audit run after extraction finishes, then
+pauses before its first model call. The guard therefore requires a checked
+partial audit with zero model records, outputs, claims or completed batches,
+bound to the completed extraction snapshot. It does not require that newly
+initialised audit file to be absent. The three native calls must all correspond
+to the last three relationship results. All earlier data and runtime files
+remain fixed through the continuation.
+
+The final three calls saved all 42 relationship results. Snapshot
+`analysis-snapshot:dc52063ee8a9a5d491a2faab6c62dd5e6d7e2a098439e6ae9786bc120e54a348`
+is extraction-ready with 53 resolved references, 55 proposed revisions and
+fourteen issues. The calls report 165,215 input tokens, 27,264 cached input
+tokens, 2,308 output tokens, 166 reasoning output tokens and 89,901 ms of summed
+call duration. Cost remains unavailable. The final attendance link was rejected
+as unsupported provenance and remains unresolved.
+
+The continuation did not pass its guard. Source-audit planning threw
+`SOURCE_AUDIT_CANDIDATE_EVIDENCE_INVALID` before reaching its pause check. The
+child job is FAILED at version 747, and its local worker record is FINALISED.
+The audit is queued at version zero, with no planned batches, claims, outputs
+or model records. Root's guard expected a partial audit and incorrectly grouped
+that failed postcondition under all preservation flags. Do not interpret that
+generic output as proof of data loss or claim that the complete guard passed.
+The 65 original user-owned files still pass their exact preservation check;
+historical content-record preservation is being checked separately. No restart
+or source-audit call is authorised by this failure.
+
+The exact blocking record is
+`candidate:15af6d30de6dc05c63bc55526e16c20312426d1e84256a8a34b7fe3792bf13d9`.
+It already has disposition `review_queue`, primary evidence state
+`AMBIGUOUS_MATCH` and no exact evidence span ID. Its quotation refers to
+September 19 as the last trading day before Board approval. The audit currently
+requires exact unique primary evidence for every original candidate and cannot
+represent this existing ambiguity. Design a versioned handling rule that keeps
+the original proposal and ambiguity visible while checking the other proposals.
+Do not select a match silently, remove the proposal from coverage, mutate the
+saved snapshot or relabel the failed job as ready.
+Mechanical inspection confirms exactly one of 533 candidates has this evidence
+state; the other 532 pass candidate, primary and supporting evidence checks.
+The ambiguous candidate's content identity is valid and its inadequate-proof
+review-queue state is truthful, not a corrupted exact span. Current storage has
+272 snapshots and 541 model records. The historical 269 snapshot and 536 model
+entries remain present with hash-valid content objects. This is current
+content-addressed evidence, not a recovered comparison against the guard's lost
+in-memory file metadata. No saved result has been rewritten.
+
+The selected repair is a backwards-compatible handling of legitimate inadequate
+primary proof, not a new audit profile or a profile-changing retry. The existing
+contract already permits a null candidate evidence ID and exact field citations
+from same-unit context. In an isolated checkout, preserve every clean 2.1/2.2
+batch, prompt, request and audit ID. Accept only the closed non-exact evidence
+shapes actually emitted by Phase1A: AMBIGUOUS_MATCH, NO_MATCH and NO_QUOTATION.
+Recompute each state from the verified source unit, require the matching
+inadequate-proof review disposition, and reject malformed or falsely labelled
+records. Supporting evidence must still satisfy the exact existing rules.
+
+Keep such candidates in the audit inventory. Treat their claimed quotation as
+unverified input, never as a primary evidence anchor. Newly verified field
+citations may use source context but cannot claim to be inside a verified
+primary quotation. A permanent primary-evidence warning and partial evidence
+coverage must survive even if the model finds field support. Existing
+UNVERIFIED_CANDIDATE and audit-issue diagnostics must prevent automation
+qualification. Do not mint a replacement primary span, alter the snapshot,
+drop a candidate or borrow human acceptance.
+
+Prove all three legitimate states, false-state and malformed-input refusals,
+exact-source field checks, complete candidate accounting, persistent warnings,
+and unchanged clean identities. Verify the actual 533-candidate snapshot in a
+copied zero-call run. After independent review, prepare the existing same-profile
+linked retry path with exact completed-extraction reuse. No source recapture,
+extraction model call, live audit call or live retry is authorised by this
+implementation slice.
 
 Root and the independent source reviewer checked the added relationship
 meanings against the supplied text. The Pfizer announcement-timing link keeps
@@ -4107,6 +4183,42 @@ version 0.145.0 does not recognise disabled-feature flags required by the adapte
 The ordinary service explicitly uses version 0.153.4. A fresh pinned runner is
 being prepared without changing the disabled-feature list or failed records.
 This is not a model-quality result.
+
+Root inspected the fresh corrected runner, SHA-256
+`9da7d99f9bbff5e1a52853153fdf09d2fa1fa9f9031ca91229a58eca81a00fe7`.
+It pins the working 0.153.4 binary and invocation settings and uses a separate
+execution directory and audit key. At most two new live calls are authorised
+for this negative control after its preflight passes. Preserve the initial
+failed invocation; do not replay it or erase it from accounting. The corrected
+wrapper must report audit failure as a nonzero exit after saving its result.
+
+The corrected experiment completed with two live calls, zero replay and exit
+zero. Audit
+`candidate-source-audit:813fc86121211598212d94f59d2fefdd7ff4cc1344a111def6f177790421d408`
+records all four original candidates and no additional material proposal. Its
+reason correctly distinguishes shared execution versions from signing. It
+does not turn the termination fee into adviser compensation. Root read the
+full returned findings against the source and reopened the audit through the
+current reader with no writes. The two calls report 54,433 input and 4,182
+output tokens; cost is unavailable. The initial failed invocation remains a
+separate preserved attempt. This is a passed single negative control, not
+positive omission recovery, human acceptance or automation qualification.
+
+The omission validator proves source bytes and structural fields, not every
+semantic distinction. Exact duplicate detection does not necessarily catch a
+paraphrased duplicate or a different concept for the same event. A new proposal
+still needs concept-fit and source assessment before automation qualification.
+Do not label an empty structural-error list as proof of legal meaning.
+Independent source review also identified a concern in the original-candidate
+pass: the paragraph dates document sharing, not necessarily the negotiations
+that led to the spending and termination-fee terms. The two saved negotiation
+date fields must not be treated as qualified merely because the model labelled
+them supported. This does not change the passed no-duplicate outcome.
+
+The candidate-free opening paragraph describes recurring strategic reviews.
+Its empty inventory alone does not prove a missing material event. Do not force
+that recurring practice into one dated event or use it as an unquestioned
+positive-control target. A definite missing-fact sample is still required.
 
 Commit `15dbf9c` is deployed as private Preview
 `dpl_6BeTcuWDBjorQBHfQFcW7Kss2Af6` and serves the stable Preview alias.
