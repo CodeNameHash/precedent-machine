@@ -87,6 +87,16 @@ test('private execution catalogue resolves one exact disclosure execution and bi
     assert.equal(binding.extraction_profile_identity.version, '2.1.0');
     assert.equal(binding.source_audit_profile_identity.version, '2.1.0');
     assert.match(binding.provider_settings_digest, /^[a-f0-9]{64}$/);
+    const boundedRow = { ...JSON.parse(serialised)[0],
+      source_audit_profile_key: 'phase2-concept-fit/2.1-six-candidate' };
+    const bounded = createOrdinaryAnalysisWorkerExecutionCatalogue(
+      JSON.stringify([boundedRow]), { hostId: 'ben-local-host' });
+    assert.equal(bounded.resolve('metsera-disclosure-2.1')
+      .source_audit_profile.limits.max_candidates_per_batch, 6);
+    assert.equal(bounded.resolve('metsera-disclosure-2.1')
+      .source_audit_profile.limits.max_batch_bytes, 64 * 1024);
+    assert.notDeepEqual(bounded.bindingFor('metsera-disclosure-2.1')
+      .source_audit_profile_identity, binding.source_audit_profile_identity);
     const historicalBinding = { ...binding,
       provider_settings_digest: ordinaryAnalysisProviderSettingsDigest(
         execution.durable_invocation_identity,

@@ -1,0 +1,153 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createOrdinaryAnalysisJob }
+  = require('../lib/storylines/ordinary-analysis-job');
+const { ordinaryAnalysisProfileIdentity }
+  = require('../lib/storylines/ordinary-analysis-worker');
+const { BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+  resolveOrdinaryAnalysisProfiles, resolveOrdinaryAnalysisProfilesForBinding }
+  = require('../lib/server/ordinary-analysis-profile-resolver');
+const { createOrdinaryAnalysisVerifiedPackageAccess }
+  = require('../lib/server/ordinary-analysis-verified-package');
+
+function bindingFor(profiles) {
+  return {
+    extraction_profile_identity: ordinaryAnalysisProfileIdentity(profiles.extractionProfile),
+    source_audit_profile_identity: ordinaryAnalysisProfileIdentity(profiles.sourceAuditProfile)
+  };
+}
+
+test('the resolver retains the historical 32-candidate profile', () => {
+  const profiles = resolveOrdinaryAnalysisProfiles({
+    extractionProfileKey: 'phase2-disclosure/2.1',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1'
+  });
+  assert.equal(profiles.extractionProfile.version, '2.1.0');
+  assert.equal(profiles.sourceAuditProfile.limits.max_candidates_per_batch, 32);
+  assert.equal(profiles.sourceAuditProfile.limits.max_batch_bytes, 96 * 1024);
+  assert.equal(ordinaryAnalysisProfileIdentity(profiles.sourceAuditProfile).digest,
+    'c4e39ddd2d4cd1a5467a4d3150932d0c5c1a3904eaf09c2bb86b0d2ea9ff752a');
+  assert.deepEqual(resolveOrdinaryAnalysisProfilesForBinding(bindingFor(profiles)), profiles);
+});
+
+test('the resolver binds the named six-candidate profile', () => {
+  const profiles = resolveOrdinaryAnalysisProfiles({
+    extractionProfileKey: 'phase2-disclosure/2.1',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1-six-candidate'
+  });
+  assert.deepEqual(profiles.sourceAuditProfile,
+    structuredClone(BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE));
+  assert.equal(profiles.sourceAuditProfile.limits.max_candidates_per_batch, 6);
+  assert.equal(profiles.sourceAuditProfile.limits.max_batch_bytes, 64 * 1024);
+  assert.equal(ordinaryAnalysisProfileIdentity(profiles.sourceAuditProfile).digest,
+    '16bf05120663a92f0dbc8fc3bae885ba94b688ac2c1f5e65826faadfe28eaefa');
+  assert.deepEqual(resolveOrdinaryAnalysisProfilesForBinding(bindingFor(profiles)), profiles);
+});
+
+test('unknown profile names and identities fail closed', () => {
+  assert.equal(resolveOrdinaryAnalysisProfiles({
+    extractionProfileKey: 'phase2-disclosure/unknown',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1'
+  }), null);
+  assert.equal(resolveOrdinaryAnalysisProfiles({
+    extractionProfileKey: 'phase2-disclosure/2.1',
+    sourceAuditProfileKey: 'phase2-concept-fit/unknown'
+  }), null);
+  const profiles = resolveOrdinaryAnalysisProfiles({
+    extractionProfileKey: 'phase2-disclosure/2.1',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1-six-candidate'
+  });
+  const binding = bindingFor(profiles);
+  binding.source_audit_profile_identity.digest = '0'.repeat(64);
+  assert.equal(resolveOrdinaryAnalysisProfilesForBinding(binding), null);
+});
+
+test('resolved profiles are independent caller-owned values', () => {
+  const input = { extractionProfileKey: 'phase2-disclosure/2.1',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1-six-candidate' };
+  const first = resolveOrdinaryAnalysisProfiles(input);
+  first.sourceAuditProfile.limits.max_candidates_per_batch = 99;
+  const second = resolveOrdinaryAnalysisProfiles(input);
+  assert.equal(second.sourceAuditProfile.limits.max_candidates_per_batch, 6);
+});
+
+function readyJob(profiles, nonce, sourceAuditIdentity) {
+  const binding = { host_id: 'test-host',
+    source_bundle_id: `local-source-bundle:${'a'.repeat(64)}`,
+    extraction_profile_identity: ordinaryAnalysisProfileIdentity(profiles.extractionProfile),
+    source_audit_profile_identity: sourceAuditIdentity
+      || ordinaryAnalysisProfileIdentity(profiles.sourceAuditProfile),
+    runner_version: 'storylines-local-analysis-runner/1.0.0',
+    provider_settings_digest: 'b'.repeat(64), assessment_partition: 'DEVELOPMENT' };
+  const queued = createOrdinaryAnalysisJob({ request: { selection_key: 'metsera-disclosure-2.1',
+    request_nonce: nonce }, catalogue: { resolve: () => binding },
+  clock: () => '2026-09-07T00:00:00.000Z' });
+  return { ...queued, status: 'READY', version: 3, updated_at: '2026-09-07T00:05:00.000Z',
+    outcome: { analysis_run_id: `analysis-run:${'c'.repeat(64)}`,
+      analysis_snapshot_id: `analysis-snapshot:${'d'.repeat(64)}`,
+      candidate_source_audit_id: `candidate-source-audit:${'e'.repeat(64)}`,
+      completed_source_units: 120, total_source_units: 120 } };
+}
+
+test('verified package access opens both supported READY profiles and refuses unknown identity',
+  async t => {
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-profile-access-')));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const profiles32 = resolveOrdinaryAnalysisProfiles({
+      extractionProfileKey: 'phase2-disclosure/2.1',
+      sourceAuditProfileKey: 'phase2-concept-fit/2.1'
+    });
+    const profiles6 = resolveOrdinaryAnalysisProfiles({
+      extractionProfileKey: 'phase2-disclosure/2.1',
+      sourceAuditProfileKey: 'phase2-concept-fit/2.1-six-candidate'
+    });
+    const jobs = [readyJob(profiles32, '11111111-1111-4111-8111-111111111111'),
+      readyJob(profiles6, '22222222-2222-4222-8222-222222222222'),
+      readyJob(profiles6, '33333333-3333-4333-8333-333333333333', {
+        ...ordinaryAnalysisProfileIdentity(profiles6.sourceAuditProfile), digest: 'f'.repeat(64)
+      })];
+    let selectedId;
+    const client = { rpc() { throw new Error('RPC_MUST_NOT_RUN'); }, from(name) {
+      assert.equal(name, 'storyline_analysis_jobs');
+      return { select() { return this; }, eq(field, value) {
+        assert.equal(field, 'ordinary_analysis_job_id'); selectedId = value; return this;
+      }, async maybeSingle() {
+        const job = jobs.find(row => row.ordinary_analysis_job_id === selectedId);
+        const { schema, ...stored } = structuredClone(job);
+        return { data: { schema_version: schema, ...stored }, error: null };
+      } };
+    }, storage: { async getBucket() { throw new Error('STORAGE_MUST_NOT_RUN'); },
+      from() { return { async download() { throw new Error('STORAGE_MUST_NOT_RUN'); },
+        async upload() { throw new Error('STORAGE_MUST_NOT_RUN'); } }; } } };
+    const openedProfiles = [];
+    const access = createOrdinaryAnalysisVerifiedPackageAccess({ env: {
+      VERCEL_ENV: 'preview', STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
+      STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
+      STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'offline-test-secret',
+      STORYLINES_ANALYSIS_RESULT_CACHE_DIR: root
+    }, clientFactory: () => client, deliveryFactory: () => ({ async open(input) {
+      openedProfiles.push({ extractionProfile: input.extractionProfile,
+        sourceAuditProfile: input.sourceAuditProfile });
+      return { receipt: { ordinary_analysis_job_id: input.job.ordinary_analysis_job_id },
+        directory: root, analysis_run_id: input.job.outcome.analysis_run_id,
+        analysis_snapshot_id: input.job.outcome.analysis_snapshot_id,
+        candidate_source_audit_id: input.job.outcome.candidate_source_audit_id,
+        source_bundle_id: input.job.request.binding.source_bundle_id, release() {} };
+    } }) });
+
+    const opened32 = await access.open({ job_id: jobs[0].ordinary_analysis_job_id });
+    assert.equal(opened32.state, 'READY');
+    assert.equal(opened32.profiles.sourceAuditProfile.limits.max_candidates_per_batch, 32);
+    opened32.opened.release();
+    const opened6 = await access.open({ job_id: jobs[1].ordinary_analysis_job_id });
+    assert.equal(opened6.state, 'READY');
+    assert.equal(opened6.profiles.sourceAuditProfile.limits.max_candidates_per_batch, 6);
+    opened6.opened.release();
+    assert.equal(openedProfiles.length, 2);
+    await assert.rejects(access.open({ job_id: jobs[2].ordinary_analysis_job_id }),
+      /ORDINARY_ANALYSIS_VERIFIED_PACKAGE_PROFILE_UNSUPPORTED/);
+    assert.equal(openedProfiles.length, 2);
+  });

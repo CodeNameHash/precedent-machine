@@ -118,6 +118,7 @@ const groups = [
       'tests/ordinary-analysis-job-route.test.js',
       'tests/ordinary-analysis-worker.test.js',
       'tests/ordinary-analysis-worker-runtime.test.js',
+      'tests/ordinary-analysis-profile-resolver.test.js',
       'tests/ordinary-source-worker-runtime.test.js',
       'tests/run-ordinary-analysis-worker-cli.test.js',
       'tests/ordinary-analysis-service.test.js',

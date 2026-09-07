@@ -30,7 +30,7 @@ Execution view:
   passages. The deployed retry button has now created one linked recovery job.
   The ordinary worker replayed the saved answer and paused at twenty-three
   passages with zero new model calls. The original failed job remains intact.
-  Five further thirteen-call continuations completed, reaching 88 of 229
+  Six further thirteen-call continuations completed, reaching 101 of 229
   passages without a retry. All prior responses and saved results remain
   unchanged. The deployed saved-job link reopens this exact attempt and its
   original failed parent without a new submission.
@@ -1901,6 +1901,46 @@ stored objects, source bytes and the legacy backup passed preservation checks.
 The next separately bounded continuation permits eight calls, to at most
 thirty-two, under the same profile and run identities.
 
+That continuation completed with exit zero at thirty-two of 94 batches,
+with eight live calls and no replay. All earlier records and source files
+passed preservation checks. The next separate continuation permits eight
+calls, to at most forty, under the same saved identities and frozen runtime.
+
+That continuation completed with exit zero at forty of 94 batches, using
+eight live calls and zero replay. Earlier records and source files passed
+the helper's preservation checks. The next separately bounded continuation
+may make eight calls, to at most forty-eight, with the same frozen runtime.
+
+Source checks of batches 24-26 cover sixteen proposals and 114 citation
+objects. The statement that a draft was uploaded does not establish the
+additional negative claim that its uploader was not identified. That saved
+SUPPORTED assessment remains an unresolved development issue. The named
+law firm prepared the draft; this does not identify who uploaded it.
+
+Root checked the complete supplied source, values and audit output for indexes
+32-35: 24 targets and two proposed repairs. Index 33's repair would duplicate
+Morgan Stanley's separately recorded financing assessment inside the joint
+adviser update. Keep it unapplied, with the original joint update and separate
+assessment intact. The Board-as-attendee classification remains a development
+question. Series of financing contacts are not proved as one contact; the
+audit's differing UNSUPPORTED and UNCERTAIN labels remain visible. The three
+expressly dated October meetings remain separate, and ambiguous attendance
+links remain unresolved. These checks do not qualify automatic publication.
+
+Root also read the supplied source, candidate values and concept assessments
+for indexes 36-37. The preferred-equity term sheets remain proposals, the
+seller note could affect value rather than having a realised effect, and
+Dell's transitional arrangements remain initial terms rather than signed
+obligations. The October 1 attendance repair remains unapplied. Independent
+mechanical checks, reproduced by root, verify all 222 output citations in
+indexes 32-37 as unique exact quotations against the saved source units.
+
+Root read the source, values and proposed repair for indexes 38-39. The
+October 14 uniform $8.25 offer increases the price for Dell-owned shares from
+$7.50 and decreases the other-share price from $9.00. The proposed MIXED
+classification preserves both movements and remains unapplied. Draft sharing,
+adviser roles and requests for a higher price do not establish agreement.
+
 Root read the supplied source and proposed values for batches 16-23. The
 third-party financing was sought, not secured. Party D's first offer covered
 Dell's shares only; the later instruction to change it does not rewrite that
@@ -1987,6 +2027,25 @@ pass. All eighteen imported files match the independently reviewed copy;
 the 65 pre-existing user files remain unchanged.
 Prepare three separately stored real correction requests next. Do not replace
 an original snapshot or apply a human decision.
+
+The exact three-request preflight passed with complete rendered prompts of
+45,301, 41,057 and 46,265 bytes. The first execution stopped before any model
+call because the temporary helper omitted its required store directory.
+The helper now creates that private directory explicitly. The empty first
+output remains intact; a new output directory uses the same request identities
+and three-call ceiling. No original snapshot or review record is changed.
+
+The three real correction calls completed and saved three successor revisions
+with no unresolved result. The exact ready bundle is
+`process-reference-followup:b1d377573b55e8c1634fc6c652f9bf60311e1c47ed1e822cdbf4df08864ca67b`.
+Root reopened it through the durable runner with zero new calls and unchanged
+saved files. Source review confirms the October 15 Board date, the Company
+target supported by the prior offer, and consent following both signed
+agreements. A separate in-memory installation displays all three proposed
+values and both consent links while preserving predecessors and zero human
+decisions. That proof manually assembled the child snapshot. The ordinary
+bundle-to-child assembly step is still missing and is being implemented in
+an isolated copy; do not claim end-to-end correction installation yet.
 
 Source review of the final relationship responses confirms two remaining
 defects. The $8.35 offer has a correct linked offer but cites a Party A financing
@@ -3721,6 +3780,25 @@ pause records. Prior archives, models, snapshots, source, runtime and native
 responses are unchanged. There was no source capture or hidden retry.
 Tracked correction integration can now proceed after final verification.
 
+Integration and private Preview verification are complete. The next ordinary
+continuation may raise only the absolute call ceiling from 88 to 101, retaining
+the same child, sixteen-iteration limit and original execution identities.
+Finish tracked edits before starting that continuation.
+
+The sixth continuation completed with exit zero at 101 of 229 passages.
+It reserved exactly thirteen calls and saved thirteen native response records,
+thirteen snapshots and twenty-six model records. Earlier archives, source,
+responses, stored results and tracked runtime files passed preservation checks.
+No source capture or hidden retry occurred. Tracked integration can now resume.
+Root read the new source and proposed values through passage 96. The September
+21 negotiation preserves "on or around" and "may not"; the following Board
+discussion links the same proposal and position. A bid-change paraphrase still
+says "increased" where the source says "would increase". Preserve that
+development issue. Opinions retain their qualifications, signing retains its
+relative timing without an invented exact date, and announcement has its
+express September 22 date. The later repeated Board recommendations need
+reconciliation, not an assumption that each is a new decision.
+
 The preceding thirteen completed producer records, for passages 62-74, report
 606,872 milliseconds of combined model time, 578,858 input tokens, 106,624
 cached input tokens and 17,448 output tokens. The CLI does not report dollar
@@ -3800,6 +3878,35 @@ committed plan. All three complete review rows remain identical to the
 pre-recovery backup. Production and its three hostnames are unchanged.
 This still uses the original three-file process package, not the newer local
 447-candidate Metsera package or a completed ordinary 229-passage result.
+
+The ordinary results reader now recognises the exact saved six-candidate
+audit profile used by the local 447-candidate Metsera run, while retaining
+the historical 32-candidate profile. Root inspected and imported the shared
+resolver after independent implementation, then passed 32 focused checks,
+type checking and lint. The actual 120-passage, 81-group run reopens on an
+isolated copy with zero provider requests. Its immutable result package also
+reopens with the exact saved identities and unchanged original files. This
+has not yet changed the online selection or published a result package.
+The old 345-candidate review workspace and its selected source remain fixed.
+The full active suite passed after this import. The intake-to-runner regression
+now uses a deterministic tracked HTML fixture and has no private-file skip.
+Independent review confirmed the real shared capture and runner path. A final
+restart check also preserves source-package and analysis-store bytes, registry
+selection and queued job; all six integration tests pass without a skip.
+
+Preview `dpl_6MWFy9NWoFH9B7YpsxGTwL7K78bW`, commit `7870b21`, now serves
+the stable private alias at
+`https://deal-storylines-lpv2dqz6d-codenamehashs-projects.vercel.app`.
+Its remote build is ready. Authenticated checks verify its exact committed
+checklist, 345 draft proposals with zero facts, three reviewed facts with zero
+proposals, and exact scoped evidence. The actual saved-job client reopens the
+88-passage child at version 198 and its failed parent using three reads and no
+writes. All 1,393 uploaded source files match the clean staging copy; the only
+private package files are the same three verified source files. The separate
+built-output tree is not counted as uploaded source. All three complete review
+rows remain equal to the pre-recovery backup. Production and its three
+hostnames remain unchanged. This does not install the newer 447-candidate
+package or claim a complete ordinary result.
 
 Implementation basis:
 

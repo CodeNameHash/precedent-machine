@@ -44,8 +44,6 @@ const HOST = 'offline-source-host';
 const WORKER = 'offline-source-worker';
 const NONCE = '11111111-1111-4111-8111-111111111111';
 const CLAIM_TOKEN = '22222222-2222-4222-8222-222222222222';
-const SUPPORTED_SOURCE = path.resolve(__dirname, '..', '.extract-runs',
-  'metsera-phase1c-process', 'local-source-bundle.json');
 
 function clone(value) { return structuredClone(value); }
 function sha256(bytes) { return crypto.createHash('sha256').update(bytes).digest('hex'); }
@@ -300,12 +298,15 @@ test('public intake keeps missing, ambiguous and empty Background structures uns
   }
 });
 
-test('offline intake reaches the real runner and restart performs no recapture',
-  { skip: !fs.existsSync(SUPPORTED_SOURCE) }, async t => {
+test('offline intake reaches the real runner and restart performs no recapture', async t => {
     const root = temporaryRoot(t);
-    const retainedPackageBytesBefore = fs.readFileSync(SUPPORTED_SOURCE);
-    const retained = JSON.parse(retainedPackageBytesBefore.toString('utf8'));
-    const sourceDocument = retained.package_document;
+    const sourceDocument = {
+      requested_url: 'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/proxy.htm',
+      sec_identity: { issuer_cik: '0000000001', source_role: 'MERGER_PROXY_DEFINITIVE' },
+      exact_response_bytes_base64: Buffer.from(defaultHtml(), 'utf8').toString('base64'),
+      response_metadata: { headers: { 'content-type': 'text/html' } }
+    };
+    const sourceDocumentFixtureBefore = clone(sourceDocument);
     const sourceUrl = sourceDocument.requested_url;
     const codexHome = path.join(root, 'codex-home');
     fs.mkdirSync(codexHome, { mode: 0o700 });
@@ -319,7 +320,7 @@ test('offline intake reaches the real runner and restart performs no recapture',
       provider_options: providerOptions });
     const binding = { transaction_input: { target_identity: sourceDocument.sec_identity.issuer_cik,
       transaction_anchor: { issuer_cik: sourceDocument.sec_identity.issuer_cik,
-        accession_number: '0001193125-25-210030', document_role: 'MERGER_AGREEMENT' },
+        accession_number: '0000000001-26-000001', document_role: 'MERGER_PROXY_DEFINITIVE' },
       announced_transaction_ordinal: 0 }, source_role: sourceDocument.sec_identity.source_role,
     expected_source_roles: [sourceDocument.sec_identity.source_role],
     source_policy: clone(ORDINARY_SOURCE_PREPARATION_POLICY.identity),
@@ -466,7 +467,9 @@ test('offline intake reaches the real runner and restart performs no recapture',
     assert.equal(failedModelRun.request_digest, requestBeforeStop.request_digest);
     assert.equal(failedModelRun.prompt_template_digest,
       requestBeforeStop.prompt_template.digest);
-    assert.deepEqual(fs.readFileSync(SUPPORTED_SOURCE), retainedPackageBytesBefore);
+    assert.deepEqual(sourceDocument, sourceDocumentFixtureBefore);
+    const analysisPath = path.join(selected.execution.directory, 'analysis', 'phase1a-analysis.json');
+    const analysisBytesBeforeRestart = fs.readFileSync(analysisPath);
 
     const reopened = createOrdinarySourceIntakeDriver(driverOptions);
     assert.deepEqual(await reopened.runOneIteration(),
@@ -477,4 +480,9 @@ test('offline intake reaches the real runner and restart performs no recapture',
     assert.equal(coreConstructions, 1);
     assert.equal(transportCalls, 1);
     assert.equal(analysisStore.jobs.size, 1);
+    assert.deepEqual(fs.readFileSync(sourcePackagePath), sourcePackageBytesBefore);
+    assert.deepEqual(fs.readFileSync(analysisPath), analysisBytesBeforeRestart);
+    assert.deepEqual(executionRegistry.resolve(selectionKey), registrySelectionBefore);
+    assert.deepEqual(await analysisStore.readJob(analysis.ordinary_analysis_job_id),
+      queuedAnalysisBefore);
   });
