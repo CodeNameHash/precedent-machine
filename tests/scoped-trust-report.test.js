@@ -280,7 +280,7 @@ test('trust page renders saved scope and recorded limits without legacy calculat
   assert.match(html, /review_state/);
   assert.match(html, /<details/);
   assert.match(html, /<summary style="overflow-wrap:anywhere"/);
-  assert.match(html, /white-space:pre-wrap/);
+  assert.match(html, /white-space:break-spaces;overflow-wrap:anywhere;max-width:100%/);
   assert.match(html, /does not prove that no other issue exists/i);
   assert.doesNotMatch(html, /quotes verified|chain intact|revision law|active release/i);
 });

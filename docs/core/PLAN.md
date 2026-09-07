@@ -3915,6 +3915,20 @@ batch is `section-reconciliation-batch:c5468a97492b6a439c54d539519399bac3f45043c
 No source-audit call has started. The next guard is being prepared separately;
 no additional allowance is inferred from completing this one.
 
+The thirteen completed relationship model records report 432,606 ms of summed
+call duration, 717,483 input tokens, 111,232 cached input tokens and 11,291 output
+tokens. Pause records are excluded. Dollar cost is not reported by the CLI.
+These sums are not elapsed end-to-end time or an architecture comparison.
+
+The next separately inspected guard permits thirteen relationship calls, from
+242 to at most 255 reserved calls. Read-only preflight passes against 244 worker
+archives, 243 snapshots, 484 model records, 9,602 stored objects and 242 journals.
+The child starts PAUSED at version 660 with no active worker or lock. All source
+results and the first thirteen relationship results must remain exact; the next
+stop is after at most 26 of 42 relationship batches, before any source audit.
+The only configuration change raises that local ceiling. Runtime files remain
+fixed while the continuation runs.
+
 Root checked the proposed relationship changes against their supplied source.
 The September 11 Party 1 consideration now has competing proposals: the earlier
 one carries forward the earlier unspecified CVR milestones, while the later
@@ -3938,6 +3952,17 @@ loading change are now integrated locally, not deployed. Twenty-three focused
 checks, type checking and lint pass. The full active suite completed with exit
 zero after integration. The same actual saved-job trust check also passes from
 the main checkout, with zero remote writes.
+
+Private Preview `dpl_EjGXorokcdZrttrSSFeSBRfJBCe1`, commit `44fae19`, built
+successfully. Live API and server-page trust data agree at 22,450 and 63,055
+response bytes respectively. Authentication and mixed/legacy-scope refusals
+pass. Its checklist matches this plan's committed version. Uploaded source
+contains only the three intended private source files; the sole environment
+template has empty values. Production remains unchanged. The stable Preview
+alias has not moved: the actual expanded mobile trust record exposed one
+preserved-indentation overflow that the shallow local fixture missed. A browser
+test of `break-spaces` fixes that exact overrun at both 390 and 1,280 pixels
+without removing text. That one-line style repair is now being deployed.
 
 A read-only timing probe on the saved 447-proposal package completed with exit
 zero. Cold first-page time was 8,182 ms; repeat time was 403 ms. The complete

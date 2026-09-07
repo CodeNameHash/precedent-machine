@@ -27,7 +27,7 @@ function JsonDetails({ label, value }) {
   return (
     <details>
       <summary style={{ overflowWrap: 'anywhere' }}>{label}</summary>
-      <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+      <pre style={{ whiteSpace: 'break-spaces', overflowWrap: 'anywhere', maxWidth: '100%' }}>
         {JSON.stringify(value, null, 2)}
       </pre>
     </details>
