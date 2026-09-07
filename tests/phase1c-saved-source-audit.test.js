@@ -16,6 +16,9 @@ const { candidateSourceAuditValuePointers, PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
+const { createFileCandidateSourceAuditStore }
+  = require('../lib/storylines/phase1c-candidate-source-audit-store');
+const { candidateSourceAuditInputKey } = require('../lib/storylines/local-analysis-runner');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 const { SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION, SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST,
   PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
@@ -229,6 +232,79 @@ test('explicit concept-fit audit selection packages and reopens only the exact s
     'analysis/candidate-source-audit.json')), auditBytes);
   assert.equal(saved.provider.callCount, beforeCalls);
 });
+
+for (const received of [false, true]) {
+  test(`private package preserves ${received ? 'received revalidation' : 'transport retry'} proof`, async t => {
+    const saved = await setupConceptFit(t);
+    const directory = path.join(saved.directory, 'analysis');
+    const store = createFileCandidateSourceAuditStore({ directory });
+    const run = store.findRunByIdempotencyKey(candidateSourceAuditInputKey(
+      saved.snapshot.analysis_snapshot_id, PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE));
+    const completed = store.listModelRuns(run.audit_run_id)[0];
+    const { model_run_id: omitted, raw_response: response, response_digest: digest,
+      ...failedBody } = completed;
+    failedBody.status = 'FAILED';
+    failedBody.error_code = received ? 'CODEX_CLI_TURN_FAILED' : 'CODEX_CLI_TIMEOUT';
+    const failed = { model_run_id: contentId('candidate-source-audit-model-run', failedBody), ...failedBody };
+    store.putModelRun(failed);
+    const attempt = `codex-cli-attempt:${'a'.repeat(64)}`;
+    const recoveryBody = {
+      schema: `storylines-candidate-source-audit-recovery/${received ? '1.1.0' : '1.0.0'}`,
+      audit_run_id: run.audit_run_id, audit_batch_id: completed.audit_batch_id,
+      failed_model_run_id: failed.model_run_id, failed_run_version: run.version,
+      model_request_digest: completed.request_digest,
+      provider_request_digest: 'b'.repeat(64), provider_invocation_digest: 'c'.repeat(64),
+      ...(received ? { mode: 'RECEIVED_REVALIDATION', provider_attempt_id: attempt,
+        provider_response_digest: `candidate-source-audit-received-response:${'d'.repeat(64)}`,
+        prior_parser_version: 'storylines-codex-cli-jsonl/1.0.0',
+        prior_parser_result_code: 'CODEX_CLI_TURN_FAILED',
+        target_parser_version: 'storylines-codex-cli-jsonl/1.1.0' }
+        : { failed_provider_attempt_id: attempt, retry_attempt_id: `codex-cli-attempt:${'e'.repeat(64)}` })
+    };
+    const reservationBody = { ...recoveryBody,
+      recovery_id: contentId('candidate-source-audit-recovery', recoveryBody),
+      state: 'RESERVED', reserved_at: '2026-09-07T00:00:00.000Z' };
+    const reservation = { ...reservationBody,
+      recovery_event_id: contentId('candidate-source-audit-recovery-event', reservationBody) };
+    const completionBody = { recovery_id: reservation.recovery_id, state: 'COMPLETED',
+      completed_at: '2026-09-07T00:00:01.000Z',
+      ...(received ? { provider_attempt_id: attempt,
+        target_parser_version: 'storylines-codex-cli-jsonl/1.1.0' }
+        : { retry_attempt_id: recoveryBody.retry_attempt_id }) };
+    const completion = { ...completionBody,
+      recovery_event_id: contentId('candidate-source-audit-recovery-event', completionBody) };
+    store.updateRun(run.audit_run_id, run.version, { recovery_lineage: [reservation] });
+    store.updateRun(run.audit_run_id, run.version + 1, { recovery_lineage: [reservation, completion] });
+    const unrelatedBody = { ...failedBody, audit_run_id: 'unrelated-audit-run' };
+    store.putModelRun({ model_run_id: contentId('candidate-source-audit-model-run', unrelatedBody), ...unrelatedBody });
+    const sourceFile = path.join(directory, 'candidate-source-audit.json');
+    const before = fs.readFileSync(sourceFile);
+    const beforeCalls = saved.provider.callCount;
+    assert.equal(readSavedCandidateSourceAudit({ snapshot: saved.snapshot,
+      directory: saved.directory, sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).status, 'ready');
+    const outputDirectory = path.join(saved.directory, 'recovered-package');
+    const result = await prepareProcessSourcePackage({ sourceDirectory: saved.directory,
+      analysisSnapshot: saved.snapshot, outputDirectory,
+      sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+    const packed = createFileCandidateSourceAuditStore({ directory: path.join(outputDirectory, 'analysis'), readOnly: true });
+    assert.deepEqual(packed.listRuns(), [store.getRun(run.audit_run_id)]);
+    assert.deepEqual(packed.listModelRuns(run.audit_run_id), [completed, failed]);
+    assert.deepEqual(packed.listModelRuns('unrelated-audit-run'), []);
+    assert.equal(readSavedCandidateSourceAudit({ snapshot: saved.snapshot, directory: outputDirectory,
+      sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).candidate_source_audit_id,
+    result.candidate_source_audit_id);
+    assert.equal(saved.provider.callCount, beforeCalls);
+    assert.deepEqual(fs.readFileSync(sourceFile), before);
+    const packedFile = path.join(outputDirectory, 'analysis/candidate-source-audit.json');
+    const state = JSON.parse(fs.readFileSync(packedFile));
+    delete state.model_runs[failed.model_run_id];
+    state.model_run_order = state.model_run_order.filter(id => id !== failed.model_run_id);
+    fs.writeFileSync(packedFile, JSON.stringify(state));
+    assert.throws(() => readSavedCandidateSourceAudit({ snapshot: saved.snapshot,
+      directory: outputDirectory, sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }),
+    /SOURCE_AUDIT_RECOVERY_LINEAGE_INVALID/);
+  });
+}
 
 test('legacy package cleanup refuses a replacement output directory', async t => {
   const saved = await setupConceptFit(t);

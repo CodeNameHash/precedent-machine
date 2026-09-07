@@ -30,11 +30,12 @@ Execution view:
   passages. The deployed retry button has now created one linked recovery job.
   The ordinary worker replayed the saved answer and paused at twenty-three
   passages with zero new model calls. The original failed job remains intact.
-  Its next thirteen calls completed, reaching 36 of 229 passages without a
-  retry. All prior responses and saved results remain unchanged.
+  Two further thirteen-call continuations completed, reaching 49 of 229
+  passages without a retry. All prior responses and saved results remain
+  unchanged.
   Routine
   automation is not yet qualified
-- Last verified: 2026-09-06
+- Last verified: 2026-09-07
 
 This file is the single executable checklist for the build. Update it in
 place. Do not create another plan, status ledger, work-order tree, authority,
@@ -1812,10 +1813,11 @@ close the fact-group items against real source and product output. The minimum
 Phase 3 work specified in section 2 proceeds in parallel. The phase exit and
 all eleven checklist requirements remain unchanged.
 
-Latest source check, 2026-09-06: the Metsera source audit has completed 79 of
-81 batches; its same bounded continuation is still running. Root checked
-the Board, signing, announcement, adviser and investment passages through
-batch 77. The three Goldman historical compensation totals remain distinct
+Latest source check, 2026-09-07: the Metsera source audit has completed all
+81 batches with exit zero. Its final eight calls used no replay and preserved
+all earlier results. Root read the remaining adviser, forecast and interest
+passages and their proposed values. The three Goldman historical compensation
+totals remain distinct
 from transaction fees. The separate Goldman and Guggenheim transaction fees
 remain distinct from each other. Their disclosed payment conditions and
 timing are not interchangeable. Both advisers' engagement dates remain
@@ -1831,13 +1833,41 @@ treats dollar-symbol currency evidence and accepts different raw shapes for
 the same open-world reimbursement and indemnification concepts. Its proposed
 currency repairs remain unapplied and fail the current value/support checks.
 
+The completed audit contains 447 assessments and 1,599 evidence spans. Its
+118 candidate issue rows and four dependency issue rows remain unresolved.
+Of 39 raw repair proposals, 16 pass the current structural checks and 23 fail;
+none is applied. Completed processing is not complete substantive coverage,
+lawyer acceptance or qualification for automatic publication.
+
+Actual assembly of the full Metsera product package now passes locally.
+The reader accepts identical repeated occurrence rows in the old immutable
+snapshot and still refuses divergent rows. All 447 distinct candidate
+assertions remain. The package also retains six exact model records needed
+to verify its three audit recoveries; unrelated model logs are not copied.
+Cold reopening verifies the original snapshot, audit and source identities.
+Original source files are unchanged. The new draft is not yet deployed.
+The three pairs sharing occurrence identifiers still require a versioned
+identity improvement for future extraction. A regression exercises actual
+selected review, publication and cold reading: both distinct assertions remain
+included under their own candidate identifiers. This is a synthetic software
+test, not a new human decision on the saved Metsera proposals.
+
 The expanded SecureWorks run saved all eight further relationship responses,
 reaching 32 of 47 checks. Its verification helper then stopped because the
 278,119,645-byte legacy store exceeded the read-only reader's 256 MiB limit.
 Root reproduced that exact refusal. This was a post-write verification
-failure, not a failed model response. Do not repeat those calls. The next
-repair is a bounded offline conversion to the existing smaller-record store,
-with exact backup and complete reconstructed-state comparison before use.
+failure, not a failed model response. Do not repeat those calls. Root completed
+a bounded offline conversion to the existing smaller-record store after an
+exact-copy test passed. Every run, model record and snapshot was compared
+before and after conversion. The original 278,119,645-byte file remains an
+exact backup; 345 other files retain their bytes and file metadata. The normal
+reader now reopens all 32 results, 312 source units and 373 model records.
+The conversion made no model call. The next eight calls completed with exit
+zero, reaching 40 of 47 relationship checks with no replay. Every prior
+relationship result, model, snapshot, journal and stored object was preserved,
+as were the source, global model order and exact legacy backup. The final
+seven relationship checks are being prepared under the same source, profile
+and native invocation, without authority to start an unbounded source audit.
 
 Root's source review of relationship batches 16-23 found useful links but
 also incomplete ones. The October 18 offer increase points to a later Board
@@ -3521,18 +3551,37 @@ hidden retry occurred. The next bounded continuation may raise only the
 absolute reservation ceiling from 36 to 49, retaining sixteen iterations,
 the same child, native invocation and historical source policy.
 
+That second thirteen-call continuation also completed with exit zero. The
+same child is paused at 49 of 229 passages, version 81. Exactly thirteen new
+native calls, response journals and snapshots were saved. Every prior archive,
+model, snapshot, object, journal, source file and tracked file passed the
+preservation checks. The failed parent and source intake remain unchanged.
+There was no source capture or hidden retry. The next bounded continuation
+may raise only the absolute reservation ceiling from 49 to 62, keeping the
+sixteen-iteration limit and the same execution identity. Do not start it
+while tracked implementation files are being changed.
+
 Preview `dpl_3KWRidrNT6L7kYC4wpAHgioNRwNL`, commit `8881e9b`, subsequently
 refreshed the stable private alias. Its remote build and authenticated intake
 and exact committed-checklist reads passed. Application code and the three
 private source-package files were unchanged from the recovery deployment.
 This checklist update does not claim a complete ordinary result.
 
-The stable private Preview alias now points to `dpl_AKTEfoU2D4mzh523C4EvLSp5DVdC`.
-Fresh HTTP readback matches its committed checklist. Draft and reviewed page
+The recovery Preview at `dpl_AKTEfoU2D4mzh523C4EvLSp5DVdC` passed its
+authenticated readback. Draft and reviewed page
 and API reads agree, exact scoped evidence opens, and mixed or unknown scopes
 remain refused. All three complete review rows match the pre-recovery backup.
 Production remains on `dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj` with the same three
 hostnames. No new human review or publication occurred.
+
+The latest stable private Preview is `dpl_EYkm7RKw8pcRGGtYCn5zihbT9we8`,
+commit `b0d89df`, at
+`https://deal-storylines-4tvtgldct-codenamehashs-projects.vercel.app`.
+Its remote build succeeded. The stable alias returns its exact committed
+checklist and an available authenticated intake page. The three intended
+private package files remain exact. Production and its three hostnames are
+unchanged. This deployment predates the completed 81-batch audit, the latest
+49-passage result and the SecureWorks storage conversion recorded above.
 
 Implementation basis:
 

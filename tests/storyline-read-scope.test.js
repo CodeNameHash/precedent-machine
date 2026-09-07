@@ -5,9 +5,11 @@ const { contentId } = require('../lib/storylines/phase0-analysis');
 const { sha256 } = require('../lib/storylines/utf8-coordinates');
 const { createStorylineReadScopeReader } = require('../lib/storylines/read-scope');
 const { createMemoryPhase1BStore, initialState } = require('../lib/storylines/phase1b-store');
+const { createReviewWorkflow } = require('../lib/storylines/phase1b-review');
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
 const { partitionProcessCandidateProposals } = require('../lib/storylines/phase1a-candidate-exclusion');
-const { verifyQuotation } = require('../lib/storylines/phase1a-analysis');
+const { createOccurrenceId, createRevisionId, verifyQuotation }
+  = require('../lib/storylines/phase1a-analysis');
 
 function identified(kind, field, body) {
   return { [field]: contentId(kind, body), ...body };
@@ -247,6 +249,178 @@ function analysisStoreFor(run, snapshot, calls = {}) {
   };
 }
 
+function legacyRepeatedOccurrenceFixture() {
+  const fx = fixture();
+  const snapshot = reidentifySnapshot(fx.snapshot, body => {
+    const firstCandidate = body.candidates[0];
+    const secondCandidate = body.candidates[1];
+    secondCandidate.concept_id = firstCandidate.concept_id;
+    secondCandidate.value = { bidder: 'Buyer', target: 'Target', consideration: '$11 cash' };
+    secondCandidate.document_id = firstCandidate.document_id;
+    secondCandidate.source_unit_id = firstCandidate.source_unit_id;
+    secondCandidate.evidence = structuredClone(firstCandidate.evidence);
+    secondCandidate.disposition = firstCandidate.disposition;
+    const firstOccurrence = body.occurrences[0];
+    body.occurrences[1] = structuredClone(firstOccurrence);
+    const secondRevision = body.revisions[1];
+    secondRevision.occurrence_id = firstOccurrence.occurrence_id;
+    secondRevision.proposed_value = structuredClone(secondCandidate.value);
+    secondRevision.evidence_span_id = secondCandidate.evidence.evidence_span_id;
+    secondRevision.disposition = secondCandidate.disposition;
+    secondRevision.revision_id = contentId('revision', {
+      occurrence_id: secondRevision.occurrence_id,
+      proposed_value: secondRevision.proposed_value,
+      evidence_span_id: secondRevision.evidence_span_id,
+      producer_model_run_id: secondRevision.producer_model_run_id,
+      disposition: secondRevision.disposition,
+      disposition_reason: secondRevision.disposition_reason,
+      review_state: secondRevision.review_state
+    });
+  });
+  return { ...fx, snapshot, run: { ...fx.run, analysis_snapshot_id: snapshot.analysis_snapshot_id } };
+}
+
+function releasedLegacyRepeatedOccurrenceFixture() {
+  const fx = legacyRepeatedOccurrenceFixture();
+  const secondCandidate = fx.snapshot.candidates[1];
+  const sharedOccurrence = fx.snapshot.occurrences[0];
+  const trustBody = structuredClone(fx.trust);
+  delete trustBody.trust_envelope_id;
+  trustBody.analysis_snapshot_id = fx.snapshot.analysis_snapshot_id;
+  trustBody.excluded_items[0] = {
+    candidate_id: secondCandidate.candidate_id, occurrence_id: sharedOccurrence.occurrence_id,
+    concept_id: secondCandidate.concept_id, review_state: 'DEFERRED',
+    disposition: secondCandidate.disposition, disposition_reason: secondCandidate.disposition_reason
+  };
+  const trust = identified('trust-envelope', 'trust_envelope_id', trustBody);
+  const reviewedBody = structuredClone(fx.reviewed);
+  delete reviewedBody.reviewed_snapshot_id;
+  reviewedBody.analysis_snapshot_id = fx.snapshot.analysis_snapshot_id;
+  reviewedBody.trust_envelope_id = trust.trust_envelope_id;
+  const reviewed = identified('reviewed-snapshot', 'reviewed_snapshot_id', reviewedBody);
+  const releaseBody = structuredClone(fx.release);
+  delete releaseBody.storyline_release_id;
+  releaseBody.analysis_snapshot_id = fx.snapshot.analysis_snapshot_id;
+  releaseBody.reviewed_snapshot_id = reviewed.reviewed_snapshot_id;
+  const release = identified('storyline-release', 'storyline_release_id', releaseBody);
+  const state = initialState(fx.snapshot);
+  state.trust_envelopes[trust.trust_envelope_id] = trust;
+  state.reviewed_snapshots[reviewed.reviewed_snapshot_id] = reviewed;
+  state.releases[release.storyline_release_id] = release;
+  const reviewStore = { readByStorylineReleaseId: async id => id === release.storyline_release_id
+    ? { analysis_snapshot_id: fx.snapshot.analysis_snapshot_id, version: 1,
+      state: structuredClone(state) } : null };
+  return { ...fx, trust, reviewed, release, reviewStore };
+}
+
+async function selectedLegacyRepeatedOccurrenceFixture() {
+  const fx = fixture();
+  const profile = DISCLOSURE_PROCESS_PROFILE;
+  const unit = fx.snapshot.source_units[0];
+  const evidence = fx.acceptedEvidence;
+  const modelRunId = `model-run:${'a'.repeat(64)}`;
+  const values = ['diligence responses', 'meetings'].map(contactForm => ({
+    contact_date: null,
+    relative_time: 'during the process',
+    actors: ['Buyer', 'Target'],
+    contact_form: contactForm,
+    subject: 'Exact café evidence.',
+    conditions: [],
+    related_event_references: []
+  }));
+  const candidates = values.map(value => {
+    const fieldEvidence = Object.fromEntries(Object.keys(value).map(field => [field,
+      { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }]));
+    const body = {
+      concept_id: 'contact.event', value, document_id: unit.document_id,
+      source_unit_id: unit.source_unit_id, evidence: structuredClone(evidence),
+      producer_model_run_id: modelRunId, extraction_profile_id: profile.profile_id,
+      extraction_profile_version: profile.version, field_evidence: fieldEvidence
+    };
+    return { candidate_id: contentId('candidate', body), ...body,
+      review_state: 'PROPOSED', disposition: 'review_queue', disposition_reason: null,
+      route_provenance: { router: 'BOUNDED_SOURCE_UNIT/V1', source_unit_id: unit.source_unit_id,
+        model_run_id: modelRunId, extraction_profile_id: profile.profile_id,
+        extraction_profile_version: profile.version }, context_field_support: {},
+      supporting_evidence: [], supporting_evidence_span_ids: [] };
+  });
+  const occurrenceId = createOccurrenceId(candidates[0], profile.occurrence_identity_version, profile);
+  assert.equal(createOccurrenceId(candidates[1], profile.occurrence_identity_version, profile), occurrenceId);
+  const occurrence = { occurrence_id: occurrenceId, concept_id: 'contact.event',
+    relevant_actors: { actors: ['Buyer', 'Target'] }, event_anchor: 'during the process',
+    document_id: unit.document_id, source_unit_id: unit.source_unit_id, review_state: 'PROPOSED' };
+  const revisions = candidates.map(candidate => ({
+    revision_id: createRevisionId(candidate, occurrenceId), occurrence_id: occurrenceId,
+    candidate_id: candidate.candidate_id, proposed_value: structuredClone(candidate.value),
+    evidence_span_id: evidence.evidence_span_id, producer_model_run_id: modelRunId,
+    disposition: candidate.disposition, disposition_reason: candidate.disposition_reason,
+    review_state: candidate.review_state
+  }));
+  const runBody = {
+    contract_version: fx.run.contract_version,
+    transaction_id: fx.run.transaction_id,
+    admission_set_id: fx.run.admission_set_id,
+    extraction_profile_id: profile.profile_id,
+    idempotency_key: fx.run.idempotency_key,
+    source_bundle_id: fx.run.source_bundle_id,
+    ordered_section: fx.run.ordered_section,
+    extraction_profile_version: profile.version,
+    extraction_profile_digest: contentId('extraction-profile', profile),
+    occurrence_identity_version: profile.occurrence_identity_version,
+    section_manifest_id: fx.run.section_manifest.section_manifest_id
+  };
+  const analysisRunId = contentId('analysis-run', runBody);
+  const snapshot = reidentifySnapshot(fx.snapshot, body => {
+    body.analysis_run_id = analysisRunId;
+    body.extraction_profile = profile;
+    body.occurrence_identity_version = profile.occurrence_identity_version;
+    body.candidates = candidates;
+    body.occurrences = [occurrence, structuredClone(occurrence)];
+    body.revisions = revisions;
+  });
+  const run = { ...fx.run, analysis_run_id: analysisRunId,
+    extraction_profile_id: profile.profile_id, extraction_profile: profile,
+    occurrence_identity_version: profile.occurrence_identity_version,
+    analysis_snapshot_id: snapshot.analysis_snapshot_id };
+  const items = candidates.map((candidate, index) => ({
+    candidate_id: candidate.candidate_id,
+    selected_revision_id: revisions[index].revision_id,
+    selected_value_id: contentId('ordinary-draft-value', candidate.value),
+    evidence_span_ids: [evidence.evidence_span_id]
+  }));
+  const batchBody = {
+    schema: 'storylines-ordinary-selected-review-batch/1.0.0', mode: 'CALIBRATION',
+    assessment_partition: 'DEVELOPMENT', qualification_effect: 'NONE',
+    request_id: '22222222-2222-4222-8222-222222222222', request_fingerprint: null,
+    ordinary_analysis_job_id: `ordinary-analysis-job:${'b'.repeat(64)}`,
+    result_package_receipt_id: `ordinary-analysis-result-package-receipt:${'c'.repeat(64)}`,
+    source_bundle_id: `local-source-bundle:${'d'.repeat(64)}`,
+    analysis_run_id: analysisRunId, analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    candidate_source_audit_id: `candidate-source-audit:${'e'.repeat(64)}`,
+    reviewer_id: 'lawyer', created_at: '2026-09-07T00:00:00.000Z', items
+  };
+  batchBody.request_fingerprint = contentId('ordinary-selected-review-request', {
+    schema: batchBody.schema, mode: batchBody.mode,
+    assessment_partition: batchBody.assessment_partition,
+    qualification_effect: batchBody.qualification_effect, request_id: batchBody.request_id,
+    ordinary_analysis_job_id: batchBody.ordinary_analysis_job_id,
+    result_package_receipt_id: batchBody.result_package_receipt_id,
+    source_bundle_id: batchBody.source_bundle_id, analysis_run_id: batchBody.analysis_run_id,
+    analysis_snapshot_id: batchBody.analysis_snapshot_id,
+    candidate_source_audit_id: batchBody.candidate_source_audit_id,
+    reviewer_id: batchBody.reviewer_id, items: structuredClone(items)
+  });
+  const batch = { selected_review_batch_id: contentId('ordinary-selected-review-batch', batchBody),
+    ...batchBody };
+  const store = createMemoryPhase1BStore({ analysisSnapshots: [snapshot] });
+  const entry = await store.readVersioned(snapshot.analysis_snapshot_id);
+  const state = structuredClone(entry.state);
+  state.selected_review_batches = [batch];
+  await store.compareAndSwap(snapshot.analysis_snapshot_id, entry.version, state);
+  const review = createReviewWorkflow({ store, clock: () => '2026-09-07T00:30:00.000Z' });
+  return { ...fx, snapshot, run, batch, store, review };
+}
+
 async function reviewStoreFor(fx) {
   const store = createMemoryPhase1BStore({ analysisSnapshots: [fx.snapshot] });
   const entry = await store.readVersioned(fx.snapshot.analysis_snapshot_id);
@@ -297,6 +471,99 @@ test('ReadScope is exact and an analysis run returns immutable proposals, not fa
   }, reviewStore, loadCanonicalSource: async () => { throw new Error('SOURCE_MUST_NOT_BE_READ'); } });
   await assert.rejects(readyReader.read({ analysis_run_id: invalidReady.analysis_run_id }),
     /READ_SCOPE_READY_RUN_SNAPSHOT_REQUIRED/);
+});
+
+test('legacy identical occurrence rows preserve each distinct candidate proposal', async () => {
+  const fx = legacyRepeatedOccurrenceFixture();
+  const reader = createStorylineReadScopeReader({ analysisStore: analysisStoreFor(fx.run, fx.snapshot),
+    reviewStore: { readByStorylineReleaseId: async () => null },
+    loadCanonicalSource: async () => { throw new Error('SOURCE_MUST_NOT_BE_READ'); } });
+
+  const result = await reader.read({ analysis_run_id: fx.run.analysis_run_id });
+
+  assert.equal(result.proposals.length, 2);
+  assert.deepEqual(result.proposals.map(row => row.value), [
+    { bidder: 'Buyer', target: 'Target' },
+    { bidder: 'Buyer', target: 'Target', consideration: '$11 cash' }
+  ]);
+  assert.notEqual(result.proposals[0].candidate_id, result.proposals[1].candidate_id);
+  assert.notEqual(result.proposals[0].revisions[0].revision_id,
+    result.proposals[1].revisions[0].revision_id);
+  assert.equal(result.proposals[0].revisions[0].occurrence_id,
+    result.proposals[1].revisions[0].occurrence_id);
+});
+
+test('legacy repeated occurrence IDs still fail closed when their rows differ', async () => {
+  const fx = legacyRepeatedOccurrenceFixture();
+  const snapshot = reidentifySnapshot(fx.snapshot, body => {
+    body.occurrences[1].source_unit_id = body.source_units[1].source_unit_id;
+  });
+  const run = { ...fx.run, analysis_snapshot_id: snapshot.analysis_snapshot_id };
+  const reader = createStorylineReadScopeReader({ analysisStore: analysisStoreFor(run, snapshot),
+    reviewStore: { readByStorylineReleaseId: async () => null },
+    loadCanonicalSource: async () => { throw new Error('SOURCE_MUST_NOT_BE_READ'); } });
+
+  await assert.rejects(reader.read({ analysis_run_id: run.analysis_run_id }),
+    /READ_SCOPE_ANALYSIS_SNAPSHOT_STRUCTURE_INVALID/);
+});
+
+test('a legacy release resolves an accepted fact through identical repeated occurrence rows', async () => {
+  const fx = releasedLegacyRepeatedOccurrenceFixture();
+  const reader = createStorylineReadScopeReader({ analysisStore: analysisStoreFor(fx.run, fx.snapshot),
+    reviewStore: fx.reviewStore,
+    loadCanonicalSource: async () => { throw new Error('SOURCE_MUST_NOT_BE_READ'); } });
+
+  const result = await reader.read({ storyline_release_id: fx.release.storyline_release_id });
+
+  assert.equal(result.facts.length, 1);
+  assert.equal(result.facts[0].candidate_id, fx.snapshot.candidates[0].candidate_id);
+  assert.equal(result.facts[0].occurrence_id, fx.snapshot.occurrences[0].occurrence_id);
+  assert.equal(result.trust.excluded_items[0].candidate_id, fx.snapshot.candidates[1].candidate_id);
+});
+
+test('selected review accepts and publishes distinct candidates that share a legacy occurrence', async () => {
+  const fx = await selectedLegacyRepeatedOccurrenceFixture();
+  let overlayHeadId = null;
+  for (const [index, item] of fx.batch.items.entries()) {
+    const overlay = await fx.review.appendSelectedBatchDecision({
+      analysis_snapshot_id: fx.snapshot.analysis_snapshot_id,
+      selected_review_batch_id: fx.batch.selected_review_batch_id,
+      candidate_id: item.candidate_id,
+      expected_displayed_revision_id: item.selected_revision_id,
+      expected_displayed_value_id: item.selected_value_id,
+      decision_request_id: `${index + 3}3333333-3333-4333-8333-333333333333`,
+      decision: 'ACCEPT', expected_overlay_head_id: overlayHeadId,
+      reviewer_id: fx.batch.reviewer_id, reason: 'Checked as a separate disclosed assertion.'
+    });
+    overlayHeadId = overlay.review_overlay_id;
+  }
+  const summary = await fx.review.getSelectedPublicationSummary({
+    analysis_snapshot_id: fx.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: fx.batch.selected_review_batch_id,
+    reviewer_id: fx.batch.reviewer_id
+  });
+  assert.equal(summary.status, 'READY');
+  assert.equal(summary.included_revisions.length, 2);
+  assert.equal(new Set(summary.included_revisions.map(row => row.occurrence_id)).size, 1);
+  const published = await fx.review.publishSelectedReviewedVersion({
+    analysis_snapshot_id: fx.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: fx.batch.selected_review_batch_id,
+    publication_confirmation_id: summary.publication_confirmation_id,
+    expected_store_version: summary.expected_store_version,
+    expected_overlay_head_id: summary.expected_overlay_head_id,
+    expected_active_release_id: summary.expected_active_release_id,
+    reviewer_id: fx.batch.reviewer_id
+  });
+  const reader = createStorylineReadScopeReader({ analysisStore: analysisStoreFor(fx.run, fx.snapshot),
+    reviewStore: fx.store,
+    loadCanonicalSource: async () => ({ document: fx.document,
+      canonicalBytes: Buffer.from(fx.canonicalBytes) }) });
+
+  const result = await reader.read({ storyline_release_id: published.storyline_release_id });
+
+  assert.deepEqual(result.facts.map(row => row.candidate_id),
+    fx.snapshot.candidates.map(row => row.candidate_id));
+  assert.equal(new Set(result.facts.map(row => row.occurrence_id)).size, 1);
 });
 
 function draftWithCandidateExclusion() {

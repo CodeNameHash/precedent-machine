@@ -10,6 +10,8 @@ const { createFilePhase1AStore, STORE_SCHEMA, CONTENT_ADDRESSED_STORE_SCHEMA }
 const FILE = 'phase1a-analysis.json';
 const BACKUP = 'phase1a-analysis.legacy-v1.json';
 const LOCK = '.phase1a-store.lock';
+const DEFAULT_MAX_LEGACY_BYTES = 256 * 1024 * 1024;
+const MAX_MAX_LEGACY_BYTES = 512 * 1024 * 1024;
 
 function exactPrivate(metadata, kind, mode) {
   return metadata[`is${kind}`]() && !metadata.isSymbolicLink()
@@ -54,10 +56,46 @@ function legacyState(bytes) {
     || !value.model_runs || !Array.isArray(value.model_run_order)
     || Object.keys(value).join('\0') !== ['schema', 'runs', 'snapshots', 'model_runs',
       'model_run_order'].join('\0')) throw new Error('PHASE1A_MIGRATION_LEGACY_INVALID');
+  const modelRunIds = Object.keys(value.model_runs);
+  if (value.model_run_order.length !== modelRunIds.length
+    || new Set(value.model_run_order).size !== value.model_run_order.length
+    || value.model_run_order.some(id => !Object.hasOwn(value.model_runs, id))
+    || modelRunIds.some(id => !value.model_run_order.includes(id))) {
+    throw new Error('PHASE1A_MIGRATION_LEGACY_INVALID');
+  }
   return value;
 }
 
-function writeBackup(directory, bytes) {
+function sameJson(left, right) {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+function verifyMigratedState(store, directory, state) {
+  if (!sameJson(store.listRuns(), Object.values(state.runs))) return false;
+  const analysisRunIds = [...new Set(state.model_run_order.map(id => state.model_runs[id]?.analysis_run_id))];
+  if (analysisRunIds.includes(undefined)) return false;
+  for (const analysisRunId of analysisRunIds) {
+    const expected = state.model_run_order
+      .filter(id => state.model_runs[id].analysis_run_id === analysisRunId)
+      .map(id => state.model_runs[id]);
+    if (!sameJson(store.listModelRuns(analysisRunId), expected)) return false;
+  }
+  for (const [id, snapshot] of Object.entries(state.snapshots)) {
+    if (!sameJson(store.getSnapshot(id), snapshot)) return false;
+  }
+  const catalogue = JSON.parse(readPrivateFile(path.join(directory, FILE), 256 * 1024 * 1024,
+    'PHASE1A_MIGRATION_VERIFICATION_FAILED').toString('utf8'));
+  const rows = Object.fromEntries(catalogue.manifest.map(row => [row.key, row]));
+  const exactKeys = (actual, expected) => sameJson(actual, expected);
+  return catalogue.schema === CONTENT_ADDRESSED_STORE_SCHEMA
+    && exactKeys(rows.runs.entries.map(entry => entry.key), Object.keys(state.runs))
+    && exactKeys(rows.snapshots.entries.map(entry => entry.key), Object.keys(state.snapshots))
+    && exactKeys(rows.model_runs.entries.map(entry => entry.key), Object.keys(state.model_runs))
+    && exactKeys(rows.model_run_order.hashes, state.model_run_order
+      .map(id => crypto.createHash('sha256').update(JSON.stringify(id)).digest('hex')));
+}
+
+function writeBackup(directory, bytes, maxLegacyBytes) {
   const file = path.join(directory, BACKUP);
   let descriptor;
   try {
@@ -66,7 +104,7 @@ function writeBackup(directory, bytes) {
     fs.fsyncSync(descriptor);
   } catch (error) {
     if (error.code !== 'EEXIST') throw error;
-    const existing = readPrivateFile(file, 256 * 1024 * 1024, 'PHASE1A_MIGRATION_BACKUP_UNSAFE');
+    const existing = readPrivateFile(file, maxLegacyBytes, 'PHASE1A_MIGRATION_BACKUP_UNSAFE');
     if (!existing.equals(bytes)) throw new Error('PHASE1A_MIGRATION_BACKUP_CONFLICT');
   } finally {
     if (descriptor !== undefined) fs.closeSync(descriptor);
@@ -138,9 +176,9 @@ function acquireOwnedLock(file, existsCode, unsafeCode) {
   };
 }
 
-function migrateUnderOuterLock({ directory, faultInjector }) {
+function migrateUnderOuterLock({ directory, faultInjector, maxLegacyBytes }) {
   const sourceFile = path.join(directory, FILE);
-  const sourceBytes = readPrivateFile(sourceFile, 256 * 1024 * 1024,
+  const sourceBytes = readPrivateFile(sourceFile, maxLegacyBytes,
     'PHASE1A_MIGRATION_SOURCE_UNSAFE');
   const lockFile = path.join(directory, LOCK);
   if (fs.existsSync(lockFile)) throw new Error('PHASE1A_MIGRATION_STORE_LOCKED');
@@ -169,10 +207,11 @@ function migrateUnderOuterLock({ directory, faultInjector }) {
   }
   const staging = path.join(directory, `.phase1a-migration.${crypto.randomUUID()}`);
   try {
-    const currentBytes = readPrivateFile(sourceFile, 256 * 1024 * 1024,
+    faultInjector('after-source-read');
+    const currentBytes = readPrivateFile(sourceFile, maxLegacyBytes,
       'PHASE1A_MIGRATION_SOURCE_UNSAFE');
     if (!currentBytes.equals(sourceBytes)) throw new Error('PHASE1A_MIGRATION_SOURCE_CHANGED');
-    writeBackup(directory, sourceBytes);
+    writeBackup(directory, sourceBytes, maxLegacyBytes);
     faultInjector('after-backup');
     fs.mkdirSync(staging, { mode: 0o700 });
     const target = createFilePhase1AStore({ directory: staging, format: 'content-addressed-v2' });
@@ -185,7 +224,7 @@ function migrateUnderOuterLock({ directory, faultInjector }) {
       throw new Error('PHASE1A_MIGRATION_LEGACY_INVALID');
     }
     for (const snapshot of Object.values(state.snapshots)) target.putSnapshot(snapshot);
-    if (JSON.stringify(target.exportLegacyState()) !== JSON.stringify(state)) {
+    if (!verifyMigratedState(target, staging, state)) {
       throw new Error('PHASE1A_MIGRATION_VERIFICATION_FAILED');
     }
     faultInjector('after-verification');
@@ -193,14 +232,17 @@ function migrateUnderOuterLock({ directory, faultInjector }) {
     installObjectDirectory(path.join(staging, 'phase1a-objects'), objects);
     fsyncDirectory(directory);
     faultInjector('before-cutover');
+    const cutoverSourceBytes = readPrivateFile(sourceFile, maxLegacyBytes,
+      'PHASE1A_MIGRATION_SOURCE_UNSAFE');
+    if (!cutoverSourceBytes.equals(sourceBytes)) throw new Error('PHASE1A_MIGRATION_SOURCE_CHANGED');
     const stagedCatalogue = path.join(staging, FILE);
     const cutover = path.join(directory, `.phase1a-analysis.${crypto.randomUUID()}.tmp`);
     fs.renameSync(stagedCatalogue, cutover);
     fs.renameSync(cutover, sourceFile);
     fsyncDirectory(directory);
     const reopened = createFilePhase1AStore({ directory, readOnly: true });
-    if (JSON.stringify(reopened.exportLegacyState()) !== JSON.stringify(state)
-      || !readPrivateFile(path.join(directory, BACKUP), 256 * 1024 * 1024,
+    if (!verifyMigratedState(reopened, directory, state)
+      || !readPrivateFile(path.join(directory, BACKUP), maxLegacyBytes,
         'PHASE1A_MIGRATION_BACKUP_UNSAFE').equals(sourceBytes)) {
       throw new Error('PHASE1A_MIGRATION_VERIFICATION_FAILED');
     }
@@ -217,9 +259,14 @@ function migrateUnderOuterLock({ directory, faultInjector }) {
   }
 }
 
-function migratePhase1AStore({ directory, faultInjector = () => {} } = {}) {
+function migratePhase1AStore({ directory, faultInjector = () => {},
+  maxLegacyBytes = DEFAULT_MAX_LEGACY_BYTES } = {}) {
   if (typeof directory !== 'string' || !path.isAbsolute(directory)) {
     throw new Error('PHASE1A_MIGRATION_DIRECTORY_INVALID');
+  }
+  if (!Number.isSafeInteger(maxLegacyBytes) || maxLegacyBytes <= 0
+    || maxLegacyBytes > MAX_MAX_LEGACY_BYTES) {
+    throw new Error('PHASE1A_MIGRATION_MAX_LEGACY_BYTES_INVALID');
   }
   let realDirectory;
   try { realDirectory = fs.realpathSync(directory); } catch {
@@ -232,15 +279,17 @@ function migratePhase1AStore({ directory, faultInjector = () => {} } = {}) {
   }
   const releaseOuterLock = acquireOwnedLock(path.join(path.dirname(directory), 'local-analysis.lock'),
     'PHASE1A_MIGRATION_OUTER_WRITER_ACTIVE', 'PHASE1A_MIGRATION_OUTER_LOCK_UNSAFE');
-  try { return migrateUnderOuterLock({ directory, faultInjector }); }
+  try { return migrateUnderOuterLock({ directory, faultInjector, maxLegacyBytes }); }
   finally { releaseOuterLock(); }
 }
 
 function main(argv = process.argv.slice(2)) {
-  if (argv.length !== 2 || argv[0] !== '--directory') {
+  if (![2, 4].includes(argv.length) || argv[0] !== '--directory'
+    || (argv.length === 4 && argv[2] !== '--max-legacy-bytes')) {
     throw new Error('PHASE1A_MIGRATION_ARGUMENT_INVALID');
   }
-  const result = migratePhase1AStore({ directory: argv[1] });
+  const result = migratePhase1AStore({ directory: argv[1],
+    ...(argv.length === 4 ? { maxLegacyBytes: Number(argv[3]) } : {}) });
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }
 

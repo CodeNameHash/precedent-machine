@@ -60,6 +60,139 @@ test('offline migration preserves the exact legacy file and every reconstructed 
   assert.equal(migratePhase1AStore({ directory }).status, 'already-migrated');
 });
 
+test('large legacy allowance is explicit, bounded and confined to migration', t => {
+  const directory = temporaryDirectory(t);
+  const legacy = createFilePhase1AStore({ directory, format: 'legacy-v1' });
+  legacy.putRun({ analysis_run_id: 'run-bound', idempotency_key: 'bound', status: 'queued' });
+  const source = path.join(directory, 'phase1a-analysis.json');
+  const bytes = fs.readFileSync(source);
+  assert.throws(() => migratePhase1AStore({ directory, maxLegacyBytes: bytes.length - 1 }),
+    /PHASE1A_MIGRATION_SOURCE_UNSAFE/);
+  assert.deepEqual(fs.readFileSync(source), bytes);
+  assert.equal(fs.existsSync(path.join(directory, 'phase1a-objects')), false);
+  for (const maxLegacyBytes of [0, 1.5, (512 * 1024 * 1024) + 1, Number.MAX_SAFE_INTEGER]) {
+    assert.throws(() => migratePhase1AStore({ directory, maxLegacyBytes }),
+      /PHASE1A_MIGRATION_MAX_LEGACY_BYTES_INVALID/);
+  }
+  assert.equal(migratePhase1AStore({ directory, maxLegacyBytes: bytes.length }).status, 'migrated');
+  assert.deepEqual(fs.readFileSync(path.join(directory, 'phase1a-analysis.legacy-v1.json')), bytes);
+  assert.equal(createFilePhase1AStore({ directory, readOnly: true }).getRun('run-bound').status, 'queued');
+});
+
+test('migration verifies interleaved multi-run records, global model order and cold snapshots', t => {
+  const directory = temporaryDirectory(t);
+  const runs = {
+    'run-1': { analysis_run_id: 'run-1', idempotency_key: 'key-1', status: 'ready' },
+    'run-2': { analysis_run_id: 'run-2', idempotency_key: 'key-2', status: 'partial' }
+  };
+  const models = {
+    'model-1': { model_run_id: 'model-1', analysis_run_id: 'run-1', status: 'COMPLETED' },
+    'model-2': { model_run_id: 'model-2', analysis_run_id: 'run-2', status: 'COMPLETED' },
+    'model-3': { model_run_id: 'model-3', analysis_run_id: 'run-1', status: 'FAILED' }
+  };
+  const snapshots = {
+    'snapshot-1': { analysis_snapshot_id: 'snapshot-1', analysis_run_id: 'run-1', values: ['one'] },
+    'snapshot-2': { analysis_snapshot_id: 'snapshot-2', analysis_run_id: 'run-2', values: ['two'] }
+  };
+  const order = ['model-1', 'model-2', 'model-3'];
+  const state = { schema: 'storylines-phase1a-store/1.0.0', runs,
+    snapshots, model_runs: models, model_run_order: order };
+  const bytes = Buffer.from(`${JSON.stringify(state)}\n`);
+  fs.writeFileSync(path.join(directory, 'phase1a-analysis.json'), bytes, { mode: 0o600 });
+  assert.equal(migratePhase1AStore({ directory }).status, 'migrated');
+  assert.deepEqual(fs.readFileSync(path.join(directory, 'phase1a-analysis.legacy-v1.json')), bytes);
+  const cold = createFilePhase1AStore({ directory, readOnly: true });
+  assert.deepEqual(cold.listRuns(), Object.values(runs));
+  assert.deepEqual(cold.listModelRuns('run-1'), [models['model-1'], models['model-3']]);
+  assert.deepEqual(cold.listModelRuns('run-2'), [models['model-2']]);
+  assert.deepEqual(cold.getSnapshot('snapshot-1'), snapshots['snapshot-1']);
+  assert.deepEqual(cold.getSnapshot('snapshot-2'), snapshots['snapshot-2']);
+  const catalogue = JSON.parse(fs.readFileSync(path.join(directory, 'phase1a-analysis.json')));
+  const storedOrder = catalogue.manifest.find(row => row.key === 'model_run_order').hashes;
+  assert.deepEqual(storedOrder, order.map(id => crypto.createHash('sha256')
+    .update(JSON.stringify(id)).digest('hex')));
+});
+
+test('migration rejects duplicate, unknown and unordered legacy model entries before writing', t => {
+  const model1 = { model_run_id: 'model-1', analysis_run_id: 'run-1', status: 'COMPLETED' };
+  const model2 = { model_run_id: 'model-2', analysis_run_id: 'run-1', status: 'COMPLETED' };
+  for (const [label, modelRuns, modelRunOrder] of [
+    ['duplicate', { 'model-1': model1 }, ['model-1', 'model-1']],
+    ['unknown', { 'model-1': model1 }, ['model-1', 'model-unknown']],
+    ['unordered', { 'model-1': model1, 'model-2': model2 }, ['model-1']]
+  ]) {
+    const root = temporaryDirectory(t);
+    const directory = path.join(root, label);
+    fs.mkdirSync(directory, { mode: 0o700 });
+    const state = { schema: 'storylines-phase1a-store/1.0.0', runs: {}, snapshots: {},
+      model_runs: modelRuns, model_run_order: modelRunOrder };
+    const source = path.join(directory, 'phase1a-analysis.json');
+    const bytes = Buffer.from(`${JSON.stringify(state)}\n`);
+    fs.writeFileSync(source, bytes, { mode: 0o600 });
+    assert.throws(() => migratePhase1AStore({ directory }), /PHASE1A_MIGRATION_LEGACY_INVALID/, label);
+    assert.deepEqual(fs.readFileSync(source), bytes, label);
+    assert.equal(fs.existsSync(path.join(directory, 'phase1a-analysis.legacy-v1.json')), false, label);
+    assert.equal(fs.existsSync(path.join(directory, 'phase1a-objects')), false, label);
+    assert.equal(fs.existsSync(path.join(root, 'local-analysis.lock')), false, label);
+  }
+});
+
+test('migration refuses a changed source before backup or object installation', t => {
+  const directory = temporaryDirectory(t);
+  const legacy = createFilePhase1AStore({ directory, format: 'legacy-v1' });
+  legacy.putRun({ analysis_run_id: 'run-before', idempotency_key: 'before', status: 'queued' });
+  const source = path.join(directory, 'phase1a-analysis.json');
+  assert.throws(() => migratePhase1AStore({ directory, faultInjector(stage) {
+    if (stage !== 'after-source-read') return;
+    const state = JSON.parse(fs.readFileSync(source, 'utf8'));
+    state.runs['run-before'].status = 'ready';
+    fs.writeFileSync(source, `${JSON.stringify(state)}\n`, { mode: 0o600 });
+  } }), /PHASE1A_MIGRATION_SOURCE_CHANGED/);
+  assert.equal(fs.existsSync(path.join(directory, 'phase1a-analysis.legacy-v1.json')), false);
+  assert.equal(fs.existsSync(path.join(directory, 'phase1a-objects')), false);
+  assert.equal(fs.existsSync(path.join(directory, '.phase1a-store.lock')), false);
+  assert.equal(fs.existsSync(path.join(path.dirname(directory), 'local-analysis.lock')), false);
+});
+
+test('migration refuses to overwrite a source changed immediately before cutover', t => {
+  const directory = temporaryDirectory(t);
+  const legacy = createFilePhase1AStore({ directory, format: 'legacy-v1' });
+  legacy.putRun({ analysis_run_id: 'run-cutover', idempotency_key: 'cutover', status: 'queued' });
+  const source = path.join(directory, 'phase1a-analysis.json');
+  const original = fs.readFileSync(source);
+  let external;
+  assert.throws(() => migratePhase1AStore({ directory, faultInjector(stage) {
+    if (stage !== 'before-cutover') return;
+    const state = JSON.parse(fs.readFileSync(source, 'utf8'));
+    state.runs['run-cutover'].status = 'externally-changed';
+    external = Buffer.from(`${JSON.stringify(state)}\n`);
+    fs.writeFileSync(source, external, { mode: 0o600 });
+  } }), /PHASE1A_MIGRATION_SOURCE_CHANGED/);
+  assert.deepEqual(fs.readFileSync(source), external);
+  assert.deepEqual(fs.readFileSync(path.join(directory, 'phase1a-analysis.legacy-v1.json')), original);
+  assert.equal(createFilePhase1AStore({ directory, readOnly: true })
+    .getRun('run-cutover').status, 'externally-changed');
+  assert.equal(fs.existsSync(path.join(directory, '.phase1a-store.lock')), false);
+  assert.equal(fs.existsSync(path.join(path.dirname(directory), 'local-analysis.lock')), false);
+});
+
+test('migration command accepts only the explicit bounded legacy-byte option', t => {
+  const root = temporaryDirectory(t);
+  const directory = path.join(root, 'analysis');
+  fs.mkdirSync(directory, { mode: 0o700 });
+  createFilePhase1AStore({ directory, format: 'legacy-v1' });
+  const sourceBytes = fs.statSync(path.join(directory, 'phase1a-analysis.json')).size;
+  const script = path.resolve(__dirname, '../scripts/migrate-phase1a-store.js');
+  const accepted = spawnSync(process.execPath, [script, '--directory', directory,
+    '--max-legacy-bytes', String(sourceBytes)], { encoding: 'utf8' });
+  assert.equal(accepted.status, 0, accepted.stderr);
+  assert.equal(accepted.stdout, '{"status":"migrated"}\n');
+  const invalid = spawnSync(process.execPath, [script, '--directory', directory,
+    '--max-legacy-bytes', String((512 * 1024 * 1024) + 1)], { encoding: 'utf8' });
+  assert.equal(invalid.status, 1);
+  assert.equal(invalid.stderr, 'PHASE1A_MIGRATION_MAX_LEGACY_BYTES_INVALID\n');
+});
+
 function objectFileCount(directory) {
   const root = path.join(directory, 'phase1a-objects');
   return fs.readdirSync(root).reduce((count, shard) => count
