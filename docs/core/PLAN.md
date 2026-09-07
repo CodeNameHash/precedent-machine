@@ -33,9 +33,9 @@ Execution view:
   passages with zero new model calls. The original failed job remains intact.
   Fifteen further thirteen-call continuations and the final eleven source
   calls completed, reaching all 229 passages without a retry. There are 533
-  original proposals and 336 original reference questions. Thirteen of 42
-  relationship-check batches are saved, with 15 references resolved through
-  16 proposed revisions and three unapplied issues. The remaining checks
+  original proposals and 336 original reference questions. There are now
+  26 of 42 saved relationship-check results, with 34 references resolved through 36 proposed
+  revisions and eleven unapplied issues. The remaining checks
   precede the source audit. All prior responses and saved
   results remain unchanged. The deployed saved-job link reopens this exact attempt and its
   original failed parent without a new submission.
@@ -3929,6 +3929,37 @@ stop is after at most 26 of 42 relationship batches, before any source audit.
 The only configuration change raises that local ceiling. Runtime files remain
 fixed while the continuation runs.
 
+That continuation completed with exit zero. It made thirteen new native calls
+and journals, thirteen snapshots and 26 model records, comprising thirteen
+completed answers and thirteen intentional pause records. The durable call
+count is 255. All 229 source results and all prior relationship results,
+archives, model records, snapshots and journals remain unchanged. No source
+capture or hidden retry occurred. Snapshot
+`analysis-snapshot:2a4ee8cb75fc8b0a2c46cea735a49058a972850768d218b2455abf8932fa6716`
+contains 26 of 42 relationship results, 34 resolved references, 36 proposed
+revisions and eleven unapplied issues. The source audit has not started.
+The new thirteen completed records report 572,169 ms of summed call duration,
+710,902 input tokens, 100,224 cached input tokens, 16,411 output tokens and
+1,405 reasoning output tokens. Their thirteen pause records are excluded.
+Dollar cost is not reported. These are not end-to-end elapsed-time figures.
+
+The next thirteen-call relationship continuation has passed read-only preflight
+against 257 worker archives, 256 snapshots, 510 model records, 10,041 stored
+objects and 255 native journals. Its separately inspected guard allows only
+the next thirteen relationship batches, reaching at most 39 of 42 and a local
+ceiling of 268 calls. It preserves all source results and the first 26
+relationship results, and stops before the source audit. The local ceiling
+has been raised to 268; no call starts until integration verification finishes.
+
+Root and the independent source reviewer checked the added relationship
+meanings against the supplied text. The Pfizer announcement-timing link keeps
+both “on or around” September 22 and “may not be prepared” thereafter. It is
+not a hard deadline. The Company Termination Fee's added adverse-recommendation
+condition is supported, but its inherited USD field remains unsupported by
+the cited dollar symbol alone. Repeated proposal and alias values are not new
+events. Mechanically rejected links remain unresolved even where their source
+meaning is sound. All stored revisions remain PROPOSED.
+
 Root checked the proposed relationship changes against their supplied source.
 The September 11 Party 1 consideration now has competing proposals: the earlier
 one carries forward the earlier unspecified CVR milestones, while the later
@@ -3964,6 +3995,25 @@ preserved-indentation overflow that the shallow local fixture missed. A browser
 test of `break-spaces` fixes that exact overrun at both 390 and 1,280 pixels
 without removing text. That one-line style repair is now being deployed.
 
+The style repair is deployed in commit `f09ac60`, private Preview
+`dpl_9rpqKVjU4BfNt9pRV981xeSokUBt`, and now serves the stable Preview alias.
+The actual expanded trust page passes at 390 and 1,280 pixels without clipped
+text, browser errors or writes. The stable API and server page agree on the
+120-unit saved draft; authentication and mixed/legacy-scope refusals pass.
+The online checklist matches its committed plan. Production remains on
+`dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj` with its three aliases unchanged.
+
+The live saved-draft test loads all 447 unique rows, keeps labelled details and
+source text collapsed, preserves the first rows after a forced next-page
+failure, and retries successfully. All nine response groups stay below 250,000
+bytes; checked evidence matches the rendered quotation. Loading is not yet
+fast enough: that browser run took 33.2 seconds to show the first group and
+66.5 seconds to show all rows. A separate direct first-page measurement took
+26.2 seconds, followed by 1.27 and 1.18 seconds for the same response. A local
+fresh-cache read took 6.90 seconds, of which package delivery took 6.23 seconds;
+parallel object reads took at most 1.76 seconds. These are diagnostic readings,
+not a speed guarantee. Cold package validation and storage remain under review.
+
 A read-only timing probe on the saved 447-proposal package completed with exit
 zero. Cold first-page time was 8,182 ms; repeat time was 403 ms. The complete
 display remained byte-identical. The saved-source context check took 2,670 ms,
@@ -3990,6 +4040,22 @@ refused, omission outcomes could lack target-passage evidence, the default issue
 reader chose the old version, and producer records were not bound to the complete
 expected request. These repairs remain isolated. Passing the initial eleven
 tests did not establish that the feature was ready to integrate or run live.
+
+The omission slice is now integrated after independent review and root repair
+checks. The 1.5 prompt requires target-unit evidence for every outcome. The
+inventory includes a candidate whose main or supporting evidence touches the
+target, and the public CLI request checker accepts that supporting-only case.
+An exactly represented proposal remains raw machine output but cannot count as
+a valid recovered omission. Every proposal binds to its saved producing model
+record and exact request and response. Old contract scope stays fixed even if
+an extra profile property is supplied. None of this changes ordinary defaults.
+Root's 129 focused checks, including seventeen omission regressions, type
+checking and lint pass. The actual 447-proposal saved Preview job still reopens
+through the integrated reader with identical trust data and no remote writes.
+All 65 original user-owned files remain exact. The full active suite completed
+with exit zero after integration.
+The first real omission experiment remains unexecuted; its proposed sample is
+a negative/duplicate control, not proof of missing-fact recovery or completeness.
 
 The source-loading change performs one full released-core document validation
 per load, not two. It retains an immutable copy of the checked identity and
