@@ -191,6 +191,35 @@ test('READY job resolves fixed profiles and returns only its verified draft proj
   }
 });
 
+test('draft projection reuse is defensive, concurrent and bound to the fresh job identity', async t => {
+  const f = await setup(t);
+  const input = { job_id: f.saved.job.ordinary_analysis_job_id };
+  const [first, concurrent] = await Promise.all([f.runtime.read(input), f.runtime.read(input)]);
+  assert.deepEqual(concurrent, first);
+  assert.equal(f.deliveryOpens, 2);
+  first.result.proposals[0].value = { changed: true };
+  const cached = await f.runtime.read(input);
+  assert.notDeepEqual(cached.result.proposals[0].value, { changed: true });
+  assert.equal(f.deliveryOpens, 3);
+
+  f.currentJob = { ...f.currentJob, status: 'PAUSED', outcome: {
+    code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE', completed_source_units: 1,
+    total_source_units: f.currentJob.outcome.total_source_units } };
+  const pending = await f.runtime.read(input);
+  assert.equal(pending.state, 'PENDING');
+  assert.equal(f.deliveryOpens, 3);
+
+  f.currentJob = structuredClone(f.saved.job);
+  const analysisDirectory = path.join(f.packageDirectory, 'analysis');
+  const hiddenDirectory = path.join(f.packageDirectory, 'analysis-hidden');
+  fs.renameSync(analysisDirectory, hiddenDirectory);
+  try {
+    assert.equal((await f.runtime.read(input)).state, 'READY');
+    f.currentJob = { ...f.currentJob, version: f.currentJob.version + 1 };
+    await assert.rejects(f.runtime.read(input), /UNSAFE|INVALID/);
+  } finally { fs.renameSync(hiddenDirectory, analysisDirectory); }
+});
+
 test('READY job projects diagnostics with the exact saved six-candidate audit profile', async t => {
   const f = await setup(t, { sourceAuditProfile: BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
   const result = await f.runtime.read({ job_id: f.saved.job.ordinary_analysis_job_id });

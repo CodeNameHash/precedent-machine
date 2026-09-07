@@ -31,7 +31,7 @@ Execution view:
   passages. The deployed retry button has now created one linked recovery job.
   The ordinary worker replayed the saved answer and paused at twenty-three
   passages with zero new model calls. The original failed job remains intact.
-  Ten further thirteen-call continuations completed, reaching 153 of 229
+  Eleven further thirteen-call continuations completed, reaching 166 of 229
   passages without a retry. All prior responses and saved results remain
   unchanged. The deployed saved-job link reopens this exact attempt and its
   original failed parent without a new submission.
@@ -3671,7 +3671,26 @@ require eight separate clicks. It retains verified progress and the exact retry
 cursor after an intermediate or final-page failure. Cancellation suppresses state
 changes after an in-flight response and prevents another request. Root's focused
 page, paging and rendered-view suite passes all 67 tests, including both stale
-request regressions. Final browser verification and private deployment remain.
+request regressions. Commit `d8cb596` is pushed and deployed privately as
+`dpl_ELgpQR3crjxNXTY7YvUDoWUTgjVX`. The stable private preview now points to it.
+Live browser verification passed: first 61 rows, all 447 unique rows after loading,
+nine responses at most 224,589 bytes, forced continuation failure and retry, closed
+details/source panels, first/middle/last labels, and exact checked evidence.
+There were no browser errors or writes. Root inspected screenshots, verified the
+stable result URL returns 200, and rechecked all three saved review rows and the
+unchanged production deployment. First-load cost remains a separate optimisation.
+
+The next loading improvement retains at most two verified draft results and
+8 MiB of serialised result bytes in one server instance. Every request still
+checks current authentication, job, receipt, profile identity and local package
+hashes before reuse. Evidence and reviewed releases bypass this retained result.
+Root required tests for pending-entry bounds, stale rejection and completion,
+byte eviction, recency, oversize values, retry and defensive return copies.
+Independent review is clear. Root's 28 focused runtime/cache/delivery checks pass.
+The actual saved 447-row proof remains exact: nine pages, three downloaded objects
+and 123 bytes of checked evidence. Repeat first-page time fell from 2,655 ms to
+460 ms locally; cold first-page time was 11,273 ms and is not improved. The four
+reviewed files are integrated byte-for-byte. Private deployment is pending.
 
 Independent final SecureWorks reconciliation confirms 510 candidate assessments,
 48 machine repair proposals, 19 valid and 29 invalid. There are 191 candidate issue
@@ -3681,6 +3700,32 @@ is accepted or applied. Source review finds the batch 31 and 39 bid-change repai
 suitable as machine proposals only: the former avoids inferring an unchanged price
 from 'did not increase'; the latter preserves the different price directions for
 Dell-owned shares and other shares.
+
+The next ordinary continuation completed 153 to 166 of 229 with exit zero:
+13 new native calls, 13 new journals, 13 snapshots and 26 model records, including
+13 intentional pause records. No source recapture, replay or hidden retry occurred.
+Prior archives, model/snapshot identities, journals, source and tracked runtime
+files remain exact. Root read all 13 source units, including seven bullet-only
+units, and the eight proposed values from the six substantive paragraphs.
+The new values retain conditional superior-proposal rights, termination fees,
+Board-attributed fee reasoning, the March 21 outside date and conditional June 21
+extension, and the different parties to the efforts and approval obligations.
+The Board's sufficiency assessment remains undated. These are unreviewed proposals,
+not accepted facts or complete coverage.
+
+The recorded SecureWorks 84/85 split-opinion fixture is now active. Root compared
+both full candidate identity inputs, four source units, both request windows and
+both raw findings with the exact saved records. Four tests independently check
+content identities, hashes and byte quotations. Opposite historical concept-fit
+answers remain recorded without an agreement or automatic-collapse rule.
+
+Do not change collective-label completeness under an existing process contract.
+Read-only replay confirms that changing the one-member batch 15 repair from valid
+to invalid would change the stored audit identity and break cold reads. Preserve
+the current unsupported-concept warning. A future version may require two distinct
+members for completeness while still allowing partial values to be represented.
+The batch 33 joint-adviser proposal also retains a contribution-attribution issue;
+an exact name-substring rule would not safely resolve pronouns, aliases or meaning.
 
 Root checked all 182 citation instances across SecureWorks audit indexes 64-71
 against their exact supplied source units: each is an exact unique quotation.
