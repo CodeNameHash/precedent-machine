@@ -12,7 +12,8 @@ function fixture() {
   const candidate = { candidate_id: 'candidate:one', concept_id: 'board.proposal_copy_provided',
     source_unit_id: source.source_unit_id, document_id: source.document_id,
     evidence: { evidence_span_id: 'evidence:one', source_unit_id: source.source_unit_id,
-      document_id: source.document_id, start_byte: 0, end_byte: 24, quotation: source.text },
+      document_id: source.document_id, start_byte: 0, end_byte: 24, quotation: source.text,
+      verification_state: 'EXACT_UNIQUE_MATCH' },
     value: { proposal_reference: { kind: 'CANDIDATE', candidate_id: 'candidate:proposal',
       concept_id: 'bid.proposal', evidence_span_id: 'evidence:proposal' } } };
   const batch = { audit_batch_id: 'batch:one', candidates: [candidate],
@@ -82,7 +83,8 @@ test('modern validation retains a malformed proposal value as invalid raw eviden
   const candidate = { candidate_id: 'candidate:bid', concept_id: 'bid.proposal',
     source_unit_id: source.source_unit_id, document_id: source.document_id,
     evidence: { evidence_span_id: 'evidence:bid', source_unit_id: source.source_unit_id,
-      document_id: source.document_id, start_byte: 0, end_byte: source.end_byte, quotation: source.text },
+      document_id: source.document_id, start_byte: 0, end_byte: source.end_byte,
+      quotation: source.text, verification_state: 'EXACT_UNIQUE_MATCH' },
     value: { bidder: 'Pfizer', target: 'Metsera', proposal_date: null, consideration: null } };
   const malformed = { audit_batch_id: 'batch:bid', findings: [], audit_proposals: [{
     proposal_kind: 'NORMALISED_CANDIDATE_VALUE', candidate_id: candidate.candidate_id,

@@ -15,8 +15,10 @@ const { SOURCE_AUDIT_PROMPT, candidateSourceAuditRenderedPromptByteCount,
   runCandidateSourceAudit } = require('../lib/storylines/phase1c-candidate-source-audit-runner');
 const { projectCandidateSourceAuditForReview } = require('../lib/storylines/phase1c-source-audit-review');
 const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
+const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
 const { CLARIFIED_PROCESS_PROFILE } = require('../lib/storylines/phase2-clarified-profile');
 const { renderCandidateSourceAuditPrompt } = require('../lib/storylines/candidate-source-audit-prompt');
+const ambiguousPrimary = require('./fixtures/phase2-ambiguous-primary.json');
 
 function candidate(unit, conceptId, value, label, profile = PHASE2_PROCESS_PROFILE) {
   const evidenceBody = { document_id: unit.document_id, source_unit_id: unit.source_unit_id,
@@ -130,6 +132,211 @@ function validOutput(batch, fitState = 'SUPPORTED') {
           quotation: candidateRow.evidence.quotation }] } })), audit_proposals: [] };
 }
 
+function nonExactPrimaryFixture(verificationState = 'AMBIGUOUS_MATCH', {
+  conceptId = 'meeting.occurrence', dispositionReason = 'KNOWN_CONCEPT_INADEQUATE_PROOF'
+} = {}) {
+  const snapshot = fixture();
+  snapshot.candidates = [snapshot.candidates[0]];
+  const text = 'Unique source context states a meeting. Repeated claimed phrase. Repeated claimed phrase.';
+  const unit = snapshot.source_units[0];
+  Object.assign(unit, { start_byte: 0, end_byte: Buffer.byteLength(text), text,
+    text_sha256: crypto.createHash('sha256').update(text).digest('hex') });
+  snapshot.section_manifest.units = [{ source_unit_id: unit.source_unit_id,
+    document_id: unit.document_id, start_byte: unit.start_byte, end_byte: unit.end_byte,
+    text_sha256: unit.text_sha256, sequence_index: 0 }];
+  const selected = snapshot.candidates[0];
+  selected.concept_id = conceptId;
+  selected.evidence = { evidence_span_id: null, verification_state: verificationState,
+    quotation: verificationState === 'NO_QUOTATION' ? null
+      : verificationState === 'NO_MATCH' ? 'Absent claimed phrase.' : 'Repeated claimed phrase.' };
+  selected.disposition = 'review_queue';
+  selected.disposition_reason = dispositionReason;
+  const identity = { concept_id: selected.concept_id, value: selected.value,
+    document_id: selected.document_id, source_unit_id: selected.source_unit_id,
+    evidence: selected.evidence, producer_model_run_id: selected.producer_model_run_id,
+    extraction_profile_id: selected.extraction_profile_id,
+    extraction_profile_version: selected.extraction_profile_version };
+  selected.candidate_id = contentId('candidate', identity);
+  const { analysis_snapshot_id: ignored, ...body } = snapshot;
+  return { analysis_snapshot_id: contentId('analysis-snapshot', body), ...body };
+}
+
+test('2.1 planner accepts the exact retained Metsera ambiguous-primary candidate without inventing a span', () => {
+  const source = structuredClone(ambiguousPrimary.source_unit);
+  const manifestUnit = { source_unit_id: source.source_unit_id, document_id: source.document_id,
+    start_byte: source.start_byte, end_byte: source.end_byte, sequence_index: 106,
+    text_sha256: source.text_sha256 };
+  const body = { status: 'completed', extraction_profile: DISCLOSURE_PROCESS_PROFILE,
+    execution_coverage: { status: 'COMPLETE', processed_source_unit_ids: [source.source_unit_id],
+      failed_source_unit_ids: [], source_gaps: [] },
+    section_manifest: { section_manifest_id: 'section-manifest:retained-metsera-ambiguous-primary',
+      units: [manifestUnit] }, source_units: [source],
+    candidates: [structuredClone(ambiguousPrimary.candidate)] };
+  const snapshot = { analysis_snapshot_id: contentId('analysis-snapshot', body), ...body };
+  const batch = audit.planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: [ambiguousPrimary.candidate.candidate_id],
+    profile: audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: () => 1 })[0];
+  assert.deepEqual(batch.candidates[0].evidence, ambiguousPrimary.candidate.evidence);
+  assert.equal(batch.candidates[0].evidence.evidence_span_id, null);
+  assert.equal(ambiguousPrimary.quotation_match_count, 2);
+  assert.deepEqual(ambiguousPrimary.quotation_matches.map(row => row.relative_start_byte), [331, 609]);
+});
+
+test('provider gives non-exact primary candidates source-context-only guidance with exact prompt sizing', async () => {
+  const snapshot = nonExactPrimaryFixture();
+  const profile = audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE;
+  const batch = audit.planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id), profile,
+    rendered_prompt_byte_count: candidateBatch => candidateSourceAuditRenderedPromptByteCount({
+      analysis_snapshot: snapshot, profile, batch: candidateBatch }) })[0];
+  const request = { purpose: 'candidate-source-audit', contract_version: profile.contract_version,
+    source_audit_profile: structuredClone(profile), prompt: structuredClone(SOURCE_AUDIT_PROMPT),
+    base_analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    base_analysis_snapshot_digest: contentId('candidate-source-audit-base-snapshot', snapshot),
+    target_scope: 'ORIGINAL_CANDIDATE_PROPOSALS', ...structuredClone(batch) };
+  request.request_digest = modelRequestDigest(request);
+  const contextCitation = { source_unit_id: batch.source_units[0].source_unit_id,
+    quotation: batch.source_units[0].text };
+  const output = { audit_batch_id: batch.audit_batch_id,
+    target_process_profile_binding: batch.target_process_profile_binding,
+    findings: [{ candidate_id: batch.candidates[0].candidate_id,
+      field_support: audit.candidateSourceAuditValuePointers(batch.candidates[0].value)
+        .map(jsonPointer => ({ json_pointer: jsonPointer, origin: 'SAME_UNIT_CONTEXT',
+          citations: [contextCitation] })), source_findings: [], concept_fit: {
+        state: 'SUPPORTED', reason: 'The source unit states a meeting.', citations: [contextCitation] } }],
+    audit_proposals: [] };
+  let rendered;
+  const provider = createCodexCliModelProvider({ transport: async input => {
+    rendered = input.stdin;
+    const lines = [{ type: 'thread.started', thread_id: 'thread:non-exact-primary' },
+      { type: 'turn.started' },
+      { type: 'item.completed', item: { type: 'agent_message', text: JSON.stringify(output) } },
+      { type: 'turn.completed', usage: { input_tokens: 1, cached_input_tokens: 0,
+        cache_write_input_tokens: 0, output_tokens: 1, reasoning_output_tokens: 0 } }];
+    return { exitCode: 0, stdout: lines.map(JSON.stringify).join('\n'), stderr: '' };
+  }, nativeFinalReader: async () => ({ state: 'PRESENT', text: JSON.stringify(output) }) });
+  await provider.complete(request);
+  assert.match(rendered, /A non-exact primary quotation is an unverified claim/);
+  assert.match(rendered, /Never mint or imply a replacement primary evidence span/);
+  assert.equal(Buffer.byteLength(rendered, 'utf8'), candidateSourceAuditRenderedPromptByteCount({
+    analysis_snapshot: snapshot, profile, batch }));
+});
+
+test('2.1 audits legitimate non-exact Phase1A proof states as source context without laundering primary evidence', () => {
+  for (const state of ['AMBIGUOUS_MATCH', 'NO_MATCH', 'NO_QUOTATION']) {
+    const snapshot = nonExactPrimaryFixture(state);
+    assert.doesNotThrow(() => plannedBatch(snapshot));
+  }
+  assert.doesNotThrow(() => plannedBatch(nonExactPrimaryFixture('NO_MATCH', {
+    conceptId: 'process.unknown', dispositionReason: 'UNKNOWN_CONCEPT_INADEQUATE_PROOF'
+  })));
+
+  const snapshot = nonExactPrimaryFixture();
+  const batch = plannedBatch(snapshot);
+  const candidateRow = batch.candidates[0];
+  const contextCitation = { source_unit_id: candidateRow.source_unit_id,
+    quotation: batch.source_units[0].text };
+  const output = { audit_batch_id: batch.audit_batch_id,
+    target_process_profile_binding: batch.target_process_profile_binding,
+    findings: [{ candidate_id: candidateRow.candidate_id,
+      field_support: audit.candidateSourceAuditValuePointers(candidateRow.value).map(jsonPointer => ({
+        json_pointer: jsonPointer, origin: 'SAME_UNIT_CONTEXT', citations: [contextCitation] })),
+      source_findings: [], concept_fit: { state: 'SUPPORTED', reason: 'The source unit states a meeting.',
+        citations: [contextCitation] } }], audit_proposals: [] };
+  const bundle = audit.buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot,
+    profile: audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: () => 1,
+    batches: [batch], outputs: [output] });
+  assert.equal(bundle.field_support_assessments[0].evidence_state, 'SUPPORTED');
+  assert.equal(bundle.coverage.field_support_state, 'COMPLETE_FOR_CHECKED_SOURCE_UNITS');
+  assert.equal(bundle.coverage.state, 'PARTIAL');
+  assert.deepEqual(bundle.coverage.missing_candidate_ids, []);
+  assert.ok(bundle.issue_projection.candidate_issues[0].issue_codes
+    .includes('PRIMARY_EVIDENCE_NOT_UNIQUE'));
+  assert.equal(bundle.candidates[0].evidence.evidence_span_id, null);
+  assert.equal(bundle.candidates[0].evidence.verification_state, 'AMBIGUOUS_MATCH');
+
+  for (const [state, issueCode] of [
+    ['NO_MATCH', 'PRIMARY_EVIDENCE_NOT_FOUND'],
+    ['NO_QUOTATION', 'PRIMARY_EVIDENCE_NOT_PROVIDED']
+  ]) {
+    const nonExactSnapshot = nonExactPrimaryFixture(state);
+    const nonExactBatch = plannedBatch(nonExactSnapshot);
+    const citationRow = { source_unit_id: nonExactBatch.source_units[0].source_unit_id,
+      quotation: nonExactBatch.source_units[0].text };
+    const nonExactOutput = { audit_batch_id: nonExactBatch.audit_batch_id,
+      target_process_profile_binding: nonExactBatch.target_process_profile_binding,
+      findings: [{ candidate_id: nonExactBatch.candidates[0].candidate_id,
+        field_support: audit.candidateSourceAuditValuePointers(nonExactBatch.candidates[0].value)
+          .map(jsonPointer => ({ json_pointer: jsonPointer, origin: 'SAME_UNIT_CONTEXT',
+            citations: [citationRow] })), source_findings: [],
+        concept_fit: { state: 'SUPPORTED', reason: 'The source unit states a meeting.',
+          citations: [citationRow] } }], audit_proposals: [] };
+    const nonExactBundle = audit.buildCandidateSourceAuditBundle({
+      analysis_snapshot: nonExactSnapshot,
+      profile: audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+      rendered_prompt_byte_count: () => 1,
+      batches: [nonExactBatch], outputs: [nonExactOutput] });
+    assert.ok(nonExactBundle.issue_projection.candidate_issues[0].issue_codes.includes(issueCode));
+    assert.equal(nonExactBundle.coverage.state, 'PARTIAL');
+  }
+
+  const laundered = structuredClone(output);
+  laundered.findings[0].field_support.forEach(row => { row.origin = 'CANDIDATE_QUOTATION'; });
+  const refused = audit.buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot,
+    profile: audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: () => 1,
+    batches: [batch], outputs: [laundered] });
+  assert.ok(refused.field_support_assessments[0].validation_errors
+    .includes('FIELD_SUPPORT_ORIGIN_INVALID'));
+
+  const composed = structuredClone(output);
+  composed.findings[0].field_support.forEach(row => { row.origin = 'MULTI_UNIT_COMPOSITION'; });
+  const compositionRefused = audit.buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot,
+    profile: audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: () => 1,
+    batches: [batch], outputs: [composed] });
+  assert.ok(compositionRefused.field_support_assessments[0].validation_errors
+    .includes('FIELD_SUPPORT_ORIGIN_INVALID'));
+});
+
+test('2.1 refuses malformed non-exact proof even when candidate disposition requests review', () => {
+  const cases = [
+    snapshot => { snapshot.candidates[0].disposition_reason = 'SUPPORTED_UNKNOWN_CONCEPT'; },
+    snapshot => { snapshot.candidates[0].evidence.quotation = 'Unique source context states a meeting.'; },
+    snapshot => { snapshot.candidates[0].evidence.quotation = 'Missing from source.'; },
+    snapshot => { snapshot.candidates[0].evidence.extra = true; },
+    snapshot => { snapshot.candidates[0].evidence.verification_state = 'NO_QUOTATION'; },
+    snapshot => { snapshot.candidates[0].evidence.verification_state = 'UNKNOWN'; },
+    snapshot => {
+      const source = snapshot.source_units[0];
+      const supporting = { document_id: source.document_id, source_unit_id: source.source_unit_id,
+        start_byte: source.start_byte, end_byte: source.end_byte,
+        quotation: 'Changed supporting evidence.',
+        quotation_sha256: crypto.createHash('sha256').update('Changed supporting evidence.').digest('hex'),
+        verification_state: 'EXACT_UNIQUE_MATCH' };
+      supporting.evidence_span_id = contentId('evidence-span', supporting);
+      snapshot.candidates[0].supporting_evidence = [supporting];
+      snapshot.candidates[0].supporting_evidence_span_ids = [supporting.evidence_span_id];
+    }
+  ];
+  for (const mutate of cases) {
+    const snapshot = nonExactPrimaryFixture();
+    mutate(snapshot);
+    const selected = snapshot.candidates[0];
+    const identity = { concept_id: selected.concept_id, value: selected.value,
+      document_id: selected.document_id, source_unit_id: selected.source_unit_id,
+      evidence: selected.evidence, producer_model_run_id: selected.producer_model_run_id,
+      extraction_profile_id: selected.extraction_profile_id,
+      extraction_profile_version: selected.extraction_profile_version };
+    selected.candidate_id = contentId('candidate', identity);
+    const { analysis_snapshot_id: ignored, ...body } = snapshot;
+    snapshot.analysis_snapshot_id = contentId('analysis-snapshot', body);
+    assert.throws(() => plannedBatch(snapshot), /SOURCE_AUDIT_CANDIDATE_EVIDENCE_INVALID/);
+  }
+});
+
 test('concept-fit audit is opt-in, source-bound and cold-replayable', async t => {
   const snapshot = fixture();
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'concept-fit-audit-')));
@@ -217,6 +424,7 @@ test('planner and provider render the exact clarified target under the existing 
     format.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION);
   assert.match(rendered, /"occurrence_scope":\{"type":"enum"/);
   assert.match(rendered, /occurrence_scope distinguishes one disclosed occurrence/);
+  assert.doesNotMatch(rendered, /A non-exact primary quotation is an unverified claim/);
   assert.equal(Buffer.byteLength(rendered, 'utf8'), candidateSourceAuditRenderedPromptByteCount({
     analysis_snapshot: snapshot, profile, batch }));
 });

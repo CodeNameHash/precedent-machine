@@ -4071,6 +4071,29 @@ transport is permitted during that checkpoint transition. This authorises
 isolated implementation and verification only, not a live retry, live audit,
 expired-claim recovery or changes to stored extraction results.
 
+The non-exact primary-evidence repair is integrated in the main checkout.
+Independent review cleared the exact candidate checks, permanent warning,
+partial evidence coverage and conditional source-context prompt guidance.
+Clean prompt bytes remain unchanged. The retained public SEC example keeps
+both quotation matches and its original proposal identity.
+
+Testing the exact queued audit found an additional storage comparison defect:
+alphabetic JSON object-key order was rejected despite identical profile and
+prompt values. Canonical comparisons now preserve the same binding and run ID.
+Root reopened the actual queued audit read-only through the integrated code:
+the same run reports zero of 33 batches, with unchanged saved audit bytes and
+zero model calls. A disposable exact copy also pauses at zero calls without
+replacing the run. The broader active recorded group found four compatibility
+failures in reduced format/provider fixtures. The exact-primary fixtures now
+include the real verification marker, and metadata-only provider rendering
+handles absent evidence without labelling it exact. Strict evidence validation
+is unchanged. The previously failing pair passes 18 tests. The repaired active
+extraction and audit group passes all 863 tests with no skips. The older saved
+447-proposal result also cold-reopens with identical output, trust data and
+serving manifest. The separate
+completed-extraction checkpoint remains under repair and independent review;
+no live retry or audit has started.
+
 Root and the independent source reviewer checked the added relationship
 meanings against the supplied text. The Pfizer announcement-timing link keeps
 both “on or around” September 22 and “may not be prepared” thereafter. It is

@@ -409,6 +409,29 @@ test('read-only result accepts unchanged snapshot content after database object-
     idempotency_key: 'audit:object-order' }).audit, ready.audit);
 });
 
+test('queued audit binding accepts canonical profile and prompt key order from durable storage', async () => {
+  const snapshot = snapshotFixture(1);
+  const store = createMemoryCandidateSourceAuditStore();
+  const key = 'audit:queued-binding-object-order';
+  await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: providerFixture().provider,
+    store, idempotency_key: key, max_model_calls: 0 });
+  const saved = store.findRunByIdempotencyKey(key);
+  function reorder(value) {
+    if (Array.isArray(value)) return value.map(reorder);
+    if (!value || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.entries(value).reverse().map(([name, item]) => [name, reorder(item)]));
+  }
+  store.updateRun(saved.audit_run_id, saved.version,
+    { profile: reorder(saved.profile), prompt: reorder(saved.prompt) });
+  assert.equal(readCandidateSourceAuditStatus({ analysis_snapshot: snapshot, store,
+    idempotency_key: key }).status, 'partial');
+  const never = providerFixture({ fail: true });
+  const resumed = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: never.provider,
+    store, idempotency_key: key, max_model_calls: 0 });
+  assert.equal(resumed.status, 'partial');
+  assert.equal(never.requests.length, 0);
+});
+
 test('ready reconstruction needs derivation receipts but no packaged model records', async (t) => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'source-audit-packaged-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
