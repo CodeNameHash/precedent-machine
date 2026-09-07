@@ -31,7 +31,7 @@ Execution view:
   passages. The deployed retry button has now created one linked recovery job.
   The ordinary worker replayed the saved answer and paused at twenty-three
   passages with zero new model calls. The original failed job remains intact.
-  Eleven further thirteen-call continuations completed, reaching 166 of 229
+  Thirteen further thirteen-call continuations completed, reaching 192 of 229
   passages without a retry. All prior responses and saved results remain
   unchanged. The deployed saved-job link reopens this exact attempt and its
   original failed parent without a new submission.
@@ -2175,10 +2175,10 @@ before repairing context selection under a new request identity.
       distinguish learned-about inputs from untouched evaluation inputs.
 - [ ] Add contacts, negotiations, deal jumps, board or committee decisions,
       signing and material process events.
-- [ ] Add advice events with adviser, recipient, date, disclosed substance,
+- [x] Add advice events with adviser, recipient, date, disclosed substance,
       linked meeting and exact evidence.
 - [ ] Add adviser identity, disclosed fee and opinion-given facts.
-- [ ] Add disclosed conflict and important process-interest facts.
+- [x] Add disclosed conflict and important process-interest facts.
 - [ ] Record projection-version count when expressly disclosed. Do not build
       the later full Projections module here.
 - [ ] Add price, consideration and premia calculations with visible inputs.
@@ -2191,6 +2191,17 @@ before repairing context selection under a new request identity.
       exact canonical-byte ranges.
 
 Implementation basis:
+
+The advice and disclosed-interest implementation items are complete, not legally
+accepted facts or automation qualification. The recorded September 30 SecureWorks
+Morgan Stanley advice includes adviser, Board recipient, date, stated financing
+assessment, meeting link and exact source. Its test recomputes the saved request
+identity and pins the complete raw finding, including mutation refusals. The
+existing SecureWorks directors-and-officers interest example preserves the source
+characterisation and Board consideration without inventing a legal conflict.
+Root checked its exact source and candidate against the saved 2.1 snapshot and
+confirmed its clean recorded audit. Both fact groups use the common interfaces.
+The phase remains open for the other listed work and source checks.
 
 The new 2.0 fact definitions have passed independent review and 13 focused
 tests. They add the remaining process, adviser, interest, projection-count and
@@ -3699,6 +3710,22 @@ forced failure, loading the remaining rows took 8,883 ms. Evidence completed at
 Production remains unchanged. The existing single paging action group has now
 been moved above the proposal list so users need not scroll through 61 cards to
 find it; a rendered-order regression verifies that placement without duplicates.
+Commit `d30051e` is live on the stable private preview as
+`dpl_GUtZAnTLsVYuC62fYaEhzsh6iqBX`. Browser verification confirms both loading
+buttons are visible in the first viewport and above the rows. The stable result
+returns 200. The deployed checklist matches this file at that commit. Production
+remains on `dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj`.
+
+A fresh local timing check returns the same exact 447 proposals and nine pages.
+The cold first page takes 10,111 ms; its repeat takes 414 ms. Opening and checking
+the saved package takes 7,190 ms on the cold request. Its result record takes
+349 ms and the three parallel object reads take at most 2,064 ms. Those objects
+total 39,305,928 bytes. The remaining time includes file checks, parsing and
+building the displayed result. Read-only inspection identifies a duplicate
+parse and draft build after the package has already passed those checks. A narrow
+isolated repair will reuse those checked values without removing any file,
+receipt, profile or identity check. These timings are local measurements, not a
+promise about the live first load.
 
 Independent final SecureWorks reconciliation confirms 510 candidate assessments,
 48 machine repair proposals, 19 valid and 29 invalid. There are 191 candidate issue
@@ -3720,6 +3747,74 @@ Board-attributed fee reasoning, the March 21 outside date and conditional June 2
 extension, and the different parties to the efforts and approval obligations.
 The Board's sufficiency assessment remains undated. These are unreviewed proposals,
 not accepted facts or complete coverage.
+
+The next ordinary continuation completed 166 to 179 of 229 with exit zero:
+13 new native calls, 13 journals, 13 snapshots and 26 model records, including
+13 intentional pause records. All prior archives, responses, saved identities,
+source and tracked runtime files remain unchanged. No source capture, hidden
+retry or replay occurred. Independent source-meaning review is clear.
+Root has checked all ten candidate quotations and 17 unresolved-reference
+quotations against their exact source bytes and hashes. All are unique matches.
+The split future-growth paragraph retains the prior section's condition and
+negation as linked supporting evidence. CVR non-payment, business disruption and
+litigation remain stated risks, not reported outcomes. Appraisal compliance and
+the absence of a dissent-right closing condition remain separate proposals.
+
+The next bounded continuation is prepared for 179 to 192. Its read-only preflight
+confirms 181 worker archives, 180 snapshots, 358 model records, 7,195 saved objects
+and 179 response journals. It permits only 13 new calls. The next source slice
+includes one split regulatory-risk paragraph; source context must preserve its
+conditional language. Runtime files remain frozen while the continuation runs.
+
+That continuation has now completed 192 of 229 with exit zero: exactly 13 new
+calls, 13 journals, 13 snapshots and 26 model records. All prior archives,
+responses, saved identities, source and runtime files remain exact. There was
+no source capture, hidden retry or replay. Root has read all new proposed values.
+The $190 million termination fee remains conditional, Pfizer's consent remains
+written consent, and the split regulatory paragraph retains the condition that
+approval terms would cause harm only if accepted. Future price and litigation
+remain possible risks. Independent review identifies one incomplete attribution:
+the fee-assessment value omits the Board as assessor, although its source wording
+is accurate. Keep that open-world proposal unaccepted. Root checked 29 quotation
+instances, representing 27 distinct evidence spans, against exact source bytes.
+
+The isolated duplicate-processing repair is not accepted yet. Root and independent
+review found that its shallow-frozen checked result still shared mutable nested
+values between requests. A test reproduced a changed value surviving a new warm
+read despite unchanged files. Require deep immutability or defensive copies and
+a regression for nested changes before integration. The live preview is unchanged.
+
+The corrected seven-file repair is now integrated locally. Root checked the exact
+file hashes, 43 focused tests and the saved 447-proposal result. All nine pages,
+result identities and checked evidence remain exact. Nested changes to the saved
+snapshot, audit and displayed result are refused across repeated reads, and the
+public route rejects the internal result object even inside nested arrays. The
+local cold first page took 8,943 ms and the repeat took 443 ms. Independent final
+review is clear, including 27 package, delivery and route tests. Deployment remains
+pending.
+
+Adviser evidence review found a clean machine audit is not sufficient. The saved
+Guggenheim $30 million fee infers USD from a dollar sign without an admitted
+currency definition in its request. Preserve both the original candidate and the
+machine audit, but record that unsupported currency as a source-review caution.
+The two Metsera delivered opinions and Goldman engagement are source-supported;
+the opinions retain dates, holder exclusions and qualifications. No fact is
+accepted or qualified by these development checks.
+
+Both new recorded adviser fixtures are integrated and registered in the active
+test runner. Root checked their exact source, candidate and saved-assessment
+contents. The focused 12-test set passes. The SecureWorks fixture records a full
+saved request and selected raw finding; the Metsera fixture records processed audit
+assessments, not raw model responses or a reconstructed full request. Its separate
+source-review cautions preserve the currency issue and the less precise audit
+origin for the Guggenheim oral-opinion date. Original records are unchanged.
+
+The next ordinary continuation is prepared, not yet started, for 192 to 205.
+Read-only preflight confirms 194 worker archives, 193 snapshots, 384 model records,
+7,639 objects and 192 journals. The 13-call ceiling remains explicit. Root has
+read the next source slice, including qualified director interests, non-exhaustive
+Board reasoning without relative weights, and an unfinished opinion-methodology
+sentence. Missing continuation text must not become a complete qualification.
 
 The recorded SecureWorks 84/85 split-opinion fixture is now active. Root compared
 both full candidate identity inputs, four source units, both request windows and

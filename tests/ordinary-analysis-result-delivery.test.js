@@ -45,6 +45,12 @@ test('private delivery publishes three verified objects before availability and 
   const opened = await f.delivery.open(f.input);
   assert.deepEqual(opened.receipt, f.input.receipt);
   assert.equal(opened.analysis_snapshot_id, f.saved.job.outcome.analysis_snapshot_id);
+  assert.equal(opened.verified_artifact.snapshot.analysis_snapshot_id,
+    f.saved.job.outcome.analysis_snapshot_id);
+  assert.equal(opened.verified_artifact.audit.candidate_source_audit_id,
+    f.saved.job.outcome.candidate_source_audit_id);
+  assert.equal(opened.verified_artifact.projection.analysis_snapshot_id,
+    f.saved.job.outcome.analysis_snapshot_id);
   assert.notEqual(opened.directory, f.input.directory);
   for (const row of f.input.receipt.files) {
     assert.deepEqual(fs.readFileSync(path.join(opened.directory, row.relative_path)),
@@ -134,6 +140,33 @@ test('concurrent opens have separate private directories and independent cleanup
   assert.equal(fs.existsSync(second.directory), true);
   second.release();
   assert.deepEqual(fs.readdirSync(f.cacheDirectory), []);
+});
+
+test('reused verified artifact cannot be poisoned by a prior caller', async t => {
+  const f = await setup(t);
+  await f.delivery.publish(f.input);
+  const delivery = createOrdinaryAnalysisResultDelivery({ storage: f.storage,
+    cacheDirectory: f.cacheDirectory, reuseVerifiedPackages: true });
+  const first = await delivery.open(f.input);
+  const target = first.verified_artifact.snapshot.candidates[0];
+  const expected = structuredClone(target.value);
+  const auditTarget = first.verified_artifact.audit.field_support_assessments[0];
+  const expectedAudit = structuredClone(auditTarget);
+  const projectionTarget = first.verified_artifact.projection.proposals[0];
+  const expectedProjection = structuredClone(projectionTarget);
+  assert.equal(Object.isFrozen(target), true);
+  assert.equal(Object.isFrozen(target.value), true);
+  assert.equal(Reflect.set(target, 'value', 'POISONED-WARM-ALIAS'), false);
+  assert.equal(Reflect.set(auditTarget, 'evidence_state', 'POISONED-WARM-ALIAS'), false);
+  assert.equal(Reflect.set(projectionTarget, 'candidate_id', 'POISONED-WARM-ALIAS'), false);
+  first.release();
+  const second = await delivery.open(f.input);
+  assert.notEqual(second.verified_artifact.snapshot.candidates[0].value,
+    'POISONED-WARM-ALIAS');
+  assert.deepEqual(second.verified_artifact.snapshot.candidates[0].value, expected);
+  assert.deepEqual(second.verified_artifact.audit.field_support_assessments[0], expectedAudit);
+  assert.deepEqual(second.verified_artifact.projection.proposals[0], expectedProjection);
+  second.release();
 });
 
 test('cache symlinks and permissive directories are refused without changing them', async t => {

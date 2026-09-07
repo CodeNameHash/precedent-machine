@@ -86,6 +86,8 @@ const groups = [
       'tests/phase2-recorded-secureworks-index54.test.js',
       'tests/phase2-recorded-secureworks-index69-70.test.js',
       'tests/phase2-recorded-secureworks-opinion-split-84-85.test.js',
+      'tests/phase2-recorded-secureworks-advice.test.js',
+      'tests/phase2-recorded-metsera-adviser.test.js',
       'tests/phase2-recorded-metsera-payment-timing.test.js',
       'tests/phase2-recorded-metsera-reported-calculations.test.js',
       'tests/phase2-recorded-metsera-negotiating-positions.test.js',

@@ -10,13 +10,20 @@ const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
 const { createOrdinaryAnalysisResultFixture }
   = require('./helpers/ordinary-analysis-result-fixture');
 const { prepareOrdinaryAnalysisResultPackage, reopenOrdinaryAnalysisResultPackage,
-  validateOrdinaryAnalysisResultReceipt }
+  reopenOrdinaryAnalysisResultPackageWithArtifact, validateOrdinaryAnalysisResultReceipt }
   = require('../lib/server/ordinary-analysis-result-package');
 const { migratePhase1AStore } = require('../scripts/migrate-phase1a-store');
 
 function reseal(receipt) {
   const body = Object.fromEntries(Object.entries(receipt).filter(([key]) => key !== 'receipt_id'));
   return { receipt_id: contentId('ordinary-analysis-result-package-receipt', body), ...body };
+}
+
+function assertDeeplyFrozen(value, seen = new WeakSet()) {
+  if (!value || typeof value !== 'object' || seen.has(value)) return;
+  seen.add(value);
+  assert.equal(Object.isFrozen(value), true);
+  for (const child of Object.values(value)) assertDeeplyFrozen(child, seen);
 }
 
 test('READY result becomes one content-addressed private three-file receipt and reopens offline', async t => {
@@ -46,6 +53,8 @@ test('READY result becomes one content-addressed private three-file receipt and 
     analysis_snapshot_id: saved.job.outcome.analysis_snapshot_id,
     candidate_source_audit_id: saved.job.outcome.candidate_source_audit_id,
     source_bundle_id: saved.job.request.binding.source_bundle_id });
+  assert.equal(Object.hasOwn(reopened, 'verified_artifact'), false);
+  assert.equal(JSON.stringify(reopened).includes('verified_artifact'), false);
   assert.equal(saved.provider.callCount, calls);
   assert.equal(fs.statSync(outputDirectory).mode & 0o777, 0o700);
   for (const row of receipt.files) {
@@ -53,6 +62,24 @@ test('READY result becomes one content-addressed private three-file receipt and 
     assert.match(row.sha256, /^[a-f0-9]{64}$/);
     assert.equal(fs.statSync(path.join(outputDirectory, row.relative_path)).mode & 0o777, 0o600);
   }
+});
+
+test('private artifact is deeply immutable while public reopen omits it', async t => {
+  const saved = await createOrdinaryAnalysisResultFixture(t);
+  const outputDirectory = path.join(saved.root, 'package');
+  const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
+    sourceDirectory: saved.sourceDirectory, outputDirectory,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  const privateResult = await reopenOrdinaryAnalysisResultPackageWithArtifact({ job: saved.job,
+    directory: outputDirectory, receipt, extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assertDeeplyFrozen(privateResult.verified_artifact);
+  const publicResult = await reopenOrdinaryAnalysisResultPackage({ job: saved.job,
+    directory: outputDirectory, receipt, extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.equal(Object.hasOwn(publicResult, 'verified_artifact'), false);
+  assert.equal(JSON.stringify(publicResult).includes('verified_artifact'), false);
 });
 
 test('legacy and content-addressed sources produce the same three-file receipt', async t => {

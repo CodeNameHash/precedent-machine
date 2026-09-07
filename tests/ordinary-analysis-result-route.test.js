@@ -107,6 +107,17 @@ test('read-only result route returns bound draft diagnostics and refuses invente
     assert.equal(result.statusCode, 503, key);
     assert.deepEqual(result.body, { error: 'analysis_result_unavailable' });
   }
+  for (const location of [
+    row => { row.verified_artifact = { snapshot: {} }; },
+    row => { row.proposals[0].value.verified_artifact = { audit: {} }; },
+    row => { row.proposals[0].revisions[0].verified_artifact = { projection: {} }; }
+  ]) {
+    const altered = structuredClone(value);
+    location(altered.result);
+    const result = await invokeValue(altered);
+    assert.equal(result.statusCode, 503);
+    assert.deepEqual(result.body, { error: 'analysis_result_unavailable' });
+  }
 });
 
 test('authenticated GET maps ready draft and exact evidence results without private metadata', async () => {
