@@ -7,7 +7,7 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const swc = require('next/dist/build/swc');
 
-function loadPage() {
+function loadPage(reactOverride = null) {
   const filename = path.resolve(__dirname, '../pages/admin/storyline-analysis.js');
   const { code } = swc.transformSync(fs.readFileSync(filename, 'utf8'), {
     filename, jsc: { parser: { syntax: 'ecmascript', jsx: true },
@@ -22,11 +22,56 @@ function loadPage() {
     const loaded = new Module(filename, module);
     loaded.filename = filename;
     loaded.paths = Module._nodeModulePaths(path.dirname(filename));
+    if (reactOverride) {
+      const originalRequire = loaded.require.bind(loaded);
+      loaded.require = request => request === 'react' ? reactOverride : originalRequire(request);
+    }
     loaded._compile(code, filename);
     return loaded.exports;
   } finally {
     if (prior) require.extensions['.css'] = prior;
     else delete require.extensions['.css'];
+  }
+}
+
+async function mountLinkedPage({ linkedJobId, fetcher }) {
+  const effects = [];
+  const states = [];
+  const transitions = [];
+  let stateIndex = 0;
+  const react = { ...React,
+    useCallback: value => value,
+    useMemo: value => value(),
+    useEffect: effect => { effects.push(effect); },
+    useState(initial) {
+      const index = stateIndex++;
+      states[index] = typeof initial === 'function' ? initial() : initial;
+      transitions[index] = [];
+      return [states[index], value => {
+        states[index] = typeof value === 'function' ? value(states[index]) : value;
+        transitions[index].push(states[index]);
+      }];
+    } };
+  const page = loadPage(react);
+  const originalWindow = global.window;
+  let storageCalls = 0;
+  global.window = { fetch: fetcher };
+  Object.defineProperty(global.window, 'localStorage', { get() {
+    storageCalls += 1;
+    throw new Error('LOCAL_STORAGE_MUST_NOT_BE_READ');
+  } });
+  const cleanups = [];
+  try {
+    page.StorylineAnalysisSession({ unavailable: null, linkedJobId });
+    for (const effect of effects) {
+      const cleanup = effect();
+      if (typeof cleanup === 'function') cleanups.push(cleanup);
+    }
+    await new Promise(resolve => setTimeout(resolve, 25));
+    return { states, transitions, storageCalls };
+  } finally {
+    cleanups.forEach(cleanup => cleanup());
+    global.window = originalWindow;
   }
 }
 
@@ -92,6 +137,14 @@ test('uncertain and invalid saved requests cannot silently mint a new request', 
     requestStateReady: true, hasSavedRequest: true, stopped: false,
     job: { status: 'FAILED' }, message: 'Analysis failed.' }));
   assert.match(failed, />Start new analysis</);
+  const linkedFailed = renderToStaticMarkup(React.createElement(AnalysisPageView, { ...base,
+    selections: [{ selection_key: 'linked', label: 'Saved analysis' }],
+    requestStateReady: false, hasSavedRequest: true, stopped: true, linkedMode: true,
+    savedJobId: `ordinary-analysis-job:${'a'.repeat(64)}`,
+    job: { status: 'FAILED' }, message: 'Analysis failed.' }));
+  assert.match(linkedFailed, /Saved analysis/);
+  assert.match(linkedFailed, />Check status</);
+  assert.doesNotMatch(linkedFailed, />Start new analysis</);
 });
 
 test('browser storage helpers fail closed, retain saved bytes and recover', () => {
@@ -157,6 +210,197 @@ test('restored job polling refuses a different selection before any result read'
     || call.options?.method === 'POST'), false);
 });
 
+function linkedJob(character, status, retryOf = null, version = 1) {
+  const outcome = status === 'PAUSED'
+    ? { code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE', completed_source_units: 62,
+      total_source_units: 229 }
+    : status === 'FAILED' ? { code: 'ORDINARY_ANALYSIS_RUN_FAILED' }
+      : status === 'READY' ? { analysis_run_id: `analysis-run:${'d'.repeat(64)}`,
+        analysis_snapshot_id: `analysis-snapshot:${'e'.repeat(64)}`,
+        completed_source_units: 229, total_source_units: 229 } : null;
+  return { ordinary_analysis_job_id: `ordinary-analysis-job:${character.repeat(64)}`,
+    selection_key: `intake/${'9'.repeat(64)}`, status, version,
+    created_at: '2026-09-07T12:00:00.000Z', updated_at: '2026-09-07T12:05:00.000Z', outcome,
+    ...(retryOf ? { retry_of_job_id: retryOf } : {}) };
+}
+
+function linkedResult(job) {
+  const { analysis_run_id: runId, analysis_snapshot_id: snapshotId } = job.outcome;
+  return { status: 'ready', ordinary_analysis_job_id: job.ordinary_analysis_job_id,
+    analysis_run_id: runId, analysis_snapshot_id: snapshotId,
+    result: { schema: 'storylines-read-scope/1.0.0', read_scope: { analysis_run_id: runId },
+      scope_kind: 'ANALYSIS_RUN', transaction_id: 'transaction:test',
+      analysis_snapshot_id: snapshotId, status: 'ready', release: null, facts: [], proposals: [],
+      execution_coverage: null, trust: null, evidence_span_ids: [] } };
+}
+
+function linkedFetcher(history, { onCall, chain = history, result = null } = {}) {
+  return async (url, options) => {
+    onCall?.(url, options);
+    const parsed = new URL(url, 'https://preview.example');
+    if (parsed.pathname === '/api/storylines/analysis-jobs') {
+      if (parsed.searchParams.has('job_id')) {
+        const selected = history.find(job =>
+          job.ordinary_analysis_job_id === parsed.searchParams.get('job_id'));
+        return { ok: Boolean(selected), status: selected ? 200 : 404,
+          json: async () => structuredClone(selected || { error: 'job_not_found' }) };
+      }
+      return { ok: true, status: 200, json: async () => ({ jobs: structuredClone(chain) }) };
+    }
+    return { ok: true, status: 200, json: async () => structuredClone(result) };
+  };
+}
+
+test('a linked job resolves the exact current recovery attempt and refuses broken lineage', async () => {
+  const { loadLinkedAnalysis } = loadPage();
+  const root = linkedJob('a', 'FAILED');
+  const current = linkedJob('b', 'PAUSED', root.ordinary_analysis_job_id);
+  const loaded = await loadLinkedAnalysis({ job_id: root.ordinary_analysis_job_id },
+    linkedFetcher([root, current]));
+  assert.equal(loaded.linked_job_id, root.ordinary_analysis_job_id);
+  assert.equal(loaded.root_job_id, root.ordinary_analysis_job_id);
+  assert.deepEqual(loaded.job, current);
+  assert.deepEqual(loaded.recovery_history, [root, current]);
+  assert.equal(loaded.scope_view, null);
+
+  const reorderedRoot = Object.fromEntries(Object.entries(root).reverse());
+  const reorderedCurrent = Object.fromEntries(Object.entries(current).reverse());
+  const reordered = await loadLinkedAnalysis({ job_id: current.ordinary_analysis_job_id },
+    linkedFetcher([reorderedRoot, reorderedCurrent], { chain: [root, current] }));
+  assert.equal(reordered.job.ordinary_analysis_job_id, current.ordinary_analysis_job_id);
+
+  const changed = { ...current, version: 2, updated_at: '2026-09-07T12:06:00.000Z' };
+  await assert.rejects(loadLinkedAnalysis({ job_id: current.ordinary_analysis_job_id },
+    linkedFetcher([root, current], { chain: [root, changed] })), /JOB_RECHECK_REQUIRED/);
+  await assert.rejects(loadLinkedAnalysis({ job_id: current.ordinary_analysis_job_id },
+    linkedFetcher([root, current], { chain: [root, { ...current, version: '1' }] })),
+  /JOB_RESPONSE_INVALID/);
+  await assert.rejects(loadLinkedAnalysis({ job_id: root.ordinary_analysis_job_id },
+    linkedFetcher([root, current], { chain: [root, { ...current,
+      selection_key: `intake/${'8'.repeat(64)}` }] })), /JOB_SCOPE_MISMATCH/);
+  await assert.rejects(loadLinkedAnalysis({ job_id: root.ordinary_analysis_job_id },
+    linkedFetcher([root, current], { chain: [root, { ...current,
+      retry_of_job_id: `ordinary-analysis-job:${'c'.repeat(64)}` }] })),
+  /JOB_SCOPE_MISMATCH/);
+  await assert.rejects(loadLinkedAnalysis({ job_id: current.ordinary_analysis_job_id },
+    linkedFetcher([current])), /JOB_UNAVAILABLE/);
+
+  const cyclicRoot = { ...root, retry_of_job_id: current.ordinary_analysis_job_id };
+  await assert.rejects(loadLinkedAnalysis({ job_id: cyclicRoot.ordinary_analysis_job_id },
+    linkedFetcher([cyclicRoot, current])), /JOB_SCOPE_MISMATCH/);
+  const fork = linkedJob('c', 'PAUSED', root.ordinary_analysis_job_id);
+  await assert.rejects(loadLinkedAnalysis({ job_id: root.ordinary_analysis_job_id },
+    linkedFetcher([root, current, fork])), /JOB_SCOPE_MISMATCH/);
+  const duplicateCurrent = { ...current, retry_of_job_id: current.ordinary_analysis_job_id };
+  await assert.rejects(loadLinkedAnalysis({ job_id: root.ordinary_analysis_job_id },
+    linkedFetcher([root], { chain: [root, current, duplicateCurrent] })),
+  /JOB_SCOPE_MISMATCH/);
+  await assert.rejects(loadLinkedAnalysis({ job_id: root.ordinary_analysis_job_id },
+    linkedFetcher([root], { chain: [{ ...root,
+      retry_of_job_id: `ordinary-analysis-job:${'d'.repeat(64)}` }] })),
+  /JOB_SCOPE_MISMATCH/);
+  const long = Array.from({ length: 18 }, (_, index) => ({ ...linkedJob('a',
+    index === 17 ? 'PAUSED' : 'FAILED', index === 0 ? null
+      : `ordinary-analysis-job:${index.toString(16).padStart(64, '0')}`),
+  ordinary_analysis_job_id: `ordinary-analysis-job:${(index + 1).toString(16).padStart(64, '0')}` }));
+  await assert.rejects(loadLinkedAnalysis({ job_id: long.at(-1).ordinary_analysis_job_id },
+    linkedFetcher(long)), /JOB_SCOPE_MISMATCH/);
+});
+
+test('a linked READY result must match the selected job outcome', async () => {
+  const { loadLinkedAnalysis } = loadPage();
+  const ready = linkedJob('a', 'READY');
+  const valid = linkedResult(ready);
+  assert.equal((await loadLinkedAnalysis({ job_id: ready.ordinary_analysis_job_id },
+    linkedFetcher([ready], { result: valid }))).scope_view.analysis_snapshot_id,
+  ready.outcome.analysis_snapshot_id);
+  const auditDeclared = { ...ready, outcome: { ...ready.outcome,
+    candidate_source_audit_id: `candidate-source-audit:${'f'.repeat(64)}` } };
+  await assert.rejects(loadLinkedAnalysis({ job_id: auditDeclared.ordinary_analysis_job_id },
+    linkedFetcher([auditDeclared], { result: valid })), /RESULT_RESPONSE_INVALID/);
+  for (const changed of [{ ...valid, analysis_run_id: `analysis-run:${'1'.repeat(64)}`,
+    result: { ...valid.result, read_scope: { analysis_run_id: `analysis-run:${'1'.repeat(64)}` } } },
+  { ...valid, analysis_snapshot_id: `analysis-snapshot:${'2'.repeat(64)}`,
+    result: { ...valid.result, analysis_snapshot_id: `analysis-snapshot:${'2'.repeat(64)}` } },
+  { ...valid, result: { ...valid.result, diagnostics: { candidate_source_audit_id:
+    `candidate-source-audit:${'3'.repeat(64)}` } } }]) {
+    await assert.rejects(loadLinkedAnalysis({ job_id: ready.ordinary_analysis_job_id },
+      linkedFetcher([ready], { result: changed })), /RESULT_RESPONSE_INVALID/);
+  }
+});
+
+test('linked PAUSED, recheck and READY browser paths never access analysis-request storage', async () => {
+  const { loadLinkedPageState } = loadPage();
+  const root = linkedJob('a', 'PAUSED');
+  let history = [root];
+  const calls = [];
+  const originalWindow = global.window;
+  global.window = { fetch: (...args) => linkedFetcher(history, {
+    onCall: (...call) => calls.push(call),
+    result: history.at(-1).status === 'READY' ? linkedResult(history.at(-1)) : null
+  })(...args) };
+  Object.defineProperty(global.window, 'localStorage', { get() {
+    throw new Error('LOCAL_STORAGE_MUST_NOT_BE_READ');
+  } });
+  try {
+    const paused = await loadLinkedPageState(root.ordinary_analysis_job_id);
+    assert.equal(paused.job.status, 'PAUSED');
+    assert.equal(paused.scopeView, null);
+    history = [linkedJob('a', 'FAILED'),
+      linkedJob('b', 'READY', root.ordinary_analysis_job_id)];
+    const ready = await loadLinkedPageState(root.ordinary_analysis_job_id);
+    assert.equal(ready.job.ordinary_analysis_job_id, history[1].ordinary_analysis_job_id);
+    assert.equal(ready.scopeView.read_scope.analysis_run_id, history[1].outcome.analysis_run_id);
+    assert.equal(ready.recoveryHistory.length, 2);
+    assert.equal(calls.some(([, options]) => options?.method === 'POST'), false);
+  } finally {
+    global.window = originalWindow;
+  }
+});
+
+test('the mounted linked page loads, rechecks and opens READY without browser request storage', async () => {
+  const root = linkedJob('a', 'PAUSED');
+  const paused = await mountLinkedPage({ linkedJobId: root.ordinary_analysis_job_id,
+    fetcher: linkedFetcher([root]) });
+  assert.equal(paused.storageCalls, 0);
+  assert.deepEqual(paused.transitions[7], [true, false]);
+  assert.equal(paused.states[2].status, 'PAUSED');
+  assert.equal(paused.states[3], null);
+
+  const ready = linkedJob('a', 'READY');
+  const opened = await mountLinkedPage({ linkedJobId: ready.ordinary_analysis_job_id,
+    fetcher: linkedFetcher([ready], { result: linkedResult(ready) }) });
+  assert.equal(opened.storageCalls, 0);
+  assert.equal(opened.states[2].status, 'READY');
+  assert.equal(opened.states[3].analysis_snapshot_id, ready.outcome.analysis_snapshot_id);
+
+  const current = linkedJob('b', 'PAUSED', root.ordinary_analysis_job_id);
+  const changed = { ...current, version: 2, updated_at: '2026-09-07T12:06:00.000Z' };
+  const recheck = await mountLinkedPage({ linkedJobId: current.ordinary_analysis_job_id,
+    fetcher: linkedFetcher([root, current], { chain: [root, changed] }) });
+  assert.equal(recheck.storageCalls, 0);
+  assert.match(recheck.states[6], /changed while it was opening/i);
+  assert.equal(recheck.states[3], null);
+});
+
+test('a changed link creates a new mounted page session before old state can render', () => {
+  const hooks = { ...React,
+    useCallback: value => value, useMemo: value => value(), useEffect: () => {},
+    useState: initial => [typeof initial === 'function' ? initial() : initial, () => {}] };
+  const page = loadPage(hooks);
+  const firstId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+  const secondId = `ordinary-analysis-job:${'b'.repeat(64)}`;
+  const first = page.default({ unavailable: null, linkedJobId: firstId });
+  const second = page.default({ unavailable: null, linkedJobId: secondId });
+  const manual = page.default({ unavailable: null, linkedJobId: null });
+  assert.equal(first.type, page.StorylineAnalysisSession);
+  assert.equal(first.key, `job:${firstId}`);
+  assert.equal(second.key, `job:${secondId}`);
+  assert.equal(manual.key, 'new-analysis');
+  assert.notEqual(first.key, second.key);
+  assert.notEqual(manual.key, first.key);
+});
+
 test('result decoders accept only the exact public pending and ready grammar', () => {
   const { decodeResultResponse } = loadPage();
   const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
@@ -209,6 +453,31 @@ test('the ready decoder accepts actual saved draft diagnostics without changing 
   const before = structuredClone(body);
   assert.deepEqual(readyResult(body, body.ordinary_analysis_job_id), before);
   assert.deepEqual(body, before);
+});
+
+test('a linked READY job binds an actual diagnostic audit to its saved outcome', async t => {
+  const { loadLinkedAnalysis } = loadPage();
+  const body = await diagnosticResponse(t);
+  const ready = { ...linkedJob('a', 'READY'),
+    ordinary_analysis_job_id: body.ordinary_analysis_job_id,
+    outcome: { analysis_run_id: body.analysis_run_id,
+      analysis_snapshot_id: body.analysis_snapshot_id,
+      candidate_source_audit_id: body.result.diagnostics.candidate_source_audit_id,
+      completed_source_units: 229, total_source_units: 229 } };
+  const loaded = await loadLinkedAnalysis({ job_id: ready.ordinary_analysis_job_id },
+    linkedFetcher([ready], { result: body }));
+  assert.equal(loaded.scope_view.diagnostics.candidate_source_audit_id,
+    ready.outcome.candidate_source_audit_id);
+
+  const missingDiagnostics = structuredClone(body);
+  delete missingDiagnostics.result.diagnostics;
+  await assert.rejects(loadLinkedAnalysis({ job_id: ready.ordinary_analysis_job_id },
+    linkedFetcher([ready], { result: missingDiagnostics })), /RESULT_RESPONSE_INVALID/);
+
+  const wrongOutcome = { ...ready, outcome: { ...ready.outcome,
+    candidate_source_audit_id: `candidate-source-audit:${'f'.repeat(64)}` } };
+  await assert.rejects(loadLinkedAnalysis({ job_id: wrongOutcome.ordinary_analysis_job_id },
+    linkedFetcher([wrongOutcome], { result: body })), /RESULT_RESPONSE_INVALID/);
 });
 
 test('diagnostics cannot hide items, change their scope or imply acceptance', async t => {
@@ -414,4 +683,38 @@ test('server page hides production before authentication and always disables cac
     env: { ...env, VERCEL_ENV: 'preview' } });
   assert.equal(previewRes.statusCode, 401);
   assert.match(preview.props.unavailable, /Sign in/);
+});
+
+test('server page authenticates before accepting one exact job link', async () => {
+  const { resolveOrdinaryAnalysisPage } = require('../lib/server/ordinary-analysis-page');
+  const credentials = [{ login: 'ben', reviewer_id: 'reviewer-ben',
+    secret: 'a-long-test-only-secret-for-review' }];
+  const env = { VERCEL_ENV: 'preview', NODE_ENV: 'production',
+    STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify(credentials) };
+  const auth = `Basic ${Buffer.from(`${credentials[0].login}:${credentials[0].secret}`).toString('base64')}`;
+  const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+  const makeRes = () => ({ statusCode: null, headers: {},
+    setHeader(key, value) { this.headers[key] = value; } });
+
+  const deniedRes = makeRes();
+  const denied = await resolveOrdinaryAnalysisPage({ req: { headers: {} }, res: deniedRes,
+    query: { job_id: jobId, extra: 'x' }, env }, { allowJobLink: true });
+  assert.equal(deniedRes.statusCode, 401);
+  assert.match(denied.props.unavailable, /Sign in/);
+
+  const linkedRes = makeRes();
+  const linked = await resolveOrdinaryAnalysisPage({ req: { headers: { authorization: auth } },
+    res: linkedRes, query: { job_id: jobId }, env }, { allowJobLink: true });
+  assert.deepEqual(linked, { props: { unavailable: null, linkedJobId: jobId } });
+  assert.equal(linkedRes.headers['Cache-Control'], 'private, no-store, max-age=0');
+
+  for (const query of [{ job_id: [jobId, jobId] }, { job_id: jobId, extra: 'x' },
+    { job_id: 'bad' }, { extra: 'x' }]) {
+    const result = await resolveOrdinaryAnalysisPage({ req: { headers: { authorization: auth } },
+      res: makeRes(), query, env }, { allowJobLink: true });
+    assert.deepEqual(result, { notFound: true });
+  }
+  const disabled = await resolveOrdinaryAnalysisPage({ req: { headers: { authorization: auth } },
+    res: makeRes(), query: { job_id: jobId }, env });
+  assert.deepEqual(disabled, { notFound: true });
 });

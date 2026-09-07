@@ -30,7 +30,7 @@ Execution view:
   passages. The deployed retry button has now created one linked recovery job.
   The ordinary worker replayed the saved answer and paused at twenty-three
   passages with zero new model calls. The original failed job remains intact.
-  Two further thirteen-call continuations completed, reaching 49 of 229
+  Three further thirteen-call continuations completed, reaching 62 of 229
   passages without a retry. All prior responses and saved results remain
   unchanged.
   Routine
@@ -127,8 +127,9 @@ The manager's current order is:
    the limitation recorded below. Its 120-unit reading and 27 relationship
    checks are complete; continue the separately identified smaller source
    audit. The original SecureWorks source audit is complete. Its separate
-   expanded six-range run has read all 312 units; finish its 47 relationship
-   checks and then its source audit.
+   expanded six-range run has read all 312 units and completed all 47
+   relationship checks; continue its separately identified concept-fit source
+   audit. Check the recorded relationship defects without rewriting history.
    Preserve failed responses and completed requests. Use separately
    identified inputs when a profile changes; never weaken the evidence check
    to make a result pass. Verify each Phase 2 fact group against the saved
@@ -1866,8 +1867,64 @@ The conversion made no model call. The next eight calls completed with exit
 zero, reaching 40 of 47 relationship checks with no replay. Every prior
 relationship result, model, snapshot, journal and stored object was preserved,
 as were the source, global model order and exact legacy backup. The final
-seven relationship checks are being prepared under the same source, profile
-and native invocation, without authority to start an unbounded source audit.
+seven relationship calls then completed with exit zero and no replay. All 47
+checks are saved at snapshot
+`analysis-snapshot:d84611f30a07f757028dcb60976819ee0d235c86726f80fbe0f085df9e7d02a0`.
+All earlier results, models, snapshots, stored objects, source bytes and the
+legacy backup remain exact. The resulting zero-call 2.0 audit plan remains
+intact. A separate 2.1 concept-fit audit now covers all 510 original candidates
+in 94 planned batches, with six targets per batch and a 98,304-byte profile
+limit. The largest actual rendered prompt is 55,117 bytes. Its first bounded
+continuation permits eight calls, not an unbounded audit. It does not change
+the completed extraction or audit the excluded opinion-scope row.
+
+Those eight calls completed with exit zero and no replay. The audit is paused
+at eight of 94 batches. The completed extraction, old 2.0 audit plan, original
+journals, stored objects and legacy backup remain unchanged. The next separate
+continuation permits eight further calls under the same identities.
+Root checked the next thirty proposals in zero-based audit batches 3-7 against
+their complete supplied source and verified all 149 quoted citations exactly.
+The two business-transformation events retain their connection to the Board's
+earlier suspension decision. Meeting attendance, Dell's stated equal-treatment
+position and Morgan Stanley's prior IPO role remain distinct.
+The earlier batch 2 still contains an audit defect: a Board discussion does
+not establish adviser and recipient roles, and its explanation falsely says
+the bound advice schema requires disclosed substance. Reported-only advice
+permits null substance. Preserve the received assessment and its false
+explanation as development evidence; do not silently correct the audit.
+
+The isolated correction experiment now represents the three recorded failures
+through one proposed successor with an exact list of parent revisions. A
+single-parent correction repairs the Board date or bid support. A two-parent
+correction combines the consent links without deleting either earlier
+proposal. Root inspected the complete experiment and reran its three recorded
+cases and sixteen refusal/behaviour cases with network access blocked. The
+original snapshot and store remain unchanged. This proves the representation,
+not durable integration or automatic correction accuracy.
+
+Implement this as explicit reference-follow-up version 1.1 behind the existing
+interface. Keep version 1.0 identities and behaviour unchanged. Bind the exact
+current parent set, editable fields, extraction profile, endpoint candidates
+and source evidence into each bounded request. Save complete proposed values
+and checked field evidence, or retain an unresolved result. A shared internal
+reader must handle both parent formats without selecting competing leaves.
+Refuse omitted, duplicate, stale, foreign or cyclic parents and changes outside
+the permitted fields. Installation must preserve every original record and
+refuse automatic replacement of a current human decision. Use the existing
+durable runner, response journal and child installer, not a second correction
+store. Verify saved replay, source evidence and product readers before any
+original data changes or new model calls.
+
+Source review of the final relationship responses confirms two remaining
+defects. The $8.35 offer has a correct linked offer but cites a Party A financing
+discussion as support for its target. The consent event has two competing
+proposed revisions, one linked only to the Support Agreement and one only to
+the Merger Agreement. The source expressly places consent after both. Neither
+revision represents the complete relationship. The earlier October 15 Board
+decision also loses its exact date across page-formatting text. These saved
+development failures require evidence-linked correction, not human acceptance
+or a silent replacement. The fee-client wording retains the word "certain";
+its appositive definition is ambiguous, not a proven removal of that subset.
 
 Root's source review of relationship batches 16-23 found useful links but
 also incomplete ones. The October 18 offer increase points to a later Board
@@ -3561,6 +3618,29 @@ may raise only the absolute reservation ceiling from 49 to 62, keeping the
 sixteen-iteration limit and the same execution identity. Do not start it
 while tracked implementation files are being changed.
 
+The third thirteen-call continuation completed with exit zero, reaching 62 of
+229 passages at child version 120. Exactly thirteen new calls, response
+journals and snapshots were saved, with 26 model records including clean
+pauses. All prior archives, source, model, snapshot, object, journal and tracked
+file checks pass. No source capture or hidden retry occurred. The ordinary
+worker is now safely paused while the minimum saved-job link is implemented.
+That link must reopen the exact existing attempt and recovery history without
+a new submission or dependence on browser request storage. The next separate
+continuation may raise only the absolute call ceiling from 62 to 75 after
+tracked implementation edits finish.
+
+The saved-job link now passes independent review and 36 affected guarded
+checks. It authenticates before accepting one exact job identity, reads the
+saved recovery chain, and opens only a result matching the final attempt's
+analysis, snapshot and source-audit identities. Missing audit diagnostics are
+refused. Root inspected the four-file diff and checked the actual React page
+in an isolated browser: the draft and evidence open, and switching attempts
+removes the earlier draft and evidence without a new submission. Analysis
+request storage is not needed; unavailable optional review storage leaves the
+draft readable. No browser error occurred. The test uses synthetic responses,
+not a complete ordinary filing result. The frozen change is ready for private
+Preview deployment; all 65 original user-owned files remain unchanged.
+
 Preview `dpl_3KWRidrNT6L7kYC4wpAHgioNRwNL`, commit `8881e9b`, subsequently
 refreshed the stable private alias. Its remote build and authenticated intake
 and exact committed-checklist reads passed. Application code and the three
@@ -3574,7 +3654,7 @@ remain refused. All three complete review rows match the pre-recovery backup.
 Production remains on `dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj` with the same three
 hostnames. No new human review or publication occurred.
 
-The latest stable private Preview is `dpl_EYkm7RKw8pcRGGtYCn5zihbT9we8`,
+The earlier stable private Preview was `dpl_EYkm7RKw8pcRGGtYCn5zihbT9we8`,
 commit `b0d89df`, at
 `https://deal-storylines-4tvtgldct-codenamehashs-projects.vercel.app`.
 Its remote build succeeded. The stable alias returns its exact committed
@@ -3582,6 +3662,22 @@ checklist and an available authenticated intake page. The three intended
 private package files remain exact. Production and its three hostnames are
 unchanged. This deployment predates the completed 81-batch audit, the latest
 49-passage result and the SecureWorks storage conversion recorded above.
+
+The stable private Preview now uses `dpl_1har99M5mbvHkngvT6g1uhtWyv7h`,
+commit `ec8c4f5`, at
+`https://deal-storylines-7hvhf2qmo-codenamehashs-projects.vercel.app`.
+Root found that the preceding build and its replacement both omitted the
+non-secret source-directory setting, so saved scoped reads correctly refused
+them. The repaired deployment explicitly sets
+`STORYLINES_PROCESS_SOURCE_BUNDLE_DIR=server-data/metsera-phase1c-process`
+for build and runtime. Retain this setting in every later Preview deployment.
+Authenticated API reads and stable-address page reads now show 345 draft
+proposals with zero facts, or the three existing reviewed facts with zero
+proposals. Exact scoped evidence opens. The stable checklist matches its
+committed plan. All three complete review rows remain identical to the
+pre-recovery backup. Production and its three hostnames are unchanged.
+This still uses the original three-file process package, not the newer local
+447-candidate Metsera package or a completed ordinary 229-passage result.
 
 Implementation basis:
 

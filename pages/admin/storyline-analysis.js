@@ -5,9 +5,10 @@ import { OrdinaryDraftView } from '../../components/storylines/OrdinaryDraftView
 import Link from 'next/link';
 import analysisClient from '../../lib/client/ordinary-analysis-client.js';
 
-const { selectionResponse, jobResponse } = analysisClient;
+const { selectionResponse, jobResponse, loadLinkedAnalysis } = analysisClient;
 export const { pollDelay, statusMessage, loadSavedJob, readyResult,
   decodeResultResponse, loadOrdinaryEvidence } = analysisClient;
+export { loadLinkedAnalysis };
 
 const STORAGE_KEY = 'storylines:ordinary-analysis-request:v1';
 const STORAGE_SCHEMA = 'storylines-ordinary-analysis-browser-request/1.0.0';
@@ -58,9 +59,19 @@ export function removeStoredBrowserRequest(storage) {
   }
 }
 
+export async function loadLinkedPageState(linkedJobId,
+  fetcher = window.fetch.bind(window)) {
+  const linked = await loadLinkedAnalysis({ job_id: linkedJobId }, fetcher);
+  return { job: linked.job, recoveryHistory: linked.recovery_history,
+    scopeView: linked.scope_view,
+    message: linked.result_pending
+      ? 'Analysis complete. The saved result has not been delivered yet.'
+      : linked.scope_view ? 'Analysis complete.' : statusMessage(linked.job) };
+}
+
 export function AnalysisPageView({ selections, job, message, error, busy, stopped,
   requestStateReady, hasSavedRequest, savedJobId, onStart, onCheck, onClear,
-  onRetryStorage }) {
+  onRetryStorage, recoveryHistory = [], linkedMode = false }) {
   const replaceable = REPLACEABLE.has(job?.status);
   const canStart = requestStateReady && selections.length === 1
     && (!hasSavedRequest || replaceable) && !busy;
@@ -76,11 +87,17 @@ export function AnalysisPageView({ selections, job, message, error, busy, stoppe
       <p className={styles.label}>Source</p>
       <p className={styles.choice}>{selections[0]?.label || 'Loading available source…'}</p>
       <p className={styles.message} role="status">{error || message}</p>
+      {recoveryHistory.length > 1 && <ol aria-label="Recovery history">
+        {recoveryHistory.map((item, index) => <li key={item.ordinary_analysis_job_id}>
+          {index === recoveryHistory.length - 1 ? 'Current attempt' : `Prior attempt ${index + 1}`}: {
+            item.status.toLowerCase()}.</li>)}
+      </ol>}
       <div className={styles.actions}>
         {canStart && <button type="button" onClick={onStart}>
           {replaceable ? 'Start new analysis' : 'Start analysis'}
         </button>}
-        {stopped && hasSavedRequest && (!job || ACTIVE.has(job.status) || job.status === 'READY')
+        {stopped && hasSavedRequest
+          && (linkedMode || !job || ACTIVE.has(job.status) || job.status === 'READY')
           && <button className={styles.secondary} type="button" onClick={onCheck}>
             {savedJobId ? 'Check status' : 'Retry saved request'}</button>}
         {error && onRetryStorage && <button className={styles.secondary}
@@ -93,14 +110,15 @@ export function AnalysisPageView({ selections, job, message, error, busy, stoppe
 }
 
 export async function getServerSideProps(context) {
-  return pageServer.resolveOrdinaryAnalysisPage(context);
+  return pageServer.resolveOrdinaryAnalysisPage(context, { allowJobLink: true });
 }
 
-export default function StorylineAnalysis({ unavailable }) {
+export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
   const [selections, setSelections] = useState([]);
   const [saved, setSaved] = useState(null);
   const [job, setJob] = useState(null);
   const [scopeView, setScopeView] = useState(null);
+  const [recoveryHistory, setRecoveryHistory] = useState([]);
   const [message, setMessage] = useState('Loading available source…');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -132,7 +150,7 @@ export default function StorylineAnalysis({ unavailable }) {
   }, []);
 
   useEffect(() => {
-    if (unavailable) return;
+    if (unavailable || linkedJobId) return;
     let cancelled = false;
     (async () => {
       try {
@@ -148,11 +166,38 @@ export default function StorylineAnalysis({ unavailable }) {
       }
     })();
     return () => { cancelled = true; };
-  }, [restoreFromStorage, unavailable]);
+  }, [restoreFromStorage, unavailable, linkedJobId]);
+
+  useEffect(() => {
+    if (!linkedJobId || stopped || scopeView || error || unavailable) return undefined;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setBusy(true);
+      try {
+        const loaded = await loadLinkedPageState(linkedJobId,
+          (url, options) => window.fetch(url, { ...options, signal: controller.signal }));
+        if (controller.signal.aborted) return;
+        setJob(loaded.job); setRecoveryHistory(loaded.recoveryHistory);
+        setScopeView(loaded.scopeView); setMessage(loaded.message);
+        const again = ACTIVE.has(loaded.job.status)
+          || (loaded.job.status === 'READY' && loaded.scopeView === null);
+        if (again && pollAttempt + 1 < MAX_POLLS) setPollAttempt(value => value + 1);
+        else setStopped(true);
+      } catch (failure) {
+        if (controller.signal.aborted) return;
+        setError(failure.message === 'ORDINARY_ANALYSIS_JOB_RECHECK_REQUIRED'
+          ? 'The saved analysis changed while it was opening. Check its status again.'
+          : 'The linked analysis could not be verified. No new request was created.');
+        setStopped(true);
+      } finally { if (!controller.signal.aborted) setBusy(false); }
+    }, pollAttempt === 0 ? 0 : pollDelay(pollAttempt - 1));
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [linkedJobId, stopped, scopeView, error, unavailable, pollAttempt]);
 
   const selectionLabel = useMemo(() => selections.find(row =>
-    row.selection_key === saved?.selection_key)?.label || selections[0]?.label || 'Saved analysis',
-  [selections, saved?.selection_key]);
+    row.selection_key === saved?.selection_key)?.label
+      || (linkedJobId ? 'Saved analysis' : selections[0]?.label || 'Saved analysis'),
+  [linkedJobId, selections, saved?.selection_key]);
 
   const poll = useCallback(async (request, isCurrent) => {
     if (!request) return false;
@@ -242,13 +287,23 @@ export default function StorylineAnalysis({ unavailable }) {
   }
   if (unavailable) return <main className={styles.unavailable}><h1>Analysis unavailable</h1>
     <p>{unavailable}</p></main>;
-  if (scopeView) return <OrdinaryDraftView jobId={saved.job_id} scopeView={scopeView} navigation={null}
-    displayTitle={selectionLabel} evidenceLoader={({ readScope, evidenceSpanId }) =>
-      loadOrdinaryEvidence({ jobId: saved.job_id, readScope, evidenceSpanId })} />;
-  return <AnalysisPageView selections={selections} job={job} message={message} error={error}
+  const displayedJobId = linkedJobId ? job?.ordinary_analysis_job_id : saved?.job_id;
+  if (scopeView) return <OrdinaryDraftView jobId={displayedJobId} scopeView={scopeView} navigation={null}
+      displayTitle={selectionLabel} evidenceLoader={({ readScope, evidenceSpanId }) =>
+      loadOrdinaryEvidence({ jobId: displayedJobId, readScope, evidenceSpanId })} />;
+  const displayedSelections = linkedJobId
+    ? [{ selection_key: job?.selection_key || 'linked', label: selectionLabel }] : selections;
+  return <AnalysisPageView selections={displayedSelections} job={job} message={message} error={error}
     busy={busy} stopped={stopped} requestStateReady={requestStateReady}
-    hasSavedRequest={saved !== null} savedJobId={saved?.job_id || null} onStart={start}
+    hasSavedRequest={linkedJobId !== null || saved !== null}
+    savedJobId={displayedJobId || linkedJobId} onStart={start}
     onCheck={() => { setError(''); setStopped(false); setPollAttempt(0); }}
     onClear={resetInvalid ? clear : null}
-    onRetryStorage={storageReadFailed ? () => restoreFromStorage(selections) : null} />;
+    onRetryStorage={storageReadFailed ? () => restoreFromStorage(selections) : null}
+    recoveryHistory={recoveryHistory} linkedMode={linkedJobId !== null} />;
+}
+
+export default function StorylineAnalysis(props) {
+  const sessionKey = props.linkedJobId ? `job:${props.linkedJobId}` : 'new-analysis';
+  return <StorylineAnalysisSession key={sessionKey} {...props} />;
 }
