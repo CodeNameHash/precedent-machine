@@ -4117,6 +4117,17 @@ non-canonical temporary path; resolving the temporary directory's real path
 fixed the helper without changing the source safety check. No live retry,
 live audit or extra paid-call authority is created by this integration.
 
+Root also exercised the real worker against a copied source and complete local
+state tree, with the parent and simulated successor in an in-memory job store.
+The exact historical parser binding was retained. The ordinary compatibility
+check accepted only the installed parser's defined transition. The worker
+archived the copied failed record, claimed the simulated successor, renewed it
+and finalised a clean pause with the checkpoint marker. All 271 historical
+reservations remain; zero new reservations, provider calls or analysis calls
+occurred. Live source, worker and configuration bytes remain unchanged. The
+helper and its final adjustments passed independent review. This proves the
+local transition, not a live retry or completed audit.
+
 While checkpoint repair continues, the next independent minimum source-to-screen
 slice may add `readAllEvidence(scope, options)` to the existing read-scope reader
 in an isolated checkout. Resolve and verify the selected scope once, derive its
@@ -4144,6 +4155,14 @@ identical. Package, runtime and checklist checks pass another 27 tests. No
 serving-object storage or live route uses the bulk method yet, so this is not a
 claim of faster live page loading.
 
+Commit b55fbf7 is pushed and deployed to authenticated Preview
+dpl_D9EZVnA4rSRsdpcF7erBFmYipEMZ. The stable Preview alias points to it. Root
+verified the exact commit, saved evidence output, trust API/page equality,
+authentication refusals and checklist equality before and after aliasing.
+Uploaded-file checks found only the twelve intended paths changed, with no
+private journals or configuration added. The three prior server-data files and
+all 65 user-owned files remain unchanged. Production remains on dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj.
+
 The next isolated source-to-screen slice may add serving format 1.1 for the
 verified default-context evidence objects. Keep format 1.0 byte-compatible.
 The existing authority shape remains unchanged; exact derivation version and
@@ -4161,6 +4180,55 @@ tokens. Prove legacy byte equality, lazy reads, adversarial refusals and all
 focused tests in an isolated checkout. Authoritative job-state binding,
 storage, runtime routes, database changes and release activation remain outside
 this slice.
+
+Root ran the read-only actual-result comparison for the proposed 1.1 format.
+All 357 evidence objects equal the verified bulk reader, all nine draft pages
+reassemble the same 447 proposals, and the complete trust output matches.
+Unknown and malformed evidence IDs cause zero child reads. The old 1.0
+manifest remains 12100a03 with identical manifest and object bytes. The new
+1.1 manifest is 51e51254. Configuration and the three saved package files
+remain unchanged; only the helper's own temporary cache was removed.
+
+Root's independent malformed-input check
+found that inherited JavaScript object names, including constructor and
+__proto__, can select an unsupported format when the digest is explicitly
+undefined. The builder then accepts an undefined manifest schema. Require
+an explicit supported own-key version and exact digest, with regression tests
+at both builder and reader boundaries. The author repaired the isolated
+two-file slice. Independent review cleared the exact repair and all 21 focused
+checks pass. Root repeated the complete actual-result equality check against
+the repaired code: both manifest identities and all values remain unchanged.
+The exact two repaired files are integrated locally. No live route uses them.
+The integrated serving, draft-page, runtime and checklist checks pass all 58
+tests. Type checking and scoped lint pass. The serving test remains registered
+exactly once. Authoritative storage and read-route integration are still pending.
+
+The next bounded slice is the pure contract for an immutable database attachment
+to an exact READY job and version. Keep existing READY jobs and their five-field
+outcomes unchanged. The future database row, not object storage, must supply the
+expected manifest ID, raw-byte hash and byte length. A storage-only sidecar was
+rejected because a replacement sidecar and replacement child objects could agree
+without proving the original output.
+
+The attachment must bind the complete existing serving authority, exact package
+receipt identity and manifest descriptor. Validate against the actual READY job,
+including its full request binding and outcome, not only matching IDs. Derive or
+verify the package receipt identity from its exact existing contract and the
+authority's ordered package file descriptors. Use closed plain-data shapes,
+detached values and exact supported format/digest checks. Its content identity
+does not itself prove database authority or source verification. Reuse existing
+metadata validation where practical without exporting a bypass token.
+
+Only the pure attachment module and focused tests, plus a narrow shared metadata
+validation change if needed, are authorised in an isolated checkout. Test wrong
+job/version, binding, outcome, package receipt, manifest bytes metadata, inherited
+keys, hidden properties and accessors. Keep valid 1.0 and 1.1 serving bytes exact.
+Do not add a migration, database call, publisher change, route, backfill or live
+write in this slice. Later publication must verify and upload every object before
+an atomic database operation binds the attachment to the current READY job.
+An existing binding with missing or invalid objects must fail closed. Historical
+jobs with no binding retain the current full verification path. Reviewed releases
+and the lawyer review page's surrounding-source text keep their existing readers.
 
 Root and the independent source reviewer checked the added relationship
 meanings against the supplied text. The Pfizer announcement-timing link keeps
