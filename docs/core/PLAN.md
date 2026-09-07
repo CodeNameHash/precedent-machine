@@ -27,7 +27,9 @@ Execution view:
   verified and installed locally. The next received response is preserved
   after a reference-provenance check failed. The repair now replays that exact
   response in an isolated copy with no new model call, reaching twenty-three
-  passages. The original failed job has not been reset.
+  passages. The deployed retry button has now created one linked recovery job.
+  The ordinary worker replayed the saved answer and paused at twenty-three
+  passages with zero new model calls. The original failed job remains intact.
   Routine
   automation is not yet qualified
 - Last verified: 2026-09-06
@@ -2420,6 +2422,20 @@ property names as version labels. Repair that lookup and prove refusal before
 transport before using 1.2 on the original SecureWorks run. The prototype and
 its copied journal do not change the original failed response or analysis.
 
+The original SecureWorks received response is now recovered once through the
+explicit parser-1.2 path, with no new model call. It advances relationship
+checking from ten to eleven of 47. The old native response and parser refusal,
+347 earlier model records, 26 earlier snapshots and original file inventory
+are preserved. The recovered model records the actual 29-millisecond replay.
+The execution wrapper's final assertion expected one runner request, but the
+runner correctly counted zero because it consumed the model already replayed
+by the wrapper. A separate read-only preservation check passed; recovery was
+not repeated. The remaining five calls in the earlier eight-call allowance
+then completed, reaching sixteen of 47 relationship batches. Exactly five new
+native journals were added, all prior records remained exact, and the run
+paused before a sixth call. These are development results, not factual
+acceptance or completed relationship checking.
+
 Root compared all 21 original proposals from zero-based SecureWorks units
 258-263 with their complete saved passages. The fee proposal preserves the
 approximately $7.5 million total, approximately $1 million earned following
@@ -2614,6 +2630,13 @@ no replay or failure. Earlier outputs, model records, recovery history, native
 responses, extraction and source bytes remain exact. The next continuation
 keeps the same runtime and identities and permits eight calls, from 49 to at
 most 57 batches.
+That continuation completed all eight calls, reaching 57 of 81 with no replay,
+failure or outstanding claim. Earlier outputs, model records, native responses,
+source, profile and recovery history remain exact. The following continuation
+permits eight calls, from 57 to at most 65, under those same fixed identities.
+Those eight calls completed without replay or failure, reaching 65 of 81.
+The same preservation checks pass. The next separate continuation permits
+eight further calls, from 65 to at most 73, without changing source or profile.
 Root checked the next 35 original proposals and nine proposed repairs in batch
 indexes 43-48 against every supplied source passage. All 308 source-labelled
 quotations match exactly once. Four additional source-anchor quotations occur
@@ -2636,6 +2659,24 @@ the following Board report expressly says no concrete proposal had been made
 since September 11. The separately extracted negotiating positions and stated
 amounts remain supported proposals. This catches the previously observed error
 on development data; it does not qualify the checker for routine automation.
+The batch-51 recorded development fixture now preserves all six complete
+candidates, four supplied source units and the exact received findings. Root
+compared each record with the authoritative saved model request and response.
+Both network-blocked tests pass. The negotiating positions remain separate
+from the two disputed bid classifications; no human adjudication or automation
+qualification is claimed.
+
+Root checked seventeen proposals and one proposed repair in audit indexes
+57-59 against all supplied source passages. All 125 source-labelled quotations
+match exactly once. BofA's fee retains its closing condition and unknown client;
+the four risk-adjusted values remain attributed source-reported amounts with
+unknown numerical inputs and formulae. Currency-support questions remain
+separate from extra invalid audit rows for null fields. A proposed repair joins
+the interrupted negotiation update to its following sentence, but overlaps the
+separately saved continuation proposal and remains unapplied. The Board's risk
+discussion retains its conditional language, and its decision to reconvene is
+not proof that another meeting had occurred. These are development checks.
+
 Root checked all six recovered proposals, both proposed meeting-link repairs
 and 43 exact quotations against the complete supplied source. The September 13
 alternative structure remains counsel's proposed structure, not an executed
@@ -3404,6 +3445,39 @@ failed-job successor and reconnect-parser repairs are not in this deployment.
 Fresh authenticated browser inspection also shows 46 of 116 checklist items
 and four of nine completed phases. The previously open tab still showed an
 older render; the newly opened page matches the deployed plan.
+
+The recovery implementation is now deployed separately at commit `4fa2063`,
+Preview `dpl_AKTEfoU2D4mzh523C4EvLSp5DVdC`, URL
+`https://deal-storylines-joli52ftv-codenamehashs-projects.vercel.app`.
+Its remote build and authenticated checklist, intake, catalogue and separate
+draft and reviewed reads pass. Unauthenticated catalogue access returns 401.
+The upload inventory contains exactly the three intended private source files,
+not local model journals or credentials. The stable Preview alias has not moved.
+One actual Retry saved response action now creates child
+`ordinary-analysis-job:73eaa9ab129d2f8b36fe3f6c137904b4d937d8c4646659efff69629d4b594426`
+from the existing failed Metsera job. The browser saved the exact recovery
+intent before its sole POST, validated the queued reply, showed success and
+cleared that intent before reload. Reload shows the failed parent and queued
+child with no second POST or page error. This verifies live job creation and
+browser recovery, not worker replay or a complete result. No new source was
+submitted and no review decision was made.
+
+The real ordinary worker then replayed the exact saved response and paused
+the child at 23 of 229 passages. It stopped with RECOVERY_REPLAYED after one
+iteration, still at 23 total reserved calls, with zero native model-spawn
+attempts. The failed parent remains unchanged. Its prior local terminal record
+and the new child's recovery record are archived. The exact configuration,
+registry, source bundle, 23 native journals, all 1,082 prior analysis objects,
+immutable execution files and tracked application files are preserved.
+The next separate ordinary continuation may use only the thirteen remaining
+calls under the unchanged absolute ceiling of 36 and sixteen-iteration limit.
+
+The stable private Preview alias now points to `dpl_AKTEfoU2D4mzh523C4EvLSp5DVdC`.
+Fresh HTTP readback matches its committed checklist. Draft and reviewed page
+and API reads agree, exact scoped evidence opens, and mixed or unknown scopes
+remain refused. All three complete review rows match the pre-recovery backup.
+Production remains on `dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj` with the same three
+hostnames. No new human review or publication occurred.
 
 Implementation basis:
 
