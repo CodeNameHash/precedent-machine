@@ -141,6 +141,7 @@ const groups = [
       'tests/ordinary-analysis-result-reuse-concurrency.test.js',
       'tests/bounded-async-value-cache.test.js',
       'tests/ordinary-analysis-draft-pages.test.js',
+      'tests/ordinary-analysis-serving-artifact.test.js',
       'tests/ordinary-analysis-draft-pages-adversarial.test.js',
       'tests/ordinary-analysis-result-runtime.test.js',
       'tests/ordinary-draft-diagnostics.test.js',

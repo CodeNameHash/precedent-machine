@@ -4055,6 +4055,22 @@ linked retry path with exact completed-extraction reuse. No source recapture,
 extraction model call, live audit call or live retry is authorised by this
 implementation slice.
 
+The existing saved-response retry requires a failed extraction unit. It cannot
+recover this completed extraction. Implement a separate completed-extraction,
+pre-audit checkpoint in an isolated checkout. Bind the exact failed parent and
+same-profile successor, verified source and profile identities, complete
+snapshot and the unchanged queued, zero-call audit. Keep saved-response replay
+unchanged and give it precedence where applicable. Do not describe completed
+extraction reuse as response replay.
+
+Persist and reverify the checkpoint before a first, zero-call PAUSED transition.
+Only a later invocation may resume normal audit processing. Test restarts,
+lost finalisation responses, lease loss, altered bindings and nonempty audit
+state. No provider construction, journal preparation, model-call reservation or
+transport is permitted during that checkpoint transition. This authorises
+isolated implementation and verification only, not a live retry, live audit,
+expired-claim recovery or changes to stored extraction results.
+
 Root and the independent source reviewer checked the added relationship
 meanings against the supplied text. The Pfizer announcement-timing link keeps
 both “on or around” September 22 and “may not be prepared” thereafter. It is
@@ -4249,6 +4265,26 @@ or publication. Integrate only after independent architecture review and exact
 output-equality tests. The subsequent worker and database integration remains
 necessary before any first-load improvement can be claimed. Reviewed output
 requires its own immutable release binding and cannot borrow the draft binding.
+
+The pure serving format is now in the main checkout but is not connected to
+runtime routes or authoritative READY outcomes. Independent review found and
+cleared seven input, byte-binding and evidence-scope defects. A further actual
+447-proposal inventory identified nested event, meeting and bid references that
+needed recursive evidence checks. Those checks now include revision field
+evidence and exclusion values. All twelve focused tests pass, including refusal
+of hidden properties without executing getters. The first saved-result equality
+check reproduced all 447 proposals, nine pages and trust data exactly. Repeating
+that check after recursive validation also passes, with the identical manifest
+ID and all 357 allowed source references retained. The derivation
+digest identifies the declared format contract, not the implementation file
+bytes. Runtime integration must retain explicit version discipline.
+
+The broader test run started before the final nested-reference repair and
+loaded the intermediate failing test. It is not a passing full-suite result.
+The repaired focused check passes; all remaining active test groups completed
+separately with exit zero. Type checking and scoped ESLint also pass. All 65
+original user-owned files retain their exact bytes. No loading-speed acceptance
+or deployment of this serving code is claimed.
 
 The source-loading change performs one full released-core document validation
 per load, not two. It retains an immutable copy of the checked identity and
