@@ -86,6 +86,8 @@ const groups = [
       'tests/phase2-recorded-metsera-payment-timing.test.js',
       'tests/phase2-recorded-metsera-reported-calculations.test.js',
       'tests/phase2-recorded-metsera-negotiating-positions.test.js',
+      'tests/phase2-recorded-metsera-historical-compensation.test.js',
+      'tests/phase2-recorded-metsera-board-signing.test.js',
       'tests/phase1a-repeated-reference-recovery.test.js',
       'tests/phase1c-reconciliation-recovery.test.js',
       'tests/phase1c-reference-followup.test.js',

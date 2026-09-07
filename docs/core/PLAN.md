@@ -30,6 +30,8 @@ Execution view:
   passages. The deployed retry button has now created one linked recovery job.
   The ordinary worker replayed the saved answer and paused at twenty-three
   passages with zero new model calls. The original failed job remains intact.
+  Its next thirteen calls completed, reaching 36 of 229 passages without a
+  retry. All prior responses and saved results remain unchanged.
   Routine
   automation is not yet qualified
 - Last verified: 2026-09-06
@@ -1810,6 +1812,43 @@ close the fact-group items against real source and product output. The minimum
 Phase 3 work specified in section 2 proceeds in parallel. The phase exit and
 all eleven checklist requirements remain unchanged.
 
+Latest source check, 2026-09-06: the Metsera source audit has completed 79 of
+81 batches; its same bounded continuation is still running. Root checked
+the Board, signing, announcement, adviser and investment passages through
+batch 77. The three Goldman historical compensation totals remain distinct
+from transaction fees. The separate Goldman and Guggenheim transaction fees
+remain distinct from each other. Their disclosed payment conditions and
+timing are not interchangeable. Both advisers' engagement dates remain
+unknown where the source gives only the date of another transaction.
+
+The Goldman historical-compensation and Board/signing/announcement fixtures
+preserve eight complete original candidates, their source context and raw
+audit findings. Seven guarded tests pass, including source identities,
+primary and supporting evidence, relative signing time and the expressly
+dated announcement. These are recorded development examples, not lawyer
+acceptance or unseen qualification data. The saved audit still inconsistently
+treats dollar-symbol currency evidence and accepts different raw shapes for
+the same open-world reimbursement and indemnification concepts. Its proposed
+currency repairs remain unapplied and fail the current value/support checks.
+
+The expanded SecureWorks run saved all eight further relationship responses,
+reaching 32 of 47 checks. Its verification helper then stopped because the
+278,119,645-byte legacy store exceeded the read-only reader's 256 MiB limit.
+Root reproduced that exact refusal. This was a post-write verification
+failure, not a failed model response. Do not repeat those calls. The next
+repair is a bounded offline conversion to the existing smaller-record store,
+with exact backup and complete reconstructed-state comparison before use.
+
+Root's source review of relationship batches 16-23 found useful links but
+also incomplete ones. The October 18 offer increase points to a later Board
+analysis of the same offer without resolving the direct offer and its prior
+$8.35 proposal. The fee-paying subset of Thoma Bravo Related Entities must
+not be equated with the whole defined group. Multiple meetings sharing one
+quotation remain unresolved; choosing October 4 from the October 1, 4 and 9
+meetings was correctly refused. Several exact matching candidates were not
+supplied in the bounded requests. Preserve those missing-link exceptions
+before repairing context selection under a new request identity.
+
 - [x] Record one distinct calibration deal. Do not yet choose the full 50.
 - [x] Capture source-linked corrections as development examples and tests;
       distinguish learned-about inputs from untouched evaluation inputs.
@@ -3471,6 +3510,22 @@ registry, source bundle, 23 native journals, all 1,082 prior analysis objects,
 immutable execution files and tracked application files are preserved.
 The next separate ordinary continuation may use only the thirteen remaining
 calls under the unchanged absolute ceiling of 36 and sixteen-iteration limit.
+
+That continuation completed with exit zero: exactly thirteen new model calls,
+thirteen native response journals and thirteen saved snapshots. The same
+recovery child is paused at 36 of 229 passages, version 42. Its failed parent
+and source intake remain unchanged. All earlier archives, journals, model
+records, snapshots, analysis objects, source bytes, configuration and tracked
+files passed the helper's exact preservation checks. No source capture or
+hidden retry occurred. The next bounded continuation may raise only the
+absolute reservation ceiling from 36 to 49, retaining sixteen iterations,
+the same child, native invocation and historical source policy.
+
+Preview `dpl_3KWRidrNT6L7kYC4wpAHgioNRwNL`, commit `8881e9b`, subsequently
+refreshed the stable private alias. Its remote build and authenticated intake
+and exact committed-checklist reads passed. Application code and the three
+private source-package files were unchanged from the recovery deployment.
+This checklist update does not claim a complete ordinary result.
 
 The stable private Preview alias now points to `dpl_AKTEfoU2D4mzh523C4EvLSp5DVdC`.
 Fresh HTTP readback matches its committed checklist. Draft and reviewed page
