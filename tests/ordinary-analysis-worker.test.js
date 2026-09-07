@@ -399,6 +399,271 @@ test('a failed job successor replays saved work with an aborted provider and pau
   });
 });
 
+function preAuditProof(parent, retry, binding) {
+  const body = { version: 'storylines-ordinary-analysis-pre-audit-checkpoint/1.0.0',
+    checkpoint_kind: 'COMPLETED_EXTRACTION_PRE_AUDIT',
+    parent_job_id: parent.ordinary_analysis_job_id, parent_job_version: parent.version,
+    parent_outcome: clone(parent.outcome), retry_job_id: retry.ordinary_analysis_job_id,
+    binding: clone(binding), verified_source_bundle_id: binding.source_bundle_id,
+    verified_status_digest: `ordinary-analysis-verified-status:${'5'.repeat(64)}`,
+    analysis_run_id: `analysis-run:${'9'.repeat(64)}`,
+    analysis_snapshot_id: `analysis-snapshot:${'8'.repeat(64)}`,
+    completed_source_units: 229, total_source_units: 229, reconciliation_batch_count: 42,
+    audit_run_id: `candidate-source-audit-run:${'7'.repeat(64)}`,
+    audit_binding_digest: 'audit-binding:test',
+    audit_base_snapshot_digest: 'audit-snapshot:test',
+    audit_state_digest: `ordinary-analysis-pre-audit-state:${'6'.repeat(64)}`,
+    audit_model_run_count: 0, model_response_replayed: false };
+  return { checkpoint_id: contentId('ordinary-analysis-pre-audit-checkpoint', body), ...body };
+}
+
+function installPreAuditSuccessor(fixture, failedParent = null) {
+  const queued = clone(fixture.store.job);
+  const parent = failedParent ? clone(failedParent) : { ...queued, status: 'FAILED', version: 747,
+    updated_at: '2026-09-06T12:00:00.000Z',
+    outcome: { code: 'ORDINARY_ANALYSIS_RUN_FAILED' } };
+  const request = { schema: 'storylines-ordinary-analysis-job-request/1.2.0',
+    public: { selection_key: parent.request.public.selection_key,
+      request_nonce: '22222222-2222-4222-8222-222222222222',
+      retry_of_job_id: parent.ordinary_analysis_job_id }, binding: clone(parent.request.binding) };
+  const retry = { schema: 'storylines-ordinary-analysis-job/1.2.0',
+    ordinary_analysis_job_id: contentId('ordinary-analysis-job', request), request,
+    status: 'QUEUED', version: 0, created_at: '2026-09-06T12:00:02.000Z',
+    updated_at: '2026-09-06T12:00:02.000Z', claim: null, outcome: null };
+  fixture.store.job = clone(retry);
+  const readJob = fixture.store.readJob.bind(fixture.store);
+  fixture.store.readJob = async id => id === parent.ordinary_analysis_job_id
+    ? clone(parent) : readJob(id);
+  fixture.store.readJobSuccessor = async id => id === parent.ordinary_analysis_job_id
+    ? clone(fixture.store.job) : null;
+  return { parent, retry };
+}
+
+test('completed extraction checkpoint pauses with no provider, journal, reservation or transport', async t => {
+  const fixture = await setup(t, { assessmentPartition: 'DEVELOPMENT' });
+  const { parent } = installPreAuditSuccessor(fixture);
+  let providers = 0;
+  let prepared = 0;
+  let verified = 0;
+  let runners = 0;
+  const proof = preAuditProof(parent, fixture.store.job, fixture.store.job.request.binding);
+  const overrides = {
+    readStatus: () => ({ writer_lock_present: false, runs: [{ saved_status: 'ready',
+      processed_source_units: 229, total_source_units: 229,
+      source_audit: { status: 'partial' } }] }),
+    preparePreAuditCheckpoint(input) {
+      prepared += 1;
+      assert.equal(input.parent.version, 747);
+      assert.equal(input.retry.ordinary_analysis_job_id, fixture.store.job.ordinary_analysis_job_id);
+      return clone(proof);
+    },
+    verifyPreAuditCheckpoint(input) {
+      verified += 1; assert.deepEqual(input.checkpoint, proof); return true;
+    },
+    verifyAppliedPreAuditCheckpoint(input) {
+      verified += 1; assert.deepEqual(input.checkpoint, proof); return true;
+    },
+    createProvider() { providers += 1; throw new Error('PROVIDER_MUST_NOT_CREATE'); },
+    runAnalysis() { runners += 1; throw new Error('RUNNER_MUST_NOT_RUN'); }
+  };
+  const first = await fixture.make(overrides).withExclusiveSession(async session => {
+    assert.equal(await session.canRunWithoutReservation(), false);
+    return session.runOneIteration({ maxTotalReservedCalls: 0 });
+  });
+  assert.equal(first.status, 'PAUSED');
+  assert.equal(first.pre_audit_checkpoint_applied, true);
+  assert.equal(Object.hasOwn(first, 'recovery_replayed'), false);
+  assert.deepEqual(first.outcome, { code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE',
+    completed_source_units: 229, total_source_units: 229 });
+  assert.equal(prepared, 1);
+  assert.ok(verified >= 1);
+  assert.equal(providers, 0);
+  assert.equal(runners, 0);
+  assert.equal(fs.existsSync(path.join(fixture.directory, 'cli-responses')), false);
+  const state = JSON.parse(fs.readFileSync(fixture.make().stateFile, 'utf8'));
+  assert.equal(state.phase, 'FINALISED');
+  assert.equal(state.call, null);
+  assert.deepEqual(state.continuation, proof);
+  for (const mutate of [
+    value => { value.retry_job_id = `ordinary-analysis-job:${'4'.repeat(64)}`; },
+    value => { value.binding.provider_settings_digest = '4'.repeat(64); },
+    value => { value.analysis_snapshot_id = `analysis-snapshot:${'4'.repeat(64)}`; },
+    value => { value.completed_source_units += 1; value.total_source_units += 1; }
+  ]) {
+    const invalid = clone(state);
+    mutate(invalid.continuation);
+    const { checkpoint_id: omitted, ...body } = invalid.continuation;
+    invalid.continuation.checkpoint_id = contentId(
+      'ordinary-analysis-pre-audit-checkpoint', body);
+    fs.writeFileSync(fixture.make().stateFile, `${JSON.stringify(reseal(invalid))}\n`);
+    await assert.rejects(fixture.make(overrides).runOneIteration(),
+      /(?:STATE_BINDING_MISMATCH|WORKER_STATE_INVALID)/);
+    assert.equal(providers, 0);
+  }
+  fs.writeFileSync(fixture.make().stateFile, `${JSON.stringify(state)}\n`);
+
+  fixture.make(overrides).acknowledgeFinalised(first);
+  const continued = await fixture.make({ ...overrides,
+    createProvider() { providers += 1; return {
+      durableInvocationIdentity: clone(fixture.execution.durable_invocation_identity) }; },
+    runAnalysis() { runners += 1; return { status: 'partial', analysis_status: 'partial',
+      paused: true, completed_source_units: 229, total_source_units: 229,
+      interrupted_call_requires_recovery: false, source_audit: { status: 'partial' } }; }
+  }).runOneIteration();
+  assert.equal(continued.status, 'PAUSED');
+  assert.equal(Object.hasOwn(continued, 'pre_audit_checkpoint_applied'), false);
+  assert.equal(providers, 1);
+  assert.equal(runners, 1);
+});
+
+test('completed failed archive proves checkpoint eligibility at the service call ceiling', async t => {
+  const fixture = await setup(t, { assessmentPartition: 'DEVELOPMENT' });
+  const failed = await fixture.make({ runAnalysis() { throw new Error('RUN_FAILED'); } })
+    .runOneIteration();
+  assert.equal(failed.status, 'FAILED');
+  fixture.make().acknowledgeFinalised(failed);
+  const { parent } = installPreAuditSuccessor(fixture, fixture.store.job);
+  const proof = preAuditProof(parent, fixture.store.job, fixture.store.job.request.binding);
+  const overrides = {
+    readStatus: () => ({ writer_lock_present: false, runs: [{ saved_status: 'ready',
+      processed_source_units: 229, total_source_units: 229,
+      source_audit: { status: 'partial' } }] }),
+    preparePreAuditCheckpoint: () => clone(proof),
+    verifyPreAuditCheckpoint: () => true,
+    createProvider() { throw new Error('PROVIDER_MUST_NOT_CREATE'); },
+    runAnalysis() { throw new Error('RUNNER_MUST_NOT_RUN'); }
+  };
+  const retryWorker = fixture.make({ ...overrides,
+    randomUUID: () => 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' });
+  const result = await retryWorker.withExclusiveSession(async session => {
+    assert.equal(await session.canRunWithoutReservation(), true);
+    return session.runOneIteration({ maxTotalReservedCalls: 0 });
+  });
+  assert.equal(result.status, 'PAUSED');
+  assert.equal(result.pre_audit_checkpoint_applied, true);
+  assert.equal((await retryWorker.withExclusiveSession(session => session.inspect()))
+    .total_durable_reserved_calls, 0);
+});
+
+test('pre-audit checkpoint restarts before finalise and survives finalise response loss', async t => {
+  const fixture = await setup(t, { assessmentPartition: 'DEVELOPMENT' });
+  const { parent } = installPreAuditSuccessor(fixture);
+  const proof = preAuditProof(parent, fixture.store.job, fixture.store.job.request.binding);
+  let crash = true;
+  let providers = 0;
+  const overrides = { readStatus: () => ({ writer_lock_present: false, runs: [{
+    saved_status: 'ready', processed_source_units: 229, total_source_units: 229,
+    source_audit: { status: 'partial' } }] }),
+  preparePreAuditCheckpoint: () => clone(proof), verifyPreAuditCheckpoint: () => true,
+  createProvider() { providers += 1; throw new Error('PROVIDER_MUST_NOT_CREATE'); },
+  afterStage: async phase => {
+    if (phase === 'PRE_AUDIT_CHECKPOINT_RESERVED' && crash) {
+      crash = false; throw new Error('CRASH');
+    }
+  } };
+  await assert.rejects(fixture.make(overrides).runOneIteration(), /CRASH/);
+  assert.equal(JSON.parse(fs.readFileSync(fixture.make().stateFile)).phase,
+    'PRE_AUDIT_CHECKPOINT_RESERVED');
+  const compare = fixture.store.compareAndSwapClaim.bind(fixture.store);
+  let lost = true;
+  fixture.store.compareAndSwapClaim = async input => {
+    const result = await compare(input);
+    if (lost) { lost = false; throw new Error('LOST_FINALISE_RESPONSE'); }
+    return result;
+  };
+  const recovered = await fixture.make(overrides).runOneIteration();
+  assert.equal(recovered.status, 'PAUSED');
+  assert.equal(recovered.pre_audit_checkpoint_applied, true);
+  assert.equal(providers, 0);
+});
+
+test('lease loss after checkpoint is fail-closed and makes no provider call', async t => {
+  const fixture = await setup(t, { assessmentPartition: 'DEVELOPMENT' });
+  const { parent } = installPreAuditSuccessor(fixture);
+  const proof = preAuditProof(parent, fixture.store.job, fixture.store.job.request.binding);
+  let providers = 0;
+  const worker = fixture.make({
+    readStatus: () => ({ writer_lock_present: false, runs: [{ saved_status: 'ready',
+      processed_source_units: 229, total_source_units: 229,
+      source_audit: { status: 'partial' } }] }),
+    preparePreAuditCheckpoint: () => clone(proof), verifyPreAuditCheckpoint: () => true,
+    createProvider() { providers += 1; throw new Error('PROVIDER_MUST_NOT_CREATE'); },
+    afterStage: async phase => {
+      if (phase === 'PRE_AUDIT_CHECKPOINT_RESERVED') {
+        fixture.store.job = { ...fixture.store.job, status: 'RECOVERY_REQUIRED',
+          version: fixture.store.job.version + 1, claim: null,
+          outcome: { code: 'ORDINARY_ANALYSIS_LEASE_EXPIRED' } };
+        throw new Error('LEASE_LOST');
+      }
+    }
+  });
+  await assert.rejects(worker.runOneIteration(), /LEASE_LOST/);
+  const result = await fixture.make({ verifyPreAuditCheckpoint: () => true,
+    createProvider() { providers += 1; throw new Error('PROVIDER_MUST_NOT_CREATE'); } })
+    .runOneIteration();
+  assert.equal(result.status, 'RECOVERY_REQUIRED');
+  assert.equal(result.outcome.code, 'ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN');
+  assert.equal(providers, 0);
+});
+
+test('worker reopens legacy 1.0 and prior 1.1 state but confines checkpoints to 1.2', async t => {
+  const fixture = await setup(t);
+  const result = await fixture.make().runOneIteration();
+  const file = fixture.make().stateFile;
+  const current = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(current.schema, 'storylines-ordinary-analysis-worker-state/1.2.0');
+  for (const schema of ['storylines-ordinary-analysis-worker-state/1.0.0',
+    'storylines-ordinary-analysis-worker-state/1.1.0']) {
+    const prior = { ...current, schema };
+    delete prior.continuation;
+    if (schema.endsWith('/1.0.0')) delete prior.recovery;
+    fs.writeFileSync(file, `${JSON.stringify(reseal(prior))}\n`);
+    assert.deepEqual(await fixture.make().runOneIteration(), result);
+  }
+  for (const schema of ['storylines-ordinary-analysis-worker-state/1.0.0',
+    'storylines-ordinary-analysis-worker-state/1.1.0']) {
+    const invalid = { ...current, schema, continuation: preAuditProof(
+      { ordinary_analysis_job_id: `ordinary-analysis-job:${'1'.repeat(64)}`,
+        version: 2, outcome: { code: 'ORDINARY_ANALYSIS_RUN_FAILED' } },
+      { ordinary_analysis_job_id: `ordinary-analysis-job:${'2'.repeat(64)}` }, {} ) };
+    if (schema.endsWith('/1.0.0')) delete invalid.recovery;
+    fs.writeFileSync(file, `${JSON.stringify(reseal(invalid))}\n`);
+    await assert.rejects(fixture.make().runOneIteration(), /WORKER_STATE_INVALID/);
+  }
+});
+
+test('active legacy and prior claims upgrade atomically before a zero-call checkpoint', async t => {
+  for (const schema of ['storylines-ordinary-analysis-worker-state/1.0.0',
+    'storylines-ordinary-analysis-worker-state/1.1.0']) {
+    const fixture = await setup(t, { assessmentPartition: 'DEVELOPMENT' });
+    const { parent } = installPreAuditSuccessor(fixture);
+    const proof = preAuditProof(parent, fixture.store.job, fixture.store.job.request.binding);
+    let crash = true;
+    const base = { readStatus: () => ({ writer_lock_present: false, runs: [{
+      saved_status: 'ready', processed_source_units: 229, total_source_units: 229,
+      source_audit: { status: 'partial' } }] }),
+    preparePreAuditCheckpoint: () => clone(proof), verifyPreAuditCheckpoint: () => true,
+    createProvider() { throw new Error('PROVIDER_MUST_NOT_CREATE'); },
+    afterStage: async phase => {
+      if (phase === 'CLAIMED' && crash) { crash = false; throw new Error('CRASH'); }
+    } };
+    await assert.rejects(fixture.make(base).runOneIteration(), /CRASH/);
+    const file = fixture.make().stateFile;
+    const active = JSON.parse(fs.readFileSync(file));
+    active.schema = schema;
+    delete active.continuation;
+    if (schema.endsWith('/1.0.0')) delete active.recovery;
+    fs.writeFileSync(file, `${JSON.stringify(reseal(active))}\n`);
+    const result = await fixture.make(base).runOneIteration();
+    assert.equal(result.status, 'PAUSED');
+    assert.equal(result.pre_audit_checkpoint_applied, true);
+    const upgraded = JSON.parse(fs.readFileSync(file));
+    assert.equal(upgraded.schema, 'storylines-ordinary-analysis-worker-state/1.2.0');
+    assert.deepEqual(upgraded.continuation, proof);
+    assert.equal(upgraded.call, null);
+  }
+});
+
 test('READY requires the exact saved extraction and selected source-audit result', async t => {
   let transports = 0;
   const fixture = await setup(t, { transport: async () => { transports += 1; } });
@@ -974,8 +1239,9 @@ test('exclusive session releases on return and error and expires its capabilitie
   let expired;
   assert.equal(await worker.withExclusiveSession(session => {
     expired = session;
-    assert.deepEqual(Object.keys(session).sort(), ['acknowledgeFinalised', 'inspect',
-      'quarantineSourceCapture', 'recoverExpiredHostClaim', 'runOneIteration']);
+    assert.deepEqual(Object.keys(session).sort(), ['acknowledgeFinalised',
+      'canRunWithoutReservation', 'inspect', 'quarantineSourceCapture', 'recoverExpiredHostClaim',
+      'runOneIteration']);
     return 'done';
   }), 'done');
   await assert.rejects(expired.runOneIteration(), /ORDINARY_ANALYSIS_WORKER_SESSION_CLOSED/);

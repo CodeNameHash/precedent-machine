@@ -4090,9 +4090,77 @@ handles absent evidence without labelling it exact. Strict evidence validation
 is unchanged. The previously failing pair passes 18 tests. The repaired active
 extraction and audit group passes all 863 tests with no skips. The older saved
 447-proposal result also cold-reopens with identical output, trust data and
-serving manifest. The separate
-completed-extraction checkpoint remains under repair and independent review;
-no live retry or audit has started.
+serving manifest. The separate completed-extraction checkpoint has since passed
+the integrated checks below. No live retry or audit has started.
+
+The checkpoint repair is now integrated locally after independent review of
+the exact eight implementation and test files. Root reran all 101 focused
+checks in the main checkout, with no skips. Type checking, scoped lint and diff
+checks pass. All 65 pre-existing user files remain byte-identical. The new test
+is registered in the active suite. The integrated extraction and audit group
+passes all 878 checks with no skips.
+
+The earlier 100-test version was not accepted: it incorrectly required the
+audit to remain empty after the first audit step. The final version separates
+the initial zero-call transition from later verified audit progress. Its real
+saved-store test completes two successive audit batches and rejects changed
+progress. The repair also verifies exact audit identity, cross-bound pause
+records, atomic upgrades of active older worker records and first checkpoint
+discovery at the existing call ceiling. The isolated actual-extraction proof
+used zero audit calls and left source/store bytes unchanged. Root repeated that
+proof against the integrated code and an exact private copy of the actual
+229-passage source. One read-only lookup confirmed parent 73eaa9ab at FAILED
+version 747. A simulated successor existed only in memory. The proof verified
+snapshot dc52063e and the unchanged queued audit f1b24a66, with zero provider
+calls, reservations or stored retries. Its first attempt correctly refused a
+non-canonical temporary path; resolving the temporary directory's real path
+fixed the helper without changing the source safety check. No live retry,
+live audit or extra paid-call authority is created by this integration.
+
+While checkpoint repair continues, the next independent minimum source-to-screen
+slice may add `readAllEvidence(scope, options)` to the existing read-scope reader
+in an isolated checkout. Resolve and verify the selected scope once, derive its
+allowed evidence IDs internally, and load each canonical document once within
+that call. Keep one private evidence projection implementation shared with the
+existing single-evidence method. Retain every identity, source-byte, UTF-8,
+quotation, membership and context-bound check. Keep the existing zero-byte
+context default and 8,192-byte limit per side. Return detached results, never a
+partial array after a failure. Do not export a verification token or accept a
+caller-supplied allowed-ID list. This authorises only the reader and focused
+tests, not serving-object storage, runtime routes, database changes or release
+activation. Independent review and exact single/bulk output equality are required.
+
+The bulk reader is integrated locally after independent review. It shares the
+single-evidence source checks and keeps a private per-call copy of each loaded
+document. Draft and reviewed-release evidence remain separate. Root's focused
+reader, cache, server and rendering checks pass 39 tests with no skips. The new
+test is registered once in the active suite. The active review and publication
+group passes 470 tests with no skips. Root compared all 357 actual saved-result
+evidence objects against the unchanged previous single reader: output and
+order match exactly, and all three saved package files remain unchanged. This
+local comparison took 2,446 ms for bulk loading and 89,036 ms for the individual
+reads. The saved 447-proposal draft, trust data and serving manifest also remain
+identical. Package, runtime and checklist checks pass another 27 tests. No
+serving-object storage or live route uses the bulk method yet, so this is not a
+claim of faster live page loading.
+
+The next isolated source-to-screen slice may add serving format 1.1 for the
+verified default-context evidence objects. Keep format 1.0 byte-compatible.
+The existing authority shape remains unchanged; exact derivation version and
+digest select the format. Format 1.1 requires the full ordered evidence array
+from the verified reader, matching the draft's own evidence IDs exactly.
+Store one bounded, content-addressed object per evidence item. Bind its ID,
+length and raw-byte hash in the manifest. Preserve the existing zero-context
+semantics, private-field refusals and byte-size limits. Reject a missing,
+duplicate, reordered, cross-scope or malformed item as a whole-build failure.
+The opened 1.1 reader may expose readEvidence(id), with unknown IDs refused
+before any child read. Recheck the selected object's bytes, identity, exact
+scope and shape on read. Do not add source paths, caller allow-lists or bypass
+tokens. Prove legacy byte equality, lazy reads, adversarial refusals and all
+357 actual evidence outputs. This authorises only the pure serving format and
+focused tests in an isolated checkout. Authoritative job-state binding,
+storage, runtime routes, database changes and release activation remain outside
+this slice.
 
 Root and the independent source reviewer checked the added relationship
 meanings against the supplied text. The Pfizer announcement-timing link keeps

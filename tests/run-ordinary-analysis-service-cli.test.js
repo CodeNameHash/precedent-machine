@@ -84,6 +84,16 @@ test('service command exposes the fixed source recovery reason', async () => {
   assert.equal(output, `${JSON.stringify(result)}\n`);
 });
 
+test('service command exposes the truthful pre-audit checkpoint reason', async () => {
+  const signals = new EventEmitter();
+  let output = '';
+  const result = { ...stopped, reason: 'PRE_AUDIT_CHECKPOINT_APPLIED' };
+  await main(['--serve'], { env: {}, signals, stdout: { write(value) { output += value; } },
+    runtimeFactory: () => ({ checkConfig: () => ({ status: 'CONFIG_OK' }),
+      async run() { return result; } }) });
+  assert.equal(output, `${JSON.stringify(result)}\n`);
+});
+
 test('service command refuses malformed output and redacts every private failure', async () => {
   const symbolResult = { ...stopped };
   symbolResult[Symbol('private')] = '/private/source';
