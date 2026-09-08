@@ -83,7 +83,7 @@ test('main adapter returns the validated service record, never an exit-code infe
   assert.equal(called, false);
 });
 
-test('file store gives one supervisor exclusive ownership', t => {
+test('file store gives one supervisor exclusive kernel ownership', t => {
   const f = fixture(t);
   const first = createFileSupervisorStore({ directory: f.directory });
   const second = createFileSupervisorStore({ directory: f.directory });
@@ -91,4 +91,95 @@ test('file store gives one supervisor exclusive ownership', t => {
   assert.throws(() => second.acquire(), /SUPERVISOR_ALREADY_RUNNING/);
   release();
   const releaseSecond = second.acquire(); releaseSecond();
+  assert.equal(fs.readFileSync(path.join(f.directory,
+    'ordinary-analysis-service-supervisor.kernel-lock-v1')).length, 0);
+});
+
+test('an unproved old PID sentinel fails closed without inode replacement', t => {
+  const f = fixture(t);
+  const lockfile = path.join(f.directory, 'ordinary-analysis-service-supervisor.lock');
+  fs.writeFileSync(lockfile, '999999\n', { mode: 0o600 });
+  const before = fs.statSync(lockfile);
+  assert.throws(() => createFileSupervisorStore({ directory: f.directory }).acquire(),
+    /SUPERVISOR_STORE_INVALID/);
+  assert.equal(fs.readFileSync(lockfile, 'utf8'), '999999\n');
+  const after = fs.statSync(lockfile);
+  assert.deepEqual([after.dev, after.ino], [before.dev, before.ino]);
+});
+
+test('versioned kernel lock file refuses non-empty content', t => {
+  const f = fixture(t);
+  const lockfile = path.join(f.directory, 'ordinary-analysis-service-supervisor.kernel-lock-v1');
+  fs.writeFileSync(lockfile, 'not ownership authority\n', { mode: 0o600 });
+  assert.throws(() => createFileSupervisorStore({ directory: f.directory }).acquire(),
+    /SUPERVISOR_STORE_INVALID/);
+});
+
+test('lock helper failure closes the exact opened descriptor', t => {
+  const f = fixture(t);
+  let descriptor;
+  const store = createFileSupervisorStore({ directory: f.directory,
+    spawnLock(_command, _arguments, options) {
+      descriptor = options.stdio[3];
+      return { error: new Error('LOCK_HELPER_MISSING'), status: null, signal: null };
+    } });
+  assert.throws(() => store.acquire(),
+    /^Error: ORDINARY_ANALYSIS_SERVICE_SUPERVISOR_STORE_INVALID$/);
+  assert.throws(() => fs.fstatSync(descriptor), /bad file descriptor/i);
+});
+
+test('release refuses a replaced lock path without deleting the replacement', t => {
+  const f = fixture(t);
+  const lockfile = path.join(f.directory, 'ordinary-analysis-service-supervisor.kernel-lock-v1');
+  const displaced = path.join(f.directory, 'displaced.lock');
+  const release = createFileSupervisorStore({ directory: f.directory }).acquire();
+  fs.renameSync(lockfile, displaced);
+  fs.writeFileSync(lockfile, 'replacement\n', { mode: 0o600 });
+  assert.throws(release, /SUPERVISOR_STORE_INVALID/);
+  assert.equal(fs.readFileSync(lockfile, 'utf8'), 'replacement\n');
+  const unlocked = require('node:child_process').spawnSync('/usr/bin/lockf',
+    ['-s', '-t', '0', '-k', displaced, '/usr/bin/true']);
+  assert.equal(unlocked.status, 0);
+});
+
+test('release closes ownership and gives one closed error when its path disappears', t => {
+  const f = fixture(t);
+  const lockfile = path.join(f.directory, 'ordinary-analysis-service-supervisor.kernel-lock-v1');
+  const release = createFileSupervisorStore({ directory: f.directory }).acquire();
+  fs.unlinkSync(lockfile);
+  assert.throws(release, /^Error: ORDINARY_ANALYSIS_SERVICE_SUPERVISOR_STORE_INVALID$/);
+  const replacement = createFileSupervisorStore({ directory: f.directory }).acquire();
+  replacement();
+});
+
+test('versioned kernel lock refuses symlinks, hardlinks and public modes', t => {
+  for (const kind of ['symlink', 'hardlink', 'public-mode']) {
+    const f = fixture(t);
+    const lockfile = path.join(f.directory,
+      'ordinary-analysis-service-supervisor.kernel-lock-v1');
+    const target = path.join(f.directory, 'lock-target');
+    fs.writeFileSync(target, '', { mode: kind === 'public-mode' ? 0o644 : 0o600 });
+    if (kind === 'symlink') fs.symlinkSync(target, lockfile);
+    else if (kind === 'hardlink') fs.linkSync(target, lockfile);
+    else fs.renameSync(target, lockfile);
+    assert.throws(() => createFileSupervisorStore({ directory: f.directory }).acquire(),
+      /SUPERVISOR_STORE_INVALID/);
+    const selected = fs.lstatSync(lockfile);
+    assert.equal(kind === 'symlink' ? selected.isSymbolicLink() : selected.isFile(), true);
+  }
+});
+
+test('a legacy sentinel appearing during kernel acquisition fails closed and is preserved', t => {
+  const f = fixture(t);
+  const legacy = path.join(f.directory, 'ordinary-analysis-service-supervisor.lock');
+  let descriptor;
+  const store = createFileSupervisorStore({ directory: f.directory,
+    spawnLock(_command, _arguments, options) {
+      descriptor = options.stdio[3];
+      fs.writeFileSync(legacy, 'racing prior owner\n', { mode: 0o600 });
+      return { error: null, status: 0, signal: null };
+    } });
+  assert.throws(() => store.acquire(), /SUPERVISOR_STORE_INVALID/);
+  assert.equal(fs.readFileSync(legacy, 'utf8'), 'racing prior owner\n');
+  assert.throws(() => fs.fstatSync(descriptor), /bad file descriptor/i);
 });

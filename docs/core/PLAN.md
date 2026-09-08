@@ -136,7 +136,10 @@ Execution view:
   Independent review confirms the limit is per publication, not global.
   Normal service publication remains inside exclusive worker ownership;
   concurrent operator CLI processes or distinct hosts can still multiply
-  remote load. This local change is not yet deployed.
+  remote load. Commit d1a6696 is deployed at the stable private Preview.
+  Authenticated checks confirm the exact committed checklist, readable
+  SecureWorks and Metsera drafts, and truthful OFFLINE worker status. No
+  worker was started by deployment.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -5983,6 +5986,26 @@ capital raise after its September data, not past fundraising. Source review
 and all three integrated checks pass. This records an extraction omission;
 it does not claim a repaired model, lawyer adjudication or automation qualification.
 
+The separate 2.2 omission test now supplies all three original passages and
+their 12 existing candidates in one bounded request. Root verified the exact
+snapshot, request and process-definition identities, and the unchanged legacy
+2.1 prompt bytes. The 18 focused checks pass; the earlier combined provider
+and omission run passed 108 checks. The separately pinned, single-call
+development experiment then completed with one saved response and no retry.
+It returned no additional candidate for any of the three passages. All exact
+citations, response fields and target coverage passed validation, but it still
+missed the expected cross-passage change in transaction path. Its final reason
+assessed the renewed conversations alone, despite receiving the preceding
+termination and Board decision. This is evidence that context availability
+alone does not repair the omission, not evidence of factual completeness.
+The completed 2.1 history and all online review state remain unchanged.
+The complete current Metsera store exceeds the 2.2 omission request limit.
+The served SecureWorks store has 312 source units and 510 candidates, not the
+older 121-unit development store. Its 2.2 plan fits, but its largest omission
+request has only 257 bytes of spare capacity. A separate 2.3 implementation
+is reducing repeated candidate metadata while retaining values, exact source
+quotes and identity checks. It must leave completed histories unchanged.
+
 The first two continuation responses are saved. Source review found a
 classification inconsistency in the regular Board-updates proposal: the model
 recognises a continuing series with no distinct event, but records UNCERTAIN
@@ -6926,6 +6949,24 @@ the completed Metsera draft open successfully. Worker health remains OFFLINE
 with unknown counts because no worker is enabled. The complete network-guarded
 active test suite passed after integration. Production deployment
 dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj and its three hostnames remain unchanged.
+
+The supervisor crash repair is now integrated locally. It holds an operating
+system lock on a distinct, empty private file for the whole session. Actual
+child-process tests cover forced termination before and after acquisition,
+restart and competing owners. Old lock files still cause a safe refusal;
+the code never deletes them or guesses that an earlier model call did not run.
+Root's 92 combined checks pass. A separate renderer produces the proposed
+macOS service configuration, with private file permissions and a 30-second
+restart delay. All three renderer checks pass, including the installed macOS
+configuration parser. Nothing is installed or enabled. Deliberate STOPPED
+state remains sticky. A further audit reproduced four inner file locks that
+can block restart after a crash. Their isolated repair must keep saved-call
+recovery rules unchanged before unattended operation can be tested.
+The complete network-guarded active suite, type checking and scoped lint now
+pass with these integrations. Independent review found no defect in the
+supervisor lock or configuration renderer, but did not claim an installed
+service or live restart verification. All 65 pre-existing user files remain
+byte-exact.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup

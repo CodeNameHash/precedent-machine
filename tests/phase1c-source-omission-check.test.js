@@ -36,7 +36,8 @@ function sha256(text) {
 function fixture() {
   const texts = [
     'Party A stated that it could not continue to pursue the proposed transaction.',
-    'The Board then determined to renew discussions with Party B.'
+    'The Board then determined to renew discussions with Party B.',
+    'Representatives of the Company then began discussions with Party B.'
   ];
   let offset = 0;
   const sourceUnits = texts.map((text, index) => {
@@ -72,36 +73,45 @@ function fixture() {
 
 function responseFor(batch) {
   const candidate = batch.candidates[0];
-  const currentCitation = { source_unit_id: 'source-unit:2',
+  const decisionCitation = { source_unit_id: 'source-unit:2',
     quotation: 'The Board then determined to renew discussions with Party B.' };
+  const executionCitation = { source_unit_id: 'source-unit:3',
+    quotation: 'Representatives of the Company then began discussions with Party B.' };
   const priorCitation = { source_unit_id: 'source-unit:1',
     quotation: 'Party A stated that it could not continue to pursue the proposed transaction.' };
   return { audit_batch_id: batch.audit_batch_id,
     target_process_profile_binding: batch.target_process_profile_binding,
     findings: candidate ? [{ candidate_id: candidate.candidate_id,
       field_support: ['/relative_time', '/decision_body', '/decision_action', '/subject'].map(json_pointer =>
-        ({ json_pointer, origin: 'CANDIDATE_QUOTATION', citations: [currentCitation] })),
+        ({ json_pointer, origin: 'CANDIDATE_QUOTATION', citations: [decisionCitation] })),
       source_findings: [], concept_fit: { state: 'SUPPORTED', reason: 'The source states a Board decision.',
-        citations: [currentCitation] } }] : [],
+        citations: [decisionCitation] } }] : [],
     audit_proposals: [],
     omission_assessments: [{ target_source_unit_id: 'source-unit:1',
       state: 'NO_ADDITIONAL_MATERIAL_CANDIDATE_PROPOSED',
       reason: 'No separate additional candidate is proposed for this unit.', citations: [priorCitation],
       candidate_proposals: [] }, { target_source_unit_id: 'source-unit:2',
+      state: 'NO_ADDITIONAL_MATERIAL_CANDIDATE_PROPOSED',
+      reason: 'A direction to change paths is not execution of the new path.', citations: [decisionCitation],
+      candidate_proposals: [] }, { target_source_unit_id: 'source-unit:3',
       state: 'ADDITIONAL_CANDIDATES_PROPOSED',
-      reason: 'The ordered pair supports a separate transaction-path change proposal.',
-      citations: [priorCitation, currentCitation], candidate_proposals: [{ proposal_ref: 'proposal:jump',
-        concept_id: 'process.deal_jump', primary_source_unit_id: 'source-unit:2',
-        quotation: currentCitation.quotation,
-        value: { jump_date: null, relative_time: 'then', actor: 'The Board',
+      reason: 'The ordered sequence supports a separate executed transaction-path change proposal.',
+      citations: [priorCitation, decisionCitation, executionCitation], candidate_proposals: [{ proposal_ref: 'proposal:jump',
+        concept_id: 'process.deal_jump', primary_source_unit_id: 'source-unit:3',
+        quotation: executionCitation.quotation,
+        value: { jump_date: null, relative_time: 'then', actor: 'Representatives of the Company',
           from_subject: 'the proposed transaction with Party A', to_subject: 'discussions with Party B',
           disclosed_reason: null, conditions: [], related_event_references: [] },
         field_support: [{ json_pointer: '/relative_time', origin: 'CANDIDATE_QUOTATION',
-          citations: [currentCitation] }, { json_pointer: '/actor', origin: 'CANDIDATE_QUOTATION',
-          citations: [currentCitation] }, { json_pointer: '/from_subject', origin: 'OTHER_UNIT_CONTEXT',
+          citations: [executionCitation] }, { json_pointer: '/actor', origin: 'CANDIDATE_QUOTATION',
+          citations: [executionCitation] }, { json_pointer: '/from_subject', origin: 'OTHER_UNIT_CONTEXT',
           citations: [priorCitation] }, { json_pointer: '/to_subject', origin: 'CANDIDATE_QUOTATION',
-          citations: [currentCitation] }] }] }]
+          citations: [executionCitation] }] }] }]
       .filter(row => (batch.omission_target_source_unit_ids || []).includes(row.target_source_unit_id)) };
+}
+
+function proposalAssessment(output) {
+  return output.omission_assessments.find(row => row.candidate_proposals.length > 0);
 }
 
 function producerIds(batches, suffix = 'one') {
@@ -143,7 +153,7 @@ test('2.2 checks every source unit and keeps a supported omission as a separate 
     profile: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE, rendered_prompt_byte_count: size });
   assert.equal(batches.length, 2);
   assert.deepEqual(batches.flatMap(row => row.omission_target_source_unit_ids),
-    ['source-unit:1', 'source-unit:2']);
+    ['source-unit:1', 'source-unit:2', 'source-unit:3']);
   const outputs = batches.map(responseFor);
   const bundle = buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches, outputs,
     profile: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE, rendered_prompt_byte_count: size,
@@ -154,6 +164,7 @@ test('2.2 checks every source unit and keeps a supported omission as a separate 
   assert.equal(bundle.omission_proposals.length, 1);
   assert.equal(bundle.omission_proposals[0].proposal_state, 'MACHINE_PROPOSED');
   assert.equal(bundle.omission_proposals[0].concept_id, 'process.deal_jump');
+  assert.equal(bundle.omission_proposals[0].primary_evidence.source_unit_id, 'source-unit:3');
   assert.equal(bundle.omission_proposals[0].value.disclosed_reason, null);
   assert.equal(snapshot.candidates.length, 1);
   assert.equal(snapshot.candidates[0].concept_id, 'governance.decision');
@@ -186,7 +197,7 @@ test('2.2 rejects unsupported proposals and reports missing processing outcomes 
     producer_model_run_ids_by_batch: producerIds(batches) });
   assert.equal(bundle.whole_section_omission_coverage.state, 'PARTIAL');
   const altered = batches.map(responseFor);
-  altered.find(row => row.omission_assessments.length).omission_assessments[1]
+  proposalAssessment(altered.find(row => row.omission_assessments.length))
     .candidate_proposals[0].field_support[2].citations[0].quotation = 'not supplied';
   assert.throws(() => buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches,
     outputs: altered, profile: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE,
@@ -222,9 +233,16 @@ test('only the 1.5 prompt requires target-unit evidence for every omission outco
     source_audit_mode: 'PHASE2_CONCEPT_FIT_WITH_OMISSION_CHECK' });
   const priorPrompt = renderCandidateSourceAuditPrompt({ ...configuration,
     source_audit_mode: 'PHASE2_CONCEPT_FIT' });
+  assert.equal(Buffer.byteLength(priorPrompt), 1384);
+  assert.equal(sha256(priorPrompt),
+    'b791fa47b881d91274547569ffdbfb100cf362ad604b0d52fbe815cfb42c33f1');
   assert.match(omissionPrompt,
     /Every omission assessment must include at least one exact non-empty citation from its own target_source_unit_id/);
+  assert.match(omissionPrompt,
+    /A process\.deal_jump is one expressly disclosed change from one transaction path or counterparty to another/);
   assert.doesNotMatch(priorPrompt, /Every omission assessment must include/);
+  assert.doesNotMatch(priorPrompt,
+    /A process\.deal_jump is one expressly disclosed change from one transaction path or counterparty to another/);
 });
 
 test('2.2 checks source units even when the original snapshot has no candidates', async () => {
@@ -294,8 +312,9 @@ test('omission output fails closed on added identity fields and duplicate respon
 
   const sameAssessment = batches.map(responseFor);
   const sameOutput = sameAssessment.find(row => row.omission_assessments.length);
-  sameOutput.omission_assessments[1].candidate_proposals.push(
-    structuredClone(sameOutput.omission_assessments[1].candidate_proposals[0]));
+  const sameProposalAssessment = proposalAssessment(sameOutput);
+  sameProposalAssessment.candidate_proposals.push(
+    structuredClone(sameProposalAssessment.candidate_proposals[0]));
   assert.throws(() => buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches,
     outputs: sameAssessment, profile: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE,
     rendered_prompt_byte_count: size, producer_model_run_ids_by_batch: producerIds(batches) }),
@@ -303,7 +322,7 @@ test('omission output fails closed on added identity fields and duplicate respon
 
   const duplicate = batches.map(responseFor);
   const omissionOutput = duplicate.find(row => row.omission_assessments.length);
-  const copied = structuredClone(omissionOutput.omission_assessments[1].candidate_proposals[0]);
+  const copied = structuredClone(proposalAssessment(omissionOutput).candidate_proposals[0]);
   copied.primary_source_unit_id = 'source-unit:1';
   copied.quotation = omissionOutput.omission_assessments[0].citations[0].quotation;
   omissionOutput.omission_assessments[0].state = 'ADDITIONAL_CANDIDATES_PROPOSED';
@@ -323,10 +342,11 @@ test('invalid omission semantics remain machine proposals but make processing co
     profile: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE, rendered_prompt_byte_count: size });
   const unknown = batches.map(responseFor);
   const omissionOutput = unknown.find(row => row.omission_assessments.length);
-  omissionOutput.omission_assessments[1].candidate_proposals[0].concept_id = 'unknown.concept';
-  omissionOutput.omission_assessments[1].candidate_proposals[0].field_support[0].origin = 'UNSUPPORTED';
-  omissionOutput.omission_assessments[1].candidate_proposals[0].field_support[0].citations = [];
-  omissionOutput.omission_assessments[1].candidate_proposals[0].value.disclosed_reason = 'Because the source says so';
+  const unknownProposal = proposalAssessment(omissionOutput).candidate_proposals[0];
+  unknownProposal.concept_id = 'unknown.concept';
+  unknownProposal.field_support[0].origin = 'UNSUPPORTED';
+  unknownProposal.field_support[0].citations = [];
+  unknownProposal.value.disclosed_reason = 'Because the source says so';
   const bundle = buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches, outputs: unknown,
     profile: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE, rendered_prompt_byte_count: size,
     producer_model_run_ids_by_batch: producerIds(batches) });
@@ -434,7 +454,7 @@ test('ready omission read refuses missing, rebound and ambiguous producing model
 test('omission inventory carries mandatory supporting evidence beyond its adjacent window', () => {
   const snapshot = fixture();
   let offset = snapshot.source_units.at(-1).end_byte + 1;
-  for (let number = 3; number <= 6; number += 1) {
+  for (let number = 4; number <= 7; number += 1) {
     const text = `Distant source paragraph ${number}.`;
     const source = { source_unit_id: `source-unit:${number}`, document_id: 'document:one',
       start_byte: offset, end_byte: offset + Buffer.byteLength(text), text, text_sha256: sha256(text) };
@@ -458,7 +478,8 @@ test('omission inventory carries mandatory supporting evidence beyond its adjace
     profile: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE, rendered_prompt_byte_count: size });
   const owner = batches.find(batch => batch.omission_target_source_unit_ids.includes('source-unit:2'));
   assert.ok(owner.source_units.some(row => row.source_unit_id === distant.source_unit_id));
-  const supportingOwner = batches.find(batch => batch.omission_target_source_unit_ids.includes('source-unit:6'));
+  const supportingOwner = batches.find(batch => batch.omission_target_source_unit_ids
+    .includes(distant.source_unit_id));
   assert.ok(supportingOwner.omission_existing_candidate_ids.includes(snapshot.candidates[0].candidate_id));
   assert.ok(supportingOwner.source_units.some(row => row.source_unit_id === 'source-unit:2'));
   assert.ok(supportingOwner.source_units.some(row => row.source_unit_id === distant.source_unit_id));
@@ -534,6 +555,7 @@ test('an exact existing candidate cannot return as a valid omission proposal', (
     field_support: ['/relative_time', '/decision_body', '/decision_action', '/subject'].map(json_pointer =>
       ({ json_pointer, origin: 'CANDIDATE_QUOTATION', citations: [{
         source_unit_id: existing.source_unit_id, quotation: existing.evidence.quotation }] })) }];
+  assessment.state = 'ADDITIONAL_CANDIDATES_PROPOSED';
   const bundle = buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches, outputs,
     profile: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE, rendered_prompt_byte_count: size,
     producer_model_run_ids_by_batch: producerIds(batches) });
@@ -550,7 +572,7 @@ test('equivalent reordered omission evidence produces one content proposal', () 
     profile: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE, rendered_prompt_byte_count: size });
   const outputs = batches.map(responseFor);
   const omission = outputs.find(row => row.omission_assessments.length);
-  const proposals = omission.omission_assessments[1].candidate_proposals;
+  const proposals = proposalAssessment(omission).candidate_proposals;
   const duplicate = structuredClone(proposals[0]);
   duplicate.proposal_ref = 'proposal:jump-reordered';
   duplicate.field_support.reverse();
@@ -573,7 +595,7 @@ test('every omission outcome requires exact evidence from its own target unit', 
     const outputs = batches.map(responseFor);
     const omission = outputs.find(row => row.omission_assessments.length);
     omission.omission_assessments[0].citations = mode === 'empty' ? []
-      : structuredClone(omission.omission_assessments[1].citations.slice(-1));
+      : structuredClone(proposalAssessment(omission).citations.slice(-1));
     assert.throws(() => buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches, outputs,
       profile: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE, rendered_prompt_byte_count: size,
       producer_model_run_ids_by_batch: producerIds(batches) }),
