@@ -45,7 +45,7 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed thirty-five of 95 batches. The tenth call timed out, then its
+  It has completed forty-three of 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
@@ -64,6 +64,7 @@ Execution view:
   compatibility change passed 60 worker tests and a read-only check of all 315
   saved worker records. The normal time limit is now ten minutes. The extra
   minute allowed to save a result is unchanged.
+  The next eight checks completed without a timeout and stopped cleanly at 43.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -5566,6 +5567,18 @@ settings. The 60 worker tests pass. A read-only rehearsal against all 315 real
 archives preserved every file and counted exactly 311 calls. Only then were
 the two local operational settings changed from 300000/360000 milliseconds
 to 600000/660000 milliseconds. No model, prompt, profile or source rule changed.
+The next eight-call continuation then completed batches 36-43 and stopped at
+its exact limit. The job is PAUSED version 139 and the audit is partial version
+133, with 43 completed batches, 46 model records and 319 reservations. No
+completed answer was rerun. The completed helper must not be executed again.
+Independent verification found 323 worker archives and no active state. All
+311 prior journals, 315 prior archives and 38 prior model records were retained
+exactly. Both saved execution records passed their integrity checks.
+Source review found no new defect class in batches 36-43. Batch 42 correctly
+proposed repairs for literal-currency and cash-timing assumptions. Batch 43
+missed those known defects in two calculations and also treated an extraction
+boundary note as substantive bid-change wording. These remain development
+failures, not human-approved facts or automation qualification.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
