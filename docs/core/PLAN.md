@@ -8,6 +8,7 @@ Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
 - Saved Metsera development draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f
+- Completed Metsera source-check draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
 - Current phase: Phase 2 fact checks, with a bounded Phase 3 product path in parallel
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
@@ -126,6 +127,16 @@ Execution view:
   preservation checks. The authenticated online loader then passed: exact
   READY version 295, the expected saved snapshot, 52 first-page proposals,
   zero accepted facts and no pending-result state.
+  A following local delivery-speed change limits each publication to three
+  storage operations at once. All writes must finish before the saved index
+  is opened; every page, trust record and evidence object must then pass its
+  readback check before attachment. A failed operation stops new assignments
+  and drains started work before package cleanup. Root's 13 publisher checks
+  and complete 473-object Metsera replay pass with the identical attachment.
+  Independent review confirms the limit is per publication, not global.
+  Normal service publication remains inside exclusive worker ownership;
+  concurrent operator CLI processes or distinct hosts can still multiply
+  remote load. This local change is not yet deployed.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -6909,6 +6920,12 @@ review rows remain unchanged, with aggregate checksum
 1f7146298303ec3e69cfbd235790eb21. No persistent service is enabled. A separate
 real-process check is addressing stale supervisor locks after forced shutdown; it must preserve
 all deliberate stop states and existing work limits.
+Commit 895bc7e is pushed and deployed at the stable private Preview. The
+authenticated checklist exactly matches that committed plan; SecureWorks and
+the completed Metsera draft open successfully. Worker health remains OFFLINE
+with unknown counts because no worker is enabled. The complete network-guarded
+active test suite passed after integration. Production deployment
+dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj and its three hostnames remain unchanged.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup

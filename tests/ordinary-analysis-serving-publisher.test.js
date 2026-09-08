@@ -205,3 +205,194 @@ test('publisher input boundary does not invoke getters or toJSON hooks', async (
   await assert.rejects(publisher.publish(value), /SERVING_PUBLISHER_INPUT_INVALID/);
   assert.equal(invoked, 0);
 });
+
+const PARALLEL_LIMIT = 3;
+
+function deferredOperations(delegate) {
+  let started = 0;
+  let active = 0;
+  let maximum = 0;
+  const pending = [];
+  const waiters = [];
+  function wake() {
+    for (let index = waiters.length - 1; index >= 0; index -= 1) {
+      if (started >= waiters[index].count) waiters.splice(index, 1)[0].resolve();
+    }
+  }
+  return {
+    async invoke(input) {
+      started += 1;
+      active += 1;
+      maximum = Math.max(maximum, active);
+      try {
+        await new Promise((resolve, reject) => { pending.push({ resolve, reject }); wake(); });
+        return await delegate(input);
+      } finally { active -= 1; }
+    },
+    waitFor(count) {
+      if (started >= count) return Promise.resolve();
+      return new Promise(resolve => waiters.push({ count, resolve }));
+    },
+    resolveAll() { pending.splice(0).forEach(row => row.resolve()); },
+    rejectOne(error) { const row = pending.shift(); assert.ok(row); row.reject(error); },
+    get started() { return started; },
+    get active() { return active; },
+    get maximum() { return maximum; }
+  };
+}
+
+async function releaseWaves(gate, total) {
+  while (gate.started < total) {
+    const next = gate.started + 1;
+    gate.resolveAll();
+    await gate.waitFor(next);
+  }
+}
+
+function observed(promise) {
+  let settled = false;
+  return { outcome: promise.then(value => { settled = true; return { value }; },
+    error => { settled = true; return { error }; }), get settled() { return settled; } };
+}
+
+async function flushPromises() {
+  await Promise.resolve();
+  await Promise.resolve();
+}
+
+function controlledPublisher(f) {
+  const puts = deferredOperations(input => f.storage.put(input));
+  const reads = deferredOperations(input => f.storage.read(input));
+  let releases = 0;
+  let servingWritesStarted = false;
+  const delivery = { async open(input) {
+    const opened = await f.delivery.open(input);
+    return { ...opened, release() {
+      assert.equal(puts.active + reads.active, 0);
+      releases += 1;
+      return opened.release();
+    } };
+  } };
+  const publisher = createOrdinaryAnalysisServingPublisher({ delivery,
+    storage: { put(input) { servingWritesStarted = true; return puts.invoke(input); },
+      read: input => servingWritesStarted ? reads.invoke(input) : f.storage.read(input) },
+    attachmentStore: f.attachmentStore });
+  return { publisher, puts, reads, get releases() { return releases; } };
+}
+
+test('bounded parallel serving preserves phase barriers and output identity', async t => {
+  const f = await setup(t);
+  const baseline = await f.publisher.publish(f.input);
+  const objectCount = f.events.filter(row => row.type === 'put').length;
+  assert.ok(objectCount > PARALLEL_LIMIT);
+  f.events.length = 0;
+  const controlled = controlledPublisher(f);
+  const publication = controlled.publisher.publish(f.input);
+
+  await controlled.puts.waitFor(1);
+  assert.equal(controlled.reads.started, 0);
+  await releaseWaves(controlled.puts, objectCount);
+  assert.equal(controlled.reads.started, 0);
+  controlled.puts.resolveAll();
+
+  await controlled.reads.waitFor(1);
+  assert.equal(controlled.reads.started, 1);
+  assert.equal(f.events.some(row => row.type === 'install'), false);
+  controlled.reads.resolveAll();
+  await controlled.reads.waitFor(1 + PARALLEL_LIMIT);
+  await releaseWaves(controlled.reads, objectCount);
+  assert.equal(f.events.some(row => row.type === 'install'), false);
+  controlled.reads.resolveAll();
+
+  const result = await publication;
+  assert.deepEqual(result, baseline);
+  assert.equal(controlled.puts.started, objectCount);
+  assert.equal(controlled.reads.started, objectCount);
+  assert.equal(controlled.puts.maximum, PARALLEL_LIMIT);
+  assert.equal(controlled.reads.maximum, PARALLEL_LIMIT);
+  assert.equal(controlled.releases, 1);
+  assert.equal(f.events.at(-1).type, 'install');
+});
+
+test('a failed parallel put drains started peers before release and prevents reads', async t => {
+  const f = await setup(t);
+  await f.publisher.publish(f.input);
+  f.events.length = 0;
+  const controlled = controlledPublisher(f);
+  const publication = observed(controlled.publisher.publish(f.input));
+  await controlled.puts.waitFor(PARALLEL_LIMIT);
+  controlled.puts.rejectOne(new Error('denied put'));
+  await flushPromises();
+  assert.equal(publication.settled, false);
+  assert.equal(controlled.releases, 0);
+  assert.equal(controlled.puts.started, PARALLEL_LIMIT);
+  assert.equal(controlled.puts.active, PARALLEL_LIMIT - 1);
+  controlled.puts.resolveAll();
+  const { error } = await publication.outcome;
+  assert.match(error.message, /denied put/);
+  assert.equal(controlled.puts.started, PARALLEL_LIMIT);
+  assert.equal(controlled.puts.active, 0);
+  assert.equal(controlled.reads.started, 0);
+  assert.equal(f.events.some(row => row.type === 'install'), false);
+  assert.equal(controlled.releases, 1);
+});
+
+test('a failed parallel child read drains started peers before release and attachment', async t => {
+  const f = await setup(t);
+  await f.publisher.publish(f.input);
+  const objectCount = f.events.filter(row => row.type === 'put').length;
+  f.events.length = 0;
+  const controlled = controlledPublisher(f);
+  const publication = observed(controlled.publisher.publish(f.input));
+  await controlled.puts.waitFor(1);
+  await releaseWaves(controlled.puts, objectCount);
+  controlled.puts.resolveAll();
+
+  await controlled.reads.waitFor(1);
+  assert.equal(controlled.reads.started, 1);
+  controlled.reads.resolveAll();
+  await controlled.reads.waitFor(1 + PARALLEL_LIMIT);
+  controlled.reads.rejectOne(new Error('denied child read'));
+  await flushPromises();
+  assert.equal(publication.settled, false);
+  assert.equal(controlled.releases, 0);
+  assert.equal(controlled.reads.started, 1 + PARALLEL_LIMIT);
+  assert.equal(controlled.reads.active, PARALLEL_LIMIT - 1);
+  controlled.reads.resolveAll();
+  const { error } = await publication.outcome;
+  assert.match(error.message, /denied child read/);
+  assert.equal(controlled.reads.started, 1 + PARALLEL_LIMIT);
+  assert.equal(controlled.reads.active, 0);
+  assert.equal(f.events.some(row => row.type === 'install'), false);
+  assert.equal(controlled.releases, 1);
+});
+
+test('bounded put failures preserve synchronous and non-Error rejection values after drain', async t => {
+  for (const failure of [new Error('synchronous put failure'), null]) {
+    await t.test(failure === null ? 'null rejection' : 'synchronous throw', async t => {
+      const f = await setup(t);
+      await f.publisher.publish(f.input);
+      f.events.length = 0;
+      let releases = 0;
+      let calls = 0;
+      const delivery = { async open(input) {
+        const opened = await f.delivery.open(input);
+        return { ...opened, release() { releases += 1; return opened.release(); } };
+      } };
+      const storage = { read: input => f.storage.read(input), put() {
+        calls += 1;
+        if (failure === null) return Promise.reject(null);
+        throw failure;
+      } };
+      const publisher = createOrdinaryAnalysisServingPublisher({ delivery, storage,
+        attachmentStore: f.attachmentStore });
+      const publication = observed(publisher.publish(f.input));
+      const outcome = await publication.outcome;
+      assert.equal(Object.hasOwn(outcome, 'error'), true);
+      assert.equal(outcome.error, failure);
+      assert.equal(calls, failure === null ? PARALLEL_LIMIT : 1);
+      assert.equal(f.events.some(row => row.type === 'install'), false);
+      assert.equal(releases, 1);
+    });
+  }
+});
