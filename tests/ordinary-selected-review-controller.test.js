@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createOrdinarySelectedReviewController } = require('../lib/client/ordinary-selected-review-controller');
+const { commitDraftAssemblyForReview } = require('../lib/client/ordinary-progressive-draft');
 
 const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
 const snapshotId = `analysis-snapshot:${'b'.repeat(64)}`;
@@ -106,6 +107,154 @@ test('review selection is explicit and exception mode permits only flagged findi
     job_id: jobId, mode: 'EXCEPTION', selected_candidate_ids: [ids[0]] } });
   assert.equal(controller.getState().batch.items.length, 1);
   assert.equal(controller.getState().state, 'SAVED');
+});
+
+test('a verified cumulative draft page extends selection without recreating review state', async () => {
+  const f = fixture({ existing: false });
+  f.scopeView.diagnostics.items = [f.scopeView.diagnostics.items[0]];
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  controller.toggle(ids[0]);
+  controller.extendVerifiedScope({ ...f.scopeView, diagnostics: {
+    ...f.scopeView.diagnostics, items: fixture({ existing: false }).scopeView.diagnostics.items } });
+  assert.deepEqual(controller.getState().selectedCandidateIds, [ids[0]]);
+  controller.toggle(ids[1]);
+  assert.deepEqual(controller.getState().selectedCandidateIds, ids);
+});
+
+test('a cumulative draft extension refuses changed prior diagnostic bindings', async () => {
+  const f = fixture({ existing: false });
+  f.scopeView.diagnostics.items = [f.scopeView.diagnostics.items[0]];
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  assert.throws(() => controller.extendVerifiedScope({ ...f.scopeView, diagnostics: {
+    ...f.scopeView.diagnostics, items: [{ ...f.scopeView.diagnostics.items[0],
+      selected_value_id: `ordinary-draft-value:${'f'.repeat(64)}` }] } }), /REVIEW_SCOPE_MISMATCH/);
+});
+
+test('a cumulative draft extension preserves aligned automation assessment bytes', async () => {
+  const f = fixture({ existing: false });
+  f.scopeView.proposals = [{ candidate_id: ids[0], evidence_span_ids: [] }];
+  f.scopeView.diagnostics.items = [f.scopeView.diagnostics.items[0]];
+  f.scopeView.diagnostics.automation = { profile_id: 'test',
+    assessments: [{ candidate_id: ids[0], eligibility: 'NOT_ELIGIBLE' }] };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  const changed = structuredClone(f.scopeView);
+  changed.diagnostics.automation.assessments[0].eligibility = 'ELIGIBLE';
+  assert.throws(() => controller.extendVerifiedScope(changed), /REVIEW_SCOPE_MISMATCH/);
+});
+
+test('an off-page saved group is usable only after a fresh server refresh', async () => {
+  const f = fixture();
+  f.scopeView.diagnostics.items = [f.scopeView.diagnostics.items[0]];
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  assert.equal(controller.getState().state, 'SAVED');
+  assert.equal(controller.getState().batch.items.length, 2);
+  assert(f.calls.indexOf('refreshBatch') < f.calls.lastIndexOf('readBatch'));
+  await controller.updateDraft(ids[1], { reason: 'Off-page note.' });
+  assert.equal(controller.getState().state, 'SAVED');
+  assert.equal(controller.getState().draftsByCandidateId[ids[1]].reason, 'Off-page note.');
+  await controller.decide({ candidateId: ids[1], decision: 'DEFER' });
+  assert.equal(controller.getState().state, 'SAVED');
+});
+
+test('an off-page local group stays unavailable when fresh server refresh fails', async () => {
+  const f = fixture();
+  f.scopeView.diagnostics.items = [f.scopeView.diagnostics.items[0]];
+  f.client.refreshBatch = async () => { f.calls.push('refreshBatch'); throw new Error('offline'); };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  assert.equal(controller.getState().state, 'REFRESH_REQUIRED');
+  assert.equal(controller.getState().batch, null);
+  assert.equal(f.calls.includes('refreshBatch'), true);
+});
+
+test('adding a verified page preserves typed and pending review work', async () => {
+  const f = fixture();
+  const fullItems = structuredClone(f.scopeView.diagnostics.items);
+  const fullProposals = ids.map(candidate_id => ({ candidate_id, evidence_span_ids: [] }));
+  const fullAssessments = ids.map(candidate_id => ({ candidate_id, eligibility: 'NOT_ELIGIBLE' }));
+  f.scopeView.proposals = [fullProposals[0]];
+  f.scopeView.diagnostics.items = [fullItems[0]];
+  f.scopeView.diagnostics.automation = { profile_id: 'test', assessments: [fullAssessments[0]] };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  await controller.updateDraft(ids[0], { reason: 'Keep this note.' });
+  let settle;
+  f.decisionWait = new Promise(resolve => { settle = resolve; });
+  const deciding = controller.decide({ candidateId: ids[0], decision: 'DEFER' });
+  await new Promise(resolve => setImmediate(resolve));
+  const before = controller.getState().draftsByCandidateId[ids[0]];
+  controller.extendVerifiedScope({ ...structuredClone(f.scopeView), proposals: fullProposals,
+    diagnostics: { ...structuredClone(f.scopeView.diagnostics), items: fullItems,
+      automation: { profile_id: 'test', assessments: fullAssessments } } });
+  const after = controller.getState().draftsByCandidateId[ids[0]];
+  assert.equal(before.saving, true);
+  assert.equal(after.saving, true);
+  assert.equal(after.reason, 'Keep this note.');
+  settle();
+  await deciding;
+});
+
+test('a newly loaded page must match a fresh off-page server binding', async () => {
+  const f = fixture();
+  const fullItems = structuredClone(f.scopeView.diagnostics.items);
+  f.scopeView.proposals = [{ candidate_id: ids[0], evidence_span_ids: [] }];
+  f.scopeView.diagnostics.items = [fullItems[0]];
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  await controller.updateDraft(ids[1], { reason: 'Keep this off-page note.' });
+  const currentAssembly = { loaded: 1, state: { next_cursor: 'cursor:one' },
+    result: structuredClone(f.scopeView) };
+  let committedAssembly = currentAssembly;
+  const changed = structuredClone(fullItems[1]);
+  changed.selected_value_id = `ordinary-draft-value:${'f'.repeat(64)}`;
+  const conflictingScope = { ...structuredClone(f.scopeView),
+    proposals: [...f.scopeView.proposals, { candidate_id: ids[1], evidence_span_ids: [] }],
+    diagnostics: { ...structuredClone(f.scopeView.diagnostics),
+      items: [fullItems[0], changed] } };
+  const conflictingAssembly = { loaded: 2, state: { next_cursor: 'cursor:two' },
+    result: conflictingScope };
+  assert.throws(() => commitDraftAssemblyForReview({ current: committedAssembly,
+    next: conflictingAssembly, reviewScopeAuthority: { state: 'ACTIVE',
+      extendVerifiedScope: controller.extendVerifiedScope },
+    commit(value) { committedAssembly = value; } }), /REVIEW_SCOPE_MISMATCH/);
+  assert.equal(committedAssembly, currentAssembly);
+  assert.equal(committedAssembly.state.next_cursor, 'cursor:one');
+  assert.equal(controller.getState().state, 'SAVED');
+  assert.equal(controller.getState().draftsByCandidateId[ids[1]].reason,
+    'Keep this off-page note.');
+  const validScope = { ...structuredClone(f.scopeView),
+    proposals: [...f.scopeView.proposals, { candidate_id: ids[1], evidence_span_ids: [] }],
+    diagnostics: { ...structuredClone(f.scopeView.diagnostics), items: fullItems } };
+  const validAssembly = { loaded: 2, state: { next_cursor: 'cursor:two' }, result: validScope };
+  committedAssembly = commitDraftAssemblyForReview({ current: committedAssembly,
+    next: validAssembly, reviewScopeAuthority: { state: 'ACTIVE',
+      extendVerifiedScope: controller.extendVerifiedScope },
+    commit(value) { committedAssembly = value; } });
+  assert.equal(committedAssembly, validAssembly);
+  assert.equal(controller.getState().draftsByCandidateId[ids[1]].reason,
+    'Keep this off-page note.');
+});
+
+test('verified pages remain readable when optional review is unavailable', () => {
+  const current = { loaded: 1, state: { next_cursor: 'cursor:one' }, result: { page: 'one' } };
+  const next = { loaded: 2, state: { next_cursor: 'cursor:two' }, result: { page: 'two' } };
+  let committed = current;
+  commitDraftAssemblyForReview({ current, next, reviewScopeAuthority: { state: 'UNAVAILABLE' },
+    commit(value) { committed = value; } });
+  assert.equal(committed, next);
+  assert.throws(() => commitDraftAssemblyForReview({ current, next,
+    reviewScopeAuthority: { state: 'PENDING' }, commit() {} }), /REVIEW_SCOPE_UNAVAILABLE/);
 });
 
 test('an uncertain restored create exposes retry without preparing another selection', async () => {
@@ -909,6 +1058,7 @@ test('pending state exposes only the exact captured decision draft, separate fro
 
 test('publication is available only for a clean saved review and opens from one acknowledgement', async () => {
   const f = fixture();
+  f.scopeView.diagnostics.items = [f.scopeView.diagnostics.items[0]];
   f.record.server_view.items[0].current_review_state = 'ACCEPTED';
   f.record.server_view.items[1].current_review_state = 'DEFERRED';
   const releaseId = `storyline-release:${'7'.repeat(64)}`;

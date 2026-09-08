@@ -50,6 +50,24 @@ test('filing page has labelled source and URL fields with one submission action 
   }
 });
 
+test('a ready URL intake opens a bounded progressive draft with optional review loading', () => {
+  const { IntakeResult } = loadPage();
+  const scopeView = { schema: 'storylines-read-scope-partial/1.0.0',
+    scope_kind: 'ANALYSIS_RUN', analysis_snapshot_id: `analysis-snapshot:${'b'.repeat(64)}`,
+    status: 'ready', read_scope: { analysis_run_id: `analysis-run:${'c'.repeat(64)}` },
+    proposals: [{ candidate_id: `candidate:${'d'.repeat(64)}`, concept_id: 'meeting_label',
+      value: { text: 'First loaded proposal' }, evidence_span_ids: [] }], facts: [], release: null,
+    execution_coverage: null, trust: null, evidence_span_ids: [] };
+  const html = renderToStaticMarkup(React.createElement(IntakeResult, { scopeView: null,
+    assembly: { loaded: 1, total: 48, complete: false, result: scopeView },
+    jobId: `ordinary-analysis-job:${'a'.repeat(64)}`, title: 'URL filing', busy: false,
+    error: '', onChooseNew() {}, onLoadMore() {}, onLoadAll() {} }));
+  assert.match(html, /Loaded 1 of 48 proposals/);
+  assert.match(html, /First loaded proposal/);
+  assert.match(html, /Loading optional selected review/);
+  assert.match(html, /Load more/);
+});
+
 test('uncertain and unreadable saved requests block new submissions and expose exact recovery actions', () => {
   const pending = { intake_id: null };
   const uncertain = render({ saved: pending, stopped: true, error: 'Submission uncertain.' });

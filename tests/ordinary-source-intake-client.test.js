@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const { webcrypto } = require('node:crypto');
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { OUTCOME_CODES } = require('../lib/storylines/ordinary-source-intake-job');
+const { planOrdinaryAnalysisDraftPages } = require('../lib/server/ordinary-analysis-draft-pages');
 const client = require('../lib/client/ordinary-source-intake-client');
 
 const publicRequest = { source_selection_key: 'test-proxy',
@@ -37,7 +38,9 @@ function linked() { return progress({ status: 'ANALYSIS_ENQUEUED', version: 2, a
 function analysis(patch = {}) {
   return { ordinary_analysis_job_id: jobId, selection_key: `intake/${expectedId.split(':')[1]}`,
     status: 'READY', version: 2, created_at: '2026-09-06T12:00:00.000Z',
-    updated_at: '2026-09-06T12:01:00.000Z', outcome: null, ...patch };
+    updated_at: '2026-09-06T12:01:00.000Z', outcome: {
+      analysis_run_id: runId, analysis_snapshot_id: snapshotId,
+      completed_source_units: 1, total_source_units: 1 }, ...patch };
 }
 function ready() {
   return { status: 'ready', ordinary_analysis_job_id: jobId, analysis_run_id: runId,
@@ -46,6 +49,7 @@ function ready() {
       analysis_snapshot_id: snapshotId, status: 'ready', release: null, facts: [], proposals: [],
       execution_coverage: null, trust: null, evidence_span_ids: [] } };
 }
+function readyPage() { return planOrdinaryAnalysisDraftPages(ready()).pages[0]; }
 function response(body, status = 200) {
   return { status, ok: status >= 200 && status < 300, json: async () => structuredClone(body) };
 }
@@ -179,11 +183,11 @@ test('an acknowledged historical intake reads its linked job and saved result wi
       calls.push(url); assert.equal(options.method, undefined);
       if (url.startsWith('/api/storylines/source-intakes?')) return response(linked());
       if (url.startsWith('/api/storylines/analysis-jobs?')) return response({ jobs: [analysis()] });
-      assert.equal(url, `/api/storylines/analysis-result?job_id=${encodeURIComponent(jobId)}`);
-      return response(ready());
+      assert.equal(url, `/api/storylines/analysis-result?job_id=${encodeURIComponent(jobId)}&draft_page=1`);
+      return response(readyPage());
     } });
   assert.equal(result.again, false);
-  assert.deepEqual(result.scopeView, ready().result);
+  assert.deepEqual(result.draftPage, readyPage());
   assert.equal(calls.length, 3);
   assert.equal(calls[0], `/api/storylines/source-intakes?intake_id=${encodeURIComponent(expectedId)}`);
   assert.equal(calls.includes('/api/storylines/source-intakes'), false);
@@ -210,7 +214,7 @@ test('pending delivery continues checking while failed, unsupported and recovery
       const result = await client.pollIntakeRequest(saved, { storage: store, cryptoProvider: webcrypto,
         fetcher: async () => response(progress({ status, version: 2, outcome: { code } })) });
       assert.equal(result.again, false);
-      assert.equal(result.scopeView, null);
+      assert.equal(result.draftPage, null);
     }
   }
   const result = await client.pollIntakeRequest(saved, { storage: store, cryptoProvider: webcrypto,
@@ -221,7 +225,7 @@ test('pending delivery continues checking while failed, unsupported and recovery
         analysis_status: 'READY', reason: 'RESULT_NOT_DELIVERED' }, 202);
     } });
   assert.equal(result.again, true);
-  assert.equal(result.scopeView, null);
+  assert.equal(result.draftPage, null);
   assert.match(result.message, /not been delivered/);
 });
 

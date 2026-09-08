@@ -444,10 +444,11 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
     controller.batch.items.map(item => {
       const proposal = items.find(row => row.candidate_id === item.candidate_id);
       const diagnostic = diagnosticsByCandidate.get(item.candidate_id);
+      const loadedInDraft = Boolean(proposal && diagnostic);
       const draft = draftFor(item);
       const terminal = item.current_review_state !== 'PROPOSED';
-      const newerDraft = !proposal || diagnostic?.selected_revision_id !== item.original_selected_revision_id
-        || diagnostic?.selected_value_id !== item.original_selected_value_id;
+      const newerDraft = loadedInDraft && (diagnostic.selected_revision_id !== item.original_selected_revision_id
+        || diagnostic.selected_value_id !== item.original_selected_value_id);
       const editedValue = draft.edited_value || item.current_value;
       const note = draft.reason || '';
       const savedDecisionNote = item.current_decision?.reason || '';
@@ -465,6 +466,8 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
         })));
       return h('article', { key: item.candidate_id },
         h('h2', null, processConceptTitle(item.concept_id, item.current_value)),
+        !loadedInDraft && h('p', { role: 'status' },
+          'This saved review item is verified by the server but is not loaded in the current draft pages.'),
         newerDraft && h('p', { role: 'status' },
           'A newer or different draft value is not part of this saved review.'),
         controller.state === 'REFRESH_REQUIRED' && draft.acknowledgement && h('p', {
@@ -626,6 +629,7 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
     }
   }
   const draft = scopeView.scope_kind === 'ANALYSIS_RUN';
+  const partialDraft = draft && scopeView.schema === 'storylines-read-scope-partial/1.0.0';
   const items = draft ? scopeView.proposals : scopeView.facts;
   const flaggedCount = diagnostics?.items.filter(item => item.exception_state === 'FLAGGED').length || 0;
   const execution = scopeView.execution_coverage;
@@ -732,7 +736,7 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
     diagnostics && h('div', { className: styles.actions, role: 'group', 'aria-label': 'Show proposals' },
       h('button', { type: 'button', 'aria-pressed': !flaggedOnly,
         className: flaggedOnly ? styles.secondary : undefined,
-        onClick: () => setFlaggedOnly(false) }, `All proposals (${items.length})`),
+        onClick: () => setFlaggedOnly(false) }, `${partialDraft ? 'All loaded proposals' : 'All proposals'} (${items.length})`),
       h('button', { type: 'button', 'aria-pressed': flaggedOnly,
         className: !flaggedOnly ? styles.secondary : undefined,
         onClick: () => setFlaggedOnly(true) }, `Flagged only (${flaggedCount})`)),

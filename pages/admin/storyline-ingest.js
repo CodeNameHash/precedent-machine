@@ -3,12 +3,15 @@ import Link from 'next/link';
 import styles from './storyline-analysis.module.css';
 import pageServer from '../../lib/server/ordinary-analysis-page.js';
 import { OrdinaryDraftView } from '../../components/storylines/OrdinaryDraftView.js';
+import { OrdinaryProgressiveDraftView } from '../../components/storylines/OrdinaryProgressiveDraftView.js';
 import analysisClient from '../../lib/client/ordinary-analysis-client.js';
 import intakeClient from '../../lib/client/ordinary-source-intake-client.js';
+import progressiveDraft from '../../lib/client/ordinary-progressive-draft.js';
 
 const { pollDelay, loadOrdinaryEvidence, retryFailedJob } = analysisClient;
 const { MAX_POLLS, getBrowserStorage, readStoredIntakeRequest, persistNewIntakeRequest, removeStoredIntakeRequest,
   sourceChoicesResponse, createIntakeFetcher, pollIntakeRequest } = intakeClient;
+const { acceptDraftPage, loadRemainingDraftPages, commitDraftAssemblyForReview } = progressiveDraft;
 
 export function browserErrorMessage(error, saved) {
   if (error?.message === 'ORDINARY_SOURCE_INTAKE_BROWSER_STORAGE_READ_FAILED') {
@@ -102,7 +105,8 @@ export function IntakePageView({ selections, selectionKey, sourceUrl, saved, int
   </main>;
 }
 
-function IntakeResult({ scopeView, jobId, title, onChooseNew }) {
+export function IntakeResult({ scopeView, assembly, jobId, title, onChooseNew, busy, error,
+  onLoadMore, onLoadAll, reviewScopeExtensionRef }) {
   const lifetime = useRef(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -114,9 +118,14 @@ function IntakeResult({ scopeView, jobId, title, onChooseNew }) {
       <Link prefetch={false} href="/admin/storyline-analysis">Use the prepared source</Link>
       <button type="button" onClick={onChooseNew}>Analyse another filing</button>
     </nav>
-    <OrdinaryDraftView jobId={jobId} scopeView={scopeView} navigation={null} displayTitle={title}
+    {assembly ? <OrdinaryProgressiveDraftView assembly={assembly} jobId={jobId} busy={busy}
+      error={error} title={title} styles={styles} onLoadMore={onLoadMore} onLoadAll={onLoadAll}
+      reviewScopeExtensionRef={reviewScopeExtensionRef}
       evidenceLoader={({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({ jobId, readScope,
         evidenceSpanId, fetcher: createIntakeFetcher({ signal: lifetime.current?.signal }) })} />
+      : <OrdinaryDraftView jobId={jobId} scopeView={scopeView} navigation={null} displayTitle={title}
+      evidenceLoader={({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({ jobId, readScope,
+        evidenceSpanId, fetcher: createIntakeFetcher({ signal: lifetime.current?.signal }) })} />}
   </>;
 }
 
@@ -133,6 +142,8 @@ export default function StorylineIngest({ unavailable }) {
   const [analysisJob, setAnalysisJob] = useState(null);
   const [recoveryHistory, setRecoveryHistory] = useState([]);
   const [scopeView, setScopeView] = useState(null);
+  const [draftAssembly, setDraftAssembly] = useState(null);
+  const [pageError, setPageError] = useState('');
   const [message, setMessage] = useState('Choose a source and filing.');
   const [error, setError] = useState('');
   const [choicesError, setChoicesError] = useState('');
@@ -144,15 +155,24 @@ export default function StorylineIngest({ unavailable }) {
   const [pollAttempt, setPollAttempt] = useState(0);
   const [editingNew, setEditingNew] = useState(false);
   const recoveryRequest = useRef(null);
+  const pageRequest = useRef(0);
+  const mounted = useRef(true);
+  const reviewScopeExtensionRef = useRef({ state: 'PENDING' });
 
-  useEffect(() => () => recoveryRequest.current?.abort(), []);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; pageRequest.current += 1;
+      recoveryRequest.current?.abort(); };
+  }, []);
 
   const restore = useCallback(() => {
+    pageRequest.current += 1;
     try {
       const restored = readStoredIntakeRequest(getBrowserStorage());
       setSaved(restored); setStorageReady(true); setStorageReadFailed(false); setResetInvalid(false);
-      setError(''); setStopped(false); setPollAttempt(0); setEditingNew(false);
+      setError(''); setStopped(false); setPollAttempt(0); setEditingNew(false); setBusy(false);
       setIntake(null); setAnalysisJob(null); setRecoveryHistory([]); setScopeView(null);
+      setDraftAssembly(null); setPageError('');
       if (restored) {
         setSelectionKey(restored.source_selection_key); setSourceUrl(restored.source_url);
         setMessage('Opening your saved request.');
@@ -198,7 +218,13 @@ export default function StorylineIngest({ unavailable }) {
         if (saved.intake_id !== result.request.intake_id) setSaved(result.request);
         setIntake(result.intake); setAnalysisJob(result.analysisJob);
         setRecoveryHistory(result.recoveryHistory);
-        setScopeView(result.scopeView); setMessage(result.message);
+        if (result.draftPage) {
+          const accepted = await acceptDraftPage(null, result.draftPage,
+            result.analysisJob.ordinary_analysis_job_id);
+          if (controller.signal.aborted) return;
+          setDraftAssembly(accepted.assembly);
+        }
+        setMessage(result.message);
         if (result.again && pollAttempt + 1 < MAX_POLLS) setPollAttempt(value => value + 1);
         else setStopped(true);
       } catch (failure) {
@@ -220,30 +246,36 @@ export default function StorylineIngest({ unavailable }) {
   function start() {
     if (!storageReady || busy || (saved && !editingNew)
       || !selections.some(row => row.source_selection_key === selectionKey)) return;
+    pageRequest.current += 1;
     let next;
     try { next = persistNewIntakeRequest(getBrowserStorage(),
       { source_selection_key: selectionKey, source_url: sourceUrl }); }
     catch (failure) { setError(browserErrorMessage(failure, null)); return; }
-    setSaved(next); setIntake(null); setAnalysisJob(null); setRecoveryHistory([]); setScopeView(null);
+    setBusy(false); setSaved(next); setIntake(null); setAnalysisJob(null); setRecoveryHistory([]); setScopeView(null);
+    setDraftAssembly(null); setPageError('');
     setError(''); setStopped(false); setPollAttempt(0); setEditingNew(false);
     setMessage('Submitting your saved request.');
   }
   function reset() {
     if (!resetInvalid) return;
+    pageRequest.current += 1;
     try { removeStoredIntakeRequest(getBrowserStorage()); }
     catch { setError('Saved browser state could not be reset. No new request was created.'); return; }
-    setSaved(null); setIntake(null); setAnalysisJob(null); setRecoveryHistory([]); setScopeView(null);
+    setBusy(false); setSaved(null); setIntake(null); setAnalysisJob(null); setRecoveryHistory([]); setScopeView(null);
+    setDraftAssembly(null); setPageError('');
     setStorageReady(true); setResetInvalid(false); setError(''); setStopped(false); setPollAttempt(0);
     setMessage('Choose a source and filing.');
   }
   function chooseNew() {
-    setEditingNew(true); setStopped(true); setError('');
+    pageRequest.current += 1;
+    setBusy(false); setEditingNew(true); setStopped(true); setError('');
     setSelectionKey(selections[0]?.source_selection_key || ''); setSourceUrl('');
     setMessage('Choose a filing for a new analysis. Your previous request stays saved until you submit.');
   }
   function back() {
-    setEditingNew(false); setSelectionKey(saved.source_selection_key); setSourceUrl(saved.source_url);
-    setError(''); setStopped(false); setPollAttempt(0);
+    pageRequest.current += 1;
+    setBusy(false); setEditingNew(false); setSelectionKey(saved.source_selection_key); setSourceUrl(saved.source_url);
+    setError(''); setStopped(Boolean(scopeView || draftAssembly)); setPollAttempt(0);
   }
   async function retryFailed() {
     if (busy || analysisJob?.status !== 'FAILED' || !saved?.intake_id) return;
@@ -272,9 +304,37 @@ export default function StorylineIngest({ unavailable }) {
   }
   if (unavailable) return <main className={styles.unavailable}><h1>Analysis unavailable</h1>
     <p>{unavailable}</p></main>;
-  if (scopeView && !editingNew) return <IntakeResult scopeView={scopeView}
-    jobId={analysisJob.ordinary_analysis_job_id} onChooseNew={chooseNew}
+  if ((scopeView || draftAssembly) && !editingNew) {
+    const loadPages = async loadAll => {
+      if (!draftAssembly?.state.next_cursor || busy) return;
+      const requestNumber = pageRequest.current + 1;
+      pageRequest.current = requestNumber; setBusy(true); setPageError('');
+      try {
+        let committedAssembly = draftAssembly;
+        const acceptForReview = next => {
+          committedAssembly = commitDraftAssemblyForReview({ current: committedAssembly, next,
+            reviewScopeAuthority: reviewScopeExtensionRef.current, commit: setDraftAssembly });
+        };
+        const accepted = await loadRemainingDraftPages({ assembly: draftAssembly, job: analysisJob,
+          jobId: analysisJob.ordinary_analysis_job_id, fetcher: createIntakeFetcher(), loadAll,
+          isCurrent: () => mounted.current && pageRequest.current === requestNumber,
+          onProgress: acceptForReview });
+        if (!mounted.current || pageRequest.current !== requestNumber) return;
+        if (accepted.assembly !== committedAssembly) acceptForReview(accepted.assembly);
+      } catch {
+        if (mounted.current && pageRequest.current === requestNumber) {
+          setPageError('The next saved page could not be verified. Loaded proposals and review work remain open.');
+        }
+      } finally {
+        if (mounted.current && pageRequest.current === requestNumber) setBusy(false);
+      }
+    };
+    return <IntakeResult scopeView={scopeView} assembly={draftAssembly}
+    jobId={analysisJob.ordinary_analysis_job_id} onChooseNew={chooseNew} busy={busy} error={pageError}
+    onLoadMore={() => loadPages(false)} onLoadAll={() => loadPages(true)}
+    reviewScopeExtensionRef={reviewScopeExtensionRef}
     title={selections.find(row => row.source_selection_key === saved.source_selection_key)?.label || 'Saved filing analysis'} />;
+  }
   return <IntakePageView selections={selections} selectionKey={selectionKey} sourceUrl={sourceUrl}
     saved={saved} intake={intake} analysisJob={analysisJob} recoveryHistory={recoveryHistory}
     message={message} error={error}

@@ -49,7 +49,7 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed fifty-nine of 95 batches. The tenth call timed out, then its
+  It has completed sixty-seven of 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
@@ -81,6 +81,10 @@ Execution view:
   eight-call limit. The saved audit remains partial, with 36 batches left.
   Independent verification confirmed all 327 earlier call records, 331 earlier
   completed worker records and 54 earlier model records were preserved exactly.
+  A further eight checks saved batches 60 through 67 and stopped at the exact
+  eight-call limit. There are 28 batches left. Independent verification found
+  all 335 earlier call records, 339 earlier completed worker records and
+  62 earlier model records unchanged. The worker has no active claim.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -5630,6 +5634,41 @@ proposal and separate consideration chains. The cash funding and dividend
 must count once, not as two payments to shareholders. The received answer is
 preserved. Existing controls already cover joint origin and incomplete
 proposal composition; no new fixture or model-profile change is added.
+Batch 60 repeats the calculation-support failures. Two calculations treat
+the dollar symbol as express USD support. The Guggenheim valuation also
+treats the CVR label as express support for contingent payment timing,
+although the supplied passage states no payment contingency. The separate
+Board assessment, two Board decisions and Pfizer announcement-timing position
+remain supported. In particular, the announcement date is expressly stated;
+the later conversation and Pfizer's possible unwillingness thereafter remain
+separate timing facts.
+Batch 61 repeats those currency and payment-timing failures in two further
+calculations. It also emits support rows for null or empty values across all
+five candidates. Those extra rows fail the existing output-format check;
+they are not missing facts. The proposal, contact and increase meanings are
+otherwise supported. Root inspected the saved candidates and received
+findings. These are existing defect classes, with no new fixture or profile
+change. All received answers remain unchanged.
+Batch 62 correctly flags the Goldman premium's unspecified USD fields and
+preserves the Board discussion's links to the same Pfizer proposal and timing
+position. Its Goldman attendance repair repeats the null-field output error:
+the proposed role is null but receives a support row. The management attendance
+repair has a stated role and does not have that defect. Both use the expressly
+identified later Board meeting. No new defect class is added.
+Batch 63 repeats that null-role repair error for Paul, Weiss and Guggenheim
+attendance. Its meeting, Board determination and separate adviser review and
+fairness-opinion findings preserve the source meaning and opinion qualifications.
+Batch 67 repeats the extraction-boundary note defect. Its Board-discussion
+description says the factors are not stated in the source unit. That is a
+comment on extraction, not the disclosed event, and the supplied wider window
+contains the following factors. The audit supports the whole description
+without removing the note. Root and independent source review agree that the
+existing boundary-note control applies. The other five findings preserve the
+source meaning; four remain uncertain because their concepts have no supplied
+canonical definitions. A mechanically valid response is not semantic approval.
+The existing display projection retains all four uncertain candidates as
+flagged and unqualified, with concept-fit warnings. None disappears or becomes
+eligible for automatic acceptance.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
@@ -5742,6 +5781,40 @@ Connect optional review to verified loaded proposals without downloading all
 rows, losing pending local work on page append or weakening server-side checks
 of the complete saved package. This is the next minimum-path task, not broader
 layout work or automation qualification.
+
+The isolated controller repair now passes a real SecureWorks package check
+with 48 initial rows and 510 total rows. A synthetic local review selected
+one loaded fact and one fact on the next page. It saved a note and published
+before loading the remaining pages. Appending all pages preserved that note.
+A fresh browser store then restored the same note and current publication
+with only the initial page loaded, without another write. All three original
+package files retained their exact contents, sizes and permissions. This was
+an offline in-memory review, not Ben's approval or a live data change.
+The controller check does not prove the rendered page preserves its state
+when a later page conflicts with a restored review item. That rejection and
+retry check remains required before integrating the isolated repair.
+Root also found that the proposed page-acceptance connection requires an
+optional review controller even when browser storage or locks are unavailable.
+Reading later verified pages must remain possible in that state. The repair
+must distinguish unavailable optional review from an active review conflict,
+without bypassing checks on an active saved review.
+The isolated repair subsequently passed browser checks using the real review
+controller: a conflicting page retained the typed note and old cursor, the
+correct retry displayed both rows, and unavailable optional review still
+allowed reading the next page. Root imported the exact thirteen-file change,
+verified byte equality and preservation of all 65 original files, and reran
+the 102 focused checks, lint and type checking successfully. Two further
+mounted checks remain before deployment: returning from a reviewed version
+after pages append, and choosing a new filing while an older page is loading.
+Earlier transport and static-render tests did not prove those two interactions.
+Both missing interactions then passed direct local browser checks. Returning
+from the reviewed version showed both proposals after the draft had expanded
+from one to two. Choosing another filing during a held next-page response
+immediately opened an enabled new-source form. Resolving the old response did
+not replace that form or submit a request. These checks used the actual page
+components with synthetic local data. Temporary routes and browser sessions
+were removed. The thirteen-file repair is ready for private Preview deployment;
+no live review or production change is claimed.
 
 Ben's in-app browser then reported ERR_INVALID_AUTH_CREDENTIALS on the live
 SecureWorks draft. The same URL opened in Chrome and displayed the first

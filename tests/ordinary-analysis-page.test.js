@@ -108,7 +108,7 @@ test('ordinary page has one human source action and no review workflow', () => {
   }
 });
 
-test('a partial draft is read-only, reports progress and retains a failed next-page action', () => {
+test('a partial draft starts optional review, reports progress and retains a failed next-page action', () => {
   const { PagedDraftView } = loadPage();
   const scope = linkedResult(linkedJob('a', 'READY')).result;
   scope.proposals = [{ candidate_id: `candidate:${'1'.repeat(64)}`,
@@ -122,7 +122,7 @@ test('a partial draft is read-only, reports progress and retains a failed next-p
   assert.match(html, /Loaded 1 of 447 proposals/);
   assert.match(html, /Load more/);
   assert.match(html, /could not be verified/);
-  assert.doesNotMatch(html, /Select for optional review|Start selected review/);
+  assert.match(html, /Loading optional selected review/);
   assert.equal((html.match(/>Load more</g) || []).length, 1);
   assert.equal((html.match(/>Load all remaining rows</g) || []).length, 1);
   assert(html.indexOf('Load all remaining rows') < html.indexOf('<article'));
@@ -152,6 +152,23 @@ test('a corrupt final page cannot replace the retryable partial assembly', async
   const retried = await acceptDraftPage(partial.assembly, pages[1], ready.ordinary_analysis_job_id);
   assert.equal(retried.scopeView.proposals.length, 2);
   assert.deepEqual(partial.assembly, retained);
+});
+
+test('a wrong final page-set digest retains the last verified cursor for exact retry', async () => {
+  const { acceptDraftPage, loadRemainingDraftPages } = loadPage();
+  const { ready, pages } = remainingPagesFixture();
+  const wrongSet = `ordinary-analysis-draft-page-set:${'f'.repeat(64)}`;
+  const altered = pages.map(page => ({ ...structuredClone(page), result: {
+    ...structuredClone(page.result), page_set_id: wrongSet } }));
+  const first = await acceptDraftPage(null, altered[0], ready.ordinary_analysis_job_id);
+  const transport = remainingPagesFetcher(altered);
+  let retained = first.assembly;
+  await assert.rejects(loadRemainingDraftPages({ assembly: first.assembly, job: ready,
+    jobId: ready.ordinary_analysis_job_id, fetcher: transport.fetcher, loadAll: true,
+    onProgress: next => { retained = next; } }), /DRAFT_PAGE_INVALID/);
+  assert.equal(retained.loaded, altered.length - 1);
+  assert.equal(retained.state.next_cursor, altered.at(-1).result.cursor);
+  assert.equal(first.assembly.loaded, 1);
 });
 
 function remainingPagesFixture({ retainedExclusion = false } = {}) {
@@ -202,7 +219,7 @@ function remainingPagesFetcher(pages, corruptIndex = -1) {
   return { calls, fetcher };
 }
 
-test('load all verifies each page in sequence and enables review only after the full result', async () => {
+test('load all verifies each page in sequence without changing the progressive review scope', async () => {
   const { acceptDraftPage, loadRemainingDraftPages } = loadPage();
   const { ready, pages } = remainingPagesFixture();
   assert.equal(pages.length, 4);
@@ -215,7 +232,7 @@ test('load all verifies each page in sequence and enables review only after the 
   assert.deepEqual(transport.calls, [1, 2, 3]);
   assert.deepEqual(progress, [2, 3]);
   assert.equal(loaded.scopeView.proposals.length, 4);
-  assert.equal(loaded.assembly.loaded, 3);
+  assert.equal(loaded.assembly.loaded, 4);
 });
 
 test('load all preserves retained exclusions through the final ready result contract', async () => {
@@ -569,7 +586,8 @@ test('the mounted linked page loads, rechecks and opens READY without browser re
     fetcher: linkedFetcher([ready], { result: linkedResult(ready) }) });
   assert.equal(opened.storageCalls, 0);
   assert.equal(opened.states[2].status, 'READY');
-  assert.equal(opened.states[3].analysis_snapshot_id, ready.outcome.analysis_snapshot_id);
+  assert.equal(opened.states[3], null);
+  assert.equal(opened.states[4].result.analysis_snapshot_id, ready.outcome.analysis_snapshot_id);
 
   const current = linkedJob('b', 'PAUSED', root.ordinary_analysis_job_id);
   const changed = { ...current, version: 2, updated_at: '2026-09-07T12:06:00.000Z' };

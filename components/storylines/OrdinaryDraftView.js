@@ -11,11 +11,13 @@ const unavailable = {
   createPending: false
 };
 
-function Inner({ jobId, scopeView, ...props }) {
+function Inner({ jobId, scopeView, reviewScopeExtensionRef,
+  selectedReviewClientFactory = createOrdinarySelectedReviewClient,
+  selectedReviewControllerFactory = createOrdinarySelectedReviewController, ...props }) {
   const [review, setReview] = useState({ ...unavailable, state: 'LOADING', message: 'Loading optional selected review.' });
   const controllerRef = useRef(null);
   const releaseRequestRef = useRef(0);
-  const stableScopeView = useRef(scopeView).current;
+  const initialScopeView = useRef(scopeView).current;
   const [displayedScope, setDisplayedScope] = useState(scopeView);
   const [viewMessage, setViewMessage] = useState('');
   const snapshotId = scopeView.analysis_snapshot_id;
@@ -23,17 +25,31 @@ function Inner({ jobId, scopeView, ...props }) {
     let controller;
     try {
       if (!window.localStorage || !window.navigator?.locks || typeof window.fetch !== 'function') throw new Error();
-      const client = createOrdinarySelectedReviewClient({ storage: window.localStorage,
+      const client = selectedReviewClientFactory({ storage: window.localStorage,
         locks: window.navigator.locks, fetcher: window.fetch.bind(window) });
-      controller = createOrdinarySelectedReviewController({ job_id: jobId, scopeView: stableScopeView, client,
+      controller = selectedReviewControllerFactory({ job_id: jobId, scopeView: initialScopeView, client,
         onChange: setReview });
       controllerRef.current = controller;
+      const extend = nextScope => controller.extendVerifiedScope(nextScope);
+      if (reviewScopeExtensionRef) reviewScopeExtensionRef.current = {
+        state: 'ACTIVE', extendVerifiedScope: extend };
       controller.initialise();
     } catch {
+      if (reviewScopeExtensionRef) reviewScopeExtensionRef.current = { state: 'UNAVAILABLE' };
       setReview(unavailable);
     }
-    return () => { controller?.dispose(); controllerRef.current = null; };
-  }, [jobId, snapshotId, stableScopeView]);
+    return () => {
+      controller?.dispose(); controllerRef.current = null;
+      if (reviewScopeExtensionRef) reviewScopeExtensionRef.current = { state: 'PENDING' };
+    };
+  }, [jobId, snapshotId, initialScopeView, reviewScopeExtensionRef,
+    selectedReviewClientFactory, selectedReviewControllerFactory]);
+  useEffect(() => {
+    try {
+      controllerRef.current?.extendVerifiedScope(scopeView);
+      setDisplayedScope(current => current.scope_kind === 'ANALYSIS_RUN' ? scopeView : current);
+    } catch { /* The parent has retained the last accepted scope. */ }
+  }, [scopeView]);
   async function openRelease(storylineReleaseId) {
     const request = ++releaseRequestRef.current;
     setViewMessage('Opening reviewed version…');
@@ -41,7 +57,7 @@ function Inner({ jobId, scopeView, ...props }) {
       const loaded = await loadOrdinaryReviewedRelease({ jobId,
         storylineReleaseId, fetcher: window.fetch.bind(window) });
       if (request !== releaseRequestRef.current || controllerRef.current === null) return;
-      if (loaded.analysis_snapshot_id !== stableScopeView.analysis_snapshot_id) throw new Error();
+      if (loaded.analysis_snapshot_id !== initialScopeView.analysis_snapshot_id) throw new Error();
       setDisplayedScope(loaded.result); setViewMessage('');
     } catch {
       if (request === releaseRequestRef.current) {
@@ -77,7 +93,7 @@ function Inner({ jobId, scopeView, ...props }) {
     React.createElement('nav', { 'aria-label': 'Ordinary saved storyline views' },
       React.createElement('button', { type: 'button', onClick: () => {
         releaseRequestRef.current++;
-        setDisplayedScope(stableScopeView); setViewMessage('');
+        setDisplayedScope(scopeView); setViewMessage('');
       } }, 'Return to current draft')),
     viewMessage && React.createElement('p', { role: 'status' }, viewMessage),
     React.createElement(ReadScopeView, { ...props, scopeView: displayedScope, selectedReview: null }));

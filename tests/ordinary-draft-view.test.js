@@ -92,6 +92,13 @@ test('saved review shows one publication action and the exact partial scope', ()
   assert.match(html, /Coverage is partial\. Legal coverage is not confirmed\. Absence is not confirmed\./);
   assert.match(html, /Selected source ranges only\. Full-filing coverage is not confirmed\./);
   assert.doesNotMatch(html, /Retry saved publication|Load a new publication summary/);
+  const offPage = scope();
+  offPage.proposals = [];
+  const offPageHtml = renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: offPage, selectedReview, navigation: null }));
+  assert.match(offPageHtml,
+    /verified by the server but is not loaded in the current draft pages/);
+  assert.doesNotMatch(offPageHtml, /newer or different draft value/);
   selectedReview.publication.canPublish = false;
   const blockedHtml = renderToStaticMarkup(React.createElement(ReadScopeView, { scopeView: scope(),
     selectedReview, navigation: null }));
