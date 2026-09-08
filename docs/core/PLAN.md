@@ -6804,8 +6804,13 @@ limit within one worker generation. The repair refuses that sequence. Fifteen
 focused tests cover actual database rules and rollback, real installed-client
 response handling, stalled bodies, privacy and request checks. Root's combined
 48 health, supervisor and checklist checks, type checking and lint pass.
-The eight integrated files match the reviewed commit exactly. No health table
-is installed and no heartbeat is running yet. Connecting truthful health to
+The eight integrated files match the reviewed commit exactly. The reviewed
+health migration is now installed only in Preview branch ioszocoyphyxbgsugumg.
+The live database confirms private table permissions, row-level security and
+three server-only functions using caller permissions. It contains zero health
+rows. The actual runtime reads it successfully without writing. All three
+existing review versions and state checksums remain unchanged.
+No heartbeat is running yet. Connecting truthful health to
 the supervisor is the next isolated step; status cannot grant work authority.
 
 The finite foreground service is now implemented and independently reviewed.
