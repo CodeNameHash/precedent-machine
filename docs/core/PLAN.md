@@ -45,7 +45,7 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed forty-three of 95 batches. The tenth call timed out, then its
+  It has completed forty-eight of 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
@@ -65,6 +65,11 @@ Execution view:
   saved worker records. The normal time limit is now ten minutes. The extra
   minute allowed to save a result is unchanged.
   The next eight checks completed without a timeout and stopped cleanly at 43.
+  Five further checks saved results through 48. The next database claim did not
+  commit, and no model call started. After its time limit expired, a fresh
+  database check confirmed no claim or earlier transaction could still commit.
+  The exact unused worker record was retained with a checked recovery receipt.
+  All 324 call records and 328 completed worker records remain unchanged.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -5579,6 +5584,13 @@ proposed repairs for literal-currency and cash-timing assumptions. Batch 43
 missed those known defects in two calculations and also treated an extraction
 boundary note as substantive bid-change wording. These remain development
 failures, not human-approved facts or automation qualification.
+A recorded three-test development control now pairs batch 41's actual removal
+of source-boundary commentary with batch 43's missed removal. It retains both
+complete received model records and all supplied source text, with fixed
+identity, response and byte checks. Root compared both records to the saved
+run and confirmed exact equality. The expected batch 43 wording is kept
+outside the received model output and is not human adjudication. These tests
+record the defect; they do not claim the model has been repaired.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
@@ -5660,9 +5672,24 @@ and later unsent notes remain intact. Root first reproduced the missing note
 against the real SecureWorks package, then reran the same test successfully
 after integration. All source files remained unchanged.
 The complete selected-review, rendered-screen and checklist checks pass
-229 of 229 under the network guard. A browser that has
-lost the review-group identity still needs server-backed group discovery;
-this change does not claim cross-device discovery or a separate comment action.
+229 of 229 under the network guard. This first change did not recover a
+review-group identity lost from browser storage.
+
+Server-backed group discovery is now integrated locally. It lists only the
+authenticated reviewer's groups for the exact saved analysis. A fresh browser
+restores one group through reads only. Several groups require an explicit
+choice, with saved times and labelled counts. Pages contain at most ten groups.
+A failed read does not count as no saved groups and cannot offer a new create
+action. Existing pending requests, orphan drafts and later unsent notes are
+preserved. Independent review passed after fixing a race with a pending local
+selection. The real SecureWorks package passes a network-blocked, in-memory
+test of empty discovery, saved-note recovery, publication and cold reopening.
+All three source files remain unchanged. This adds no separate comment action,
+live review write or human approval.
+The integrated selected-review, rendered-screen, checklist and boundary-note
+checks pass 243 of 243 with network access blocked. Type checking and focused
+lint also pass. Browser verification of the new discovery controls remains
+separate from these automated checks.
 
 The current SecureWorks preview reads its saved first page, not the whole
 analysis. The READY version 3 job has a serving attachment and a manifest

@@ -30,7 +30,16 @@ function createInput(f) {
 test('runtime creates, reads and decides only one selected DEVELOPMENT batch', async t => {
   const f = await setup(t);
   assert.deepEqual(Object.keys(f.runtime).sort(), ['appendDecision', 'createBatch',
-    'getPublicationSummary', 'publishReviewedVersion', 'readBatch']);
+    'getPublicationSummary', 'listReviewGroups', 'publishReviewedVersion', 'readBatch']);
+  assert.deepEqual(await f.runtime.listReviewGroups({ job_id: f.saved.job.ordinary_analysis_job_id,
+    after_selected_review_batch_id: null, limit: 10 }, reviewer), {
+    state: 'READY', ordinary_analysis_job_id: f.saved.job.ordinary_analysis_job_id,
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    result: { total_group_count: 0, groups: [], next_cursor: null }
+  });
+  await assert.rejects(f.runtime.listReviewGroups({ job_id: f.saved.job.ordinary_analysis_job_id,
+    after_selected_review_batch_id: `ordinary-selected-review-batch:${'f'.repeat(64)}`, limit: 10 }, reviewer),
+  /SELECTED_REVIEW_BATCH_CURSOR_INVALID/);
   const created = await f.runtime.createBatch(createInput(f), reviewer);
   assert.deepEqual(Object.keys(created).sort(),
     ['analysis_snapshot_id', 'ordinary_analysis_job_id', 'result', 'state']);
@@ -61,7 +70,7 @@ test('runtime creates, reads and decides only one selected DEVELOPMENT batch', a
   await assert.rejects(f.runtime.readBatch({ job_id: f.saved.job.ordinary_analysis_job_id,
     selected_review_batch_id: selectedReviewBatchId }, { reviewer_id: 'lawyer-other' }),
   /SELECTED_REVIEW_BATCH_REVIEWER_MISMATCH/);
-  assert.equal(f.releases, 4);
+  assert.equal(f.releases, 6);
 });
 
 test('runtime publishes one package-bound selection, a successor and an exact historical retry', async t => {

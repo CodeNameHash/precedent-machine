@@ -240,6 +240,24 @@ test('optional selected review adds explicit source-bounded selection without ch
     .filter((_index, element) => conflicted(element).attr('disabled') === 'disabled').length, 2);
 });
 
+test('an empty browser with several saved groups shows an explicit group picker', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const review = selectedReview({ state: 'DISCOVERY_REQUIRED', batch: null, busy: false,
+    selectedCandidateIds: [], message: 'Choose a saved review group to open on this browser.',
+    discoveredReviewGroups: [{ selected_review_batch_id: `ordinary-selected-review-batch:${'1'.repeat(64)}`,
+      mode: 'CALIBRATION', created_at: '2026-09-08T14:30:00.000Z',
+      counts: { selected: 2, proposed: 1, accepted: 1, rejected: 0, deferred: 0 } }],
+    discoveredReviewGroupsNextCursor: null, onOpenDiscoveredReviewGroup() {} });
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation, selectedReview: review
+  })));
+  assert.equal($('[aria-label="Saved review groups"]').length, 1);
+  assert.equal($('button').filter((_, element) => $(element).text() === 'Open review group').length, 1);
+  assert.match($.text(), /2 findings, 1 proposed, 1 accepted/);
+  assert.equal($('time').attr('datetime'), '2026-09-08T14:30:00.000Z');
+});
+
 test('saved selected review shows evidence, dirty conflicts, pending retry and terminal replacement controls', () => {
   const { ReadScopeView } = loadReviewPage();
   const view = diagnosticDraftView();

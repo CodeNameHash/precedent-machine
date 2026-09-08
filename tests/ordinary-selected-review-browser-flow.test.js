@@ -54,6 +54,61 @@ test('optional selection, one-click notes and cold reopening use the actual save
   reopened.dispose();
 });
 
+test('failed discovery stays unknown and a read-only retry can confirm zero groups', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  let fail = true;
+  const client = createOrdinarySelectedReviewClient({ ...f, fetcher: async (url, options) => {
+    const target = new URL(url, 'https://preview.example');
+    if (fail && target.searchParams.get('view') === 'review_groups') throw new Error('offline');
+    return f.fetcher(url, options);
+  } });
+  const controller = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client, eventTarget: f.eventTarget });
+  await controller.initialise();
+  assert.equal(controller.getState().state, 'DISCOVERY_UNAVAILABLE');
+  assert.equal(controller.getState().createPending, false);
+  fail = false;
+  await controller.retryDiscovery();
+  assert.equal(controller.getState().state, 'UNSAVED');
+  assert.equal(f.values.size, 0);
+  assert.ok(f.requests.every(row => row.method === 'GET'));
+  controller.dispose();
+});
+
+test('a later discovery page cannot move backwards across its saved boundary', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  const group = (digit, createdAt) => ({
+    selected_review_batch_id: `ordinary-selected-review-batch:${digit.repeat(64)}`,
+    mode: 'CALIBRATION', created_at: createdAt,
+    request_id: `${digit.repeat(8)}-${digit.repeat(4)}-4${digit.repeat(3)}-8${digit.repeat(3)}-${digit.repeat(12)}`,
+    selected_candidate_ids: [f.scopeView.proposals[0].candidate_id],
+    counts: { selected: 1, proposed: 1, accepted: 0, rejected: 0, deferred: 0 }
+  });
+  const firstGroups = '123456789a'.split('').map((digit, index) => group(digit,
+    new Date(Date.UTC(2026, 8, 8, 12, 0, 10 - index)).toISOString()));
+  let reverseBoundary = true;
+  const client = { readCreate: async () => null, subscribeCreate: () => () => {},
+    async listReviewGroups(input) {
+      if (!input.after_selected_review_batch_id) return { analysis_snapshot_id: f.scopeView.analysis_snapshot_id,
+        total_group_count: 11, groups: firstGroups, next_cursor: firstGroups.at(-1).selected_review_batch_id };
+      return { analysis_snapshot_id: f.scopeView.analysis_snapshot_id, total_group_count: 11,
+        groups: [group('b', reverseBoundary
+          ? '2026-09-08T12:00:11.000Z' : '2026-09-08T11:59:00.000Z')], next_cursor: null };
+    } };
+  const controller = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client, eventTarget: f.eventTarget });
+  await controller.initialise();
+  assert.equal(controller.getState().state, 'DISCOVERY_REQUIRED');
+  await controller.loadMoreDiscoveredReviewGroups();
+  assert.equal(controller.getState().discoveredReviewGroups.length, 10);
+  assert.match(controller.getState().message, /could not be loaded/);
+  reverseBoundary = false;
+  await controller.loadMoreDiscoveredReviewGroups();
+  assert.equal(controller.getState().discoveredReviewGroups.length, 11);
+  assert.equal(controller.getState().discoveredReviewGroupsNextCursor, null);
+  controller.dispose();
+});
+
 test('a cold client with the saved group but no local acknowledgement loads the server-backed note', async t => {
   const f = await createOrdinarySelectedReviewBrowserFixture(t);
   const firstClient = createOrdinarySelectedReviewClient(f);
@@ -78,6 +133,190 @@ test('a cold client with the saved group but no local acknowledgement loads the 
   assert.equal(state.state, 'SAVED', state.message);
   assert.equal(state.draftsByCandidateId[id].acknowledgement, null);
   assert.equal(state.batch.items[0].current_decision.reason, 'Server-backed cold note.');
+  cold.dispose();
+});
+
+test('a truly empty browser restores the one server group with GET requests only', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  const firstClient = createOrdinarySelectedReviewClient(f);
+  const first = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client: firstClient, eventTarget: f.eventTarget });
+  await first.initialise();
+  const id = f.scopeView.proposals[0].candidate_id;
+  first.toggle(id);
+  await first.create();
+  await first.updateDraft(id, { reason: 'Saved on another browser.' });
+  await first.decide({ candidateId: id, decision: 'DEFER' });
+  first.dispose();
+
+  const emptyValues = new Map();
+  const coldClient = createOrdinarySelectedReviewClient({ ...f,
+    storage: { getItem: key => emptyValues.get(key) ?? null,
+      setItem: (key, value) => emptyValues.set(key, value) } });
+  const requestStart = f.requests.length;
+  const cold = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client: coldClient, eventTarget: new EventTarget() });
+  await cold.initialise();
+  const requests = f.requests.slice(requestStart);
+  assert.equal(cold.getState().state, 'SAVED', cold.getState().message);
+  assert.equal(cold.getState().batch.items[0].current_decision.reason, 'Saved on another browser.');
+  assert.ok(requests.length >= 2);
+  assert.ok(requests.every(row => row.method === 'GET'));
+  assert.ok([...emptyValues.keys()].some(key => key.includes(':batch:v1:')));
+  assert.ok([...emptyValues.keys()].some(key => key.includes(':create:v1:')));
+  cold.dispose();
+});
+
+test('a truly empty browser lists several groups and opens only the explicit choice', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  const firstClient = createOrdinarySelectedReviewClient(f);
+  const first = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client: firstClient, eventTarget: f.eventTarget });
+  await first.initialise();
+  const ids = f.scopeView.proposals.slice(0, 2).map(row => row.candidate_id);
+  first.toggle(ids[0]);
+  await first.create();
+  await first.beginNewSelection();
+  first.toggle(ids[1]);
+  await first.create();
+  first.dispose();
+
+  const emptyValues = new Map();
+  const coldClient = createOrdinarySelectedReviewClient({ ...f,
+    storage: { getItem: key => emptyValues.get(key) ?? null,
+      setItem: (key, value) => emptyValues.set(key, value) } });
+  const requestStart = f.requests.length;
+  const cold = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client: coldClient, eventTarget: new EventTarget() });
+  await cold.initialise();
+  assert.equal(cold.getState().state, 'DISCOVERY_REQUIRED');
+  assert.equal(cold.getState().discoveredReviewGroupCount, 2);
+  assert.equal(emptyValues.size, 0);
+  const chosen = cold.getState().discoveredReviewGroups[1];
+  await cold.openDiscoveredReviewGroup(chosen);
+  assert.equal(cold.getState().state, 'SAVED', cold.getState().message);
+  assert.equal(cold.getState().batch.selected_review_batch_id, chosen.selected_review_batch_id);
+  assert.ok(f.requests.slice(requestStart).every(row => row.method === 'GET'));
+  cold.dispose();
+});
+
+test('discovery refuses reordered scope and orphan drafts, then recovers an interrupted local pointer save', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  const firstClient = createOrdinarySelectedReviewClient(f);
+  const first = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client: firstClient, eventTarget: f.eventTarget });
+  await first.initialise();
+  const ids = f.scopeView.proposals.slice(0, 2).map(row => row.candidate_id);
+  ids.forEach(id => first.toggle(id));
+  await first.create();
+  first.dispose();
+
+  const values = new Map();
+  let failPointer = false;
+  const storage = { getItem: key => values.get(key) ?? null, setItem(key, value) {
+    if (failPointer && key.includes(':create:v1:')) throw new Error('simulated local pointer failure');
+    values.set(key, value);
+  } };
+  const client = createOrdinarySelectedReviewClient({ ...f, storage });
+  const listed = await client.listReviewGroups({ job_id: f.jobId, limit: 10 });
+  const reversed = structuredClone(listed.groups[0]);
+  reversed.selected_candidate_ids.reverse();
+  await assert.rejects(client.openDiscoveredGroup({ job_id: f.jobId,
+    analysis_snapshot_id: listed.analysis_snapshot_id, group: reversed }), /RESPONSE_INVALID/);
+  assert.equal(values.size, 0);
+
+  failPointer = true;
+  await assert.rejects(client.openDiscoveredGroup({ job_id: f.jobId,
+    analysis_snapshot_id: listed.analysis_snapshot_id, group: listed.groups[0] }), /STORAGE_WRITE_FAILED/);
+  assert.equal([...values.keys()].filter(key => key.includes(':batch:v1:')).length, 1);
+  assert.equal([...values.keys()].filter(key => key.includes(':create:v1:')).length, 0);
+  failPointer = false;
+  await client.openDiscoveredGroup({ job_id: f.jobId,
+    analysis_snapshot_id: listed.analysis_snapshot_id, group: listed.groups[0] });
+  const createKey = [...values.keys()].find(key => key.includes(':create:v1:'));
+  values.delete(createKey);
+  const batchKey = [...values.keys()].find(key => key.includes(':batch:v1:'));
+  const orphan = JSON.parse(values.get(batchKey));
+  orphan.candidates[0].draft_revision = 1;
+  orphan.candidates[0].draft = { decision: 'DEFER', reason: 'Unsent orphan note.', edited_value: null };
+  values.set(batchKey, JSON.stringify(orphan));
+  const before = new Map(values);
+  await assert.rejects(client.openDiscoveredGroup({ job_id: f.jobId,
+    analysis_snapshot_id: listed.analysis_snapshot_id, group: listed.groups[0] }), /STATE_CHANGED/);
+  assert.deepEqual(values, before);
+});
+
+test('a local create that appears during automatic discovery wins unchanged', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  const firstClient = createOrdinarySelectedReviewClient(f);
+  const first = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client: firstClient, eventTarget: f.eventTarget });
+  await first.initialise();
+  first.toggle(f.scopeView.proposals[0].candidate_id);
+  await first.create();
+  first.dispose();
+  const savedCreate = [...f.values].find(([key]) => key.includes(':create:v1:'));
+  const savedBatch = [...f.values].find(([key]) => key.includes(':batch:v1:'));
+  const values = new Map();
+  let injected = false;
+  const storage = { getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value) };
+  const client = createOrdinarySelectedReviewClient({ ...f, storage, fetcher: async (url, options) => {
+    const target = new URL(url, 'https://preview.example');
+    if (!injected && target.searchParams.has('selected_review_batch_id')
+      && !target.searchParams.has('view')) {
+      injected = true;
+      values.set(savedBatch[0], savedBatch[1]);
+      values.set(savedCreate[0], savedCreate[1]);
+    }
+    return f.fetcher(url, options);
+  } });
+  const cold = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client, eventTarget: new EventTarget() });
+  await cold.initialise();
+  assert.equal(cold.getState().state, 'SAVED', cold.getState().message);
+  assert.equal(values.get(savedCreate[0]), savedCreate[1]);
+  assert.equal(values.get(savedBatch[0]), savedBatch[1]);
+  cold.dispose();
+});
+
+test('a pending local create that appears during discovery keeps exact bytes and can retry', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  const firstClient = createOrdinarySelectedReviewClient(f);
+  const first = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client: firstClient, eventTarget: f.eventTarget });
+  await first.initialise();
+  first.toggle(f.scopeView.proposals[0].candidate_id);
+  await first.create();
+  first.dispose();
+  const savedCreate = [...f.values].find(([key]) => key.includes(':create:v1:'));
+  const pending = JSON.parse(savedCreate[1]);
+  pending.status = 'PENDING';
+  pending.selected_review_batch_id = null;
+  const pendingBytes = JSON.stringify(pending);
+  const values = new Map();
+  let injected = false;
+  const storage = { getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value) };
+  const client = createOrdinarySelectedReviewClient({ ...f, storage, fetcher: async (url, options) => {
+    const target = new URL(url, 'https://preview.example');
+    if (!injected && target.searchParams.has('selected_review_batch_id')
+      && !target.searchParams.has('view')) {
+      injected = true;
+      values.set(savedCreate[0], pendingBytes);
+    }
+    return f.fetcher(url, options);
+  } });
+  const requestStart = f.requests.length;
+  const cold = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client, eventTarget: new EventTarget() });
+  await cold.initialise();
+  assert.equal(cold.getState().createPending, true);
+  assert.equal(values.get(savedCreate[0]), pendingBytes);
+  assert.ok(f.requests.slice(requestStart).every(row => row.method === 'GET'));
+  await cold.retryCreate();
+  assert.equal(cold.getState().state, 'SAVED', cold.getState().message);
+  assert.equal(f.requests.slice(requestStart).filter(row => row.method === 'POST').length, 1);
   cold.dispose();
 });
 

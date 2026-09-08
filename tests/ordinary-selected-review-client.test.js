@@ -1449,3 +1449,27 @@ test('publication acknowledgement is durable and a conflict never fetches a repl
   assert.equal(cleared.operation, null);
   assert.equal(cleared.history.length, 2);
 });
+
+test('discovery accepts the maximum bounded page and rejects an invalid saved timestamp', async () => {
+  const candidates = Array.from({ length: 100 }, (_unused, index) =>
+    `candidate:${index.toString(16).padStart(64, '0')}`);
+  const groups = Array.from({ length: 10 }, (_unused, index) => ({
+    selected_review_batch_id: `ordinary-selected-review-batch:${index.toString(16).padStart(64, '0')}`,
+    mode: 'CALIBRATION', created_at: new Date(Date.UTC(2026, 8, 8, 12, 0, 10 - index)).toISOString(),
+    request_id: `${String(index).padStart(8, '0')}-0000-4000-8000-000000000000`,
+    selected_candidate_ids: candidates,
+    counts: { selected: 100, proposed: 100, accepted: 0, rejected: 0, deferred: 0 }
+  }));
+  let invalidDate = false;
+  const client = createOrdinarySelectedReviewClient({ storage: memoryStorage(), locks: immediateLocks(),
+    uuidFactory: () => REQUEST_ID, fetcher: async () => ({ status: 200, async json() {
+      const result = { total_group_count: 10, groups: structuredClone(groups), next_cursor: null };
+      if (invalidDate) result.groups[0].created_at = 'not-a-date';
+      return { state: 'READY', ordinary_analysis_job_id: JOB, analysis_snapshot_id: SNAPSHOT, result };
+    } }) });
+  const listed = await client.listReviewGroups({ job_id: JOB, limit: 10 });
+  assert.equal(listed.groups.length, 10);
+  assert.equal(listed.groups.every(group => group.selected_candidate_ids.length === 100), true);
+  invalidDate = true;
+  await assert.rejects(client.listReviewGroups({ job_id: JOB, limit: 10 }), /RESPONSE_INVALID/);
+});

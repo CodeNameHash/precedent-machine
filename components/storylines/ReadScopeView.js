@@ -374,6 +374,27 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
   controller.message && h('p', { role: 'status' }, controller.message),
   h('button', { type: 'button', disabled: controller.busy,
     onClick: () => controller.onNewCreateIntent() }, 'Choose a new selection'));
+  if (controller.state === 'DISCOVERY_REQUIRED') return h('section', { className: styles.card,
+    'aria-label': 'Saved review groups' },
+  h('p', { className: styles.label }, 'Saved review groups'),
+  h('p', null, 'Choose the saved review group to restore on this browser.'),
+  controller.message && h('p', { role: 'status' }, controller.message),
+  h('ul', null, (controller.discoveredReviewGroups || []).map(group => h('li', {
+    key: group.selected_review_batch_id
+  }, h('strong', null, group.mode === 'EXCEPTION' ? 'Exception review' : 'Calibration review'),
+  h('span', null, ' Saved at '), h('time', { dateTime: group.created_at }, group.created_at),
+  h('span', null, `, ${group.counts.selected} ${group.counts.selected === 1 ? 'finding' : 'findings'}, ${
+    group.counts.proposed} proposed, ${group.counts.accepted} accepted, ${group.counts.rejected} rejected, ${
+    group.counts.deferred} deferred. `),
+  h('button', { type: 'button', disabled: controller.busy,
+    onClick: () => controller.onOpenDiscoveredReviewGroup(group) }, 'Open review group')))),
+  controller.discoveredReviewGroupsNextCursor && h('button', { type: 'button', disabled: controller.busy,
+    onClick: () => controller.onLoadMoreDiscoveredReviewGroups() }, 'Load older review groups'));
+  if (controller.state === 'DISCOVERY_UNAVAILABLE') return h('section', { className: styles.notice,
+    'aria-label': 'Saved review groups', role: 'status' },
+  h('p', null, controller.message),
+  h('button', { type: 'button', disabled: controller.busy,
+    onClick: () => controller.onRetryDiscovery() }, 'Retry saved review groups'));
   if (controller.state === 'UNSAVED') return h('section', { className: styles.card,
     'aria-label': 'Optional selected review' },
   h('p', { className: styles.label }, 'Optional selected review'),

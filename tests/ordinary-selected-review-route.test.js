@@ -841,3 +841,68 @@ test('actual saved package publishes one selected version, a successor and a saf
     assert.equal(JSON.stringify([firstSummary, firstPublished.body, successor.body]).includes(privateKey), false);
   }
 });
+
+test('saved review discovery is reviewer scoped, ordered and contains no private records', async t => {
+  const f = await createOrdinarySelectedReviewRuntimeFixture(t);
+  const handler = createOrdinarySelectedReviewHandler({ env, runtimeProvider: () => f.runtime });
+  const jobId = f.saved.job.ordinary_analysis_job_id;
+  for (const [index, candidate] of f.snapshot.candidates.slice(0, 2).entries()) {
+    const created = await invoke(handler, request({ method: 'POST', body: {
+      action: 'create_batch', job_id: jobId, mode: 'CALIBRATION',
+      selected_candidate_ids: [candidate.candidate_id],
+      request_id: `${index + 1}1111111-1111-4111-8111-111111111111`
+    } }));
+    assert.equal(created.statusCode, 200, JSON.stringify(created.body));
+  }
+  await f.runtime.createBatch({ job_id: jobId, mode: 'CALIBRATION',
+    selected_candidate_ids: [f.snapshot.candidates[2].candidate_id],
+    request_id: '31111111-1111-4111-8111-111111111111'
+  }, { reviewer_id: 'different-reviewer' });
+  const listed = await invoke(handler, request({ query: {
+    job_id: jobId, view: 'review_groups', after: '', limit: '10'
+  } }));
+  assert.equal(listed.statusCode, 200, JSON.stringify(listed.body));
+  assert.equal(listed.body.result.total_group_count, 2);
+  assert.equal(listed.body.result.groups.length, 2);
+  assert.ok(listed.body.result.groups[0].created_at >= listed.body.result.groups[1].created_at);
+  assert.deepEqual(Object.keys(listed.body.result.groups[0]).sort(), [
+    'counts', 'created_at', 'mode', 'request_id', 'selected_candidate_ids',
+    'selected_review_batch_id'
+  ]);
+  for (const privateKey of ['reviewer_id', 'request_fingerprint', 'directory', 'history', 'model_runs']) {
+    assert.equal(JSON.stringify(listed.body).includes(privateKey), false);
+  }
+  const invalidCursor = await invoke(handler, request({ query: {
+    job_id: jobId, view: 'review_groups',
+    after: `ordinary-selected-review-batch:${'f'.repeat(64)}`, limit: '10'
+  } }));
+  assert.equal(invalidCursor.statusCode, 409);
+  const oversizedPage = await invoke(handler, request({ query: {
+    job_id: jobId, view: 'review_groups', after: '', limit: '11'
+  } }));
+  assert.equal(oversizedPage.statusCode, 400);
+});
+
+test('the public route projects the maximum bounded discovery page below its response limit', async () => {
+  const candidates = Array.from({ length: 100 }, (_unused, index) =>
+    `candidate:${index.toString(16).padStart(64, '0')}`);
+  const groups = Array.from({ length: 10 }, (_unused, index) => ({
+    selected_review_batch_id: `ordinary-selected-review-batch:${index.toString(16).padStart(64, '0')}`,
+    mode: 'CALIBRATION', created_at: new Date(Date.UTC(2026, 8, 8, 12, 0, 10 - index)).toISOString(),
+    request_id: `${String(index).padStart(8, '0')}-0000-4000-8000-000000000000`,
+    selected_candidate_ids: candidates,
+    counts: { selected: 100, proposed: 100, accepted: 0, rejected: 0, deferred: 0 }
+  }));
+  const runtime = { async listReviewGroups() {
+    return { state: 'READY', ordinary_analysis_job_id: jobId,
+      analysis_snapshot_id: `analysis-snapshot:${'5'.repeat(64)}`,
+      result: { total_group_count: 10, groups, next_cursor: null } };
+  } };
+  const handler = createOrdinarySelectedReviewHandler({ env, runtimeProvider: () => runtime });
+  const result = await invoke(handler, request({ query: {
+    job_id: jobId, view: 'review_groups', after: '', limit: '10'
+  } }));
+  assert.equal(result.statusCode, 200, JSON.stringify(result.body));
+  assert.equal(result.body.result.groups.length, 10);
+  assert.ok(Buffer.byteLength(JSON.stringify(result.body), 'utf8') < 128 * 1024);
+});
