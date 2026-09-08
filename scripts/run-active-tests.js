@@ -153,6 +153,7 @@ const groups = [
       'tests/run-ordinary-analysis-worker-cli.test.js',
       'tests/ordinary-analysis-service.test.js',
       'tests/ordinary-analysis-service-supervisor.test.js',
+      'tests/ordinary-analysis-service-health.test.js',
       'tests/run-ordinary-analysis-service-supervisor-cli.test.js',
       'tests/ordinary-analysis-worker-health.test.js',
       'tests/ordinary-analysis-worker-health-route.test.js',

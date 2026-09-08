@@ -21,8 +21,10 @@ function fixture(t) {
 }
 
 test('CLI loads private settings and writes one direct supervisor result', async t => {
-  const f = fixture(t); let output = ''; let received;
+  const f = fixture(t); let output = ''; let received; const healthLifecycle = { begin() {} };
   const result = await cli.main(['--config', f.config], { signals: new EventEmitter(),
+    healthLifecycleFactory: ({ env }) => { assert.equal(env.STORYLINES_ANALYSIS_WORKER_STATE_DIR,
+      f.directory); return healthLifecycle; },
     stdout: { write(value) { output += value; } }, supervisor: async input => {
       received = input; return { status: 'STOPPED', reason: 'RESERVATION_LIMIT', iterations: 1,
         total_durable_reserved_calls: 4, last_job_id: null };
@@ -31,6 +33,18 @@ test('CLI loads private settings and writes one direct supervisor result', async
   assert.deepEqual(result, JSON.parse(output));
   assert.equal(received.loadSettings().STORYLINES_ANALYSIS_WORKER_STATE_DIR, f.directory);
   assert.match(received.store.filename, /ordinary-analysis-service-supervisor\.json$/);
+  assert.equal(received.healthLifecycleFactory(), healthLifecycle);
+});
+
+test('health construction failure is observational and does not suppress supervisor execution', async t => {
+  const f = fixture(t); let calls = 0;
+  const expected = { status: 'STOPPED', reason: 'FAILED', iterations: 0,
+    total_durable_reserved_calls: 0, last_job_id: null };
+  const result = await cli.main(['--config', f.config], { signals: new EventEmitter(),
+    stdout: { write() {} }, healthLifecycleFactory() { throw new Error('HEALTH_UNAVAILABLE'); },
+    supervisor: async input => { calls += 1; assert.equal(input.healthLifecycleFactory(), null);
+      assert.equal(input.healthLifecycleFactory(), null); return expected; } });
+  assert.deepEqual(result, expected); assert.equal(calls, 1);
 });
 
 test('private file validation and arguments fail closed', t => {

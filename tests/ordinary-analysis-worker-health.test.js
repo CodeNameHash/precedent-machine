@@ -3,7 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createSupabaseOrdinaryAnalysisWorkerHealthStore,
-  createOrdinaryAnalysisWorkerHealthRuntime, READ_TIMEOUT_MS }
+  createOrdinaryAnalysisWorkerHealthRuntime, createOrdinaryAnalysisWorkerHealthWriterRuntime,
+  READ_TIMEOUT_MS }
   = require('../lib/server/ordinary-analysis-worker-health-store');
 
 const publicHealth = { schema: 'storylines-ordinary-analysis-worker-health-public/1.0.0',
@@ -82,6 +83,19 @@ test('runtime binds reads to the server configured host', async () => {
   assert.deepEqual(args, { name: 'storyline_read_analysis_worker_health',
     input: { p_host_id: 'ben-mac-studio' } });
   assert.deepEqual(Object.keys(runtime), ['read']);
+});
+
+test('writer runtime exposes only the server-bound host and guarded store', async () => {
+  const env = { VERCEL_ENV: 'preview', STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
+    STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
+    STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'server-secret',
+    STORYLINES_ANALYSIS_WORKER_HOST_ID: 'ben-mac-studio' };
+  const runtime = createOrdinaryAnalysisWorkerHealthWriterRuntime({ env,
+    client: { async rpc() { return { data: null, error: null }; } } });
+  assert.deepEqual(Object.keys(runtime), ['host_id', 'store']);
+  assert.equal(runtime.host_id, 'ben-mac-studio');
+  assert.deepEqual(Object.keys(runtime.store), ['read', 'write', 'readPublic']);
+  assert.equal(await runtime.store.read(runtime.host_id), null);
 });
 
 test('runtime gives a client transport one bounded response-body lifetime', async () => {

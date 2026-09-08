@@ -166,6 +166,9 @@ test('actual main, service and worker preserve a reserved call across a supervis
   clock: () => '2026-09-06T12:00:00.000Z' });
   const jobStore = new IntegrationJobStore(job);
   let token = 0;
+  let healthBegins = 0;
+  let healthCloses = 0;
+  let healthDirectTerminals = 0;
   const makeWorker = () => createOrdinaryAnalysisWorker({ store: jobStore, catalogue,
     executionCatalogue: { resolve: () => execution }, hostId: 'test-host', workerId: 'worker-one',
     providerTimeoutMs: 60_000, leaseMs: 120_000, stateDirectory,
@@ -175,12 +178,18 @@ test('actual main, service and worker preserve a reserved call across a supervis
   const errors = [];
   const mainImpl = (argv, options) => serviceMain(argv, { ...options, runtimeFactory: () => ({
     checkConfig: () => ({ status: 'CONFIG_OK' }),
-    async run({ signal }) {
+    async run({ signal, healthLifecycle }) {
       let result;
       try {
         result = await runOrdinaryAnalysisService({ worker: makeWorker(),
           publisher: { publish() { throw new Error('PUBLISH_FORBIDDEN'); } },
-          maxTotalReservedCalls: 4, maxIterations: 1, signal, wait: async () => {} });
+          maxTotalReservedCalls: 4, maxIterations: 1, signal, healthLifecycle,
+          reconciler: { async reconcile() {
+            return jobStore.job.status === 'RECOVERY_REQUIRED'
+              ? { state: 'BLOCKED', ordinary_analysis_job_id: jobStore.job.ordinary_analysis_job_id }
+              : { state: 'CLEAR', ordinary_analysis_job_id: null };
+          } },
+          wait: async () => {} });
       } catch (error) { errors.push(error.message); throw error; }
       sessions += 1;
       if (sessions === 1) throw new Error('PROCESS_CRASH_AFTER_DURABLE_RESERVATION');
@@ -188,12 +197,22 @@ test('actual main, service and worker preserve a reserved call across a supervis
     }
   }) });
   const result = await runOrdinaryAnalysisServiceSupervisor({ loadSettings: () => env(),
-    runService: input => runServiceThroughMain({ ...input, mainImpl }), wait: async () => {} });
+    runService: input => runServiceThroughMain({ ...input, mainImpl }), wait: async () => {},
+    healthLifecycleFactory: () => ({
+      async begin() {
+        healthBegins += 1;
+        return { observe() {}, async close() { healthCloses += 1; } };
+      },
+      async recordTerminal() { healthDirectTerminals += 1; }
+    }) });
   assert.equal(result.reason, 'RECOVERY_REQUIRED', JSON.stringify({ sessions, transports, errors,
     job_status: jobStore.job.status }));
   assert.equal(result.total_durable_reserved_calls, 1);
   assert.equal(sessions, 2);
   assert.equal(transports, 1);
+  assert.equal(healthBegins, 2);
+  assert.equal(healthCloses, 2);
+  assert.equal(healthDirectTerminals, 0);
   assert.equal(jobStore.job.status, 'RECOVERY_REQUIRED');
 });
 

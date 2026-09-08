@@ -53,7 +53,7 @@ function validServiceResult(value) {
 }
 
 async function main(argv = process.argv.slice(2), { env = process.env, stdout = process.stdout,
-  signals = process, runtimeFactory = createOrdinaryAnalysisServiceRuntime } = {}) {
+  signals = process, runtimeFactory = createOrdinaryAnalysisServiceRuntime, healthLifecycle } = {}) {
   const options = argumentsFrom(argv);
   if (typeof runtimeFactory !== 'function' || !stdout || typeof stdout.write !== 'function') {
     fail('CONFIG_INVALID');
@@ -79,7 +79,7 @@ async function main(argv = process.argv.slice(2), { env = process.env, stdout = 
     if (!runtime || typeof runtime.checkConfig !== 'function' || typeof runtime.run !== 'function') {
       fail('CONFIG_INVALID');
     }
-    const result = validServiceResult(await runtime.run({ signal: controller.signal }));
+    const result = validServiceResult(await runtime.run({ signal: controller.signal, healthLifecycle }));
     stdout.write(`${JSON.stringify(result)}\n`);
     return result;
   } finally {

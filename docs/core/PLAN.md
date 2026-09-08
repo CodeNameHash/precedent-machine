@@ -117,7 +117,15 @@ Execution view:
   an inadequate-proof reason. Negative tests reject accepted or resolved
   revisions and malformed or foreign references. The real saved package still
   passes. Final independent review and 30 focused serving checks pass.
-  Zero-model delivery recovery remains.
+  The separately preflighted delivery-only recovery completed successfully.
+  It used zero new model calls, kept the job READY at version 295 and the
+  audit ready at version 289, and installed the checked fast-reader data.
+  The exact final worker record is now archived, taking the archive count
+  from 374 to 375. The accumulated call count remains 371. All pinned source,
+  model, earlier worker and recovery records passed the recovery's final
+  preservation checks. The authenticated online loader then passed: exact
+  READY version 295, the expected saved snapshot, 52 first-page proposals,
+  zero accepted facts and no pending-result state.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -6882,6 +6890,25 @@ working session. The isolated repair must permit only an exact-version
 handoff from a terminal generation, retain live-writer protection and record
 exceptional exits before releasing worker ownership. No new migration has
 been applied for this repair.
+
+The third lifecycle implementation is now integrated locally from f06ca183.
+It reports availability only inside actual worker ownership, starts each
+generation with unknown counts, and records normal or exceptional stops before
+releasing ownership. Its separate forward migration permits an exact-version
+handoff from a terminal predecessor, not a live writer. Root independently
+ran 101 combined service, supervisor, health and database checks in the main
+workspace. Type checking and lint pass. The rollback test restores the exact
+original function, permissions and saved row. Competing queued calls on one
+local database connection admit one successor; this is not a multi-connection
+concurrency claim. The new health test is registered in the active suite.
+All 65 pre-existing user files remain byte-exact. The new migration is now
+installed only in the verified non-default Preview branch
+ioszocoyphyxbgsugumg. The database has zero health rows and all four health
+functions retain server-only permissions and caller privileges. All three
+review rows remain unchanged, with aggregate checksum
+1f7146298303ec3e69cfbd235790eb21. No persistent service is enabled. A separate
+real-process check is addressing stale supervisor locks after forced shutdown; it must preserve
+all deliberate stop states and existing work limits.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup

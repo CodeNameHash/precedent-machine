@@ -5,6 +5,8 @@ const path = require('node:path');
 const { loadPrivateSupervisorSettings, createFileSupervisorStore,
   runOrdinaryAnalysisServiceSupervisor }
   = require('../lib/server/ordinary-analysis-service-supervisor');
+const { createConfiguredOrdinaryAnalysisServiceHealthLifecycle }
+  = require('../lib/server/ordinary-analysis-service-health');
 
 function fail(code) { throw new Error(`ORDINARY_ANALYSIS_SERVICE_SUPERVISOR_CLI_${code}`); }
 function argumentsFrom(argv) {
@@ -13,7 +15,8 @@ function argumentsFrom(argv) {
   return { config_file: argv[1] };
 }
 async function main(argv = process.argv.slice(2), { signals = process, stdout = process.stdout,
-  supervisor = runOrdinaryAnalysisServiceSupervisor } = {}) {
+  supervisor = runOrdinaryAnalysisServiceSupervisor,
+  healthLifecycleFactory = createConfiguredOrdinaryAnalysisServiceHealthLifecycle } = {}) {
   const input = argumentsFrom(argv);
   if (!signals || typeof signals.on !== 'function' || typeof signals.off !== 'function'
     || !stdout || typeof stdout.write !== 'function' || typeof supervisor !== 'function') fail('CONFIG_INVALID');
@@ -24,7 +27,14 @@ async function main(argv = process.argv.slice(2), { signals = process, stdout = 
     const loadSettings = () => loadPrivateSupervisorSettings(input.config_file);
     const first = loadSettings();
     const store = createFileSupervisorStore({ directory: first.STORYLINES_ANALYSIS_WORKER_STATE_DIR });
-    const result = await supervisor({ loadSettings, store, signal: controller.signal });
+    let healthDisabled = false;
+    const createHealthLifecycle = () => {
+      if (healthDisabled) return null;
+      try { return healthLifecycleFactory({ env: first }); }
+      catch { healthDisabled = true; return null; }
+    };
+    const result = await supervisor({ loadSettings, store, signal: controller.signal,
+      healthLifecycleFactory: createHealthLifecycle });
     stdout.write(`${JSON.stringify(result)}\n`);
     return result;
   } finally { signals.off('SIGINT', stop); signals.off('SIGTERM', stop); }
