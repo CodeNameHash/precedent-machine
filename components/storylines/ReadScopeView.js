@@ -379,7 +379,7 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
   h('p', { className: styles.label }, 'Saved review groups'),
   h('p', null, 'Choose the saved review group to restore on this browser.'),
   controller.message && h('p', { role: 'status' }, controller.message),
-  h('ul', null, (controller.discoveredReviewGroups || []).map(group => h('li', {
+  h('ul', null, (controller.discoveredReviewGroups || []).map((group, index) => h('li', {
     key: group.selected_review_batch_id
   }, h('strong', null, group.mode === 'EXCEPTION' ? 'Exception review' : 'Calibration review'),
   h('span', null, ' Saved at '), h('time', { dateTime: group.created_at }, group.created_at),
@@ -387,6 +387,7 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
     group.counts.proposed} proposed, ${group.counts.accepted} accepted, ${group.counts.rejected} rejected, ${
     group.counts.deferred} deferred. `),
   h('button', { type: 'button', disabled: controller.busy,
+    'aria-label': `Open review group ${index + 1}: ${group.mode === 'EXCEPTION' ? 'exception' : 'calibration'} review saved ${group.created_at}`,
     onClick: () => controller.onOpenDiscoveredReviewGroup(group) }, 'Open review group')))),
   controller.discoveredReviewGroupsNextCursor && h('button', { type: 'button', disabled: controller.busy,
     onClick: () => controller.onLoadMoreDiscoveredReviewGroups() }, 'Load older review groups'));

@@ -11,6 +11,10 @@ Execution view:
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
 - Current phase: Phase 2 fact checks, with a bounded Phase 3 product path in parallel
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
+- Ben's preview limit, 2026-09-08: show the working product before processing
+  more than five distinct deals. Metsera and SecureWorks count towards five.
+  Pause expansion before the sixth deal until Ben has seen the five-deal version.
+  Work on the first five and their shared product continues in the existing order.
 - Latest verified product result: Live Preview retains one-action publication;
   Metsera's
   three accepted bid items and deferred Board item are preserved with partial
@@ -5688,8 +5692,17 @@ All three source files remain unchanged. This adds no separate comment action,
 live review write or human approval.
 The integrated selected-review, rendered-screen, checklist and boundary-note
 checks pass 243 of 243 with network access blocked. Type checking and focused
-lint also pass. Browser verification of the new discovery controls remains
-separate from these automated checks.
+lint also pass. An isolated browser check of the actual view confirms that
+failed discovery leaves the draft and evidence controls visible and offers a
+read-only retry. The group picker shows saved times and labelled counts.
+Its actions now have distinct accessible names even when two groups share
+the same mode and timestamp. The browser reports no JavaScript errors.
+The final render checks pass 20 of 20.
+
+Ben's in-app browser then reported ERR_INVALID_AUTH_CREDENTIALS on the live
+SecureWorks draft. The same URL opened in Chrome and displayed the first
+48 of 510 proposals. Authenticated HTTP checks returned 200 for the draft
+and checklist. No credential, protection setting or review data changed.
 
 The current SecureWorks preview reads its saved first page, not the whole
 analysis. The READY version 3 job has a serving attachment and a manifest
@@ -7079,6 +7092,11 @@ remains addressable after a later edit.
       calibration deal, these seven count towards the internal 50.
 - [ ] Freeze their source inputs and record first-pass extraction results
       before any tuning against them.
+      Ben must see the working five-deal version before processing a sixth
+      distinct deal. The two development deals count, so initially process
+      only three of these five evaluation deals. Keep the other two unseen
+      until that preview has been shown. This does not change their evaluation
+      role or permit tuning against retained unseen results.
 - [ ] Generate a Storyline narrative only from eligible occurrences and cited
       passages.
 - [ ] Preserve generated, edited and accepted narrative revisions.

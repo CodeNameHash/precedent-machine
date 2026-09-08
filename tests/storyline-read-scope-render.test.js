@@ -254,6 +254,8 @@ test('an empty browser with several saved groups shows an explicit group picker'
   })));
   assert.equal($('[aria-label="Saved review groups"]').length, 1);
   assert.equal($('button').filter((_, element) => $(element).text() === 'Open review group').length, 1);
+  assert.equal($('button').filter((_, element) => $(element).text() === 'Open review group').attr('aria-label'),
+    'Open review group 1: calibration review saved 2026-09-08T14:30:00.000Z');
   assert.match($.text(), /2 findings, 1 proposed, 1 accepted/);
   assert.equal($('time').attr('datetime'), '2026-09-08T14:30:00.000Z');
 });
