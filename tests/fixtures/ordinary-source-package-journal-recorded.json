@@ -1,0 +1,166 @@
+{
+  "fixture_schema": "storylines-source-package-journal-recorded/1.0.0",
+  "use": "SYNTHETIC_RUNTIME_COMPATIBILITY",
+  "producer_runtime": {
+    "node": "v25.9.0",
+    "zlib": "1.2.12"
+  },
+  "transaction": {
+    "announced_transaction_ordinal": 0,
+    "component_digest": "232c75328b0c9301eededb83dfe3534358666cc2c5f619029cc1c7b24f12f3b4",
+    "component_version": "SHARED_SEC_INGEST/V1.0.3",
+    "identity_payload": {
+      "payload": {
+        "announced_transaction_ordinal": 0,
+        "target_cik": "0002040807",
+        "transaction_anchor": {
+          "accession_number": "0001193125-25-210030",
+          "document_role": "MERGER_AGREEMENT",
+          "issuer_cik": "0002040807"
+        }
+      },
+      "schema": "PUBLIC_MA_DEAL/V1"
+    },
+    "schema_version": "SHARED_SOURCE_TRANSACTION/V1",
+    "target_identity": "0002040807",
+    "transaction_anchor": {
+      "accession_number": "0001193125-25-210030",
+      "document_role": "MERGER_AGREEMENT",
+      "issuer_cik": "0002040807"
+    },
+    "transaction_id": "1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a"
+  },
+  "record": {
+    "admission_set_id": "92024db40f5d6de8e6d1520385460ee462ae3b0606e615f448d00d409aea915f",
+    "confirmation": null,
+    "core_release": {
+      "component_digest": "232c75328b0c9301eededb83dfe3534358666cc2c5f619029cc1c7b24f12f3b4",
+      "component_version": "SHARED_SEC_INGEST/V1.0.3"
+    },
+    "document_ids": [
+      "3147f24db28d4d89a3937d0f812f5aa3647db144bebdca28acd1282d109d0afd"
+    ],
+    "intake_request": {
+      "binding": {
+        "execution_policy": {
+          "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "policy_id": "disclosure-2.1",
+          "version": "2.1.0"
+        },
+        "expected_source_roles": [
+          "MERGER_PROXY_DEFINITIVE"
+        ],
+        "source_policy": {
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "policy_id": "metsera-source",
+          "version": "1.0.0"
+        },
+        "source_role": "MERGER_PROXY_DEFINITIVE",
+        "transaction_input": {
+          "announced_transaction_ordinal": 0,
+          "target_identity": "0002040807",
+          "transaction_anchor": {
+            "accession_number": "0001193125-25-210030",
+            "document_role": "MERGER_AGREEMENT",
+            "issuer_cik": "0002040807"
+          }
+        }
+      },
+      "ordinary_source_intake_id": "ordinary-source-intake:5aa7b9ae02cf348e277676555a7024f0cb344a117c2bd77a18bcd88796aa233e",
+      "public": {
+        "request_nonce": "11111111-1111-4111-8111-111111111111",
+        "source_selection_key": "metsera-proxy",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/2040807/000119312525254790/metsera-20251029.htm"
+      },
+      "request_digest": "959cffff0c359bf3f526b886ea6e9ec8b97efd32b562237aba98ce5c6cb9cc5a",
+      "schema": "storylines-ordinary-source-intake-request/1.0.0"
+    },
+    "objects": [
+      {
+        "byte_length": 2208,
+        "document_id": "3147f24db28d4d89a3937d0f812f5aa3647db144bebdca28acd1282d109d0afd",
+        "key": "objects/d01970b037057301e54d8c54fdfc0bd312db2e8bb3ff643024edb81f487f5af0.json",
+        "sha256": "d01970b037057301e54d8c54fdfc0bd312db2e8bb3ff643024edb81f487f5af0"
+      }
+    ],
+    "ordinary_source_package_journal_id": "ordinary-source-package-journal:877953dc25bcb82cbe68c0e8c28ed41d25ca46079ba0a143bd424991e09e5b10",
+    "package_digest": "211acb0ac46a76065f48b65a7224a9aeab587c8f528320429c86fff0aa89eb4d",
+    "producer": {
+      "producer_id": "storylines-ordinary-source-package-journal",
+      "version": "1.0.0"
+    },
+    "record_sha256": "e8268f54a9ba8b43b47adef993240f508123b86040a078b39e9c4d3869b2cb30",
+    "registry_admission_basis": "NEW_ADMISSION",
+    "registry_batch": {
+      "admissions": [
+        {
+          "admission_set_id": "92024db40f5d6de8e6d1520385460ee462ae3b0606e615f448d00d409aea915f",
+          "component_digest": "232c75328b0c9301eededb83dfe3534358666cc2c5f619029cc1c7b24f12f3b4",
+          "component_version": "SHARED_SEC_INGEST/V1.0.3",
+          "document_ids": [
+            "3147f24db28d4d89a3937d0f812f5aa3647db144bebdca28acd1282d109d0afd"
+          ],
+          "schema_version": "SHARED_SOURCE_ADMISSION_SET/V1",
+          "transaction_id": "1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a"
+        }
+      ],
+      "documents": [
+        {
+          "immutable_sha256": "d60bbdf69e37129b7e535696009306f4abf022d2f7a304f1984f7c12b45e3120",
+          "metadata": {
+            "canonical_byte_length": 14,
+            "canonical_sha256": "96ccd7fd32ffd97bc2469af5bed4d042eb77364c9a3263249c7915a7063e74d2",
+            "canonicalisation_profile": {
+              "config_digest": "5aa439406823ac17104228b41fcbf9f4fccbbe92623261b66147c2c680331055",
+              "digest": "c6b6a93315fad0bc3e65be699c71e2fea4d98111ba701f72f19dfb96dfb5c85a",
+              "version": "SEC_HTML_CANONICAL_TEXT_CONVERSION/V2"
+            },
+            "component_digest": "232c75328b0c9301eededb83dfe3534358666cc2c5f619029cc1c7b24f12f3b4",
+            "component_version": "SHARED_SEC_INGEST/V1.0.3",
+            "document_id": "3147f24db28d4d89a3937d0f812f5aa3647db144bebdca28acd1282d109d0afd",
+            "predecessor_document_id": null,
+            "raw_byte_length": 40,
+            "raw_sha256": "7f95eb0a41aff1ef410ce19a1156ed738dbcba69c2839350013e7968e201372f",
+            "redirect_chain": [],
+            "requested_url": "https://www.sec.gov/Archives/edgar/data/2040807/000119312525254790/metsera-20251029.htm",
+            "response_metadata": {
+              "content_type": "text/html",
+              "headers": {
+                "content-length": "40",
+                "content-type": "text/html"
+              },
+              "retrieved_at": "2026-09-06T10:01:00.000Z",
+              "status": 200
+            },
+            "schema_version": "SHARED_SEC_DOCUMENT/V1",
+            "sec_identity": {
+              "accession_number": "0001193125-25-254790",
+              "document_name": "metsera-20251029.htm",
+              "issuer_cik": "0002040807",
+              "source_role": "MERGER_PROXY_DEFINITIVE"
+            },
+            "sec_locator": {
+              "accession_number": "0001193125-25-254790",
+              "document_name": "metsera-20251029.htm",
+              "issuer_cik": "0002040807"
+            },
+            "source_map_compressed_sha256": "654da511b56a498cfc8c90d3877dbac5b346882c72644ce99dc278a69dffcc00",
+            "source_map_digest": "e801ef7cc71baa99d4a188ce1206d599bcfc96b10d2fcf2d9ed58dddaca3a80b",
+            "source_map_encoding": "DEFLATE_RAW_CANONICAL_JSON_TUPLES/V1",
+            "transaction_id": "1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a",
+            "validated_final_url": "https://www.sec.gov/Archives/edgar/data/2040807/000119312525254790/metsera-20251029.htm",
+            "version_ordinal": 1
+          },
+          "object_byte_length": 2208,
+          "object_sha256": "d01970b037057301e54d8c54fdfc0bd312db2e8bb3ff643024edb81f487f5af0"
+        }
+      ]
+    },
+    "requested_at": "2026-09-06T10:00:00.000Z",
+    "schema": "storylines-ordinary-source-package-journal/1.0.0",
+    "state": "PACKAGE_SAVED",
+    "transaction_id": "1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a",
+    "version": 0
+  },
+  "object_bytes_base64": "eyJjYW5vbmljYWxfYnl0ZV9sZW5ndGgiOjE0LCJjYW5vbmljYWxfc2hhMjU2IjoiOTZjY2Q3ZmQzMmZmZDk3YmMyNDY5YWY1YmVkNGQwNDJlYjc3MzY0YzlhMzI2MzI0OWM3OTE1YTcwNjNlNzRkMiIsImNhbm9uaWNhbF90b19yYXdfc291cmNlX21hcF9iYXNlNjQiOiJYWS9iQ29KQUZFWC81VHdmcUtiUThtMlloaEM4b1JhUnlOQkZWUEJHYWhEUnYzY202cUZlMTk2ejE1d0hsRTAzRHVxYTVXWGI5R0FseVJRTmhKaHZBS0VZNmdwU1RBeWNzUzg3dFplN1prU1lMc3A5RE5pTVZVV013SHorWHlTeW1QNHVwZ2p0T0dodmZleTZzc2svWWxON1ppdUV0UjFLRWF2M09FMll1TlNZMFl6bmh5NTM3SU5jcXlqZ1F1cVl3b1VPOVg5K1hwS25QeGRaZlZTMzdOclRnV0JCSklVUzNQTTlXM0RuM1ZPUnZ3MkZWQzRQSmpzR3p4Yz0iLCJjYW5vbmljYWxfdXRmOF9iYXNlNjQiOiJTVzVwZEdsaGJDQm1hV3hwYm1jPSIsImNhbm9uaWNhbGlzYXRpb25fcHJvZmlsZSI6eyJjb25maWdfZGlnZXN0IjoiNWFhNDM5NDA2ODIzYWMxNzEwNDIyOGI0MWZjYmY5ZjRmY2NiYmU5MjYyMzI2MWI2NjE0N2MyYzY4MDMzMTA1NSIsImRpZ2VzdCI6ImM2YjZhOTMzMTVmYWQwYmMzZTY1YmU2OTljNzFlMmZlYTRkOTgxMTFiYTcwMWY3MmYxOWRmYjk2ZGZiNWM4NWEiLCJ2ZXJzaW9uIjoiU0VDX0hUTUxfQ0FOT05JQ0FMX1RFWFRfQ09OVkVSU0lPTi9WMiJ9LCJjb21wb25lbnRfZGlnZXN0IjoiMjMyYzc1MzI4YjBjOTMwMWVlZGVkYjgzZGZlMzUzNDM1ODY2NmNjMmM1ZjYxOTAyOWNjMWM3YjI0ZjEyZjNiNCIsImNvbXBvbmVudF92ZXJzaW9uIjoiU0hBUkVEX1NFQ19JTkdFU1QvVjEuMC4zIiwiZG9jdW1lbnRfaWQiOiIzMTQ3ZjI0ZGIyOGQ0ZDg5YTM5MzdkMGY4MTJmNWFhMzY0N2RiMTQ0YmViZGNhMjhhY2QxMjgyZDEwOWQwYWZkIiwiZXhhY3RfcmVzcG9uc2VfYnl0ZXNfYmFzZTY0IjoiUEdoMGJXdytQR0p2WkhrK1NXNXBkR2xoYkNCbWFXeHBibWM4TDJKdlpIaytQQzlvZEcxc1BnPT0iLCJwcmVkZWNlc3Nvcl9kb2N1bWVudF9pZCI6bnVsbCwicmF3X2J5dGVfbGVuZ3RoIjo0MCwicmF3X3NoYTI1NiI6IjdmOTVlYjBhNDFhZmYxZWY0MTBjZTE5YTExNTZlZDczOGRiY2JhNjljMjgzOTM1MDAxM2U3OTY4ZTIwMTM3MmYiLCJyZWRpcmVjdF9jaGFpbiI6W10sInJlcXVlc3RlZF91cmwiOiJodHRwczovL3d3dy5zZWMuZ292L0FyY2hpdmVzL2VkZ2FyL2RhdGEvMjA0MDgwNy8wMDAxMTkzMTI1MjUyNTQ3OTAvbWV0c2VyYS0yMDI1MTAyOS5odG0iLCJyZXNwb25zZV9tZXRhZGF0YSI6eyJjb250ZW50X3R5cGUiOiJ0ZXh0L2h0bWwiLCJoZWFkZXJzIjp7ImNvbnRlbnQtbGVuZ3RoIjoiNDAiLCJjb250ZW50LXR5cGUiOiJ0ZXh0L2h0bWwifSwicmV0cmlldmVkX2F0IjoiMjAyNi0wOS0wNlQxMDowMTowMC4wMDBaIiwic3RhdHVzIjoyMDB9LCJzY2hlbWFfdmVyc2lvbiI6IlNIQVJFRF9TRUNfRE9DVU1FTlQvVjEiLCJzZWNfaWRlbnRpdHkiOnsiYWNjZXNzaW9uX251bWJlciI6IjAwMDExOTMxMjUtMjUtMjU0NzkwIiwiZG9jdW1lbnRfbmFtZSI6Im1ldHNlcmEtMjAyNTEwMjkuaHRtIiwiaXNzdWVyX2NpayI6IjAwMDIwNDA4MDciLCJzb3VyY2Vfcm9sZSI6Ik1FUkdFUl9QUk9YWV9ERUZJTklUSVZFIn0sInNlY19sb2NhdG9yIjp7ImFjY2Vzc2lvbl9udW1iZXIiOiIwMDAxMTkzMTI1LTI1LTI1NDc5MCIsImRvY3VtZW50X25hbWUiOiJtZXRzZXJhLTIwMjUxMDI5Lmh0bSIsImlzc3Vlcl9jaWsiOiIwMDAyMDQwODA3In0sInNvdXJjZV9tYXBfY29tcHJlc3NlZF9zaGEyNTYiOiI2NTRkYTUxMWI1NmE0OThjZmM4YzkwZDM4NzdkYmFjNWIzNDY4ODJjNzI2NDRjZTk5ZGMyNzhhNjlkZmZjYzAwIiwic291cmNlX21hcF9kaWdlc3QiOiJlODAxZWY3Y2M3MWJhYTk5ZDRhMTg4Y2UxMjA2ZDU5OWJjZmM5NmIxMGQyZmNmMmQ5ZWQ1OGRkZGFjYTNhODBiIiwic291cmNlX21hcF9lbmNvZGluZyI6IkRFRkxBVEVfUkFXX0NBTk9OSUNBTF9KU09OX1RVUExFUy9WMSIsInRyYW5zYWN0aW9uX2lkIjoiMWNmNTJmMzI5ZTQ4MGY4MTg2ZjY5NmUzNmMzZjU2OWFjNDcxNmM3MjViYjNkNDVkODMwZjAzYTkwODlkNmQ3YSIsInZhbGlkYXRlZF9maW5hbF91cmwiOiJodHRwczovL3d3dy5zZWMuZ292L0FyY2hpdmVzL2VkZ2FyL2RhdGEvMjA0MDgwNy8wMDAxMTkzMTI1MjUyNTQ3OTAvbWV0c2VyYS0yMDI1MTAyOS5odG0iLCJ2ZXJzaW9uX29yZGluYWwiOjF9"
+}

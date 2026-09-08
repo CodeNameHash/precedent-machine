@@ -3,6 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
+const recordedPackage = require('./fixtures/ordinary-source-package-journal-recorded.json');
 const { createSharedSourceCore, MemoryStore }
   = require('@precedent-machine/shared-source-core');
 const { createOrdinarySourceIntakeRequest }
@@ -158,10 +160,12 @@ test('actual Core saves one exact package before registry forwarding and confirm
   assert.equal(f.bodies.files.size, 1);
   const fullRecord = clone([...f.journals.rows.values()][0]);
   assert.equal(fullRecord.registry_admission_basis, 'NEW_ADMISSION');
-  assert.equal(fullRecord.package_digest,
-    '211acb0ac46a76065f48b65a7224a9aeab587c8f528320429c86fff0aa89eb4d');
-  assert.equal(fullRecord.record_sha256,
-    'e8268f54a9ba8b43b47adef993240f508123b86040a078b39e9c4d3869b2cb30');
+  const packageBody = Object.fromEntries(['transaction_id', 'admission_set_id',
+    'registry_admission_basis', 'document_ids', 'objects', 'registry_batch']
+    .map(key => [key, fullRecord[key]]));
+  assert.equal(fullRecord.package_digest, sha256(Buffer.from(codec.canonicalJson(packageBody))));
+  const { record_sha256: recordHash, ...recordBody } = fullRecord;
+  assert.equal(recordHash, sha256(Buffer.from(codec.canonicalJson(recordBody))));
   assert.deepEqual(assertOrdinarySourcePackageJournalRecord(fullRecord, {
     intake_request: f.intakeRequest,
     requested_at: REQUESTED_AT
@@ -172,6 +176,13 @@ test('actual Core saves one exact package before registry forwarding and confirm
   const fullDocument = JSON.parse([...f.bodies.files.values()][0].toString('utf8'));
   assert.equal(fullDocument.requested_url, URL);
   assert.equal(fullDocument.sec_identity.source_role, BINDING.source_role);
+  const recordedDocument = JSON.parse(Buffer.from(recordedPackage.object_bytes_base64, 'base64'));
+  for (const key of ['exact_response_bytes_base64', 'raw_sha256', 'canonical_utf8_base64',
+    'canonical_sha256', 'source_map_digest', 'component_digest', 'canonicalisation_profile']) {
+    assert.deepEqual(fullDocument[key], recordedDocument[key]);
+  }
+  assert.deepEqual(zlib.inflateRawSync(Buffer.from(fullDocument.canonical_to_raw_source_map_base64, 'base64')),
+    zlib.inflateRawSync(Buffer.from(recordedDocument.canonical_to_raw_source_map_base64, 'base64')));
 
   const confirmed = await result.journal.confirmCoreResult({ admission_set_id: result.admissionSetId });
   assert.equal(confirmed.state, 'ADMISSION_CONFIRMED');
@@ -180,6 +191,35 @@ test('actual Core saves one exact package before registry forwarding and confirm
   assert.equal((await result.journal.readState()).state, 'ADMISSION_CONFIRMED');
   await assert.rejects(result.journal.confirmCoreResult({ admission_set_id: 'f'.repeat(64) }),
     /CORE_RESULT_MISMATCH/);
+});
+
+test('cold replay preserves the recorded package across compression runtimes without fetching', async () => {
+  const f = fixture();
+  const original = clone(recordedPackage.record);
+  assert.equal(original.package_digest,
+    '211acb0ac46a76065f48b65a7224a9aeab587c8f528320429c86fff0aa89eb4d');
+  assert.equal(original.record_sha256,
+    'e8268f54a9ba8b43b47adef993240f508123b86040a078b39e9c4d3869b2cb30');
+  assert.deepEqual(original.intake_request, f.intakeRequest);
+  const bytes = Buffer.from(recordedPackage.object_bytes_base64, 'base64');
+  const object = original.objects[0];
+  assert.equal(sha256(bytes), object.sha256);
+  assert.equal(bytes.length, object.byte_length);
+  await f.registry.writeBatch({ transactions: [clone(recordedPackage.transaction)] });
+  f.journals.rows.set(original.ordinary_source_package_journal_id, clone(original));
+  f.bodies.files.set(object.key, Buffer.from(bytes));
+  const journal = f.wrapper();
+  assert.equal((await journal.readState()).state, 'PACKAGE_SAVED');
+  const replayed = await journal.replaySavedPackage();
+  assert.equal(replayed.state, 'ADMISSION_CONFIRMED');
+  assert.equal(replayed.admission_set_id, original.admission_set_id);
+  assert.equal(replayed.package_digest, original.package_digest);
+  assert.equal(f.transportCalls(), 0);
+  assert.equal(f.bodies.files.size, 1);
+  assert.deepEqual(f.bodies.files.get(object.key), bytes);
+  assert.deepEqual(await f.registry.getDocument(object.document_id), JSON.parse(bytes));
+  assert.deepEqual(recordedPackage.record, original);
+  assert.equal((await f.wrapper().readState()).state, 'ADMISSION_CONFIRMED');
 });
 
 test('cold replay uses only the saved object and batch after pre-registry failure', async () => {

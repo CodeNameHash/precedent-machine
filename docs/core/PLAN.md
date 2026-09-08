@@ -7081,6 +7081,23 @@ checks pass. The post-repair type check and scoped lint pass. This is evidence
 from the initial run, the causal repair and the remaining groups, not a claim
 that a fresh full-suite invocation passed. Hosted Linux and macOS checks remain
 to be observed. All 65 pre-existing user-owned files are unchanged.
+Commit `9160f77` is now on the stable private Preview. Its build and authenticated
+checklist, SecureWorks page and OFFLINE health checks pass. The actual Metsera
+client reopens READY version 295 with 52 first-page proposals, zero accepted
+facts and no pending-result state. Production and its aliases are unchanged.
+Draft pull request 23 started the required hosted workflow. Its macOS job passed.
+The Linux job stopped in source admission on a fixed package-hash expectation,
+before later groups or the build. Root reproduced the exact failure using the
+official Node 22.23.2 runtime: its compression library produces different
+compressed source-map bytes from Homebrew, while raw text, canonical text and
+the uncompressed map remain identical. The shared component intentionally
+includes compressed bytes in document identity. No component or saved identity
+is changed. Independent public-contract review confirms that the app must keep
+saved bytes intact. The test-only repair recomputes fresh package hashes from
+the exact graph and retains the old complete package and body as a frozen
+cross-runtime replay case. All eleven checks pass on both runtimes, with zero
+fetches during saved-package replay. Hosted verification of that repair remains
+pending; routine automation is still unqualified.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup
