@@ -49,7 +49,7 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed seventy-five of 95 batches. The tenth call timed out, then its
+  It has completed eighty-three of 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
@@ -90,8 +90,13 @@ Execution view:
   separate read-only check confirmed all 343 earlier call records, 347 earlier
   worker records, 70 earlier model records and ten retained state files stayed
   unchanged. No active worker record or lock remained at that checkpoint.
-  A separately checked eight-call continuation is now running from 75 towards
-  83, with source intake disabled and an absolute limit of 359 accumulated calls.
+  The following eight checks stopped cleanly at 83, with 359 accumulated calls
+  and twelve batches left. Independent preservation checks confirmed all 351
+  earlier call records, 355 worker records, 78 model records and twelve retained
+  state files unchanged. Root observed the successful terminal process result
+  and independently checked the next starting state before continuing.
+  A separately checked eight-call continuation is now running from 83 towards
+  91, with source intake disabled and an absolute limit of 367 accumulated calls.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -5701,6 +5706,13 @@ right and recommendation-change terms retain their stated conditions.
 The outside-date Board determination remains incomplete without its own time;
 the agreement's deadline is not substituted for the date of that determination.
 None of these checks grants automation eligibility.
+Batch 77 correctly repairs the termination-fee currency from inferred USD to
+the literal dollar symbol. Its conditions remain qualified, and the proposed
+repair passes the bound validator. Batch 79 repeats the null/empty support-row
+format defect in two otherwise source-grounded Board timing repairs. Root's
+validator check refuses both with FIELD_SUPPORT_INVALID. Their original
+findings remain separate. The disclosed officer and director interests retain
+the source's qualified wording, not an added legal conflict classification.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
@@ -6752,8 +6764,13 @@ allowance. All other safe stops, uncertain reservations and stale locks remain
 stops, including after a supervisor or machine restart. The command's exit
 code alone cannot authorise continuation. Initial
 work is code and offline tests only, with no installation, configuration,
-database or live-worker change. Authenticated worker availability is subsequent
-work, not yet implemented or verified.
+database or live-worker change. The four supervisor files are now integrated
+locally. Root reran 67 supervisor, service, command and checklist checks, plus
+type checking and lint. Tests cover durable stops, exclusive ownership, changed
+settings during waits, signal races and a reserved call retained across a
+simulated supervisor failure. They do not prove recovery from an actual machine
+reboot. The supervisor is not installed or active. Authenticated worker
+availability is the next isolated implementation, not yet verified.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup
