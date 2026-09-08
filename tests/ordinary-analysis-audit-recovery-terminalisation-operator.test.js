@@ -129,7 +129,8 @@ test('operator terminalisation is crash-safe, idempotent and evidence-bound', as
       output_tokens: null, cost_usd: null, cost_basis: 'NOT_AVAILABLE' },
     started_at: '2026-09-08T19:00:00.000Z', ended_at: '2026-09-08T19:05:00.000Z' };
   const failedModelRunId = contentId('candidate-source-audit-model-run', modelBody);
-  const recovery = { kind: 'AUDIT_RETRY',
+  const recovery = { version: 'storylines-ordinary-analysis-audit-timeout-recovery/1.0.0',
+    kind: 'AUDIT_RETRY',
     audit_run_id: auditRunId,
     audit_batch_id: `candidate-source-audit-batch:${'4'.repeat(64)}`,
     model_request_digest: modelRequest.request_digest,
@@ -241,6 +242,23 @@ test('operator terminalisation is crash-safe, idempotent and evidence-bound', as
     writeJson(stateFile, active);
   }
 
+  for (const crossed of [
+    seal({ ...active, schema: 'storylines-ordinary-analysis-worker-state/1.3.0',
+      audit_timeout_recovery: { ...recovery,
+        version: 'storylines-ordinary-analysis-audit-timeout-recovery/1.1.0',
+        reconciliation_origin: 'PROVIDER_TIMEOUT_FINALISED' }, record_sha256: undefined }),
+    seal({ ...active, schema: 'storylines-ordinary-analysis-worker-state/1.4.0',
+      audit_timeout_recovery: { ...recovery,
+        version: 'storylines-ordinary-analysis-audit-timeout-recovery/1.0.0' },
+      record_sha256: undefined })
+  ]) {
+    const { record_sha256: omittedCrossHash, ...crossBody } = crossed;
+    writeJson(stateFile, seal(Object.fromEntries(Object.entries(crossBody)
+      .filter(([, value]) => value !== undefined))));
+    const beforeCalls = rpcCalls;
+    await assert.rejects(runtime().failExhaustedAuditRecovery(input), /EVIDENCE_INVALID/);
+    assert.equal(rpcCalls, beforeCalls);
+  }
   resetActive();
   databaseMode = 'refuse';
   await assert.rejects(runtime().failExhaustedAuditRecovery(input), /TERMINALISATION_FAILED/);
@@ -352,4 +370,28 @@ test('operator terminalisation is crash-safe, idempotent and evidence-bound', as
   assert.equal(fs.existsSync(realArchive), true);
   assert.deepEqual(await realRuntime().failExhaustedAuditRecovery(realInput), realResult);
   assert.deepEqual(JSON.parse(fs.readFileSync(realArchive)), realState);
+
+  const providerStateDirectory = path.join(root, 'provider-state');
+  fs.mkdirSync(providerStateDirectory, { mode: 0o700 });
+  const providerStateFile = path.join(providerStateDirectory,
+    'ordinary-analysis-worker-state.json');
+  const providerRecovery = { ...fullRecovery,
+    version: 'storylines-ordinary-analysis-audit-timeout-recovery/1.1.0',
+    reconciliation_origin: 'PROVIDER_TIMEOUT_FINALISED',
+    recovered_job: { ...recoveredJob,
+      outcome: { code: 'ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN' } } };
+  const { record_sha256: omittedRealStateHash, ...realStateBody } = realState;
+  const providerState = seal({ ...realStateBody,
+    schema: 'storylines-ordinary-analysis-worker-state/1.4.0',
+    audit_timeout_recovery: providerRecovery });
+  writeJson(providerStateFile, providerState);
+  savedReceipt = null;
+  const providerEnv = { ...env, STORYLINES_ANALYSIS_WORKER_STATE_DIR: providerStateDirectory };
+  const providerRuntime = () => createOrdinaryAnalysisWorkerRuntime({ env: providerEnv,
+    clientFactory: () => client });
+  const providerResult = await providerRuntime().failExhaustedAuditRecovery(realInput);
+  assert.equal(providerResult.job.status, 'FAILED');
+  assert.equal(fs.existsSync(providerStateFile), false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(
+    `${providerStateFile}.${providerState.record_sha256}.completed`)), providerState);
 });

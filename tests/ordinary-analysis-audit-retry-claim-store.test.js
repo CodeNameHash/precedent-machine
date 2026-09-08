@@ -59,6 +59,27 @@ test('audit retry adapter sends only the exact RPC arguments through the install
   }]);
 });
 
+test('provider-uncertain audit retry uses its dedicated exact RPC', async () => {
+  const requests = [];
+  const store = installedStore(async (request, options) => {
+    requests.push({ url: String(request), method: options.method,
+      body: JSON.parse(options.body) });
+    return new Response(JSON.stringify(running), { status: 200,
+      headers: { 'content-type': 'application/json' } });
+  });
+  assert.deepEqual(await store.claimProviderUncertainAuditRetry(input), running);
+  assert.deepEqual(requests, [{
+    url: 'https://example.supabase.co/rest/v1/rpc/'
+      + 'storyline_claim_analysis_job_provider_uncertain_audit_retry',
+    method: 'POST', body: {
+      p_ordinary_analysis_job_id: input.ordinary_analysis_job_id,
+      p_expected_version: 6,
+      p_expected_request: input.expected_request,
+      p_claim: claim
+    }
+  }]);
+});
+
 test('lost audit retry reply converges only on the exact job and claim token', async () => {
   const requests = [];
   const store = installedStore(async (request, options) => {
@@ -69,6 +90,22 @@ test('lost audit retry reply converges only on the exact job and claim token', a
       headers: { 'content-type': 'application/json' } });
   });
   assert.deepEqual(await store.claimAuditRetry(input), running);
+  assert.equal(requests.length, 2);
+  assert.match(requests[1], /ordinary_analysis_job_id=eq\.ordinary-analysis-job%3A/);
+  assert.match(requests[1], /status=eq\.RUNNING/);
+  assert.match(requests[1], /claim=cs\./);
+});
+
+test('lost provider-uncertain retry reply converges on the exact claimed row', async () => {
+  const requests = [];
+  const store = installedStore(async (request, options) => {
+    requests.push(String(request));
+    if (options.method === 'POST') return new Response(JSON.stringify({ message: 'lost reply' }), {
+      status: 400, headers: { 'content-type': 'application/json' } });
+    return new Response(JSON.stringify([tableRow(running)]), { status: 200,
+      headers: { 'content-type': 'application/json' } });
+  });
+  assert.deepEqual(await store.claimProviderUncertainAuditRetry(input), running);
   assert.equal(requests.length, 2);
   assert.match(requests[1], /ordinary_analysis_job_id=eq\.ordinary-analysis-job%3A/);
   assert.match(requests[1], /status=eq\.RUNNING/);
@@ -91,6 +128,9 @@ test('audit retry adapter rejects malformed input and mismatched lost-reply read
     { ...input, claim: { ...claim, claimed_at: '2026-99-07T12:01:00.000Z' } }
   ]) await assert.rejects(noCall.claimAuditRetry(changed),
     /ORDINARY_ANALYSIS_JOB_STORE_AUDIT_RETRY_CLAIM_INPUT_INVALID/);
+  await assert.rejects(noCall.claimProviderUncertainAuditRetry({ ...input,
+    claim: { ...claim, provider_timeout_ms: 300_000 } }),
+  /ORDINARY_ANALYSIS_JOB_STORE_AUDIT_RETRY_CLAIM_INPUT_INVALID/);
   assert.equal(calls, 0);
 
   const wrong = { ...structuredClone(running), version: 8 };

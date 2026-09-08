@@ -45,8 +45,11 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed nine of 95 batches and paused cleanly. Source review has
-  identified classification inconsistencies for recorded development tests.
+  It has completed nine of 95 batches. The tenth call timed out without an
+  answer, and the job now requires recovery. The existing retry path does not
+  accept this already-finalised failure; a bounded repair is being tested.
+  Source review has identified classification inconsistencies for recorded
+  development tests.
   All prior responses and saved results remain unchanged.
   The separate completed 120-passage development run now opens online with
   447 unreviewed proposals, source-check warnings and exact evidence. Its
@@ -2207,6 +2210,16 @@ before repairing context selection under a new request identity.
 - [ ] Replace the live L2, source-context and trust readers with one explicit
       `ReadScope`. Evidence clicks resolve immutable evidence-span identity and
       exact canonical-byte ranges.
+
+Remaining reader migration: the ordinary analysis result already passes an
+explicit saved analysis or release scope through its result and evidence reads.
+The older Sale Process route at `pages/storylines/deals/[dealId].js` still loads
+the brief and deal page by mutable deal ID. Its release stamp does not constrain
+those reads. `SpanDisclosure` still requests source by a legacy action ID, and
+`/api/storylines/span-context` reads live actions and filing versions using
+character offsets. Root inspected that call path. This checklist item remains
+open until the page, trust and evidence all use the same fixed saved scope;
+completion of the ordinary preview alone does not close it.
 
 Implementation basis:
 
@@ -5403,6 +5416,59 @@ the attempted response is missing. The journal records SIGTERM and no validated
 output. The one-use helper must not be rerun. Diagnose the exact saved failure
 and use the existing bounded recovery mechanism only after its evidence checks;
 do not treat this attempt as a completed tenth batch.
+Readback confirms RECOVERY_REQUIRED version 30, null database claim and the
+exact provider-state-uncertain outcome. The local FINALISED record retains
+the prior version 29 claim. Durable usage is 283, with 286 completed archives
+and the failed call still active. Current source, analysis and configuration
+hashes match the fixed baseline. The nine completed model records still match
+the exact planned prefix. No persistent pre-call archive-hash list was saved,
+so the archive count alone is not claimed as byte-for-byte preservation proof.
+
+The existing retry operator refuses this exact state before a provider call:
+it accepts local recovery paired with database lease expiry, not an already
+finalised provider failure. Its database claim function also accepts only lease
+expiry. A second issue selects one failed audit globally, although the preserved
+directory now contains both the old failed audit and this new failed audit.
+The bounded repair must select the named failed attempt exactly, preserve the
+old recovery contract, distinguish the new reconciliation origin, and keep a
+second failed attempt eligible for the existing exhausted-retry resolution.
+No saved state is rewritten to imitate an expired lease. The real retry remains
+unstarted while this isolated repair and its independent review are completed.
+
+The isolated database repair now passes 23 checks for the separate
+provider-uncertain claim function. The original function also retains all 15
+passing checks. The new function accepts only the exact saved request, host,
+version and failure outcome, with a ten-minute provider limit and eleven-minute
+claim. Tests check lost-reply recovery, rejected malformed or stale claims,
+service-only access, and unchanged original function and job data through
+installation and rollback. No live database change or retry has run. Independent
+review and the worker's two-failed-audit selection tests remain required.
+
+The repair subsequently passed independent review and all 103 integrated
+worker, store, database and failure-resolution checks. Type checking, lint and
+the original 65 user-file preservation check pass. Its real-file selection
+test preserves two failed audits, refuses the old profile and unrelated attempt
+without writes or new calls, then retries only the exact current attempt.
+The new worker record format is 1.4 with recovery proof 1.1; the existing 1.3
+and proof 1.0 retain their exact pairing. Crossed versions are refused.
+The separate database function is installed only in Preview project
+ioszocoyphyxbgsugumg. Readback confirms service-only execution, no security
+definer, an empty search path and the unchanged old function definition.
+The reviewed one-use helper has now started one ten-minute retry, with durable
+usage capped at 284 from 283. Before starting, it saved a private full baseline
+including all 286 archive hashes and the exact original active worker bytes.
+No retry result is claimed yet.
+
+The saved three-passage Metsera omission example is now integrated as a
+development test. Exact completed model requests and responses remain unchanged;
+all three omit `process.deal_jump`. The separate expected result describes
+Metsera's change from Party 2 exclusivity to actual renewed Pfizer and Party 1
+discussions on September 4. It keeps the Board's instruction to assess other
+counterparties separate from action actually disclosed. The source reason
+concerns Party 2's inability to issue stock and Metsera's possible future
+capital raise after its September data, not past fundraising. Source review
+and all three integrated checks pass. This records an extraction omission;
+it does not claim a repaired model, lawyer adjudication or automation qualification.
 
 The first two continuation responses are saved. Source review found a
 classification inconsistency in the regular Board-updates proposal: the model
@@ -5440,6 +5506,13 @@ and conversion inputs display as not stated. All three rendering and recorded
 identity checks pass after integration. No production code changed. This proves
 these examples' display, not independently reproduced arithmetic or the whole
 saved-package-to-screen path.
+Commit c20fa64 contains these recorded tests and the current failure status.
+It is pushed and serves the private alias through READY deployment
+dpl_4WVtxK6G7XtCsQdXZx7CvvTnyYpc. Authenticated unique and stable checks both
+return HTTP 200 for the checklist and SecureWorks draft. The online checklist
+matches the committed plan at 48 of 116 tasks and four of nine phases. Type
+checking and focused lint pass. Production remains on its unchanged prior
+deployment and hostnames.
 
 The concept-level SecureWorks inventory accounts for all 510 candidates across
 78 proposed concepts, with one audit assessment per candidate and no foreign
