@@ -49,7 +49,7 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed sixty-seven of 95 batches. The tenth call timed out, then its
+  It has completed seventy-five of 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
@@ -85,6 +85,13 @@ Execution view:
   eight-call limit. There are 28 batches left. Independent verification found
   all 335 earlier call records, 339 earlier completed worker records and
   62 earlier model records unchanged. The worker has no active claim.
+  The next eight checks saved batches 68 through 75 and stopped at the exact
+  iteration limit, with 351 accumulated calls. Twenty batches remain. Root's
+  separate read-only check confirmed all 343 earlier call records, 347 earlier
+  worker records, 70 earlier model records and ten retained state files stayed
+  unchanged. No active worker record or lock remained at that checkpoint.
+  A separately checked eight-call continuation is now running from 75 towards
+  83, with source intake disabled and an absolute limit of 359 accumulated calls.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -5669,6 +5676,31 @@ canonical definitions. A mechanically valid response is not semantic approval.
 The existing display projection retains all four uncertain candidates as
 flagged and unqualified, with concept-fit warnings. None disappears or becomes
 eligible for automatic acceptance.
+Batch 68 correctly leaves an incomplete final proposal unresolved. A null date
+is permitted in a saved candidate but does not satisfy the required complete
+proposal check. Root rejected the initial contrary review. Batch 69 repeats
+the extraction-boundary note defect: its CVR increase description includes
+“The source unit ends before stating the amounts”, and the audit supports the
+whole description from the financial fragment. The adjacent source supplies
+the amounts, but not the required change date. This is a support error, not
+a failure to emit a complete repair. No source rule is changed.
+Root's actual issue projection confirms that the false clean support produces
+no boundary-note warning for that candidate. Its incomplete value and global
+unqualified status are separate protections, not detection of the note defect.
+Batch 70 repeats batch 51's single-contact classification error. Contacting
+a number of alternative counterparties across a sale process is not one
+contact. The model recognises that distinction but returns UNCERTAIN instead
+of UNSUPPORTED. Root checked the actual source, candidate and response.
+The actual projection retains the contact as concept-fit uncertain; it does
+not silently discard the finding or treat it as supported concept fit.
+Batches 71-75 preserve the disclosed risks, closing factors, stockholder
+interest and qualified opinions. The signing finding correctly does not use
+the September 21 ownership date as an agreement execution date. Unknown
+concepts remain uncertain. The superior-proposal permissions, termination
+right and recommendation-change terms retain their stated conditions.
+The outside-date Board determination remains incomplete without its own time;
+the agreement's deadline is not substituted for the date of that determination.
+None of these checks grants automation eligibility.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
@@ -5815,6 +5847,10 @@ not replace that form or submit a request. These checks used the actual page
 components with synthetic local data. Temporary routes and browser sessions
 were removed. The thirteen-file repair is ready for private Preview deployment;
 no live review or production change is claimed.
+The repair is now deployed at the stable private Preview address from commit
+`4a179c4`. Authenticated checks returned 200 for the draft and checklist;
+the checklist exactly matched the committed plan. Production remains on its
+original deployment. No review decision was submitted during deployment checks.
 
 Ben's in-app browser then reported ERR_INVALID_AUTH_CREDENTIALS on the live
 SecureWorks draft. The same URL opened in Chrome and displayed the first
@@ -6708,6 +6744,17 @@ database-backed tests verify the bounded host-job reader, including ordered
 pagination and unchanged stored rows. This does not activate a service. The
 foreground command and startup recovery checks remain under verification.
 
+The remaining ordinary-use gap is starting and supervising that local service
+without a developer. The next isolated implementation adds a local supervisor
+around the existing service, not another model runner. It may continue after
+an iteration limit only with unchanged settings and remaining cumulative call
+allowance. All other safe stops, uncertain reservations and stale locks remain
+stops, including after a supervisor or machine restart. The command's exit
+code alone cannot authorise continuation. Initial
+work is code and offline tests only, with no installation, configuration,
+database or live-worker change. Authenticated worker availability is subsequent
+work, not yet implemented or verified.
+
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup
 delivery reads at most 100 ready jobs per step, verifies saved packages before
@@ -7223,6 +7270,14 @@ remains addressable after a later edit.
 - [ ] Build the frozen, independently checked qualification set for each
       proposed automation-policy scope. Fix sample and uncertainty requirements
       before evaluating it, and retain failures rather than select only passes.
+      Before qualification, run the exact proposed model, prompt, profile and
+      source form against frozen development examples for every known semantic
+      failure class. Compare with independently fixed expected results and
+      refuse qualification on failure. Saved-response and synthetic-provider
+      tests alone do not prove model repair. Keep this development regression
+      check separate from the untouched qualification set. In particular,
+      extraction commentary must not pass as supported financial content,
+      and aggregate contacts must not pass the single-contact meaning.
 - [ ] Add typed natural-language query compilation and refusal.
 - [ ] Add deterministic structured search and comparison.
 - [ ] Add labelled semantic retrieval for differently worded passages.
