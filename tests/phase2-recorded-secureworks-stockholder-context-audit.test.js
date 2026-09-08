@@ -90,3 +90,25 @@ test('recorded source keeps the page break and unlinked notice continuation expl
   assert.equal(observation.continuation_source_unit_id, continuationUnitId);
   assert.equal(observation.existing_unlinked_context_candidate_id, continuationCandidateId);
 });
+
+test('selected stockholder assessments retain every exact audit evidence reference', () => {
+  assert.ok(Array.isArray(fixture.evidence_spans));
+  assert.equal(fixture.evidence_spans.length, 6);
+  const units = new Map([fixture.parent_source_unit, ...fixture.source_units]
+    .map(unit => [unit.source_unit_id, unit]));
+  const referenced = new Set(JSON.stringify(fixture.field_support_assessments)
+    .match(/candidate-source-audit-evidence:[a-f0-9]{64}/g));
+  assert.deepEqual(new Set(fixture.evidence_spans.map(row => row.evidence_span_id)), referenced);
+  for (const evidence of fixture.evidence_spans) {
+    const unit = units.get(evidence.source_unit_id);
+    assert.ok(unit);
+    assert.equal(evidence.document_id, unit.document_id);
+    assert.ok(evidence.start_byte >= unit.start_byte);
+    assert.ok(evidence.end_byte > evidence.start_byte && evidence.end_byte <= unit.end_byte);
+    assert.equal(Buffer.from(unit.text).subarray(evidence.start_byte - unit.start_byte,
+      evidence.end_byte - unit.start_byte).toString('utf8'), evidence.quotation);
+    assert.equal(sha256(evidence.quotation), evidence.quotation_sha256);
+    const { evidence_span_id: evidenceId, ...body } = evidence;
+    assert.equal(contentId('candidate-source-audit-evidence', body), evidenceId);
+  }
+});

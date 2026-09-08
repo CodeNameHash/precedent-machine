@@ -7146,6 +7146,101 @@ this test. It is not evidence of qualified automation or of the superiority of
 either reading approach. The comparison still asks about a specific concept;
 it does not yet test a neutral chronological event account followed by concept
 classification. No saved product fact, review or acceptance was changed.
+Independent review found that the negative outputs are defensible under the
+strict supplied concept rule. They are not a human ruling that this sequence
+does, or does not, qualify as a deal jump. Root verified the comparison and
+preserved both execution histories, exact source requests and frozen code in
+`.extract-runs/architecture-experiments/ordered-reading-20260908/recorded-experiment.json`.
+The next diagnostic will compare two otherwise matched full-catalogue mapping
+requests, one with a separately generated paragraph account and one without it.
+The three-call diagnostic was attempted without changing product facts.
+One run per mapping arm is a small diagnostic, not a reliable accuracy or
+speed comparison. Exact quotations validate source links, not the truth of
+every proposed interpretation. Empty output means no complete mapped proposals,
+not proof that the passages contain no events.
+The first call returned a 17-item paragraph account and passed the format and
+exact-quotation checks. The second call, mapping with that account, timed out
+after 120 seconds without a final response. The third call did not start.
+Execution is recorded as UNCERTAIN and was not retried. There is no matched
+mapping result. Root preserved the completed account, state, two journals,
+frozen code and exact source subset in
+`.extract-runs/architecture-experiments/neutral-reading-20260908/recorded-experiment.json`
+and verified the embedded hashes. This result does not establish which reading
+method is better.
+
+Commit `e6737c3` is now on the stable private Preview at deployment
+`dpl_DiTCs46Jwbqa6E9TdaK8xwwWqe5C`. The authenticated checklist matches this
+commit's plan, the SecureWorks page returns 200, and worker health is OFFLINE.
+Root fetched the deployed browser asset and verified that it contains both
+the Yes/No repair and the multi-span source note. Local browser interaction
+was verified separately above. Hosted run `34287782739` completed successfully:
+the native macOS ownership/configuration job and the Linux active product,
+build, and authentication/secret-boundary steps all pass. Root inspected the
+terminal run and exact commit. This is the first full hosted pass after the
+cross-runtime repairs. Production remains unchanged.
+
+Sequential Metsera review continued through passages 45-50. A recorded
+regression preserves the shared September 8 proposal lead-in, two bullet-only
+passages and both bidders' detailed terms. The header audit contains passages
+42-47, so it misses Party 1's terms in passage 49; the detailed audit contains
+45-51. This is omitted audit context, not absent disclosure. The fixture retains
+both complete model records, six candidates, six assessments and 37 audit
+evidence spans. Root compared all rows with the saved store and checked exact
+UTF-8 quotation ranges. Three tests pass. Cash-to-UPFRONT support remains a
+recorded question, not a repaired fact or new timing definition.
+The first fixture omitted three concept-fit evidence rows. Root reproduced
+that gap with a full-reference check, added the exact saved rows and verified
+all 37 references. The related stockholder fixture now also includes its six
+referenced audit evidence rows, with a new passing closure check. A bounded
+scan confirms that all three matching active fixtures have complete evidence
+references. None of the saved product assessments was changed.
+
+The existing shared package already supplies the exact raw HTML, canonical
+text and source map needed for a downstream structural grouping. Storylines'
+current locator already reads that map and raw tag ancestry. The first repair
+slice adds an opt-in grouping interface there: keep a table row or list item
+together without classifying bullet characters or relying on extracted
+candidates. Legacy source-unit bytes, IDs and projector outputs stay unchanged.
+Partial or ambiguous groups must fail closed. The later manifest and audit
+selector extensions will receive new versions and identities. They are not
+activated for saved analyses. No PM ingestion change or new source intake is
+required. The bounded first slice is integrated locally, not activated in source
+preparation or audits. Review found and repaired two cases: implicitly closed
+table-cell ancestry and unrelated filing metadata outside the selected range.
+The initial recorded-text test uses synthetic markup. Separately, implementer
+and root replayed the actual retained package through its public raw-byte API.
+All 95 Background units retain their saved IDs, text and byte ranges. Each
+September 8 bidder row contains its bullet and complete proposal, in separate
+groups. The real raw ranges are Pfizer [344294,345253) and Party 1
+[345473,346358). The focused and legacy suite now has 22 passing tests.
+
+Sequential review also reached passages 51-55. Root checked the saved source
+and candidates. Passage 53 says Metsera made the counterproposal, while one
+original bid candidate names Pfizer as bidder. Passage 55 retains an unresolved
+prior-bid link. A later proposed revision does link its revised bid, but the
+ordinary draft deliberately shows original values and records a later-revision
+warning. The display implications are under review; audit history must not be
+rewritten. Passage 51's conditional fundraising plan remains in its description.
+That condition applies to intended fundraising, not the completed S-1 filing,
+so an empty filing-conditions array is not itself a proven factual defect.
+The paragraph 53 regression preserves the original mismatch, recorded audit
+rejection and correctly attributed negotiation/contact comparison candidates.
+Root compared these with the saved store, including all seven referenced audit
+evidence rows. Three tests pass; no fact was repaired or accepted.
+
+The minimum draft inspection view now has a collapsed later-proposed-revisions
+section. It retains original audited values as primary, shows every later
+proposal separately with labelled values and saved source links, and does not
+select or accept a revision. Reviewed releases do not display draft history.
+Root passed 27 focused/existing render tests and a local browser check using the
+actual Metsera offer-change and calculation revisions. Both sections start
+closed, source text loads only on request, all four source controls work and
+the browser records no errors or horizontal overflow. This is a local component
+check, not a new live deployment or a full review-write test.
+Independent review found that a correction with more than one prior revision
+was initially omitted. Root reproduced the failure, reused the existing parent
+validation, and added a regression that shows both earlier branches and their
+combined proposed correction. Every prior revision identifier remains visible.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup

@@ -9,6 +9,7 @@ const { assertOrdinaryDraftDiagnostics }
   = require('../../lib/storylines/ordinary-draft-diagnostics-public');
 const { projectOrdinaryEventAccount }
   = require('../../lib/storylines/ordinary-event-account');
+const { revisionParents } = require('../../lib/storylines/revision-lineage');
 const styles = require('../../pages/admin/storyline-review.module.css');
 
 const Link = LinkModule.default || LinkModule;
@@ -664,6 +665,34 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
           h(ScopeEvidence, { evidenceSpanId: id, readScope: scopeView.read_scope,
             workspaceKey, value: evidence[id], setValue: value => updateEvidence(id, value),
             evidenceLoader })));
+      const laterRevisions = draft ? (item.revisions || []).filter(revision => revisionParents(revision).length > 0) : [];
+      const competingRevisions = diagnostic?.reason_codes.includes('COMPETING_REVISIONS');
+      const laterRevisionElements = laterRevisions.map((revision, revisionIndex) => {
+        const revisionEvidenceIds = [...new Set([
+          revision.evidence_span_id, ...(revision.evidence_span_ids || [])
+        ].filter(Boolean))];
+        return h('section', { key: revision.revision_id,
+          'aria-label': `Later proposed revision ${revisionIndex + 1}` },
+        h('h3', null, `Later proposed revision ${revisionIndex + 1} of ${laterRevisions.length}`),
+        h('p', null, competingRevisions
+          ? 'This is one of multiple saved later proposals. It is unreviewed and has not been selected.'
+          : 'This saved later proposal is unreviewed and has not been selected.'),
+        h('dl', { className: styles.acceptedValue },
+          h('div', null, h('dt', null, 'Revision identifier'), h('dd', null,
+            h('code', null, revision.revision_id))),
+          h('div', null, h('dt', null, 'Prior revision identifiers'), h('dd', null,
+            revisionParents(revision).map(id => h('div', { key: id }, h('code', null, id)))))),
+        h(ProcessValue, { value: revision.proposed_value, readableObjects: true }),
+        revisionEvidenceIds.length > 0 && h('details', { className: styles.itemDetails },
+          h('summary', null, 'Source for this proposed revision'),
+          revisionEvidenceIds.length > 1 && h('p', null,
+            `${revisionEvidenceIds.length} checked source spans. Read them together.`),
+          revisionEvidenceIds.map(id => h('div', { key: id },
+            h('code', { className: styles.evidenceId }, id),
+            h(ScopeEvidence, { evidenceSpanId: id, readScope: scopeView.read_scope,
+              workspaceKey, value: evidence[id], setValue: value => updateEvidence(id, value),
+              evidenceLoader })))));
+      });
       const account = projectOrdinaryEventAccount(item.concept_id, item.value);
       const accountRows = [...(account.lead ? account.summary.filter(row =>
         row.text === 'Exact date not stated'
@@ -698,6 +727,11 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         account.supported && h('details', { className: styles.itemDetails },
           h('summary', null, 'Fully labelled details'),
           h(ProcessValue, { value: item.value, readableObjects: true })),
+        laterRevisionElements.length > 0 && h('details', { className: styles.itemDetails,
+          'aria-label': 'Later proposed revisions' },
+        h('summary', null, `Later proposed revisions (${laterRevisionElements.length})`),
+        h('p', null, 'The original proposal above remains the displayed draft value.'),
+        laterRevisionElements),
         h('details', { className: styles.itemDetails }, h('summary', null, 'Source'),
           evidenceElements.length > 1 && h('p', null,
             `${evidenceElements.length} checked source spans. Read them together.`),
