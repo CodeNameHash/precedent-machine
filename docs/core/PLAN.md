@@ -5999,6 +5999,12 @@ assessed the renewed conversations alone, despite receiving the preceding
 termination and Board decision. This is evidence that context availability
 alone does not repair the omission, not evidence of factual completeness.
 The completed 2.1 history and all online review state remain unchanged.
+The exact failed response is now preserved in a separate regression fixture.
+Root verified equality with its durable response record and the original
+expected semantic target. Four checks pass, including production prompt
+rendering with a temporary non-executed binary identity. This avoids relying
+on the historical CLI installation or authentication directory. Independent
+review confirms exact provenance, no credentials and one active-suite entry.
 The complete current Metsera store exceeds the 2.2 omission request limit.
 The served SecureWorks store has 312 source units and 510 candidates, not the
 older 121-unit development store. Its 2.2 plan fits, but its largest omission
@@ -6967,6 +6973,11 @@ pass with these integrations. Independent review found no defect in the
 supervisor lock or configuration renderer, but did not claim an installed
 service or live restart verification. All 65 pre-existing user files remain
 byte-exact.
+Commit 8efc226 is pushed and deployed at the stable private Preview. Its
+authenticated checklist matches the committed plan exactly. SecureWorks opens,
+and the actual Metsera client loader reads READY version 295 with the expected
+snapshot, 52 first-page proposals and zero accepted facts. Worker health stays
+OFFLINE. No production hostname or worker installation was changed.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup
