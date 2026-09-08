@@ -10,7 +10,8 @@ const { appendOrdinaryAnalysisDraftPage, startOrdinaryAnalysisDraftAssembly,
   verifyOrdinaryAnalysisDraftPageSet } = require('../lib/client/ordinary-analysis-draft-pages');
 const { buildOrdinaryAnalysisServingArtifact,
   createOrdinaryAnalysisServingArtifactReader, DERIVATION_VERSION, DERIVATION_DIGEST,
-  MANIFEST_SCHEMA_1_1, DERIVATION_VERSION_1_1, DERIVATION_DIGEST_1_1 }
+  MANIFEST_SCHEMA_1_1, DERIVATION_VERSION_1_1, DERIVATION_DIGEST_1_1,
+  validateOrdinaryAnalysisServingMetadata }
   = require('../lib/server/ordinary-analysis-serving-artifact');
 
 const ids = {
@@ -125,6 +126,34 @@ function resignManifest(value) {
   delete body.serving_manifest_id;
   return { serving_manifest_id: contentId('ordinary-analysis-serving-manifest', body), ...body };
 }
+
+test('serving metadata validator returns detached exact authority and manifest data', () => {
+  const selectedAuthority = authorityV1_1();
+  const selectedManifest = { serving_manifest_id:
+    `ordinary-analysis-serving-manifest:${'f'.repeat(64)}`, byte_length: 100,
+  sha256: '1'.repeat(64) };
+  const validated = validateOrdinaryAnalysisServingMetadata({ authority: selectedAuthority,
+    manifest_descriptor: selectedManifest });
+  assert.deepEqual(validated, { authority: selectedAuthority,
+    manifest_descriptor: selectedManifest });
+  assert.equal(Object.isFrozen(validated.authority.package_files), true);
+  selectedAuthority.package_files[0].byte_length = 1;
+  selectedManifest.byte_length = 1;
+  assert.equal(validated.authority.package_files[0].byte_length, 20033849);
+  assert.equal(validated.manifest_descriptor.byte_length, 100);
+  const cyclic = authorityV1_1(); cyclic.self = cyclic;
+  assert.throws(() => validateOrdinaryAnalysisServingMetadata({ authority: cyclic,
+    manifest_descriptor: selectedManifest }), /SERVING_ARTIFACT_AUTHORITY_INVALID/);
+  for (const key of ['serving_manifest_id', 'sha256']) {
+    assert.throws(() => validateOrdinaryAnalysisServingMetadata({ authority: authorityV1_1(),
+      manifest_descriptor: { ...selectedManifest, [key]: [selectedManifest[key]] } }),
+    /SERVING_ARTIFACT_INPUT_INVALID/);
+  }
+  const arrayHash = authorityV1_1();
+  arrayHash.package_files[0].sha256 = [arrayHash.package_files[0].sha256];
+  assert.throws(() => validateOrdinaryAnalysisServingMetadata({ authority: arrayHash,
+    manifest_descriptor: selectedManifest }), /SERVING_ARTIFACT_AUTHORITY_INVALID/);
+});
 
 test('authoritative manifest reopens exact bounded pages and trust with no invented evidence', async () => {
   const selectedAuthority = authority();

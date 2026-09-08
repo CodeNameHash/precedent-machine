@@ -1,0 +1,8 @@
+drop function if exists public.storyline_read_analysis_serving_attachment(text,bigint);
+drop function if exists public.storyline_install_analysis_serving_attachment(jsonb);
+drop trigger if exists storyline_analysis_serving_attachment_guard
+  on public.storyline_analysis_serving_attachments;
+drop function if exists public.storyline_analysis_serving_attachment_guard();
+drop table if exists public.storyline_analysis_serving_attachments;
+drop function if exists public.storyline_analysis_serving_attachment_valid(jsonb);
+drop function if exists public.storyline_canonical_jsonb_text(jsonb);

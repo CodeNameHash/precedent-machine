@@ -147,8 +147,23 @@ async function setup(t) {
   const objects = new Map();
   let uploadNumber = 0;
   let failUpload = false;
+  let servingAttachment = null;
   const clientFactory = () => ({
-    rpc() { assert.fail('publisher must not mutate the queue'); },
+    async rpc(name, input) {
+      if (name === 'storyline_install_analysis_serving_attachment') {
+        if (servingAttachment) assert.deepEqual(input.p_attachment, servingAttachment);
+        else servingAttachment = clone(input.p_attachment);
+        return { data: clone(servingAttachment), error: null };
+      }
+      if (name === 'storyline_read_analysis_serving_attachment') {
+        return { data: servingAttachment
+          && input.p_ordinary_analysis_job_id
+            === servingAttachment.authority.ordinary_analysis_job_id
+          && input.p_expected_version === servingAttachment.authority.job_version
+          ? clone(servingAttachment) : null, error: null };
+      }
+      assert.fail(`Publisher queue mutation forbidden: ${name}`);
+    },
     from(table) {
       assert.equal(table, 'storyline_analysis_jobs');
       let selected;
@@ -192,6 +207,7 @@ async function setup(t) {
     hostId: 'test-host', delivery: makeDelivery(), publisher: publisher || makePublisher() });
   return { bundle, store, sourceDirectory, stateDirectory, transport, objects, makeWorker, makePublisher,
     makeReconciler,
+    servingAttachment: () => clone(servingAttachment),
     failNextPublication() { uploadNumber = 0; failUpload = true; } };
 }
 
@@ -231,6 +247,7 @@ test('real worker service resumes, publishes before acknowledgement and retries 
   assert.equal(fixture.transport.count(), total);
   assert.equal(JSON.parse(fs.readFileSync(stateFile, 'utf8')).result.status, 'READY');
   assert.equal([...fixture.objects.keys()].some(key => key.startsWith('jobs/')), false);
+  assert.equal(fixture.servingAttachment(), null);
   const callsAtReady = fixture.transport.count();
 
   let publicationReturnedBeforeAcknowledgement = false;
@@ -238,6 +255,7 @@ test('real worker service resumes, publishes before acknowledgement and retries 
     assert.equal(fs.existsSync(stateFile), true);
     const receipt = await fixture.makePublisher().publish(jobId);
     assert.equal(fs.existsSync(stateFile), true);
+    assert.ok(fixture.servingAttachment());
     publicationReturnedBeforeAcknowledgement = true;
     return receipt;
   } };

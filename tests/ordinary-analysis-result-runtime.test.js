@@ -21,6 +21,8 @@ const { BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/server/ordinary-analysis-profile-resolver');
 const { prepareOrdinaryAnalysisResultPackage }
   = require('../lib/server/ordinary-analysis-result-package');
+const { reopenOrdinaryAnalysisResultPackageWithArtifact }
+  = require('../lib/server/ordinary-analysis-result-package');
 const { createOrdinaryAnalysisResultRuntime }
   = require('../lib/server/ordinary-analysis-result-runtime');
 const { createSavedStorylineReadScopeReader }
@@ -36,7 +38,8 @@ const preview = {
 };
 
 async function setup(t, { selectionKey, assessmentPartition = null,
-  sourceAuditProfile = PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE } = {}) {
+  sourceAuditProfile = PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+  includeVerifiedArtifact = false } = {}) {
   const saved = await createOrdinaryAnalysisResultFixture(t, { assessmentPartition,
     sourceAuditProfile });
   if (selectionKey) {
@@ -50,6 +53,10 @@ async function setup(t, { selectionKey, assessmentPartition = null,
     sourceDirectory: saved.sourceDirectory, outputDirectory: packageDirectory,
     extractionProfile: DISCLOSURE_PROCESS_PROFILE,
     sourceAuditProfile });
+  const verifiedArtifact = includeVerifiedArtifact
+    ? (await reopenOrdinaryAnalysisResultPackageWithArtifact({ job: saved.job,
+      directory: packageDirectory, receipt, extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+      sourceAuditProfile })).verified_artifact : null;
   let currentJob = structuredClone(saved.job);
   let releases = 0;
   let deliveryOpens = 0;
@@ -107,6 +114,7 @@ async function setup(t, { selectionKey, assessmentPartition = null,
           analysis_snapshot_id: openedAnalysisSnapshotId,
           candidate_source_audit_id: openedCandidateSourceAuditId,
           source_bundle_id: saved.job.request.binding.source_bundle_id,
+          ...(verifiedArtifact ? { verified_artifact: verifiedArtifact } : {}),
           release() { releases++; } };
       } };
     } });
@@ -189,6 +197,19 @@ test('READY job resolves fixed profiles and returns only its verified draft proj
     'provider_settings_digest', 'test-only-preview-service-key', f.saved.root, 'model_runs']) {
     assert.equal(serialised.includes(privateName), false, privateName);
   }
+});
+
+test('shared READY projection matches the legacy package fallback without reopening analysis files', async t => {
+  const legacy = await setup(t);
+  const shared = await setup(t, { includeVerifiedArtifact: true });
+  const expected = await legacy.runtime.read({ job_id: legacy.saved.job.ordinary_analysis_job_id });
+  const analysisDirectory = path.join(shared.packageDirectory, 'analysis');
+  const hiddenDirectory = path.join(shared.packageDirectory, 'analysis-hidden');
+  fs.renameSync(analysisDirectory, hiddenDirectory);
+  try {
+    const actual = await shared.runtime.read({ job_id: shared.saved.job.ordinary_analysis_job_id });
+    assert.deepEqual(actual, expected);
+  } finally { fs.renameSync(hiddenDirectory, analysisDirectory); }
 });
 
 test('draft projection reuse is defensive, concurrent and bound to the fresh job identity', async t => {

@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const Module = require('node:module');
 const { createOrdinaryAnalysisResultHandler }
   = require('../lib/server/ordinary-analysis-result-route');
 const { createOrdinaryAnalysisResultFixture } = require('./helpers/ordinary-analysis-result-fixture');
@@ -16,6 +17,8 @@ const { attachOrdinaryAutomationAssessment }
   = require('../lib/storylines/ordinary-draft-diagnostics');
 const { assessOrdinaryAutomation }
   = require('../lib/storylines/ordinary-automation-assessment');
+const { selectOrdinaryAnalysisDraftPage }
+  = require('../lib/server/ordinary-analysis-draft-pages');
 
 const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
 const evidenceId = `evidence-span:${'b'.repeat(64)}`;
@@ -155,6 +158,103 @@ test('authenticated GET maps ready draft and exact evidence results without priv
   }
 });
 
+  test('serving provider supplies stored pages and falls back only for an exact historical envelope',
+  async () => {
+    const runId = `analysis-run:${'c'.repeat(64)}`;
+    const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
+    const full = { status: 'ready', ordinary_analysis_job_id: jobId, analysis_run_id: runId,
+      analysis_snapshot_id: snapshotId, result: { schema: 'storylines-read-scope/1.0.0',
+        read_scope: { analysis_run_id: runId }, scope_kind: 'ANALYSIS_RUN',
+        transaction_id: 'transaction:test', analysis_snapshot_id: snapshotId, status: 'ready',
+        release: null, facts: [], proposals: [], execution_coverage: null, trust: null,
+        evidence_span_ids: [] } };
+    const page = selectOrdinaryAnalysisDraftPage(full);
+    let legacyReads = 0;
+    const servingInputs = [];
+    const serving = { async readDraftPage(input) {
+      servingInputs.push(input);
+      return { state: 'READY', ordinary_analysis_job_id: jobId, analysis_run_id: runId,
+        analysis_snapshot_id: snapshotId, result: page.result };
+    }, async readEvidence(input) {
+      servingInputs.push(input);
+      return { state: 'READY', ordinary_analysis_job_id: jobId, analysis_run_id: runId,
+        analysis_snapshot_id: snapshotId,
+        result: { schema: 'storylines-scoped-evidence/1.0.0',
+          read_scope: { analysis_run_id: runId }, evidence_span_id: input.evidence_span_id,
+          document_id: 'e'.repeat(64), source_unit_id: `source-unit:${'f'.repeat(64)}`,
+          start_byte: 0, end_byte: 5, quotation: 'Exact', context_start_byte: 0,
+          context_end_byte: 5, context_text: 'Exact' } };
+    } };
+    const handler = createOrdinaryAnalysisResultHandler({ env,
+      servingRuntimeProvider: () => serving,
+      runtimeProvider: () => ({ async read() { legacyReads++; return { state: 'NOT_FOUND' }; } }) });
+    const result = await invoke(handler,
+      request({ query: { job_id: jobId, draft_page: '1' } }));
+    assert.equal(result.statusCode, 200);
+    assert.deepEqual(result.body, page);
+    assert.equal(legacyReads, 0);
+    assert.deepEqual(servingInputs, [{ job_id: jobId }]);
+    const evidence = await invoke(handler, request({ query: { job_id: jobId,
+      evidence_span_id: evidenceId } }));
+    assert.equal(evidence.statusCode, 200);
+    assert.equal(evidence.body.result.context_text, 'Exact');
+    assert.deepEqual(servingInputs.at(-1), { job_id: jobId, evidence_span_id: evidenceId });
+    const cursor = `ordinary-analysis-draft-page-cursor:${'e'.repeat(64)}`;
+    await invoke(handler, request({ query: { job_id: jobId, draft_page: '1', cursor } }));
+    assert.deepEqual(servingInputs.at(-1), { job_id: jobId, cursor });
+    assert.equal(legacyReads, 0);
+
+    const unpaged = await invoke(handler, request());
+    assert.equal(unpaged.statusCode, 404);
+    assert.equal(legacyReads, 1);
+    assert.equal(servingInputs.length, 3);
+
+    serving.readDraftPage = async () => ({ state: 'HISTORICAL_NO_ATTACHMENT',
+      ordinary_analysis_job_id: jobId });
+    const historical = await invoke(handler,
+      request({ query: { job_id: jobId, draft_page: '1' } }));
+    assert.equal(historical.statusCode, 404);
+    assert.equal(legacyReads, 2);
+    serving.readDraftPage = async () => ({ state: 'HISTORICAL_NO_ATTACHMENT',
+      ordinary_analysis_job_id: `ordinary-analysis-job:${'f'.repeat(64)}` });
+    const rebound = await invoke(handler,
+      request({ query: { job_id: jobId, draft_page: '1' } }));
+    assert.equal(rebound.statusCode, 503);
+    assert.equal(legacyReads, 2);
+    for (const invalid of [null, { state: 'READY', ordinary_analysis_job_id: jobId,
+      analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: page.result, extra: true },
+    { state: 'OTHER', ordinary_analysis_job_id: jobId, analysis_run_id: runId,
+      analysis_snapshot_id: snapshotId, result: page.result }]) {
+      serving.readDraftPage = async () => invalid;
+      const rejected = await invoke(handler,
+        request({ query: { job_id: jobId, draft_page: '1' } }));
+      assert.equal(rejected.statusCode, 503);
+      assert.equal(legacyReads, 2);
+    }
+  });
+
+test('default result route constructs the serving runtime for a paged draft', async () => {
+  const originalLoad = Module._load;
+  let servingCalls = 0;
+  try {
+    Module._load = function load(requestName, parent, isMain) {
+      if (requestName === './ordinary-analysis-serving-read-runtime'
+        && parent?.filename.endsWith('ordinary-analysis-result-route.js')) {
+        return { createOrdinaryAnalysisServingReadRuntime() { return {
+          async readDraftPage() { servingCalls++; return { state: 'NOT_FOUND' }; },
+          async readEvidence() { assert.fail('wrong method'); }
+        }; } };
+      }
+      return originalLoad(requestName, parent, isMain);
+    };
+    const handler = createOrdinaryAnalysisResultHandler({ env });
+    const result = await invoke(handler,
+      request({ query: { job_id: jobId, draft_page: '1' } }));
+    assert.equal(result.statusCode, 404);
+    assert.equal(servingCalls, 1);
+  } finally { Module._load = originalLoad; }
+});
+
 test('opt-in draft pages are bounded and selected by one opaque cursor', async () => {
   const runId = `analysis-run:${'c'.repeat(64)}`;
   const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
@@ -288,7 +388,10 @@ test('authenticated GET reopens one job-bound reviewed release and its exact evi
   const runId = `analysis-run:${'c'.repeat(64)}`;
   const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
   const calls = [];
-  const handler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
+  let servingCalls = 0;
+  const handler = createOrdinaryAnalysisResultHandler({ env,
+    servingRuntimeProvider: () => { servingCalls++; throw new Error('MUST_NOT_USE_SERVING'); },
+    runtimeProvider: () => ({
     async read(input) {
       calls.push(structuredClone(input));
       const readScope = { storyline_release_id: releaseId };
@@ -327,6 +430,7 @@ test('authenticated GET reopens one job-bound reviewed release and its exact evi
   assert.deepEqual(evidence.body.result.read_scope, { storyline_release_id: releaseId });
   assert.deepEqual(calls, [{ job_id: jobId, storyline_release_id: releaseId },
     { job_id: jobId, storyline_release_id: releaseId, evidence_span_id: evidenceId }]);
+  assert.equal(servingCalls, 0);
 });
 
 test('evidence route refuses identities that the ordinary browser cannot read', async () => {
@@ -375,7 +479,8 @@ test('missing job is 404 and unfinished or undelivered results are explicit 202 
 test('production, authentication, method and exact query gates run before runtime access', async () => {
   let calls = 0;
   const runtimeProvider = () => { calls++; throw new Error('must not load'); };
-  const handler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider });
+  const handler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider,
+    servingRuntimeProvider: runtimeProvider });
   assert.equal((await invoke(handler, request({ headers: {} }))).statusCode, 401);
   const method = await invoke(handler, request({ method: 'POST' }));
   assert.equal(method.statusCode, 405);
@@ -393,7 +498,8 @@ test('production, authentication, method and exact query gates run before runtim
   }
   for (const mode of [{ VERCEL_ENV: 'production' }, { VERCEL_ENV: undefined,
     NODE_ENV: 'production' }]) {
-    const hidden = createOrdinaryAnalysisResultHandler({ env: { ...env, ...mode }, runtimeProvider });
+    const hidden = createOrdinaryAnalysisResultHandler({ env: { ...env, ...mode }, runtimeProvider,
+      servingRuntimeProvider: runtimeProvider });
     assert.equal((await invoke(hidden, request({ headers: {} }))).statusCode, 404);
   }
   assert.equal(calls, 0);

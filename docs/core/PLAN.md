@@ -37,8 +37,11 @@ Execution view:
   42 of 42 saved relationship-check results, with 53 references resolved through 55 proposed
   revisions and fourteen unapplied issues. Extraction is complete, but the
   source audit stopped during planning because one review-queue proposal has
-  ambiguous primary evidence. The ordinary job is failed, not ready. No source
-  audit model call occurred. All prior responses and saved
+  ambiguous primary evidence. That failed job remains intact. A separately
+  linked successor preserves the completed extraction at 229 of 229. Its first
+  source-audit call reached the five-minute timeout without a final answer.
+  The failed attempt is retained and the worker requires recovery. No audit
+  batch is complete. All prior responses and saved
   results remain unchanged. The deployed saved-job link reopens this exact attempt and its
   original failed parent without a new submission.
   The separate completed 120-passage development run now opens online with
@@ -4128,6 +4131,149 @@ occurred. Live source, worker and configuration bytes remain unchanged. The
 helper and its final adjustments passed independent review. This proves the
 local transition, not a live retry or completed audit.
 
+The next bounded non-production execution may create exactly one same-profile
+retry of failed parent 73eaa9ab version 747 and run only its zero-call checkpoint
+transition. The fixed successor is 55de984f. Root and independent review cleared
+the helper at SHA-256 1706e1b6392e96fb4c6f6bf314b02212a1e7ff9aa04f3fd6f1ed8d3cb4a74328.
+Its final INSPECT run passes with no writes, an empty eligible host queue, an
+unused claim token, exact execution-code hashes and unchanged source, worker and
+configuration bytes. Keep the absolute reservation ceiling at 271.
+
+Permit only the existing Preview retry operation, one claim and two exact
+version-checked updates to that successor: renewal then PAUSED at 229 of 229.
+The ordinary worker owns archival changes and must save and reverify the exact
+checkpoint before finalisation. Provider construction, analysis execution,
+source intake, publication, recovery, extra retries and waiting are forbidden.
+Stop at PRE_AUDIT_CHECKPOINT_APPLIED. Verify all previous archives, source files,
+the empty audit and the unchanged reservation count. An uncertain write result
+requires readback before any further action, not another retry nonce. This does
+not authorise an audit call, a raised ceiling or a production change.
+
+That execution completed with exit zero. Successor 55de984f is PAUSED at version
+3, with checkpoint 86190f71 and all 229 passages complete. There was exactly one
+retry write, one claim and two version-checked updates. Provider and analysis
+calls remained zero, and the reservation total remains 271. Root's postcheck
+confirms all 273 baseline archives unchanged, exactly one new clean-pause archive,
+no current worker record or lock, and unchanged configuration and complete source
+tree. Snapshot dc52063e and queued audit f1b24a66 remain exact, with zero audit
+batches or model records. The new worker record hash is e0e205fb. No source
+recapture, extraction replay, audit call or publication occurred.
+
+Preparation may now use the same paused successor for one candidate-source audit
+batch. Do not use the ordinary CLI service wrapper: it also runs source intake
+and result reconciliation. Prepare a guarded direct worker/service invocation
+with no intake driver, reconciler or publisher. Keep the saved configuration
+unchanged during preparation. An eventual single-call limit of 272 must be
+explicitly bounded and independently checked before execution. Pin the first
+request, existing audit run, complete batch plan and all prior extraction and
+reconciliation records. No audit call is authorised by this preparation step.
+
+Root's read-only preflight now passes for guard
+`53cdd5cca09e1dee42801d3ad4e1429472ef30800a43ebc59536aba2035f1476`.
+It verifies the unchanged complete source baseline, all 33 ordered audit batches
+and all 533 original candidates once each. The first batch has 23 targets and
+a 128,242-byte rendered prompt. Root read its nine supplied source passages and
+all 23 proposed values. Recurring discussions must not become one contact;
+the proposal retains its non-binding wording and the later positions retain
+their conditions. These are development checks, not acceptance.
+
+Independent final review clears this exact guard. Root and reviewer each ran
+the actual audit runner on a copied baseline with one fake response. The complete
+postcheck passes at audit version 4 and rejects six deliberate corruptions,
+including a changed derivation identity. It replays and compares the complete
+output and derivation receipt, preserves invariant run fields, and allows no
+extra run, audit, output or model record. No actual-source model call occurred
+during these checks. Earlier helper versions are superseded and must not run.
+
+After independent review of this exact guard clears, the manager may execute
+it once. Permit one claim and two version-checked updates of successor 55de984f,
+and only the first audit request c8114c5b, batch 82beb70d. The call ceiling is
+272 in memory for this invocation; the saved configuration remains at 271.
+Keep the worker's existing ownership and single-transport checks. Permit a
+clean PAUSED result at 229 of 229, or the exact ordinary-run FAILED result if
+the one call fails. Failure is not success and must not trigger another call.
+Preserve every earlier source file, response, archive, parent job and execution
+binding. No intake, extraction, relationship call, publication, recovery RPC,
+new retry or production change is included. Inspect the received result and
+preservation evidence before authorising any later batch.
+
+The single execution stopped with RECOVERY_REQUIRED, not a completed batch.
+It reserved call 272 and made one native attempt. Journal f473e850 retains
+CODEX_CLI_TIMEOUT, SIGTERM and a missing final response after 300 seconds.
+There is no audit output to validate. Audit run f1b24a66 is failed at version
+3 with its first claim and one failed model record e071a660 retained. Worker
+record 55de984f remains RUNNING version 5 with local recovery required; no
+finalisation update or automatic retry occurred. The startup Code Mode warning
+also appears in successful prior journals and does not establish the cause.
+
+Root's independent complete source comparison passes: all 10,827 baseline
+files and 260 directories remain, with only the audit file changed and one
+new exact-request journal. No prior source, extraction or relationship result
+changed. Saved configuration remains limited to 271; actual durable reservations
+are 272. The old APPLY helper must not run again. The next action is read-only
+recovery preparation and copied-state verification through the existing explicit
+timeout-retry path. No additional call, changed provider settings or live
+recovery write is authorised by this preparation step.
+
+Read-only recovery design confirms a worker gap. Keep the same ordinary job;
+do not force it into the unrelated FAILED-job successor path. A later explicit
+host operation must first verify the exact durable timeout, missing final,
+terminated native process, failed audit/model/request and retained claim. It
+must reconcile the expired database claim, bind that readback to the prior local
+record, and archive the old lifecycle through normal worker operations before
+reserving a new linked attempt. No direct SQL or manual state-file rewrite is
+permitted. The original 272 reservations remain counted.
+
+The next isolated recovery slice may add only the service-role, caller-privilege
+database operation and adapter needed to claim that exact RECOVERY_REQUIRED job
+after expiry reconciliation. Compare its expected version, full request binding,
+host, null claim and LEASE_EXPIRED outcome under a row lock. Bind a persisted
+new claim intent and refuse a different token or changed job. Exact readback
+after a lost reply must not claim twice. Use the existing public job schema and
+claim shape, with the explicit recovery attempt's 600,000 ms provider limit and
+660,000 ms lease. This does not change the worker's saved base settings or old
+archives. Use a generated forward migration, extensionless rollback, job-store
+adapter change and focused SQL/adapter tests only. No worker, CLI, service,
+route, source, audit or live database changes are authorised in this slice.
+Worker proof validation and crash-safe orchestration remain a subsequent slice.
+
+The five-file claim slice is integrated locally after independent Sol review.
+Root caught a clock check before the row lock; the new-write freshness check
+now uses the database clock after acquiring that lock. Exact delayed readback
+does not create another claim. Root also reproduced and checked a narrow
+null-input repair; malformed primitive inputs now fail before database access.
+The isolated new and existing adapter checks pass 35 tests, with the final
+four adapter tests passing after that repair. Browser roles are refused and
+the generic claim operation remains unchanged. PGlite checks serial database
+behaviour, not a true two-session lock race. No remote SQL, expired-claim
+reconciliation or provider retry has occurred.
+
+The next isolated recovery implementation may change only the worker, its
+server runtime and their two tests. Add a recovery-only worker record version
+1.3 with closed, content-addressed reconciliation and audit-retry proofs.
+Ordinary operations continue to create version 1.2 records. Keep the saved
+base timeout and lease unchanged in every record; only the validated retry
+proof permits the longer attempt timing. Use that timing consistently for
+claim validation, ownership, renewal, provider execution and finalisation.
+
+The dedicated locked operation must verify the exact failed audit, model,
+request, invocation and terminated timeout journal with missing final output.
+Reconcile only its exact expired database claim, bind the database readback
+to the previous local record and archive through normal worker operations.
+Persist a new claim intent before calling the new exact database operation.
+Preserve every old archive and count the old reservation once. Reserve the
+new call durably before transport, increasing the actual example's total from
+272 to 273 once. Refuse a caller limit that does not permit that reservation.
+
+Use the existing explicit failed-attempt journal and source-audit recovery
+path, with at most one model call and one batch. An already received retry
+response replays without transport. Pending or failed retry attempts stop;
+they cannot trigger another attempt. Prove restart behaviour after each saved
+state and database transition, including received output before audit save.
+The normal worker must not silently start a retry from this recovery state.
+No CLI, service, route, source, profile, journal-format, saved-run or live
+database/provider change is authorised in this four-file implementation.
+
 While checkpoint repair continues, the next independent minimum source-to-screen
 slice may add `readAllEvidence(scope, options)` to the existing read-scope reader
 in an isolated checkout. Resolve and verify the selected scope once, derive its
@@ -4203,6 +4349,15 @@ The integrated serving, draft-page, runtime and checklist checks pass all 58
 tests. Type checking and scoped lint pass. The serving test remains registered
 exactly once. Authoritative storage and read-route integration are still pending.
 
+Commit 4dde845 is pushed and deployed to authenticated Preview
+dpl_DsG7qSaMvTKUnatoUyEuUxCRgm3k. The stable Preview alias points to it.
+Root verified READY state and exact commit, then repeated the saved-result trust,
+authentication, mixed-scope and checklist checks before and after aliasing.
+All checks pass. The uploaded source inventory has exactly the same 1,430 paths,
+with only the serving module, its test and this plan changed. The prior three
+server-data files remain exact and no private runtime files were uploaded.
+Production remains unchanged. This deploy does not enable the faster reader.
+
 The next bounded slice is the pure contract for an immutable database attachment
 to an exact READY job and version. Keep existing READY jobs and their five-field
 outcomes unchanged. The future database row, not object storage, must supply the
@@ -4229,6 +4384,260 @@ an atomic database operation binds the attachment to the current READY job.
 An existing binding with missing or invalid objects must fail closed. Historical
 jobs with no binding retain the current full verification path. Reviewed releases
 and the lawyer review page's surrounding-source text keep their existing readers.
+
+The pure attachment is integrated locally after independent review and root's
+actual saved-result check. All 357 evidence values, 447 proposals, nine pages
+and trust data remain exact. Both previous serving manifest identities and
+format 1.0 bytes are unchanged. The attachment binds the actual READY job and
+package receipt but has not been written to a database. Root's integrated
+34-test run passes without skips; type checking and scoped lint pass. Mechanical
+checks confirm the six reviewed files match exactly, the new test is registered
+once and all 65 original user files remain unchanged. The final input repairs
+reject executable values and array-to-string coercion while accepting shared,
+non-cyclic plain data. This does not yet improve live loading.
+
+The next isolated slice may implement the private database attachment table,
+install/read functions and their database-backed tests. Keep one immutable
+attachment per READY job. Installation locks the job and compares its exact
+version, full request binding and complete outcome. Identical installation
+returns the existing attachment; any different attachment conflicts. Direct
+inserts must enforce the same shape and job checks; updates and deletes are
+refused. Reads return null only for a historical job with no attachment, and
+refuse an existing attachment whose current job binding has changed.
+
+Use explicit server-only grants, row-level protection and caller-privilege
+functions with an empty search path. Preserve existing job and receipt bytes.
+PostgreSQL compares complete JSON values; it does not substitute its own text
+serialisation for JavaScript content identities. The existing pure validator
+must check those identities before install and after read. Test malformed
+shapes, wrong jobs and versions, exact retries, conflicts, private access,
+rollback and concurrent writers. No remote migration, storage upload, route
+change, historical backfill or production write is authorised by this slice.
+The same isolated slice may add the corresponding server-only database adapter
+with read and install methods. It validates detached inputs before a call and
+revalidates the returned attachment against the selected job. A lost install
+reply permits an exact readback, not another write or a different attachment.
+
+The adapter is integrated locally after independent review. Root's combined
+attachment and adapter checks pass 11 tests without skips. It makes one install
+write and permits one exact readback after an uncertain reply. No live route or
+publisher uses it yet. Database installation and read-route integration remain
+pending.
+
+The database slice may also verify the existing content identities, because
+caller-privilege installation requires a direct table INSERT grant. This is not
+a new identity contract or a general PostgreSQL JSON serialisation rule. Exact
+parity must hold for the closed installed attachment domain: ASCII contract keys
+and strings, safe integer values and ordered package files. The insert path must
+also compare complete nested binding and outcome values with the validated READY
+job. The standalone structural/hash check does not establish those nested
+semantics. JavaScript validation remains required before install and after read.
+Keep rollback SQL outside the forward migration filename pattern. Exercise
+successful operations under the actual service role as well as denied browser
+roles. Genuine separate-session concurrency remains a later verification need.
+
+The database slice is integrated locally after independent review of the final
+three files. Root's integrated attachment, adapter and database run passes all
+18 tests without skips. The hostile nested binding test recomputes both content
+IDs and still fails at the exact READY-job comparison. The up migration and
+extensionless rollback hashes are 1a7ab828 and f34d0b5a; the test hash is
+4ad64a69. Mechanical checks confirm exact file equality, single test registration,
+syntax, scoped lint and clean diff formatting. No remote SQL has run. The local
+database test engine uses one connection, so this is not evidence of concurrent
+session behaviour. Storage publication and the faster read route remain pending.
+
+The registered active suite then passes all 1,920 tests with no failures or
+skips under its no-network guard. This includes the integrated attachment,
+database adapter and migration tests. No build, deployment or remote database
+change was part of that run.
+
+The next isolated source-to-screen slice may extract the existing READY draft
+projection into one shared pure function. The saved package's raw projection
+does not contain the runtime's diagnostics. Using it directly for serving would
+change the established pages and manifest. Preserve the complete current
+assessment and diagnostics calculation, including all exact snapshot/audit
+checks, detached output and public error handling.
+
+Own only a new ordinary-analysis-ready-draft module and test, plus the existing
+result-runtime module and test. The function receives the selected job, source
+audit profile and verified artifact and returns the exact current draft result
+with diagnostics. It does not establish source verification by itself; callers
+must obtain the artifact through the existing verified package path. Compare
+old and extracted results on fixtures and the actual saved 447-proposal package,
+including full draft, diagnostics, page bytes, trust bytes and serving manifest.
+Do not change serving formats, assessment policy, routes, publication or live
+data in this slice. A subsequent publisher can reuse this same function.
+
+Root's saved 447-proposal comparison of the old runtime and isolated extracted
+runtime passes. Full draft JSON, 357 evidence values, nine page objects, trust
+data and all serving bytes are identical. Both established serving manifest
+identities remain unchanged. Saved package files and configuration are unchanged.
+Independent four-file review clears the exact extraction. It is integrated
+locally with the new test registered once. Root's integrated 18-test run passes
+without skips. The runtime cache, verified-package fallback, evidence/release
+paths and error mapping are unchanged.
+
+The next isolated publication slice may add a serving publisher and its test,
+and connect it after the existing package delivery in the result publisher and
+test. It accepts the exact job, receipt and profiles, never a caller-supplied
+trusted draft, evidence array, manifest or authority. It opens the package through
+the existing verified delivery path, uses the shared READY projector, and loads
+all zero-context evidence through the existing bulk reader. Build only format
+1.1 from the exact job, receipt and pinned derivation constants.
+
+Upload and verify every immutable object through existing private result storage.
+Then reopen all pages, trust and evidence through the serving reader before
+installing the database attachment last. Always release the package. Any earlier
+failure must leave no attachment; an uncertain final save permits only the
+existing exact readback. Preserve the public DELIVERED result shape. No model,
+review, queue, assessment-policy, runtime-route or live storage/database change
+is included in this isolated implementation. Exact repeat, partial upload and
+lost reply tests must exercise the same publication interface.
+
+The publication slice is integrated locally after independent review and
+root's complete saved-example check. It uses one bulk evidence read and rejects
+hostile inputs before cloning. A receipt property-order difference initially
+changed only manifest representation, not its semantic identity. The publisher
+now constructs its three file descriptors in the established field order;
+receipt bytes and shared serving formats are untouched.
+
+Root's bounded actual 447-proposal publication check passes with all 368 objects
+read and verified before one simulated attachment install. The nine pages and
+357 evidence objects retain manifest 51e51254 and attachment 3c37382a. Manifest
+length is 146,655 bytes and its raw SHA-256 is
+c250557b7e460fd03f9dab69fc518c0f77425cbe0f2de5b3a6feb06821d260d3.
+No remote writes occurred. The earlier combined proof was killed before it
+completed; the bounded proof replaces that incomplete verification. The new
+publication test is registered once. Remote migration, upload and read-route
+activation are still pending, so no live loading improvement is claimed.
+
+The following isolated read slice may add only the serving read-runtime module
+and test. Its three methods read one draft page, one default-context evidence
+item, or the draft trust report. Each request reads the current job once,
+validates its supported profiles, reads the exact database attachment and then
+only the bound manifest and requested child. It must not read the receipt,
+full package, source bundle, audit store or complete draft.
+
+Return a distinct internal historical-no-attachment result only when the
+database returns null for the exact READY job. A present attachment with
+missing, invalid or unsupported required objects must fail closed, never fall
+back. Keep NOT_FOUND and unfinished-job results explicit. Return only the
+existing public page/evidence/trust data with necessary status fields, not
+private attachment or storage metadata. Validate malformed inputs before reads.
+No routes, client, publisher, database, deployment or live reads/writes are
+changed by this two-file implementation. Route integration remains subsequent.
+
+The isolated read runtime's six tests pass. Root's saved 447-proposal check
+also passes all 367 requested objects: nine row groups, 357 evidence excerpts
+and one trust report. Every returned value equals the saved public object.
+Each request uses one job read, one attachment read and two object reads,
+without reopening a package. The established manifest and attachment IDs are
+unchanged. All writes in this check are simulated; no live read route changed.
+Independent Sol review clears the frozen two-file slice. It is integrated
+locally with its test registered once. Route connection remains in progress;
+no live loading improvement is claimed yet.
+Root's six integrated tests pass without skips. The independent read-only
+baseline check confirms all 65 original user files remain byte-identical.
+
+The first combined test run after publication integration stopped at 916 of
+917 tests in its current group. The service integration fixture still rejected
+every database function call, including the newly required attachment save.
+Its bounded test-only repair must permit the exact attachment operations while
+continuing to reject queue mutations and proving save before acknowledgement.
+The repaired fixture passes both integration tests. The full suite, type check
+and scoped lint subsequently pass. Root inspected the test-only diff: a failed
+object upload leaves no attachment, and successful attachment publication occurs
+while the worker state still exists, before acknowledgement.
+
+The next isolated route slice may change only the ordinary result route,
+the scoped trust API/page loader module and their two existing tests. Use the
+small-read runtime for draft pages, analysis-run evidence and draft trust.
+Reuse the existing public page decoder without paging the page again. Keep
+the existing evidence response validation. Validate the direct trust report
+with closed fields, exact job/run/snapshot scope, draft provenance, coverage
+and private-data refusal. Share that path between the API and page loader.
+
+Only the exact historical-no-attachment result for the requested job permits
+the previous full-package read. Missing, malformed or unsupported attached
+data returns an error. Reviewed-release and unpaged full-draft reads retain
+their existing behaviour. Authentication, environment, method and query checks
+precede all runtime reads. Preserve private no-store responses. An explicitly
+injected legacy test runtime may retain its existing tests; the default path
+must use the new reader. Test the default construction path as well as injected
+readers so that the compatibility seam cannot hide a disconnected feature.
+No UI, client, migration, saved data or live route activation is included yet.
+
+The four-file route slice is integrated locally after independent Sol review.
+Root found and verified fixes for raw-null fallback, incomplete page-envelope
+checks and matching malformed trust identities. Only an exact same-job
+historical result permits the old path. Root's saved-example handler check
+passes all nine pages, 357 evidence responses, the trust API and trust page
+loader with exact public equality and zero legacy reads. No remote writes
+occurred. The isolated 24 route tests pass. Combined verification now passes
+1,961 tests across nine groups, type checking and scoped lint. All 65 original
+user files remain byte-identical.
+
+The manager may now apply only the reviewed serving-attachment forward SQL
+20260907225213 to Preview project ioszocoyphyxbgsugumg through the single
+apply-migration operation. Root preflight finds the table and all five helper
+functions absent, so no existing definition is replaced. The five existing
+job rows have aggregate SHA-256
+6f256c2345b5d03158ac810452738ac2bbd43d77d204b451240ee84843dcac5d.
+The existing result bucket is private with a 52,428,800-byte object limit.
+Verify unchanged jobs and bucket, service-only privileges, empty new table
+and exact functions afterwards. Do not apply the audit-retry migration yet.
+
+This Preview schema step does not activate routes, publish an attachment or
+run a model. The exact extensionless rollback is retained and tested. If a
+later rollback follows attachment publication, retain/export its rows first
+and revert the application read path before dropping this new schema. Storage
+objects must not be deleted. Production remains outside this authority.
+
+The exact serving SQL is now installed in Preview as remote migration
+20260908002907, ordinary_analysis_serving_attachments. Root verifies all five
+job rows retain the preflight aggregate hash, the bucket is unchanged and
+the new attachment table is empty. Row security is enabled. Browser roles
+have no table or function access. The service role has only table SELECT and
+INSERT, with no UPDATE or DELETE; functions retain caller privileges and an
+empty search path. Reading the saved READY example returns exact null as
+expected before attachment publication. Audit-retry SQL is not installed.
+The installed application client also returns that exact historical absence
+under its service credentials. Security advisors report only informational
+row-security-without-policy notices. This is intentional for the new private
+table: browser roles have no grants and only the server service role can use
+it. No browser policy is added merely to remove the notice. See the
+[database notice explanation](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
+
+The manager may now backfill only saved READY job 6975f12f, version 3, through
+the reviewed temporary helper e62c98b6. Root's default INSPECT passes and
+independent Sol review clears its ten MAIN module pins, exact config hash,
+double derivation, 368-object byte allowlist, fresh job read and exact final
+attachment operation. It may upload only those content-addressed display
+objects and install attachment 3c37382a last. It may not rewrite the original
+receipt, package, job, source, audit or worker records. Production and model
+calls remain excluded. Verify the saved attachment, all read paths and unchanged
+job rows after the operation; retain partial immutable objects on failure.
+
+One authenticated baseline request to the old Preview returns its first draft
+page in 27.488 seconds to first byte, 27.534 seconds total, with 224,066 bytes
+and HTTP 200. This is an observation, not a controlled cold-start benchmark.
+Use the same request once on the new deployment for a labelled comparison.
+
+The guarded backfill completes successfully. Preview contains exactly the
+expected attachment for job 6975f12f version 3, manifest 51e51254 and original
+receipt 20baa1c8. All 368 objects were verified before installation. Root's
+post-write check confirms the five job rows retain their aggregate hash and
+the private bucket is unchanged. The real installed server client reads the
+first 61 of 447 proposals, exact zero-context evidence and the 120-unit trust
+report through the new path. No model or source work was rerun.
+
+The manager may now commit and push only the 33 independently reviewed files,
+then deploy them from the existing clean Preview staging checkout while
+preserving its three untracked server-data files. Do not include any of the
+65 original user files, private worker data or temporary helpers. The isolated
+worker-recovery implementation is not part of this release. Verify the new
+unique Preview URL before moving the existing private preview alias. Do not
+promote to Production or change a production hostname.
 
 Root and the independent source reviewer checked the added relationship
 meanings against the supplied text. The Pfizer announcement-timing link keeps

@@ -10,7 +10,8 @@ const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
 const { createOrdinaryAnalysisResultFixture }
   = require('./helpers/ordinary-analysis-result-fixture');
 const { prepareOrdinaryAnalysisResultPackage, reopenOrdinaryAnalysisResultPackage,
-  reopenOrdinaryAnalysisResultPackageWithArtifact, validateOrdinaryAnalysisResultReceipt }
+  reopenOrdinaryAnalysisResultPackageWithArtifact, validateOrdinaryAnalysisResultReceipt,
+  deriveOrdinaryAnalysisResultReceiptId }
   = require('../lib/server/ordinary-analysis-result-package');
 const { migratePhase1AStore } = require('../scripts/migrate-phase1a-store');
 
@@ -37,6 +38,21 @@ test('READY result becomes one content-addressed private three-file receipt and 
   assert.deepEqual(Object.keys(receipt).sort(), ['files', 'job_version', 'ordinary_analysis_job_id',
     'ready_outcome', 'receipt_id', 'request_binding', 'schema']);
   assert.match(receipt.receipt_id, /^ordinary-analysis-result-package-receipt:[a-f0-9]{64}$/);
+  assert.equal(deriveOrdinaryAnalysisResultReceiptId({ job: saved.job, files: receipt.files }),
+    receipt.receipt_id);
+  let invoked = false;
+  const accessor = {};
+  Object.defineProperty(accessor, 'job', { enumerable: true, get() {
+    invoked = true; return saved.job;
+  } });
+  accessor.files = receipt.files;
+  assert.throws(() => deriveOrdinaryAnalysisResultReceiptId(accessor),
+    /RESULT_PACKAGE_RECEIPT_IDENTITY_INPUT_INVALID/);
+  assert.equal(invoked, false);
+  const arrayHash = structuredClone(receipt.files);
+  arrayHash[0].sha256 = [arrayHash[0].sha256];
+  assert.throws(() => deriveOrdinaryAnalysisResultReceiptId({ job: saved.job,
+    files: arrayHash }), /RESULT_PACKAGE_RECEIPT_INVALID/);
   assert.equal(JSON.stringify(receipt).includes(saved.root), false);
   assert.deepEqual(receipt.files.map(row => row.relative_path), [
     'local-source-bundle.json', 'analysis/phase1a-analysis.json',

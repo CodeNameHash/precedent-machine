@@ -36,13 +36,32 @@ async function setup(t) {
   const objects = new Map();
   const writes = [];
   let reads = 0;
+  let attachment = null;
+  let servingRpcCalls = 0;
+  let attachmentReply = 'normal';
   let uploadMode = 'normal';
   const clientFactory = (url, key, options) => {
     assert.equal(url, env.STORYLINES_ANALYSIS_JOB_SUPABASE_URL);
     assert.equal(key, env.STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY);
     assert.deepEqual(options, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
     return {
-      rpc() { assert.fail('No queue writes'); },
+      async rpc(name, input) {
+        servingRpcCalls++;
+        if (name === 'storyline_install_analysis_serving_attachment') {
+          if (attachment) assert.deepEqual(input.p_attachment, attachment);
+          else attachment = structuredClone(input.p_attachment);
+          return attachmentReply === 'lost'
+            ? { data: null, error: { code: 'lost' } }
+            : { data: structuredClone(attachment), error: null };
+        }
+        if (name === 'storyline_read_analysis_serving_attachment') {
+          return { data: attachment && input.p_ordinary_analysis_job_id
+            === attachment.authority.ordinary_analysis_job_id
+            && input.p_expected_version === attachment.authority.job_version
+            ? structuredClone(attachment) : null, error: null };
+        }
+        assert.fail(`Queue write forbidden: ${name}`);
+      },
       from(table) {
         assert.equal(table, 'storyline_analysis_jobs');
         return { select() { return this; }, eq() { return this; }, async maybeSingle() {
@@ -72,7 +91,9 @@ async function setup(t) {
   };
   return { saved, cache, env, writes, objects, clientFactory,
     setUploadMode: value => { uploadMode = value; },
-    job: () => structuredClone(job), setJob: value => { job = value; }, reads: () => reads };
+    setAttachmentReply: value => { attachmentReply = value; },
+    job: () => structuredClone(job), setJob: value => { job = value; }, reads: () => reads,
+    attachment: () => structuredClone(attachment), servingRpcCalls: () => servingRpcCalls };
 }
 
 test('publisher command delivers an exact saved READY job with no model or queue write', async t => {
@@ -82,12 +103,14 @@ test('publisher command delivers an exact saved READY job with no model or queue
   const result = await publisher.publish(f.job().ordinary_analysis_job_id);
   assert.equal(result.state, 'DELIVERED');
   assert.equal(result.analysis_snapshot_id, f.saved.job.outcome.analysis_snapshot_id);
-  assert.equal(f.writes.length, 4);
-  assert.match(f.writes[3], /^jobs\//);
+  assert.ok(f.writes.length > 4);
+  assert.equal(f.writes.filter(key => key.startsWith('jobs/')).length, 1);
+  assert.ok(f.attachment());
   assert.equal(JSON.stringify(result).includes(f.saved.root), false);
   assert.deepEqual(fs.readdirSync(f.cache), []);
+  const firstWriteCount = f.writes.length;
   await publisher.publish(f.job().ordinary_analysis_job_id);
-  assert.equal(f.writes.length, 4);
+  assert.equal(f.writes.length, firstWriteCount);
   assert.equal(f.saved.provider.callCount, calls);
   let output = '';
   await main(['--job-id', f.job().ordinary_analysis_job_id], {
@@ -139,6 +162,17 @@ test('publisher uses separate queue and storage client factories', async t => {
   assert.equal(constructed, 0);
 });
 
+test('publisher recovers a lost serving-attachment reply without a second install', async t => {
+  const f = await setup(t);
+  f.setAttachmentReply('lost');
+  const publisher = createOrdinaryAnalysisResultPublisher({ env: f.env,
+    clientFactory: f.clientFactory });
+  const result = await publisher.publish(f.job().ordinary_analysis_job_id);
+  assert.equal(result.state, 'DELIVERED');
+  assert.ok(f.attachment());
+  assert.equal(f.servingRpcCalls(), 2);
+});
+
 test('publisher resolves a dynamic intake job through the exact additional catalogues', async t => {
   const f = await setup(t);
   const staticExecution = createOrdinaryAnalysisWorkerExecutionCatalogue(
@@ -161,7 +195,7 @@ test('publisher resolves a dynamic intake job through the exact additional catal
     clientFactory: f.clientFactory, additionalSelectionCatalogue: selectionCatalogue,
     additionalExecutionCatalogue: executionCatalogue });
   assert.equal((await publisher.publish(f.job().ordinary_analysis_job_id)).state, 'DELIVERED');
-  assert.equal(f.writes.length, 4);
+  assert.ok(f.writes.length > 4);
 });
 
 test('publisher rejects a half dynamic catalogue pair before client construction', async t => {
@@ -198,11 +232,13 @@ test('publisher cleans partial failures and recovers exact receipt readback with
       await assert.rejects(publisher.publish(f.job().ordinary_analysis_job_id), /UPLOAD_UNCONFIRMED/);
       assert.equal(f.writes.length, 2);
       assert.equal([...f.objects.keys()].some(key => key.startsWith('jobs/')), false);
+      assert.equal(f.attachment(), null);
     } else {
       const delivered = await publisher.publish(f.job().ordinary_analysis_job_id);
       assert.equal(delivered.state, 'DELIVERED');
-      assert.equal(f.writes.length, 4);
+      assert.ok(f.writes.length > 4);
       assert.equal(f.writes.filter(key => key.startsWith('jobs/')).length, 1);
+      assert.ok(f.attachment());
     }
     assert.deepEqual(fs.readdirSync(f.cache), []);
     assert.equal(f.saved.provider.callCount, calls);

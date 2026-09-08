@@ -9,7 +9,7 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const swc = require('next/dist/build/swc');
 
-const { createScopedTrustPageLoader, createScopedTrustReportHandler }
+const { createScopedTrustPageLoader, createScopedTrustReportHandler, projectScopedTrustResult }
   = require('../lib/server/scoped-trust-report');
 
 const JOB_ID = `ordinary-analysis-job:${'a'.repeat(64)}`;
@@ -132,6 +132,119 @@ test('trust API reads one job-bound draft scope and returns only saved trust evi
   assert.equal(res.headers['Cache-Control'], 'private, no-store, max-age=0');
 });
 
+test('trust API and page loader use stored trust and only exact historical state falls back',
+  async () => {
+    const stored = projectScopedTrustResult(draftResult(), { job_id: JOB_ID });
+    let legacyReads = 0;
+    const serving = { async readTrust() { return { state: 'READY',
+      ordinary_analysis_job_id: JOB_ID, analysis_run_id: RUN_ID,
+      analysis_snapshot_id: SNAPSHOT_ID, result: structuredClone(stored) }; } };
+    const dependencies = { env: AUTH_ENV, servingRuntimeProvider: () => serving,
+      runtimeProvider: () => ({ async read() { legacyReads++; return draftResult(); } }) };
+    const api = createScopedTrustReportHandler(dependencies);
+    const apiResponse = response();
+    await api(request(), apiResponse);
+    assert.equal(apiResponse.statusCode, 200);
+    assert.deepEqual(apiResponse.body, stored);
+    assert.equal(legacyReads, 0);
+
+    const loader = createScopedTrustPageLoader(dependencies);
+    const page = await loader({ req: request(), res: response(), query: { job_id: JOB_ID } });
+    assert.deepEqual(page.props.report, stored);
+    assert.equal(legacyReads, 0);
+
+    serving.readTrust = async () => ({ state: 'HISTORICAL_NO_ATTACHMENT',
+      ordinary_analysis_job_id: JOB_ID });
+    const legacyResponse = response();
+    await api(request(), legacyResponse);
+    assert.equal(legacyResponse.statusCode, 200);
+    assert.equal(legacyReads, 1);
+    serving.readTrust = async () => ({ state: 'HISTORICAL_NO_ATTACHMENT',
+      ordinary_analysis_job_id: `ordinary-analysis-job:${'f'.repeat(64)}` });
+    const rebound = response();
+    await api(request(), rebound);
+    assert.equal(rebound.statusCode, 503);
+    assert.equal(legacyReads, 1);
+    serving.readTrust = async () => null;
+    const rawNull = response();
+    await api(request(), rawNull);
+    assert.equal(rawNull.statusCode, 503);
+    assert.equal(legacyReads, 1);
+    const nullPage = await loader({ req: request(), res: response(),
+      query: { job_id: JOB_ID } });
+    assert.equal(nullPage.props.errorCode, 'trust_unavailable');
+    assert.equal(legacyReads, 1);
+  });
+
+test('stored trust is closed and invalid serving data never invokes legacy fallback', async () => {
+  const stored = projectScopedTrustResult(draftResult(), { job_id: JOB_ID });
+  let legacyReads = 0;
+  const invokeStored = async change => {
+    const result = structuredClone(stored); change(result);
+    const handler = createScopedTrustReportHandler({ env: AUTH_ENV,
+      servingRuntimeProvider: () => ({ async readTrust() { return { state: 'READY',
+        ordinary_analysis_job_id: JOB_ID, analysis_run_id: RUN_ID,
+        analysis_snapshot_id: SNAPSHOT_ID, result }; } }),
+      runtimeProvider: () => ({ async read() { legacyReads++; return draftResult(); } }) });
+    const res = response(); await handler(request(), res); return res;
+  };
+  for (const change of [row => { row.extra = true; },
+    row => { row.read_scope.analysis_run_id = `analysis-run:${'f'.repeat(64)}`; },
+    row => { row.provenance.machine_draft = false; },
+    row => { row.trust.request_binding = {}; }]) {
+    assert.equal((await invokeStored(change)).statusCode, 503);
+  }
+  assert.equal(legacyReads, 0);
+
+  for (const [analysis_run_id, analysis_snapshot_id] of [
+    ['bad', SNAPSHOT_ID], [RUN_ID, 'bad']
+  ]) {
+    const matched = structuredClone(stored);
+    matched.read_scope.analysis_run_id = analysis_run_id;
+    matched.analysis_snapshot_id = analysis_snapshot_id;
+    const handler = createScopedTrustReportHandler({ env: AUTH_ENV,
+      servingRuntimeProvider: () => ({ async readTrust() { return { state: 'READY',
+        ordinary_analysis_job_id: JOB_ID, analysis_run_id, analysis_snapshot_id,
+        result: structuredClone(matched) }; } }),
+      runtimeProvider: () => ({ async read() { legacyReads++; return draftResult(); } }) });
+    const res = response(); await handler(request(), res);
+    assert.equal(res.statusCode, 503);
+    const pageRes = response();
+    const page = await createScopedTrustPageLoader({ env: AUTH_ENV,
+      servingRuntimeProvider: () => ({ async readTrust() { return { state: 'READY',
+        ordinary_analysis_job_id: JOB_ID, analysis_run_id, analysis_snapshot_id,
+        result: structuredClone(matched) }; } }),
+      runtimeProvider: () => ({ async read() { legacyReads++; return draftResult(); } }) })({
+      req: request(), res: pageRes, query: { job_id: JOB_ID } });
+    assert.equal(pageRes.statusCode, 503);
+    assert.equal(page.props.errorCode, 'trust_unavailable');
+  }
+  assert.equal(legacyReads, 0);
+});
+
+test('default trust API and page loader construct the serving runtime', async () => {
+  const originalLoad = Module._load;
+  let calls = 0;
+  try {
+    Module._load = function load(requestName, parent, isMain) {
+      if (requestName === './ordinary-analysis-serving-read-runtime'
+        && parent?.filename.endsWith('scoped-trust-report.js')) {
+        return { createOrdinaryAnalysisServingReadRuntime() { return {
+          async readTrust() { calls++; return { state: 'NOT_FOUND' }; }
+        }; } };
+      }
+      return originalLoad(requestName, parent, isMain);
+    };
+    const apiResponse = response();
+    await createScopedTrustReportHandler({ env: AUTH_ENV })(request(), apiResponse);
+    assert.equal(apiResponse.statusCode, 404);
+    const page = await createScopedTrustPageLoader({ env: AUTH_ENV })({ req: request(),
+      res: response(), query: { job_id: JOB_ID } });
+    assert.deepEqual(page, { notFound: true });
+    assert.equal(calls, 2);
+  } finally { Module._load = originalLoad; }
+});
+
 test('trust API preserves one reviewed scope and its direct human-review provenance', async () => {
   const value = draftResult();
   value.result.read_scope = { storyline_release_id: RELEASE_ID };
@@ -176,7 +289,8 @@ test('trust API refuses legacy scope and guards authentication and environment b
       request(), 404, 'not_found']
   ]) {
     const res = response();
-    await createScopedTrustReportHandler({ env, runtimeProvider })(req, res);
+    await createScopedTrustReportHandler({ env, runtimeProvider,
+      servingRuntimeProvider: runtimeProvider })(req, res);
     assert.equal(res.statusCode, status);
     assert.deepEqual(res.body, { error });
   }
