@@ -129,6 +129,37 @@ test('operator terminalisation is crash-safe, idempotent and evidence-bound', as
       output_tokens: null, cost_usd: null, cost_basis: 'NOT_AVAILABLE' },
     started_at: '2026-09-08T19:00:00.000Z', ended_at: '2026-09-08T19:05:00.000Z' };
   const failedModelRunId = contentId('candidate-source-audit-model-run', modelBody);
+  const priorBatchId = `candidate-source-audit-batch:${'3'.repeat(64)}`;
+  const priorRequestBody = { purpose: 'candidate-source-audit', audit_batch_id: priorBatchId };
+  const priorRequest = { ...priorRequestBody,
+    request_digest: modelRequestDigest(priorRequestBody) };
+  const priorFailedBody = { ...modelBody, audit_batch_id: priorBatchId,
+    request_digest: priorRequest.request_digest, request: priorRequest,
+    started_at: '2026-09-08T18:40:00.000Z', ended_at: '2026-09-08T18:45:00.000Z' };
+  const priorFailedModelRunId = contentId('candidate-source-audit-model-run', priorFailedBody);
+  const priorOutput = { assessments: [] };
+  const priorRawResponse = { output: priorOutput };
+  const priorCompletedBody = { audit_run_id: auditRunId, audit_batch_id: priorBatchId,
+    request_digest: priorRequest.request_digest, request: priorRequest, status: 'COMPLETED',
+    raw_response: priorRawResponse, response_digest: contentId('model-response', priorRawResponse),
+    provider: null, model: null, parameters: {}, usage: { input_tokens: null,
+      output_tokens: null, cost_usd: null, cost_basis: 'NOT_AVAILABLE' },
+    started_at: '2026-09-08T18:46:00.000Z', ended_at: '2026-09-08T18:47:00.000Z' };
+  const priorCompletedModelRunId = contentId('candidate-source-audit-model-run', priorCompletedBody);
+  const priorRecoveryBody = { schema: 'storylines-candidate-source-audit-recovery/1.0.0',
+    audit_run_id: auditRunId, audit_batch_id: priorBatchId,
+    model_request_digest: priorRequest.request_digest,
+    failed_model_run_id: priorFailedModelRunId,
+    failed_provider_attempt_id: `codex-cli-attempt:${'1'.repeat(64)}`,
+    retry_attempt_id: `codex-cli-attempt:${'2'.repeat(64)}`,
+    provider_request_digest: '5'.repeat(64), provider_invocation_digest: '6'.repeat(64),
+    failed_run_version: 0 };
+  const priorRecoveryId = contentId('candidate-source-audit-recovery', priorRecoveryBody);
+  const priorReservationBody = { recovery_id: priorRecoveryId, ...priorRecoveryBody,
+    state: 'RESERVED', reserved_at: '2026-09-08T18:45:00.000Z' };
+  const priorCompletionBody = { recovery_id: priorRecoveryId,
+    retry_attempt_id: priorRecoveryBody.retry_attempt_id, state: 'COMPLETED',
+    completed_at: '2026-09-08T18:47:00.000Z' };
   const recovery = { version: 'storylines-ordinary-analysis-audit-timeout-recovery/1.0.0',
     kind: 'AUDIT_RETRY',
     audit_run_id: auditRunId,
@@ -150,13 +181,23 @@ test('operator terminalisation is crash-safe, idempotent and evidence-bound', as
   let auditRun = { audit_run_id: auditRunId, idempotency_key: idempotencyKey, ...runBinding,
     version: 4, status: 'failed', failure: { code: 'SOURCE_AUDIT_PROVIDER_CALL_FAILED',
     audit_batch_id: recovery.audit_batch_id, request_digest: recovery.model_request_digest },
-  recovery_lineage: [{ recovery_event_id:
-    contentId('candidate-source-audit-recovery-event', reservationBody), ...reservationBody }] };
-  const modelRuns = [{ model_run_id: failedModelRunId, ...modelBody }];
+    batch_ids: [priorBatchId, recovery.audit_batch_id], completed_batch_ids: [priorBatchId],
+    batch_outputs: { [priorBatchId]: priorOutput },
+    recovery_lineage: [
+      { recovery_event_id: contentId('candidate-source-audit-recovery-event', priorReservationBody),
+        ...priorReservationBody },
+      { recovery_event_id: contentId('candidate-source-audit-recovery-event', priorCompletionBody),
+        ...priorCompletionBody },
+      { recovery_event_id: contentId('candidate-source-audit-recovery-event', reservationBody),
+        ...reservationBody }
+    ] };
+  const modelRuns = [{ model_run_id: priorFailedModelRunId, ...priorFailedBody },
+    { model_run_id: priorCompletedModelRunId, ...priorCompletedBody },
+    { model_run_id: failedModelRunId, ...modelBody }];
   const auditStore = createFileCandidateSourceAuditStore({
     directory: path.join(sourceDirectory, 'analysis') });
   auditStore.putRun(auditRun);
-  auditStore.putModelRun(modelRuns[0]);
+  for (const modelRun of modelRuns) auditStore.putModelRun(modelRun);
   const job = { schema: 'storylines-ordinary-analysis-job/1.1.0',
     ordinary_analysis_job_id: jobId, request, status: 'RUNNING', version: 8,
     created_at: '2026-09-08T18:00:00.000Z', updated_at: '2026-09-08T19:00:00.000Z',
@@ -242,6 +283,25 @@ test('operator terminalisation is crash-safe, idempotent and evidence-bound', as
     writeJson(stateFile, active);
   }
 
+  const auditFile = path.join(sourceDirectory, 'analysis', 'candidate-source-audit.json');
+  const multiRecoveryAuditBytes = fs.readFileSync(auditFile);
+  const singletonAudit = JSON.parse(multiRecoveryAuditBytes);
+  singletonAudit.runs[auditRunId].batch_ids = [recovery.audit_batch_id];
+  singletonAudit.runs[auditRunId].completed_batch_ids = [];
+  singletonAudit.runs[auditRunId].batch_outputs = {};
+  singletonAudit.runs[auditRunId].recovery_lineage.splice(0, 2);
+  delete singletonAudit.model_runs[priorFailedModelRunId];
+  delete singletonAudit.model_runs[priorCompletedModelRunId];
+  singletonAudit.model_run_order = singletonAudit.model_run_order.filter(id =>
+    ![priorFailedModelRunId, priorCompletedModelRunId].includes(id));
+  writeJson(auditFile, singletonAudit);
+  resetActive();
+  databaseMode = 'refuse';
+  await assert.rejects(runtime().failExhaustedAuditRecovery(input), /TERMINALISATION_FAILED/);
+  assert.equal(rpcCalls, 1);
+  fs.writeFileSync(auditFile, multiRecoveryAuditBytes, { mode: 0o600 });
+  rpcCalls = 0;
+
   for (const crossed of [
     seal({ ...active, schema: 'storylines-ordinary-analysis-worker-state/1.3.0',
       audit_timeout_recovery: { ...recovery,
@@ -272,11 +332,50 @@ test('operator terminalisation is crash-safe, idempotent and evidence-bound', as
   await assert.rejects(runtime(274).failExhaustedAuditRecovery(input), /STATE_INVALID/);
   assert.equal(rpcCalls, 1);
   fs.renameSync(preArchived, stateFile);
-  const auditFile = path.join(sourceDirectory, 'analysis', 'candidate-source-audit.json');
   const auditBytes = fs.readFileSync(auditFile);
   const changedAudit = JSON.parse(auditBytes);
   changedAudit.runs[auditRunId].status = 'completed';
   writeJson(auditFile, changedAudit);
+  await assert.rejects(runtime().failExhaustedAuditRecovery(input), /EVIDENCE_INVALID/);
+  assert.equal(rpcCalls, 1);
+  fs.writeFileSync(auditFile, auditBytes, { mode: 0o600 });
+  const changedPriorLineage = JSON.parse(auditBytes);
+  changedPriorLineage.runs[auditRunId].recovery_lineage[1].retry_attempt_id
+    = `codex-cli-attempt:${'0'.repeat(64)}`;
+  writeJson(auditFile, changedPriorLineage);
+  await assert.rejects(runtime().failExhaustedAuditRecovery(input), /EVIDENCE_INVALID/);
+  assert.equal(rpcCalls, 1);
+  fs.writeFileSync(auditFile, auditBytes, { mode: 0o600 });
+  const changedPriorOutput = JSON.parse(auditBytes);
+  changedPriorOutput.runs[auditRunId].batch_outputs[priorBatchId] = { assessments: ['changed'] };
+  writeJson(auditFile, changedPriorOutput);
+  await assert.rejects(runtime().failExhaustedAuditRecovery(input), /EVIDENCE_INVALID/);
+  assert.equal(rpcCalls, 1);
+  fs.writeFileSync(auditFile, auditBytes, { mode: 0o600 });
+  const danglingReservation = JSON.parse(auditBytes);
+  danglingReservation.runs[auditRunId].recovery_lineage.push(
+    structuredClone(danglingReservation.runs[auditRunId].recovery_lineage[2]));
+  writeJson(auditFile, danglingReservation);
+  await assert.rejects(runtime().failExhaustedAuditRecovery(input), /EVIDENCE_INVALID/);
+  assert.equal(rpcCalls, 1);
+  fs.writeFileSync(auditFile, auditBytes, { mode: 0o600 });
+  const reusedAttempt = JSON.parse(auditBytes);
+  const reusedPriorRecoveryBody = { ...priorRecoveryBody,
+    failed_provider_attempt_id: retryAttemptId };
+  const reusedPriorRecoveryId = contentId('candidate-source-audit-recovery',
+    reusedPriorRecoveryBody);
+  const reusedPriorReservationBody = { recovery_id: reusedPriorRecoveryId,
+    ...reusedPriorRecoveryBody, state: 'RESERVED',
+    reserved_at: priorReservationBody.reserved_at };
+  const reusedPriorCompletionBody = { recovery_id: reusedPriorRecoveryId,
+    retry_attempt_id: reusedPriorRecoveryBody.retry_attempt_id, state: 'COMPLETED',
+    completed_at: priorCompletionBody.completed_at };
+  reusedAttempt.runs[auditRunId].recovery_lineage.splice(0, 2,
+    { recovery_event_id: contentId('candidate-source-audit-recovery-event',
+      reusedPriorReservationBody), ...reusedPriorReservationBody },
+    { recovery_event_id: contentId('candidate-source-audit-recovery-event',
+      reusedPriorCompletionBody), ...reusedPriorCompletionBody });
+  writeJson(auditFile, reusedAttempt);
   await assert.rejects(runtime().failExhaustedAuditRecovery(input), /EVIDENCE_INVALID/);
   assert.equal(rpcCalls, 1);
   fs.writeFileSync(auditFile, auditBytes, { mode: 0o600 });
@@ -316,6 +415,7 @@ test('operator terminalisation is crash-safe, idempotent and evidence-bound', as
   assert.equal(activeResult.job.status, 'FAILED');
   assert.equal(activeResult.terminalisation.proof.exhausted_durable_reserved_calls, 273);
   assert.equal(fs.existsSync(stateFile), false);
+  assert.deepEqual(fs.readFileSync(auditFile), auditBytes);
 
   const unrelated = { unrelated: true };
   writeJson(stateFile, unrelated);

@@ -45,15 +45,20 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed twenty-six of 95 batches. The tenth call timed out, then its
+  It has completed thirty-one of 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
   restored a clean pause, with no further model call. The next eight calls
   saved batches 11 through 18, and another eight saved batches 19 through 26.
-  All saved results passed independent integrity checks. A further eight-call
-  continuation is running with the same model
-  and rules. No completed task or phase is claimed from this progress.
+  All saved results passed independent integrity checks. The following
+  continuation saved batches 27 through 31. Batch 32 reached the five-minute
+  limit without a final answer. Its failed attempt and all completed results
+  remain saved. The single-retry failure path now accepts an earlier completed
+  retry while checking the full saved history and refusing reused model-attempt
+  identities. Its focused tests pass 45 of 45. Further calls remain stopped
+  while the exact one-use retry command is verified. The model and source
+  rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
   development tests.
   All prior responses and saved results remain unchanged.
