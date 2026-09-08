@@ -49,7 +49,7 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed forty-eight of 95 batches. The tenth call timed out, then its
+  It has completed fifty-one of 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
@@ -74,6 +74,9 @@ Execution view:
   database check confirmed no claim or earlier transaction could still commit.
   The exact unused worker record was retained with a checked recovery receipt.
   All 324 call records and 328 completed worker records remain unchanged.
+  A separately bounded three-call continuation then saved checks 49 through
+  51 and stopped cleanly. All earlier model, response and worker records,
+  including the retained unused intent and its receipt, remain unchanged.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -3492,6 +3495,13 @@ Exit:
 
 Work status: In progress
 
+Ben confirmed the intended output on 2026-09-08. The original Deal Storylines
+experience remains the reference: a readable chronological deal account in
+the new interface, not a page of extraction rows. Lead with who did what and
+when. Keep structured fields, review controls and exact source available to
+expand. The current saved-analysis preview is the inspection layer, not the
+finished product. This clarification does not change the task order.
+
 Parallel scope: only the minimum source-to-screen and selected-review path in
 section 2 proceeds before Phase 2 exits. Broader Phase 3 work waits. This
 exception changes implementation order, not factual acceptance, automation
@@ -5595,6 +5605,19 @@ identity, response and byte checks. Root compared both records to the saved
 run and confirmed exact equality. The expected batch 43 wording is kept
 outside the received model output and is not human adjudication. These tests
 record the defect; they do not claim the model has been repaired.
+Batch 49's proposed normalisation adds a second Board action to an already
+supported atomic decision. The added direction to maximise Party 1's upfront
+value already exists as a separate candidate from batch 48. Root and independent
+source review reject that proposed merge as duplication, not a missing fact.
+The original decision remains supported as written. The other five batch 49
+findings and the proposed attendance links match the supplied source. This is
+an existing atomic-candidate rule, not a new concept or model-profile change.
+Batch 51 also repeats a known classification error. Its source expressly says
+“various conversations”, but the model marked the single-contact candidate
+UNCERTAIN. Multiple conversations do not meet the defined single-contact
+meaning, so the expected result is UNSUPPORTED. Root and independent source
+review agree. The received output remains unchanged. The separate bid and
+negotiating-position findings match the source. No new fixture is needed.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
@@ -5698,6 +5721,15 @@ read-only retry. The group picker shows saved times and labelled counts.
 Its actions now have distinct accessible names even when two groups share
 the same mode and timestamp. The browser reports no JavaScript errors.
 The final render checks pass 20 of 20.
+
+Actual route inspection exposed a remaining connection gap: the paged draft
+passes no selected-review controller. Review, comments and saved-group discovery
+appear only after every result page has loaded and the complete set is verified.
+The new discovery code therefore does not yet help the initial 48-row view.
+Connect optional review to verified loaded proposals without downloading all
+rows, losing pending local work on page append or weakening server-side checks
+of the complete saved package. This is the next minimum-path task, not broader
+layout work or automation qualification.
 
 Ben's in-app browser then reported ERR_INVALID_AUTH_CREDENTIALS on the live
 SecureWorks draft. The same URL opened in Chrome and displayed the first
