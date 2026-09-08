@@ -137,8 +137,12 @@ test('release refuses a replaced lock path without deleting the replacement', t 
   fs.writeFileSync(lockfile, 'replacement\n', { mode: 0o600 });
   assert.throws(release, /SUPERVISOR_STORE_INVALID/);
   assert.equal(fs.readFileSync(lockfile, 'utf8'), 'replacement\n');
-  const unlocked = require('node:child_process').spawnSync('/usr/bin/lockf',
-    ['-s', '-t', '0', '-k', displaced, '/usr/bin/true']);
+  const command = process.platform === 'darwin' ? '/usr/bin/lockf' : '/usr/bin/flock';
+  const args = process.platform === 'darwin'
+    ? ['-s', '-t', '0', '-k', displaced, '/usr/bin/true']
+    : ['-n', displaced, '/usr/bin/true'];
+  const unlocked = require('node:child_process').spawnSync(command, args);
+  assert.ifError(unlocked.error);
   assert.equal(unlocked.status, 0);
 });
 

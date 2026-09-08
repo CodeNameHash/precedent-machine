@@ -5,6 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { createFilePhase1AStore, createMemoryPhase1AStore, createPhase1AAnalysis } = require('../lib/storylines/phase1a-analysis');
 const { createRecordedReplayProvider } = require('../lib/storylines/phase1a-model-provider');
+const { reconstructSectionContext } = require('../lib/storylines/phase1a-section-context');
+const { sha256 } = require('../lib/storylines/utf8-coordinates');
 const { createOrderedSectionFixture, createOrderedSectionProvider, createOrderedSectionSourceCore } = require('./helpers/phase1c-ordered-section-fixture');
 
 async function run(fixture, provider, store = createMemoryPhase1AStore()) {
@@ -15,6 +17,43 @@ async function run(fixture, provider, store = createMemoryPhase1AStore()) {
   const result = await analysis.resumeStorylineAnalysis(started.analysis_run_id);
   return { analysis, started, result, provider };
 }
+
+function rankedContext({ currentText, candidates }) {
+  const priorUnit = { source_unit_id: 'context-unit:1', sequence_index: 0,
+    text_sha256: sha256(Buffer.from('Prior context', 'utf8')) };
+  const currentUnit = { source_unit_id: 'context-unit:2', sequence_index: 1,
+    text: currentText, text_sha256: sha256(Buffer.from(currentText, 'utf8')) };
+  const manifest = { section_manifest_id: 'context-manifest:test', units: [priorUnit, currentUnit] };
+  const unitResults = { [priorUnit.source_unit_id]: { candidates: candidates.map((candidate) => ({
+    candidate_id: candidate.candidate_id,
+    concept_id: 'section.fact',
+    value: { label: candidate.label },
+    source_unit_id: priorUnit.source_unit_id,
+    evidence: { evidence_span_id: `evidence:${candidate.candidate_id}`,
+      source_unit_id: priorUnit.source_unit_id, quotation: 'Prior context',
+      verification_state: 'EXACT_UNIQUE_MATCH' }
+  })) } };
+  return reconstructSectionContext({ manifest, unitResults, nextSequenceIndex: 1,
+    currentUnit, selectorVersion: 'ordered-section-context/2.0.0',
+    limits: { max_context_items: 1, max_context_bytes: 128 * 1024 } });
+}
+
+test('recent context does not compile a candidate value longer than the current text', () => {
+  const context = rankedContext({ currentText: 'Short current paragraph.',
+    candidates: [{ candidate_id: 'candidate:large', label: 'x'.repeat(20 * 1024) }] });
+  assert.equal(context.packet.candidates[0].candidate_id, 'candidate:large');
+});
+
+test('recent context keeps Unicode case folding and letter boundaries', () => {
+  const candidates = [
+    { candidate_id: 'candidate:a-fallback', label: 'not present' },
+    { candidate_id: 'candidate:z-cafe', label: 'café' }
+  ];
+  const matched = rankedContext({ currentText: 'The CAFÉ proposal remains under review.', candidates });
+  assert.equal(matched.packet.candidates[0].candidate_id, 'candidate:z-cafe');
+  const embedded = rankedContext({ currentText: 'The decaféteria proposal remains under review.', candidates });
+  assert.equal(embedded.packet.candidates[0].candidate_id, 'candidate:a-fallback');
+});
 
 test('ordered section binds a complete manifest before calls and bounds paragraph context', async () => {
   const fixture = createOrderedSectionFixture();

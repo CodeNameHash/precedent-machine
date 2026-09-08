@@ -88,6 +88,7 @@ function processConceptTitle(conceptId, value = {}) {
 }
 function ProcessValue({ value, readableObjects = false }) {
   if (value == null || value === '') return h(React.Fragment, null, 'Not stated');
+  if (typeof value === 'boolean') return h(React.Fragment, null, value ? 'Yes' : 'No');
   if (Array.isArray(value)) return value.length === 0 ? h(React.Fragment, null, 'Not stated')
     : h('ul', null, value.map((item, index) => h('li', {
       key: typeof item === 'object' ? `${item.evidence_span_id || index}` : `${item}-${index}`
@@ -698,6 +699,8 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
           h('summary', null, 'Fully labelled details'),
           h(ProcessValue, { value: item.value, readableObjects: true })),
         h('details', { className: styles.itemDetails }, h('summary', null, 'Source'),
+          evidenceElements.length > 1 && h('p', null,
+            `${evidenceElements.length} checked source spans. Read them together.`),
           evidenceElements));
     });
   return h('main', { className: styles.page },

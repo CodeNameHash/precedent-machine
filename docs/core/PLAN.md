@@ -7098,6 +7098,54 @@ the exact graph and retains the old complete package and body as a frozen
 cross-runtime replay case. All eleven checks pass on both runtimes, with zero
 fetches during saved-package replay. Hosted verification of that repair remains
 pending; routine automation is still unqualified.
+Commit `260bcbd` subsequently reached the stable private Preview. Authenticated
+checklist, SecureWorks and OFFLINE health checks pass; production is unchanged.
+Hosted run `34285660771` passed the macOS job but failed on Linux in paragraph
+collection and one worker-lock test. The lock failure came from a test-only
+macOS command path. Its independent native probe now selects the correct
+platform command and reports process-start errors. All thirteen focused local
+checks pass. The paragraph failure was reproduced on official Node 22.23.2:
+a 20 KiB candidate label caused the Unicode matching expression to overflow
+before the next paragraph request. The remaining failures followed from that
+missing result. A one-line guard now avoids compiling a label longer than its
+target passage. All 31 context and range checks pass on that exact runtime,
+including Unicode case and word-boundary cases. Request identities are unchanged.
+No full hosted pass is claimed. The compression-runtime question was sent to
+Precedent Machine as Q-0008 on the approved coordination branch, commit
+`8982b893a3b5984bb8623a2a2e22e31e27e81b35`. It is non-blocking and does not
+change the shared component or saved source identities.
+
+The local review display now shows boolean values as Yes or No. Previously,
+React left these values blank. The actual SecureWorks projection-update value
+is false. Its two checked source spans remain separate, with a note to read
+them together. A set of 36 render/account checks, including two causal render
+tests, passes. A disposable local browser view using the actual component and saved
+source confirms No, both expandable source spans and no browser errors. This
+is a scoped display check, not a full live-product check or factual acceptance.
+
+Six saved SecureWorks adviser-fee candidates and selected audit findings are
+preserved in a development fixture. Four tests check exact evidence and retain
+the known currency, fee-condition and historical-aggregate issues. This is a
+selected-findings fixture, not a complete model-response replay. A separate
+stockholder fixture preserves the complete saved audit request and response,
+five exact source units, three candidates and two derived assessments. Root
+compared all of these with the saved store. Two tests retain the rejected source
+ID typo and the unlinked notice continuation across page furniture. Neither
+fixture silently repairs an audit or supplies human acceptance. Checklist
+counts remain 48 of 116 and four of nine phase exits.
+
+The first three-window ordered-reading experiment has now completed. The
+windows contain passages 42-43, passage 44, and passages 42-44 of the same saved
+Metsera source. No existing candidate inventory or expected answer was supplied.
+The isolated setup first selected an older global CLI and refused configuration
+before an answer; that attempt remains saved. A separate execution bound the
+existing working project CLI and completed exactly three Astra calls, each with
+a two-minute limit. All three returned NO_INSTANCE_PROPOSED, with zero proposed
+deal jumps. The complete source window therefore did not fix this omission in
+this test. It is not evidence of qualified automation or of the superiority of
+either reading approach. The comparison still asks about a specific concept;
+it does not yet test a neutral chronological event account followed by concept
+classification. No saved product fact, review or acceptance was changed.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup
