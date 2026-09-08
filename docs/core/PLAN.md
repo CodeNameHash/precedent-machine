@@ -4886,6 +4886,49 @@ archives, selecting only the specified version 9 retry. This actual-history
 case exposed an over-broad archive selector in the isolated operator and is
 being repaired before use.
 
+The storage-only change is committed as 40e37ae. Preview migration
+20260908045054 is installed. Root verified the exact function body hash,
+security-invoker execution, empty search path, server-only execution, and
+read/insert-only proof-table privileges. Browser roles have no access. The
+proof table is empty and all five existing job rows remain byte-equivalent
+by aggregate MD5 1953c4bebf611d357ce9fea1616af20b. The installed constraint
+hash matches the tested new definition. Security advice contains informational
+no-policy notices only, consistent with server-only storage. The Metsera job
+is still RECOVERY_REQUIRED version 9; installing the operation did not run it.
+
+The operator review found two further refusal cases before live use. An archived
+retry may replay only an already stored matching FAILED result; it must not
+create the first failure proof after local acknowledgement. Later unrelated
+work may increase the total call count without invalidating that exact replay.
+The selected failed audit request, model record and recovery event must also
+retain their content-derived identities, not merely their identifier fields.
+Both repairs are being checked through the real runtime operation with a
+simulated database, including interrupted acknowledgement and lost replies.
+The earlier fourteen runtime and command tests did not exercise this new
+operation directly and are not sufficient evidence for live use.
+
+The repaired operator is now integrated locally. Its real-runtime test and
+neighbouring command/runtime tests pass 15 of 15, including an independent
+network-disabled run. Root's copied-actual run through the integrated command
+returns the exact c7ac9442 proof and FAILED version 10, preserves all 275 earlier
+archives, and leaves all actual source and worker files unchanged. Type checking
+passes. The first live invocation refused at its code-hash check before any
+database call because the job-store file changed concurrently. No live
+terminalisation or acknowledgement is claimed. Root is resolving that overlap
+and will recheck the fixed code before proceeding.
+
+The overlapping adapter edit was removed from MAIN before the retry. The exact
+frozen operator then completed once against Preview. The database now confirms
+FAILED version 10, unchanged request MD5 37f5a03158bab835209e7392d68c5982,
+and the expected c7ac9442 proof. Its terminalisation identity is
+ordinary-analysis-audit-recovery-terminalisation:12e67a3a05c37a0a23b44d8a75c1efc51d3f1eb3ec8a9ffeaf977908d47fe162.
+There is exactly one retained proof and still five jobs. The exact former
+version 9 worker bytes are archived, all 275 earlier archives are unchanged,
+and every source file is unchanged. No provider call occurred. The default
+worker session was used in both root's copied-actual test and the live command.
+The injected-session crash test does not by itself prove all real worker
+restart behaviour; its isolated persistent-worker coverage is being extended.
+
 Root and the independent source reviewer checked the added relationship
 meanings against the supplied text. The Pfizer announcement-timing link keeps
 both “on or around” September 22 and “may not be prepared” thereafter. It is
@@ -5164,6 +5207,53 @@ preparation only. Live reconciliation correctly blocks on the Metsera host's
 RECOVERY_REQUIRED row before reaching delivery or the call-limit check. Merely
 acknowledging the local state or enqueueing a new profile does not unblock it.
 Do not bypass this guard with a direct publisher or a relabelled host.
+
+The ordinary worker now has an isolated zero-call reuse proof for this exact
+SecureWorks result. Root inspected the retained FINALISED worker record:
+READY version 3, 312 of 312 units, the exact d84611f3 snapshot and 516b0ef1
+audit, with no call reservation. The source bundle, analysis store and audit
+store match the authoritative files. The prepared distinct selection is
+secureworks-ready-six-96k-v13, with job identity
+ordinary-analysis-job:11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4.
+No live job exists from this proof. Actual delivery must first resolve the
+existing host blocker and preserve the shared worker's accumulated call
+history; do not reset it merely to obtain a zero remaining-call allowance.
+The service-level check exposed a separate restriction: with no active state,
+the exhausted call budget does not currently admit a new ordinary queued job,
+even when that job's saved result is ready. A narrowly scoped worker preflight
+repair is authorised to verify that exact saved extraction and audit before
+allowing zero-call delivery. It must retain the final reservation guard and
+all prior call accounting. Raising the limit to permit a fresh model call is
+not the chosen delivery path.
+
+The zero-call delivery repair is now integrated after independent review.
+Root found and fixed an adapter mismatch: the existing host-job reader did not
+accept QUEUED or PAUSED, although the new check needed those statuses. The same
+bounded, validated read path now accepts both; the real SQL test covers each.
+The check also refuses a source writer lock, a running saved extraction,
+competing queued or paused jobs, and a different extraction profile. The final
+call-reservation guard is unchanged. Root's combined store, worker, service and
+recovery checks pass 105 of 105. A copied-actual SecureWorks worker/service test
+retains 273 reservations at a 273 ceiling, with zero provider or source-intake
+calls and one simulated publication and acknowledgement. That test does not
+itself prove live storage delivery. The live host now has 276 archives, no active
+worker file, and the same 273 accumulated reservations after failure resolution.
+
+The stable integrated suite passes 1,994 of 1,994 checks, with its ten relevant
+code/test hashes unchanged from start to finish. Type checking passes. A later
+test-only addition uses the default real worker session for archival and fresh
+runtime replay; that focused test also passes and was independently reviewed.
+The 65 original user-owned files remain unchanged. The repaired delivery path
+is verified locally; live SecureWorks delivery is the next action.
+
+The concept-level SecureWorks inventory accounts for all 510 candidates across
+78 proposed concepts, with one audit assessment per candidate and no foreign
+or duplicate assessment links. Root checked the two standstill paragraphs in
+the preserved bundle. They concern the seven sponsors' 2023 confidentiality
+agreements and the 33 counterparties' 2024 agreements. The linked material-event
+proposals retain the disclosed restriction wording and timing qualifiers.
+Neither those statements nor a literal search establishes that exclusivity
+was absent. No absence or legal-completeness conclusion is added.
 
 The integrated suite after the distinct six-candidate profile addition passes
 1,976 of 1,976 checks with zero failures. Type checking passes. The original

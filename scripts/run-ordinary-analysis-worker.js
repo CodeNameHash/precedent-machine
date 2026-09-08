@@ -8,6 +8,8 @@ const { createOrdinaryAnalysisWorkerRuntime }
   = require('../lib/server/ordinary-analysis-worker-runtime');
 const { createOrdinarySourceRecoveryCatalogues }
   = require('../lib/server/ordinary-source-worker-runtime');
+const { validateAuditRecoveryTerminalisation }
+  = require('../lib/storylines/ordinary-analysis-audit-recovery-terminalisation');
 
 const JOB_ID = /^ordinary-analysis-job:[a-f0-9]{64}$/;
 const ATTEMPT_ID = /^codex-cli-attempt:[a-f0-9]{64}$/;
@@ -27,6 +29,24 @@ function argumentsFrom(argv) {
     }
     return { acknowledge: false, recoverAuditTimeout: true,
       ordinaryAnalysisJobId: argv[1], failedAttemptId: argv[2], maxTotalReservedCalls };
+  }
+  if (argv.length === 8 && argv[0] === '--fail-exhausted-audit-recovery'
+    && argv[4] === '--expected-job-version'
+    && argv[6] === '--expected-durable-reserved-calls'
+    && typeof argv[1] === 'string' && JOB_ID.test(argv[1])
+    && typeof argv[2] === 'string' && ATTEMPT_ID.test(argv[2])
+    && typeof argv[3] === 'string' && ATTEMPT_ID.test(argv[3]) && argv[2] !== argv[3]
+    && CANONICAL_INTEGER.test(argv[5] || '') && CANONICAL_INTEGER.test(argv[7] || '')) {
+    const expectedJobVersion = Number(argv[5]);
+    const expectedDurableReservedCalls = Number(argv[7]);
+    if (!Number.isSafeInteger(expectedJobVersion) || expectedJobVersion < 1
+      || !Number.isSafeInteger(expectedDurableReservedCalls)
+      || expectedDurableReservedCalls < 1) {
+      throw new Error('ORDINARY_ANALYSIS_WORKER_ARGUMENT_INVALID');
+    }
+    return { acknowledge: false, failExhaustedAuditRecovery: true,
+      ordinaryAnalysisJobId: argv[1], originalAttemptId: argv[2], retryAttemptId: argv[3],
+      expectedJobVersion, expectedDurableReservedCalls };
   }
   if (argv.length !== 2 || argv[0] !== '--acknowledge-result'
     || typeof argv[1] !== 'string' || !path.isAbsolute(argv[1])
@@ -121,7 +141,8 @@ async function main(argv = process.argv.slice(2), {
   const options = argumentsFrom(argv);
   const savedTerminal = options.acknowledge ? readTerminal(options.resultFile) : null;
   let runtimeOptions = { env };
-  if (options.recoverAuditTimeout) {
+  const auditOperator = options.recoverAuditTimeout || options.failExhaustedAuditRecovery;
+  if (auditOperator) {
     const sourceKeys = ['STORYLINES_SOURCE_INTAKE_SELECTIONS_JSON',
       'STORYLINES_SOURCE_EXECUTION_POLICY_JSON', 'STORYLINES_SOURCE_EXECUTION_REGISTRY_DIR'];
     const configured = sourceKeys.filter(key => env[key] !== undefined).length;
@@ -138,6 +159,34 @@ async function main(argv = process.argv.slice(2), {
     }
   }
   const runtime = runtimeFactory(runtimeOptions);
+  if (options.failExhaustedAuditRecovery) {
+    if (!runtime || typeof runtime.failExhaustedAuditRecovery !== 'function') {
+      throw new Error('ORDINARY_ANALYSIS_WORKER_RESULT_INVALID');
+    }
+    const pair = validateAuditRecoveryTerminalisation(
+      await runtime.failExhaustedAuditRecovery({
+        ordinary_analysis_job_id: options.ordinaryAnalysisJobId,
+        original_attempt_id: options.originalAttemptId,
+        retry_attempt_id: options.retryAttemptId,
+        expected_job_version: options.expectedJobVersion,
+        expected_durable_reserved_calls: options.expectedDurableReservedCalls
+    }));
+    if (pair.job.ordinary_analysis_job_id !== options.ordinaryAnalysisJobId
+      || pair.job.version !== options.expectedJobVersion + 1
+      || pair.terminalisation.proof.original_attempt.attempt_id !== options.originalAttemptId
+      || pair.terminalisation.proof.retry_attempt.attempt_id !== options.retryAttemptId
+      || pair.terminalisation.proof.exhausted_durable_reserved_calls
+        !== options.expectedDurableReservedCalls) {
+      throw new Error('ORDINARY_ANALYSIS_WORKER_RESULT_INVALID');
+    }
+    const output = { status: pair.job.status,
+      ordinary_analysis_job_id: pair.job.ordinary_analysis_job_id, version: pair.job.version,
+      terminalisation_id: pair.terminalisation.terminalisation_id,
+      terminalisation_proof_id: pair.terminalisation.proof.terminalisation_proof_id,
+      worker_state_archived: true };
+    stdout.write(`${JSON.stringify(output)}\n`);
+    return pair;
+  }
   if (options.recoverAuditTimeout) {
     if (!runtime || typeof runtime.recoverTimedOutAudit !== 'function') {
       throw new Error('ORDINARY_ANALYSIS_WORKER_RESULT_INVALID');

@@ -1032,6 +1032,121 @@ test('READY requires the exact saved extraction and selected source-audit result
   assert.equal(transports, 0);
 });
 
+test('one exact queued saved READY result can run at the durable reservation ceiling', async t => {
+  let transports = 0;
+  const fixture = await setup(t, { transport: async () => {
+    transports += 1;
+    throw new Error('TRANSPORT_MUST_NOT_RUN');
+  } });
+  const offline = createModelProvider({ provider: 'offline-test', model: 'ready-fixture',
+    complete: async () => ({ candidates: [], unresolved_references: [],
+      proposed_coverage: { state: 'COMPLETE', concept_ids: [] } }) });
+  const prepared = await runLocalStorylineAnalysis({ directory: fixture.directory,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE, provider: offline });
+  assert.equal(prepared.status, 'ready');
+  fixture.store.listHostJobs = async ({ host_id, status, after_job_id, limit }) => {
+    assert.equal(host_id, 'test-host');
+    assert.equal(after_job_id, null);
+    assert.equal(limit, 2);
+    return { jobs: status === 'QUEUED' ? [clone(fixture.store.job)] : [],
+      next_after_job_id: null };
+  };
+  const worker = fixture.make();
+  assert.equal(await worker.withExclusiveSession(session =>
+    session.canRunWithoutReservation()), true);
+  const result = await worker.withExclusiveSession(session =>
+    session.runOneIteration({ maxTotalReservedCalls: 0 }));
+  assert.equal(result.status, 'READY');
+  assert.equal(result.outcome.analysis_run_id, prepared.analysis_run_id);
+  assert.equal(result.outcome.candidate_source_audit_id,
+    prepared.source_audit.candidate_source_audit_id);
+  assert.equal(transports, 0);
+  const state = JSON.parse(fs.readFileSync(worker.stateFile));
+  assert.equal(state.call, null);
+});
+
+test('saved READY preflight fails closed and the final guard still refuses changed files', async t => {
+  const fixture = await setup(t);
+  const offline = createModelProvider({ provider: 'offline-test', model: 'ready-fixture',
+    complete: async () => ({ candidates: [], unresolved_references: [],
+      proposed_coverage: { state: 'COMPLETE', concept_ids: [] } }) });
+  await runLocalStorylineAnalysis({ directory: fixture.directory,
+    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE, provider: offline });
+  const queued = () => clone(fixture.store.job);
+  fixture.store.listHostJobs = async ({ status }) => ({
+    jobs: status === 'QUEUED' ? [queued()] : [], next_after_job_id: null });
+  const exactStatus = readLocalStorylineStatus({ directory: fixture.directory,
+    sourceAuditProfile: PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE });
+  for (const changedStatus of [
+    { ...clone(exactStatus), writer_lock_present: true },
+    { ...clone(exactStatus), runs: [...clone(exactStatus.runs), {
+      analysis_run_id: `analysis-run:${'3'.repeat(64)}`,
+      analysis_snapshot_id: null, saved_status: 'running', processed_source_units: 0,
+      total_source_units: 1, paused: false, failure_code: null, model_cost_usd: null }] }
+  ]) {
+    assert.equal(await fixture.make({ readStatus: () => changedStatus })
+      .withExclusiveSession(session => session.canRunWithoutReservation()), false);
+  }
+  const exactProfile = fixture.execution.extraction_profile;
+  fixture.execution.extraction_profile = PHASE2_PROCESS_PROFILE;
+  assert.equal(await fixture.make({ readStatus: () => exactStatus })
+    .withExclusiveSession(session => session.canRunWithoutReservation()), false);
+  fixture.execution.extraction_profile = exactProfile;
+  const worker = fixture.make({ runAnalysis: async ({ provider }) => {
+    await provider.complete({ purpose: 'must-be-refused-after-preflight' });
+  } });
+  assert.equal(await worker.withExclusiveSession(session =>
+    session.canRunWithoutReservation()), true);
+  let transports = 0;
+  fixture.execution.provider_options.transport = async () => { transports += 1; };
+  await assert.rejects(worker.withExclusiveSession(session =>
+    session.runOneIteration({ maxTotalReservedCalls: 0 })), /DURABLE_CALL_LIMIT_REACHED/);
+  assert.equal(transports, 0);
+
+  const cases = [
+    { queued: [], paused: [] },
+    { queued: [queued(), queued()], paused: [] },
+    { queued: [], paused: [{ ...queued(), status: 'PAUSED', outcome: {
+      code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE', completed_source_units: 1,
+      total_source_units: 2 } }] }
+  ];
+  for (const value of cases) {
+    const next = await setup(t);
+    next.store.listHostJobs = async ({ status }) => ({
+      jobs: clone(status === 'QUEUED' ? value.queued : value.paused),
+      next_after_job_id: null });
+    assert.equal(await next.make().withExclusiveSession(session =>
+      session.canRunWithoutReservation()), false);
+  }
+  for (const sourceAudit of [
+    { status: 'partial', candidate_source_audit_id: null },
+    { status: 'ready', candidate_source_audit_id: null }
+  ]) {
+    const next = await setup(t);
+    next.store.listHostJobs = async ({ status }) => ({
+      jobs: status === 'QUEUED' ? [clone(next.store.job)] : [], next_after_job_id: null });
+    const readStatus = () => ({ source_bundle_id: next.bundle.bundle_id,
+      writer_lock_present: false, runs: [{ analysis_run_id: `analysis-run:${'1'.repeat(64)}`,
+        analysis_snapshot_id: `analysis-snapshot:${'2'.repeat(64)}`, saved_status: 'ready',
+        processed_source_units: 1, total_source_units: 1, source_audit: sourceAudit }] });
+    assert.equal(await next.make({ readStatus }).withExclusiveSession(session =>
+      session.canRunWithoutReservation()), false);
+  }
+  const drifted = await setup(t);
+  drifted.store.listHostJobs = async ({ status }) => ({
+    jobs: status === 'QUEUED' ? [{ ...clone(drifted.store.job), request: {
+      ...clone(drifted.store.job.request), binding: {
+        ...clone(drifted.store.job.request.binding), source_bundle_id:
+          `local-source-bundle:${'0'.repeat(64)}` } } }] : [], next_after_job_id: null });
+  assert.equal(await drifted.make().withExclusiveSession(session =>
+    session.canRunWithoutReservation()), false);
+  const withoutList = await setup(t);
+  assert.equal(await withoutList.make().withExclusiveSession(session =>
+    session.canRunWithoutReservation()), false);
+});
+
 test('a crash after claim is recovered only by the persisted exact token', async t => {
   let crash = true;
   const fixture = await setup(t, { afterClaim: async () => {

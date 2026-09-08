@@ -126,6 +126,7 @@ const groups = [
       'tests/ordinary-analysis-audit-retry-claim-migration.test.js',
       'tests/ordinary-analysis-audit-recovery-terminalisation.test.js',
       'tests/ordinary-analysis-audit-recovery-terminalisation-shape.test.js',
+      'tests/ordinary-analysis-audit-recovery-terminalisation-operator.test.js',
       'tests/ordinary-analysis-audit-recovery-exhausted-store.test.js',
       'tests/ordinary-analysis-audit-recovery-exhausted-migration.test.js',
       'tests/ordinary-analysis-job-migration.test.js',

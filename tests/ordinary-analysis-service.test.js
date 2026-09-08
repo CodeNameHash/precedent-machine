@@ -13,7 +13,7 @@ const paused = { status: 'PAUSED', ordinary_analysis_job_id: jobId, version: 2,
   outcome: { code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE', completed_source_units: 1, total_source_units: 3 } };
 
 function fixture({ results = [idle], initial = null, usage = 0, onRun, onPublish, onWait,
-  canRunWithoutReservation } = {}) {
+  canRunWithoutReservation, reserveResults = true } = {}) {
   let active = initial && structuredClone(initial);
   let used = usage;
   let index = 0;
@@ -29,10 +29,10 @@ function fixture({ results = [idle], initial = null, usage = 0, onRun, onPublish
       if (onRun) await onRun();
       if (active) return structuredClone(active.result);
       const result = structuredClone(results[index++] || idle);
-      if (result.status !== 'IDLE' && result.recovery_replayed !== true
+      if (reserveResults && result.status !== 'IDLE' && result.recovery_replayed !== true
         && result.pre_audit_checkpoint_applied !== true) used += 1;
       active = { phase: 'FINALISED', result,
-        reserved: result.status !== 'IDLE' && result.recovery_replayed !== true
+        reserved: reserveResults && result.status !== 'IDLE' && result.recovery_replayed !== true
           && result.pre_audit_checkpoint_applied !== true };
       return result;
     },
@@ -144,6 +144,20 @@ test('call ceiling permits only the verified reservation-free checkpoint path', 
   assert.equal(result.total_durable_reserved_calls, 1);
   assert.equal(sourceCalls, 0);
   assert.deepEqual(saved.events.map(row => row[0]), ['preflight', 'run', 'ack']);
+});
+
+test('call ceiling permits one preflighted saved READY delivery without source intake', async () => {
+  const saved = fixture({ results: [ready], usage: 273,
+    canRunWithoutReservation: true, reserveResults: false });
+  let sourceCalls = 0;
+  const result = await run(saved, { maxTotalReservedCalls: 273,
+    sourceIntakeDriver: { async runOneIteration() { sourceCalls += 1;
+      return { state: 'IDLE', ordinary_source_intake_id: null }; } } });
+  assert.equal(result.reason, 'ITERATION_LIMIT');
+  assert.equal(result.total_durable_reserved_calls, 273);
+  assert.equal(sourceCalls, 0);
+  assert.deepEqual(saved.events.map(row => row[0]),
+    ['preflight', 'run', 'publish', 'ack']);
 });
 
 test('delivery failure retains READY and restart repeats delivery without another reservation', async () => {

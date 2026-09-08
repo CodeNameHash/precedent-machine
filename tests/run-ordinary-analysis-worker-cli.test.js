@@ -11,6 +11,8 @@ const { createLocalSourceBundle } = require('../lib/storylines/local-source-bund
 const { createOrdinarySourceIntakeRequest }
   = require('../lib/storylines/ordinary-source-intake-request');
 const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createAuditRecoveryTerminalisationProof }
+  = require('../lib/storylines/ordinary-analysis-audit-recovery-terminalisation');
 const { createOrdinarySourceIntakeCatalogue }
   = require('../lib/server/ordinary-source-intake-catalogue');
 const { createOrdinarySourceExecutionRegistry, createOrdinarySourceInstalledExecutionPolicy }
@@ -18,6 +20,55 @@ const { createOrdinarySourceExecutionRegistry, createOrdinarySourceInstalledExec
 const { createBackgroundSourceFixture }
   = require('./helpers/background-section-structure-fixture');
 const { argumentsFrom, main } = require('../scripts/run-ordinary-analysis-worker');
+
+const hex = character => character.repeat(64);
+
+function terminalisationPair() {
+  const expectedRequest = { schema: 'storylines-ordinary-analysis-job-request/1.1.0',
+    public: { selection_key: `intake/${hex('5')}`,
+      request_nonce: '11111111-1111-4111-8111-111111111111' },
+    binding: { host_id: 'local', source_bundle_id: `local-source-bundle:${hex('1')}`,
+      extraction_profile_identity: { profile_id: 'extract', version: '2.1',
+        contract_version: 'extract/2.1', digest: hex('2') },
+      source_audit_profile_identity: { profile_id: 'audit', version: '2.1',
+        contract_version: 'audit/2.1', digest: hex('3') },
+      runner_version: 'runner/1', provider_settings_digest: hex('4'),
+      assessment_partition: 'DEVELOPMENT' } };
+  const jobId = contentId('ordinary-analysis-job', expectedRequest);
+  const originalAttemptId = `codex-cli-attempt:${hex('e')}`;
+  const retryAttemptId = `codex-cli-attempt:${hex('1')}`;
+  const proof = createAuditRecoveryTerminalisationProof({
+    ordinary_analysis_job_id: jobId, expected_job_version: 9,
+    expected_job_request: expectedRequest, expected_host_id: 'local',
+    original_worker_state_record_sha256: hex('6'),
+    original_worker_state_file_sha256: hex('7'),
+    audit_run_id: `candidate-source-audit-run:${hex('8')}`,
+    audit_batch_id: `candidate-source-audit-batch:${hex('9')}`,
+    failed_model_run_id: `candidate-source-audit-model-run:${hex('a')}`,
+    model_request_digest: `model-request:${hex('b')}`,
+    provider_request_digest: hex('c'), provider_invocation_digest: hex('d'),
+    original_attempt: { attempt_id: originalAttemptId, journal_record_sha256: hex('f'),
+      journal_file_sha256: hex('0'), state: 'TRANSPORT_FAILED',
+      failure_code: 'CODEX_CLI_TIMEOUT', exit_signal: 'SIGTERM',
+      final_response_state: 'MISSING' },
+    retry_attempt: { attempt_id: retryAttemptId, retry_of_attempt_id: originalAttemptId,
+      journal_record_sha256: hex('2'), journal_file_sha256: hex('3'),
+      state: 'TRANSPORT_FAILED', failure_code: 'CODEX_CLI_TIMEOUT',
+      exit_signal: 'SIGTERM', final_response_state: 'MISSING' },
+    exhausted_durable_reserved_calls: 273 });
+  const job = { schema: 'storylines-ordinary-analysis-job/1.1.0',
+    ordinary_analysis_job_id: jobId, request: structuredClone(expectedRequest), status: 'FAILED',
+    version: 10, created_at: '2026-09-08T12:00:00.000Z',
+    updated_at: '2026-09-08T12:01:00.000Z', claim: null,
+    outcome: { code: 'ORDINARY_ANALYSIS_AUDIT_RECOVERY_EXHAUSTED' } };
+  const body = { schema: 'storylines-ordinary-analysis-audit-recovery-terminalisation/1.0.0',
+    proof, ordinary_analysis_job_id: jobId, prior_job_version: 9, resulting_job_version: 10,
+    terminalised_at: job.updated_at, resulting_status: 'FAILED',
+    resulting_outcome: structuredClone(job.outcome) };
+  return { originalAttemptId, retryAttemptId, pair: { job, terminalisation: {
+    terminalisation_id: contentId('ordinary-analysis-audit-recovery-terminalisation', body),
+    ...body } } };
+}
 
 test('local worker command performs exactly one iteration and does not acknowledge it', async () => {
   assert.deepEqual(argumentsFrom([]), { acknowledge: false });
@@ -203,6 +254,77 @@ test('explicit audit timeout recovery validates exact arguments before one runti
   assert.equal(acknowledgements, 0);
   assert.equal(output, `${JSON.stringify(terminal)}\n`);
   assert.equal(output.includes('PRIVATE'), false);
+});
+
+test('exhausted audit recovery terminalisation is an exact operator-only command', async () => {
+  const { originalAttemptId, retryAttemptId, pair } = terminalisationPair();
+  const jobId = pair.job.ordinary_analysis_job_id;
+  const argv = ['--fail-exhausted-audit-recovery', jobId, originalAttemptId, retryAttemptId,
+    '--expected-job-version', '9', '--expected-durable-reserved-calls', '273'];
+  assert.deepEqual(argumentsFrom(argv), { acknowledge: false, failExhaustedAuditRecovery: true,
+    ordinaryAnalysisJobId: jobId, originalAttemptId, retryAttemptId,
+    expectedJobVersion: 9, expectedDurableReservedCalls: 273 });
+
+  for (const invalid of [
+    argv.slice(0, -1),
+    [...argv.slice(0, -1), '0273'],
+    [...argv.slice(0, 5), '0', ...argv.slice(6)],
+    [argv[0], jobId, originalAttemptId, originalAttemptId, ...argv.slice(4)],
+    [argv[0], 'ordinary-analysis-job:bad', ...argv.slice(2)],
+    [argv[0], jobId, 'codex-cli-attempt:bad', ...argv.slice(3)],
+    [argv[0], jobId, originalAttemptId, 'codex-cli-attempt:bad', ...argv.slice(4)],
+    [argv[0], jobId, originalAttemptId, retryAttemptId,
+      '--expected-durable-reserved-calls', '273', '--expected-job-version', '9'],
+    [...argv, 'extra']
+  ]) {
+    let constructions = 0;
+    assert.throws(() => argumentsFrom(invalid), /ORDINARY_ANALYSIS_WORKER_ARGUMENT_INVALID/);
+    await assert.rejects(main(invalid, { env: {}, stdout: { write() {} }, runtimeFactory() {
+      constructions += 1; throw new Error('MUST_NOT_CONSTRUCT');
+    } }), /ORDINARY_ANALYSIS_WORKER_ARGUMENT_INVALID/);
+    assert.equal(constructions, 0);
+  }
+
+  let input;
+  let calls = 0;
+  let iterations = 0;
+  let acknowledgements = 0;
+  let output = '';
+  const result = await main(argv, { env: {}, stdout: { write(value) { output += value; } },
+    runtimeFactory() { return {
+      async failExhaustedAuditRecovery(value) {
+        calls += 1; input = structuredClone(value); return structuredClone(pair);
+      },
+      async runOneIteration() { iterations += 1; throw new Error('MUST_NOT_RUN'); },
+      acknowledgeFinalised() { acknowledgements += 1; throw new Error('MUST_NOT_ACKNOWLEDGE'); }
+    }; } });
+  assert.deepEqual(input, { ordinary_analysis_job_id: jobId,
+    original_attempt_id: originalAttemptId, retry_attempt_id: retryAttemptId,
+    expected_job_version: 9, expected_durable_reserved_calls: 273 });
+  assert.deepEqual(result, pair);
+  assert.equal(calls, 1);
+  assert.equal(iterations, 0);
+  assert.equal(acknowledgements, 0);
+  assert.deepEqual(JSON.parse(output), { status: 'FAILED',
+    ordinary_analysis_job_id: jobId, version: 10,
+    terminalisation_id: pair.terminalisation.terminalisation_id,
+    terminalisation_proof_id: pair.terminalisation.proof.terminalisation_proof_id,
+    worker_state_archived: true });
+  assert.equal(output.includes('request_nonce'), false);
+  assert.equal(output.includes('provider_invocation_digest'), false);
+
+  for (const changed of [
+    [argv[0], jobId, originalAttemptId, `codex-cli-attempt:${hex('2')}`, ...argv.slice(4)],
+    [...argv.slice(0, -1), '274']
+  ]) {
+    let refusedOutput = '';
+    await assert.rejects(main(changed, { env: {},
+      stdout: { write(value) { refusedOutput += value; } },
+      runtimeFactory: () => ({ async failExhaustedAuditRecovery() {
+        return structuredClone(pair);
+      } }) }), /ORDINARY_ANALYSIS_WORKER_RESULT_INVALID/);
+    assert.equal(refusedOutput, '');
+  }
 });
 
 test('audit timeout recovery default loader resolves an installed intake without source intake', async t => {

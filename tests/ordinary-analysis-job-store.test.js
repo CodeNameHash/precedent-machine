@@ -408,6 +408,9 @@ function hostListJob(index, status = 'READY', hostId = binding.host_id) {
     provider_timeout_ms: 300_000, claimed_at: '2026-09-07T12:00:00.000Z',
     lease_expires_at: '2026-09-07T12:06:00.000Z'
   };
+  if (status === 'PAUSED') job.outcome = {
+    code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE', completed_source_units: 1, total_source_units: 3
+  };
   if (status === 'RECOVERY_REQUIRED') job.outcome = { code: 'ORDINARY_ANALYSIS_LEASE_EXPIRED' };
   return job;
 }
@@ -439,7 +442,7 @@ function hostListStore(response) {
 }
 
 test('host listing uses a fixed bounded query and preserves whole validated rows', async () => {
-  for (const status of ['RUNNING', 'RECOVERY_REQUIRED', 'READY']) {
+  for (const status of ['QUEUED', 'PAUSED', 'RUNNING', 'RECOVERY_REQUIRED', 'READY']) {
     const job = hostListJob(1, status);
     const row = hostListTableRow(job);
     row.created_at = '2026-09-07T08:00:00.000-04:00';
@@ -464,7 +467,7 @@ test('host listing rejects closed-input violations before database access', asyn
     { host_id: binding.host_id }, Object.create(valid),
     ...['', ' host', 'host\n', 'host\r', 'a'.repeat(129), 'host,status.eq.READY', null, 1]
       .map(host_id => ({ ...valid, host_id })),
-    ...['QUEUED', 'PAUSED', 'FAILED', 'ready', ['READY'], null].map(status => ({ ...valid, status })),
+    ...['FAILED', 'ready', ['READY'], null].map(status => ({ ...valid, status })),
     ...[0, 51, -1, 1.5, '25', null, undefined, Infinity, NaN].map(limit => ({ ...valid, limit })),
     ...['', 'ordinary-analysis-job:abc', `ordinary-analysis-job:${'A'.repeat(64)}`,
       `ordinary-analysis-job:${'a'.repeat(64)}\n`,
@@ -570,7 +573,8 @@ test('host listing pages against the unchanged migration using real host, status
   await db.exec(fs.readFileSync(migrationPath, 'utf8'));
   const jobs = Array.from({ length: 51 }, (_, index) => hostListJob(index + 1));
   jobs.push(hostListJob(52, 'RUNNING'), hostListJob(53, 'RECOVERY_REQUIRED'),
-    hostListJob(54, 'READY', 'other-host'));
+    hostListJob(54, 'READY', 'other-host'), hostListJob(55, 'QUEUED'),
+    hostListJob(56, 'PAUSED'));
   for (const job of jobs) {
     await db.query(`insert into public.storyline_analysis_jobs
       (schema_version, ordinary_analysis_job_id, selection_key, request_nonce, host_id,
@@ -612,7 +616,7 @@ test('host listing pages against the unchanged migration using real host, status
       .sort((a, b) => a.ordinary_analysis_job_id < b.ordinary_analysis_job_id ? -1 : 1);
     assert.deepEqual(received, expected);
   }
-  for (const status of ['RUNNING', 'RECOVERY_REQUIRED']) {
+  for (const status of ['QUEUED', 'PAUSED', 'RUNNING', 'RECOVERY_REQUIRED']) {
     assert.deepEqual((await store.listHostJobs({ host_id: binding.host_id, status, limit: 1 })).jobs,
       jobs.filter(job => job.status === status));
   }
