@@ -13,6 +13,8 @@ const { createOrdinarySourceIntakeRequest }
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createAuditRecoveryTerminalisationProof }
   = require('../lib/storylines/ordinary-analysis-audit-recovery-terminalisation');
+const { createCompletedAuditRetryReconciliationProof }
+  = require('../lib/storylines/ordinary-analysis-completed-audit-retry-reconciliation');
 const { createOrdinarySourceIntakeCatalogue }
   = require('../lib/server/ordinary-source-intake-catalogue');
 const { createOrdinarySourceExecutionRegistry, createOrdinarySourceInstalledExecutionPolicy }
@@ -67,6 +69,54 @@ function terminalisationPair() {
     resulting_outcome: structuredClone(job.outcome) };
   return { originalAttemptId, retryAttemptId, pair: { job, terminalisation: {
     terminalisation_id: contentId('ordinary-analysis-audit-recovery-terminalisation', body),
+    ...body } } };
+}
+
+function reconciliationPair() {
+  const expectedRequest = { schema: 'storylines-ordinary-analysis-job-request/1.1.0',
+    public: { selection_key: `intake/${hex('5')}`,
+      request_nonce: '11111111-1111-4111-8111-111111111111' },
+    binding: { host_id: 'local', source_bundle_id: `local-source-bundle:${hex('1')}`,
+      extraction_profile_identity: { profile_id: 'extract', version: '2.1',
+        contract_version: 'extract/2.1', digest: hex('2') },
+      source_audit_profile_identity: { profile_id: 'audit', version: '2.1',
+        contract_version: 'audit/2.1', digest: hex('3') },
+      runner_version: 'runner/1', provider_settings_digest: hex('4'),
+      assessment_partition: 'DEVELOPMENT' } };
+  const jobId = contentId('ordinary-analysis-job', expectedRequest);
+  const originalAttemptId = `codex-cli-attempt:${hex('e')}`;
+  const retryAttemptId = `codex-cli-attempt:${hex('1')}`;
+  const proof = createCompletedAuditRetryReconciliationProof({
+    ordinary_analysis_job_id: jobId, expected_job_version: 33,
+    expected_job_request: expectedRequest, expected_host_id: 'local',
+    original_worker_record_sha256: hex('5'), original_worker_file_sha256: hex('6'),
+    audit_run_id: `candidate-source-audit-run:${hex('7')}`,
+    base_analysis_snapshot_id: `analysis-snapshot:${hex('8')}`,
+    base_analysis_snapshot_digest: hex('9'),
+    audit_profile_identity: expectedRequest.binding.source_audit_profile_identity,
+    audit_batch_id: `candidate-source-audit-batch:${hex('a')}`,
+    failed_model_run_id: `candidate-source-audit-model-run:${hex('b')}`,
+    completed_model_run_id: `candidate-source-audit-model-run:${hex('c')}`,
+    model_request_digest: `model-request:${hex('d')}`, provider_request_digest: hex('e'),
+    provider_invocation_digest: hex('f'), original_attempt_id: originalAttemptId,
+    original_attempt_record_sha256: hex('1'), retry_attempt_id: retryAttemptId,
+    retry_attempt_record_sha256: hex('2'), accepted_retry_validation_digest: hex('3'),
+    recovery_reservation_event_id: `candidate-source-audit-recovery-event:${hex('4')}`,
+    recovery_completion_event_id: `candidate-source-audit-recovery-event:${hex('5')}`,
+    completed_batch_ids_digest: hex('6'), completed_batch_count: 10, total_batch_count: 95,
+    completed_source_units: 229, total_source_units: 229,
+    expected_durable_reserved_calls: 284 });
+  const job = { schema: 'storylines-ordinary-analysis-job/1.1.0',
+    ordinary_analysis_job_id: jobId, request: structuredClone(expectedRequest), status: 'PAUSED',
+    version: 34, created_at: '2026-09-08T12:00:00.000Z',
+    updated_at: '2026-09-08T12:01:00.000Z', claim: null,
+    outcome: structuredClone(proof.resulting_outcome) };
+  const body = { schema: 'storylines-ordinary-analysis-completed-audit-retry-reconciliation/1.0.0',
+    proof, ordinary_analysis_job_id: jobId, prior_job_version: 33,
+    resulting_job_version: 34, reconciled_at: job.updated_at, resulting_status: 'PAUSED',
+    resulting_outcome: structuredClone(job.outcome) };
+  return { originalAttemptId, retryAttemptId, pair: { job, reconciliation: {
+    reconciliation_id: contentId('ordinary-analysis-completed-audit-retry-reconciliation', body),
     ...body } } };
 }
 
@@ -324,6 +374,90 @@ test('exhausted audit recovery terminalisation is an exact operator-only command
         return structuredClone(pair);
       } }) }), /ORDINARY_ANALYSIS_WORKER_RESULT_INVALID/);
     assert.equal(refusedOutput, '');
+  }
+});
+
+test('completed audit retry reconciliation is an exact operator-only command', async () => {
+  const { originalAttemptId, retryAttemptId, pair } = reconciliationPair();
+  const jobId = pair.job.ordinary_analysis_job_id;
+  const argv = ['--reconcile-completed-audit-retry', jobId, originalAttemptId, retryAttemptId,
+    '--expected-job-version', '33', '--expected-durable-reserved-calls', '284'];
+  assert.deepEqual(argumentsFrom(argv), { acknowledge: false, reconcileCompletedAuditRetry: true,
+    ordinaryAnalysisJobId: jobId, originalAttemptId, retryAttemptId,
+    expectedJobVersion: 33, expectedDurableReservedCalls: 284 });
+
+  for (const invalid of [
+    argv.slice(0, -1),
+    argv.slice(0, -2),
+    [...argv.slice(0, -1), '0284'],
+    [...argv.slice(0, 5), '0', ...argv.slice(6)],
+    [...argv.slice(0, 5), '-1', ...argv.slice(6)],
+    [...argv.slice(0, 5), '1.0', ...argv.slice(6)],
+    [...argv.slice(0, 5), '9007199254740992', ...argv.slice(6)],
+    [...argv.slice(0, 7), '0'],
+    [...argv.slice(0, 7), '-1'],
+    [...argv.slice(0, 7), '1.0'],
+    [...argv.slice(0, 7), '9007199254740992'],
+    [argv[0], jobId, originalAttemptId, originalAttemptId, ...argv.slice(4)],
+    [argv[0], 'ordinary-analysis-job:bad', ...argv.slice(2)],
+    [argv[0], jobId, 'codex-cli-attempt:bad', ...argv.slice(3)],
+    [argv[0], jobId, originalAttemptId, 'codex-cli-attempt:bad', ...argv.slice(4)],
+    [argv[0], jobId, originalAttemptId, retryAttemptId,
+      '--expected-durable-reserved-calls', '284', '--expected-job-version', '33'],
+    [...argv, 'extra'],
+    ['--acknowledge-result', '/private/result.json', ...argv]
+  ]) {
+    let constructions = 0;
+    assert.throws(() => argumentsFrom(invalid), /ORDINARY_ANALYSIS_WORKER_ARGUMENT_INVALID/);
+    await assert.rejects(main(invalid, { env: {}, stdout: { write() {} }, runtimeFactory() {
+      constructions += 1; throw new Error('MUST_NOT_CONSTRUCT');
+    } }), /ORDINARY_ANALYSIS_WORKER_ARGUMENT_INVALID/);
+    assert.equal(constructions, 0);
+  }
+
+  let input;
+  let calls = 0;
+  let iterations = 0;
+  let acknowledgements = 0;
+  let output = '';
+  const result = await main(argv, { env: {}, stdout: { write(value) { output += value; } },
+    runtimeFactory() { return {
+      async reconcileCompletedAuditRetry(value) {
+        calls += 1; input = structuredClone(value); return structuredClone(pair);
+      },
+      async runOneIteration() { iterations += 1; throw new Error('MUST_NOT_RUN'); },
+      acknowledgeFinalised() { acknowledgements += 1; throw new Error('MUST_NOT_ACKNOWLEDGE'); }
+    }; } });
+  assert.deepEqual(input, { ordinary_analysis_job_id: jobId,
+    original_attempt_id: originalAttemptId, retry_attempt_id: retryAttemptId,
+    expected_job_version: 33, expected_durable_reserved_calls: 284 });
+  assert.deepEqual(result, pair);
+  assert.equal(calls, 1);
+  assert.equal(iterations, 0);
+  assert.equal(acknowledgements, 0);
+  assert.deepEqual(JSON.parse(output), { status: 'PAUSED', ordinary_analysis_job_id: jobId,
+    version: 34, reconciliation_id: pair.reconciliation.reconciliation_id,
+    reconciliation_proof_id: pair.reconciliation.proof.reconciliation_proof_id,
+    worker_state_archived: true });
+  assert.equal(output.includes('request_nonce'), false);
+  assert.equal(output.includes('provider_invocation_digest'), false);
+
+  for (const [label, changed] of [
+    ['job', [argv[0], `ordinary-analysis-job:${hex('0')}`, ...argv.slice(2)]],
+    ['version', [...argv.slice(0, 5), '34', ...argv.slice(6)]],
+    ['original attempt', [argv[0], jobId, `codex-cli-attempt:${hex('2')}`, ...argv.slice(3)]],
+    ['retry attempt', [argv[0], jobId, originalAttemptId,
+      `codex-cli-attempt:${hex('2')}`, ...argv.slice(4)]],
+    ['reserved calls', [...argv.slice(0, -1), '285']]
+  ]) {
+    let refusedOutput = '';
+    await assert.rejects(main(changed, { env: {},
+      stdout: { write(value) { refusedOutput += value; } },
+      runtimeFactory: () => ({ async reconcileCompletedAuditRetry() {
+        return structuredClone(pair);
+      } }) }),
+    /ORDINARY_ANALYSIS_WORKER_RESULT_INVALID/);
+    assert.equal(refusedOutput, '', label);
   }
 });
 

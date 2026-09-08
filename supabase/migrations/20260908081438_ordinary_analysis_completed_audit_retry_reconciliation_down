@@ -1,0 +1,11 @@
+do $$
+begin
+  if to_regclass('public.storyline_analysis_completed_audit_retry_reconciliations') is not null then
+    if exists (select 1 from public.storyline_analysis_completed_audit_retry_reconciliations) then
+      raise exception 'ORDINARY_ANALYSIS_COMPLETED_AUDIT_RETRY_RECONCILIATION_ROLLBACK_REQUIRES_EMPTY_RECEIPTS';
+    end if;
+  end if;
+end;
+$$;
+drop function if exists public.storyline_reconcile_completed_analysis_audit_retry(jsonb);
+drop table if exists public.storyline_analysis_completed_audit_retry_reconciliations;

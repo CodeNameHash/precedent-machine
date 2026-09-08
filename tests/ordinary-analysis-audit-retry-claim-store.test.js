@@ -6,6 +6,9 @@ const { createClient } = require('@supabase/supabase-js');
 const { createSupabaseOrdinaryAnalysisJobStore }
   = require('../lib/server/ordinary-analysis-job-store');
 const { createOrdinaryAnalysisJob } = require('../lib/storylines/ordinary-analysis-job');
+const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createCompletedAuditRetryReconciliationProof }
+  = require('../lib/storylines/ordinary-analysis-completed-audit-retry-reconciliation');
 
 const binding = { host_id: 'test-host',
   source_bundle_id: `local-source-bundle:${'a'.repeat(64)}`,
@@ -27,6 +30,44 @@ const running = { ...structuredClone(queued), status: 'RUNNING', version: 7,
   updated_at: claim.claimed_at, claim };
 const input = { ordinary_analysis_job_id: queued.ordinary_analysis_job_id,
   expected_version: 6, expected_request: structuredClone(queued.request), claim };
+const reconciliationProof = createCompletedAuditRetryReconciliationProof({
+  ordinary_analysis_job_id: queued.ordinary_analysis_job_id,
+  expected_job_version: 6, expected_job_request: queued.request,
+  expected_host_id: binding.host_id, original_worker_record_sha256: '1'.repeat(64),
+  original_worker_file_sha256: '2'.repeat(64),
+  audit_run_id: `candidate-source-audit-run:${'3'.repeat(64)}`,
+  base_analysis_snapshot_id: `analysis-snapshot:${'4'.repeat(64)}`,
+  base_analysis_snapshot_digest: '5'.repeat(64), audit_profile_identity:
+    binding.source_audit_profile_identity,
+  audit_batch_id: `candidate-source-audit-batch:${'6'.repeat(64)}`,
+  failed_model_run_id: `candidate-source-audit-model-run:${'7'.repeat(64)}`,
+  completed_model_run_id: `candidate-source-audit-model-run:${'8'.repeat(64)}`,
+  model_request_digest: `model-request:${'9'.repeat(64)}`,
+  provider_request_digest: 'a'.repeat(64), provider_invocation_digest: 'b'.repeat(64),
+  original_attempt_id: `codex-cli-attempt:${'c'.repeat(64)}`,
+  original_attempt_record_sha256: 'd'.repeat(64),
+  retry_attempt_id: `codex-cli-attempt:${'e'.repeat(64)}`,
+  retry_attempt_record_sha256: 'f'.repeat(64),
+  accepted_retry_validation_digest: '0'.repeat(64),
+  recovery_reservation_event_id: `candidate-source-audit-recovery-event:${'1'.repeat(64)}`,
+  recovery_completion_event_id: `candidate-source-audit-recovery-event:${'2'.repeat(64)}`,
+  completed_batch_ids_digest: '3'.repeat(64), completed_batch_count: 1,
+  total_batch_count: 2, completed_source_units: 2, total_source_units: 2,
+  expected_durable_reserved_calls: 1
+});
+const paused = { ...structuredClone(queued), status: 'PAUSED', version: 7,
+  updated_at: '2026-09-07T12:02:00.000Z', claim: null,
+  outcome: { code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE',
+    completed_source_units: 2, total_source_units: 2 } };
+const reconciliationBody = {
+schema: 'storylines-ordinary-analysis-completed-audit-retry-reconciliation/1.0.0',
+proof: reconciliationProof, ordinary_analysis_job_id: queued.ordinary_analysis_job_id,
+prior_job_version: 6, resulting_job_version: 7,
+reconciled_at: paused.updated_at, resulting_status: 'PAUSED',
+resulting_outcome: paused.outcome };
+const reconciliation = { reconciliation_id:
+  contentId('ordinary-analysis-completed-audit-retry-reconciliation', reconciliationBody),
+...reconciliationBody };
 
 function tableRow(job) {
   const { schema, ...row } = structuredClone(job);
@@ -155,4 +196,33 @@ test('successful audit retry response cannot substitute another valid job', asyn
   await assert.rejects(store.claimAuditRetry(input),
     /ORDINARY_ANALYSIS_JOB_STORE_AUDIT_RETRY_CLAIM_RESULT_INVALID/);
   assert.equal(calls, 1);
+});
+
+test('completed audit retry reconciliation is proof-bound and lost-reply safe', async () => {
+  let mode = 'direct';
+  const requests = [];
+  const store = installedStore(async (request, options) => {
+    requests.push({ url: String(request), method: options.method });
+    if (options.method === 'POST') return mode === 'direct'
+      ? new Response(JSON.stringify({ job: paused, reconciliation }), { status: 200,
+        headers: { 'content-type': 'application/json' } })
+      : new Response(JSON.stringify({ message: 'lost' }), { status: 400,
+        headers: { 'content-type': 'application/json' } });
+    if (String(request).includes('completed_audit_retry_reconciliations')) {
+      return new Response(JSON.stringify([{ reconciliation }]), { status: 200,
+        headers: { 'content-type': 'application/json' } });
+    }
+    return new Response(JSON.stringify([tableRow(paused)]), { status: 200,
+      headers: { 'content-type': 'application/json' } });
+  });
+  assert.deepEqual(await store.reconcileCompletedAuditRetry(reconciliationProof),
+    { job: paused, reconciliation });
+  mode = 'lost';
+  assert.deepEqual(await store.reconcileCompletedAuditRetry(reconciliationProof),
+    { job: paused, reconciliation });
+  assert.equal(requests.filter(row => row.method === 'POST').length, 2);
+  assert.equal(requests.filter(row => row.method === 'GET').length, 2);
+  const noCall = installedStore(async () => { throw new Error('MUST_NOT_CALL'); });
+  await assert.rejects(noCall.reconcileCompletedAuditRetry({}),
+    /COMPLETED_AUDIT_RETRY_INPUT_INVALID/);
 });

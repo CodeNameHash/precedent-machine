@@ -45,9 +45,12 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed nine of 95 batches. The tenth call timed out without an
-  answer, and the job now requires recovery. The existing retry path does not
-  accept this already-finalised failure; a bounded repair is being tested.
+  It has completed ten of 95 batches. The tenth call timed out, then its
+  bounded retry returned and saved an accepted answer. A missing pause flag
+  left the job marked recovery-required despite that saved result. The flag
+  repair passes its causal test. An exact correction from the saved evidence
+  has now restored a clean pause, with no further model call. All ten completed
+  audit batches remain saved.
   Source review has identified classification inconsistencies for recorded
   development tests.
   All prior responses and saved results remain unchanged.
@@ -5457,7 +5460,56 @@ definer, an empty search path and the unchanged old function definition.
 The reviewed one-use helper has now started one ten-minute retry, with durable
 usage capped at 284 from 283. Before starting, it saved a private full baseline
 including all 286 archive hashes and the exact original active worker bytes.
-No retry result is claimed yet.
+The retry returned an accepted answer and saved batch ten. The audit is partial
+at version 32, with ten completed batches and eleven model records, including
+the unchanged original failed model record. The worker nevertheless finalised
+as recovery-required version 33. The one-use helper correctly refused to call
+this a clean pause. No further model call is authorised by that helper. The
+saved answer must be diagnosed and reused without a new provider call; the
+already-finalised worker state must not be rewritten to imitate an earlier
+processing stage.
+Read-only preservation checks confirm all 286 prior archive files, four
+immutable input files, ten prior model records and nine prior batch outputs
+and derivations remain unchanged. Durable usage is exactly 284. The recovered
+batch returned before another batch was requested. Its saved pause reason was
+null, causing the local runner to report an incomplete audit without a clean
+pause. The worker then mapped that result to recovery-required. Fixing the
+pause flag alone does not resolve the already-finalised version 33 job; an
+exact evidence-bound, zero-call state correction is being prepared.
+The causal regression now covers both received-response recovery and an actual
+failed-attempt retry with more than one audit batch. Reverting the new pause
+reason in memory makes the failed-attempt test fail; the fixed version passes
+and starts no next batch. The original active worker's exact 3,700 bytes are
+retained inside the private baseline, with their recorded file hash confirmed.
+The proposed state correction uses a separate saved proof and database receipt,
+without a fresh claim or provider reservation. Its database and proof checks
+pass 38 tests, including malformed inputs, lost replies, later-version reuse
+and rollback of the job update if receipt insertion fails. The full operator
+and its saved-evidence checks have now passed independent review and are installed
+locally. The database change is installed only in private Preview.
+The isolated actual-data rehearsal now passes. It reads the saved source and
+responses, uses copied worker files and a fake database, and makes no model
+call. The first correction produces PAUSED version 34 in memory; a fresh
+runtime returns the exact same receipt. The reservation count remains 284.
+All actual source, worker-history and configuration files remain unchanged,
+and the copied original worker file is archived byte-for-byte. Tests for
+interrupted writes, lost database replies, conflicting saved proofs, unrelated
+active work and hostile evidence now pass. The integrated package passes
+132 checks, type checking and lint. The exact reviewed correction has restored
+the actual Preview job to PAUSED version 34 with no new model call. Its
+receipt is `ordinary-analysis-completed-audit-retry-reconciliation:50ee30f456db75a8de236be00447c9cf951493e3162bcf26c87307e540e1616e`.
+The reservation count remains 284. The original active record is archived
+byte-for-byte, all 287 earlier archives remain unchanged, and the source,
+audit and model records are preserved. No active worker record remains.
+Prepare the next bounded eight-call continuation from this clean pause;
+do not reuse the exhausted one-call retry operation.
+The tenth batch also has a separate recorded development test for its
+consideration calculation. It preserves the model's original SUPPORTED result.
+The expected check flags three USD currency fields and the fixed cash
+component's UPFRONT timing, neither of which is expressly stated in the
+quoted passage. The other seventeen checked fields remain separate. Exact
+saved model and derivation records match the fixture. This records a source
+support issue; it does not change the historical answer or qualify automation.
 
 The saved three-passage Metsera omission example is now integrated as a
 development test. Exact completed model requests and responses remain unchanged;

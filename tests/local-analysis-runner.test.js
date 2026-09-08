@@ -114,6 +114,7 @@ function localRecoveryProvider({ journal, transport, parserVersion, responsePars
     model: 'local-audit-recovery', reasoningEffort: 'medium', transport,
     ...(parserVersion ? { parserVersion } : {}), ...(responseParser ? { responseParser } : {}),
     nativeFinalReader: async (_file, _maximum, result) => {
+      if (!result.stdout) return { state: 'MISSING', text: null };
       const message = result.stdout.split('\n').filter(Boolean).map(JSON.parse)
         .find(row => row.type === 'item.completed' && row.item?.type === 'agent_message');
       return { state: 'PRESENT', text: message.item.text };
@@ -204,9 +205,52 @@ test('local run passes one received-response recovery through without starting t
   assert.equal(recovered.source_audit.status, 'partial');
   assert.equal(recovered.source_audit.completed_batches, 1);
   assert.ok(recovered.source_audit.total_batches > 1);
+  assert.equal(recovered.source_audit.pause_reason, 'RECOVERY_BATCH_COMPLETED');
+  assert.equal(recovered.paused, true);
   assert.equal(recovered.provider_requests_started, 0);
   assert.equal(transports, 1);
   assert.equal(current.liveCallCount, 0);
+});
+
+test('local run pauses after one explicit timeout retry without starting the next audit batch', async t => {
+  const { directory } = await setup(t);
+  const sourceAuditProfile = { ...PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+    limits: { ...PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE.limits,
+      max_candidates_per_batch: 1 } };
+  const responses = path.join(directory, 'cli-responses');
+  fs.mkdirSync(responses, { mode: 0o700 });
+  let transports = 0;
+  const firstJournal = createFileCodexCliResponseJournal({ directory: responses });
+  const timedOut = localRecoveryProvider({ journal: firstJournal, transport: async () => {
+    transports += 1;
+    const error = new Error('CODEX_CLI_TIMEOUT');
+    error.transportResult = { exitCode: null, exitSignal: 'SIGTERM', stdout: '', stderr: '' };
+    throw error;
+  } });
+  const failed = await runLocalStorylineAnalysis({ directory,
+    extractionProfile: PHASE2_PROCESS_PROFILE, sourceAuditProfile, provider: timedOut });
+  assert.equal(failed.source_audit.status, 'failed');
+  const [attempt] = fs.readdirSync(responses).map(name => JSON.parse(
+    fs.readFileSync(path.join(responses, name), 'utf8')));
+  const retryJournal = createFileCodexCliResponseJournal({ directory: responses,
+    retryFailedAttemptId: attempt.attempt_id });
+  const retry = localRecoveryProvider({ journal: retryJournal, transport: async input => {
+    transports += 1;
+    const request = JSON.parse(input.stdin.slice(input.stdin.lastIndexOf('REQUEST_JSON:') + 13));
+    return { exitCode: 0, exitSignal: null, stderr: '',
+      stdout: reconnectJsonl(auditOutput(request)) };
+  } });
+  const recovered = await runLocalStorylineAnalysis({ directory,
+    extractionProfile: PHASE2_PROCESS_PROFILE, sourceAuditProfile, provider: retry,
+    maxModelCalls: 1, sourceAuditRecovery: { journal: retryJournal,
+      failed_attempt_id: attempt.attempt_id } });
+  assert.equal(recovered.source_audit.status, 'partial');
+  assert.equal(recovered.source_audit.completed_batches, 1);
+  assert.ok(recovered.source_audit.total_batches > 1);
+  assert.equal(recovered.source_audit.pause_reason, 'RECOVERY_BATCH_COMPLETED');
+  assert.equal(recovered.paused, true);
+  assert.equal(recovered.provider_requests_started, 1);
+  assert.equal(transports, 2);
 });
 
 test('explicit audit selection keeps extraction and prior audits unchanged', async t => {

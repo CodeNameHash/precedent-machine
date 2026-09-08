@@ -268,6 +268,13 @@ test('timed-out audit recovery reconciles one lifecycle and reserves only one bo
       throw new Error('CRASH_AFTER_RECONCILIATION_PERSIST');
     }
   } }).recoverTimedOutAudit(request), /CRASH_AFTER_RECONCILIATION_PERSIST/);
+  let archiveCrash = true;
+  await assert.rejects(fixture.make({ ...recoveryOverrides, afterStage: phase => {
+    if (phase === 'AUDIT_RETRY_RECONCILED' && archiveCrash) {
+      archiveCrash = false;
+      throw new Error('CRASH_AFTER_RECONCILIATION_ARCHIVE');
+    }
+  } }).recoverTimedOutAudit(request), /CRASH_AFTER_RECONCILIATION_ARCHIVE/);
   await assert.rejects(recoveredWorker.recoverTimedOutAudit(request),
     /ORDINARY_ANALYSIS_WORKER_DURABLE_CALL_LIMIT_REACHED/);
   assert.equal(providerCalls, 0);
@@ -460,6 +467,14 @@ test('timed-out audit recovery accepts the exact already-finalised provider-unce
     maxTotalReservedCalls: 2 };
   await assert.rejects(crashing.recoverTimedOutAudit(request),
     /CRASH_AFTER_PROVIDER_FINALISED_PROOF/);
+  assert.equal(providerCalls, 0);
+  let archiveCrash = true;
+  await assert.rejects(fixture.make({ ...recoveryOverrides, afterStage: phase => {
+    if (phase === 'AUDIT_RETRY_RECONCILED' && archiveCrash) {
+      archiveCrash = false;
+      throw new Error('CRASH_AFTER_PROVIDER_FINALISED_ARCHIVE');
+    }
+  } }).recoverTimedOutAudit(request), /CRASH_AFTER_PROVIDER_FINALISED_ARCHIVE/);
   assert.equal(providerCalls, 0);
   const worker = fixture.make(recoveryOverrides);
   const result = await worker.recoverTimedOutAudit(request);

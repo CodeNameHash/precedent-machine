@@ -10,6 +10,8 @@ const { createOrdinarySourceRecoveryCatalogues }
   = require('../lib/server/ordinary-source-worker-runtime');
 const { validateAuditRecoveryTerminalisation }
   = require('../lib/storylines/ordinary-analysis-audit-recovery-terminalisation');
+const { validateCompletedAuditRetryReconciliation }
+  = require('../lib/storylines/ordinary-analysis-completed-audit-retry-reconciliation');
 
 const JOB_ID = /^ordinary-analysis-job:[a-f0-9]{64}$/;
 const ATTEMPT_ID = /^codex-cli-attempt:[a-f0-9]{64}$/;
@@ -45,6 +47,24 @@ function argumentsFrom(argv) {
       throw new Error('ORDINARY_ANALYSIS_WORKER_ARGUMENT_INVALID');
     }
     return { acknowledge: false, failExhaustedAuditRecovery: true,
+      ordinaryAnalysisJobId: argv[1], originalAttemptId: argv[2], retryAttemptId: argv[3],
+      expectedJobVersion, expectedDurableReservedCalls };
+  }
+  if (argv.length === 8 && argv[0] === '--reconcile-completed-audit-retry'
+    && argv[4] === '--expected-job-version'
+    && argv[6] === '--expected-durable-reserved-calls'
+    && typeof argv[1] === 'string' && JOB_ID.test(argv[1])
+    && typeof argv[2] === 'string' && ATTEMPT_ID.test(argv[2])
+    && typeof argv[3] === 'string' && ATTEMPT_ID.test(argv[3]) && argv[2] !== argv[3]
+    && CANONICAL_INTEGER.test(argv[5] || '') && CANONICAL_INTEGER.test(argv[7] || '')) {
+    const expectedJobVersion = Number(argv[5]);
+    const expectedDurableReservedCalls = Number(argv[7]);
+    if (!Number.isSafeInteger(expectedJobVersion) || expectedJobVersion < 1
+      || !Number.isSafeInteger(expectedDurableReservedCalls)
+      || expectedDurableReservedCalls < 1) {
+      throw new Error('ORDINARY_ANALYSIS_WORKER_ARGUMENT_INVALID');
+    }
+    return { acknowledge: false, reconcileCompletedAuditRetry: true,
       ordinaryAnalysisJobId: argv[1], originalAttemptId: argv[2], retryAttemptId: argv[3],
       expectedJobVersion, expectedDurableReservedCalls };
   }
@@ -141,7 +161,8 @@ async function main(argv = process.argv.slice(2), {
   const options = argumentsFrom(argv);
   const savedTerminal = options.acknowledge ? readTerminal(options.resultFile) : null;
   let runtimeOptions = { env };
-  const auditOperator = options.recoverAuditTimeout || options.failExhaustedAuditRecovery;
+  const auditOperator = options.recoverAuditTimeout || options.failExhaustedAuditRecovery
+    || options.reconcileCompletedAuditRetry;
   if (auditOperator) {
     const sourceKeys = ['STORYLINES_SOURCE_INTAKE_SELECTIONS_JSON',
       'STORYLINES_SOURCE_EXECUTION_POLICY_JSON', 'STORYLINES_SOURCE_EXECUTION_REGISTRY_DIR'];
@@ -159,6 +180,34 @@ async function main(argv = process.argv.slice(2), {
     }
   }
   const runtime = runtimeFactory(runtimeOptions);
+  if (options.reconcileCompletedAuditRetry) {
+    if (!runtime || typeof runtime.reconcileCompletedAuditRetry !== 'function') {
+      throw new Error('ORDINARY_ANALYSIS_WORKER_RESULT_INVALID');
+    }
+    const pair = validateCompletedAuditRetryReconciliation(
+      await runtime.reconcileCompletedAuditRetry({
+      ordinary_analysis_job_id: options.ordinaryAnalysisJobId,
+      original_attempt_id: options.originalAttemptId,
+      retry_attempt_id: options.retryAttemptId,
+      expected_job_version: options.expectedJobVersion,
+      expected_durable_reserved_calls: options.expectedDurableReservedCalls
+      }));
+    if (pair.job.ordinary_analysis_job_id !== options.ordinaryAnalysisJobId
+      || pair.job.version !== options.expectedJobVersion + 1
+      || pair.reconciliation.proof.original_attempt_id !== options.originalAttemptId
+      || pair.reconciliation.proof.retry_attempt_id !== options.retryAttemptId
+      || pair.reconciliation.proof.expected_durable_reserved_calls
+        !== options.expectedDurableReservedCalls) {
+      throw new Error('ORDINARY_ANALYSIS_WORKER_RESULT_INVALID');
+    }
+    stdout.write(`${JSON.stringify({ status: pair.job.status,
+      ordinary_analysis_job_id: pair.job.ordinary_analysis_job_id,
+      version: pair.job.version,
+      reconciliation_id: pair.reconciliation.reconciliation_id,
+      reconciliation_proof_id: pair.reconciliation.proof.reconciliation_proof_id,
+      worker_state_archived: true })}\n`);
+    return pair;
+  }
   if (options.failExhaustedAuditRecovery) {
     if (!runtime || typeof runtime.failExhaustedAuditRecovery !== 'function') {
       throw new Error('ORDINARY_ANALYSIS_WORKER_RESULT_INVALID');
