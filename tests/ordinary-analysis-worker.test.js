@@ -1938,6 +1938,57 @@ test('session inspection counts durable reservations across cold restart and unc
   assert.equal(uncertainInspection.total_durable_reserved_calls, 1);
 });
 
+test('session inspection accepts an older completed timeout tuple with the configured lease margin', async t => {
+  const fixture = await setup(t);
+  const oldWorker = fixture.make({ providerTimeoutMs: 300_000, leaseMs: 360_000 });
+  const result = await oldWorker.runOneIteration();
+  const archive = oldWorker.acknowledgeFinalised(result);
+  const before = fs.readFileSync(archive);
+
+  const inspection = await fixture.make({ providerTimeoutMs: 600_000, leaseMs: 660_000 })
+    .withExclusiveSession(session => session.inspect());
+
+  assert.deepEqual(inspection, { phase: null, terminal_result: null,
+    active_record_reserved_call: false, total_durable_reserved_calls: 1 });
+  assert.deepEqual(fs.readFileSync(archive), before);
+
+  const currentWorker = fixture.make({ providerTimeoutMs: 600_000, leaseMs: 660_000,
+    randomUUID: () => 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' });
+  const currentResult = await currentWorker.runOneIteration();
+  currentWorker.acknowledgeFinalised(currentResult);
+  assert.equal((await currentWorker.withExclusiveSession(session => session.inspect()))
+    .total_durable_reserved_calls, 2);
+  assert.deepEqual(fs.readFileSync(archive), before);
+});
+
+test('session inspection keeps active and completed timeout migration bounds strict', async t => {
+  const fixture = await setup(t);
+  const oldWorker = fixture.make({ providerTimeoutMs: 300_000, leaseMs: 360_000 });
+  const result = await oldWorker.runOneIteration();
+  const archive = oldWorker.acknowledgeFinalised(result);
+  const oldState = JSON.parse(fs.readFileSync(archive, 'utf8'));
+  const currentWorker = fixture.make({ providerTimeoutMs: 600_000, leaseMs: 660_000 });
+
+  fs.copyFileSync(archive, currentWorker.stateFile);
+  await assert.rejects(currentWorker.withExclusiveSession(session => session.inspect()),
+    /ORDINARY_ANALYSIS_WORKER_ARCHIVE_BINDING_MISMATCH/);
+  fs.unlinkSync(currentWorker.stateFile);
+
+  for (const [providerTimeoutMs, leaseMs] of [[700_000, 760_000], [300_000, 370_000]]) {
+    fs.unlinkSync(archive);
+    const changed = reseal({ ...oldState, provider_timeout_ms: providerTimeoutMs, lease_ms: leaseMs,
+      claim_intent: { ...oldState.claim_intent, provider_timeout_ms: providerTimeoutMs },
+      job: { ...oldState.job, claim: { ...oldState.job.claim,
+        provider_timeout_ms: providerTimeoutMs } } });
+    const changedArchive = `${currentWorker.stateFile}.${changed.record_sha256}.completed`;
+    fs.writeFileSync(changedArchive, `${JSON.stringify(changed)}\n`, { mode: 0o600 });
+    await assert.rejects(currentWorker.withExclusiveSession(session => session.inspect()),
+      /ORDINARY_ANALYSIS_WORKER_ARCHIVE_BINDING_MISMATCH/);
+    fs.unlinkSync(changedArchive);
+    fs.writeFileSync(archive, `${JSON.stringify(oldState)}\n`, { mode: 0o600 });
+  }
+});
+
 test('session call ceiling refuses a new durable reservation and retains CLAIMED state', async t => {
   let transports = 0;
   const empty = await setup(t, { transport: async () => { transports += 1; } });

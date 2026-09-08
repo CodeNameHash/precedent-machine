@@ -45,7 +45,7 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed thirty-two of 95 batches. The tenth call timed out, then its
+  It has completed thirty-five of 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
@@ -58,7 +58,12 @@ Execution view:
   retry while checking the full saved history and refusing reused model-attempt
   identities. Its focused tests pass 45 of 45. The single ten-minute retry
   saved batch 32 and stopped cleanly. Its final worker record was archived
-  unchanged after checking the saved result. The next group is being prepared.
+  unchanged after checking the saved result. The next group saved batches 33
+  and 34, then batch 35 reached the same five-minute timeout. Its failed attempt
+  remains intact. One exact ten-minute retry saved batch 35 and stopped cleanly. A separate
+  compatibility change passed 60 worker tests and a read-only check of all 315
+  saved worker records. The normal time limit is now ten minutes. The extra
+  minute allowed to save a result is unchanged.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -5542,6 +5547,25 @@ failed state is retained in the sealed baseline. The completed retry state was
 then archived byte-for-byte through the normal acknowledgement operation.
 There are 311 worker archives and no active worker state. The next eight-call
 group must start from this exact checkpoint; the old 34-to-42 helper is stale.
+That next group saved batches 33 and 34, then batch 35 timed out without a
+final answer. The job stopped at recovery-required version 112 and audit
+version 107, with 34 completed batches, 37 model records, 310 reservations
+and 313 worker archives. All prior records passed independent preservation
+checks. The fresh single-retry preflight binds the exact retained failed-batch
+claim and caps total reservations at 311. Do not rerun either completed or
+failed continuation command. The single retry then saved batch 35. The job is
+PAUSED version 115 and the audit is partial version 109, with 35 completed
+batches, 38 model records and 311 reservations. Independent checks confirmed
+that all prior source files, journals, archives and model records were preserved.
+Normal acknowledgement then archived the final worker record byte-for-byte.
+There are now 315 worker archives and no active worker file. The job remains
+PAUSED version 115. The next continuation must start from this checkpoint.
+The worker now accepts older completed records with a shorter model timeout
+and the same one-minute saving margin. Active records still require exact
+settings. The 60 worker tests pass. A read-only rehearsal against all 315 real
+archives preserved every file and counted exactly 311 calls. Only then were
+the two local operational settings changed from 300000/360000 milliseconds
+to 600000/660000 milliseconds. No model, prompt, profile or source rule changed.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
@@ -5590,6 +5614,19 @@ The paired SecureWorks control preserves the complete saved model record.
 Its fiscal years 2025, 2026 and 2027, with extrapolations through 2035, describe
 the forecast period, not a count of versions. Both recorded controls pass and
 remain development-only, with no human adjudication or qualification claim.
+
+The real SecureWorks READY version 3 package also passed a separate local
+review round trip under the network guard. The test uses an in-memory review
+store and an explicitly synthetic development reviewer. The production package
+verifier checks the saved receipt, file hashes and records on each opening.
+The test selects one of the
+510 saved proposals, retains a test decision reason, publishes once, recreates the
+runtime and reopens the decision, release and exact evidence within that same
+release scope. A repeated publication returns the original result. All three
+package files remain byte-for-byte unchanged. This is runtime evidence, not a
+browser test, human approval, legal coverage confirmation or live review write.
+The local proof is retained at
+`/private/tmp/ds-real-secureworks-review.CuLYRZ/round-trip.test.cjs`.
 
 The current SecureWorks preview reads its saved first page, not the whole
 analysis. The READY version 3 job has a serving attachment and a manifest
