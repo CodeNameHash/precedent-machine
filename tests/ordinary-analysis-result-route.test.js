@@ -158,6 +158,46 @@ test('authenticated GET maps ready draft and exact evidence results without priv
   }
 });
 
+test('unpaged ready draft preserves the closed retained-exclusion coverage pair', async () => {
+  const runId = `analysis-run:${'c'.repeat(64)}`;
+  const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
+  const exclusionId = `candidate-exclusion:${'e'.repeat(64)}`;
+  const evidence = `evidence-span:${'f'.repeat(64)}`;
+  const source = `source-unit:${'1'.repeat(64)}`;
+  const value = { state: 'READY', ordinary_analysis_job_id: jobId, analysis_run_id: runId,
+    analysis_snapshot_id: snapshotId, result: { schema: 'storylines-read-scope/1.0.0',
+      read_scope: { analysis_run_id: runId }, scope_kind: 'ANALYSIS_RUN',
+      transaction_id: 'transaction:test', analysis_snapshot_id: snapshotId, status: 'ready',
+      release: null, facts: [], proposals: [], candidate_exclusions: [{
+        candidate_exclusion_id: exclusionId, output_candidate_index: 0,
+        concept_id: 'governance.decision',
+        validation_error: 'PHASE2_PROCESS_VALUE_INVALID:governance.decision',
+        validation_stage: 'PROFILE_VALUE_VALIDATION', raw_value: { decision: 'UNSUPPORTED' },
+        evidence_span_id: evidence, evidence_span_ids: [evidence], source_unit_id: source,
+        candidate_identity_state: 'NOT_MINTED', occurrence_identity_state: 'NOT_MINTED',
+        source_audit_scope: 'NOT_AUDITED' }], semantic_coverage: { state: 'PARTIAL',
+        basis: 'PROFILE_VALUE_EXCLUSIONS', candidate_exclusion_ids: [exclusionId],
+        affected_source_unit_ids: [source], absence_of_other_exclusions: 'NOT_CLAIMED' },
+      execution_coverage: null, trust: { semantic_coverage_state: 'PARTIAL',
+        candidate_exclusion_ids: [exclusionId] }, evidence_span_ids: [evidence] } };
+  const handler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
+    read: async () => structuredClone(value) }) });
+  const response = await invoke(handler, request());
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body.result.candidate_exclusions,
+    value.result.candidate_exclusions);
+  for (const mutate of [
+    result => { delete result.semantic_coverage; },
+    result => { result.semantic_coverage.candidate_exclusion_ids = []; },
+    result => { result.candidate_exclusions[0].unexpected = true; }
+  ]) {
+    const changed = structuredClone(value); mutate(changed.result);
+    const refused = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
+      read: async () => changed }) });
+    assert.equal((await invoke(refused, request())).statusCode, 503);
+  }
+});
+
   test('serving provider supplies stored pages and falls back only for an exact historical envelope',
   async () => {
     const runId = `analysis-run:${'c'.repeat(64)}`;
@@ -389,6 +429,7 @@ test('authenticated GET reopens one job-bound reviewed release and its exact evi
   const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
   const calls = [];
   let servingCalls = 0;
+  let includeAnalysisExclusions = false;
   const handler = createOrdinaryAnalysisResultHandler({ env,
     servingRuntimeProvider: () => { servingCalls++; throw new Error('MUST_NOT_USE_SERVING'); },
     runtimeProvider: () => ({
@@ -412,7 +453,8 @@ test('authenticated GET reopens one job-bound reviewed release and its exact evi
             concept_id: 'contact.event', evidence_span_id: evidenceId,
             evidence_span_ids: [evidenceId], occurrence_id: `occurrence:${'2'.repeat(64)}`,
             revision_id: `reviewed-revision:${'3'.repeat(64)}`, value: { actor: 'Party 1' } }],
-          proposals: [], execution_coverage: { status: 'COMPLETE' },
+          proposals: [], ...(includeAnalysisExclusions ? { candidate_exclusions: [],
+            semantic_coverage: {} } : {}), execution_coverage: { status: 'COMPLETE' },
           trust: { confirmed_coverage: [], excluded_items: [] }, evidence_span_ids: [evidenceId] };
       return { state: 'READY', ordinary_analysis_job_id: jobId,
         analysis_run_id: runId, analysis_snapshot_id: snapshotId, result };
@@ -431,6 +473,9 @@ test('authenticated GET reopens one job-bound reviewed release and its exact evi
   assert.deepEqual(calls, [{ job_id: jobId, storyline_release_id: releaseId },
     { job_id: jobId, storyline_release_id: releaseId, evidence_span_id: evidenceId }]);
   assert.equal(servingCalls, 0);
+  includeAnalysisExclusions = true;
+  assert.equal((await invoke(handler, request({ query: { job_id: jobId,
+    storyline_release_id: releaseId } }))).statusCode, 503);
 });
 
 test('evidence route refuses identities that the ordinary browser cannot read', async () => {

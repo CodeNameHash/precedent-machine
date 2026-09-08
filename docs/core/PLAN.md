@@ -5246,6 +5246,52 @@ runtime replay; that focused test also passes and was independently reviewed.
 The 65 original user-owned files remain unchanged. The repaired delivery path
 is verified locally; live SecureWorks delivery is the next action.
 
+Commit a69e2e0 is pushed and serves the stable private Preview through deployment
+dpl_7MB98cqJfv5NgHucCxFLW1mxKLZa. Root verified authenticated HTTP 200 for the
+checklist and prior saved job on both the unique deployment and stable alias.
+The checklist matches the committed plan exactly. The in-memory SecureWorks
+service configuration passes its check with the original state directory,
+276 archives and 273-call ceiling. Its one-iteration normal delivery is running;
+no successful live SecureWorks attachment is claimed until its result is read.
+
+The live SecureWorks job reached READY version 3 with the exact d84611f3
+snapshot, 516b0ef1 audit and 312 of 312 units. Its worker call field is null.
+Normal delivery then failed and retained that FINALISED READY state without
+acknowledgement. Root reproduced the failure offline: the exact package prepares
+and reopens, but the serving-artifact builder refuses DRAFT_INVALID. The next
+action is to identify and correct that page-contract mismatch, then retry only
+delivery. Do not re-enqueue the job, repeat extraction or raise the call ceiling.
+
+The failure is now minimised to a captured 222,277-byte first page containing
+48 proposals. The builder preserves candidate_exclusions and semantic_coverage,
+but the client decoder's closed field list rejects both. The complete package
+and receipt are already stored; no serving attachment or child object was
+uploaded. The planned twelve pages fit the size limit. Repair both the paged
+reader and the affected unpaged fallback using the same strict public field
+rules. Preserve exclusion evidence and coverage qualifications; dropping them
+or allowing arbitrary extra fields is not an acceptable repair.
+
+The paired-field repair is integrated locally. It validates the existing public
+exclusion shape, global source-evidence membership, exact partial-coverage and
+trust agreement, and unique exclusion IDs. Repeated local output indexes remain
+valid across different extraction outputs. Reviewed-release reads still refuse
+these analysis-only fields. Root's original offline preparation and serving
+reproduction now succeeds with 425 serving objects. Eighteen page/route tests
+and type checking pass; the independent network-disabled page, route, artifact
+and publisher set passes 47 of 47. Final independent review and Preview delivery
+verification are still required before marking the serving failure resolved.
+
+Independent review is clear. The stable full active suite passes 1,997 of 1,997
+checks, with all five repair hashes unchanged during the run. A final one-line
+plain-data check rejects executable or non-JSON values before validating the
+paired metadata; that exact change was independently reviewed and its focused
+serving checks pass in the isolated checkout. Root is verifying the final
+integrated version before Preview deployment and delivery-only retry.
+
+The final integrated hardening passes all 47 focused serving checks, type
+checking and the unchanged captured first-page reproduction. Its exclusion and
+PARTIAL coverage remain present. The repair is ready for private Preview.
+
 The concept-level SecureWorks inventory accounts for all 510 candidates across
 78 proposed concepts, with one audit assessment per candidate and no foreign
 or duplicate assessment links. Root checked the two standstill paragraphs in

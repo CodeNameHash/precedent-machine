@@ -44,6 +44,53 @@ test('bounded pages assemble into the exact legacy result in original order', as
     assembled, planned.pages.at(-1)), jobId), original);
 });
 
+test('bounded pages preserve and validate retained candidate exclusions and semantic coverage', async () => {
+  const original = result(510, 2400);
+  const evidenceSpanId = `evidence-span:${'d'.repeat(64)}`;
+  const sourceUnitId = `source-unit:${'e'.repeat(64)}`;
+  const candidateExclusionId = `candidate-exclusion:${'f'.repeat(64)}`;
+  original.result.evidence_span_ids = [evidenceSpanId];
+  original.result.candidate_exclusions = [{ candidate_exclusion_id: candidateExclusionId,
+    output_candidate_index: 7, concept_id: 'governance.decision',
+    validation_error: 'PHASE2_PROCESS_VALUE_INVALID:governance.decision',
+    validation_stage: 'PROFILE_VALUE_VALIDATION', raw_value: { decision: 'UNSUPPORTED' },
+    evidence_span_id: evidenceSpanId, evidence_span_ids: [evidenceSpanId],
+    source_unit_id: sourceUnitId, candidate_identity_state: 'NOT_MINTED',
+    occurrence_identity_state: 'NOT_MINTED', source_audit_scope: 'NOT_AUDITED' }];
+  original.result.semantic_coverage = { state: 'PARTIAL', basis: 'PROFILE_VALUE_EXCLUSIONS',
+    candidate_exclusion_ids: [candidateExclusionId], affected_source_unit_ids: [sourceUnitId],
+    absence_of_other_exclusions: 'NOT_CLAIMED' };
+  original.result.trust.semantic_coverage_state = 'PARTIAL';
+  original.result.trust.candidate_exclusion_ids = [candidateExclusionId];
+  const secondExclusionId = `candidate-exclusion:${'2'.repeat(64)}`;
+  const secondSourceUnitId = `source-unit:${'3'.repeat(64)}`;
+  original.result.candidate_exclusions.push({ ...structuredClone(original.result.candidate_exclusions[0]),
+    candidate_exclusion_id: secondExclusionId, source_unit_id: secondSourceUnitId });
+  original.result.semantic_coverage.candidate_exclusion_ids.push(secondExclusionId);
+  original.result.semantic_coverage.affected_source_unit_ids.push(secondSourceUnitId);
+  original.result.trust.candidate_exclusion_ids.push(secondExclusionId);
+  const pages = planOrdinaryAnalysisDraftPages(original).pages;
+  assert.ok(pages.length > 1);
+  for (const page of pages) decodeOrdinaryAnalysisDraftPage(200, page, jobId);
+  let assembled = startOrdinaryAnalysisDraftAssembly(pages[0]);
+  for (const page of pages.slice(1)) assembled = appendOrdinaryAnalysisDraftPage(assembled, page);
+  assert.deepEqual(await verifyOrdinaryAnalysisDraftPageSet(assembled, pages.at(-1)), original);
+
+  for (const mutate of [
+    value => { delete value.semantic_coverage; },
+    value => { value.semantic_coverage.candidate_exclusion_ids = []; },
+    value => { value.candidate_exclusions[0].evidence_span_ids = []; },
+    value => { value.trust.candidate_exclusion_ids = []; },
+    value => { value.trust.semantic_coverage_state = 'COMPLETE'; },
+    value => { value.trust = null; },
+    value => { value.candidate_exclusions[0].unexpected = true; }
+  ]) {
+    const changed = structuredClone(pages[0]); mutate(changed.result);
+    assert.throws(() => decodeOrdinaryAnalysisDraftPage(200, changed, jobId),
+      /ORDINARY_ANALYSIS_DRAFT_PAGE_INVALID/);
+  }
+});
+
 test('assembly refuses gaps, duplicates, reorder and changed page-set metadata', () => {
   const pages = planOrdinaryAnalysisDraftPages(result()).pages;
   const first = startOrdinaryAnalysisDraftAssembly(pages[0]);
