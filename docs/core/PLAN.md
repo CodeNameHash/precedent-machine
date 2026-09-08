@@ -49,7 +49,7 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed eighty-three of 95 batches. The tenth call timed out, then its
+  It has completed all 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
@@ -95,8 +95,29 @@ Execution view:
   earlier call records, 355 worker records, 78 model records and twelve retained
   state files unchanged. Root observed the successful terminal process result
   and independently checked the next starting state before continuing.
-  A separately checked eight-call continuation is now running from 83 towards
-  91, with source intake disabled and an absolute limit of 367 accumulated calls.
+  The next eight checks completed through 91 and stopped at the exact iteration
+  limit, with 367 accumulated calls and four batches left. Root observed the
+  successful terminal process result. Final preservation checks passed. Root
+  reviewed the separate four-call continuation, checked its exact current
+  starting state and started it once. All four responses are saved. The audit
+  is ready at version 289 and the database job is READY at version 295 with
+  no claim. There are 371 accumulated calls. The process then failed while
+  building fast-reader data, before acknowledging its final worker record.
+  That exact READY record remains saved; no model retry is needed or started.
+  The authenticated online loader already opens the delivered draft with
+  52 first-page proposals and zero accepted facts. Root reproduced the later
+  fast-reader failure locally: one unreviewed revision has a valid missing
+  primary evidence ID, which the builder incorrectly rejects. A focused
+  regression first failed, then passed with the narrow repair. The complete
+  saved package now builds and reopens all 473 display objects in memory,
+  preserving 533 proposals, 459 evidence IDs, the missing link and zero
+  accepted facts. Independent review caught an overly broad nullable-evidence
+  exception in the first repair. The revised exception requires the exact
+  base revision shape, matching candidate, unreviewed review-queue state and
+  an inadequate-proof reason. Negative tests reject accepted or resolved
+  revisions and malformed or foreign references. The real saved package still
+  passes. Final independent review and 30 focused serving checks pass.
+  Zero-model delivery recovery remains.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -5724,6 +5745,43 @@ as single instances. It restores a bookrunner role from a sentence continued
 across source units, but that otherwise grounded proposal repeats null/empty
 support rows and fails FIELD_SUPPORT_INVALID. All five original findings pass
 the output-format check. This is not a new defect class or an accepted repair.
+Batch 86 repeats batch 84's invalid historical-compensation fee repair.
+All six batch 87 repairs contain null-field support rows and fail the existing
+format check. Batch 89's actual transaction fee remains a valid concept, but
+its currency-null repair fails both the support and value checks. Batch 90
+has three original findings with null/empty support rows. Batch 91 incorrectly
+supports USD from only the dollar symbol, repeating the known currency error.
+Root verified a hypothetical copy changing only that fee's currency to the
+literal dollar symbol, with its existing exact support: the complete proposal
+passes the actual validator. The model missed an available repair. The initial
+review claim that no complete repair existed was withdrawn. No saved answer
+was changed by this read-only experiment.
+Root checked the received values and actual validator results separately.
+Three model-contract gaps remain unqualified: the date of a disclosed holding
+versus the date of disclosure; an alias for an identified group versus a generic
+defined class; and one negotiation versus an aggregate negotiating process.
+Opposite model answers on these gaps are not both accepted as correct. Initial
+independent-review claims to that effect were withdrawn after root challenge.
+These gaps need explicit technical definitions and development checks, not a
+change to the preserved historical answers or a new lawyer acceptance.
+Root and the source reviewer checked batches 92 and 93 against their complete
+source windows and actual validator results. Possible adviser services,
+holdings and investments remain qualified, not actual holdings or legal
+conflicts. The split long/short sentence is joined correctly. August 13 dates
+management's forecast presentation, not the Board's preparation instruction
+or either fairness opinion. Missing opinion details remain missing. Forecast
+preparation and express non-provision to Pfizer retain open-world uncertainty.
+Neither batch has a repair proposal or a finding-format error.
+The final two batches also have no repair proposals or finding-format errors.
+Forecast descriptions remain open-world. The final Board approval and
+recommendation are separate decisions with missing timing, not invented dates.
+The completed audit contains 533 assessments for 533 distinct original
+candidates. Its model reports 401 supported, 36 unsupported and 96 uncertain
+concept classifications. These counts are not independent accuracy measures.
+There are 42 proposed repairs, of which 17 pass format/value checks and 25
+fail; none is applied. Nineteen assessment rows have finding-format errors.
+The saved issue view contains 183 candidate rows and seven dependency rows,
+affecting 189 distinct candidates. Completion does not qualify automation.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
@@ -6812,6 +6870,18 @@ rows. The actual runtime reads it successfully without writing. All three
 existing review versions and state checksums remain unchanged.
 No heartbeat is running yet. Connecting truthful health to
 the supervisor is the next isolated step; status cannot grant work authority.
+Root has not accepted the first isolated lifecycle implementation. It copied
+a previous process's call count into a new process with a new limit before
+observing current work. It also reported AVAILABLE before the actual worker
+acquired its lock. The repair must start new counts as unknown and report
+availability only from actual worker ownership. No lifecycle is active.
+The second isolated lifecycle attempt also remains rejected. An actual
+database-and-service test proved that its new generation cannot replace the
+previous live terminal row, leaving SAFE_STOPPED visible during the next
+working session. The isolated repair must permit only an exact-version
+handoff from a terminal generation, retain live-writer protection and record
+exceptional exits before releasing worker ownership. No new migration has
+been applied for this repair.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup

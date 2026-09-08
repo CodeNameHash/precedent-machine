@@ -683,12 +683,64 @@ test('builder rejects hidden draft properties before cloning or invoking accesso
   }
 });
 
+test('serving pages preserve an unreviewed revision with no primary evidence', async () => {
+  const draft = verifiedDraft(1);
+  const proposal = draft.result.proposals[0];
+  proposal.disposition = 'review_queue';
+  proposal.revisions = [{
+    revision_id: `revision:${'1'.repeat(64)}`,
+    occurrence_id: `occurrence:${'2'.repeat(64)}`,
+    candidate_id: proposal.candidate_id,
+    proposed_value: structuredClone(proposal.value),
+    evidence_span_id: null,
+    producer_model_run_id: `model-run:${'3'.repeat(64)}`,
+    disposition: 'review_queue',
+    disposition_reason: 'KNOWN_CONCEPT_INADEQUATE_PROOF',
+    review_state: 'PROPOSED'
+  }];
+  const selectedAuthority = authorityV1_1();
+  const artifact = buildOrdinaryAnalysisServingArtifact({ authority: selectedAuthority,
+    verified_draft: draft, verified_evidence: [evidence()] });
+  const saved = storage(artifact);
+  const reader = createOrdinaryAnalysisServingArtifactReader({
+    expected_manifest: artifact.manifest_descriptor, expected_authority: selectedAuthority,
+    read_object: saved.readObject });
+  const opened = await reader.open();
+  const page = await opened.readDraftPage({ cursor: null });
+  assert.deepEqual(page.result.proposals, draft.result.proposals);
+  assert.deepEqual(page.result.facts, []);
+  assert.deepEqual(page.result.evidence_span_ids, draft.result.evidence_span_ids);
+  for (const reason of ['KNOWN_CONCEPT_INADEQUATE_PROOF', 'UNKNOWN_CONCEPT_INADEQUATE_PROOF']) {
+    const copy = structuredClone(draft);
+    copy.result.proposals[0].revisions[0].disposition_reason = reason;
+    assert.doesNotThrow(() => buildOrdinaryAnalysisServingArtifact({ authority: selectedAuthority,
+      verified_draft: copy, verified_evidence: [evidence()] }));
+  }
+  for (const mutate of [
+    proposal => { proposal.disposition = 'resolved'; },
+    proposal => { proposal.review_state = 'ACCEPTED'; },
+    proposal => { proposal.revisions[0].disposition = 'resolved'; },
+    proposal => { proposal.revisions[0].review_state = 'ACCEPTED'; },
+    proposal => { proposal.revisions[0].disposition_reason = 'KNOWN_CONCEPT_EXACT_PROOF'; },
+    proposal => { proposal.revisions[0].candidate_id = `candidate:${'f'.repeat(64)}`; },
+    proposal => { delete proposal.revisions[0].revision_id; },
+    proposal => { proposal.revisions[0].unexpected = true; }
+  ]) {
+    const copy = structuredClone(draft);
+    mutate(copy.result.proposals[0]);
+    assert.throws(() => buildOrdinaryAnalysisServingArtifact({ authority: selectedAuthority,
+      verified_draft: copy, verified_evidence: [evidence()] }),
+    /SERVING_ARTIFACT_EVIDENCE_SCOPE_INVALID/);
+  }
+});
+
 test('builder checks nested value, revision and exclusion evidence references', () => {
   const allowed = `evidence-span:${'7'.repeat(64)}`;
   const outside = `evidence-span:${'8'.repeat(64)}`;
   const placements = [
     (result, id) => { result.proposals[0].value.meeting_reference = { evidence_span_id: id }; },
     (result, id) => { result.proposals[0].value.related_event_references = [{ evidence_span_id: id }]; },
+    (result, id) => { result.proposals[0].revisions = [{ evidence_span_id: id }]; },
     (result, id) => { result.proposals[0].revisions = [{ proposed_value: {
       prior_bid_reference: { evidence_span_id: id }
     } }]; },
@@ -701,6 +753,18 @@ test('builder checks nested value, revision and exclusion evidence references', 
   for (const place of placements) {
     const draft = verifiedDraft(1);
     place(draft.result, outside);
+    assert.throws(() => buildOrdinaryAnalysisServingArtifact({ authority: authority(),
+      verified_draft: draft }), /SERVING_ARTIFACT_EVIDENCE_SCOPE_INVALID/);
+  }
+  for (const invalid of ['', false, 0, [], null]) {
+    const draft = verifiedDraft(1);
+    placements[0](draft.result, invalid);
+    assert.throws(() => buildOrdinaryAnalysisServingArtifact({ authority: authority(),
+      verified_draft: draft }), /SERVING_ARTIFACT_EVIDENCE_SCOPE_INVALID/);
+  }
+  for (const invalid of ['', false, 0, []]) {
+    const draft = verifiedDraft(1);
+    placements[2](draft.result, invalid);
     assert.throws(() => buildOrdinaryAnalysisServingArtifact({ authority: authority(),
       verified_draft: draft }), /SERVING_ARTIFACT_EVIDENCE_SCOPE_INVALID/);
   }
