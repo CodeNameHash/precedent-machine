@@ -6797,6 +6797,17 @@ Authenticated checks returned 200 for the checklist and saved SecureWorks
 draft, and the checklist matched the committed plan exactly. Production's
 deployment and three hostnames remain unchanged.
 
+The observational worker-health storage and authenticated Preview GET are now
+integrated locally from the reviewed isolated implementation. Root found and
+reproduced a null-count loophole that could hide a decrease or change a known
+limit within one worker generation. The repair refuses that sequence. Fifteen
+focused tests cover actual database rules and rollback, real installed-client
+response handling, stalled bodies, privacy and request checks. Root's combined
+48 health, supervisor and checklist checks, type checking and lint pass.
+The eight integrated files match the reviewed commit exactly. No health table
+is installed and no heartbeat is running yet. Connecting truthful health to
+the supervisor is the next isolated step; status cannot grant work authority.
+
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup
 delivery reads at most 100 ready jobs per step, verifies saved packages before
