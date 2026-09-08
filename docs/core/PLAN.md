@@ -5713,6 +5713,17 @@ format defect in two otherwise source-grounded Board timing repairs. Root's
 validator check refuses both with FIELD_SUPPORT_INVALID. Their original
 findings remain separate. The disclosed officer and director interests retain
 the source's qualified wording, not an added legal conflict classification.
+Batch 84 correctly rejects two years of aggregate adviser compensation as one
+fee. Its proposed normalisation still places that historical compensation in
+a fee formula and repeats null/empty support rows. Root's actual validator
+refuses the proposal with FIELD_SUPPORT_INVALID and
+SOURCE_AUDIT_PROPOSAL_VALUE_INVALID. The correct original classification is
+not evidence that the proposed repair is valid. Received records remain intact.
+Batch 85 correctly rejects the aggregate service relationship and compensation
+as single instances. It restores a bookrunner role from a sentence continued
+across source units, but that otherwise grounded proposal repeats null/empty
+support rows and fails FIELD_SUPPORT_INVALID. All five original findings pass
+the output-format check. This is not a new defect class or an accepted repair.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
@@ -6771,6 +6782,20 @@ settings during waits, signal races and a reserved call retained across a
 simulated supervisor failure. They do not prove recovery from an actual machine
 reboot. The supervisor is not installed or active. Authenticated worker
 availability is the next isolated implementation, not yet verified.
+Root found and added the two supervisor test files missing from the normal
+test runner's explicit list. The first full-suite run stopped at one existing
+child-timeout test: startup could exceed its 200 ms deadline before installing
+the signal handler. Root reproduced that cause with a delayed child, then
+changed the test to await readiness before starting the actual deadline.
+The forced-stop and confirmed-exit assertions remain unchanged. The focused
+nine tests and lint pass; independent review confirms the actual timeout path
+is still exercised. Root then reran the complete network-guarded active suite
+successfully, including the newly registered supervisor tests. No production
+code or timeout allowance changed for the test repair.
+Commit 29ab12c is deployed to the stable private Preview.
+Authenticated checks returned 200 for the checklist and saved SecureWorks
+draft, and the checklist matched the committed plan exactly. Production's
+deployment and three hostnames remain unchanged.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup

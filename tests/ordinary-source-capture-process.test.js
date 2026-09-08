@@ -125,15 +125,30 @@ test('oversized output kills the owned child and waits for close before returnin
   assert.deepEqual(signals, ['SIGTERM']);
 });
 
-test('deadline kills and reaps a real child that ignores the first termination signal', async () => {
+test('deadline kills and reaps a ready real child that ignores the first termination signal', async t => {
   let closed = false;
   let exitSignal;
+  const child = spawn(process.execPath, ['-e', `
+    const startupEnds = Date.now() + 300;
+    while (Date.now() < startupEnds) {}
+    process.on('SIGTERM', () => {});
+    process.stdin.resume();
+    setInterval(() => {}, 1000);
+    process.stdout.write('READY');
+  `], { env: {}, shell: false, stdio: ['pipe', 'pipe', 'pipe'] });
+  child.on('close', (code, signal) => { closed = true; exitSignal = signal; });
+  t.after(() => { if (!closed) child.kill('SIGKILL'); });
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('TEST_CHILD_STARTUP_TIMEOUT')), 10000);
+    child.stdout.once('data', message => {
+      clearTimeout(timer);
+      if (message.toString() !== 'READY') reject(new Error('TEST_CHILD_NOT_READY'));
+      else resolve();
+    });
+    child.once('error', error => { clearTimeout(timer); reject(error); });
+  });
   const runner = createOrdinarySourceCaptureProcess({ env, termination_grace_ms: 30,
-    spawnImpl(binary, args, options) {
-      const child = spawn(binary, ['-e', "process.on('SIGTERM',()=>{});process.stdin.resume();setInterval(()=>{},1000)"], options);
-      child.on('close', (code, signal) => { closed = true; exitSignal = signal; });
-      return child;
-    } });
+    spawnImpl: () => child });
   await assert.rejects(runner.run(input(200)), /UNCERTAIN/);
   assert.equal(closed, true);
   assert.equal(exitSignal, 'SIGKILL');
