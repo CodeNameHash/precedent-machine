@@ -49,7 +49,7 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed fifty-one of 95 batches. The tenth call timed out, then its
+  It has completed fifty-nine of 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
@@ -77,6 +77,10 @@ Execution view:
   A separately bounded three-call continuation then saved checks 49 through
   51 and stopped cleanly. All earlier model, response and worker records,
   including the retained unused intent and its receipt, remain unchanged.
+  The next eight checks saved batches 52 through 59 and stopped at the exact
+  eight-call limit. The saved audit remains partial, with 36 batches left.
+  Independent verification confirmed all 327 earlier call records, 331 earlier
+  completed worker records and 54 earlier model records were preserved exactly.
   The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
@@ -5618,6 +5622,14 @@ UNCERTAIN. Multiple conversations do not meet the defined single-contact
 meaning, so the expected result is UNSUPPORTED. Root and independent source
 review agree. The received output remains unchanged. The separate bid and
 negotiating-position findings match the source. No new fixture is needed.
+Batch 55 repeats two existing proposal-check failures. The adjusted,
+source-labelled September 20 Party 1 Proposal is jointly derived, but the
+model reports only the target origin of its earlier term sheet. It also
+identifies a base plus adjustments without supplying the required combined
+proposal and separate consideration chains. The cash funding and dividend
+must count once, not as two payments to shareholders. The received answer is
+preserved. Existing controls already cover joint origin and incomplete
+proposal composition; no new fixture or model-profile change is added.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
