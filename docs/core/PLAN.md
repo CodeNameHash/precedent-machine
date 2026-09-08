@@ -4866,8 +4866,25 @@ code. The old retry rule must not retry that code. Only after exact database
 readback may the existing local acknowledgement archive the unchanged worker
 record. Independent review found an insufficient migration constraint check;
 root also found that the store response was not compared with the submitted
-proof. Both require repairs before integration. No database change, model call
-or acknowledgement has occurred during this review.
+proof. Root confirmed a third issue in the actual Preview database: default
+table permissions grant the server role edit and delete access. All three
+repairs are now integrated locally. The migration pins the complete old and
+new constraint definitions and explicitly removes default table permissions.
+The server role receives only read and insert access to retained proofs.
+Fourteen focused tests pass, including a separately implemented negative-input
+matrix, same-job foreign proofs, missing result halves, exact repeat calls,
+rollback refusal and changed-constraint refusal. Type checking passes. The
+operator that validates local evidence and archives the old state is still
+isolated. No database change, model call or acknowledgement has occurred.
+
+The integrated storage slice passes the full active suite: 1,990 of 1,990
+checks, zero failures. Root reconstructed the proof from the actual version 9
+worker record and both journal files without a write; its identity is
+ordinary-analysis-audit-recovery-terminalisation-proof:c7ac9442e124e7840673788b8ba66e94333cfcddb1807ddcc7ce5a762eaa4814.
+The operator must preserve the same job's legitimate version 3 and version 6
+archives, selecting only the specified version 9 retry. This actual-history
+case exposed an over-broad archive selector in the isolated operator and is
+being repaired before use.
 
 Root and the independent source reviewer checked the added relationship
 meanings against the supplied text. The Pfizer announcement-timing link keeps
@@ -5152,6 +5169,14 @@ The integrated suite after the distinct six-candidate profile addition passes
 1,976 of 1,976 checks with zero failures. Type checking passes. The original
 65 user-owned file contents remain unchanged. These checks cover the current
 integrated repairs, not the isolated failure-resolution implementation.
+
+Preview commit b642b83 is now live at deployment dpl_J22jJgGxCRgsuFCWmdfh8YpsaM6V,
+behind the existing private alias. Authenticated HTTP checks prove the online
+checklist exactly matches this plan at that commit: 48 of 116 tasks and four
+of nine phases, last verified September 8. The saved-job page opens and an
+unauthenticated request redirects to login. The new failure-resolution code
+was integrated after this deployment and is not yet live. Production remains
+dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj with its original hostnames.
 
 The actual saved 447-proposal route baseline returns 1,417,493 bytes. A local
 read through the exact deployed runtime took 9,410 ms; its second full read

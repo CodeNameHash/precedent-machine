@@ -1,0 +1,45 @@
+do $$
+begin
+  if exists(select 1 from public.storyline_analysis_audit_recovery_terminalisations)
+    or exists(select 1 from public.storyline_analysis_jobs where status='FAILED'
+      and outcome='{"code":"ORDINARY_ANALYSIS_AUDIT_RECOVERY_EXHAUSTED"}'::jsonb) then
+    raise exception 'ORDINARY_ANALYSIS_AUDIT_RECOVERY_TERMINALISATION_ROLLBACK_REFUSED';
+  end if;
+end;
+$$;
+
+revoke all on function public.storyline_fail_exhausted_analysis_audit_recovery(jsonb)
+  from public, anon, authenticated, service_role;
+drop function public.storyline_fail_exhausted_analysis_audit_recovery(jsonb);
+drop table public.storyline_analysis_audit_recovery_terminalisations;
+
+do $$
+declare definition text;
+declare installed text;
+declare anchor text := '''ORDINARY_ANALYSIS_RUN_FAILED''::text, ''ORDINARY_ANALYSIS_AUDIT_RECOVERY_EXHAUSTED''::text]';
+declare replacement text := '''ORDINARY_ANALYSIS_RUN_FAILED''::text]';
+begin
+  select pg_get_constraintdef(oid) into definition from pg_constraint
+    where conrelid='public.storyline_analysis_jobs'::regclass
+      and conname='storyline_analysis_jobs_state_check';
+  if definition is null
+    or encode(sha256(convert_to(definition,'UTF8')),'hex') <>
+      '9bf9d3b66f1a21e06f60e4cd1bad4bdcfd3f0e6644123452a7b489b3c0abf18e'
+    or (length(definition)-length(replace(definition,anchor,'')))/length(anchor) <> 1 then
+    raise exception 'ORDINARY_ANALYSIS_AUDIT_RECOVERY_CONSTRAINT_INVALID';
+  end if;
+  execute 'alter table public.storyline_analysis_jobs drop constraint storyline_analysis_jobs_state_check';
+  definition := replace(definition,anchor,replacement);
+  execute 'alter table public.storyline_analysis_jobs add constraint storyline_analysis_jobs_state_check ' || definition;
+  select pg_get_constraintdef(oid) into installed from pg_constraint
+    where conrelid='public.storyline_analysis_jobs'::regclass
+      and conname='storyline_analysis_jobs_state_check';
+  if installed is distinct from definition then
+    raise exception 'ORDINARY_ANALYSIS_AUDIT_RECOVERY_CONSTRAINT_INVALID';
+  end if;
+  if encode(sha256(convert_to(installed,'UTF8')),'hex') <>
+    '096d3a8f64872f198d82c5a5155404050a1c7fe35bb34aff21082e2cc6507897' then
+    raise exception 'ORDINARY_ANALYSIS_AUDIT_RECOVERY_CONSTRAINT_INVALID';
+  end if;
+end;
+$$;
