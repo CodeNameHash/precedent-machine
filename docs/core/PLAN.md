@@ -40,7 +40,9 @@ Execution view:
   ambiguous primary evidence. That failed job remains intact. A separately
   linked successor preserves the completed extraction at 229 of 229. Its first
   source-audit call reached the five-minute timeout without a final answer.
-  The failed attempt is retained and the worker requires recovery. No audit
+  A separately authorised ten-minute retry also timed out without a final
+  answer. Both attempts are retained. The worker requires recovery while a
+  proof-backed failure-resolution operation is implemented and reviewed. No audit
   batch is complete. All prior responses and saved
   results remain unchanged. The deployed saved-job link reopens this exact attempt and its
   original failed parent without a new submission.
@@ -49,7 +51,7 @@ Execution view:
   browser reload passes. This is not the completed 229-passage ordinary ingest.
   Routine
   automation is not yet qualified
-- Last verified: 2026-09-07
+- Last verified: 2026-09-08
 
 This file is the single executable checklist for the build. Update it in
 place. Do not create another plan, status ledger, work-order tree, authority,
@@ -4639,6 +4641,234 @@ worker-recovery implementation is not part of this release. Verify the new
 unique Preview URL before moving the existing private preview alias. Do not
 promote to Production or change a production hostname.
 
+The reviewed 33-file commit e80691e is pushed and deployed as Preview
+dpl_HauoH5sGCjPcoQoy9w7XkQ9wp2Pi. The existing private Phase 0 alias now
+resolves to that Ready Preview. Production remains on dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj.
+The three private server-data files retained their exact hashes. Browser checks
+load 61 of 447 proposals first, then all 447 across nine responses, each below
+250,000 bytes. A failed next-page request preserves the loaded rows; retry
+completes the list. The displayed evidence matches its exact quotation, with
+no page errors or writes. Trust API and page data match, unauthorised reads
+return 401, mixed and legacy trust scopes return 400, and the online checklist
+matches the committed plan: 48 of 116 tasks and four of nine phases complete.
+The existing bid-refinement workspace remains readable with three accepted
+facts. Root also verifies its HTTP 200 response through the moved private alias.
+
+The single new first-request timing was lost when the verifier asserted an
+incorrect expected page-set identity before printing its captured timings.
+It was not repeated as a first-request benchmark. Browser observations range
+from 5.637 to 7.675 seconds for the initial display and 13.947 to 15.707 seconds
+for all rows, but are not a controlled comparison with the old baseline.
+The worker timeout repair remains isolated and has made no further model call.
+Independent review requires the saved completed audit response to match the
+exact retained retry reply, plus a real-runner offline restart check, before
+that repair can be accepted. The separate two-file CLI entry passes root and
+independent review with six stub-only tests. Its exact reviewed bytes are now
+integrated locally and the same six tests pass there. It has not been used for
+actual recovery or deployed. The worker repair must also preserve successful
+retry reservations and bind restart state to its exact reconciliation archive.
+
+The four-file worker repair is now integrated at the independently reviewed
+hashes dfcae22f, b1df4f40, a93b49cb and c492f0f4. Root and the independent
+reviewer each pass all 59 worker/runtime checks. The real local runner fixture
+uses fake transport only, retains one completed batch out of multiple batches,
+and resumes after the audit save without another transport call. It refuses a
+different saved model response. Type checking and scoped lint pass. No actual
+recovery or audit-retry database migration has been performed.
+
+The first integrated full test run stopped with five existing migration-test
+failures: PHASE1A_MIGRATION_OUTER_WRITER_ACTIVE. Root reproduced the same failure
+by running two copies of the migration test file concurrently. The fixture
+used a shared temporary parent for the outer writer lock. A new regression
+failed on that shared path before the fixture was changed to a private parent
+with its own analysis child. Both concurrent runs now pass all 23 checks.
+Only the test fixture changed; application lock protections are unchanged.
+The full integrated rerun passes with exit zero: 1,966 tests across nine
+groups, no failures or skips. The groups contain 26, 318, 952, 470, 68, 16,
+43, 25 and 48 tests. Independent review clears the fixture change and repeats
+both concurrent 23-test passes. All 65 original user files remain byte-identical.
+These checks do not qualify the machine draft or advance a phase checkbox.
+
+Root's initial read-only inspection of the copied-recovery helper passes:
+10,828 source files, 274 completed lifecycle archives and 272 durable reserved
+calls. It pins the exact current worker state and failed journal. Subsequent
+private-copy runs exposed two test-helper defects: a missing required database
+method and transport hooks placed inside the recorded provider settings. Both
+were repaired without changing product code. The third copy reached the real
+runner, then returned recovery-required before reserving a call. Its audit
+remained failed with zero completed batches. A fourth private-copy run records
+SOURCE_AUDIT_RECOVERY_MODEL_RECORD_INVALID. The saved model identity recomputes
+correctly, and its request digest, status and failure code match. Investigation
+confirms identical request values and list order, with different object-key
+order at source_audit_profile. The saved content store sorted that object's
+keys; the recovery comparison incorrectly treated this as changed content.
+The bounded repair must compare canonical request content while retaining
+the exact request digest, model-record integrity and ordered lists. No actual model
+call, original-data change or audit-retry migration has occurred.
+
+The CLI entry also needed to retain the existing parent-job field in recovery
+results. Its revised two-file change passes eight focused tests and type
+checking. This change followed the 1,966-test full run; that full-run count is
+not evidence for the later CLI revision. The separate live-recovery wrapper
+passes nine root-run tests with simulated child processes and timers. These
+check exact command arguments, result identity, output limits, timeouts and
+error redaction. They do not execute recovery. The wrapper still refuses live
+execution until the copied-data recovery and installed SQL proofs are present.
+
+The request-order repair is integrated at audit-runner hash 4846362f and test
+hash 5acb4816. Independent review clears only the three changed request
+comparisons. The new case failed before the repair with the exact copied-run
+error. Both recovery paths now prove that different object-key order retains
+the same content identity. Changed values and ordered lists still fail before
+transport. Root's combined recovery and worker/runtime run passes all 89 tests,
+with no failures or skips. The original-data inspection after the failed copy
+still matches all pinned source and worker-state checksums and 272 reserved
+calls. The next copied-data replay passes the request-content check but stops
+at CODEX_CLI_JOURNAL_INVOCATION_MISMATCH before reserving a call. This exposes
+a separate exact-prompt identity requirement: canonical request equality does
+not prove identical rendered prompt bytes. The retained journal's byte check
+must remain unchanged. Recovery must be tested against the original saved
+request representation, including a cold reopen, before the repair is complete.
+The direct comparison confirms the original rendered hash starts 3c306dca,
+while reconstruction starts 5a1d76. Provider invocation settings are identical.
+The journal refusal is correct. The next bounded repair must validate the
+retained failed request against the independently rebuilt semantic request,
+then reuse the retained representation for exact prompt rendering and replay.
+It must cover both active recovery and completed-recovery reopening without
+changing the journal's exact-byte checks or rewriting failed records.
+The retained-request repair is now present locally at runner hash 12a45876
+and test hash 6148c7c1. Root and independent review verify that the original
+request is used only after exact record integrity and canonical content checks.
+Both active recovery modes and completed-recovery readers use it for prompt
+identity. Post-provider reads revalidate the failed and completed records before
+the atomic save. Both restart regressions open fresh file stores and journals.
+Root's combined run passes all 89 recovery and worker/runtime tests. The next
+copied-data run is still required before live recovery.
+The sixth copied-data run passes at helper hash 6b3ce5d1. Independent
+verification recomputes the full inventories: originals and immutable input
+remain identical. The working copy changes only the audit record and adds one
+retry journal. It saves one of 33 audit batches, preserves the failed model
+record and parent journal, and reopens after a forced post-save interruption
+without another transport call. Its final result is PAUSED version 9 at 229 of
+229 units. The simulated database transitions are 5 to 6 to 7 to 8 to 9;
+reservations rise from 272 to 273, with exactly one simulated transport.
+
+The database preflight still finds five unchanged jobs, aggregate MD5
+9baa976a62fe0f4d483effc62d31aba2, and no exact audit-retry function. The reviewed
+forward SQL remains cbf25c3b. Its exact function-body SHA-256 is
+339febe26cc841c46b715bcfd702a81049174f4279535c83bcae01a19815a900,
+including the newline before the closing delimiter. Type checking passes.
+After final integrated tests, the manager may install only this function in
+Preview project ioszocoyphyxbgsugumg, then verify its exact body, caller
+privileges, empty search path and unchanged jobs without invoking it. The
+extensionless rollback remains available. This does not authorise a production
+change, job claim, automatic acknowledgement or a service continuation.
+The final integrated suite passes all 1,973 tests, with zero failures. Group
+counts are 26, 318, 959, 470, 68, 16, 43, 25 and 48. The exact audit-retry SQL
+is installed in Preview as migration 20260908030609. Root and independent
+read-only checks match the reviewed function body, JSON return type, caller
+privileges and empty search path. Browser roles and PUBLIC have no execution
+grant; only the server service role and database owner do. All five jobs retain
+aggregate MD5 9baa976a62fe0f4d483effc62d31aba2. No recovery function was invoked
+by verification. Security advisors return only the existing informational
+row-security-without-policy notices for the private tables.
+The live-recovery wrapper now pins the verified copied result and installed
+SQL proof. Its hash is a1f7bb72. The final synthetic containment suite passes
+all nine checks, and default read-only inspection reports 272 reserved calls
+and no pending proofs. After final proof review, the manager may execute this
+wrapper once for job 55de984f and failed attempt f473e850, with total reserved
+calls capped at 273 and a 600,000 ms provider timeout. It must capture the
+terminal result, retain the old attempt, and stop before acknowledgement or
+another batch. A failed or uncertain result requires inspection, not another
+invocation. Production and automated factual publication remain excluded.
+The single wrapper invocation stopped with ORDINARY_ANALYSIS_WORKER_BINDING_DRIFT
+before claiming the job. Its error capture is retained and must not be erased
+or reused. Database readback still shows the original RUNNING version 5 and
+claim. A no-write construction check identifies the cause: the standalone CLI
+loads only static catalogues, while the normal service supplies the dynamic
+source-intake registry. The configured intake job is therefore absent from both
+standalone catalogues. The fix must reuse the existing registry validation
+without starting source intake or the service loop. No automatic retry is
+permitted; verify default CLI composition and unchanged state first.
+
+The recovery-only CLI catalogue fix is now integrated. The shared loader uses
+the existing source policy and registry checks and returns only the two read
+catalogues. It does not construct intake, storage, capture or service work.
+Ordinary iteration and acknowledgement remain unchanged. Partial source
+configuration fails before worker construction. Independent focused checks
+pass 19 of 19 tests, including catalogue collision checks. Root's default CLI
+probe uses the actual saved configuration and the real composed worker runtime,
+with database and recovery execution replaced by refusing or inert test
+functions. It finds the exact intake selection and execution, matches the
+saved binding, and makes zero database calls. Type checking, scoped lint and
+diff checks pass. All 65 original user-owned files remain unchanged. Full
+integrated tests are running again because the command composition changed.
+The earlier failed result remains immutable. Any next attempt must use a new
+one-use wrapper and capture path, pin the earlier failure, and recheck the same
+unchanged data and 273-call ceiling. No next attempt has yet run.
+
+The successor wrapper 3cfff267 and its ten synthetic containment checks pass
+root and independent review. Its new result path is separate from the first
+failure. It pins that failure's exact BINDING_DRIFT capture and the four loader
+dependencies; all previous source, state, configuration, proof, timeout and
+terminal restrictions remain unchanged. Read-only inspection passes at 272
+reserved calls. Database preflight still finds all five original rows with
+aggregate MD5 9baa976a62fe0f4d483effc62d31aba2 and the exact installed retry
+function. After the integrated suite passes, the manager may invoke this
+successor once, then verify the resulting database, audit and file changes
+before any acknowledgement or further batch.
+
+The integrated suite passes 1,975 of 1,975 tests, with zero failures: groups
+26, 318, 961, 470, 68, 16, 43, 25 and 48. The two added recovery-catalogue
+tests explain the increase. The manager is executing the reviewed successor
+once with the unchanged 273-call ceiling. No acknowledgement or service
+continuation is included in that invocation.
+
+The successor invocation ended with RECOVERY_REQUIRED, not a completed audit
+batch. Capture 55bc13f1 records version 9 and
+ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN. The retry journal c9705789 retains
+CODEX_CLI_TIMEOUT, SIGTERM and no native final response after the 600,000 ms
+limit. Database readback confirms RECOVERY_REQUIRED version 9, null claim and
+unchanged request MD5 37f5a03158bab835209e7392d68c5982. The local record is
+FINALISED for that same result. Do not acknowledge, rerun either wrapper,
+increase the call ceiling or begin service continuation. Preserve the failed
+retry and inspect its exact source/state changes. The CLI catalogue repair
+worked, but the model timeout remains a separate unresolved failure. Safe
+diagnosis and the independent SecureWorks delivery check continue.
+
+Root and independent full-tree checks confirm the failure changed only the
+audit store and active worker record, adding the one failed retry journal and
+one reconciliation archive. All 274 earlier archives, original failed response,
+failed model record, source and extraction objects remain exact. Durable
+reservations total 273. The audit is still failed with zero completed batches
+and a RESERVED recovery event, not a completed audit. A separate synthetic CLI
+diagnostic may test a trivial fixed response with the same binary, model,
+reasoning and disabled-tool settings, a 60-second timeout and no retry. It must
+use no audit journal, database, worker or source write, and must not be recorded
+as an audit result or reset the real job's call ceiling.
+
+The separate synthetic diagnostic used one call and returned the exact native
+response in 4,535 ms, exit zero, with the same model and CLI settings. It made
+no audit, worker or database write and left authentication metadata unchanged.
+The Code Mode startup notice also appeared in this successful response, so it
+does not alone explain the audit timeout. Saved-data measurements show the
+failed batch requests 147 scalar field checks and a 128,242-byte prompt. The
+successful six-candidate Metsera batches require at most 54 field checks and
+58,661 prompt bytes; SecureWorks maxima are 50 and 55,117. Excess batch load
+is now the leading explanation, not a proven cause. Any smaller-profile run
+must have a separate identity and retain both failed attempts; do not reset or
+silently unblock the current job.
+
+The failure-resolution implementation is isolated and not installed. It must
+atomically retain the exact two failed-attempt proofs and change only the
+matching RECOVERY_REQUIRED job to FAILED with a distinct exhausted-recovery
+code. The old retry rule must not retry that code. Only after exact database
+readback may the existing local acknowledgement archive the unchanged worker
+record. Independent review found an insufficient migration constraint check;
+root also found that the store response was not compared with the submitted
+proof. Both require repairs before integration. No database change, model call
+or acknowledgement has occurred during this review.
+
 Root and the independent source reviewer checked the added relationship
 meanings against the supplied text. The Pfizer announcement-timing link keeps
 both “on or around” September 22 and “may not be prepared” thereafter. It is
@@ -4884,7 +5114,44 @@ qualifications. Index 69's termination-right value omits the source's counterfac
 wording; index 70's Board-factor account omits the non-exhaustive warning and is
 already flagged for unsupported event classification. Neither value is repaired
 or accepted. An additional check of index 73 found one malformed source reference
-among 31 citation instances; its existing validation outcome is being inspected.
+among 31 citation instances. The previously recorded replay confirms PARTIAL
+evidence and SOURCE_AUDIT_CITATION_OUTSIDE_BATCH, with the raw response retained.
+No retry is needed for that citation defect.
+
+The current read-only SecureWorks inventory confirms extraction run 1b94a630:
+312 completed units, 47 relationship batches and ready snapshot d84611f3 with
+510 candidates, 547 proposed revisions and 373 unresolved references. Source
+audit 4715924a is ready at 94 of 94 batches. Its 510 field assessments comprise
+469 SUPPORTED and 41 PARTIAL results, with 48 repair proposals, 191 candidate
+issue rows and two dependency issue rows. These machine results are not legal
+acceptance or qualification. The exact current run remains local; the review
+route still exposes the older SecureWorks draft. The next delivery check must
+bind this saved run without repeating extraction or substituting older data.
+
+The exact saved SecureWorks audit uses six candidates and a 98,304-byte batch
+limit. The resolver previously recognised only 32/98,304 and 6/65,536, which
+made this ready audit appear not run through that interface. The distinct
+phase2-concept-fit/2.1-six-candidate-96k entry is now integrated after root and
+independent review. Its digest is a0d5fb8470d446c104d00fd1a7bb54b0eab12c8c74a27de6d1e8e0ab53f31377.
+Both earlier profiles retain their exact digests. Independent neighbouring
+tests pass 141 of 141; root's six integrated resolver tests pass. Local package
+preparation is in progress with database and model calls forbidden. No new
+live SecureWorks job or result is claimed.
+
+Root repeated preparation through integrated MAIN with networking blocked and
+no database or provider supplied. The hypothetical READY job exports and
+reopens the exact d84611f3 snapshot and 516b0ef1 audit, retaining 510 candidates.
+Its three files total 24,840,347 bytes and match the independently prepared
+file hashes. All 7,787 source files remain byte-identical. This proves local
+preparation only. Live reconciliation correctly blocks on the Metsera host's
+RECOVERY_REQUIRED row before reaching delivery or the call-limit check. Merely
+acknowledging the local state or enqueueing a new profile does not unblock it.
+Do not bypass this guard with a direct publisher or a relabelled host.
+
+The integrated suite after the distinct six-candidate profile addition passes
+1,976 of 1,976 checks with zero failures. Type checking passes. The original
+65 user-owned file contents remain unchanged. These checks cover the current
+integrated repairs, not the isolated failure-resolution implementation.
 
 The actual saved 447-proposal route baseline returns 1,417,493 bytes. A local
 read through the exact deployed runtime took 9,410 ms; its second full read

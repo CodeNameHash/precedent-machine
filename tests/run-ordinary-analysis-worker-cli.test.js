@@ -4,6 +4,19 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
+const { createCodexCliModelProvider }
+  = require('../lib/storylines/codex-cli-model-provider');
+const { createLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { createOrdinarySourceIntakeRequest }
+  = require('../lib/storylines/ordinary-source-intake-request');
+const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createOrdinarySourceIntakeCatalogue }
+  = require('../lib/server/ordinary-source-intake-catalogue');
+const { createOrdinarySourceExecutionRegistry, createOrdinarySourceInstalledExecutionPolicy }
+  = require('../lib/server/ordinary-source-execution-registry');
+const { createBackgroundSourceFixture }
+  = require('./helpers/background-section-structure-fixture');
 const { argumentsFrom, main } = require('../scripts/run-ordinary-analysis-worker');
 
 test('local worker command performs exactly one iteration and does not acknowledge it', async () => {
@@ -128,4 +141,244 @@ test('acknowledgement refuses unsafe or non-terminal result files before runtime
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('explicit audit timeout recovery validates exact arguments before one runtime call', async () => {
+  const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+  const attemptId = `codex-cli-attempt:${'b'.repeat(64)}`;
+  const argv = ['--recover-audit-timeout', jobId, attemptId,
+    '--max-total-reserved-calls', '12'];
+  assert.deepEqual(argumentsFrom(argv), { acknowledge: false, recoverAuditTimeout: true,
+    ordinaryAnalysisJobId: jobId, failedAttemptId: attemptId, maxTotalReservedCalls: 12 });
+
+  for (const invalid of [
+    ['--recover-audit-timeout', jobId, attemptId],
+    ['--recover-audit-timeout', jobId, attemptId, '--max-total-reserved-calls', ''],
+    ['--recover-audit-timeout', jobId, attemptId, '--max-total-reserved-calls', '01'],
+    ['--recover-audit-timeout', jobId, attemptId, '--max-total-reserved-calls', '-1'],
+    ['--recover-audit-timeout', jobId, attemptId, '--max-total-reserved-calls', '1.0'],
+    ['--recover-audit-timeout', jobId, attemptId, '--max-total-reserved-calls',
+      String(Number.MAX_SAFE_INTEGER + 1)],
+    ['--recover-audit-timeout', 'ordinary-analysis-job:bad', attemptId,
+      '--max-total-reserved-calls', '1'],
+    ['--recover-audit-timeout', jobId, 'codex-cli-attempt:bad',
+      '--max-total-reserved-calls', '1'],
+    ['--max-total-reserved-calls', '1', '--recover-audit-timeout', jobId, attemptId],
+    [...argv, '--max-total-reserved-calls', '12'],
+    ['--acknowledge-result', '/private/result.json', ...argv]
+  ]) {
+    let constructions = 0;
+    assert.throws(() => argumentsFrom(invalid), /ORDINARY_ANALYSIS_WORKER_ARGUMENT_INVALID/);
+    await assert.rejects(main(invalid, { env: {}, stdout: { write() {} }, runtimeFactory() {
+      constructions++; throw new Error('MUST_NOT_CONSTRUCT');
+    } }), /ORDINARY_ANALYSIS_WORKER_ARGUMENT_INVALID/);
+    assert.equal(constructions, 0);
+  }
+
+  let constructions = 0;
+  let recoveries = 0;
+  let iterations = 0;
+  let acknowledgements = 0;
+  let input;
+  let output = '';
+  const terminal = { status: 'PAUSED', outcome: { code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE',
+    completed_source_units: 40, total_source_units: 120 },
+  ordinary_analysis_job_id: jobId, version: 4 };
+  const result = await main(argv, { env: { PRIVATE: 'not printed' },
+    stdout: { write(value) { output += value; } }, runtimeFactory({ env }) {
+      constructions++; assert.deepEqual(env, { PRIVATE: 'not printed' });
+      return {
+        async recoverTimedOutAudit(value) { recoveries++; input = structuredClone(value);
+          return structuredClone(terminal); },
+        async runOneIteration() { iterations++; throw new Error('MUST_NOT_RUN'); },
+        acknowledgeFinalised() { acknowledgements++; throw new Error('MUST_NOT_ACKNOWLEDGE'); }
+      };
+    } });
+  assert.deepEqual(result, terminal);
+  assert.deepEqual(input, { ordinary_analysis_job_id: jobId,
+    failed_attempt_id: attemptId, maxTotalReservedCalls: 12 });
+  assert.equal(constructions, 1);
+  assert.equal(recoveries, 1);
+  assert.equal(iterations, 0);
+  assert.equal(acknowledgements, 0);
+  assert.equal(output, `${JSON.stringify(terminal)}\n`);
+  assert.equal(output.includes('PRIVATE'), false);
+});
+
+test('audit timeout recovery default loader resolves an installed intake without source intake', async t => {
+  const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+  const attemptId = `codex-cli-attempt:${'b'.repeat(64)}`;
+  const argv = ['--recover-audit-timeout', jobId, attemptId,
+    '--max-total-reserved-calls', '12'];
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'worker-recovery-source-')));
+  fs.chmodSync(root, 0o700);
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const registryDirectory = path.join(root, 'registry');
+  const codexHome = path.join(root, 'codex-home');
+  for (const directory of [registryDirectory, codexHome]) fs.mkdirSync(directory, { mode: 0o700 });
+  const providerOptions = { model: 'gpt-5.4', reasoningEffort: 'high',
+    binaryPath: process.execPath, parentEnv: { CODEX_HOME: codexHome },
+    maxInputBytes: 131072, maxStdoutBytes: 1048576, maxStderrBytes: 65536 };
+  const provider = createCodexCliModelProvider(providerOptions);
+  const policy = createOrdinarySourceInstalledExecutionPolicy({ policy_id: 'source-policy',
+    version: '1.0.0', durable_invocation_identity: provider.durableInvocationIdentity,
+    provider_options: providerOptions });
+  const binding = { transaction_input: { target_identity: '0000000001',
+    transaction_anchor: { issuer_cik: '0000000001',
+      accession_number: '0000000001-26-000001', document_role: 'MERGER_PROXY_DEFINITIVE' },
+    announced_transaction_ordinal: 0 }, source_role: 'MERGER_PROXY_DEFINITIVE',
+  expected_source_roles: ['MERGER_PROXY_DEFINITIVE'],
+  source_policy: { policy_id: 'source', version: '1.0.0', digest: 'b'.repeat(64) },
+  execution_policy: policy.identity, assessment_partition: 'DEVELOPMENT' };
+  const selections = JSON.stringify([{ source_selection_key: 'source', label: 'Offline source',
+    binding }]);
+  const catalogue = createOrdinarySourceIntakeCatalogue(selections);
+  const source = await createBackgroundSourceFixture();
+  const section = buildBackgroundSection({ document: source.document,
+    canonicalBytes: source.canonicalBytes, rawBytes: source.rawBytes });
+  const bundle = createLocalSourceBundle({ transactionId: source.transactionId,
+    admissionSetId: source.admissionSetId, packageDocument: [...source.core.store.documents.values()][0],
+    sourceUnits: section.source_units, orderedSection: section.ordered_section });
+  const intake = createOrdinarySourceIntakeRequest({ request: { source_selection_key: 'source',
+    source_url: 'https://www.sec.gov/Archives/edgar/data/0000000001/000000000126000001/example.htm',
+    request_nonce: '11111111-1111-4111-8111-111111111111' }, catalogue });
+  const registry = createOrdinarySourceExecutionRegistry({ directory: registryDirectory,
+    host_id: 'source-host', installed_policy: policy });
+  const installed = registry.install({ intake_request: intake,
+    source_package_journal_id: contentId('ordinary-source-package-journal', {
+      ordinary_source_intake_id: intake.ordinary_source_intake_id }), source_bundle: bundle });
+  const env = { STORYLINES_SOURCE_INTAKE_SELECTIONS_JSON: selections,
+    STORYLINES_SOURCE_EXECUTION_POLICY_JSON: JSON.stringify({ policy_id: policy.policy_id,
+      version: policy.version, provider_options: providerOptions }),
+    STORYLINES_SOURCE_EXECUTION_REGISTRY_DIR: registryDirectory,
+    STORYLINES_ANALYSIS_WORKER_HOST_ID: 'source-host' };
+  let runtimeOptions;
+  let recoveries = 0;
+  await main(argv, { env, stdout: { write() {} },
+    runtimeFactory(options) {
+      runtimeOptions = options;
+      assert.deepEqual(options.additionalSelectionCatalogue.resolve(installed.selection_key),
+        installed.binding);
+      assert.equal(options.additionalExecutionCatalogue.resolve(installed.selection_key).directory,
+        path.join(registryDirectory, 'intake', intake.ordinary_source_intake_id.split(':')[1],
+          'source'));
+      return { async recoverTimedOutAudit() {
+        recoveries += 1;
+        return { status: 'PAUSED', outcome: { code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE',
+          completed_source_units: 1, total_source_units: 1 },
+        ordinary_analysis_job_id: jobId, version: 2 };
+      } };
+    } });
+  assert.equal(recoveries, 1);
+  assert.equal(runtimeOptions.env, env);
+  assert.equal(provider.callCount, 0);
+
+  for (const partial of [
+    { STORYLINES_SOURCE_INTAKE_SELECTIONS_JSON: '[]' },
+    { STORYLINES_SOURCE_EXECUTION_POLICY_JSON: '{}',
+      STORYLINES_SOURCE_EXECUTION_REGISTRY_DIR: '/private/registry' }
+  ]) {
+    let constructions = 0;
+    await assert.rejects(main(argv, { env: partial, stdout: { write() {} },
+      recoveryCatalogueFactory() { throw new Error('MUST_NOT_LOAD'); },
+      runtimeFactory() { constructions += 1; } }), /WORKER_RUNTIME_CONFIG_INVALID/);
+    assert.equal(constructions, 0);
+  }
+
+  let ordinaryCatalogueCalls = 0;
+  await main([], { env, stdout: { write() {} },
+    recoveryCatalogueFactory() { ordinaryCatalogueCalls += 1; throw new Error('MUST_NOT_LOAD'); },
+    runtimeFactory: () => ({ async runOneIteration() {
+      return { status: 'IDLE', outcome: null, ordinary_analysis_job_id: null, version: null };
+    } }) });
+  assert.equal(ordinaryCatalogueCalls, 0);
+});
+
+test('audit timeout recovery refuses idle, local, rebound and malformed terminal results', async () => {
+  const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+  const attemptId = `codex-cli-attempt:${'b'.repeat(64)}`;
+  const argv = ['--recover-audit-timeout', jobId, attemptId,
+    '--max-total-reserved-calls', '0'];
+  const recoveryOutcome = { code: 'ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN' };
+  for (const result of [
+    { status: 'IDLE', outcome: null, ordinary_analysis_job_id: null, version: null },
+    { status: 'RECOVERY_REQUIRED', outcome: recoveryOutcome,
+      ordinary_analysis_job_id: null, version: null },
+    { status: 'RECOVERY_REQUIRED', outcome: recoveryOutcome,
+      ordinary_analysis_job_id: `ordinary-analysis-job:${'c'.repeat(64)}`, version: 3 },
+    { status: 'RUNNING', outcome: null, ordinary_analysis_job_id: jobId, version: 3 }
+  ]) {
+    let output = '';
+    await assert.rejects(main(argv, { env: {}, stdout: { write(value) { output += value; } },
+      runtimeFactory: () => ({ async recoverTimedOutAudit() { return structuredClone(result); } }) }),
+    /ORDINARY_ANALYSIS_WORKER_RESULT_INVALID/);
+    assert.equal(output, '');
+  }
+});
+
+test('ordinary, audit recovery and acknowledgement preserve valid retry lineage', async () => {
+  const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+  const parentId = `ordinary-analysis-job:${'c'.repeat(64)}`;
+  const attemptId = `codex-cli-attempt:${'b'.repeat(64)}`;
+  const terminal = { status: 'PAUSED', outcome: { code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE',
+    completed_source_units: 95, total_source_units: 95 },
+  ordinary_analysis_job_id: jobId, version: 9, retry_of_job_id: parentId };
+
+  for (const [argv, method] of [[[], 'runOneIteration'], [[
+    '--recover-audit-timeout', jobId, attemptId, '--max-total-reserved-calls', '273'
+  ], 'recoverTimedOutAudit']]) {
+    let output = '';
+    const result = await main(argv, { env: {}, stdout: { write(value) { output += value; } },
+      runtimeFactory: () => ({ async [method]() { return structuredClone(terminal); } }) });
+    assert.deepEqual(result, terminal);
+    assert.equal(output, `${JSON.stringify(terminal)}\n`);
+  }
+  for (const flag of ['recovery_replayed', 'pre_audit_checkpoint_applied']) {
+    const flagged = { ...terminal, [flag]: true };
+    const result = await main([], { env: {}, stdout: { write() {} }, runtimeFactory: () => ({
+      async runOneIteration() { return structuredClone(flagged); }
+    }) });
+    assert.deepEqual(result, flagged);
+  }
+
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-worker-lineage-')));
+  try {
+    const file = path.join(root, 'result.json');
+    fs.writeFileSync(file, JSON.stringify(terminal), { mode: 0o600 });
+    let acknowledged;
+    await main(['--acknowledge-result', file], { env: {}, stdout: { write() {} },
+      runtimeFactory: () => ({ acknowledgeFinalised(value) {
+        acknowledged = structuredClone(value); return '/private/state/exact.completed';
+      } }) });
+    assert.deepEqual(acknowledged, terminal);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('retry lineage refuses invalid parents, flags and field combinations', async () => {
+  const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+  const parentId = `ordinary-analysis-job:${'c'.repeat(64)}`;
+  const base = { status: 'PAUSED', outcome: { code: 'ORDINARY_ANALYSIS_CLEAN_PAUSE',
+    completed_source_units: 1, total_source_units: 2 },
+  ordinary_analysis_job_id: jobId, version: 9, retry_of_job_id: parentId };
+  const invalid = [
+    { ...base, retry_of_job_id: 'ordinary-analysis-job:bad' },
+    { ...base, recovery_replayed: false },
+    { ...base, pre_audit_checkpoint_applied: false },
+    { ...base, recovery_replayed: true, pre_audit_checkpoint_applied: true },
+    { ...base, retry_of_job_id: undefined },
+    { ...base, status: 'READY', outcome: { analysis_run_id: `analysis-run:${'d'.repeat(64)}`,
+      analysis_snapshot_id: `analysis-snapshot:${'e'.repeat(64)}`,
+      candidate_source_audit_id: `candidate-source-audit:${'f'.repeat(64)}`,
+      completed_source_units: 2, total_source_units: 2 }, recovery_replayed: true },
+    { status: base.status, outcome: base.outcome, ordinary_analysis_job_id: jobId,
+      version: 9, recovery_replayed: true },
+    { status: 'RECOVERY_REQUIRED', outcome: { code: 'ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN' },
+      ordinary_analysis_job_id: null, version: null, retry_of_job_id: parentId },
+    { ...base, unknown: true }
+  ];
+  for (const result of invalid) await assert.rejects(main([], { env: {}, stdout: { write() {} },
+    runtimeFactory: () => ({ async runOneIteration() { return structuredClone(result); } }) }),
+  /ORDINARY_ANALYSIS_WORKER_RESULT_INVALID/);
 });

@@ -8,6 +8,7 @@ const { createOrdinaryAnalysisJob }
 const { ordinaryAnalysisProfileIdentity }
   = require('../lib/storylines/ordinary-analysis-worker');
 const { BOUNDED_SIX_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+  BOUNDED_SIX_96K_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
   resolveOrdinaryAnalysisProfiles, resolveOrdinaryAnalysisProfilesForBinding }
   = require('../lib/server/ordinary-analysis-profile-resolver');
 const { createOrdinaryAnalysisVerifiedPackageAccess }
@@ -45,6 +46,36 @@ test('the resolver binds the named six-candidate profile', () => {
   assert.equal(ordinaryAnalysisProfileIdentity(profiles.sourceAuditProfile).digest,
     '16bf05120663a92f0dbc8fc3bae885ba94b688ac2c1f5e65826faadfe28eaefa');
   assert.deepEqual(resolveOrdinaryAnalysisProfilesForBinding(bindingFor(profiles)), profiles);
+});
+
+test('the resolver binds the saved six-candidate 96 KiB audit profile exactly', () => {
+  const input = { extractionProfileKey: 'phase2-disclosure/2.1',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1-six-candidate-96k' };
+  const profiles = resolveOrdinaryAnalysisProfiles(input);
+  assert.deepEqual(profiles.sourceAuditProfile,
+    structuredClone(BOUNDED_SIX_96K_CONCEPT_FIT_SOURCE_AUDIT_PROFILE));
+  assert.equal(profiles.sourceAuditProfile.limits.max_candidates_per_batch, 6);
+  assert.equal(profiles.sourceAuditProfile.limits.max_batch_bytes, 96 * 1024);
+  assert.equal(ordinaryAnalysisProfileIdentity(profiles.sourceAuditProfile).digest,
+    'a0d5fb8470d446c104d00fd1a7bb54b0eab12c8c74a27de6d1e8e0ab53f31377');
+  const binding = bindingFor(profiles);
+  assert.deepEqual(resolveOrdinaryAnalysisProfilesForBinding(binding), profiles);
+
+  profiles.sourceAuditProfile.limits.max_batch_bytes = 1;
+  const reopened = resolveOrdinaryAnalysisProfiles(input);
+  assert.equal(reopened.sourceAuditProfile.limits.max_batch_bytes, 96 * 1024);
+  assert.equal(resolveOrdinaryAnalysisProfilesForBinding({ ...binding,
+    source_audit_profile_identity: { ...binding.source_audit_profile_identity,
+      digest: '0'.repeat(64) } }), null);
+
+  const prior32 = resolveOrdinaryAnalysisProfiles({ extractionProfileKey: 'phase2-disclosure/2.1',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1' });
+  const prior64 = resolveOrdinaryAnalysisProfiles({ extractionProfileKey: 'phase2-disclosure/2.1',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1-six-candidate' });
+  assert.equal(ordinaryAnalysisProfileIdentity(prior32.sourceAuditProfile).digest,
+    'c4e39ddd2d4cd1a5467a4d3150932d0c5c1a3904eaf09c2bb86b0d2ea9ff752a');
+  assert.equal(ordinaryAnalysisProfileIdentity(prior64.sourceAuditProfile).digest,
+    '16bf05120663a92f0dbc8fc3bae885ba94b688ac2c1f5e65826faadfe28eaefa');
 });
 
 test('unknown profile names and identities fail closed', () => {

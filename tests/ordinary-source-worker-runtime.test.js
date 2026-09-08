@@ -9,7 +9,7 @@ const { createCodexCliModelProvider }
   = require('../lib/storylines/codex-cli-model-provider');
 const { createOrdinarySourceInstalledExecutionPolicy }
   = require('../lib/server/ordinary-source-execution-registry');
-const { createOrdinarySourceWorkerRuntime }
+const { createOrdinarySourceRecoveryCatalogues, createOrdinarySourceWorkerRuntime }
   = require('../lib/server/ordinary-source-worker-runtime');
 const { runOrdinaryAnalysisService } = require('../lib/server/ordinary-analysis-service');
 
@@ -85,6 +85,24 @@ test('source worker runtime binds policy, bounded adapters and lazy per-claim co
   assert.equal(coreStoreCall.bodyStorage, saved.bodyStorage);
   assert.equal(saved.calls.find(row => row[0] === 'bodyStorage')[1].clientFactory,
     saved.options.storageClientFactory);
+});
+
+test('recovery catalogues reuse policy, source and registry validation without intake services', t => {
+  const saved = fixture(t);
+  const catalogues = createOrdinarySourceRecoveryCatalogues({
+    env: saved.options.env,
+    providerFactory: saved.options.providerFactory,
+    policyFactory: saved.options.policyFactory,
+    catalogueFactory: saved.options.catalogueFactory,
+    registryFactory: saved.options.registryFactory
+  });
+  assert.equal(catalogues.selectionCatalogue, saved.registrySelection);
+  assert.equal(catalogues.executionCatalogue, saved.registryExecution);
+  assert.deepEqual(saved.calls.map(row => row[0]), ['provider', 'policy', 'catalogue', 'registry']);
+  for (const forbidden of ['intakeStore', 'analysisStore', 'bodyStorage', 'coreStore',
+    'journalStore', 'journal', 'completion', 'capture', 'driver']) {
+    assert.equal(saved.calls.some(row => row[0] === forbidden), false);
+  }
 });
 
 test('source worker runtime accepts the exact historical policy only in recovery mode', async t => {

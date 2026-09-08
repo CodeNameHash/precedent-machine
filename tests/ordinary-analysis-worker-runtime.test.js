@@ -174,10 +174,12 @@ test('worker runtime binds the private execution to the exact public selection b
             ordinary_analysis_job_id: null, version: null }; },
           acknowledgeFinalised() { throw new Error('unused'); },
           async recoverExpiredHostClaim() { throw new Error('unused'); },
+          async recoverTimedOutAudit(input) { return input; },
           async withExclusiveSession(callback) {
             return callback(Object.freeze({ runOneIteration: worker.runOneIteration,
               acknowledgeFinalised: worker.acknowledgeFinalised,
               recoverExpiredHostClaim: worker.recoverExpiredHostClaim,
+              recoverTimedOutAudit: worker.recoverTimedOutAudit,
               inspect: () => ({ phase: null, terminal_result: null,
                 active_record_reserved_call: false, total_durable_reserved_calls: 0 }) }));
           } };
@@ -196,6 +198,7 @@ test('worker runtime binds the private execution to the exact public selection b
       executionRows[0].directory);
     assert.deepEqual(await runtime.runOneIteration(), { status: 'IDLE', outcome: null,
       ordinary_analysis_job_id: null, version: null });
+    assert.deepEqual(await runtime.recoverTimedOutAudit({ exact: true }), { exact: true });
     assert.deepEqual(await runtime.withExclusiveSession(session => session.inspect()), {
       phase: null, terminal_result: null,
       active_record_reserved_call: false, total_durable_reserved_calls: 0 });

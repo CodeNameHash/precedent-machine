@@ -13,10 +13,19 @@ const { createContentAddressedPhase1AStore }
 const { migratePhase1AStore } = require('../scripts/migrate-phase1a-store');
 
 function temporaryDirectory(t) {
-  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'phase1a-ca-store-')));
-  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'phase1a-ca-store-')));
+  const directory = path.join(root, 'analysis');
+  fs.mkdirSync(directory, { mode: 0o700 });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   return directory;
 }
+
+test('independent migration fixtures have separate outer writer lock paths', t => {
+  const first = temporaryDirectory(t);
+  const second = temporaryDirectory(t);
+  assert.notEqual(path.join(path.dirname(first), 'local-analysis.lock'),
+    path.join(path.dirname(second), 'local-analysis.lock'));
+});
 
 test('a fresh content-addressed store preserves the existing public methods across a cold reopen', t => {
   const directory = temporaryDirectory(t);

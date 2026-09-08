@@ -31,6 +31,23 @@ function resealJournalRecord(record) {
     .update(JSON.stringify(stable(body))).digest('hex') };
 }
 
+function withFailedRequest(store, transform) {
+  return { ...store, listModelRuns(auditRunId) {
+    return store.listModelRuns(auditRunId).map(record => {
+      if (record.status !== 'FAILED') return record;
+      const body = { ...record, request: transform(structuredClone(record.request)) };
+      delete body.model_run_id;
+      return { model_run_id: contentId('candidate-source-audit-model-run', body), ...body };
+    });
+  } };
+}
+
+function assertReorderedProfile(request, runtimeProfile) {
+  assert.notEqual(JSON.stringify(request.source_audit_profile), JSON.stringify(runtimeProfile));
+  assert.equal(contentId('candidate-source-audit-canonical-value', request.source_audit_profile),
+    contentId('candidate-source-audit-canonical-value', runtimeProfile));
+}
+
 function fixture() {
   const text = 'On January 4, representatives of Buyer and Target held a meeting.';
   const unit = { source_unit_id: 'source-unit:recovery', document_id: 'document:recovery',
@@ -100,7 +117,7 @@ function recoveredJsonl(output) {
   return lines.map(JSON.stringify).join('\n');
 }
 
-async function twoBatchFailure(t, maxCandidates = 1) {
+async function twoBatchFailure(t, maxCandidates = 1, reorderedFailureProfile = false) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'audit-recovery-sequence-')));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const analysis = path.join(root, 'analysis');
@@ -116,8 +133,9 @@ async function twoBatchFailure(t, maxCandidates = 1) {
   snapshot.candidates.push(second);
   const { analysis_snapshot_id: oldId, ...snapshotBody } = snapshot;
   snapshot.analysis_snapshot_id = contentId('analysis-snapshot', snapshotBody);
-  const profile = { ...audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+  const recoveryProfile = { ...audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
     limits: { ...audit.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE.limits, max_candidates_per_batch: maxCandidates } };
+  const profile = reorderedFailureProfile ? stable(recoveryProfile) : recoveryProfile;
   const store = createFileCandidateSourceAuditStore({ directory: analysis });
   const input = { analysis_snapshot: snapshot, profile, store, idempotency_key: 'recovery-sequence' };
   const timeout = async () => { throw Object.assign(new Error('CODEX_CLI_TIMEOUT'), {
@@ -139,10 +157,11 @@ async function twoBatchFailure(t, maxCandidates = 1) {
         return { exitCode: 0, exitSignal: null, stderr: '', stdout: jsonl(outputFor(value)) };
       }), calls: () => calls };
   };
-  return { input, analysis, responses, attempts, retry, timeout, firstAttempt: attempts()[0] };
+  return { input, recoveryProfile, analysis, responses, attempts, retry, timeout,
+    firstAttempt: attempts()[0] };
 }
 
-async function receivedFailure(t, label, twoBatches = false) {
+async function receivedFailure(t, label, twoBatches = false, reorderedFailureProfile = false) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `audit-received-${label}-`)));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const analysis = path.join(root, 'analysis');
@@ -162,6 +181,8 @@ async function receivedFailure(t, label, twoBatches = false) {
     snapshot.analysis_snapshot_id = contentId('analysis-snapshot', snapshotBody);
     profile = { ...profile, limits: { ...profile.limits, max_candidates_per_batch: 1 } };
   }
+  const recoveryProfile = profile;
+  if (reorderedFailureProfile) profile = stable(profile);
   const store = createFileCandidateSourceAuditStore({ directory: analysis });
   const input = { analysis_snapshot: snapshot, profile,
     store, idempotency_key: `received-${label}` };
@@ -177,7 +198,7 @@ async function receivedFailure(t, label, twoBatches = false) {
   const attempt = fs.readdirSync(responses).map(name => JSON.parse(
     fs.readFileSync(path.join(responses, name), 'utf8')))[0];
   const failedRecord = store.listModelRuns(failed.audit_run_id).find(row => row.status === 'FAILED');
-  return { analysis, responses, snapshot, store, input, journal, attempt, failedRecord,
+  return { analysis, responses, snapshot, store, input, recoveryProfile, journal, attempt, failedRecord,
     transports: () => transports, countTransport: () => { transports += 1; } };
 }
 
@@ -310,6 +331,45 @@ test('an unreserved audit recovery refuses an independently accepted parser resu
   assert.equal(transports, 1);
   assert.equal(current.liveCallCount, 0);
   assert.deepEqual(fs.readFileSync(path.join(analysis, 'candidate-source-audit.json')), storeBytes);
+});
+
+test('received revalidation accepts a canonically equal reordered failed request', async t => {
+  const state = await receivedFailure(t, 'reordered-request', false, true);
+  const failedBefore = structuredClone(state.failedRecord);
+  const responseBefore = structuredClone(state.attempt.response);
+  const attemptFile = path.join(state.responses, `${state.attempt.attempt_id.split(':')[1]}.json`);
+  assertReorderedProfile(state.failedRecord.request, state.recoveryProfile);
+  const current = provider(state.journal, async () => {
+    state.countTransport();
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const recovered = await runCandidateSourceAudit({ ...state.input,
+    profile: state.recoveryProfile, provider: current,
+    recovery: { journal: state.journal, received_attempt_id: state.attempt.attempt_id } });
+  assert.equal(recovered.status, 'ready');
+  assert.equal(state.transports(), 1);
+  assert.equal(current.liveCallCount, 0);
+  const records = state.store.listModelRuns(recovered.audit_run_id);
+  assert.deepEqual(records.find(record => record.status === 'FAILED'), failedBefore);
+  const accepted = JSON.parse(fs.readFileSync(attemptFile, 'utf8'));
+  assert.deepEqual(accepted.response, responseBefore);
+  assert.deepEqual(accepted.validations, [...state.attempt.validations,
+    { parser_version: 'storylines-codex-cli-jsonl/1.1.0', state: 'ACCEPTED', result_code: 'ACCEPTED' }]);
+  const storeBytes = fs.readFileSync(path.join(state.analysis, 'candidate-source-audit.json'));
+  const journalBytes = fs.readFileSync(attemptFile);
+  const coldJournal = createFileCodexCliResponseJournal({ directory: state.responses });
+  const cold = provider(coldJournal, async () => {
+    state.countTransport();
+    throw new Error('PAID_CALL_FORBIDDEN');
+  });
+  const repeated = await runCandidateSourceAudit({ ...state.input, profile: state.recoveryProfile,
+    store: createFileCandidateSourceAuditStore({ directory: state.analysis }), provider: cold,
+    recovery: { journal: coldJournal, received_attempt_id: state.attempt.attempt_id } });
+  assert.equal(repeated.status, 'ready');
+  assert.equal(cold.liveCallCount, 0);
+  assert.equal(state.transports(), 1);
+  assert.deepEqual(fs.readFileSync(path.join(state.analysis, 'candidate-source-audit.json')), storeBytes);
+  assert.deepEqual(fs.readFileSync(attemptFile), journalBytes);
 });
 
 test('received revalidation refuses a wrong parser, attempt or described identity before reservation', async t => {
@@ -805,6 +865,53 @@ test('one explicit audit recovery preserves the failed attempt and reopens witho
   assert.deepEqual(reopenedRun.batch_outputs[reopenedRun.completed_batch_ids[0]], completedOutput);
   assert.equal(format.PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
     retry.provider_invocation.output_contract_version);
+});
+
+test('explicit recovery accepts canonical request equality but preserves value and array order', async t => {
+  await t.test('reordered object keys', async subtest => {
+    const state = await twoBatchFailure(subtest, 2, true);
+    const selected = state.retry(state.firstAttempt);
+    const parentFile = path.join(state.responses,
+      `${state.firstAttempt.attempt_id.split(':')[1]}.json`);
+    const parentBytes = fs.readFileSync(parentFile);
+    const failed = state.input.store.listModelRuns(
+      state.input.store.findRunByIdempotencyKey(state.input.idempotency_key).audit_run_id)
+      .find(record => record.status === 'FAILED');
+    const failedBefore = structuredClone(failed);
+    assertReorderedProfile(failed.request, state.recoveryProfile);
+    const recovered = await runCandidateSourceAudit({ ...state.input,
+      profile: state.recoveryProfile, ...selected });
+    assert.equal(recovered.status, 'ready');
+    assert.equal(selected.calls(), 1);
+    assert.deepEqual(fs.readFileSync(parentFile), parentBytes);
+    const storeFile = path.join(state.analysis, 'candidate-source-audit.json');
+    const storeBytes = fs.readFileSync(storeFile);
+    assert.deepEqual(state.input.store.listModelRuns(recovered.audit_run_id)
+      .find(record => record.status === 'FAILED'), failedBefore);
+    const cold = state.retry(state.firstAttempt);
+    const repeated = await runCandidateSourceAudit({ ...state.input,
+      profile: state.recoveryProfile,
+      store: createFileCandidateSourceAuditStore({ directory: state.analysis }), ...cold });
+    assert.equal(repeated.status, 'ready');
+    assert.equal(cold.calls(), 0);
+    assert.deepEqual(fs.readFileSync(storeFile), storeBytes);
+    assert.deepEqual(fs.readFileSync(parentFile), parentBytes);
+  });
+
+  for (const change of ['value', 'array-order']) {
+    await t.test(change, async subtest => {
+      const state = await twoBatchFailure(subtest, 2);
+      const selected = state.retry(state.firstAttempt);
+      const changed = withFailedRequest(state.input.store, request => {
+        if (change === 'value') request.source_audit_profile.limits.max_candidates_per_batch = 1;
+        else request.target_candidate_ids.reverse();
+        return request;
+      });
+      await assert.rejects(runCandidateSourceAudit({ ...state.input, store: changed, ...selected }),
+        /SOURCE_AUDIT_RECOVERY_MODEL_RECORD_INVALID/);
+      assert.equal(selected.calls(), 0);
+    });
+  }
 });
 
 test('a received retry survives a crash before the audit model record without another paid call', async t => {

@@ -8,8 +8,15 @@ const { createOrdinaryAnalysisJob } = require('../lib/storylines/ordinary-analys
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createCodexCliModelProvider } = require('../lib/storylines/codex-cli-model-provider');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
-const { runLocalStorylineAnalysis } = require('../lib/storylines/local-analysis-runner');
+const { readLocalStorylineStatus, runLocalStorylineAnalysis }
+  = require('../lib/storylines/local-analysis-runner');
+const { runCandidateSourceAudit } = require('../lib/storylines/phase1c-candidate-source-audit-runner');
+const { createFileCandidateSourceAuditStore }
+  = require('../lib/storylines/phase1c-candidate-source-audit-store');
+const { createFileCodexCliResponseJournal }
+  = require('../lib/storylines/codex-cli-response-journal');
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
+const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
 const { CANDIDATE_SOURCE_AUDIT_PROFILE, PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
@@ -158,6 +165,347 @@ test('one native response produces a clean durable pause and a cold reopen makes
   assert.deepEqual(reopened, first);
   assert.equal(transports, 1);
   assert.deepEqual(fs.readFileSync(path.join(fixture.directory, 'cli-responses', journalFiles[0])), rawResponse);
+});
+
+test('timed-out audit recovery reconciles one lifecycle and reserves only one bounded retry', async t => {
+  const fixture = await setup(t);
+  const worker = fixture.make();
+  const stateFile = worker.stateFile;
+  const baseClaim = { claim_token: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    worker_id: 'worker-one', host_id: 'test-host', provider_timeout_ms: 60_000,
+    claimed_at: '2026-09-06T11:50:00.000Z', lease_expires_at: '2026-09-06T11:52:00.000Z' };
+  fixture.store.job = { ...fixture.store.job, status: 'RUNNING', version: 5,
+    updated_at: baseClaim.claimed_at, claim: baseClaim, outcome: null };
+  const original = reseal({ schema: 'storylines-ordinary-analysis-worker-state/1.2.0',
+    host_id: 'test-host', worker_id: 'worker-one', provider_timeout_ms: 60_000,
+    lease_ms: 120_000, phase: 'RECOVERY_REQUIRED', claim_intent: {
+      claim_token: baseClaim.claim_token, provider_timeout_ms: 60_000,
+      claimed_at: baseClaim.claimed_at, lease_expires_at: baseClaim.lease_expires_at },
+    job: clone(fixture.store.job), call: { durable_invocation_identity: clone(fixture.identity),
+      reserved_calls: 1 }, recovery: null, continuation: null,
+    result: { status: 'RECOVERY_REQUIRED',
+      outcome: { code: 'ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN' },
+      ordinary_analysis_job_id: fixture.store.job.ordinary_analysis_job_id, version: 5 } });
+  fs.writeFileSync(stateFile, JSON.stringify(original), { mode: 0o600 });
+  fixture.store.recoverExpiredClaim = async input => {
+    assert.equal(input.expected_version, 5);
+    fixture.store.job = { ...fixture.store.job, status: 'RECOVERY_REQUIRED', version: 6,
+      updated_at: '2026-09-06T12:00:00.000Z', claim: null,
+      outcome: { code: 'ORDINARY_ANALYSIS_LEASE_EXPIRED' } };
+    return clone(fixture.store.job);
+  };
+  fixture.store.claimAuditRetry = async input => {
+    assert.equal(input.expected_version, 6);
+    fixture.store.job = { ...fixture.store.job, status: 'RUNNING', version: 7,
+      updated_at: input.claim.claimed_at, claim: { ...input.claim,
+        worker_id: 'worker-one' }, outcome: null };
+    return clone(fixture.store.job);
+  };
+  let providerCalls = 0;
+  let recoveryClock = '2026-09-06T12:00:01.000Z';
+  let retryAttempt = null;
+  const journal = { inspectExplicitRetry: () => ({ parent: { state: 'TRANSPORT_FAILED',
+    attempt_id: `codex-cli-attempt:${'1'.repeat(64)}`,
+    provider_invocation_digest: '8'.repeat(64),
+    transport_failure: { failure_code: 'CODEX_CLI_TIMEOUT', exit_signal: 'SIGTERM',
+      final_response_state: 'MISSING' } },
+  retry_attempt_id: `codex-cli-attempt:${'2'.repeat(64)}`, retry_attempt: retryAttempt }) };
+  const recovery = { audit_run_id: `candidate-source-audit-run:${'3'.repeat(64)}`,
+    audit_batch_id: `candidate-source-audit-batch:${'4'.repeat(64)}`,
+    model_request_digest: `model-request:${'5'.repeat(64)}`,
+    failed_model_run_id: `candidate-source-audit-model-run:${'6'.repeat(64)}`,
+    provider_request_digest: '7'.repeat(64), provider_invocation_digest: '8'.repeat(64),
+    provider_invocation: {},
+    retry_attempt_id: `codex-cli-attempt:${'2'.repeat(64)}`, journal };
+  const recoveryOverrides = {
+    clock: () => recoveryClock,
+    randomUUID: () => 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    prepareAuditTimeoutRecovery: () => recovery,
+    createProvider: () => ({ durableInvocationIdentity: clone(fixture.identity),
+      describeRequestIdentity: () => ({}), async complete() {
+        if (retryAttempt === null) {
+          providerCalls += 1;
+          retryAttempt = { state: 'RECEIVED' };
+        }
+        return {};
+      } }),
+    runAnalysis: async ({ provider, maxModelCalls, sourceAuditRecovery }) => {
+      assert.equal(maxModelCalls, 1);
+      assert.equal(sourceAuditRecovery.failed_attempt_id,
+        `codex-cli-attempt:${'1'.repeat(64)}`);
+      await provider.complete({});
+      return { status: 'partial', analysis_status: 'ready', paused: true,
+        completed_source_units: 1, total_source_units: 2,
+        interrupted_call_requires_recovery: false, source_audit: { status: 'partial' } };
+    }
+  };
+  const recoveredWorker = fixture.make(recoveryOverrides);
+  const request = {
+    ordinary_analysis_job_id: fixture.store.job.ordinary_analysis_job_id,
+    failed_attempt_id: `codex-cli-attempt:${'1'.repeat(64)}`,
+    maxTotalReservedCalls: 1 };
+  const beforeRefusal = fs.readFileSync(stateFile);
+  for (const invalid of [
+    { ...request, ordinary_analysis_job_id: `ordinary-analysis-job:${'f'.repeat(64)}` },
+    { ...request, failed_attempt_id: `codex-cli-attempt:${'f'.repeat(64)}` },
+    { ...request, maxTotalReservedCalls: -1 },
+    { ...request, extra: true }
+  ]) await assert.rejects(recoveredWorker.recoverTimedOutAudit(invalid),
+    /AUDIT_RETRY_(INPUT|STATE|PROOF)_INVALID|SESSION_OPTIONS_INVALID/);
+  const wrongSignal = { ...recovery, journal: { inspectExplicitRetry: () => ({
+    ...journal.inspectExplicitRetry(), parent: { ...journal.inspectExplicitRetry().parent,
+      transport_failure: { ...journal.inspectExplicitRetry().parent.transport_failure,
+        exit_signal: 'SIGKILL' } } }) } };
+  await assert.rejects(fixture.make({ ...recoveryOverrides,
+    prepareAuditTimeoutRecovery: () => wrongSignal }).recoverTimedOutAudit(request),
+  /AUDIT_RETRY_PROOF_INVALID/);
+  assert.deepEqual(fs.readFileSync(stateFile), beforeRefusal);
+  assert.equal(fixture.store.job.version, 5);
+  let reconciliationCrash = true;
+  await assert.rejects(fixture.make({ ...recoveryOverrides, afterStage: phase => {
+    if (phase === 'FINALISED' && reconciliationCrash) {
+      reconciliationCrash = false;
+      throw new Error('CRASH_AFTER_RECONCILIATION_PERSIST');
+    }
+  } }).recoverTimedOutAudit(request), /CRASH_AFTER_RECONCILIATION_PERSIST/);
+  await assert.rejects(recoveredWorker.recoverTimedOutAudit(request),
+    /ORDINARY_ANALYSIS_WORKER_DURABLE_CALL_LIMIT_REACHED/);
+  assert.equal(providerCalls, 0);
+  assert.equal((await recoveredWorker.withExclusiveSession(session => session.inspect()))
+    .total_durable_reserved_calls, 1);
+  let intentCrash = true;
+  await assert.rejects(fixture.make({ ...recoveryOverrides, afterStage: phase => {
+    if (phase === 'AUDIT_RETRY_CLAIM_INTENT' && intentCrash) {
+      intentCrash = false;
+      throw new Error('CRASH_AFTER_RETRY_INTENT');
+    }
+  } }).recoverTimedOutAudit({ ...request, maxTotalReservedCalls: 2 }),
+  /CRASH_AFTER_RETRY_INTENT/);
+  let claimCrash = true;
+  await assert.rejects(fixture.make({ ...recoveryOverrides, afterClaim: () => {
+    recoveryClock = '2026-09-06T12:00:31.000Z';
+    if (claimCrash) { claimCrash = false; throw new Error('CRASH_AFTER_DATABASE_CLAIM'); }
+  } }).recoverTimedOutAudit({ ...request, maxTotalReservedCalls: 2 }),
+  /CRASH_AFTER_DATABASE_CLAIM/);
+  let renewCrash = true;
+  await assert.rejects(fixture.make({ ...recoveryOverrides, afterRenew: () => {
+    if (renewCrash) { renewCrash = false; throw new Error('CRASH_AFTER_DATABASE_RENEWAL'); }
+  } }).recoverTimedOutAudit({ ...request, maxTotalReservedCalls: 2 }),
+  /CRASH_AFTER_DATABASE_RENEWAL/);
+  let receiptCrash = true;
+  await assert.rejects(fixture.make({ ...recoveryOverrides, afterAnalysis: () => {
+    if (receiptCrash) { receiptCrash = false; throw new Error('CRASH_AFTER_RECEIVED'); }
+  } }).recoverTimedOutAudit({ ...request, maxTotalReservedCalls: 2 }),
+  /CRASH_AFTER_RECEIVED/);
+  const result = await recoveredWorker.recoverTimedOutAudit({ ...request,
+    maxTotalReservedCalls: 2 });
+  assert.equal(result.status, 'PAUSED');
+  assert.equal(providerCalls, 1);
+  const inspection = await recoveredWorker.withExclusiveSession(session => session.inspect());
+  assert.equal(inspection.total_durable_reserved_calls, 2);
+  assert.equal(inspection.phase, 'FINALISED');
+  assert.deepEqual(await recoveredWorker.runOneIteration(), result);
+  const savedFinalState = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  const savedFinalJob = clone(fixture.store.job);
+  const resumable = [
+    reseal({ ...savedFinalState, phase: 'AUDIT_RETRY_CLAIM_INTENT',
+      job: clone(savedFinalState.audit_timeout_recovery.recovered_job), call: null, result: null }),
+    reseal({ ...savedFinalState, phase: 'AUDIT_RETRY_CLAIMED', call: null, result: null }),
+    reseal({ ...savedFinalState, phase: 'CALL_RESERVED', result: null }),
+    reseal({ ...savedFinalState, phase: 'RUNNER_RETURNED',
+      result: { status: savedFinalState.result.status, outcome: clone(savedFinalState.result.outcome) } }),
+    savedFinalState,
+    reseal({ ...savedFinalState, phase: 'RECOVERY_REQUIRED', result: {
+      status: 'RECOVERY_REQUIRED', outcome: { code: 'ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN' },
+      ordinary_analysis_job_id: savedFinalState.job.ordinary_analysis_job_id,
+      version: savedFinalState.job.version } })
+  ];
+  for (const saved of resumable) for (const changed of [
+    { ...request, ordinary_analysis_job_id: `ordinary-analysis-job:${'f'.repeat(64)}` },
+    { ...request, failed_attempt_id: `codex-cli-attempt:${'f'.repeat(64)}` }
+  ]) {
+    fs.writeFileSync(stateFile, JSON.stringify(saved), { mode: 0o600 });
+    const before = fs.readFileSync(stateFile);
+    let storeCalls = 0;
+    const methods = ['readJob', 'recoverExpiredClaim', 'claimAuditRetry', 'compareAndSwapClaim'];
+    const originals = Object.fromEntries(methods.map(name => [name, fixture.store[name]]));
+    for (const name of methods) fixture.store[name] = async () => { storeCalls += 1; throw new Error('STORE_MUST_NOT_RUN'); };
+    await assert.rejects(recoveredWorker.recoverTimedOutAudit(changed),
+      /AUDIT_RETRY_(STATE|PROOF)_INVALID/);
+    assert.equal(storeCalls, 0);
+    assert.deepEqual(fs.readFileSync(stateFile), before);
+    Object.assign(fixture.store, originals);
+  }
+  fs.writeFileSync(stateFile, JSON.stringify(savedFinalState), { mode: 0o600 });
+  for (const retryState of ['PENDING', 'TRANSPORT_FAILED', 'RECEIVED']) {
+    retryAttempt = { state: retryState };
+    const claimed = reseal({ ...savedFinalState, phase: 'AUDIT_RETRY_CLAIMED',
+      result: null, call: null });
+    fs.writeFileSync(stateFile, JSON.stringify(claimed), { mode: 0o600 });
+    fixture.store.job = clone(claimed.job);
+    await assert.rejects(recoveredWorker.recoverTimedOutAudit({ ...request,
+      maxTotalReservedCalls: 2 }), /AUDIT_RETRY_STATE_INVALID/);
+  }
+  for (const badResult of [
+    { ...savedFinalState.result,
+      ordinary_analysis_job_id: `ordinary-analysis-job:${'f'.repeat(64)}` },
+    { ...savedFinalState.result, version: savedFinalState.result.version + 1 }
+  ]) {
+    fs.writeFileSync(stateFile, JSON.stringify(reseal({ ...savedFinalState,
+      result: badResult })), { mode: 0o600 });
+    await assert.rejects(recoveredWorker.withExclusiveSession(session => session.inspect()),
+      /WORKER_STATE_INVALID/);
+  }
+  for (const tampered of [
+    reseal({ ...savedFinalState, call: null }),
+    reseal({ ...savedFinalState, audit_timeout_recovery: {
+      ...savedFinalState.audit_timeout_recovery,
+      reconciliation_record_sha256: 'f'.repeat(64) } }),
+    reseal({ ...savedFinalState, audit_timeout_recovery: {
+      ...savedFinalState.audit_timeout_recovery,
+      prior_worker_record_sha256: 'f'.repeat(64) } })
+  ]) {
+    fs.writeFileSync(stateFile, JSON.stringify(tampered), { mode: 0o600 });
+    const before = fs.readFileSync(stateFile);
+    await assert.rejects(recoveredWorker.recoverTimedOutAudit({ ...request,
+      maxTotalReservedCalls: 2 }), /(?:WORKER_STATE|AUDIT_RETRY_STATE)_INVALID/);
+    assert.deepEqual(fs.readFileSync(stateFile), before);
+  }
+  for (const retryState of ['PENDING', 'TRANSPORT_FAILED']) {
+    retryAttempt = { state: retryState };
+    const reserved = reseal({ ...savedFinalState, phase: 'CALL_RESERVED',
+      job: clone(savedFinalState.job), result: null });
+    fs.writeFileSync(stateFile, JSON.stringify(reserved), { mode: 0o600 });
+    fixture.store.job = clone(savedFinalState.job);
+    const contained = await recoveredWorker.recoverTimedOutAudit({ ...request,
+      maxTotalReservedCalls: 2 });
+    assert.equal(contained.status, 'RECOVERY_REQUIRED');
+    assert.equal(providerCalls, 1);
+  }
+  retryAttempt = { state: 'RECEIVED' };
+  fixture.store.job = savedFinalJob;
+  fs.writeFileSync(stateFile, JSON.stringify(savedFinalState), { mode: 0o600 });
+  assert.equal(fs.readdirSync(fixture.stateDirectory)
+    .filter(name => name.endsWith('.completed')).length, 1);
+  recoveredWorker.acknowledgeFinalised(result);
+  assert.deepEqual(await recoveredWorker.withExclusiveSession(session => session.inspect()), {
+    phase: null, terminal_result: null, active_record_reserved_call: false,
+    total_durable_reserved_calls: 2 });
+});
+
+test('timed-out audit recovery uses the real local runner and status reader once across an audit-save crash', async t => {
+  let mode = 'TIMEOUT';
+  let transports = 0;
+  const auditProfile = { ...PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE, limits: {
+    ...PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE.limits, max_candidates_per_batch: 1 } };
+  const transport = async input => {
+    transports += 1;
+    if (mode === 'TIMEOUT') {
+      const error = new Error('CODEX_CLI_TIMEOUT');
+      error.transportResult = { stdout: '', stderr: '', exitCode: null, exitSignal: 'SIGTERM' };
+      throw error;
+    }
+    if (mode === 'FORBIDDEN') throw new Error('TRANSPORT_MUST_NOT_RUN');
+    const request = JSON.parse(input.stdin.slice(input.stdin.lastIndexOf('REQUEST_JSON:') + 13));
+    const output = { audit_batch_id: request.audit_batch_id,
+      target_process_profile_binding: request.target_process_profile_binding,
+      findings: request.candidates.map(candidate => ({ candidate_id: candidate.candidate_id,
+        field_support: [{ json_pointer: '/label', origin: 'CANDIDATE_QUOTATION',
+          citations: [{ source_unit_id: candidate.source_unit_id,
+            quotation: candidate.evidence.quotation }] }], source_findings: [],
+        concept_fit: { state: 'SUPPORTED', reason: 'The passage states the fact.',
+          citations: [{ source_unit_id: candidate.source_unit_id,
+            quotation: candidate.evidence.quotation }] } })),
+      audit_proposals: [] };
+    return { exitCode: 0, exitSignal: null, stdout: jsonl(output), stderr: '' };
+  };
+  const fixture = await setup(t, { extractionProfile: PHASE2_PROCESS_PROFILE,
+    sourceAuditProfile: auditProfile, providerOptions: { transport,
+      nativeFinalReader: async (_file, _maximum, result) => {
+        if (!result.stdout) return { state: 'MISSING', text: null };
+        const message = result.stdout.split('\n').filter(Boolean).map(JSON.parse)
+          .find(row => row.type === 'item.completed');
+        return { state: 'PRESENT', text: message.item.text };
+      } } });
+  const extraction = createModelProvider({ provider: 'fixture', model: 'fixture',
+    complete: async request => ({ candidates: [{ concept_id: 'test.fact',
+      value: { label: request.source_unit.text }, quotation: request.source_unit.text,
+      field_evidence: { label: { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] } } }],
+    unresolved_references: [], proposed_coverage: { state: 'COMPLETE', concept_ids: ['test.fact'] } }) });
+  const extracted = await runLocalStorylineAnalysis({ directory: fixture.directory,
+    extractionProfile: PHASE2_PROCESS_PROFILE, sourceAuditProfile: auditProfile,
+    provider: extraction, maxModelCalls: fixture.bundle.source_units.length });
+  assert.equal(extracted.source_audit.completed_batches, 0);
+  const cliDirectory = path.join(fixture.directory, 'cli-responses');
+  fs.mkdirSync(cliDirectory, { mode: 0o700 });
+  const journal = createFileCodexCliResponseJournal({ directory: cliDirectory });
+  const failed = await runLocalStorylineAnalysis({ directory: fixture.directory,
+    extractionProfile: PHASE2_PROCESS_PROFILE, sourceAuditProfile: auditProfile,
+    provider: createCodexCliModelProvider({ ...fixture.execution.provider_options, journal }) });
+  assert.equal(failed.source_audit.status, 'failed');
+  const [failedAttempt] = fs.readdirSync(cliDirectory).map(name =>
+    JSON.parse(fs.readFileSync(path.join(cliDirectory, name), 'utf8')));
+  assert.equal(failedAttempt.state, 'TRANSPORT_FAILED');
+
+  const stateFile = fixture.make().stateFile;
+  const baseClaim = { claim_token: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    worker_id: 'worker-one', host_id: 'test-host', provider_timeout_ms: 60_000,
+    claimed_at: '2026-09-06T11:50:00.000Z', lease_expires_at: '2026-09-06T11:52:00.000Z' };
+  fixture.store.job = { ...fixture.store.job, status: 'RUNNING', version: 5,
+    updated_at: baseClaim.claimed_at, claim: baseClaim, outcome: null };
+  fs.writeFileSync(stateFile, JSON.stringify(reseal({
+    schema: 'storylines-ordinary-analysis-worker-state/1.2.0', host_id: 'test-host',
+    worker_id: 'worker-one', provider_timeout_ms: 60_000, lease_ms: 120_000,
+    phase: 'RECOVERY_REQUIRED', claim_intent: { claim_token: baseClaim.claim_token,
+      provider_timeout_ms: 60_000, claimed_at: baseClaim.claimed_at,
+      lease_expires_at: baseClaim.lease_expires_at }, job: clone(fixture.store.job),
+    call: { durable_invocation_identity: clone(fixture.identity), reserved_calls: 1 },
+    recovery: null, continuation: null, result: { status: 'RECOVERY_REQUIRED',
+      outcome: { code: 'ORDINARY_ANALYSIS_PROVIDER_STATE_UNCERTAIN' },
+      ordinary_analysis_job_id: fixture.store.job.ordinary_analysis_job_id, version: 5 }
+  })), { mode: 0o600 });
+  fixture.store.recoverExpiredClaim = async () => {
+    fixture.store.job = { ...fixture.store.job, status: 'RECOVERY_REQUIRED', version: 6,
+      claim: null, outcome: { code: 'ORDINARY_ANALYSIS_LEASE_EXPIRED' } };
+    return clone(fixture.store.job);
+  };
+  fixture.store.claimAuditRetry = async input => {
+    fixture.store.job = { ...fixture.store.job, status: 'RUNNING', version: 7,
+      claim: { ...input.claim, worker_id: 'worker-one' }, outcome: null };
+    return clone(fixture.store.job);
+  };
+  mode = 'SUCCESS';
+  let crash = true;
+  const make = () => fixture.make({
+    randomUUID: () => 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    afterAnalysis: () => { if (crash) { crash = false; throw new Error('CRASH_AFTER_AUDIT_SAVE'); } }
+  });
+  const request = { ordinary_analysis_job_id: fixture.store.job.ordinary_analysis_job_id,
+    failed_attempt_id: failedAttempt.attempt_id, maxTotalReservedCalls: 2 };
+  await assert.rejects(make().recoverTimedOutAudit(request), /CRASH_AFTER_AUDIT_SAVE/);
+  const afterCrash = readLocalStorylineStatus({ directory: fixture.directory,
+    sourceAuditProfile: auditProfile }).runs[0];
+  assert.equal(afterCrash.source_audit.completed_batches, 1);
+  assert.ok(afterCrash.source_audit.total_batches > 1);
+  const auditFile = path.join(fixture.directory, 'analysis/candidate-source-audit.json');
+  const correctAuditBytes = fs.readFileSync(auditFile);
+  const changedAudit = JSON.parse(correctAuditBytes);
+  const completedId = Object.keys(changedAudit.model_runs).find(id =>
+    changedAudit.model_runs[id].status === 'COMPLETED');
+  changedAudit.model_runs[completedId].raw_response.usage.output_tokens += 1;
+  fs.writeFileSync(auditFile, `${JSON.stringify(changedAudit)}\n`, { mode: 0o600 });
+  mode = 'FORBIDDEN';
+  await assert.rejects(make().recoverTimedOutAudit(request), /AUDIT_RETRY_PROOF_INVALID/);
+  assert.equal(transports, 2);
+  fs.writeFileSync(auditFile, correctAuditBytes, { mode: 0o600 });
+  mode = 'FORBIDDEN';
+  const result = await make().recoverTimedOutAudit(request);
+  assert.equal(result.status, 'PAUSED');
+  assert.equal(transports, 2);
+  const reopened = readLocalStorylineStatus({ directory: fixture.directory,
+    sourceAuditProfile: auditProfile }).runs[0];
+  assert.equal(reopened.source_audit.completed_batches, 1);
+  assert.equal(reopened.source_audit.total_batches, afterCrash.source_audit.total_batches);
 });
 
 test('a failed job successor replays saved work with an aborted provider and pauses', async t => {
