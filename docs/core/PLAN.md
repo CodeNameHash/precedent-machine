@@ -45,13 +45,14 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed eighteen of 95 batches. The tenth call timed out, then its
+  It has completed twenty-six of 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
   restored a clean pause, with no further model call. The next eight calls
-  saved batches 11 through 18. All saved results passed independent integrity
-  checks. A further eight-call continuation is running with the same model
+  saved batches 11 through 18, and another eight saved batches 19 through 26.
+  All saved results passed independent integrity checks. A further eight-call
+  continuation is running with the same model
   and rules. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
   development tests.
@@ -5516,7 +5517,13 @@ passed every other final condition, including the checks after that assertion.
 Do not rerun this completed operation. The next eight-call helper must start
 from this exact saved state and accept the normal pause reason. Both independent
 reviews and the root preflight passed for that corrected helper. The next
-eight-call continuation has started, with durable reservations capped at 300.
+eight-call continuation completed with durable reservations at 300.
+It saved exactly batches 19 through 26 and ended at cleanly paused job version
+82, audit version 80, with 27 model records and 304 worker archives. Independent
+checks confirmed all eight new response-to-model matches and preserved every
+prior response, archive, model, output and derivation. The next separately
+identified eight-call continuation passed both independent reviews and root
+preflight. It has started from this checkpoint, with reservations capped at 308.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
@@ -5539,6 +5546,36 @@ attribution concern was withdrawn; no negative test is adopted. Batch 18 again
 treats an unspecified dollar currency as USD. Its separate missing conversion
 formula is correctly left unresolved. These are development findings, not
 changes to the saved model answers or human adjudications.
+
+The batch 20 timing concern was withdrawn after root and independent review
+of the complete supplied context. The later August 16 proposal expressly
+retains the August 15 consideration and identifies upfront consideration
+payable at closing. Together with the two-component structure, this supports
+the first stock component's UPFRONT timing. The three USD fields remain a
+separate unsupported currency assumption. The earlier batch 10/11 windows
+do not contain that later timing statement. Keep this distinction in the
+recorded development examples; do not reject a field from its main quotation
+alone when the supplied linked context expressly supports it.
+The recorded positive-control fixture is now integrated. Its four tests bind
+the exact model, candidate, source quotations and derivation. They check all
+supplied source units in the earlier negative controls, not just the main
+quotation. The combined recorded-example and checklist checks pass 14 of 14.
+This is a development distinction, not a general semantic validator.
+
+The current SecureWorks preview reads its saved first page, not the whole
+analysis. The READY version 3 job has a serving attachment and a manifest
+for 12 prebuilt pages, covering 510 proposals and 411 separate evidence
+objects. The live first-page response is 222,277 bytes and contains 48 rows.
+Four authenticated GET checks completed in 1.819, 1.190, 0.726 and 1.134 seconds.
+The last response passed the production page decoder. These are data-response
+times, not browser display times or a reliable latency target. The separate
+test browser reached Vercel login, so no new browser display time is claimed.
+The read path checks the job, attachment, manifest and requested page. It does
+not enter the historical full-result fallback for this job.
+Read-only presentation review confirms that individual rows still cannot
+collapse, and opening Source reveals a second evidence button rather than
+immediately showing the text. Keep those improvements in the existing layout
+work, without changing the current task order.
 
 The saved three-passage Metsera omission example is now integrated as a
 development test. Exact completed model requests and responses remain unchanged;
