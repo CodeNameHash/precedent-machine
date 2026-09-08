@@ -45,7 +45,7 @@ Execution view:
   answer. Both attempts are retained. The reviewed failure-resolution operation
   has now marked that attempt failed without changing its source or responses.
   A separately identified six-candidate audit reuses the complete extraction.
-  It has completed thirty-one of 95 batches. The tenth call timed out, then its
+  It has completed thirty-two of 95 batches. The tenth call timed out, then its
   bounded retry returned and saved an accepted answer. A missing pause flag
   left the job marked recovery-required despite that saved result. The flag
   repair passes its causal test. An exact correction from the saved evidence
@@ -56,8 +56,10 @@ Execution view:
   limit without a final answer. Its failed attempt and all completed results
   remain saved. The single-retry failure path now accepts an earlier completed
   retry while checking the full saved history and refusing reused model-attempt
-  identities. Its focused tests pass 45 of 45. Further calls remain stopped
-  while the exact one-use retry command is verified. The model and source
+  identities. Its focused tests pass 45 of 45. The single ten-minute retry
+  saved batch 32 and stopped cleanly. Its final worker record was archived
+  unchanged after checking the saved result. The next group is being prepared.
+  The model and source
   rules are unchanged. No completed task or phase is claimed from this progress.
   Source review has identified classification inconsistencies for recorded
   development tests.
@@ -5528,7 +5530,18 @@ It saved exactly batches 19 through 26 and ended at cleanly paused job version
 checks confirmed all eight new response-to-model matches and preserved every
 prior response, archive, model, output and derivation. The next separately
 identified eight-call continuation passed both independent reviews and root
-preflight. It has started from this checkpoint, with reservations capped at 308.
+preflight. It saved batches 27 through 31, then batch 32 timed out without a
+final answer. The job stopped at recovery-required version 100 and audit
+version 97. Its 31 completed results and both failed model records remain
+intact. A retained claim for the failed batch is expected and is bound by the
+recovery preflight. The reviewed single retry saved batch 32 within its
+ten-minute limit, using exactly one additional call. It stopped at paused job
+version 103 and partial audit version 99, with 32 completed batches, 34 model
+records and 307 durable reservations. It did not start batch 33. The original
+failed state is retained in the sealed baseline. The completed retry state was
+then archived byte-for-byte through the normal acknowledgement operation.
+There are 311 worker archives and no active worker state. The next eight-call
+group must start from this exact checkpoint; the old 34-to-42 helper is stale.
 This is audit progress, not automation qualification. Task order and checklist
 completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
@@ -5566,6 +5579,17 @@ the exact model, candidate, source quotations and derivation. They check all
 supplied source units in the earlier negative controls, not just the main
 quotation. The combined recorded-example and checklist checks pass 14 of 14.
 This is a development distinction, not a general semantic validator.
+
+A further recorded test reuses the unchanged Metsera August 13 fixture.
+The source describes a draft version of the Forecasts, not an express count
+of all versions prepared. The complete recorded answer contains no projection
+version count. The test pins the request, source bytes, complete response and
+ordered concepts. It passes without a model call. It does not supply a positive
+count example or close the projection-version checklist item.
+The paired SecureWorks control preserves the complete saved model record.
+Its fiscal years 2025, 2026 and 2027, with extrapolations through 2035, describe
+the forecast period, not a count of versions. Both recorded controls pass and
+remain development-only, with no human adjudication or qualification claim.
 
 The current SecureWorks preview reads its saved first page, not the whole
 analysis. The READY version 3 job has a serving attachment and a manifest
