@@ -8,6 +8,7 @@ Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
 - Saved Metsera development draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f
+- Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
 - Current phase: Phase 2 fact checks, with a bounded Phase 3 product path in parallel
 - Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
 - Latest verified product result: Live Preview retains one-action publication;
@@ -41,15 +42,19 @@ Execution view:
   linked successor preserves the completed extraction at 229 of 229. Its first
   source-audit call reached the five-minute timeout without a final answer.
   A separately authorised ten-minute retry also timed out without a final
-  answer. Both attempts are retained. The worker requires recovery while a
-  proof-backed failure-resolution operation is implemented and reviewed. No audit
-  batch is complete. All prior responses and saved
-  results remain unchanged. The deployed saved-job link reopens this exact attempt and its
-  original failed parent without a new submission.
+  answer. Both attempts are retained. The reviewed failure-resolution operation
+  has now marked that attempt failed without changing its source or responses.
+  A separately identified six-candidate audit reuses the complete extraction.
+  It has completed nine of 95 batches and paused cleanly. Source review has
+  identified classification inconsistencies for recorded development tests.
+  All prior responses and saved results remain unchanged.
   The separate completed 120-passage development run now opens online with
   447 unreviewed proposals, source-check warnings and exact evidence. Its
   browser reload passes. This is not the completed 229-passage ordinary ingest.
-  Routine
+  The expanded SecureWorks result now opens online with all 510 unreviewed
+  proposals. The browser initially loads 48 rows, can load all remaining rows,
+  and opens checked source text separately. The largest result page is 223,676
+  bytes. The excluded model row and partial coverage remain visible. Routine
   automation is not yet qualified
 - Last verified: 2026-09-08
 
@@ -141,11 +146,13 @@ The manager's current order is:
    request-size failure and SecureWorks relationship-check failure have been
    reproduced and repaired. Metsera's omitted-context check is complete, with
    the limitation recorded below. Its 120-unit reading and 27 relationship
-   checks are complete; continue the separately identified smaller source
-   audit. The original SecureWorks source audit is complete. Its separate
+   checks and smaller source audit are complete. Continue the separately
+   identified six-candidate audit of the completed 229-unit ordinary ingest.
+   The original SecureWorks source audit is complete. Its separate
    expanded six-range run has read all 312 units and completed all 47
-   relationship checks; continue its separately identified concept-fit source
-   audit. Check the recorded relationship defects without rewriting history.
+   relationship checks and its concept-fit source audit; verify the resulting
+   fact groups against the saved source and delivered draft. Check the recorded
+   relationship defects without rewriting history.
    Preserve failed responses and completed requests. Use separately
    identified inputs when a profile changes; never weaken the evidence check
    to make a result pass. Verify each Phase 2 fact group against the saved
@@ -5331,6 +5338,29 @@ integrated repair, preserving the exclusion, source evidence and partial-trust
 fields. Root verified the exact integrated test. Type checking passes and all
 65 original user-owned files remain byte-identical.
 
+Commit 6d74064 is pushed and serves the private alias through deployment
+dpl_DmX3pn99mGuBFtVLnimh6qArLTCN. Authenticated unique and stable checks return
+HTTP 200 and the online checklist matches that committed plan, at 48 of 116
+tasks and four of nine phases. The live exported page flow now passes through
+the final result reader. Root's real browser check also passes: the first 48
+rows load in 2,600 ms, Load more reaches 94, checked source text opens, and Load
+all reaches 510 displayed proposals. All twelve result requests and the source
+request return HTTP 200, with no page error or write request. The single empty
+framework screen-reader announcement is not a product error alert. The saved
+exclusion and PARTIAL coverage remain visible. The final-assembly defect is
+resolved on Preview; Production is unchanged.
+
+All 1,998 active tests on commit 6d74064 have passed across bounded runs.
+The first clean-stage run exposed missing local dependency and source-fixture
+paths, not a reader assertion defect. After linking the existing dependencies,
+the two affected process checks passed. The twenty fixture-gated checks then
+passed using only read-only source fixtures; their output destinations were
+temporary directories. The remaining active groups passed and all pinned code
+and test hashes stayed unchanged. This is aggregate coverage, not a claim that
+one final command printed 1,998 passes. The old and new live page captures are
+identical except for the outer deployment-commit label: the client repair did
+not change the 510 proposals, their diagnostics, sources or exclusion.
+
 The new Metsera six-candidate audit starts through the normal service using
 the saved 229-unit extraction, not a new source fetch or extraction. Its exact
 new job is ordinary-analysis-job:4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083.
@@ -5340,7 +5370,76 @@ SecureWorks READY result already stored. Its one-use execution permits only
 one additional reservation, to 274, then one clean pause. The source-intake
 settings are omitted only from this in-memory execution configuration. The
 saved configuration and original failed Metsera job remain unchanged. This
-first batch is running; no completed audit batch is claimed yet.
+first batch completed with exit zero and the exact first six findings saved.
+Database readback confirms PAUSED version 3 with a clean pause. The audit is
+partial at one of 95 batches and the worker retains 274 reservations. All 277
+earlier archive files are byte-identical. The model record reports 168,367 ms,
+23,961 input tokens, 6,784 cached input tokens and 5,453 output tokens; dollar
+cost is not reported. Root read the two supporting source paragraphs and all
+six findings. The recurring conversations are not treated as one contact,
+four expressly dated agreement executions retain support, and the unregistered
+standstill category remains uncertain rather than gaining automatic approval.
+These findings are development checks, not lawyer acceptance or qualification
+for automatic publication. The next independently reviewed continuation is
+now running on the same job and audit, with no enqueue or source fetch. It
+allows at most eight further calls, to a cumulative 282 reservations. It
+preserves the existing 278 archives, first batch and model, failed prior audit,
+source and extraction. Its final check requires matching new archive, model
+and completed-batch counts, unchanged job identity and a clean pause.
+That continuation completed with exit zero: eight new calls, nine of 95
+completed batches, 282 accumulated reservations and 286 archives. The final
+preservation checks passed and the same job is PAUSED. Root independently
+read the saved audit and its nine completed model records. The next bounded
+continuation has now started against this exact saved state, without a new
+enqueue, source fetch or extraction. It permits at most eight new calls, to
+290 reservations and at most seventeen completed batches. Independent review
+required the baseline to match the exact planned nine-batch prefix, with all
+nine model records complete, uniquely identified and in matching order. Root
+verified that repair before starting the one-use helper.
+That continuation stopped on its first new call at the 300-second provider
+timeout. Root observed exit one and read the saved worker and response journal:
+the audit remains at nine completed batches, the job requires recovery, and
+the attempted response is missing. The journal records SIGTERM and no validated
+output. The one-use helper must not be rerun. Diagnose the exact saved failure
+and use the existing bounded recovery mechanism only after its evidence checks;
+do not treat this attempt as a completed tenth batch.
+
+The first two continuation responses are saved. Source review found a
+classification inconsistency in the regular Board-updates proposal: the model
+recognises a continuing series with no distinct event, but records UNCERTAIN
+instead of UNSUPPORTED under the saved single-event definition. Both states
+remain ineligible for automatic acceptance. Preserve the response and record
+the mismatch as a development regression; do not rewrite this running audit.
+The incomplete aggregate-to-per-share calculation remains unresolved because
+its conversion inputs and formula are not disclosed.
+
+Two recorded Metsera tests now preserve the regular Board-updates proposal
+and the numerous diligence-responses proposal. Both represent continuing
+activity rather than one event under the exact saved 2.1 definition. The tests
+retain the model's original UNCERTAIN and SUPPORTED answers separately from
+the expected UNSUPPORTED result. They bind complete saved requests and model
+responses, candidate identities, source bytes and the exact concept-definition
+digest. Independent review passed. Root compared both complete model records
+to the saved store and verified all four checks after integration. These tests
+capture known errors; they do not claim that the model now classifies them
+correctly or that any fact has received lawyer acceptance.
+
+The remaining calculation check concerns the source-reported inputs and their
+display, not a new arithmetic engine. The bound concept expressly preserves
+reported figures without calculating. Root and independent source review
+confirmed that summing typed consideration inputs would not establish that
+they are additive or on the same valuation basis. Reported risk-adjusted values
+and missing formulae remain unchanged. Verify the actual ordinary draft view
+with the recorded examples; do not add an extra model pass or arithmetic schema
+to complete this Phase 2 item.
+The actual ordinary draft component now has a recorded rendering check for
+all six existing Metsera calculation examples. Each input's own labelled row
+must retain its exact amount, currency, basis and payment timing. Result,
+calculation kind and adviser-bearing subject must remain exact. Missing formulae
+and conversion inputs display as not stated. All three rendering and recorded
+identity checks pass after integration. No production code changed. This proves
+these examples' display, not independently reproduced arithmetic or the whole
+saved-package-to-screen path.
 
 The concept-level SecureWorks inventory accounts for all 510 candidates across
 78 proposed concepts, with one audit assessment per candidate and no foreign
