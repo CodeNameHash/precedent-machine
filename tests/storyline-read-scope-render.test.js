@@ -367,6 +367,70 @@ test('saved selected review shows evidence, dirty conflicts, pending retry and t
     conflictedTerminal(element).text() === 'Save new decision').length, 0);
 });
 
+test('a saved review group renders the server-backed decision note without local acknowledgement', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const proposal = view.proposals[0];
+  const diagnostic = view.diagnostics.items[0];
+  const item = {
+    candidate_id: proposal.candidate_id, concept_id: proposal.concept_id,
+    original_selected_revision_id: diagnostic.selected_revision_id,
+    original_selected_value_id: diagnostic.selected_value_id,
+    current_displayed_revision_id: `reviewed-revision:${'8'.repeat(64)}`,
+    current_displayed_value_id: diagnostic.selected_value_id,
+    current_value: structuredClone(proposal.value), current_evidence_span_ids: [evidenceId],
+    current_review_state: 'DEFERRED', current_decision: {
+      review_overlay_id: `review-overlay:${'7'.repeat(64)}`, decision: 'DEFER',
+      reason: 'Server saved decision note.', reviewed_at: '2026-09-06T15:00:00.000Z'
+    }
+  };
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED',
+      batch: { selected_review_batch_id: `ordinary-selected-review-batch:${'9'.repeat(64)}`,
+        mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT', qualification_effect: 'NONE',
+        store_version: 2, overlay_head_id: item.current_decision.review_overlay_id, items: [item] },
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: null, reason: '',
+        edited_value: null, dirty: false, conflict: false, pending: false, saving: false,
+        editingTerminal: false, acknowledgement: null, pendingDraft: null } }
+    })
+  })));
+  const panel = $('[aria-label="Selected review decisions"]');
+  assert.match(panel.text(), /Saved decision note/);
+  assert.match(panel.text(), /Server saved decision note/);
+  assert.doesNotMatch(panel.text(), /Confirmed saved note/);
+
+  const acknowledged = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED',
+      batch: { selected_review_batch_id: `ordinary-selected-review-batch:${'9'.repeat(64)}`,
+        mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT', qualification_effect: 'NONE',
+        store_version: 2, overlay_head_id: item.current_decision.review_overlay_id, items: [item] },
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: 'DEFER',
+        reason: 'Server saved decision note.', edited_value: null, dirty: false, conflict: false,
+        pending: false, saving: false, editingTerminal: false, pendingDraft: null,
+        acknowledgement: { overlay: structuredClone(item.current_decision) } } }
+    })
+  })));
+  assert.equal((acknowledged.root().text().match(/Server saved decision note\./g) || []).length, 1);
+  assert.doesNotMatch(acknowledged.root().text(), /Confirmed saved note/);
+
+  const staleAcknowledgement = structuredClone(item.current_decision);
+  staleAcknowledgement.review_overlay_id = `review-overlay:${'6'.repeat(64)}`;
+  staleAcknowledgement.reason = 'Stale local acknowledgement note.';
+  const stale = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED',
+      batch: { selected_review_batch_id: `ordinary-selected-review-batch:${'9'.repeat(64)}`,
+        mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT', qualification_effect: 'NONE',
+        store_version: 2, overlay_head_id: item.current_decision.review_overlay_id, items: [item] },
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: 'DEFER',
+        reason: staleAcknowledgement.reason, edited_value: null, dirty: false, conflict: false,
+        pending: false, saving: false, editingTerminal: false, pendingDraft: null,
+        acknowledgement: { overlay: staleAcknowledgement } } }
+    })
+  })));
+  assert.match(stale.root().text(), /Server saved decision note/);
+  assert.doesNotMatch(stale.root().text(), /Stale local acknowledgement note/);
+});
+
 test('a refresh-required pending decision keeps its exact retry and editable draft visible', () => {
   const { ReadScopeView } = loadReviewPage();
   const view = diagnosticDraftView();

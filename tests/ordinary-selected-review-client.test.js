@@ -69,7 +69,8 @@ function groupResponse(request) {
         candidate_id: candidateId, concept_id: 'process.event',
         original_selected_revision_id: REVISION, original_selected_value_id: VALUE,
         current_displayed_revision_id: REVISION, current_displayed_value_id: VALUE,
-        current_value: value, current_evidence_span_ids: [EVIDENCE], current_review_state: 'PROPOSED'
+        current_value: value, current_evidence_span_ids: [EVIDENCE], current_review_state: 'PROPOSED',
+        current_decision: null
       })) } };
 }
 
@@ -102,9 +103,119 @@ function terminalGroupResponse(candidates = [CANDIDATE]) {
   for (const item of response.result.items) {
     item.current_displayed_revision_id = REVIEWED_REVISION;
     item.current_review_state = 'ACCEPTED';
+    item.current_decision = { review_overlay_id: OVERLAY, decision: 'ACCEPT',
+      reason: 'Saved terminal decision.', reviewed_at: '2026-09-06T15:00:00.000Z' };
   }
   return response;
 }
+
+test('a fresh client accepts the server-backed current selected decision note', async () => {
+  const terminal = terminalGroupResponse();
+  terminal.result.items[0].current_decision = {
+    review_overlay_id: OVERLAY,
+    decision: 'ACCEPT',
+    reason: 'Saved on the server.',
+    reviewed_at: '2026-09-06T15:00:00.000Z'
+  };
+  const { client } = await createdClient({ fetcher: async (_url, options = {}) => {
+    if (!options.method) return { status: 200, async json() { return terminal; } };
+    const request = JSON.parse(options.body);
+    return { status: 200, async json() { return groupResponse(request); } };
+  } });
+
+  const refreshed = await client.refreshBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  assert.deepEqual(refreshed.server_view.items[0].current_decision,
+    terminal.result.items[0].current_decision);
+});
+
+test('server-backed current decision metadata is closed and state-consistent', async () => {
+  const changes = [
+    decision => { decision.extra = true; },
+    decision => { decision.decision = 'REJECT'; },
+    decision => { decision.review_overlay_id = `review-overlay:${'x'.repeat(64)}`; },
+    decision => { decision.reason = ''; },
+    decision => { decision.reviewed_at = 'not-a-time'; }
+  ];
+  for (const change of changes) {
+    const terminal = terminalGroupResponse();
+    change(terminal.result.items[0].current_decision);
+    const { client } = await createdClient({ fetcher: async (_url, options = {}) => {
+      if (!options.method) return { status: 200, async json() { return terminal; } };
+      return { status: 200, async json() {
+        return groupResponse(JSON.parse(options.body));
+      } };
+    } });
+    await assert.rejects(client.refreshBatch({ job_id: JOB,
+      selected_review_batch_id: BATCH }), /RESPONSE_INVALID/);
+  }
+  const proposed = groupResponse({ mode: 'CALIBRATION', selected_candidate_ids: [CANDIDATE] });
+  proposed.result.store_version = 2;
+  proposed.result.items[0].current_decision = terminalGroupResponse()
+    .result.items[0].current_decision;
+  const { client } = await createdClient({ fetcher: async (_url, options = {}) => {
+    if (!options.method) return { status: 200, async json() { return proposed; } };
+    return { status: 200, async json() { return groupResponse(JSON.parse(options.body)); } };
+  } });
+  await assert.rejects(client.refreshBatch({ job_id: JOB,
+    selected_review_batch_id: BATCH }), /RESPONSE_INVALID/);
+});
+
+test('a pre-change cached group upgrades without losing pending or later draft text', async () => {
+  const storage = memoryStorage();
+  const terminal = terminalGroupResponse();
+  let decisionRequest = null;
+  const ids = [REQUEST_ID, '22222222-2222-4222-8222-222222222222'];
+  const client = createOrdinarySelectedReviewClient({ storage, locks: immediateLocks(),
+    uuidFactory: () => ids.shift(), fetcher: async (_url, options = {}) => {
+      if (!options.method) return { status: 200, async json() { return terminal; } };
+      const request = JSON.parse(options.body);
+      if (request.action === 'create_batch') {
+        return { status: 200, async json() { return groupResponse(request); } };
+      }
+      decisionRequest = request;
+      throw new Error('saved request remains pending');
+    } });
+  await client.prepareCreate({ job_id: JOB, mode: 'CALIBRATION', selected_candidate_ids: [CANDIDATE] });
+  const scope = { job_id: JOB, selected_review_batch_id: BATCH, candidate_id: CANDIDATE };
+  await client.refreshBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  await client.updateDraft({ ...scope, expected_draft_revision: 0,
+    draft: { decision: 'DEFER', reason: 'Exact pending replacement.', edited_value: null } });
+  await assert.rejects(client.prepareDecision({ ...scope, expected_draft_revision: 1,
+    revision_intent: 'REPLACE_TERMINAL' }), /REQUEST_UNCERTAIN/);
+  await client.updateDraft({ ...scope, expected_draft_revision: 1,
+    draft: { decision: 'DEFER', reason: 'Later unsent note.', edited_value: null } });
+  const key = [...storage.values.keys()].find(value => value.includes(':batch:'));
+  const legacy = JSON.parse(storage.getItem(key));
+  delete legacy.server_view.items[0].current_decision;
+  storage.setItem(key, JSON.stringify(legacy));
+
+  const upgraded = await client.refreshBatch({ job_id: JOB, selected_review_batch_id: BATCH });
+  assert.deepEqual(upgraded.server_view.items[0].current_decision,
+    terminal.result.items[0].current_decision);
+  assert.equal(upgraded.candidates[0].operation.status, 'PENDING');
+  assert.equal(upgraded.candidates[0].operation.request_json, JSON.stringify(decisionRequest));
+  assert.equal(upgraded.candidates[0].draft.reason, 'Later unsent note.');
+  assert.equal(upgraded.candidates[0].operation.captured_draft_revision, 1);
+  assert.equal(upgraded.candidates[0].draft_revision, 2);
+});
+
+test('an explicit null current decision cannot gain metadata at the same store version', async () => {
+  const storage = memoryStorage();
+  const withoutDecision = terminalGroupResponse();
+  withoutDecision.result.items[0].current_decision = null;
+  let refreshed = withoutDecision;
+  const client = createOrdinarySelectedReviewClient({ storage, locks: immediateLocks(),
+    uuidFactory: () => REQUEST_ID, fetcher: async (_url, options = {}) => {
+      if (!options.method) return { status: 200, async json() { return refreshed; } };
+      return { status: 200, async json() { return groupResponse(JSON.parse(options.body)); } };
+    } });
+  await client.prepareCreate({ job_id: JOB, mode: 'CALIBRATION', selected_candidate_ids: [CANDIDATE] });
+  const scope = { job_id: JOB, selected_review_batch_id: BATCH };
+  await client.refreshBatch(scope);
+  refreshed = terminalGroupResponse();
+  await assert.rejects(client.refreshBatch(scope), /STALE_RESPONSE/);
+  assert.equal((await client.readBatch(scope)).server_view.items[0].current_decision, null);
+});
 
 function replacementDecisionResponse(request) {
   const finalOverlay = `review-overlay:${'7'.repeat(64)}`;
@@ -537,6 +648,8 @@ test('refresh and storage events update only the exact job and batch without cle
   refreshed.result.overlay_head_id = OVERLAY;
   refreshed.result.items[0].current_displayed_revision_id = REVIEWED_REVISION;
   refreshed.result.items[0].current_review_state = 'DEFERRED';
+  refreshed.result.items[0].current_decision = { review_overlay_id: OVERLAY, decision: 'DEFER',
+    reason: 'Saved server deferral.', reviewed_at: '2026-09-06T15:00:00.000Z' };
   const next = await client.refreshBatch(scope);
   assert.equal(next.server_view.store_version, 2);
   assert.equal(next.candidates[0].draft.reason, 'Keep this draft.');
@@ -586,6 +699,10 @@ test('a late EDIT acknowledgement cannot replace a newer refreshed server view',
   refreshed.result.items[0].current_displayed_value_id = contentId('ordinary-draft-value',
     refreshed.result.items[0].current_value);
   refreshed.result.items[0].current_review_state = 'DEFERRED';
+  refreshed.result.items[0].current_decision = {
+    review_overlay_id: refreshed.result.overlay_head_id, decision: 'DEFER',
+    reason: 'Newer server decision.', reviewed_at: '2026-09-06T15:01:00.000Z'
+  };
   await client.refreshBatch(scope);
   resolveDecision();
   await submitting;

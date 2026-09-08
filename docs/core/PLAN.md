@@ -5615,6 +5615,14 @@ Its fiscal years 2025, 2026 and 2027, with extrapolations through 2035, describe
 the forecast period, not a count of versions. Both recorded controls pass and
 remain development-only, with no human adjudication or qualification claim.
 
+A read-only search of both complete saved Background runs found no express
+positive projection-version count and no expressly distinct forecast versions.
+Metsera's draft and later defined Forecasts set do not establish two versions.
+SecureWorks' partial disclosure and later detail describe the same Projections
+set. The existing recorded model outputs emit no version count for those
+passages. The positive control remains open. No example was invented and no
+unseen evaluation deal was used to supply a development example.
+
 The real SecureWorks READY version 3 package also passed a separate local
 review round trip under the network guard. The test uses an in-memory review
 store and an explicitly synthetic development reviewer. The production package
@@ -5627,6 +5635,21 @@ package files remain byte-for-byte unchanged. This is runtime evidence, not a
 browser test, human approval, legal coverage confirmation or live review write.
 The local proof is retained at
 `/private/tmp/ds-real-secureworks-review.CuLYRZ/round-trip.test.cjs`.
+
+The saved decision note now also returns through the selected-review read
+response. It is bound to the validated operation for that exact review group,
+candidate and current decision. An unrelated decision supplies no selected
+note. The screen shows the server's current note once and does not replace it
+with an older local acknowledgement. Older browser records remain readable;
+only a genuinely missing field may be added at the same saved version. An
+explicit null or existing note cannot change at that version. Pending requests
+and later unsent notes remain intact. Root first reproduced the missing note
+against the real SecureWorks package, then reran the same test successfully
+after integration. All source files remained unchanged.
+The complete selected-review, rendered-screen and checklist checks pass
+229 of 229 under the network guard. A browser that has
+lost the review-group identity still needs server-backed group discovery;
+this change does not claim cross-device discovery or a separate comment action.
 
 The current SecureWorks preview reads its saved first page, not the whole
 analysis. The READY version 3 job has a serving attachment and a manifest

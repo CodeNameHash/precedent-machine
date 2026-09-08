@@ -428,7 +428,12 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
         || diagnostic?.selected_value_id !== item.original_selected_value_id;
       const editedValue = draft.edited_value || item.current_value;
       const note = draft.reason || '';
-      const confirmedNote = draft.acknowledgement?.overlay?.reason || '';
+      const savedDecisionNote = item.current_decision?.reason || '';
+      const acknowledgedOverlay = draft.acknowledgement?.overlay;
+      const confirmedNote = acknowledgedOverlay
+        && (!savedDecisionNote || (controller.state === 'REFRESH_REQUIRED'
+          && acknowledgedOverlay.review_overlay_id !== item.current_decision?.review_overlay_id))
+        ? acknowledgedOverlay.reason : '';
       const pendingDraft = draft.pendingDraft;
       const fallback = `Selected review decision: ${draft.decision || 'ACCEPT'}.`;
       const evidenceElements = (item.current_evidence_span_ids || []).map(id => h('div', { key: id },
@@ -449,6 +454,8 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
           h('p', { className: styles.label }, 'Saved decision'),
           h(ProcessValue, { value: item.current_value, readableObjects: true }),
           h('p', null, terminalLabel(item.current_review_state)),
+          savedDecisionNote && h('div', null, h('p', { className: styles.label },
+            'Saved decision note'), h('p', null, savedDecisionNote)),
           draft.pending && pendingDraft && h('div', { role: 'status' },
             h('p', { className: styles.label }, 'Pending saved request'),
             h('p', null, `Pending decision choice: ${draftChoiceLabel(pendingDraft.decision)}.`),

@@ -56,7 +56,7 @@ function internalGroup() {
       original_selected_value_id: valueId,
       current_displayed_revision_id: batch.items[0].selected_revision_id,
       current_displayed_value_id: valueId, current_value: value,
-      current_evidence_span_ids: evidenceIds, current_review_state: 'PROPOSED'
+      current_evidence_span_ids: evidenceIds, current_review_state: 'PROPOSED', current_decision: null
     }] } };
 }
 function internalDecision() {

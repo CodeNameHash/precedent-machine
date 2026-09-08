@@ -54,6 +54,33 @@ test('optional selection, one-click notes and cold reopening use the actual save
   reopened.dispose();
 });
 
+test('a cold client with the saved group but no local acknowledgement loads the server-backed note', async t => {
+  const f = await createOrdinarySelectedReviewBrowserFixture(t);
+  const firstClient = createOrdinarySelectedReviewClient(f);
+  const first = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client: firstClient, eventTarget: f.eventTarget });
+  await first.initialise();
+  const id = f.scopeView.proposals[0].candidate_id;
+  first.toggle(id);
+  await first.create();
+  const beforeDecision = new Map(f.values);
+  await first.updateDraft(id, { reason: 'Server-backed cold note.' });
+  await first.decide({ candidateId: id, decision: 'ACCEPT' });
+  first.dispose();
+
+  const storage = { getItem: key => beforeDecision.get(key) ?? null,
+    setItem: (key, value) => beforeDecision.set(key, value) };
+  const coldClient = createOrdinarySelectedReviewClient({ ...f, storage });
+  const cold = createOrdinarySelectedReviewController({ job_id: f.jobId,
+    scopeView: f.scopeView, client: coldClient, eventTarget: new EventTarget() });
+  await cold.initialise();
+  const state = cold.getState();
+  assert.equal(state.state, 'SAVED', state.message);
+  assert.equal(state.draftsByCandidateId[id].acknowledgement, null);
+  assert.equal(state.batch.items[0].current_decision.reason, 'Server-backed cold note.');
+  cold.dispose();
+});
+
 test('a saved EDIT with a lost acknowledgement retains its exact request and later unsent note', async t => {
   const f = await createOrdinarySelectedReviewBrowserFixture(t);
   let drop = true;

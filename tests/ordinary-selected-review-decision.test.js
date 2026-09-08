@@ -419,6 +419,17 @@ test('one selected replacement atomically records reconsideration and the new de
   assert.equal(operation.reconsideration_overlay_id,
     result.reconsideration_overlay.review_overlay_id);
   assert.equal(operation.review_overlay_id, result.overlay.review_overlay_id);
+  const read = await f.review.getSelectedReviewBatch({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: f.batch.selected_review_batch_id,
+    reviewer_id: f.batch.reviewer_id
+  });
+  assert.deepEqual(read.items[0].current_decision, {
+    review_overlay_id: result.overlay.review_overlay_id,
+    decision: 'EDIT',
+    reason: 'Saved the later lawyer correction.',
+    reviewed_at: result.overlay.reviewed_at
+  });
 });
 
 test('an exact replacement retry returns its original pair after a later decision', async t => {
@@ -619,6 +630,7 @@ test('selected batch read returns only the owned original selections and current
   assert.equal(read.items[0].original_selected_revision_id, f.batch.items[0].selected_revision_id);
   assert.equal(read.items[0].current_displayed_revision_id, f.batch.items[0].selected_revision_id);
   assert.equal(read.items[0].current_review_state, 'PROPOSED');
+  assert.equal(read.items[0].current_decision, null);
   assert.equal(JSON.stringify(read).includes('publication_summary'), false);
   await assert.rejects(f.review.getSelectedReviewBatch({
     analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
@@ -635,6 +647,31 @@ test('selected batch read returns only the owned original selections and current
   assert.equal(read.overlay_head_id, accepted.review_overlay_id);
   assert.equal(read.items[0].current_displayed_revision_id, accepted.reviewed_revision_id);
   assert.equal(read.items[0].current_review_state, 'ACCEPTED');
+  assert.deepEqual(read.items[0].current_decision, {
+    review_overlay_id: accepted.review_overlay_id,
+    decision: 'ACCEPT',
+    reason: 'Checked against the selected exact evidence.',
+    reviewed_at: accepted.reviewed_at
+  });
+});
+
+test('selected batch read does not label an unrelated current overlay as its decision', async t => {
+  const f = await fixture(t);
+  await f.review.appendReviewDecision({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    candidate_id: f.batch.items[0].candidate_id,
+    decision: 'DEFER',
+    expected_overlay_head_id: null,
+    reviewer_id: 'lawyer-ben',
+    reason: 'Separate non-selected review decision.'
+  });
+  const read = await f.review.getSelectedReviewBatch({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: f.batch.selected_review_batch_id,
+    reviewer_id: f.batch.reviewer_id
+  });
+  assert.equal(read.items[0].current_review_state, 'DEFERRED');
+  assert.equal(read.items[0].current_decision, null);
 });
 
 test('an exact retry returns its original overlay after a lost reply or a later head', async t => {
