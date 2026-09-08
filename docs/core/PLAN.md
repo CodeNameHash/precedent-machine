@@ -5501,8 +5501,22 @@ receipt is `ordinary-analysis-completed-audit-retry-reconciliation:50ee30f456db7
 The reservation count remains 284. The original active record is archived
 byte-for-byte, all 287 earlier archives remain unchanged, and the source,
 audit and model records are preserved. No active worker record remains.
-Prepare the next bounded eight-call continuation from this clean pause;
-do not reuse the exhausted one-call retry operation.
+The next bounded eight-call continuation has saved batches 11 through 18.
+The job reached a clean pause at version 58. At that checkpoint the audit had 18 of 95 batches,
+19 model records (18 completed and the preserved failed attempt), and no
+failure. Durable reservations are 292. All eight new response records have
+valid saved hashes, pass the production response reader, and match exactly
+one new model record each. Eight worker archives were added. All earlier
+response files, archives, models, outputs and derivation records are preserved.
+The continuation helper's final check incorrectly required a null pause
+reason. The normal worker saved PAUSE_REQUESTED. Independent read-only checks
+passed every other final condition, including the checks after that assertion.
+Do not rerun this completed operation. The next eight-call helper must start
+from this exact saved state and accept the normal pause reason. Both independent
+reviews and the root preflight passed for that corrected helper. The next
+eight-call continuation has started, with durable reservations capped at 300.
+This is audit progress, not automation qualification. Task order and checklist
+completion counts remain unchanged.
 The tenth batch also has a separate recorded development test for its
 consideration calculation. It preserves the model's original SUPPORTED result.
 The expected check flags three USD currency fields and the fixed cash
@@ -5510,6 +5524,19 @@ component's UPFRONT timing, neither of which is expressly stated in the
 quoted passage. The other seventeen checked fields remain separate. Exact
 saved model and derivation records match the fixture. This records a source
 support issue; it does not change the historical answer or qualify automation.
+
+Batch 11 has the same four unsupported currency and upfront-payment fields.
+Its separate recorded development test preserves the original answer and
+passes both checks. A paired batch 13/14 test separates Board observations
+from the express instruction to obtain financial analyses. Literal support
+for what the Board noted does not by itself establish a Board decision.
+The paired test preserves both complete model records and passes both checks.
+Batch 17 is clear after checking the sentence's grammar. Metsera and its
+advisers are the subject of the stated purpose of the discussions. The initial
+attribution concern was withdrawn; no negative test is adopted. Batch 18 again
+treats an unspecified dollar currency as USD. Its separate missing conversion
+formula is correctly left unresolved. These are development findings, not
+changes to the saved model answers or human adjudications.
 
 The saved three-passage Metsera omission example is now integrated as a
 development test. Exact completed model requests and responses remain unchanged;

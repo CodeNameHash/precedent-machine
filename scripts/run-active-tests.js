@@ -98,6 +98,8 @@ const groups = [
       'tests/phase2-recorded-metsera-deal-jump-omission.test.js',
       'tests/phase2-recorded-metsera-batch5-recurring-activity.test.js',
       'tests/phase2-recorded-metsera-batch10-consideration-support.test.js',
+      'tests/phase2-recorded-metsera-batch11-consideration-support.test.js',
+      'tests/phase2-recorded-metsera-batch13-governance-observations.test.js',
       'tests/phase1a-repeated-reference-recovery.test.js',
       'tests/phase1c-reconciliation-recovery.test.js',
       'tests/phase1c-reference-followup.test.js',
