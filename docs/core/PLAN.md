@@ -5292,6 +5292,56 @@ The final integrated hardening passes all 47 focused serving checks, type
 checking and the unchanged captured first-page reproduction. Its exclusion and
 PARTIAL coverage remain present. The repair is ready for private Preview.
 
+Commit 4ac0b9f is pushed and serves the stable private Preview through deployment
+dpl_AHauMLiZFBW2kMaKjprzNdPfZJCr. Authenticated checklist and saved-job page checks
+return HTTP 200 on both the unique deployment and stable alias. Production is
+unchanged. The normal delivery-only retry has now completed successfully for
+SecureWorks job 11c2f5c6, without enqueueing or making a model call. The service
+retains 273 accumulated reservations, preserves all 276 earlier archives and
+archives the finished worker record. Database readback confirms READY version 3,
+the exact saved run, snapshot and audit, and serving attachment
+ordinary-analysis-serving-attachment:c297231bfa7d7ab79310ae5c1bb6d785bcb18d2b00ed87fae534d8e6a867b36d.
+Its manifest is 169,263 bytes, SHA-256
+8032abb2a7a8d81bc420e1295a5f5e2961674ffd935227e89a37709c37ad137e.
+All twelve live pages now return HTTP 200 with private no-cache headers. They
+contain 510 unique proposals; the largest page is 223,676 bytes. Cursor order,
+page-set identity, the exact exclusion and its evidence, and PARTIAL coverage
+all pass. The first browser group loads in 3,268 ms in one observed check.
+However, the final browser transition still fails: acceptDraftPage calls
+readyResult after verifying the complete page set, and that final reader still
+rejects the paired exclusion fields. Removing this assertion from a verifier
+does not resolve the product defect. Repair the remaining client reader with
+the same strict public validator and verify the actual final transition before
+claiming complete browser delivery. Delivery is not factual acceptance or
+Phase 2 completion.
+
+Root reproduced that exact final transition in a real browser: the first group
+and Load more work, the checked-source request returns HTTP 200, and the final
+Load all action displays the verification error after twelve page responses.
+The client repair is now integrated following independent review. It reuses
+the same strict public exclusion validator and does not remove qualifications.
+Root's 49 focused client, page and route checks pass. A retained capture also
+passes the actual exported page flow with the repaired client. The exact screen
+transition still needs verification on the next Preview deployment.
+
+The permanent regression now exercises acceptDraftPage and
+loadRemainingDraftPages through the final result reader, rather than stopping
+at page-set verification. It fails with the former client and passes with the
+integrated repair, preserving the exclusion, source evidence and partial-trust
+fields. Root verified the exact integrated test. Type checking passes and all
+65 original user-owned files remain byte-identical.
+
+The new Metsera six-candidate audit starts through the normal service using
+the saved 229-unit extraction, not a new source fetch or extraction. Its exact
+new job is ordinary-analysis-job:4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083.
+The independently reviewed helper passed its read-only checks: no active host
+or source job, 277 preserved archives, 273 accumulated reservations and the
+SecureWorks READY result already stored. Its one-use execution permits only
+one additional reservation, to 274, then one clean pause. The source-intake
+settings are omitted only from this in-memory execution configuration. The
+saved configuration and original failed Metsera job remain unchanged. This
+first batch is running; no completed audit batch is claimed yet.
+
 The concept-level SecureWorks inventory accounts for all 510 candidates across
 78 proposed concepts, with one audit assessment per candidate and no foreign
 or duplicate assessment links. Root checked the two standstill paragraphs in

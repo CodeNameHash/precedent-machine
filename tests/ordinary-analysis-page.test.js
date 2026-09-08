@@ -154,7 +154,7 @@ test('a corrupt final page cannot replace the retryable partial assembly', async
   assert.deepEqual(partial.assembly, retained);
 });
 
-function remainingPagesFixture() {
+function remainingPagesFixture({ retainedExclusion = false } = {}) {
   const ready = linkedJob('a', 'READY');
   const original = linkedResult(ready);
   original.result.execution_coverage = { status: 'COMPLETE', processed_source_unit_ids: [],
@@ -165,6 +165,24 @@ function remainingPagesFixture() {
     concept_id: 'process.material_event', value: { description: 'x'.repeat(9000) },
     review_state: 'PROPOSED', disposition: 'resolved', evidence_span_ids: [], revisions: []
   }));
+  if (retainedExclusion) {
+    const evidenceSpanId = `evidence-span:${'d'.repeat(64)}`;
+    const sourceUnitId = `source-unit:${'e'.repeat(64)}`;
+    const candidateExclusionId = `candidate-exclusion:${'f'.repeat(64)}`;
+    original.result.evidence_span_ids = [evidenceSpanId];
+    original.result.candidate_exclusions = [{ candidate_exclusion_id: candidateExclusionId,
+      output_candidate_index: 7, concept_id: 'governance.decision',
+      validation_error: 'PHASE2_PROCESS_VALUE_INVALID:governance.decision',
+      validation_stage: 'PROFILE_VALUE_VALIDATION', raw_value: { decision: 'UNSUPPORTED' },
+      evidence_span_id: evidenceSpanId, evidence_span_ids: [evidenceSpanId],
+      source_unit_id: sourceUnitId, candidate_identity_state: 'NOT_MINTED',
+      occurrence_identity_state: 'NOT_MINTED', source_audit_scope: 'NOT_AUDITED' }];
+    original.result.semantic_coverage = { state: 'PARTIAL',
+      basis: 'PROFILE_VALUE_EXCLUSIONS', candidate_exclusion_ids: [candidateExclusionId],
+      affected_source_unit_ids: [sourceUnitId], absence_of_other_exclusions: 'NOT_CLAIMED' };
+    original.result.trust.semantic_coverage_state = 'PARTIAL';
+    original.result.trust.candidate_exclusion_ids = [candidateExclusionId];
+  }
   return { ready, pages: planOrdinaryAnalysisDraftPages(original, { targetBytes: 12000 }).pages };
 }
 
@@ -198,6 +216,24 @@ test('load all verifies each page in sequence and enables review only after the 
   assert.deepEqual(progress, [2, 3]);
   assert.equal(loaded.scopeView.proposals.length, 4);
   assert.equal(loaded.assembly.loaded, 3);
+});
+
+test('load all preserves retained exclusions through the final ready result contract', async () => {
+  const { acceptDraftPage, loadRemainingDraftPages } = loadPage();
+  const { ready, pages } = remainingPagesFixture({ retainedExclusion: true });
+  assert.equal(pages.length, 4);
+  const first = await acceptDraftPage(null, pages[0], ready.ordinary_analysis_job_id);
+  const transport = remainingPagesFetcher(pages);
+  const loaded = await loadRemainingDraftPages({ assembly: first.assembly, job: ready,
+    jobId: ready.ordinary_analysis_job_id, fetcher: transport.fetcher, loadAll: true });
+  assert.deepEqual(transport.calls, [1, 2, 3]);
+  assert.deepEqual(loaded.scopeView.candidate_exclusions,
+    pages[0].result.candidate_exclusions);
+  assert.deepEqual(loaded.scopeView.semantic_coverage,
+    pages[0].result.semantic_coverage);
+  assert.equal(loaded.scopeView.trust.semantic_coverage_state, 'PARTIAL');
+  assert.deepEqual(loaded.scopeView.trust.candidate_exclusion_ids,
+    pages[0].result.semantic_coverage.candidate_exclusion_ids);
 });
 
 for (const [label, corruptIndex, retained] of [

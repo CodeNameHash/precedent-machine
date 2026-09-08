@@ -74,7 +74,8 @@ test('bounded pages preserve and validate retained candidate exclusions and sema
   for (const page of pages) decodeOrdinaryAnalysisDraftPage(200, page, jobId);
   let assembled = startOrdinaryAnalysisDraftAssembly(pages[0]);
   for (const page of pages.slice(1)) assembled = appendOrdinaryAnalysisDraftPage(assembled, page);
-  assert.deepEqual(await verifyOrdinaryAnalysisDraftPageSet(assembled, pages.at(-1)), original);
+  const complete = await verifyOrdinaryAnalysisDraftPageSet(assembled, pages.at(-1));
+  assert.deepEqual(readyResult(complete, jobId), original);
 
   for (const mutate of [
     value => { delete value.semantic_coverage; },
@@ -88,6 +89,20 @@ test('bounded pages preserve and validate retained candidate exclusions and sema
     const changed = structuredClone(pages[0]); mutate(changed.result);
     assert.throws(() => decodeOrdinaryAnalysisDraftPage(200, changed, jobId),
       /ORDINARY_ANALYSIS_DRAFT_PAGE_INVALID/);
+  }
+  for (const mutate of [
+    value => { delete value.semantic_coverage; },
+    value => { delete value.candidate_exclusions; },
+    value => { value.semantic_coverage.candidate_exclusion_ids = []; },
+    value => { value.candidate_exclusions[0].evidence_span_ids = []; },
+    value => { value.trust.candidate_exclusion_ids = []; },
+    value => { value.trust.semantic_coverage_state = 'COMPLETE'; },
+    value => { value.trust = null; },
+    value => { value.candidate_exclusions[0].unexpected = true; }
+  ]) {
+    const changed = structuredClone(original); mutate(changed.result);
+    assert.throws(() => readyResult(changed, jobId),
+      /ORDINARY_ANALYSIS_RESULT_RESPONSE_INVALID/);
   }
 });
 
