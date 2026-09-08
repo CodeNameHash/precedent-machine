@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createFilePhase1AStore, STORE_SCHEMA, CONTENT_ADDRESSED_STORE_SCHEMA }
   = require('../lib/storylines/phase1a-store');
+const { acquireScopedPrivateKernelLock } = require('../lib/storylines/private-kernel-lock');
 
 const FILE = 'phase1a-analysis.json';
 const BACKUP = 'phase1a-analysis.legacy-v1.json';
@@ -152,30 +153,6 @@ function installObjectDirectory(source, target) {
   fs.rmdirSync(source);
 }
 
-function acquireOwnedLock(file, existsCode, unsafeCode) {
-  const lockId = crypto.randomUUID();
-  let descriptor;
-  try {
-    descriptor = fs.openSync(file, 'wx', 0o600);
-    fs.writeFileSync(descriptor, JSON.stringify({ lock_id: lockId, pid: process.pid }));
-    fs.fsyncSync(descriptor);
-    fs.closeSync(descriptor);
-    descriptor = undefined;
-    fsyncDirectory(path.dirname(file));
-  } catch (error) {
-    if (descriptor !== undefined) fs.closeSync(descriptor);
-    if (error.code === 'EEXIST') throw new Error(existsCode);
-    throw error;
-  }
-  return () => {
-    const owner = JSON.parse(readPrivateFile(file, 4096, unsafeCode).toString('utf8'));
-    if (!owner || Object.keys(owner).join('\0') !== 'lock_id\0pid'
-      || owner.lock_id !== lockId || owner.pid !== process.pid) throw new Error(unsafeCode);
-    fs.unlinkSync(file);
-    fsyncDirectory(path.dirname(file));
-  };
-}
-
 function migrateUnderOuterLock({ directory, faultInjector, maxLegacyBytes }) {
   const sourceFile = path.join(directory, FILE);
   const sourceBytes = readPrivateFile(sourceFile, maxLegacyBytes,
@@ -246,6 +223,16 @@ function migrateUnderOuterLock({ directory, faultInjector, maxLegacyBytes }) {
         'PHASE1A_MIGRATION_BACKUP_UNSAFE').equals(sourceBytes)) {
       throw new Error('PHASE1A_MIGRATION_VERIFICATION_FAILED');
     }
+    const stagingKernelLock = path.join(staging, '.phase1a-store.kernel-lock-v1');
+    if (fs.existsSync(stagingKernelLock)) {
+      const stagingLockMetadata = fs.lstatSync(stagingKernelLock);
+      if (!stagingLockMetadata.isFile() || stagingLockMetadata.isSymbolicLink()
+        || stagingLockMetadata.nlink !== 1 || stagingLockMetadata.size !== 0
+        || (stagingLockMetadata.mode & 0o777) !== 0o600) {
+        throw new Error('PHASE1A_MIGRATION_LOCK_UNSAFE');
+      }
+      fs.unlinkSync(stagingKernelLock);
+    }
     fs.rmdirSync(staging);
     return { status: 'migrated' };
   } finally {
@@ -277,8 +264,15 @@ function migratePhase1AStore({ directory, faultInjector = () => {},
   if (!exactPrivate(directoryMetadata, 'Directory', 0o700)) {
     throw new Error('PHASE1A_MIGRATION_DIRECTORY_UNSAFE');
   }
-  const releaseOuterLock = acquireOwnedLock(path.join(path.dirname(directory), 'local-analysis.lock'),
-    'PHASE1A_MIGRATION_OUTER_WRITER_ACTIVE', 'PHASE1A_MIGRATION_OUTER_LOCK_UNSAFE');
+  let releaseOuterLock;
+  try {
+    releaseOuterLock = acquireScopedPrivateKernelLock({ directory: path.dirname(directory),
+      scope: 'local-analysis', legacy_name: 'local-analysis.lock' });
+  } catch (error) {
+    if (['PRIVATE_KERNEL_LOCK_ACTIVE', 'PRIVATE_KERNEL_LOCK_LEGACY_PRESENT']
+      .includes(error?.message)) throw new Error('PHASE1A_MIGRATION_OUTER_WRITER_ACTIVE');
+    throw new Error('PHASE1A_MIGRATION_OUTER_LOCK_UNSAFE');
+  }
   try { return migrateUnderOuterLock({ directory, faultInjector, maxLegacyBytes }); }
   finally { releaseOuterLock(); }
 }

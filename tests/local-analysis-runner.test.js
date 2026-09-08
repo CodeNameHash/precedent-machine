@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const { runLocalStorylineAnalysis, readLocalStorylineStatus } = require('../lib/storylines/local-analysis-runner');
 const { CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE, PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
@@ -356,6 +357,66 @@ test('local run excludes a second writer while the first model call is active', 
   release();
   await first;
   assert.equal(fs.existsSync(path.join(directory, 'local-analysis.lock')), false);
+});
+
+test('runner and status resolve an ancestor alias but refuse a symlinked source directory', async t => {
+  const { directory } = await setup(t);
+  const aliases = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'local-run-aliases-')));
+  t.after(() => fs.rmSync(aliases, { recursive: true, force: true }));
+  const parentAlias = path.join(aliases, 'parent');
+  fs.symlinkSync(path.dirname(directory), parentAlias);
+  const throughParent = path.join(parentAlias, path.basename(directory));
+  assert.notEqual(throughParent, fs.realpathSync(throughParent));
+  const result = await runLocalStorylineAnalysis({ directory: throughParent,
+    extractionProfile: profile, provider: provider(async () => {
+      await assert.rejects(runLocalStorylineAnalysis({ directory, extractionProfile: profile,
+        provider: provider(), maxModelCalls: 1 }), /LOCAL_RUN_LOCK_EXISTS/);
+    }), maxModelCalls: 1 });
+  assert.equal(result.status, 'partial');
+  assert.deepEqual(readLocalStorylineStatus({ directory: throughParent }),
+    readLocalStorylineStatus({ directory }));
+  const directAlias = path.join(aliases, 'direct');
+  fs.symlinkSync(directory, directAlias);
+  await assert.rejects(runLocalStorylineAnalysis({ directory: directAlias,
+    extractionProfile: profile, provider: provider(), maxModelCalls: 1 }), /LOCAL_RUN_LOCK_UNSAFE/);
+  assert.throws(() => readLocalStorylineStatus({ directory: directAlias }), /LOCAL_RUN_LOCK_UNSAFE/);
+});
+
+test('SIGKILL after a journal reservation releases ownership but restart makes no transport', async t => {
+  const { directory } = await setup(t);
+  const modulePath = path.resolve(__dirname, '../lib/storylines/local-analysis-runner.js');
+  const providerPath = path.resolve(__dirname, '../lib/storylines/codex-cli-model-provider.js');
+  const journalPath = path.resolve(__dirname, '../lib/storylines/codex-cli-response-journal.js');
+  const child = spawnSync(process.execPath, ['-e', `
+    const {runLocalStorylineAnalysis}=require(${JSON.stringify(modulePath)});
+    const {createCodexCliModelProvider}=require(${JSON.stringify(providerPath)});
+    const {createFileCodexCliResponseJournal}=require(${JSON.stringify(journalPath)});
+    const profile=${JSON.stringify(profile)};
+    const journal=createFileCodexCliResponseJournal({directory:process.argv[1]+'/cli-responses'});
+    const provider=createCodexCliModelProvider({journal,binaryPath:process.execPath,
+      model:'lock-recovery',reasoningEffort:'medium',transport:async()=>{
+        process.kill(process.pid,'SIGKILL');}});
+    runLocalStorylineAnalysis({directory:process.argv[1],extractionProfile:profile,
+      provider});
+  `, directory], { encoding: 'utf8' });
+  assert.equal(child.signal, 'SIGKILL', child.stderr);
+  assert.equal(fs.existsSync(path.join(directory, 'local-analysis.lock')), false);
+  assert.equal(readLocalStorylineStatus({ directory }).writer_lock_present, false);
+  const journalDirectory = path.join(directory, 'cli-responses');
+  const before = fs.readdirSync(journalDirectory).map(name => [name,
+    fs.readFileSync(path.join(journalDirectory, name))]);
+  let transportCalls = 0;
+  const journal = createFileCodexCliResponseJournal({ directory: journalDirectory });
+  const reopenedProvider = createCodexCliModelProvider({ journal, binaryPath: process.execPath,
+    model: 'lock-recovery', reasoningEffort: 'medium', transport: async () => {
+      transportCalls += 1;
+      throw new Error('MUST_NOT_TRANSPORT');
+    } });
+  await assert.rejects(runLocalStorylineAnalysis({ directory, extractionProfile: profile,
+    provider: reopenedProvider }), /LOCAL_RUN_INTERRUPTED_PROCESS_REQUIRES_RECOVERY/);
+  assert.equal(transportCalls, 0);
+  assert.deepEqual(fs.readdirSync(journalDirectory).map(name => [name,
+    fs.readFileSync(path.join(journalDirectory, name))]), before);
 });
 
 test('progress display errors cannot discard a completed model response', async t => {

@@ -11,10 +11,12 @@ const { createCodexCliModelProvider } = require('../lib/storylines/codex-cli-mod
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
 const { CLARIFIED_PROCESS_PROFILE } = require('../lib/storylines/phase2-clarified-profile');
 const { PHASE2_OMISSION_SOURCE_AUDIT_PROFILE,
+  PHASE2_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
+  OMISSION_EXISTING_CANDIDATE_PROJECTION_VERSION,
   PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
   PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
   buildCandidateSourceAuditBundle, planCandidateSourceAuditBatches,
-  projectCandidateSourceAuditIssues }
+  projectCandidateSourceAuditIssues, validateCandidateSourceAuditOutput }
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { renderCandidateSourceAuditPrompt }
   = require('../lib/storylines/candidate-source-audit-prompt');
@@ -25,8 +27,8 @@ const { PHASE2_OMISSION_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST,
   = require('../lib/storylines/phase1c-candidate-source-audit-format');
 const { createFileCandidateSourceAuditStore, createMemoryCandidateSourceAuditStore }
   = require('../lib/storylines/phase1c-candidate-source-audit-store');
-const { candidateSourceAuditRenderedPromptByteCount, readCandidateSourceAuditResult,
-  runCandidateSourceAudit }
+const { SOURCE_AUDIT_PROMPT, candidateSourceAuditRenderedPromptByteCount,
+  readCandidateSourceAuditResult, runCandidateSourceAudit }
   = require('../lib/storylines/phase1c-candidate-source-audit-runner');
 
 function sha256(text) {
@@ -181,6 +183,175 @@ test('2.2 checks every source unit and keeps a supported omission as a separate 
   assert.equal(result.audit.omission_proposals.length, 1);
 });
 
+test('2.3 binds a closed compact existing-candidate inventory and preserves duplicate detection', () => {
+  const snapshot = fixture();
+  const profile = PHASE2_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE;
+  const size = batch => candidateSourceAuditRenderedPromptByteCount({ analysis_snapshot: snapshot,
+    profile, batch });
+  const batches = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id),
+    profile, rendered_prompt_byte_count: size });
+  const inventoryBatch = batches.find(batch => batch.omission_existing_candidate_inventory.length > 0);
+  assert.equal(inventoryBatch.omission_existing_candidate_projection_version,
+    OMISSION_EXISTING_CANDIDATE_PROJECTION_VERSION);
+  assert.equal(Object.hasOwn(inventoryBatch, 'omission_existing_candidates'), false);
+  assert.equal(Object.hasOwn(inventoryBatch, 'omission_existing_candidate_ids'), false);
+  assert.deepEqual(Object.keys(inventoryBatch.omission_existing_candidate_inventory[0]).sort(),
+    ['candidate_id', 'concept_id', 'disposition', 'disposition_reason', 'evidence',
+      'source_unit_id', 'supporting_evidence', 'value']);
+  assert.deepEqual(Object.keys(inventoryBatch.omission_existing_candidate_inventory[0].evidence).sort(),
+    ['evidence_span_id', 'quotation', 'source_unit_id', 'verification_state']);
+  assert.deepEqual(inventoryBatch.omission_existing_candidate_inventory[0], {
+    candidate_id: snapshot.candidates[0].candidate_id,
+    concept_id: snapshot.candidates[0].concept_id,
+    value: snapshot.candidates[0].value,
+    source_unit_id: snapshot.candidates[0].source_unit_id,
+    disposition: null,
+    disposition_reason: null,
+    evidence: {
+      evidence_span_id: snapshot.candidates[0].evidence.evidence_span_id,
+      source_unit_id: snapshot.candidates[0].evidence.source_unit_id,
+      quotation: snapshot.candidates[0].evidence.quotation,
+      verification_state: 'EXACT_UNIQUE_MATCH'
+    },
+    supporting_evidence: []
+  });
+  const bundle = buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches,
+    outputs: batches.map(responseFor), profile, rendered_prompt_byte_count: size,
+    producer_model_run_ids_by_batch: producerIds(batches, 'compact') });
+  assert.equal(bundle.schema, profile.contract_version);
+  assert.deepEqual(bundle.omission_proposals[0].validation_errors, []);
+
+  const duplicateOutputs = batches.map(responseFor);
+  const existing = snapshot.candidates[0];
+  const assessment = duplicateOutputs.flatMap(row => row.omission_assessments)
+    .find(row => row.target_source_unit_id === existing.source_unit_id);
+  assessment.state = 'ADDITIONAL_CANDIDATES_PROPOSED';
+  assessment.candidate_proposals = [{ proposal_ref: 'proposal:existing',
+    concept_id: existing.concept_id, value: structuredClone(existing.value),
+    primary_source_unit_id: existing.source_unit_id, quotation: existing.evidence.quotation,
+    field_support: ['/relative_time', '/decision_body', '/decision_action', '/subject'].map(json_pointer =>
+      ({ json_pointer, origin: 'CANDIDATE_QUOTATION', citations: [{
+        source_unit_id: existing.source_unit_id, quotation: existing.evidence.quotation }] })) }];
+  const duplicateBundle = buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches,
+    outputs: duplicateOutputs, profile, rendered_prompt_byte_count: size,
+    producer_model_run_ids_by_batch: producerIds(batches, 'compact-duplicate') });
+  assert.deepEqual(duplicateBundle.omission_proposals.find(row => row.proposal_ref === 'proposal:existing')
+    .validation_errors, ['SOURCE_AUDIT_OMISSION_PROPOSAL_ALREADY_REPRESENTED']);
+});
+
+test('2.3 refuses changed compact inventory even with a recomputed batch identity', () => {
+  const snapshot = fixture();
+  const profile = PHASE2_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE;
+  const size = batch => candidateSourceAuditRenderedPromptByteCount({ analysis_snapshot: snapshot,
+    profile, batch });
+  const batch = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id), profile,
+    rendered_prompt_byte_count: size }).find(row => row.omission_existing_candidate_inventory.length > 0);
+  const changed = structuredClone(batch);
+  changed.omission_existing_candidate_inventory[0].attacker = true;
+  delete changed.audit_batch_id;
+  changed.audit_batch_id = contentId('candidate-source-audit-batch', changed);
+  const output = responseFor(changed);
+  assert.throws(() => validateCandidateSourceAuditOutput({ batch: changed, output }),
+    /SOURCE_AUDIT_COMPACT_OMISSION_INVENTORY_INVALID/);
+  const changedProfile = { ...profile, unbound_limit: true };
+  assert.throws(() => planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id), profile: changedProfile }),
+  /SOURCE_AUDIT_PROFILE_VERSION_UNSUPPORTED/);
+});
+
+test('2.3 assembly rejects re-signed compact identities and values against the unchanged snapshot', () => {
+  const snapshot = fixture();
+  const profile = PHASE2_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE;
+  const size = batch => candidateSourceAuditRenderedPromptByteCount({ analysis_snapshot: snapshot,
+    profile, batch });
+  const original = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id), profile,
+    rendered_prompt_byte_count: size });
+  for (const mutation of ['candidate', 'evidence', 'value']) {
+    const batches = structuredClone(original);
+    const changed = batches.find(batch => batch.omission_existing_candidate_inventory.length > 0);
+    const row = changed.omission_existing_candidate_inventory[0];
+    if (mutation === 'candidate') row.candidate_id = `candidate:${'0'.repeat(64)}`;
+    else if (mutation === 'evidence') row.evidence.evidence_span_id = `evidence-span:${'1'.repeat(64)}`;
+    else row.value.subject = 'A different counterparty';
+    delete changed.audit_batch_id;
+    changed.audit_batch_id = contentId('candidate-source-audit-batch', changed);
+    assert.throws(() => buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches,
+      outputs: batches.map(responseFor), profile, rendered_prompt_byte_count: size,
+      producer_model_run_ids_by_batch: producerIds(batches, mutation) }),
+    /SOURCE_AUDIT_BATCH_PLAN_MISMATCH/);
+  }
+});
+
+test('Codex CLI accepts only the closed 2.3 compact request and retains output 1.5', () => {
+  const snapshot = fixture();
+  const profile = PHASE2_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE;
+  const size = batch => candidateSourceAuditRenderedPromptByteCount({ analysis_snapshot: snapshot,
+    profile, batch });
+  const batch = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id), profile,
+    rendered_prompt_byte_count: size }).find(row => row.omission_existing_candidate_inventory.length > 0);
+  const request = { purpose: 'candidate-source-audit', contract_version: profile.contract_version,
+    source_audit_profile: profile, prompt: SOURCE_AUDIT_PROMPT,
+    base_analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    base_analysis_snapshot_digest: contentId('candidate-source-audit-base-snapshot', snapshot),
+    target_scope: profile.target_scope, ...structuredClone(batch) };
+  request.request_digest = modelRequestDigest(request);
+  const provider = createCodexCliModelProvider();
+  const described = provider.describeRequestIdentity(request);
+  assert.equal(described.request_digest,
+    '42cad439c01c9c71ddc3cf4107a7a80dbe40d35c206630e016b17cc0210a37cf');
+  assert.equal(described.provider_invocation.output_contract_version,
+    PHASE2_OMISSION_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION);
+
+  const changedBatch = structuredClone(batch);
+  changedBatch.omission_existing_candidate_inventory[0].attacker = true;
+  delete changedBatch.audit_batch_id;
+  changedBatch.audit_batch_id = contentId('candidate-source-audit-batch', changedBatch);
+  const added = { purpose: 'candidate-source-audit', contract_version: profile.contract_version,
+    source_audit_profile: profile, prompt: SOURCE_AUDIT_PROMPT,
+    base_analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    base_analysis_snapshot_digest: contentId('candidate-source-audit-base-snapshot', snapshot),
+    target_scope: profile.target_scope, ...changedBatch };
+  added.request_digest = modelRequestDigest(added);
+  assert.throws(() => provider.describeRequestIdentity(added),
+    /CODEX_CLI_SOURCE_AUDIT_REQUEST_INVALID/);
+  const repeated = structuredClone(request);
+  const evidence = repeated.omission_existing_candidate_inventory[0].evidence;
+  repeated.source_units.find(row => row.source_unit_id === evidence.source_unit_id).text
+    += ` ${evidence.quotation}`;
+  assert.throws(() => provider.describeRequestIdentity(repeated),
+    /CODEX_CLI_SOURCE_AUDIT_REQUEST_INVALID/);
+});
+
+test('ready 2.3 audit cold-reopens byte-identically without another provider call', async () => {
+  const snapshot = fixture();
+  const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'compact-omission-cold-')));
+  const provider = createModelProvider({ provider: 'fixture', model: 'fixture', parameters: {
+    output_contract_version: PHASE2_OMISSION_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+    output_contract_digest: PHASE2_OMISSION_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST },
+  complete: async request => responseFor(request) });
+  const first = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider,
+    store: createFileCandidateSourceAuditStore({ directory }),
+    profile: PHASE2_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE, idempotency_key: 'omission:compact-cold' });
+  assert.equal(first.status, 'ready', JSON.stringify(first));
+  const file = path.join(directory, 'candidate-source-audit.json');
+  const before = fs.readFileSync(file);
+  const noCall = createModelProvider({ provider: 'fixture', model: 'fixture', parameters: {
+    output_contract_version: PHASE2_OMISSION_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,
+    output_contract_digest: PHASE2_OMISSION_SOURCE_AUDIT_OUTPUT_CONTRACT_DIGEST },
+  complete: async () => { throw new Error('PROVIDER_MUST_NOT_RUN'); } });
+  const second = await runCandidateSourceAudit({ analysis_snapshot: snapshot, provider: noCall,
+    store: createFileCandidateSourceAuditStore({ directory }),
+    profile: PHASE2_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE, idempotency_key: 'omission:compact-cold' });
+  assert.equal(second.status, 'ready');
+  assert.equal(second.audit.candidate_source_audit_id, first.audit.candidate_source_audit_id);
+  assert.equal(noCall.callCount, 0);
+  assert.deepEqual(fs.readFileSync(file), before);
+});
+
 test('2.2 rejects unsupported proposals and reports missing processing outcomes as partial', () => {
   const snapshot = fixture();
   const size = batch => candidateSourceAuditRenderedPromptByteCount({ analysis_snapshot: snapshot,
@@ -234,8 +405,7 @@ test('only the 1.5 prompt requires target-unit evidence for every omission outco
   const priorPrompt = renderCandidateSourceAuditPrompt({ ...configuration,
     source_audit_mode: 'PHASE2_CONCEPT_FIT' });
   assert.equal(Buffer.byteLength(priorPrompt), 1384);
-  assert.equal(sha256(priorPrompt),
-    'b791fa47b881d91274547569ffdbfb100cf362ad604b0d52fbe815cfb42c33f1');
+  assert.equal(sha256(priorPrompt), 'b791fa47b881d91274547569ffdbfb100cf362ad604b0d52fbe815cfb42c33f1');
   assert.match(omissionPrompt,
     /Every omission assessment must include at least one exact non-empty citation from its own target_source_unit_id/);
   assert.match(omissionPrompt,
@@ -483,6 +653,17 @@ test('omission inventory carries mandatory supporting evidence beyond its adjace
   assert.ok(supportingOwner.omission_existing_candidate_ids.includes(snapshot.candidates[0].candidate_id));
   assert.ok(supportingOwner.source_units.some(row => row.source_unit_id === 'source-unit:2'));
   assert.ok(supportingOwner.source_units.some(row => row.source_unit_id === distant.source_unit_id));
+  const compactProfile = PHASE2_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE;
+  const compactBatches = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: snapshot.candidates.map(row => row.candidate_id), profile: compactProfile,
+    rendered_prompt_byte_count: batch => candidateSourceAuditRenderedPromptByteCount({
+      analysis_snapshot: snapshot, profile: compactProfile, batch }) });
+  const compactSupportingOwner = compactBatches.find(batch => batch.omission_target_source_unit_ids
+    .includes(distant.source_unit_id));
+  assert.ok(compactSupportingOwner.omission_existing_candidate_inventory
+    .some(row => row.candidate_id === snapshot.candidates[0].candidate_id));
+  assert.ok(compactSupportingOwner.source_units.some(row => row.source_unit_id === 'source-unit:2'));
+  assert.ok(compactSupportingOwner.source_units.some(row => row.source_unit_id === distant.source_unit_id));
   const request = { purpose: 'candidate-source-audit',
     contract_version: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE.contract_version,
     source_audit_profile: PHASE2_OMISSION_SOURCE_AUDIT_PROFILE,

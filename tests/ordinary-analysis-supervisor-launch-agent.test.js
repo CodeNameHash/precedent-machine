@@ -16,7 +16,7 @@ const input = Object.freeze({
   state_directory: '/Users/example/service/state'
 });
 
-test('renders one valid private LaunchAgent definition without secret-bearing environment', t => {
+test('renders one private LaunchAgent definition without secret-bearing environment', () => {
   const plist = renderOrdinaryAnalysisSupervisorLaunchAgent(input);
   assert.match(plist, new RegExp(`<string>${LABEL}</string>`));
   for (const argument of [input.node_executable, input.supervisor_script, '--config', input.config_file]) {
@@ -27,6 +27,11 @@ test('renders one valid private LaunchAgent definition without secret-bearing en
   assert.match(plist, /<key>Umask<\/key>\s*<integer>63<\/integer>/);
   assert.match(plist, /<key>RunAtLoad<\/key>\s*<true\/>/);
   assert.match(plist, /<key>KeepAlive<\/key>\s*<dict>\s*<key>SuccessfulExit<\/key>\s*<false\/>/);
+});
+
+test('macOS parser accepts the private LaunchAgent definition',
+  { skip: process.platform !== 'darwin' }, t => {
+  const plist = renderOrdinaryAnalysisSupervisorLaunchAgent(input);
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'supervisor-launch-agent-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const filename = path.join(directory, `${LABEL}.plist`);

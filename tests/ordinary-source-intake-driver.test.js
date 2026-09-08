@@ -116,7 +116,14 @@ test('lost reserve response poisons the instance, and read-back cannot authorise
   const reserve = context.intakeStore.reserveNext;
   context.intakeStore.reserveNext = async claim => { await reserve(claim); throw new Error('secret'); };
   const driver = context.create();
-  await assert.rejects(driver.runOneIteration(), { message: 'ORDINARY_SOURCE_INTAKE_DRIVER_RESERVE_UNCERTAIN' });
+  const failure = await driver.runOneIteration().then(() => null, error => error);
+  assert.equal(failure.message, 'ORDINARY_SOURCE_INTAKE_DRIVER_RESERVE_UNCERTAIN');
+  assert.equal(driver.proveNoLiveCapture(failure), true);
+  assert.equal(driver.proveNoLiveCapture(
+    new Error('ORDINARY_SOURCE_INTAKE_DRIVER_CAPTURE_NOT_REAPED')), false);
+  assert.equal(driver.proveNoLiveCapture(new Error('ORDINARY_SOURCE_INTAKE_DRIVER_ACTIVE')), false);
+  assert.equal(driver.proveNoLiveCapture(new Error('ORDINARY_SOURCE_INTAKE_DRIVER_STOPPED')), false);
+  assert.equal(driver.proveNoLiveCapture(new Error('UNEXPECTED')), false);
   await assert.rejects(driver.runOneIteration(), { message: 'ORDINARY_SOURCE_INTAKE_DRIVER_STOPPED' });
   assert.equal(context.calls.some(row => ['read', 'capture', 'complete'].includes(row[0])), false);
   assert.equal((await context.create().runOneIteration()).state, 'WAITING');

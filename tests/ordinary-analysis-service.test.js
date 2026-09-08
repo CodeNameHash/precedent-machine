@@ -41,6 +41,8 @@ function fixture({ results = [idle], initial = null, usage = 0, onRun, onPublish
       events.push(['ack', result.status]); active = null;
       return '/private/test/worker.completed';
     },
+    beginSourceCapture() { assert.equal(locked, true); },
+    completeSourceCapture() { assert.equal(locked, true); },
     quarantineSourceCapture() { assert.equal(locked, true); events.push(['quarantine']); }
   };
   if (canRunWithoutReservation !== undefined) {

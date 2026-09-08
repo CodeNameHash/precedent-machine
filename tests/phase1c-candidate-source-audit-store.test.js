@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 
 const {
   createMemoryCandidateSourceAuditStore,
@@ -84,4 +85,24 @@ test('read-only file store never creates a missing audit file', (t) => {
   assert.throws(() => createFileCandidateSourceAuditStore({ directory: root, readOnly: true }),
     /AUDIT_STORE_NOT_FOUND/);
   assert.equal(fs.existsSync(path.join(root, 'candidate-source-audit.json')), false);
+});
+
+test('SIGKILL during an audit mutation releases ownership for a clean writer restart', t => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'source-audit-crash-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  createFileCandidateSourceAuditStore({ directory: root });
+  const modulePath = path.resolve(__dirname,
+    '../lib/storylines/phase1c-candidate-source-audit-store.js');
+  const child = spawnSync(process.execPath, ['-e', `
+    const {createFileCandidateSourceAuditStore}=require(${JSON.stringify(modulePath)});
+    const store=createFileCandidateSourceAuditStore({directory:process.argv[1],
+      faultInjector(stage){if(stage==='before-mutation-commit')process.kill(process.pid,'SIGKILL');}});
+    store.putRun({audit_run_id:'crashed',idempotency_key:'crashed',version:0,
+      status:'queued',completed_batch_ids:[]});
+  `, root], { encoding: 'utf8' });
+  assert.equal(child.signal, 'SIGKILL', child.stderr);
+  assert.equal(fs.existsSync(path.join(root, '.candidate-source-audit.json.lock')), false);
+  const reopened = createFileCandidateSourceAuditStore({ directory: root });
+  reopened.putRun(run());
+  assert.equal(reopened.getRun('audit-run:one').status, 'queued');
 });

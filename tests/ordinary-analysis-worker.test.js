@@ -22,6 +22,8 @@ const { CANDIDATE_SOURCE_AUDIT_PROFILE, PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { createOrdinarySourceIntakeDriver }
+  = require('../lib/server/ordinary-source-intake-driver');
 
 const workerModule = require('../lib/storylines/ordinary-analysis-worker');
 const { LOCAL_ANALYSIS_RUNNER_VERSION, createOrdinaryAnalysisWorker,
@@ -1656,7 +1658,7 @@ test('the exclusive iteration lock refuses a concurrent worker before another cl
   assert.equal(fixture.store.claimCalls, 1);
 });
 
-test('a second process cannot enter and a crashed process lock is never cleared automatically', async t => {
+test('an unproved legacy worker sentinel is never cleared automatically', async t => {
   const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-worker-lock-')));
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
   const stateDirectory = path.join(parent, 'state');
@@ -1758,12 +1760,14 @@ test('an exclusive session holds the existing worker lock across owned work and 
   await assert.rejects(worker.runOneIteration(), /ORDINARY_ANALYSIS_WORKER_LOCK_ACTIVE/);
   await assert.rejects(fixture.make().recoverExpiredHostClaim(),
     /ORDINARY_ANALYSIS_WORKER_LOCK_ACTIVE/);
-  assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), true);
+  assert.equal(fs.existsSync(path.join(fixture.stateDirectory,
+    'ordinary-analysis-worker.kernel-lock-v1')), true);
   release();
   const archive = await sessionRun;
   assert.deepEqual(events, ['session', 'PAUSED']);
   assert.equal(fs.existsSync(archive), true);
-  assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), false);
+  assert.equal(fs.existsSync(path.join(fixture.stateDirectory,
+    'ordinary-analysis-worker.kernel-lock-v1')), true);
 });
 
 test('an unconfirmed source child retains the existing lock across graceful stop and restart', async t => {
@@ -1799,6 +1803,23 @@ test('source quarantine also retains the lock when its session callback fails', 
   assert.equal(fixture.store.claimCalls, 0);
 });
 
+test('failed source-quarantine marker creation leaves a durable kernel-file block', async t => {
+  const fixture = await setup(t);
+  await assert.rejects(fixture.make().withExclusiveSession(current => {
+    fs.chmodSync(fixture.stateDirectory, 0o500);
+    try { current.quarantineSourceCapture(); }
+    finally { fs.chmodSync(fixture.stateDirectory, 0o700); }
+  }), /ORDINARY_ANALYSIS_WORKER_LOCK_UNSAFE/);
+  assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), false);
+  assert.ok(fs.statSync(path.join(fixture.stateDirectory,
+    'ordinary-analysis-worker.kernel-lock-v1')).size > 0);
+  let entered = false;
+  await assert.rejects(fixture.make().withExclusiveSession(() => { entered = true; }),
+    /ORDINARY_ANALYSIS_WORKER_LOCK_UNSAFE/);
+  assert.equal(entered, false);
+  assert.equal(fixture.store.claimCalls, 0);
+});
+
 test('the actual service retains the lock after an unreaped source, including a source-disabled restart', async t => {
   const { runOrdinaryAnalysisService } = require('../lib/server/ordinary-analysis-service');
   const fixture = await setup(t);
@@ -1818,6 +1839,48 @@ test('the actual service retains the lock after an unreaped source, including a 
   assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), true);
 });
 
+test('a proved pre-capture reserve failure clears the source guard for a real-worker restart', async t => {
+  const { runOrdinaryAnalysisService } = require('../lib/server/ordinary-analysis-service');
+  const fixture = await setup(t);
+  let captures = 0;
+  const sourceIntakeDriver = createOrdinarySourceIntakeDriver({
+    intakeStore: {
+      async listHostIntakes() { return { intakes: [], next_after_intake_id: null }; },
+      async readJob() { assert.fail('NO_READ'); },
+      async reserveNext() { throw new Error('LOST_RESERVE_RESPONSE'); }
+    },
+    completion: { async completeSaved() { assert.fail('NO_COMPLETION'); } },
+    captureProcess: { async run() { captures += 1; } },
+    host_id: 'test-host', worker_id: 'source-worker', clock: () => Date.parse('2026-09-08T12:00:00.000Z'),
+    uuid: () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  });
+  const options = { worker: fixture.make(), publisher: { publish() { assert.fail('NO_PUBLISH'); } },
+    maxTotalReservedCalls: 1, maxIterations: 1, sourceIntakeDriver };
+  assert.equal((await runOrdinaryAnalysisService(options)).reason, 'SOURCE_RECOVERY_REQUIRED');
+  assert.equal(captures, 0);
+  assert.equal(fs.existsSync(path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock')), false);
+
+  const restarted = { ...options, worker: fixture.make() };
+  delete restarted.sourceIntakeDriver;
+  assert.notEqual((await runOrdinaryAnalysisService(restarted)).reason, 'SOURCE_RECOVERY_REQUIRED');
+});
+
+test('source guard completion refuses and preserves a replaced path without following it', async t => {
+  const fixture = await setup(t);
+  const worker = fixture.make();
+  const guard = path.join(fixture.stateDirectory, 'ordinary-analysis-worker.lock');
+  const target = path.join(fixture.stateDirectory, 'replacement-target');
+  fs.writeFileSync(target, 'PRIVATE');
+  await assert.rejects(worker.withExclusiveSession(current => {
+    current.beginSourceCapture();
+    fs.unlinkSync(guard);
+    fs.symlinkSync(target, guard);
+    current.completeSourceCapture();
+  }), /ORDINARY_ANALYSIS_WORKER_LOCK_UNSAFE/);
+  assert.equal(fs.lstatSync(guard).isSymbolicLink(), true);
+  assert.equal(fs.readFileSync(target, 'utf8'), 'PRIVATE');
+});
+
 test('exclusive session releases on return and error and expires its capabilities', async t => {
   const fixture = await setup(t);
   const worker = fixture.make();
@@ -1825,8 +1888,8 @@ test('exclusive session releases on return and error and expires its capabilitie
   assert.equal(await worker.withExclusiveSession(session => {
     expired = session;
     assert.deepEqual(Object.keys(session).sort(), ['acknowledgeFinalised',
-      'canRunWithoutReservation', 'inspect', 'quarantineSourceCapture', 'recoverExpiredHostClaim',
-      'runOneIteration']);
+      'beginSourceCapture', 'canRunWithoutReservation', 'completeSourceCapture', 'inspect',
+      'quarantineSourceCapture', 'recoverExpiredHostClaim', 'runOneIteration']);
     return 'done';
   }), 'done');
   await assert.rejects(expired.runOneIteration(), /ORDINARY_ANALYSIS_WORKER_SESSION_CLOSED/);
@@ -2188,7 +2251,7 @@ test('session inspection refuses unsafe or conflicting completed lifecycle recor
   }
 });
 
-test('a hard process exit inside an exclusive session retains the stale existing lock', async t => {
+test('a hard process exit releases exclusive session ownership for a clean restart', async t => {
   const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-worker-session-crash-')));
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
   const stateDirectory = path.join(parent, 'state');
@@ -2199,15 +2262,16 @@ test('a hard process exit inside an exclusive session retains the stale existing
     const worker = createOrdinaryAnalysisWorker({ store, catalogue:{resolve(){}},
       executionCatalogue:{resolve(){}}, hostId:'host', workerId:'worker', providerTimeoutMs:60000,
       leaseMs:120000, stateDirectory:${JSON.stringify(stateDirectory)} });
-    worker.withExclusiveSession(() => process.exit(0));
+    worker.withExclusiveSession(() => process.kill(process.pid, 'SIGKILL'));
   `], { encoding: 'utf8' });
-  assert.equal(child.status, 0, child.stderr);
-  assert.equal(fs.existsSync(path.join(stateDirectory, 'ordinary-analysis-worker.lock')), true);
+  assert.equal(child.signal, 'SIGKILL', child.stderr);
+  assert.equal(fs.existsSync(path.join(stateDirectory, 'ordinary-analysis-worker.lock')), false);
   const worker = createOrdinaryAnalysisWorker({
     store: { ensureJob() {}, claimNext() {}, readJob() {}, readJobByClaimToken() {}, compareAndSwapClaim() {} },
     catalogue: { resolve() {} }, executionCatalogue: { resolve() {} }, hostId: 'host', workerId: 'worker',
     providerTimeoutMs: 60_000, leaseMs: 120_000, stateDirectory
   });
-  await assert.rejects(worker.withExclusiveSession(() => {}), /ORDINARY_ANALYSIS_WORKER_LOCK_ACTIVE/);
-  assert.equal(fs.existsSync(path.join(stateDirectory, 'ordinary-analysis-worker.lock')), true);
+  await worker.withExclusiveSession(() => {});
+  assert.equal(fs.existsSync(path.join(stateDirectory,
+    'ordinary-analysis-worker.kernel-lock-v1')), true);
 });

@@ -6005,12 +6005,43 @@ expected semantic target. Four checks pass, including production prompt
 rendering with a temporary non-executed binary identity. This avoids relying
 on the historical CLI installation or authentication directory. Independent
 review confirms exact provenance, no credentials and one active-suite entry.
+Commit 9b35884 preserves this result and is deployed at the stable private
+Preview. Authenticated checks confirm the exact committed checklist, readable
+SecureWorks page and OFFLINE worker status. Production remains on
+dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj with its three original hostnames.
 The complete current Metsera store exceeds the 2.2 omission request limit.
 The served SecureWorks store has 312 source units and 510 candidates, not the
 older 121-unit development store. Its 2.2 plan fits, but its largest omission
 request has only 257 bytes of spare capacity. A separate 2.3 implementation
 is reducing repeated candidate metadata while retaining values, exact source
 quotes and identity checks. It must leave completed histories unchanged.
+Root rejected the first complete 2.3 implementation after a zero-call check
+against the actual Metsera snapshot. All 72 batches fit the size limits, but
+the real provider rejected batch 56 because one valid unreviewed candidate
+has a non-exact primary quotation and no evidence-span ID. The compact format
+had discarded the warning state and then required an exact span. The repair
+must retain that candidate and its explicit inadequate-proof state without
+turning an unverified quotation into evidence. Request-size checks alone are
+not sufficient verification of usable model input.
+Root's repaired 2.3 check now passes all four cases, including the exact
+completed Metsera and served SecureWorks stores. All 72 Metsera requests and
+82 SecureWorks requests pass provider preparation with no model transport.
+The compact inventory retains non-exact primary quotation states and their
+inadequate-proof reasons. Metsera's largest omission prompt is 130,997 bytes,
+75 below the 128 KiB limit; SecureWorks' largest is 102,081 bytes. These are
+input and preservation checks, not proof that the model detects the known
+cross-passage omission. Independent code review remains in progress.
+The 2.3 change is now integrated locally after independent review. A proposed
+identity defect was narrowed to arbitrary direct provider calls: the ordinary
+runner creates each request from the unchanged snapshot, and assembly and
+reopening recreate and compare the exact batch. Root added a regression that
+individually changes a candidate ID, evidence ID and legal value, recalculates
+the batch identity, and verifies that assembly still refuses every change
+against the original snapshot. That check passes. The other 26 integrated
+omission and recorded-history checks pass, including the unchanged historical
+2.2 request and negative model response. No completed history was rewritten
+and no new model call was made. This is not deployment or factual
+qualification of the new profile.
 
 The first two continuation responses are saved. Source review found a
 classification inconsistency in the regular Board-updates proposal: the model
@@ -6978,6 +7009,78 @@ authenticated checklist matches the committed plan exactly. SecureWorks opens,
 and the actual Metsera client loader reads READY version 295 with the expected
 snapshot, 52 first-page proposals and zero accepted facts. Worker health stays
 OFFLINE. No production hostname or worker installation was changed.
+Further integration review found that the repository's existing automated
+checks run on Linux. The shared lock repair must therefore preserve real Linux
+ownership as well as macOS ownership, not skip the existing store tests.
+A local workflow change keeps Linux checks and adds a separate macOS native
+test job. Only the installed macOS configuration-parser assertion is skipped
+on other hosts. Root verified the workflow syntax and all four local renderer
+checks. This does not yet prove either hosted job has run. The shared-helper
+tests must be added after integration. Read-only GitHub protection queries
+returned HTTP 403 because the private repository's account plan does not
+enable those features; no required-check enforcement is claimed or changed.
+The inner-lock repair remains unaccepted while root checks source-process
+survival across parent death. A warning written only after an unreaped child
+is reported does not cover a parent killed during source capture. Source
+work must have durable protection before it starts and must not start if that
+protection cannot be saved. Confirmed child completion, not elapsed time or
+parent death, must determine when that protection can be cleared.
+Two new provider-ordering regressions now pass in MAIN. They use the actual
+file journal and a non-network fixture transport to prove that a PENDING
+record is readable before transport starts, and that journal creation failure
+prevents transport. They do not by themselves prove full worker restart.
+The first frozen shared-lock slice, 29fa09b, remains rejected. Root reproduced
+a new placement error: a valid private source folder under a normal readable
+parent folder fails because the new external lock placement requires the
+parent to be private too. The existing Linux temporary-folder tests use this
+layout. The repair must preserve the private-source-folder contract while
+keeping runtime locks out of immutable delivered packages. It must not solve
+this by relaxing lock-file permissions or skipping Linux tests.
+The revised scoped lock now lives inside the verified private source folder
+and is removed on normal release. Root's 20 native lock and local-run checks
+pass, including the public-parent case and a real process killed after its
+model-call reservation is saved. Reopening that run makes no second transport
+call and preserves the saved journal bytes. A further 19 supervisor and
+restart checks pass on this Mac, including a live source child surviving its
+parent and blocking a source-disabled restart. Independent review is still
+in progress. These local results do not prove Linux execution or accept the
+slice. Root is also checking bounded, safe reading of the source guard before
+it is cleared. The original 65 user-owned paths remain preserved exactly.
+Independent review found a real restart defect: an uncertain source-intake
+reservation, before capture starts, leaves the source guard permanently set.
+The repair must clear it only for production-driver errors proved to occur
+without a live child, and retain it for unreaped, active, stopped or unknown
+cases. The guard reader also needs a bounded, non-following regular-file read
+before parsing. Lock retirement assumes cooperating processes honour the
+private kernel lock. A same-UID actor that replaces a pathname between the
+final inode check and deletion is outside that protocol; no atomic
+unlink-by-inode guarantee is claimed. Existing visible-replacement refusal
+tests remain required. The slice is not yet accepted.
+The repaired guard delta has now passed independent review and is integrated
+locally. Root's 74 worker and intake-driver checks pass. An actual reservation
+failure before capture makes zero capture calls, clears the guard and permits
+a fresh worker. Unreaped, active, stopped and unknown failures remain blocked.
+The guard read is bounded to 1,024 bytes and rejects symbolic links, unsafe
+file metadata and visible pathname replacements before removal. All 20
+integrated lock/guard files match the reviewed checkout. Scoped lint and the
+combined type check pass. The full active suite is running; no hosted Linux
+result or new deployment is claimed yet.
+The full local run passed Phase 0 and source admission, then stopped in the
+extraction group at 1,190 passes and one failure. The failing saved-response
+recovery test exposed a real compatibility error: macOS supplies a valid
+temporary directory through `/var/folders`, while its physical path begins
+`/private/var/folders`. Root repaired the public local-runner and status
+boundaries to resolve ancestor aliases and verify the same private directory
+identity, while still refusing a symbolic link as the final source directory.
+The strict shared lock and migration checks are unchanged. Independent review
+cleared the repair. All 26 local-runner and saved-response checks pass,
+including the original failure, shared ownership through both paths and
+direct-symlink refusal. The remaining active groups completed successfully in
+a separate run. A further 81 affected status, CLI, worker and Phase 2 integration
+checks pass. The post-repair type check and scoped lint pass. This is evidence
+from the initial run, the causal repair and the remaining groups, not a claim
+that a fresh full-suite invocation passed. Hosted Linux and macOS checks remain
+to be observed. All 65 pre-existing user-owned files are unchanged.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup

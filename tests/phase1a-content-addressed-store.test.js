@@ -301,6 +301,23 @@ test('each mutation honours the store lock and retries from the unchanged catalo
   assert.equal(createFilePhase1AStore({ directory, readOnly: true }).getRun('run-1').status, 'queued');
 });
 
+test('SIGKILL during a catalogue mutation releases ownership for a clean writer restart', t => {
+  const directory = temporaryDirectory(t);
+  createFilePhase1AStore({ directory, format: 'content-addressed-v2' });
+  const modulePath = path.resolve(__dirname, '../lib/storylines/phase1a-content-addressed-store');
+  const child = spawnSync(process.execPath, ['-e', `
+    const {createContentAddressedPhase1AStore}=require(${JSON.stringify(modulePath)});
+    const store=createContentAddressedPhase1AStore({directory:process.argv[1],
+      faultInjector(stage){if(stage==='before-catalogue-rename')process.kill(process.pid,'SIGKILL');}});
+    store.putRun({analysis_run_id:'crashed-run',idempotency_key:'crashed',status:'queued'});
+  `, directory], { encoding: 'utf8' });
+  assert.equal(child.signal, 'SIGKILL', child.stderr);
+  assert.equal(fs.existsSync(path.join(directory, '.phase1a-store.lock')), false);
+  const reopened = createFilePhase1AStore({ directory, readOnly: false });
+  reopened.putRun({ analysis_run_id: 'replacement-run', idempotency_key: 'replacement', status: 'queued' });
+  assert.equal(reopened.getRun('replacement-run').status, 'queued');
+});
+
 test('non-private and symlinked blobs are never followed', t => {
   const directory = temporaryDirectory(t);
   const store = createFilePhase1AStore({ directory, format: 'content-addressed-v2' });
@@ -395,8 +412,8 @@ test('migration holds the ordinary outer-writer lock through verified cutover pr
   migratePhase1AStore({ directory, faultInjector(stage) {
     if (stage !== 'after-verification') return;
     observed = true;
-    assert.throws(() => fs.openSync(path.join(root, 'local-analysis.lock'), 'wx'),
-      error => error.code === 'EEXIST');
+    assert.throws(() => migratePhase1AStore({ directory }),
+      /PHASE1A_MIGRATION_OUTER_WRITER_ACTIVE/);
   } });
   assert.equal(observed, true);
   assert.equal(fs.existsSync(path.join(root, 'local-analysis.lock')), false);

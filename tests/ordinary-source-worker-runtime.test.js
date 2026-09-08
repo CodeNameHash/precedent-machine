@@ -154,7 +154,8 @@ test('source worker runtime accepts the exact historical policy only in recovery
   let analysisIterations = 0;
   let state = { phase: null, terminal_result: null, active_record_reserved_call: false,
     total_durable_reserved_calls: 0 };
-  const session = { inspect: () => structuredClone(state), quarantineSourceCapture() {},
+  const session = { inspect: () => structuredClone(state), beginSourceCapture() {},
+    completeSourceCapture() {}, quarantineSourceCapture() {},
     async runOneIteration() {
       analysisIterations += 1;
       state = { ...state, phase: 'FINALISED', terminal_result: recovered };
