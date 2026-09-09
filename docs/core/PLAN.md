@@ -2371,8 +2371,13 @@ before repairing context selection under a new request identity.
       and entered agreement. Root and independent review matched every included
       candidate, passage, assessment and model record to the saved originals.
       Five focused tests pass. No extension was observed in the two named
-      snapshots; this is not a legal absence finding. The final family-to-test
-      coverage check remains before closing this item.
+      snapshots; this is not a legal absence finding. The final coverage check
+      verified complete recorded candidates for 22 of 26 active fact types,
+      with 36 tests passing across 13 recorded-fixture test files. Deal jump,
+      projection-version count and exclusivity extension have tested recorded
+      omissions or bounded observations, not positive examples. Residual
+      important event has only not-observed metadata, not a tested negative.
+      This item remains open; four positive examples are still missing.
 - [x] Replace the live L2, source-context and trust readers with one explicit
       `ReadScope`. Evidence clicks resolve immutable evidence-span identity and
       exact canonical-byte ranges.
@@ -8039,6 +8044,12 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       source gaps.
 - [ ] Extend the proven Phase 1B review queue and evidence view to every fact
       group and linked reference.
+      All 26 active fact types use the profile-driven review validation and
+      their field types have editors. The linked-reference part remains open:
+      ordinary selected-review items do not yet carry checked references into
+      the editor or show the linked fact with its exact source. An active-type
+      regression is in progress. The linked-reference repair follows the current
+      correction-reuse change to avoid concurrent edits to the same route/view.
 - [ ] Add calibration and exception-review modes, with an automatic draft for
       ordinary ingestion and no mandatory per-fact publication process.
 - [x] Add explicit selected-batch review with per-finding attribution and
@@ -8060,15 +8071,30 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       The private Sale Process route uses only the saved job/release scope.
       Verified with both real deal jobs under the Phase 2 reader item above.
       The separate production branch is unchanged until authorised cutover.
-- [ ] Apply default-deny private access before shared deployment.
+- [x] Apply default-deny private access before shared deployment.
+      Ordinary draft pages, result/evidence reads, selected review writes and
+      scoped Sale Process/reviewed-version reads require authentication before
+      accessing saved data. Missing credentials deny access. Writes also require
+      same-origin JSON; private responses cannot be cached. These private routes
+      remain unavailable in production. Root verified the route boundaries and
+      88 checks across the four page/route suites. This closes private-preview
+      access, not authorisation for a production cutover.
 - [ ] Require the lawyer to confirm governed source coverage before any
       complete statement is published. Require a separate concept-level
       negative inventory and confirmation for each absence statement.
 - [ ] Publish the reviewed Storyline through
       `publishReviewedStoryline`. Create an inactive release first, then make
       its pointer current inside one explicit user publish action.
-- [ ] Let the lawyer reopen a published Storyline and publish a successor
+- [x] Let the lawyer reopen a published Storyline and publish a successor
       without losing the prior release.
+      The ordinary selected-review page exposes Edit decision and Save new
+      decision, then Publish reviewed version. The existing replacement action
+      preserves the old decision and publication. The protected-route regression
+      in `ordinary-selected-review-replacement-integration.test.js` publishes an
+      accepted value, corrects it, publishes a successor and reopens both through
+      the saved Storyline reader. The original value and both release pointers
+      remain intact. Both focused tests pass. This verifies selected reviewed
+      versions; it does not confirm complete source coverage or legal acceptance.
 - [ ] Persist the appropriate human, qualified-machine or excluded outcome for
       every current proposal. Keep deferred, open-world, failed and source-gap
       items visible in the release trust envelope.
