@@ -173,8 +173,9 @@ implementation, not permission to claim either phase complete early.
 
 ## 1. Product outcome
 
-Ship a private internal Deal Storylines product across 50 manually selected US
-public-company M&A deals.
+Deliver the usable private Deal Storylines product and agreed pilot. Show Ben
+the existing-deal product before expanding beyond five distinct deals. The
+50-deal expansion is deferred and is not part of the active goal.
 
 A lawyer must be able to use the ordinary product interface to:
 
@@ -200,7 +201,8 @@ storyline without making Ben process an ordinary queue of every finding.
 Human review focuses on unresolved ambiguity, conflicts, insufficient support,
 material unusual findings and categories that have not earned automation.
 
-Every Deal Storylines internal-release feature must work across all 50 deals:
+Every Deal Storylines internal-release feature below remains in scope for the
+private product and pilot:
 
 1. Background chronology and ordered transaction-process timeline.
 2. Bids, offer changes, prices, consideration and bidder identities.
@@ -2326,8 +2328,13 @@ before repairing context selection under a new request identity.
 - [x] Record one distinct calibration deal. Do not yet choose the full 50.
 - [x] Capture source-linked corrections as development examples and tests;
       distinguish learned-about inputs from untouched evaluation inputs.
-- [ ] Add contacts, negotiations, deal jumps, board or committee decisions,
+- [x] Add contacts, negotiations, deal jumps, board or committee decisions,
       signing and material process events.
+      All six fact types have active definitions, validation, positive contract
+      tests and labelled output. Recorded positive outputs exist for five.
+      Real positive deal-jump coverage remains under the separate fixture item:
+      the admitted passages checked so far do not establish an executed change
+      of transaction path. Discussion or direction alone remains insufficient.
 - [x] Add advice events with adviser, recipient, date, disclosed substance,
       linked meeting and exact evidence.
 - [x] Add adviser identity, disclosed fee and opinion-given facts.
@@ -2339,13 +2346,33 @@ before repairing context selection under a new request identity.
       qualification. Recorded client, currency and opinion-split defects remain
       visible and unaccepted; their saved values were not silently repaired.
 - [x] Add disclosed conflict and important process-interest facts.
-- [ ] Record projection-version count when expressly disclosed. Do not build
+- [x] Record projection-version count when expressly disclosed. Do not build
       the later full Projections module here.
-- [ ] Add price, consideration and premia calculations with visible inputs.
+      The active definition, count validation, positive contract test and
+      labelled output are implemented. Draft mentions and projection years
+      cannot establish a count. A real positive recorded example remains a
+      fixture-coverage gap; no count has been invented for the current deals.
+- [x] Add price, consideration and premia calculations with visible inputs.
+      Source-reported PRICE, CONSIDERATION and PREMIUM records use typed inputs,
+      units, basis, payment timing and formula fields. Recorded Metsera outputs
+      cover all three kinds; their labelled details show the disclosed inputs.
+      Missing values remain Not stated and cannot become verified arithmetic.
+      Independent focused verification passed 27 checks. This does not qualify
+      incomplete calculations or accept their extracted legal meaning.
 - [ ] Add residual important-event proposals with a recorded importance reason
       and lawyer confirmation. Do not label them unusual until a comparison
       universe exists.
+      Definition, validation and display are implemented. This item stays open
+      because a real residual proposal and Ben's confirmation of its importance
+      reason are not yet evidenced. No agent may supply that lawyer decision.
 - [ ] Add real recorded fixtures for each fact group.
+      The three missing positive exclusivity examples are now recorded from
+      the current Metsera snapshot: conditional authority, proposed shortening
+      and entered agreement. Root and independent review matched every included
+      candidate, passage, assessment and model record to the saved originals.
+      Five focused tests pass. No extension was observed in the two named
+      snapshots; this is not a legal absence finding. The final family-to-test
+      coverage check remains before closing this item.
 - [x] Replace the live L2, source-context and trust readers with one explicit
       `ReadScope`. Evidence clicks resolve immutable evidence-span identity and
       exact canonical-byte ranges.
@@ -8124,9 +8151,9 @@ restatement.
       semantic matches and missing expected source roles.
 - [ ] After these deals inform fixes, describe them as the pilot set, not as
       held-out evaluation data.
-- [ ] Freeze the exact 50 transaction identities as necessary product input.
+- [ ] DEFERRED: Freeze the exact 50 transaction identities as necessary product input.
       The manager chooses them. Do not create a separate approval record.
-- [ ] Choose five retained validation deals from the remaining 43 after pilot
+- [ ] DEFERRED: Choose five retained validation deals from the remaining 43 after pilot
       fixes are complete. Use source metadata only: include at least three
       merger-proxy deals, one tender, one material supplement or amendment, and
       different issuers. Do not run or tune against them yet.
@@ -8134,7 +8161,7 @@ restatement.
       whether human-accepted or machine-checked, zero false
       absence claims, exact evidence for every eligible fact, and every
       material omission corrected or visible as unresolved.
-- [ ] Publish the remaining-43 estimate from measured throughput. Add a 20 per
+- [ ] DEFERRED: Publish the remaining-43 estimate from measured throughput. Add a 20 per
       cent engineering repair reserve. Keep lawyer-review time separate.
 
 Exit:
@@ -8142,8 +8169,10 @@ Exit:
 All five deals work through the ordinary product without developer
 intervention. Routine eligible findings do not require individual human clicks.
 Every observed failure is resolved, visible or placed in exception review. The
-checklist contains measured automation coverage and a forecast for the
-remaining 43, with human work separated from machine work.
+checklist contains measured automation coverage, with human work separated
+from machine work. Selecting the 50-deal corpus, its further validation subset
+and forecasting the remaining 43 are deferred with the expansion. They do not
+block the current private-product goal.
 
 ### Phase 6. Complete the 50-deal internal release, measured estimate plus lawyer review
 
@@ -8378,12 +8407,14 @@ final verification. Sol inspects every delegated result.
 
 Remain in /goal mode across all phases. A returned agent, document, passing
 test or completed phase is not the outcome. Ask Ben only at the legal and
-cutover boundaries in section 11. Continue until all 50 deals satisfy the
-Phase 6 exit and Ben can use the complete source-to-reviewed-Storyline product
-without a developer.
+cutover boundaries in section 11. Close the agreed private-product and pilot
+checklist so Ben can use the complete source-to-reviewed-Storyline product
+without a developer. Show the product before expanding beyond five deals.
+Phase 6 and work solely for the 50-deal expansion are deferred, not completion
+requirements of the active goal. Keep all other agreed exclusions in place.
 ```
 
-Character count: under 2,000 characters.
+The active user-edited goal takes precedence over historical dispatch wording.
 
 ## 13. Expanded manager brief
 
@@ -8503,5 +8534,7 @@ Continue until Ben can load real SEC material, observe processing, review and
 correct proposed facts, confirm coverage, publish a Storyline, trace every
 material statement to useful source context, search and compare differently
 worded processes, obtain a grounded restatement, and reopen and revise the
-published Storyline later across all 50 internal-release deals.
+published Storyline later across the agreed private-product pilot. The 50-deal
+expansion and tasks solely needed for it remain deferred. They are not part of
+the active goal. Show Ben the product before expanding beyond five deals.
 ```

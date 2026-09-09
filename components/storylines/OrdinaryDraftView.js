@@ -111,7 +111,7 @@ function Inner({ jobId, scopeView, reviewScopeExtensionRef,
 
 function OrdinaryDraftView({ jobId, scopeView, ...props }) {
   const href = saleProcessHref(jobId, scopeView);
-  return React.createElement(React.Fragment, null,
+  return React.createElement(React.Fragment, { key: `${jobId}:${scopeView.analysis_snapshot_id}` },
     href && React.createElement('nav', { 'aria-label': 'Saved analysis destinations' },
       React.createElement('a', { href }, 'Open Sale Process')),
     React.createElement(Inner, { key: `${jobId}:${scopeView.analysis_snapshot_id}`,
