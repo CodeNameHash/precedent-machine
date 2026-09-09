@@ -1,12 +1,41 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
+const fsSync = require('node:fs');
+const Module = require('node:module');
+const path = require('node:path');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
+const swc = require('next/dist/build/swc');
 
 const {
   getLaunchPlanServerSideProps,
   loadLaunchPlan,
   parseLaunchPlan
 } = require('../lib/admin/launch-plan');
+
+function loadPage() {
+  const filename = path.resolve(__dirname, '../pages/admin/launch-plan.js');
+  const { code } = swc.transformSync(fsSync.readFileSync(filename, 'utf8'), {
+    filename, jsc: { parser: { syntax: 'ecmascript', jsx: true },
+      transform: { react: { runtime: 'automatic' } }, target: 'es2020' },
+    module: { type: 'commonjs' }
+  });
+  const prior = require.extensions['.css'];
+  require.extensions['.css'] = module => { module.exports = new Proxy({}, {
+    get: (_target, key) => String(key)
+  }); };
+  try {
+    const loaded = new Module(filename, module);
+    loaded.filename = filename;
+    loaded.paths = Module._nodeModulePaths(path.dirname(filename));
+    loaded._compile(code, filename);
+    return loaded.exports.default;
+  } finally {
+    if (prior) require.extensions['.css'] = prior;
+    else delete require.extensions['.css'];
+  }
+}
 
 test('launch plan derives phases, tasks and product outcomes from PLAN.md', async () => {
   const plan = await loadLaunchPlan(process.cwd());
@@ -103,4 +132,14 @@ test('launch checklist application route is visible only in development and prev
   assert.ok(preview.props.plan);
   assert.deepEqual(production, { notFound: true });
   assert.deepEqual(post, { notFound: true });
+});
+
+test('launch checklist renders the active five-deal pilot and defers expansion', async () => {
+  const plan = await loadLaunchPlan(process.cwd());
+  const html = renderToStaticMarkup(React.createElement(loadPage(), { plan }));
+  assert.match(html, /<strong>Five deals<\/strong><p>existing-deal pilot, then Ben reviews before deal six<\/p>/);
+  assert.match(html,
+    /<h2>Twelve features for the five-deal pilot\. The 50-deal expansion is deferred\.<\/h2>/);
+  assert.doesNotMatch(html, /manually selected US public-company M&amp;A deals/);
+  assert.doesNotMatch(html, /Twelve features across all 50 deals/);
 });

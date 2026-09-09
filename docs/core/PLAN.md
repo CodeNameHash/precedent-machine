@@ -8198,12 +8198,19 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       removed. Mixed fact/negative versions must pass the full fact-review
       checks. All 2,592 active tests now pass, with no failures or skips; type
       checking and independent review are clear. The original 65 user-owned
-      changed files remain unchanged. Preview activation remains pending:
-      the private queue migration, feature setting and code deployment, then
-      one examination of the existing Metsera filing with at most ten new
-      model calls. No new deal, production change or publication is included
-      in that proposed check. No real absence finding has been approved or
-      published, and live examination remains disabled.
+      changed files remain unchanged. Commit e7b31cb is pushed and its private
+      Preview deployment is ready. Authenticated checks open the exact checklist
+      and saved Metsera draft; unauthenticated review requests are refused.
+      The separate Preview database now has the examination queue. Its table
+      and functions are unavailable to browser roles. All seven analysis jobs
+      and three review workspaces retain their exact before-install contents.
+      The Preview-only feature setting is saved for the next deployment;
+      the worker remains offline. The remaining check is one examination of
+      the existing Metsera filing with at most ten new model calls. No new
+      deal, production change or publication is included. No real absence
+      finding has been approved or published. The checklist headings now state
+      the five-deal pilot and deferred 50-deal expansion, with a rendered-page
+      regression. This does not change task order or completion counts.
 - [x] Publish the reviewed Storyline through
       `publishReviewedStoryline`. Create an inactive release first, then make
       its pointer current inside one explicit user publish action.

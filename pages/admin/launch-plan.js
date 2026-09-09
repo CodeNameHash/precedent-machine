@@ -33,8 +33,8 @@ export default function LaunchPlan({ plan }) {
           </div>
           <div className={styles.railOutcome}>
             <span>Product outcome</span>
-            <strong>50</strong>
-            <p>manually selected US public-company M&amp;A deals</p>
+            <strong>Five deals</strong>
+            <p>existing-deal pilot, then Ben reviews before deal six</p>
           </div>
           <p className={styles.source}>Read-only from {plan.sourcePath}</p>
         </aside>
@@ -128,7 +128,7 @@ export default function LaunchPlan({ plan }) {
 
             <aside className={styles.outcomes}>
               <span className={styles.eyebrow}>Release outcome</span>
-              <h2>Twelve features across all 50 deals.</h2>
+              <h2>Twelve features for the five-deal pilot. The 50-deal expansion is deferred.</h2>
               <ol>
                 {plan.outcomes.map((outcome, index) => (
                   <li key={outcome}><span>{String(index + 1).padStart(2, '0')}</span>{outcome}</li>
