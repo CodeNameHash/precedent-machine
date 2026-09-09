@@ -2,6 +2,7 @@
 
 const React = require('react');
 const { ReadScopeView } = require('./ReadScopeView.js');
+const styles = require('./ScopedSaleProcessView.module.css');
 const { assertOrdinaryDraftPageMatchesJob, loadOrdinaryDraftPage, loadOrdinaryEvidence }
   = require('../../lib/client/ordinary-analysis-client.js');
 const { appendOrdinaryAnalysisDraftPage, startOrdinaryAnalysisDraftAssembly,
@@ -19,6 +20,22 @@ async function appendVerifiedDraftPage(current, page) {
   const next = appendOrdinaryAnalysisDraftPage(current, page);
   if (next.complete) await verifyOrdinaryAnalysisDraftPageSet(next, page);
   return next;
+}
+
+function SaleProcessShell({ jobId, children }) {
+  return React.createElement('div', { className: styles.root },
+    React.createElement('article', { className: styles.shell,
+      'aria-label': 'Sale Process deal record', 'data-testid': 'sale-process-shell' },
+    React.createElement('nav', { className: styles.nav, 'aria-label': 'Deal navigation' },
+      React.createElement('p', { className: styles.product }, 'Corpus'),
+      React.createElement('a', { className: styles.allDeals, href: '/storylines/deals' }, 'All deals'),
+      React.createElement('div', { className: styles.navList },
+        React.createElement('span', { className: styles.navCurrent,
+          'aria-current': 'page' }, 'Sale process'),
+        React.createElement('a', { className: styles.navAction,
+          href: `/admin/storyline-analysis?job_id=${encodeURIComponent(jobId)}` },
+        'Open saved analysis'))),
+    React.createElement('div', { className: styles.content }, children)));
 }
 
 function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = null }) {
@@ -45,16 +62,15 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     } finally { loading.current = false; setBusy(false); }
   }
   if (!displayed) return null;
-  return React.createElement(React.Fragment, null,
-    React.createElement('nav', { 'aria-label': 'Saved analysis navigation' },
-      React.createElement('a', { href: `/admin/storyline-analysis?job_id=${encodeURIComponent(jobId)}` },
-        'Open saved analysis')),
-    assembly && React.createElement('p', { role: 'status' },
+  return React.createElement(SaleProcessShell, { jobId },
+    assembly && React.createElement('section', { className: styles.paging,
+      'aria-label': 'Saved proposal pages' },
+    React.createElement('p', { className: styles.pagingStatus, role: 'status' },
       `Loaded ${assembly.loaded} of ${assembly.total} proposals.`),
-    assembly && !assembly.complete && React.createElement('button', {
+    !assembly.complete && React.createElement('button', { className: styles.loadButton,
       type: 'button', disabled: busy, onClick: loadMore
-    }, busy ? 'Loading saved proposals…' : 'Load more saved proposals'),
-    error && React.createElement('p', { role: 'alert' }, error),
+    }, busy ? 'Loading saved proposals…' : 'Load more saved proposals')),
+    error && React.createElement('p', { className: styles.error, role: 'alert' }, error),
     React.createElement(ReadScopeView, { scopeView: displayed, navigation: null,
     selectedReview: null, displayTitle: 'Sale Process',
     evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({

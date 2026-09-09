@@ -150,6 +150,15 @@ test('production, wrong deal, unknown query and unauthorised requests do not exp
 test('saved draft and release render only their immutable scope contents', () => {
   const draftHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     { jobId, initialDraftPage: draftPage() }));
+  assert.match(draftHtml, /data-testid="sale-process-shell"/);
+  assert.match(draftHtml, /aria-label="Deal navigation"/);
+  assert.match(draftHtml, />Corpus</);
+  assert.match(draftHtml, /href="\/storylines\/deals">All deals</);
+  assert.match(draftHtml, /aria-current="page">Sale process</);
+  assert.equal((draftHtml.match(/<main\b/g) || []).length, 1);
+  assert.doesNotMatch(draftHtml, />Overview</);
+  assert.doesNotMatch(draftHtml, />Deal terms</);
+  assert.doesNotMatch(draftHtml, /Metsera, Inc\. \/ Pfizer Inc\./);
   assert.match(draftHtml, /Sale Process/);
   assert.match(draftHtml, /Loaded 1 of 1 proposals/);
   assert.match(draftHtml, /Open saved analysis/);
@@ -163,6 +172,17 @@ test('saved draft and release render only their immutable scope contents', () =>
   assert.match(releaseHtml, /No draft proposals are included/);
   assert.match(releaseHtml, /Coverage: partial/);
   assert.doesNotMatch(releaseHtml, /These are not reviewed facts/);
+});
+
+test('Sale Process shell keeps the locked black-and-white responsive frame', () => {
+  const css = fs.readFileSync(path.join(__dirname,
+    '../components/storylines/ScopedSaleProcessView.module.css'), 'utf8');
+  assert.match(css, /grid-template-columns:\s*194px minmax\(0, 1fr\)/);
+  assert.match(css, /\.nav\s*\{[^}]*background:\s*#000/s);
+  assert.match(css, /\.content\s*\{[^}]*background:\s*#fff/s);
+  assert.match(css, /border:\s*1px solid #000/);
+  assert.match(css, /@media \(max-width:\s*760px\)/);
+  assert.match(css, /@media \(max-width:\s*520px\)/);
 });
 
 test('saved job and scope identity changes force a fresh paged view', () => {

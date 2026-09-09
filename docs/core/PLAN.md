@@ -8109,8 +8109,15 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       integration uses the actual runtime/core/protected route with verified
       delivery stubbed; delivery verification remains separately tested. No real
       correction or legal approval was created to obtain this result.
-- [ ] Move Sale Process into the agreed black-and-white shell.
-- [ ] Use older timeline graphics only where they improve this page.
+- [x] Move Sale Process into the agreed black-and-white shell.
+      The scoped page uses the agreed black navigation rail, white content,
+      square rules and responsive layout. The existing immutable reader,
+      paging and evidence links are unchanged. Desktop and mobile browser
+      checks, independent review and 33 integrated route/render checks pass.
+- [x] Use older timeline graphics only where they improve this page.
+      Reviewed the older timeline and process graphics. None improves the
+      current source-first page without importing legacy data or adding a new
+      derived-data adapter, so none is reused. Independent fit review is clear.
 - [ ] Populate Overview process facts from the same release.
 - [x] Remove legacy or static reads from this route.
       The private Sale Process route uses only the saved job/release scope.
@@ -8146,9 +8153,16 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       the saved Storyline reader. The original value and both release pointers
       remain intact. Both focused tests pass. This verifies selected reviewed
       versions; it does not confirm complete source coverage or legal acceptance.
-- [ ] Persist the appropriate human, qualified-machine or excluded outcome for
+- [x] Persist the appropriate human, qualified-machine or excluded outcome for
       every current proposal. Keep deferred, open-world, failed and source-gap
       items visible in the release trust envelope.
+      Every current valid proposal is saved as human accepted or excluded.
+      Excluded proposals retain their review state and routing classification;
+      readers verify the complete partition and the exact historical outcome.
+      No machine outcome is qualified. Failed units and source gaps remain
+      visible. Malformed extraction rows remain separate recorded draft
+      exclusions, not selected-release proposal outcomes. Independent review is
+      clear; the active suite and targeted historical-exclusion checks pass.
 
 Exit:
 
