@@ -28,6 +28,18 @@ function loadView() {
   return loadComponent('../components/storylines/OrdinaryDraftView.js', 'OrdinaryDraftView');
 }
 
+test('authored workspace failures and open complete drafts block publication transitions', () => {
+  const blocks = loadComponent('../components/storylines/OrdinaryDraftView.js',
+    'authoredWorkBlocksTransitions');
+  assert.equal(blocks({ state: 'UNAVAILABLE', busy: false, drafts: [] }), true);
+  assert.equal(blocks({ state: 'READY', busy: false, drafts: [{ closed: false, dirty: false,
+    saving: false, pending: false, conflict: false, accepted: false, draft: { reason: 'Complete.' } }] }), true);
+  assert.equal(blocks({ state: 'READY', busy: false, drafts: [{ closed: true, dirty: false,
+    saving: false, pending: false, conflict: false, accepted: false, draft: { reason: 'Complete.' } }] }), false);
+  assert.equal(blocks({ state: 'READY', busy: false, drafts: [{ closed: false, dirty: false,
+    saving: false, pending: false, conflict: false, accepted: false, draft: { reason: '' } }] }), true);
+});
+
 function scope(snapshot = 'analysis-snapshot:' + 'a'.repeat(64)) {
   return { scope_kind: 'ANALYSIS_RUN', analysis_snapshot_id: snapshot, status: 'READY',
     read_scope: { analysis_run_id: 'analysis-run:' + 'b'.repeat(64) },
@@ -104,4 +116,26 @@ test('saved review shows one publication action and the exact partial scope', ()
     selectedReview, navigation: null }));
   assert.doesNotMatch(blockedHtml, /Publish reviewed version/);
   assert.match(blockedHtml, /Finish or close the current review work before publication/);
+});
+
+test('a reviewed release renders accepted lawyer facts with checked-source controls', () => {
+  const ReadScopeView = loadComponent('../components/storylines/ReadScopeView.js', 'ReadScopeView');
+  const evidence = `evidence-span:${'1'.repeat(64)}`;
+  const release = { schema: 'storylines-read-scope/2.0.0', scope_kind: 'STORYLINE_RELEASE',
+    analysis_snapshot_id: `analysis-snapshot:${'2'.repeat(64)}`, status: 'ready',
+    read_scope: { storyline_release_id: `storyline-release:${'3'.repeat(64)}` },
+    facts: [], proposals: [], execution_coverage: {}, trust: { confirmed_coverage: [], excluded_items: [] },
+    evidence_span_ids: [evidence], lawyer_authored_facts: [{
+      lawyer_fact_id: `lawyer-authored-fact:${'4'.repeat(64)}`, effect: 'ADD_MISSING_FACT',
+      prior_lawyer_fact_id: null, reclassified_source: null, concept_id: 'entity.alias',
+      value: { entity_name: 'Metsera', alias: 'the Company' }, occurrence_id: `occurrence:${'5'.repeat(64)}`,
+      authored_revision_id: `lawyer-authored-revision:${'6'.repeat(64)}`,
+      prior_authored_revision_id: null, primary_evidence_span_id: evidence,
+      evidence_span_ids: [evidence], reviewed_at: '2026-09-09T12:00:00.000Z',
+      reason: 'Confirmed from the source.', review_state: 'ACCEPTED' }] };
+  const html = renderToStaticMarkup(React.createElement(ReadScopeView, { scopeView: release }));
+  assert.match(html, /Lawyer-authored facts/);
+  assert.match(html, /Disclosed alias/);
+  assert.match(html, /Read checked evidence/);
+  assert.doesNotMatch(html, /Add missing fact|Revise accepted fact/);
 });

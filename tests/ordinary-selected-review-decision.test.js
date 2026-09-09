@@ -6,6 +6,8 @@ const path = require('node:path');
 const { createOrdinaryAnalysisResultFixture }
   = require('./helpers/ordinary-analysis-result-fixture');
 const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createOccurrenceId } = require('../lib/storylines/phase1a-analysis');
+const { sha256 } = require('../lib/storylines/utf8-coordinates');
 const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
@@ -130,7 +132,8 @@ function getSelectedPublicationSummary(fixture, batch = fixture.batch) {
   });
 }
 
-async function fixture(t, { clarificationSubjects = [], selectedCount = 1 } = {}) {
+async function fixture(t, { clarificationSubjects = [], selectedCount = 1,
+  mutateSnapshot = null } = {}) {
   const saved = await createOrdinaryAnalysisResultFixture(t);
   const packageDirectory = path.join(saved.root, 'selected-review-decision-package');
   const receipt = await prepareOrdinaryAnalysisResultPackage({
@@ -158,6 +161,9 @@ async function fixture(t, { clarificationSubjects = [], selectedCount = 1 } = {}
     created_at: '2026-09-06T14:00:00.000Z' });
   if (clarificationSubjects.length > 0) {
     addClarifications(snapshot, selected[0], clarificationSubjects);
+  }
+  if (mutateSnapshot) mutateSnapshot(snapshot);
+  if (clarificationSubjects.length > 0 || mutateSnapshot) {
     rebindSnapshot(snapshot, [batch]);
   }
   const store = createMemoryPhase1BStore({ analysisSnapshots: [snapshot] });
@@ -1264,6 +1270,8 @@ test('a selected review publishes only its accepted scope and records every unse
   assert.equal(trust.excluded_items.length, f.snapshot.candidates.length - 1);
   const releaseView = await createSavedStorylineReadScopeReader({ directory: f.sourceDirectory,
     reviewStore: f.store }).read({ storyline_release_id: published.storyline_release_id });
+  assert.equal(releaseView.schema, 'storylines-read-scope/1.0.0');
+  assert.equal(Object.hasOwn(releaseView, 'lawyer_authored_facts'), false);
   assert.deepEqual(releaseView.facts.map(row => row.candidate_id),
     [f.batch.items[0].candidate_id]);
   assert.equal(releaseView.trust.human_review_scope.coverage_state, 'PARTIAL');
@@ -1546,4 +1554,585 @@ test('a later selected group carries only a predecessor fact whose current revis
   assert.deepEqual(entry.state.reviewed_snapshots[corrected.reviewed_snapshot_id]
     .accepted_revisions.map(row => row.candidate_id), [secondBatch.items[0].candidate_id]);
   assert.deepEqual(await f.review.publishSelectedReviewedVersion(firstPublicationInput), firstRelease);
+});
+
+function authoredInput(f, overrides = {}) {
+  const evidence = f.snapshot.candidates[0].evidence;
+  return { analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: f.batch.selected_review_batch_id,
+    authoring_request_id: '88888888-8888-4888-8888-888888888888',
+    effect: 'ADD_MISSING_FACT', source_candidate_id: null,
+    expected_source_revision_id: null, expected_source_value_id: null,
+    previous_lawyer_fact_id: null, expected_authored_revision_id: null,
+    expected_authored_value_id: null, concept_id: 'entity.alias',
+    value: { entity_name: 'Metsera', alias: 'the Company' },
+    evidence_selection: { kind: 'EXISTING_SPANS',
+      primary_evidence_span_id: evidence.evidence_span_id,
+      evidence_span_ids: [evidence.evidence_span_id] },
+    expected_overlay_head_id: null, expected_lawyer_fact_head_id: null,
+    reviewer_id: f.batch.reviewer_id, reason: 'Add and accept a source-backed missing fact.',
+    ...overrides };
+}
+
+function resignOnlyLawyerFact(state, change) {
+  const oldFact = state.lawyer_authored_facts[0];
+  const fact = structuredClone(oldFact);
+  change(fact);
+  const primary = fact.evidence_records.find(row =>
+    row.evidence_span_id === fact.primary_evidence_span_id) || fact.evidence_records[0];
+  fact.occurrence_id = createOccurrenceId({ concept_id: fact.concept_id, value: fact.value,
+    document_id: primary.document_id, source_unit_id: primary.source_unit_id,
+    evidence: { ...primary, verification_state: 'EXACT_UNIQUE_MATCH' } },
+  state.analysis_snapshot.extraction_profile.occurrence_identity_version,
+  state.analysis_snapshot.extraction_profile);
+  const revisionBody = { occurrence_id: fact.occurrence_id,
+    prior_authored_revision_id: fact.prior_authored_revision_id, value: fact.value,
+    primary_evidence_span_id: fact.primary_evidence_span_id,
+    evidence_span_ids: fact.evidence_span_ids, reviewer_id: fact.reviewer_id,
+    reviewed_at: fact.reviewed_at, reason: fact.reason };
+  fact.authored_revision_id = contentId('lawyer-authored-revision', revisionBody);
+  const { lawyer_fact_id: omitted, ...factBody } = fact;
+  void omitted;
+  fact.lawyer_fact_id = contentId('lawyer-authored-fact', factBody);
+  state.lawyer_authored_facts = [fact];
+  state.lawyer_fact_head_id = fact.lawyer_fact_id;
+  const [requestId, oldOperation] = Object.entries(state.lawyer_fact_operations)[0];
+  const operation = { ...oldOperation, lawyer_fact_id: fact.lawyer_fact_id,
+    saved_result: structuredClone(fact) };
+  const { lawyer_fact_operation_id: omittedOperation, ...operationBody } = operation;
+  void omittedOperation;
+  operation.lawyer_fact_operation_id = contentId('lawyer-authored-fact-operation', operationBody);
+  state.lawyer_fact_operations = { [requestId]: operation };
+}
+
+function resignReleaseForOnlyLawyerFact(state, releaseId) {
+  const fact = state.lawyer_authored_facts[0];
+  const oldRelease = state.releases[releaseId];
+  const oldReviewed = state.reviewed_snapshots[oldRelease.reviewed_snapshot_id];
+  const oldTrust = state.trust_envelopes[oldReviewed.trust_envelope_id];
+  const trustBody = structuredClone(oldTrust);
+  delete trustBody.trust_envelope_id;
+  trustBody.human_review_scope.included_lawyer_fact_ids = [fact.lawyer_fact_id];
+  const trust = { trust_envelope_id: contentId('trust-envelope', trustBody), ...trustBody };
+  const reviewedBody = structuredClone(oldReviewed);
+  delete reviewedBody.reviewed_snapshot_id;
+  reviewedBody.trust_envelope_id = trust.trust_envelope_id;
+  reviewedBody.accepted_lawyer_facts = [structuredClone(fact)];
+  reviewedBody.lawyer_fact_provenance.lawyer_fact_head_id = fact.lawyer_fact_id;
+  reviewedBody.lawyer_fact_provenance.items = [{ lawyer_fact_id: fact.lawyer_fact_id,
+    authored_revision_id: fact.authored_revision_id,
+    selected_review_batch_id: fact.selected_review_batch_id }];
+  const reviewed = { reviewed_snapshot_id: contentId('reviewed-snapshot', reviewedBody),
+    ...reviewedBody };
+  const releaseBody = structuredClone(oldRelease);
+  delete releaseBody.storyline_release_id;
+  releaseBody.reviewed_snapshot_id = reviewed.reviewed_snapshot_id;
+  const release = { storyline_release_id: contentId('storyline-release', releaseBody),
+    ...releaseBody };
+  state.trust_envelopes[trust.trust_envelope_id] = trust;
+  state.reviewed_snapshots[reviewed.reviewed_snapshot_id] = reviewed;
+  state.releases[release.storyline_release_id] = release;
+  return release;
+}
+
+test('lawyer authoring rejects accessors before cloning, reading or writing', async () => {
+  let getterCalls = 0;
+  let reads = 0;
+  const review = createReviewWorkflow({ store: {
+    async readVersioned() { reads += 1; throw new Error('UNEXPECTED_READ'); },
+    async compareAndSwap() { throw new Error('UNEXPECTED_WRITE'); }
+  } });
+  const input = { analysis_snapshot_id: `analysis-snapshot:${'a'.repeat(64)}` };
+  Object.defineProperty(input, 'selected_review_batch_id', { enumerable: true,
+    get() { getterCalls += 1; return `ordinary-selected-review-batch:${'b'.repeat(64)}`; } });
+  await assert.rejects(review.appendLawyerAuthoredFact(input), /LAWYER_FACT_INPUT_INVALID/);
+  assert.equal(getterCalls, 0);
+  assert.equal(reads, 0);
+});
+
+test('re-signed saved lawyer facts fail before workspace, summary or publication writes', async t => {
+  const variants = [
+    ['evidence bytes', fact => {
+      const record = fact.evidence_records[0];
+      record.quotation = `${record.quotation} forged`;
+      record.quotation_sha256 = sha256(Buffer.from(record.quotation, 'utf8'));
+      const { evidence_span_id: omitted, ...body } = record;
+      void omitted;
+      record.evidence_span_id = contentId('evidence-span', body);
+      fact.primary_evidence_span_id = record.evidence_span_id;
+      fact.evidence_span_ids = [record.evidence_span_id];
+    }],
+    ['reclassification binding', fact => {
+      fact.effect = 'RECLASSIFY_FINDING';
+      fact.reclassified_source = { candidate_id: `candidate:${'f'.repeat(64)}`,
+        revision_id: `revision:${'e'.repeat(64)}`,
+        value_id: `ordinary-draft-value:${'d'.repeat(64)}`, concept_id: 'contact.event' };
+    }],
+    ['impossible timestamp', fact => { fact.reviewed_at = '2026-99-99T99:99:99.999Z'; }],
+    ['missing operation', () => {}, state => { state.lawyer_fact_operations = {}; }]
+  ];
+  for (const [label, change, changeState = () => {}] of variants) await t.test(label, async t => {
+    const f = await fixture(t);
+    const decision = await f.review.appendSelectedBatchDecision(decisionInput(f));
+    await f.review.appendLawyerAuthoredFact(authoredInput(f, {
+      expected_overlay_head_id: decision.review_overlay_id
+    }));
+    const validSummary = await getSelectedPublicationSummary(f);
+    const entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+    const changed = structuredClone(entry.state);
+    resignOnlyLawyerFact(changed, change);
+    changeState(changed);
+    await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id, entry.version, changed);
+    const tampered = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+    const calls = [
+      () => f.review.getLawyerFactAuthoringWorkspace({
+        analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+        selected_review_batch_id: f.batch.selected_review_batch_id,
+        reviewer_id: f.batch.reviewer_id }),
+      () => getSelectedPublicationSummary(f),
+      () => f.review.publishSelectedReviewedVersion({
+        ...selectedPublicationInput(f, validSummary), expected_store_version: tampered.version })
+    ];
+    for (const call of calls) await assert.rejects(call(), /LAWYER_FACT_STATE_INVALID/);
+    assert.deepEqual(await f.store.readVersioned(f.snapshot.analysis_snapshot_id), tampered);
+  });
+});
+
+test('lawyer-authored facts append outside the immutable extraction snapshot and retry exactly', async t => {
+  const f = await fixture(t);
+  const before = structuredClone(f.snapshot);
+  const emptyState = await f.store.read(f.snapshot.analysis_snapshot_id);
+  assert.equal(Object.hasOwn(emptyState, 'lawyer_authored_facts'), false);
+  assert.equal(Object.hasOwn(emptyState, 'lawyer_fact_operations'), false);
+  assert.equal(Object.hasOwn(emptyState, 'lawyer_fact_head_id'), false);
+  const workspaceInput = { analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: f.batch.selected_review_batch_id,
+    reviewer_id: f.batch.reviewer_id };
+  const emptyWorkspace = await f.review.getLawyerFactAuthoringWorkspace(workspaceInput);
+  assert.equal(emptyWorkspace.lawyer_fact_head_id, null);
+  assert.deepEqual(emptyWorkspace.lawyer_authored_facts, []);
+  const input = authoredInput(f);
+  const fact = await f.review.appendLawyerAuthoredFact(input);
+  assert.equal(fact.effect, 'ADD_MISSING_FACT');
+  assert.equal(fact.review_state, 'ACCEPTED');
+  assert.equal(fact.concept_id, 'entity.alias');
+  assert.deepEqual(await f.review.appendLawyerAuthoredFact(input), fact);
+  await assert.rejects(f.review.appendLawyerAuthoredFact({ ...input,
+    reason: 'Changed request under the same identity.' }), /LAWYER_FACT_REQUEST_CONFLICT/);
+  const state = await f.store.read(f.snapshot.analysis_snapshot_id);
+  assert.deepEqual(state.analysis_snapshot, before);
+  assert.deepEqual(state.lawyer_authored_facts, [fact]);
+  assert.equal(state.lawyer_fact_head_id, fact.lawyer_fact_id);
+  assert.match(state.lawyer_fact_operations[input.authoring_request_id]
+    .lawyer_fact_operation_id, /^lawyer-authored-fact-operation:[a-f0-9]{64}$/);
+  assert.deepEqual(['lawyer_authored_facts', 'lawyer_fact_operations', 'lawyer_fact_head_id']
+    .map(field => Object.hasOwn(state, field)), [true, true, true]);
+  const workspace = await f.review.getLawyerFactAuthoringWorkspace(workspaceInput);
+  assert.equal(workspace.lawyer_fact_head_id, fact.lawyer_fact_id);
+  assert.deepEqual(workspace.lawyer_authored_facts, [fact]);
+  assert.deepEqual(workspace.source_units.map(row => row.source_unit_id),
+    f.snapshot.section_manifest.units.map(row => row.source_unit_id));
+  await assert.rejects(f.review.appendLawyerAuthoredFact(authoredInput(f, {
+    authoring_request_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', value: {},
+    expected_lawyer_fact_head_id: fact.lawyer_fact_id
+  })), /LAWYER_FACT_VALUE_INVALID/);
+});
+
+test('lawyer-fact stored fields are either all absent or a complete valid tuple', async t => {
+  const f = await fixture(t);
+  const id = f.snapshot.analysis_snapshot_id;
+  const workspaceInput = { analysis_snapshot_id: id,
+    selected_review_batch_id: f.batch.selected_review_batch_id,
+    reviewer_id: f.batch.reviewer_id };
+  const clean = (await f.store.readVersioned(id)).state;
+  const fields = ['lawyer_authored_facts', 'lawyer_fact_operations', 'lawyer_fact_head_id'];
+  const emptyValues = [[], {}, null];
+  const partials = [[0], [1], [2], [0, 1], [0, 2], [1, 2]];
+  const malformed = [
+    [null, {}, null],
+    [{}, {}, null],
+    [[], null, null],
+    [[], [], null],
+    [[], {}, 0],
+    [[], {}, 'lawyer-authored-fact:not-valid']
+  ];
+  async function assertStoredStateRefused(state) {
+    const current = await f.store.readVersioned(id);
+    const corruptVersion = await f.store.compareAndSwap(id, current.version, state);
+    await assert.rejects(f.review.getLawyerFactAuthoringWorkspace(workspaceInput),
+      /LAWYER_FACT_STATE_INVALID/);
+    await f.store.compareAndSwap(id, corruptVersion, clean);
+  }
+  for (const indexes of partials) {
+    const partial = structuredClone(clean);
+    for (const index of indexes) partial[fields[index]] = structuredClone(emptyValues[index]);
+    await assertStoredStateRefused(partial);
+  }
+  for (const values of malformed) {
+    const invalid = structuredClone(clean);
+    fields.forEach((field, index) => { invalid[field] = values[index]; });
+    await assertStoredStateRefused(invalid);
+  }
+  const undefinedState = structuredClone(clean);
+  fields.forEach(field => { undefinedState[field] = undefined; });
+  const undefinedReview = createReviewWorkflow({ store: {
+    readVersioned: async () => ({ version: 1, state: undefinedState }),
+    compareAndSwap: async () => { throw new Error('WRITE_NOT_EXPECTED'); }
+  } });
+  await assert.rejects(undefinedReview.getLawyerFactAuthoringWorkspace(workspaceInput),
+    /LAWYER_FACT_STATE_INVALID/);
+  const explicitEmpty = structuredClone(clean);
+  fields.forEach((field, index) => { explicitEmpty[field] = structuredClone(emptyValues[index]); });
+  const current = await f.store.readVersioned(id);
+  await f.store.compareAndSwap(id, current.version, explicitEmpty);
+  const workspace = await f.review.getLawyerFactAuthoringWorkspace(workspaceInput);
+  assert.equal(workspace.lawyer_fact_head_id, null);
+  assert.deepEqual(workspace.lawyer_authored_facts, []);
+});
+
+test('lawyer-authored source ranges are derived from exact governed UTF-8 bytes', async t => {
+  const f = await fixture(t);
+  const unit = f.snapshot.source_units[0];
+  const selected = Buffer.from('On 3 September, Café', 'utf8');
+  const end = unit.start_byte + selected.length;
+  const input = authoredInput(f, { authoring_request_id: '99999999-9999-4999-8999-999999999999',
+    evidence_selection: { kind: 'SOURCE_RANGE', document_id: unit.document_id,
+      source_unit_id: unit.source_unit_id, start_byte: unit.start_byte, end_byte: end } });
+  const fact = await f.review.appendLawyerAuthoredFact(input);
+  assert.equal(fact.evidence_records[0].quotation, selected.toString('utf8'));
+  assert.equal(fact.evidence_records[0].verification_state, 'EXACT_LAWYER_SELECTED_RANGE');
+  await f.review.appendSelectedBatchDecision(decisionInput(f));
+  const summary = await getSelectedPublicationSummary(f);
+  const release = await f.review.publishSelectedReviewedVersion(selectedPublicationInput(f, summary));
+  const evidence = await createSavedStorylineReadScopeReader({ directory: f.sourceDirectory,
+    reviewStore: f.store }).readEvidence({ storyline_release_id: release.storyline_release_id },
+  fact.primary_evidence_span_id);
+  assert.equal(evidence.quotation, selected.toString('utf8'));
+  const bad = await fixture(t);
+  const badUnit = bad.snapshot.source_units[0];
+  await assert.rejects(bad.review.appendLawyerAuthoredFact(authoredInput(bad, {
+    evidence_selection: { kind: 'SOURCE_RANGE', document_id: badUnit.document_id,
+      source_unit_id: badUnit.source_unit_id, start_byte: badUnit.start_byte - 1,
+      end_byte: badUnit.start_byte + 10 }
+  })), /LAWYER_FACT_EVIDENCE_INVALID/);
+});
+
+test('context-only evidence cannot support a lawyer-authored fact', async t => {
+  const f = await fixture(t, { mutateSnapshot(snapshot) {
+    const evidence = structuredClone(snapshot.candidates[0].evidence);
+    snapshot.unresolved_references.push({ evidence_role: 'CONTEXT_ONLY',
+      evidence_span_id: evidence.evidence_span_id, source_unit_id: evidence.source_unit_id,
+      evidence });
+  } });
+  await assert.rejects(f.review.appendLawyerAuthoredFact(authoredInput(f)),
+    /LAWYER_FACT_EVIDENCE_INVALID/);
+});
+
+test('an authored fact cannot promote evidence outside selected structural ranges', async t => {
+  const f = await fixture(t, { mutateSnapshot(snapshot) {
+    const unit = snapshot.source_units[0];
+    const range = { range_id: 'range:selected', range_key: 'BACKGROUND', scope_role: 'BACKGROUND',
+      start_byte: unit.start_byte, end_byte: unit.end_byte, text_sha256: unit.text_sha256 };
+    snapshot.section_manifest.ranges = [structuredClone(range)];
+    snapshot.source_scope = { state: 'PARTIAL', basis: 'SELECTED_STRUCTURAL_RANGES',
+      whole_filing_complete: false, document_id: unit.document_id,
+      selected_source_unit_ids: [unit.source_unit_id], selected_ranges: [range],
+      excluded_ranges: [] };
+  } });
+  const outside = f.snapshot.candidates[1].evidence;
+  await assert.rejects(f.review.appendLawyerAuthoredFact(authoredInput(f, {
+    evidence_selection: { kind: 'EXISTING_SPANS',
+      primary_evidence_span_id: outside.evidence_span_id,
+      evidence_span_ids: [outside.evidence_span_id] }
+  })), /LAWYER_FACT_EVIDENCE_INVALID/);
+});
+
+test('a reclassified source finding is superseded but an exact old decision retry remains stable', async t => {
+  const f = await fixture(t);
+  const decisionRequest = decisionInput(f);
+  const accepted = await f.review.appendSelectedBatchDecision(decisionRequest);
+  const item = f.batch.items[0];
+  const fact = await f.review.appendLawyerAuthoredFact(authoredInput(f, {
+    effect: 'RECLASSIFY_FINDING', source_candidate_id: item.candidate_id,
+    expected_source_revision_id: accepted.reviewed_revision_id,
+    expected_source_value_id: contentId('ordinary-draft-value', accepted.reviewed_value),
+    expected_overlay_head_id: accepted.review_overlay_id
+  }));
+  assert.equal(fact.reclassified_source.candidate_id, item.candidate_id);
+  assert.deepEqual(await f.review.appendSelectedBatchDecision(decisionRequest), accepted);
+  await assert.rejects(f.review.appendSelectedBatchDecision(decisionInput(f, {
+    decision_request_id: '99999999-9999-4999-8999-999999999999',
+    expected_overlay_head_id: accepted.review_overlay_id
+  })), /CANDIDATE_RECLASSIFIED_BY_LAWYER_FACT/);
+  const summary = await getSelectedPublicationSummary(f);
+  assert.deepEqual(summary.included_revisions, []);
+  assert.deepEqual(summary.included_lawyer_facts, [fact]);
+  assert.equal(summary.status, 'READY');
+});
+
+test('a proposed source finding can be reclassified and published without a dead-end decision', async t => {
+  const f = await fixture(t);
+  const item = f.batch.items[0];
+  const fact = await f.review.appendLawyerAuthoredFact(authoredInput(f, {
+    effect: 'RECLASSIFY_FINDING', source_candidate_id: item.candidate_id,
+    expected_source_revision_id: item.selected_revision_id,
+    expected_source_value_id: item.selected_value_id
+  }));
+  const summary = await getSelectedPublicationSummary(f);
+  assert.equal(summary.status, 'READY');
+  assert.deepEqual(summary.included_revisions, []);
+  assert.deepEqual(summary.included_lawyer_facts, [fact]);
+  const release = await f.review.publishSelectedReviewedVersion(selectedPublicationInput(f, summary));
+  const view = await createSavedStorylineReadScopeReader({ directory: f.sourceDirectory,
+    reviewStore: f.store }).read({ storyline_release_id: release.storyline_release_id });
+  assert.deepEqual(view.facts, []);
+  assert.equal(view.lawyer_authored_facts[0].lawyer_fact_id, fact.lawyer_fact_id);
+  const entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  for (const change of [
+    row => { row.reviewer_id = 'forged-reviewer'; },
+    row => { row.reclassified_source.revision_id = `revision:${'e'.repeat(64)}`;
+      row.reclassified_source.value_id = `ordinary-draft-value:${'d'.repeat(64)}`; }
+  ]) {
+    const state = structuredClone(entry.state);
+    resignOnlyLawyerFact(state, change);
+    const alteredRelease = resignReleaseForOnlyLawyerFact(state, release.storyline_release_id);
+    const reader = createSavedStorylineReadScopeReader({ directory: f.sourceDirectory,
+      reviewStore: { readByStorylineReleaseId: async () => ({
+        analysis_snapshot_id: f.snapshot.analysis_snapshot_id, version: entry.version, state }) } });
+    await assert.rejects(reader.read({ storyline_release_id: alteredRelease.storyline_release_id }),
+      /READ_SCOPE_LAWYER_FACT_INVALID/);
+  }
+});
+
+test('legacy reconsider and reopen paths cannot mutate a reclassified source finding', async t => {
+  const deferredFixture = await fixture(t);
+  const deferred = await deferredFixture.review.appendSelectedBatchDecision(
+    decisionInput(deferredFixture, { decision: 'DEFER' }));
+  await deferredFixture.review.appendLawyerAuthoredFact(authoredInput(deferredFixture, {
+    effect: 'RECLASSIFY_FINDING',
+    source_candidate_id: deferredFixture.batch.items[0].candidate_id,
+    expected_source_revision_id: deferred.reviewed_revision_id,
+    expected_source_value_id: contentId('ordinary-draft-value', deferred.reviewed_value),
+    expected_overlay_head_id: deferred.review_overlay_id
+  }));
+  const beforeReconsider = await deferredFixture.store.readVersioned(
+    deferredFixture.snapshot.analysis_snapshot_id);
+  await assert.rejects(deferredFixture.review.reconsiderReviewDecision({
+    analysis_snapshot_id: deferredFixture.snapshot.analysis_snapshot_id,
+    candidate_id: deferredFixture.batch.items[0].candidate_id,
+    expected_overlay_head_id: deferred.review_overlay_id,
+    reviewer_id: deferredFixture.batch.reviewer_id, reason: 'Try to revive the predecessor.'
+  }), /CANDIDATE_RECLASSIFIED_BY_LAWYER_FACT/);
+  assert.deepEqual(await deferredFixture.store.readVersioned(
+    deferredFixture.snapshot.analysis_snapshot_id), beforeReconsider);
+
+  const acceptedFixture = await fixture(t);
+  const accepted = await acceptedFixture.review.appendSelectedBatchDecision(
+    decisionInput(acceptedFixture));
+  let summary = await getSelectedPublicationSummary(acceptedFixture);
+  const release = await acceptedFixture.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(acceptedFixture, summary));
+  await acceptedFixture.review.appendLawyerAuthoredFact(authoredInput(acceptedFixture, {
+    effect: 'RECLASSIFY_FINDING',
+    source_candidate_id: acceptedFixture.batch.items[0].candidate_id,
+    expected_source_revision_id: accepted.reviewed_revision_id,
+    expected_source_value_id: contentId('ordinary-draft-value', accepted.reviewed_value),
+    expected_overlay_head_id: accepted.review_overlay_id
+  }));
+  const beforeReopen = await acceptedFixture.store.readVersioned(
+    acceptedFixture.snapshot.analysis_snapshot_id);
+  await assert.rejects(acceptedFixture.review.reopenStorylineRelease({
+    analysis_snapshot_id: acceptedFixture.snapshot.analysis_snapshot_id,
+    storyline_release_id: release.storyline_release_id,
+    candidate_id: acceptedFixture.batch.items[0].candidate_id,
+    expected_overlay_head_id: accepted.review_overlay_id,
+    reviewer_id: acceptedFixture.batch.reviewer_id, reason: 'Try to reopen the predecessor.'
+  }), /CANDIDATE_RECLASSIFIED_BY_LAWYER_FACT/);
+  assert.deepEqual(await acceptedFixture.store.readVersioned(
+    acceptedFixture.snapshot.analysis_snapshot_id), beforeReopen);
+});
+
+test('a reconsidered source finding can be reclassified and read at its exact current binding', async t => {
+  const f = await fixture(t);
+  const deferred = await f.review.appendSelectedBatchDecision(decisionInput(f, {
+    decision: 'DEFER' }));
+  const reconsidered = await f.review.reconsiderReviewDecision({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    candidate_id: f.batch.items[0].candidate_id,
+    expected_overlay_head_id: deferred.review_overlay_id,
+    reviewer_id: f.batch.reviewer_id, reason: 'Reconsider for exact reclassification.'
+  });
+  const fact = await f.review.appendLawyerAuthoredFact(authoredInput(f, {
+    effect: 'RECLASSIFY_FINDING', source_candidate_id: f.batch.items[0].candidate_id,
+    expected_source_revision_id: reconsidered.reviewed_revision_id,
+    expected_source_value_id: contentId('ordinary-draft-value', reconsidered.reviewed_value),
+    expected_overlay_head_id: reconsidered.review_overlay_id
+  }));
+  const summary = await getSelectedPublicationSummary(f);
+  const release = await f.review.publishSelectedReviewedVersion(selectedPublicationInput(f, summary));
+  const view = await createSavedStorylineReadScopeReader({ directory: f.sourceDirectory,
+    reviewStore: f.store }).read({ storyline_release_id: release.storyline_release_id });
+  assert.equal(view.lawyer_authored_facts[0].lawyer_fact_id, fact.lawyer_fact_id);
+});
+
+test('an authored fact can be reclassified by an append-only current-leaf successor', async t => {
+  const f = await fixture(t);
+  const first = await f.review.appendLawyerAuthoredFact(authoredInput(f));
+  const revised = await f.review.appendLawyerAuthoredFact(authoredInput(f, {
+    authoring_request_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    effect: 'REVISE_AUTHORED_FACT', previous_lawyer_fact_id: first.lawyer_fact_id,
+    expected_authored_revision_id: first.authored_revision_id,
+    expected_authored_value_id: contentId('ordinary-draft-value', first.value),
+    concept_id: 'meeting.occurrence', value: { meeting_date: null, meeting_label: 'Board meeting' },
+    expected_lawyer_fact_head_id: first.lawyer_fact_id,
+    reason: 'Correct and accept the authored category.'
+  }));
+  assert.equal(revised.prior_lawyer_fact_id, first.lawyer_fact_id);
+  assert.equal(revised.prior_authored_revision_id, first.authored_revision_id);
+  assert.notEqual(revised.occurrence_id, first.occurrence_id);
+  const state = await f.store.read(f.snapshot.analysis_snapshot_id);
+  assert.deepEqual(state.lawyer_authored_facts.map(row => row.lawyer_fact_id),
+    [first.lawyer_fact_id, revised.lawyer_fact_id]);
+
+  const entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  const branched = structuredClone(entry.state);
+  const forged = structuredClone(revised);
+  forged.value = { meeting_date: null, meeting_label: 'Second branch' };
+  forged.reason = 'Forged competing successor.';
+  forged.previous_lawyer_fact_head_id = revised.lawyer_fact_id;
+  const primary = forged.evidence_records[0];
+  forged.occurrence_id = createOccurrenceId({ concept_id: forged.concept_id, value: forged.value,
+    document_id: primary.document_id, source_unit_id: primary.source_unit_id,
+    evidence: { ...primary, verification_state: 'EXACT_UNIQUE_MATCH' } },
+  f.snapshot.extraction_profile.occurrence_identity_version, f.snapshot.extraction_profile);
+  const revisionBody = { occurrence_id: forged.occurrence_id,
+    prior_authored_revision_id: forged.prior_authored_revision_id, value: forged.value,
+    primary_evidence_span_id: forged.primary_evidence_span_id,
+    evidence_span_ids: forged.evidence_span_ids, reviewer_id: forged.reviewer_id,
+    reviewed_at: forged.reviewed_at, reason: forged.reason };
+  forged.authored_revision_id = contentId('lawyer-authored-revision', revisionBody);
+  const { lawyer_fact_id: omittedFact, ...factBody } = forged;
+  void omittedFact;
+  forged.lawyer_fact_id = contentId('lawyer-authored-fact', factBody);
+  branched.lawyer_authored_facts.push(forged);
+  branched.lawyer_fact_head_id = forged.lawyer_fact_id;
+  const requestId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const operationBody = { schema: 'storylines-lawyer-authored-fact-operation/1.0.0',
+    authoring_request_id: requestId,
+    request_fingerprint: contentId('lawyer-authored-fact-request', { forged: true }),
+    lawyer_fact_id: forged.lawyer_fact_id, saved_result: structuredClone(forged) };
+  branched.lawyer_fact_operations[requestId] = {
+    lawyer_fact_operation_id: contentId('lawyer-authored-fact-operation', operationBody),
+    ...operationBody };
+  await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id, entry.version, branched);
+  await assert.rejects(f.review.getLawyerFactAuthoringWorkspace({
+    analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    selected_review_batch_id: f.batch.selected_review_batch_id,
+    reviewer_id: f.batch.reviewer_id
+  }), /LAWYER_FACT_STATE_INVALID/);
+});
+
+test('selected releases carry authored facts and preserve each historical authored leaf', async t => {
+  const f = await fixture(t);
+  const firstDecision = await f.review.appendSelectedBatchDecision(decisionInput(f));
+  const firstFact = await f.review.appendLawyerAuthoredFact(authoredInput(f, {
+    expected_overlay_head_id: firstDecision.review_overlay_id
+  }));
+  let summary = await getSelectedPublicationSummary(f);
+  assert.equal(summary.schema, 'storylines-selected-review-publication-summary/2.0.0');
+  const firstRelease = await f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(f, summary));
+
+  const secondBatch = prepareSelectedReviewBatch({ snapshot: f.snapshot, job: f.job,
+    receipt: f.receipt, audit: f.audit, draft: f.draft, mode: 'CALIBRATION',
+    assessment_partition: 'DEVELOPMENT',
+    selected_candidate_ids: [f.snapshot.candidates[1].candidate_id],
+    request_id: '33333333-3333-4333-8333-333333333333', reviewer_id: 'lawyer-ben',
+    created_at: '2026-09-06T14:01:00.000Z' });
+  let entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  const withSecondBatch = structuredClone(entry.state);
+  withSecondBatch.selected_review_batches.push(secondBatch);
+  await f.store.compareAndSwap(f.snapshot.analysis_snapshot_id, entry.version, withSecondBatch);
+  const secondFixture = { ...f, batch: secondBatch };
+  const secondDecision = await f.review.appendSelectedBatchDecision(decisionInput(secondFixture, {
+    decision_request_id: '66666666-6666-4666-8666-666666666666',
+    expected_overlay_head_id: firstDecision.review_overlay_id
+  }));
+  summary = await getSelectedPublicationSummary(f, secondBatch);
+  const carriedRelease = await f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(secondFixture, summary));
+  entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  assert.deepEqual(entry.state.reviewed_snapshots[carriedRelease.reviewed_snapshot_id]
+    .accepted_lawyer_facts, [firstFact]);
+
+  const revisedFact = await f.review.appendLawyerAuthoredFact(authoredInput(secondFixture, {
+    authoring_request_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    effect: 'REVISE_AUTHORED_FACT', previous_lawyer_fact_id: firstFact.lawyer_fact_id,
+    expected_authored_revision_id: firstFact.authored_revision_id,
+    expected_authored_value_id: contentId('ordinary-draft-value', firstFact.value),
+    concept_id: 'meeting.occurrence', value: { meeting_date: null, meeting_label: 'Board meeting' },
+    expected_overlay_head_id: secondDecision.review_overlay_id,
+    expected_lawyer_fact_head_id: firstFact.lawyer_fact_id,
+    reason: 'Correct and accept the authored category.'
+  }));
+  summary = await getSelectedPublicationSummary(f, secondBatch);
+  const revisedRelease = await f.review.publishSelectedReviewedVersion(
+    selectedPublicationInput(secondFixture, summary));
+  const reader = createSavedStorylineReadScopeReader({ directory: f.sourceDirectory,
+    reviewStore: f.store });
+  const oldView = await reader.read({ storyline_release_id: firstRelease.storyline_release_id });
+  const carriedView = await reader.read({ storyline_release_id: carriedRelease.storyline_release_id });
+  const revisedView = await reader.read({ storyline_release_id: revisedRelease.storyline_release_id });
+  assert.equal(oldView.schema, 'storylines-read-scope/2.0.0');
+  assert.deepEqual(oldView.lawyer_authored_facts.map(row => row.lawyer_fact_id),
+    [firstFact.lawyer_fact_id]);
+  assert.deepEqual(carriedView.lawyer_authored_facts.map(row => row.lawyer_fact_id),
+    [firstFact.lawyer_fact_id]);
+  assert.deepEqual(revisedView.lawyer_authored_facts.map(row => row.lawyer_fact_id),
+    [revisedFact.lawyer_fact_id]);
+  assert.equal(Object.hasOwn(oldView.lawyer_authored_facts[0], 'reviewer_id'), false);
+  assert.equal(Object.hasOwn(oldView.lawyer_authored_facts[0], 'admission_set_id'), false);
+  assert.equal(Object.hasOwn(oldView.lawyer_authored_facts[0], 'evidence_records'), false);
+
+  entry = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
+  function substituteHistoricalLeaf(releaseId, replacement) {
+    const state = structuredClone(entry.state);
+    const oldRelease = state.releases[releaseId];
+    const oldReviewed = state.reviewed_snapshots[oldRelease.reviewed_snapshot_id];
+    const oldTrust = state.trust_envelopes[oldReviewed.trust_envelope_id];
+    const trustBody = structuredClone(oldTrust);
+    delete trustBody.trust_envelope_id;
+    trustBody.human_review_scope.included_lawyer_fact_ids = [replacement.lawyer_fact_id];
+    const trust = { trust_envelope_id: contentId('trust-envelope', trustBody), ...trustBody };
+    const reviewedBody = structuredClone(oldReviewed);
+    delete reviewedBody.reviewed_snapshot_id;
+    reviewedBody.trust_envelope_id = trust.trust_envelope_id;
+    reviewedBody.accepted_lawyer_facts = [structuredClone(replacement)];
+    reviewedBody.lawyer_fact_provenance.items = [{ lawyer_fact_id: replacement.lawyer_fact_id,
+      authored_revision_id: replacement.authored_revision_id,
+      selected_review_batch_id: replacement.selected_review_batch_id }];
+    const reviewed = { reviewed_snapshot_id: contentId('reviewed-snapshot', reviewedBody),
+      ...reviewedBody };
+    const releaseBody = structuredClone(oldRelease);
+    delete releaseBody.storyline_release_id;
+    releaseBody.reviewed_snapshot_id = reviewed.reviewed_snapshot_id;
+    const release = { storyline_release_id: contentId('storyline-release', releaseBody),
+      ...releaseBody };
+    state.trust_envelopes[trust.trust_envelope_id] = trust;
+    state.reviewed_snapshots[reviewed.reviewed_snapshot_id] = reviewed;
+    state.releases[release.storyline_release_id] = release;
+    return { state, release };
+  }
+  for (const altered of [
+    substituteHistoricalLeaf(firstRelease.storyline_release_id, revisedFact),
+    substituteHistoricalLeaf(revisedRelease.storyline_release_id, firstFact)
+  ]) {
+    const alteredReader = createSavedStorylineReadScopeReader({ directory: f.sourceDirectory,
+      reviewStore: { readByStorylineReleaseId: async () => ({
+        analysis_snapshot_id: f.snapshot.analysis_snapshot_id, version: entry.version,
+        state: altered.state }) } });
+    await assert.rejects(alteredReader.read({
+      storyline_release_id: altered.release.storyline_release_id
+    }), /READ_SCOPE_LAWYER_FACT_STRUCTURE_INVALID/);
+  }
 });

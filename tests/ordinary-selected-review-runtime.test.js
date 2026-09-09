@@ -27,10 +27,75 @@ function createInput(f) {
     request_id: '11111111-1111-4111-8111-111111111111' };
 }
 
+test('authored runtime rejects browser identity, accessors and incomplete input before package access', async t => {
+  const f = await setup(t);
+  const before = f.opens;
+  let getterCalls = 0;
+  const accessor = {};
+  Object.defineProperty(accessor, 'job_id', { enumerable: true,
+    get() { getterCalls++; return f.saved.job.ordinary_analysis_job_id; } });
+  for (const input of [accessor, {}, { job_id: f.saved.job.ordinary_analysis_job_id,
+    reviewer_id: 'browser-identity' }, { action: 'append_lawyer_authored_fact' }]) {
+    await assert.rejects(() => f.runtime.appendLawyerAuthoredFact(input, reviewer));
+  }
+  assert.equal(getterCalls, 0);
+  assert.equal(f.opens, before);
+});
+
+test('authored runtime binds the saved package and reviewer, preserves source text and retries exactly', async t => {
+  const f = await setup(t);
+  const created = await f.runtime.createBatch(createInput(f), reviewer);
+  const batchId = created.result.batch.selected_review_batch_id;
+  const scope = { job_id: f.saved.job.ordinary_analysis_job_id, selected_review_batch_id: batchId };
+  const before = await f.runtime.readAuthoringWorkspace(scope, reviewer);
+  assert.equal(before.result.lawyer_fact_head_id, null);
+  const evidence = f.snapshot.candidates[0].evidence;
+  const input = { ...scope, analysis_snapshot_id: f.snapshot.analysis_snapshot_id,
+    authoring_request_id: '88888888-8888-4888-8888-888888888888', effect: 'ADD_MISSING_FACT',
+    source_candidate_id: null, expected_source_revision_id: null, expected_source_value_id: null,
+    previous_lawyer_fact_id: null, expected_authored_revision_id: null, expected_authored_value_id: null,
+    concept_id: 'entity.alias', value: { entity_name: 'Metsera', alias: 'the Company' },
+    evidence_selection: { kind: 'EXISTING_SPANS', primary_evidence_span_id: evidence.evidence_span_id,
+      evidence_span_ids: [evidence.evidence_span_id] }, expected_overlay_head_id: null,
+    expected_lawyer_fact_head_id: null, reason: 'Test an explicit source-backed addition.' };
+  const first = await f.runtime.appendLawyerAuthoredFact(input, reviewer);
+  assert.equal(first.result.reviewer_id, reviewer.reviewer_id);
+  assert.equal(first.result.analysis_snapshot_id, f.snapshot.analysis_snapshot_id);
+  assert.deepEqual(await f.runtime.appendLawyerAuthoredFact(input, reviewer), first);
+  const after = await f.runtime.readAuthoringWorkspace(scope, reviewer);
+  assert.equal(after.result.lawyer_fact_head_id, first.result.lawyer_fact_id);
+  assert.deepEqual(after.result.source_units, before.result.source_units);
+  assert.equal(after.result.lawyer_authored_facts.length, 1);
+  const saved = await f.memory.readVersioned(f.snapshot.analysis_snapshot_id);
+  assert.deepEqual(saved.state.analysis_snapshot, f.snapshot);
+  await assert.rejects(() => f.runtime.appendLawyerAuthoredFact({ ...input,
+    analysis_snapshot_id: `analysis-snapshot:${'f'.repeat(64)}` }, reviewer), /WORKSPACE_SNAPSHOT_MISMATCH/);
+  assert.deepEqual(await f.memory.readVersioned(f.snapshot.analysis_snapshot_id), saved);
+  const item = created.result.items[0];
+  await f.runtime.appendDecision({ ...scope, candidate_id: item.candidate_id,
+    decision_request_id: '99999999-9999-4999-8999-999999999999',
+    expected_displayed_revision_id: item.current_displayed_revision_id,
+    expected_displayed_value_id: item.current_displayed_value_id,
+    expected_overlay_head_id: null, decision: 'DEFER', reason: 'Leave extraction for later review.' }, reviewer);
+  const summary = await f.runtime.getPublicationSummary(scope, reviewer);
+  assert.equal(summary.result.schema, 'storylines-selected-review-publication-summary/2.0.0');
+  assert.equal(summary.result.status, 'READY');
+  const published = await f.runtime.publishReviewedVersion({ ...scope,
+    publication_confirmation_id: summary.result.publication_confirmation_id,
+    expected_store_version: summary.result.expected_store_version,
+    expected_overlay_head_id: summary.result.expected_overlay_head_id,
+    expected_active_release_id: summary.result.expected_active_release_id }, reviewer);
+  const publishedState = await f.memory.readVersioned(f.snapshot.analysis_snapshot_id);
+  const reviewed = publishedState.state.reviewed_snapshots[published.result.reviewed_snapshot_id];
+  assert.deepEqual(reviewed.accepted_lawyer_facts, [first.result]);
+  assert.deepEqual(publishedState.state.analysis_snapshot, f.snapshot);
+  assert.equal(f.opens, f.releases);
+});
+
 test('runtime creates, reads and decides only one selected DEVELOPMENT batch', async t => {
   const f = await setup(t);
-  assert.deepEqual(Object.keys(f.runtime).sort(), ['appendDecision', 'createBatch',
-    'getPublicationSummary', 'listReviewGroups', 'publishReviewedVersion', 'readBatch',
+  assert.deepEqual(Object.keys(f.runtime).sort(), ['appendDecision', 'appendLawyerAuthoredFact', 'createBatch',
+    'getPublicationSummary', 'listReviewGroups', 'publishReviewedVersion', 'readAuthoringWorkspace', 'readBatch',
     'replayCorrection']);
   assert.deepEqual(await f.runtime.listReviewGroups({ job_id: f.saved.job.ordinary_analysis_job_id,
     after_selected_review_batch_id: null, limit: 10 }, reviewer), {

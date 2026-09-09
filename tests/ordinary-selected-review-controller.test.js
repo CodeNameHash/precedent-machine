@@ -1093,6 +1093,12 @@ test('publication is available only for a clean saved review and opens from one 
   assert.equal(controller.getState().publication.canPublish, false);
   controller.closeTerminalEdit(ids[0]);
   assert.equal(controller.getState().publication.canPublish, true);
+  controller.setAuthoredWorkBlocked(true);
+  assert.equal(controller.getState().publication.canPublish, false);
+  assert.equal(controller.getState().reviewGroupNavigationBlocked, true);
+  controller.setAuthoredWorkBlocked(false);
+  assert.equal(controller.getState().publication.canPublish, true);
+  assert.equal(controller.getState().reviewGroupNavigationBlocked, false);
   await controller.publishReviewedVersion();
   assert.equal(controller.getState().publication.state, 'PUBLISHED');
   assert.equal(controller.getState().publication.acknowledgement.storyline_release_id, releaseId);

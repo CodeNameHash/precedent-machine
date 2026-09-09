@@ -430,6 +430,9 @@ test('authenticated GET reopens one job-bound reviewed release and its exact evi
   const calls = [];
   let servingCalls = 0;
   let includeAnalysisExclusions = false;
+  let authoredFact = null;
+  let authoredTrustIds = null;
+  let duplicateAuthored = false;
   const handler = createOrdinaryAnalysisResultHandler({ env,
     servingRuntimeProvider: () => { servingCalls++; throw new Error('MUST_NOT_USE_SERVING'); },
     runtimeProvider: () => ({
@@ -456,6 +459,12 @@ test('authenticated GET reopens one job-bound reviewed release and its exact evi
           proposals: [], ...(includeAnalysisExclusions ? { candidate_exclusions: [],
             semantic_coverage: {} } : {}), execution_coverage: { status: 'COMPLETE' },
           trust: { confirmed_coverage: [], excluded_items: [] }, evidence_span_ids: [evidenceId] };
+      if (authoredFact && !input.evidence_span_id) {
+        result.schema = 'storylines-read-scope/2.0.0';
+        result.lawyer_authored_facts = duplicateAuthored ? [authoredFact, authoredFact] : [authoredFact];
+        result.trust.human_review_scope = { schema: 'storylines-selected-human-review-scope/2.0.0',
+          included_lawyer_fact_ids: authoredTrustIds || [authoredFact.lawyer_fact_id] };
+      }
       return { state: 'READY', ordinary_analysis_job_id: jobId,
         analysis_run_id: runId, analysis_snapshot_id: snapshotId, result };
     } }) });
@@ -473,6 +482,33 @@ test('authenticated GET reopens one job-bound reviewed release and its exact evi
   assert.deepEqual(calls, [{ job_id: jobId, storyline_release_id: releaseId },
     { job_id: jobId, storyline_release_id: releaseId, evidence_span_id: evidenceId }]);
   assert.equal(servingCalls, 0);
+  authoredFact = { lawyer_fact_id: `lawyer-authored-fact:${'1'.repeat(64)}`,
+    effect: 'ADD_MISSING_FACT', prior_lawyer_fact_id: null, reclassified_source: null,
+    concept_id: 'entity.alias', value: { entity_name: 'Company', alias: 'Target' },
+    occurrence_id: `occurrence:${'2'.repeat(64)}`,
+    authored_revision_id: `lawyer-authored-revision:${'3'.repeat(64)}`,
+    prior_authored_revision_id: null, primary_evidence_span_id: evidenceId,
+    evidence_span_ids: [evidenceId], reviewed_at: '2026-09-09T12:00:00.000Z',
+    reason: 'Confirmed alias.', review_state: 'ACCEPTED' };
+  const authored = await invoke(handler, request({ query: { job_id: jobId, storyline_release_id: releaseId } }));
+  assert.equal(authored.statusCode, 200);
+  assert.equal(authored.body.result.schema, 'storylines-read-scope/2.0.0');
+  assert.deepEqual(authored.body.result.lawyer_authored_facts, [authoredFact]);
+  for (const changed of [[], [authoredFact.lawyer_fact_id, `lawyer-authored-fact:${'9'.repeat(64)}`],
+    [authoredFact.lawyer_fact_id, authoredFact.lawyer_fact_id]]) {
+    authoredTrustIds = changed;
+    assert.equal((await invoke(handler, request({ query: { job_id: jobId,
+      storyline_release_id: releaseId } }))).statusCode, 503);
+  }
+  authoredTrustIds = null;
+  duplicateAuthored = true;
+  assert.equal((await invoke(handler, request({ query: { job_id: jobId,
+    storyline_release_id: releaseId } }))).statusCode, 503);
+  duplicateAuthored = false;
+  authoredFact.reviewer_id = 'must-not-leak';
+  assert.equal((await invoke(handler, request({ query: { job_id: jobId,
+    storyline_release_id: releaseId } }))).statusCode, 503);
+  authoredFact = null;
   includeAnalysisExclusions = true;
   assert.equal((await invoke(handler, request({ query: { job_id: jobId,
     storyline_release_id: releaseId } }))).statusCode, 503);

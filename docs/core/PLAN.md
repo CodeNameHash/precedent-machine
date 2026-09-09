@@ -8088,7 +8088,16 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       publication with no eligible revision. Root verified all five assessment
       tests; independent review also verified both READY-projector tests. This
       closes the initial interface only. No policy or fact family is qualified.
-- [ ] Extend review actions to add-missing-fact and reclassify, with autosave.
+- [x] Extend review actions to add-missing-fact and reclassify, with autosave.
+      Missing facts, reclassification and later corrections use one explicit
+      acceptance action. Incomplete drafts save in the browser and can be closed
+      and reopened without losing text. Pending or conflicting work blocks
+      publication across tabs. Exact selected source text remains bound to the
+      accepted fact; the extraction snapshot is unchanged. Independent code
+      review and synthetic browser verification are clear. Root verified the
+      actual runtime append, retry, reopen and publication flow, browser clients,
+      protected routes and legacy database compatibility. No migration is needed.
+      This closes implementation, not real lawyer acceptance or deployment.
 - [x] Replay corrections after re-extraction. A non-exact evidence match
       returns to review.
       The ordinary review page accepts an earlier analysis link, lists saved

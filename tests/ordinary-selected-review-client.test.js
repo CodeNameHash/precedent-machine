@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 
 const { createOrdinarySelectedReviewClient }
   = require('../lib/client/ordinary-selected-review-client');
+const { createOrdinarySelectedReviewActionDraftClient }
+  = require('../lib/client/ordinary-selected-review-action-draft-client');
 const { contentId } = require('../lib/storylines/phase0-analysis');
 
 const JOB = `ordinary-analysis-job:${'a'.repeat(64)}`;
@@ -1557,6 +1559,155 @@ test('a publication request is saved before transport and an uncertain cold retr
   assert.equal(sent.length, 2);
   assert.equal(sent[1], sent[0]);
   assert.deepEqual(await cold.readPublication({ job_id: JOB, selected_review_batch_id: BATCH }), pending);
+});
+
+test('lawyer-authored fact transport preserves exact bytes and maps definite refusals', async () => {
+  const request = { action: 'append_lawyer_authored_fact', job_id: JOB,
+    analysis_snapshot_id: SNAPSHOT, selected_review_batch_id: BATCH,
+    authoring_request_id: '22222222-2222-4222-8222-222222222222', effect: 'ADD_MISSING_FACT',
+    source_candidate_id: null, expected_source_revision_id: null, expected_source_value_id: null,
+    previous_lawyer_fact_id: null, expected_authored_revision_id: null,
+    expected_authored_value_id: null, concept_id: 'entity.alias',
+    value: { entity_name: 'Metsera', alias: 'the Company' },
+    evidence_selection: { kind: 'EXISTING_SPANS', primary_evidence_span_id: EVIDENCE,
+      evidence_span_ids: [EVIDENCE] }, expected_overlay_head_id: null,
+    expected_lawyer_fact_head_id: null, reason: 'Exact source support.' };
+  const acknowledgement = { job_id: JOB, analysis_snapshot_id: SNAPSHOT,
+    selected_review_batch_id: BATCH, authoring_request_id: request.authoring_request_id,
+    effect: request.effect, lawyer_fact_id: `lawyer-authored-fact:${'a'.repeat(64)}`,
+    authored_revision_id: `lawyer-authored-revision:${'b'.repeat(64)}`,
+    prior_lawyer_fact_id: null, concept_id: request.concept_id, value: request.value,
+    primary_evidence_span_id: EVIDENCE, evidence_span_ids: [EVIDENCE],
+    evidence_selection: request.evidence_selection, reviewed_at: '2026-09-09T12:00:00.000Z',
+    reason: request.reason, review_state: 'ACCEPTED' };
+  const sent = [];
+  let refusal = null;
+  const client = createOrdinarySelectedReviewClient({ storage: memoryStorage(), locks: immediateLocks(),
+    uuidFactory: () => REQUEST_ID, fetcher: async (_url, options) => {
+      sent.push(options.body);
+      return refusal ? { status: 409, async json() { return { error: refusal }; } }
+        : { status: 200, async json() { return { state: 'READY', ordinary_analysis_job_id: JOB,
+          analysis_snapshot_id: SNAPSHOT, result: acknowledgement }; } };
+    } });
+  assert.deepEqual(await client.appendLawyerAuthoredFact(JSON.stringify(request)), acknowledgement);
+  assert.equal(sent[0], JSON.stringify(request));
+  refusal = 'review_changed';
+  await assert.rejects(client.appendLawyerAuthoredFact(JSON.stringify(request)), error =>
+    error.code === 'review_changed');
+});
+
+test('cold partial authored work blocks publication and a saved close releases it', async () => {
+  const storage = memoryStorage();
+  let publishCalls = 0;
+  const { client } = await createdClient({ storage, fetcher: async (url, options) => {
+    const request = options?.body ? JSON.parse(options.body) : null;
+    if (request?.action === 'create_batch') {
+      return { status: 200, async json() { return groupResponse(request); } };
+    }
+    if (url.includes('view=publication_summary')) {
+      return { status: 200, async json() { return publicationSummary(); } };
+    }
+    publishCalls++;
+    return { status: 200, async json() { return publicationResponse(request); } };
+  } });
+  const key = `storylines:ordinary-selected-review:action-drafts:v1:${JOB}:${BATCH}`;
+  const draft = { effect: 'ADD_MISSING_FACT', source_candidate_id: null,
+    expected_source_revision_id: null, expected_source_value_id: null,
+    previous_lawyer_fact_id: null, expected_authored_revision_id: null,
+    expected_authored_value_id: null, concept_id: 'entity.alias',
+    value: { entity_name: 'Metsera' }, reason: '',
+    evidence_selection: { kind: 'EXISTING_SPANS', primary_evidence_span_id: EVIDENCE,
+      evidence_span_ids: [EVIDENCE] }, expected_overlay_head_id: null,
+    expected_lawyer_fact_head_id: null };
+  const actionClient = createOrdinarySelectedReviewActionDraftClient({ storage,
+    locks: immediateLocks(), transport: async () => { throw new Error('not expected'); },
+    uuidFactory: () => '33333333-3333-4333-8333-333333333333' });
+  const entry = await actionClient.createDraft({ job_id: JOB, selected_review_batch_id: BATCH,
+    analysis_snapshot_id: SNAPSHOT, draft });
+  const displayed = await client.loadPublicationSummary({ job_id: JOB, selected_review_batch_id: BATCH });
+  await assert.rejects(client.preparePublication({ job_id: JOB, selected_review_batch_id: BATCH,
+    publication_summary: displayed }), /UNSETTLED_REVIEW/);
+  await assert.rejects(client.beginNewSelection({ job_id: JOB,
+    expected_selected_review_batch_id: BATCH }), /UNSETTLED_REVIEW/);
+  assert.equal(publishCalls, 0);
+  await actionClient.setDraftClosed({ job_id: JOB, selected_review_batch_id: BATCH,
+    draft_id: entry.draft_id, expected_draft_revision: 1, closed: true });
+  await client.preparePublication({ job_id: JOB, selected_review_batch_id: BATCH,
+    publication_summary: displayed });
+  assert.equal(publishCalls, 1);
+});
+
+test('forged authored acknowledgement and malformed history fail closed before publication', async () => {
+  const storage = memoryStorage();
+  let publishCalls = 0;
+  const { client } = await createdClient({ storage, fetcher: async (url, options) => {
+    const request = options?.body ? JSON.parse(options.body) : null;
+    if (request?.action === 'create_batch') {
+      return { status: 200, async json() { return groupResponse(request); } };
+    }
+    if (url.includes('view=publication_summary')) {
+      return { status: 200, async json() { return publicationSummary(); } };
+    }
+    publishCalls++; return { status: 200, async json() { return publicationResponse(request); } };
+  } });
+  const key = `storylines:ordinary-selected-review:action-drafts:v1:${JOB}:${BATCH}`;
+  const draft = { effect: 'ADD_MISSING_FACT', source_candidate_id: null,
+    expected_source_revision_id: null, expected_source_value_id: null,
+    previous_lawyer_fact_id: null, expected_authored_revision_id: null,
+    expected_authored_value_id: null, concept_id: 'entity.alias', value: { entity_name: 'Metsera' },
+    evidence_selection: { kind: 'EXISTING_SPANS', primary_evidence_span_id: EVIDENCE,
+      evidence_span_ids: [EVIDENCE] }, expected_overlay_head_id: null,
+    expected_lawyer_fact_head_id: null, reason: 'Exact source support.' };
+  const actionClient = createOrdinarySelectedReviewActionDraftClient({ storage,
+    locks: immediateLocks(), transport: async () => { throw new Error('not expected'); },
+    uuidFactory: () => '44444444-4444-4444-8444-444444444444' });
+  await actionClient.createDraft({ job_id: JOB, selected_review_batch_id: BATCH,
+    analysis_snapshot_id: SNAPSHOT, draft });
+  const displayed = await client.loadPublicationSummary({ job_id: JOB, selected_review_batch_id: BATCH });
+  const saved = JSON.parse(storage.getItem(key));
+  const correctSnapshot = saved.analysis_snapshot_id;
+  saved.analysis_snapshot_id = `analysis-snapshot:${'0'.repeat(64)}`;
+  storage.setItem(key, JSON.stringify(saved));
+  await assert.rejects(client.preparePublication({ job_id: JOB, selected_review_batch_id: BATCH,
+    publication_summary: displayed }), /STATE_INVALID/);
+  saved.analysis_snapshot_id = correctSnapshot;
+  saved.drafts[0].operation = { status: 'ACKNOWLEDGED',
+    authoring_request_id: '55555555-5555-4555-8555-555555555555', captured_draft_revision: 1,
+    captured_draft: draft, request_json: '{}', acknowledgement: {} };
+  storage.setItem(key, JSON.stringify(saved));
+  await assert.rejects(client.preparePublication({ job_id: JOB, selected_review_batch_id: BATCH,
+    publication_summary: displayed }), /STATE_INVALID/);
+  saved.drafts[0].operation = null; saved.drafts[0].operation_history = [{}];
+  storage.setItem(key, JSON.stringify(saved));
+  await assert.rejects(client.preparePublication({ job_id: JOB, selected_review_batch_id: BATCH,
+    publication_summary: displayed }), /STATE_INVALID/);
+  assert.equal(publishCalls, 0);
+});
+
+test('publication summary version two accepts only exact safe lawyer facts and head', async () => {
+  const authored = { lawyer_fact_id: `lawyer-authored-fact:${'a'.repeat(64)}`,
+    effect: 'ADD_MISSING_FACT', prior_lawyer_fact_id: null, reclassified_source: null,
+    concept_id: 'entity.alias', value: { entity_name: 'Metsera', alias: 'the Company' },
+    occurrence_id: `occurrence:${'b'.repeat(64)}`,
+    authored_revision_id: `lawyer-authored-revision:${'c'.repeat(64)}`,
+    prior_authored_revision_id: null, primary_evidence_span_id: EVIDENCE,
+    evidence_span_ids: [EVIDENCE], reviewed_at: '2026-09-09T12:00:00.000Z',
+    reason: 'Exact source support.', review_state: 'ACCEPTED' };
+  let invalid = false;
+  const { client } = await createdClient({ fetcher: async (url, options) => {
+    if (options?.body) return { status: 200, async json() {
+      return groupResponse(JSON.parse(options.body)); } };
+    const body = publicationSummary();
+    body.result.included_lawyer_facts = [structuredClone(authored)];
+    body.result.expected_lawyer_fact_head_id = invalid
+      ? `lawyer-authored-fact:${'d'.repeat(64)}` : authored.lawyer_fact_id;
+    return { status: 200, async json() { return body; } };
+  } });
+  const summary = await client.loadPublicationSummary({ job_id: JOB, selected_review_batch_id: BATCH });
+  assert.deepEqual(summary.summary.included_lawyer_facts, [authored]);
+  invalid = true;
+  await assert.rejects(client.loadPublicationSummary({ job_id: JOB,
+    selected_review_batch_id: BATCH }), /RESPONSE_INVALID/);
 });
 
 test('publication acknowledgement is durable and a conflict never fetches a replacement summary', async () => {

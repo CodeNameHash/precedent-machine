@@ -11,6 +11,7 @@ const { assertOrdinaryDraftDiagnostics }
 const { projectOrdinaryEventAccount }
   = require('../../lib/storylines/ordinary-event-account');
 const { revisionParents } = require('../../lib/storylines/revision-lineage');
+const { LawyerAuthoredFactPanel } = require('./LawyerAuthoredFactPanel.js');
 const styles = require('../../pages/admin/storyline-review.module.css');
 
 const Link = LinkModule.default || LinkModule;
@@ -799,7 +800,8 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
       ? h('p', { role: 'status' }, 'No flagged proposals in these saved checks. All proposals remain unreviewed.')
       : visibleItems.map(({ item, index, diagnostic }) => {
       const evidenceElements = (item.evidence_span_ids || [item.evidence_span_id])
-        .filter(Boolean).map(id => h('div', { key: id }, h('code', { className: styles.evidenceId }, id),
+        .filter(Boolean).map(id => h('div', { key: id, id: `saved-evidence-${id}` },
+          h('code', { className: styles.evidenceId }, id),
           h(ScopeEvidence, { evidenceSpanId: id, readScope: scopeView.read_scope,
             workspaceKey, value: evidence[id], setValue: value => updateEvidence(id, value),
             evidenceLoader })));
@@ -922,10 +924,28 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
     h('p', { className: styles.label }, 'Excluded before candidate creation'),
     h('p', null, 'These are saved diagnostics, not proposals or reviewed facts.'),
     exclusionElements),
+    !draft && (scopeView.lawyer_authored_facts || []).length > 0
+      && h(LawyerAuthoredFactPanel, { readOnly: true, controller: { state: 'READY',
+        workspace: { lawyer_authored_facts: scopeView.lawyer_authored_facts, source_units: [] },
+        drafts: [], busy: false, message: null, onLoadSourceUnit: async () => null },
+      conceptTitle: processConceptTitle,
+      renderValue: (conceptId, value) => h(ProcessValue, { conceptId, value, readableObjects: true }),
+      renderEvidence: (id, index) => h('div', { id: `saved-evidence-${id}` },
+        h('span', null, `Checked source ${index + 1}`),
+        h(ScopeEvidence, { evidenceSpanId: id, readScope: scopeView.read_scope,
+          workspaceKey, value: evidence[id], setValue: value => updateEvidence(id, value), evidenceLoader })),
+      renderValueEditor: () => null }),
     draft && h(React.Fragment, null,
       h(ReviewGroupNavigation, { controller: selectedReview }),
       h(SelectedReviewPanel, { controller: selectedReview, items, diagnostics, scopeView,
-        evidence, updateEvidence, evidenceLoader, workspaceKey })));
+        evidence, updateEvidence, evidenceLoader, workspaceKey }),
+      h(LawyerAuthoredFactPanel, { controller: selectedReview?.authoredReview,
+        items: selectedReview?.batch?.items || [], conceptOptions: Object.entries(CONCEPT_TITLES)
+          .map(([id, label]) => ({ id, label })).sort((left, right) => left.label.localeCompare(right.label)),
+        conceptTitle: processConceptTitle,
+        renderValue: (conceptId, value) => h(ProcessValue, { conceptId, value, readableObjects: true }),
+        renderValueEditor: (conceptId, value, onChange) => h(ProcessValueEditor,
+          { conceptId, value, onChange }) })));
 }
 
 module.exports = { CONCEPT_TITLES, DISPLAY_VALUES, FIELD_LABELS, ProcessReferenceValue,

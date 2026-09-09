@@ -273,6 +273,16 @@ test('trust API preserves one reviewed scope and its direct human-review provena
   assert.deepEqual(res.body.provenance.human_review_scope,
     value.result.trust.human_review_scope);
   assert.equal(Object.hasOwn(res.body.release, 'published_by'), false);
+  value.result.schema = 'storylines-read-scope/2.0.0';
+  value.result.trust.human_review_scope.included_lawyer_fact_ids = [`lawyer-authored-fact:${'a'.repeat(64)}`];
+  const versionTwo = response();
+  await handler(request({ job_id: JOB_ID, storyline_release_id: RELEASE_ID }), versionTwo);
+  assert.equal(versionTwo.statusCode, 200);
+  assert.deepEqual(versionTwo.body.provenance.human_review_scope,
+    value.result.trust.human_review_scope);
+  const invalidDraft = draftResult();
+  invalidDraft.result.schema = 'storylines-read-scope/2.0.0';
+  assert.throws(() => projectScopedTrustResult(invalidDraft, { job_id: JOB_ID }), /SCOPED_TRUST_RESULT_INVALID/);
 });
 
 test('trust API refuses legacy scope and guards authentication and environment before data access', async () => {

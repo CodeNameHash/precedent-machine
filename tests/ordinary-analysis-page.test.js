@@ -977,6 +977,46 @@ test('ordinary loaders bind one reviewed release and its evidence to the exact j
       json: async () => nested }) }), /RELEASE_NOT_VERIFIED/);
 });
 
+test('reviewed release loader accepts only the exact version two authored-fact scope', async () => {
+  const { loadOrdinaryReviewedRelease } = require('../lib/client/ordinary-analysis-client');
+  const jobId = `ordinary-analysis-job:${'1'.repeat(64)}`;
+  const storylineReleaseId = `storyline-release:${'2'.repeat(64)}`;
+  const snapshotId = `analysis-snapshot:${'3'.repeat(64)}`;
+  const evidenceSpanId = `evidence-span:${'4'.repeat(64)}`;
+  const lawyerFactId = `lawyer-authored-fact:${'5'.repeat(64)}`;
+  const fact = { lawyer_fact_id: lawyerFactId, effect: 'ADD_MISSING_FACT',
+    prior_lawyer_fact_id: null, reclassified_source: null, concept_id: 'entity.alias',
+    value: { entity_name: 'Metsera', alias: 'the Company' }, occurrence_id: `occurrence:${'6'.repeat(64)}`,
+    authored_revision_id: `lawyer-authored-revision:${'7'.repeat(64)}`,
+    prior_authored_revision_id: null, primary_evidence_span_id: evidenceSpanId,
+    evidence_span_ids: [evidenceSpanId], reviewed_at: '2026-09-09T12:00:00.000Z',
+    reason: 'Exact source support.', review_state: 'ACCEPTED' };
+  const result = { schema: 'storylines-read-scope/2.0.0',
+    read_scope: { storyline_release_id: storylineReleaseId }, scope_kind: 'STORYLINE_RELEASE',
+    transaction_id: 'transaction:test', analysis_snapshot_id: snapshotId, status: 'ready',
+    release: { analysis_snapshot_id: snapshotId, parent_release_id: null,
+      published_at: '2026-09-09T12:01:00.000Z', release_state: 'REVIEWED',
+      reviewed_snapshot_id: `reviewed-snapshot:${'8'.repeat(64)}`,
+      storyline_release_id: storylineReleaseId, transaction_id: 'transaction:test' },
+    facts: [], proposals: [], execution_coverage: {}, trust: { human_review_scope: {
+      schema: 'storylines-selected-human-review-scope/2.0.0', included_lawyer_fact_ids: [lawyerFactId] } },
+    evidence_span_ids: [evidenceSpanId], lawyer_authored_facts: [fact] };
+  const body = { status: 'ready', ordinary_analysis_job_id: jobId,
+    analysis_run_id: `analysis-run:${'9'.repeat(64)}`, analysis_snapshot_id: snapshotId, result };
+  const load = value => loadOrdinaryReviewedRelease({ jobId, storylineReleaseId,
+    fetcher: async () => ({ ok: true, status: 200, json: async () => structuredClone(value) }) });
+  assert.deepEqual(await load(body), body);
+  for (const mutate of [
+    value => { value.result.trust.human_review_scope.schema = 'storylines-selected-human-review-scope/1.0.0'; },
+    value => { value.result.trust.human_review_scope.included_lawyer_fact_ids = []; },
+    value => { value.result.evidence_span_ids = []; },
+    value => { value.result.lawyer_authored_facts.push(structuredClone(fact)); }
+  ]) {
+    const invalid = structuredClone(body); mutate(invalid);
+    await assert.rejects(load(invalid), /RELEASE_NOT_VERIFIED/);
+  }
+});
+
 test('server page hides production before authentication and always disables caching', async () => {
   const { resolveOrdinaryAnalysisPage } = require('../lib/server/ordinary-analysis-page');
   const credentials = [{ login: 'ben', reviewer_id: 'reviewer-ben',
