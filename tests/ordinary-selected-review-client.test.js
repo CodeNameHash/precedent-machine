@@ -71,7 +71,8 @@ function groupResponse(request) {
         candidate_id: candidateId, concept_id: 'process.event',
         original_selected_revision_id: REVISION, original_selected_value_id: VALUE,
         current_displayed_revision_id: REVISION, current_displayed_value_id: VALUE,
-        current_value: value, current_evidence_span_ids: [EVIDENCE], current_review_state: 'PROPOSED',
+        current_value: value, current_evidence_span_ids: [EVIDENCE], checked_references: [],
+        current_review_state: 'PROPOSED',
         current_decision: null
       })) } };
 }
@@ -128,6 +129,37 @@ test('a fresh client accepts the server-backed current selected decision note', 
   const refreshed = await client.refreshBatch({ job_id: JOB, selected_review_batch_id: BATCH });
   assert.deepEqual(refreshed.server_view.items[0].current_decision,
     terminal.result.items[0].current_decision);
+});
+
+test('the client rejects checked labels over malformed current references', async () => {
+  const changes = [
+    reference => { reference.kind = 'INVENTED'; },
+    reference => { reference.candidate_id = 'not-a-candidate'; },
+    reference => { reference.extra = true; }
+  ];
+  for (const change of changes) {
+    const client = createOrdinarySelectedReviewClient({ storage: memoryStorage(),
+      locks: immediateLocks(), uuidFactory: () => REQUEST_ID,
+      fetcher: async (_url, options) => {
+        const request = JSON.parse(options.body);
+        const response = groupResponse(request);
+        const item = response.result.items[0];
+        const reference = { kind: 'CANDIDATE', candidate_id: SECOND_CANDIDATE,
+          concept_id: 'contact.event', evidence_span_id: EVIDENCE };
+        change(reference);
+        item.concept_id = 'process.disclosed_interest';
+        item.current_value = { disclosure_date: null, interested_person: 'Jane Doe',
+          interest_description: 'A disclosed interest.', process_relevance: 'Board process',
+          source_characterisation: null, conditions: [], related_event_references: [reference] };
+        item.original_selected_value_id = contentId('ordinary-draft-value', item.current_value);
+        item.current_displayed_value_id = item.original_selected_value_id;
+        item.checked_references = [{ field: 'related_event_references', index: 0,
+          concept_id: 'contact.event', evidence_span_id: EVIDENCE }];
+        return { status: 200, async json() { return response; } };
+      } });
+    await assert.rejects(client.prepareCreate({ job_id: JOB, mode: 'CALIBRATION',
+      selected_candidate_ids: [CANDIDATE] }), /RESPONSE_INVALID/);
+  }
 });
 
 test('correction replay transport binds a closed non-exact result to the exact request', async () => {

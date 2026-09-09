@@ -39,6 +39,38 @@ test('runtime recognises the process family but fails closed for unsupported con
   }
 });
 
+test('checked process references bind one schema field and index to current evidence', () => {
+  const evidenceId = `evidence-span:${'a'.repeat(64)}`;
+  const otherEvidenceId = `evidence-span:${'b'.repeat(64)}`;
+  const value = { meeting_reference: { kind: 'CANDIDATE',
+    candidate_id: `candidate:${'c'.repeat(64)}`, concept_id: 'meeting.occurrence',
+    evidence_span_id: evidenceId }, attendee_name: 'Jane Doe', attendee_role: null };
+  const row = { field: 'meeting_reference', index: 0,
+    concept_id: 'meeting.occurrence', evidence_span_id: evidenceId };
+  assert.equal(runtime.validateCheckedProcessReferences('meeting.attendance', value,
+    [evidenceId], [row]), true);
+  for (const rows of [
+    [{ ...row, field: 'attendee_name' }],
+    [{ ...row, index: 1 }],
+    [{ ...row, concept_id: 'bid.proposal' }],
+    [{ ...row, evidence_span_id: otherEvidenceId }],
+    [row, structuredClone(row)],
+    [{ ...row, extra: true }]
+  ]) {
+    assert.equal(runtime.validateCheckedProcessReferences('meeting.attendance', value,
+      [evidenceId], rows), false);
+  }
+  for (const reference of [
+    { ...value.meeting_reference, kind: 'INVENTED' },
+    { ...value.meeting_reference, candidate_id: 'not-a-candidate' },
+    { ...value.meeting_reference, extra: true }
+  ]) {
+    assert.equal(runtime.validateCheckedProcessReferences('meeting.attendance', {
+      ...value, meeting_reference: reference
+    }, [evidenceId], [row]), false);
+  }
+});
+
 test('runtime selects only the exact clarified 2.2 profile', () => {
   const profile = clarified.CLARIFIED_PROCESS_PROFILE;
   assert.equal(runtime.isSupportedProcessProfile(profile), true);

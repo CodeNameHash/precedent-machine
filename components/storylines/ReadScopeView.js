@@ -5,6 +5,7 @@ const LinkModule = require('next/link');
 const { PROCESS_EXTRACTION_PROFILE } = require('../../lib/storylines/phase1c-process-profile');
 const { PHASE2_PROCESS_PROFILE } = require('../../lib/storylines/phase2-process-profile');
 const { DISCLOSURE_PROCESS_PROFILE } = require('../../lib/storylines/phase2-disclosure-profile');
+const { CLARIFIED_PROCESS_PROFILE } = require('../../lib/storylines/phase2-clarified-profile');
 const { assertOrdinaryDraftDiagnostics }
   = require('../../lib/storylines/ordinary-draft-diagnostics-public');
 const { projectOrdinaryEventAccount }
@@ -102,14 +103,24 @@ function ProcessValue({ value, readableObjects = false }) {
     : h('code', null, JSON.stringify(value));
   return h(React.Fragment, null, DISPLAY_VALUES[value] || value);
 }
-function ProcessReferenceValue({ value, checkedReferences, field }) {
+function sameReferenceValue(left, right) {
+  if (!left || !right || typeof left !== 'object' || typeof right !== 'object'
+    || Array.isArray(left) || Array.isArray(right)) return false;
+  const leftKeys = Object.keys(left).sort();
+  const rightKeys = Object.keys(right).sort();
+  return leftKeys.length === rightKeys.length
+    && leftKeys.every((key, index) => key === rightKeys[index] && left[key] === right[key]);
+}
+function ProcessReferenceValue({ value, checkedValue = value, checkedReferences, field }) {
   if (value == null || (Array.isArray(value) && value.length === 0)) {
     return h(React.Fragment, null, 'Not stated');
   }
   const references = Array.isArray(value) ? value : [value];
+  const checkedValues = Array.isArray(checkedValue) ? checkedValue : [checkedValue];
   return h('ul', null, references.map((reference, index) => {
     const checked = checkedReferences?.find(row => row.field === field && row.index === index
-      && row.evidence_span_id === reference.evidence_span_id && row.concept_id === reference.concept_id);
+      && row.evidence_span_id === reference.evidence_span_id && row.concept_id === reference.concept_id
+      && sameReferenceValue(reference, checkedValues[index]));
     return h('li', { key: `${reference.evidence_span_id || 'unverified'}-${index}` }, checked
       ? h('a', { href: `#evidence-${encodeURIComponent(checked.evidence_span_id)}` },
         `${processConceptTitle(checked.concept_id)}: checked source`)
@@ -117,8 +128,9 @@ function ProcessReferenceValue({ value, checkedReferences, field }) {
   }));
 }
 function ProcessValueList({ conceptId, value, checkedReferences = [],
-  profile = PROCESS_EXTRACTION_PROFILE }) {
-  const schema = profile.concepts[conceptId]?.value_schema;
+  profile = null }) {
+  const selectedProfile = profile || inferredProcessProfile(conceptId, value);
+  const schema = selectedProfile.concepts[conceptId]?.value_schema;
   const fields = schema ? Object.keys(schema) : Object.keys(value || {});
   return h('dl', { className: styles.acceptedValue }, fields.map(field => h('div', { key: field },
     h('dt', null, fieldLabel(field)), h('dd', null,
@@ -171,19 +183,22 @@ function StructuredArrayEditor({ field, current, onChange, value, itemSchema }) 
 }
 function inferredProcessProfile(conceptId, value) {
   const valueFields = Object.keys(value || {}).sort().join('\0');
-  return [PROCESS_EXTRACTION_PROFILE, PHASE2_PROCESS_PROFILE, DISCLOSURE_PROCESS_PROFILE].find(profile => {
+  return [PROCESS_EXTRACTION_PROFILE, PHASE2_PROCESS_PROFILE, DISCLOSURE_PROCESS_PROFILE,
+    CLARIFIED_PROCESS_PROFILE].find(profile => {
     const schema = profile.concepts[conceptId]?.value_schema;
     return schema && Object.keys(schema).sort().join('\0') === valueFields;
   }) || PROCESS_EXTRACTION_PROFILE;
 }
-function ProcessValueEditor({ conceptId, value, onChange, checkedReferences = [], profile = null }) {
+function ProcessValueEditor({ conceptId, value, onChange, checkedReferences = [],
+  checkedValue = value, profile = null }) {
   const selectedProfile = profile || inferredProcessProfile(conceptId, value);
   const schema = selectedProfile.concepts[conceptId]?.value_schema || {};
   return h('div', { className: styles.fields }, Object.entries(schema).map(([field, fieldSchema]) => {
     const current = value?.[field];
     if (fieldSchema.type === 'reference' || fieldSchema.type === 'reference_array') {
       return h('div', { key: field }, h('span', null, fieldLabel(field)),
-        h(ProcessReferenceValue, { value: current, checkedReferences, field }));
+        h(ProcessReferenceValue, { value: current, checkedValue: checkedValue?.[field],
+          checkedReferences, field }));
     }
     if (['money_component_array', 'conversion_input_array'].includes(fieldSchema.type)) {
       return h(StructuredArrayEditor, { key: field, field, current: current || [], value, onChange,
@@ -514,7 +529,9 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
         ? acknowledgedOverlay.reason : '';
       const pendingDraft = draft.pendingDraft;
       const fallback = `Selected review decision: ${draft.decision || 'ACCEPT'}.`;
-      const evidenceElements = (item.current_evidence_span_ids || []).map(id => h('div', { key: id },
+      const evidenceElements = (item.current_evidence_span_ids || []).map(id => h('div', {
+        key: id, id: `evidence-${encodeURIComponent(id)}`
+      },
         h('code', { className: styles.evidenceId }, id), h(ScopeEvidence, {
           evidenceSpanId: id, readScope: scopeView.read_scope, workspaceKey,
           value: evidence[id], setValue: value => updateEvidence(id, value), evidenceLoader
@@ -532,7 +549,8 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
           'Confirmed saved note'), h('p', null, confirmedNote)),
         terminal ? h(React.Fragment, null,
           h('p', { className: styles.label }, 'Saved decision'),
-          h(ProcessValue, { value: item.current_value, readableObjects: true }),
+          h(ProcessValueList, { conceptId: item.concept_id, value: item.current_value,
+            checkedReferences: item.checked_references }),
           h('p', null, terminalLabel(item.current_review_state)),
           savedDecisionNote && h('div', null, h('p', { className: styles.label },
             'Saved decision note'), h('p', null, savedDecisionNote)),
@@ -569,9 +587,11 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
             h('option', { value: 'DEFER' }, 'Defer'))),
             draft.decision === 'EDIT'
               ? h(ProcessValueEditor, { conceptId: item.concept_id, value: editedValue,
+                checkedReferences: item.checked_references, checkedValue: item.current_value,
                 onChange: value => controller.onDraftChange(item.candidate_id,
                   { edited_value: value, dirty: true }) })
-              : h(ProcessValue, { value: item.current_value, readableObjects: true }),
+              : h(ProcessValueList, { conceptId: item.concept_id, value: item.current_value,
+                checkedReferences: item.checked_references }),
             h('label', { className: styles.commentEditor },
               h('span', null, 'New decision note, optional'), h('textarea', { rows: 3, maxLength: 4096,
                 value: note, onChange: event => controller.onDraftChange(item.candidate_id,
@@ -603,7 +623,8 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
               h('strong', null, 'The saved review changed.'),
               h('p', null, 'Your unsent note and edit are preserved. Review the latest saved value, then retry explicitly.'),
               h('p', { className: styles.label }, 'Latest saved value'),
-              h(ProcessValue, { value: item.current_value, readableObjects: true })),
+              h(ProcessValueList, { conceptId: item.concept_id, value: item.current_value,
+                checkedReferences: item.checked_references })),
             h('label', null, h('span', null, 'Decision'), h('select', { value: draft.decision || 'ACCEPT',
               disabled: controller.busy || draft.pending,
               onChange: event => controller.onDraftChange(item.candidate_id,
@@ -614,9 +635,11 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
             h('option', { value: 'DEFER' }, 'Defer'))),
             draft.decision === 'EDIT'
               ? h(ProcessValueEditor, { conceptId: item.concept_id, value: editedValue,
+                checkedReferences: item.checked_references, checkedValue: item.current_value,
                 onChange: value => controller.onDraftChange(item.candidate_id,
                   { edited_value: value, dirty: true }) })
-              : h(ProcessValue, { value: item.current_value, readableObjects: true }),
+              : h(ProcessValueList, { conceptId: item.concept_id, value: item.current_value,
+                checkedReferences: item.checked_references }),
             h('label', { className: styles.commentEditor },
               h('span', null, 'Decision note, optional'), h('textarea', { rows: 3, maxLength: 4096,
                 value: note,

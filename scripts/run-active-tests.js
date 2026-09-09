@@ -234,6 +234,7 @@ const groups = [
       'tests/ordinary-selected-review-replacement-integration.test.js',
       'tests/ordinary-selected-review-concept-matrix.test.js',
       'tests/ordinary-selected-review-replay-integration.test.js',
+      'tests/ordinary-selected-review-linked-reference.test.js',
       'tests/ordinary-selected-review-store.test.js',
       'tests/ordinary-selected-review-runtime.test.js',
       'tests/ordinary-selected-review-route.test.js',
