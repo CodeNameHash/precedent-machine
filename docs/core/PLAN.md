@@ -7241,6 +7241,134 @@ Independent review found that a correction with more than one prior revision
 was initially omitted. Root reproduced the failure, reused the existing parent
 validation, and added a regression that shows both earlier branches and their
 combined proposed correction. Every prior revision identifier remains visible.
+Commit `a744231` now supplies the stable private Preview at
+`dpl_FLX1Wuu4xvh58hCcLsDachTxj78B`. Root verified the unique deployment and stable
+alias: checklist matches the committed plan, analysis page returns 200, deployed
+browser asset contains the later-revision display, and worker health remains
+OFFLINE. Production still points to `dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj` with its
+unchanged production aliases. Hosted run `34291681707` completed successfully
+for this exact commit. Root independently verified both the main checks and
+native macOS job were terminal successes.
+
+The next bounded source slice builds and validates a separate V2 collection.
+V1 remains the default and retains its exact identities. V2 adds verified group
+membership to ranges and their manifest. It does not enter source preparation,
+audit selection or ordinary runtime. Review found that the current Phase1A
+entrypoint could otherwise treat an unknown collection as a generic section;
+the slice therefore includes a narrow rejection before creating a run or
+calling a model. Raw-HTML authenticity remains the projector's responsibility,
+not a claim made by the manifest's internal consistency checks alone.
+Before integration, root reproduced a rehashed V2 ordering defect: reversed
+group order could disagree with canonical manifest order. The implementer is
+adding an explicit canonical-order check and stronger altered-input tests.
+The ordering repair now passes independent review and is integrated locally.
+It compares both the declared source order and complete group-member order
+with canonical passage order. Fully rehashed reversal and cross-range attacks
+are refused. The independent Node 22 run passed 43 checks, with nine explicit
+retained-source skips and no failures. V1 remains the default; Phase1A refuses
+V2 before creating a run or calling a model. No saved analysis uses V2.
+The next isolated change will reopen V2 source bundles by rebuilding their
+groups from the verified raw HTML and source map. Unknown explicit versions
+will be refused. This does not activate V2 intake, extraction or source audits.
+The three-file bundle change passed independent review and is integrated
+locally with exact reviewed bytes. It rebuilds V2 groups from the verified
+package, refuses rehashed group alterations and unknown versions, and retains
+the Phase1A rejection before any model call. Its isolated checks passed 16,
+with eleven explicit retained-source skips. Root's combined checks are next.
+The next isolated slice adds a dormant source-audit profile 2.4.0. Existing
+2.3.0 compact omission output and all historical profile identities stay fixed.
+The new selector counts complete structural groups, not individual fragments,
+while retaining mandatory external evidence and existing byte/count bounds.
+One shared pure group validator will serve manifest construction and audit
+planning. It checks internal group consistency, not raw HTML authenticity.
+No runtime resolver, intake policy or extraction activation is included.
+The actual serving Metsera package also passes Node 22 V2 save/reopen in a
+private temporary directory: 229 units, 176 groups and bundle `9e7c28fb`.
+Its V2 section remains `f38cbe02`; default V1 section remains `fe5fe930`.
+SecureWorks likewise preserves 312 units/groups and V2 section `2d3d86d9`.
+Both retained packages remain byte-identical. No serving package was replaced.
+Read-only grouping across both actual packages found no partial/malformed
+selected range: Metsera has 229 units in 176 groups, at most two units per
+group and 2,760 text bytes per group; SecureWorks has 312 one-unit groups,
+at most 1,905 text bytes. These are observed sizes, not new configured limits.
+Sequential source review reached passages 61-65. Board directions remain
+distinct from completed acts. The split sentence across 63-64 exposes a saved
+processing note in one candidate subject; the audit already proposes a
+two-passage correction, not an accepted fact. Passage 65 repeats the target-side
+counterproposal classification issue. Its nominal calculation is separately
+supported, while currency and payment-timing assumptions remain flagged.
+Root found no general USD convention in the retained filing that mechanically
+resolves that earlier-round currency question. Payment-procedure and financial-
+statement currency wording do not establish it for every historical proposal.
+The split-negotiation fixture is now integrated. Root compared its candidate,
+two source passages, complete assessment, proposed correction and nine evidence
+rows with the actual saved store. Its five Node 22 tests pass. The processing
+note remains recorded as unsupported; the two-passage correction remains a
+machine proposal, with no human acceptance or qualification claim.
+Root continued ordered review through passages 66-75. The September 14 Pfizer
+offer preserves all three CVR milestones and their dates; the nominal aggregate
+must not be added again to its component payments. Its saved audit still misses
+the known currency, cash-timing and processing-note issues. Later revisions add
+the revised-offer link without resolving the earlier offer or removing the note.
+Board directions and the later letter retain their announcement aim, not an
+executed transaction. The counsel draft positions remain proposed terms.
+Party 4 access follows its September 15 meeting without an invented access date.
+The September 18 Board repair would duplicate the separately recorded direction
+to maximise Party 1's upfront value and remains unapplied. The aggregate
+negotiation classification remains a previously recorded definition gap.
+Independent review also found a narrower timing overstatement in passage 67.
+Root checked the exact paragraph and candidate `2f020458`: counsel's feedback
+preceded its report at the meeting, but the source does not establish that it
+preceded the meeting's start. The saved candidate says "Before the Board
+meeting" and its audit misses that distinction. This remains a development
+finding, not a changed candidate or human review decision.
+Ordered review now covers zero-based source indices 76-85. The Party 4
+withdrawal and Party 3 timing limitation remain distinct. In index 78, the
+audit correctly rejects the September 20 willingness statement as an offer,
+but later calculation revision `3513cf2e` still links to that rejected offer
+candidate. Root checked the exact saved revision and source; a mechanically
+resolved link does not establish a sound factual dependency. The aggregate
+contact also repeats the known multiple-conversations classification problem.
+Index 80 preserves all eight target-side term-sheet positions and their
+conditions, not completed payments. Index 81 separately records the expressly
+named result of the parties' agreed milestone adjustments. Shared execution
+versions in index 82 do not prove signing. BofA's express non-delivery of an
+opinion remains distinct from its closing-contingent fee. The four reported
+valuations in index 84 remain source-reported, not verified arithmetic; the
+audit flags their unsupported USD designation. The sentence across 84-85 is
+read together and retains the Board-update attribution.
+Root has now read through the final Background source index 94. The final
+Pfizer proposal preserves its announcement basis and possible unwillingness
+to transact thereafter. The later Board discussion and its continuation
+remain linked to that proposal, without changing the attributed judgement
+into an objective prediction. Adviser analysis, delivered opinions, five
+Board decisions, two signing events and the public announcement remain
+separate. The reported-only advice normalisation still exposes the known
+completeness-rule mismatch; no source substance is invented to fill it.
+Independent checking of index 90 and two new recorded regression cases is
+in progress. This development review is not human coverage confirmation.
+The broader Node 22 run passed Phase 0, then stopped at four source-preparation
+checks, with 326 of 330 passing in that group. The same two targeted test files
+pass all fourteen checks on Node 25. The runtime-specific failure is under
+diagnosis; no full-suite success or V2 deployment is claimed.
+The same four failures reproduce on clean committed `a744231`. Both runtimes
+produce identical raw text, canonical text and complete uncompressed maps;
+only the compression encoding changes. Root's local repair selects range
+templates by those three verified content hashes after package validation.
+Each package's own compressed hash is still checked, and source bytes and
+component-issued document identities are retained. The original fourteen
+Node 22 checks now pass without skips. Additional negative assertions and
+independent review remain in progress.
+Independent review cleared the narrow compression repair. Root's combined
+Node 22 source/profile/bundle/range run now passes all 58 tests without skips,
+including the additional corrupt-compression assertions. Type checking and
+scoped lint pass. A fresh complete active run is in progress with CI mode and
+the network guard enabled; no full-suite result is claimed yet.
+That fresh active run is now complete: 2,279 tests pass across all nine groups,
+with no failures or skips. Exact zero-based index 90 also passed independent
+source review. The integrated bundle and runtime-compatibility slice is ready
+for private Preview assembly; the dormant audit 2.4 implementation and new
+temporal/dependency fixture remain isolated and are not included in this slice.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup

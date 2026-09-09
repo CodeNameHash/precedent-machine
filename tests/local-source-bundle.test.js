@@ -3,12 +3,18 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const Module = require('node:module');
 const { spawn } = require('node:child_process');
 
-const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
+const { buildBackgroundSection, createStructuralGroupId, createStructuralRangeProjector }
+  = require('../lib/storylines/background-section-source');
 const { buildOrderedStructuralRangeCollection }
   = require('../lib/storylines/ordered-structural-range-source');
-const { getProcessStructuralRangeProfile }
+const { createMemoryPhase1AStore, createPhase1AAnalysis }
+  = require('../lib/storylines/phase1a-analysis');
+const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
+const { getProcessStructuralRangeProfile, STRUCTURAL_RANGE_COLLECTION_VERSION,
+  STRUCTURAL_RANGE_COLLECTION_VERSION_V2 }
   = require('../lib/storylines/process-structural-range-profiles');
 const {
   BUNDLE_FILENAME,
@@ -17,7 +23,10 @@ const {
   saveLocalSourceBundle
 } = require('../lib/storylines/local-source-bundle');
 const { contentId } = require('../lib/storylines/phase0-analysis');
-const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
+const { sha256 } = require('../lib/storylines/utf8-coordinates');
+const { createBackgroundSourceFixture, defaultHtml }
+  = require('./helpers/background-section-structure-fixture');
+const { SECTION_PROFILE } = require('./helpers/phase1c-ordered-section-fixture');
 
 const BODY_FIELDS = [
   'schema', 'transaction_id', 'admission_set_id', 'package_document', 'source_units',
@@ -48,6 +57,91 @@ async function setup(t) {
 
 function overwrite(directory, value) {
   fs.writeFileSync(path.join(directory, BUNDLE_FILENAME), `${JSON.stringify(value)}\n`);
+}
+
+function loadBundleModuleWithSyntheticProfile(selectionProfile) {
+  const localBundlePath = require.resolve('../lib/storylines/local-source-bundle');
+  const structuralProfilePath = require.resolve('../lib/storylines/ordinary-source-structural-profile');
+  const realProfileModule = require(structuralProfilePath);
+  delete require.cache[localBundlePath];
+  const originalLoad = Module._load;
+  Module._load = function load(request, parent, isMain) {
+    const resolved = Module._resolveFilename(request, parent, isMain);
+    if (resolved !== structuralProfilePath) return originalLoad.call(this, request, parent, isMain);
+    return { ...realProfileModule, openOrdinarySourceStructuralDocument(packageDocument) {
+      const opened = realProfileModule.openOrdinarySourceStructuralDocument(packageDocument);
+      return Object.freeze({ ...opened, resolve(binding) {
+        assert.deepEqual(binding, { profile_id: selectionProfile.profile_id,
+          version: selectionProfile.version, profile_digest: selectionProfile.profile_digest });
+        return selectionProfile;
+      } });
+    } };
+  };
+  try {
+    return require(localBundlePath);
+  } finally {
+    Module._load = originalLoad;
+    delete require.cache[localBundlePath];
+  }
+}
+
+async function v2BundleSetup(t) {
+  const html = defaultHtml().replace('The board met and discussed several paths.',
+    '<table><tr><td>•</td><td><p>A complete bidder proposal row.</p></td></tr></table>');
+  const fixture = await createBackgroundSourceFixture({ html });
+  const projector = createStructuralRangeProjector(fixture);
+  const located = projector.locateBackground();
+  const profileBody = { schema: 'storylines-structural-range-selection/1.1.0',
+    profile_id: 'synthetic-local-bundle-structural-groups', version: '1.0.0',
+    document_id: fixture.document.document_id, ranges: [{ range_key: 'BACKGROUND',
+      scope_role: 'BACKGROUND', start_byte: located.startLine.start, end_byte: located.endLine.start,
+      text_sha256: sha256(fixture.canonicalBytes.subarray(located.startLine.start, located.endLine.start)),
+      start_boundary: projector.rangeBoundaryAt(located.startLine.start),
+      end_boundary: projector.rangeBoundaryAt(located.endLine.start) }], exclusions: [] };
+  const selectionProfile = { ...profileBody,
+    profile_digest: contentId('structural-range-selection-profile', profileBody) };
+  const bundleModule = loadBundleModuleWithSyntheticProfile(selectionProfile);
+  const input = { document: fixture.document, canonicalBytes: fixture.canonicalBytes,
+    rawBytes: fixture.rawBytes, selectionProfile };
+  const v2 = buildOrderedStructuralRangeCollection({ ...input,
+    collectionVersion: STRUCTURAL_RANGE_COLLECTION_VERSION_V2 });
+  const packageDocument = structuredClone([...fixture.core.store.documents.values()][0]);
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-range-v2-bundle-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const bundle = bundleModule.createLocalSourceBundle({ transactionId: fixture.transactionId,
+    admissionSetId: fixture.admissionSetId, packageDocument, sourceUnits: v2.source_units,
+    orderedSection: v2.ordered_section });
+  return { bundleModule, fixture, input, v2, bundle, directory };
+}
+
+function refreshV2BundleIdentities(bundle, oldGroupId) {
+  const group = bundle.ordered_section.structural_groups.find(candidate =>
+    candidate.structural_group_id === oldGroupId);
+  const groupBody = Object.fromEntries(Object.entries(group)
+    .filter(([key]) => key !== 'structural_group_id'));
+  group.structural_group_id = createStructuralGroupId(groupBody);
+  for (const range of bundle.ordered_section.ranges) {
+    if (!range.structural_group_ids.includes(oldGroupId)) continue;
+    range.structural_group_ids = range.structural_group_ids
+      .map(id => id === oldGroupId ? group.structural_group_id : id);
+    const oldRangeId = range.range_id;
+    const rangeBody = Object.fromEntries(Object.entries(range).filter(([key]) => key !== 'range_id'));
+    range.range_id = contentId('structural-range', rangeBody);
+    bundle.ordered_section.unit_provenance.forEach(row => {
+      if (row.range_ref.range_id === oldRangeId) row.range_ref.range_id = range.range_id;
+    });
+  }
+  bundle.ordered_section.unit_provenance.forEach(row => {
+    if (row.structural_group_ref.structural_group_id !== oldGroupId) return;
+    row.structural_group_ref.structural_group_id = group.structural_group_id;
+    const member = group.members.find(candidate => candidate.source_unit_id === row.source_unit_id);
+    row.structural_group_ref.group_member_index = member.group_member_index;
+    row.structural_group_ref.group_member_count = member.group_member_count;
+  });
+  const sectionBody = Object.fromEntries(Object.entries(bundle.ordered_section)
+    .filter(([key]) => key !== 'section_id'));
+  bundle.ordered_section.section_id = contentId('ordered-structural-range-collection', sectionBody);
+  resign(bundle);
 }
 
 test('round trips one immutable released source without network access on reopen', async (t) => {
@@ -199,6 +293,95 @@ test('refuses wrong transaction, admission, document and multi-document scope', 
     packageDocument: [packageDocument, packageDocument], sourceUnits: section.source_units,
     orderedSection: section.ordered_section
   }), /LOCAL_SOURCE_BUNDLE_PACKAGE_INVALID/);
+});
+
+test('V2 round trips by reconstructing exact structural groups from verified source bytes', async (t) => {
+  const { bundleModule, fixture, input, v2, bundle, directory } = await v2BundleSetup(t);
+  bundleModule.saveLocalSourceBundle({ directory, bundle });
+  const loaded = bundleModule.loadLocalSourceBundle({ directory });
+  assert.deepEqual(loaded.bundle, bundle);
+  assert.equal(loaded.readRawBytes().equals(fixture.rawBytes), true);
+  assert.equal(loaded.readCanonicalBytes().equals(fixture.canonicalBytes), true);
+  assert.deepEqual(loaded.bundle.source_units, v2.source_units);
+  assert.equal(loaded.bundle.ordered_section.collection_version,
+    STRUCTURAL_RANGE_COLLECTION_VERSION_V2);
+  assert.deepEqual(loaded.bundle.ordered_section.structural_groups, v2.ordered_section.structural_groups);
+
+  const historical = buildOrderedStructuralRangeCollection(input);
+  const explicitHistorical = buildOrderedStructuralRangeCollection({ ...input,
+    collectionVersion: STRUCTURAL_RANGE_COLLECTION_VERSION });
+  assert.deepEqual(explicitHistorical, historical);
+  const packageDocument = structuredClone([...fixture.core.store.documents.values()][0]);
+  const implicitBundle = bundleModule.createLocalSourceBundle({ transactionId: fixture.transactionId,
+    admissionSetId: fixture.admissionSetId, packageDocument, sourceUnits: historical.source_units,
+    orderedSection: historical.ordered_section });
+  const explicitBundle = bundleModule.createLocalSourceBundle({ transactionId: fixture.transactionId,
+    admissionSetId: fixture.admissionSetId, packageDocument,
+    sourceUnits: explicitHistorical.source_units, orderedSection: explicitHistorical.ordered_section });
+  assert.deepEqual(explicitBundle, implicitBundle);
+  assert.equal(explicitBundle.bundle_id, implicitBundle.bundle_id);
+});
+
+test('V2 load rejects re-signed structural groups that do not match verified source bytes', async (t) => {
+  const cases = [
+    ['raw bound', group => { group.group_raw_start_byte += 1; }],
+    ['signature', group => { group.group_structural_signature += ';changed'; }],
+    ['members', group => {
+      group.members.reverse();
+      group.members.forEach((member, index) => { member.group_member_index = index; });
+    }]
+  ];
+  for (const [label, mutate] of cases) {
+    const { bundleModule, bundle, directory } = await v2BundleSetup(t);
+    bundleModule.saveLocalSourceBundle({ directory, bundle });
+    const changed = structuredClone(bundle);
+    const group = changed.ordered_section.structural_groups.find(candidate => candidate.members.length > 1);
+    assert.ok(group, label);
+    const oldGroupId = group.structural_group_id;
+    mutate(group);
+    refreshV2BundleIdentities(changed, oldGroupId);
+    overwrite(directory, changed);
+    assert.throws(() => bundleModule.loadLocalSourceBundle({ directory }),
+      /LOCAL_SOURCE_BUNDLE_SECTION_MISMATCH/, label);
+  }
+});
+
+test('bundle loading refuses an unknown explicit collection version instead of using legacy projection',
+  async (t) => {
+    const { bundleModule, bundle, directory } = await v2BundleSetup(t);
+    bundleModule.saveLocalSourceBundle({ directory, bundle });
+    const changed = structuredClone(bundle);
+    changed.ordered_section.collection_version = 'storylines-ordered-structural-range-collection/9.0.0';
+    const sectionBody = Object.fromEntries(Object.entries(changed.ordered_section)
+      .filter(([key]) => key !== 'section_id'));
+    changed.ordered_section.section_id = contentId('ordered-structural-range-collection', sectionBody);
+    resign(changed);
+    overwrite(directory, changed);
+    assert.throws(() => bundleModule.loadLocalSourceBundle({ directory }),
+      /LOCAL_SOURCE_BUNDLE_BACKGROUND_INVALID:LOCAL_SOURCE_BUNDLE_COLLECTION_VERSION_UNSUPPORTED/);
+  });
+
+test('a loaded V2 bundle remains inactive at the full Phase1A entrypoint', async (t) => {
+  const { bundleModule, bundle, directory } = await v2BundleSetup(t);
+  bundleModule.saveLocalSourceBundle({ directory, bundle });
+  const loaded = bundleModule.loadLocalSourceBundle({ directory });
+  let providerCalls = 0;
+  const provider = createModelProvider({ provider: 'synthetic-recorded-provider',
+    model: 'inactive-loaded-v2-test', parameters: { live_call: false },
+    complete: async () => { providerCalls += 1; return { candidates: [], unresolved_references: [],
+      proposed_coverage: { state: 'COMPLETE', concept_ids: [] } }; },
+    usageFor: () => ({ input_tokens: 1, output_tokens: 1, cost_usd: 0 }) });
+  const store = createMemoryPhase1AStore();
+  const analysis = createPhase1AAnalysis({ sourceCore: loaded.sourceCore, provider, store,
+    extractionProfile: structuredClone(SECTION_PROFILE) });
+  await assert.rejects(() => analysis.startStorylineAnalysis({
+    transaction_id: loaded.bundle.transaction_id,
+    admission_set_id: loaded.bundle.admission_set_id,
+    extraction_profile_id: SECTION_PROFILE.profile_id,
+    idempotency_key: 'inactive-loaded-v2', ordered_section: loaded.bundle.ordered_section
+  }), /ORDERED_SECTION_COLLECTION_VERSION_NOT_ACTIVE/);
+  assert.equal(providerCalls, 0);
+  assert.deepEqual(store.listRuns(), []);
 });
 
 test('round trips a pinned structural-range collection without changing the saved Background bundle',

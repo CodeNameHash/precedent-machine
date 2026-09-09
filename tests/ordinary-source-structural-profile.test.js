@@ -74,7 +74,12 @@ for (const name of ['metsera-phase1c-process', 'secureworks-calibration-source']
         sources: [{ sec_url: old.validated_final_url, source_role: old.sec_identity.source_role }] });
       const saved = [...store.documents.values()][0];
       assert.notEqual(saved.document_id, old.document_id);
+      for (const field of ['raw_sha256', 'canonical_sha256', 'source_map_digest']) {
+        assert.equal(saved[field], old[field]);
+      }
+      const capturedBytes = JSON.stringify(saved);
       const profile = resolveOrdinarySourceStructuralProfile(saved);
+      assert.equal(JSON.stringify(saved), capturedBytes);
       assert.equal(profile.document_id, saved.document_id);
       assert.notEqual(profile.profile_id, original.profile_id);
       assert.notEqual(profile.profile_digest, original.profile_digest);
@@ -117,6 +122,8 @@ for (const name of ['metsera-phase1c-process', 'secureworks-calibration-source']
         value => { value.sec_locator.document_name = 'other.htm'; },
         value => { value.validated_final_url += '?changed'; },
         value => { value.source_map_digest = 'a'.repeat(64); },
+        value => { value.source_map_compressed_sha256 = 'a'.repeat(64); },
+        value => { value.canonical_to_raw_source_map_base64 = 'AAAA'; },
         value => { value.raw_sha256 = 'a'.repeat(64); }
       ]) {
         const changed = structuredClone(saved);

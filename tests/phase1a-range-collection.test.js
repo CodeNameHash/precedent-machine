@@ -8,7 +8,11 @@ const { createFilePhase1AStore, createMemoryPhase1AStore, createPhase1AAnalysis 
   = require('../lib/storylines/phase1a-analysis');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { contentId } = require('../lib/storylines/phase0-analysis');
-const { reconstructSectionContext } = require('../lib/storylines/phase1a-section-context');
+const { buildOrderedSectionManifest, reconstructSectionContext }
+  = require('../lib/storylines/phase1a-section-context');
+const { createStructuralGroupId } = require('../lib/storylines/background-section-source');
+const { STRUCTURAL_RANGE_COLLECTION_VERSION_V2 }
+  = require('../lib/storylines/process-structural-range-profiles');
 const { sha256 } = require('../lib/storylines/utf8-coordinates');
 const { createOrderedSectionFixture, createOrderedSectionSourceCore }
   = require('./helpers/phase1c-ordered-section-fixture');
@@ -114,6 +118,67 @@ function refreshRangeCollectionId(section) {
     .filter(([key]) => key !== 'section_id'));
   section.section_id = contentId('ordered-structural-range-collection', body);
 }
+
+function v2RangeFixture() {
+  const fixture = rangeFixture();
+  const section = structuredClone(fixture.orderedSection);
+  const groups = fixture.source_units.map((unit, index) => {
+    const paragraph = section.unit_provenance[index].paragraph_ref;
+    const body = { schema: 'storylines-source-unit-structural-group/1.0.0',
+      document_id: fixture.document.document_id, group_kind: 'BLOCK', group_tag_name: 'p',
+      group_raw_start_byte: 1000 + index * 100, group_raw_end_byte: 1050 + index * 100,
+      group_structural_signature: '{"tag_name":"p"}', members: [{ source_unit_id: unit.source_unit_id,
+        start_byte: unit.start_byte, end_byte: unit.end_byte, text_sha256: unit.text_sha256,
+        paragraph_id: paragraph.paragraph_id, paragraph_fragment_index: paragraph.fragment_index,
+        paragraph_fragment_count: paragraph.fragment_count, group_member_index: 0,
+        group_member_count: 1 }] };
+    return { structural_group_id: createStructuralGroupId(body), ...body };
+  });
+  section.collection_version = STRUCTURAL_RANGE_COLLECTION_VERSION_V2;
+  section.structural_groups = groups;
+  section.ranges.forEach((range, index) => {
+    range.structural_group_ids = [groups[index].structural_group_id];
+    const body = Object.fromEntries(Object.entries(range).filter(([key]) => key !== 'range_id'));
+    range.range_id = contentId('structural-range', body);
+    section.unit_provenance[index].range_ref.range_id = range.range_id;
+    section.unit_provenance[index].structural_group_ref = {
+      structural_group_id: groups[index].structural_group_id, group_member_index: 0,
+      group_member_count: 1
+    };
+  });
+  refreshRangeCollectionId(section);
+  fixture.orderedSection = section;
+  return fixture;
+}
+
+test('V2 manifest refuses one group crossing two selected ranges after all IDs are recomputed', () => {
+  const fixture = v2RangeFixture();
+  const build = orderedSection => buildOrderedSectionManifest({ admission: {
+    documents: [fixture.document], documentBytes: new Map([[fixture.document.document_id, fixture.bytes]]),
+    sourceUnits: fixture.source_units }, admissionSetId: fixture.admissionSetId, orderedSection });
+  assert.doesNotThrow(() => build(fixture.orderedSection));
+
+  const altered = structuredClone(fixture.orderedSection);
+  const members = altered.structural_groups.flatMap(group => group.members)
+    .map((member, index, rows) => ({ ...member, group_member_index: index,
+      group_member_count: rows.length }));
+  const groupBody = { ...Object.fromEntries(Object.entries(altered.structural_groups[0])
+    .filter(([key]) => key !== 'structural_group_id')), members };
+  const crossed = { structural_group_id: createStructuralGroupId(groupBody), ...groupBody };
+  altered.structural_groups = [crossed];
+  altered.ranges.forEach(range => {
+    range.structural_group_ids = [crossed.structural_group_id];
+    const body = Object.fromEntries(Object.entries(range).filter(([key]) => key !== 'range_id'));
+    range.range_id = contentId('structural-range', body);
+  });
+  altered.unit_provenance.forEach((row, index) => {
+    row.range_ref.range_id = altered.ranges[index].range_id;
+    row.structural_group_ref = { structural_group_id: crossed.structural_group_id,
+      group_member_index: index, group_member_count: members.length };
+  });
+  refreshRangeCollectionId(altered);
+  assert.throws(() => build(altered), /ORDERED_SECTION_SELECTED_RANGE_GROUPS_INVALID/);
+});
 
 function oversizedNextUnitFixture() {
   const fixture = createOrderedSectionFixture();

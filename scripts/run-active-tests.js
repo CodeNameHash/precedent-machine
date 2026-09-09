@@ -94,6 +94,7 @@ const groups = [
       'tests/phase2-recorded-metsera-adviser.test.js',
       'tests/phase2-recorded-metsera-list-audit-window.test.js',
       'tests/phase2-recorded-metsera-counterproposal-actor.test.js',
+      'tests/phase2-recorded-metsera-split-negotiation.test.js',
       'tests/phase2-recorded-metsera-payment-timing.test.js',
       'tests/phase2-recorded-metsera-reported-calculations.test.js',
       'tests/phase2-recorded-metsera-calculation-render.test.js',
