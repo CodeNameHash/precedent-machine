@@ -284,6 +284,13 @@ test('protected negative disclosure routes expose bounded status, result, source
         status: initial.status, version: initial.version,
         created_at: initial.created_at, updated_at: initial.updated_at });
     },
+    async retryNegativeDisclosure(input, reviewer) {
+      calls.push({ method: 'retry', input, reviewer });
+      return envelope({ schema: 'storylines-ordinary-negative-disclosure-status/1.0.0',
+        negative_disclosure_job_id: `ordinary-negative-disclosure-job:${'d'.repeat(64)}`,
+        status: 'QUEUED', version: 0,
+        created_at: initial.created_at, updated_at: initial.updated_at });
+    },
     async readNegativeDisclosureResult(input, reviewer) {
       calls.push({ method: 'result', input, reviewer });
       return envelope({ status: 'HUMAN_CONFIRMATION_REQUIRED',
@@ -316,6 +323,8 @@ test('protected negative disclosure routes expose bounded status, result, source
   const requests = [
     request({ query: { view: 'negative_disclosure_status', job_id: jobId } }),
     request({ method: 'POST', body: { action: 'prepare_negative_disclosure', job_id: jobId } }),
+    request({ method: 'POST', body: { action: 'retry_negative_disclosure', job_id: jobId,
+      retry_of_negative_disclosure_job_id: negativeId } }),
     request({ query: { view: 'negative_disclosure_result', job_id: jobId,
       negative_disclosure_job_id: negativeId } }),
     request({ query: { view: 'negative_disclosure_source', job_id: jobId,
@@ -330,27 +339,31 @@ test('protected negative disclosure routes expose bounded status, result, source
   ];
   const responses = [];
   for (const req of requests) responses.push(await invoke(handler, req));
-  assert.deepEqual(responses.map(response => response.statusCode), [200, 200, 200, 200, 200, 200]);
+  assert.deepEqual(responses.map(response => response.statusCode), [200, 200, 200, 200, 200, 200, 200]);
   assert.equal(responses[0].body.result.status, 'READY');
   assert.equal(responses[1].body.result.status, 'QUEUED');
-  assert.equal(responses[2].body.result.negative_disclosure.claim.statement,
+  assert.equal(responses[2].body.result.negative_disclosure_job_id,
+    `ordinary-negative-disclosure-job:${'d'.repeat(64)}`);
+  assert.equal(responses[3].body.result.negative_disclosure.claim.statement,
     NEGATIVE_DISCLOSURE_CLAIM.statement);
-  assert.deepEqual(responses[3].body.result.source_units,
+  assert.deepEqual(responses[4].body.result.source_units,
     [{ source_unit_id: proposal.source_scope.examined_source_unit_ids[0],
       text: 'Exact Background paragraph.' }]);
-  assert.equal(responses[4].body.result.absence_confirmation, 'THIS_ACTION');
-  assert.equal(responses[4].body.result.included_accepted_facts.length, 0);
-  assert.equal(responses[5].body.result.storyline_release_id, `storyline-release:${'c'.repeat(64)}`);
+  assert.equal(responses[5].body.result.absence_confirmation, 'THIS_ACTION');
+  assert.equal(responses[5].body.result.included_accepted_facts.length, 0);
+  assert.equal(responses[6].body.result.storyline_release_id, `storyline-release:${'c'.repeat(64)}`);
   assert.equal(JSON.stringify(responses).includes('ordinary_result_receipt_id'), false);
   assert.deepEqual(calls.map(call => call.method),
-    ['status', 'prepare', 'result', 'source', 'summary', 'publish']);
-  assert.deepEqual(calls.map(call => call.reviewer), Array(6).fill({ reviewer_id: 'test-reviewer' }));
+    ['status', 'prepare', 'retry', 'result', 'source', 'summary', 'publish']);
+  assert.deepEqual(calls.map(call => call.reviewer), Array(7).fill({ reviewer_id: 'test-reviewer' }));
   const callsBeforeInvalid = calls.length;
   for (const invalid of [
     request({ query: { view: 'negative_disclosure_source', job_id: jobId,
       negative_disclosure_job_id: negativeId, after: '', limit: '9' } }),
     request({ query: { view: 'negative_disclosure_result', job_id: jobId,
       negative_disclosure_job_id: negativeId, receipt_id: 'browser-value' } }),
+    request({ method: 'POST', body: { action: 'retry_negative_disclosure', job_id: jobId,
+      retry_of_negative_disclosure_job_id: negativeId, status: 'FAILED' } }),
     request({ method: 'POST', body: { action: 'publish_reviewed_version', job_id: jobId,
       negative_disclosure_job_id: negativeId,
       publication_confirmation_id: summary.publication_confirmation_id,

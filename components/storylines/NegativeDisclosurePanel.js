@@ -31,9 +31,11 @@ function NegativeDisclosurePanel({ status, examinedPassageCount, sourceLabel, bu
     (proposed || published) && h('p', null, STATEMENT),
     h('p', { role: 'status', 'aria-live': 'polite' }, MESSAGES[selected]),
     proposed && h('p', null, 'No separate confirmation step is needed.'),
-    selected === 'NOT_RUN' && typeof onStart === 'function' && h('button', {
+    ['NOT_RUN', 'FAILED'].includes(selected) && typeof onStart === 'function' && h('button', {
       type: 'button', disabled: busy, onClick: onStart
-    }, busy ? 'Starting examination...' : 'Examine Background section'),
+    }, selected === 'FAILED'
+      ? busy ? 'Retrying examination...' : 'Retry examination'
+      : busy ? 'Starting examination...' : 'Examine Background section'),
     h('details', null,
       h('summary', null, 'Source and limits'),
       h('dl', null,

@@ -29,7 +29,8 @@ test('pending, unclear and failed examinations never display a negative finding'
     const html = render({ status, onStart() {} });
     assert.equal(html.includes(statement), false, status);
     assert.equal(html.includes('This finding is included in the reviewed version'), false, status);
-    assert.equal((html.match(/<button/g) || []).length, status === 'NOT_RUN' ? 1 : 0, status);
+    assert.equal((html.match(/<button/g) || []).length,
+      ['NOT_RUN', 'FAILED'].includes(status) ? 1 : 0, status);
   }
 });
 
@@ -50,5 +51,14 @@ test('only the reviewed status reports publication and busy actions are disabled
   assert.ok(published.includes('included in the reviewed version'));
   assert.equal(published.includes('<button'), false);
   const busy = render({ status: 'NOT_RUN', busy: true, onStart() {} });
+  assert.match(busy, /<button[^>]*disabled/);
+});
+
+test('failed examination offers the same bounded action as an explicit retry', () => {
+  const ready = render({ status: 'FAILED', onStart() {} });
+  assert.ok(ready.includes('Retry examination'));
+  assert.equal(ready.includes('Examine Background section'), false);
+  const busy = render({ status: 'FAILED', busy: true, onStart() {} });
+  assert.ok(busy.includes('Retrying examination...'));
   assert.match(busy, /<button[^>]*disabled/);
 });

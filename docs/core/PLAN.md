@@ -8204,11 +8204,22 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       The separate Preview database now has the examination queue. Its table
       and functions are unavailable to browser roles. All seven analysis jobs
       and three review workspaces retain their exact before-install contents.
-      The Preview-only feature setting is saved for the next deployment;
-      the worker remains offline. The remaining check is one examination of
-      the existing Metsera filing with at most ten new model calls. No new
-      deal, production change or publication is included. No real absence
-      finding has been approved or published. The checklist headings now state
+      Commit c2f6f64 is now live at the stable private Preview with the feature
+      setting enabled only there. The first Metsera examination stopped before
+      any model call: the saved run's exact execution entry was missing from
+      the local worker configuration. Its failed job is preserved at version 2;
+      the total call count remains 371. Reinstating the exact saved execution
+      entry passes the binding check without changing source or model settings.
+      An explicit linked retry is implemented and independently reviewed. The
+      Retry examination button creates one new attempt for the same saved
+      source and preserves the failed attempt. Root's 101 affected checks,
+      including the seven protected integration checks, pass without skips;
+      type checking and preservation of the original 65 user files also pass.
+      The additive retry database change is installed only in Preview. All
+      seven analysis jobs, four workspaces and the failed attempt retain their
+      exact pre-install contents. The remaining real-source check retains the ten-new-call
+      ceiling. No new deal, production change or publication is included. No
+      real absence finding has been approved or published. The checklist headings state
       the five-deal pilot and deferred 50-deal expansion, with a rendered-page
       regression. This does not change task order or completion counts.
 - [x] Publish the reviewed Storyline through

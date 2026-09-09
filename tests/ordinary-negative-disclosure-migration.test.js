@@ -8,12 +8,14 @@ const { PGlite } = require('@electric-sql/pglite');
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createOrdinaryAnalysisJob } = require('../lib/storylines/ordinary-analysis-job');
 const { EXPECTED_AUDIT_PROFILE_IDENTITY, createOrdinaryNegativeDisclosureJob,
+  createOrdinaryNegativeDisclosureRetryJob,
   transitionOrdinaryNegativeDisclosureJob }
   = require('../lib/storylines/ordinary-negative-disclosure-job');
 const { createSupabaseOrdinaryNegativeDisclosureJobStore }
   = require('../lib/server/ordinary-negative-disclosure-job-store');
 
 const migrationName = '20260909134437_ordinary_negative_disclosure_jobs.sql';
+const retryMigrationName = '20260909165145_ordinary_negative_disclosure_retry.sql';
 const hex = value => value.repeat(64);
 const token = '11111111-1111-4111-8111-111111111111';
 const otherToken = '22222222-2222-4222-8222-222222222222';
@@ -28,13 +30,15 @@ const binding = {
   provider_settings_digest: hex('d'), assessment_partition: 'DEVELOPMENT'
 };
 
-async function setup(t, { partition = 'DEVELOPMENT', ready = true } = {}) {
+async function setup(t, { partition = 'DEVELOPMENT', ready = true, retry = false } = {}) {
   const db = new PGlite();
   t.after(() => db.close());
   await db.exec('create role anon; create role authenticated; create role service_role bypassrls;');
-  for (const name of ['20260906071647_ordinary_analysis_jobs.sql',
+  const migrations = ['20260906071647_ordinary_analysis_jobs.sql',
     '20260906103108_shared_source_registry.sql', '20260906111207_ordinary_source_intakes.sql',
-    '20260906153142_bind_ordinary_analysis_assessment_partition.sql', migrationName]) {
+    '20260906153142_bind_ordinary_analysis_assessment_partition.sql', migrationName];
+  if (retry) migrations.push(retryMigrationName);
+  for (const name of migrations) {
     await db.exec(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', name), 'utf8'));
   }
   const parent = structuredClone(createOrdinaryAnalysisJob({ request: { selection_key: 'negative-fixture',
@@ -56,8 +60,7 @@ async function setup(t, { partition = 'DEVELOPMENT', ready = true } = {}) {
   const request = { ordinary_analysis_job_id: parent.ordinary_analysis_job_id,
     analysis_snapshot_id: snapshotId, source_bundle_id: binding.source_bundle_id,
     background_examination_scope_id: `background-examination-scope:${hex('2')}`,
-    audit_profile_identity: { profile_id: 'storylines-candidate-source-audit', version: '3.0.0',
-      contract_version: 'storylines-candidate-source-audit/2.4.0', digest: hex('3') },
+    audit_profile_identity: EXPECTED_AUDIT_PROFILE_IDENTITY,
     ordinary_result_receipt_id: `ordinary-analysis-result-package-receipt:${hex('4')}`,
     host_id: binding.host_id, provider_settings_digest: binding.provider_settings_digest };
   const queued = { schema: 'storylines-ordinary-negative-disclosure-job/1.0.0',
@@ -86,6 +89,27 @@ function paused(active) {
   return { ...structuredClone(active), status: 'PAUSED', version: active.version + 1,
     updated_at: new Date().toISOString(), claim: null,
     outcome: { audit_run_id: `candidate-source-audit-run:${hex('5')}` } };
+}
+
+function failed(active) {
+  return { ...paused(active), status: 'FAILED',
+    outcome: { code: 'ORDINARY_NEGATIVE_DISCLOSURE_BINDING_DRIFT' } };
+}
+
+function retryState(predecessor, changes = {}) {
+  const { request: requestChanges = {}, created_at: providedCreatedAt,
+    updated_at: providedUpdatedAt, ...jobChanges } = changes;
+  const baseRequest = Object.fromEntries(Object.entries(predecessor.request)
+    .filter(([key]) => key !== 'retry_of_negative_disclosure_job_id'));
+  const request = { ...baseRequest,
+    retry_of_negative_disclosure_job_id: predecessor.negative_disclosure_job_id,
+    ...requestChanges };
+  const createdAt = providedCreatedAt || new Date(
+    Date.parse(predecessor.updated_at) + 1).toISOString();
+  return { schema: 'storylines-ordinary-negative-disclosure-job/1.1.0',
+    negative_disclosure_job_id: contentId('ordinary-negative-disclosure-job', request),
+    request, status: 'QUEUED', version: 0, created_at: createdAt,
+    updated_at: providedUpdatedAt || createdAt, claim: null, outcome: null, ...jobChanges };
 }
 
 function readyMetadata(active, aggregate = 'NOT_DISCLOSED_IN_EXAMINED_BACKGROUND_SECTION') {
@@ -301,6 +325,132 @@ test('an expired worker claim cannot publish or requeue and only its exact token
   assert.equal(await save(db, recovery, 1, otherToken), null);
   assert.deepEqual(await save(db, recovery, 1, token), recovery);
   await assert.rejects(save(db, running(recovery), 2), /TRANSITION_INVALID/);
+});
+
+test('retry migration preserves a failed row and saves one idempotent linked child', async t => {
+  const { db, queued } = await setup(t, { retry: true });
+  await save(db, queued);
+  const active = running(queued); await save(db, active, 0);
+  const predecessor = failed(active); await save(db, predecessor, 1, token);
+  const retry = createOrdinaryNegativeDisclosureRetryJob({ predecessor,
+    clock: () => new Date(Date.parse(predecessor.updated_at) + 1).toISOString() });
+
+  assert.deepEqual(await save(db, retry), retry);
+  assert.deepEqual(await save(db, retry), retry);
+  const retryRunning = running(retry, otherToken); await save(db, retryRunning, 0);
+  const readyRetry = readyMetadata(retryRunning);
+  for (const mutate of [
+    receipt => { receipt.request.retry_of_negative_disclosure_job_id
+      = `ordinary-negative-disclosure-job:${hex('8')}`; },
+    receipt => { delete receipt.request.retry_of_negative_disclosure_job_id; }
+  ]) {
+    const invalid = structuredClone(readyRetry); mutate(invalid.outcome.receipt);
+    await assert.rejects(save(db, invalid, 1, otherToken), /SAVE_INPUT_INVALID/);
+  }
+  assert.deepEqual(await save(db, readyRetry, 1, otherToken), readyRetry);
+  const rows = (await db.query(`select state from public.storyline_negative_disclosure_jobs
+    order by negative_disclosure_job_id`)).rows.map(row => row.state);
+  assert.equal(rows.length, 2);
+  assert.equal(rows.find(row => row.negative_disclosure_job_id
+    === predecessor.negative_disclosure_job_id).status, 'FAILED');
+  const forgedIdentity = { ...structuredClone(retry),
+    negative_disclosure_job_id: `ordinary-negative-disclosure-job:${hex('9')}` };
+  await assert.rejects(save(db, forgedIdentity), /duplicate key|unique constraint/i);
+});
+
+test('retry migration refuses every non-failed state and fabricated or altered links', async t => {
+  const { db, queued } = await setup(t, { retry: true });
+  for (const [index, status] of ['QUEUED', 'RUNNING', 'PAUSED', 'READY',
+    'RECOVERY_REQUIRED'].entries()) {
+    const initial = structuredClone(queued);
+    initial.request.background_examination_scope_id
+      = `background-examination-scope:${String(index + 3).repeat(64)}`;
+    initial.negative_disclosure_job_id = contentId('ordinary-negative-disclosure-job', initial.request);
+    await save(db, initial);
+    let predecessor = initial;
+    if (status !== 'QUEUED') {
+      const active = running(initial); await save(db, active, 0); predecessor = active;
+      if (status === 'PAUSED') {
+        predecessor = paused(active); await save(db, predecessor, 1, token);
+      } else if (status === 'READY') {
+        predecessor = readyMetadata(active); await save(db, predecessor, 1, token);
+      } else if (status === 'RECOVERY_REQUIRED') {
+        predecessor = { ...paused(active), status, outcome: {
+          code: 'ORDINARY_NEGATIVE_DISCLOSURE_PROVIDER_STATE_UNCERTAIN' } };
+        await save(db, predecessor, 1, token);
+      }
+    }
+    await assert.rejects(save(db, retryState(predecessor)), /RETRY_PREDECESSOR_INVALID/);
+  }
+
+  const separate = structuredClone(queued);
+  separate.request.background_examination_scope_id = `background-examination-scope:${hex('a')}`;
+  separate.negative_disclosure_job_id = contentId('ordinary-negative-disclosure-job', separate.request);
+  await save(db, separate);
+  const active = running(separate); await save(db, active, 0);
+  const predecessor = failed(active); await save(db, predecessor, 1, token);
+  for (const change of [
+    { request: { retry_of_negative_disclosure_job_id:
+      `ordinary-negative-disclosure-job:${hex('f')}` } },
+    { request: { background_examination_scope_id:
+      `background-examination-scope:${hex('b')}` } },
+    { created_at: new Date(Date.parse(predecessor.updated_at) - 1).toISOString() },
+    { request: { ordinary_analysis_job_id: `ordinary-analysis-job:${hex('c')}` } }
+  ]) await assert.rejects(save(db, retryState(predecessor, change)),
+    /RETRY_PREDECESSOR_INVALID|PARENT_BINDING_INVALID/);
+  const extra = retryState(predecessor);
+  extra.request.extra = true;
+  extra.negative_disclosure_job_id = contentId('ordinary-negative-disclosure-job', extra.request);
+  await assert.rejects(save(db, extra), /SAVE_INPUT_INVALID/);
+  for (const mutate of [
+    value => { delete value.schema; },
+    value => { value.schema = null; },
+    value => { value.request.retry_of_negative_disclosure_job_id = null; }
+  ]) {
+    const invalid = retryState(predecessor); mutate(invalid);
+    await assert.rejects(save(db, invalid), /SAVE_INPUT_INVALID/);
+  }
+});
+
+test('a failed retry can produce one immediate child with the original source bindings', async t => {
+  const { db, queued } = await setup(t, { retry: true });
+  await save(db, queued);
+  const firstRunning = running(queued); await save(db, firstRunning, 0);
+  const firstFailed = failed(firstRunning); await save(db, firstFailed, 1, token);
+  const firstRetry = createOrdinaryNegativeDisclosureRetryJob({ predecessor: firstFailed,
+    clock: () => new Date(Date.parse(firstFailed.updated_at) + 1).toISOString() });
+  await save(db, firstRetry);
+  const retryRunning = running(firstRetry, otherToken); await save(db, retryRunning, 0);
+  const retryFailed = failed(retryRunning); await save(db, retryFailed, 1, otherToken);
+  const secondRetry = createOrdinaryNegativeDisclosureRetryJob({ predecessor: retryFailed,
+    clock: () => new Date(Date.parse(retryFailed.updated_at) + 1).toISOString() });
+  assert.deepEqual(await save(db, secondRetry), secondRetry);
+  assert.equal(secondRetry.request.retry_of_negative_disclosure_job_id,
+    retryFailed.negative_disclosure_job_id);
+  assert.equal(secondRetry.request.source_bundle_id, queued.request.source_bundle_id);
+  assert.equal((await db.query('select count(*)::int as count from public.storyline_negative_disclosure_jobs')).rows[0].count, 3);
+});
+
+test('retry rollback refuses linked rows and restores the original v1 validator when unused', async t => {
+  const populated = await setup(t, { retry: true });
+  await save(populated.db, populated.queued);
+  const active = running(populated.queued); await save(populated.db, active, 0);
+  const predecessor = failed(active); await save(populated.db, predecessor, 1, token);
+  await save(populated.db, retryState(predecessor));
+  await populated.db.exec('reset role');
+  const down = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations',
+    retryMigrationName.replace('.sql', '_down')), 'utf8');
+  await assert.rejects(populated.db.exec(down), /RETRY_ROLLBACK_REFUSED_NONEMPTY/);
+  await populated.db.exec('rollback');
+
+  const unused = await setup(t, { retry: true });
+  await unused.db.exec('reset role');
+  await unused.db.exec(down);
+  const functions = (await unused.db.query(`select proname from pg_proc where proname like
+    'storyline_negative_disclosure_state%valid' order by proname`)).rows;
+  assert.deepEqual(functions, [{ proname: 'storyline_negative_disclosure_state_valid' }]);
+  await unused.db.exec('set role service_role');
+  assert.deepEqual(await save(unused.db, unused.queued), unused.queued);
 });
 
 test('rollback removes an unused supplementary queue and leaves the primary table intact', async t => {

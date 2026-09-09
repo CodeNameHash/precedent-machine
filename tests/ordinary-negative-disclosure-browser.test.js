@@ -80,6 +80,10 @@ function harness() {
     if (options.method === 'POST') {
       const request = JSON.parse(options.body);
       if (request.action === 'prepare_negative_disclosure') { state = 'QUEUED'; body = envelope(status(state)); }
+      else if (request.action === 'retry_negative_disclosure') {
+        assert.equal(request.retry_of_negative_disclosure_job_id, NEGATIVE);
+        state = 'QUEUED'; body = envelope(status(state));
+      }
       else {
         assert.equal(request.action, 'publish_reviewed_version');
         assert.equal(request.negative_disclosure_job_id, NEGATIVE);
@@ -138,6 +142,18 @@ test('status and result readers reject foreign snapshots, private fields and bro
     await assert.rejects(h.makeClient().loadNegativeDisclosureResult({ job_id: JOB,
       negative_disclosure_job_id: NEGATIVE }), /RESPONSE_INVALID/);
   }
+});
+
+test('retry client sends the exact failed predecessor through the authenticated write route', async () => {
+  const h = harness();
+  const response = await h.makeClient().retryNegativeDisclosure({ job_id: JOB,
+    retry_of_negative_disclosure_job_id: NEGATIVE });
+  assert.equal(response.result.status, 'QUEUED');
+  const write = h.calls.at(-1);
+  assert.deepEqual(JSON.parse(write.body), { action: 'retry_negative_disclosure', job_id: JOB,
+    retry_of_negative_disclosure_job_id: NEGATIVE });
+  await assert.rejects(h.makeClient().retryNegativeDisclosure({ job_id: JOB,
+    retry_of_negative_disclosure_job_id: NEGATIVE, status: 'FAILED' }), /INPUT_INVALID/);
 });
 
 test('negative-only summary accepts the real prior version shape and refuses extra outcomes', async () => {
@@ -227,6 +243,21 @@ test('controller polls metadata only and offers the existing single Publish with
   const count = h.calls.length;
   await controller.readNegativeDisclosureSource();
   assert.equal(h.calls.length, count);
+  controller.dispose();
+});
+
+test('failed examination uses the linked retry action and returns to queued status', async () => {
+  const h = harness(); h.state = 'FAILED';
+  const controller = createOrdinarySelectedReviewController({ job_id: JOB,
+    eventTarget: { addEventListener() {}, removeEventListener() {} },
+    scopeView: { scope_kind: 'ANALYSIS_RUN', analysis_snapshot_id: SNAPSHOT,
+      diagnostics: { analysis_snapshot_id: SNAPSHOT, items: [] } }, client: h.makeClient() });
+  await controller.initialise();
+  assert.equal(controller.getState().negativeDisclosure.status, 'FAILED');
+  await controller.startNegativeDisclosure();
+  assert.equal(controller.getState().negativeDisclosure.status, 'QUEUED');
+  const write = h.calls.find(call => call.method === 'POST');
+  assert.equal(JSON.parse(write.body).action, 'retry_negative_disclosure');
   controller.dispose();
 });
 

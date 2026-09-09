@@ -98,7 +98,7 @@ test('runtime creates, reads and decides only one selected DEVELOPMENT batch', a
     'getNegativeDisclosurePublicationSummary', 'getNegativeDisclosureStatus', 'getPublicationSummary',
     'listReviewGroups', 'prepareNegativeDisclosure', 'publishNegativeDisclosureReviewedVersion',
     'publishReviewedVersion', 'readAuthoringWorkspace', 'readBatch', 'readNegativeDisclosureResult',
-    'readNegativeDisclosureSource', 'replayCorrection']);
+    'readNegativeDisclosureSource', 'replayCorrection', 'retryNegativeDisclosure']);
   assert.deepEqual(await f.runtime.listReviewGroups({ job_id: f.saved.job.ordinary_analysis_job_id,
     after_selected_review_batch_id: null, limit: 10 }, reviewer), {
     state: 'READY', ordinary_analysis_job_id: f.saved.job.ordinary_analysis_job_id,
