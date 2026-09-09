@@ -272,6 +272,31 @@ Keep both phase statuses visible. Tick an item only when its complete wording
 is supported by evidence. The historical implementation notes below are not
 a claim that every described feature is live.
 
+Ben's delivery correction: supporting work has displaced completion of this
+checklist. Every active implementation task must now name the unchecked item
+it closes and the user-visible behaviour that proves it. Finish the already
+reviewed source-context work and its bounded real-source test, but do not start
+another extraction experiment or supporting subsystem before the minimum
+Phase 3 path above works. The immediate product checks are submission and
+status, automatic draft and exact evidence, optional comments and review,
+selected publication, and reopening. Resolve their actual missing connections.
+Keep Phase 2 fact verification moving alongside them. Do not change the agreed
+task order, expand beyond five deals before Ben's review, or tick incomplete
+items merely to improve the displayed count.
+
+Delivery check: the selected-batch review implementation is complete below.
+The intake result now links directly to its saved analysis job. Focused checks
+passed: seven intake-page tests, 33 saved-analysis page tests, 25 selected-review
+browser/runtime tests, and the type check. The link change is local pending the
+next private preview update. It does not complete the full publication or
+reopening checklist items, which include reviewed Storylines and successors.
+
+The bounded source-context work is also complete locally: 16 normalisation
+tests pass, including exact recorded September 8 proposal lead-in and CVR
+continuation passages. These are controlled test outputs, not a new extraction
+run, repaired saved facts, legal acceptance or measured accuracy. The new
+normaliser remains disconnected from the running extraction service.
+
 The reason for this overlap is to test extraction in the product Ben will use.
 A source-backed fact must be readable, correctable and recoverable after a
 reload. Screen work alone does not prove that the extracted meaning is right.
@@ -7960,8 +7985,13 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       group and linked reference.
 - [ ] Add calibration and exception-review modes, with an automatic draft for
       ordinary ingestion and no mandatory per-fact publication process.
-- [ ] Add explicit selected-batch review with per-finding attribution and
+- [x] Add explicit selected-batch review with per-finding attribution and
       autosaved decisions. Never claim unselected findings were human-reviewed.
+      Implementation verified by `ordinary-selected-review-browser-flow.test.js`
+      and `ordinary-selected-review-runtime.test.js`: selected findings retain
+      server-verified reviewer identity, decisions and optional notes survive
+      reopening, and unselected findings remain proposed. This does not confirm
+      legal coverage or complete the Phase 3 exit.
 - [ ] Add the versioned automation-policy and assessment seam from section 2,
       defaulting to unqualified until measured evaluation permits automation.
 - [ ] Extend review actions to add-missing-fact and reclassify, with autosave.

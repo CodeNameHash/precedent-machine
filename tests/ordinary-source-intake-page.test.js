@@ -52,6 +52,7 @@ test('filing page has labelled source and URL fields with one submission action 
 
 test('a ready URL intake opens a bounded progressive draft with optional review loading', () => {
   const { IntakeResult } = loadPage();
+  const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
   const scopeView = { schema: 'storylines-read-scope-partial/1.0.0',
     scope_kind: 'ANALYSIS_RUN', analysis_snapshot_id: `analysis-snapshot:${'b'.repeat(64)}`,
     status: 'ready', read_scope: { analysis_run_id: `analysis-run:${'c'.repeat(64)}` },
@@ -60,12 +61,14 @@ test('a ready URL intake opens a bounded progressive draft with optional review 
     execution_coverage: null, trust: null, evidence_span_ids: [] };
   const html = renderToStaticMarkup(React.createElement(IntakeResult, { scopeView: null,
     assembly: { loaded: 1, total: 48, complete: false, result: scopeView },
-    jobId: `ordinary-analysis-job:${'a'.repeat(64)}`, title: 'URL filing', busy: false,
+    jobId, title: 'URL filing', busy: false,
     error: '', onChooseNew() {}, onLoadMore() {}, onLoadAll() {} }));
   assert.match(html, /Loaded 1 of 48 proposals/);
   assert.match(html, /First loaded proposal/);
   assert.match(html, /Loading optional selected review/);
   assert.match(html, /Load more/);
+  assert.match(html, new RegExp(`href="/admin/storyline-analysis\\?job_id=${encodeURIComponent(jobId)}"`));
+  assert.match(html, />Open saved analysis</);
 });
 
 test('uncertain and unreadable saved requests block new submissions and expose exact recovery actions', () => {

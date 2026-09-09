@@ -116,6 +116,8 @@ export function IntakeResult({ scopeView, assembly, jobId, title, onChooseNew, b
   return <>
     <nav className={styles.resultNavigation} aria-label="Analysis pages">
       <Link prefetch={false} href="/admin/storyline-analysis">Use the prepared source</Link>
+      <Link prefetch={false}
+        href={`/admin/storyline-analysis?job_id=${encodeURIComponent(jobId)}`}>Open saved analysis</Link>
       <button type="button" onClick={onChooseNew}>Analyse another filing</button>
     </nav>
     {assembly ? <OrdinaryProgressiveDraftView assembly={assembly} jobId={jobId} busy={busy}

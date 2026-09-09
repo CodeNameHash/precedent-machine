@@ -14,6 +14,10 @@ const { STRUCTURAL_GROUP_EXTRACTION_OUTPUT_CONTRACT, normaliseStructuralGroupExt
 const cited = (origin, sourceUnitId, quotation) => ({ support: [
   { origin, citations: [{ source_unit_id: sourceUnitId, quotation }] }
 ] });
+const completed = (group, semanticCoverage = 'COMPLETE') => ({
+  structural_group_id: group.structural_group_id, execution_state: 'COMPLETED',
+  semantic_coverage: semanticCoverage
+});
 
 function fixture() {
   const texts = ['Party 1 increased its proposal to the proposal in the next cell.',
@@ -59,6 +63,50 @@ function fixture() {
   return { sourceUnits, sectionManifest, groupId: groups[0].structural_group_id };
 }
 
+function threeGroupFixture() {
+  const base = fixture();
+  const groups = base.sourceUnits.map((unit, index) => {
+    const paragraph = base.sectionManifest.unit_provenance[index].paragraph_ref;
+    const members = [{ source_unit_id: unit.source_unit_id, start_byte: unit.start_byte,
+      end_byte: unit.end_byte, text_sha256: unit.text_sha256,
+      paragraph_id: paragraph.paragraph_id, paragraph_fragment_index: paragraph.fragment_index,
+      paragraph_fragment_count: paragraph.fragment_count, group_member_index: 0,
+      group_member_count: 1 }];
+    const body = { schema: 'storylines-source-unit-structural-group/1.0.0',
+      document_id: unit.document_id, group_kind: 'TABLE_ROW', group_tag_name: 'tr',
+      group_raw_start_byte: 200 + index * 20, group_raw_end_byte: 210 + index * 20,
+      group_structural_signature: `split-row-${index}`, members };
+    return { structural_group_id: createStructuralGroupId(body), ...body };
+  });
+  base.sectionManifest.structural_groups = groups;
+  base.sectionManifest.unit_provenance.forEach((row, index) => {
+    row.structural_group_ref = { structural_group_id: groups[index].structural_group_id,
+      group_member_index: 0, group_member_count: 1 };
+  });
+  const body = structuredClone(base.sectionManifest);
+  delete body.section_manifest_id;
+  base.sectionManifest.section_manifest_id = contentId('ordered-section-manifest', body);
+  base.groupId = groups[2].structural_group_id;
+  return base;
+}
+
+function exactEvidence(unit, quotation) {
+  const relative = Buffer.from(unit.text, 'utf8').indexOf(Buffer.from(quotation, 'utf8'));
+  const body = { document_id: unit.document_id, source_unit_id: unit.source_unit_id,
+    start_byte: unit.start_byte + relative,
+    end_byte: unit.start_byte + relative + Buffer.byteLength(quotation, 'utf8'),
+    quotation, quotation_sha256: sha256(quotation), verification_state: 'EXACT_UNIQUE_MATCH' };
+  return { evidence_span_id: contentId('evidence-span', body), ...body };
+}
+
+function sourceCarrier(manifest, group, evidence) {
+  const body = { schema: 'storylines-prior-source-evidence/2.0.0',
+    section_manifest_id: manifest.section_manifest_id,
+    structural_group_id: group.structural_group_id, source_unit_id: evidence.source_unit_id,
+    evidence_role: 'SOURCE_CONTEXT', evidence };
+  return { prior_source_evidence_id: contentId('prior-source-evidence', body), ...body };
+}
+
 function proposal(ref = 'proposal') {
   return { candidate_ref: ref, source_unit_id: 'source-unit:1', concept_id: 'bid.proposal',
     value: { bidder: 'Party 1', target: 'Target', proposal_date: null, consideration: '$50' },
@@ -82,7 +130,8 @@ function run(output, overrides = {}) {
     extraction_profile: PHASE2_PROCESS_PROFILE, producer_model_run_id: 'model-run:1',
     prior_context: { schema: 'storylines-validated-prior-context/1.0.0',
       section_manifest_id: base.sectionManifest.section_manifest_id,
-      completed_structural_group_ids: [], source_units: [], candidates: [] },
+      completed_structural_groups: [], source_units: [], candidates: [],
+      prior_source_evidence: [] },
     output, ...overrides });
 }
 
@@ -173,8 +222,9 @@ test('accepts exact prior evidence and refuses an unavailable later evidence ID'
   };
   const priorContext = { schema: 'storylines-validated-prior-context/1.0.0',
     section_manifest_id: base.sectionManifest.section_manifest_id,
-    completed_structural_group_ids: [base.sectionManifest.structural_groups[0].structural_group_id],
+    completed_structural_groups: [completed(base.sectionManifest.structural_groups[0])],
     source_units: [structuredClone(priorUnit)],
+    prior_source_evidence: [],
     candidates: [{
     candidate_id: contentId('candidate', { prior: true }), document_id: evidence.document_id,
     source_unit_id: evidence.source_unit_id, evidence, supporting_evidence: [] }] };
@@ -203,8 +253,9 @@ test('refuses malformed, context-only and duplicate prior evidence deliveries', 
   const evidence = { evidence_span_id: contentId('evidence-span', evidenceBody), ...evidenceBody };
   const packet = () => ({ schema: 'storylines-validated-prior-context/1.0.0',
     section_manifest_id: base.sectionManifest.section_manifest_id,
-    completed_structural_group_ids: [base.sectionManifest.structural_groups[0].structural_group_id],
+    completed_structural_groups: [completed(base.sectionManifest.structural_groups[0])],
     source_units: [structuredClone(priorUnit)],
+    prior_source_evidence: [],
     candidates: [{
     candidate_id: contentId('candidate', { prior: true }), document_id: evidence.document_id,
     source_unit_id: evidence.source_unit_id, evidence: structuredClone(evidence), supporting_evidence: [] }] });
@@ -258,8 +309,9 @@ test('refuses exact current-group, future-group and wrong-document spans as prio
     exactSpan(base.sourceUnits[2], 'A later event.', 'document:other')]) {
     const packet = { schema: 'storylines-validated-prior-context/1.0.0',
       section_manifest_id: base.sectionManifest.section_manifest_id,
-      completed_structural_group_ids: [], source_units: [structuredClone(
-        base.sourceUnits.find(unit => unit.source_unit_id === evidence.source_unit_id))], candidates: [{
+      completed_structural_groups: [], source_units: [structuredClone(
+        base.sourceUnits.find(unit => unit.source_unit_id === evidence.source_unit_id))],
+      prior_source_evidence: [], candidates: [{
       candidate_id: contentId('candidate', { evidence_span_id: evidence.evidence_span_id }),
       document_id: evidence.document_id, source_unit_id: evidence.source_unit_id,
       evidence, supporting_evidence: [] }] };
@@ -267,6 +319,64 @@ test('refuses exact current-group, future-group and wrong-document spans as prio
       member_coverage: coverage() }, { prior_context: packet }),
     /STRUCTURAL_GROUP_PRIOR_CONTEXT_INVALID/);
   }
+});
+
+test('uses source-only evidence from two completed groups without creating prior candidates', () => {
+  const base = threeGroupFixture();
+  const evidence = [exactEvidence(base.sourceUnits[0], 'Party 1'),
+    exactEvidence(base.sourceUnits[1], 'Party 1')];
+  const carriers = evidence.map((span, index) => sourceCarrier(base.sectionManifest,
+    base.sectionManifest.structural_groups[index], span));
+  const priorContext = { schema: 'storylines-validated-prior-context/1.0.0',
+    section_manifest_id: base.sectionManifest.section_manifest_id,
+    completed_structural_groups: [completed(base.sectionManifest.structural_groups[0], 'PARTIAL'),
+      completed(base.sectionManifest.structural_groups[1])],
+    source_units: base.sourceUnits.slice(0, 2), candidates: [], prior_source_evidence: carriers };
+  const row = { ...proposal(), source_unit_id: 'source-unit:2', quotation: 'A later event.',
+    value: { bidder: 'Party 1', target: 'event', proposal_date: null, consideration: null },
+    field_evidence: {
+      bidder: { support: [{ origin: 'PRIOR_CONTEXT',
+        evidence_span_ids: evidence.map(span => span.evidence_span_id).reverse() }] },
+      target: cited('CURRENT_UNIT', 'source-unit:2', 'event'),
+      proposal_date: cited('CURRENT_UNIT', 'source-unit:2', 'later'),
+      consideration: cited('CURRENT_UNIT', 'source-unit:2', 'event') } };
+  const output = { candidates: [row], unresolved_references: [], member_coverage: [{
+    source_unit_id: 'source-unit:2', state: 'COMPLETE', concept_ids: ['bid.proposal'] }] };
+  const runSourceOnly = prior => normaliseStructuralGroupExtraction({
+    section_manifest: base.sectionManifest, source_units: base.sourceUnits.slice(2),
+    structural_group_id: base.groupId, extraction_profile: PHASE2_PROCESS_PROFILE,
+    producer_model_run_id: 'model-run:source-only', prior_context: prior, output });
+  const result = runSourceOnly(priorContext);
+  assert.equal(result.member_results['source-unit:2'].candidates.length, 1);
+  assert.equal(JSON.stringify(result).includes('prior_source_evidence_id'), false);
+  assert.equal(result.member_results['source-unit:2'].candidates
+    .some(candidate => carriers.some(carrier => candidate.candidate_id === carrier.prior_source_evidence_id)), false);
+
+  const forged = structuredClone(priorContext);
+  forged.prior_source_evidence[0].prior_source_evidence_id = 'prior-source-evidence:forged';
+  assert.throws(() => runSourceOnly(forged), /STRUCTURAL_GROUP_PRIOR_SOURCE_EVIDENCE_INVALID/);
+  const incomplete = structuredClone(priorContext);
+  incomplete.completed_structural_groups.pop();
+  assert.throws(() => runSourceOnly(incomplete), /STRUCTURAL_GROUP_PRIOR_CONTEXT_INVALID/);
+  const inFlight = structuredClone(priorContext);
+  inFlight.completed_structural_groups[0].execution_state = 'RUNNING';
+  assert.throws(() => runSourceOnly(inFlight), /STRUCTURAL_GROUP_PRIOR_CONTEXT_INVALID/);
+  const current = structuredClone(priorContext);
+  current.prior_source_evidence[0] = sourceCarrier(base.sectionManifest,
+    base.sectionManifest.structural_groups[2], exactEvidence(base.sourceUnits[2], 'A later event.'));
+  current.source_units.push(base.sourceUnits[2]);
+  assert.throws(() => runSourceOnly(current), /STRUCTURAL_GROUP_PRIOR_CONTEXT_INVALID/);
+
+  const futureBase = fixture();
+  const futureEvidence = exactEvidence(futureBase.sourceUnits[2], 'A later event.');
+  const futurePacket = { schema: 'storylines-validated-prior-context/1.0.0',
+    section_manifest_id: futureBase.sectionManifest.section_manifest_id,
+    completed_structural_groups: [], source_units: [futureBase.sourceUnits[2]], candidates: [],
+    prior_source_evidence: [sourceCarrier(futureBase.sectionManifest,
+      futureBase.sectionManifest.structural_groups[1], futureEvidence)] };
+  assert.throws(() => run({ candidates: [proposal()], unresolved_references: [],
+    member_coverage: coverage() }, { prior_context: futurePacket }),
+  /STRUCTURAL_GROUP_PRIOR_CONTEXT_INVALID/);
 });
 
 test('resolves response-local cross-member candidates and rejects invalid dependency graphs', () => {
