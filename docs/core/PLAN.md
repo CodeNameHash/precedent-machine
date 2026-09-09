@@ -2339,28 +2339,28 @@ before repairing context selection under a new request identity.
       and lawyer confirmation. Do not label them unusual until a comparison
       universe exists.
 - [ ] Add real recorded fixtures for each fact group.
-- [ ] Replace the live L2, source-context and trust readers with one explicit
+- [x] Replace the live L2, source-context and trust readers with one explicit
       `ReadScope`. Evidence clicks resolve immutable evidence-span identity and
       exact canonical-byte ranges.
 
-Remaining reader migration: the ordinary analysis result already passes an
-explicit saved analysis or release scope through its result and evidence reads.
-The older Sale Process route at `pages/storylines/deals/[dealId].js` still loads
-the brief and deal page by mutable deal ID. Its release stamp does not constrain
-those reads. `SpanDisclosure` still requests source by a legacy action ID, and
-`/api/storylines/span-context` reads live actions and filing versions using
-character offsets. Root inspected that call path. This checklist item remains
-open until the page, trust and evidence all use the same fixed saved scope;
-completion of the ordinary preview alone does not close it.
-
-Private reader replacement is implemented and independently reviewed locally.
+Private reader replacement is implemented, independently reviewed and deployed.
 The private Sale Process route now requires an authenticated saved job scope,
 checks its exact transaction identity and uses the existing saved-result and
 evidence readers. Draft rows load in bounded pages. Reviewed versions use only
 their own saved facts and trust data. An unscoped private request no longer
 loads the old deal data. The ordinary draft links to this page and the return
 link preserves its job. Production behaviour remains unchanged pending cutover.
-The item remains open pending verification of the deployed private route.
+This completes the reader item for the private product, not production cutover.
+The old production-only branch and legacy source endpoint are not used by the
+private Sale Process page.
+
+Live proof at commit `dd66b94`, private deployment
+`dpl_HeD5YLd5Jy6r886SuQucJkGophuy`: Metsera returns 52 of 533 proposals on the
+first page and 44 on the next; SecureWorks returns 48 of 510 and then 46.
+Both exact source reads pass through the ordinary evidence client. Page data
+contains no legacy deal object. A mismatched transaction returns 404, and an
+unscoped private request asks for a saved analysis instead of reading old data.
+No review decisions, accepted facts, source inputs or production pointers changed.
 
 Implementation basis:
 
@@ -8022,7 +8022,10 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
 - [ ] Move Sale Process into the agreed black-and-white shell.
 - [ ] Use older timeline graphics only where they improve this page.
 - [ ] Populate Overview process facts from the same release.
-- [ ] Remove legacy or static reads from this route.
+- [x] Remove legacy or static reads from this route.
+      The private Sale Process route uses only the saved job/release scope.
+      Verified with both real deal jobs under the Phase 2 reader item above.
+      The separate production branch is unchanged until authorised cutover.
 - [ ] Apply default-deny private access before shared deployment.
 - [ ] Require the lawyer to confirm governed source coverage before any
       complete statement is published. Require a separate concept-level
