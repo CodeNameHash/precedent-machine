@@ -2330,7 +2330,14 @@ before repairing context selection under a new request identity.
       signing and material process events.
 - [x] Add advice events with adviser, recipient, date, disclosed substance,
       linked meeting and exact evidence.
-- [ ] Add adviser identity, disclosed fee and opinion-given facts.
+- [x] Add adviser identity, disclosed fee and opinion-given facts.
+      Separate engagement, fee and opinion concepts are implemented, validated
+      and displayed. Recorded Metsera and SecureWorks fixtures retain exact
+      source-linked examples, including fee conditions and oral opinions
+      confirmed in writing. Independent verification passed 62 focused checks.
+      This is implementation completion, not legal acceptance or automation
+      qualification. Recorded client, currency and opinion-split defects remain
+      visible and unaccepted; their saved values were not silently repaired.
 - [x] Add disclosed conflict and important process-interest facts.
 - [ ] Record projection-version count when expressly disclosed. Do not build
       the later full Projections module here.
