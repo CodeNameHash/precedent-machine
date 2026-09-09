@@ -7446,6 +7446,44 @@ on official Node 22 with the network guard: 2,300 tests pass, with no failures
 or skips across all nine groups. Root's scoped checks and exact diff review
 also pass. The 65 pre-existing user files remain byte-identical.
 
+Commit `55d814ecda527a2f5b5b10acb6336fa6114134b9` is pushed. Hosted run
+`34298398155` completed successfully, including active behaviour, build,
+authentication and native macOS worker checks. Its private deployment
+`dpl_D1HoMdeG2TAP3SNiHi7b5PVfkaZi` is ready and serves the stable preview alias.
+Authenticated reads confirm the checklist matches the committed plan, the
+SecureWorks page responds, and the retained Metsera draft opens through the
+actual three-read client flow. The worker remains offline. Production remains
+`dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj` with its existing three aliases unchanged.
+The read-only comparison on the same retained Metsera input gives 72 batches
+for 2.3 and 85 for 2.4, both capped at 12 source units. Maximum rendered request
+sizes are 130,997 and 131,017 bytes respectively. These are workload observations,
+not an accuracy result or authority to run either profile on new material.
+
+The real-source grouping check limits what this change can fix. The September 8
+lead-in and the two bidder rows are three consecutive groups, not one group.
+The CVR continuation at indices 110-111 also crosses consecutive groups. Complete
+groups therefore do not by themselves solve these saved failures. V2 integration
+must retain exact earlier source context and links across completed groups,
+including a relevant lead-in that has no proposed fact. These recorded cases
+must be exercised before any claim of improved extraction accuracy.
+The existing context selector carries candidates and unresolved references only;
+a completed paragraph with neither loses its text from later model context.
+The next V2 context interface must carry exact earlier source evidence separately
+from proposed facts. Execution completion is not semantic coverage: a fully saved
+group with partial proposed coverage may still supply its verified source text.
+Missing, failed or in-flight group execution cannot enter the completed prefix.
+These source-only records must never become occurrences, accepted facts or review
+decisions merely because they are available as context.
+The first pure group normaliser is now integrated after independent review.
+It verifies owner, sibling and prior quotations, resolves local candidate links,
+keeps exclusions and coverage explicit, and refuses future evidence, cycles and
+unresolved model-local IDs. Shared exact evidence may support distinct candidates.
+The combined normaliser and fee-fixture tests pass 18 checks on Node 22 with no
+network access. The module remains inactive and explicitly does not support
+runtime execution or direct links to prior-group candidates. The next isolated
+change adds source-only prior evidence to this interface. Selection, saved group
+checkpoints, prior-candidate links and runtime integration still remain.
+
 The ordered read-only source pass now covers all 229 selected Metsera units.
 It is development inspection, not lawyer acceptance or legal coverage. The
 remaining adviser disclosures repeat the historical-compensation and currency
@@ -7454,6 +7492,13 @@ approximate qualifications at index 216. Holding-status dates at index 211 are
 treated inconsistently as disclosure dates by the saved audit. These defects
 remain recorded; no field policy or saved candidate was changed. Repeated Board
 approvals and opinions remain repeated mentions, not assumed separate events.
+
+The recorded adviser-fee fixture is integrated locally. All five tests pass on
+Node 22 with network access blocked. It preserves the exact saved source,
+candidates, assessments and all eleven referenced audit evidence rows. The
+estimated Goldman fee and fixed Guggenheim fee remain distinct. The fixture is
+not legally adjudicated, does not repair saved values and cannot qualify an
+automated result. The active test runner includes it once.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup

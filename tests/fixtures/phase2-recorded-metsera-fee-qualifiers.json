@@ -1,0 +1,508 @@
+{
+  "fixture_schema": "storylines-recorded-metsera-fee-qualifiers/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "acceptance_state": "NOT_ACCEPTED",
+  "base_analysis_snapshot_id": "analysis-snapshot:dc52063ee8a9a5d491a2faab6c62dd5e6d7e2a098439e6ae9786bc120e54a348",
+  "candidate_source_audit_id": "candidate-source-audit:d8cd064d1f070c9705b9db4e359d7bcad7da3e2e3fa4d612ec4c781ab278f73a",
+  "source_units": [
+    {
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "end_byte": 251836,
+      "paragraph_ref": {
+        "end_byte": 251836,
+        "fragment_count": 1,
+        "fragment_index": 0,
+        "paragraph_id": "source-paragraph:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+        "start_byte": 250955,
+        "text_kind": "paragraph"
+      },
+      "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+      "start_byte": 250955,
+      "text": "The Board selected Goldman Sachs as its financial advisor because it is an internationally recognized investment banking firm that has substantial experience in transactions similar to the Transaction. Pursuant to the GS Engagement Letter, Metsera engaged Goldman Sachs to act as its financial advisor in connection with the Transactions. The engagement letter between Metsera and Goldman Sachs provides for a transaction fee that is estimated, based on the information available as of the date of announcement, at approximately $30 million, all of which is contingent upon consummation of the Merger. In addition, Metsera has agreed to reimburse Goldman Sachs for certain of its expenses, including attorneys’ fees and disbursements, and to indemnify Goldman Sachs and related persons against various liabilities, including certain liabilities under the federal securities laws.",
+      "text_sha256": "70d981e331856e0c79304189de16038bd961055cd97b4c27db7470dc057a779c",
+      "sequence_index": 216
+    },
+    {
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "end_byte": 276551,
+      "paragraph_ref": {
+        "end_byte": 276551,
+        "fragment_count": 1,
+        "fragment_index": 0,
+        "paragraph_id": "source-paragraph:f392fe3521fe134e7aaa183407a90d0f267da679adfeec1638967dfc19272bb9",
+        "start_byte": 276183,
+        "text_kind": "paragraph"
+      },
+      "source_unit_id": "source-unit:f392fe3521fe134e7aaa183407a90d0f267da679adfeec1638967dfc19272bb9",
+      "start_byte": 276183,
+      "text": "Pursuant to the terms of Guggenheim Securities’ engagement letter, Metsera has agreed to pay Guggenheim Securities a cash transaction fee upon consummation of the Merger in the amount of $30 million. In addition, Metsera has agreed to reimburse Guggenheim Securities for certain expenses and to indemnify it against certain liabilities arising out of its engagement.",
+      "text_sha256": "5718e4d1a48c2414a8e03b67120be67fc855efbcf439c2bb146abf50445f3015",
+      "sequence_index": 218
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "candidate:abe9d7c2b06270a0bf02c03f55be83a67353aa1797aa0104297bbbb00f643116",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Goldman Sachs",
+        "amount": "30000000",
+        "amount_basis": "AGGREGATE",
+        "client": "Metsera",
+        "currency": "USD",
+        "engagement_reference": {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "adviser.engagement",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+          "evidence_span_id": "evidence-span:a12da8e2270c43cf7642c57c0e19e0985e1b4377f609a0b83ded47e6904bbdbe"
+        },
+        "formula": null,
+        "payment_conditions": [
+          "All of the transaction fee is contingent upon consummation of the Merger."
+        ],
+        "payment_timing": "CONTINGENT"
+      },
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+      "evidence": {
+        "evidence_span_id": "evidence-span:7b1f6d9f45b9ee85d344e3ec28c6e3ed209418825ecef6e0d89f055c2ec77cf6",
+        "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+        "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+        "start_byte": 251294,
+        "end_byte": 251556,
+        "quotation": "The engagement letter between Metsera and Goldman Sachs provides for a transaction fee that is estimated, based on the information available as of the date of announcement, at approximately $30 million, all of which is contingent upon consummation of the Merger.",
+        "quotation_sha256": "338fd89b692ad58eedacbb4bfc0ea14ce86f4a602889499de406bfec50bd8aed",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:1172c274e0d729b6c77553f384d16b95bc39975f69d6e4ff7b55d3a3a6e5c068",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+        "model_run_id": "model-run:1172c274e0d729b6c77553f384d16b95bc39975f69d6e4ff7b55d3a3a6e5c068",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [
+        {
+          "evidence_span_id": "evidence-span:a12da8e2270c43cf7642c57c0e19e0985e1b4377f609a0b83ded47e6904bbdbe",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+          "start_byte": 251157,
+          "end_byte": 251293,
+          "quotation": "Pursuant to the GS Engagement Letter, Metsera engaged Goldman Sachs to act as its financial advisor in connection with the Transactions.",
+          "quotation_sha256": "72933410a36d50c5879c007dcf179b2752a129349c7c38d318f5465ab4e16ff9",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        }
+      ],
+      "supporting_evidence_span_ids": [
+        "evidence-span:a12da8e2270c43cf7642c57c0e19e0985e1b4377f609a0b83ded47e6904bbdbe"
+      ]
+    },
+    {
+      "candidate_id": "candidate:46e77efaf0beaf5d0337e754a49b0a737aa628026ad0869ce375bbd78c647425",
+      "concept_id": "adviser.fee",
+      "value": {
+        "adviser": "Guggenheim Securities",
+        "amount": "30000000",
+        "amount_basis": "AGGREGATE",
+        "client": "Metsera",
+        "currency": "USD",
+        "engagement_reference": null,
+        "formula": null,
+        "payment_conditions": [
+          "Payable in cash upon consummation of the Merger"
+        ],
+        "payment_timing": "CONTINGENT"
+      },
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:f392fe3521fe134e7aaa183407a90d0f267da679adfeec1638967dfc19272bb9",
+      "evidence": {
+        "evidence_span_id": "evidence-span:d3d9bd00576f9afe9d69d849f31984b6b9f12b70b2685f8e627c883e9a6345a7",
+        "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+        "source_unit_id": "source-unit:f392fe3521fe134e7aaa183407a90d0f267da679adfeec1638967dfc19272bb9",
+        "start_byte": 276183,
+        "end_byte": 276384,
+        "quotation": "Pursuant to the terms of Guggenheim Securities’ engagement letter, Metsera has agreed to pay Guggenheim Securities a cash transaction fee upon consummation of the Merger in the amount of $30 million.",
+        "quotation_sha256": "a15f36a3f4512b45bb8e068e8bf1d42d9371f3ea427267ae697f688779489ecc",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:e32bf1858f05a33994662965e2ed440c373245bfc54f138572f180aac88b2b59",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "adviser": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "amount_basis": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "client": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "currency": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "engagement_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "formula": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_conditions": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "payment_timing": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "resolved",
+      "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:f392fe3521fe134e7aaa183407a90d0f267da679adfeec1638967dfc19272bb9",
+        "model_run_id": "model-run:e32bf1858f05a33994662965e2ed440c373245bfc54f138572f180aac88b2b59",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    }
+  ],
+  "field_support_assessments": [
+    {
+      "candidate_id": "candidate:abe9d7c2b06270a0bf02c03f55be83a67353aa1797aa0104297bbbb00f643116",
+      "candidate_evidence_span_id": "evidence-span:7b1f6d9f45b9ee85d344e3ec28c6e3ed209418825ecef6e0d89f055c2ec77cf6",
+      "field_support": [
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:05a39085dbca20bbfa813cbb54a8eb12621a20fb86b91a386a5ab9149beea2d5"
+          ]
+        },
+        {
+          "json_pointer": "/amount",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:fe8a92d6545b0353fc954198ce063d265c91cefa957c6123c2969ba9e5a5492f"
+          ]
+        },
+        {
+          "json_pointer": "/amount_basis",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:bd809984828c8375eb05b5b4245e3851a588e8a9afe7a6d00c3aa197ad5f29a1"
+          ]
+        },
+        {
+          "json_pointer": "/client",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:05a39085dbca20bbfa813cbb54a8eb12621a20fb86b91a386a5ab9149beea2d5"
+          ]
+        },
+        {
+          "json_pointer": "/currency",
+          "origin": "UNSUPPORTED",
+          "evidence_span_ids": []
+        },
+        {
+          "json_pointer": "/engagement_reference",
+          "origin": "SAME_UNIT_CONTEXT",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:a12da8e2270c43cf7642c57c0e19e0985e1b4377f609a0b83ded47e6904bbdbe"
+          ]
+        },
+        {
+          "json_pointer": "/payment_conditions/0",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:fca9f1620537b5f6a8ec458bb2ec85b0475e07d7e122a023c18d56a61c739970"
+          ]
+        },
+        {
+          "json_pointer": "/payment_timing",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:fca9f1620537b5f6a8ec458bb2ec85b0475e07d7e122a023c18d56a61c739970"
+          ]
+        }
+      ],
+      "evidence_state": "PARTIAL",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The source discloses one aggregate transaction fee for Goldman Sachs, wholly contingent on consummation. The amount is an approximate estimate based on information available at announcement. Preserve that qualification. The supplied text uses $, but does not establish USD.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:7b1f6d9f45b9ee85d344e3ec28c6e3ed209418825ecef6e0d89f055c2ec77cf6"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    },
+    {
+      "candidate_id": "candidate:46e77efaf0beaf5d0337e754a49b0a737aa628026ad0869ce375bbd78c647425",
+      "candidate_evidence_span_id": "evidence-span:d3d9bd00576f9afe9d69d849f31984b6b9f12b70b2685f8e627c883e9a6345a7",
+      "field_support": [
+        {
+          "json_pointer": "/adviser",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:f2395bf12d1b46c38a560b14fc56789df6f458766a80974793321b33be9e87a4"
+          ]
+        },
+        {
+          "json_pointer": "/amount",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:f381cba25fed6aaa61b88fad23d708dcc0403f261adddaf4760674bc7b094dd6"
+          ]
+        },
+        {
+          "json_pointer": "/amount_basis",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:1228235edf0ce32d9461485f3146e0ae26841211e0f9742f3dd67f207e919743"
+          ]
+        },
+        {
+          "json_pointer": "/client",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:f2395bf12d1b46c38a560b14fc56789df6f458766a80974793321b33be9e87a4"
+          ]
+        },
+        {
+          "json_pointer": "/currency",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:f381cba25fed6aaa61b88fad23d708dcc0403f261adddaf4760674bc7b094dd6"
+          ]
+        },
+        {
+          "json_pointer": "/payment_conditions/0",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:f6a3cae2fcb528838e70d425aa1d3e1c877fcc7b194d6e4603c110db471aad1e"
+          ]
+        },
+        {
+          "json_pointer": "/payment_timing",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:f6a3cae2fcb528838e70d425aa1d3e1c877fcc7b194d6e4603c110db471aad1e"
+          ]
+        }
+      ],
+      "evidence_state": "SUPPORTED",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The source discloses one adviser transaction fee, its total amount and payment upon consummation of the Merger.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:d3d9bd00576f9afe9d69d849f31984b6b9f12b70b2685f8e627c883e9a6345a7"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    }
+  ],
+  "audit_evidence_spans": [
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:05a39085dbca20bbfa813cbb54a8eb12621a20fb86b91a386a5ab9149beea2d5",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+      "start_byte": 251294,
+      "end_byte": 251380,
+      "quotation": "The engagement letter between Metsera and Goldman Sachs provides for a transaction fee",
+      "quotation_sha256": "d49315d96ae5c15dd5e324e2ef6f1100f8808b2fc88f3bc281aea7a72b9ecb7a",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:1228235edf0ce32d9461485f3146e0ae26841211e0f9742f3dd67f207e919743",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:f392fe3521fe134e7aaa183407a90d0f267da679adfeec1638967dfc19272bb9",
+      "start_byte": 276300,
+      "end_byte": 276383,
+      "quotation": "a cash transaction fee upon consummation of the Merger in the amount of $30 million",
+      "quotation_sha256": "d076a883a3ef4785357cb86969e9ad07e71c84ddbd0c456c29425d190310048e",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:7b1f6d9f45b9ee85d344e3ec28c6e3ed209418825ecef6e0d89f055c2ec77cf6",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+      "start_byte": 251294,
+      "end_byte": 251556,
+      "quotation": "The engagement letter between Metsera and Goldman Sachs provides for a transaction fee that is estimated, based on the information available as of the date of announcement, at approximately $30 million, all of which is contingent upon consummation of the Merger.",
+      "quotation_sha256": "338fd89b692ad58eedacbb4bfc0ea14ce86f4a602889499de406bfec50bd8aed",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:a12da8e2270c43cf7642c57c0e19e0985e1b4377f609a0b83ded47e6904bbdbe",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+      "start_byte": 251157,
+      "end_byte": 251293,
+      "quotation": "Pursuant to the GS Engagement Letter, Metsera engaged Goldman Sachs to act as its financial advisor in connection with the Transactions.",
+      "quotation_sha256": "72933410a36d50c5879c007dcf179b2752a129349c7c38d318f5465ab4e16ff9",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:bd809984828c8375eb05b5b4245e3851a588e8a9afe7a6d00c3aa197ad5f29a1",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+      "start_byte": 251363,
+      "end_byte": 251556,
+      "quotation": "a transaction fee that is estimated, based on the information available as of the date of announcement, at approximately $30 million, all of which is contingent upon consummation of the Merger.",
+      "quotation_sha256": "4970f7929692878dcef3d1bf34c28b474365002a5efa787d78b2504dfe6c0e74",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:d3d9bd00576f9afe9d69d849f31984b6b9f12b70b2685f8e627c883e9a6345a7",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:f392fe3521fe134e7aaa183407a90d0f267da679adfeec1638967dfc19272bb9",
+      "start_byte": 276183,
+      "end_byte": 276384,
+      "quotation": "Pursuant to the terms of Guggenheim Securities’ engagement letter, Metsera has agreed to pay Guggenheim Securities a cash transaction fee upon consummation of the Merger in the amount of $30 million.",
+      "quotation_sha256": "a15f36a3f4512b45bb8e068e8bf1d42d9371f3ea427267ae697f688779489ecc",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:f2395bf12d1b46c38a560b14fc56789df6f458766a80974793321b33be9e87a4",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:f392fe3521fe134e7aaa183407a90d0f267da679adfeec1638967dfc19272bb9",
+      "start_byte": 276252,
+      "end_byte": 276322,
+      "quotation": "Metsera has agreed to pay Guggenheim Securities a cash transaction fee",
+      "quotation_sha256": "9ef83c2305725e5a70216ae6175ec2efecf40b0b16f1b29ff8dfaac6c9b8ae72",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:f381cba25fed6aaa61b88fad23d708dcc0403f261adddaf4760674bc7b094dd6",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:f392fe3521fe134e7aaa183407a90d0f267da679adfeec1638967dfc19272bb9",
+      "start_byte": 276355,
+      "end_byte": 276383,
+      "quotation": "in the amount of $30 million",
+      "quotation_sha256": "8f2b53627ce3fc3656809f48367d2bb87e47f0035413ecbd72bf482b1a6140d6",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:f6a3cae2fcb528838e70d425aa1d3e1c877fcc7b194d6e4603c110db471aad1e",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:f392fe3521fe134e7aaa183407a90d0f267da679adfeec1638967dfc19272bb9",
+      "start_byte": 276300,
+      "end_byte": 276354,
+      "quotation": "a cash transaction fee upon consummation of the Merger",
+      "quotation_sha256": "3dd4367922dbe5632d503b2aab833d4de41bdc2c55580bbf68fdf1b3df4bc3a7",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:fca9f1620537b5f6a8ec458bb2ec85b0475e07d7e122a023c18d56a61c739970",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+      "start_byte": 251497,
+      "end_byte": 251556,
+      "quotation": "all of which is contingent upon consummation of the Merger.",
+      "quotation_sha256": "be8efd85e0aa24f3d3e51ac57ae5768393c305c21374c78a662a065ad9581fcb",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:fe8a92d6545b0353fc954198ce063d265c91cefa957c6123c2969ba9e5a5492f",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:5ce73392b293dc0f45754e14818e675f8b95a7f82709637b7151449416568ae3",
+      "start_byte": 251389,
+      "end_byte": 251495,
+      "quotation": "estimated, based on the information available as of the date of announcement, at approximately $30 million",
+      "quotation_sha256": "d5c2e9898cb09f3f135f6632d383c9febfa170360765e8fec6e3abc884ff7fba",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    }
+  ],
+  "saved_audit_records": [
+    {
+      "candidate_id": "candidate:abe9d7c2b06270a0bf02c03f55be83a67353aa1797aa0104297bbbb00f643116",
+      "audit_batch_id": "candidate-source-audit-batch:10f6361315ed836f8e38e6db42395becddd9dfae1927b0e572f2bb7be6ad3dec",
+      "model_run_id": "candidate-source-audit-model-run:9dc5833c3ed553ffe5e6d7e7874273a70d48302e18a9f37b3b47ff168461a4ff",
+      "request_digest": "model-request:324f77b62c85a3763644bab18f74f8bc769481734c4607ac629c25b07856c8bc",
+      "response_digest": "model-response:9294e29312012a323dcbf6d424151ecb0c21228764ce96d727f0d5ed0f6dccd4",
+      "status": "COMPLETED"
+    },
+    {
+      "candidate_id": "candidate:46e77efaf0beaf5d0337e754a49b0a737aa628026ad0869ce375bbd78c647425",
+      "audit_batch_id": "candidate-source-audit-batch:c8acf88a6b07ec32610ae43fde9bce74123b278c19d7e43ee6c7643bf6b4d94b",
+      "model_run_id": "candidate-source-audit-model-run:91f45c72496330bced72d7222af899cebe6a2cb3d82758177d82a92346c9cf56",
+      "request_digest": "model-request:74d0bbfeb8304a990be0a4f1957f87d61a382ef7a42a13d1cae1f9b8b0d7d672",
+      "response_digest": "model-response:dccb57dc466758bbcb9b0a3ae57dfe959c40f6a17e8cd1ff4558086f1daa29b6",
+      "status": "COMPLETED"
+    }
+  ],
+  "preservation_constraints": [
+    "PRESERVE_SOURCE_FEE_QUALIFIERS",
+    "PRESERVE_RECORDED_CURRENCY_ASSESSMENT_INCONSISTENCY",
+    "NO_INFERRED_LEGAL_POLICY",
+    "NO_REPAIRED_VALUES",
+    "NO_HUMAN_LEGAL_OR_REVIEW_DECISION"
+  ]
+}
