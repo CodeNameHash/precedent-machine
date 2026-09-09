@@ -114,6 +114,7 @@ test('fixture producer reaches READY and the receipt survives a cold file reopen
   const jobFile = path.join(root, 'negative-job.json');
   fs.writeFileSync(jobFile, `${JSON.stringify(initial)}\n`, { mode: 0o600 });
   const readJob = () => JSON.parse(fs.readFileSync(jobFile, 'utf8'));
+  let readyMappingOrder = null;
   const queueStore = {
     async listClaimable() {
       const current = readJob();
@@ -125,7 +126,17 @@ test('fixture producer reaches READY and the receipt survives a cold file reopen
         return null;
       }
       assertOrdinaryNegativeDisclosureJob(nextState);
-      fs.writeFileSync(jobFile, `${JSON.stringify(nextState)}\n`, { mode: 0o600 });
+      const saved = structuredClone(nextState);
+      if (saved.status === 'READY') {
+        const mapping = saved.outcome.receipt.audit.producer_model_run_ids_by_batch;
+        const before = Object.keys(mapping);
+        assert.ok(before.length > 1);
+        saved.outcome.receipt.audit.producer_model_run_ids_by_batch
+          = Object.fromEntries(Object.entries(mapping).reverse());
+        readyMappingOrder = { before, after: Object.keys(
+          saved.outcome.receipt.audit.producer_model_run_ids_by_batch) };
+      }
+      fs.writeFileSync(jobFile, `${JSON.stringify(saved)}\n`, { mode: 0o600 });
       return readJob();
     }
   };
@@ -147,6 +158,8 @@ test('fixture producer reaches READY and the receipt survives a cold file reopen
   }
   const ready = readJob();
   assert.equal(ready.status, 'READY');
+  assert.deepEqual(readyMappingOrder.after, [...readyMappingOrder.before].reverse());
+  assert.notDeepEqual(readyMappingOrder.after, readyMappingOrder.before);
   assert.equal(provider.callCount, durableCalls);
   assert.ok(durableCalls > 1);
   assert.equal(new Set(requestDigests).size, requestDigests.length);
@@ -156,6 +169,24 @@ test('fixture producer reaches READY and the receipt survives a cold file reopen
   assert.deepEqual(coldAudit.audit, ready.outcome.receipt.audit);
   assertOrdinaryNegativeDisclosureReceipt(ready.outcome.receipt, { job: ready,
     analysis_snapshot: snapshot, background_examination_source: backgroundSource });
+  const changedMapping = structuredClone(ready);
+  const [firstBatch, secondBatch] = changedMapping.outcome.receipt.audit.batch_ids;
+  changedMapping.outcome.receipt.audit.producer_model_run_ids_by_batch[firstBatch]
+    = changedMapping.outcome.receipt.audit.producer_model_run_ids_by_batch[secondBatch];
+  const changedAuditBody = { ...changedMapping.outcome.receipt.audit };
+  delete changedAuditBody.candidate_source_audit_id;
+  changedMapping.outcome.receipt.audit = { candidate_source_audit_id:
+    contentId('candidate-source-audit', changedAuditBody), ...changedAuditBody };
+  const { receipt_id: omittedReceiptId, ...changedReceiptBody }
+    = changedMapping.outcome.receipt;
+  void omittedReceiptId;
+  changedMapping.outcome.receipt = { receipt_id:
+    contentId('ordinary-negative-disclosure-receipt', changedReceiptBody),
+  ...changedReceiptBody };
+  assert.throws(() => assertOrdinaryNegativeDisclosureReceipt(
+    changedMapping.outcome.receipt, { job: changedMapping,
+      analysis_snapshot: snapshot, background_examination_source: backgroundSource }),
+  /ORDINARY_NEGATIVE_DISCLOSURE_RECEIPT_AUDIT_INVALID/);
   assert.equal(ready.outcome.receipt.inventory.fact_state, 'ABSENT');
   assert.equal(provider.callCount, durableCalls);
   assert.equal(JSON.stringify(snapshot), frozenSnapshot);

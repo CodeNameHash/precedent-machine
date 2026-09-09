@@ -388,6 +388,38 @@ test('pins proposition coverage and the exact batch-to-model lineage', () => {
   }
 });
 
+test('database object-key order does not change the ordered batch-to-model mapping', () => {
+  const f = fixture();
+  const body = structuredClone(f.audit);
+  const secondBatch = `candidate-source-audit-batch:${hex('d')}`;
+  body.batch_ids.push(secondBatch);
+  body.producer_model_run_ids_by_batch[secondBatch] = modelRunId('c');
+  body.negative_disclosure_examination.model_run_ids.push(modelRunId('c'));
+  const original = resignAudit(body);
+  assert.equal(assertOrdinaryNegativeDisclosureAudit(inputFor(f, original)), original);
+
+  const saved = structuredClone(original);
+  saved.producer_model_run_ids_by_batch = Object.fromEntries(
+    Object.entries(saved.producer_model_run_ids_by_batch).reverse());
+  assert.deepEqual(saved, original);
+  assert.notDeepEqual(Object.keys(saved.producer_model_run_ids_by_batch), saved.batch_ids);
+  assert.equal(resignAudit(saved).candidate_source_audit_id, original.candidate_source_audit_id);
+  assert.equal(assertOrdinaryNegativeDisclosureAudit(inputFor(f, saved)), saved);
+
+  for (const mutate of [
+    audit => { delete audit.producer_model_run_ids_by_batch[secondBatch]; },
+    audit => { audit.producer_model_run_ids_by_batch[`candidate-source-audit-batch:${hex('9')}`]
+      = modelRunId('8'); },
+    audit => { audit.producer_model_run_ids_by_batch[secondBatch] = modelRunId('8'); },
+    audit => { audit.batch_ids.reverse(); }
+  ]) {
+    const changed = structuredClone(saved);
+    mutate(changed);
+    assert.throws(() => assertOrdinaryNegativeDisclosureAudit(inputFor(f,
+      resignAudit(changed))), /_(?:AUDIT_INVALID|AUDIT_EXECUTION_BINDING_MISMATCH)/);
+  }
+});
+
 test('requires exact saved snapshot, run, audit and source-scope bindings', () => {
   const f = fixture();
   const changes = [

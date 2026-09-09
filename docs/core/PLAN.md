@@ -8217,9 +8217,24 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       type checking and preservation of the original 65 user files also pass.
       The additive retry database change is installed only in Preview. All
       seven analysis jobs, four workspaces and the failed attempt retain their
-      exact pre-install contents. The remaining real-source check retains the ten-new-call
-      ceiling. No new deal, production change or publication is included. No
-      real absence finding has been approved or published. The checklist headings state
+      exact pre-install contents. Commit 6a424a2 is live on the private Preview.
+      The linked Metsera retry completed all 95 Background passages in ten
+      ordered batches, using exactly ten new model calls. All responses are
+      saved. The result is DISCLOSED, with no proposed absence finding. The
+      saved retry is READY at version 20 and the failed predecessor is intact.
+      Database storage changed object field order, exposing an incorrect
+      validation check when reopening the completed result. A local fix now
+      reopens that exact unchanged result. It retains the ordered batch list
+      and refuses missing or altered model bindings. The same defect caused
+      the supervisor's post-save error; its stopped record is preserved and
+      no completed model call is repeated. This version includes the read fix.
+      All 43 affected checks, including protected reads and a multibatch saved
+      result with reordered database fields, pass. Type checking, lint and
+      preservation of the original 65 user files also pass. The seven analysis
+      jobs, four review workspaces and failed predecessor remain unchanged.
+      The three new retry test files are now in the normal test command.
+      No new deal, production change or publication is included. No real
+      absence finding has been approved or published. The checklist headings state
       the five-deal pilot and deferred 50-deal expansion, with a rendered-page
       regression. This does not change task order or completion counts.
 - [x] Publish the reviewed Storyline through
