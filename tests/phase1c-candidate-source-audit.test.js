@@ -2,10 +2,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createStructuralGroupId } = require('../lib/storylines/background-section-source');
+const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
+const { STRUCTURAL_RANGE_COLLECTION_VERSION_V2 }
+  = require('../lib/storylines/process-structural-range-profiles');
 const developmentExcerpts = require('./fixtures/metsera-phase1c-process-excerpts.json');
 
 const {
   CANDIDATE_SOURCE_AUDIT_PROFILE,
+  PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
   LEGACY_SOURCE_AUDIT_ISSUE_PROJECTION_VERSION,
   SOURCE_AUDIT_ISSUE_PROJECTION_VERSION,
   planCandidateSourceAuditBatches,
@@ -24,6 +29,39 @@ function identifiedSnapshot(body) {
 function remintSnapshot(snapshot) {
   delete snapshot.analysis_snapshot_id;
   snapshot.analysis_snapshot_id = contentId('analysis-snapshot', snapshot);
+}
+
+function remintCandidate(candidate) {
+  candidate.candidate_id = contentId('candidate', {
+    concept_id: candidate.concept_id, value: candidate.value, document_id: candidate.document_id,
+    source_unit_id: candidate.source_unit_id, evidence: candidate.evidence,
+    producer_model_run_id: candidate.producer_model_run_id,
+    extraction_profile_id: candidate.extraction_profile_id,
+    extraction_profile_version: candidate.extraction_profile_version,
+    field_evidence: candidate.field_evidence
+  });
+}
+
+function remintManifest(snapshot) {
+  const body = Object.fromEntries(Object.entries(snapshot.section_manifest)
+    .filter(([key]) => key !== 'section_manifest_id'));
+  snapshot.section_manifest.section_manifest_id = contentId('ordered-section-manifest', body);
+  remintSnapshot(snapshot);
+}
+
+function remintStructuralGroups(snapshot) {
+  const replacements = new Map();
+  snapshot.section_manifest.structural_groups.forEach(group => {
+    const oldId = group.structural_group_id;
+    const body = Object.fromEntries(Object.entries(group)
+      .filter(([key]) => key !== 'structural_group_id'));
+    group.structural_group_id = createStructuralGroupId(body);
+    replacements.set(oldId, group.structural_group_id);
+  });
+  snapshot.section_manifest.unit_provenance.forEach(row => {
+    row.structural_group_ref.structural_group_id = replacements
+      .get(row.structural_group_ref.structural_group_id);
+  });
 }
 
 const SOURCE_TEXT = {
@@ -113,6 +151,61 @@ function snapshotFixture() {
   });
 }
 
+function structuralGroupSnapshot() {
+  const snapshot = snapshotFixture();
+  const extraText = 'A separate Party 2 proposal row.';
+  const extra = { source_unit_id: 'source-unit:88', document_id: 'document:metsera',
+    start_byte: SOURCE_BOUNDS[87][1] + 1,
+    end_byte: SOURCE_BOUNDS[87][1] + 1 + Buffer.byteLength(extraText, 'utf8'),
+    text: extraText, text_sha256: sha256(extraText) };
+  snapshot.source_units.push(extra);
+  snapshot.section_manifest.units.push({ ...extra, text: undefined, sequence_index: 87 });
+  const groupSizes = [2, 1, 2, 1];
+  let cursor = 0;
+  const unitProvenance = [];
+  const groups = groupSizes.map((size, groupIndex) => {
+    const selected = snapshot.section_manifest.units.slice(cursor, cursor + size);
+    cursor += size;
+    const members = selected.map((unit, memberIndex) => {
+      const paragraphId = `paragraph:${unit.source_unit_id}`;
+      unitProvenance.push({ source_unit_id: unit.source_unit_id,
+        paragraph_ref: { paragraph_id: paragraphId, start_byte: unit.start_byte,
+          end_byte: unit.end_byte, fragment_index: 0, fragment_count: 1, text_kind: 'paragraph' } });
+      return { source_unit_id: unit.source_unit_id, start_byte: unit.start_byte,
+        end_byte: unit.end_byte, text_sha256: unit.text_sha256, paragraph_id: paragraphId,
+        paragraph_fragment_index: 0, paragraph_fragment_count: 1,
+        group_member_index: memberIndex, group_member_count: selected.length };
+    });
+    const body = { schema: 'storylines-source-unit-structural-group/1.0.0',
+      document_id: 'document:metsera', group_kind: 'TABLE_ROW', group_tag_name: 'tr',
+      group_raw_start_byte: 1000 + groupIndex * 100,
+      group_raw_end_byte: 1050 + groupIndex * 100,
+      group_structural_signature: `row-${groupIndex}`, members };
+    const group = { structural_group_id: createStructuralGroupId(body), ...body };
+    members.forEach(member => {
+      const row = unitProvenance.find(item => item.source_unit_id === member.source_unit_id);
+      row.structural_group_ref = { structural_group_id: group.structural_group_id,
+        group_member_index: member.group_member_index, group_member_count: member.group_member_count };
+    });
+    return group;
+  });
+  snapshot.section_manifest = { ...snapshot.section_manifest,
+    collection_version: STRUCTURAL_RANGE_COLLECTION_VERSION_V2,
+    document_id: 'document:metsera', structural_groups: groups, unit_provenance: unitProvenance };
+  snapshot.section_manifest.section_manifest_id = contentId('ordered-section-manifest',
+    Object.fromEntries(Object.entries(snapshot.section_manifest)
+      .filter(([key]) => key !== 'section_manifest_id')));
+  snapshot.extraction_profile = structuredClone(PHASE2_PROCESS_PROFILE);
+  remintSnapshot(snapshot);
+  return snapshot;
+}
+
+function structuralProfile(overrides = {}) {
+  const profile = structuredClone(PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE);
+  Object.assign(profile.limits, overrides);
+  return profile;
+}
+
 test('planner groups nearby candidates into bounded source-order windows without claiming global contradiction coverage', () => {
   const snapshot = snapshotFixture();
   const batches = planCandidateSourceAuditBatches({
@@ -135,6 +228,298 @@ test('planner groups nearby candidates into bounded source-order windows without
   const reversed = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
     target_candidate_ids: [...snapshot.candidates].reverse().map(row => row.candidate_id) });
   assert.deepEqual(reversed, batches);
+});
+
+test('structural audit profile selects complete current and following groups without crossing the allowance', () => {
+  const snapshot = structuralGroupSnapshot();
+  const target = snapshot.candidates[0].candidate_id;
+  const batches = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: [target],
+    profile: PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: batch => Buffer.byteLength(JSON.stringify(batch), 'utf8') });
+  assert.deepEqual(batches[0].source_units.map(row => row.source_unit_id), [
+    'source-unit:79', 'source-unit:80', 'source-unit:81', 'source-unit:82', 'source-unit:87'
+  ]);
+  assert.equal(batches[0].source_units.some(row => row.source_unit_id === 'source-unit:88'), false);
+  assert.equal(batches[0].contract_version,
+    PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE.contract_version);
+});
+
+test('structural audit candidate and omission windows keep every member of one group', () => {
+  const snapshot = structuralGroupSnapshot();
+  const profile = structuralProfile({ preceding_structural_groups: 0,
+    following_structural_groups: 0, max_source_units_per_batch: 2 });
+  const batches = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: [snapshot.candidates[0].candidate_id], profile,
+    rendered_prompt_byte_count: batch => Buffer.byteLength(JSON.stringify(batch), 'utf8') });
+  assert.deepEqual(batches[0].source_units.map(row => row.source_unit_id),
+    ['source-unit:79', 'source-unit:80']);
+  const omission = batches.find(batch => batch.omission_target_source_unit_ids?.includes('source-unit:82'));
+  assert.ok(omission);
+  assert.deepEqual(omission.source_units.map(row => row.source_unit_id),
+    ['source-unit:82', 'source-unit:87']);
+});
+
+test('structural audit keeps exact supporting evidence outside the group allowance', () => {
+  const snapshot = structuralGroupSnapshot();
+  const willingness = snapshot.candidates.find(row => row.producer_model_run_id === 'model-run:willingness');
+  const risk = snapshot.candidates.find(row => row.producer_model_run_id === 'model-run:risk');
+  risk.supporting_evidence = [structuredClone(willingness.evidence)];
+  risk.supporting_evidence_span_ids = [willingness.evidence.evidence_span_id];
+  remintSnapshot(snapshot);
+  const profile = structuralProfile({ preceding_structural_groups: 0,
+    following_structural_groups: 0, max_source_units_per_batch: 3 });
+  const batches = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: [risk.candidate_id], profile,
+    rendered_prompt_byte_count: batch => Buffer.byteLength(JSON.stringify(batch), 'utf8') });
+  assert.deepEqual(batches[0].source_units.map(row => row.source_unit_id),
+    ['source-unit:79', 'source-unit:82', 'source-unit:87']);
+});
+
+test('structural audit keeps direct-reference evidence outside the group allowance', () => {
+  const snapshot = structuralGroupSnapshot();
+  const termSheet = snapshot.candidates.find(row => row.producer_model_run_id === 'model-run:term-sheet');
+  const change = snapshot.candidates.find(row => row.producer_model_run_id === 'model-run:change');
+  change.value.prior_bid_reference.evidence_span_id = termSheet.evidence.evidence_span_id;
+  remintCandidate(change);
+  remintSnapshot(snapshot);
+  const profile = structuralProfile({ preceding_structural_groups: 0,
+    following_structural_groups: 0, max_source_units_per_batch: 3 });
+  const batches = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: [change.candidate_id], profile,
+    rendered_prompt_byte_count: batch => Buffer.byteLength(JSON.stringify(batch), 'utf8') });
+  assert.deepEqual(batches[0].source_units.map(row => row.source_unit_id),
+    ['source-unit:81', 'source-unit:82', 'source-unit:87']);
+  assert.deepEqual(batches[0].reference_candidate_ids, [termSheet.candidate_id]);
+});
+
+test('structural audit refuses invalid or unavailable group projections before prompt sizing', () => {
+  const base = structuralGroupSnapshot();
+  const invalid = [
+    snapshot => { snapshot.section_manifest.structural_groups[0].members[0].group_member_count += 1; },
+    snapshot => { snapshot.section_manifest.unit_provenance[0].structural_group_ref.group_member_index += 1; },
+    snapshot => { snapshot.section_manifest.structural_groups.push(
+      structuredClone(snapshot.section_manifest.structural_groups[0])); }
+  ];
+  for (const mutate of invalid) {
+    const snapshot = structuredClone(base);
+    mutate(snapshot);
+    remintSnapshot(snapshot);
+    let promptSizes = 0;
+    assert.throws(() => planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+      target_candidate_ids: [snapshot.candidates[0].candidate_id],
+      profile: PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
+      rendered_prompt_byte_count: () => { promptSizes += 1; return 1; } }),
+    /SOURCE_AUDIT_STRUCTURAL_GROUP_MANIFEST_INVALID/);
+    assert.equal(promptSizes, 0);
+  }
+  const v1 = snapshotFixture();
+  v1.extraction_profile = structuredClone(PHASE2_PROCESS_PROFILE);
+  remintSnapshot(v1);
+  let promptSizes = 0;
+  assert.throws(() => planCandidateSourceAuditBatches({ analysis_snapshot: v1,
+    target_candidate_ids: [v1.candidates[0].candidate_id],
+    profile: PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: () => { promptSizes += 1; return 1; } }),
+  /SOURCE_AUDIT_STRUCTURAL_GROUP_COLLECTION_REQUIRED/);
+  assert.equal(promptSizes, 0);
+});
+
+test('structural audit refuses re-signed provenance and document rebinding before prompt sizing', () => {
+  const cases = [
+    snapshot => {
+      snapshot.section_manifest.unit_provenance.push({ source_unit_id: 'source-unit:outside',
+        paragraph_ref: { paragraph_id: 'paragraph:outside', start_byte: 1, end_byte: 2,
+          fragment_index: 0, fragment_count: 1, text_kind: 'paragraph' },
+        structural_group_ref: structuredClone(
+          snapshot.section_manifest.unit_provenance[0].structural_group_ref) });
+    },
+    snapshot => {
+      snapshot.section_manifest.document_id = 'document:other';
+      snapshot.section_manifest.structural_groups.forEach(group => { group.document_id = 'document:other'; });
+      remintStructuralGroups(snapshot);
+    }
+  ];
+  for (const mutate of cases) {
+    const snapshot = structuralGroupSnapshot();
+    mutate(snapshot);
+    remintManifest(snapshot);
+    let promptSizes = 0;
+    assert.throws(() => planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+      target_candidate_ids: [snapshot.candidates[0].candidate_id],
+      profile: PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
+      rendered_prompt_byte_count: () => { promptSizes += 1; return 1; } }),
+    /SOURCE_AUDIT_STRUCTURAL_GROUP_MANIFEST_INVALID/);
+    assert.equal(promptSizes, 0);
+  }
+});
+
+test('structural audit refuses malformed re-signed paragraph provenance before prompt sizing', () => {
+  const mutations = [
+    ref => { delete ref.text_kind; },
+    ref => { ref.start_byte = ref.end_byte + 1; },
+    ref => { ref.fragment_count = 2; }
+  ];
+  for (const mutate of mutations) {
+    const snapshot = structuralGroupSnapshot();
+    mutate(snapshot.section_manifest.unit_provenance[0].paragraph_ref);
+    remintManifest(snapshot);
+    let promptSizes = 0;
+    assert.throws(() => planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+      target_candidate_ids: [snapshot.candidates[0].candidate_id],
+      profile: PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
+      rendered_prompt_byte_count: () => { promptSizes += 1; return 1; } }),
+    /SOURCE_AUDIT_STRUCTURAL_GROUP_MANIFEST_INVALID/);
+    assert.equal(promptSizes, 0);
+  }
+});
+
+test('structural audit refuses re-signed negative canonical coordinates before prompt sizing', () => {
+  const snapshot = structuralGroupSnapshot();
+  snapshot.candidates = [];
+  const shift = row => {
+    row.start_byte -= 1_000_000;
+    row.end_byte -= 1_000_000;
+  };
+  snapshot.source_units.forEach(shift);
+  snapshot.section_manifest.units.forEach(shift);
+  snapshot.section_manifest.unit_provenance.forEach(row => shift(row.paragraph_ref));
+  snapshot.section_manifest.structural_groups.forEach(group => group.members.forEach(shift));
+  remintStructuralGroups(snapshot);
+  remintManifest(snapshot);
+  let promptSizes = 0;
+  assert.throws(() => planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: [],
+    profile: PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: () => { promptSizes += 1; return 1; } }),
+  /SOURCE_AUDIT_STRUCTURAL_GROUP_MANIFEST_INVALID/);
+  assert.equal(promptSizes, 0);
+});
+
+test('structural audit refuses a fully re-signed paragraph split across adjacent groups', () => {
+  const snapshot = structuralGroupSnapshot();
+  snapshot.candidates = [];
+  const [firstUnit, secondUnit] = snapshot.section_manifest.units;
+  const secondSource = snapshot.source_units
+    .find(unit => unit.source_unit_id === secondUnit.source_unit_id);
+  secondSource.text = ` ${secondSource.text}`;
+  secondSource.start_byte -= 1;
+  secondSource.text_sha256 = sha256(secondSource.text);
+  secondUnit.start_byte = secondSource.start_byte;
+  secondUnit.text_sha256 = secondSource.text_sha256;
+  const [firstProvenance, secondProvenance] = snapshot.section_manifest.unit_provenance;
+  for (const [index, provenance] of [firstProvenance, secondProvenance].entries()) {
+    provenance.paragraph_ref = { paragraph_id: 'paragraph:split', start_byte: firstUnit.start_byte,
+      end_byte: secondUnit.end_byte, fragment_index: index, fragment_count: 2,
+      text_kind: 'paragraph' };
+  }
+  const [firstGroup, secondGroup] = snapshot.section_manifest.structural_groups;
+  const moved = firstGroup.members.pop();
+  moved.start_byte = secondSource.start_byte;
+  moved.text_sha256 = secondSource.text_sha256;
+  secondGroup.members.unshift(moved);
+  for (const group of [firstGroup, secondGroup]) {
+    group.members.forEach((member, index, members) => {
+      const provenance = snapshot.section_manifest.unit_provenance
+        .find(row => row.source_unit_id === member.source_unit_id);
+      member.paragraph_id = provenance.paragraph_ref.paragraph_id;
+      member.paragraph_fragment_index = provenance.paragraph_ref.fragment_index;
+      member.paragraph_fragment_count = provenance.paragraph_ref.fragment_count;
+      member.group_member_index = index;
+      member.group_member_count = members.length;
+      provenance.structural_group_ref.structural_group_id = group.structural_group_id;
+      provenance.structural_group_ref.group_member_index = index;
+      provenance.structural_group_ref.group_member_count = members.length;
+    });
+  }
+  remintStructuralGroups(snapshot);
+  remintManifest(snapshot);
+  let promptSizes = 0;
+  assert.throws(() => planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: [],
+    profile: PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: () => { promptSizes += 1; return 1; } }),
+  /SOURCE_AUDIT_STRUCTURAL_GROUP_MANIFEST_INVALID/);
+  assert.equal(promptSizes, 0);
+});
+
+test('structural audit refuses fully re-signed overlapping canonical units before prompt sizing', () => {
+  const snapshot = structuralGroupSnapshot();
+  snapshot.candidates = [];
+  const secondManifestUnit = snapshot.section_manifest.units[1];
+  const secondSourceUnit = snapshot.source_units
+    .find(unit => unit.source_unit_id === secondManifestUnit.source_unit_id);
+  const secondProvenance = snapshot.section_manifest.unit_provenance[1];
+  const secondGroupMember = snapshot.section_manifest.structural_groups
+    .flatMap(group => group.members)
+    .find(member => member.source_unit_id === secondManifestUnit.source_unit_id);
+  for (const row of [secondSourceUnit, secondManifestUnit, secondProvenance.paragraph_ref,
+    secondGroupMember]) {
+    row.start_byte -= 2;
+    row.end_byte -= 2;
+  }
+  remintStructuralGroups(snapshot);
+  remintManifest(snapshot);
+  let promptSizes = 0;
+  assert.throws(() => planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: [],
+    profile: PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: () => { promptSizes += 1; return 1; } }),
+  /SOURCE_AUDIT_STRUCTURAL_GROUP_MANIFEST_INVALID/);
+  assert.equal(promptSizes, 0);
+});
+
+test('structural audit refuses a fully re-signed reversal of canonical byte order', () => {
+  const snapshot = structuralGroupSnapshot();
+  snapshot.section_manifest.units.reverse().forEach((unit, index) => { unit.sequence_index = index; });
+  snapshot.section_manifest.structural_groups.reverse().forEach(group => {
+    group.members.reverse().forEach((member, index, members) => {
+      member.group_member_index = index;
+      member.group_member_count = members.length;
+    });
+  });
+  const order = new Map(snapshot.section_manifest.units.map((unit, index) => [unit.source_unit_id, index]));
+  snapshot.section_manifest.unit_provenance.sort((left, right) =>
+    order.get(left.source_unit_id) - order.get(right.source_unit_id));
+  snapshot.section_manifest.unit_provenance.forEach(row => {
+    const group = snapshot.section_manifest.structural_groups.find(candidate => candidate.members
+      .some(member => member.source_unit_id === row.source_unit_id));
+    const member = group.members.find(candidate => candidate.source_unit_id === row.source_unit_id);
+    row.structural_group_ref.group_member_index = member.group_member_index;
+    row.structural_group_ref.group_member_count = member.group_member_count;
+  });
+  remintStructuralGroups(snapshot);
+  remintManifest(snapshot);
+  let promptSizes = 0;
+  assert.throws(() => planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: [snapshot.candidates[0].candidate_id],
+    profile: PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: () => { promptSizes += 1; return 1; } }),
+  /SOURCE_AUDIT_STRUCTURAL_GROUP_MANIFEST_INVALID/);
+  assert.equal(promptSizes, 0);
+});
+
+test('structural audit verifies the re-signed V2 manifest content identity before prompt sizing', () => {
+  const snapshot = structuralGroupSnapshot();
+  snapshot.section_manifest.section_manifest_id = `ordered-section-manifest:${'0'.repeat(64)}`;
+  remintSnapshot(snapshot);
+  let promptSizes = 0;
+  assert.throws(() => planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: [snapshot.candidates[0].candidate_id],
+    profile: PHASE2_STRUCTURAL_GROUP_COMPACT_OMISSION_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: () => { promptSizes += 1; return 1; } }),
+  /SOURCE_AUDIT_STRUCTURAL_GROUP_MANIFEST_INVALID/);
+  assert.equal(promptSizes, 0);
+});
+
+test('structural audit refuses an indivisible group that exceeds the unit cap', () => {
+  const snapshot = structuralGroupSnapshot();
+  const profile = structuralProfile({ preceding_structural_groups: 0,
+    following_structural_groups: 0, max_source_units_per_batch: 1 });
+  assert.throws(() => planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: [snapshot.candidates[0].candidate_id], profile,
+    rendered_prompt_byte_count: batch => Buffer.byteLength(JSON.stringify(batch), 'utf8') }),
+  /SOURCE_AUDIT_BATCH_BOUND_EXCEEDED/);
 });
 
 test('planner accepts a pinned development excerpt with its actual source identity and hash', () => {

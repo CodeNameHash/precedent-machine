@@ -1,0 +1,364 @@
+{
+  "fixture_schema": "storylines-recorded-metsera-cvr-continuation/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "acceptance_state": "NOT_ACCEPTED",
+  "base_analysis_snapshot_id": "analysis-snapshot:dc52063ee8a9a5d491a2faab6c62dd5e6d7e2a098439e6ae9786bc120e54a348",
+  "candidate_source_audit_id": "candidate-source-audit:d8cd064d1f070c9705b9db4e359d7bcad7da3e2e3fa4d612ec4c781ab278f73a",
+  "source_units": [
+    {
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "end_byte": 201751,
+      "paragraph_ref": {
+        "end_byte": 201751,
+        "fragment_count": 1,
+        "fragment_index": 0,
+        "paragraph_id": "source-paragraph:217ef2f958469d51702a6084f8e305c629b2f94c413582541ef9aed5896ee6c0",
+        "start_byte": 201366,
+        "text_kind": "paragraph"
+      },
+      "source_unit_id": "source-unit:217ef2f958469d51702a6084f8e305c629b2f94c413582541ef9aed5896ee6c0",
+      "start_byte": 201366,
+      "text": "the Board considered the enhancements that Metsera and its advisors were able to obtain as a result of negotiations with Pfizer, including, among other things, the increase in Pfizer’s proposed Closing Amount from $30.00 in the June 2 Pfizer Proposal to the Closing Amount of $47.50 at the end of negotiations, the increase in the aggregate amount payable in cash under the CVRs from",
+      "text_sha256": "b40d8e17168fc8fa31f9e7baa4e0ac6eeb314ed9aba9e60d611d48b3d0797903",
+      "sequence_index": 110
+    },
+    {
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "end_byte": 201960,
+      "paragraph_ref": {
+        "end_byte": 201960,
+        "fragment_count": 1,
+        "fragment_index": 0,
+        "paragraph_id": "source-paragraph:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+        "start_byte": 201773,
+        "text_kind": "paragraph"
+      },
+      "source_unit_id": "source-unit:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+      "start_byte": 201773,
+      "text": "$5.00 in the August 11 Pfizer Proposal to $22.50 at the end of negotiations (as more fully described under the section of this proxy statement entitled “—Background of the Merger”);",
+      "text_sha256": "18afd7f65a4739e93cd3b676c22de3c822de73de54a10e1fd0d0e5305cdf001c",
+      "sequence_index": 111
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "candidate:9105448a3f739f4aabd5380ed16bb144f2809dd28bd41d3aa54a244cfbbe47a0",
+      "concept_id": "bid.change",
+      "value": {
+        "change_date": null,
+        "change_type": "INCREASE",
+        "description": "The aggregate amount payable in cash under the CVRs increased. The source unit ends before stating the amounts.",
+        "prior_bid_reference": null,
+        "revised_bid_reference": null
+      },
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:217ef2f958469d51702a6084f8e305c629b2f94c413582541ef9aed5896ee6c0",
+      "evidence": {
+        "evidence_span_id": "evidence-span:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd",
+        "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+        "source_unit_id": "source-unit:217ef2f958469d51702a6084f8e305c629b2f94c413582541ef9aed5896ee6c0",
+        "start_byte": 201679,
+        "end_byte": 201751,
+        "quotation": "the increase in the aggregate amount payable in cash under the CVRs from",
+        "quotation_sha256": "eaeec612d5e7bffc614922544a700a92f96649a81d188010a768dd780d9703df",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:1ab3e1323a92f2804a548a6a9a48578831ecbf58830551c3e55a49aa0ae3df3f",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "change_date": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "change_type": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "description": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "prior_bid_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "revised_bid_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:217ef2f958469d51702a6084f8e305c629b2f94c413582541ef9aed5896ee6c0",
+        "model_run_id": "model-run:1ab3e1323a92f2804a548a6a9a48578831ecbf58830551c3e55a49aa0ae3df3f",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {},
+      "supporting_evidence": [],
+      "supporting_evidence_span_ids": []
+    },
+    {
+      "candidate_id": "candidate:3e40339aeba942b83c843f20911f84a658fb7fc93edfd0010d2b9ce0050a89cf",
+      "concept_id": "bid.change",
+      "value": {
+        "change_date": null,
+        "change_type": "INCREASE",
+        "description": "The aggregate amount payable in cash under the CVRs increased from $5.00 in the August 11 Pfizer Proposal to $22.50 at the end of negotiations.",
+        "prior_bid_reference": {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "bid.proposal",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+          "evidence_span_id": "evidence-span:2f16ab13180f9b4fc8be337dbb2a60c9bae70dbe505208f674a9a11e240f4121"
+        },
+        "revised_bid_reference": {
+          "kind": "SOURCE_ANCHOR",
+          "concept_id": "bid.proposal",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+          "evidence_span_id": "evidence-span:718b81b41afda7ffce8bb2e986fc8f65c990bbda9fc6aab30cb58e996ca32ca8"
+        }
+      },
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+      "evidence": {
+        "evidence_span_id": "evidence-span:a4ff7331943e24af3d7d0e80dd78f785b0fe29665b27e79a23d98594f26f7245",
+        "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+        "source_unit_id": "source-unit:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+        "start_byte": 201773,
+        "end_byte": 201848,
+        "quotation": "$5.00 in the August 11 Pfizer Proposal to $22.50 at the end of negotiations",
+        "quotation_sha256": "a03999320057ccfc2eb0b6fb31b7b6d8c6b1db1a146c0bf3bf965a5397f50f8b",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "producer_model_run_id": "model-run:b3a1c673b0721e3fb9ff022ccf9a6da821880e199747b32e3308300522d38689",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0",
+      "field_evidence": {
+        "change_date": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "change_type": {
+          "origin": "PRIOR_CONTEXT",
+          "evidence_span_ids": [
+            "evidence-span:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd"
+          ]
+        },
+        "description": {
+          "origin": "PRIOR_CONTEXT",
+          "evidence_span_ids": [
+            "evidence-span:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd"
+          ]
+        },
+        "prior_bid_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        },
+        "revised_bid_reference": {
+          "origin": "CURRENT_EVIDENCE",
+          "evidence_span_ids": []
+        }
+      },
+      "review_state": "PROPOSED",
+      "disposition": "review_queue",
+      "disposition_reason": "KNOWN_CONCEPT_INADEQUATE_PROOF",
+      "route_provenance": {
+        "router": "BOUNDED_SOURCE_UNIT/V1",
+        "source_unit_id": "source-unit:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+        "model_run_id": "model-run:b3a1c673b0721e3fb9ff022ccf9a6da821880e199747b32e3308300522d38689",
+        "extraction_profile_id": "storylines-process-extraction",
+        "extraction_profile_version": "2.1.0"
+      },
+      "context_field_support": {
+        "change_type": [
+          "evidence-span:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd"
+        ],
+        "description": [
+          "evidence-span:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd"
+        ]
+      },
+      "supporting_evidence": [
+        {
+          "evidence_span_id": "evidence-span:2f16ab13180f9b4fc8be337dbb2a60c9bae70dbe505208f674a9a11e240f4121",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+          "start_byte": 201773,
+          "end_byte": 201811,
+          "quotation": "$5.00 in the August 11 Pfizer Proposal",
+          "quotation_sha256": "7dc085dc38d8bc028878545cbfef5fd1f4bab6bef48b9964c4f2af1244a02f10",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        {
+          "evidence_span_id": "evidence-span:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:217ef2f958469d51702a6084f8e305c629b2f94c413582541ef9aed5896ee6c0",
+          "start_byte": 201679,
+          "end_byte": 201751,
+          "quotation": "the increase in the aggregate amount payable in cash under the CVRs from",
+          "quotation_sha256": "eaeec612d5e7bffc614922544a700a92f96649a81d188010a768dd780d9703df",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        },
+        {
+          "evidence_span_id": "evidence-span:718b81b41afda7ffce8bb2e986fc8f65c990bbda9fc6aab30cb58e996ca32ca8",
+          "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+          "source_unit_id": "source-unit:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+          "start_byte": 201815,
+          "end_byte": 201848,
+          "quotation": "$22.50 at the end of negotiations",
+          "quotation_sha256": "36d0f660cebbb733069f9c0abc04e67e0a856901ead2401b914c482930ef2fb0",
+          "verification_state": "EXACT_UNIQUE_MATCH"
+        }
+      ],
+      "supporting_evidence_span_ids": [
+        "evidence-span:2f16ab13180f9b4fc8be337dbb2a60c9bae70dbe505208f674a9a11e240f4121",
+        "evidence-span:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd",
+        "evidence-span:718b81b41afda7ffce8bb2e986fc8f65c990bbda9fc6aab30cb58e996ca32ca8"
+      ]
+    }
+  ],
+  "field_support_assessments": [
+    {
+      "candidate_id": "candidate:9105448a3f739f4aabd5380ed16bb144f2809dd28bd41d3aa54a244cfbbe47a0",
+      "candidate_evidence_span_id": "evidence-span:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd",
+      "field_support": [
+        {
+          "json_pointer": "/change_type",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd"
+          ]
+        },
+        {
+          "json_pointer": "/description",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd"
+          ]
+        }
+      ],
+      "evidence_state": "SUPPORTED",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The adjoining source units disclose one increase in cash payable under the CVRs, from $5.00 in the August 11 Pfizer Proposal to $22.50 at the end of negotiations. This is the same relationship described by the other CVR change candidate. The description can be completed from context, but the required change date is unavailable, so no complete normalised value is proposed.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd",
+          "candidate-source-audit-evidence:a4ff7331943e24af3d7d0e80dd78f785b0fe29665b27e79a23d98594f26f7245"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    },
+    {
+      "candidate_id": "candidate:3e40339aeba942b83c843f20911f84a658fb7fc93edfd0010d2b9ce0050a89cf",
+      "candidate_evidence_span_id": "evidence-span:a4ff7331943e24af3d7d0e80dd78f785b0fe29665b27e79a23d98594f26f7245",
+      "field_support": [
+        {
+          "json_pointer": "/change_type",
+          "origin": "MULTI_UNIT_COMPOSITION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd",
+            "candidate-source-audit-evidence:a4ff7331943e24af3d7d0e80dd78f785b0fe29665b27e79a23d98594f26f7245"
+          ]
+        },
+        {
+          "json_pointer": "/description",
+          "origin": "MULTI_UNIT_COMPOSITION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd",
+            "candidate-source-audit-evidence:a4ff7331943e24af3d7d0e80dd78f785b0fe29665b27e79a23d98594f26f7245"
+          ]
+        },
+        {
+          "json_pointer": "/prior_bid_reference",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:2f16ab13180f9b4fc8be337dbb2a60c9bae70dbe505208f674a9a11e240f4121"
+          ]
+        },
+        {
+          "json_pointer": "/revised_bid_reference",
+          "origin": "CANDIDATE_QUOTATION",
+          "evidence_span_ids": [
+            "candidate-source-audit-evidence:718b81b41afda7ffce8bb2e986fc8f65c990bbda9fc6aab30cb58e996ca32ca8"
+          ]
+        }
+      ],
+      "evidence_state": "SUPPORTED",
+      "source_findings": [],
+      "concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The source expressly discloses an increase between the August 11 proposal and the final negotiated CVR amount. This repeats the relationship identified by the preceding CVR change candidate. The required change date is unavailable, so no complete normalised value is proposed.",
+        "evidence_span_ids": [
+          "candidate-source-audit-evidence:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd",
+          "candidate-source-audit-evidence:a4ff7331943e24af3d7d0e80dd78f785b0fe29665b27e79a23d98594f26f7245"
+        ]
+      },
+      "concept_fit_validation_errors": [],
+      "validation_errors": []
+    }
+  ],
+  "audit_evidence_spans": [
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:2f16ab13180f9b4fc8be337dbb2a60c9bae70dbe505208f674a9a11e240f4121",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+      "start_byte": 201773,
+      "end_byte": 201811,
+      "quotation": "$5.00 in the August 11 Pfizer Proposal",
+      "quotation_sha256": "7dc085dc38d8bc028878545cbfef5fd1f4bab6bef48b9964c4f2af1244a02f10",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:421e3204f286b7f2ca39c9759dab59414372c067d7b5580bd20c4f47050c56dd",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:217ef2f958469d51702a6084f8e305c629b2f94c413582541ef9aed5896ee6c0",
+      "start_byte": 201679,
+      "end_byte": 201751,
+      "quotation": "the increase in the aggregate amount payable in cash under the CVRs from",
+      "quotation_sha256": "eaeec612d5e7bffc614922544a700a92f96649a81d188010a768dd780d9703df",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:718b81b41afda7ffce8bb2e986fc8f65c990bbda9fc6aab30cb58e996ca32ca8",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+      "start_byte": 201815,
+      "end_byte": 201848,
+      "quotation": "$22.50 at the end of negotiations",
+      "quotation_sha256": "36d0f660cebbb733069f9c0abc04e67e0a856901ead2401b914c482930ef2fb0",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    {
+      "evidence_span_id": "candidate-source-audit-evidence:a4ff7331943e24af3d7d0e80dd78f785b0fe29665b27e79a23d98594f26f7245",
+      "document_id": "6dd38b82f0d0c5e0b8fad582bff5fda50be4733aaa390fa8e736dcecb856086c",
+      "source_unit_id": "source-unit:ca4da5d466aa06330a7f8fbd4a124ad6d10b35acaf17dbc5fa6d3ea62e3d3ab9",
+      "start_byte": 201773,
+      "end_byte": 201848,
+      "quotation": "$5.00 in the August 11 Pfizer Proposal to $22.50 at the end of negotiations",
+      "quotation_sha256": "a03999320057ccfc2eb0b6fb31b7b6d8c6b1db1a146c0bf3bf965a5397f50f8b",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    }
+  ],
+  "saved_audit_record": {
+    "audit_batch_id": "candidate-source-audit-batch:9f43e111d806d58f450c289807bf3d04b5359921f82a66b9d3580c6d10ef69e7",
+    "model_run_id": "candidate-source-audit-model-run:2c20e0e93fc7d8127c549850e9b2d05a03849ce372e3433353711632ab9853ee",
+    "request_digest": "model-request:28e5d633300e007d31e77eb89e89c668f57bb4a6a4316b75319bfc786619eaf2",
+    "response_digest": "model-response:fbc9463943a92976c7eea9c54099b91d1d37a907fa04fc8031529139718b54e0",
+    "status": "COMPLETED"
+  },
+  "preservation_constraints": [
+    "RECORDED_DUPLICATE_RELATIONSHIP_ONLY",
+    "NO_INFERRED_MERGE_DECISION",
+    "NO_REPAIRED_VALUES",
+    "NO_HUMAN_LEGAL_OR_REVIEW_DECISION"
+  ]
+}

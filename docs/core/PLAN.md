@@ -7369,6 +7369,91 @@ with no failures or skips. Exact zero-based index 90 also passed independent
 source review. The integrated bundle and runtime-compatibility slice is ready
 for private Preview assembly; the dormant audit 2.4 implementation and new
 temporal/dependency fixture remain isolated and are not included in this slice.
+Commit `204b954` is pushed and deployed to the stable private Preview through
+`dpl_GwX52cTMK8jhjViPPxgdGAstAuHj`. Authenticated unique-URL and stable-alias
+checks return 200, and the online checklist matches this committed plan.
+The actual Metsera client reopens READY version 295 in three GET requests,
+with 52 first-page proposals, no pending result and zero accepted facts.
+Worker health remains OFFLINE. Production still points to
+`dpl_6dyKTBn3twYB9CabUXWRBvtyrxSj` with the same three production aliases.
+Hosted run `34295568871` has now passed both jobs, including active product
+tests, the hosted production build and authentication checks. All 65
+pre-existing user files remain unchanged.
+
+The recorded temporal/dependency fixture is now integrated locally with three
+passing Node 22, network-blocked tests. It preserves the actual saved source,
+candidates, assessments, later revision and evidence. It does not accept a fact
+or repair a model value. The dormant 2.4 audit change remains isolated pending
+independent review of its stronger document, paragraph and manifest checks.
+Read-only source review now covers Background indices 0-94 and Board-reasons
+indices 95-110. Indices 106 and 110 omit the Board's stated consideration from
+the candidate set. The CVR increase spans indices 110-111 and has two candidate
+occurrences, creating a duplicate-counting risk. These observations do not
+constitute human review or confirmed legal coverage.
+Root then checked indices 111-120 against the saved candidates and assessments.
+The audit correctly distinguishes the final negotiated CVR amount from a dated
+offer, and rejects the Board's highest-price belief as a decision. The aggregate
+contact and negotiation candidates retain uncertainty about distinct events.
+Index 119 has no candidate for the stated financial-condition and prospects
+consideration. The duplicate CVR-change risk at 110-111 remains recorded, not
+silently merged. The synthetic dependency-warning regression is integrated
+locally and passes all 13 process-review checks. It uses production audit
+construction and exact source quotations. Calibration acceptance retains the
+unsupported-reference warning and cannot create coverage or a publication.
+Ordered read-only review now extends through index 160. The proposed values
+retain financing and development risks, conditional agreement rights, the
+separate voting ownership date and signing event, and the two dated fairness
+opinions with qualifications. Unknown concepts remain uncertain. The split
+regulatory-risk discussion at 129-130 remains two proposed occurrences, not
+proof of two distinct risks. No acceptance or legal coverage was added.
+The isolated 2.4 checks passed 63 tests with both retained sources and no skips.
+Root then reproduced a further invalid-input case: fully rehashed negative
+canonical positions reached omission prompt sizing. The implementer is adding
+explicit non-negative integer bounds and a causal regression before acceptance.
+The complete 2.4 repair is now independently cleared and integrated locally.
+It also refuses overlapping units and a paragraph divided across groups. The
+split-paragraph negative control fails when only the new rule is removed,
+proving that the regression is not masked by a bad group reference. The combined
+local audit, range, review and new CVR-fixture checks pass 56 tests without skips.
+The CVR fixture preserves both actual candidates, complete assessments and all
+four referenced audit evidence rows. Root compared them with the saved store.
+It records the duplication risk without deciding to merge the occurrences.
+
+The next V2 extraction design reads one complete verified structural group per
+call. A group contains all fragments of each included paragraph. Every candidate
+and quotation retains its owning source unit. Prior context contains only
+completed groups. Response-local citation and candidate references are verified
+and converted to durable IDs by code; the model cannot invent those IDs. All
+member results must be saved together or none is saved. V1 requests and saved
+identities stay unchanged. The first isolated implementation is a pure group
+output normaliser and its tests. It does not register a provider purpose, change
+the active extraction profile, process another deal or activate V2 intake.
+Downstream inspection corrected one compatibility assumption: V1 evidence
+origins cannot honestly describe a scalar supported by a sibling in the current
+group. V2 must retain a distinct CURRENT_GROUP origin with exact sibling spans
+and group binding. It must not mislabel that evidence as prior context or reject
+supported cross-member fields merely to fit V1. The first pure result therefore
+has an explicit new schema and is not a legacy unit-results object. V2 consumer
+validation and storage integration must be extended explicitly before activation;
+existing V1 identities and meaning remain unchanged.
+Root's network-blocked, in-memory planning check now handles all 229 saved
+Metsera source units and 533 candidates under 2.4: 85 bounded batches, with at
+most 12 source units each. It uses the actual rendered prompt size. No model
+was called, no snapshot was saved and no existing analysis was upgraded.
+The integrated retained-source checks pass another 30 tests without skips.
+Type checking and scoped lint pass. The delegated full active suite completed
+on official Node 22 with the network guard: 2,300 tests pass, with no failures
+or skips across all nine groups. Root's scoped checks and exact diff review
+also pass. The 65 pre-existing user files remain byte-identical.
+
+The ordered read-only source pass now covers all 229 selected Metsera units.
+It is development inspection, not lawyer acceptance or legal coverage. The
+remaining adviser disclosures repeat the historical-compensation and currency
+issues. The Goldman transaction-fee candidate drops the source's estimated and
+approximate qualifications at index 216. Holding-status dates at index 211 are
+treated inconsistently as disclosure dates by the saved audit. These defects
+remain recorded; no field policy or saved candidate was changed. Repeated Board
+approvals and opinions remain repeated mentions, not assumed separate events.
 
 The finite foreground service is now implemented and independently reviewed.
 It completes local saved work before checking for orphaned jobs. Startup

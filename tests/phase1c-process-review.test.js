@@ -4,8 +4,15 @@ const assert = require('node:assert/strict');
 const { createReviewWorkflow } = require('../lib/storylines/phase1b-review');
 const { createMemoryPhase1BStore } = require('../lib/storylines/phase1b-store');
 const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createRevisionId } = require('../lib/storylines/phase1a-analysis');
 const { requestedWorkspaceKey } = require('../lib/server/phase1b-review-route');
 const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
+const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
+const { CONCEPT_FIT_SOURCE_AUDIT_ISSUE_PROJECTION_VERSION,
+  PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE, buildCandidateSourceAuditBundle,
+  planCandidateSourceAuditBatches, projectCandidateSourceAuditIssues }
+  = require('../lib/storylines/phase1c-candidate-source-audit');
+const { sha256 } = require('../lib/storylines/utf8-coordinates');
 const { analysisSnapshot } = require('./helpers/phase1b-fixture');
 const { isSerializableProps } = require('next/dist/lib/is-serializable-props');
 
@@ -101,6 +108,147 @@ function auditFor(snapshot) {
   return { candidate_source_audit_id: contentId('candidate-source-audit', body), ...body };
 }
 
+function calculationDependencyFixture() {
+  const units = [
+    { source_unit_id: 'source-unit:willingness', document_id: DOCUMENT_ID, start_byte: 0,
+      text: 'Party 1 stated that it would only be willing to transact with Metsera at US$65 per share.' },
+    { source_unit_id: 'source-unit:calculation', document_id: DOCUMENT_ID, start_byte: 100,
+      text: 'The disclosed total was US$65 per share, payable in cash at signing.' }
+  ].map(unit => ({ ...unit, end_byte: unit.start_byte + Buffer.byteLength(unit.text, 'utf8'),
+    text_sha256: sha256(unit.text) }));
+  const exactEvidence = (unit, quotation) => {
+    const relative = unit.text.indexOf(quotation);
+    const body = { document_id: unit.document_id, source_unit_id: unit.source_unit_id,
+      start_byte: unit.start_byte + Buffer.byteLength(unit.text.slice(0, relative), 'utf8'),
+      end_byte: unit.start_byte + Buffer.byteLength(unit.text.slice(0, relative) + quotation, 'utf8'),
+      quotation, quotation_sha256: sha256(quotation), verification_state: 'EXACT_UNIQUE_MATCH' };
+    return { evidence_span_id: contentId('evidence-span', body), ...body };
+  };
+  const bidEvidence = exactEvidence(units[0], units[0].text);
+  const calculationEvidence = exactEvidence(units[1], units[1].text);
+  const bidValue = { bidder: 'Party 1', target: 'Metsera', proposal_date: null,
+    consideration: 'US$65 per share', proposal_label: null, source_binding_characterisation: null };
+  const calculationBase = { calculation_kind: 'CONSIDERATION', subject: 'reported total consideration',
+    inputs: [{ label: '$65 per share', input_role: 'CONSIDERATION_COMPONENT', amount: '65',
+      currency: 'USD', amount_basis: 'PER_SHARE', payment_timing: 'UPFRONT' }],
+    formula: null, result_amount: '65', result_unit: 'MONEY', result_currency: 'USD',
+    result_basis: 'PER_SHARE', conversion_inputs: [], conversion_formula: null,
+    result_origin: 'SOURCE_REPORTED', related_event_references: [] };
+  const candidate = ({ concept_id, value, unit, evidence: primary, model }) => {
+    const identity = { concept_id, value, document_id: unit.document_id,
+      source_unit_id: unit.source_unit_id, evidence: primary, producer_model_run_id: model,
+      extraction_profile_id: DISCLOSURE_PROCESS_PROFILE.profile_id,
+      extraction_profile_version: DISCLOSURE_PROCESS_PROFILE.version,
+      field_evidence: Object.fromEntries(Object.keys(value).map(field => [field,
+        { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [primary.evidence_span_id] }])) };
+    return { candidate_id: contentId('candidate', identity), ...identity,
+      supporting_evidence: [], supporting_evidence_span_ids: [],
+      route_provenance: { model_run_id: model }, review_state: 'PROPOSED',
+      disposition: 'resolved', disposition_reason: null };
+  };
+  const bid = candidate({ concept_id: 'bid.proposal', value: bidValue,
+    unit: units[0], evidence: bidEvidence, model: 'model-run:willingness' });
+  const calculation = candidate({ concept_id: 'process.consideration_calculation', value: calculationBase,
+    unit: units[1], evidence: calculationEvidence, model: 'model-run:calculation' });
+  calculation.disposition = 'review_queue';
+  calculation.supporting_evidence = [bidEvidence];
+  calculation.supporting_evidence_span_ids = [bidEvidence.evidence_span_id];
+  const calculationIdentity = Object.fromEntries(Object.entries(calculation)
+    .filter(([key]) => !['candidate_id', 'supporting_evidence', 'supporting_evidence_span_ids',
+      'route_provenance', 'review_state', 'disposition', 'disposition_reason'].includes(key)));
+  calculation.candidate_id = contentId('candidate', calculationIdentity);
+  const reference = { kind: 'CANDIDATE', candidate_id: bid.candidate_id,
+    concept_id: bid.concept_id, evidence_span_id: bidEvidence.evidence_span_id };
+  const calculationLater = { ...calculationBase, related_event_references: [reference] };
+  const candidates = [
+    { ...bid,
+      document_id: DOCUMENT_ID, source_unit_id: units[0].source_unit_id, evidence: bidEvidence,
+      supporting_evidence: [], review_state: 'PROPOSED', disposition: 'resolved' },
+    calculation
+  ];
+  const occurrences = candidates.map(candidate => ({ occurrence_id: `occurrence:${candidate.candidate_id}`,
+    concept_id: candidate.concept_id, document_id: DOCUMENT_ID,
+    source_unit_id: candidate.source_unit_id, review_state: 'PROPOSED' }));
+  const revisions = [
+    { revision_id: createRevisionId(candidates[0], occurrences[0].occurrence_id),
+      occurrence_id: occurrences[0].occurrence_id, candidate_id: candidates[0].candidate_id, proposed_value: bidValue,
+      evidence_span_id: bidEvidence.evidence_span_id, producer_model_run_id: 'model-run:willingness',
+      disposition: 'resolved', disposition_reason: null, review_state: 'PROPOSED' },
+    { revision_id: createRevisionId(candidates[1], occurrences[1].occurrence_id), occurrence_id: occurrences[1].occurrence_id,
+      candidate_id: candidates[1].candidate_id, proposed_value: calculationBase,
+      evidence_span_id: calculationEvidence.evidence_span_id, producer_model_run_id: 'model-run:calculation',
+      disposition: 'review_queue', disposition_reason: null, review_state: 'PROPOSED' },
+  ];
+  const laterBody = { occurrence_id: occurrences[1].occurrence_id,
+    prior_revision_id: revisions[1].revision_id, proposed_value: calculationLater,
+    evidence_span_id: calculationEvidence.evidence_span_id,
+    evidence_span_ids: [calculationEvidence.evidence_span_id, bidEvidence.evidence_span_id],
+    review_state: 'PROPOSED' };
+  revisions.push({ revision_id: contentId('revision', laterBody), candidate_id: candidates[1].candidate_id,
+      occurrence_id: occurrences[1].occurrence_id, prior_revision_id: revisions[1].revision_id,
+      proposed_value: calculationLater, evidence_span_id: calculationEvidence.evidence_span_id,
+      evidence_span_ids: [calculationEvidence.evidence_span_id, bidEvidence.evidence_span_id],
+      review_state: 'PROPOSED' });
+  const snapshotBody = {
+    transaction_id: 'transaction:metsera', admission_set_id: 'admission:process', status: 'completed',
+    extraction_profile: structuredClone(DISCLOSURE_PROCESS_PROFILE),
+    documents: [{ document_id: DOCUMENT_ID, validated_final_url: 'https://www.sec.gov/example' }],
+    section_manifest: { section_manifest_id: 'section-manifest:calculation-dependency',
+      units: units.map((unit, sequence_index) => ({ source_unit_id: unit.source_unit_id,
+        document_id: unit.document_id, start_byte: unit.start_byte, end_byte: unit.end_byte,
+        sequence_index, text_sha256: unit.text_sha256 })) },
+    source_units: units, candidates, occurrences, revisions, links: [], unresolved_references: [],
+    coverage_records: [], execution_coverage: { status: 'COMPLETE',
+      processed_source_unit_ids: units.map(unit => unit.source_unit_id),
+      failed_source_unit_ids: [], source_gaps: [] },
+    admission_scope: { source_roles: ['MERGER_PROXY_DEFINITIVE'],
+      sec_cutoff: '2026-09-05T00:00:00.000Z',
+      governed_source_unit_ids: units.map(unit => unit.source_unit_id) },
+    trust_envelope: { legal_meaning_state: 'PROPOSED' }, factual_output: []
+  };
+  const snapshot = { analysis_snapshot_id: contentId('analysis-snapshot', snapshotBody), ...snapshotBody };
+  const batches = planCandidateSourceAuditBatches({ analysis_snapshot: snapshot,
+    target_candidate_ids: candidates.map(row => row.candidate_id),
+    profile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: batch => Buffer.byteLength(JSON.stringify(batch), 'utf8') });
+  const citations = primary => [{ source_unit_id: primary.source_unit_id, quotation: primary.quotation }];
+  const pointers = (value, prefix = '') => {
+    if (value == null) return [];
+    if (Array.isArray(value)) return value.flatMap((item, index) => pointers(item, `${prefix}/${index}`));
+    if (typeof value !== 'object') return [prefix || '/'];
+    if (value.kind && (value.candidate_id || value.evidence_span_id)) return [prefix || '/'];
+    return Object.entries(value).flatMap(([field, child]) => pointers(child, `${prefix}/${field}`));
+  };
+  const support = row => pointers(row.value)
+    .map(json_pointer => ({ json_pointer, origin: 'CANDIDATE_QUOTATION',
+      citations: citations(row.evidence) }));
+  const outputs = batches.map(batch => ({ audit_batch_id: batch.audit_batch_id,
+    target_process_profile_binding: structuredClone(batch.target_process_profile_binding),
+    findings: batch.candidates.map(row => ({ candidate_id: row.candidate_id,
+      field_support: support(row), source_findings: row.concept_id === 'bid.proposal' ? [
+        { kind: 'PROPOSAL_BASIS', value: 'NONE', citations: citations(row.evidence) },
+        { kind: 'DOCUMENT_ORIGIN', value: 'TARGET_SIDE', citations: citations(row.evidence) },
+        { kind: 'COMMUNICATION_FORM', value: 'NEGOTIATING_POSITION', citations: citations(row.evidence) },
+        { kind: 'COMPOSITION', value: 'UNKNOWN', citations: citations(row.evidence) }
+      ] : [], concept_fit: { state: row.concept_id === 'bid.proposal' ? 'UNSUPPORTED' : 'SUPPORTED',
+        reason: row.concept_id === 'bid.proposal'
+          ? 'The wording states willingness and does not establish a concrete proposal.'
+          : 'The passage states the calculation and its payment terms.', citations: citations(row.evidence) } })),
+    audit_proposals: [] }));
+  const audit = buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches, outputs,
+    profile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    rendered_prompt_byte_count: batch => Buffer.byteLength(JSON.stringify(batch), 'utf8') });
+  assert.deepEqual(audit.issue_projection, projectCandidateSourceAuditIssues(audit));
+  assert.match(audit.candidate_source_audit_id, /^candidate-source-audit:[a-f0-9]{64}$/);
+  assert.ok(candidates.every(row => /^candidate:[a-f0-9]{64}$/.test(row.candidate_id)));
+  assert.ok(audit.field_support_assessments.every(row => row.evidence_state === 'SUPPORTED'
+    && row.validation_errors.length === 0 && row.concept_fit_validation_errors.length === 0));
+  assert.equal(audit.field_support_assessments.find(row => row.candidate_id === bid.candidate_id)
+    .concept_fit.state, 'UNSUPPORTED');
+  return { snapshot, audit, calculationCandidateId: calculation.candidate_id,
+    bidCandidateId: bid.candidate_id, laterRevisionId: revisions[2].revision_id };
+}
+
 test('review evidence preserves repeated-reference context without changing the primary evidence', async () => {
   const snapshot = processSnapshot();
   Object.assign(snapshot.unresolved_references[0], {
@@ -167,6 +315,43 @@ test('process review attaches raw-only audit diagnostics without auditing or cha
   assert.equal(attendance.machine_source_audit.selected_value_scope, 'LATER_REVISION_NOT_AUDITED');
   assert.equal(attendance.current_review_state, 'ACCEPTED');
 });
+
+test('later calculation keeps its unsupported proposal endpoint warning without gaining publication trust',
+  async () => {
+    const { snapshot, audit, calculationCandidateId, bidCandidateId, laterRevisionId }
+      = calculationDependencyFixture();
+    const { review } = await workflowFor(snapshot, async () => ({ status: 'ready', audit }));
+    let workspace = await review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+    let calculation = workspace.draft_items.find(item => item.candidate_id === calculationCandidateId);
+    assert.equal(calculation.machine_source_audit.selected_revision_id, laterRevisionId);
+    assert.equal(calculation.machine_source_audit.selected_value_scope, 'LATER_REVISION_NOT_AUDITED');
+    assert.deepEqual(calculation.machine_source_audit.derived_warnings, [{
+      code: 'CURRENT_PROPOSED_VALUE_REFERENCES_AUDIT_ISSUE',
+      candidate_id: calculationCandidateId, revision_id: laterRevisionId,
+      referenced_candidate_id: bidCandidateId,
+      referenced_issue_codes: ['CONCEPT_FIT_UNSUPPORTED', 'NEGOTIATING_POSITION_NOT_PROPOSAL',
+        'PROPOSAL_BASIS_NOT_ESTABLISHED'],
+      basis: 'CURRENT_PROPOSED_VALUE_REFERENCE', referenced_scope: 'ORIGINAL_CANDIDATE_AUDIT'
+    }]);
+    assert.equal(workspace.publication_summary.status, 'BLOCKED');
+    assert.ok(workspace.publication_summary.blockers.includes('PROCESS_DRAFT_PUBLICATION_DISABLED'));
+
+    await review.appendReviewDecision({ analysis_snapshot_id: snapshot.analysis_snapshot_id,
+      candidate_id: calculation.candidate_id, decision: 'ACCEPT', expected_overlay_head_id: null,
+      reviewer_id: 'lawyer-ben', reason: 'Calibration does not grant publication trust.' });
+    workspace = await review.getReviewWorkspace({ analysis_snapshot_id: snapshot.analysis_snapshot_id });
+    calculation = workspace.accepted_items.find(item => item.candidate_id === calculationCandidateId);
+    assert.equal(calculation.machine_source_audit.selected_value_scope, 'LATER_REVISION_NOT_AUDITED');
+    assert.ok(calculation.machine_source_audit.derived_warnings[0].referenced_issue_codes
+      .includes('CONCEPT_FIT_UNSUPPORTED'));
+    assert.deepEqual(workspace.proposed_trust_envelope.confirmed_coverage, []);
+    assert.deepEqual(workspace.proposed_trust_envelope.coverage_confirmation_ids, []);
+    assert.deepEqual(workspace.releases, []);
+    await assert.rejects(review.publishReviewedVersion({ analysis_snapshot_id: snapshot.analysis_snapshot_id,
+      publication_confirmation_id: 'publication:calculation-blocked', expected_store_version: 1,
+      expected_overlay_head_id: workspace.overlay_head_id, expected_active_release_id: null,
+      reviewer_id: 'lawyer-ben' }), /PROCESS_DRAFT_PUBLICATION_DISABLED/);
+  });
 
 test('incomplete audit status stays visible and non-blocking without audit data', async () => {
   const snapshot = processSnapshot();
