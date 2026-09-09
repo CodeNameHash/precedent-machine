@@ -8039,13 +8039,19 @@ callbacks do not control ownership. Lost finalisation responses require exact
 state readback, not another model run. Service-only host-scoped expiry recovery
 may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
 
-- [ ] Add or adapt authenticated transaction, source URL, document-role and
+- [x] Add or adapt authenticated transaction, source URL, document-role and
       run-status screens. Let the user freeze the admission set and see typed
       source gaps.
-      Current source configuration and saved source gaps now have readable
-      displays. Unknown gap records show no unrecognised details. The exact
-      displayed configuration still needs to be bound to submission before this
-      item can close; the current screen does not claim it has frozen that role.
+      The intake page shows the source URL, readable document roles and configured
+      gaps. One explicit action binds the displayed configuration to the request
+      using a server-derived revision. Changed or missing revisions cannot start
+      new work. Exact saved requests survive catalogue changes; confirmed drift
+      offers explicit reselection without silently replacing uncertain requests.
+      Admission still requires successful source capture. Saved result gaps are
+      shown without implying absence or legal completeness. Root verified all
+      229 source tests with no skips, type checking and preserved user files.
+      Independent review is clear. This closes the screen and request behaviour,
+      not a fresh live ingestion while the worker remains offline.
 - [x] Extend the proven Phase 1B review queue and evidence view to every fact
       group and linked reference.
       All 26 active fact types use the profile-driven review validation and

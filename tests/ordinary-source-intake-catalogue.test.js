@@ -23,8 +23,13 @@ const row = { source_selection_key: 'metsera-proxy', label: 'Metsera proxy', bin
 
 test('server catalogue lists only public source scope and preserves isolated private bindings', () => {
   const catalogue = createOrdinarySourceIntakeCatalogue(JSON.stringify([row]));
-  assert.deepEqual(catalogue.listSelections(), [{ source_selection_key: row.source_selection_key,
-    label: row.label, source_role: binding.source_role, expected_source_roles: binding.expected_source_roles }]);
+  const listed = catalogue.listSelections();
+  assert.deepEqual(listed.map(({ selection_revision: ignored, ...value }) => value), [{
+    source_selection_key: row.source_selection_key, label: row.label,
+    source_role: binding.source_role, expected_source_roles: binding.expected_source_roles }]);
+  assert.match(listed[0].selection_revision, /^ordinary-source-selection-revision:[a-f0-9]{64}$/);
+  assert.equal(catalogue.revision(row.source_selection_key), listed[0].selection_revision);
+  assert.equal(catalogue.revision('unknown'), null);
   assert.equal(Object.isFrozen(catalogue), true);
   assert.equal(catalogue.resolve('unknown'), null);
   const selected = catalogue.resolve(row.source_selection_key);

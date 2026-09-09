@@ -8,15 +8,17 @@ const { OUTCOME_CODES } = require('../lib/storylines/ordinary-source-intake-job'
 const { planOrdinaryAnalysisDraftPages } = require('../lib/server/ordinary-analysis-draft-pages');
 const client = require('../lib/client/ordinary-source-intake-client');
 
+const selectionRevision = `ordinary-source-selection-revision:${'d'.repeat(64)}`;
 const publicRequest = { source_selection_key: 'test-proxy',
   source_url: 'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/source.htm',
-  request_nonce: '11111111-1111-4111-8111-111111111111' };
+  request_nonce: '11111111-1111-4111-8111-111111111111', selection_revision: selectionRevision };
 const expectedId = contentId('ordinary-source-intake', { request_nonce: publicRequest.request_nonce });
 const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
 const runId = `analysis-run:${'b'.repeat(64)}`;
 const snapshotId = `analysis-snapshot:${'c'.repeat(64)}`;
 const selection = { source_selection_key: publicRequest.source_selection_key, label: 'Test proxy',
-  source_role: 'MERGER_PROXY_DEFINITIVE', expected_source_roles: ['MERGER_PROXY_DEFINITIVE'] };
+  source_role: 'MERGER_PROXY_DEFINITIVE', expected_source_roles: ['MERGER_PROXY_DEFINITIVE'],
+  selection_revision: selectionRevision };
 
 function storage() {
   const values = new Map([['storylines:ordinary-analysis-request:v1', 'prepared source stays unchanged']]);
@@ -25,12 +27,13 @@ function storage() {
 }
 function pending(store = storage()) {
   const request = client.persistNewIntakeRequest(store, { source_selection_key: publicRequest.source_selection_key,
-    source_url: publicRequest.source_url }, () => publicRequest.request_nonce);
+    source_url: publicRequest.source_url, selection_revision: selectionRevision },
+  () => publicRequest.request_nonce);
   return { store, request };
 }
 function progress(patch = {}) {
   return { ordinary_source_intake_id: expectedId, source_selection_key: publicRequest.source_selection_key,
-    source_url: publicRequest.source_url, status: 'QUEUED', version: 0,
+    source_url: publicRequest.source_url, selection_revision: selectionRevision, status: 'QUEUED', version: 0,
     created_at: '2026-09-06T12:00:00.000Z', updated_at: '2026-09-06T12:00:00.000Z',
     outcome: null, ...patch };
 }
@@ -86,13 +89,24 @@ test('source request storage remains separate and fails without replacing saved 
   assert.equal(store.values.get('storylines:ordinary-analysis-request:v1'), 'prepared source stays unchanged');
 });
 
+test('legacy saved request reopens without a display revision but every new request requires one', () => {
+  const legacy = { schema: 'storylines-ordinary-source-intake-browser-request/1.0.0',
+    source_selection_key: publicRequest.source_selection_key, source_url: publicRequest.source_url,
+    request_nonce: publicRequest.request_nonce, intake_id: expectedId };
+  assert.deepEqual(client.parseStoredIntakeRequest(JSON.stringify(legacy)), legacy);
+  assert.throws(() => client.persistNewIntakeRequest(storage(), {
+    source_selection_key: publicRequest.source_selection_key, source_url: publicRequest.source_url
+  }, () => publicRequest.request_nonce), /INPUT_INVALID/);
+});
+
 test('a late acknowledgement cannot overwrite a different request saved by another tab', async () => {
   const { store, request } = pending();
   let replacement;
   await assert.rejects(client.pollIntakeRequest(request, { storage: store, cryptoProvider: webcrypto,
     fetcher: async () => {
       replacement = client.persistNewIntakeRequest(store, { source_selection_key: 'another-choice',
-        source_url: publicRequest.source_url }, () => '22222222-2222-4222-8222-222222222222');
+        source_url: publicRequest.source_url, selection_revision: selectionRevision },
+      () => '22222222-2222-4222-8222-222222222222');
       return response(progress(), 202);
     } }), /STATE_CHANGED/);
   assert.deepEqual(client.readStoredIntakeRequest(store), replacement);
@@ -150,6 +164,7 @@ test('a lost submission retries the exact persisted request and acknowledges onl
 
 test('bad replies and failed acknowledgement storage preserve the original pending request', async () => {
   for (const reply of [progress({ source_url: publicRequest.source_url.replace('source.htm', 'other.htm') }),
+    progress({ selection_revision: `ordinary-source-selection-revision:${'e'.repeat(64)}` }),
     progress({ ordinary_source_intake_id: `ordinary-source-intake:${'f'.repeat(64)}` }),
     progress({ claim: 'private' })]) {
     const { store, request } = pending();
@@ -274,6 +289,46 @@ test('unknown source choices preserve the saved request and cannot silently crea
   await assert.rejects(client.pollIntakeRequest(request, { storage: store, cryptoProvider: webcrypto,
     fetcher: async () => response({ error: 'selection_unavailable' }, 422) }), /SELECTION_UNAVAILABLE/);
   assert.equal(store.getItem(client.STORAGE_KEY), original);
+});
+
+test('confirmed catalogue drift reloads choices and only explicit replacement creates a new nonce', async () => {
+  const { store, request } = pending();
+  const originalBytes = store.getItem(client.STORAGE_KEY);
+  await assert.rejects(client.pollIntakeRequest(request, { storage: store, cryptoProvider: webcrypto,
+    fetcher: async () => response({ error: 'selection_changed' }, 409) }), /SELECTION_CHANGED/);
+  assert.equal(store.getItem(client.STORAGE_KEY), originalBytes);
+  const nextRevision = `ordinary-source-selection-revision:${'e'.repeat(64)}`;
+  const nextChoice = { ...selection, label: 'Updated source', selection_revision: nextRevision };
+  const choices = await client.loadSourceChoices(async (url, options) => {
+    assert.equal(url, '/api/storylines/source-intakes');
+    assert.deepEqual(options, { credentials: 'same-origin' });
+    return response({ selections: [nextChoice] });
+  });
+  const nextNonce = '22222222-2222-4222-8222-222222222222';
+  const replacement = client.persistNewIntakeRequest(store, {
+    source_selection_key: nextChoice.source_selection_key, source_url: publicRequest.source_url,
+    selection_revision: choices[0].selection_revision
+  }, () => nextNonce);
+  assert.notEqual(replacement.request_nonce, request.request_nonce);
+  const nextId = contentId('ordinary-source-intake', { request_nonce: nextNonce });
+  const accepted = { ...progress(), ordinary_source_intake_id: nextId,
+    selection_revision: nextRevision };
+  const result = await client.pollIntakeRequest(replacement, { storage: store,
+    cryptoProvider: webcrypto, fetcher: async (_url, options) => {
+      assert.equal(options.body, JSON.stringify({ source_selection_key: nextChoice.source_selection_key,
+        source_url: publicRequest.source_url, request_nonce: nextNonce,
+        selection_revision: nextRevision }));
+      return response(accepted, 202);
+    } });
+  assert.equal(result.request.intake_id, nextId);
+});
+
+test('same-nonce request conflict remains distinct and preserves the pending request', async () => {
+  const { store, request } = pending();
+  const originalBytes = store.getItem(client.STORAGE_KEY);
+  await assert.rejects(client.pollIntakeRequest(request, { storage: store, cryptoProvider: webcrypto,
+    fetcher: async () => response({ error: 'request_changed' }, 409) }), /REQUEST_CHANGED/);
+  assert.equal(store.getItem(client.STORAGE_KEY), originalBytes);
 });
 
 test('lost response followed by a removed choice recovers one matching saved intake before analysis reads', async () => {

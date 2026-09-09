@@ -33,6 +33,7 @@ const { createOrdinarySourceIntakeDriver }
 const { ORDINARY_SOURCE_PREPARATION_POLICY }
   = require('../lib/storylines/ordinary-source-preparation-policy');
 const { createFilePhase1AStore } = require('../lib/storylines/phase1a-analysis');
+const { contentId } = require('../lib/storylines/phase0-analysis');
 const { buildOrderedSectionManifest } = require('../lib/storylines/phase1a-section-context');
 const { loadLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
 const { runLocalStorylineAnalysis }
@@ -193,9 +194,13 @@ async function runSyntheticPublicIntake(t, html) {
   expected_source_roles: ['MERGER_PROXY_DEFINITIVE'],
   source_policy: { policy_id: 'synthetic-source', version: '1.0.0', digest: 'a'.repeat(64) },
   execution_policy: policy.identity, assessment_partition: 'DEVELOPMENT' };
-  const catalogue = { resolve: key => key === 'synthetic-background' ? clone(binding) : null };
+  const selectionRevision = contentId('ordinary-source-selection-revision', {
+    source_selection_key: 'synthetic-background', label: 'Synthetic background', binding });
+  const catalogue = { resolve: key => key === 'synthetic-background' ? clone(binding) : null,
+    revision: key => key === 'synthetic-background' ? selectionRevision : null };
   const browserRequest = assertOrdinarySourceIntakePublicRequest({
-    source_selection_key: 'synthetic-background', source_url: sourceUrl, request_nonce: NONCE });
+    source_selection_key: 'synthetic-background', source_url: sourceUrl, request_nonce: NONCE,
+    selection_revision: selectionRevision });
   const intakeStore = createIntakeStore();
   const coordinator = createOrdinarySourceIntakeCoordinator({ store: intakeStore,
     catalogue, host_id: HOST, clock: () => new Date(START - 1000).toISOString() });
@@ -325,16 +330,20 @@ test('offline intake reaches the real runner and restart performs no recapture',
     expected_source_roles: [sourceDocument.sec_identity.source_role],
     source_policy: clone(ORDINARY_SOURCE_PREPARATION_POLICY.identity),
     execution_policy: policy.identity, assessment_partition: 'DEVELOPMENT' };
-    const catalogue = { resolve: key => key === 'synthetic-proxy' ? clone(binding) : null };
+    const selectionRevision = contentId('ordinary-source-selection-revision', {
+      source_selection_key: 'synthetic-proxy', label: 'Synthetic proxy', binding });
+    const catalogue = { resolve: key => key === 'synthetic-proxy' ? clone(binding) : null,
+      revision: key => key === 'synthetic-proxy' ? selectionRevision : null };
     const browserRequest = assertOrdinarySourceIntakePublicRequest({
-      source_selection_key: 'synthetic-proxy', source_url: sourceUrl, request_nonce: NONCE });
+      source_selection_key: 'synthetic-proxy', source_url: sourceUrl, request_nonce: NONCE,
+      selection_revision: selectionRevision });
     const intakeStore = createIntakeStore();
     const coordinator = createOrdinarySourceIntakeCoordinator({ store: intakeStore,
       catalogue, host_id: HOST, clock: () => new Date(START - 1000).toISOString() });
     const queued = await coordinator.enqueue(browserRequest);
     assert.equal(queued.status, 'QUEUED');
     assert.equal((await intakeStore.readJob(queued.ordinary_source_intake_id)).intake_request.schema,
-      'storylines-ordinary-source-intake-request/1.1.0');
+      'storylines-ordinary-source-intake-request/1.2.0');
 
     const coreStore = new RegistryStore();
     const journalStore = createJournalStore();

@@ -10,7 +10,7 @@ import progressiveDraft from '../../lib/client/ordinary-progressive-draft.js';
 
 const { pollDelay, loadOrdinaryEvidence, retryFailedJob } = analysisClient;
 const { MAX_POLLS, getBrowserStorage, readStoredIntakeRequest, persistNewIntakeRequest, removeStoredIntakeRequest,
-  sourceChoicesResponse, createIntakeFetcher, pollIntakeRequest } = intakeClient;
+  loadSourceChoices, createIntakeFetcher, pollIntakeRequest } = intakeClient;
 const { acceptDraftPage, loadRemainingDraftPages, commitDraftAssemblyForReview } = progressiveDraft;
 
 export function browserErrorMessage(error, saved) {
@@ -29,6 +29,12 @@ export function browserErrorMessage(error, saved) {
   }
   if (error?.message === 'ORDINARY_SOURCE_INTAKE_BROWSER_SELECTION_UNAVAILABLE') {
     return 'This source choice is no longer available. Your saved request has been retained.';
+  }
+  if (error?.message === 'ORDINARY_SOURCE_INTAKE_BROWSER_SELECTION_CHANGED') {
+    return 'The source configuration changed before this request was saved. Choose another filing to review the current configuration. Your original request is retained.';
+  }
+  if (error?.message === 'ORDINARY_SOURCE_INTAKE_BROWSER_REQUEST_CHANGED') {
+    return 'Another request already uses this saved request identity. Your original request is retained.';
   }
   if (error?.message === 'ORDINARY_SOURCE_INTAKE_BROWSER_IDENTITY_UNAVAILABLE') {
     return 'The browser could not verify the request identity. No new request was created.';
@@ -51,10 +57,14 @@ export function IntakePageView({ selections, selectionKey, sourceUrl, saved, int
   const locked = saved !== null && !editingNew;
   const selectedSource = selections.find(row => row.source_selection_key === selectionKey) || null;
   const configured = selectedSource !== null;
+  const savedSelectionMatches = locked && selectedSource
+    && typeof saved?.selection_revision === 'string'
+    && saved.selection_revision === selectedSource.selection_revision;
+  const showBoundSource = selectedSource && (!locked || savedSelectionMatches);
   const missingRoles = selectedSource
     ? selectedSource.expected_source_roles.filter(role => role !== selectedSource.source_role) : [];
   const canStart = storageReady && configured && !locked && !busy;
-  const canReplace = ['SOURCE_UNSUPPORTED', 'FAILED'].includes(intake?.status)
+  const canReplace = ['SOURCE_UNSUPPORTED', 'FAILED', 'SELECTION_CHANGED'].includes(intake?.status)
     || analysisJob?.status === 'FAILED';
   return <main className={styles.page}>
     <header className={styles.header}>
@@ -85,8 +95,9 @@ export function IntakePageView({ selections, selectionKey, sourceUrl, saved, int
             aria-describedby="filing-url-help" />
           <p id="filing-url-help" className={styles.help}>Use the link to the filing document.</p>
         </div>
-        {!locked && selectedSource && <section className={styles.notice} aria-label="Current source configuration">
-          <p><strong>Current source configuration</strong></p>
+        {showBoundSource && <section className={styles.notice}
+          aria-label={locked ? 'Frozen source set' : 'Source set to freeze'}>
+          <p><strong>{locked ? 'Frozen source set' : 'Source set to freeze'}</strong></p>
           <p>A source set is the filing and document role that this analysis will use.</p>
           <p>Deal and source: {selectedSource.label}.</p>
           <p>SEC filing URL: <code>{sourceUrl || 'Enter the exact filing URL above.'}</code></p>
@@ -99,9 +110,10 @@ export function IntakePageView({ selections, selectionKey, sourceUrl, saved, int
             : <ul aria-label="Typed source gaps">{missingRoles.map(role =>
               <li key={role}>Configured source gap: missing expected document role, {roleName(role)} (<code>{role}</code>).</li>)}</ul>}
           <p>These warnings compare the selected role with configured expected roles. They do not confirm legal completeness.</p>
-          <p>The server selects and fixes its current source configuration when it receives the request. The filing is admitted only after source capture succeeds.</p>
+          <p>{locked ? 'This saved request is bound to the displayed source configuration.'
+            : 'Freezing binds this displayed source configuration to the request.'} The filing is admitted only after source capture succeeds.</p>
         </section>}
-        {locked && <p className={styles.help}>This saved request is locked. Current document-role configuration is not shown as the role saved with this request.</p>}
+        {locked && !savedSelectionMatches && <p className={styles.help}>This saved request is locked. Current document-role configuration is not shown as the role saved with this request.</p>}
         {choicesError && <p role="status">{choicesError}</p>}
         <p className={styles.message} role={error ? 'alert' : 'status'}>{error || message}</p>
         {stopped && saved && !error && !editingNew && <p className={styles.help}>
@@ -112,7 +124,7 @@ export function IntakePageView({ selections, selectionKey, sourceUrl, saved, int
               job.status.toLowerCase()}.</li>)}
         </ol>}
         <div className={styles.actions}>
-          {canStart && <button type="submit">Submit source request and analyse</button>}
+          {canStart && <button type="submit">Freeze source set and analyse</button>}
           {stopped && saved && storageReady && !editingNew && <button type="button" className={styles.secondary}
             disabled={busy} onClick={onCheck}>{saved.intake_id ? 'Check saved progress' : 'Retry saved request'}</button>}
           {analysisJob?.status === 'FAILED'
@@ -222,10 +234,7 @@ export default function StorylineIngest({ unavailable }) {
     restore();
     (async () => {
       try {
-        const response = await createIntakeFetcher({ signal: controller.signal })(
-          '/api/storylines/source-intakes', { credentials: 'same-origin' });
-        if (response.status !== 200) throw new Error();
-        const rows = sourceChoicesResponse(await response.json());
+        const rows = await loadSourceChoices(createIntakeFetcher({ signal: controller.signal }));
         if (controller.signal.aborted) return;
         setSelections(rows); setSelectionKey(current => current || rows[0].source_selection_key);
         setChoicesError('');
@@ -265,6 +274,15 @@ export default function StorylineIngest({ unavailable }) {
           } else if (failure.message === 'ORDINARY_SOURCE_INTAKE_BROWSER_STORAGE_READ_FAILED') {
             setStorageReady(false); setStorageReadFailed(true);
             setError(browserErrorMessage(failure, saved));
+          } else if (failure.message === 'ORDINARY_SOURCE_INTAKE_BROWSER_SELECTION_CHANGED') {
+            setIntake({ status: 'SELECTION_CHANGED' });
+            setError(browserErrorMessage(failure, saved));
+            try {
+              const rows = await loadSourceChoices(createIntakeFetcher({ signal: controller.signal }));
+              if (!controller.signal.aborted) { setSelections(rows); setChoicesError(''); }
+            } catch {
+              if (!controller.signal.aborted) setChoicesError('Current source choices could not be loaded. Your original request is retained.');
+            }
           } else setError(browserErrorMessage(failure, saved));
           setStopped(true);
         }
@@ -279,7 +297,8 @@ export default function StorylineIngest({ unavailable }) {
     pageRequest.current += 1;
     let next;
     try { next = persistNewIntakeRequest(getBrowserStorage(),
-      { source_selection_key: selectionKey, source_url: sourceUrl }); }
+      { source_selection_key: selectionKey, source_url: sourceUrl,
+        selection_revision: selections.find(row => row.source_selection_key === selectionKey).selection_revision }); }
     catch (failure) { setError(browserErrorMessage(failure, null)); return; }
     setBusy(false); setSaved(next); setIntake(null); setAnalysisJob(null); setRecoveryHistory([]); setScopeView(null);
     setDraftAssembly(null); setPageError('');

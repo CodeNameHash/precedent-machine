@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createOrdinarySourceIntakeRuntime } = require('../lib/server/ordinary-source-intake-runtime');
+const { contentId } = require('../lib/storylines/phase0-analysis');
 
 const binding = {
   transaction_input: { target_identity: '0000000001', transaction_anchor: {
@@ -21,9 +22,11 @@ const env = {
   STORYLINES_SOURCE_INTAKE_SELECTIONS_JSON: JSON.stringify([
     { source_selection_key: 'test-proxy', label: 'Test proxy', binding }])
 };
+const selectionRevision = contentId('ordinary-source-selection-revision', {
+  source_selection_key: 'test-proxy', label: 'Test proxy', binding });
 const request = { source_selection_key: 'test-proxy',
   source_url: 'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/source.htm',
-  request_nonce: '11111111-1111-4111-8111-111111111111' };
+  request_nonce: '11111111-1111-4111-8111-111111111111', selection_revision: selectionRevision };
 
 test('runtime connects one private store and retains the original intake on later enqueue', async () => {
   let clients = 0;
@@ -50,8 +53,8 @@ test('runtime connects one private store and retains the original intake on late
           assert.equal(table, 'storyline_source_intakes');
           return { select: () => ({ eq: (field, id) => {
             assert.equal(field, 'ordinary_source_intake_id');
-            assert.equal(id, saved.ordinary_source_intake_id);
-            return { maybeSingle: async () => ({ data: saved, error: null }) };
+            if (saved) assert.equal(id, saved.ordinary_source_intake_id);
+            return { maybeSingle: async () => ({ data: saved || null, error: null }) };
           } }) };
         }
       };
@@ -64,7 +67,7 @@ test('runtime connects one private store and retains the original intake on late
   assert.equal(Object.isFrozen(runtime), true);
   assert.deepEqual(runtime.listSelections(), [{ source_selection_key: 'test-proxy',
     label: 'Test proxy', source_role: binding.source_role,
-    expected_source_roles: binding.expected_source_roles }]);
+    expected_source_roles: binding.expected_source_roles, selection_revision: selectionRevision }]);
 });
 
 test('invalid host, catalogue or production configuration fails before creating a client', () => {

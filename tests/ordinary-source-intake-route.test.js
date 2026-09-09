@@ -20,9 +20,11 @@ const binding = {
   assessment_partition: 'DEVELOPMENT'
 };
 const selection = { source_selection_key: 'test-proxy', label: 'Test proxy', binding };
+const selectionRevision = contentId('ordinary-source-selection-revision', {
+  source_selection_key: selection.source_selection_key, label: selection.label, binding });
 const publicSelection = { source_selection_key: selection.source_selection_key,
   label: selection.label, source_role: binding.source_role,
-  expected_source_roles: binding.expected_source_roles };
+  expected_source_roles: binding.expected_source_roles, selection_revision: selectionRevision };
 const env = {
   VERCEL_ENV: 'preview',
   STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify([{ login: 'ben', reviewer_id: 'reviewer-ben',
@@ -35,7 +37,7 @@ const env = {
 };
 const body = { source_selection_key: selection.source_selection_key,
   source_url: 'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/source.htm',
-  request_nonce: '11111111-1111-4111-8111-111111111111' };
+  request_nonce: '11111111-1111-4111-8111-111111111111', selection_revision: selectionRevision };
 const intakeId = contentId('ordinary-source-intake', { request_nonce: body.request_nonce });
 const clone = value => structuredClone(value);
 
@@ -60,6 +62,7 @@ async function invoke(handler, req) {
 function queued() {
   return { ordinary_source_intake_id: intakeId,
     source_selection_key: body.source_selection_key, source_url: body.source_url,
+    selection_revision: selectionRevision,
     status: 'QUEUED', version: 0, created_at: '2026-09-06T12:00:00.000Z',
     updated_at: '2026-09-06T12:00:00.000Z', outcome: null };
 }
@@ -113,7 +116,8 @@ test('actual runtime and installed Supabase client queue one intake and return o
   const choices = await invoke(f.handler, request());
   assert.equal(choices.statusCode, 200);
   assert.deepEqual(choices.body, { selections: [publicSelection] });
-  assert.equal(f.requests.length, 0);
+  assert.equal(f.rows.size, 0);
+  assert.equal(f.requests.some(row => row.method === 'POST'), false);
   choices.body.selections[0].expected_source_roles.push('PRIVATE');
   assert.deepEqual((await invoke(f.handler, request())).body, { selections: [publicSelection] });
   const first = await invoke(f.handler, request({ method: 'POST', body }));
@@ -123,6 +127,10 @@ test('actual runtime and installed Supabase client queue one intake and return o
   assert.deepEqual(first.body, queued());
   assert.deepEqual(repeated.body, first.body);
   assert.equal(f.rows.size, 1);
+  const rebound = await invoke(f.handler, request({ method: 'POST', body: { ...body,
+    selection_revision: `ordinary-source-selection-revision:${'e'.repeat(64)}` } }));
+  assert.equal(rebound.statusCode, 409);
+  assert.deepEqual(rebound.body, { error: 'request_changed' });
   assert.equal(f.clients(), 1);
   const read = await invoke(f.handler, request({ query: { intake_id: intakeId } }));
   assert.equal(read.statusCode, 200);
@@ -132,7 +140,8 @@ test('actual runtime and installed Supabase client queue one intake and return o
     assert.equal(JSON.stringify(read.body).includes(secret), false);
   }
   assert.deepEqual(f.requests.map(item => item.pathname), [
-    '/rest/v1/rpc/source_intake_ensure', '/rest/v1/rpc/source_intake_ensure',
+    '/rest/v1/storyline_source_intakes', '/rest/v1/rpc/source_intake_ensure',
+    '/rest/v1/storyline_source_intakes', '/rest/v1/storyline_source_intakes',
     '/rest/v1/storyline_source_intakes']);
   const absent = await invoke(f.handler, request({ query: {
     intake_id: `ordinary-source-intake:${'f'.repeat(64)}` } }));
@@ -218,7 +227,8 @@ test('unknown selection and private failures are redacted and create no source f
     body: { ...body, source_selection_key: 'not-configured' } }));
   assert.equal(unknown.statusCode, 422);
   assert.deepEqual(unknown.body, { error: 'selection_unavailable' });
-  assert.equal(f.requests.length, 0);
+  assert.equal(f.rows.size, 0);
+  assert.equal(f.requests.some(row => row.method === 'POST'), false);
   for (const runtimeProvider of [() => { throw new Error('private database credential'); },
     () => ({ enqueue: async () => { throw new Error('private source body'); } }),
     () => ({ enqueue: async () => { throw null; } })]) {
@@ -226,6 +236,20 @@ test('unknown selection and private failures are redacted and create no source f
       request({ method: 'POST', body }));
     assert.equal(res.statusCode, 503);
     assert.deepEqual(res.body, { error: 'source_intakes_unavailable' });
+  }
+});
+
+test('new intake rejects a missing, tampered or stale selection revision before persistence', async () => {
+  for (const changedBody of [
+    Object.fromEntries(Object.entries(body).filter(([key]) => key !== 'selection_revision')),
+    { ...body, selection_revision: `ordinary-source-selection-revision:${'f'.repeat(64)}` }
+  ]) {
+    const f = fixture();
+    const result = await invoke(f.handler, request({ method: 'POST', body: changedBody }));
+    assert.equal(result.statusCode, 409);
+    assert.deepEqual(result.body, { error: 'selection_changed' });
+    assert.equal(f.rows.size, 0);
+    assert.equal(f.requests.some(row => row.method === 'POST'), false);
   }
 });
 
@@ -287,7 +311,8 @@ test('valid public recovery and final outcomes retain their exact bounded state 
 test('POST replies must bind to the original nonce, choice and URL even across an asynchronous runtime load', async () => {
   for (const wrong of [{ ...queued(), ordinary_source_intake_id: `ordinary-source-intake:${'e'.repeat(64)}` },
     { ...queued(), source_selection_key: 'another-choice' },
-    { ...queued(), source_url: body.source_url.replace('source.htm', 'other.htm') }]) {
+    { ...queued(), source_url: body.source_url.replace('source.htm', 'other.htm') },
+    { ...queued(), selection_revision: `ordinary-source-selection-revision:${'e'.repeat(64)}` }]) {
     const res = await invoke(withRuntime({ enqueue: async () => wrong }), request({ method: 'POST', body }));
     assert.equal(res.statusCode, 503);
   }

@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { contentId } = require('../lib/storylines/phase0-analysis');
 const { assertOrdinarySourceIntakePublicRequest,
   assertOrdinarySourceIntakeRequest, createOrdinarySourceIntakeRequest }
   = require('../lib/storylines/ordinary-source-intake-request');
@@ -28,6 +29,7 @@ const BINDING = {
   execution_policy: { policy_id: 'disclosure-2.1', version: '2.1.0', digest: 'b'.repeat(64) }
 };
 const DESIGNATED_BINDING = { ...BINDING, assessment_partition: 'DEVELOPMENT' };
+const SELECTION_REVISION = `ordinary-source-selection-revision:${'c'.repeat(64)}`;
 
 function catalogue(binding = BINDING) {
   return { resolve(key) {
@@ -91,6 +93,50 @@ test('a server-owned assessment partition creates an exact 1.1 request', () => {
     assert.throws(() => createOrdinarySourceIntakeRequest({ request: PUBLIC_REQUEST,
       catalogue: catalogue(binding) }), /ORDINARY_SOURCE_INTAKE_BINDING_INVALID/);
   }
+});
+
+test('a matching opaque selection revision creates 1.2 and drift fails before a record exists', () => {
+  const request = { ...PUBLIC_REQUEST, selection_revision: SELECTION_REVISION };
+  const revisedCatalogue = { ...catalogue(DESIGNATED_BINDING), revision: () => SELECTION_REVISION };
+  const intake = createOrdinarySourceIntakeRequest({ request, catalogue: revisedCatalogue });
+  assert.equal(intake.schema, 'storylines-ordinary-source-intake-request/1.2.0');
+  assert.deepEqual(intake.public, request);
+  assert.equal(assertOrdinarySourceIntakeRequest(intake), intake);
+  assert.throws(() => createOrdinarySourceIntakeRequest({ request,
+    catalogue: { ...catalogue(DESIGNATED_BINDING), revision: () =>
+      `ordinary-source-selection-revision:${'d'.repeat(64)}` } }),
+  /ORDINARY_SOURCE_INTAKE_SELECTION_REVISION_MISMATCH/);
+  assert.throws(() => createOrdinarySourceIntakeRequest({ request,
+    catalogue: catalogue(DESIGNATED_BINDING) }), /ORDINARY_SOURCE_INTAKE_SELECTION_REVISION_MISMATCH/);
+});
+
+test('legacy public bytes cannot be relabelled as a revised request schema', () => {
+  const legacy = createOrdinarySourceIntakeRequest({ request: PUBLIC_REQUEST,
+    catalogue: catalogue(BINDING) });
+  assert.throws(() => assertOrdinarySourceIntakeRequest({ ...legacy,
+    schema: 'storylines-ordinary-source-intake-request/1.2.0' }),
+  /ORDINARY_SOURCE_INTAKE_RECORD_INVALID/);
+});
+
+test('a revised stored request requires the server-owned assessment partition', () => {
+  const request = { ...PUBLIC_REQUEST, selection_revision: SELECTION_REVISION };
+  const revisedCatalogue = { ...catalogue(DESIGNATED_BINDING), revision: () => SELECTION_REVISION };
+  const valid = createOrdinarySourceIntakeRequest({ request, catalogue: revisedCatalogue });
+  const forgedBinding = { ...valid.binding };
+  delete forgedBinding.assessment_partition;
+  const forged = {
+    ...valid,
+    binding: forgedBinding,
+    request_digest: contentId('ordinary-source-intake-request', {
+      public: valid.public,
+      binding: forgedBinding
+    }).split(':')[1]
+  };
+  assert.throws(() => assertOrdinarySourceIntakeRequest(forged),
+    /ORDINARY_SOURCE_INTAKE_RECORD_INVALID/);
+  assert.throws(() => createOrdinarySourceIntakeRequest({ request,
+    catalogue: { ...catalogue(BINDING), revision: () => SELECTION_REVISION } }),
+  /ORDINARY_SOURCE_INTAKE_RECORD_INVALID/);
 });
 
 test('the nonce identifies one intake while changed public or server bindings change its digest', () => {
