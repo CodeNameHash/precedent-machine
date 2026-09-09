@@ -140,6 +140,58 @@ function ProcessValueList({ conceptId, value, checkedReferences = [],
           readableObjects: ['money_component_array', 'conversion_input_array']
             .includes(schema?.[field]?.type) })))));
 }
+const SOURCE_GAP_LABELS = Object.freeze({
+  MISSING_REQUIRED_SOURCE_ROLE: 'A required source role is missing.',
+  SOURCE_SECTION_INCOMPLETE: 'A selected source section is incomplete.'
+});
+function gapCode(value) {
+  return typeof value === 'string' && /^[A-Za-z][A-Za-z0-9_.-]{0,127}$/.test(value) ? value : null;
+}
+function gapRole(value) {
+  return typeof value === 'string' && /^[A-Z][A-Z0-9_]{0,127}$/.test(value) ? value : null;
+}
+function gapText(value) {
+  return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 256
+    && !/[\u0000-\u001f\u007f]/.test(value) ? value.trim() : null;
+}
+function gapDocumentId(value) {
+  return typeof value === 'string' && /^(?:document:)?[a-f0-9]{64}$/.test(value) ? value : null;
+}
+function SavedSourceGaps({ gaps = [] }) {
+  if (!Array.isArray(gaps) || gaps.length === 0) return null;
+  return h('section', { className: styles.notice, 'aria-label': 'Saved source gaps' },
+    h('strong', null, 'Saved source gaps'),
+    h('p', null, 'These saved gaps limit source coverage. They do not confirm that an event or fact is absent.'),
+    h('ul', null, gaps.map((gap, index) => {
+      const row = gap && typeof gap === 'object' && !Array.isArray(gap) ? gap : {};
+      const code = gapCode(row.code);
+      const type = gapCode(row.type);
+      const known = code && !type && SOURCE_GAP_LABELS[code] ? code
+        : type && !code && SOURCE_GAP_LABELS[type] ? type : null;
+      const allowedFields = new Set(['code', 'type', 'source_role', 'document_role', 'role',
+        'document_name', 'document_id', 'source_unit_id']);
+      const closed = known && Object.keys(row).every(field => allowedFields.has(field));
+      const role = closed
+        && (gapRole(row.source_role) || gapRole(row.document_role) || gapRole(row.role));
+      const documentName = closed && gapText(row.document_name);
+      const documentId = closed && gapDocumentId(row.document_id);
+      const sourceUnitId = closed && typeof row.source_unit_id === 'string'
+        && /^source-unit:[a-f0-9]{64}$/.test(row.source_unit_id) ? row.source_unit_id : null;
+      return h('li', { key: `${known || 'source-gap'}-${index}` },
+        h('span', null, closed ? SOURCE_GAP_LABELS[known] : 'A source coverage gap is recorded.'),
+        closed &&
+        code && h(React.Fragment, null, ' Code: ', h('code', null, code), '.'),
+        closed &&
+        type && h(React.Fragment, null, ' Type: ', h('code', null, type), '.'),
+        role && h(React.Fragment, null, ' Affected source role: ',
+          role.replaceAll('_', ' ').toLowerCase(), ' (', h('code', null, role), ').'),
+        documentName && h(React.Fragment, null, ' Affected document: ', documentName, '.'),
+        !documentName && documentId && h(React.Fragment, null, ' Affected saved document: ',
+          h('code', null, documentId), '.'),
+        sourceUnitId && h(React.Fragment, null, ' Affected source unit: ',
+          h('code', null, sourceUnitId), '.'));
+    })));
+}
 function parseProcessFieldValue(fieldSchema, raw) {
   if (raw === '') return fieldSchema.nullable ? null : '';
   if (fieldSchema.type === 'positive_integer') return Number(raw);
@@ -852,7 +904,8 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
               candidateExclusions.length === 1 ? 'row was' : 'rows were'} excluded before candidate creation.`))
         : h(React.Fragment, null, h('p', null, `Coverage: ${releaseCoverage.length === 0
           ? 'not confirmed' : releaseCoverage.map(value => String(value).toLowerCase()).join(', ')}.`),
-        h('p', null, `${scopeView.trust?.excluded_items?.length || 0} excluded items.`))),
+        h('p', null, `${scopeView.trust?.excluded_items?.length || 0} excluded items.`)),
+      h(SavedSourceGaps, { gaps: execution?.source_gaps })),
     h('section', { className: styles.card,
       'aria-label': draft ? 'Draft proposals' : 'Reviewed facts' },
     h('p', { className: styles.label }, draft ? 'Draft proposals' : 'Reviewed facts'),

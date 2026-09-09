@@ -1195,6 +1195,28 @@ test('legacy appendReviewDecision keeps its established leaf-selection behaviour
   assert.equal(overlay.prior_revision_id, later.revision_id);
 });
 
+test('the public publication method rejects mixed and non-data selected inputs before store access', async () => {
+  let reads = 0;
+  const review = createReviewWorkflow({ store: {
+    async readVersioned() { reads += 1; throw new Error('UNEXPECTED_READ'); },
+    async compareAndSwap() { throw new Error('UNEXPECTED_WRITE'); }
+  } });
+  const mixed = { analysis_snapshot_id: `analysis-snapshot:${'a'.repeat(64)}`,
+    selected_review_batch_id: `ordinary-selected-review-batch:${'b'.repeat(64)}`,
+    reviewed_snapshot_id: 'legacy-reviewed-snapshot' };
+  const accessor = { analysis_snapshot_id: mixed.analysis_snapshot_id };
+  Object.defineProperty(accessor, 'selected_review_batch_id', {
+    enumerable: true, get() { throw new Error('UNEXPECTED_GETTER'); }
+  });
+  const inherited = Object.assign(Object.create({
+    selected_review_batch_id: mixed.selected_review_batch_id
+  }), { analysis_snapshot_id: mixed.analysis_snapshot_id });
+  for (const input of [mixed, accessor, inherited]) {
+    await assert.rejects(review.publishReviewedStoryline(input), /INPUT_INVALID/);
+  }
+  assert.equal(reads, 0);
+});
+
 test('a selected review publishes only its accepted scope and records every unseen proposal', async t => {
   const f = await fixture(t, { selectedCount: 2 });
   const first = await f.review.appendSelectedBatchDecision(decisionInput(f));
@@ -1225,7 +1247,7 @@ test('a selected review publishes only its accepted scope and records every unse
     f.snapshot.execution_coverage.failed_source_unit_ids);
 
   const before = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
-  const published = await f.review.publishSelectedReviewedVersion(
+  const published = await f.review.publishReviewedStoryline(
     selectedPublicationInput(f, summary));
   const after = await f.store.readVersioned(f.snapshot.analysis_snapshot_id);
   assert.equal(after.version, before.version + 1);
@@ -1289,7 +1311,7 @@ test('selected publication blocks incomplete scope, stale confirmation and faile
   const failing = createReviewWorkflow({ store: { ...f.store,
     async compareAndSwap() { throw new Error('SIMULATED_CAS_FAILURE'); } },
   clock: () => '2026-09-06T14:30:00.000Z' });
-  await assert.rejects(failing.publishSelectedReviewedVersion(input), /SIMULATED_CAS_FAILURE/);
+  await assert.rejects(failing.publishReviewedStoryline(input), /SIMULATED_CAS_FAILURE/);
   assert.deepEqual(await f.store.readVersioned(f.snapshot.analysis_snapshot_id), before);
 });
 

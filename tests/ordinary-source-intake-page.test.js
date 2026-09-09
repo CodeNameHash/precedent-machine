@@ -27,8 +27,10 @@ function loadPage() {
   }
 }
 function props(patch = {}) {
-  return { selections: [{ source_selection_key: 'proxy', label: 'Test deal proxy' }],
-    selectionKey: 'proxy', sourceUrl: '', saved: null, intake: null, analysisJob: null,
+  return { selections: [{ source_selection_key: 'proxy', label: 'Test deal proxy',
+    source_role: 'MERGER_PROXY_DEFINITIVE', expected_source_roles: ['MERGER_PROXY_DEFINITIVE'] }],
+    selectionKey: 'proxy', sourceUrl: 'https://www.sec.gov/Archives/edgar/data/1/000000000126000001/source.htm',
+    saved: null, intake: null, analysisJob: null,
     message: 'Ready to start.', error: '', choicesError: '', busy: false, stopped: false,
     storageReady: true, editingNew: false, onSelection() {}, onUrl() {}, onStart() {}, onCheck() {}, ...patch };
 }
@@ -36,18 +38,51 @@ function render(patch) {
   return renderToStaticMarkup(React.createElement(loadPage().IntakePageView, props(patch)));
 }
 
-test('filing page has labelled source and URL fields with one submission action and no review controls', () => {
+test('filing page shows the exact current source configuration with one submission action', () => {
   const html = render();
   assert.match(html, /for="filing-source"/);
   assert.match(html, /for="filing-url"/);
   assert.match(html, /type="url"/);
   assert.match(html, /Test deal proxy/);
+  assert.match(html, /Current source configuration/);
+  assert.match(html, /A source set is the filing and document role/);
+  assert.match(html, /000000000126000001\/source\.htm/);
+  assert.match(html, /Document role:.*MERGER_PROXY_DEFINITIVE/s);
+  assert.match(html, /Document role: definitive merger proxy/i);
+  assert.match(html, /Expected document roles:.*MERGER_PROXY_DEFINITIVE/s);
+  assert.match(html, /No configured expected source role is missing/);
+  assert.match(html, /do not confirm legal completeness/i);
+  assert.match(html, /admitted only after source capture succeeds/);
   assert.match(html, /href="\/admin\/storyline-analysis"/);
-  assert.match(html, />Analyse filing</);
+  assert.match(html, />Submit source request and analyse</);
   assert.equal((html.match(/<button/g) || []).length, 1);
   for (const phrase of ['Accept', 'Reject', 'Review each fact', 'claim_token', 'source_policy', 'model']) {
     assert.doesNotMatch(html, new RegExp(phrase, 'i'));
   }
+});
+
+test('filing page shows each typed missing-role warning before freeze', () => {
+  const html = render({ selections: [{ source_selection_key: 'proxy', label: 'Test deal proxy',
+    source_role: 'MERGER_PROXY_DEFINITIVE', expected_source_roles: [
+      'MERGER_PROXY_DEFINITIVE', 'MERGER_AGREEMENT', 'PROXY_SUPPLEMENT'
+    ] }] });
+  assert.match(html, /Typed source gaps/);
+  assert.match(html, /Configured source gap: missing expected document role, merger agreement.*MERGER_AGREEMENT/s);
+  assert.match(html, /Configured source gap: missing expected document role, proxy supplement.*PROXY_SUPPLEMENT/s);
+  assert.doesNotMatch(html, /No configured expected source role is missing/);
+});
+
+test('a reopened request shows its exact URL without claiming current role metadata was saved', () => {
+  const savedUrl = 'https://www.sec.gov/Archives/edgar/data/2/000000000226000001/saved.htm';
+  const html = render({ saved: { intake_id: 'saved-id', source_selection_key: 'proxy',
+    source_url: savedUrl }, sourceUrl: savedUrl, stopped: true,
+  selections: [{ source_selection_key: 'proxy', label: 'Current catalogue label',
+    source_role: 'CURRENT_ROLE', expected_source_roles: ['CURRENT_ROLE', 'CURRENT_MISSING_ROLE'] }] });
+  assert.match(html, new RegExp(savedUrl.replaceAll('/', '\\/')));
+  assert.doesNotMatch(html, /Current source configuration/);
+  assert.doesNotMatch(html, /Current catalogue label|CURRENT_ROLE|CURRENT_MISSING_ROLE/);
+  assert.match(html, />Saved source</);
+  assert.match(html, /Current document-role configuration is not shown as the role saved/);
 });
 
 test('a ready URL intake opens a bounded progressive draft with optional review loading', () => {
@@ -75,18 +110,20 @@ test('uncertain and unreadable saved requests block new submissions and expose e
   const pending = { intake_id: null };
   const uncertain = render({ saved: pending, stopped: true, error: 'Submission uncertain.' });
   assert.match(uncertain, />Retry saved request</);
-  assert.doesNotMatch(uncertain, />Analyse filing</);
+  assert.doesNotMatch(uncertain, />Submit source request and analyse</);
   const acknowledged = render({ saved: { intake_id: 'saved-id' }, stopped: true,
     selections: [], selectionKey: 'removed-source' });
   assert.match(acknowledged, />Saved source</);
   assert.match(acknowledged, />Check saved progress</);
-  assert.doesNotMatch(acknowledged, />Analyse filing</);
+  assert.doesNotMatch(acknowledged, />Submit source request and analyse</);
+  assert.doesNotMatch(acknowledged, /Document role:/);
+  assert.match(acknowledged, /Current document-role configuration is not shown as the role saved/);
   const unreadable = render({ storageReady: false, error: 'Storage unavailable.', onRetryStorage() {} });
   assert.match(unreadable, />Retry saved state</);
-  assert.doesNotMatch(unreadable, />Analyse filing</);
+  assert.doesNotMatch(unreadable, />Submit source request and analyse</);
   const invalid = render({ storageReady: false, error: 'Invalid state.', onReset() {} });
   assert.match(invalid, />Reset invalid saved state</);
-  assert.doesNotMatch(invalid, />Analyse filing</);
+  assert.doesNotMatch(invalid, />Submit source request and analyse</);
 });
 
 test('recovery requires checking saved progress and choosing another filing is explicit', () => {
@@ -94,12 +131,13 @@ test('recovery requires checking saved progress and choosing another filing is e
     intake: { status: 'RECOVERY_REQUIRED' }, onChooseNew() {} });
   assert.match(recovering, />Check saved progress</);
   assert.doesNotMatch(recovering, />Choose another filing</);
+  assert.doesNotMatch(recovering, /Document role:/);
   const failed = render({ saved: { intake_id: 'saved-id' }, stopped: true,
     intake: { status: 'SOURCE_UNSUPPORTED' }, onChooseNew() {} });
   assert.match(failed, />Choose another filing</);
-  assert.doesNotMatch(failed, />Analyse filing</);
+  assert.doesNotMatch(failed, />Submit source request and analyse</);
   const next = render({ saved: { intake_id: 'saved-id' }, editingNew: true, onBack() {} });
-  assert.match(next, />Analyse filing</);
+  assert.match(next, />Submit source request and analyse</);
   assert.match(next, />Back to saved request</);
 });
 
@@ -110,7 +148,7 @@ test('a failed analysis exposes the saved-response retry on the existing intake 
     onRetryFailed() {}, onChooseNew() {} });
   assert.match(html, />Retry saved response</);
   assert.match(html, />Choose another filing</);
-  assert.doesNotMatch(html, />Analyse filing</);
+  assert.doesNotMatch(html, />Submit source request and analyse</);
 });
 
 test('reopen shows compact failed-attempt history and excludes ineligible failures', () => {

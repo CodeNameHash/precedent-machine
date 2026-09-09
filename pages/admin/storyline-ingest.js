@@ -37,12 +37,22 @@ export function browserErrorMessage(error, saved) {
     : 'The submission result is uncertain. Retry the same saved request.';
 }
 
+function roleName(role) {
+  const names = { MERGER_PROXY_DEFINITIVE: 'definitive merger proxy',
+    MERGER_PROXY_PRELIMINARY: 'preliminary merger proxy' };
+  if (names[role]) return names[role];
+  return role.toLowerCase().replaceAll('_', ' ');
+}
+
 export function IntakePageView({ selections, selectionKey, sourceUrl, saved, intake, analysisJob,
   recoveryHistory = [], message, error, choicesError, busy, stopped, storageReady, editingNew,
   onSelection, onUrl, onStart, onCheck, onRetryFailed, onChooseNew, onBack, onReset,
   onRetryStorage }) {
   const locked = saved !== null && !editingNew;
-  const configured = selections.some(row => row.source_selection_key === selectionKey);
+  const selectedSource = selections.find(row => row.source_selection_key === selectionKey) || null;
+  const configured = selectedSource !== null;
+  const missingRoles = selectedSource
+    ? selectedSource.expected_source_roles.filter(role => role !== selectedSource.source_role) : [];
   const canStart = storageReady && configured && !locked && !busy;
   const canReplace = ['SOURCE_UNSUPPORTED', 'FAILED'].includes(intake?.status)
     || analysisJob?.status === 'FAILED';
@@ -61,8 +71,9 @@ export function IntakePageView({ selections, selectionKey, sourceUrl, saved, int
           <select id="filing-source" value={selectionKey} disabled={locked || busy || !storageReady}
             required onChange={event => onSelection(event.target.value)}>
             <option value="" disabled>Choose a source</option>
-            {selectionKey && !configured && <option value={selectionKey}>Saved source</option>}
-            {selections.map(row => <option key={row.source_selection_key}
+            {locked && selectionKey && <option value={selectionKey}>Saved source</option>}
+            {!locked && selectionKey && !configured && <option value={selectionKey}>Saved source</option>}
+            {!locked && selections.map(row => <option key={row.source_selection_key}
               value={row.source_selection_key}>{row.label}</option>)}
           </select>
         </div>
@@ -74,6 +85,23 @@ export function IntakePageView({ selections, selectionKey, sourceUrl, saved, int
             aria-describedby="filing-url-help" />
           <p id="filing-url-help" className={styles.help}>Use the link to the filing document.</p>
         </div>
+        {!locked && selectedSource && <section className={styles.notice} aria-label="Current source configuration">
+          <p><strong>Current source configuration</strong></p>
+          <p>A source set is the filing and document role that this analysis will use.</p>
+          <p>Deal and source: {selectedSource.label}.</p>
+          <p>SEC filing URL: <code>{sourceUrl || 'Enter the exact filing URL above.'}</code></p>
+          <p>Document role: {roleName(selectedSource.source_role)} (<code>{selectedSource.source_role}</code>).</p>
+          <p>Expected document roles: {selectedSource.expected_source_roles.map(role =>
+            <span key={role}>{roleName(role)} (<code>{role}</code>)</span>).reduce((parts, role, index) =>
+            index === 0 ? [role] : [...parts, ', ', role], [])}.</p>
+          {missingRoles.length === 0
+            ? <p>No configured expected source role is missing from this source set.</p>
+            : <ul aria-label="Typed source gaps">{missingRoles.map(role =>
+              <li key={role}>Configured source gap: missing expected document role, {roleName(role)} (<code>{role}</code>).</li>)}</ul>}
+          <p>These warnings compare the selected role with configured expected roles. They do not confirm legal completeness.</p>
+          <p>The server selects and fixes its current source configuration when it receives the request. The filing is admitted only after source capture succeeds.</p>
+        </section>}
+        {locked && <p className={styles.help}>This saved request is locked. Current document-role configuration is not shown as the role saved with this request.</p>}
         {choicesError && <p role="status">{choicesError}</p>}
         <p className={styles.message} role={error ? 'alert' : 'status'}>{error || message}</p>
         {stopped && saved && !error && !editingNew && <p className={styles.help}>
@@ -84,7 +112,7 @@ export function IntakePageView({ selections, selectionKey, sourceUrl, saved, int
               job.status.toLowerCase()}.</li>)}
         </ol>}
         <div className={styles.actions}>
-          {canStart && <button type="submit">Analyse filing</button>}
+          {canStart && <button type="submit">Submit source request and analyse</button>}
           {stopped && saved && storageReady && !editingNew && <button type="button" className={styles.secondary}
             disabled={busy} onClick={onCheck}>{saved.intake_id ? 'Check saved progress' : 'Retry saved request'}</button>}
           {analysisJob?.status === 'FAILED'

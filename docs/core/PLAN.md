@@ -8042,6 +8042,10 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
 - [ ] Add or adapt authenticated transaction, source URL, document-role and
       run-status screens. Let the user freeze the admission set and see typed
       source gaps.
+      Current source configuration and saved source gaps now have readable
+      displays. Unknown gap records show no unrecognised details. The exact
+      displayed configuration still needs to be bound to submission before this
+      item can close; the current screen does not claim it has frozen that role.
 - [x] Extend the proven Phase 1B review queue and evidence view to every fact
       group and linked reference.
       All 26 active fact types use the profile-driven review validation and
@@ -8108,9 +8112,15 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
 - [ ] Require the lawyer to confirm governed source coverage before any
       complete statement is published. Require a separate concept-level
       negative inventory and confirmation for each absence statement.
-- [ ] Publish the reviewed Storyline through
+- [x] Publish the reviewed Storyline through
       `publishReviewedStoryline`. Create an inactive release first, then make
       its pointer current inside one explicit user publish action.
+      The ordinary runtime now uses the named public method. Selected-scope
+      requests use the existing atomic operation, which constructs the release
+      before its active pointer and saves both together. Legacy inactive-release
+      calls retain their behaviour. Root verified 92 checks, including failed
+      writes, exact retries and predecessor preservation. Independent review is
+      clear. This closes code implementation, not the first real lawyer publish.
 - [x] Let the lawyer reopen a published Storyline and publish a successor
       without losing the prior release.
       The ordinary selected-review page exposes Edit decision and Save new

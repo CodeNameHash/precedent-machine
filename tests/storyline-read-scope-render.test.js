@@ -69,6 +69,48 @@ function releaseView() {
   };
 }
 
+test('saved source gaps show bounded typed coverage limits without claiming absence', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = draftView();
+  view.execution_coverage.source_gaps = [
+    { code: 'MISSING_REQUIRED_SOURCE_ROLE', source_role: 'MERGER_AGREEMENT' },
+    { type: 'SOURCE_SECTION_INCOMPLETE', document_role: 'MERGER_PROXY_DEFINITIVE',
+      document_name: 'metsera-defm14a.htm', document_id: '1'.repeat(64) },
+    { unexpected_private_detail: 'must not render' },
+    { reason: 'PRIVATE_DETAIL' },
+    { code: 'UNKNOWN_GAP', source_role: 'PRIVATE_ROLE', document_name: 'private.htm' },
+    { code: 'SOURCE_SECTION_INCOMPLETE', source_unit_id: 'source-unit:private_path' }
+  ];
+  const before = structuredClone(view);
+  const $ = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
+    { scopeView: view, navigation: null })));
+  const gaps = $('[aria-label="Saved source gaps"]');
+  assert.equal(gaps.length, 1);
+  assert.equal(gaps.find('li').length, 6);
+  assert.match(gaps.text(), /Code: MISSING_REQUIRED_SOURCE_ROLE/);
+  assert.match(gaps.text(), /merger agreement \(MERGER_AGREEMENT\)/);
+  assert.match(gaps.text(), /Type: SOURCE_SECTION_INCOMPLETE/);
+  assert.match(gaps.text(), /merger proxy definitive \(MERGER_PROXY_DEFINITIVE\)/);
+  assert.match(gaps.text(), /Affected document: metsera-defm14a\.htm/);
+  assert.match(gaps.text(), /do not confirm that an event or fact is absent/);
+  for (const row of gaps.find('li').slice(2, 5).toArray()) {
+    assert.match($(row).text(), /^A source coverage gap is recorded\.$/);
+  }
+  assert.match(gaps.find('li').last().text(), /SOURCE_SECTION_INCOMPLETE/);
+  assert.doesNotMatch(gaps.text(),
+    /must not render|unexpected_private_detail|PRIVATE_DETAIL|UNKNOWN_GAP|PRIVATE_ROLE|private\.htm|private_path/);
+  assert.deepEqual(view, before);
+  const reviewed = releaseView();
+  reviewed.execution_coverage.source_gaps = [
+    { code: 'MISSING_REQUIRED_SOURCE_ROLE', source_role: 'MERGER_AGREEMENT' }
+  ];
+  const reviewedPage = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
+    { scopeView: reviewed, navigation: null })));
+  const reviewedGaps = reviewedPage('[aria-label="Saved source gaps"]').text();
+  assert.match(reviewedGaps, /MISSING_REQUIRED_SOURCE_ROLE/);
+  assert.match(reviewedGaps, /do not confirm that an event or fact is absent/);
+});
+
 test('the short account avoids duplicate fields but keeps timing limits and conditions visible', () => {
   const { ReadScopeView } = loadReviewPage();
   const view = draftView();
