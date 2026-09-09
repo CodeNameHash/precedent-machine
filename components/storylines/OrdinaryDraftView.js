@@ -5,6 +5,13 @@ const { createOrdinarySelectedReviewClient } = require('../../lib/client/ordinar
 const { createOrdinarySelectedReviewController } = require('../../lib/client/ordinary-selected-review-controller.js');
 const { loadOrdinaryReviewedRelease } = require('../../lib/client/ordinary-analysis-client.js');
 
+function saleProcessHref(jobId, scopeView) {
+  if (!/^ordinary-analysis-job:[a-f0-9]{64}$/.test(jobId || '')
+    || typeof scopeView?.transaction_id !== 'string' || !scopeView.transaction_id) return null;
+  const query = new URLSearchParams({ job_id: jobId });
+  return `/storylines/deals/${encodeURIComponent(scopeView.transaction_id)}?${query}`;
+}
+
 const unavailable = {
   state: 'UNAVAILABLE', mode: 'CALIBRATION', selectedCandidateIds: [], batch: null,
   draftsByCandidateId: {}, busy: false, message: 'Optional selected review is unavailable. The draft remains unchanged.',
@@ -103,8 +110,12 @@ function Inner({ jobId, scopeView, reviewScopeExtensionRef,
 }
 
 function OrdinaryDraftView({ jobId, scopeView, ...props }) {
-  return React.createElement(Inner, { key: `${jobId}:${scopeView.analysis_snapshot_id}`,
-    jobId, scopeView, ...props });
+  const href = saleProcessHref(jobId, scopeView);
+  return React.createElement(React.Fragment, null,
+    href && React.createElement('nav', { 'aria-label': 'Saved analysis destinations' },
+      React.createElement('a', { href }, 'Open Sale Process')),
+    React.createElement(Inner, { key: `${jobId}:${scopeView.analysis_snapshot_id}`,
+      jobId, scopeView, ...props }));
 }
 
-module.exports = { OrdinaryDraftView };
+module.exports = { OrdinaryDraftView, saleProcessHref };

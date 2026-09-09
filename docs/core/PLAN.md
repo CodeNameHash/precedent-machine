@@ -11,7 +11,8 @@ Execution view:
 - Completed Metsera source-check draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
 - Current phase: Phase 2 fact checks, with a bounded Phase 3 product path in parallel
-- Forecast: first usable deal after Phase 3; 50-deal forecast set after Phase 5
+- Current delivery target: usable private product through the agreed pilot.
+  The 50-deal expansion is deferred and is not a current execution target.
 - Ben's preview limit, 2026-09-08: show the working product before processing
   more than five distinct deals. Metsera and SecureWorks count towards five.
   Pause expansion before the sixth deal until Ben has seen the five-deal version.
@@ -287,9 +288,21 @@ items merely to improve the displayed count.
 Delivery check: the selected-batch review implementation is complete below.
 The intake result now links directly to its saved analysis job. Focused checks
 passed: seven intake-page tests, 33 saved-analysis page tests, 25 selected-review
-browser/runtime tests, and the type check. The link change is local pending the
-next private preview update. It does not complete the full publication or
+browser/runtime tests, and the type check. The link is in the private preview
+verified below. It does not complete the full publication or
 reopening checklist items, which include reviewed Storylines and successors.
+
+Private preview verification for commit `0eda950`: deployment
+`dpl_FPLLFW3qHzsErxEVJDqEuZs9J8Fw` is ready and the existing private preview
+address points to it. Authenticated checks confirm the checklist matches the
+committed file at 49 of 116 tasks, four of nine phases, the saved-analysis page
+returns 200, and the intake script contains the new saved-job link. The worker
+remains offline. Production and its three aliases are unchanged. Read-only
+discovery found zero selected-review groups for each current Metsera and
+SecureWorks job. Therefore no live saved note or reviewed-version reopening
+was claimed for those jobs. Synthetic integration tests cover that behaviour.
+The exact commit also passed CI run `34306623443`, including both the main
+checks and native macOS worker tests.
 
 The bounded source-context work is also complete locally: 16 normalisation
 tests pass, including exact recorded September 8 proposal lead-in and CVR
@@ -2339,6 +2352,15 @@ those reads. `SpanDisclosure` still requests source by a legacy action ID, and
 character offsets. Root inspected that call path. This checklist item remains
 open until the page, trust and evidence all use the same fixed saved scope;
 completion of the ordinary preview alone does not close it.
+
+Private reader replacement is implemented and independently reviewed locally.
+The private Sale Process route now requires an authenticated saved job scope,
+checks its exact transaction identity and uses the existing saved-result and
+evidence readers. Draft rows load in bounded pages. Reviewed versions use only
+their own saved facts and trust data. An unscoped private request no longer
+loads the old deal data. The ordinary draft links to this page and the return
+link preserves its job. Production behaviour remains unchanged pending cutover.
+The item remains open pending verification of the deployed private route.
 
 Implementation basis:
 
@@ -8114,6 +8136,11 @@ checklist contains measured automation coverage and a forecast for the
 remaining 43, with human work separated from machine work.
 
 ### Phase 6. Complete the 50-deal internal release, measured estimate plus lawyer review
+
+Deferred by Ben. Retain this future scope for reference, but do not execute
+the 50-deal run or work solely needed for that expansion without his renewed
+approval. Current work closes the preceding product and pilot items, subject
+to the five-deal limit above.
 
 - [ ] Manually select and verify the correct filings for the remaining deals.
 - [ ] Run the same admission, extraction, review, narrative, search and

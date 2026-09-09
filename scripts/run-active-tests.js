@@ -219,6 +219,7 @@ const groups = [
       'tests/storyline-read-scope-server.test.js',
       'tests/storyline-read-scope-cache.test.js',
       'tests/storyline-read-scope-render.test.js',
+      'tests/storyline-deal-read-scope.test.js',
       'tests/storyline-read-scope-later-revisions.test.js',
       'tests/projection-update-status-render.test.js',
       'tests/ordinary-event-account.test.js',

@@ -55,6 +55,7 @@ import { ActionList } from "@/components/storylines/deal/ActionList";
 import { ActionInspector } from "@/components/storylines/deal/ActionInspector";
 import { usd, pct } from "@/lib/ui/format";
 import { format, parseISO } from "date-fns";
+import { ScopedSaleProcessView, scopedSaleProcessViewKey } from "@/components/storylines/ScopedSaleProcessView";
 
 /** PM's masthead date voice: "Sep 21, 2025", UTC-pinned so a date-only string
  *  never shifts a day across timezones (DealHeader.jsx does exactly this). */
@@ -67,7 +68,11 @@ function briefDate(iso) {
   }
 }
 
-export async function getServerSideProps({ params, query }) {
+export async function getServerSideProps(context) {
+  const { params, query } = context;
+  const { resolveSaleProcessReadScopePage } = require("@/lib/server/sale-process-read-scope-page");
+  const scoped = await resolveSaleProcessReadScopePage(context);
+  if (scoped) return scoped;
   // Live v5 ledger, server-side only (lib/server/env.js parses .env.local and
   // refuses any project ref but ngbhshfsnghfwsoemshf).
   const { loadMergerBrief } = require("@/lib/server/merger-brief-adapter");
@@ -112,7 +117,7 @@ const ALL_TYPES = Object.keys(categories);
 const tabClass =
   "inline-flex items-center justify-center gap-1.5 rounded-none px-2 py-2 text-[10px] font-bold uppercase tracking-[0.1em] transition-colors";
 
-export default function StorylinesDealPage({ deal, plumbing, release }) {
+function LegacyStorylinesDealPage({ deal, plumbing, release }) {
   const [activeTypes, setActiveTypes] = useState(ALL_TYPES);
 
   const toggleType = (k) =>
@@ -289,4 +294,17 @@ export default function StorylinesDealPage({ deal, plumbing, release }) {
       </footer>
     </div>
   );
+}
+
+export default function StorylinesDealPage({ scopedSaleProcess = null,
+  scopedUnavailable = null, ...legacy }) {
+  if (scopedUnavailable) return <main className="brf" style={{ minHeight: "100vh", padding: 24 }}>
+    <h1>Sale Process unavailable</h1><p>{scopedUnavailable}</p>
+    <Link href="/admin/storyline-analysis">Open saved analysis</Link>
+  </main>;
+  if (scopedSaleProcess) return <ScopedSaleProcessView key={scopedSaleProcessViewKey(scopedSaleProcess)}
+    jobId={scopedSaleProcess.jobId}
+    scopeView={scopedSaleProcess.scopeView || null}
+    initialDraftPage={scopedSaleProcess.initialDraftPage || null} />;
+  return <LegacyStorylinesDealPage {...legacy} />;
 }
