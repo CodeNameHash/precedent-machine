@@ -7,9 +7,13 @@ const { spawnSync } = require('node:child_process');
 const { runLocalStorylineAnalysis, readLocalStorylineStatus } = require('../lib/storylines/local-analysis-runner');
 const { CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE, PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
-const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { createLocalSourceBundle, loadLocalSourceBundle, saveLocalSourceBundle }
+  = require('../lib/storylines/local-source-bundle');
+const { createOrdinaryGovernedSourceDescriptor }
+  = require('../lib/storylines/ordinary-governed-source-descriptor');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
-const { ORDERED_SECTION_EXTRACTION_PROFILE, createFilePhase1AStore } = require('../lib/storylines/phase1a-analysis');
+const { BID_EXTRACTION_PROFILE, ORDERED_SECTION_EXTRACTION_PROFILE,
+  createFilePhase1AStore, createPhase1AAnalysis } = require('../lib/storylines/phase1a-analysis');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 const { argumentsFrom, main } = require('../scripts/run-local-storyline-analysis');
@@ -43,18 +47,82 @@ test('status refuses an explicit incompatible audit on ready non-process and par
   }
 });
 
-async function setup(t, { storeFormat } = {}) {
+async function setup(t, { storeFormat, governed = false, sourceGaps = [] } = {}) {
   const fixture = await createBackgroundSourceFixture();
   const section = buildBackgroundSection(fixture);
+  const packageDocument = [...fixture.core.store.documents.values()][0];
+  const role = packageDocument.sec_identity.source_role;
+  const governedSourceDescriptor = governed
+    ? createOrdinaryGovernedSourceDescriptor({ scope: {
+      ordinary_source_intake_id: `ordinary-source-intake:${'1'.repeat(64)}`,
+      request_digest: '2'.repeat(64), transaction_id: fixture.transactionId,
+      admission_set_id: fixture.admissionSetId,
+      source_policy: { policy_id: 'bounded-source', version: '1.0.0', digest: '3'.repeat(64) },
+      expected_source_roles: [role], present_source_roles: [role], source_gaps: [],
+      status: 'SOURCE_SCOPE_SATISFIED'
+    }, packageDocument, sourceUnits: section.source_units,
+    orderedSection: section.ordered_section }) : undefined;
   const bundle = createLocalSourceBundle({ transactionId: fixture.transactionId,
-    admissionSetId: fixture.admissionSetId, packageDocument: [...fixture.core.store.documents.values()][0],
-    sourceUnits: section.source_units, orderedSection: section.ordered_section });
+    admissionSetId: fixture.admissionSetId, packageDocument,
+    sourceUnits: section.source_units, orderedSection: section.ordered_section,
+    sourceGaps,
+    ...(governed ? { governedSourceDescriptor } : {}) });
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-local-runner-')));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   saveLocalSourceBundle({ directory, bundle });
   if (storeFormat) createFilePhase1AStore({ directory: path.join(directory, 'analysis'), format: storeFormat });
-  return { directory, bundle };
+  return { directory, bundle, fixture, packageDocument, section };
 }
+
+test('governed source identity survives the run, saved snapshot and cold status read', async t => {
+  const { directory, bundle } = await setup(t, { governed: true });
+  const result = await runLocalStorylineAnalysis({ directory, extractionProfile: profile,
+    provider: provider() });
+  assert.equal(result.status, 'ready');
+  const store = createFilePhase1AStore({ directory: path.join(directory, 'analysis'),
+    readOnly: true });
+  const run = store.getRun(result.analysis_run_id);
+  const snapshot = store.getSnapshot(result.analysis_snapshot_id);
+  assert.deepEqual(run.governed_source_descriptor, bundle.governed_source_descriptor);
+  assert.deepEqual(snapshot.governed_source_descriptor, bundle.governed_source_descriptor);
+  assert.equal(snapshot.governed_source_descriptor.source_limits.whole_filing_complete, false);
+  assert.equal(readLocalStorylineStatus({ directory }).runs[0].analysis_run_id,
+    result.analysis_run_id);
+  const replay = provider();
+  const reopened = await runLocalStorylineAnalysis({ directory, extractionProfile: profile,
+    provider: replay });
+  assert.equal(reopened.analysis_snapshot_id, result.analysis_snapshot_id);
+  assert.equal(replay.callCount, 0);
+});
+
+test('Phase1A refuses an unbound descriptor mode and contradictory admitted gaps', async t => {
+  const gap = { code: 'MISSING_REQUIRED_SOURCE_ROLE', source_role: 'MERGER_AGREEMENT' };
+  const { directory, bundle, fixture, packageDocument, section }
+    = await setup(t, { sourceGaps: [gap] });
+  const role = packageDocument.sec_identity.source_role;
+  const descriptor = createOrdinaryGovernedSourceDescriptor({ scope: {
+    ordinary_source_intake_id: `ordinary-source-intake:${'1'.repeat(64)}`,
+    request_digest: '2'.repeat(64), transaction_id: fixture.transactionId,
+    admission_set_id: fixture.admissionSetId,
+    source_policy: { policy_id: 'bounded-source', version: '1.0.0', digest: '3'.repeat(64) },
+    expected_source_roles: [role], present_source_roles: [role], source_gaps: [],
+    status: 'SOURCE_SCOPE_SATISFIED'
+  }, packageDocument, sourceUnits: section.source_units,
+  orderedSection: section.ordered_section });
+  const { sourceCore } = loadLocalSourceBundle({ directory });
+  const base = { transaction_id: bundle.transaction_id,
+    admission_set_id: bundle.admission_set_id, idempotency_key: 'governed-hostile',
+    governed_source_descriptor: descriptor };
+  const nonOrdered = createPhase1AAnalysis({ sourceCore, provider: provider() });
+  await assert.rejects(nonOrdered.startStorylineAnalysis({ ...base,
+    extraction_profile_id: BID_EXTRACTION_PROFILE.profile_id }),
+  /GOVERNED_SOURCE_DESCRIPTOR_REQUIRES_ORDERED_SECTION/);
+  const ordered = createPhase1AAnalysis({ sourceCore, provider: provider(),
+    extractionProfile: profile });
+  await assert.rejects(ordered.startStorylineAnalysis({ ...base,
+    extraction_profile_id: profile.profile_id, ordered_section: bundle.ordered_section }),
+  /SOURCE_GAPS_MISMATCH/);
+});
 
 function provider(before = async () => {}) {
   return createModelProvider({ provider: 'offline-test', model: 'fixture', complete: async request => {

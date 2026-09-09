@@ -9,6 +9,8 @@ const path = require('node:path');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { createCodexCliModelProvider } = require('../lib/storylines/codex-cli-model-provider');
 const { createLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { createOrdinaryGovernedSourceDescriptor }
+  = require('../lib/storylines/ordinary-governed-source-descriptor');
 const { OFFLINE_VERIFICATION_MODE, createReleasedSharedSourceCore }
   = require('../lib/storylines/released-shared-source-core');
 const { createOrdinarySourceIntakeRequest }
@@ -142,13 +144,37 @@ async function sourceBundleWithTransaction(transactionInput) {
 }
 
 async function sourceBundle(options = {}) {
-  const source = await createBackgroundSourceFixture(options);
+  const { governedRequest, ...fixtureOptions } = options;
+  const source = await createBackgroundSourceFixture(fixtureOptions);
   const section = buildBackgroundSection({ document: source.document,
     canonicalBytes: source.canonicalBytes, rawBytes: source.rawBytes });
+  const packageDocument = [...source.core.store.documents.values()][0];
+  const governedSourceDescriptor = governedRequest
+    ? createOrdinaryGovernedSourceDescriptor({ scope: {
+      ordinary_source_intake_id: governedRequest.ordinary_source_intake_id,
+      request_digest: governedRequest.request_digest, transaction_id: source.transactionId,
+      admission_set_id: source.admissionSetId,
+      source_policy: clone(governedRequest.binding.source_policy),
+      expected_source_roles: clone(governedRequest.binding.expected_source_roles),
+      present_source_roles: [governedRequest.binding.source_role], source_gaps: [],
+      status: 'SOURCE_SCOPE_SATISFIED'
+    }, packageDocument, sourceUnits: section.source_units,
+    orderedSection: section.ordered_section }) : undefined;
   return createLocalSourceBundle({ transactionId: source.transactionId,
     admissionSetId: source.admissionSetId,
-    packageDocument: [...source.core.store.documents.values()][0],
-    sourceUnits: section.source_units, orderedSection: section.ordered_section });
+    packageDocument, sourceUnits: section.source_units, orderedSection: section.ordered_section,
+    ...(governedRequest ? { governedSourceDescriptor } : {}) });
+}
+
+function resignGovernedBundle(bundle) {
+  const descriptor = clone(bundle.governed_source_descriptor);
+  delete descriptor.ordinary_governed_source_descriptor_id;
+  bundle.governed_source_descriptor.ordinary_governed_source_descriptor_id
+    = contentId('ordinary-governed-source-descriptor', descriptor);
+  const body = clone(bundle);
+  delete body.bundle_id;
+  bundle.bundle_id = contentId('local-source-bundle', body);
+  return bundle;
 }
 
 function journalId(request) {
@@ -262,6 +288,36 @@ test('install creates one immutable intake-keyed selection and both synchronous 
   assert.equal(fs.statSync(path.join(path.dirname(record), 'source')).mode & 0o077, 0);
   assert.equal(fs.statSync(path.join(path.dirname(record), 'source',
     'local-source-bundle.json')).mode & 0o077, 0);
+});
+
+test('descriptor-bearing bundle installs once and remains bound on cold resolve', async t => {
+  const root = temporaryRoot(t);
+  const policy = installedPolicy(root);
+  const request = intake(policy);
+  const bundle = await sourceBundle({ governedRequest: request });
+  const registry = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy });
+  const installed = registry.install(installInput(request, bundle));
+  assert.equal(bundle.schema, 'storylines-local-source-bundle/1.1.0');
+  const saved = JSON.parse(fs.readFileSync(path.join(registry.resolve(installed.selection_key)
+    .execution.directory, 'local-source-bundle.json')));
+  assert.deepEqual(saved.governed_source_descriptor, bundle.governed_source_descriptor);
+  const reopened = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy });
+  assert.deepEqual(reopened.resolve(installed.selection_key), registry.resolve(installed.selection_key));
+});
+
+test('registry rejects a valid re-addressed descriptor bound to another intake digest', async t => {
+  const root = temporaryRoot(t);
+  const policy = installedPolicy(root);
+  const request = intake(policy);
+  const bundle = structuredClone(await sourceBundle({ governedRequest: request }));
+  bundle.governed_source_descriptor.request_digest = 'f'.repeat(64);
+  resignGovernedBundle(bundle);
+  const registry = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy });
+  assert.throws(() => registry.install(installInput(request, bundle)),
+    /ORDINARY_SOURCE_EXECUTION_REGISTRY_BUNDLE_BINDING_MISMATCH/);
 });
 
 test('install binds the saved server assessment partition into the dynamic job selection', async t => {

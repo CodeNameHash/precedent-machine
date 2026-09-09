@@ -43,6 +43,7 @@ const groups = [
       'tests/shared-source-store.test.js',
       'tests/shared-source-record-codec.test.js',
       'tests/ordinary-source-scope.test.js',
+      'tests/ordinary-governed-source-descriptor.test.js',
       'tests/ordinary-source-structural-profile.test.js',
       'tests/ordinary-source-preparation-policy.test.js',
       'tests/ordinary-source-package-journal.test.js',

@@ -8141,6 +8141,15 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
 - [ ] Require the lawyer to confirm governed source coverage before any
       complete statement is published. Require a separate concept-level
       negative inventory and confirmation for each absence statement.
+      Source preservation is implemented. New prepared bundles retain the exact
+      source policy, filing roles, examined units and range limits through the
+      saved run, snapshot and result reader. Changed or missing bindings are
+      refused. Older saved records retain their original shape and identity.
+      Independent review, all 2,476 active tests and type checking pass.
+      This does not add a coverage confirmation or
+      an absence claim: whole-filing coverage remains false and the SEC cut-off
+      remains unknown. The concept-specific negative inventory and legal
+      confirmation remain open; extraction silence is not evidence of absence.
 - [x] Publish the reviewed Storyline through
       `publishReviewedStoryline`. Create an inactive release first, then make
       its pointer current inside one explicit user publish action.

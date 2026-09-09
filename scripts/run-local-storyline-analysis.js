@@ -7,7 +7,8 @@ const { buildOrderedStructuralRangeCollection }
   = require('../lib/storylines/ordered-structural-range-source');
 const { getProcessStructuralRangeProfile }
   = require('../lib/storylines/process-structural-range-profiles');
-const { createLocalSourceBundle, loadLocalSourceBundle, saveLocalSourceBundle }
+const { BUNDLE_SCHEMA_V1_1, createLocalSourceBundle, loadLocalSourceBundle,
+  saveLocalSourceBundle }
   = require('../lib/storylines/local-source-bundle');
 const { createCodexCliModelProvider } = require('../lib/storylines/codex-cli-model-provider');
 const { createFileCodexCliResponseJournal } = require('../lib/storylines/codex-cli-response-journal');
@@ -101,6 +102,9 @@ async function main(argv = process.argv.slice(2)) {
     const sourceDirectory = path.resolve(options['prepare-structural-ranges-from']);
     if (sourceDirectory === directory) throw new Error('Preparation source and destination must differ');
     const loaded = loadLocalSourceBundle({ directory: sourceDirectory });
+    if (loaded.bundle.schema === BUNDLE_SCHEMA_V1_1) {
+      throw new Error('LOCAL_SOURCE_BUNDLE_GOVERNED_RESCOPE_UNSUPPORTED');
+    }
     const section = buildOrderedStructuralRangeCollection({
       document: loaded.document,
       canonicalBytes: loaded.readCanonicalBytes(),

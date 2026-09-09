@@ -4,6 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { createOrdinaryGovernedSourceDescriptor }
+  = require('../lib/storylines/ordinary-governed-source-descriptor');
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
@@ -97,6 +100,35 @@ test('private artifact is deeply immutable while public reopen omits it', async 
   assert.equal(Object.hasOwn(publicResult, 'verified_artifact'), false);
   assert.equal(JSON.stringify(publicResult).includes('verified_artifact'), false);
 });
+
+test('result preparation rejects descriptor presence that is not bound to its run and snapshot',
+  async t => {
+    const saved = await createOrdinaryAnalysisResultFixture(t);
+    const file = path.join(saved.sourceDirectory, 'local-source-bundle.json');
+    const legacy = JSON.parse(fs.readFileSync(file));
+    const role = legacy.package_document.sec_identity.source_role;
+    const descriptor = createOrdinaryGovernedSourceDescriptor({ scope: {
+      ordinary_source_intake_id: `ordinary-source-intake:${'1'.repeat(64)}`,
+      request_digest: '2'.repeat(64), transaction_id: legacy.transaction_id,
+      admission_set_id: legacy.admission_set_id,
+      source_policy: { policy_id: 'bounded-source', version: '1.0.0', digest: '3'.repeat(64) },
+      expected_source_roles: [role], present_source_roles: [role], source_gaps: [],
+      status: 'SOURCE_SCOPE_SATISFIED'
+    }, packageDocument: legacy.package_document, sourceUnits: legacy.source_units,
+    orderedSection: legacy.ordered_section });
+    const governed = createLocalSourceBundle({ transactionId: legacy.transaction_id,
+      admissionSetId: legacy.admission_set_id, packageDocument: legacy.package_document,
+      sourceUnits: legacy.source_units, orderedSection: legacy.ordered_section,
+      sourceGaps: legacy.source_gaps, governedSourceDescriptor: descriptor });
+    fs.writeFileSync(file, `${JSON.stringify(governed)}\n`, { mode: 0o600 });
+    const outputDirectory = path.join(saved.root, 'descriptor-mismatch-package');
+    await assert.rejects(prepareOrdinaryAnalysisResultPackage({ job: saved.job,
+      sourceDirectory: saved.sourceDirectory, outputDirectory,
+      extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+      sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }),
+    /PROCESS_SOURCE_BUNDLE_SCOPE_MISMATCH/);
+    assert.equal(fs.existsSync(outputDirectory), false);
+  });
 
 test('legacy and content-addressed sources produce the same three-file receipt', async t => {
   const saved = await createOrdinaryAnalysisResultFixture(t, { storeFormat: 'legacy-v1' });

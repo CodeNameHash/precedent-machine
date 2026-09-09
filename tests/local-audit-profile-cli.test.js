@@ -5,6 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { createOrdinaryGovernedSourceDescriptor }
+  = require('../lib/storylines/ordinary-governed-source-descriptor');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 const { CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE } = require('../lib/storylines/phase1c-candidate-source-audit');
@@ -13,21 +15,45 @@ const { argumentsFrom } = require('../scripts/run-local-storyline-analysis');
 
 const cli = path.resolve(__dirname, '../scripts/run-local-storyline-analysis.js');
 
-async function setup(t) {
+async function setup(t, { governed = false } = {}) {
   const fixture = await createBackgroundSourceFixture();
   const section = buildBackgroundSection(fixture);
+  const packageDocument = [...fixture.core.store.documents.values()][0];
+  const role = packageDocument.sec_identity.source_role;
+  const descriptor = governed ? createOrdinaryGovernedSourceDescriptor({ scope: {
+    ordinary_source_intake_id: `ordinary-source-intake:${'1'.repeat(64)}`,
+    request_digest: '2'.repeat(64), transaction_id: fixture.transactionId,
+    admission_set_id: fixture.admissionSetId,
+    source_policy: { policy_id: 'bounded-source', version: '1.0.0', digest: '3'.repeat(64) },
+    expected_source_roles: [role], present_source_roles: [role], source_gaps: [],
+    status: 'SOURCE_SCOPE_SATISFIED'
+  }, packageDocument, sourceUnits: section.source_units,
+  orderedSection: section.ordered_section }) : undefined;
   const bundle = createLocalSourceBundle({
     transactionId: fixture.transactionId,
     admissionSetId: fixture.admissionSetId,
-    packageDocument: [...fixture.core.store.documents.values()][0],
+    packageDocument,
     sourceUnits: section.source_units,
-    orderedSection: section.ordered_section
+    orderedSection: section.ordered_section,
+    ...(governed ? { governedSourceDescriptor: descriptor } : {})
   });
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-audit-profile-')));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   saveLocalSourceBundle({ directory, bundle });
   return { directory, bundle };
 }
+
+test('CLI refuses to rescope a governed bundle and creates no destination', async t => {
+  const { directory } = await setup(t, { governed: true });
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-governed-rescope-'));
+  const destination = path.join(parent, 'prepared');
+  t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
+  const result = runCli(['--directory', destination,
+    '--prepare-structural-ranges-from', directory]);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /LOCAL_SOURCE_BUNDLE_GOVERNED_RESCOPE_UNSUPPORTED/);
+  assert.equal(fs.existsSync(destination), false);
+});
 
 function runCli(args) {
   return spawnSync(process.execPath, [cli, ...args], {

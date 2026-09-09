@@ -23,6 +23,8 @@ const {
   saveLocalSourceBundle
 } = require('../lib/storylines/local-source-bundle');
 const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createOrdinaryGovernedSourceDescriptor }
+  = require('../lib/storylines/ordinary-governed-source-descriptor');
 const { sha256 } = require('../lib/storylines/utf8-coordinates');
 const { createBackgroundSourceFixture, defaultHtml }
   = require('./helpers/background-section-structure-fixture');
@@ -34,8 +36,26 @@ const BODY_FIELDS = [
 ];
 
 function resign(bundle) {
-  const body = Object.fromEntries(BODY_FIELDS.map((field) => [field, structuredClone(bundle[field])]));
+  const fields = bundle.schema === 'storylines-local-source-bundle/1.1.0'
+    ? [...BODY_FIELDS, 'governed_source_descriptor'] : BODY_FIELDS;
+  const body = Object.fromEntries(fields.map((field) => [field, structuredClone(bundle[field])]));
   bundle.bundle_id = contentId('local-source-bundle', body);
+}
+
+function governedBundle({ fixture, packageDocument, section }) {
+  const role = packageDocument.sec_identity.source_role;
+  const descriptor = createOrdinaryGovernedSourceDescriptor({ scope: {
+    ordinary_source_intake_id: `ordinary-source-intake:${'1'.repeat(64)}`,
+    request_digest: '2'.repeat(64), transaction_id: fixture.transactionId,
+    admission_set_id: fixture.admissionSetId,
+    source_policy: { policy_id: 'bounded-source', version: '1.0.0', digest: '3'.repeat(64) },
+    expected_source_roles: [role], present_source_roles: [role], source_gaps: [],
+    status: 'SOURCE_SCOPE_SATISFIED'
+  }, packageDocument, sourceUnits: section.source_units, orderedSection: section.ordered_section });
+  return createLocalSourceBundle({ transactionId: fixture.transactionId,
+    admissionSetId: fixture.admissionSetId, packageDocument, sourceUnits: section.source_units,
+    orderedSection: section.ordered_section, sourceGaps: [],
+    governedSourceDescriptor: descriptor });
 }
 
 async function setup(t) {
@@ -165,6 +185,41 @@ test('round trips one immutable released source without network access on reopen
   const changed = opened.readCanonicalBytes();
   changed[0] ^= 1;
   assert.equal(opened.readCanonicalBytes().equals(fixture.canonicalBytes), true);
+});
+
+test('keeps legacy bundles byte-compatible and verifies descriptor-bearing bundle 1.1', async (t) => {
+  const { fixture, packageDocument, section, bundle: legacy, directory } = await setup(t);
+  assert.equal(legacy.schema, 'storylines-local-source-bundle/1.0.0');
+  assert.equal(Object.hasOwn(legacy, 'governed_source_descriptor'), false);
+  const governed = governedBundle({ fixture, packageDocument, section });
+  assert.equal(governed.schema, 'storylines-local-source-bundle/1.1.0');
+  saveLocalSourceBundle({ directory, bundle: governed });
+  assert.deepEqual(loadLocalSourceBundle({ directory }).bundle, governed);
+});
+
+test('rejects a re-signed bundle when its descriptor no longer matches exact source limits',
+  async (t) => {
+    const { fixture, packageDocument, section, directory } = await setup(t);
+    const governed = structuredClone(governedBundle({ fixture, packageDocument, section }));
+    governed.governed_source_descriptor.governed_source_unit_ids.reverse();
+    const descriptorBody = structuredClone(governed.governed_source_descriptor);
+    delete descriptorBody.ordinary_governed_source_descriptor_id;
+    governed.governed_source_descriptor.ordinary_governed_source_descriptor_id
+      = contentId('ordinary-governed-source-descriptor', descriptorBody);
+    resign(governed);
+    overwrite(directory, governed);
+    assert.throws(() => loadLocalSourceBundle({ directory }),
+      /LOCAL_SOURCE_BUNDLE_GOVERNED_SOURCE_INVALID/);
+  });
+
+test('rejects re-signed bundle gaps that contradict its governed descriptor', async (t) => {
+  const { fixture, packageDocument, section, directory } = await setup(t);
+  const governed = structuredClone(governedBundle({ fixture, packageDocument, section }));
+  governed.source_gaps.push({ code: 'CONTRADICTORY_GAP' });
+  resign(governed);
+  overwrite(directory, governed);
+  assert.throws(() => loadLocalSourceBundle({ directory }),
+    /LOCAL_SOURCE_BUNDLE_GOVERNED_SOURCE_INVALID/);
 });
 
 test('exclusive save refuses an accidental overwrite and keeps the first bytes', async (t) => {

@@ -8,6 +8,8 @@ const { createSavedProcessSourceContextReader } = require('../lib/server/phase1c
 const { createPhase1BReviewRuntime, METSERA_PHASE1C_WORKSPACE_KEY } = require('../lib/server/phase1b-review-store');
 const { createFilePhase1BStore } = require('../lib/storylines/phase1b-store');
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { createOrdinaryGovernedSourceDescriptor }
+  = require('../lib/storylines/ordinary-governed-source-descriptor');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { buildOrderedSectionManifest } = require('../lib/storylines/phase1a-section-context');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
@@ -18,12 +20,24 @@ function resign(snapshot) {
   return snapshot;
 }
 
-async function setup(t) {
+async function setup(t, { governed = false } = {}) {
   const fixture = await createBackgroundSourceFixture();
   const section = buildBackgroundSection(fixture);
+  const packageDocument = [...fixture.core.store.documents.values()][0];
+  const role = packageDocument.sec_identity.source_role;
+  const descriptor = governed ? createOrdinaryGovernedSourceDescriptor({ scope: {
+    ordinary_source_intake_id: `ordinary-source-intake:${'1'.repeat(64)}`,
+    request_digest: '2'.repeat(64), transaction_id: fixture.transactionId,
+    admission_set_id: fixture.admissionSetId,
+    source_policy: { policy_id: 'bounded-source', version: '1.0.0', digest: '3'.repeat(64) },
+    expected_source_roles: [role], present_source_roles: [role], source_gaps: [],
+    status: 'SOURCE_SCOPE_SATISFIED'
+  }, packageDocument, sourceUnits: section.source_units,
+  orderedSection: section.ordered_section }) : undefined;
   const bundle = createLocalSourceBundle({ transactionId: fixture.transactionId,
-    admissionSetId: fixture.admissionSetId, packageDocument: [...fixture.core.store.documents.values()][0],
-    sourceUnits: section.source_units, orderedSection: section.ordered_section });
+    admissionSetId: fixture.admissionSetId, packageDocument,
+    sourceUnits: section.source_units, orderedSection: section.ordered_section,
+    ...(governed ? { governedSourceDescriptor: descriptor } : {}) });
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'storylines-saved-context-')));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   saveLocalSourceBundle({ directory, bundle });
@@ -32,9 +46,21 @@ async function setup(t) {
   admissionSetId: bundle.admission_set_id, orderedSection: bundle.ordered_section });
   const snapshot = resign({ transaction_id: bundle.transaction_id, admission_set_id: bundle.admission_set_id,
     documents: [fixture.document], source_units: bundle.source_units.map(({ paragraph_ref: omitted, ...unit }) => unit),
-    section_manifest: manifest, candidates: [], execution_coverage: { source_gaps: [] } });
+    section_manifest: manifest, candidates: [], execution_coverage: { source_gaps: [] },
+    ...(governed ? { governed_source_descriptor: descriptor } : {}) });
   return { directory, bundle, snapshot };
 }
+
+test('saved source context preserves and requires the governed descriptor', async t => {
+  const { directory, bundle, snapshot } = await setup(t, { governed: true });
+  const context = await createSavedProcessSourceContextReader({ directory, snapshot })();
+  assert.equal(context.source_bundle_id, bundle.bundle_id);
+  const omitted = structuredClone(snapshot);
+  delete omitted.governed_source_descriptor;
+  resign(omitted);
+  await assert.rejects(createSavedProcessSourceContextReader({ directory,
+    snapshot: omitted })(), /PROCESS_SOURCE_BUNDLE_SCOPE_MISMATCH/);
+});
 
 test('process context reopens exact saved source with no network and returns detached passages', async t => {
   const { directory, bundle, snapshot } = await setup(t);

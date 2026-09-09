@@ -117,6 +117,12 @@ test('a new committed source with one ordinary Background produces a bounded leg
   assert.equal(Object.hasOwn(result.bundle.ordered_section, 'collection_version'), false);
   assert.equal(result.bundle.ordered_section.structural_provenance.locator_version,
     'background-section-structure/1.0.0');
+  assert.equal(result.bundle.schema, 'storylines-local-source-bundle/1.1.0');
+  assert.equal(result.bundle.governed_source_descriptor.sec_cutoff, null);
+  assert.equal(result.bundle.governed_source_descriptor.source_limits.basis,
+    'GUARDED_BACKGROUND_SECTION');
+  assert.deepEqual(result.bundle.governed_source_descriptor.expected_source_roles,
+    result.scope.expected_source_roles);
   const selectedText = result.bundle.source_units.map(unit => unit.text).join('\n');
   assert.match(selectedText, /On 3 September, Café Alpha made an initial approach/);
   assert.match(selectedText, /The narrative continued after the page furniture/);
@@ -214,6 +220,12 @@ test('a supported committed recapture produces one immutable bundle and scope',
     assert.equal(result.bundle.ordered_section.collection_version,
       'storylines-ordered-structural-range-collection/1.0.0');
     assert.equal(result.bundle.ordered_section.selection_profile_version, '1.1.0');
+    assert.equal(result.bundle.governed_source_descriptor.source_limits.basis,
+      'SELECTED_STRUCTURAL_RANGES');
+    assert.deepEqual(result.bundle.governed_source_descriptor.source_limits.included_range_ids,
+      result.bundle.ordered_section.ranges.map(range => range.range_id));
+    assert.deepEqual(result.bundle.governed_source_descriptor.source_limits.excluded_range_ids,
+      result.bundle.ordered_section.exclusions.map(exclusion => exclusion.exclusion_id));
     assert.equal(Object.isFrozen(result), true);
     assert.equal(Object.isFrozen(result.bundle.source_units), true);
     assert.equal(fs.readFileSync(supportedFile).equals(originalBytes), true);
