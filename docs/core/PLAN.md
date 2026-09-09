@@ -8118,7 +8118,14 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       Reviewed the older timeline and process graphics. None improves the
       current source-first page without importing legacy data or adding a new
       derived-data adapter, so none is reused. Independent fit review is clear.
-- [ ] Populate Overview process facts from the same release.
+- [x] Populate Overview process facts from the same release.
+      Reviewed versions expose an explicit Overview destination using the same
+      accepted revisions, lawyer-authored facts and exact evidence scope as Sale
+      Process. Draft proposals do not populate it. Facts have readable headings,
+      labelled details and expandable sources. Partial, empty and unknown
+      coverage remain explicit. No legacy party data or inferred counts are
+      added. Independent review, 92 integrated checks, type checking and desktop
+      and mobile synthetic browser checks pass. No real approval was created.
 - [x] Remove legacy or static reads from this route.
       The private Sale Process route uses only the saved job/release scope.
       Verified with both real deal jobs under the Phase 2 reader item above.

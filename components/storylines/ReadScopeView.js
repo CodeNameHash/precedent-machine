@@ -950,7 +950,7 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
 
 module.exports = { CONCEPT_TITLES, DISPLAY_VALUES, FIELD_LABELS, ProcessReferenceValue,
   ProcessValue, ProcessValueEditor, ProcessValueList, ReadScopeNavigation, ReadScopeView,
-  ReferenceFollowupStatus,
+  ReferenceFollowupStatus, ScopeEvidence,
   SelectedSourceScope, addStructuredArrayItem, createStructuredArrayItem, fieldLabel,
   loadScopedEvidence, parseProcessFieldValue, processConceptTitle, removeStructuredArrayItem,
   updateStructuredArrayItem };

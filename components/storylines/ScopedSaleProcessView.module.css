@@ -52,6 +52,7 @@
 }
 
 .navCurrent,
+.navDestination,
 .navAction {
   display: block;
   width: 100%;
@@ -69,6 +70,20 @@
   color: #000;
   background: #fff;
   font-weight: 600;
+}
+
+.navDestination {
+  color: #fff;
+  background: #000;
+  cursor: pointer;
+}
+
+.navDestination:hover,
+.navDestination:focus-visible {
+  color: #000;
+  background: #fff;
+  outline: 1px solid #fff;
+  outline-offset: -1px;
 }
 
 .navAction {
@@ -159,6 +174,116 @@
   line-height: 1.45;
 }
 
+.overview {
+  width: 100%;
+  color: #000;
+}
+
+.overviewHeader {
+  position: relative;
+  margin-bottom: 25px;
+  padding: 12px 0 14px;
+  border-top: 2px solid #000;
+  border-bottom: 2px solid #000;
+}
+
+.overviewHeader h1 {
+  margin: 0;
+  font-size: 31px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.overviewEyebrow,
+.releaseIdentity,
+.sectionLabel {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.releaseIdentity {
+  position: absolute;
+  right: 0;
+  bottom: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.coverage,
+.overviewFacts {
+  margin-bottom: 22px;
+  padding: 15px 0;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+.coverage p,
+.overviewLead {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.overviewFact {
+  padding: 19px 0;
+  border-top: 1px solid #000;
+}
+
+.overviewFact:first-of-type {
+  margin-top: 12px;
+}
+
+.overviewFact h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.overviewValues {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.35fr) minmax(0, 1fr);
+  margin: 12px 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.overviewValues dt,
+.overviewValues dd {
+  margin: 0;
+  padding: 5px 0;
+  border-top: 1px solid #ddd;
+}
+
+.overviewValues dt {
+  padding-right: 16px;
+  font-weight: 600;
+}
+
+.overviewDetails,
+.overviewSource {
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.overviewDetails summary,
+.overviewSource summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.overviewSource code {
+  display: block;
+  margin: 10px 0 6px;
+  overflow-wrap: anywhere;
+  font-size: 10px;
+}
+
 .loadButton {
   padding: 6px 10px;
   border: 1px solid #000;
@@ -212,9 +337,26 @@
   }
 
   .navCurrent,
+  .navDestination,
   .navAction {
     width: auto;
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .releaseIdentity {
+    position: static;
+    margin-top: 8px;
+  }
+
+  .overviewValues {
+    grid-template-columns: 1fr;
+  }
+
+  .overviewValues dd {
+    padding-top: 0;
+    border-top: 0;
   }
 }
 

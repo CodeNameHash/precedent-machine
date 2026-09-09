@@ -2,6 +2,7 @@
 
 const React = require('react');
 const { ReadScopeView } = require('./ReadScopeView.js');
+const { ScopedDealOverview } = require('./ScopedDealOverview.js');
 const styles = require('./ScopedSaleProcessView.module.css');
 const { assertOrdinaryDraftPageMatchesJob, loadOrdinaryDraftPage, loadOrdinaryEvidence }
   = require('../../lib/client/ordinary-analysis-client.js');
@@ -22,16 +23,22 @@ async function appendVerifiedDraftPage(current, page) {
   return next;
 }
 
-function SaleProcessShell({ jobId, children }) {
+function SaleProcessShell({ jobId, activeView, overviewAvailable, onSelectView, children }) {
   return React.createElement('div', { className: styles.root },
     React.createElement('article', { className: styles.shell,
-      'aria-label': 'Sale Process deal record', 'data-testid': 'sale-process-shell' },
+      'aria-label': 'Storyline deal record', 'data-testid': 'sale-process-shell' },
     React.createElement('nav', { className: styles.nav, 'aria-label': 'Deal navigation' },
       React.createElement('p', { className: styles.product }, 'Corpus'),
       React.createElement('a', { className: styles.allDeals, href: '/storylines/deals' }, 'All deals'),
       React.createElement('div', { className: styles.navList },
-        React.createElement('span', { className: styles.navCurrent,
-          'aria-current': 'page' }, 'Sale process'),
+        overviewAvailable && React.createElement('button', { className: activeView === 'overview'
+          ? styles.navCurrent : styles.navDestination, type: 'button',
+        'aria-current': activeView === 'overview' ? 'page' : undefined,
+        onClick: () => onSelectView('overview') }, 'Overview'),
+        React.createElement('button', { className: activeView === 'sale-process'
+          ? styles.navCurrent : styles.navDestination, type: 'button',
+        'aria-current': activeView === 'sale-process' ? 'page' : undefined,
+        onClick: () => onSelectView('sale-process') }, 'Sale process'),
         React.createElement('a', { className: styles.navAction,
           href: `/admin/storyline-analysis?job_id=${encodeURIComponent(jobId)}` },
         'Open saved analysis'))),
@@ -43,6 +50,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     ? startOrdinaryAnalysisDraftAssembly(initialDraftPage) : null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
+  const [activeView, setActiveView] = React.useState('sale-process');
   const loading = React.useRef(false);
   const displayed = scopeView || assembly?.result;
   async function loadMore() {
@@ -62,7 +70,15 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     } finally { loading.current = false; setBusy(false); }
   }
   if (!displayed) return null;
-  return React.createElement(SaleProcessShell, { jobId },
+  const overviewAvailable = displayed.scope_kind === 'STORYLINE_RELEASE';
+  const selectedView = overviewAvailable ? activeView : 'sale-process';
+  return React.createElement(SaleProcessShell, { jobId, activeView: selectedView,
+    overviewAvailable, onSelectView: setActiveView },
+    selectedView === 'overview'
+      ? React.createElement(ScopedDealOverview, { scopeView: displayed,
+        evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
+          jobId, readScope, evidenceSpanId }) })
+      : React.createElement(React.Fragment, null,
     assembly && React.createElement('section', { className: styles.paging,
       'aria-label': 'Saved proposal pages' },
     React.createElement('p', { className: styles.pagingStatus, role: 'status' },
@@ -74,7 +90,8 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     React.createElement(ReadScopeView, { scopeView: displayed, navigation: null,
     selectedReview: null, displayTitle: 'Sale Process',
     evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
-      jobId, readScope, evidenceSpanId }) }));
+      jobId, readScope, evidenceSpanId }) })));
 }
 
-module.exports = { ScopedSaleProcessView, appendVerifiedDraftPage, scopedSaleProcessViewKey };
+module.exports = { SaleProcessShell, ScopedSaleProcessView, appendVerifiedDraftPage,
+  scopedSaleProcessViewKey };

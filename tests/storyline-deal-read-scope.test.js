@@ -24,6 +24,7 @@ const releaseId = `storyline-release:${'b'.repeat(64)}`;
 const runId = `analysis-run:${'c'.repeat(64)}`;
 const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
 const evidenceId = `evidence-span:${'e'.repeat(64)}`;
+const occurrenceId = `occurrence:${'6'.repeat(64)}`;
 const transactionId = 'transaction:metsera';
 const env = { VERCEL_ENV: 'preview', STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify([{
   login: 'reviewer', reviewer_id: 'reviewer:one', secret: 'a-secure-reviewer-secret-1234' }]) };
@@ -47,6 +48,7 @@ function view(release = false) {
       release_state: 'REVIEWED', reviewed_snapshot_id: `reviewed-snapshot:${'f'.repeat(64)}`,
       storyline_release_id: releaseId, transaction_id: transactionId } : null,
     facts: release ? [{ revision_id: `revision:${'1'.repeat(64)}`, concept_id: 'bid.proposal',
+      occurrence_id: occurrenceId,
       value: { bidder: 'Pfizer', target: 'Metsera', proposal_date: '2025-09-21',
         consideration: '$47.50 cash' }, evidence_span_ids: [evidenceId] }] : [],
     proposals: release ? [] : [{ candidate_id: `candidate:${'2'.repeat(64)}`, concept_id: 'bid.proposal',
@@ -151,6 +153,7 @@ test('saved draft and release render only their immutable scope contents', () =>
   const draftHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     { jobId, initialDraftPage: draftPage() }));
   assert.match(draftHtml, /data-testid="sale-process-shell"/);
+  assert.match(draftHtml, /aria-label="Storyline deal record"/);
   assert.match(draftHtml, /aria-label="Deal navigation"/);
   assert.match(draftHtml, />Corpus</);
   assert.match(draftHtml, /href="\/storylines\/deals">All deals</);
@@ -168,6 +171,8 @@ test('saved draft and release render only their immutable scope contents', () =>
   assert.doesNotMatch(draftHtml, /Immutable reviewed release/);
   const releaseHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     { jobId, scopeView: view(true) }));
+  assert.match(releaseHtml, />Overview</);
+  assert.match(releaseHtml, /aria-current="page">Sale process</);
   assert.match(releaseHtml, /Immutable reviewed release/);
   assert.match(releaseHtml, /No draft proposals are included/);
   assert.match(releaseHtml, /Coverage: partial/);
