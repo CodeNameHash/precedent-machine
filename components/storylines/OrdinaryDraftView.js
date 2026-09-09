@@ -186,6 +186,8 @@ function Inner({ jobId, scopeView, reviewScopeExtensionRef,
     }
   }
   const selectedReview = { ...review, authoredReview,
+    onStartNegativeDisclosure: () => controllerRef.current?.startNegativeDisclosure?.(),
+    onReadNegativeDisclosureSource: () => controllerRef.current?.readNegativeDisclosureSource?.(),
     onToggle: id => controllerRef.current?.toggle(id),
     onModeChange: mode => controllerRef.current?.setMode(mode),
     onCreate: () => controllerRef.current?.create(),

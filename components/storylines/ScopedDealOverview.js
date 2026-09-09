@@ -7,6 +7,7 @@ const { projectScopedDealOverview }
   = require('../../lib/storylines/scoped-deal-overview');
 const { ProcessValue, ScopeEvidence, fieldLabel, processConceptTitle }
   = require('./ReadScopeView.js');
+const { NegativeDisclosurePanel } = require('./NegativeDisclosurePanel.js');
 const styles = require('./ScopedSaleProcessView.module.css');
 
 const h = React.createElement;
@@ -57,6 +58,10 @@ function ScopedDealOverview({ scopeView, evidenceLoader }) {
     h('section', { className: styles.coverage, 'aria-label': 'Overview coverage' },
       h('strong', null, 'Release coverage'),
       h('p', null, coverageMessage(overview.coverage))),
+    (overview.negative_disclosures || []).map(finding => h(NegativeDisclosurePanel, {
+      key: finding.reviewed_negative_disclosure_id, status: 'PUBLISHED',
+      sourceLabel: finding.source_scope.source_role,
+      examinedPassageCount: finding.source_scope.examined_source_unit_ids.length, styles })),
     h('section', { className: styles.overviewFacts, 'aria-label': 'Reviewed process facts' },
       h('p', { className: styles.sectionLabel }, 'Reviewed process facts'),
       overview.facts.length === 0

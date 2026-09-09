@@ -31,6 +31,7 @@ async function createOrdinarySelectedReviewRuntimeFixture(t,
   let openedSourceBundleId = saved.job.request.binding.source_bundle_id;
   let openedReceipt = receipt;
   let openedDirectory = packageDirectory;
+  const negativeJobs = new Map();
 
   function jobQuery() {
     let selectedId;
@@ -47,16 +48,28 @@ async function createOrdinarySelectedReviewRuntimeFixture(t,
 
   function reviewQuery() {
     let selectedId;
+    let selectedWorkspaceKey;
     let expectedVersion;
     let update;
     return { select() { return this; },
+      async upsert(row) {
+        const current = await memory.readVersioned(row.analysis_snapshot_id);
+        if (!current) await memory.ensureWorkspace(row.state.analysis_snapshot, row.workspace_key);
+        return { error: null };
+      },
       update(value) { update = structuredClone(value); return this; },
       eq(field, value) {
         if (field === 'analysis_snapshot_id') selectedId = value;
+        if (field === 'workspace_key') selectedWorkspaceKey = value;
         if (field === 'version') expectedVersion = value;
         return this;
       },
       async maybeSingle() {
+        if (selectedWorkspaceKey) {
+          const current = await memory.readByWorkspaceKey(selectedWorkspaceKey);
+          return { data: current && { analysis_snapshot_id: current.analysis_snapshot_id,
+            version: current.version, state: current.state }, error: null };
+        }
         if (update) {
           const current = await memory.readVersioned(selectedId);
           if (!current || current.version !== expectedVersion) return { data: null, error: null };
@@ -68,13 +81,54 @@ async function createOrdinarySelectedReviewRuntimeFixture(t,
       } };
   }
 
+  function negativeQuery() {
+    let selectedJobId = null;
+    let selectedOrdinaryId = null;
+    let selectedLimit = 10;
+    return { select() { return this; },
+      eq(field, value) {
+        if (field === 'negative_disclosure_job_id') selectedJobId = value;
+        if (field === 'ordinary_analysis_job_id') selectedOrdinaryId = value;
+        return this;
+      },
+      order() { return this; },
+      limit(value) { selectedLimit = value; return this; },
+      async maybeSingle() {
+        const job = negativeJobs.get(selectedJobId);
+        return { data: job ? { state: structuredClone(job) } : null, error: null };
+      },
+      then(resolve, reject) {
+        const rows = [...negativeJobs.values()]
+          .filter(job => job.request.ordinary_analysis_job_id === selectedOrdinaryId)
+          .sort((left, right) => right.updated_at.localeCompare(left.updated_at))
+          .slice(0, selectedLimit).map(job => ({ schema: job.schema,
+            negative_disclosure_job_id: job.negative_disclosure_job_id,
+            ordinary_analysis_job_id: job.request.ordinary_analysis_job_id,
+            analysis_snapshot_id: job.request.analysis_snapshot_id,
+            host_id: job.request.host_id, status: job.status, version: job.version,
+            created_at: job.created_at, updated_at: job.updated_at }));
+        return Promise.resolve({ data: rows, error: null }).then(resolve, reject);
+      } };
+  }
+
   const client = {
     from(table) {
       if (table === 'storyline_analysis_jobs') return jobQuery();
       if (table === 'storyline_review_workspaces') return reviewQuery();
+      if (table === 'storyline_negative_disclosure_jobs') return negativeQuery();
       throw new Error(`unexpected table ${table}`);
     },
     async rpc(name, params) {
+      if (name === 'storyline_save_negative_disclosure_job') {
+        const current = negativeJobs.get(params.p_job_id);
+        if (params.p_expected_version === null) {
+          if (current) return { data: structuredClone(current), error: null };
+        } else if (!current || current.version !== params.p_expected_version) {
+          return { data: null, error: null };
+        }
+        negativeJobs.set(params.p_job_id, structuredClone(params.p_next_state));
+        return { data: structuredClone(params.p_next_state), error: null };
+      }
       assert.equal(name, 'storyline_append_selected_review_batch');
       const result = await memory.appendSelectedReviewBatch({
         snapshot: params.p_initial_state.analysis_snapshot, batch: params.p_batch
@@ -90,8 +144,8 @@ async function createOrdinarySelectedReviewRuntimeFixture(t,
     STORYLINES_ANALYSIS_JOB_SUPABASE_SERVICE_ROLE_KEY: 'test-only-preview-service-key',
     STORYLINES_ANALYSIS_RESULT_CACHE_DIR: saved.root
   };
-  function createRuntime(runtimeEnv = env) {
-    return createOrdinarySelectedReviewRuntime({ env: runtimeEnv,
+  function createRuntime(runtimeEnv = env, runtimeOptions = {}) {
+    return createOrdinarySelectedReviewRuntime({ env: runtimeEnv, ...runtimeOptions,
       clock: () => '2026-09-06T15:00:00.000Z', clientFactory() { return client; }, deliveryFactory() {
       return { async open({ job }) {
         opens++;
@@ -110,7 +164,10 @@ async function createOrdinarySelectedReviewRuntimeFixture(t,
     set currentJob(value) { currentJob = value; },
     set openedSourceBundleId(value) { openedSourceBundleId = value; },
     set openedReceipt(value) { openedReceipt = value; },
-    set openedDirectory(value) { openedDirectory = value; } };
+    set openedDirectory(value) { openedDirectory = value; },
+    saveNegativeJob(value) { negativeJobs.set(value.negative_disclosure_job_id,
+      structuredClone(value)); },
+    getNegativeJob(id) { return structuredClone(negativeJobs.get(id) || null); } };
 }
 
 module.exports = { createOrdinarySelectedReviewRuntimeFixture };

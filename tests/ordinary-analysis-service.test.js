@@ -75,6 +75,99 @@ function run(saved, options = {}) {
     maxIterations: 1, ...options });
 }
 
+function negativeFixture({ usage = 0, recovery = false, steps = [] } = {}) {
+  let used = usage;
+  let needsRecovery = recovery;
+  const ceilings = [];
+  return {
+    ceilings,
+    inspect: () => ({ total_durable_reserved_calls: used, recovery_required: needsRecovery }),
+    async runOneIteration({ maxTotalReservedCalls }) {
+      ceilings.push(maxTotalReservedCalls);
+      const step = steps.shift() || { state: 'IDLE' };
+      used += step.reserved || 0;
+      if (step.recovery) needsRecovery = true;
+      if (step.error) throw new Error('private negative examination detail');
+      return { state: step.state,
+        ordinary_analysis_job_id: step.state === 'IDLE' ? null : jobId };
+    }
+  };
+}
+
+test('supplementary examination and ordinary work share one durable call ceiling', async () => {
+  const saved = fixture({ usage: 5, results: [paused] });
+  const negative = negativeFixture({ usage: 3,
+    steps: [{ state: 'PROGRESSED', reserved: 1 }] });
+  const result = await run(saved, { negativeDisclosureDriver: negative,
+    maxTotalReservedCalls: 10, maxIterations: 2 });
+  assert.equal(result.total_durable_reserved_calls, 10);
+  assert.deepEqual(negative.ceilings, [5, 5]);
+  assert.deepEqual(saved.events.filter(row => row[0] === 'run'),
+    [['run', { maxTotalReservedCalls: 6 }]]);
+  assert.equal(result.reason, 'ITERATION_LIMIT');
+});
+
+test('supplementary saved-response completion can progress at the exact spending ceiling', async () => {
+  const saved = fixture({ usage: 5 });
+  const negative = negativeFixture({ usage: 3, steps: [{ state: 'PROGRESSED' }] });
+  const result = await run(saved, { negativeDisclosureDriver: negative,
+    maxTotalReservedCalls: 8 });
+  assert.equal(result.total_durable_reserved_calls, 8);
+  assert.equal(result.reason, 'ITERATION_LIMIT');
+  assert.deepEqual(negative.ceilings, [3]);
+  assert.deepEqual(saved.events, []);
+});
+
+test('supplementary work cannot spend after the combined ceiling or reset old usage', async () => {
+  for (const [usage, reserved] of [[3, 1], [4, -1], [1, 2]]) {
+    const saved = fixture({ usage: 5 });
+    const negative = negativeFixture({ usage, steps: [{ state: 'PROGRESSED', reserved }] });
+    await assert.rejects(run(saved, { negativeDisclosureDriver: negative,
+      maxTotalReservedCalls: 8 }), /SERVICE_STATE_INVALID/);
+    assert.deepEqual(saved.events, []);
+  }
+});
+
+test('supplementary recovery stops new calls across both queues', async () => {
+  const saved = fixture({ usage: 5 });
+  const negative = negativeFixture({ usage: 3, recovery: true });
+  const result = await run(saved, { negativeDisclosureDriver: negative });
+  assert.equal(result.reason, 'RECOVERY_REQUIRED');
+  assert.equal(result.total_durable_reserved_calls, 8);
+  assert.deepEqual(saved.events, []);
+  assert.deepEqual(negative.ceilings, []);
+});
+
+test('pending ordinary delivery finishes before another supplementary examination', async () => {
+  const saved = fixture({ usage: 5,
+    initial: { phase: 'FINALISED', result: ready, reserved: true } });
+  const negative = negativeFixture({ usage: 3 });
+  const result = await run(saved, { negativeDisclosureDriver: negative,
+    maxTotalReservedCalls: 8 });
+  assert.equal(result.total_durable_reserved_calls, 8);
+  assert.deepEqual(negative.ceilings, []);
+  assert.deepEqual(saved.events.map(row => row[0]), ['run', 'publish', 'ack']);
+});
+
+test('failed supplementary calls retain their reservation in health reporting', async () => {
+  const saved = fixture({ usage: 5 });
+  const negative = negativeFixture({ usage: 2,
+    steps: [{ state: 'RECOVERY_REQUIRED', reserved: 1, recovery: true, error: true }] });
+  let closed;
+  await assert.rejects(run(saved, { negativeDisclosureDriver: negative,
+    healthLifecycle: { async begin() { return { observe() {}, async close(result) { closed = result; } }; },
+      async recordTerminal() {} } }), /^Error: ORDINARY_ANALYSIS_SERVICE_ITERATION_FAILED$/);
+  assert.equal(closed.total_durable_reserved_calls, 8);
+  assert.deepEqual(saved.events, []);
+});
+
+test('supplementary idle and waiting results cannot hide model reservations', async () => {
+  for (const state of ['IDLE', 'WAITING', 'BUDGET_EXHAUSTED']) {
+    const negative = negativeFixture({ steps: [{ state, reserved: 1 }] });
+    await assert.rejects(run(fixture(), { negativeDisclosureDriver: negative }), /SERVICE_STATE_INVALID/);
+  }
+});
+
 test('READY is published and checked before exact acknowledgement in the same exclusive session', async () => {
   const saved = fixture({ results: [ready] });
   const result = await run(saved);

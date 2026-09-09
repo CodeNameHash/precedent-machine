@@ -12,6 +12,8 @@ const { projectOrdinaryEventAccount }
   = require('../../lib/storylines/ordinary-event-account');
 const { revisionParents } = require('../../lib/storylines/revision-lineage');
 const { LawyerAuthoredFactPanel } = require('./LawyerAuthoredFactPanel.js');
+const { NegativeDisclosurePanel } = require('./NegativeDisclosurePanel.js');
+const { projectReviewedNegativeDisclosure } = require('../../lib/storylines/scoped-deal-overview');
 const styles = require('../../pages/admin/storyline-review.module.css');
 
 const Link = LinkModule.default || LinkModule;
@@ -394,7 +396,10 @@ function PublicationPanel({ controller }) {
         h(ProcessValue, { value: fact.value, readableObjects: true })))),
       exclusions.length > 0 && h('ul', null, exclusions.map(item => h('li', { key: item.candidate_id },
         `${processConceptTitle(item.concept_id, {})}: ${terminalLabel(item.review_state)}.`))),
-      h('p', null, 'Coverage is partial. Legal coverage is not confirmed. Absence is not confirmed.'),
+      summary.negative_disclosure && h('p', null, summary.negative_disclosure.claim.statement),
+      h('p', null, summary.absence_confirmation === 'THIS_ACTION'
+        ? 'This Publish action confirms only the displayed Background-section finding. Whole-filing coverage is not confirmed.'
+        : 'Coverage is partial. Legal coverage is not confirmed. Absence is not confirmed.'),
       h(SelectedSourceScope, { scope: summary.source_scope }),
       summary.source_gaps.length > 0 && h('p', null,
         `${summary.source_gaps.length} source ${summary.source_gaps.length === 1 ? 'gap is' : 'gaps are'} recorded.`),
@@ -924,6 +929,12 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
     h('p', { className: styles.label }, 'Excluded before candidate creation'),
     h('p', null, 'These are saved diagnostics, not proposals or reviewed facts.'),
     exclusionElements),
+    !draft && (scopeView.negative_disclosures || []).map(value => {
+      const finding = projectReviewedNegativeDisclosure(value);
+      return h(NegativeDisclosurePanel, { key: finding.reviewed_negative_disclosure_id,
+        status: 'PUBLISHED', sourceLabel: finding.source_scope.source_role,
+        examinedPassageCount: finding.source_scope.examined_source_unit_ids.length, styles });
+    }),
     !draft && (scopeView.lawyer_authored_facts || []).length > 0
       && h(LawyerAuthoredFactPanel, { readOnly: true, controller: { state: 'READY',
         workspace: { lawyer_authored_facts: scopeView.lawyer_authored_facts, source_units: [] },
@@ -936,6 +947,27 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
           workspaceKey, value: evidence[id], setValue: value => updateEvidence(id, value), evidenceLoader })),
       renderValueEditor: () => null }),
     draft && h(React.Fragment, null,
+      selectedReview?.negativeDisclosure && h(React.Fragment, null,
+        h(NegativeDisclosurePanel, {
+          status: selectedReview.negativeDisclosure.status,
+          examinedPassageCount: selectedReview.negativeDisclosure.examined_passage_count,
+          sourceLabel: selectedReview.negativeDisclosure.source_label,
+          busy: selectedReview.busy || selectedReview.negativeDisclosure.busy,
+          onStart: selectedReview.onStartNegativeDisclosure,
+          onReadSource: selectedReview.negativeDisclosure.resultLoaded
+            ? selectedReview.onReadNegativeDisclosureSource : undefined, styles }),
+        selectedReview.negativeDisclosure.message && h('p', { role: 'status' },
+          selectedReview.negativeDisclosure.message),
+        selectedReview.negativeDisclosure.source && h('details', { open: true },
+          h('summary', null, 'Examined Background source'),
+          selectedReview.negativeDisclosure.source.source_units.map((unit, index) =>
+            h('section', { key: unit.source_unit_id }, h('h4', null, `Passage ${index + 1}`),
+              h('p', null, unit.text))),
+          selectedReview.negativeDisclosure.source.next_cursor !== null && h('button', {
+            type: 'button', disabled: selectedReview.negativeDisclosure.busy,
+            onClick: selectedReview.onReadNegativeDisclosureSource
+          }, 'Load more examined source')),
+        !selectedReview.batch && h(PublicationPanel, { controller: selectedReview })),
       h(ReviewGroupNavigation, { controller: selectedReview }),
       h(SelectedReviewPanel, { controller: selectedReview, items, diagnostics, scopeView,
         evidence, updateEvidence, evidenceLoader, workspaceKey }),

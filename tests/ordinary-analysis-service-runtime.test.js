@@ -42,6 +42,70 @@ function supabaseClient(value = {}) {
   return value;
 }
 
+test('supplementary worker uses the same frozen preview configuration only when enabled', async () => {
+  for (const enabled of [undefined, 'false', 'true']) {
+    const env = environment();
+    if (enabled !== undefined) env.STORYLINES_NEGATIVE_DISCLOSURE_ENABLED = enabled;
+    let negativeOptions;
+    let workerOptions;
+    let serviceOptions;
+    let checks = 0;
+    const driver = { inspect() {}, runOneIteration() {} };
+    const runtime = createOrdinaryAnalysisServiceRuntime({ env,
+      clientFactory: () => supabaseClient({}),
+      workerRuntimeFactory(options) { workerOptions = options; return { withExclusiveSession() {} }; },
+      publisherFactory: () => ({ publish() {} }),
+      negativeWorkerRuntimeFactory(options) { negativeOptions = options;
+        return { negativeDisclosureDriver: driver,
+          checkConfig() { checks++; return { status: 'CONFIG_OK' }; } }; },
+      serviceRunner: async options => { serviceOptions = options; return { status: 'STOPPED' }; } });
+    assert.deepEqual(runtime.checkConfig(), { status: 'CONFIG_OK' });
+    await runtime.run();
+    if (enabled === 'true') {
+      assert.equal(negativeOptions.env, workerOptions.env);
+      assert.equal(typeof negativeOptions.queueClientFactory, 'function');
+      assert.equal(typeof negativeOptions.storageClientFactory, 'function');
+      assert.notEqual(negativeOptions.queueClientFactory, negativeOptions.storageClientFactory);
+      assert.equal(serviceOptions.negativeDisclosureDriver, driver);
+      assert.equal(checks, 1);
+    } else {
+      assert.equal(negativeOptions, undefined);
+      assert.equal(Object.hasOwn(serviceOptions, 'negativeDisclosureDriver'), false);
+      assert.equal(checks, 0);
+    }
+  }
+});
+
+test('supplementary activation rejects ambiguous flags and incomplete driver contracts', () => {
+  for (const value of ['TRUE', '', '1', true]) {
+    assert.throws(() => createOrdinaryAnalysisServiceRuntime({
+      env: { ...environment(), STORYLINES_NEGATIVE_DISCLOSURE_ENABLED: value }
+    }), /CONFIG_INVALID/);
+  }
+  for (const negative of [null, {}, { negativeDisclosureDriver: { runOneIteration() {} },
+    checkConfig() {} }, { negativeDisclosureDriver: { inspect() {}, runOneIteration() {} } }]) {
+    assert.throws(() => createOrdinaryAnalysisServiceRuntime({
+      env: { ...environment(), STORYLINES_NEGATIVE_DISCLOSURE_ENABLED: 'true' },
+      clientFactory: () => supabaseClient({}),
+      workerRuntimeFactory: () => ({ withExclusiveSession() {} }),
+      publisherFactory: () => ({ publish() {} }),
+      negativeWorkerRuntimeFactory: () => negative
+    }), /CONFIG_INVALID/);
+  }
+});
+
+test('supplementary configuration failures are not reported as ready', () => {
+  const runtime = createOrdinaryAnalysisServiceRuntime({
+    env: { ...environment(), STORYLINES_NEGATIVE_DISCLOSURE_ENABLED: 'true' },
+    clientFactory: () => supabaseClient({}),
+    workerRuntimeFactory: () => ({ withExclusiveSession() {} }),
+    publisherFactory: () => ({ publish() {} }),
+    negativeWorkerRuntimeFactory: () => ({
+      negativeDisclosureDriver: { inspect() {}, runOneIteration() {} },
+      checkConfig: () => ({ status: 'CONFIG_OK', extra: true }) }) });
+  assert.throws(() => runtime.checkConfig(), /CONFIG_INVALID/);
+});
+
 test('service runtime freezes one private configuration for worker and publisher', async () => {
   const env = environment();
   env.UNRELATED_PRIVATE_VALUE = 'must-not-copy';

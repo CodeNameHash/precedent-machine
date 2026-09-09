@@ -6,6 +6,10 @@ const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createOrdinarySelectedReviewHandler } = require('../lib/server/ordinary-selected-review-route');
 const { createOrdinarySelectedReviewRuntimeFixture }
   = require('./helpers/ordinary-selected-review-runtime-fixture');
+const { createOrdinaryNegativeDisclosureJob, EXPECTED_AUDIT_PROFILE_IDENTITY }
+  = require('../lib/storylines/ordinary-negative-disclosure-job');
+const { NEGATIVE_DISCLOSURE_CLAIM }
+  = require('../lib/storylines/ordinary-negative-disclosure-inventory');
 
 const env = { VERCEL_ENV: 'preview', STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify([
   { login: 'test-user', reviewer_id: 'test-reviewer', secret: 'test-only-selected-review-secret' }
@@ -33,6 +37,25 @@ const replayRequest = { action: 'replay_correction',
   replay_request_id: '44444444-4444-4444-8444-444444444444',
   expected_source_overlay_head_id: `review-overlay:${'7'.repeat(64)}`,
   expected_target_overlay_head_id: null };
+function negativeProposal() {
+  return { ordinary_negative_disclosure_inventory_id:
+    `ordinary-negative-disclosure-inventory:${'1'.repeat(64)}`,
+  claim: structuredClone(NEGATIVE_DISCLOSURE_CLAIM),
+  aggregate_state: 'NOT_DISCLOSED_IN_EXAMINED_BACKGROUND_SECTION',
+  fact_state: 'ABSENT', eligibility_state: 'PROPOSED', examiner_origin: 'MACHINE',
+  candidate_source_audit_id: `candidate-source-audit:${'2'.repeat(64)}`,
+  ordinary_governed_source_descriptor_id:
+    `ordinary-governed-source-descriptor:${'3'.repeat(64)}`,
+  source_scope: { schema: 'storylines-ordinary-background-examination-scope/1.0.0',
+    background_examination_scope_id: `background-examination-scope:${'4'.repeat(64)}`,
+    governance_basis: 'GOVERNED_DESCRIPTOR',
+    source_bundle_id: `local-source-bundle:${'5'.repeat(64)}`,
+    document_id: '6'.repeat(64), source_role: 'MERGER_PROXY_DEFINITIVE',
+    scope_kind: 'EXACT_BACKGROUND_SECTION', section_id: `structural-range:${'7'.repeat(64)}`,
+    start_byte: 100, end_byte: 200,
+    examined_source_unit_ids: [`source-unit:${'8'.repeat(64)}`],
+    whole_background_section_complete: true, whole_filing_complete: false, sec_cutoff: null } };
+}
 function internalGroup() {
   const value = { subject: 'The Board', action: 'Met to consider the proposal.' };
   const valueId = contentId('ordinary-draft-value', value);
@@ -222,6 +245,142 @@ test('selected review requires authentication and refuses unsupported methods be
   assert.equal(method.statusCode, 405);
   assert.equal(method.headers.Allow, 'GET, POST');
   assert.equal(calls, 0);
+});
+
+test('protected negative disclosure routes expose bounded status, result, source and publication data', async () => {
+  const snapshotId = `analysis-snapshot:${'5'.repeat(64)}`;
+  const initial = createOrdinaryNegativeDisclosureJob({ request: {
+    ordinary_analysis_job_id: jobId, analysis_snapshot_id: snapshotId,
+    source_bundle_id: `local-source-bundle:${'3'.repeat(64)}`,
+    background_examination_scope_id: `background-examination-scope:${'4'.repeat(64)}`,
+    audit_profile_identity: EXPECTED_AUDIT_PROFILE_IDENTITY,
+    ordinary_result_receipt_id:
+      `ordinary-analysis-result-package-receipt:${'2'.repeat(64)}`,
+    host_id: 'preview-host', provider_settings_digest: '6'.repeat(64)
+  }, clock: () => '2026-09-09T15:00:00.000Z' });
+  const proposal = negativeProposal();
+  const summaryBody = { schema: 'storylines-negative-disclosure-publication-summary/1.0.0',
+    analysis_snapshot_id: snapshotId, review_scope: 'NEGATIVE_DISCLOSURE_ONLY',
+    negative_disclosure: proposal, expected_store_version: 0,
+    expected_overlay_head_id: null, expected_active_release_id: null,
+    prior_version: null, blockers: [], status: 'READY' };
+  const summary = { ...summaryBody, publication_confirmation_id:
+    contentId('selected-publication-confirmation', summaryBody) };
+  const calls = [];
+  const envelope = result => ({ state: 'READY', ordinary_analysis_job_id: jobId,
+    analysis_snapshot_id: snapshotId, result });
+  const runtime = {
+    async getNegativeDisclosureStatus(input, reviewer) {
+      calls.push({ method: 'status', input, reviewer });
+      return envelope({ schema: 'storylines-ordinary-negative-disclosure-status/1.0.0',
+        negative_disclosure_job_id: initial.negative_disclosure_job_id,
+        status: 'READY', version: 2, created_at: '2026-09-09T15:00:00.000Z',
+        updated_at: '2026-09-09T15:00:02.000Z' });
+    },
+    async prepareNegativeDisclosure(input, reviewer) {
+      calls.push({ method: 'prepare', input, reviewer });
+      return envelope({ schema: 'storylines-ordinary-negative-disclosure-status/1.0.0',
+        negative_disclosure_job_id: initial.negative_disclosure_job_id,
+        status: initial.status, version: initial.version,
+        created_at: initial.created_at, updated_at: initial.updated_at });
+    },
+    async readNegativeDisclosureResult(input, reviewer) {
+      calls.push({ method: 'result', input, reviewer });
+      return envelope({ status: 'HUMAN_CONFIRMATION_REQUIRED',
+        negative_disclosure_job_id: initial.negative_disclosure_job_id,
+        negative_disclosure: proposal, examined_passage_count: 1,
+        source_label: 'MERGER_PROXY_DEFINITIVE' });
+    },
+    async readNegativeDisclosureSource(input, reviewer) {
+      calls.push({ method: 'source', input, reviewer });
+      return envelope({ schema: 'storylines-ordinary-negative-disclosure-source-page/1.0.0',
+        negative_disclosure_job_id: initial.negative_disclosure_job_id,
+        source_units: [{ source_unit_id: proposal.source_scope.examined_source_unit_ids[0],
+          text: 'Exact Background paragraph.' }], next_cursor: null });
+    },
+    async getNegativeDisclosurePublicationSummary(input, reviewer) {
+      calls.push({ method: 'summary', input, reviewer }); return envelope(summary);
+    },
+    async publishNegativeDisclosureReviewedVersion(input, reviewer) {
+      calls.push({ method: 'publish', input, reviewer });
+      return envelope({ publication_confirmation_id: summary.publication_confirmation_id,
+        trust_envelope_id: `trust-envelope:${'a'.repeat(64)}`,
+        reviewed_snapshot_id: `reviewed-snapshot:${'b'.repeat(64)}`,
+        storyline_release_id: `storyline-release:${'c'.repeat(64)}`,
+        parent_release_id: null, active_release_id: `storyline-release:${'c'.repeat(64)}`,
+        former_release_id: null, published_at: '2026-09-09T15:01:00.000Z' });
+    }
+  };
+  const handler = createOrdinarySelectedReviewHandler({ env, runtimeProvider: () => runtime });
+  const negativeId = initial.negative_disclosure_job_id;
+  const requests = [
+    request({ query: { view: 'negative_disclosure_status', job_id: jobId } }),
+    request({ method: 'POST', body: { action: 'prepare_negative_disclosure', job_id: jobId } }),
+    request({ query: { view: 'negative_disclosure_result', job_id: jobId,
+      negative_disclosure_job_id: negativeId } }),
+    request({ query: { view: 'negative_disclosure_source', job_id: jobId,
+      negative_disclosure_job_id: negativeId, after: '', limit: '8' } }),
+    request({ query: { view: 'negative_disclosure_publication_summary', job_id: jobId,
+      negative_disclosure_job_id: negativeId } }),
+    request({ method: 'POST', body: { action: 'publish_reviewed_version', job_id: jobId,
+      negative_disclosure_job_id: negativeId,
+      publication_confirmation_id: summary.publication_confirmation_id,
+      expected_store_version: 0, expected_overlay_head_id: null,
+      expected_active_release_id: null } })
+  ];
+  const responses = [];
+  for (const req of requests) responses.push(await invoke(handler, req));
+  assert.deepEqual(responses.map(response => response.statusCode), [200, 200, 200, 200, 200, 200]);
+  assert.equal(responses[0].body.result.status, 'READY');
+  assert.equal(responses[1].body.result.status, 'QUEUED');
+  assert.equal(responses[2].body.result.negative_disclosure.claim.statement,
+    NEGATIVE_DISCLOSURE_CLAIM.statement);
+  assert.deepEqual(responses[3].body.result.source_units,
+    [{ source_unit_id: proposal.source_scope.examined_source_unit_ids[0],
+      text: 'Exact Background paragraph.' }]);
+  assert.equal(responses[4].body.result.absence_confirmation, 'THIS_ACTION');
+  assert.equal(responses[4].body.result.included_accepted_facts.length, 0);
+  assert.equal(responses[5].body.result.storyline_release_id, `storyline-release:${'c'.repeat(64)}`);
+  assert.equal(JSON.stringify(responses).includes('ordinary_result_receipt_id'), false);
+  assert.deepEqual(calls.map(call => call.method),
+    ['status', 'prepare', 'result', 'source', 'summary', 'publish']);
+  assert.deepEqual(calls.map(call => call.reviewer), Array(6).fill({ reviewer_id: 'test-reviewer' }));
+  const callsBeforeInvalid = calls.length;
+  for (const invalid of [
+    request({ query: { view: 'negative_disclosure_source', job_id: jobId,
+      negative_disclosure_job_id: negativeId, after: '', limit: '9' } }),
+    request({ query: { view: 'negative_disclosure_result', job_id: jobId,
+      negative_disclosure_job_id: negativeId, receipt_id: 'browser-value' } }),
+    request({ method: 'POST', body: { action: 'publish_reviewed_version', job_id: jobId,
+      negative_disclosure_job_id: negativeId,
+      publication_confirmation_id: summary.publication_confirmation_id,
+      expected_store_version: 0, expected_overlay_head_id: null,
+      expected_active_release_id: null, negative_disclosure: proposal } })
+  ]) assert.equal((await invoke(handler, invalid)).statusCode, 400);
+  assert.equal(calls.length, callsBeforeInvalid);
+  const resultQuery = { view: 'negative_disclosure_result', job_id: jobId,
+    negative_disclosure_job_id: negativeId };
+  for (const invalidResult of [
+    { status: 'QUEUED', negative_disclosure_job_id: negativeId,
+      negative_disclosure: null, examined_passage_count: 1,
+      source_label: 'MERGER_PROXY_DEFINITIVE' },
+    { status: 'DISCLOSED', negative_disclosure_job_id: negativeId,
+      negative_disclosure: null, examined_passage_count: null, source_label: null },
+    { status: 'AMBIGUOUS', negative_disclosure_job_id: negativeId,
+      negative_disclosure: null, examined_passage_count: 1, source_label: 'lowercase' },
+    { status: 'HUMAN_CONFIRMATION_REQUIRED', negative_disclosure_job_id: negativeId,
+      negative_disclosure: null, examined_passage_count: 1,
+      source_label: 'MERGER_PROXY_DEFINITIVE' },
+    { status: 'FAILED', negative_disclosure_job_id: negativeId,
+      negative_disclosure: proposal, examined_passage_count: 1,
+      source_label: 'MERGER_PROXY_DEFINITIVE' }
+  ]) {
+    const rejecting = createOrdinarySelectedReviewHandler({ env,
+      runtimeProvider: () => ({ async readNegativeDisclosureResult() {
+        return envelope(invalidResult);
+      } }) });
+    assert.equal((await invoke(rejecting, request({ query: resultQuery }))).statusCode, 503);
+  }
 });
 
 test('closed read and write requests pass verified identity separately and preserve pending state', async () => {
@@ -709,6 +868,18 @@ test('publication responses are revalidated and private or inconsistent saved da
   assert.equal(queuedResponse.statusCode, 200, JSON.stringify(queuedResponse.body));
   assert.equal(queuedResponse.body.result.unselected_candidate_count,
     queuedSummary.result.unselected_candidates.length);
+  const mixedSummary = structuredClone(savedSummary);
+  mixedSummary.result.schema = 'storylines-selected-review-publication-summary/3.0.0';
+  mixedSummary.result.absence_confirmation = 'THIS_ACTION';
+  mixedSummary.result.negative_disclosure = negativeProposal();
+  resign(mixedSummary);
+  const mixedHandler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider: () => ({ async getPublicationSummary() { return mixedSummary; } }) });
+  const mixedResponse = await invoke(mixedHandler, request({ query }));
+  assert.equal(mixedResponse.statusCode, 200, JSON.stringify(mixedResponse.body));
+  assert.equal(mixedResponse.body.result.absence_confirmation, 'THIS_ACTION');
+  assert.equal(mixedResponse.body.result.negative_disclosure.claim.statement,
+    NEGATIVE_DISCLOSURE_CLAIM.statement);
   const changes = [
     summary => { summary.result.source_scope = { receipt_id: 'private' }; resign(summary); },
     summary => {

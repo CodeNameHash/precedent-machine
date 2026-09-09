@@ -380,13 +380,28 @@ version and making the new version current are internal operations, not
 separate mandatory user buttons.
 
 No current category is yet qualified for automatic factual publication. The
-existing reviewed lane remains intact during implementation. Absence and
-legal-completeness assertions still require specific lawyer confirmation.
+existing reviewed lane remains intact during implementation. Until a policy
+for the exact negative claim and source scope is qualified, absence and
+legal-completeness assertions require specific lawyer confirmation. This is a
+calibration safeguard, not a permanent per-result confirmation requirement.
 An ordinary run may publish positive machine-checked findings with honest
 partial coverage and visible exceptions; it cannot call a missing finding
 absent. Narrative qualification is separate from fact qualification. Until it
 passes its own semantic-support evaluation, generated narrative is labelled
 draft unless a lawyer confirms it. Final production cutover still needs Ben.
+
+Ben clarified on 2026-09-09 that a fully examined Background section may
+support: "No exclusivity arrangement is disclosed in the examined Background
+section." This is a statement about the identified section in the exact saved
+filing version. It does not assert that no arrangement existed, or that later
+filings contain no disclosure. Initial publication requires his confirmation.
+The final workflow must permit this bounded statement without individual
+confirmation under a separately qualified negative-statement policy. That
+policy must examine every governed unit for the specific claim, retain the
+negative inventory and refuse missing, failed, unresolved or contradictory
+evidence. Generic extraction silence and a successful processing status are
+not a negative examination. This decision does not approve unrelated absence
+claims or declare any current model, prompt or policy qualified.
 
 Before Phase 6 can exit, demonstrate routine source-to-output automation for
 the qualified fact families, measure the proportion requiring human review,
@@ -622,10 +637,14 @@ Coverage uses `NOT_RUN`, `PARTIAL`, `COMPLETE` or `FAILED`. Fact states use
 `PRESENT`, `ABSENT`, `NOT_APPLICABLE`, `NOT_EXAMINED` or `FAILED`.
 
 A positive `PRESENT` fact can resolve while coverage is partial. `ABSENT`
-requires complete processing of all governed units and a named lawyer's
-confirmation of the specific concept, admission set, source roles, SEC cut-off
-and complete negative inventory. A failed unit, missing role or source gap
-blocks absence. A missing expected filing is a source gap, not an absence.
+requires complete processing of all governed units and a complete examination
+inventory for the specific negative claim. Initially a named lawyer confirms
+the concept, admission set, source roles, SEC cut-off and negative inventory.
+The approved bounded disclosure-negative claim may later use a qualified
+negative-statement policy instead of per-result human confirmation. Preserve
+the distinct human or machine origin and exact policy evidence. A failed unit,
+missing role or source gap blocks absence. A missing expected filing is a
+source gap, not an absence.
 
 Factual output contains eligible revisions only. Every published version shows
 its trust envelope and human-versus-machine status. Every current proposal has
@@ -654,7 +673,7 @@ conflicts cannot be hidden by publishing only the convenient side.
 | Triage | Deterministic | One current routing disposition with a reason. Routing is not lawyer acceptance. |
 | Propose coverage | AI | Propose which concepts and source units form the governed scope. |
 | Record execution coverage | Deterministic | Record processed units, failed units, source roles and typed source gaps. |
-| Confirm legal coverage | Lawyer | Confirm the governed scope for any COMPLETE or ABSENT claim. Partial execution scope is machine-recorded and may accompany an AUTOMATED version without lawyer confirmation. |
+| Confirm legal coverage | Lawyer during calibration; qualified policy for its approved scope | Confirm the exact governed scope and specific negative examination before a COMPLETE or ABSENT claim. Qualified negative-statement policies do not require per-result human confirmation. Partial execution scope is machine-recorded and may accompany an AUTOMATED version without lawyer confirmation. |
 | Assess routine findings | Qualified policy | Record machine provenance and exact policy; route unsupported or out-of-policy findings to exceptions. |
 | Review calibration and exceptions | Lawyer | Confirm, edit, reject, add or reclassify individually or in an explicitly reviewed batch. |
 | Draft storyline | AI | Use only eligible occurrences and their cited passages. |
@@ -8138,9 +8157,14 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       remain unavailable in production. Root verified the route boundaries and
       88 checks across the four page/route suites. This closes private-preview
       access, not authorisation for a production cutover.
-- [ ] Require the lawyer to confirm governed source coverage before any
-      complete statement is published. Require a separate concept-level
-      negative inventory and confirmation for each absence statement.
+- [ ] Require governed source coverage confirmation before any complete
+      statement is published. Require a separate concept-level negative
+      inventory and confirmation for each absence statement.
+      Human confirmation is the initial calibration path. The approved bounded
+      Background-section disclosure-negative statement must ultimately support
+      qualified automation without a per-result human confirmation, as recorded
+      in the 2026-09-09 decision above. Qualification remains in the agreed later
+      phase; do not describe unqualified output as automatically publishable.
       Source preservation is implemented. New prepared bundles retain the exact
       source policy, filing roles, examined units and range limits through the
       saved run, snapshot and result reader. Changed or missing bindings are
@@ -8148,8 +8172,38 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       Independent review, all 2,476 active tests and type checking pass.
       This does not add a coverage confirmation or
       an absence claim: whole-filing coverage remains false and the SEC cut-off
-      remains unknown. The concept-specific negative inventory and legal
-      confirmation remain open; extraction silence is not evidence of absence.
+      remains unknown. Publication of a confirmed concept-specific negative
+      finding remains open; extraction silence is not evidence of absence.
+      The dedicated Background examination and proposed negative inventory are
+      now implemented and independently reviewed. The integrated source,
+      examination and inventory checks pass (29 tests, no skips). That merge
+      passed the wider active suite (2,533 tests, no skips) and type checking.
+      The real queue-code-to-database test also passes, including a lost save
+      response and refusal of another worker's ownership token. The worker is
+      independently reviewed, with 41 checks covering saved-result validation,
+      failed writes and reopening an examination from disk without repeating
+      completed calls. Confirmation and source reading are now connected to the
+      existing Publish action. Independent review found and repaired mismatched
+      source-page and prior-version response shapes, and refused a truncated
+      source page that omitted examined passages. Nine browser-code tests and
+      the combined route/runtime/browser checks pass (56 tests, no skips).
+      A local visual check shows labelled source passages and exactly one
+      Publish button. The combined saved-data flow now passes: the real page
+      client reads the protected source, publishes once without selecting a
+      fact, and reopens the current result without another write. The seven
+      protected checks also cover combined fact/negative publication, forged
+      evidence refusal and bounded source paging. Empty review workspaces now
+      support this path; malformed selected-review data remains refused. The
+      wider tests also exposed an invalid prior-version fallback, which is now
+      removed. Mixed fact/negative versions must pass the full fact-review
+      checks. All 2,592 active tests now pass, with no failures or skips; type
+      checking and independent review are clear. The original 65 user-owned
+      changed files remain unchanged. Preview activation remains pending:
+      the private queue migration, feature setting and code deployment, then
+      one examination of the existing Metsera filing with at most ten new
+      model calls. No new deal, production change or publication is included
+      in that proposed check. No real absence finding has been approved or
+      published, and live examination remains disabled.
 - [x] Publish the reviewed Storyline through
       `publishReviewedStoryline`. Create an inactive release first, then make
       its pointer current inside one explicit user publish action.
@@ -8473,7 +8527,8 @@ Ask Ben only when:
 1. two plausible readings of source language produce materially different
    legal output;
 2. a compact omission could hide a legal distinction;
-3. a published absence statement needs legal confirmation;
+3. a published absence statement needs legal confirmation and is not covered
+   by the approved claim, exact source scope and a qualified automatic policy;
 4. the internal release standard would need to weaken;
 5. an irreversible or material production-data action is required; or
 6. final private cutover needs approval.
