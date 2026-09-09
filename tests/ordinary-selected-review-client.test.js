@@ -22,6 +22,8 @@ const REVIEWED_REVISION = `reviewed-revision:${'4'.repeat(64)}`;
 const REQUEST_ID = '11111111-1111-4111-8111-111111111111';
 const CONFIRMATION = `selected-publication-confirmation:${'6'.repeat(64)}`;
 const RELEASE = `storyline-release:${'7'.repeat(64)}`;
+const SOURCE_JOB = `ordinary-analysis-job:${'9'.repeat(64)}`;
+const SOURCE_BATCH = `ordinary-selected-review-batch:${'8'.repeat(64)}`;
 
 function publicationSummary() {
   return { state: 'READY', ordinary_analysis_job_id: JOB, analysis_snapshot_id: SNAPSHOT,
@@ -126,6 +128,127 @@ test('a fresh client accepts the server-backed current selected decision note', 
   const refreshed = await client.refreshBatch({ job_id: JOB, selected_review_batch_id: BATCH });
   assert.deepEqual(refreshed.server_view.items[0].current_decision,
     terminal.result.items[0].current_decision);
+});
+
+test('correction replay transport binds a closed non-exact result to the exact request', async () => {
+  const replayRequestId = '44444444-4444-4444-8444-444444444444';
+  const input = { source_job_id: SOURCE_JOB, target_job_id: JOB,
+    source_selected_review_batch_id: SOURCE_BATCH, target_selected_review_batch_id: BATCH,
+    source_review_overlay_id: OVERLAY, replay_request_id: replayRequestId,
+    expected_source_overlay_head_id: OVERLAY, expected_target_overlay_head_id: null };
+  const result = { replay_issue_id: `correction-replay-issue:${'6'.repeat(64)}`,
+    disposition: 'review_queue', replay_request_id: replayRequestId, reason: 'NO_EXACT_MATCH',
+    match_count: 0, admission_lineage_match: true, source_review_overlay_id: OVERLAY,
+    source_candidate_id: CANDIDATE, source_evidence_span_id: EVIDENCE,
+    source_selected_review_batch_id: SOURCE_BATCH, target_selected_review_batch_id: BATCH };
+  let sent;
+  const client = createOrdinarySelectedReviewClient({ storage: memoryStorage(),
+    locks: immediateLocks(), uuidFactory: () => REQUEST_ID, fetcher: async (_url, options) => {
+      sent = JSON.parse(options.body);
+      return { status: 200, async json() { return { state: 'READY', ordinary_analysis_job_id: JOB,
+        analysis_snapshot_id: SNAPSHOT, result }; } };
+    } });
+  assert.deepEqual(await client.replayCorrection(input), result);
+  assert.deepEqual(sent, { action: 'replay_correction', ...input });
+  result.replay_request_id = '55555555-5555-4555-8555-555555555555';
+  await assert.rejects(client.replayCorrection(input), /RESPONSE_INVALID/);
+});
+
+test('an uncertain correction replay cold-retries the exact saved request and keeps distinct source heads', async () => {
+  const storage = memoryStorage();
+  const sourceHead = `review-overlay:${'7'.repeat(64)}`;
+  const sent = [];
+  const identities = [REQUEST_ID, '22222222-2222-4222-8222-222222222222'];
+  const base = { storage, locks: immediateLocks(), uuidFactory: () => identities.shift() };
+  const input = { source_job_id: SOURCE_JOB, target_job_id: JOB,
+    source_selected_review_batch_id: SOURCE_BATCH, target_selected_review_batch_id: BATCH,
+    source_review_overlay_id: OVERLAY, expected_source_overlay_head_id: sourceHead,
+    expected_target_overlay_head_id: null };
+  const first = createOrdinarySelectedReviewClient({ ...base, fetcher: async (_url, options) => {
+    sent.push(options.body); throw new Error('lost response');
+  } });
+  await assert.rejects(first.prepareReplay(input), /REQUEST_UNCERTAIN/);
+  const pending = await first.readReplay({ target_job_id: JOB,
+    target_selected_review_batch_id: BATCH });
+  assert.equal(pending.operation.status, 'PENDING');
+  const request = JSON.parse(pending.operation.request_json);
+  assert.equal(request.replay_request_id, REQUEST_ID);
+  assert.equal(request.source_review_overlay_id, OVERLAY);
+  assert.equal(request.expected_source_overlay_head_id, sourceHead);
+  assert.notEqual(request.source_review_overlay_id, request.expected_source_overlay_head_id);
+  await assert.rejects(first.beginNewReplayIntent({ target_job_id: JOB,
+    target_selected_review_batch_id: BATCH, expected_replay_request_id: REQUEST_ID }), /STATE_CHANGED/);
+
+  const result = { replay_issue_id: `correction-replay-issue:${'6'.repeat(64)}`,
+    disposition: 'review_queue', replay_request_id: REQUEST_ID, reason: 'NO_EXACT_MATCH',
+    match_count: 0, admission_lineage_match: true, source_review_overlay_id: OVERLAY,
+    source_candidate_id: CANDIDATE, source_evidence_span_id: EVIDENCE,
+    source_selected_review_batch_id: SOURCE_BATCH, target_selected_review_batch_id: BATCH };
+  const cold = createOrdinarySelectedReviewClient({ ...base, fetcher: async (_url, options) => {
+    sent.push(options.body);
+    const sentRequest = JSON.parse(options.body);
+    return { status: 200, async json() { return { state: 'READY', ordinary_analysis_job_id: JOB,
+      analysis_snapshot_id: SNAPSHOT, result: { ...result,
+        replay_request_id: sentRequest.replay_request_id,
+        source_review_overlay_id: sentRequest.source_review_overlay_id } }; } };
+  } });
+  assert.deepEqual(await cold.retryReplay({ target_job_id: JOB,
+    target_selected_review_batch_id: BATCH }), result);
+  assert.equal(sent[1], sent[0]);
+  const acknowledged = await cold.readReplay({ target_job_id: JOB,
+    target_selected_review_batch_id: BATCH });
+  assert.equal(acknowledged.operation.status, 'ACKNOWLEDGED');
+  assert.deepEqual(acknowledged.operation.acknowledgement, result);
+  await cold.beginNewReplayIntent({ target_job_id: JOB, target_selected_review_batch_id: BATCH,
+    expected_replay_request_id: REQUEST_ID });
+  const ready = await cold.readReplay({ target_job_id: JOB, target_selected_review_batch_id: BATCH });
+  assert.equal(ready.operation, null);
+  assert.equal(ready.history.length, 1);
+  const secondOverlay = `review-overlay:${'4'.repeat(64)}`;
+  await cold.prepareReplay({ ...input, source_review_overlay_id: secondOverlay });
+  const second = await cold.readReplay({ target_job_id: JOB, target_selected_review_batch_id: BATCH });
+  assert.equal(second.operation.status, 'ACKNOWLEDGED');
+  assert.equal(second.operation.replay_request_id, '22222222-2222-4222-8222-222222222222');
+  assert.notEqual(second.operation.replay_request_id, second.history[0].replay_request_id);
+  assert.equal(second.history[0].status, 'ACKNOWLEDGED');
+});
+
+test('correction replay rejects hostile bindings, reason counts and private reviewed values', async () => {
+  const input = { source_job_id: SOURCE_JOB, target_job_id: JOB,
+    source_selected_review_batch_id: SOURCE_BATCH, target_selected_review_batch_id: BATCH,
+    source_review_overlay_id: OVERLAY, replay_request_id: REQUEST_ID,
+    expected_source_overlay_head_id: OVERLAY, expected_target_overlay_head_id: null };
+  const issue = { replay_issue_id: `correction-replay-issue:${'6'.repeat(64)}`,
+    disposition: 'review_queue', replay_request_id: REQUEST_ID, reason: 'NO_EXACT_MATCH', match_count: 0,
+    admission_lineage_match: true, source_review_overlay_id: OVERLAY,
+    source_candidate_id: CANDIDATE, source_evidence_span_id: EVIDENCE,
+    source_selected_review_batch_id: SOURCE_BATCH, target_selected_review_batch_id: BATCH };
+  const replayed = { disposition: 'REPLAYED', replay_request_id: REQUEST_ID,
+    source_selected_review_batch_id: SOURCE_BATCH, target_selected_review_batch_id: BATCH,
+    source_review_overlay_id: OVERLAY, overlay: { review_overlay_id: `review-overlay:${'7'.repeat(64)}`,
+      candidate_id: CANDIDATE, reviewed_revision_id: REVIEWED_REVISION, decision: 'EDIT',
+      review_state: 'ACCEPTED', reviewed_value: { subject: 'Corrected' }, evidence_span_ids: [EVIDENCE],
+      reviewed_at: '2026-09-06T15:00:00.000Z', reason: 'Saved correction.' } };
+  for (const mutate of [
+    value => { value.source_review_overlay_id = `review-overlay:${'8'.repeat(64)}`; },
+    value => { value.reason = 'AMBIGUOUS_MATCH'; },
+    value => { value.match_count = 1; },
+    value => { value.source_selected_review_batch_id = BATCH; }
+  ]) {
+    const result = structuredClone(issue); mutate(result);
+    const client = createOrdinarySelectedReviewClient({ storage: memoryStorage(), locks: immediateLocks(),
+      uuidFactory: () => REQUEST_ID, fetcher: async () => ({ status: 200, async json() {
+        return { state: 'READY', ordinary_analysis_job_id: JOB, analysis_snapshot_id: SNAPSHOT, result };
+      } }) });
+    await assert.rejects(client.replayCorrection(input), /RESPONSE_INVALID/);
+  }
+  replayed.overlay.reviewed_value = { subject: 'Corrected', nested: { reviewer_id: 'hidden' } };
+  const client = createOrdinarySelectedReviewClient({ storage: memoryStorage(), locks: immediateLocks(),
+    uuidFactory: () => REQUEST_ID, fetcher: async () => ({ status: 200, async json() {
+      return { state: 'READY', ordinary_analysis_job_id: JOB, analysis_snapshot_id: SNAPSHOT,
+        result: replayed };
+    } }) });
+  await assert.rejects(client.replayCorrection(input), /RESPONSE_INVALID/);
 });
 
 test('server-backed current decision metadata is closed and state-consistent', async () => {

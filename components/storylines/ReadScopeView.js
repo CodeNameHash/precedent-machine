@@ -357,6 +357,58 @@ function PublicationPanel({ controller }) {
       onClick: () => controller.onOpenRelease?.(
         publication.acknowledgement.storyline_release_id) }, 'Open reviewed version'));
 }
+function CorrectionReusePanel({ controller }) {
+  const reuse = controller?.correctionReuse;
+  const [sourceLink, setSourceLink] = React.useState(reuse?.sourceLink || '');
+  if (!reuse || controller.state !== 'SAVED'
+    || controller.activeSelectedReviewBatchId !== controller.displayedSelectedReviewBatchId) return null;
+  if (reuse.state === 'PENDING') return h('section', { className: styles.notice,
+    'aria-label': 'Reuse an earlier correction' },
+  h('p', { className: styles.label }, 'Reuse an earlier correction'),
+  h('p', { role: 'status' }, reuse.message),
+  h('button', { type: 'button', disabled: controller.busy,
+    onClick: () => controller.onRetryCorrectionReuse() }, 'Retry the same saved request'));
+  if (reuse.state === 'REBASE_REQUIRED') return h('section', { className: styles.notice,
+    'aria-label': 'Reuse an earlier correction' },
+  h('p', { className: styles.label }, 'Reuse an earlier correction'),
+  h('p', { role: 'status' }, reuse.message),
+  h('button', { type: 'button', disabled: controller.busy,
+    onClick: () => controller.onBeginNewCorrectionReuse() }, 'Reload and choose a correction'));
+  if (reuse.state === 'ACKNOWLEDGED') return h('section', { className: styles.notice,
+    'aria-label': 'Reuse an earlier correction' },
+  h('p', { className: styles.label }, 'Reuse an earlier correction'),
+  h('p', { role: 'status' }, reuse.message),
+  h('button', { type: 'button', disabled: controller.busy,
+    onClick: () => controller.onBeginNewCorrectionReuse() }, 'Choose another correction'));
+  return h('section', { className: styles.notice, 'aria-label': 'Reuse an earlier correction' },
+    h('p', { className: styles.label }, 'Reuse an earlier correction'),
+    h('label', null, h('span', null, 'Earlier saved analysis link'), h('input', {
+      type: 'url', value: sourceLink, disabled: controller.busy,
+      placeholder: 'Paste a saved analysis link', onChange: event => setSourceLink(event.target.value)
+    })),
+    h('button', { type: 'button', disabled: controller.busy || !sourceLink.trim(),
+      onClick: () => controller.onLoadCorrectionSource(sourceLink) }, 'Load saved review groups'),
+    reuse.message && h('p', { role: 'status' }, reuse.message),
+    reuse.state === 'GROUPS_READY' && h('ul', null, reuse.groups.map((group, index) => h('li', {
+      key: group.selected_review_batch_id
+    }, h('strong', null, group.mode === 'EXCEPTION' ? 'Exception review' : 'Calibration review'),
+    h('span', null, ' Saved at '), h('time', { dateTime: group.created_at }, group.created_at),
+    h('span', null, `, ${group.counts.accepted + group.counts.rejected + group.counts.deferred} saved ${
+      group.counts.accepted + group.counts.rejected + group.counts.deferred === 1 ? 'decision' : 'decisions'}. `),
+    h('button', { type: 'button', disabled: controller.busy,
+      'aria-label': `Open earlier review ${index + 1}, saved ${group.created_at}`,
+      onClick: () => controller.onOpenCorrectionSourceGroup(group) }, 'Show saved corrections')))),
+    reuse.state === 'CORRECTIONS_READY' && h('ul', null, reuse.corrections.map((correction, index) => h('li', {
+      key: correction.candidate_id
+    }, h('strong', null, processConceptTitle(correction.concept_id, correction.current_value)),
+    h(ProcessValue, { value: correction.current_value, readableObjects: true }),
+    h('p', null, terminalLabel(correction.current_review_state)),
+    correction.current_decision.reason && h('p', null, correction.current_decision.reason),
+    h('button', { type: 'button', disabled: controller.busy,
+      'aria-label': `Reuse earlier correction ${index + 1}: ${processConceptTitle(
+        correction.concept_id, correction.current_value)}`,
+      onClick: () => controller.onReuseCorrection(correction) }, 'Reuse this correction')))));
+}
 function SelectedReviewPanel({ controller, items, diagnostics, scopeView, evidence,
   updateEvidence, evidenceLoader, workspaceKey }) {
   if (!controller) return null;
@@ -430,6 +482,7 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
   const freshSubmissionBlocked = controller.busy || controller.state !== 'SAVED'
     || anySaving || anyPending || anyConflict;
   const canStartNewSelection = controller.state === 'SAVED' && !controller.busy
+    && !controller.correctionReuseTransitionBlocked
     && controller.activeSelectedReviewBatchId !== null
     && controller.activeSelectedReviewBatchId === controller.displayedSelectedReviewBatchId
     && batchDrafts.every(draft => !draft.dirty && !draft.conflict && !draft.pending && !draft.saving
@@ -589,6 +642,16 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
     controller.canRetainTerminalDrafts && h('button', { type: 'button',
       onClick: () => controller.onNewSelection({ preserveTerminalDrafts: true }) },
     'Retain unsent terminal drafts and start another group'),
+    h(CorrectionReusePanel, { controller }),
+    (controller.batch.replay_issues || []).length > 0 && h('section', {
+      className: styles.notice, 'aria-label': 'Corrections that need review', role: 'status'
+    }, h('strong', null, 'Corrections that need review'),
+    h('p', null, 'These saved corrections did not match this extraction exactly. No decision was reused.'),
+    h('ul', null, controller.batch.replay_issues.map(issue => h('li', {
+      key: issue.replay_issue_id
+    }, issue.reason === 'AMBIGUOUS_MATCH' ? 'More than one exact result matched.'
+      : issue.reason === 'MATCH_OUTSIDE_SELECTED_BATCH'
+        ? 'The exact result is outside this review group.' : 'No exact result matched.')))),
     h(PublicationPanel, { controller }));
 }
 function SelectedSourceScope({ scope }) {

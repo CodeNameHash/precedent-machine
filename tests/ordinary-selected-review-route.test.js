@@ -25,6 +25,14 @@ const publicationRequest = { action: 'publish_reviewed_version', job_id: jobId,
   selected_review_batch_id: batchId,
   publication_confirmation_id: `selected-publication-confirmation:${'6'.repeat(64)}`,
   expected_store_version: 2, expected_overlay_head_id: null, expected_active_release_id: null };
+const replayRequest = { action: 'replay_correction',
+  source_job_id: `ordinary-analysis-job:${'9'.repeat(64)}`, target_job_id: jobId,
+  source_selected_review_batch_id: `ordinary-selected-review-batch:${'8'.repeat(64)}`,
+  target_selected_review_batch_id: batchId,
+  source_review_overlay_id: `review-overlay:${'7'.repeat(64)}`,
+  replay_request_id: '44444444-4444-4444-8444-444444444444',
+  expected_source_overlay_head_id: `review-overlay:${'7'.repeat(64)}`,
+  expected_target_overlay_head_id: null };
 function internalGroup() {
   const value = { subject: 'The Board', action: 'Met to consider the proposal.' };
   const valueId = contentId('ordinary-draft-value', value);
@@ -50,7 +58,7 @@ function internalGroup() {
   batch.selected_review_batch_id = contentId('ordinary-selected-review-batch', batchBody);
   return { state: 'READY', ordinary_analysis_job_id: jobId,
     analysis_snapshot_id: batch.analysis_snapshot_id,
-    result: { batch, store_version: 1, overlay_head_id: null, items: [{
+    result: { batch, store_version: 1, overlay_head_id: null, replay_issues: [], items: [{
       candidate_id: batch.items[0].candidate_id, concept_id: 'process.event',
       original_selected_revision_id: batch.items[0].selected_revision_id,
       original_selected_value_id: valueId,
@@ -290,6 +298,7 @@ test('selected group responses expose only the exact chosen items without privat
         selected_review_batch_id: group.result.batch.selected_review_batch_id,
         mode: 'CALIBRATION', assessment_partition: 'DEVELOPMENT',
         qualification_effect: 'NONE', store_version: 1, overlay_head_id: null,
+        replay_issues: [],
         items: group.result.items
       } });
     for (const key of ['reviewer_id', 'request_fingerprint', 'result_package_receipt_id', 'source_bundle_id']) {
@@ -298,6 +307,33 @@ test('selected group responses expose only the exact chosen items without privat
     response.body.result.items[0].current_value.subject = 'changed browser copy';
     assert.equal(group.result.items[0].current_value.subject, 'The Board');
   }
+});
+
+test('a non-exact correction replay exposes one closed review issue without private binding data', async () => {
+  const issueBody = {
+    source_review_overlay_id: replayRequest.source_review_overlay_id,
+    source_candidate_id: `candidate:${'6'.repeat(64)}`,
+    source_occurrence_id: `occurrence:${'5'.repeat(64)}`,
+    source_evidence_span_id: `evidence-span:${'4'.repeat(64)}`,
+    target_analysis_snapshot_id: `analysis-snapshot:${'3'.repeat(64)}`,
+    match_count: 0, admission_lineage_match: true, reason: 'NO_EXACT_MATCH',
+    disposition: 'review_queue', replay_request_id: replayRequest.replay_request_id,
+    request_fingerprint: `ordinary-selected-correction-replay-request:${'2'.repeat(64)}`,
+    source_selected_review_batch_id: replayRequest.source_selected_review_batch_id,
+    target_selected_review_batch_id: replayRequest.target_selected_review_batch_id
+  };
+  const issue = { replay_issue_id: contentId('correction-replay-issue', issueBody), ...issueBody };
+  const saved = { state: 'READY', ordinary_analysis_job_id: replayRequest.target_job_id,
+    analysis_snapshot_id: issue.target_analysis_snapshot_id,
+    result: { ...issue, source_job_id: replayRequest.source_job_id } };
+  const handler = createOrdinarySelectedReviewHandler({ env,
+    runtimeProvider: () => ({ async replayCorrection() { return saved; } }) });
+  const response = await invoke(handler, request({ method: 'POST', body: replayRequest }));
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.body.result.disposition, 'review_queue');
+  assert.equal(response.body.result.reason, 'NO_EXACT_MATCH');
+  assert.equal(JSON.stringify(response.body).includes('request_fingerprint'), false);
+  assert.equal(JSON.stringify(response.body).includes('reviewer_id'), false);
 });
 
 test('mismatched group responses, private nested values and claimed automatic qualification fail closed', async () => {

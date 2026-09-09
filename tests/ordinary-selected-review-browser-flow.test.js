@@ -254,9 +254,19 @@ test('a local create that appears during automatic discovery wins unchanged', as
   await first.initialise();
   first.toggle(f.scopeView.proposals[0].candidate_id);
   await first.create();
+  await assert.rejects(firstClient.prepareReplay({
+    source_job_id: `ordinary-analysis-job:${'9'.repeat(64)}`,
+    target_job_id: f.jobId,
+    source_selected_review_batch_id: `ordinary-selected-review-batch:${'8'.repeat(64)}`,
+    target_selected_review_batch_id: first.getState().batch.selected_review_batch_id,
+    source_review_overlay_id: `review-overlay:${'7'.repeat(64)}`,
+    expected_source_overlay_head_id: `review-overlay:${'6'.repeat(64)}`,
+    expected_target_overlay_head_id: first.getState().batch.overlay_head_id
+  }));
   first.dispose();
   const savedCreate = [...f.values].find(([key]) => key.includes(':create:v1:'));
   const savedBatch = [...f.values].find(([key]) => key.includes(':batch:v1:'));
+  const savedReplay = [...f.values].find(([key]) => key.includes(':replay:v1:'));
   const values = new Map();
   let injected = false;
   const storage = { getItem: key => values.get(key) ?? null,
@@ -268,6 +278,7 @@ test('a local create that appears during automatic discovery wins unchanged', as
       injected = true;
       values.set(savedBatch[0], savedBatch[1]);
       values.set(savedCreate[0], savedCreate[1]);
+      values.set(savedReplay[0], savedReplay[1]);
     }
     return f.fetcher(url, options);
   } });
@@ -277,6 +288,9 @@ test('a local create that appears during automatic discovery wins unchanged', as
   assert.equal(cold.getState().state, 'SAVED', cold.getState().message);
   assert.equal(values.get(savedCreate[0]), savedCreate[1]);
   assert.equal(values.get(savedBatch[0]), savedBatch[1]);
+  assert.equal(cold.getState().correctionReuse.state, 'PENDING');
+  assert.equal(cold.getState().correctionReuse.operation.replay_request_id,
+    JSON.parse(savedReplay[1]).operation.replay_request_id);
   cold.dispose();
 });
 

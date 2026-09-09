@@ -8047,8 +8047,10 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       All 26 active fact types use the profile-driven review validation and
       their field types have editors. The linked-reference part remains open:
       ordinary selected-review items do not yet carry checked references into
-      the editor or show the linked fact with its exact source. An active-type
-      regression is in progress. The linked-reference repair follows the current
+      the editor or show the linked fact with its exact source. The active-type
+      regression now verifies every editor field and the value validator for all
+      26 types, with both tests passing. These are synthetic interface checks,
+      not recorded-source examples. The linked-reference repair follows the current
       correction-reuse change to avoid concurrent edits to the same route/view.
 - [ ] Add calibration and exception-review modes, with an automatic draft for
       ordinary ingestion and no mandatory per-fact publication process.
@@ -8062,8 +8064,17 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
 - [ ] Add the versioned automation-policy and assessment seam from section 2,
       defaulting to unqualified until measured evaluation permits automation.
 - [ ] Extend review actions to add-missing-fact and reclassify, with autosave.
-- [ ] Replay corrections after re-extraction. A non-exact evidence match
+- [x] Replay corrections after re-extraction. A non-exact evidence match
       returns to review.
+      The ordinary review page accepts an earlier analysis link, lists saved
+      groups and shows readable corrections. Exact matches retain the original
+      reviewer, time and corrected value. Mismatches remain proposed with saved
+      reasons. Requests survive lost responses and reopening; uncertain requests
+      cannot start publication or another group. Independent review is clear.
+      Root verified 277 combined checks and type checking. The two-snapshot
+      integration uses the actual runtime/core/protected route with verified
+      delivery stubbed; delivery verification remains separately tested. No real
+      correction or legal approval was created to obtain this result.
 - [ ] Move Sale Process into the agreed black-and-white shell.
 - [ ] Use older timeline graphics only where they improve this page.
 - [ ] Populate Overview process facts from the same release.

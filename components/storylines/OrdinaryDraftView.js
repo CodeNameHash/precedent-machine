@@ -94,6 +94,11 @@ function Inner({ jobId, scopeView, reviewScopeExtensionRef,
     onPublish: () => controllerRef.current?.publishReviewedVersion?.(),
     onRetryPublication: () => controllerRef.current?.retryPublication?.(),
     onBeginNewPublicationIntent: () => controllerRef.current?.beginNewPublicationIntent?.(),
+    onLoadCorrectionSource: link => controllerRef.current?.loadCorrectionSource?.(link),
+    onOpenCorrectionSourceGroup: group => controllerRef.current?.openCorrectionSourceGroup?.(group),
+    onReuseCorrection: correction => controllerRef.current?.reuseCorrection?.(correction),
+    onRetryCorrectionReuse: () => controllerRef.current?.retryCorrectionReuse?.(),
+    onBeginNewCorrectionReuse: () => controllerRef.current?.beginNewCorrectionReuse?.(),
     onOpenRelease: openRelease
   };
   if (displayedScope.scope_kind === 'STORYLINE_RELEASE') return React.createElement(React.Fragment, null,

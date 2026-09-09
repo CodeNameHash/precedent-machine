@@ -456,6 +456,12 @@ test('previous groups open without moving the active pointer and keep candidate 
   }] };
   f.create = create;
   const records = new Map([[batchId, f.record], [previousBatchId, previous]]);
+  const replayRequestId = '55555555-5555-4555-8555-555555555555';
+  const replayByBatch = new Map([[batchId, { operation: { status: 'PENDING',
+    replay_request_id: replayRequestId, request_json: '{}', acknowledgement: null }, history: [] }],
+  [previousBatchId, null]]);
+  f.client.readReplay = async input => structuredClone(
+    replayByBatch.get(input.target_selected_review_batch_id));
   f.client.readBatch = async input => {
     f.calls.push({ readGroup: input.selected_review_batch_id });
     return structuredClone(records.get(input.selected_review_batch_id));
@@ -467,6 +473,7 @@ test('previous groups open without moving the active pointer and keep candidate 
   const controller = createOrdinarySelectedReviewController({ job_id: jobId,
     scopeView: f.scopeView, client: f.client });
   await controller.initialise();
+  assert.equal(controller.getState().correctionReuse.state, 'PENDING');
   controller.beginTerminalEdit(ids[0]);
   assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, true);
   const pointerBefore = structuredClone(create);
@@ -485,6 +492,7 @@ test('previous groups open without moving the active pointer and keep candidate 
   assert.equal(state.draftsByCandidateId[ids[0]].editingTerminal, false);
   assert.equal(state.draftsByCandidateId[ids[1]].pending, true);
   assert.equal(state.draftsByCandidateId[ids[1]].pendingDraft.reason, 'Pending previous request.');
+  assert.equal(state.correctionReuse.state, 'IDLE');
   controller.beginTerminalEdit(ids[0]);
   assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, true);
 
@@ -494,6 +502,8 @@ test('previous groups open without moving the active pointer and keep candidate 
   assert.equal(state.draftsByCandidateId[ids[0]].reason, 'Current group note.');
   assert.equal(state.draftsByCandidateId[ids[0]].editingTerminal, true);
   assert.equal(state.draftsByCandidateId[ids[1]].pending, false);
+  assert.equal(state.correctionReuse.state, 'PENDING');
+  assert.equal(state.correctionReuse.operation.replay_request_id, replayRequestId);
   await controller.openReviewGroup({ selected_review_batch_id: previousBatchId });
   assert.equal(controller.getState().draftsByCandidateId[ids[0]].editingTerminal, true);
   assert.equal(controller.getState().draftsByCandidateId[ids[1]].pending, true);
@@ -1105,4 +1115,155 @@ test('an unavailable publication summary does not hide or change the saved revie
   assert.equal(state.publication.state, 'UNAVAILABLE');
   assert.match(state.publication.message, /saved review remains open/i);
   assert.equal(f.calls.some(call => call.decision || call.create), false);
+});
+
+test('a saved analysis link picker uses the source head and cold-retries one exact replay operation', async () => {
+  const f = fixture();
+  const sourceJobId = `ordinary-analysis-job:${'9'.repeat(64)}`;
+  const sourceSnapshotId = `analysis-snapshot:${'8'.repeat(64)}`;
+  const sourceBatchId = `ordinary-selected-review-batch:${'7'.repeat(64)}`;
+  const correctionOverlayId = `review-overlay:${'6'.repeat(64)}`;
+  const sourceHeadId = `review-overlay:${'5'.repeat(64)}`;
+  const group = { selected_review_batch_id: sourceBatchId, mode: 'CALIBRATION',
+    created_at: '2026-09-08T14:30:00.000Z', request_id: '44444444-4444-4444-8444-444444444444',
+    selected_candidate_ids: [ids[0]],
+    counts: { selected: 1, proposed: 0, accepted: 1, rejected: 0, deferred: 0 } };
+  const correction = { ...f.record.server_view.items[0], concept_id: 'process.material_event',
+    current_value: { subject: 'Corrected earlier value' }, current_review_state: 'ACCEPTED',
+    current_decision: { review_overlay_id: correctionOverlayId, decision: 'EDIT',
+      reason: 'Earlier saved correction.', reviewed_at: '2026-09-08T14:31:00.000Z' } };
+  let operation = null;
+  let prepared;
+  f.client.readReplay = async () => operation === null ? null : {
+    operation: structuredClone(operation), history: [] };
+  f.client.listReviewGroups = async input => {
+    assert.equal(input.job_id, sourceJobId);
+    return { analysis_snapshot_id: sourceSnapshotId, total_group_count: 1,
+      groups: [group], next_cursor: null };
+  };
+  f.client.loadReviewGroup = async input => {
+    assert.equal(input.job_id, sourceJobId);
+    return { analysis_snapshot_id: sourceSnapshotId,
+      server_view: { selected_review_batch_id: sourceBatchId, mode: 'CALIBRATION',
+        assessment_partition: 'DEVELOPMENT', qualification_effect: 'NONE', store_version: 4,
+        overlay_head_id: sourceHeadId, replay_issues: [], items: [correction] } };
+  };
+  f.client.prepareReplay = async input => {
+    prepared = structuredClone(input);
+    operation = { status: 'PENDING', replay_request_id: '11111111-1111-4111-8111-111111111111',
+      request_json: JSON.stringify(input), acknowledgement: null };
+    throw new Error('uncertain');
+  };
+  f.client.retryReplay = async input => {
+    assert.deepEqual(input, { target_job_id: jobId, target_selected_review_batch_id: batchId });
+    const result = { disposition: 'review_queue', reason: 'NO_EXACT_MATCH', match_count: 0 };
+    operation = { ...operation, status: 'ACKNOWLEDGED', acknowledgement: result };
+    f.record.server_view.store_version++;
+    f.record.server_view.replay_issues = [{ replay_issue_id: `correction-replay-issue:${'4'.repeat(64)}`,
+      reason: 'NO_EXACT_MATCH', match_count: 0 }];
+    return result;
+  };
+  f.client.beginNewReplayIntent = async input => {
+    assert.equal(input.expected_replay_request_id, operation.replay_request_id);
+    if (operation.status === 'PENDING') throw new Error('pending cannot be abandoned');
+    operation = null;
+  };
+  const first = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await first.initialise();
+  await first.loadCorrectionSource(`/admin/storyline-analysis?job_id=${sourceJobId}`);
+  assert.equal(first.getState().correctionReuse.state, 'GROUPS_READY');
+  await first.openCorrectionSourceGroup(group);
+  assert.equal(first.getState().correctionReuse.corrections[0].current_value.subject,
+    'Corrected earlier value');
+  await first.reuseCorrection(correction);
+  assert.equal(first.getState().correctionReuse.state, 'PENDING');
+  assert.equal(prepared.source_review_overlay_id, correctionOverlayId);
+  assert.equal(prepared.expected_source_overlay_head_id, sourceHeadId);
+  assert.notEqual(prepared.source_review_overlay_id, prepared.expected_source_overlay_head_id);
+
+  const cold = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await cold.initialise();
+  assert.equal(cold.getState().correctionReuse.state, 'PENDING');
+  await cold.retryCorrectionReuse();
+  const state = cold.getState();
+  assert.equal(state.correctionReuse.state, 'ACKNOWLEDGED');
+  assert.equal(state.batch.replay_issues[0].reason, 'NO_EXACT_MATCH');
+  assert.equal(f.calls.filter(call => call === 'refreshBatch').length >= 3, true);
+  await cold.beginNewCorrectionReuse();
+  assert.equal(cold.getState().correctionReuse.state, 'IDLE');
+});
+
+test('a replay acknowledgement with a lost target refresh requires refresh before new intent', async () => {
+  const f = fixture();
+  const replayRequestId = '55555555-5555-4555-8555-555555555555';
+  let operation = { status: 'PENDING', replay_request_id: replayRequestId,
+    request_json: '{}', acknowledgement: null };
+  let failRefresh = false;
+  let retryCount = 0;
+  let newIntentCount = 0;
+  const refreshBatch = f.client.refreshBatch;
+  f.client.readReplay = async () => ({ operation: structuredClone(operation), history: [] });
+  f.client.retryReplay = async () => {
+    retryCount++;
+    operation = { ...operation, status: 'ACKNOWLEDGED',
+      acknowledgement: { disposition: 'review_queue', reason: 'NO_EXACT_MATCH', match_count: 0 } };
+    return structuredClone(operation.acknowledgement);
+  };
+  f.client.refreshBatch = async input => {
+    if (failRefresh) throw new Error('lost target refresh');
+    return refreshBatch(input);
+  };
+  f.client.beginNewReplayIntent = async () => { newIntentCount++; };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  assert.equal(controller.getState().correctionReuse.state, 'PENDING');
+  failRefresh = true;
+  await controller.retryCorrectionReuse();
+  assert.equal(retryCount, 1);
+  assert.equal(controller.getState().state, 'REFRESH_REQUIRED');
+  assert.equal(controller.getState().correctionReuse.state, 'ACKNOWLEDGED');
+  assert.match(controller.getState().correctionReuse.message, /Refresh the saved review/);
+  await controller.beginNewCorrectionReuse();
+  assert.equal(newIntentCount, 0);
+  assert.equal(retryCount, 1);
+});
+
+test('an uncertain correction blocks publication and a new group without hiding its exact retry', async () => {
+  const f = fixture();
+  const replayRequestId = '55555555-5555-4555-8555-555555555555';
+  const operation = { status: 'PENDING', replay_request_id: replayRequestId,
+    request_json: '{"exact":"saved"}', acknowledgement: null };
+  const summary = { status: 'READY', publication_confirmation_id:
+    `selected-publication-confirmation:${'8'.repeat(64)}`,
+  expected_store_version: 1, expected_overlay_head_id: null, expected_active_release_id: null,
+  blockers: [], included_accepted_facts: [], selected_exclusions: [], unselected_candidate_count: 2,
+  relationship_outcomes: [], source_scope: null, source_gaps: [], failed_source_unit_ids: [],
+  prior_version: null };
+  let newGroupCount = 0;
+  let publicationCount = 0;
+  f.client.readReplay = async () => ({ operation: structuredClone(operation), history: [] });
+  f.client.readPublication = async () => null;
+  f.client.loadPublicationSummary = async () => ({ analysis_snapshot_id: snapshotId, summary });
+  f.client.beginNewSelection = async () => { newGroupCount++; };
+  f.client.preparePublication = async () => { publicationCount++; };
+  const controller = createOrdinarySelectedReviewController({ job_id: jobId,
+    scopeView: f.scopeView, client: f.client });
+  await controller.initialise();
+  let state = controller.getState();
+  assert.equal(state.correctionReuse.state, 'PENDING');
+  assert.equal(state.correctionReuseTransitionBlocked, true);
+  assert.equal(state.publication.state, 'READY');
+  assert.equal(state.publication.canPublish, false);
+  await controller.publishReviewedVersion();
+  await controller.beginNewSelection();
+  assert.equal(publicationCount, 0);
+  assert.equal(newGroupCount, 0);
+  await controller.refresh();
+  state = controller.getState();
+  assert.equal(state.correctionReuse.state, 'PENDING');
+  assert.equal(state.correctionReuse.operation.replay_request_id, replayRequestId);
+  assert.equal(state.correctionReuse.operation.request_json, '{"exact":"saved"}');
 });

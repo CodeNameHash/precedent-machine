@@ -650,6 +650,95 @@ test('previous review groups and retained-terminal action are explicit without r
       === 'Return to new review group').length, 1);
 });
 
+test('correction reuse shows readable saved choices, exact retry and persistent non-match reasons without raw IDs', () => {
+  const { ReadScopeView } = loadReviewPage();
+  const view = diagnosticDraftView();
+  const proposal = view.proposals[0];
+  const diagnostic = view.diagnostics.items[0];
+  const batchId = `ordinary-selected-review-batch:${'7'.repeat(64)}`;
+  const sourceBatchId = `ordinary-selected-review-batch:${'8'.repeat(64)}`;
+  const overlayId = `review-overlay:${'9'.repeat(64)}`;
+  const item = { candidate_id: proposal.candidate_id, concept_id: proposal.concept_id,
+    original_selected_revision_id: diagnostic.selected_revision_id,
+    original_selected_value_id: diagnostic.selected_value_id,
+    current_displayed_revision_id: diagnostic.selected_revision_id,
+    current_displayed_value_id: diagnostic.selected_value_id,
+    current_value: structuredClone(proposal.value), current_evidence_span_ids: [evidenceId],
+    current_review_state: 'PROPOSED', current_decision: null };
+  const batch = { selected_review_batch_id: batchId, mode: 'CALIBRATION',
+    assessment_partition: 'DEVELOPMENT', qualification_effect: 'NONE', store_version: 3,
+    overlay_head_id: null, replay_issues: [{ replay_issue_id: `correction-replay-issue:${'6'.repeat(64)}`,
+      source_review_overlay_id: overlayId, source_candidate_id: proposal.candidate_id,
+      source_evidence_span_id: evidenceId, match_count: 1, admission_lineage_match: true,
+      reason: 'MATCH_OUTSIDE_SELECTED_BATCH', disposition: 'review_queue',
+      source_selected_review_batch_id: sourceBatchId, target_selected_review_batch_id: batchId }],
+    items: [item] };
+  const correction = { candidate_id: `candidate:${'5'.repeat(64)}`,
+    concept_id: 'process.material_event', current_value: { subject: 'Corrected disclosure' },
+    current_review_state: 'ACCEPTED', current_decision: { review_overlay_id: overlayId,
+      decision: 'EDIT', reason: 'Earlier lawyer correction.', reviewed_at: '2026-09-08T15:00:00.000Z' } };
+  const rendered = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED', batch,
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: null, reason: '', edited_value: null,
+        dirty: false, conflict: false, pending: false, saving: false, editingTerminal: false } },
+      correctionReuse: { state: 'CORRECTIONS_READY', sourceLink: '', groups: [],
+        corrections: [correction], message: 'Choose a saved correction.' }
+    })
+  })));
+  const picker = rendered('[aria-label="Reuse an earlier correction"]');
+  assert.match(picker.text(), /Material process event/);
+  assert.match(picker.text(), /Corrected disclosure/);
+  assert.match(picker.text(), /Earlier lawyer correction/);
+  assert.equal(picker.find('button').filter((_index, element) =>
+    rendered(element).text() === 'Reuse this correction').length, 1);
+  assert.match(rendered('[aria-label="Corrections that need review"]').text(),
+    /exact result is outside this review group/i);
+  assert.doesNotMatch(rendered.root().text(), /ordinary-selected-review-batch:|review-overlay:|candidate:/);
+
+  const pending = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED', batch,
+      activeSelectedReviewBatchId: batchId, displayedSelectedReviewBatchId: batchId,
+      correctionReuseTransitionBlocked: true,
+      publication: { state: 'READY', canPublish: false, message: '', summary: {
+        included_accepted_facts: [], selected_exclusions: [], unselected_candidate_count: 1,
+        source_gaps: [], failed_source_unit_ids: [], relationship_outcomes: [], prior_version: null,
+        source_scope: null } },
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: null, reason: '', edited_value: null,
+        dirty: false, conflict: false, pending: false, saving: false, editingTerminal: false } },
+      correctionReuse: { state: 'PENDING', sourceLink: '', groups: [], corrections: [],
+        message: 'The correction result is uncertain. Retry the same saved request.' }
+    })
+  })));
+  assert.equal(pending('[aria-label="Reuse an earlier correction"] button').text(),
+    'Retry the same saved request');
+  assert.doesNotMatch(pending('[aria-label="Reuse an earlier correction"]').text(),
+    /Choose another correction|Reload and choose/);
+  assert.equal(pending('button').filter((_index, element) =>
+    /Start another review group|Publish reviewed version/.test(pending(element).text())).length, 0);
+
+  const acknowledged = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED', batch,
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: null, reason: '', edited_value: null,
+        dirty: false, conflict: false, pending: false, saving: false, editingTerminal: false } },
+      correctionReuse: { state: 'ACKNOWLEDGED', sourceLink: '', groups: [], corrections: [correction],
+        message: 'The saved correction needs review in this extraction.' }
+    })
+  })));
+  assert.equal(acknowledged('[aria-label="Reuse an earlier correction"] button').text(),
+    'Choose another correction');
+
+  const rebased = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView: view, navigation: null, selectedReview: selectedReview({ state: 'SAVED', batch,
+      draftsByCandidateId: { [proposal.candidate_id]: { decision: null, reason: '', edited_value: null,
+        dirty: false, conflict: false, pending: false, saving: false, editingTerminal: false } },
+      correctionReuse: { state: 'REBASE_REQUIRED', sourceLink: '', groups: [], corrections: [],
+        message: 'The source or target review changed.' }
+    })
+  })));
+  assert.equal(rebased('[aria-label="Reuse an earlier correction"] button').text(),
+    'Reload and choose a correction');
+});
+
 test('selected review editor supports a newer saved process category without server profile data', () => {
   const { ReadScopeView } = loadReviewPage();
   const view = diagnosticDraftView();

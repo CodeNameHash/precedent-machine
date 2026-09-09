@@ -19,6 +19,7 @@ const { prepareSelectedReviewBatch }
   = require('../lib/storylines/ordinary-selected-review-batch');
 const { createMemoryPhase1BStore } = require('../lib/storylines/phase1b-store');
 const { createReviewWorkflow } = require('../lib/storylines/phase1b-review');
+const { PROCESS_EXTRACTION_PROFILE } = require('../lib/storylines/phase1c-process-profile');
 
 function batchFingerprintBody(batch) {
   return {
@@ -168,6 +169,306 @@ async function fixture(t, { clarificationSubjects = [], selectedCount = 1 } = {}
   return { snapshot, batch, store, review, job: saved.job, sourceDirectory: saved.sourceDirectory,
     receipt, audit, draft };
 }
+
+async function replayFixture(t, { mutateTarget = () => {}, selectedCount = 1,
+  targetSelectedIndex = 0, sourceDecision = {} } = {}) {
+  const prepared = await fixture(t, { selectedCount });
+  const sourceSnapshot = structuredClone(prepared.snapshot);
+  const sourceBatch = structuredClone(prepared.batch);
+  const targetSnapshot = structuredClone(sourceSnapshot);
+  mutateTarget(targetSnapshot);
+  if (targetSnapshot.admission_set_id === sourceSnapshot.admission_set_id) {
+    targetSnapshot.admission_lineage = {
+      prior_admission_set_ids: [sourceSnapshot.admission_set_id]
+    };
+  }
+  rebindSnapshot(targetSnapshot, []);
+  const targetBatch = structuredClone(sourceBatch);
+  targetBatch.items = [targetBatch.items[targetSelectedIndex]];
+  targetBatch.analysis_snapshot_id = targetSnapshot.analysis_snapshot_id;
+  targetBatch.request_id = '33333333-3333-4333-8333-333333333333';
+  resignBatch(targetBatch);
+  const store = createMemoryPhase1BStore({ analysisSnapshots: [sourceSnapshot, targetSnapshot] });
+  for (const [snapshot, batch] of [[sourceSnapshot, sourceBatch], [targetSnapshot, targetBatch]]) {
+    const entry = await store.readVersioned(snapshot.analysis_snapshot_id);
+    const state = structuredClone(entry.state);
+    state.selected_review_batches = [batch];
+    await store.compareAndSwap(snapshot.analysis_snapshot_id, entry.version, state);
+  }
+  const review = createReviewWorkflow({ store, clock: () => '2026-09-06T15:00:00.000Z' });
+  const sourceOverlay = await review.appendSelectedBatchDecision({
+    ...decisionInput({ snapshot: sourceSnapshot, batch: sourceBatch }, sourceDecision),
+    analysis_snapshot_id: sourceSnapshot.analysis_snapshot_id,
+    selected_review_batch_id: sourceBatch.selected_review_batch_id
+  });
+  return { review, store, sourceSnapshot, sourceBatch, sourceOverlay, targetSnapshot, targetBatch };
+}
+
+function replayInput(f) {
+  return {
+    source_analysis_snapshot_id: f.sourceSnapshot.analysis_snapshot_id,
+    target_analysis_snapshot_id: f.targetSnapshot.analysis_snapshot_id,
+    source_selected_review_batch_id: f.sourceBatch.selected_review_batch_id,
+    target_selected_review_batch_id: f.targetBatch.selected_review_batch_id,
+    source_review_overlay_id: f.sourceOverlay.review_overlay_id,
+    replay_request_id: '77777777-7777-4777-8777-777777777777',
+    expected_source_overlay_head_id: f.sourceOverlay.review_overlay_id,
+    expected_target_overlay_head_id: null
+  };
+}
+
+test('selected correction replay transfers one exact process decision with selected provenance', async t => {
+  const f = await replayFixture(t);
+  const input = replayInput(f);
+  const result = await f.review.replaySelectedCorrection(input);
+  assert.equal(result.disposition, 'REPLAYED');
+  assert.equal(result.overlay.review_state, 'ACCEPTED');
+  const target = await f.store.read(f.targetSnapshot.analysis_snapshot_id);
+  const operation = target.selected_review_decision_operations[input.replay_request_id];
+  assert.equal(operation.schema, 'storylines-ordinary-selected-review-correction-replay-operation/1.0.0');
+  assert.equal(operation.source_review_overlay_id, f.sourceOverlay.review_overlay_id);
+  assert.equal(operation.selected_review_batch_id, f.targetBatch.selected_review_batch_id);
+  assert.equal(result.overlay.reviewed_at, f.sourceOverlay.reviewed_at);
+  assert.equal(result.overlay.reviewer_id, f.sourceOverlay.reviewer_id);
+  assert.equal(operation.replayed_at, '2026-09-06T15:00:00.000Z');
+  const read = await f.review.getSelectedReviewBatch({
+    analysis_snapshot_id: f.targetSnapshot.analysis_snapshot_id,
+    selected_review_batch_id: f.targetBatch.selected_review_batch_id,
+    reviewer_id: f.targetBatch.reviewer_id
+  });
+  assert.equal(read.items[0].current_review_state, 'ACCEPTED');
+  assert.equal(read.items[0].current_decision.review_overlay_id, result.overlay.review_overlay_id);
+  assert.deepEqual(await f.review.replaySelectedCorrection(input), result);
+});
+
+test('selected correction replay reapplies an exact human edit when extraction repeats the old value', async t => {
+  const editedValue = { ...structuredClone((await fixture(t)).snapshot.candidates[0].value),
+    subject: 'Lawyer-corrected subject' };
+  const f = await replayFixture(t, { sourceDecision: {
+    decision: 'EDIT', edited_value: editedValue, reason: 'Corrected against the exact source.'
+  } });
+  const result = await f.review.replaySelectedCorrection(replayInput(f));
+  assert.equal(result.disposition, 'REPLAYED');
+  assert.equal(result.overlay.decision, 'EDIT');
+  assert.deepEqual(result.overlay.reviewed_value, editedValue);
+  assert.equal(result.overlay.reviewed_at, f.sourceOverlay.reviewed_at);
+  assert.equal(result.overlay.reviewer_id, f.sourceOverlay.reviewer_id);
+});
+
+test('selected correction replay refuses stale heads and a failed pair write changes neither workspace', async t => {
+  for (const changed of [
+    { expected_source_overlay_head_id: `review-overlay:${'e'.repeat(64)}` },
+    { expected_target_overlay_head_id: `review-overlay:${'e'.repeat(64)}` }
+  ]) {
+    const f = await replayFixture(t);
+    const beforeSource = await f.store.readVersioned(f.sourceSnapshot.analysis_snapshot_id);
+    const beforeTarget = await f.store.readVersioned(f.targetSnapshot.analysis_snapshot_id);
+    await assert.rejects(f.review.replaySelectedCorrection({ ...replayInput(f), ...changed }),
+      /STALE_OVERLAY_HEAD/);
+    assert.deepEqual(await f.store.readVersioned(f.sourceSnapshot.analysis_snapshot_id), beforeSource);
+    assert.deepEqual(await f.store.readVersioned(f.targetSnapshot.analysis_snapshot_id), beforeTarget);
+  }
+
+  const f = await replayFixture(t);
+  const beforeSource = await f.store.readVersioned(f.sourceSnapshot.analysis_snapshot_id);
+  const beforeTarget = await f.store.readVersioned(f.targetSnapshot.analysis_snapshot_id);
+  const failing = createReviewWorkflow({ store: {
+    ...f.store,
+    async compareAndSwapPair() { throw new Error('SIMULATED_PAIR_FAILURE'); }
+  }, clock: () => '2026-09-06T15:00:00.000Z' });
+  await assert.rejects(failing.replaySelectedCorrection(replayInput(f)),
+    /SIMULATED_PAIR_FAILURE/);
+  assert.deepEqual(await f.store.readVersioned(f.sourceSnapshot.analysis_snapshot_id), beforeSource);
+  assert.deepEqual(await f.store.readVersioned(f.targetSnapshot.analysis_snapshot_id), beforeTarget);
+});
+
+test('selected correction replay refuses a different transaction before any write', async t => {
+  const f = await replayFixture(t, { mutateTarget(snapshot) {
+    snapshot.transaction_id = 'different-transaction';
+  } });
+  const before = await f.store.readVersioned(f.targetSnapshot.analysis_snapshot_id);
+  await assert.rejects(f.review.replaySelectedCorrection(replayInput(f)),
+    /SELECTED_CORRECTION_REPLAY_TRANSACTION_MISMATCH/);
+  assert.deepEqual(await f.store.readVersioned(f.targetSnapshot.analysis_snapshot_id), before);
+});
+
+test('selected correction replay refuses a different supported process profile before any write', async t => {
+  const f = await replayFixture(t, { mutateTarget(snapshot) {
+    snapshot.extraction_profile = structuredClone(PROCESS_EXTRACTION_PROFILE);
+  } });
+  const before = await f.store.readVersioned(f.targetSnapshot.analysis_snapshot_id);
+  await assert.rejects(f.review.replaySelectedCorrection(replayInput(f)),
+    /SELECTED_CORRECTION_REPLAY_PROFILE_MISMATCH/);
+  assert.deepEqual(await f.store.readVersioned(f.targetSnapshot.analysis_snapshot_id), before);
+});
+
+test('selected correction replay refuses a changed retry without another write', async t => {
+  const f = await replayFixture(t);
+  const input = replayInput(f);
+  await f.review.replaySelectedCorrection(input);
+  const before = await f.store.readVersioned(f.targetSnapshot.analysis_snapshot_id);
+  await assert.rejects(f.review.replaySelectedCorrection({
+    ...input,
+    target_selected_review_batch_id: `ordinary-selected-review-batch:${'f'.repeat(64)}`
+  }), /SELECTED_CORRECTION_REPLAY_IDEMPOTENCY_CONFLICT/);
+  assert.deepEqual(await f.store.readVersioned(f.targetSnapshot.analysis_snapshot_id), before);
+});
+
+test('selected correction replay recovers the exact committed result after reply loss', async t => {
+  const f = await replayFixture(t);
+  let loseReply = true;
+  const uncertain = createReviewWorkflow({ store: {
+    ...f.store,
+    async compareAndSwapPair(input) {
+      const result = await f.store.compareAndSwapPair(input);
+      if (loseReply) {
+        loseReply = false;
+        throw new Error('SIMULATED_REPLY_LOSS');
+      }
+      return result;
+    }
+  }, clock: () => '2026-09-06T15:00:00.000Z' });
+  const input = replayInput(f);
+  const result = await uncertain.replaySelectedCorrection(input);
+  assert.equal(result.disposition, 'REPLAYED');
+  assert.deepEqual(await uncertain.replaySelectedCorrection(input), result);
+  assert.equal((await f.store.read(f.targetSnapshot.analysis_snapshot_id)).review_overlays.length, 1);
+});
+
+test('selected correction replay sends a non-exact process match back to review without a decision', async t => {
+  const f = await replayFixture(t, { selectedCount: 2, targetSelectedIndex: 1,
+    mutateTarget(snapshot) {
+      const removed = snapshot.candidates.shift();
+      const removedOccurrence = snapshot.occurrences.find(row => row.concept_id === removed.concept_id
+        && row.source_unit_id === removed.source_unit_id);
+      snapshot.occurrences = snapshot.occurrences.filter(row => row.occurrence_id
+        !== removedOccurrence.occurrence_id);
+      snapshot.revisions = snapshot.revisions.filter(row => row.candidate_id !== removed.candidate_id);
+    } });
+  const input = replayInput(f);
+  const result = await f.review.replaySelectedCorrection(input);
+  assert.equal(result.disposition, 'review_queue');
+  assert.equal(result.match_count, 0);
+  const target = await f.store.read(f.targetSnapshot.analysis_snapshot_id);
+  assert.equal(target.review_overlays.length, 0);
+  assert.equal(target.replay_issues.length, 1);
+  assert.equal(target.selected_review_decision_operations, undefined);
+  assert.deepEqual(await f.review.replaySelectedCorrection(input), result);
+});
+
+test('selected correction replay does not transfer a decision to a changed proposed value', async t => {
+  const f = await replayFixture(t, { mutateTarget(snapshot) {
+    addClarifications(snapshot, snapshot.candidates[0], ['Changed after re-extraction']);
+  } });
+  const result = await f.review.replaySelectedCorrection(replayInput(f));
+  assert.equal(result.disposition, 'review_queue');
+  assert.equal(result.match_count, 0);
+  const target = await f.store.read(f.targetSnapshot.analysis_snapshot_id);
+  assert.equal(target.review_overlays.length, 0);
+  assert.equal(target.replay_issues.length, 1);
+});
+
+test('selected correction replay does not transfer a decision to changed supporting evidence', async t => {
+  const f = await replayFixture(t, { selectedCount: 2, mutateTarget(snapshot) {
+    const candidate = snapshot.candidates[0];
+    const base = snapshot.revisions.find(row => row.candidate_id === candidate.candidate_id);
+    const additionalEvidence = snapshot.candidates[1].evidence.evidence_span_id;
+    const body = { candidate_id: candidate.candidate_id, occurrence_id: base.occurrence_id,
+      prior_revision_id: base.revision_id, proposed_value: structuredClone(base.proposed_value),
+      evidence_span_ids: [candidate.evidence.evidence_span_id, additionalEvidence].sort() };
+    snapshot.revisions.push({ revision_id: contentId('revision', body), ...body });
+  } });
+  const result = await f.review.replaySelectedCorrection(replayInput(f));
+  assert.equal(result.disposition, 'review_queue');
+  assert.equal(result.match_count, 0);
+  const target = await f.store.read(f.targetSnapshot.analysis_snapshot_id);
+  assert.equal(target.review_overlays.length, 0);
+  assert.equal(target.replay_issues.length, 1);
+});
+
+test('selected correction replay leaves an ambiguous exact match in review', async t => {
+  const f = await replayFixture(t, { mutateTarget(snapshot) {
+    const duplicate = structuredClone(snapshot.candidates[0]);
+    duplicate.candidate_id = `candidate:${'f'.repeat(64)}`;
+    snapshot.candidates.push(duplicate);
+    const revision = structuredClone(snapshot.revisions.find(row => row.candidate_id
+      === snapshot.candidates[0].candidate_id));
+    revision.candidate_id = duplicate.candidate_id;
+    revision.revision_id = `revision:${'f'.repeat(64)}`;
+    snapshot.revisions.push(revision);
+  } });
+  const result = await f.review.replaySelectedCorrection(replayInput(f));
+  assert.equal(result.disposition, 'review_queue');
+  assert.equal(result.match_count, 2);
+  const target = await f.store.read(f.targetSnapshot.analysis_snapshot_id);
+  assert.equal(target.review_overlays.length, 0);
+  assert.equal(target.replay_issues.length, 1);
+});
+
+test('selected correction replay records when the exact match is outside the named target group', async t => {
+  const f = await replayFixture(t, { selectedCount: 2, targetSelectedIndex: 1 });
+  const result = await f.review.replaySelectedCorrection(replayInput(f));
+  assert.equal(result.disposition, 'review_queue');
+  assert.equal(result.match_count, 1);
+  assert.equal(result.reason, 'MATCH_OUTSIDE_SELECTED_BATCH');
+  assert.equal((await f.store.read(f.targetSnapshot.analysis_snapshot_id)).review_overlays.length, 0);
+});
+
+test('a replayed correction can replay again and publish with the original human provenance', async t => {
+  const f = await replayFixture(t, { sourceDecision: {
+    decision: 'EDIT', edited_value: { ...structuredClone((await fixture(t)).snapshot.candidates[0].value),
+      subject: 'Lawyer-corrected subject' }, reason: 'Corrected against the exact source.'
+  } });
+  const first = await f.review.replaySelectedCorrection(replayInput(f));
+  const thirdSnapshot = structuredClone(f.targetSnapshot);
+  thirdSnapshot.analysis_run_id = `analysis-run:${'c'.repeat(64)}`;
+  rebindSnapshot(thirdSnapshot, []);
+  const thirdBatch = structuredClone(f.targetBatch);
+  thirdBatch.analysis_snapshot_id = thirdSnapshot.analysis_snapshot_id;
+  thirdBatch.analysis_run_id = thirdSnapshot.analysis_run_id;
+  thirdBatch.request_id = '44444444-4444-4444-8444-444444444444';
+  resignBatch(thirdBatch);
+  const store = createMemoryPhase1BStore({ analysisSnapshots: [f.sourceSnapshot,
+    f.targetSnapshot, thirdSnapshot] });
+  for (const snapshot of [f.sourceSnapshot, f.targetSnapshot]) {
+    const prior = await f.store.read(snapshot.analysis_snapshot_id);
+    const entry = await store.readVersioned(snapshot.analysis_snapshot_id);
+    await store.compareAndSwap(snapshot.analysis_snapshot_id, entry.version, prior);
+  }
+  const thirdEntry = await store.readVersioned(thirdSnapshot.analysis_snapshot_id);
+  const thirdState = structuredClone(thirdEntry.state);
+  thirdState.selected_review_batches = [thirdBatch];
+  await store.compareAndSwap(thirdSnapshot.analysis_snapshot_id, thirdEntry.version, thirdState);
+  const review = createReviewWorkflow({ store, clock: () => '2026-09-06T16:00:00.000Z' });
+  const secondInput = {
+    source_analysis_snapshot_id: f.targetSnapshot.analysis_snapshot_id,
+    target_analysis_snapshot_id: thirdSnapshot.analysis_snapshot_id,
+    source_selected_review_batch_id: f.targetBatch.selected_review_batch_id,
+    target_selected_review_batch_id: thirdBatch.selected_review_batch_id,
+    source_review_overlay_id: first.overlay.review_overlay_id,
+    replay_request_id: '88888888-8888-4888-8888-888888888888',
+    expected_source_overlay_head_id: first.overlay.review_overlay_id,
+    expected_target_overlay_head_id: null
+  };
+  const second = await review.replaySelectedCorrection(secondInput);
+  assert.equal(second.disposition, 'REPLAYED');
+  assert.equal(second.overlay.reviewer_id, f.sourceOverlay.reviewer_id);
+  assert.equal(second.overlay.reviewed_at, f.sourceOverlay.reviewed_at);
+  assert.deepEqual(second.overlay.reviewed_value, f.sourceOverlay.reviewed_value);
+  const summary = await review.getSelectedPublicationSummary({
+    analysis_snapshot_id: thirdSnapshot.analysis_snapshot_id,
+    selected_review_batch_id: thirdBatch.selected_review_batch_id,
+    reviewer_id: thirdBatch.reviewer_id
+  });
+  assert.equal(summary.status, 'READY');
+  const publication = await review.publishSelectedReviewedVersion(selectedPublicationInput({
+    snapshot: thirdSnapshot, batch: thirdBatch
+  }, summary));
+  assert.equal(publication.active_release_id, publication.storyline_release_id);
+  assert.equal((await store.read(thirdSnapshot.analysis_snapshot_id))
+    .selected_review_decision_operations[secondInput.replay_request_id].source_review_overlay_id,
+  first.overlay.review_overlay_id);
+});
 
 test('a unique later clarification does not displace the exact selected base revision', async t => {
   const f = await fixture(t, { clarificationSubjects: ['Later clarification'] });
@@ -624,7 +925,9 @@ test('selected batch read returns only the owned original selections and current
     selected_review_batch_id: f.batch.selected_review_batch_id,
     reviewer_id: f.batch.reviewer_id
   });
-  assert.deepEqual(Object.keys(read).sort(), ['batch', 'items', 'overlay_head_id', 'store_version']);
+  assert.deepEqual(Object.keys(read).sort(),
+    ['batch', 'items', 'overlay_head_id', 'replay_issues', 'store_version']);
+  assert.deepEqual(read.replay_issues, []);
   assert.equal(read.items.length, 1);
   assert.equal(read.items[0].candidate_id, f.batch.items[0].candidate_id);
   assert.equal(read.items[0].original_selected_revision_id, f.batch.items[0].selected_revision_id);

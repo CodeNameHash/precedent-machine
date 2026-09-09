@@ -30,7 +30,8 @@ function createInput(f) {
 test('runtime creates, reads and decides only one selected DEVELOPMENT batch', async t => {
   const f = await setup(t);
   assert.deepEqual(Object.keys(f.runtime).sort(), ['appendDecision', 'createBatch',
-    'getPublicationSummary', 'listReviewGroups', 'publishReviewedVersion', 'readBatch']);
+    'getPublicationSummary', 'listReviewGroups', 'publishReviewedVersion', 'readBatch',
+    'replayCorrection']);
   assert.deepEqual(await f.runtime.listReviewGroups({ job_id: f.saved.job.ordinary_analysis_job_id,
     after_selected_review_batch_id: null, limit: 10 }, reviewer), {
     state: 'READY', ordinary_analysis_job_id: f.saved.job.ordinary_analysis_job_id,
@@ -192,7 +193,17 @@ test('invalid batch and decision fields fail before opening a private result pac
       selected_review_batch_id: validDecision.selected_review_batch_id,
       publication_confirmation_id: `selected-publication-confirmation:${'f'.repeat(64)}`,
       expected_store_version: 1, expected_overlay_head_id: null,
-      expected_active_release_id: null, reviewer_id: 'browser-owned' }, reviewer)
+      expected_active_release_id: null, reviewer_id: 'browser-owned' }, reviewer),
+    () => f.runtime.replayCorrection({
+      source_job_id: f.saved.job.ordinary_analysis_job_id,
+      target_job_id: f.saved.job.ordinary_analysis_job_id,
+      source_selected_review_batch_id: validDecision.selected_review_batch_id,
+      target_selected_review_batch_id: validDecision.selected_review_batch_id,
+      source_review_overlay_id: `review-overlay:${'f'.repeat(64)}`,
+      replay_request_id: '44444444-4444-4444-8444-444444444444',
+      expected_source_overlay_head_id: null,
+      expected_target_overlay_head_id: null
+    }, reviewer)
   ];
   for (const call of invalidCalls) {
     await assert.rejects(call(), /ORDINARY_SELECTED_REVIEW_RUNTIME_INPUT_INVALID/);
