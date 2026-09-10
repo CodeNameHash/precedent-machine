@@ -92,13 +92,26 @@ test('CLI parses audit profile and status arguments', () => {
   });
 });
 
+test('CLI accepts a fifteen-minute allowance for a bounded local transport attempt', async t => {
+  const { directory } = await setup(t);
+  const profile = writeProfile(t, ORDERED_SECTION_EXTRACTION_PROFILE);
+  const result = runCli(['--directory', directory, '--profile', profile,
+    '--max-model-calls', '1', '--timeout-ms', '900000', '--binary', process.execPath]);
+  assert.equal(result.status, 1, result.stderr);
+  const saved = JSON.parse(result.stdout.trim().split('\n').at(-1));
+  assert.equal(saved.provider_requests_started, 1);
+  assert.equal(saved.live_calls, 1);
+  assert.equal(saved.completed_source_units, 0);
+  assert.equal(saved.status, 'partial');
+});
+
 test('CLI refuses invalid timeout or timeout on non-run commands before writes', async t => {
   const { directory } = await setup(t);
   const before = fs.readdirSync(directory).sort();
-  for (const timeout of ['0', '-1', '1.5', 'NaN', '600001', '01', '1e3', '0x10', '+1']) {
+  for (const timeout of ['0', '-1', '1.5', 'NaN', '900001', '01', '1e3', '0x10', '+1']) {
     const result = runCli(['--directory', directory, '--timeout-ms', timeout]);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /timeout-ms must be an integer between 1 and 600000/);
+    assert.match(result.stderr, /timeout-ms must be an integer between 1 and 900000/);
     assert.deepEqual(fs.readdirSync(directory).sort(), before);
   }
   for (const action of [['--status'], ['--prepare-metsera'],

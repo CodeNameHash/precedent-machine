@@ -4,7 +4,8 @@ const React = require('react');
 const { ReadScopeView } = require('./ReadScopeView.js');
 const { ScopedDealOverview } = require('./ScopedDealOverview.js');
 const styles = require('./ScopedSaleProcessView.module.css');
-const { assertOrdinaryDraftPageMatchesJob, loadOrdinaryDraftPage, loadOrdinaryEvidence }
+const { assertOrdinaryDraftPageMatchesJob, loadOrdinaryDraftPage, loadOrdinaryEvidence,
+  loadOrdinaryLinkedProposals }
   = require('../../lib/client/ordinary-analysis-client.js');
 const { appendOrdinaryAnalysisDraftPage, startOrdinaryAnalysisDraftAssembly,
   verifyOrdinaryAnalysisDraftPageSet }
@@ -90,7 +91,12 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     React.createElement(ReadScopeView, { scopeView: displayed, navigation: null,
     selectedReview: null, displayTitle: 'Sale Process',
     evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
-      jobId, readScope, evidenceSpanId }) })));
+      jobId, readScope, evidenceSpanId }),
+    linkedProposalsLoader: displayed.scope_kind === 'ANALYSIS_RUN'
+      ? ({ analysisSnapshotId, anchorCandidateId, statedRevisionId,
+        referencedCandidateId, cursor }) => loadOrdinaryLinkedProposals({ jobId,
+        analysisSnapshotId, anchorCandidateId, statedRevisionId, referencedCandidateId, cursor })
+      : null })));
 }
 
 module.exports = { SaleProcessShell, ScopedSaleProcessView, appendVerifiedDraftPage,

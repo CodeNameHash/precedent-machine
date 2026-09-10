@@ -2,7 +2,7 @@ const React = require('react');
 const { OrdinaryDraftView } = require('./OrdinaryDraftView.js');
 
 function OrdinaryProgressiveDraftView({ assembly, jobId, busy, error, title, evidenceLoader,
-  onLoadMore, onLoadAll, reviewScopeExtensionRef, styles = {} }) {
+  linkedProposalsLoader, onLoadMore, onLoadAll, reviewScopeExtensionRef, styles = {} }) {
   return React.createElement(React.Fragment, null,
     React.createElement('p', { role: 'status' }, `Loaded ${assembly.loaded} of ${assembly.total} proposals.`),
     !assembly.complete && React.createElement('div', { className: styles.actions },
@@ -14,7 +14,7 @@ function OrdinaryProgressiveDraftView({ assembly, jobId, busy, error, title, evi
         assembly.loaded} of ${assembly.total} proposals.`),
     error && React.createElement('p', { role: 'alert' }, error),
     React.createElement(OrdinaryDraftView, { jobId, scopeView: assembly.result, navigation: null,
-      displayTitle: title, evidenceLoader, reviewScopeExtensionRef }));
+      displayTitle: title, evidenceLoader, linkedProposalsLoader, reviewScopeExtensionRef }));
 }
 
 module.exports = { OrdinaryProgressiveDraftView };

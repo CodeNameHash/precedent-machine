@@ -8,13 +8,14 @@ import analysisClient from '../../lib/client/ordinary-analysis-client.js';
 import progressiveDraft from '../../lib/client/ordinary-progressive-draft.js';
 
 const { selectionResponse, jobResponse, loadLinkedAnalysis, loadOrdinaryDraftPage,
-  assertOrdinaryDraftPageMatchesJob } = analysisClient;
+  assertOrdinaryDraftPageMatchesJob, loadOrdinaryLinkedProposals } = analysisClient;
 const { acceptDraftPage, loadRemainingDraftPages, commitDraftAssemblyForReview } = progressiveDraft;
 export const { pollDelay, statusMessage, loadSavedJob, readyResult,
   decodeResultResponse, loadOrdinaryEvidence } = analysisClient;
 export { loadLinkedAnalysis };
 
 const STORAGE_KEY = 'storylines:ordinary-analysis-request:v1';
+const SELECTION_STORAGE_KEY = 'storylines:ordinary-analysis-selection:v1';
 const STORAGE_SCHEMA = 'storylines-ordinary-analysis-browser-request/1.0.0';
 const JOB_ID = /^ordinary-analysis-job:[a-f0-9]{64}$/;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
@@ -63,6 +64,53 @@ export function removeStoredBrowserRequest(storage) {
   }
 }
 
+export function removeStoredBrowserSelection(storage) {
+  try { storage.removeItem(SELECTION_STORAGE_KEY); } catch {
+    throw new Error('ORDINARY_ANALYSIS_SELECTION_STORAGE_REMOVE_FAILED');
+  }
+}
+
+export function resolveBrowserSelection(storage, selections, restoredRequest = null) {
+  const available = new Set(selections.map(row => row.selection_key));
+  if (restoredRequest) {
+    if (!available.has(restoredRequest.selection_key)) throw new Error('SAVED_SELECTION_UNAVAILABLE');
+    return restoredRequest.selection_key;
+  }
+  let preferred;
+  try { preferred = storage.getItem(SELECTION_STORAGE_KEY); } catch {
+    throw new Error('ORDINARY_ANALYSIS_SELECTION_STORAGE_READ_FAILED');
+  }
+  if (preferred === null) return selections[0].selection_key;
+  if (!SAFE_NAME.test(preferred) || !available.has(preferred)) {
+    throw new Error('ORDINARY_ANALYSIS_SELECTION_STATE_INVALID');
+  }
+  return preferred;
+}
+
+export function persistBrowserSelection(storage, selectionKey, selections) {
+  if (!SAFE_NAME.test(selectionKey || '')
+    || !selections.some(row => row.selection_key === selectionKey)) {
+    throw new Error('ORDINARY_ANALYSIS_SELECTION_STATE_INVALID');
+  }
+  try { storage.setItem(SELECTION_STORAGE_KEY, selectionKey); } catch {
+    throw new Error('ORDINARY_ANALYSIS_SELECTION_STORAGE_WRITE_FAILED');
+  }
+  return selectionKey;
+}
+
+export function selectBrowserSource({ storage, selections, selectionKey, busy, saved, job }) {
+  if (busy) return null;
+  const durableRequest = readStoredBrowserRequest(storage);
+  if (durableRequest !== null && (saved === null
+    || JSON.stringify(durableRequest) !== JSON.stringify(saved)
+    || saved.job_id === null || saved.job_id !== job?.ordinary_analysis_job_id
+    || saved.selection_key !== job?.selection_key || !REPLACEABLE.has(job?.status))) return null;
+  if (durableRequest === null && saved !== null) return null;
+  persistBrowserSelection(storage, selectionKey, selections);
+  return { selectedSelectionKey: selectionKey, requestStateReady: true,
+    resetInvalid: false, storageReadFailed: false, error: '' };
+}
+
 export async function loadLinkedPageState(linkedJobId,
   fetcher = window.fetch.bind(window)) {
   const linked = await loadLinkedAnalysis({ job_id: linkedJobId, draft_page: true }, fetcher);
@@ -84,9 +132,12 @@ export async function loadSavedReadyDraftPage(request,
 
 export function AnalysisPageView({ selections, job, message, error, busy, stopped,
   requestStateReady, hasSavedRequest, savedJobId, onStart, onCheck, onClear,
-  onRetryStorage, recoveryHistory = [], linkedMode = false }) {
+  onRetryStorage, recoveryHistory = [], linkedMode = false, selectedSelectionKey,
+  onSelectSelection }) {
   const replaceable = REPLACEABLE.has(job?.status);
-  const canStart = requestStateReady && selections.length === 1
+  const effectiveSelectionKey = selectedSelectionKey || selections[0]?.selection_key || null;
+  const selected = selections.find(row => row.selection_key === effectiveSelectionKey);
+  const canStart = requestStateReady && Boolean(selected)
     && (!hasSavedRequest || replaceable) && !busy;
   return <main className={styles.page}>
     <header className={styles.header}>
@@ -98,7 +149,13 @@ export function AnalysisPageView({ selections, job, message, error, busy, stoppe
     </header>
     <section className={`${styles.card}${error ? ` ${styles.error}` : ''}`}>
       <p className={styles.label}>Source</p>
-      <p className={styles.choice}>{selections[0]?.label || 'Loading available source…'}</p>
+      {selections.length > 1 ? <select aria-label="Source" value={effectiveSelectionKey || ''}
+        disabled={busy || (hasSavedRequest && !replaceable)}
+        onChange={event => onSelectSelection?.(event.target.value)}>
+        {selections.map(row => <option key={row.selection_key} value={row.selection_key}>
+          {row.label}</option>)}
+      </select> : <p className={styles.choice}>{selected?.label || selections[0]?.label
+        || 'Loading available source…'}</p>}
       <p className={styles.message} role="status">{error || message}</p>
       {recoveryHistory.length > 1 && <ol aria-label="Recovery history">
         {recoveryHistory.map((item, index) => <li key={item.ordinary_analysis_job_id}>
@@ -106,7 +163,7 @@ export function AnalysisPageView({ selections, job, message, error, busy, stoppe
             item.status.toLowerCase()}.</li>)}
       </ol>}
       <div className={styles.actions}>
-        {canStart && <button type="button" onClick={onStart}>
+        {canStart && <button type="button" onClick={() => onStart(selected.selection_key)}>
           {replaceable ? 'Start new analysis' : 'Start analysis'}
         </button>}
         {stopped && hasSavedRequest
@@ -122,10 +179,10 @@ export function AnalysisPageView({ selections, job, message, error, busy, stoppe
   </main>;
 }
 
-export function PagedDraftView({ assembly, jobId, busy, error, title, evidenceLoader, onLoadMore,
-  onLoadAll, reviewScopeExtensionRef }) {
+export function PagedDraftView({ assembly, jobId, busy, error, title, evidenceLoader,
+  linkedProposalsLoader, onLoadMore, onLoadAll, reviewScopeExtensionRef }) {
   return <OrdinaryProgressiveDraftView {...{ assembly, jobId, busy, error, title, evidenceLoader,
-    onLoadMore, onLoadAll, reviewScopeExtensionRef }} styles={styles} />;
+    linkedProposalsLoader, onLoadMore, onLoadAll, reviewScopeExtensionRef }} styles={styles} />;
 }
 export { acceptDraftPage, loadRemainingDraftPages };
 
@@ -149,6 +206,7 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
   const [requestStateReady, setRequestStateReady] = useState(false);
   const [resetInvalid, setResetInvalid] = useState(false);
   const [storageReadFailed, setStorageReadFailed] = useState(false);
+  const [selectedSelectionKey, setSelectedSelectionKey] = useState(null);
   const mounted = useRef(true);
   const pageRequest = useRef(0);
   const reviewScopeExtensionRef = useRef({ state: 'PENDING' });
@@ -161,11 +219,9 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
   const restoreFromStorage = useCallback(rows => {
     try {
       const restored = readStoredBrowserRequest(window.localStorage);
-      if (restored && restored.selection_key !== rows[0].selection_key) {
-        throw new Error('SAVED_SELECTION_UNAVAILABLE');
-      }
+      const selectedKey = resolveBrowserSelection(window.localStorage, rows, restored);
       setStorageReadFailed(false); setResetInvalid(false); setError('');
-      setRequestStateReady(true); setSaved(restored);
+      setRequestStateReady(true); setSaved(restored); setSelectedSelectionKey(selectedKey);
       setMessage(restored ? 'Restoring the saved analysis request.' : 'Ready to start.');
     } catch (storageError) {
       setRequestStateReady(false);
@@ -232,8 +288,9 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
 
   const selectionLabel = useMemo(() => selections.find(row =>
     row.selection_key === saved?.selection_key)?.label
+      || selections.find(row => row.selection_key === selectedSelectionKey)?.label
       || (linkedJobId ? 'Saved analysis' : selections[0]?.label || 'Saved analysis'),
-  [linkedJobId, selections, saved?.selection_key]);
+  [linkedJobId, selections, saved?.selection_key, selectedSelectionKey]);
 
   const poll = useCallback(async (request, isCurrent) => {
     if (!request) return false;
@@ -295,13 +352,13 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
     return () => { cancelled = true; clearTimeout(timer); };
   }, [poll, pollAttempt, stopped, scopeView, error, unavailable, saved]);
 
-  function start() {
-    if (!requestStateReady || selections.length !== 1 || busy
+  function start(selectionKey) {
+    if (!requestStateReady || !selections.some(row => row.selection_key === selectionKey) || busy
       || (saved && !REPLACEABLE.has(job?.status))) return;
     pageRequest.current += 1;
     let next;
     try {
-      next = persistNewBrowserRequest(window.localStorage, selections[0].selection_key);
+      next = persistNewBrowserRequest(window.localStorage, selectionKey);
     } catch {
       setError('The browser could not save this request. No analysis was submitted. Retry when browser storage is available.');
       return;
@@ -313,7 +370,10 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
   function clear() {
     if (!resetInvalid) return;
     pageRequest.current += 1;
-    try { removeStoredBrowserRequest(window.localStorage); } catch {
+    try {
+      removeStoredBrowserSelection(window.localStorage);
+      removeStoredBrowserRequest(window.localStorage);
+    } catch {
       setError('Invalid saved browser state could not be reset. No new request was created.');
       return;
     }
@@ -322,14 +382,30 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
     setPollAttempt(0); setResetInvalid(false); setRequestStateReady(true);
     setMessage('Ready to start.');
   }
+  function selectSelection(selectionKey) {
+    try {
+      const next = selectBrowserSource({ storage: window.localStorage, selections,
+        selectionKey, busy, saved, job });
+      if (!next) return;
+      setSelectedSelectionKey(next.selectedSelectionKey); setRequestStateReady(next.requestStateReady);
+      setResetInvalid(next.resetInvalid); setStorageReadFailed(next.storageReadFailed);
+      setError(next.error);
+    } catch {
+      setError('The browser could not save the selected source. No analysis was submitted.');
+    }
+  }
   if (unavailable) return <main className={styles.unavailable}><h1>Analysis unavailable</h1>
     <p>{unavailable}</p></main>;
   const displayedJobId = linkedJobId ? job?.ordinary_analysis_job_id : saved?.job_id;
   const evidenceLoader = ({ readScope, evidenceSpanId }) =>
     loadOrdinaryEvidence({ jobId: displayedJobId, readScope, evidenceSpanId });
+  const linkedProposalsLoader = ({ analysisSnapshotId, anchorCandidateId,
+    statedRevisionId, referencedCandidateId, cursor }) => loadOrdinaryLinkedProposals({
+    jobId: displayedJobId, analysisSnapshotId, anchorCandidateId, statedRevisionId,
+    referencedCandidateId, cursor });
   if (scopeView) return <OrdinaryDraftView jobId={displayedJobId} scopeView={scopeView} navigation={null}
-      displayTitle={selectionLabel} evidenceLoader={({ readScope, evidenceSpanId }) =>
-      loadOrdinaryEvidence({ jobId: displayedJobId, readScope, evidenceSpanId })} />;
+      displayTitle={selectionLabel} evidenceLoader={evidenceLoader}
+      linkedProposalsLoader={linkedProposalsLoader} />;
   if (draftAssembly) {
     const loadPages = async loadAll => {
       if (!draftAssembly.state.next_cursor || busy) return;
@@ -358,6 +434,7 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
     };
     return <PagedDraftView assembly={draftAssembly} jobId={displayedJobId} busy={busy} error={pageError}
       title={selectionLabel} evidenceLoader={evidenceLoader}
+      linkedProposalsLoader={linkedProposalsLoader}
       reviewScopeExtensionRef={reviewScopeExtensionRef}
       onLoadMore={() => loadPages(false)} onLoadAll={() => loadPages(true)} />;
   }
@@ -365,6 +442,8 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
     ? [{ selection_key: job?.selection_key || 'linked', label: selectionLabel }] : selections;
   return <AnalysisPageView selections={displayedSelections} job={job} message={message} error={error}
     busy={busy} stopped={stopped} requestStateReady={requestStateReady}
+    selectedSelectionKey={linkedJobId ? displayedSelections[0].selection_key : selectedSelectionKey}
+    onSelectSelection={selectSelection}
     hasSavedRequest={linkedJobId !== null || saved !== null}
     savedJobId={displayedJobId || linkedJobId} onStart={start}
     onCheck={() => { setError(''); setStopped(false); setPollAttempt(0); }}

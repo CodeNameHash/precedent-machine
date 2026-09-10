@@ -43,7 +43,7 @@ function readProfile(file, label) {
 async function main(argv = process.argv.slice(2)) {
   const options = argumentsFrom(argv);
   if (options.help) {
-    console.log('Optional per-call time limit: --timeout-ms N (1 to 600000 milliseconds; default 120000). This does not change saved request identity.');
+    console.log('Optional per-call time limit: --timeout-ms N (1 to 900000 milliseconds; default 120000). This does not change saved request identity.');
     console.log('Structural-range preparation defaults to version 1.1.0. Add --structural-profile-version 1.2.0 to include the Board recommendation and reasons without changing an existing bundle.');
     console.log('Optional audit selection for run or status: --audit-profile AUDIT_PROFILE.json. Extraction and audit profiles are separate.');
     console.log('Explicit recovery: --retry-failed-attempt CODEX_CLI_ATTEMPT_ID. This preserves the failed attempt and creates a separate linked attempt. It never retries a pending call.');
@@ -54,8 +54,8 @@ async function main(argv = process.argv.slice(2)) {
   if (!options.directory) throw new Error('--directory is required');
   const timeoutMs = options['timeout-ms'] === undefined ? undefined : Number(options['timeout-ms']);
   if (timeoutMs !== undefined && (!/^[1-9][0-9]*$/.test(options['timeout-ms'])
-    || !Number.isSafeInteger(timeoutMs) || timeoutMs > 600000)) {
-    throw new Error('--timeout-ms must be an integer between 1 and 600000');
+    || !Number.isSafeInteger(timeoutMs) || timeoutMs > 900000)) {
+    throw new Error('--timeout-ms must be an integer between 1 and 900000');
   }
   if (options['structural-profile-version'] && !options['prepare-structural-ranges-from']) {
     throw new Error('--structural-profile-version requires --prepare-structural-ranges-from');

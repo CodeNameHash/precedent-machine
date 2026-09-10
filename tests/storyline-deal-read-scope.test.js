@@ -179,6 +179,36 @@ test('saved draft and release render only their immutable scope contents', () =>
   assert.doesNotMatch(releaseHtml, /These are not reviewed facts/);
 });
 
+test('Sale Process draft wires linked proposals while a reviewed release does not', () => {
+  const draft = view();
+  const bidId = `candidate:${'4'.repeat(64)}`;
+  const jumpId = `candidate:${'5'.repeat(64)}`;
+  const bidRevisionId = `revision:${'6'.repeat(64)}`;
+  const jumpRevisionId = `revision:${'7'.repeat(64)}`;
+  draft.proposals = [{ candidate_id: bidId, concept_id: 'bid.proposal',
+    value: { bidder: 'Novo Nordisk', consideration: '$86.20 per share' },
+    review_state: 'PROPOSED', disposition: 'resolved', evidence_span_ids: [evidenceId],
+    revisions: [{ revision_id: bidRevisionId, candidate_id: bidId,
+      proposed_value: { bidder: 'Novo Nordisk', consideration: '$86.20 per share' },
+      evidence_span_id: evidenceId, review_state: 'PROPOSED', disposition: 'resolved' }] },
+  { candidate_id: jumpId, concept_id: 'process.deal_jump',
+    value: { approach_description: 'Novo Nordisk made a revised proposal.', conditions: [],
+      related_event_references: [{ kind: 'CANDIDATE', candidate_id: bidId,
+        concept_id: 'bid.proposal', evidence_span_id: evidenceId }] },
+    review_state: 'PROPOSED', disposition: 'review_queue', evidence_span_ids: [evidenceId],
+    revisions: [{ revision_id: jumpRevisionId, candidate_id: jumpId,
+      proposed_value: { approach_description: 'Novo Nordisk made a revised proposal.',
+        conditions: [], related_event_references: [{ kind: 'CANDIDATE', candidate_id: bidId,
+          concept_id: 'bid.proposal', evidence_span_id: evidenceId }] },
+      evidence_span_id: evidenceId, review_state: 'PROPOSED', disposition: 'review_queue' }] }];
+  const draftHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
+    { jobId, initialDraftPage: draftPage(draft) }));
+  assert.match(draftHtml, />Show linked proposals</);
+  const releaseHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
+    { jobId, scopeView: view(true) }));
+  assert.doesNotMatch(releaseHtml, /Show linked proposals/);
+});
+
 test('Sale Process shell keeps the locked black-and-white responsive frame', () => {
   const css = fs.readFileSync(path.join(__dirname,
     '../components/storylines/ScopedSaleProcessView.module.css'), 'utf8');

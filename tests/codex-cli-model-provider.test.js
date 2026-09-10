@@ -74,6 +74,26 @@ function createCodexCliModelProvider(options = {}) {
   });
 }
 
+test('explicit runtime allowance reaches transport without changing default or request identity', async () => {
+  const request = { purpose: 'source-unit-extraction',
+    prompt_template: { text: 'Read only the source.' },
+    extraction_profile: { mode: 'ordered-section-v1', concepts: {} },
+    source_unit: { text: 'Bounded source text.' } };
+  const identities = [];
+  for (const timeoutMs of [undefined, 900000]) {
+    let observed;
+    const provider = createCodexCliModelProvider({ timeoutMs,
+      transport: async input => {
+        observed = input.timeoutMs;
+        return { exitCode: 0, stdout: jsonl(), stderr: '' };
+      } });
+    identities.push(await provider.describeRequestIdentity(request));
+    await provider.complete(request);
+    assert.equal(observed, timeoutMs === undefined ? 120000 : 900000);
+  }
+  assert.deepEqual(identities[0], identities[1]);
+});
+
 test('Codex CLI provider sends bounded JSON on stdin in an isolated tool-free invocation', async () => {
   let call;
   const provider = createCodexCliModelProvider({

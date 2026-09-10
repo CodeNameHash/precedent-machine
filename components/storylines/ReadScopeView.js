@@ -335,6 +335,116 @@ function ScopeEvidence({ evidenceSpanId, readScope, workspaceKey, value, setValu
   return h('button', { type: 'button', onClick: requestEvidence },
     current.state === 'error' ? 'Retry checked evidence' : 'Read checked evidence');
 }
+function bidCandidateReferences(value, found = []) {
+  if (!value || typeof value !== 'object') return found;
+  if (!Array.isArray(value) && value.kind === 'CANDIDATE'
+    && value.concept_id === 'bid.proposal'
+    && typeof value.candidate_id === 'string' && typeof value.evidence_span_id === 'string') {
+    found.push(value); return found;
+  }
+  Object.values(value).forEach(child => bidCandidateReferences(child, found));
+  return found;
+}
+function LinkedProposalsPage({ page, evidence, updateEvidence, evidenceLoader,
+  workspaceKey = 'metsera-phase1c-process' }) {
+  return h('section', { 'aria-label': 'Linked proposals' },
+    h('p', null, 'These are separate machine-proposed records. Their terms have not been combined.'),
+    page.rows.map(row => {
+      const proposal = row.proposal;
+      const allSourceIds = [...new Set([...(proposal.evidence_span_ids || []),
+        ...proposal.revisions.flatMap(revision => [revision.evidence_span_id,
+          ...(revision.evidence_span_ids || [])]),
+        ...row.references.map(reference => reference.evidence_span_id)].filter(Boolean))];
+      const sourceElements = sourceIds => sourceIds.map(id => h('div', { key: id },
+          h('code', { className: styles.evidenceId }, id),
+          h(ScopeEvidence, { evidenceSpanId: id, readScope: page.read_scope, workspaceKey,
+            value: evidence[id], setValue: value => updateEvidence(id, value), evidenceLoader })));
+      const separate = row.relation === 'SEPARATE_PROPOSAL_REFERENCING_SAME_BID';
+      return h('article', { key: `${row.relation}:${proposal.candidate_id}` },
+        h('h4', null, row.relation === 'STATED_REFERENCED_PROPOSAL'
+          ? 'Referenced proposal' : 'Separate proposal referencing the same bid'),
+        h('p', null, 'Machine-proposed and not accepted or selected.'),
+        separate && h('p', null,
+          'The exact matching version is shown below. Other saved values remain separate.'),
+        h('p', null, processConceptTitle(proposal.concept_id, proposal.value)),
+        h(ProcessValue, { value: proposal.value, readableObjects: true }),
+        row.diagnostic?.reason_codes?.length > 0 && h('ul', null,
+          row.diagnostic.reason_codes.map(code => h('li', { key: code },
+            DIAGNOSTIC_REASONS[code] || code))),
+        separate && row.relation_revisions.map(revision => {
+          const matchedSourceIds = [...new Set([revision.evidence_span_id,
+            ...(revision.evidence_span_ids || []), ...row.references
+              .filter(reference => reference.owner_revision_id === revision.revision_id)
+              .map(reference => reference.evidence_span_id)].filter(Boolean))];
+          return h('section', { key: revision.revision_id },
+            h('p', null, `Matched referencing revision ${revision.revision_id}. `,
+              'Status: machine-proposed, unreviewed and not selected.'),
+            h(ProcessValue, { value: revision.proposed_value, readableObjects: true }),
+            h('details', { className: styles.itemDetails },
+              h('summary', null, 'Exact sources for this matched revision'),
+              sourceElements(matchedSourceIds)));
+        }),
+        !separate && proposal.revisions.length > 0 && h('details', { className: styles.itemDetails },
+          h('summary', null, `Saved revisions (${proposal.revisions.length})`),
+          proposal.revisions.map(revision => h('section', { key: revision.revision_id },
+            h('p', null, `Revision ${revision.revision_id}. Status: ${revision.review_state}.`),
+            h(ProcessValue, { value: revision.proposed_value, readableObjects: true })))),
+        h('details', { className: styles.itemDetails },
+          h('summary', null, separate ? 'Exact sources for the original proposal record'
+            : 'Exact sources'), sourceElements(separate ? proposal.evidence_span_ids : allSourceIds)));
+    }));
+}
+function LinkedProposalsControl({ anchorCandidateId, revision, referencedCandidateId,
+  targetOrdinal = 1, targetCount = 1, analysisSnapshotId,
+  loader, evidence, updateEvidence, evidenceLoader, workspaceKey }) {
+  const [state, setState] = React.useState({ status: 'idle', page: null });
+  if (typeof loader !== 'function') return null;
+  async function load(cursor = null) {
+    if (state.status === 'loading') return;
+    setState(current => ({ ...current, status: 'loading' }));
+    try {
+      const next = await loader({ analysisSnapshotId, anchorCandidateId,
+        statedRevisionId: revision.revision_id, referencedCandidateId, cursor });
+      setState(current => {
+        if (!current.page || cursor === null) return { status: 'ready', page: next };
+        const appended = appendLinkedProposalsPage(current.page, next, referencedCandidateId);
+        return appended ? { status: 'ready', page: appended }
+          : { status: 'error', page: current.page };
+      });
+    } catch { setState(current => ({ ...current, status: 'error' })); }
+  }
+  if (!state.page) return h('div', null,
+    h('button', { type: 'button', disabled: state.status === 'loading', onClick: () => load(null),
+      'aria-label': `Show linked proposals for referenced bid ${targetOrdinal} of ${targetCount}` },
+      state.status === 'error' ? 'Retry linked proposals' : state.status === 'loading'
+        ? 'Opening linked proposals…' : targetCount === 1 ? 'Show linked proposals'
+          : `Show linked proposals for referenced bid ${targetOrdinal}`),
+    state.status === 'error' && h('p', { role: 'alert' }, 'Linked proposals could not be verified.'));
+  return h('details', { open: true, className: styles.itemDetails },
+    h('summary', null, `Linked proposals (${state.page.total_rows})`),
+    h(LinkedProposalsPage, { page: state.page, evidence, updateEvidence,
+      evidenceLoader, workspaceKey }),
+    state.page.next_cursor && h('button', { type: 'button', disabled: state.status === 'loading',
+      onClick: () => load(state.page.next_cursor) }, state.status === 'loading'
+      ? 'Opening more linked proposals…' : 'Load more linked proposals'),
+    state.status === 'error' && h('p', { role: 'alert' },
+      'More linked proposals could not be verified. Loaded records remain visible.'));
+}
+function appendLinkedProposalsPage(current, next, referencedCandidateId) {
+  const priorIds = new Set(current?.rows?.map(row => row.proposal.candidate_id));
+  if (!current || !next || next.start_ordinal !== current.rows.length
+    || next.cursor !== current.next_cursor
+    || next.ordinary_analysis_job_id !== current.ordinary_analysis_job_id
+    || JSON.stringify(next.read_scope) !== JSON.stringify(current.read_scope)
+    || next.analysis_snapshot_id !== current.analysis_snapshot_id
+    || next.anchor_candidate_id !== current.anchor_candidate_id
+    || next.stated_revision_id !== current.stated_revision_id
+    || next.referenced_candidate_id !== referencedCandidateId
+    || next.total_rows !== current.total_rows
+    || next.rows.some(row => priorIds.has(row.proposal.candidate_id))) return null;
+  return { ...next, start_ordinal: 0, cursor: null,
+    rows: [...current.rows, ...next.rows] };
+}
 function decisionLabel(decision) {
   if (decision === 'EDIT') return 'Save edit and accept';
   if (decision === 'REJECT') return 'Reject';
@@ -770,7 +880,7 @@ function ReadScopeView(props) {
 
 function ReadScopeContent({ scopeView, navigation, selectedReview = null,
   workspaceKey = 'metsera-phase1c-process', evidenceLoader = loadScopedEvidence,
-  displayTitle = 'Metsera / Pfizer' }) {
+  linkedProposalsLoader = null, displayTitle = 'Metsera / Pfizer' }) {
   const [evidence, setEvidence] = React.useState({});
   const [flaggedOnly, setFlaggedOnly] = React.useState(false);
   let diagnostics = null;
@@ -818,8 +928,13 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
             workspaceKey, value: evidence[id], setValue: value => updateEvidence(id, value),
             evidenceLoader })));
       const laterRevisions = draft ? (item.revisions || []).filter(revision => revisionParents(revision).length > 0) : [];
+      const baseLinkedRevisions = draft ? (item.revisions || []).filter(revision =>
+        revisionParents(revision).length === 0
+        && bidCandidateReferences(revision.proposed_value).length > 0) : [];
       const competingRevisions = diagnostic?.reason_codes.includes('COMPETING_REVISIONS');
       const laterRevisionElements = laterRevisions.map((revision, revisionIndex) => {
+        const linkedTargets = [...new Set(bidCandidateReferences(revision.proposed_value)
+          .map(reference => reference.candidate_id))];
         const revisionEvidenceIds = [...new Set([
           revision.evidence_span_id, ...(revision.evidence_span_ids || [])
         ].filter(Boolean))];
@@ -835,6 +950,12 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
           h('div', null, h('dt', null, 'Prior revision identifiers'), h('dd', null,
             revisionParents(revision).map(id => h('div', { key: id }, h('code', null, id)))))),
         h(ProcessValue, { value: revision.proposed_value, readableObjects: true }),
+        linkedTargets.map((referencedCandidateId, targetIndex) =>
+          h(LinkedProposalsControl, { key: referencedCandidateId,
+            anchorCandidateId: item.candidate_id, revision, referencedCandidateId,
+            targetOrdinal: targetIndex + 1, targetCount: linkedTargets.length,
+            analysisSnapshotId: scopeView.analysis_snapshot_id, loader: linkedProposalsLoader,
+            evidence, updateEvidence, evidenceLoader, workspaceKey })),
         revisionEvidenceIds.length > 0 && h('details', { className: styles.itemDetails },
           h('summary', null, 'Source for this proposed revision'),
           revisionEvidenceIds.length > 1 && h('p', null,
@@ -879,6 +1000,16 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         account.supported && h('details', { className: styles.itemDetails },
           h('summary', null, 'Fully labelled details'),
           h(ProcessValue, { value: item.value, readableObjects: true })),
+        baseLinkedRevisions.flatMap(revision => {
+          const targets = [...new Set(bidCandidateReferences(revision.proposed_value)
+            .map(reference => reference.candidate_id))];
+          return targets.map((referencedCandidateId, targetIndex) => h(LinkedProposalsControl, {
+            key: `${revision.revision_id}:${referencedCandidateId}`,
+            anchorCandidateId: item.candidate_id, revision, referencedCandidateId,
+            targetOrdinal: targetIndex + 1, targetCount: targets.length,
+            analysisSnapshotId: scopeView.analysis_snapshot_id, loader: linkedProposalsLoader,
+            evidence, updateEvidence, evidenceLoader, workspaceKey }));
+        }),
         laterRevisionElements.length > 0 && h('details', { className: styles.itemDetails,
           'aria-label': 'Later proposed revisions' },
         h('summary', null, `Later proposed revisions (${laterRevisionElements.length})`),
@@ -988,7 +1119,8 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
 }
 
 module.exports = { CONCEPT_TITLES, DISPLAY_VALUES, FIELD_LABELS, ProcessReferenceValue,
-  ProcessValue, ProcessValueEditor, ProcessValueList, ReadScopeNavigation, ReadScopeView,
+  LinkedProposalsPage, appendLinkedProposalsPage, ProcessValue, ProcessValueEditor, ProcessValueList,
+  ReadScopeNavigation, ReadScopeView,
   ReferenceFollowupStatus, ScopeEvidence,
   SelectedSourceScope, addStructuredArrayItem, createStructuredArrayItem, fieldLabel,
   loadScopedEvidence, parseProcessFieldValue, processConceptTitle, removeStructuredArrayItem,

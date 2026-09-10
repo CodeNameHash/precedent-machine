@@ -43,11 +43,26 @@ Execution view:
   ORDERED_RANGE_EVIDENCE_SCOPE_INVALID. Two passages are saved as complete.
   The exact response is preserved for a no-new-call repair and replay. No
   accepted deal-jump result is yet claimed. The saved response replay now
-  succeeds with zero new calls and unchanged raw responses. A further bounded
+  succeeds with zero new calls and unchanged raw responses. Further bounded
   batches completed through passage 25. Passage 26 then reached the local
   two-minute call limit. One explicitly linked ten-minute retry saved that
-  passage; all 26 earlier call records remain unchanged. The next bounded
-  batch has resumed from passage 27; the proposals remain unreviewed.
+  passage; all 26 earlier call records remain unchanged. The next ten calls
+  completed through passage 36 and paused cleanly. All 47 selected passages
+  are now processed, with 203 saved proposals and four proposed later Novo
+  approaches. All 15 relationship checks are complete. Five of 11 source-audit
+  batches are saved. The third reached its ten-minute call limit with no final
+  answer, then one explicit linked retry succeeded. All 66 earlier call files
+  are unchanged. The fourth batch also reached that limit without a final
+  answer; its one explicit linked retry succeeded. All 68 earlier call files
+  remain unchanged. The fifth batch also reached the ten-minute cutoff. Its
+  one explicit retry succeeded with a fifteen-minute allowance. All 70 earlier
+  call files remain unchanged. The remaining six batches are running with the
+  same source, model and audit profile. The proposals remain unreviewed.
+  The integrated linked-proposal display passes the full active test suite,
+  type check and focused lint. A read of the actual November 4 proposal also
+  verifies that its linked negotiation record displays the November 6,
+  10:00 a.m. Eastern deadline and exact source. This is a local extraction
+  check, not final audited ordinary delivery or completion of Phase 2.
   Two earlier local development checks
   now record the missing exclusivity-extension and projection-count examples,
   using four new calls in total. Their tests pass. They are not new complete
@@ -1994,6 +2009,12 @@ resume behaviour. Isolate experiments from the live run and retain their raw
 results. Do not change the active method merely because an alternative uses
 fewer calls or produces more candidates. This is not legal qualification.
 
+Ben clarified in the architecture chat on 2026-09-10 that the comparison must
+include relationship extraction as a separate second pass. Prefer the strongest
+and most accurate design unless it is several times slower or more expensive.
+Small runtime or cost differences are secondary. This direction does not
+restart experiments or change the current Phase 2 execution order.
+
 The bounded experiment is complete on 36 unchanged source units and 81
 pre-recorded development assertions. Native single-unit reading used 36 calls,
 1,271.365 seconds and 1,277,457 input tokens. Four-unit groups used 10 calls,
@@ -2481,9 +2502,10 @@ before repairing context selection under a new request identity.
       bounded check of all three distinct saved result packages found no missed
       model-recorded positive for those types. The same current sources state
       no express projection-version count or exclusivity extension. Do not
-      manufacture either. The Metsera pre-signing change of counterparties
-      remains a legal classification question, not a reason to repeat completed
-      extraction experiments. This fixture item remains open.
+      manufacture either. Under Ben's 2026-09-10 definition, the Metsera
+      pre-signing change of counterparties is not a deal jump. Do not repeat
+      completed extraction experiments to re-open that question. This fixture
+      item remains open.
       A separately identified Forest City development check now records an
       exclusivity extension. The current 2.1 profile read one complete source
       paragraph in two saved model calls, taking 58.8 seconds. Snapshot
@@ -2513,7 +2535,7 @@ before repairing context selection under a new request identity.
       the filing crosses separate HTML page containers. The complete captured
       source and both model responses are preserved. Deal jump remains the
       missing positive type. Ben resolved its definition on 2026-09-10; the
-      current saved filings contain no actual post-signing third-party approach.
+      original saved filings contain no actual post-signing third-party approach.
       The separately identified 2.3 extraction profile now implements that
       definition and is connected to extraction, source checking and review.
       It requires distinct known target, approaching party and signed-up buyer,
@@ -2614,7 +2636,85 @@ before repairing context selection under a new request identity.
       clear. The service catalogue also now resolves the exact saved deal-jump
       2.3 and standard concept-fit 2.1 pair, without substituting the separately
       named six-candidate audit. Eleven profile/runtime tests pass. These two
-      narrow delivery changes are pending application deployment.
+      narrow delivery changes are live on Preview commit `89beb96`, deployment
+      `dpl_FYNmyjPYAB5BEbuobXVJbaiSGxov`. The stable checklist matches this
+      committed plan. The next ten source calls saved snapshot
+      `analysis-snapshot:cc3d6fc664026976b35bc9bf56d3ea3ecf43d0aef5a5264e7fefa687cfb17597`
+      at 36 of 47 passages and paused cleanly. The final eleven source passages
+      completed with the same profiles, source identities and ten-minute
+      allowance. Snapshot
+      `analysis-snapshot:d99d74626064c51450dff89b1e5513c6aed22d62e75f3d009fa3f4cd2f8e5bed`
+      contains all 47 processed units and 203 proposals, including four
+      proposed Novo approaches. It paused before the first of 15 relationship
+      checks. Ten relationship checks then completed and paused cleanly at
+      snapshot
+      `analysis-snapshot:ee8f6d15d86b89bda6039d281c76f2ca42f5a9eb496edecdb785782aa44b0253`.
+      The same run has resumed the remaining checks, then the bound concept-fit
+      source audit. Independent inspection of that saved snapshot confirms a
+      proposed link between the November 4 approach and its bid. The expiry is
+      still in a separate linked negotiation record; its display completeness
+      remains to be checked. No final checked or accepted result is claimed.
+      The recorded original October 25 proposal now preserves its immutable
+      candidate, initial revision, complete model request and response, and all
+      three exact source passages across both filings. Both default regression
+      tests pass without a model call or skipped test. This is development
+      evidence, not legal acceptance or automation qualification. The final
+      audited-result and product-display checks remain open.
+      All 15 relationship checks have now completed. The saved extraction is
+      ready at snapshot
+      `analysis-snapshot:6ef3900638152e253c288701dcba47dd8e1c1b6aedcfb526c7d329c1f1f0e552`.
+      Its source audit has started with 11 planned batches. This does not make
+      the audit complete or any proposal accepted.
+      The first completed audit batch supports the original October 25
+      deal-jump proposal under profile 2.3, with no source findings. Independent
+      inspection verified all 13 field citations against the three exact
+      source passages. This batch checks the original value, not the later
+      proposed revision that adds the bid link. The remaining audit batches
+      and final displayed-result verification are still required.
+      The third audit batch reached the ten-minute call limit after two
+      successful batches. Failed attempt
+      `codex-cli-attempt:5bac7526fc0a41aa1ea9d28372b7d538baf0cfd0d86375621f3689fb3aeadacd`
+      has no final answer. One explicit linked retry uses the same batch,
+      source and profiles with a one-call ceiling. The 66 prior call files
+      were fingerprinted before that retry. The full active test suite passes;
+      the 65 original user files remain unchanged. The linked-record display
+      repair is being implemented separately and is not yet deployed.
+      That one-call retry succeeded and paused cleanly at three of 11 batches.
+      All 66 prior call files remain byte-identical, with one new linked retry
+      record. The same run has resumed the remaining eight audit batches
+      without a retry flag or a change to source, model or profile.
+      The fourth audit batch then reached the same ten-minute limit without
+      a final answer. Its separate failed attempt
+      `codex-cli-attempt:02a93336de06a1bc521f22328c2c1deacacc17bcc4d5a68d3157c29bb7cddafb`
+      remains saved. One explicit linked retry is running with a one-call
+      ceiling; all 68 earlier call files were fingerprinted first. Three
+      completed audit batches remain saved. No source or audit profile changed.
+      The fourth-batch retry succeeded and paused cleanly at four of 11.
+      All 68 earlier call files are byte-identical, with one new linked retry
+      record. Normal continuation has resumed the remaining seven batches
+      with the same profiles and no retry flag.
+      The fifth audit batch reached the ten-minute cutoff without a final
+      answer. Failed attempt
+      `codex-cli-attempt:ba80c9de37056edf07a7071fa4afec4fc8be469f2e17e755366785ddf003808b`
+      is preserved, along with all 70 earlier call files. The explicit local
+      allowance is now capped at fifteen minutes; its default remains two
+      minutes. Tests verify the upper bound, refusal on non-run commands,
+      delivery to the local process and unchanged request identity. One
+      linked retry of this batch is running with that allowance and a one-call
+      ceiling. No source, model, audit profile or ordinary-worker setting changed.
+      The linked-proposal display repair is imported after independent code
+      and requirement reviews. It opens a bounded group of exact linked records
+      on demand, preserves separate values and matched proposed revisions,
+      and exposes their exact source. Both the admin preview and Sale Process
+      page are connected. The saved-source chooser also supports the two
+      Metsera options without replacing an unresolved browser request. Root
+      reproduced and fixed a missed pending-request recovery case before
+      import. Integrated verification is in progress; this code is not live
+      and the final recorded November 4 audit/display check remains open.
+      The private one-job delivery configuration is prepared and
+      independently reviewed, with zero model calls allowed. It refuses to
+      start while extraction or audit is incomplete. Its Preview selection is
+      not yet enabled and no delivery job has been queued.
       The corrected recorded regression preserves all three exact evidence
       records and refuses changed prior evidence. Independent review is clear.
       The production reader reopened the partial draft and all three source

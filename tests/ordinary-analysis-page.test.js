@@ -8,6 +8,7 @@ const { renderToStaticMarkup } = require('react-dom/server');
 const swc = require('next/dist/build/swc');
 const { planOrdinaryAnalysisDraftPages }
   = require('../lib/server/ordinary-analysis-draft-pages');
+const { selectionResponse } = require('../lib/client/ordinary-analysis-client');
 
 function loadPage(reactOverride = null) {
   const filename = path.resolve(__dirname, '../pages/admin/storyline-analysis.js');
@@ -108,6 +109,138 @@ test('ordinary page has one human source action and no review workflow', () => {
   }
 });
 
+test('ordinary page accepts two exact sources and starts only the selected source', () => {
+  const { AnalysisPageView } = loadPage();
+  const selections = [
+    { selection_key: 'metsera-development-v12', label: 'Metsera development source' },
+    { selection_key: 'metsera-combined-deal-jump-v13', label: 'Metsera combined deal jump' }
+  ];
+  let started = null;
+  const view = AnalysisPageView({ selections, selectedSelectionKey: selections[1].selection_key,
+    job: null, message: 'Ready to start.', error: '', busy: false, stopped: false,
+    requestStateReady: true, hasSavedRequest: false, onSelectSelection() {},
+    onStart: selectionKey => { started = selectionKey; }, onCheck() {} });
+  const children = React.Children.toArray(view.props.children);
+  const card = children.find(child => child.type === 'section');
+  const cardChildren = React.Children.toArray(card.props.children);
+  const select = cardChildren.find(child => child.type === 'select');
+  assert.equal(select.props.value, selections[1].selection_key);
+  assert.deepEqual(React.Children.toArray(select.props.children).map(option => option.props.value),
+    selections.map(row => row.selection_key));
+  const actions = cardChildren.find(child => child.type === 'div');
+  const start = React.Children.toArray(actions.props.children).find(child => child?.type === 'button');
+  start.props.onClick();
+  assert.equal(started, selections[1].selection_key);
+});
+
+test('source catalogue decoder refuses duplicate and malformed rows', () => {
+  const row = { selection_key: 'metsera-development-v12', label: 'Metsera development source' };
+  assert.deepEqual(selectionResponse({ selections: [row, {
+    selection_key: 'metsera-combined-deal-jump-v13', label: 'Metsera combined deal jump'
+  }] }).map(item => item.selection_key),
+  ['metsera-development-v12', 'metsera-combined-deal-jump-v13']);
+  for (const selections of [[row, row], [{ ...row, extra: true }],
+    [{ ...row, label: '' }], Array.from({ length: 101 }, (_, index) => ({
+      selection_key: `selection-${index}`, label: `Selection ${index}` }))]) {
+    assert.throws(() => selectionResponse({ selections }), /SELECTION_RESPONSE_INVALID/);
+  }
+});
+
+test('source preference does not alter a pending saved request', () => {
+  const { resolveBrowserSelection, persistBrowserSelection, selectBrowserSource } = loadPage();
+  const selections = [
+    { selection_key: 'metsera-development-v12', label: 'Metsera development source' },
+    { selection_key: 'metsera-combined-deal-jump-v13', label: 'Metsera combined deal jump' }
+  ];
+  const pending = JSON.stringify({ schema: 'storylines-ordinary-analysis-browser-request/1.0.0',
+    selection_key: selections[0].selection_key,
+    request_nonce: '11111111-1111-4111-8111-111111111111', job_id: null });
+  const values = new Map([['storylines:ordinary-analysis-request:v1', pending],
+    ['storylines:ordinary-analysis-selection:v1', selections[1].selection_key]]);
+  const storage = { getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value) };
+  const restored = JSON.parse(pending);
+  assert.equal(resolveBrowserSelection(storage, selections, restored), selections[0].selection_key);
+  assert.equal(selectBrowserSource({ storage, selections, selectionKey: selections[1].selection_key,
+    busy: false, saved: restored, job: null }), null);
+  assert.equal(values.get('storylines:ordinary-analysis-selection:v1'), selections[1].selection_key);
+  assert.equal(values.get('storylines:ordinary-analysis-request:v1'), pending);
+  assert.equal(selectBrowserSource({ storage, selections, selectionKey: selections[0].selection_key,
+    busy: false, saved: null, job: null }), null);
+  assert.equal(values.get('storylines:ordinary-analysis-selection:v1'), selections[1].selection_key);
+  const unlisted = JSON.stringify({ ...restored, selection_key: 'retired-selection' });
+  values.set('storylines:ordinary-analysis-request:v1', unlisted);
+  assert.equal(selectBrowserSource({ storage, selections, selectionKey: selections[0].selection_key,
+    busy: false, saved: null, job: null }), null);
+  assert.equal(values.get('storylines:ordinary-analysis-request:v1'), unlisted);
+  values.delete('storylines:ordinary-analysis-request:v1');
+  const recovered = selectBrowserSource({ storage, selections,
+    selectionKey: selections[1].selection_key, busy: false, saved: null, job: null });
+  assert.deepEqual(recovered, { selectedSelectionKey: selections[1].selection_key,
+    requestStateReady: true, resetInvalid: false, storageReadFailed: false, error: '' });
+  assert.equal(values.has('storylines:ordinary-analysis-request:v1'), false);
+  assert.equal(persistBrowserSelection(storage, selections[0].selection_key, selections),
+    selections[0].selection_key);
+});
+
+test('manual source recovery cannot bypass corrupt or unreadable pending storage', () => {
+  const { selectBrowserSource } = loadPage();
+  const selections = [
+    { selection_key: 'metsera-development-v12', label: 'Metsera development source' },
+    { selection_key: 'metsera-combined-deal-jump-v13', label: 'Metsera combined deal jump' }
+  ];
+  let writes = 0;
+  const corrupt = { getItem: key => key === 'storylines:ordinary-analysis-request:v1'
+    ? '{' : 'metsera-development-v12', setItem() { writes += 1; } };
+  assert.throws(() => selectBrowserSource({ storage: corrupt, selections,
+    selectionKey: selections[1].selection_key, busy: false, saved: null, job: null }),
+  /BROWSER_STATE_INVALID/);
+  const unreadable = { getItem() { throw new Error('blocked'); }, setItem() { writes += 1; } };
+  assert.throws(() => selectBrowserSource({ storage: unreadable, selections,
+    selectionKey: selections[1].selection_key, busy: false, saved: null, job: null }),
+  /STORAGE_READ_FAILED/);
+  assert.equal(writes, 0);
+});
+
+test('replaceable status authorises only the exact durable saved job', () => {
+  const { selectBrowserSource } = loadPage();
+  const selections = [
+    { selection_key: 'metsera-development-v12', label: 'Metsera development source' },
+    { selection_key: 'metsera-combined-deal-jump-v13', label: 'Metsera combined deal jump' }
+  ];
+  const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+  const saved = { schema: 'storylines-ordinary-analysis-browser-request/1.0.0',
+    selection_key: selections[0].selection_key,
+    request_nonce: '11111111-1111-4111-8111-111111111111', job_id: jobId };
+  let durable = JSON.stringify(saved);
+  let writes = 0;
+  let preference = selections[0].selection_key;
+  const storage = { getItem: key => key === 'storylines:ordinary-analysis-request:v1'
+    ? durable : preference, setItem(key, value) {
+      assert.equal(key, 'storylines:ordinary-analysis-selection:v1');
+      writes += 1; preference = value;
+    } };
+  const select = (selectedSaved, job) => selectBrowserSource({ storage, selections,
+    selectionKey: selections[1].selection_key, busy: false, saved: selectedSaved, job });
+  assert.equal(select(saved, { ordinary_analysis_job_id: `ordinary-analysis-job:${'b'.repeat(64)}`,
+    selection_key: saved.selection_key, status: 'FAILED' }), null);
+  assert.equal(select(saved, { ordinary_analysis_job_id: jobId,
+    selection_key: selections[1].selection_key, status: 'FAILED' }), null);
+  const pending = { ...saved, job_id: null };
+  durable = JSON.stringify(pending);
+  assert.equal(select(pending, { ordinary_analysis_job_id: jobId,
+    selection_key: pending.selection_key, status: 'RECOVERY_REQUIRED' }), null);
+  assert.equal(writes, 0);
+  durable = JSON.stringify(saved);
+  assert.deepEqual(select(saved, { ordinary_analysis_job_id: jobId,
+    selection_key: saved.selection_key, status: 'FAILED' }), {
+    selectedSelectionKey: selections[1].selection_key, requestStateReady: true,
+    resetInvalid: false, storageReadFailed: false, error: '' });
+  assert.equal(preference, selections[1].selection_key);
+  assert.equal(durable, JSON.stringify(saved));
+  assert.equal(writes, 1);
+});
+
 test('a partial draft starts optional review, reports progress and retains a failed next-page action', () => {
   const { PagedDraftView } = loadPage();
   const scope = linkedResult(linkedJob('a', 'READY')).result;
@@ -126,6 +259,15 @@ test('a partial draft starts optional review, reports progress and retains a fai
   assert.equal((html.match(/>Load more</g) || []).length, 1);
   assert.equal((html.match(/>Load all remaining rows</g) || []).length, 1);
   assert(html.indexOf('Load all remaining rows') < html.indexOf('<article'));
+});
+
+test('paged draft wrapper passes the linked proposal loader to the progressive draft', () => {
+  const { PagedDraftView } = loadPage();
+  const linkedProposalsLoader = async () => {};
+  const view = PagedDraftView({ assembly: {}, jobId: `ordinary-analysis-job:${'a'.repeat(64)}`,
+    busy: false, error: '', title: 'Saved analysis', evidenceLoader: async () => {},
+    linkedProposalsLoader, onLoadMore() {}, onLoadAll() {} });
+  assert.equal(view.props.linkedProposalsLoader, linkedProposalsLoader);
 });
 
 test('a corrupt final page cannot replace the retryable partial assembly', async () => {
@@ -358,7 +500,8 @@ test('uncertain and invalid saved requests cannot silently mint a new request', 
 });
 
 test('browser storage helpers fail closed, retain saved bytes and recover', () => {
-  const { persistNewBrowserRequest, readStoredBrowserRequest, removeStoredBrowserRequest } = loadPage();
+  const { persistNewBrowserRequest, readStoredBrowserRequest, removeStoredBrowserRequest,
+    removeStoredBrowserSelection } = loadPage();
   let value = null;
   let setFailures = 1;
   let getFailures = 1;
@@ -379,6 +522,9 @@ test('browser storage helpers fail closed, retain saved bytes and recover', () =
   assert.throws(() => removeStoredBrowserRequest(storage), /STORAGE_REMOVE_FAILED/);
   assert.equal(value, JSON.stringify(saved));
   removeStoredBrowserRequest(storage);
+  assert.equal(value, null);
+  value = 'poisoned-selection';
+  removeStoredBrowserSelection(storage);
   assert.equal(value, null);
 });
 
