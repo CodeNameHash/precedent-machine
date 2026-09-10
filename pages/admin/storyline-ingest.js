@@ -8,10 +8,12 @@ import analysisClient from '../../lib/client/ordinary-analysis-client.js';
 import intakeClient from '../../lib/client/ordinary-source-intake-client.js';
 import progressiveDraft from '../../lib/client/ordinary-progressive-draft.js';
 
-const { pollDelay, loadOrdinaryEvidence, retryFailedJob } = analysisClient;
+const { pollDelay, loadOrdinaryEvidence, retryFailedJob, loadOrdinaryAnalysisWorkerHealth }
+  = analysisClient;
 const { MAX_POLLS, getBrowserStorage, readStoredIntakeRequest, persistNewIntakeRequest, removeStoredIntakeRequest,
   loadSourceChoices, createIntakeFetcher, pollIntakeRequest } = intakeClient;
 const { acceptDraftPage, loadRemainingDraftPages, commitDraftAssemblyForReview } = progressiveDraft;
+const PROCESSING_HEALTH_RETRY_MS = 30_000;
 
 export function browserErrorMessage(error, saved) {
   if (error?.message === 'ORDINARY_SOURCE_INTAKE_BROWSER_STORAGE_READ_FAILED') {
@@ -50,8 +52,40 @@ function roleName(role) {
   return role.toLowerCase().replaceAll('_', ' ');
 }
 
+export function processingServiceMessage(status) {
+  if (status === 'AVAILABLE') return 'Processing is available.';
+  if (status === 'OFFLINE') {
+    return 'Processing is offline. A saved request will wait until processing restarts.';
+  }
+  if (status === 'BUDGET_EXHAUSTED') {
+    return 'Processing has reached its saved call budget. A saved request will wait until processing restarts with available capacity.';
+  }
+  if (status === 'RECOVERY_REQUIRED') {
+    return 'Processing needs recovery before it can continue. A saved request will wait until recovery is complete.';
+  }
+  if (status === 'SAFE_STOPPED') {
+    return 'Processing stopped safely. A saved request will wait until processing restarts.';
+  }
+  if (status === 'CHECKING') return 'Checking processing availability.';
+  return 'Processing status is unavailable. You can save a request, but processing may not start immediately.';
+}
+
+export function currentProcessingServiceStatus(health, now = Date.now()) {
+  if (!health || typeof health !== 'object') return 'UNAVAILABLE';
+  if (health.status === 'OFFLINE') return 'OFFLINE';
+  const expiresAt = Date.parse(health.expires_at);
+  return Number.isFinite(expiresAt) && expiresAt > now ? health.status : 'UNAVAILABLE';
+}
+
+export function processingServiceRefreshDelay(health, now = Date.now()) {
+  const expiresAt = Date.parse(health?.expires_at);
+  if (!Number.isFinite(expiresAt) || expiresAt <= now) return PROCESSING_HEALTH_RETRY_MS;
+  return Math.min(PROCESSING_HEALTH_RETRY_MS, expiresAt - now);
+}
+
 export function IntakePageView({ selections, selectionKey, sourceUrl, saved, intake, analysisJob,
   recoveryHistory = [], message, error, choicesError, busy, stopped, storageReady, editingNew,
+  workerHealthStatus = 'CHECKING',
   onSelection, onUrl, onStart, onCheck, onRetryFailed, onChooseNew, onBack, onReset,
   onRetryStorage }) {
   const locked = saved !== null && !editingNew;
@@ -76,6 +110,10 @@ export function IntakePageView({ selections, selectionKey, sourceUrl, saved, int
     </header>
     <section className={`${styles.card}${error ? ` ${styles.error}` : ''}`}>
       <form onSubmit={event => { event.preventDefault(); onStart(); }}>
+        <section className={styles.notice} aria-label="Processing service">
+          <p><strong>Processing service</strong></p>
+          <p role="status">{processingServiceMessage(workerHealthStatus)}</p>
+        </section>
         <div className={styles.field}>
           <label htmlFor="filing-source">Deal and source</label>
           <select id="filing-source" value={selectionKey} disabled={locked || busy || !storageReady}
@@ -192,6 +230,7 @@ export default function StorylineIngest({ unavailable }) {
   const [storageReady, setStorageReady] = useState(false);
   const [storageReadFailed, setStorageReadFailed] = useState(false);
   const [resetInvalid, setResetInvalid] = useState(false);
+  const [workerHealthStatus, setWorkerHealthStatus] = useState('CHECKING');
   const [busy, setBusy] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [pollAttempt, setPollAttempt] = useState(0);
@@ -206,6 +245,34 @@ export default function StorylineIngest({ unavailable }) {
     return () => { mounted.current = false; pageRequest.current += 1;
       recoveryRequest.current?.abort(); };
   }, []);
+
+  useEffect(() => {
+    if (unavailable) return undefined;
+    const controller = new AbortController();
+    const fetcher = createIntakeFetcher({ signal: controller.signal });
+    let timer = null;
+    let latest = null;
+    const schedule = value => {
+      timer = setTimeout(() => {
+        if (value?.status !== 'OFFLINE') setWorkerHealthStatus('CHECKING');
+        void read();
+      }, processingServiceRefreshDelay(value));
+    };
+    const read = async () => {
+      try {
+        latest = await loadOrdinaryAnalysisWorkerHealth({ fetcher });
+        if (controller.signal.aborted) return;
+        setWorkerHealthStatus(currentProcessingServiceStatus(latest));
+      } catch {
+        if (controller.signal.aborted) return;
+        latest = null;
+        setWorkerHealthStatus('UNAVAILABLE');
+      }
+      if (!controller.signal.aborted) schedule(latest);
+    };
+    void read();
+    return () => { controller.abort(); if (timer !== null) clearTimeout(timer); };
+  }, [unavailable]);
 
   const restore = useCallback(() => {
     pageRequest.current += 1;
@@ -388,7 +455,8 @@ export default function StorylineIngest({ unavailable }) {
     saved={saved} intake={intake} analysisJob={analysisJob} recoveryHistory={recoveryHistory}
     message={message} error={error}
     choicesError={choicesError} busy={busy} stopped={stopped} storageReady={storageReady}
-    editingNew={editingNew} onSelection={setSelectionKey} onUrl={setSourceUrl} onStart={start}
+    editingNew={editingNew} workerHealthStatus={workerHealthStatus}
+    onSelection={setSelectionKey} onUrl={setSourceUrl} onStart={start}
     onCheck={() => { setError(''); setStopped(false); setPollAttempt(0); }}
     onRetryFailed={retryFailed}
     onChooseNew={chooseNew} onBack={saved ? back : null} onReset={resetInvalid ? reset : null}

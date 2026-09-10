@@ -62,6 +62,60 @@ test('filing page shows the exact source set to freeze with one submission actio
   }
 });
 
+test('offline processing is explicit without blocking a safely queued filing request', () => {
+  const html = render({ workerHealthStatus: 'OFFLINE' });
+  assert.match(html, /aria-label="Processing service"/);
+  assert.match(html, /Processing is offline\. A saved request will wait until processing restarts\./);
+  assert.match(html, />Freeze source set and analyse</);
+});
+
+test('processing health uses one protected same-origin GET and rejects an unknown state', async () => {
+  const { loadOrdinaryAnalysisWorkerHealth } = require('../lib/client/ordinary-analysis-client');
+  const value = { schema: 'storylines-ordinary-analysis-worker-health-public/1.0.0',
+    status: 'SAFE_STOPPED', checked_at: '2026-09-10T12:00:00.000Z',
+    expires_at: '2026-09-10T12:00:30.000Z', total_durable_reserved_calls: 4,
+    absolute_call_ceiling: 10, stop_reason: 'SIGNAL' };
+  const calls = [];
+  const fetcher = async (url, options) => {
+    calls.push({ url, options });
+    return { ok: true, status: 200, json: async () => value };
+  };
+  assert.deepEqual(await loadOrdinaryAnalysisWorkerHealth({ fetcher }), value);
+  assert.deepEqual(calls, [{ url: '/api/storylines/analysis-worker-health',
+    options: { credentials: 'same-origin' } }]);
+  await assert.rejects(loadOrdinaryAnalysisWorkerHealth({ fetcher: async () => ({
+    ok: true, status: 200, json: async () => ({ ...value, status: 'UNKNOWN' })
+  }) }), /WORKER_HEALTH_UNAVAILABLE/);
+});
+
+test('processing availability expires on time and schedules a fresh protected read', () => {
+  const { currentProcessingServiceStatus, processingServiceRefreshDelay } = loadPage();
+  const health = { status: 'AVAILABLE', expires_at: '2026-09-10T12:00:30.000Z' };
+  assert.equal(currentProcessingServiceStatus(health,
+    Date.parse('2026-09-10T12:00:29.999Z')), 'AVAILABLE');
+  assert.equal(currentProcessingServiceStatus(health,
+    Date.parse('2026-09-10T12:00:30.000Z')), 'UNAVAILABLE');
+  assert.equal(processingServiceRefreshDelay(health,
+    Date.parse('2026-09-10T12:00:20.000Z')), 10_000);
+});
+
+test('each processing state gives a precise queue-safe status', () => {
+  const expected = new Map([
+    ['AVAILABLE', 'Processing is available.'],
+    ['CHECKING', 'Checking processing availability.'],
+    ['BUDGET_EXHAUSTED', 'Processing has reached its saved call budget. A saved request will wait until processing restarts with available capacity.'],
+    ['RECOVERY_REQUIRED', 'Processing needs recovery before it can continue. A saved request will wait until recovery is complete.'],
+    ['SAFE_STOPPED', 'Processing stopped safely. A saved request will wait until processing restarts.'],
+    ['UNAVAILABLE', 'Processing status is unavailable. You can save a request, but processing may not start immediately.'],
+    ['UNKNOWN', 'Processing status is unavailable. You can save a request, but processing may not start immediately.']
+  ]);
+  for (const [status, message] of expected) {
+    const html = render({ workerHealthStatus: status });
+    assert.match(html, new RegExp(message.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.match(html, />Freeze source set and analyse</);
+  }
+});
+
 test('filing page shows each typed missing-role warning before freeze', () => {
   const html = render({ selections: [{ source_selection_key: 'proxy', label: 'Test deal proxy',
     source_role: 'MERGER_PROXY_DEFINITIVE', expected_source_roles: [

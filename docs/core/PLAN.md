@@ -8822,8 +8822,10 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
 - [ ] Prove the existing Phase 3 source-to-result exit through ordinary operation.
       This tracks the exit already stated below, not a new feature or a change
       of order. The current private worker health response is OFFLINE. Screen
-      checks and reopening saved results do not prove that a newly submitted
-      source can proceed to a usable result without developer intervention.
+      checks and reopening saved results do not prove that an ordinary source
+      submission or selection can proceed to a usable result without developer
+      intervention. The exit allows selecting the real saved Metsera source;
+      it does not require unnecessary re-extraction of unchanged source text.
       Resolve the current service state and complete that proof using the
       existing deals, preserving saved results and explicit call allowances.
 
