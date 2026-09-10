@@ -49,15 +49,18 @@ Execution view:
   passage; all 26 earlier call records remain unchanged. The next ten calls
   completed through passage 36 and paused cleanly. All 47 selected passages
   are now processed, with 203 saved proposals and four proposed later Novo
-  approaches. All 15 relationship checks are complete. Five of 11 source-audit
+  approaches. All 15 relationship checks are complete. Seven of 11 source-audit
   batches are saved. The third reached its ten-minute call limit with no final
   answer, then one explicit linked retry succeeded. All 66 earlier call files
   are unchanged. The fourth batch also reached that limit without a final
   answer; its one explicit linked retry succeeded. All 68 earlier call files
   remain unchanged. The fifth batch also reached the ten-minute cutoff. Its
   one explicit retry succeeded with a fifteen-minute allowance. All 70 earlier
-  call files remain unchanged. The remaining six batches are running with the
-  same source, model and audit profile. The proposals remain unreviewed.
+  call files remain unchanged. Batches six and seven then succeeded. Batch
+  eight reached the fifteen-minute limit without a final answer. Its failed
+  call is saved, and its one controlled linked retry is running. All 74 earlier
+  call files were fingerprinted first. Source, model and audit profile remain
+  unchanged. The proposals remain unreviewed.
   The integrated linked-proposal display passes the full active test suite,
   type check and focused lint. A read of the actual November 4 proposal also
   verifies that its linked negotiation record displays the November 6,
@@ -2700,8 +2703,10 @@ before repairing context selection under a new request identity.
       allowance is now capped at fifteen minutes; its default remains two
       minutes. Tests verify the upper bound, refusal on non-run commands,
       delivery to the local process and unchanged request identity. One
-      linked retry of this batch is running with that allowance and a one-call
-      ceiling. No source, model, audit profile or ordinary-worker setting changed.
+      linked retry of this batch succeeded with that allowance and a one-call
+      ceiling. All 70 earlier call files remain byte-identical. The remaining
+      six batches are running normally, without a retry flag. No source, model,
+      audit profile or ordinary-worker setting changed.
       The linked-proposal display repair is imported after independent code
       and requirement reviews. It opens a bounded group of exact linked records
       on demand, preserves separate values and matched proposed revisions,
@@ -2709,8 +2714,33 @@ before repairing context selection under a new request identity.
       page are connected. The saved-source chooser also supports the two
       Metsera options without replacing an unresolved browser request. Root
       reproduced and fixed a missed pending-request recovery case before
-      import. Integrated verification is in progress; this code is not live
-      and the final recorded November 4 audit/display check remains open.
+      import. The full active suite, type check and focused lint pass. Commit
+      `04fcff6` is live on private Preview deployment
+      `dpl_BVFhLrxZmmMT41hvSaFWgBY4VkuH`. Both its unique URL and stable alias
+      pass a real Chrome check against the existing completed Metsera job:
+      the January 23 Party 1 bid opens with four separate related records,
+      exact source quotation and successful reload, with no script errors or
+      data writes. The checklist matches the deployed plan; unauthenticated
+      job access is refused. A local read of the completed extraction also
+      verifies the November 4 approach's exact linked acceptance deadline and
+      source. The final recorded November 4 audit/delivery check remains open.
+      The separate admin-page browser check returns the same correct linked
+      records, exact source and successful reload, but one measured request
+      takes 53,967 ms. This is not acceptable interactive performance. The
+      linked route currently reopens the full saved analysis, unlike the
+      paged draft and source routes. Diagnosis reproduced 54,511 ms cold and
+      1,875 ms warm browser reads. The full package is about 40 MB; selecting
+      the five linked rows itself takes 3 ms. The existing saved-display first
+      page reads in 1,302 ms. The narrow repair reuses those existing page
+      files, reads at most four concurrently, and preserves the complete page
+      set's identity check before selecting linked records. It introduces no
+      data format or migration. The repair is imported after separate code
+      standards and plan reviews found no remaining issue. It refuses missing
+      audit diagnostics for current-format results while keeping older-format
+      compatibility. A runtime regression proves that a changed but correctly
+      re-addressed page still fails the complete page-set identity check. Root's
+      59 focused checks, type check and lint pass. The full active suite is
+      running. The delay is not yet repaired on Preview.
       The private one-job delivery configuration is prepared and
       independently reviewed, with zero model calls allowed. It refuses to
       start while extraction or audit is incomplete. Its Preview selection is

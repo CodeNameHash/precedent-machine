@@ -87,6 +87,58 @@ test('authenticated linked query returns one bounded exact-revision page from th
     ['Acceptance by November 6 at 10:00 a.m.']);
 });
 
+test('authenticated linked query uses the verified serving draft before full-package fallback',
+  async () => {
+    const fullCalls = [];
+    const servingCalls = [];
+    const handler = createOrdinaryAnalysisResultHandler({ env,
+      runtimeProvider: () => ({
+        async read(input) { fullCalls.push(input); return runtimeValue(); }
+      }),
+      servingRuntimeProvider: () => ({
+        readDraftPage: async () => assert.fail('linked query must assemble the serving draft'),
+        readEvidence: async () => assert.fail('linked query must not read evidence'),
+        async readDraft(input) { servingCalls.push(input); return runtimeValue(); }
+      }) });
+    const query = { job_id: jobId, linked_proposals: '1',
+      analysis_snapshot_id: snapshotId, anchor_candidate_id: anchorId,
+      stated_revision_id: anchorRevisionId, referenced_candidate_id: bidId };
+    const result = await invoke(handler, query);
+    assert.equal(result.statusCode, 200);
+    assert.deepEqual(servingCalls, [{ job_id: jobId }]);
+    assert.deepEqual(fullCalls, []);
+    assert.deepEqual(result.body.result.rows.map(row => row.proposal.candidate_id),
+      [bidId, relatedId]);
+  });
+
+test('linked serving failures do not fall back, while exact historical absence does', async () => {
+  const fullCalls = [];
+  let servingResult = new Error('CURRENT_ATTACHMENT_CORRUPT');
+  const handler = createOrdinaryAnalysisResultHandler({ env,
+    runtimeProvider: () => ({
+      async read(input) { fullCalls.push(input); return runtimeValue(); }
+    }),
+    servingRuntimeProvider: () => ({
+      readDraftPage: async () => assert.fail('not used'),
+      readEvidence: async () => assert.fail('not used'),
+      async readDraft() {
+        if (servingResult instanceof Error) throw servingResult;
+        return servingResult;
+      }
+    }) });
+  const query = { job_id: jobId, linked_proposals: '1',
+    analysis_snapshot_id: snapshotId, anchor_candidate_id: anchorId,
+    stated_revision_id: anchorRevisionId, referenced_candidate_id: bidId };
+  const corrupt = await invoke(handler, query);
+  assert.equal(corrupt.statusCode, 503);
+  assert.deepEqual(fullCalls, []);
+
+  servingResult = { state: 'HISTORICAL_NO_ATTACHMENT', ordinary_analysis_job_id: jobId };
+  const historical = await invoke(handler, query);
+  assert.equal(historical.statusCode, 200);
+  assert.deepEqual(fullCalls, [{ job_id: jobId }]);
+});
+
 test('linked query refuses a mismatched snapshot and incomplete query', async () => {
   const handler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
     read: async () => runtimeValue()

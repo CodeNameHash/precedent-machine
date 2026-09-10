@@ -8,11 +8,12 @@ const { createClient } = require('@supabase/supabase-js');
 
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
 const { contentId } = require('../lib/storylines/phase0-analysis');
+const { sha256 } = require('../lib/storylines/utf8-coordinates');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { createOrdinaryAnalysisResultDelivery }
   = require('../lib/server/ordinary-analysis-result-delivery');
-const { prepareOrdinaryAnalysisResultPackage }
+const { deriveOrdinaryAnalysisResultReceiptId, prepareOrdinaryAnalysisResultPackage }
   = require('../lib/server/ordinary-analysis-result-package');
 const { createOrdinaryAnalysisServingPublisher }
   = require('../lib/server/ordinary-analysis-serving-publisher');
@@ -24,6 +25,9 @@ const { createOrdinaryAnalysisServingAttachment }
   = require('../lib/server/ordinary-analysis-serving-attachment');
 const { createOrdinaryAnalysisServingReadRuntime }
   = require('../lib/server/ordinary-analysis-serving-read-runtime');
+const { appendOrdinaryAnalysisDraftPage, decodeOrdinaryAnalysisDraftPage,
+  startOrdinaryAnalysisDraftAssembly, verifyOrdinaryAnalysisDraftPageSet }
+  = require('../lib/client/ordinary-analysis-draft-pages');
 const { RESULT_BUCKET, MAX_OBJECT_BYTES }
   = require('../lib/server/ordinary-analysis-result-storage');
 const { createOrdinaryAnalysisResultFixture }
@@ -89,12 +93,14 @@ async function fixture(t) {
   const legacyAttachment = createOrdinaryAnalysisServingAttachment({ job: saved.job,
     authority: legacyAuthority, result_package_receipt_id: attachment.result_package_receipt_id,
     manifest_descriptor: legacyArtifact.manifest_descriptor });
-  return { job: saved.job, attachment, objects, legacyAttachment, legacyObjects };
+  return { job: saved.job, attachment, objects, legacyAttachment, legacyObjects, projected };
 }
 
 function runtimeFixture(base, overrides = {}) {
   const dbRequests = [];
   const storageReads = [];
+  let activeStorageReads = 0;
+  let maximumConcurrentStorageReads = 0;
   let job = Object.hasOwn(overrides, 'job') ? overrides.job : base.job;
   let attachment = Object.hasOwn(overrides, 'attachment')
     ? overrides.attachment : base.attachment;
@@ -121,9 +127,17 @@ function runtimeFixture(base, overrides = {}) {
       return {
         async download(key) {
           storageReads.push(key);
-          const bytes = objects.get(key);
-          return bytes ? { data: new Blob([bytes]), error: null }
-            : { data: null, error: { code: 'NoSuchKey', status: 404 } };
+          activeStorageReads++;
+          maximumConcurrentStorageReads = Math.max(
+            maximumConcurrentStorageReads, activeStorageReads);
+          try {
+            if (overrides.storageDelayMs) {
+              await new Promise(resolve => setTimeout(resolve, overrides.storageDelayMs));
+            }
+            const bytes = objects.get(key);
+            return bytes ? { data: new Blob([bytes]), error: null }
+              : { data: null, error: { code: 'NoSuchKey', status: 404 } };
+          } finally { activeStorageReads--; }
         },
         async upload() { assert.fail('serving reads must not write storage'); }
       };
@@ -131,7 +145,83 @@ function runtimeFixture(base, overrides = {}) {
   } });
   return { runtime: createOrdinaryAnalysisServingReadRuntime({ env: ENV,
     clientFactory, storageClientFactory }), dbRequests, storageReads,
+  get maximumConcurrentStorageReads() { return maximumConcurrentStorageReads; },
   setJob(value) { job = value; }, setAttachment(value) { attachment = value; } };
+}
+
+function largeLegacyBase(base) {
+  const result = structuredClone(base.projected);
+  delete result.reference_followup;
+  delete result.candidate_exclusions;
+  delete result.semantic_coverage;
+  const originals = structuredClone(result.proposals);
+  const originalItems = new Map(result.diagnostics.items.map(row => [row.candidate_id, row]));
+  result.proposals = Array.from({ length: 1200 }, (_, index) => {
+    const proposal = structuredClone(originals[index % originals.length]);
+    proposal.candidate_id = `candidate:${(index + 1).toString(16).padStart(64, '0')}`;
+    proposal.revisions = proposal.revisions.map((revision, revisionIndex) => ({ ...revision,
+      candidate_id: proposal.candidate_id,
+      revision_id: `revision:${(index * 8 + revisionIndex + 1).toString(16).padStart(64, '0')}` }));
+    return proposal;
+  });
+  result.diagnostics = { ...result.diagnostics,
+    schema: 'storylines-ordinary-draft-diagnostics/1.0.0',
+    items: result.proposals.map((proposal, index) => {
+      const original = originals[index % originals.length];
+      const item = structuredClone(originalItems.get(original.candidate_id));
+      const selectedIndex = original.revisions.findIndex(
+        revision => revision.revision_id === item.selected_revision_id);
+      item.candidate_id = proposal.candidate_id;
+      item.selected_revision_id = proposal.revisions[selectedIndex].revision_id;
+      return item;
+    }) };
+  delete result.diagnostics.automation;
+  const artifact = buildOrdinaryAnalysisServingArtifact({
+    authority: base.legacyAttachment.authority,
+    verified_draft: { state: 'READY',
+      ordinary_analysis_job_id: base.job.ordinary_analysis_job_id,
+      analysis_run_id: base.job.outcome.analysis_run_id,
+      analysis_snapshot_id: base.job.outcome.analysis_snapshot_id, result }
+  });
+  const objects = new Map();
+  for (const object of artifact.objects) {
+    objects.set(`objects/${object.sha256}.json`, object.readBytes());
+  }
+  const attachment = createOrdinaryAnalysisServingAttachment({ job: base.job,
+    authority: base.legacyAttachment.authority,
+    result_package_receipt_id: base.legacyAttachment.result_package_receipt_id,
+    manifest_descriptor: artifact.manifest_descriptor });
+  return { ...base, attachment, objects };
+}
+
+function stalePageSetBase(base) {
+  const selected = largeLegacyBase(base);
+  const manifestKey = `objects/${selected.attachment.manifest_descriptor.sha256}.json`;
+  const manifest = JSON.parse(selected.objects.get(manifestKey));
+  const descriptor = manifest.draft_page_set.pages[0];
+  const pageKey = `objects/${descriptor.sha256}.json`;
+  const page = JSON.parse(selected.objects.get(pageKey));
+  page.result.proposals[0].value.stale_page_set_probe = true;
+  page.result.proposals[0].revisions[0].proposed_value.stale_page_set_probe = true;
+  const pageBytes = Buffer.from(`${JSON.stringify(page)}\n`);
+  descriptor.object_id = contentId('ordinary-analysis-serving-draft-page', page);
+  descriptor.byte_length = pageBytes.length;
+  descriptor.sha256 = sha256(pageBytes);
+  const { serving_manifest_id: _priorId, ...manifestBody } = manifest;
+  manifest.serving_manifest_id = contentId('ordinary-analysis-serving-manifest', manifestBody);
+  const manifestBytes = Buffer.from(`${JSON.stringify(manifest)}\n`);
+  const manifestDescriptor = { serving_manifest_id: manifest.serving_manifest_id,
+    byte_length: manifestBytes.length, sha256: sha256(manifestBytes) };
+  const objects = new Map(selected.objects);
+  objects.delete(manifestKey);
+  objects.delete(pageKey);
+  objects.set(`objects/${descriptor.sha256}.json`, pageBytes);
+  objects.set(`objects/${manifestDescriptor.sha256}.json`, manifestBytes);
+  const attachment = createOrdinaryAnalysisServingAttachment({ job: selected.job,
+    authority: selected.attachment.authority,
+    result_package_receipt_id: selected.attachment.result_package_receipt_id,
+    manifest_descriptor: manifestDescriptor });
+  return { ...selected, attachment, objects };
 }
 
 test('reads only the manifest and selected public draft child through installed clients', async t => {
@@ -159,6 +249,146 @@ test('reads only the manifest and selected public draft child through installed 
     p_ordinary_analysis_job_id: base.job.ordinary_analysis_job_id,
     p_expected_version: base.job.version
   });
+});
+
+test('assembles the complete verified serving draft without opening the result package', async t => {
+  const base = await fixture(t);
+  const f = runtimeFixture(base);
+  const result = await f.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id });
+  assert.equal(result.state, 'READY');
+  assert.equal(result.ordinary_analysis_job_id, base.job.ordinary_analysis_job_id);
+  assert.equal(result.analysis_run_id, base.job.outcome.analysis_run_id);
+  assert.equal(result.analysis_snapshot_id, base.job.outcome.analysis_snapshot_id);
+  assert.equal(result.result.schema, 'storylines-read-scope/1.0.0');
+  assert.equal(result.result.analysis_snapshot_id, base.job.outcome.analysis_snapshot_id);
+  assert.equal(result.result.status, 'ready');
+  const manifest = JSON.parse(base.objects.get(
+    `objects/${base.attachment.manifest_descriptor.sha256}.json`));
+  assert.equal(result.result.proposals.length, manifest.draft_page_set.total_proposals);
+  assert.equal(f.dbRequests.length, 2);
+  assert.equal(f.storageReads.length, 1 + manifest.draft_page_set.pages.length);
+  assert.equal(f.storageReads[0], `objects/${base.attachment.manifest_descriptor.sha256}.json`);
+  assert.ok(!f.storageReads.some(key => key.startsWith('jobs/')));
+});
+
+test('refuses a serving draft whose audit diagnostics do not match the READY job', async t => {
+  const base = await fixture(t);
+  const job = structuredClone(base.job);
+  job.outcome.candidate_source_audit_id = `candidate-source-audit:${'f'.repeat(64)}`;
+  const authority = structuredClone(base.legacyAttachment.authority);
+  authority.ready_outcome = structuredClone(job.outcome);
+  const artifact = buildOrdinaryAnalysisServingArtifact({ authority,
+    verified_draft: { state: 'READY', ordinary_analysis_job_id: job.ordinary_analysis_job_id,
+      analysis_run_id: job.outcome.analysis_run_id,
+      analysis_snapshot_id: job.outcome.analysis_snapshot_id, result: base.projected } });
+  const objects = new Map();
+  for (const object of artifact.objects) {
+    objects.set(`objects/${object.sha256}.json`, object.readBytes());
+  }
+  const receiptId = deriveOrdinaryAnalysisResultReceiptId({ job,
+    files: authority.package_files });
+  const attachment = createOrdinaryAnalysisServingAttachment({ job, authority,
+    result_package_receipt_id: receiptId,
+    manifest_descriptor: artifact.manifest_descriptor });
+  const f = runtimeFixture(base, { job, attachment, objects });
+  await assert.rejects(f.runtime.readDraft({ job_id: job.ordinary_analysis_job_id }),
+    /SERVING_READ_RUNTIME_AUDIT_MISMATCH/);
+  assert.ok(!f.storageReads.some(key => key.startsWith('jobs/')));
+});
+
+test('refuses a complete serving page set without the READY audit diagnostics', async t => {
+  const base = await fixture(t);
+  const result = structuredClone(base.projected);
+  delete result.diagnostics;
+  const priorManifest = JSON.parse(base.objects.get(
+    `objects/${base.attachment.manifest_descriptor.sha256}.json`));
+  const evidence = priorManifest.evidence.objects.map(row => JSON.parse(
+    base.objects.get(`objects/${row.sha256}.json`)));
+  const artifact = buildOrdinaryAnalysisServingArtifact({
+    authority: base.attachment.authority,
+    verified_draft: { state: 'READY',
+      ordinary_analysis_job_id: base.job.ordinary_analysis_job_id,
+      analysis_run_id: base.job.outcome.analysis_run_id,
+      analysis_snapshot_id: base.job.outcome.analysis_snapshot_id, result },
+    verified_evidence: evidence
+  });
+  const objects = new Map();
+  for (const object of artifact.objects) {
+    objects.set(`objects/${object.sha256}.json`, object.readBytes());
+  }
+  const attachment = createOrdinaryAnalysisServingAttachment({ job: base.job,
+    authority: base.attachment.authority,
+    result_package_receipt_id: base.attachment.result_package_receipt_id,
+    manifest_descriptor: artifact.manifest_descriptor });
+  const f = runtimeFixture(base, { attachment, objects });
+  await assert.rejects(f.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id }),
+    /SERVING_READ_RUNTIME_AUDIT_MISMATCH/);
+  assert.ok(!f.storageReads.some(key => key.startsWith('jobs/')));
+});
+
+test('preserves a complete legacy page set that predates READY audit diagnostics', async t => {
+  const base = await fixture(t);
+  const result = structuredClone(base.projected);
+  delete result.diagnostics;
+  const artifact = buildOrdinaryAnalysisServingArtifact({
+    authority: base.legacyAttachment.authority,
+    verified_draft: { state: 'READY',
+      ordinary_analysis_job_id: base.job.ordinary_analysis_job_id,
+      analysis_run_id: base.job.outcome.analysis_run_id,
+      analysis_snapshot_id: base.job.outcome.analysis_snapshot_id, result }
+  });
+  const objects = new Map();
+  for (const object of artifact.objects) {
+    objects.set(`objects/${object.sha256}.json`, object.readBytes());
+  }
+  const attachment = createOrdinaryAnalysisServingAttachment({ job: base.job,
+    authority: base.legacyAttachment.authority,
+    result_package_receipt_id: base.legacyAttachment.result_package_receipt_id,
+    manifest_descriptor: artifact.manifest_descriptor });
+  const f = runtimeFixture(base, { attachment, objects });
+  const loaded = await f.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id });
+  assert.equal(loaded.state, 'READY');
+  assert.equal(Object.hasOwn(loaded.result, 'diagnostics'), false);
+  assert.ok(!f.storageReads.some(key => key.startsWith('jobs/')));
+});
+
+test('reads a multi-page draft once with at most four concurrent child reads', async t => {
+  const base = largeLegacyBase(await fixture(t));
+  const manifest = JSON.parse(base.objects.get(
+    `objects/${base.attachment.manifest_descriptor.sha256}.json`));
+  assert.ok(manifest.draft_page_set.pages.length > 4);
+  const f = runtimeFixture(base, { storageDelayMs: 5 });
+  const result = await f.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id });
+  assert.equal(result.result.proposals.length, 1200);
+  assert.equal(f.maximumConcurrentStorageReads, 4);
+  assert.equal(f.storageReads.length, 1 + manifest.draft_page_set.pages.length);
+  assert.deepEqual(f.storageReads.slice(1).sort(), manifest.draft_page_set.pages
+    .map(row => `objects/${row.sha256}.json`).sort());
+
+  const missingObjects = new Map(base.objects);
+  missingObjects.delete(`objects/${manifest.draft_page_set.pages[1].sha256}.json`);
+  const missing = runtimeFixture(base, { objects: missingObjects });
+  await assert.rejects(missing.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id }),
+    /SERVING_ARTIFACT_OBJECT_MISSING/);
+  assert.ok(!missing.storageReads.some(key => key.startsWith('jobs/')));
+});
+
+test('refuses correctly re-addressed pages under a stale final page-set identity', async t => {
+  const base = stalePageSetBase(await fixture(t));
+  const manifest = JSON.parse(base.objects.get(
+    `objects/${base.attachment.manifest_descriptor.sha256}.json`));
+  const pages = manifest.draft_page_set.pages.map(row => decodeOrdinaryAnalysisDraftPage(200,
+    JSON.parse(base.objects.get(`objects/${row.sha256}.json`)),
+    base.job.ordinary_analysis_job_id));
+  let assembly = startOrdinaryAnalysisDraftAssembly(pages[0]);
+  for (const page of pages.slice(1)) assembly = appendOrdinaryAnalysisDraftPage(assembly, page);
+  assert.equal(assembly.complete, true);
+  await assert.rejects(verifyOrdinaryAnalysisDraftPageSet(assembly, pages.at(-1)),
+    /ORDINARY_ANALYSIS_DRAFT_PAGE_INVALID/);
+  const f = runtimeFixture(base);
+  await assert.rejects(f.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id }),
+    /ORDINARY_ANALYSIS_DRAFT_PAGE_INVALID/);
+  assert.ok(!f.storageReads.some(key => key.startsWith('jobs/')));
 });
 
 test('reads one zero-context evidence object and one trust object without package fallback', async t => {
