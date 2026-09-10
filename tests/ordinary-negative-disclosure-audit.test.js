@@ -38,6 +38,8 @@ const { createOrdinaryNegativeDisclosureInventory, assertOrdinaryNegativeDisclos
   = require('../lib/storylines/ordinary-negative-disclosure-inventory');
 const { EXPECTED_AUDIT_PROFILE_IDENTITY, createOrdinaryNegativeDisclosureJob }
   = require('../lib/storylines/ordinary-negative-disclosure-job');
+const { assertOrdinaryAnalysisJob, createOrdinaryAnalysisJob }
+  = require('../lib/storylines/ordinary-analysis-job');
 const { createOrdinaryNegativeDisclosureDriver }
   = require('../lib/server/ordinary-negative-disclosure-driver');
 const { assertOrdinaryNegativeDisclosureReceipt }
@@ -77,8 +79,55 @@ async function setup(t, options = {}) {
     execution_coverage: { status: 'COMPLETE', source_gaps: [], failed_source_unit_ids: [],
       processed_source_unit_ids: sourceUnits.map(unit => unit.source_unit_id) }
   });
-  return { directory, snapshot };
+  return { directory, snapshot, bundle };
 }
+
+test('combined 1.3 parent cannot widen the full-Background supplement to prior filings', async t => {
+  const { directory, snapshot, bundle } = await setup(t);
+  const identity = suffix => ({ profile_id: `fixture-${suffix}`, version: '1.0.0',
+    contract_version: '1.0.0', digest: suffix.repeat(64).slice(0, 64) });
+  const parent = createOrdinaryAnalysisJob({ request: { selection_key: 'combined-fixture',
+    request_nonce: '11111111-1111-4111-8111-111111111111' }, catalogue: { resolve: () => ({
+    host_id: 'local-test', source_bundle_id: bundle.bundle_id,
+    combined_source_bundle_id: `combined-local-source-bundle:${'c'.repeat(64)}`,
+    extraction_profile_identity: identity('a'), source_audit_profile_identity: identity('b'),
+    runner_version: 'fixture-runner', provider_settings_digest: 'd'.repeat(64),
+    assessment_partition: 'DEVELOPMENT'
+  }) }, clock: () => '2026-09-10T12:00:00.000Z' });
+  const priorDocument = { ...structuredClone(snapshot.documents[0]),
+    document_id: 'e'.repeat(64), canonical_sha256: 'f'.repeat(64) };
+  const priorUnit = { ...structuredClone(snapshot.source_units[0]),
+    document_id: priorDocument.document_id, source_unit_id: `source-unit:${'9'.repeat(64)}`,
+    text: 'A prior filing states that the parties entered into exclusivity.',
+    text_sha256: crypto.createHash('sha256').update(
+      'A prior filing states that the parties entered into exclusivity.').digest('hex') };
+  const combinedSnapshot = resign({ ...structuredClone(snapshot),
+    admission_set_id: '8'.repeat(64), documents: [priorDocument, ...snapshot.documents],
+    source_units: [priorUnit, ...snapshot.source_units],
+    execution_coverage: { ...structuredClone(snapshot.execution_coverage),
+      processed_source_unit_ids: snapshot.execution_coverage.processed_source_unit_ids },
+    prior_source_evidence_scope: { state: 'SUPPORTING_EVIDENCE_ONLY',
+      document_ids: [priorDocument.document_id], source_unit_ids: [priorUnit.source_unit_id] } });
+  const readyParent = { ...structuredClone(parent), status: 'READY', version: 1,
+    updated_at: '2026-09-10T12:00:01.000Z', outcome: {
+      analysis_run_id: combinedSnapshot.analysis_run_id,
+      analysis_snapshot_id: combinedSnapshot.analysis_snapshot_id,
+      candidate_source_audit_id: `candidate-source-audit:${'7'.repeat(64)}`,
+      completed_source_units: snapshot.section_manifest.units.length,
+      total_source_units: snapshot.section_manifest.units.length
+    } };
+  assert.equal(assertOrdinaryAnalysisJob(readyParent), readyParent);
+  assert.equal(readyParent.schema, 'storylines-ordinary-analysis-job/1.3.0');
+
+  await assert.rejects(readOrdinaryBackgroundExaminationSource({
+    snapshot: combinedSnapshot, directory
+  }), /ORDINARY_BACKGROUND_EXAMINATION_SOURCE_SNAPSHOT_INVALID/);
+
+  const currentOnly = await readOrdinaryBackgroundExaminationSource({ snapshot, directory });
+  assert.equal(currentOnly.scope.source_bundle_id, readyParent.request.binding.source_bundle_id);
+  assert.equal(currentOnly.source_units.some(unit => unit.source_unit_id === priorUnit.source_unit_id),
+    false);
+});
 
 function manyParagraphHtml(count) {
   const paragraphs = Array.from({ length: count }, (_, index) =>

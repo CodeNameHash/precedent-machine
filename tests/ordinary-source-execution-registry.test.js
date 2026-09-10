@@ -203,6 +203,19 @@ async function installedRegistry(t) {
     recordFile: path.join(root, 'intake', digest, 'execution.json') };
 }
 
+test('single-source intake install and reopen refuse an added combined descriptor', async t => {
+  const saved = await installedRegistry(t);
+  const descriptor = path.join(path.dirname(saved.sourceFile), 'combined-source-bundle.json');
+  fs.writeFileSync(descriptor, '{}\n', { mode: 0o600 });
+  assert.throws(() => saved.registry.install(installInput(saved.request, saved.bundle)),
+    /COMBINED_SOURCE_NOT_SUPPORTED/);
+  assert.throws(() => saved.registry.resolve(saved.selectionKey),
+    /COMBINED_SOURCE_NOT_SUPPORTED/);
+  const reopened = createOrdinarySourceExecutionRegistry({ directory: saved.root,
+    host_id: 'source-host', installed_policy: saved.policy });
+  assert.throws(() => reopened.resolve(saved.selectionKey), /COMBINED_SOURCE_NOT_SUPPORTED/);
+});
+
 test('install creates one immutable intake-keyed selection and both synchronous projections', async t => {
   const root = temporaryRoot(t);
   const policy = installedPolicy(root);

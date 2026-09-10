@@ -13,7 +13,9 @@ const { createOrdinarySourceIntakeRequest }
 const migrations = ['20260906071647_ordinary_analysis_jobs.sql',
   '20260906103108_shared_source_registry.sql', '20260906111207_ordinary_source_intakes.sql',
   '20260906153142_bind_ordinary_analysis_assessment_partition.sql',
-  '20260906231333_ordinary_analysis_failed_job_recovery.sql'];
+  '20260906231333_ordinary_analysis_failed_job_recovery.sql',
+  '20260907225213_ordinary_analysis_serving_attachments.sql',
+  '20260910125817_combined_ordinary_analysis_storage.sql'];
 const binding = { host_id: 'test-host', source_bundle_id: `local-source-bundle:${'a'.repeat(64)}`,
   extraction_profile_identity: { profile_id: 'phase2-process', version: '2.1.0',
     contract_version: 'storylines-process-extraction/2.1.0', digest: 'b'.repeat(64) },
@@ -32,10 +34,12 @@ async function setup(t) {
   return db;
 }
 
-function parentJob(intakeId, createdAt) {
+function parentJob(intakeId, createdAt, combined = false) {
   return createOrdinaryAnalysisJob({ request: { selection_key: `intake/${intakeId.split(':')[1]}`,
     request_nonce: '11111111-1111-4111-8111-111111111111' },
-  catalogue: { resolve: () => structuredClone(binding) }, clock: () => createdAt });
+  catalogue: { resolve: () => ({ ...structuredClone(binding), ...(combined
+    ? { combined_source_bundle_id: `combined-local-source-bundle:${'e'.repeat(64)}` } : {}) }) },
+  clock: () => createdAt });
 }
 
 function intakeRequest() {
@@ -58,7 +62,7 @@ async function retry(db, intakeId, child, nonce, retryAt) {
     child.request.public.retry_of_job_id, nonce, retryAt, JSON.stringify(child)])).rows[0].value;
 }
 
-test('atomic recovery preserves the failed parent and returns the same advanced child', async t => {
+for (const combined of [false, true]) test(`atomic recovery preserves the failed parent and returns the same advanced child, combined=${combined}`, async t => {
   const db = await setup(t);
   const databaseNow = new Date((await db.query("select date_trunc('milliseconds',clock_timestamp()) value"))
     .rows[0].value);
@@ -67,7 +71,7 @@ test('atomic recovery preserves the failed parent and returns the same advanced 
   const retryAt = databaseNow.toISOString();
   const intake = intakeRequest();
   const intakeId = intake.ordinary_source_intake_id;
-  const parent = parentJob(intakeId, createdAt);
+  const parent = parentJob(intakeId, createdAt, combined);
   await db.query('select public.storyline_ensure_analysis_job($1::jsonb)', [JSON.stringify(parent)]);
   await db.query('select public.source_intake_ensure($1::jsonb,$2,$3::timestamptz)',
     [JSON.stringify(intake), 'test-host', createdAt]);
@@ -86,6 +90,11 @@ test('atomic recovery preserves the failed parent and returns the same advanced 
   const child = createOrdinaryAnalysisRetryJob({ parent: { ...structuredClone(parent), status: 'FAILED',
     version: 2, updated_at: failedAt, outcome: { code: 'ORDINARY_ANALYSIS_RUN_FAILED' } },
   ordinary_source_intake_id: intakeId, request_nonce: nonce, clock: () => retryAt });
+  const wrongVersion = structuredClone(child);
+  wrongVersion.schema = combined ? 'storylines-ordinary-analysis-job/1.2.0'
+    : 'storylines-ordinary-analysis-job/1.3.0';
+  wrongVersion.request.schema = wrongVersion.schema.replace('-job/', '-job-request/');
+  await assert.rejects(retry(db, intakeId, wrongVersion, nonce, retryAt), /RETRY_.*INVALID/);
   assert.deepEqual(await retry(db, intakeId, child, nonce, retryAt), child);
   await db.query(`update public.storyline_analysis_jobs set status='PAUSED',version=2,
     updated_at=$3::timestamptz,outcome=$2::jsonb where ordinary_analysis_job_id=$1`,
@@ -115,7 +124,7 @@ test('atomic recovery preserves the failed parent and returns the same advanced 
     anon: false, authenticated: false, service: true });
 });
 
-test('recovery accepts depth sixteen and refuses depth seventeen without a write', async t => {
+for (const combined of [false, true]) test(`recovery accepts depth sixteen and refuses depth seventeen without a write, combined=${combined}`, async t => {
   const db = await setup(t);
   const databaseNow = new Date((await db.query("select date_trunc('milliseconds',clock_timestamp()) value"))
     .rows[0].value);
@@ -124,7 +133,7 @@ test('recovery accepts depth sixteen and refuses depth seventeen without a write
   const retryAt = databaseNow.toISOString();
   const intake = intakeRequest();
   const intakeId = intake.ordinary_source_intake_id;
-  let parent = parentJob(intakeId, createdAt);
+  let parent = parentJob(intakeId, createdAt, combined);
   await db.query('select public.storyline_ensure_analysis_job($1::jsonb)', [JSON.stringify(parent)]);
   await db.query('select public.source_intake_ensure($1::jsonb,$2,$3::timestamptz)',
     [JSON.stringify(intake), 'test-host', createdAt]);

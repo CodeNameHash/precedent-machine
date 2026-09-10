@@ -31,8 +31,20 @@ Execution view:
   Whole-filing coverage is not claimed. The normal worker is offline. A separate
   bounded Metsera development test has finished in six saved model calls.
   All five passages completed, but no deal-jump finding was proposed. The
-  omission is under investigation using the saved requests and responses.
-  No model call is active. Two earlier local development checks
+  omission is traced to missing usable execution evidence in the carried
+  context. The original proxy contains that passage. A versioned source-only
+  context and saved-file reopening repair passes its recorded replay and
+  saved-source checks. Its Preview database update is installed; application
+  deployment remains pending.
+  A new bounded run of the 47 saved supplement passages stopped after three
+  calls. The model proposed the expected deal jump using the original execution
+  passage, but attaching that prior-filing evidence failed with
+  `ORDERED_RANGE_EVIDENCE_SCOPE_INVALID`. Two passages are saved as complete.
+  The exact response is preserved for a no-new-call repair and replay. No
+  accepted deal-jump result is yet claimed. The saved response replay now
+  succeeds with zero new calls and unchanged raw responses. A further bounded
+  batch has resumed from the fourth passage; the proposal remains unreviewed.
+  Two earlier local development checks
   now record the missing exclusivity-extension and projection-count examples,
   using four new calls in total. Their tests pass. They are not new complete
   deal ingests or legally accepted facts. The remaining Phase 2 positive
@@ -2529,8 +2541,68 @@ before repairing context selection under a new request identity.
       completed all five units in 275.7 seconds with six model calls, no failed
       units and 25 proposed facts. None is a deal jump. Its signing proposal
       concerns the October 25 waiver, not the original Pfizer merger agreement.
-      The original responses remain unchanged. The missing positive is still
-      open while the supplied signing context and model omission are checked.
+      The original responses remain unchanged. The missing positive remains open.
+      The completed diagnosis confirms that the 2.3 definition was supplied
+      and no model-proposed deal jump was discarded by validation. The earlier
+      introduction stated the agreement date, not its execution. The exact
+      execution passage is in the original proxy at `[196092,196340)`, unit
+      `source-unit:b466704aa1d2cfcf0c36757bd12ada01d873df65947d20b61d8e258cd0ef3a09`.
+      Existing context could use an earlier extracted candidate, but not this
+      independently verified source passage. A versioned prior-source input
+      is being implemented, with a genuine combined source admission produced
+      by the existing shared source core from both preserved filings. The
+      supplement remains the ordered section; prior source is supporting
+      evidence only. The source-context implementation is now imported locally.
+      Its focused checks preserve the old no-prior snapshot and verify exact
+      source anchors, structural-range audit requests and context limits.
+      New queued jobs bind the combined source identifier under request version
+      1.3; existing one-document job identifiers remain unchanged. The first
+      70 worker/runtime checks pass, including zero provider calls for missing
+      support or a changed descriptor after claim or during runner preparation.
+      Integrated saved-file reopening, full source-audit completion, database
+      compatibility and independent review remain in progress. The original
+      one-document bundles and failed
+      six-call example are preserved. This is not yet a positive recorded
+      example, legal acceptance or a deployed product change.
+      The combined runner and saved-source repair is now imported locally.
+      A genuine combined worker test completes one call, saves a pause and
+      reopens it without another call. Changing a valid supporting passage
+      while retaining the same primary bundle is refused before provider use.
+      The actual follow-up run is saved separately at
+      `/private/tmp/ds-metsera-combined-analysis.WDAntc`, using combined bundle
+      `combined-local-source-bundle:c29baaf1ad5d1d72eadd3402f291eb57bd3388851778956462ac4a171c2f4b78`.
+      It processes all 47 registered supplement passages in order, not the
+      earlier custom five-unit selection. The original execution passage is
+      supporting evidence only; it does not expand selected-section coverage.
+      The initial batch was limited to ten calls and stopped after three in
+      147.1 seconds. Two units completed; the Novo approach response proposed
+      `process.deal_jump` with the exact prior execution anchor, then failed
+      at `ORDERED_RANGE_EVIDENCE_SCOPE_INVALID`. Run
+      `analysis-run:b155a322edfbe6bc20b9b4058bc6d211196b60025dfdd5c439e39ab9e0aacd47`
+      and snapshot
+      `analysis-snapshot:80488d43ac9f3895ca782ec2c8fcc7056c3f0b9bf1c51ae2ad6e602dc19cf995`
+      preserve this partial outcome. The response is saved. The remaining
+      repair must replay it without another extraction call, then continue
+      the same ordinary run. That replay now passes with zero provider requests
+      and all three response files unchanged. Snapshot
+      `analysis-snapshot:c124a8f846a2b6e8f5c9a6d03abbe76c97601f75492f939e0e1c22a824191826`
+      completes three of 47 units and saves the deal-jump proposal with the
+      exact original-proxy execution span. It remains in the review queue,
+      with unresolved-reference warnings. The next ten-call batch resumes at
+      the fourth passage. No accepted result or complete source audit is claimed.
+      The corrected recorded regression preserves all three exact evidence
+      records and refuses changed prior evidence. Independent review is clear.
+      The production reader reopened the partial draft and all three source
+      passages without a model call. No reader blocker was found; extraction
+      and source audit must still finish before the ordinary result is ready.
+      The combined-source storage migration is installed on the private Preview
+      database `ioszocoyphyxbgsugumg`, not the main database. The seven existing
+      job rows and three saved-result attachments have unchanged fingerprints.
+      The new request validator accepts a complete combined-source request and
+      rejects a missing combined binding or schema. Browser-role execution
+      remains refused and row-level security remains enabled. The database
+      security check reports only the same 23 informational private-table
+      notices, with no new finding. Application deployment is still pending.
       Constellation is the fifth distinct deal
       examined, including the unprocessed Envestnet lead; no sixth deal or
       50-deal expansion is authorised by this fixture work.

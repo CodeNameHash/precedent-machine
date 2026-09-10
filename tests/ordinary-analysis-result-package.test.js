@@ -252,6 +252,9 @@ test('reopen refuses extra files, traversal, oversized claims, changed bytes and
   fs.writeFileSync(path.join(outputDirectory, 'extra.json'), '{}', { mode: 0o600 });
   await assert.rejects(open(receipt), /RESULT_PACKAGE_FILE_INVENTORY_INVALID/);
   fs.unlinkSync(path.join(outputDirectory, 'extra.json'));
+  fs.mkdirSync(path.join(outputDirectory, 'empty-extra'), { mode: 0o700 });
+  await assert.rejects(open(receipt), /RESULT_PACKAGE_FILE_INVENTORY_INVALID/);
+  fs.rmdirSync(path.join(outputDirectory, 'empty-extra'));
   const target = path.join(outputDirectory, 'analysis/phase1a-analysis.json');
   fs.appendFileSync(target, '\n');
   await assert.rejects(open(receipt), /RESULT_PACKAGE_FILE_MISMATCH/);

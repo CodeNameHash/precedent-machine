@@ -1,7 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { createOrdinaryAnalysisJob } = require('../lib/storylines/ordinary-analysis-job');
+const { createOrdinaryAnalysisJob, createOrdinaryAnalysisRetryJob, assertOrdinaryAnalysisJob }
+  = require('../lib/storylines/ordinary-analysis-job');
+const { contentId } = require('../lib/storylines/phase0-analysis');
 
 const PUBLIC_REQUEST = Object.freeze({
   selection_key: 'metsera-process-development',
@@ -28,6 +30,46 @@ const CATALOGUE_BINDING = Object.freeze({
 });
 const DESIGNATED_BINDING = Object.freeze({ ...CATALOGUE_BINDING,
   assessment_partition: 'DEVELOPMENT' });
+
+test('combined source identity changes the queued request without changing legacy jobs', () => {
+  const make = combined_source_bundle_id => createOrdinaryAnalysisJob({ request: PUBLIC_REQUEST,
+    catalogue: { resolve: () => ({ ...DESIGNATED_BINDING, combined_source_bundle_id }) } });
+  const first = make(`combined-local-source-bundle:${'e'.repeat(64)}`);
+  const second = make(`combined-local-source-bundle:${'f'.repeat(64)}`);
+  assert.equal(first.schema, 'storylines-ordinary-analysis-job/1.3.0');
+  assert.equal(first.request.schema, 'storylines-ordinary-analysis-job-request/1.3.0');
+  assert.notEqual(first.ordinary_analysis_job_id, second.ordinary_analysis_job_id);
+  for (const invalid of [null, '', `local-source-bundle:${'e'.repeat(64)}`]) {
+    assert.throws(() => make(invalid), /ORDINARY_ANALYSIS_JOB_BINDING_INVALID/);
+  }
+  assert.throws(() => createOrdinaryAnalysisJob({ request: PUBLIC_REQUEST,
+    catalogue: { resolve: () => ({ ...CATALOGUE_BINDING,
+      combined_source_bundle_id: first.request.binding.combined_source_bundle_id }) } }),
+  /ORDINARY_ANALYSIS_JOB_BINDING_INVALID/);
+});
+
+test('combined retries retain both source bindings and cannot downgrade their schema', () => {
+  const intakeId = `ordinary-source-intake:${'a'.repeat(64)}`;
+  const binding = { ...DESIGNATED_BINDING,
+    combined_source_bundle_id: `combined-local-source-bundle:${'e'.repeat(64)}` };
+  const parent = structuredClone(createOrdinaryAnalysisJob({
+    request: { ...PUBLIC_REQUEST, selection_key: `intake/${'a'.repeat(64)}` },
+    catalogue: { resolve: () => binding } }));
+  parent.status = 'FAILED';
+  parent.outcome = { code: 'ORDINARY_ANALYSIS_RUN_FAILED' };
+  const retried = createOrdinaryAnalysisRetryJob({ parent, ordinary_source_intake_id: intakeId,
+    request_nonce: '22222222-2222-4222-8222-222222222222' });
+  assert.equal(retried.schema, 'storylines-ordinary-analysis-job/1.3.0');
+  assert.deepEqual(retried.request.binding, binding);
+  assert.equal(retried.request.public.retry_of_job_id, parent.ordinary_analysis_job_id);
+  for (const version of ['1.0.0', '1.1.0', '1.2.0']) {
+    const changed = structuredClone(retried);
+    changed.schema = `storylines-ordinary-analysis-job/${version}`;
+    changed.request.schema = `storylines-ordinary-analysis-job-request/${version}`;
+    changed.ordinary_analysis_job_id = contentId('ordinary-analysis-job', changed.request);
+    assert.throws(() => assertOrdinaryAnalysisJob(changed), /ORDINARY_ANALYSIS_JOB_INVALID/);
+  }
+});
 
 test('public selection resolves to one immutable deterministic ordinary analysis job', () => {
   const catalogue = {

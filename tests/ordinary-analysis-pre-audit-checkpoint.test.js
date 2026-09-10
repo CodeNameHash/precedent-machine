@@ -30,7 +30,7 @@ function profileIdentity(profile) {
     digest: contentId('ordinary-analysis-profile', profile).split(':')[1] };
 }
 
-function fixture(t, mutateSnapshot = null) {
+function fixture(t, mutateSnapshot = null, combinedSourceBundleId = null) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'pre-audit-checkpoint-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const analysis = path.join(directory, 'analysis');
@@ -39,6 +39,7 @@ function fixture(t, mutateSnapshot = null) {
   const audit = { profile_id: 'audit', version: '2.1.0',
     contract_version: 'audit/2.1.0', candidate_selector: 'ALL_SNAPSHOT_CANDIDATES' };
   const binding = { host_id: 'host', source_bundle_id: `local-source-bundle:${'1'.repeat(64)}`,
+    ...(combinedSourceBundleId ? { combined_source_bundle_id: combinedSourceBundleId } : {}),
     extraction_profile_identity: profileIdentity(extraction),
     source_audit_profile_identity: profileIdentity(audit),
     runner_version: 'storylines-local-analysis-runner/1.0.0',
@@ -63,6 +64,7 @@ function fixture(t, mutateSnapshot = null) {
   const snapshotId = contentId('analysis-snapshot', snapshotBody);
   const store = createFilePhase1AStore({ directory: analysis, format: 'legacy-v1' });
   store.putRun({ analysis_run_id: runId, source_bundle_id: binding.source_bundle_id,
+    ...(combinedSourceBundleId ? { combined_source_bundle_id: combinedSourceBundleId } : {}),
     extraction_profile_id: extraction.profile_id, extraction_profile: extraction,
     status: 'ready', ordered_section: { source_unit_ids: unitIds },
     completed_source_unit_ids: unitIds, failed_source_unit_ids: [], unit_results: {},
@@ -94,6 +96,7 @@ function fixture(t, mutateSnapshot = null) {
     schema: 'storylines-candidate-source-audit-store/1.0.0', runs: { [auditRunId]: auditRun },
     audits: {}, model_runs: {}, model_run_order: [] })}\n`, { mode: 0o600 });
   const verifiedStatus = { source_bundle_id: binding.source_bundle_id, total_source_units: 2,
+    ...(combinedSourceBundleId ? { combined_source_bundle_id: combinedSourceBundleId } : {}),
     writer_lock_present: false, runs: [{ analysis_run_id: runId,
       analysis_snapshot_id: snapshotId, saved_status: 'ready', processed_source_units: 2,
       total_source_units: 2, source_audit: { status: 'queued', audit_run_id: auditRunId } }] };
@@ -200,6 +203,25 @@ test('checkpoint binds one exact failed parent to complete extraction and queued
   assert.equal(proof.audit_model_run_count, 0);
   assert.equal(proof.model_response_replayed, false);
   assert.equal(verifyCompletedExtractionCheckpoint({ ...saved, checkpoint: proof }), true);
+});
+
+test('combined retry checkpoint binds both filings and rejects a changed saved source', t => {
+  const saved = fixture(t, null, `combined-local-source-bundle:${'e'.repeat(64)}`);
+  const proof = prepareCompletedExtractionCheckpoint(saved);
+  assert.equal(proof.version, 'storylines-ordinary-analysis-pre-audit-checkpoint/1.1.0');
+  assert.equal(proof.binding.combined_source_bundle_id, saved.binding.combined_source_bundle_id);
+  assert.equal(verifyCompletedExtractionCheckpoint({ ...saved, checkpoint: proof }), true);
+  for (const id of [undefined, `combined-local-source-bundle:${'f'.repeat(64)}`]) {
+    assert.throws(() => prepareCompletedExtractionCheckpoint({ ...saved,
+      verifiedStatus: { ...saved.verifiedStatus, combined_source_bundle_id: id } }),
+    /ORDINARY_ANALYSIS_PRE_AUDIT_CHECKPOINT_UNVERIFIED/);
+  }
+  const analysis = createFilePhase1AStore({ directory: path.join(saved.directory, 'analysis'),
+    format: 'legacy-v1' });
+  analysis.updateRun(saved.runId, 'ready', {
+    combined_source_bundle_id: `combined-local-source-bundle:${'f'.repeat(64)}` });
+  assert.throws(() => prepareCompletedExtractionCheckpoint(saved),
+    /ORDINARY_ANALYSIS_PRE_AUDIT_CHECKPOINT_UNVERIFIED/);
 });
 
 test('checkpoint requires completed coverage with no source gaps and verified bundle status', t => {

@@ -16,12 +16,16 @@ const { createFileCandidateSourceAuditStore }
 const { createFileCodexCliResponseJournal }
   = require('../lib/storylines/codex-cli-response-journal');
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
+const { DEAL_JUMP_PROCESS_PROFILE } = require('../lib/storylines/phase2-deal-jump-profile');
 const { PHASE2_PROCESS_PROFILE } = require('../lib/storylines/phase2-process-profile');
-const { CANDIDATE_SOURCE_AUDIT_PROFILE, PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE }
+const { CANDIDATE_SOURCE_AUDIT_PROFILE, PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
+  PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { createBackgroundSourceFixture } = require('./helpers/background-section-structure-fixture');
 const { buildBackgroundSection } = require('../lib/storylines/background-section-source');
 const { createLocalSourceBundle, saveLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+const { SOURCES, oneDocumentBundle, writeCombinedFixture }
+  = require('./helpers/combined-local-source-fixture');
 const { createOrdinarySourceIntakeDriver }
   = require('../lib/server/ordinary-source-intake-driver');
 
@@ -99,16 +103,18 @@ function jsonl(output) {
 async function setup(t, { transport, afterStage, afterClaim, changedBinding = {},
   providerOptions = {}, extractionProfile = DISCLOSURE_PROCESS_PROFILE,
   sourceAuditProfile = PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
-  assessmentPartition = null } = {}) {
+  assessmentPartition = null, combinedFixture = null } = {}) {
   const fixture = await createBackgroundSourceFixture();
   const section = buildBackgroundSection(fixture);
-  const bundle = createLocalSourceBundle({ transactionId: fixture.transactionId,
+  const bundle = combinedFixture?.primary.bundle || createLocalSourceBundle({ transactionId: fixture.transactionId,
     admissionSetId: fixture.admissionSetId, packageDocument: [...fixture.core.store.documents.values()][0],
     sourceUnits: section.source_units, orderedSection: section.ordered_section });
   const parent = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-worker-')));
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }));
   const directory = path.join(parent, 'analysis-input');
-  saveLocalSourceBundle({ directory, bundle });
+  const combined = combinedFixture
+    ? await writeCombinedFixture(directory, combinedFixture.primary, combinedFixture.prior) : null;
+  if (!combinedFixture) saveLocalSourceBundle({ directory, bundle });
   const stateDirectory = path.join(parent, 'worker-state');
   const output = { candidates: [], unresolved_references: [],
     proposed_coverage: { state: 'COMPLETE', concept_ids: [] } };
@@ -121,6 +127,7 @@ async function setup(t, { transport, afterStage, afterClaim, changedBinding = {}
     ...providerOptions };
   const identity = createCodexCliModelProvider(options).durableInvocationIdentity;
   const binding = { host_id: 'test-host', source_bundle_id: bundle.bundle_id,
+    ...(combined ? { combined_source_bundle_id: combined.combined_source_bundle_id } : {}),
     extraction_profile_identity: ordinaryAnalysisProfileIdentity(extractionProfile),
     source_audit_profile_identity: ordinaryAnalysisProfileIdentity(sourceAuditProfile),
     runner_version: LOCAL_ANALYSIS_RUNNER_VERSION,
@@ -143,7 +150,7 @@ async function setup(t, { transport, afterStage, afterClaim, changedBinding = {}
     clock: () => '2026-09-06T12:00:01.000Z',
     randomUUID: () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     afterStage, afterClaim, ...overrides });
-  return { bundle, directory, execution, identity, make, parent, stateDirectory, store };
+  return { bundle, combined, directory, execution, identity, make, parent, stateDirectory, store };
 }
 
 test('one native response produces a clean durable pause and a cold reopen makes no call', async t => {
@@ -1318,6 +1325,97 @@ test('changed assessment partition is binding drift before transport', async t =
     transport: async () => { transports += 1; } });
   fixture.execution.assessment_partition = 'EVALUATION';
   const result = await fixture.make().runOneIteration();
+  assert.equal(result.status, 'FAILED');
+  assert.equal(result.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
+  assert.equal(transports, 0);
+});
+
+test('a combined job runs one ordinary worker call and reopens the saved pause without another call', async t => {
+  const primary = await oneDocumentBundle(SOURCES[1],
+    'On 3 September, Party B made an unsolicited approach to Alpha.');
+  const prior = await oneDocumentBundle(SOURCES[0],
+    'On 1 September, Alpha and Buyer executed and delivered the Merger Agreement.');
+  let transports = 0;
+  const output = { candidates: [], unresolved_references: [],
+    proposed_coverage: { state: 'COMPLETE', concept_ids: [] } };
+  const fixture = await setup(t, { combinedFixture: { primary, prior },
+    assessmentPartition: 'DEVELOPMENT', extractionProfile: DEAL_JUMP_PROCESS_PROFILE,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    transport: async () => { transports += 1;
+      return { exitCode: 0, exitSignal: null, stdout: jsonl(output), stderr: '' }; } });
+  const result = await fixture.make().runOneIteration();
+  assert.equal(result.status, 'PAUSED');
+  assert.equal(result.outcome.completed_source_units, 1);
+  assert.equal(transports, 1);
+  const status = readLocalStorylineStatus({ directory: fixture.directory,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+  assert.equal(status.combined_source_bundle_id, fixture.combined.combined_source_bundle_id);
+  assert.deepEqual(await fixture.make().runOneIteration(), result);
+  assert.equal(transports, 1);
+});
+
+test('a valid replacement supporting passage cannot alter a queued combined job', async t => {
+  const primary = await oneDocumentBundle(SOURCES[1],
+    'On 3 September, Party B made an unsolicited approach to Alpha.');
+  const prior = await oneDocumentBundle(SOURCES[0],
+    'On 1 September, Alpha and Buyer executed and delivered the Merger Agreement.');
+  let transports = 0;
+  const fixture = await setup(t, { combinedFixture: { primary, prior },
+    assessmentPartition: 'DEVELOPMENT', transport: async () => { transports += 1; } });
+  const { loadCombinedLocalSourceBundle } = require('../lib/storylines/local-source-bundle');
+  const initial = await loadCombinedLocalSourceBundle({ directory: fixture.directory });
+  assert.equal(initial.combinedSourceBundle.combined_source_bundle_id,
+    fixture.store.job.request.binding.combined_source_bundle_id);
+  const body = structuredClone(fixture.combined);
+  delete body.combined_source_bundle_id;
+  const unit = prior.bundle.source_units[1];
+  assert.ok(unit);
+  body.prior_source_evidence.sources[0] = {
+    transaction_id: body.transaction_id, admission_set_id: body.admission_set_id,
+    document_id: unit.document_id, source_unit_id: unit.source_unit_id,
+    start_byte: unit.start_byte, end_byte: unit.end_byte, text_sha256: unit.text_sha256 };
+  const changed = { combined_source_bundle_id: contentId('combined-local-source-bundle', body), ...body };
+  fs.writeFileSync(path.join(fixture.directory, 'combined-source-bundle.json'), JSON.stringify(changed)+'\n');
+  const replacement = await loadCombinedLocalSourceBundle({ directory: fixture.directory });
+  assert.equal(replacement.bundle.bundle_id, initial.bundle.bundle_id);
+  assert.notEqual(replacement.combinedSourceBundle.combined_source_bundle_id,
+    initial.combinedSourceBundle.combined_source_bundle_id);
+  const result = await fixture.make().runOneIteration();
+  assert.equal(result.status, 'FAILED');
+  assert.equal(result.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
+  assert.equal(transports, 0);
+});
+
+test('a queued combined source binding cannot run with its descriptor missing', async t => {
+  let transports = 0;
+  const fixture = await setup(t, { assessmentPartition: 'DEVELOPMENT',
+    changedBinding: { combined_source_bundle_id: `combined-local-source-bundle:${'e'.repeat(64)}` },
+    transport: async () => { transports += 1; } });
+  const result = await fixture.make().runOneIteration();
+  assert.equal(result.status, 'FAILED');
+  assert.equal(result.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
+  assert.equal(transports, 0);
+});
+
+test('a descriptor introduced after claim cannot change a single-source job input', async t => {
+  let transports = 0;
+  let directory;
+  const fixture = await setup(t, { transport: async () => { transports += 1; },
+    afterClaim: async () => fs.writeFileSync(path.join(directory, 'combined-source-bundle.json'), '{}') });
+  directory = fixture.directory;
+  const result = await fixture.make().runOneIteration();
+  assert.equal(result.status, 'FAILED');
+  assert.equal(result.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
+  assert.equal(transports, 0);
+});
+
+test('source drift during runner preparation is refused before the provider call', async t => {
+  let transports = 0;
+  const fixture = await setup(t, { transport: async () => { transports += 1; } });
+  const result = await fixture.make({ runAnalysis: async ({ provider }) => {
+    fs.writeFileSync(path.join(fixture.directory, 'combined-source-bundle.json'), '{}');
+    await provider.complete({});
+  } }).runOneIteration();
   assert.equal(result.status, 'FAILED');
   assert.equal(result.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
   assert.equal(transports, 0);

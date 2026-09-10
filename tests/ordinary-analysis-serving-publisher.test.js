@@ -280,6 +280,23 @@ function controlledPublisher(f) {
   return { publisher, puts, reads, get releases() { return releases; } };
 }
 
+test('publisher refuses a delivered combined bundle that is absent from the job binding', async t => {
+  const f = await setup(t);
+  let releases = 0;
+  const delivery = { async open(input) {
+    const opened = await f.delivery.open(input);
+    return { ...opened, combined_source_bundle_id:
+      `combined-local-source-bundle:${'f'.repeat(64)}`, release() {
+      releases += 1; return opened.release();
+    } };
+  } };
+  const publisher = createOrdinaryAnalysisServingPublisher({ delivery, storage: f.storage,
+    attachmentStore: f.attachmentStore });
+  await assert.rejects(publisher.publish(f.input), /SERVING_PUBLISHER_DELIVERY_INVALID/);
+  assert.equal(releases, 1);
+  assert.equal(f.events.some(row => row.type === 'install'), false);
+});
+
 test('bounded parallel serving preserves phase barriers and output identity', async t => {
   const f = await setup(t);
   const baseline = await f.publisher.publish(f.input);

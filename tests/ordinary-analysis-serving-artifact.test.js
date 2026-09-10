@@ -155,6 +155,35 @@ test('serving metadata validator returns detached exact authority and manifest d
     manifest_descriptor: selectedManifest }), /SERVING_ARTIFACT_AUTHORITY_INVALID/);
 });
 
+test('serving metadata accepts the exact combined package inventory only with combined authority', () => {
+  const selectedAuthority = authorityV1_1();
+  selectedAuthority.request_binding.combined_source_bundle_id =
+    `combined-local-source-bundle:${'3'.repeat(64)}`;
+  selectedAuthority.package_files = [selectedAuthority.package_files[0],
+    { relative_path: 'combined-source-bundle.json', byte_length: 101, sha256: '7'.repeat(64) },
+    { relative_path: 'prior/one/local-source-bundle.json', byte_length: 102,
+      sha256: '8'.repeat(64) }, ...selectedAuthority.package_files.slice(1)];
+  const descriptor = { serving_manifest_id:
+    `ordinary-analysis-serving-manifest:${'f'.repeat(64)}`, byte_length: 100,
+  sha256: '1'.repeat(64) };
+  assert.deepEqual(validateOrdinaryAnalysisServingMetadata({ authority: selectedAuthority,
+    manifest_descriptor: descriptor }).authority, selectedAuthority);
+  const missingBinding = structuredClone(selectedAuthority);
+  delete missingBinding.request_binding.combined_source_bundle_id;
+  assert.throws(() => validateOrdinaryAnalysisServingMetadata({ authority: missingBinding,
+    manifest_descriptor: descriptor }), /SERVING_ARTIFACT_AUTHORITY_INVALID/);
+  const traversal = structuredClone(selectedAuthority);
+  traversal.package_files[2].relative_path = '../local-source-bundle.json';
+  assert.throws(() => validateOrdinaryAnalysisServingMetadata({ authority: traversal,
+    manifest_descriptor: descriptor }), /SERVING_ARTIFACT_AUTHORITY_INVALID/);
+  const excessive = structuredClone(selectedAuthority);
+  excessive.package_files.splice(2, 1, ...Array.from({ length: 9 }, (_, index) => ({
+    relative_path: `prior/${index}/local-source-bundle.json`, byte_length: 102,
+    sha256: '8'.repeat(64) })));
+  assert.throws(() => validateOrdinaryAnalysisServingMetadata({ authority: excessive,
+    manifest_descriptor: descriptor }), /SERVING_ARTIFACT_AUTHORITY_INVALID/);
+});
+
 test('authoritative manifest reopens exact bounded pages and trust with no invented evidence', async () => {
   const selectedAuthority = authority();
   const draft = verifiedDraft();
