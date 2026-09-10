@@ -56,10 +56,6 @@ async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = nu
   const extractionProvider = createModelProvider({ provider: 'offline-test', model: 'result-extraction',
     parameters: { output_contract_version: DISCLOSURE_PROCESS_OUTPUT_CONTRACT_VERSION,
       output_contract_digest: DISCLOSURE_PROCESS_OUTPUT_CONTRACT_DIGEST }, complete: async request => {
-      if (extractionProfile.process_contract_version === 'storylines-process-extraction/2.3.0') {
-        return { candidates: [], unresolved_references: [],
-          proposed_coverage: { state: 'COMPLETE', concept_ids: [] } };
-      }
       const value = { contact_date: null, relative_time: request.source_unit.text,
         actors: [request.source_unit.text.split(/\s+/u)[0]], contact_form: null,
         subject: request.source_unit.text, conditions: [], related_event_references: [] };

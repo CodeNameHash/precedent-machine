@@ -2766,6 +2766,38 @@ before repairing context selection under a new request identity.
       The reviewed download repair and completed source selection are being
       deployed together to private Preview. The real combined job is not yet
       queued, and final source-to-screen verification remains open.
+      Commit `8c500d7` is now live on unique private Preview deployment
+      `dpl_vq53DJLi1ZKhwRcfEM7sdasA2nnG`. Its checklist and both source
+      selections pass authenticated checks; unauthenticated access is refused.
+      Exactly one combined job was queued:
+      `ordinary-analysis-job:4e3f663df54fb8aac898bd4df69080c86e40fad2b972189fdb2797b3de5305bc`.
+      The isolated worker completed that job as READY version 3 with zero
+      reserved model calls. All 2,155 saved input files remain byte-identical.
+      The service then failed during delivery. The exact result receipt exists,
+      but its saved-display attachment is absent. Diagnosis is limited to that
+      delivery step; no new job, extraction or source audit is authorised by
+      this failure. Phase 2 remains open.
+      A local zero-network replay isolates the failure before display-file
+      creation: ordinary draft diagnostics accepts only the exact 2.1
+      extraction profile and rejects the exact 2.3 profile already accepted
+      by the ordinary job, package and audit. A narrow test-first compatibility
+      repair is in progress. It must retain the original-value warnings and
+      unqualified automation state; it must not suppress diagnostics or change
+      any saved model response.
+      The uploaded combined package reopens correctly with both filing
+      identities. A separate persistent package matches the uploaded receipt.
+      Its strict offline reopen passes with three exact quotations across both
+      filings, zero network calls and zero subprocesses; all five package files
+      and 78 call journals are unchanged. The diagnostic repair now accepts
+      only the exact frozen 2.1 or 2.3 profile. Root's 41 focused tests, type
+      check and lint pass. The real 203-proposal result also passes a complete
+      local display-file replay: 137 evidence objects, 143 total objects and
+      four draft pages. The new public publisher regression also passes,
+      including last-step attachment installation, complete object readback,
+      unchanged original values, unqualified/excluded automation and cache
+      cleanup. Root and independent review both pass all 15 publisher tests.
+      The repair is being redeployed before retrying the same zero-call
+      delivery. No new job or analysis is required.
       The private one-job delivery configuration is prepared and
       independently reviewed, with zero model calls allowed. It refuses to
       start while extraction or audit is incomplete. Its Preview selection is

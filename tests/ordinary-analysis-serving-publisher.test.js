@@ -6,7 +6,10 @@ const fs = require('node:fs');
 const Module = require('node:module');
 const path = require('node:path');
 
+const { contentId } = require('../lib/storylines/phase0-analysis');
+const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
+const { DEAL_JUMP_PROCESS_PROFILE } = require('../lib/storylines/phase2-deal-jump-profile');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { createOrdinaryAnalysisResultDelivery }
@@ -18,14 +21,14 @@ const { createOrdinaryAnalysisServingPublisher }
 const { createOrdinaryAnalysisResultFixture }
   = require('./helpers/ordinary-analysis-result-fixture');
 
-async function setup(t) {
-  const saved = await createOrdinaryAnalysisResultFixture(t);
+async function setup(t, extractionProfile = DISCLOSURE_PROCESS_PROFILE) {
+  const saved = await createOrdinaryAnalysisResultFixture(t, { extractionProfile });
   const packageDirectory = path.join(saved.root, 'package');
   const cacheDirectory = path.join(saved.root, 'cache');
   fs.mkdirSync(cacheDirectory, { mode: 0o700 });
   const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
     sourceDirectory: saved.sourceDirectory, outputDirectory: packageDirectory,
-    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    extractionProfile,
     sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
   const objects = new Map();
   const events = [];
@@ -56,7 +59,7 @@ async function setup(t) {
   };
   const delivery = createOrdinaryAnalysisResultDelivery({ storage, cacheDirectory });
   await delivery.publish({ job: saved.job, directory: packageDirectory, receipt,
-    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+    extractionProfile,
     sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
   events.length = 0;
   let installed = null;
@@ -67,7 +70,7 @@ async function setup(t) {
     return structuredClone(installed);
   } };
   const publisher = createOrdinaryAnalysisServingPublisher({ delivery, storage, attachmentStore });
-  const input = { job: saved.job, receipt, extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+  const input = { job: saved.job, receipt, extractionProfile,
     sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE };
   return { saved, input, publisher, objects, events, delivery, storage, attachmentStore,
     setFailPut(value) { failPut = value; },
@@ -130,6 +133,37 @@ test('publisher verifies every 1.1 object before installing the sole attachment'
     ...manifest.evidence.objects.map(row => `objects/${row.sha256}.json`)
   ]);
   assert.equal(f.saved.provider.callCount, modelCalls);
+});
+
+test('publisher serves a non-empty exact Deal jump profile with original draft exclusions', async t => {
+  const f = await setup(t, DEAL_JUMP_PROCESS_PROFILE);
+  const snapshot = createFilePhase1AStore({ directory: path.join(f.saved.sourceDirectory, 'analysis'),
+    readOnly: true }).getSnapshot(f.saved.job.outcome.analysis_snapshot_id);
+  assert.ok(snapshot.candidates.length > 0);
+  const attachment = await f.publisher.publish(f.input);
+  assert.deepEqual(attachment, f.installed);
+  assert.equal(f.events.at(-1).type, 'install');
+  const puts = f.events.filter(row => row.type === 'put');
+  const firstPut = f.events.findIndex(row => row.type === 'put');
+  const reads = f.events.slice(firstPut + puts.length).filter(row => row.type === 'read');
+  assert.ok(puts.length > 3);
+  assert.equal(reads.length, puts.length);
+  assert.deepEqual(new Set(reads.map(row => row.key)), new Set(puts.map(row => row.key)));
+  const manifest = JSON.parse(f.objects.get(`objects/${attachment.manifest_descriptor.sha256}.json`));
+  const pages = manifest.draft_page_set.pages.map(row =>
+    JSON.parse(f.objects.get(`objects/${row.sha256}.json`)).result);
+  const proposals = pages.flatMap(page => page.proposals);
+  const diagnostics = pages.flatMap(page => page.diagnostics.items);
+  const automation = pages.flatMap(page => page.diagnostics.automation.assessments);
+  assert.deepEqual(proposals.map(row => row.value), snapshot.candidates.map(row => row.value));
+  assert.deepEqual(diagnostics.map(row => row.selected_revision_id),
+    snapshot.revisions.filter(row => row.prior_revision_id == null).map(row => row.revision_id));
+  assert.deepEqual(diagnostics.map(row => row.selected_value_id),
+    snapshot.candidates.map(row => contentId('ordinary-draft-value', row.value)));
+  assert.ok(diagnostics.every(row => row.qualification === 'UNQUALIFIED'));
+  assert.ok(automation.every(row => row.outcome === 'EXCLUDED'));
+  assert.deepEqual(pages[0].diagnostics.automation.eligible_revision_ids, []);
+  assert.deepEqual(fs.readdirSync(path.join(f.saved.root, 'cache')), []);
 });
 
 test('partial object failure cannot install an attachment and releases the opened package', async t => {

@@ -4,13 +4,16 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
+const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
 const { attachOrdinaryAutomationAssessment }
   = require('../lib/storylines/ordinary-draft-diagnostics');
 const { assessOrdinaryAutomation }
   = require('../lib/storylines/ordinary-automation-assessment');
-const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
+const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE, projectCandidateSourceAuditIssues }
   = require('../lib/storylines/phase1c-candidate-source-audit');
+const { DEAL_JUMP_PROCESS_PROFILE }
+  = require('../lib/storylines/phase2-deal-jump-profile');
 const { readSavedCandidateSourceAudit }
   = require('../lib/server/phase1c-saved-source-audit');
 const { createSavedStorylineReadScopeReader }
@@ -33,6 +36,84 @@ async function fixture(t) {
   return { job: saved.job, snapshot, audit, projection,
     verified_artifact: { snapshot, audit, projection } };
 }
+
+async function dealJumpProfileFixture(t) {
+  const saved = await createOrdinaryAnalysisResultFixture(t, {
+    extractionProfile: DEAL_JUMP_PROCESS_PROFILE
+  });
+  const directory = saved.sourceDirectory;
+  const snapshot = createFilePhase1AStore({ directory: path.join(directory, 'analysis'),
+    readOnly: true }).getSnapshot(saved.job.outcome.analysis_snapshot_id);
+  const audit = readSavedCandidateSourceAudit({ snapshot, directory,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }).audit;
+  const projection = await createSavedStorylineReadScopeReader({ directory,
+    reviewStore: { readByStorylineReleaseId: async () => null } })
+    .read({ analysis_run_id: saved.job.outcome.analysis_run_id });
+  return { saved, job: saved.job, snapshot, audit, projection,
+    verified_artifact: { snapshot, audit, projection } };
+}
+
+function extractionProfileIdentity(profile) {
+  return { profile_id: profile.profile_id, version: profile.version,
+    contract_version: profile.process_contract_version,
+    digest: contentId('ordinary-analysis-profile', profile).split(':')[1] };
+}
+
+function rebindExtractionProfile(f, profile) {
+  f.snapshot.extraction_profile = profile;
+  f.snapshot.analysis_snapshot_id = contentId('analysis-snapshot', Object.fromEntries(
+    Object.entries(f.snapshot).filter(([key]) => key !== 'analysis_snapshot_id')));
+  f.audit.base_analysis_snapshot_id = f.snapshot.analysis_snapshot_id;
+  f.audit.base_analysis_snapshot_digest = contentId('candidate-source-audit-base-snapshot', f.snapshot);
+  f.audit.issue_projection = projectCandidateSourceAuditIssues(f.audit);
+  f.audit.candidate_source_audit_id = contentId('candidate-source-audit', Object.fromEntries(
+    Object.entries(f.audit).filter(([key]) => key !== 'candidate_source_audit_id')));
+  f.projection.analysis_snapshot_id = f.snapshot.analysis_snapshot_id;
+  f.job.request.binding.extraction_profile_identity = extractionProfileIdentity(profile);
+  f.job.ordinary_analysis_job_id = contentId('ordinary-analysis-job', f.job.request);
+  f.job.outcome.analysis_snapshot_id = f.snapshot.analysis_snapshot_id;
+  f.job.outcome.candidate_source_audit_id = f.audit.candidate_source_audit_id;
+}
+
+test('shared READY projector accepts the exact Deal jump profile without qualifying its draft', async t => {
+  const f = await dealJumpProfileFixture(t);
+  assert.ok(f.snapshot.candidates.length > 0);
+  const before = structuredClone(f.verified_artifact);
+  const result = projectOrdinaryAnalysisReadyDraft({ job: f.job,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    verified_artifact: f.verified_artifact });
+  assert.equal(result.proposals.length, f.snapshot.candidates.length);
+  assert.ok(result.diagnostics.items.every(item => item.qualification === 'UNQUALIFIED'));
+  assert.ok(result.diagnostics.automation.assessments.every(item => item.outcome === 'EXCLUDED'));
+  assert.deepEqual(result.diagnostics.automation.eligible_revision_ids, []);
+  assert.deepEqual(result.diagnostics.items.map(item => item.selected_revision_id),
+    f.snapshot.revisions.filter(row => row.prior_revision_id == null).map(row => row.revision_id));
+  assert.deepEqual(result.diagnostics.items.map(item => item.selected_value_id),
+    f.snapshot.candidates.map(row => contentId('ordinary-draft-value', row.value)));
+  assert.deepEqual(result.proposals.map(row => row.value), f.snapshot.candidates.map(row => row.value));
+  assert.deepEqual(f.verified_artifact, before);
+  assert.equal(f.saved.provider.callCount > 0, true);
+});
+
+test('shared READY projector refuses changed and unknown Deal jump profiles', async t => {
+  const original = await dealJumpProfileFixture(t);
+  for (const profile of [
+    { ...structuredClone(DEAL_JUMP_PROCESS_PROFILE),
+      concepts: { ...structuredClone(DEAL_JUMP_PROCESS_PROFILE.concepts),
+        'process.deal_jump': { ...structuredClone(
+          DEAL_JUMP_PROCESS_PROFILE.concepts['process.deal_jump']), semantics: 'Changed.' } } },
+    { ...structuredClone(DEAL_JUMP_PROCESS_PROFILE), version: '99.0.0',
+      process_contract_version: 'storylines-process-extraction/99.0.0' }
+  ]) {
+    const f = structuredClone({ job: original.job, snapshot: original.snapshot,
+      audit: original.audit, projection: original.projection });
+    rebindExtractionProfile(f, profile);
+    assert.throws(() => projectOrdinaryAnalysisReadyDraft({ job: f.job,
+      sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+      verified_artifact: { snapshot: f.snapshot, audit: f.audit, projection: f.projection } }),
+    /READY_DRAFT_DIAGNOSTICS_INVALID/);
+  }
+});
 
 test('shared READY projector preserves the existing assessment and returns detached data', async t => {
   const f = await fixture(t);
