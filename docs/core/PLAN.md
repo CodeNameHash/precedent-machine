@@ -22,13 +22,18 @@ Execution view:
   correction. The correction does not publish a Storyline. The separate
   SecureWorks Background examination is now saved and readable in Preview:
   all 121 source units were checked in 12 batches. It proposes only that no
-  exclusivity arrangement is disclosed in that examined section. Human legal
-  confirmation and publication remain pending. Whole-filing coverage is not
-  claimed. The normal worker is offline; no model call is active. Two separate local development checks
+  exclusivity arrangement is disclosed in that examined section. Ben confirmed
+  this finding on 2026-09-10. Its publication is saved, but reopening that exact
+  version returned an error and is being repaired without another publication.
+  Whole-filing coverage is not claimed. The normal worker is offline; no model
+  call is active. Two separate local development checks
   now record the missing exclusivity-extension and projection-count examples,
   using four new calls in total. Their tests pass. They are not new complete
   deal ingests or legally accepted facts. The remaining Phase 2 positive
-  example depends on the open deal-jump definition. The five-deal limit and
+  example now follows Ben's 2026-09-10 deal-jump definition: a post-signing
+  approach to the target by a party other than the signed-up buyer. The
+  existing saved filings do not contain a positive example under this rule.
+  The five-deal limit and
   deferred 50-deal expansion are unchanged.
 - Earlier delivery history, not current worker status: Live Preview retains one-action publication;
   Metsera's
@@ -415,6 +420,13 @@ negative inventory and refuse missing, failed, unresolved or contradictory
 evidence. Generic extraction silence and a successful processing status are
 not a negative examination. This decision does not approve unrelated absence
 claims or declare any current model, prompt or policy qualified.
+
+On 2026-09-10 Ben confirmed the SecureWorks finding for publication and
+defined a deal jump as a post-signing approach to the target by a party other
+than the signed-up buyer. An actual change of buyer, termination or completed
+competing transaction is not required by that definition. A pre-signing exit
+from exclusivity is not a deal jump. New extraction and source checks must
+apply this definition without rewriting old saved model results.
 
 Before Phase 6 can exit, demonstrate routine source-to-output automation for
 the qualified fact families, measure the proportion requiring human review,
@@ -2470,8 +2482,10 @@ before repairing context selection under a new request identity.
       display checks, type checking and lint pass. Both exact source bundles
       reopen unchanged. Matching page-container styles are retained because
       the filing crosses separate HTML page containers. The complete captured
-      source and both model responses are preserved. Deal jump remains the missing positive type and legal
-      classification question. Constellation is the fifth distinct deal
+      source and both model responses are preserved. Deal jump remains the
+      missing positive type. Ben resolved its definition on 2026-09-10; the
+      current saved filings contain no actual post-signing third-party approach.
+      Constellation is the fifth distinct deal
       examined, including the unprocessed Envestnet lead; no sixth deal or
       50-deal expansion is authorised by this fixture work.
 - [x] Replace the live L2, source-context and trust readers with one explicit
@@ -8329,6 +8343,14 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       call allowance remain unchanged. No worker was restarted, no completed
       model call repeated, and no further deal added. This checklist item
       remains open until the required confirmation and publication are proved.
+      On 2026-09-10 Ben confirmed this exact SecureWorks finding. One approved
+      Publish action saved release
+      `storyline-release:93c1bdffd74247ae2d2a21e4d54ac22a72779189042b7d59b62287ea2dda50fa`
+      at 11:08:35 UTC. The publication summary reopens as CURRENT and contains
+      only that negative finding. Reading the published version itself returned
+      `analysis_result_unavailable`; that read-path failure is being repaired.
+      No second publication or model call is authorised by the repair. The
+      checklist item remains open until the saved published result reopens.
 - [x] Publish the reviewed Storyline through
       `publishReviewedStoryline`. Create an inactive release first, then make
       its pointer current inside one explicit user publish action.

@@ -7,7 +7,9 @@ const { PGlite } = require('@electric-sql/pglite');
 
 const {
   authenticateReviewer,
+  createReviewerSecretHash,
   createPhase1BReviewHandler,
+  parseReviewerCredentials,
   requestedReadScope,
   redactPrivateFields
 } = require('../lib/server/phase1b-review-route');
@@ -145,6 +147,87 @@ test('reviewer identity comes only from a valid server credential', () => {
   assert.deepEqual(authenticateReviewer(request(), AUTH_ENV), { reviewer_id: 'lawyer-ben' });
   assert.throws(() => authenticateReviewer(request({ headers: { authorization: `Basic ${Buffer.from('ben:wrong-secret').toString('base64')}` } }), AUTH_ENV), /AUTH_REQUIRED/);
   assert.equal(JSON.stringify(redactPrivateFields({ reviewer_id: 'secret-id', nested: { sealed_by: 'secret-id', value: 1 } })).includes('secret-id'), false);
+});
+
+test('reviewer authentication accepts a versioned scrypt hash without storing the password', () => {
+  const password = 'hashed-review-fixture';
+  const firstHash = createReviewerSecretHash(password);
+  const secondHash = createReviewerSecretHash(password);
+  assert.match(firstHash, /^scrypt\$v1\$32768\$8\$1\$[a-f0-9]{32}\$[a-f0-9]{64}$/);
+  assert.notEqual(firstHash, secondHash);
+  assert.equal(firstHash.includes(password), false);
+  const env = {
+    ...AUTH_ENV,
+    VERCEL_ENV: 'preview',
+    STORYLINES_REVIEWER_SECRET_HASH_OVERRIDES_JSON: JSON.stringify({ ben: firstHash })
+  };
+  const authenticated = request({
+    headers: { authorization: `Basic ${Buffer.from(`ben:${password}`).toString('base64')}` }
+  });
+  const denied = request({
+    headers: { authorization: `Basic ${Buffer.from('ben:wrong-fixture-password').toString('base64')}` }
+  });
+  assert.deepEqual(authenticateReviewer(authenticated, env), { reviewer_id: 'lawyer-ben' });
+  assert.throws(() => authenticateReviewer(denied, env), /AUTH_REQUIRED/);
+  assert.throws(() => authenticateReviewer(request(), env), /AUTH_REQUIRED/);
+});
+
+test('reviewer hash overrides preserve other users and cannot add an identity', () => {
+  const password = 'another-review-fixture';
+  const env = {
+    VERCEL_ENV: 'preview',
+    STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify([
+      { login: 'ben', reviewer_id: 'lawyer-ben', secret: 'a-strong-review-secret-123456' },
+      { login: 'alex', reviewer_id: 'lawyer-alex', secret: 'another-strong-review-secret-123456' }
+    ]),
+    STORYLINES_REVIEWER_SECRET_HASH_OVERRIDES_JSON: JSON.stringify({
+      ben: createReviewerSecretHash(password)
+    })
+  };
+  const ben = request({
+    headers: { authorization: `Basic ${Buffer.from(`ben:${password}`).toString('base64')}` }
+  });
+  const alex = request({
+    headers: { authorization: `Basic ${Buffer.from('alex:another-strong-review-secret-123456').toString('base64')}` }
+  });
+  assert.deepEqual(authenticateReviewer(ben, env), { reviewer_id: 'lawyer-ben' });
+  assert.deepEqual(authenticateReviewer(alex, env), { reviewer_id: 'lawyer-alex' });
+  assert.throws(() => authenticateReviewer(ben, {
+    ...env,
+    STORYLINES_REVIEWER_SECRET_HASH_OVERRIDES_JSON: JSON.stringify({
+      unknown: createReviewerSecretHash(password)
+    })
+  }), /CREDENTIALS_INVALID/);
+});
+
+test('reviewer credentials reject mixed and malformed hash overrides', () => {
+  const validHash = createReviewerSecretHash('another-review-fixture');
+  const invalidOverrides = [
+    JSON.stringify({ ben: validHash.replace('$v1$', '$v2$') }),
+    JSON.stringify({ ben: validHash.replace('$32768$', '$16384$') }),
+    JSON.stringify({ ben: `${validHash}00` }),
+    JSON.stringify([]),
+    JSON.stringify({})
+  ];
+  for (const override of invalidOverrides) {
+    assert.throws(() => parseReviewerCredentials({
+      ...AUTH_ENV,
+      VERCEL_ENV: 'preview',
+      STORYLINES_REVIEWER_SECRET_HASH_OVERRIDES_JSON: override
+    }), /CREDENTIALS_INVALID/);
+  }
+  assert.throws(() => parseReviewerCredentials({
+    ...AUTH_ENV,
+    VERCEL_ENV: 'production',
+    STORYLINES_REVIEWER_SECRET_HASH_OVERRIDES_JSON: JSON.stringify({ ben: validHash })
+  }), /CREDENTIALS_INVALID/);
+  assert.throws(() => parseReviewerCredentials({
+    STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify([{
+      login: 'ben', reviewer_id: 'lawyer-ben', secret: 'a-strong-review-secret-123456',
+      secret_hash: validHash
+    }])
+  }), /CREDENTIALS_INVALID/);
+  assert.throws(() => createReviewerSecretHash('short'), /REVIEWER_SECRET_INVALID/);
 });
 
 test('review store configuration refuses production, the known production project and missing opt-in', () => {
