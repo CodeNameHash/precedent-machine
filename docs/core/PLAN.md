@@ -19,8 +19,12 @@ Execution view:
   Work on the first five and their shared product continues in the existing order.
 - Latest verified product result: the private Preview preserves the saved
   Metsera and SecureWorks drafts and Ben's accepted SecureWorks importance
-  correction. The correction does not publish a Storyline. The normal worker
-  is offline; no model call is active. Two separate local development checks
+  correction. The correction does not publish a Storyline. The separate
+  SecureWorks Background examination is now saved and readable in Preview:
+  all 121 source units were checked in 12 batches. It proposes only that no
+  exclusivity arrangement is disclosed in that examined section. Human legal
+  confirmation and publication remain pending. Whole-filing coverage is not
+  claimed. The normal worker is offline; no model call is active. Two separate local development checks
   now record the missing exclusivity-extension and projection-count examples,
   using four new calls in total. Their tests pass. They are not new complete
   deal ingests or legally accepted facts. The remaining Phase 2 positive
@@ -8311,6 +8315,20 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       absence finding has been approved or published. The checklist headings state
       the five-deal pilot and deferred 50-deal expansion, with a rendered-page
       regression. This does not change task order or completion counts.
+      The separate SecureWorks examination is now READY at version 24:
+      job `748260f350edb173788a74beaa3bae242bcbc25fca991e63cd4b4b7f5a05a45a`.
+      Its 12 batches cover all 121 source units, with none missing. The live
+      protected result returns 200 and HUMAN_CONFIRMATION_REQUIRED for:
+      "No exclusivity arrangement is disclosed in the examined Background
+      section." This is a machine proposal, not legal confirmation, publication
+      or a claim that no arrangement existed. It does not cover the whole
+      filing or establish an SEC cut-off. All seven earlier analysis jobs,
+      five review workspaces and both earlier examination jobs retain their
+      exact database contents. The saved SecureWorks execution entry is now
+      retained in the private local configuration; all other settings and the
+      call allowance remain unchanged. No worker was restarted, no completed
+      model call repeated, and no further deal added. This checklist item
+      remains open until the required confirmation and publication are proved.
 - [x] Publish the reviewed Storyline through
       `publishReviewedStoryline`. Create an inactive release first, then make
       its pointer current inside one explicit user publish action.
