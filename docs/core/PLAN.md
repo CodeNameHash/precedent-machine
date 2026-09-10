@@ -23,8 +23,11 @@ Execution view:
   SecureWorks Background examination is now saved and readable in Preview:
   all 121 source units were checked in 12 batches. It proposes only that no
   exclusivity arrangement is disclosed in that examined section. Ben confirmed
-  this finding on 2026-09-10. Its publication is saved, but reopening that exact
-  version returned an error and is being repaired without another publication.
+  this finding on 2026-09-10. Its publication is saved. The published-version
+  read repair is live at the stable Preview: authenticated reads return the
+  exact accepted finding and pass the product Overview checks. No second
+  publication was made. The in-app browser still shows a login error, so
+  visual reopening remains to be verified with the updated login.
   Whole-filing coverage is not claimed. The normal worker is offline; no model
   call is active. Two separate local development checks
   now record the missing exclusivity-extension and projection-count examples,
@@ -32,7 +35,11 @@ Execution view:
   deal ingests or legally accepted facts. The remaining Phase 2 positive
   example now follows Ben's 2026-09-10 deal-jump definition: a post-signing
   approach to the target by a party other than the signed-up buyer. The
-  existing saved filings do not contain a positive example under this rule.
+  original saved filings do not contain a positive example under this rule.
+  The same Metsera deal's November 10 proxy supplement is now preserved from
+  shared SEC ingest. It discloses an October 25 Novo Nordisk approach after
+  the September 21 Pfizer signing. Its Background update and separate signing
+  context need an exact structural selection before the recorded model check.
   The five-deal limit and
   deferred 50-deal expansion are unchanged.
 - Earlier delivery history, not current worker status: Live Preview retains one-action publication;
@@ -172,7 +179,7 @@ Execution view:
   and opens checked source text separately. The largest result page is 223,676
   bytes. The excluded model row and partial coverage remain visible. Routine
   automation is not yet qualified
-- Last verified: 2026-09-09
+- Last verified: 2026-09-10
 
 This file is the single executable checklist for the build. Update it in
 place. Do not create another plan, status ledger, work-order tree, authority,
@@ -2485,6 +2492,16 @@ before repairing context selection under a new request identity.
       source and both model responses are preserved. Deal jump remains the
       missing positive type. Ben resolved its definition on 2026-09-10; the
       current saved filings contain no actual post-signing third-party approach.
+      The separately identified 2.3 extraction profile now implements that
+      definition and is connected to extraction, source checking and review.
+      It requires distinct known target, approaching party and signed-up buyer,
+      plus source-backed post-signing timing and a signing reference. Missing
+      identity or timing stays incomplete. Older profiles, occurrence identities
+      and transaction-path-change labels retain their original meaning.
+      Independent review is clear and root's 40 affected checks pass. This is
+      implemented code, not yet a positive recorded model example. The same
+      Metsera deal's admitted November 10 supplement contains the needed Novo
+      approach; its source preparation and bounded real-model check are next.
       Constellation is the fifth distinct deal
       examined, including the unprocessed Envestnet lead; no sixth deal or
       50-deal expansion is authorised by this fixture work.
@@ -8347,10 +8364,20 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       Publish action saved release
       `storyline-release:93c1bdffd74247ae2d2a21e4d54ac22a72779189042b7d59b62287ea2dda50fa`
       at 11:08:35 UTC. The publication summary reopens as CURRENT and contains
-      only that negative finding. Reading the published version itself returned
-      `analysis_result_unavailable`; that read-path failure is being repaired.
-      No second publication or model call is authorised by the repair. The
-      checklist item remains open until the saved published result reopens.
+      only that negative finding. The initial published-version read failed
+      because the route rejected the valid negative-disclosure output format.
+      Commit `f135a8b` repairs that validation without changing the saved record.
+      Its Preview deployment `dpl_AmBHMXbEFtM6L7zdtwgrdXn83gmc` is READY and
+      serves the stable Preview address. Root's authenticated GET returns 200
+      for this exact reviewed version, with one accepted negative finding,
+      all 121 examined source-unit identities, no positive facts and no
+      whole-filing claim. The returned data passes the product Overview
+      validation. No second publication or model call occurred. Fourteen
+      affected route tests and type checking pass. Visual reopening remains
+      unverified: the connected browser's existing tab reports invalid login
+      credentials and cannot be inspected. The checklist item stays open
+      pending that user-path check. Preview login was separately reset using
+      a server-side password hash; reviewer identity and production are unchanged.
 - [x] Publish the reviewed Storyline through
       `publishReviewedStoryline`. Create an inactive release first, then make
       its pointer current inside one explicit user publish action.

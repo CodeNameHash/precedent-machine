@@ -87,6 +87,7 @@ const groups = [
       'tests/phase2-process-profile.test.js',
       'tests/phase2-disclosure-profile.test.js',
       'tests/phase2-clarified-profile.test.js',
+      'tests/phase2-deal-jump-definition.test.js',
       'tests/phase2-disclosure-integration.test.js',
       'tests/phase2-disclosure-occurrence.test.js',
       'tests/phase2-disclosure-source-regressions.test.js',
