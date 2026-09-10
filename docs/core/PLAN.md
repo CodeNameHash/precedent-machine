@@ -2,7 +2,7 @@
 
 Date: 2026-09-04
 
-Status: The Phase 3 chronological Deal account is live. The ordinary source-to-result exit remains open.
+Status: Phase 3 is complete. The ordinary source-to-result check passed. Phase 4 starts with evaluation-deal selection.
 
 Execution view:
 
@@ -12,7 +12,7 @@ Execution view:
 - Saved Metsera development draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f
 - Completed Metsera source-check draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
-- Current phase: Phase 3, ordinary source-to-result exit
+- Current phase: Phase 4, select five distinct evaluation deals
 - Current delivery target: usable private product through the agreed pilot.
   The 50-deal expansion is deferred and is not a current execution target.
 - Ben's preview limit, 2026-09-08: show the working product before processing
@@ -36,20 +36,33 @@ Execution view:
   refresh without submitting a request. The normal Mac background service has
   restarted and reports AVAILABLE. Its old stop record is archived unchanged.
   The actual saved model-call count is 393; the corrected absolute limit is 394.
-  Startup took about eight minutes because it repeatedly validates the same
-  large source bundles. The bounded repair is integrated after independent
-  review and 50 affected checks; its live timing remains unverified. Source
-  validation remains intact. The first browser attempt stopped before submission:
+  The earlier startup took about eight minutes and repeated validation of the
+  same large source bundles was measured. The bounded repair is live at
+  commit 38c1178 after independent review and 50 affected checks. Repeated
+  source validation measured 3,683 milliseconds cold and 37 milliseconds warm
+  for two real bundles. This is not a whole-service timing claim. Byte hashing
+  and source validation remain intact. The first browser attempt stopped before submission:
   Preview offered only two older sources, not the completed Metsera Background
   binding. That exact saved choice has been added to Preview configuration,
   preserving both existing choices. Preview now offers all three. The single
   normal browser submission created job
-  `ordinary-analysis-job:a47edae33312d1bec3acd8967fb149d01b70c26af65d403dcc66b37e0ff79ada`.
-  It is queued during the existing service's next startup cycle. The result
-  and the final preservation check remain unverified.
-  The remaining Phase 3 exit is ordinary source-to-result operation, not more
-  account construction. No new deal or model call was made. The 50-deal run
-  remains deferred.
+  ordinary-analysis-job:a47edae33312d1bec3acd8967fb149d01b70c26af65d403dcc66b37e0ff79ada.
+  That same job reached READY through the normal background service and was
+  reopened in Chrome on 2026-09-10. Its 229 of 229 examined source units,
+  first 52 of 533 proposals, exact source quotation and first 20 distinct
+  account events passed; reload preserved those events. There were no browser
+  errors. The final check used GET requests only, not another submission.
+  All 10,927 saved Metsera files and every prior row in the five checked
+  database tables are unchanged. Only the new job and its result attachment
+  were added. The total remains 393 model calls, with no new calls.
+  The complete observed check took 24 minutes 24 seconds, including service
+  setup repair and restart, not just processing time. A prior SESSION_FAILED
+  cause remains unknown; the source-validation repair is not claimed to have
+  fixed that failure. The normal service subsequently completed the same
+  durable request without manual job changes. This closes Phase 3.
+  Ben was shown the resulting Metsera account image and direct product link
+  before any further deal-source work. The current task is evaluation-deal
+  selection. No new deal was processed. The 50-deal run remains deferred.
 - Earlier development history, not current status: the private Preview preserves the saved
   Metsera and SecureWorks drafts and Ben's accepted SecureWorks importance
   correction. The correction does not publish a Storyline. The separate
@@ -8834,24 +8847,30 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       visible. Malformed extraction rows remain separate recorded draft
       exclusions, not selected-release proposal outcomes. Independent review is
       clear; the active suite and targeted historical-exclusion checks pass.
-- [ ] Prove the existing Phase 3 source-to-result exit through ordinary operation.
+- [x] Prove the existing Phase 3 source-to-result exit through ordinary operation.
       This tracks the exit already stated below, not a new feature or a change
-      of order. The private worker was OFFLINE and now reports AVAILABLE after
-      its normal background-service restart. Screen
-      checks and reopening saved results do not prove that an ordinary source
-      submission or selection can proceed to a usable result without developer
-      intervention. The exit allows selecting the real saved Metsera source;
-      it does not require unnecessary re-extraction of unchanged source text.
-      Resolve the current service state and complete that proof using the
-      existing deals, preserving saved results and explicit call allowances.
-      The old STOPPED supervisor record is archived with its original bytes
-      and permissions. The current count is 371 ordinary calls plus 22 negative
-      examination calls, not the stale health record's 381. The service limit
-      is 394 and the Metsera reuse proof is expected to retain 393. Before
-      restart, the preservation inventory recorded all 10,927 saved Metsera
-      files and existing rows in the five relevant database tables. Startup's
-      repeated source-bundle validation is being repaired before this exit is
-      claimed. No new deal or source capture is authorised by that repair.
+      of order. It permits selection of the real saved Metsera source without
+      unnecessary re-extraction of unchanged text. The old STOPPED supervisor
+      records are archived with their original bytes and permissions. The
+      count remains 371 ordinary calls plus 22 negative examination calls,
+      below the corrected absolute service limit of 394.
+      Completed 2026-09-10: one normal Start analysis action selected the saved
+      complete Metsera Background source and created job
+      `ordinary-analysis-job:a47edae33312d1bec3acd8967fb149d01b70c26af65d403dcc66b37e0ff79ada`.
+      It reached READY without manual job changes and reused exact run
+      `analysis-run:b456cf959e092deb345f08b5999005b91ac899e6358487c7f90a069abd47d569`.
+      Chrome verified complete 229-unit coverage, progressive proposals,
+      the exact job-bound source quotation, 20 distinct account events and
+      identical reload, with no page errors. The final preservation check
+      passed for all 10,927 files and every prior database row. Only this job
+      and its attachment were added. All 393 calls are unchanged; the worker
+      cleared its active record normally. The existing checked correction,
+      review and historical-publication paths complete the composed exit.
+      The startup source-validation repair passed 50 affected checks and
+      independent review. It retains byte hashing and source validation.
+      One earlier SESSION_FAILED remains unexplained. After the normal
+      service restart, the same queued request completed automatically.
+      No second request, fresh source capture or model call was needed.
 
 Exit:
 
