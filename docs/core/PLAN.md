@@ -2378,7 +2378,7 @@ before repairing context selection under a new request identity.
       Missing values remain Not stated and cannot become verified arithmetic.
       Independent focused verification passed 27 checks. This does not qualify
       incomplete calculations or accept their extracted legal meaning.
-- [ ] Add residual important-event proposals with a recorded importance reason
+- [x] Add residual important-event proposals with a recorded importance reason
       and lawyer confirmation. Do not label them unusual until a comparison
       universe exists.
       Definition, validation and display are implemented. On 2026-09-09 Ben
@@ -2386,17 +2386,31 @@ before repairing context selection under a new request identity.
       highlighted because it could significantly affect the proposed preferred
       equity's value. This confirms potential importance, not an actual loss,
       an unusual-event label or publication. The existing material-event result
-      will be reclassified through the lawyer-authored workflow, preserving its
-      original history without creating a duplicate current event. This item
-      stays open until that confirmed record and its displayed reason are
-      verified. It is not a model-recorded important-event example.
+      is now reclassified through the authenticated lawyer-authored workflow.
+      Saved fact `bd886008` retains its original candidate, revision, value and
+      both evidence links. The protected read returns the accepted fact, and
+      rendering that actual saved record shows the labelled importance reason
+      and potential-effect wording. There is one accepted lawyer-authored
+      event; the entire original snapshot is unchanged. Workspace version 2
+      has no published version or active publication pointer. This closes the
+      confirmed-event behaviour, not model extraction or automatic qualification.
       Preparing its one-item review group exposed a database field-order bug
       in excluded-candidate validation. The group was saved, but its response
       failed before any importance confirmation was recorded. Comparing object
       content instead of insertion order reopens the exact unchanged stored
-      workspace locally. All 24 affected tests, type checking and lint pass;
-      changed evidence and profile bindings remain refused. No database rewrite,
-      model call or publication is required for this repair.
+      workspace. All 24 affected tests, type checking, lint and independent
+      review pass; changed evidence and profile bindings remain refused.
+      Commit `035fc91` is live on the stable private Preview. The same group
+      reopens with HTTP 200 and was not duplicated. No database rewrite, model
+      call or publication was required for this repair.
+      The normal product test command passes after the repair. A separate
+      regression fixture preserves the exact original candidate and selected
+      source/revision records, plus the real confirmation's identity. Its
+      synthetic test workspace is explicitly separate from the actual saved
+      confirmation. The test verifies reclassification, unchanged original
+      value, an unchanged retry, no publication and the labelled display. It
+      passes and is included in the normal test command. This is human-confirmed
+      development evidence, not a model-generated important-event proposal.
 - [ ] Add real recorded fixtures for each fact group.
       The three missing positive exclusivity examples are now recorded from
       the current Metsera snapshot: conditional authority, proposed shortening
@@ -2408,8 +2422,14 @@ before repairing context selection under a new request identity.
       with 36 tests passing across 13 recorded-fixture test files. Deal jump,
       projection-version count and exclusivity extension have tested recorded
       omissions or bounded observations, not positive examples. Residual
-      important event has only not-observed metadata, not a tested negative.
-      This item remains open; four positive examples are still missing.
+      important event now has a real lawyer-confirmed record, not a machine
+      extraction example. The other three positive types remain missing. A
+      bounded check of all three distinct saved result packages found no missed
+      model-recorded positive for those types. The same current sources state
+      no express projection-version count or exclusivity extension. Do not
+      manufacture either. The Metsera pre-signing change of counterparties
+      remains a legal classification question, not a reason to repeat completed
+      extraction experiments. This fixture item remains open.
 - [x] Replace the live L2, source-context and trust readers with one explicit
       `ReadScope`. Evidence clicks resolve immutable evidence-span identity and
       exact canonical-byte ranges.
@@ -4081,12 +4101,13 @@ Cold loading remains slow. The deployed checklist matches 48 of 116 tasks and fo
 of nine phases. All three saved review rows and the production deployment remain
 unchanged.
 
-The existing admitted Metsera and SecureWorks candidate inventories contain no
-observed qualifying residual important-event example outside the supported event
-types. This is not an absence claim about either filing. The seller-note discovery
-is already a material event and must not be duplicated merely to fill a fixture.
-The residual concept has implemented rules and synthetic positive tests; its real
-recorded positive example and lawyer-confirmed importance reason remain open.
+The initial admitted Metsera and SecureWorks candidate inventories contained no
+machine-proposed residual important event. This was not an absence claim about
+either filing. On 2026-09-09 Ben confirmed the potential importance of the
+seller-note discovery. Its existing material-event result has since been
+reclassified through the lawyer-authored workflow, with its immutable original
+preserved and no duplicate accepted event or publication. The earlier absence
+of a machine proposal does not prevent this human-confirmed classification.
 
 A separate one-call development experiment completed for Metsera's September 4
 Board discussion after Party 2's September 3 withdrawal and exclusivity termination.

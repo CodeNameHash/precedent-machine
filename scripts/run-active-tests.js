@@ -259,6 +259,7 @@ const groups = [
       'tests/ordinary-selected-review-route.test.js',
       'tests/ordinary-lawyer-fact-route.test.js',
       'tests/ordinary-lawyer-fact-panel.test.js',
+      'tests/ordinary-selected-review-secureworks-important-event.test.js',
       'tests/ordinary-draft-view-lawyer-fact-orchestration.test.js',
       'tests/ordinary-lawyer-fact-public-contract.test.js',
       'tests/ordinary-lawyer-fact-workspace-client.test.js',
