@@ -2381,9 +2381,22 @@ before repairing context selection under a new request identity.
 - [ ] Add residual important-event proposals with a recorded importance reason
       and lawyer confirmation. Do not label them unusual until a comparison
       universe exists.
-      Definition, validation and display are implemented. This item stays open
-      because a real residual proposal and Ben's confirmation of its importance
-      reason are not yet evidenced. No agent may supply that lawyer decision.
+      Definition, validation and display are implemented. On 2026-09-09 Ben
+      confirmed that SecureWorks' discovery of Party A's seller note should be
+      highlighted because it could significantly affect the proposed preferred
+      equity's value. This confirms potential importance, not an actual loss,
+      an unusual-event label or publication. The existing material-event result
+      will be reclassified through the lawyer-authored workflow, preserving its
+      original history without creating a duplicate current event. This item
+      stays open until that confirmed record and its displayed reason are
+      verified. It is not a model-recorded important-event example.
+      Preparing its one-item review group exposed a database field-order bug
+      in excluded-candidate validation. The group was saved, but its response
+      failed before any importance confirmation was recorded. Comparing object
+      content instead of insertion order reopens the exact unchanged stored
+      workspace locally. All 24 affected tests, type checking and lint pass;
+      changed evidence and profile bindings remain refused. No database rewrite,
+      model call or publication is required for this repair.
 - [ ] Add real recorded fixtures for each fact group.
       The three missing positive exclusivity examples are now recorded from
       the current Metsera snapshot: conditional authority, proposed shortening

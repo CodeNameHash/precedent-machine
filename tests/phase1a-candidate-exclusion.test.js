@@ -86,6 +86,33 @@ test('a survivor cannot use an excluded row as a same-unit source-anchor depende
   assert.throws(() => partition(proposals), /CANDIDATE_EXCLUSION_DEPENDENCY_INVALID/);
 });
 
+test('database object field ordering preserves exclusion validity but changed content is refused', () => {
+  const original = partition().exclusions[0];
+  const reorder = value => Array.isArray(value) ? value.map(reorder)
+    : value && typeof value === 'object'
+      ? Object.fromEntries(Object.entries(value).reverse().map(([key, item]) => [key, reorder(item)]))
+      : value;
+  const exclusion = reorder(original);
+  assert.deepEqual(exclusion, original);
+  assert.deepEqual(assertCandidateExclusion({ exclusion,
+    source_unit: reorder(packet.request.source_unit),
+    extraction_profile: reorder(DISCLOSURE_PROCESS_PROFILE) }), original);
+  for (const mutate of [
+    row => { row.extraction_profile_binding.version = 'changed'; },
+    row => { row.evidence.start_byte += 1; },
+    row => { row.evidence.extra = 'unexpected'; }
+  ]) {
+    const changed = structuredClone(exclusion);
+    mutate(changed);
+    const { candidate_exclusion_id: omitted, ...body } = changed;
+    void omitted;
+    changed.candidate_exclusion_id = contentId('candidate-exclusion', body);
+    assert.throws(() => assertCandidateExclusion({ exclusion: changed,
+      source_unit: packet.request.source_unit, extraction_profile: DISCLOSURE_PROCESS_PROFILE }),
+    /CANDIDATE_EXCLUSION/);
+  }
+});
+
 test('unknown validation failures and unverifiable quotations still fail the whole source unit', () => {
   const wrongShape = structuredClone(packet.exact_output.candidates);
   wrongShape[4].value = null;
