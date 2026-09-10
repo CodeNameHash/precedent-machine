@@ -90,6 +90,7 @@ const groups = [
       'tests/phase2-deal-jump-definition.test.js',
       'tests/phase2-prior-source-evidence.test.js',
       'tests/phase2-recorded-metsera-deal-jump-original.test.js',
+      'tests/phase2-recorded-metsera-deal-jump-linked-result.test.js',
       'tests/combined-local-source-bundle.test.js',
       'tests/phase2-disclosure-integration.test.js',
       'tests/phase2-disclosure-occurrence.test.js',

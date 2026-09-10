@@ -2,7 +2,7 @@
 
 Date: 2026-09-04
 
-Status: Phase 2 fact checks and the minimum Phase 3 source-to-screen path are in progress.
+Status: Phase 2 is complete. Phase 3 now starts the primary chronological Deal account.
 
 Execution view:
 
@@ -10,14 +10,27 @@ Execution view:
 - Saved Metsera development draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f
 - Completed Metsera source-check draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
-- Current phase: Phase 2 fact checks, with a bounded Phase 3 product path in parallel
+- Current phase: Phase 3, primary chronological Deal account
 - Current delivery target: usable private product through the agreed pilot.
   The 50-deal expansion is deferred and is not a current execution target.
 - Ben's preview limit, 2026-09-08: show the working product before processing
   more than five distinct deals. Metsera and SecureWorks count towards five.
   Pause expansion before the sixth deal until Ben has seen the five-deal version.
   Work on the first five and their shared product continues in the existing order.
-- Latest verified product result: the private Preview preserves the saved
+- Latest verified product result: the combined Metsera result is READY in private
+  Preview. It contains 203 unreviewed proposals from 47 selected supplement
+  passages, with signing evidence kept in its separate original filing.
+  All 15 relationship checks and 11 original-value source-audit batches are
+  saved. The ordinary delivery completed with zero new model calls. The exact
+  downloaded package reopens offline with both filing identities and unchanged
+  source files. Linked proposals and the exact November 6 acceptance deadline
+  open in the browser. The exact source quotation, original-filing signing
+  evidence and browser reload pass without script errors or data writes.
+  The complete active test suite and type check pass. Phase 2 is complete.
+  The next item is the primary chronological Deal account. Source coverage is partial; no deal-jump
+  finding is legally accepted. Existing Metsera and SecureWorks results remain
+  unchanged. The 50-deal expansion is deferred.
+- Earlier development history, not current status: the private Preview preserves the saved
   Metsera and SecureWorks drafts and Ben's accepted SecureWorks importance
   correction. The correction does not publish a Storyline. The separate
   SecureWorks Background examination is now saved and readable in Preview:
@@ -2068,7 +2081,7 @@ reference follow-up remains a bounded improvement alongside Phase 2.
 
 ### Phase 2. Add the remaining internal-release fact groups, 2 to 4 days
 
-Work status: In progress
+Work status: Complete
 
 Current priority: finish and check the Metsera and SecureWorks runs, then
 close the fact-group items against real source and product output. The minimum
@@ -2493,7 +2506,16 @@ before repairing context selection under a new request identity.
       value, an unchanged retry, no publication and the labelled display. It
       passes and is included in the normal test command. This is human-confirmed
       development evidence, not a model-generated important-event proposal.
-- [ ] Add real recorded fixtures for each fact group.
+- [x] Add real recorded fixtures for each fact group.
+      Completed on 2026-09-10. The final check covers all 26 active fact types:
+      25 real recorded model positives and the permitted human-confirmed
+      SecureWorks important event. The original and final linked Metsera
+      examples pass 12 focused tests; the complete active suite, type check,
+      lint and independent review pass. Actual private-browser source opening
+      and reload pass. The historical notes below retain the earlier gaps and
+      repairs; those gaps are superseded by this completion record. These
+      development examples do not establish legal acceptance or automation
+      qualification. The first Phase 3 Deal-account item is now next.
       The three missing positive exclusivity examples are now recorded from
       the current Metsera snapshot: conditional authority, proposed shortening
       and entered agreement. Root and independent review matched every included
@@ -2796,8 +2818,27 @@ before repairing context selection under a new request identity.
       including last-step attachment installation, complete object readback,
       unchanged original values, unqualified/excluded automation and cache
       cleanup. Root and independent review both pass all 15 publisher tests.
-      The repair is being redeployed before retrying the same zero-call
-      delivery. No new job or analysis is required.
+      Commit 374b252 is deployed to private Preview. The same delivery-only
+      continuation completed successfully, installed the exact saved-display
+      attachment and left the worker with no active phase or reserved calls.
+      All 2,155 saved inputs and 78 call journals remain unchanged. The actual
+      linked page returns five proposals tied to the exact saved snapshot.
+      The deadline evidence request returns HTTP 200 and renders its exact
+      quotation. An initial browser-check failure was a duplicate text locator,
+      not a product source failure. Linked-page timings varied from 1.87 seconds
+      to 42.41 seconds; consistent fast loading is not claimed from these runs.
+      The final browser check passes: five linked proposals, the exact opened
+      deadline quotation, original-filing signing evidence, and reload, with
+      zero script errors or data writes. The recorded companion is independently
+      reviewed and included in the normal test command. Its external package
+      and live-response references are labelled as external evidence, not
+      embedded replay inputs. Original, revised and audit-proposed values stay
+      separate. The final coverage check finds all 26 active fact types:
+      25 real recorded machine positives and the explicitly permitted
+      lawyer-confirmed SecureWorks important event. Forest City and Constellation
+      remain single-paragraph development examples. No record is promoted to
+      legally accepted, whole-filing complete or automation-qualified by this
+      fixture check. The complete active test run finished successfully.
       The private one-job delivery configuration is prepared and
       independently reviewed, with zero model calls allowed. It refuses to
       start while extraction or audit is incomplete. Its Preview selection is
