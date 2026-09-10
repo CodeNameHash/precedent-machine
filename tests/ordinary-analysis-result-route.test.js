@@ -24,6 +24,7 @@ const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
 const evidenceId = `evidence-span:${'b'.repeat(64)}`;
 const releaseId = `storyline-release:${'7'.repeat(64)}`;
 const reviewedSnapshotId = `reviewed-snapshot:${'8'.repeat(64)}`;
+const reviewedNegativeDisclosureId = `reviewed-negative-disclosure:${'9'.repeat(64)}`;
 const env = { VERCEL_ENV: 'preview', NODE_ENV: 'production',
   STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify([{ login: 'ben',
     reviewer_id: 'reviewer-ben', secret: 'a-long-test-only-secret-for-review' }]) };
@@ -156,6 +157,64 @@ test('authenticated GET maps ready draft and exact evidence results without priv
   for (const privateName of ['receipt', 'binding', 'directory', 'service_role', 'model_run']) {
     assert.equal(serialised.includes(privateName), false);
   }
+});
+
+test('authenticated GET reopens a reviewed negative-only release', async () => {
+  const runId = `analysis-run:${'c'.repeat(64)}`;
+  const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
+  const unitId = `source-unit:${'e'.repeat(64)}`;
+  const result = { schema: 'storylines-read-scope/3.0.0',
+    read_scope: { storyline_release_id: releaseId }, scope_kind: 'STORYLINE_RELEASE',
+    transaction_id: 'transaction:test', analysis_snapshot_id: snapshotId, status: 'ready',
+    release: { analysis_snapshot_id: snapshotId, parent_release_id: null,
+      published_at: '2026-09-10T12:00:00.000Z', published_by: 'reviewer-ben',
+      release_state: 'REVIEWED', reviewed_snapshot_id: reviewedSnapshotId,
+      storyline_release_id: releaseId, transaction_id: 'transaction:test' }, facts: [],
+    proposals: [], execution_coverage: { status: 'COMPLETE', source_gaps: [],
+      failed_source_unit_ids: [] }, trust: { confirmed_coverage: [],
+      negative_disclosure_confirmation_ids: [reviewedNegativeDisclosureId] },
+    evidence_span_ids: [], negative_disclosures: [{
+      reviewed_negative_disclosure_id: reviewedNegativeDisclosureId,
+      ordinary_negative_disclosure_inventory_id:
+        `ordinary-negative-disclosure-inventory:${'1'.repeat(64)}`,
+      claim: { claim_id: 'exclusivity.arrangement_disclosed_in_background',
+        statement: 'No exclusivity arrangement is disclosed in the examined Background section.' },
+      source_scope: { schema: 'storylines-ordinary-background-examination-scope/1.0.0',
+        background_examination_scope_id: `background-examination-scope:${'2'.repeat(64)}`,
+        governance_basis: 'VERIFIED_LEGACY_LOCAL_BUNDLE',
+        source_bundle_id: `local-source-bundle:${'3'.repeat(64)}`,
+        document_id: '4'.repeat(64), source_role: 'MERGER_PROXY',
+        scope_kind: 'EXACT_BACKGROUND_SECTION', section_id: `background-section:${'5'.repeat(64)}`,
+        start_byte: 100, end_byte: 200, examined_source_unit_ids: [unitId],
+        whole_background_section_complete: true, whole_filing_complete: false, sec_cutoff: null },
+      fact_state: 'ABSENT', review_state: 'ACCEPTED', reviewed_at: '2026-09-10T12:00:00.000Z' }] };
+  const handler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
+    read: async () => ({ state: 'READY', ordinary_analysis_job_id: jobId,
+      analysis_run_id: runId, analysis_snapshot_id: snapshotId, result }) }) });
+  const reopened = await invoke(handler, request({ query: {
+    job_id: jobId, storyline_release_id: releaseId } }));
+  assert.equal(reopened.statusCode, 200);
+  assert.equal(reopened.body.result.schema, 'storylines-read-scope/3.0.0');
+  assert.deepEqual(reopened.body.result.negative_disclosures, result.negative_disclosures);
+  assert.equal(Object.hasOwn(reopened.body.result.release, 'published_by'), false);
+
+  const malformed = structuredClone(result);
+  malformed.negative_disclosures[0].claim.statement = '';
+  const malformedHandler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
+    read: async () => ({ state: 'READY', ordinary_analysis_job_id: jobId,
+      analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: malformed }) }) });
+  const malformedRead = await invoke(malformedHandler, request({ query: {
+    job_id: jobId, storyline_release_id: releaseId } }));
+  assert.equal(malformedRead.statusCode, 503);
+
+  const privateResult = structuredClone(result);
+  privateResult.negative_disclosures[0].reviewer_id = 'reviewer-ben';
+  const privateHandler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
+    read: async () => ({ state: 'READY', ordinary_analysis_job_id: jobId,
+      analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: privateResult }) }) });
+  const privateRead = await invoke(privateHandler, request({ query: {
+    job_id: jobId, storyline_release_id: releaseId } }));
+  assert.equal(privateRead.statusCode, 503);
 });
 
 test('unpaged ready draft preserves the closed retained-exclusion coverage pair', async () => {
