@@ -18,6 +18,10 @@ const { startOrdinaryAnalysisDraftAssembly }
 const { saleProcessHref } = require('../components/storylines/OrdinaryDraftView');
 const { selectOrdinaryAnalysisDraftPage }
   = require('../lib/server/ordinary-analysis-draft-pages');
+const { projectOrdinaryChronologicalAccount }
+  = require('../lib/client/ordinary-chronological-account');
+const { selectOrdinaryChronologicalAccountPage }
+  = require('../lib/server/ordinary-chronological-account-pages');
 
 const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
 const releaseId = `storyline-release:${'b'.repeat(64)}`;
@@ -54,7 +58,12 @@ function view(release = false) {
     proposals: release ? [] : [{ candidate_id: `candidate:${'2'.repeat(64)}`, concept_id: 'bid.proposal',
       value: { bidder: 'Pfizer', target: 'Metsera', proposal_date: '2025-09-21',
         consideration: '$47.50 cash' }, review_state: 'PROPOSED', disposition: 'review_queue',
-      evidence_span_ids: [evidenceId], revisions: [] }],
+      evidence_span_ids: [evidenceId], revisions: [{ revision_id: `revision:${'7'.repeat(64)}`,
+        candidate_id: `candidate:${'2'.repeat(64)}`,
+        occurrence_id: occurrenceId,
+        proposed_value: { bidder: 'Pfizer', target: 'Metsera', proposal_date: '2025-09-21',
+          consideration: '$47.50 cash' }, review_state: 'PROPOSED', disposition: 'review_queue',
+        evidence_span_id: evidenceId }] }],
     execution_coverage: { status: release ? 'PARTIAL' : 'COMPLETE',
       processed_source_unit_ids: [`source-unit:${'3'.repeat(64)}`],
       failed_source_unit_ids: [], source_gaps: [] },
@@ -70,21 +79,24 @@ function draftPage(scopeView = view()) {
   return selectOrdinaryAnalysisDraftPage({ status: 'ready', ordinary_analysis_job_id: jobId,
     analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: scopeView });
 }
+function accountPage(scopeView = view()) {
+  return selectOrdinaryChronologicalAccountPage(projectOrdinaryChronologicalAccount(scopeView));
+}
 
 test('Preview resolves one exact saved scope before any legacy deal read', async () => {
   const pageSource = fs.readFileSync(path.join(__dirname, '../pages/storylines/deals/[dealId].js'), 'utf8');
   assert.ok(pageSource.indexOf('resolveSaleProcessReadScopePage(context)')
     < pageSource.indexOf('loadMergerBrief(params.dealId)'));
   const calls = [];
-  const page = draftPage();
+  const page = accountPage();
   const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId }, env }, {
-    servingRuntimeProvider: async () => ({ async readDraftPage(input) {
+    servingRuntimeProvider: async () => ({ async readChronologicalAccountPage(input) {
       calls.push(input); return { state: 'READY', ordinary_analysis_job_id: jobId,
-        analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: page.result };
+        analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: page };
     } }) });
   assert.deepEqual(calls, [{ job_id: jobId }]);
-  assert.deepEqual(result.props.scopedSaleProcess, { jobId, initialDraftPage: page });
+  assert.deepEqual(result.props.scopedSaleProcess, { jobId, initialAccountPage: page });
   assert.equal(result.props.scopedUnavailable, null);
 });
 
@@ -98,13 +110,28 @@ test('reviewed scope stays bound to the same saved job and transaction', async (
   assert.equal(result.props.scopedSaleProcess.scopeView.scope_kind, 'STORYLINE_RELEASE');
   assert.equal(result.props.scopedSaleProcess.scopeView.proposals.length, 0);
   assert.equal(result.props.scopedSaleProcess.scopeView.facts.length, 1);
+  assert.equal(result.props.scopedSaleProcess.initialAccountPage.scope_kind, 'STORYLINE_RELEASE');
+  assert.deepEqual(result.props.scopedSaleProcess.initialAccountPage.read_scope,
+    { storyline_release_id: releaseId });
+});
+
+test('a reviewed release without event occurrences keeps its existing Overview primary', async () => {
+  const negativeOnly = view(true);
+  negativeOnly.facts = [];
+  negativeOnly.evidence_span_ids = [];
+  const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId },
+    query: { dealId: transactionId, job_id: jobId, storyline_release_id: releaseId }, env }, {
+    runtimeProvider: async () => ({ async read() { return loaded(negativeOnly); } }) });
+  assert.equal(result.props.scopedSaleProcess.scopeView.scope_kind, 'STORYLINE_RELEASE');
+  assert.equal(result.props.scopedSaleProcess.initialAccountPage, null);
 });
 
 test('historical saved job uses the existing verified fallback and still returns one bounded page', async () => {
   const calls = [];
   const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId }, env }, {
-    servingRuntimeProvider: async () => ({ async readDraftPage(input) {
+    servingRuntimeProvider: async () => ({ async readChronologicalAccountPage(input) {
       calls.push(['serving', input]);
       return { state: 'HISTORICAL_NO_ATTACHMENT', ordinary_analysis_job_id: jobId };
     } }),
@@ -113,18 +140,18 @@ test('historical saved job uses the existing verified fallback and still returns
     } })
   });
   assert.deepEqual(calls, [['serving', { job_id: jobId }], ['historical', { job_id: jobId }]]);
-  assert.equal(result.props.scopedSaleProcess.initialDraftPage.result.proposals.length, 1);
-  assert.equal(result.props.scopedSaleProcess.initialDraftPage.result.start_ordinal, 0);
+  assert.equal(result.props.scopedSaleProcess.initialAccountPage.occurrences.length, 1);
+  assert.equal(result.props.scopedSaleProcess.initialAccountPage.start_ordinal, 0);
   assert.ok(Buffer.byteLength(JSON.stringify(
-    result.props.scopedSaleProcess.initialDraftPage), 'utf8') <= 250000);
+    result.props.scopedSaleProcess.initialAccountPage), 'utf8') <= 250000);
 });
 
 test('production, wrong deal, unknown query and unauthorised requests do not expose a saved scope', async () => {
   let calls = 0;
   const runtimeProvider = async () => ({ async read() { calls += 1; return loaded(view(true)); } });
-  const servingRuntimeProvider = async () => ({ async readDraftPage() {
-    calls += 1; const page = draftPage(); return { state: 'READY', ordinary_analysis_job_id: jobId,
-      analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: page.result };
+  const servingRuntimeProvider = async () => ({ async readChronologicalAccountPage() {
+    calls += 1; const page = accountPage(); return { state: 'READY', ordinary_analysis_job_id: jobId,
+      analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: page };
   } });
   assert.equal(await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId },
@@ -149,33 +176,34 @@ test('production, wrong deal, unknown query and unauthorised requests do not exp
   { notFound: true });
 });
 
-test('saved draft and release render only their immutable scope contents', () => {
+test('saved draft account is primary while release and draft inspection remain available', () => {
   const draftHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
-    { jobId, initialDraftPage: draftPage() }));
+    { jobId, initialAccountPage: accountPage() }));
   assert.match(draftHtml, /data-testid="sale-process-shell"/);
   assert.match(draftHtml, /aria-label="Storyline deal record"/);
   assert.match(draftHtml, /aria-label="Deal navigation"/);
   assert.match(draftHtml, />Corpus</);
   assert.match(draftHtml, /href="\/storylines\/deals">All deals</);
-  assert.match(draftHtml, /aria-current="page">Sale process</);
+  assert.match(draftHtml, /aria-current="page">Account</);
+  assert.match(draftHtml, />Inspection</);
   assert.equal((draftHtml.match(/<main\b/g) || []).length, 1);
   assert.doesNotMatch(draftHtml, />Overview</);
   assert.doesNotMatch(draftHtml, />Deal terms</);
   assert.doesNotMatch(draftHtml, /Metsera, Inc\. \/ Pfizer Inc\./);
-  assert.match(draftHtml, /Sale Process/);
-  assert.match(draftHtml, /Loaded 1 of 1 proposals/);
+  assert.match(draftHtml, /Deal account/);
+  assert.match(draftHtml, /Pfizer made a proposal/);
+  assert.match(draftHtml, /Show labelled details and sources/);
   assert.match(draftHtml, /Open saved analysis/);
   assert.match(draftHtml, new RegExp(`/admin/storyline-analysis\\?job_id=${encodeURIComponent(jobId)}`));
-  assert.match(draftHtml, /Current draft run/);
-  assert.match(draftHtml, /These are not reviewed facts/);
+  assert.match(draftHtml, /Unqualified saved draft/);
   assert.doesNotMatch(draftHtml, /Immutable reviewed release/);
   const releaseHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
-    { jobId, scopeView: view(true) }));
+    { jobId, scopeView: view(true), initialAccountPage: accountPage(view(true)) }));
   assert.match(releaseHtml, />Overview</);
-  assert.match(releaseHtml, /aria-current="page">Sale process</);
+  assert.match(releaseHtml, />Inspection</);
+  assert.match(releaseHtml, /aria-current="page">Account</);
   assert.match(releaseHtml, /Immutable reviewed release/);
-  assert.match(releaseHtml, /No draft proposals are included/);
-  assert.match(releaseHtml, /Coverage: partial/);
+  assert.match(releaseHtml, /Pfizer made a proposal/);
   assert.doesNotMatch(releaseHtml, /These are not reviewed facts/);
 });
 
@@ -205,7 +233,7 @@ test('Sale Process draft wires linked proposals while a reviewed release does no
     { jobId, initialDraftPage: draftPage(draft) }));
   assert.match(draftHtml, />Show linked proposals</);
   const releaseHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
-    { jobId, scopeView: view(true) }));
+    { jobId, scopeView: view(true), initialAccountPage: accountPage(view(true)) }));
   assert.doesNotMatch(releaseHtml, /Show linked proposals/);
 });
 
@@ -232,6 +260,11 @@ test('saved job and scope identity changes force a fresh paged view', () => {
   assert.notEqual(scopedSaleProcessViewKey({ jobId, initialDraftPage: first }),
     scopedSaleProcessViewKey({ jobId: `ordinary-analysis-job:${'4'.repeat(64)}`,
       initialDraftPage: first }));
+  const firstAccount = accountPage();
+  assert.notEqual(scopedSaleProcessViewKey({ jobId, initialAccountPage: firstAccount }),
+    scopedSaleProcessViewKey({ jobId, initialAccountPage: { ...firstAccount,
+      ordinary_chronological_account_id:
+        `ordinary-chronological-account:${'8'.repeat(64)}` } }));
   const pageSource = fs.readFileSync(path.join(__dirname,
     '../pages/storylines/deals/[dealId].js'), 'utf8');
   assert.match(pageSource, /key=\{scopedSaleProcessViewKey\(scopedSaleProcess\)\}/);

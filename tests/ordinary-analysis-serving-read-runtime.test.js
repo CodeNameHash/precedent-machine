@@ -271,6 +271,39 @@ test('assembles the complete verified serving draft without opening the result p
   assert.ok(!f.storageReads.some(key => key.startsWith('jobs/')));
 });
 
+test('chronological account reads the complete verified draft before selecting bounded pages', async t => {
+  const base = await fixture(t);
+  const f = runtimeFixture(base);
+  const first = await f.runtime.readChronologicalAccountPage({
+    job_id: base.job.ordinary_analysis_job_id });
+  assert.equal(first.state, 'READY');
+  assert.equal(first.result.schema, 'storylines-ordinary-chronological-account-page/1.0.0');
+  assert.equal(first.result.start_ordinal, 0);
+  assert.equal(first.result.total_records, base.projected.proposals.length);
+  assert.ok(first.result.occurrences.length > 0);
+  assert.ok(Buffer.byteLength(JSON.stringify(first.result), 'utf8') <= 250000);
+  const occurrence = first.result.occurrences[0];
+  const detail = await f.runtime.readChronologicalAccountPage({
+    job_id: base.job.ordinary_analysis_job_id, occurrence_id: occurrence.occurrence_id });
+  assert.equal(detail.result.schema, 'storylines-ordinary-chronological-occurrence-page/1.0.0');
+  assert.equal(detail.result.ordinary_chronological_account_id,
+    first.result.ordinary_chronological_account_id);
+  assert.equal(detail.result.occurrence_id, occurrence.occurrence_id);
+  assert.equal(detail.result.records.length, occurrence.record_count);
+  assert.deepEqual(detail.result.records[0].value,
+    base.projected.proposals.find(row => row.candidate_id === detail.result.records[0].record_id).value);
+  const manifest = JSON.parse(base.objects.get(
+    `objects/${base.attachment.manifest_descriptor.sha256}.json`));
+  assert.equal(f.storageReads.length, 2 * (1 + manifest.draft_page_set.pages.length));
+  for (const input of [{ job_id: base.job.ordinary_analysis_job_id,
+    occurrence_id: `occurrence:${'f'.repeat(64)}` },
+  { job_id: base.job.ordinary_analysis_job_id,
+    cursor: `ordinary-chronological-occurrence-page-cursor:${'f'.repeat(64)}` }]) {
+    await assert.rejects(f.runtime.readChronologicalAccountPage(input),
+      /ORDINARY_ANALYSIS_SERVING_READ_RUNTIME_INPUT_INVALID|ORDINARY_CHRONOLOGICAL_ACCOUNT_PAGE_INVALID/);
+  }
+});
+
 test('refuses a serving draft whose audit diagnostics do not match the READY job', async t => {
   const base = await fixture(t);
   const job = structuredClone(base.job);

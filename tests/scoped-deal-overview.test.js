@@ -215,18 +215,22 @@ test('Overview requires the bound evidence loader and never falls back to anothe
     { scopeView: validatedReleaseView() })), /SCOPED_DEAL_OVERVIEW_EVIDENCE_LOADER_REQUIRED/);
 });
 
-test('the shell keeps Sale Process as default and exposes Overview as an explicit release destination', () => {
+test('the shell exposes Account, Overview and Inspection without changing their selected state', () => {
   const selected = [];
-  const shell = SaleProcessShell({ jobId: ids.job, activeView: 'sale-process',
-    overviewAvailable: true, onSelectView: value => selected.push(value), children: 'Body' });
+  const shell = SaleProcessShell({ jobId: ids.job, activeView: 'account',
+    accountAvailable: true, overviewAvailable: true, inspectionAvailable: true,
+    onSelectView: value => selected.push(value), children: 'Body' });
   const buttons = collectElements(shell).filter(element => element.type === 'button');
-  assert.deepEqual(buttons.map(button => button.props.children), ['Overview', 'Sale process']);
-  assert.equal(buttons[0].props['aria-current'], undefined);
-  assert.equal(buttons[1].props['aria-current'], 'page');
-  buttons[0].props.onClick();
+  assert.deepEqual(buttons.map(button => button.props.children),
+    ['Account', 'Overview', 'Inspection']);
+  assert.equal(buttons[0].props['aria-current'], 'page');
+  assert.equal(buttons[1].props['aria-current'], undefined);
+  buttons[1].props.onClick();
   assert.deepEqual(selected, ['overview']);
   const draftHtml = renderToStaticMarkup(SaleProcessShell({ jobId: ids.job,
-    activeView: 'sale-process', overviewAvailable: false, onSelectView: () => {},
+    activeView: 'account', accountAvailable: true, overviewAvailable: false,
+    inspectionAvailable: true, onSelectView: () => {},
     children: 'Body' }));
   assert.doesNotMatch(draftHtml, />Overview</);
+  assert.match(draftHtml, />Inspection</);
 });

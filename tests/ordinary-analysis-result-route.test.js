@@ -19,6 +19,11 @@ const { assessOrdinaryAutomation }
   = require('../lib/storylines/ordinary-automation-assessment');
 const { selectOrdinaryAnalysisDraftPage }
   = require('../lib/server/ordinary-analysis-draft-pages');
+const { projectOrdinaryChronologicalAccount }
+  = require('../lib/client/ordinary-chronological-account');
+const { selectOrdinaryChronologicalAccountPage,
+  selectOrdinaryChronologicalOccurrencePage }
+  = require('../lib/server/ordinary-chronological-account-pages');
 
 const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
 const evidenceId = `evidence-span:${'b'.repeat(64)}`;
@@ -332,6 +337,55 @@ test('unpaged ready draft preserves the closed retained-exclusion coverage pair'
     }
   });
 
+test('account route maps bounded chronology and detail reads without opening the legacy result', async () => {
+  const runId = `analysis-run:${'c'.repeat(64)}`;
+  const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
+  const candidateId = `candidate:${'1'.repeat(64)}`;
+  const occurrenceId = `occurrence:${'2'.repeat(64)}`;
+  const revisionId = `revision:${'3'.repeat(64)}`;
+  const value = { meeting_date: '2025-09-03', meeting_label: 'Board meeting' };
+  const scope = { schema: 'storylines-read-scope/1.0.0',
+    read_scope: { analysis_run_id: runId }, scope_kind: 'ANALYSIS_RUN',
+    transaction_id: 'transaction:test', analysis_snapshot_id: snapshotId, status: 'ready',
+    release: null, facts: [], proposals: [{ candidate_id: candidateId,
+      concept_id: 'meeting.occurrence', value, review_state: 'PROPOSED',
+      disposition: 'review_queue', evidence_span_ids: [evidenceId], revisions: [{
+        candidate_id: candidateId, revision_id: revisionId, occurrence_id: occurrenceId,
+        proposed_value: value, evidence_span_id: evidenceId, review_state: 'PROPOSED',
+        disposition: 'review_queue' }] }], execution_coverage: { status: 'COMPLETE',
+      processed_source_unit_ids: [], failed_source_unit_ids: [], source_gaps: [] },
+    trust: null, evidence_span_ids: [evidenceId] };
+  const account = projectOrdinaryChronologicalAccount(scope);
+  const accountPage = selectOrdinaryChronologicalAccountPage(account);
+  const detailPage = selectOrdinaryChronologicalOccurrencePage(account, occurrenceId);
+  const calls = [];
+  let legacyReads = 0;
+  const serving = { async readChronologicalAccountPage(input) {
+    calls.push(input);
+    return { state: 'READY', ordinary_analysis_job_id: jobId, analysis_run_id: runId,
+      analysis_snapshot_id: snapshotId,
+      result: input.occurrence_id ? detailPage : accountPage };
+  } };
+  const handler = createOrdinaryAnalysisResultHandler({ env,
+    servingRuntimeProvider: () => serving,
+    runtimeProvider: () => ({ async read() { legacyReads++; return { state: 'NOT_FOUND' }; } }) });
+  const first = await invoke(handler, request({ query: { job_id: jobId, account_page: '1' } }));
+  assert.equal(first.statusCode, 200);
+  assert.deepEqual(first.body.result, accountPage);
+  assert.ok(Buffer.byteLength(JSON.stringify(first.body.result), 'utf8') <= 250000);
+  const detail = await invoke(handler, request({ query: { job_id: jobId, account_page: '1',
+    occurrence_id: occurrenceId } }));
+  assert.equal(detail.statusCode, 200);
+  assert.deepEqual(detail.body.result, detailPage);
+  assert.deepEqual(calls, [{ job_id: jobId }, { job_id: jobId, occurrence_id: occurrenceId }]);
+  assert.equal(legacyReads, 0);
+  serving.readChronologicalAccountPage = async () => ({ state: 'READY',
+    ordinary_analysis_job_id: jobId, analysis_run_id: runId, analysis_snapshot_id: snapshotId,
+    result: { ...accountPage, reviewer_id: 'private' } });
+  assert.equal((await invoke(handler,
+    request({ query: { job_id: jobId, account_page: '1' } }))).statusCode, 503);
+});
+
 test('default result route constructs the serving runtime for a paged draft', async () => {
   const originalLoad = Module._load;
   let servingCalls = 0;
@@ -534,11 +588,18 @@ test('authenticated GET reopens one job-bound reviewed release and its exact evi
   assert.equal(release.body.result.release.storyline_release_id, releaseId);
   assert.equal(Object.hasOwn(release.body.result.release, 'published_by'), false);
   assert.equal(release.body.result.facts.length, 1);
+  const account = await invoke(handler, request({ query: { job_id: jobId,
+    storyline_release_id: releaseId, account_page: '1' } }));
+  assert.equal(account.statusCode, 200);
+  assert.equal(account.body.result.scope_kind, 'STORYLINE_RELEASE');
+  assert.deepEqual(account.body.result.read_scope, { storyline_release_id: releaseId });
+  assert.equal(account.body.result.occurrences.length, 1);
   const evidence = await invoke(handler, request({ query: { job_id: jobId,
     storyline_release_id: releaseId, evidence_span_id: evidenceId } }));
   assert.equal(evidence.statusCode, 200);
   assert.deepEqual(evidence.body.result.read_scope, { storyline_release_id: releaseId });
   assert.deepEqual(calls, [{ job_id: jobId, storyline_release_id: releaseId },
+    { job_id: jobId, storyline_release_id: releaseId },
     { job_id: jobId, storyline_release_id: releaseId, evidence_span_id: evidenceId }]);
   assert.equal(servingCalls, 0);
   authoredFact = { lawyer_fact_id: `lawyer-authored-fact:${'1'.repeat(64)}`,
@@ -632,6 +693,13 @@ test('production, authentication, method and exact query gates run before runtim
     { job_id: jobId, profile: '2.1' }, { job_id: jobId, model: 'x' },
     { job_id: jobId, source_url: 'https://example.com' },
     { job_id: jobId, claim_token: 'x' }, { job_id: jobId, draft_page: '2' },
+    { job_id: jobId, account_page: '2' },
+    { job_id: jobId, account_page: '1', occurrence_id: 'bad' },
+    { job_id: jobId, account_page: '1', account_cursor:
+      `ordinary-chronological-occurrence-page-cursor:${'f'.repeat(64)}` },
+    { job_id: jobId, account_page: '1', occurrence_id: `occurrence:${'f'.repeat(64)}`,
+      account_cursor: `ordinary-chronological-account-page-cursor:${'f'.repeat(64)}` },
+    { job_id: jobId, account_page: '1', draft_page: '1' },
     { job_id: jobId, cursor: `ordinary-analysis-draft-page-cursor:${'f'.repeat(64)}` },
     { job_id: jobId, draft_page: '1', storyline_release_id: releaseId }]) {
     assert.equal((await invoke(handler, request({ query }))).statusCode, 400, JSON.stringify(query));

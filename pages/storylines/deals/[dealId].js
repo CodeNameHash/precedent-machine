@@ -305,6 +305,7 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
   if (scopedSaleProcess) return <ScopedSaleProcessView key={scopedSaleProcessViewKey(scopedSaleProcess)}
     jobId={scopedSaleProcess.jobId}
     scopeView={scopedSaleProcess.scopeView || null}
-    initialDraftPage={scopedSaleProcess.initialDraftPage || null} />;
+    initialDraftPage={scopedSaleProcess.initialDraftPage || null}
+    initialAccountPage={scopedSaleProcess.initialAccountPage || null} />;
   return <LegacyStorylinesDealPage {...legacy} />;
 }

@@ -7,6 +7,7 @@ Status: Phase 2 is complete. Phase 3 now starts the primary chronological Deal a
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
+- Combined Metsera source-checked draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/storylines/deals/1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a?job_id=ordinary-analysis-job%3A4e3f663df54fb8aac898bd4df69080c86e40fad2b972189fdb2797b3de5305bc
 - Saved Metsera development draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f
 - Completed Metsera source-check draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
@@ -4137,6 +4138,28 @@ finished product. This clarification does not change the task order.
 
 - [ ] Assemble the primary Deal account from saved event occurrences, with
       who did what and when, and expandable labelled details and exact source.
+      Implementation started after the Phase 2 exit on 2026-09-10. The server
+      must establish order across the complete verified saved result and then
+      return a bounded first group. Further event groups and exact source load
+      on demand. A mandatory browser download of all saved pages before any
+      account is not the agreed result. Group only the same saved occurrence;
+      distinct events on the same date stay separate. Recognise complete dates
+      in the actual recorded format, including November 4, 2025, without
+      guessing missing years or turning relative phrases into invented dates.
+      The original inspection view stays available. Existing results, reviews
+      and source files remain unchanged. No new model call or deal is required.
+      Local verification now retains all 533 records and 459 evidence identities
+      in the original Metsera Background result, grouped into 532 occurrences.
+      The separate supplement result retains all 203 records and 137 evidence
+      identities. Neither check merges the two saved results or accepts a draft.
+      The same primary account must also work for positive reviewed results.
+      The existing SecureWorks result contains only an accepted negative finding.
+      It must open on that finding and its source limits in Overview, without
+      inventing an event or presenting an empty account as the result.
+      The reviewed implementation is integrated. All 87 affected checks pass,
+      with no skipped check. Type checking and targeted lint are clean, and the
+      original 65 user files remain unchanged. Actual private Preview browser
+      checks remain open, so this item is not yet marked complete.
       A 2026-09-10 implementation check found that the current Sale Process
       page still maps individual proposals or reviewed facts to inspection
       cards. Its short sentences and source controls are implemented, but it

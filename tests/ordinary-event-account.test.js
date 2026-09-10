@@ -98,3 +98,61 @@ test('a singular disclosure qualification remains visible', () => {
     { field: 'qualification', text: 'unless otherwise indicated' }
   ]);
 });
+
+test('contact and signing leads name the actors and action without inventing direction', () => {
+  const contact = projectOrdinaryEventAccount('contact.event', {
+    contact_date: 'November 4, 2025', relative_time: null,
+    actors: ['Metsera', 'Novo Nordisk'], contact_form: 'Telephone call',
+    subject: 'The revised proposal', conditions: ['Subject to Board consideration.']
+  });
+  assert.equal(contact.lead,
+    'November 4, 2025: Contact involving Metsera and Novo Nordisk: The revised proposal. Form: Telephone call.');
+  assert.deepEqual(contact.qualifiers,
+    [{ field: 'conditions', text: 'Subject to Board consideration.' }]);
+  const signing = projectOrdinaryEventAccount('process.signing', {
+    signing_date: null, relative_time: 'Following the Board meeting',
+    parties: ['Metsera', 'Pfizer', 'Merger Sub'], agreement_name: 'the Merger Agreement'
+  });
+  assert.equal(signing.lead,
+    'Following the Board meeting: Metsera, Pfizer and Merger Sub signed the Merger Agreement.');
+  assert.equal(signing.summary[0].text, 'Exact date not stated');
+});
+
+test('recorded negotiation lead preserves the exact attributed position and deadline', () => {
+  const fixture = require('./fixtures/phase2-recorded-metsera-deal-jump-linked-result.json');
+  const value = fixture.records.find(record =>
+    record.candidate.concept_id === 'negotiation.event').candidate.value;
+  const before = structuredClone(value);
+  const account = projectOrdinaryEventAccount('negotiation.event', value);
+  assert.equal(account.lead,
+    `November 4, 2025: Negotiation record involving Novo Nordisk and Metsera: ${value.subject}. Position of Novo Nordisk: ${value.disclosed_position}`);
+  assert.doesNotMatch(account.lead, /Negotiations involving/);
+  assert.deepEqual(account.qualifiers.find(row => row.field === 'conditions'),
+    { field: 'conditions', text: value.conditions.join('; ') });
+  assert.deepEqual(value, before);
+});
+
+test('recorded governance action and subject remain separately punctuated sentences', () => {
+  const fixture = require('./fixtures/phase2-recorded-constellation-projection-count.json');
+  const value = fixture.completed_model_record.response.output.candidates.find(candidate =>
+    candidate.concept_id === 'governance.decision').value;
+  const before = structuredClone(value);
+  const account = projectOrdinaryEventAccount('governance.decision', value);
+  assert.equal(account.lead,
+    `${value.decision_date}: ${value.decision_body}: ${value.decision_action} Subject: ${value.subject}`);
+  assert.doesNotMatch(account.lead, /\. \(|\.\./);
+  assert.deepEqual(value, before);
+});
+
+test('recorded exclusive-access request remains a negotiating position, not completed negotiations', () => {
+  const fixture = require('./fixtures/phase2-recorded-metsera-exclusivity-lifecycle.json');
+  const candidate = fixture.known_audit_failures[2].request.candidates[5];
+  assert.equal(candidate.candidate_id,
+    'candidate:491a7c3db36263d9c4c4f6354efb6655a0c22ff8955e78e0b2f76fee6d77e04e');
+  const before = structuredClone(candidate.value);
+  const account = projectOrdinaryEventAccount(candidate.concept_id, candidate.value);
+  assert.match(account.lead, /Negotiation record involving/);
+  assert.doesNotMatch(account.lead, /Negotiations involving/);
+  assert.ok(account.lead.includes(candidate.value.disclosed_position));
+  assert.deepEqual(candidate.value, before);
+});

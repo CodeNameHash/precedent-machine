@@ -3,19 +3,24 @@
 const React = require('react');
 const { ReadScopeView } = require('./ReadScopeView.js');
 const { ScopedDealOverview } = require('./ScopedDealOverview.js');
+const { ChronologicalDealAccount } = require('./ChronologicalDealAccount.js');
 const styles = require('./ScopedSaleProcessView.module.css');
 const { assertOrdinaryDraftPageMatchesJob, loadOrdinaryDraftPage, loadOrdinaryEvidence,
-  loadOrdinaryLinkedProposals }
+  loadOrdinaryLinkedProposals, loadOrdinaryChronologicalAccountPage }
   = require('../../lib/client/ordinary-analysis-client.js');
 const { appendOrdinaryAnalysisDraftPage, startOrdinaryAnalysisDraftAssembly,
   verifyOrdinaryAnalysisDraftPageSet }
   = require('../../lib/client/ordinary-analysis-draft-pages.js');
 
-function scopedSaleProcessViewKey({ jobId, scopeView = null, initialDraftPage = null } = {}) {
+function scopedSaleProcessViewKey({ jobId, scopeView = null, initialDraftPage = null,
+  initialAccountPage = null } = {}) {
   const identity = scopeView
-    ? `${scopeView.analysis_snapshot_id}:${JSON.stringify(scopeView.read_scope)}`
-    : `${initialDraftPage?.analysis_snapshot_id}:${initialDraftPage?.result?.page_set_id}`;
-  return `${jobId}:${identity}`;
+    ? scopeView.analysis_snapshot_id + ':' + JSON.stringify(scopeView.read_scope)
+    : initialAccountPage
+      ? initialAccountPage.analysis_snapshot_id + ':'
+        + initialAccountPage.ordinary_chronological_account_id
+      : initialDraftPage?.analysis_snapshot_id + ':' + initialDraftPage?.result?.page_set_id;
+  return jobId + ':' + identity;
 }
 
 async function appendVerifiedDraftPage(current, page) {
@@ -24,7 +29,38 @@ async function appendVerifiedDraftPage(current, page) {
   return next;
 }
 
-function SaleProcessShell({ jobId, activeView, overviewAvailable, onSelectView, children }) {
+function appendChronologicalAccountPage(current, page) {
+  if (!current || !page
+    || current.schema !== 'storylines-ordinary-chronological-account-page/1.0.0'
+    || page.schema !== current.schema
+    || page.ordinary_chronological_account_id !== current.ordinary_chronological_account_id
+    || page.analysis_snapshot_id !== current.analysis_snapshot_id
+    || JSON.stringify(page.read_scope) !== JSON.stringify(current.read_scope)
+    || page.transaction_id !== current.transaction_id
+    || page.total_occurrences !== current.total_occurrences
+    || page.total_records !== current.total_records
+    || page.cursor !== current.next_cursor
+    || page.start_ordinal !== current.occurrences.length
+    || page.occurrences.some(row => current.occurrences
+      .some(existing => existing.occurrence_id === row.occurrence_id))) {
+    throw new Error('ORDINARY_CHRONOLOGICAL_ACCOUNT_PAGE_INVALID');
+  }
+  return { ...page, start_ordinal: 0, cursor: null,
+    occurrences: [...current.occurrences, ...page.occurrences] };
+}
+
+function assertChronologicalInspectionPage(page, account) {
+  if (!page || !account || page.analysis_run_id !== account.read_scope?.analysis_run_id
+    || page.analysis_snapshot_id !== account.analysis_snapshot_id
+    || page.result?.analysis_snapshot_id !== account.analysis_snapshot_id
+    || JSON.stringify(page.result?.read_scope) !== JSON.stringify(account.read_scope)) {
+    throw new Error('ORDINARY_CHRONOLOGICAL_ACCOUNT_PAGE_INVALID');
+  }
+  return page;
+}
+
+function SaleProcessShell({ jobId, activeView, accountAvailable, overviewAvailable,
+  inspectionAvailable, onSelectView, children }) {
   return React.createElement('div', { className: styles.root },
     React.createElement('article', { className: styles.shell,
       'aria-label': 'Storyline deal record', 'data-testid': 'sale-process-shell' },
@@ -32,72 +68,119 @@ function SaleProcessShell({ jobId, activeView, overviewAvailable, onSelectView, 
       React.createElement('p', { className: styles.product }, 'Corpus'),
       React.createElement('a', { className: styles.allDeals, href: '/storylines/deals' }, 'All deals'),
       React.createElement('div', { className: styles.navList },
+        accountAvailable && React.createElement('button', { className: activeView === 'account'
+          ? styles.navCurrent : styles.navDestination, type: 'button',
+        'aria-current': activeView === 'account' ? 'page' : undefined,
+        onClick: () => onSelectView('account') }, 'Account'),
         overviewAvailable && React.createElement('button', { className: activeView === 'overview'
           ? styles.navCurrent : styles.navDestination, type: 'button',
         'aria-current': activeView === 'overview' ? 'page' : undefined,
         onClick: () => onSelectView('overview') }, 'Overview'),
-        React.createElement('button', { className: activeView === 'sale-process'
+        inspectionAvailable && React.createElement('button', { className: activeView === 'inspection'
           ? styles.navCurrent : styles.navDestination, type: 'button',
-        'aria-current': activeView === 'sale-process' ? 'page' : undefined,
-        onClick: () => onSelectView('sale-process') }, 'Sale process'),
+        'aria-current': activeView === 'inspection' ? 'page' : undefined,
+        onClick: () => onSelectView('inspection') }, 'Inspection'),
         React.createElement('a', { className: styles.navAction,
           href: `/admin/storyline-analysis?job_id=${encodeURIComponent(jobId)}` },
         'Open saved analysis'))),
     React.createElement('div', { className: styles.content }, children)));
 }
 
-function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = null }) {
+function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = null,
+  initialAccountPage = null }) {
   const [assembly, setAssembly] = React.useState(() => initialDraftPage
     ? startOrdinaryAnalysisDraftAssembly(initialDraftPage) : null);
+  const [account, setAccount] = React.useState(initialAccountPage);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
-  const [activeView, setActiveView] = React.useState('sale-process');
+  const [activeView, setActiveView] = React.useState(initialAccountPage ? 'account'
+    : scopeView?.scope_kind === 'STORYLINE_RELEASE' ? 'overview' : 'inspection');
   const loading = React.useRef(false);
   const displayed = scopeView || assembly?.result;
-  async function loadMore() {
+  const accountAvailable = Boolean(account);
+  const overviewAvailable = displayed?.scope_kind === 'STORYLINE_RELEASE';
+  const inspectionAvailable = Boolean(scopeView || initialDraftPage || initialAccountPage);
+  const storylineReleaseId = account?.read_scope?.storyline_release_id || null;
+
+  async function loadInspectionFirstPage() {
+    if (assembly || scopeView || loading.current) return;
+    loading.current = true; setBusy(true); setError('');
+    try {
+      const page = await loadOrdinaryDraftPage({ jobId });
+      assertChronologicalInspectionPage(page, account);
+      setAssembly(startOrdinaryAnalysisDraftAssembly(page));
+    } catch {
+      setError('The saved inspection view could not be verified.');
+    } finally { loading.current = false; setBusy(false); }
+  }
+  function selectView(next) {
+    setActiveView(next);
+    if (next === 'inspection') void loadInspectionFirstPage();
+  }
+  async function loadMoreInspection() {
     if (!assembly?.state.next_cursor || loading.current) return;
-    loading.current = true;
-    setBusy(true); setError('');
+    loading.current = true; setBusy(true); setError('');
     try {
       const page = await loadOrdinaryDraftPage({ jobId, cursor: assembly.state.next_cursor });
       assertOrdinaryDraftPageMatchesJob(page, { outcome: {
-        analysis_run_id: initialDraftPage.analysis_run_id,
-        analysis_snapshot_id: initialDraftPage.analysis_snapshot_id,
-        candidate_source_audit_id: initialDraftPage.result.diagnostics?.candidate_source_audit_id
+        analysis_run_id: initialDraftPage?.analysis_run_id || page.analysis_run_id,
+        analysis_snapshot_id: initialDraftPage?.analysis_snapshot_id || page.analysis_snapshot_id,
+        candidate_source_audit_id: assembly.result.diagnostics?.candidate_source_audit_id
       } });
       setAssembly(await appendVerifiedDraftPage(assembly, page));
     } catch {
       setError('The next saved page could not be verified. Loaded proposals remain open.');
     } finally { loading.current = false; setBusy(false); }
   }
-  if (!displayed) return null;
-  const overviewAvailable = displayed.scope_kind === 'STORYLINE_RELEASE';
-  const selectedView = overviewAvailable ? activeView : 'sale-process';
-  return React.createElement(SaleProcessShell, { jobId, activeView: selectedView,
-    overviewAvailable, onSelectView: setActiveView },
-    selectedView === 'overview'
-      ? React.createElement(ScopedDealOverview, { scopeView: displayed,
+  async function loadMoreAccount() {
+    if (!account?.next_cursor || loading.current) return;
+    loading.current = true; setBusy(true); setError('');
+    try {
+      const body = await loadOrdinaryChronologicalAccountPage({ jobId,
+        cursor: account.next_cursor,
+        accountId: account.ordinary_chronological_account_id, storylineReleaseId });
+      setAccount(appendChronologicalAccountPage(account, body.result));
+    } catch {
+      setError('The next chronological page could not be verified.');
+    } finally { loading.current = false; setBusy(false); }
+  }
+  if (!account && !displayed) return null;
+  return React.createElement(SaleProcessShell, { jobId, activeView, accountAvailable,
+    overviewAvailable, inspectionAvailable, onSelectView: selectView },
+    activeView === 'account'
+      ? React.createElement(ChronologicalDealAccount, { account, busy, error,
+        onLoadMore: loadMoreAccount,
+        detailLoader: ({ occurrenceId, cursor }) => loadOrdinaryChronologicalAccountPage({
+          jobId, occurrenceId, cursor,
+          accountId: account.ordinary_chronological_account_id, storylineReleaseId }),
         evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
-          jobId, readScope, evidenceSpanId }) })
-      : React.createElement(React.Fragment, null,
-    assembly && React.createElement('section', { className: styles.paging,
-      'aria-label': 'Saved proposal pages' },
-    React.createElement('p', { className: styles.pagingStatus, role: 'status' },
-      `Loaded ${assembly.loaded} of ${assembly.total} proposals.`),
-    !assembly.complete && React.createElement('button', { className: styles.loadButton,
-      type: 'button', disabled: busy, onClick: loadMore
-    }, busy ? 'Loading saved proposals…' : 'Load more saved proposals')),
-    error && React.createElement('p', { className: styles.error, role: 'alert' }, error),
-    React.createElement(ReadScopeView, { scopeView: displayed, navigation: null,
-    selectedReview: null, displayTitle: 'Sale Process',
-    evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
-      jobId, readScope, evidenceSpanId }),
-    linkedProposalsLoader: displayed.scope_kind === 'ANALYSIS_RUN'
-      ? ({ analysisSnapshotId, anchorCandidateId, statedRevisionId,
-        referencedCandidateId, cursor }) => loadOrdinaryLinkedProposals({ jobId,
-        analysisSnapshotId, anchorCandidateId, statedRevisionId, referencedCandidateId, cursor })
-      : null })));
+          jobId, readScope, evidenceSpanId }),
+        onOpenInspection: () => selectView('inspection'), styles })
+      : activeView === 'overview'
+        ? React.createElement(ScopedDealOverview, { scopeView: displayed,
+          evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
+            jobId, readScope, evidenceSpanId }) })
+        : React.createElement(React.Fragment, null,
+          assembly && React.createElement('section', { className: styles.paging,
+            'aria-label': 'Saved proposal pages' },
+          React.createElement('p', { className: styles.pagingStatus, role: 'status' },
+            `Loaded ${assembly.loaded} of ${assembly.total} proposals.`),
+          !assembly.complete && React.createElement('button', { className: styles.loadButton,
+            type: 'button', disabled: busy, onClick: loadMoreInspection
+          }, busy ? 'Loading saved proposals…' : 'Load more saved proposals')),
+          !assembly && React.createElement('p', { className: styles.pagingStatus, role: 'status' },
+            busy ? 'Opening saved inspection…' : 'Saved inspection is available.'),
+          error && React.createElement('p', { className: styles.error, role: 'alert' }, error),
+          displayed && React.createElement(ReadScopeView, { scopeView: displayed, navigation: null,
+            selectedReview: null, displayTitle: 'Inspection',
+            evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
+              jobId, readScope, evidenceSpanId }),
+            linkedProposalsLoader: displayed.scope_kind === 'ANALYSIS_RUN'
+              ? ({ analysisSnapshotId, anchorCandidateId, statedRevisionId,
+                referencedCandidateId, cursor }) => loadOrdinaryLinkedProposals({ jobId,
+                analysisSnapshotId, anchorCandidateId, statedRevisionId,
+                referencedCandidateId, cursor }) : null })));
 }
 
-module.exports = { SaleProcessShell, ScopedSaleProcessView, appendVerifiedDraftPage,
-  scopedSaleProcessViewKey };
+module.exports = { SaleProcessShell, ScopedSaleProcessView, appendChronologicalAccountPage,
+  assertChronologicalInspectionPage, appendVerifiedDraftPage, scopedSaleProcessViewKey };
