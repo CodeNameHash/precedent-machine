@@ -28,8 +28,11 @@ Execution view:
   exact accepted finding and pass the product Overview checks. No second
   publication was made. The in-app browser still shows a login error, so
   visual reopening remains to be verified with the updated login.
-  Whole-filing coverage is not claimed. The normal worker is offline; no model
-  call is active. Two separate local development checks
+  Whole-filing coverage is not claimed. The normal worker is offline. A separate
+  bounded Metsera development test has finished in six saved model calls.
+  All five passages completed, but no deal-jump finding was proposed. The
+  omission is under investigation using the saved requests and responses.
+  No model call is active. Two earlier local development checks
   now record the missing exclusivity-extension and projection-count examples,
   using four new calls in total. Their tests pass. They are not new complete
   deal ingests or legally accepted facts. The remaining Phase 2 positive
@@ -41,7 +44,8 @@ Execution view:
   the September 21 Pfizer signing. Its Background update and separate signing
   context now have a verified, separately identified structural selection.
   Analysis start with the 2.3 profile passes with zero model calls. The bounded
-  initial-approach model check is being prepared; it is not a complete ingest.
+  initial-approach model check is complete but did not supply the missing
+  positive example; it is not a complete ingest.
   The five-deal limit and
   deferred 50-deal expansion are unchanged.
 - Earlier delivery history, not current worker status: Live Preview retains one-action publication;
@@ -2516,7 +2520,17 @@ before repairing context selection under a new request identity.
       isolated worktree; independent review confirms all four new checks pass.
       This supplement is refused for full-Background negative examination.
       Earlier source profiles remain unchanged. The bounded initial-approach
-      model check is next; no recorded positive is claimed yet.
+      model check completed against five exact passages: the signing
+      context, update introduction, approach, Board response and Pfizer notice.
+      Independent review cleared its fixed source selection and ten-request
+      limit. It refuses a second launch over existing results and preserves raw
+      responses before parsing. Snapshot
+      `analysis-snapshot:af40127fe8e75f6d3d5b7838f0c05a0a5553699405a6f16417f96a3d59693cac`
+      completed all five units in 275.7 seconds with six model calls, no failed
+      units and 25 proposed facts. None is a deal jump. Its signing proposal
+      concerns the October 25 waiver, not the original Pfizer merger agreement.
+      The original responses remain unchanged. The missing positive is still
+      open while the supplied signing context and model omission are checked.
       Constellation is the fifth distinct deal
       examined, including the unprocessed Envestnet lead; no sixth deal or
       50-deal expansion is authorised by this fixture work.
@@ -3792,6 +3806,18 @@ the new interface, not a page of extraction rows. Lead with who did what and
 when. Keep structured fields, review controls and exact source available to
 expand. The current saved-analysis preview is the inspection layer, not the
 finished product. This clarification does not change the task order.
+
+- [ ] Assemble the primary Deal account from saved event occurrences, with
+      who did what and when, and expandable labelled details and exact source.
+      A 2026-09-10 implementation check found that the current Sale Process
+      page still maps individual proposals or reviewed facts to inspection
+      cards. Its short sentences and source controls are implemented, but it
+      does not group occurrences or establish account-level order. This is an
+      unmet part of the already agreed Phase 3 output, not a new feature or a
+      change of task order. Keep the saved-analysis inspection view available.
+      Use supported event timing where available; do not present source order
+      as proved chronology or invent order for uncertain dates. Verify this
+      behaviour with recorded real data, not only synthetic examples.
 
 Parallel scope: only the minimum source-to-screen and selected-review path in
 section 2 proceeds before Phase 2 exits. Broader Phase 3 work waits. This
