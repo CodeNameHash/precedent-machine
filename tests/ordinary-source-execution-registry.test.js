@@ -470,6 +470,54 @@ test('resolve binds exact private bundle bytes and refuses mode changes', async 
     /ORDINARY_SOURCE_EXECUTION_REGISTRY_RECORD_INVALID/);
 });
 
+test('catalogue validation reuses only unchanged bundle verification and invalidates changed bytes',
+  async t => {
+    const setup = await installedRegistry(t);
+    const originalParse = JSON.parse;
+    let bundleParses = 0;
+    JSON.parse = function countedParse(value, ...args) {
+      if (typeof value === 'string' && value.includes('"bundle_id":"local-source-bundle:')
+        && value.includes('"ordered_section":') && value.includes('"source_units":')) {
+        bundleParses += 1;
+      }
+      return originalParse.call(this, value, ...args);
+    };
+    try {
+      assert.equal(setup.registry.executionCatalogue.assertSelectionCatalogue(
+        setup.registry.selectionCatalogue), setup.registry.selectionCatalogue);
+      assert.equal(bundleParses, 0);
+      const first = setup.registry.resolve(setup.selectionKey);
+      first.execution.provider_options.model = 'changed-by-caller';
+      assert.equal(setup.registry.resolve(setup.selectionKey).execution.provider_options.model,
+        'gpt-5.4');
+      assert.equal(bundleParses, 0);
+
+      const exactBytes = fs.readFileSync(setup.sourceFile);
+      const replacement = `${setup.sourceFile}.replacement`;
+      fs.writeFileSync(replacement, exactBytes, { flag: 'wx', mode: 0o600 });
+      fs.renameSync(replacement, setup.sourceFile);
+      assert.equal(setup.registry.resolve(setup.selectionKey).binding.source_bundle_id,
+        setup.bundle.bundle_id);
+      assert.ok(bundleParses > 0);
+
+      const secondRequest = intake(setup.policy,
+        { request_nonce: '22222222-2222-4222-8222-222222222222' });
+      const second = setup.registry.install(installInput(secondRequest, setup.bundle));
+      const afterSecondInstall = bundleParses;
+      assert.ok(afterSecondInstall >= 1);
+      assert.deepEqual(setup.registry.selectionCatalogue.listSelections()
+        .map(row => row.selection_key).sort(), [setup.selectionKey, second.selection_key].sort());
+      assert.equal(bundleParses, afterSecondInstall);
+
+      fs.appendFileSync(setup.sourceFile, ' ');
+      assert.throws(() => setup.registry.resolve(setup.selectionKey),
+        /ORDINARY_SOURCE_EXECUTION_REGISTRY_RECORD_INVALID/);
+      assert.ok(bundleParses > afterSecondInstall);
+    } finally {
+      JSON.parse = originalParse;
+    }
+  });
+
 test('resolve refuses intermediate symbolic links and arbitrary selection paths', async t => {
   const setup = await installedRegistry(t);
   const moved = `${setup.entryDirectory}.moved`;

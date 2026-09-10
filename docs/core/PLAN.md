@@ -31,7 +31,22 @@ Execution view:
   seconds, so its performance remains a known limitation. The 87 affected
   checks, 23 source/intake/review integration checks, type check and private
   Preview build pass. Existing source data, reviews and all 65 original user
-  files remain unchanged. The worker health route still reports OFFLINE.
+  files remain unchanged. The processing-status warning is now live at private
+  Preview commit 8834258. Chrome verifies the offline warning and its 30-second
+  refresh without submitting a request. The normal Mac background service has
+  restarted and reports AVAILABLE. Its old stop record is archived unchanged.
+  The actual saved model-call count is 393; the corrected absolute limit is 394.
+  Startup took about eight minutes because it repeatedly validates the same
+  large source bundles. The bounded repair is integrated after independent
+  review and 50 affected checks; its live timing remains unverified. Source
+  validation remains intact. The first browser attempt stopped before submission:
+  Preview offered only two older sources, not the completed Metsera Background
+  binding. That exact saved choice has been added to Preview configuration,
+  preserving both existing choices. Preview now offers all three. The single
+  normal browser submission created job
+  `ordinary-analysis-job:a47edae33312d1bec3acd8967fb149d01b70c26af65d403dcc66b37e0ff79ada`.
+  It is queued during the existing service's next startup cycle. The result
+  and the final preservation check remain unverified.
   The remaining Phase 3 exit is ordinary source-to-result operation, not more
   account construction. No new deal or model call was made. The 50-deal run
   remains deferred.
@@ -8821,13 +8836,22 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       clear; the active suite and targeted historical-exclusion checks pass.
 - [ ] Prove the existing Phase 3 source-to-result exit through ordinary operation.
       This tracks the exit already stated below, not a new feature or a change
-      of order. The current private worker health response is OFFLINE. Screen
+      of order. The private worker was OFFLINE and now reports AVAILABLE after
+      its normal background-service restart. Screen
       checks and reopening saved results do not prove that an ordinary source
       submission or selection can proceed to a usable result without developer
       intervention. The exit allows selecting the real saved Metsera source;
       it does not require unnecessary re-extraction of unchanged source text.
       Resolve the current service state and complete that proof using the
       existing deals, preserving saved results and explicit call allowances.
+      The old STOPPED supervisor record is archived with its original bytes
+      and permissions. The current count is 371 ordinary calls plus 22 negative
+      examination calls, not the stale health record's 381. The service limit
+      is 394 and the Metsera reuse proof is expected to retain 393. Before
+      restart, the preservation inventory recorded all 10,927 saved Metsera
+      files and existing rows in the five relevant database tables. Startup's
+      repeated source-bundle validation is being repaired before this exit is
+      claimed. No new deal or source capture is authorised by that repair.
 
 Exit:
 
