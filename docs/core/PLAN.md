@@ -39,7 +39,9 @@ Execution view:
   The same Metsera deal's November 10 proxy supplement is now preserved from
   shared SEC ingest. It discloses an October 25 Novo Nordisk approach after
   the September 21 Pfizer signing. Its Background update and separate signing
-  context need an exact structural selection before the recorded model check.
+  context now have a verified, separately identified structural selection.
+  Analysis start with the 2.3 profile passes with zero model calls. The bounded
+  initial-approach model check is being prepared; it is not a complete ingest.
   The five-deal limit and
   deferred 50-deal expansion are unchanged.
 - Earlier delivery history, not current worker status: Live Preview retains one-action publication;
@@ -2501,7 +2503,20 @@ before repairing context selection under a new request identity.
       Independent review is clear and root's 40 affected checks pass. This is
       implemented code, not yet a positive recorded model example. The same
       Metsera deal's admitted November 10 supplement contains the needed Novo
-      approach; its source preparation and bounded real-model check are next.
+      approach. Its source preparation is complete: exact signing context
+      `[997,2914)` and Background update `[59704,88855)` remain separate, with
+      the intervening source marked as not selected. Bundle
+      `local-source-bundle:eab26337e119264f27462ed33683a1619de8f37ee232df32df718ec9ee5435f8`
+      reopens with 47 units, the same Metsera transaction and supplement role.
+      The new source-selection profile is `metsera-post-signing-supplement-ranges/1.0.0`.
+      Root verified analysis start under extraction profile 2.3 with no model
+      call, 33 neighbouring Background/ordered-analysis tests and 17 existing
+      source-profile checks. The three new saved-source checks are unavailable
+      in the root test directory but ran against the exact source in the
+      isolated worktree; independent review confirms all four new checks pass.
+      This supplement is refused for full-Background negative examination.
+      Earlier source profiles remain unchanged. The bounded initial-approach
+      model check is next; no recorded positive is claimed yet.
       Constellation is the fifth distinct deal
       examined, including the unprocessed Envestnet lead; no sixth deal or
       50-deal expansion is authorised by this fixture work.
@@ -8372,7 +8387,9 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       for this exact reviewed version, with one accepted negative finding,
       all 121 examined source-unit identities, no positive facts and no
       whole-filing claim. The returned data passes the product Overview
-      validation. No second publication or model call occurred. Fourteen
+      validation. The stable Sale Process page also returns 200, contains the
+      exact saved version and renders its accepted finding. No second
+      publication or model call occurred. Fourteen
       affected route tests and type checking pass. Visual reopening remains
       unverified: the connected browser's existing tab reports invalid login
       credentials and cannot be inspected. The checklist item stays open

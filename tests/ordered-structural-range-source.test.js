@@ -11,6 +11,9 @@ const { loadLocalSourceBundle } = require('../lib/storylines/local-source-bundle
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { createMemoryPhase1AStore, createPhase1AAnalysis }
   = require('../lib/storylines/phase1a-analysis');
+const { projectDocument } = require('../lib/storylines/released-shared-source-core');
+const { readOrdinaryBackgroundExaminationSource }
+  = require('../lib/server/ordinary-background-examination-source');
 const { createModelProvider } = require('../lib/storylines/phase1a-model-provider');
 const { buildOrderedSectionManifest } = require('../lib/storylines/phase1a-section-context');
 const { getProcessStructuralRangeProfile, STRUCTURAL_RANGE_COLLECTION_VERSION,
@@ -70,6 +73,41 @@ async function syntheticCollectionFixture() {
     rawBytes: source.rawBytes, selectionProfile };
   return { source, input };
 }
+
+test('a supplement profile can select one exact prose signing-context block', async () => {
+  const source = await createBackgroundSourceFixture();
+  const { createStructuralRangeProjector } = require('../lib/storylines/background-section-source');
+  const projector = createStructuralRangeProjector(source);
+  const located = projector.locateBackground();
+  const [signingContext, nextBlock] = located.sourceUnits;
+  const body = {
+    schema: 'storylines-structural-range-selection/1.1.0',
+    profile_id: 'synthetic-supplement-signing-context', version: '1.0.0',
+    document_id: source.document.document_id,
+    ranges: [{ range_key: 'SUPPLEMENT_SIGNING_CONTEXT',
+      scope_role: 'SUPPLEMENT_SIGNING_CONTEXT',
+      start_byte: signingContext.start_byte, end_byte: nextBlock.start_byte,
+      text_sha256: sha256(source.canonicalBytes.subarray(
+        signingContext.start_byte, nextBlock.start_byte)),
+      start_boundary: projector.rangeBoundaryAt(signingContext.start_byte),
+      end_boundary: projector.rangeBoundaryAt(nextBlock.start_byte) }],
+    exclusions: []
+  };
+  assert.equal(body.ranges[0].start_boundary.boundary_kind, 'PROSE_BLOCK');
+  const selectionProfile = { ...body,
+    profile_digest: contentId('structural-range-selection-profile', body) };
+  const collection = buildOrderedStructuralRangeCollection({ document: source.document,
+    canonicalBytes: source.canonicalBytes, rawBytes: source.rawBytes, selectionProfile });
+  assert.deepEqual(collection.source_units, [signingContext]);
+  const ordinary = structuredClone(selectionProfile);
+  ordinary.ranges[0].scope_role = 'BACKGROUND';
+  const ordinaryBody = Object.fromEntries(Object.entries(ordinary)
+    .filter(([key]) => key !== 'profile_digest'));
+  ordinary.profile_digest = contentId('structural-range-selection-profile', ordinaryBody);
+  assert.throws(() => buildOrderedStructuralRangeCollection({ document: source.document,
+    canonicalBytes: source.canonicalBytes, rawBytes: source.rawBytes,
+    selectionProfile: ordinary }), /STRUCTURAL_RANGE_PROFILE_BOUNDARY_INVALID/);
+});
 
 test('V2 adds exact structural groups while the default V1 remains byte-identical', async () => {
   const { input } = await syntheticCollectionFixture();
@@ -314,6 +352,116 @@ for (const row of cases) {
         /STRUCTURAL_RANGE_PROFILE_NOT_AVAILABLE/);
     });
 }
+
+const supplementSourceFile = path.resolve(__dirname, '..', '.extract-runs',
+  'metsera-post-signing-supplement-source', 'preserved-shared-sec-source.json');
+
+test('the exact Metsera supplement profile keeps signing context separate from its update',
+  { skip: !fs.existsSync(supplementSourceFile) }, () => {
+    const saved = JSON.parse(fs.readFileSync(supplementSourceFile));
+    const packageDocument = saved.package_document;
+    const canonicalBytes = Buffer.from(packageDocument.canonical_utf8_base64, 'base64');
+    const rawBytes = Buffer.from(packageDocument.exact_response_bytes_base64, 'base64');
+    const profile = getProcessStructuralRangeProfile(packageDocument.document_id, '1.0.0');
+    const collection = buildOrderedStructuralRangeCollection({
+      document: projectDocument(packageDocument), canonicalBytes, rawBytes,
+      selectionProfile: profile
+    });
+    assert.deepEqual(collection.ordered_section.ranges.map(range => ({
+      range_key: range.range_key, scope_role: range.scope_role,
+      start_byte: range.start_byte, end_byte: range.end_byte,
+      source_unit_count: range.source_unit_ids.length
+    })), [
+      { range_key: 'SUPPLEMENT_SIGNING_CONTEXT', scope_role: 'SUPPLEMENT_SIGNING_CONTEXT',
+        start_byte: 997, end_byte: 2914, source_unit_count: 1 },
+      { range_key: 'SUPPLEMENT_UPDATE', scope_role: 'SUPPLEMENT_UPDATE',
+        start_byte: 59704, end_byte: 88855, source_unit_count: 46 }
+    ]);
+    assert.equal(collection.ordered_section.exclusions.length, 1);
+    assert.equal(collection.ordered_section.exclusions[0].classification,
+      'SUBSTANTIVE_NOT_SELECTED');
+    assert.equal(collection.ordered_section.exclusions[0].start_byte, 2914);
+    assert.equal(collection.ordered_section.exclusions[0].end_byte, 59704);
+    assert.equal(collection.ordered_section.ranges.some(range =>
+      range.scope_role === 'BACKGROUND'), false);
+    assert.equal(Object.hasOwn(collection.ordered_section, 'whole_filing_complete'), false);
+    assert.equal(collection.source_units[0].source_unit_id,
+      'source-unit:f39ea55aee23415374319a5a2f7b78ae23b31798d006ca6ed5f53cedf685d18f');
+    assert.equal(collection.source_units[0].start_byte, 997);
+    assert.equal(collection.source_units[0].end_byte, 2913);
+    assert.deepEqual(collection.ordered_section.ranges[0].structural_segments, [{
+      kind: 'separator', start_byte: 2913, end_byte: 2914,
+      text_sha256: sha256(canonicalBytes.subarray(2913, 2914))
+    }]);
+    assert.equal(collection.source_units[1].source_unit_id,
+      'source-unit:0900bac485e731105ea4981b6b99a08b07853bc884e740abcfd90e9c43b7d4b3');
+    assert.ok(collection.source_units.some(unit => unit.source_unit_id
+      === 'source-unit:9ff67a22fe584ac399d7d6050c2fbbb92f080f3b692a988f7e4069e7b825970c'));
+    assert.equal(collection.source_units.some(unit => unit.start_byte === 10416), false);
+
+    const projector = require('../lib/storylines/background-section-source')
+      .createStructuralRangeProjector({ document: projectDocument(packageDocument),
+        canonicalBytes, rawBytes });
+    const tocBody = {
+      schema: 'storylines-structural-range-selection/1.1.0',
+      profile_id: 'metsera-supplement-toc-refused', version: '1.0.0',
+      document_id: packageDocument.document_id,
+      ranges: [{ range_key: 'SUPPLEMENT_UPDATE', scope_role: 'SUPPLEMENT_UPDATE',
+        start_byte: 10416, end_byte: 10454,
+        text_sha256: sha256(canonicalBytes.subarray(10416, 10454)),
+        start_boundary: projector.rangeBoundaryAt(10416),
+        end_boundary: projector.rangeBoundaryAt(10454) }], exclusions: []
+    };
+    const tocProfile = { ...tocBody,
+      profile_digest: contentId('structural-range-selection-profile', tocBody) };
+    assert.throws(() => buildOrderedStructuralRangeCollection({
+      document: projectDocument(packageDocument), canonicalBytes, rawBytes,
+      selectionProfile: tocProfile
+    }), /STRUCTURAL_RANGE_PROFILE_BOUNDARY_INVALID/);
+  });
+
+test('the exact Metsera supplement bundle starts one ordered analysis without a model call',
+  { skip: !fs.existsSync(path.resolve(path.dirname(supplementSourceFile),
+    'local-source-bundle.json')) }, async () => {
+    const directory = path.dirname(supplementSourceFile);
+    const loaded = loadLocalSourceBundle({ directory });
+    let providerCalls = 0;
+    const provider = createModelProvider({ provider: 'must-not-run', model: 'must-not-run',
+      parameters: { live_call: false }, complete: async () => {
+        providerCalls += 1;
+        throw new Error('MODEL_MUST_NOT_RUN');
+      }, usageFor: () => ({ input_tokens: 1, output_tokens: 1, cost_usd: 0 }) });
+    const store = createMemoryPhase1AStore();
+    const analysis = createPhase1AAnalysis({ sourceCore: loaded.sourceCore,
+      provider, store, extractionProfile: structuredClone(SECTION_PROFILE) });
+    const started = await analysis.startStorylineAnalysis({
+      transaction_id: loaded.bundle.transaction_id,
+      admission_set_id: loaded.bundle.admission_set_id,
+      source_bundle_id: loaded.bundle.bundle_id,
+      extraction_profile_id: SECTION_PROFILE.profile_id,
+      idempotency_key: 'metsera-post-signing-supplement-zero-call',
+      ordered_section: loaded.bundle.ordered_section
+    });
+    const run = store.getRun(started.analysis_run_id);
+    assert.deepEqual(run.section_manifest.ranges.map(range => range.scope_role),
+      ['SUPPLEMENT_SIGNING_CONTEXT', 'SUPPLEMENT_UPDATE']);
+    assert.equal(run.section_manifest.units.length, 47);
+    assert.equal(providerCalls, 0);
+    const snapshotBody = {
+      analysis_run_id: started.analysis_run_id,
+      transaction_id: loaded.bundle.transaction_id,
+      admission_set_id: loaded.bundle.admission_set_id,
+      status: 'completed', documents: [structuredClone(loaded.document)],
+      source_units: loaded.bundle.source_units.map(({ paragraph_ref: omitted, ...unit }) => unit),
+      candidates: [], section_manifest: structuredClone(run.section_manifest),
+      execution_coverage: { status: 'COMPLETE', source_gaps: [], failed_source_unit_ids: [],
+        processed_source_unit_ids: loaded.bundle.source_units.map(unit => unit.source_unit_id) }
+    };
+    const snapshot = { analysis_snapshot_id: contentId('analysis-snapshot', snapshotBody),
+      ...snapshotBody };
+    await assert.rejects(readOrdinaryBackgroundExaminationSource({ snapshot, directory }),
+      /BACKGROUND_SECTION_STRUCTURE_MISSING/);
+  });
 
 test('a changed pinned range or exclusion fails before source projection',
   { skip: !available(cases[0].directory) }, () => {

@@ -26,6 +26,52 @@ test('unknown valid source content has no inherited structural profile', async (
     { message: 'STRUCTURAL_RANGE_PROFILE_NOT_AVAILABLE' });
 });
 
+const supplementFile = path.resolve(__dirname, '..', '.extract-runs',
+  'metsera-post-signing-supplement-source', 'preserved-shared-sec-source.json');
+
+test('the exact Metsera supplement resolves only its pinned update profile',
+  { skip: !fs.existsSync(supplementFile) }, (t) => {
+    const saved = JSON.parse(fs.readFileSync(supplementFile));
+    const document = saved.package_document;
+    assert.equal(saved.transaction_id,
+      '1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a');
+    assert.equal(saved.admission_set_id,
+      'e9554023477fe3eb7456c0b98ddc237992e954619876bbb5561da4d23b4f0071');
+    const profile = resolveOrdinarySourceStructuralProfileVersion(document, '1.0.0');
+    assert.equal(profile.profile_id, 'metsera-post-signing-supplement-ranges');
+    assert.equal(profile.document_id, document.document_id);
+    assert.deepEqual(profile.ranges.map(range => range.scope_role),
+      ['SUPPLEMENT_SIGNING_CONTEXT', 'SUPPLEMENT_UPDATE']);
+    const collection = buildOrderedStructuralRangeCollection({ document: projectDocument(document),
+      rawBytes: Buffer.from(document.exact_response_bytes_base64, 'base64'),
+      canonicalBytes: Buffer.from(document.canonical_utf8_base64, 'base64'),
+      selectionProfile: profile });
+    const bundle = createLocalSourceBundle({ transactionId: saved.transaction_id,
+      admissionSetId: saved.admission_set_id, packageDocument: document,
+      sourceUnits: collection.source_units, orderedSection: collection.ordered_section });
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'metsera-supplement-bundle-'));
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    saveLocalSourceBundle({ directory, bundle });
+    const reopened = loadLocalSourceBundle({ directory });
+    assert.equal(reopened.bundle.bundle_id, bundle.bundle_id);
+    assert.equal(reopened.bundle.source_units.length, 47);
+    assert.deepEqual(reopened.bundle.source_gaps, []);
+    assert.deepEqual(reopened.bundle.ordered_section.ranges.map(range => range.scope_role),
+      ['SUPPLEMENT_SIGNING_CONTEXT', 'SUPPLEMENT_UPDATE']);
+    assert.equal(Object.hasOwn(reopened.bundle.ordered_section, 'whole_filing_complete'), false);
+    assert.throws(() => resolveOrdinarySourceStructuralProfileVersion(document, '1.1.0'),
+      { message: 'STRUCTURAL_RANGE_PROFILE_VERSION_NOT_AVAILABLE' });
+    for (const mutate of [
+      value => { value.sec_identity.source_role = 'MERGER_PROXY_DEFINITIVE'; },
+      value => { value.sec_locator.accession_number = '0001193125-25-242494'; },
+      value => { value.raw_sha256 = 'a'.repeat(64); }
+    ]) {
+      const changed = structuredClone(document);
+      mutate(changed);
+      assert.throws(() => resolveOrdinarySourceStructuralProfileVersion(changed, '1.0.0'));
+    }
+  });
+
 for (const name of ['metsera-phase1c-process', 'secureworks-calibration-source']) {
   const file = path.resolve(__dirname, '..', '.extract-runs', name, 'local-source-bundle.json');
   test(`${name} exact recapture receives new bound ranges and a verifiable bundle`,
