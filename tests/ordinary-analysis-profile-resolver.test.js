@@ -78,6 +78,29 @@ test('the resolver binds the saved six-candidate 96 KiB audit profile exactly', 
     '16bf05120663a92f0dbc8fc3bae885ba94b688ac2c1f5e65826faadfe28eaefa');
 });
 
+test('the resolver binds deal-jump extraction to the historical 32-candidate audit profile', () => {
+  const profiles = resolveOrdinaryAnalysisProfiles({
+    extractionProfileKey: 'phase2-deal-jump/2.3',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1'
+  });
+  assert.equal(profiles.extractionProfile.version, '2.3.0');
+  assert.equal(ordinaryAnalysisProfileIdentity(profiles.extractionProfile).digest,
+    'def9e192ea065826a4d4932b10c30e1dde7068bd33504ed96a81b5a3b8aa646d');
+  assert.equal(profiles.sourceAuditProfile.limits.max_candidates_per_batch, 32);
+  assert.equal(profiles.sourceAuditProfile.limits.max_batch_bytes, 96 * 1024);
+  assert.equal(ordinaryAnalysisProfileIdentity(profiles.sourceAuditProfile).digest,
+    'c4e39ddd2d4cd1a5467a4d3150932d0c5c1a3904eaf09c2bb86b0d2ea9ff752a');
+  assert.deepEqual(resolveOrdinaryAnalysisProfilesForBinding(bindingFor(profiles)), profiles);
+
+  const bounded = resolveOrdinaryAnalysisProfiles({
+    extractionProfileKey: 'phase2-deal-jump/2.3',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1-six-candidate-96k'
+  });
+  assert.equal(bounded.sourceAuditProfile.limits.max_candidates_per_batch, 6);
+  assert.equal(ordinaryAnalysisProfileIdentity(bounded.sourceAuditProfile).digest,
+    'a0d5fb8470d446c104d00fd1a7bb54b0eab12c8c74a27de6d1e8e0ab53f31377');
+});
+
 test('unknown profile names and identities fail closed', () => {
   assert.equal(resolveOrdinaryAnalysisProfiles({
     extractionProfileKey: 'phase2-disclosure/unknown',

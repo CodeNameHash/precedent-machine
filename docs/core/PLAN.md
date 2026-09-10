@@ -44,8 +44,10 @@ Execution view:
   The exact response is preserved for a no-new-call repair and replay. No
   accepted deal-jump result is yet claimed. The saved response replay now
   succeeds with zero new calls and unchanged raw responses. A further bounded
-  batch completed through passage 13 and paused cleanly. The next bounded
-  batch has resumed from passage 14; the proposal remains unreviewed.
+  batches completed through passage 25. Passage 26 then reached the local
+  two-minute call limit. One explicitly linked ten-minute retry saved that
+  passage; all 26 earlier call records remain unchanged. The next bounded
+  batch has resumed from passage 27; the proposals remain unreviewed.
   Two earlier local development checks
   now record the missing exclusivity-extension and projection-count examples,
   using four new calls in total. Their tests pass. They are not new complete
@@ -2597,6 +2599,22 @@ before repairing context selection under a new request identity.
       preserves this progress. Another ten-call batch started from passage 14
       after terminal process and saved-state checks. No accepted result or
       complete source audit is claimed.
+      The following batch reached 23 passages. The next batch saved two more
+      passages before the third call reached CODEX_CLI_TIMEOUT at passage 26.
+      Failed attempt
+      `codex-cli-attempt:bb19a99ac0a5ae59e9fb17fe5995810645ccb02ef552b7b8e04a651eb2cc96d7`
+      has no final answer and remains unchanged. The local CLI now accepts an
+      explicit per-call limit up to ten minutes, without changing its default,
+      saved request identity or explicit-retry rule. One linked ten-minute
+      retry succeeded, producing snapshot
+      `analysis-snapshot:acf995d84a1e0e63af579cf53a5dabe8632a95aa533a895604869453405aca27`
+      at 26 of 47 passages. All 26 prior call files are byte-identical. The
+      ordinary run continues from passage 27 with the ten-minute allowance.
+      Eighteen CLI/status tests and type checking pass. Independent review is
+      clear. The service catalogue also now resolves the exact saved deal-jump
+      2.3 and standard concept-fit 2.1 pair, without substituting the separately
+      named six-candidate audit. Eleven profile/runtime tests pass. These two
+      narrow delivery changes are pending application deployment.
       The corrected recorded regression preserves all three exact evidence
       records and refuses changed prior evidence. Independent review is clear.
       The production reader reopened the partial draft and all three source

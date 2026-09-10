@@ -77,6 +77,7 @@ function writeProfile(t, profile) {
 }
 
 test('CLI parses audit profile and status arguments', () => {
+  assert.deepEqual(argumentsFrom(['--timeout-ms', '600000']), { 'timeout-ms': '600000' });
   assert.deepEqual(argumentsFrom(['--directory', '/tmp/source', '--status', '--audit-profile', 'audit.json']), {
     directory: '/tmp/source', status: true, 'audit-profile': 'audit.json'
   });
@@ -89,6 +90,24 @@ test('CLI parses audit profile and status arguments', () => {
     directory: '/tmp/new-source', 'prepare-structural-ranges-from': '/tmp/verified-source',
     'structural-profile-version': '1.2.0'
   });
+});
+
+test('CLI refuses invalid timeout or timeout on non-run commands before writes', async t => {
+  const { directory } = await setup(t);
+  const before = fs.readdirSync(directory).sort();
+  for (const timeout of ['0', '-1', '1.5', 'NaN', '600001', '01', '1e3', '0x10', '+1']) {
+    const result = runCli(['--directory', directory, '--timeout-ms', timeout]);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /timeout-ms must be an integer between 1 and 600000/);
+    assert.deepEqual(fs.readdirSync(directory).sort(), before);
+  }
+  for (const action of [['--status'], ['--prepare-metsera'],
+    ['--prepare-structural-ranges-from', directory]]) {
+    const result = runCli(['--directory', directory, ...action, '--timeout-ms', '600000']);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /cannot be combined/);
+    assert.deepEqual(fs.readdirSync(directory).sort(), before);
+  }
 });
 
 test('CLI refuses retry selection on status or source preparation before writes', async t => {

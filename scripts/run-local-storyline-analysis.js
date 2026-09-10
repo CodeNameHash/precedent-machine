@@ -24,7 +24,7 @@ function argumentsFrom(argv) {
     if (['--help', '--prepare-metsera', '--status'].includes(key)) options[key.slice(2)] = true;
     else if (['--directory', '--profile', '--audit-profile', '--retry-failed-attempt',
       '--prepare-structural-ranges-from', '--structural-profile-version',
-      '--max-model-calls', '--binary'].includes(key)) {
+      '--max-model-calls', '--binary', '--timeout-ms'].includes(key)) {
       const value = argv[++index];
       if (!value || value.startsWith('--')) throw new Error(`Missing value for ${key}`);
       options[key.slice(2)] = value;
@@ -43,6 +43,7 @@ function readProfile(file, label) {
 async function main(argv = process.argv.slice(2)) {
   const options = argumentsFrom(argv);
   if (options.help) {
+    console.log('Optional per-call time limit: --timeout-ms N (1 to 600000 milliseconds; default 120000). This does not change saved request identity.');
     console.log('Structural-range preparation defaults to version 1.1.0. Add --structural-profile-version 1.2.0 to include the Board recommendation and reasons without changing an existing bundle.');
     console.log('Optional audit selection for run or status: --audit-profile AUDIT_PROFILE.json. Extraction and audit profiles are separate.');
     console.log('Explicit recovery: --retry-failed-attempt CODEX_CLI_ATTEMPT_ID. This preserves the failed attempt and creates a separate linked attempt. It never retries a pending call.');
@@ -51,6 +52,11 @@ async function main(argv = process.argv.slice(2)) {
     return;
   }
   if (!options.directory) throw new Error('--directory is required');
+  const timeoutMs = options['timeout-ms'] === undefined ? undefined : Number(options['timeout-ms']);
+  if (timeoutMs !== undefined && (!/^[1-9][0-9]*$/.test(options['timeout-ms'])
+    || !Number.isSafeInteger(timeoutMs) || timeoutMs > 600000)) {
+    throw new Error('--timeout-ms must be an integer between 1 and 600000');
+  }
   if (options['structural-profile-version'] && !options['prepare-structural-ranges-from']) {
     throw new Error('--structural-profile-version requires --prepare-structural-ranges-from');
   }
@@ -62,7 +68,7 @@ async function main(argv = process.argv.slice(2)) {
   }
   if (options.status) {
     if (['profile', 'binary', 'max-model-calls', 'prepare-metsera',
-      'prepare-structural-ranges-from', 'retry-failed-attempt']
+      'prepare-structural-ranges-from', 'retry-failed-attempt', 'timeout-ms']
       .some(key => options[key] != null)) {
       throw new Error('--status cannot be combined with run or preparation options');
     }
@@ -70,6 +76,7 @@ async function main(argv = process.argv.slice(2)) {
     return;
   }
   if (options['prepare-metsera']) {
+    if (timeoutMs !== undefined) throw new Error('--timeout-ms cannot be combined with source preparation');
     if (options['prepare-structural-ranges-from']) {
       throw new Error('Source preparation options cannot be combined');
     }
@@ -92,7 +99,7 @@ async function main(argv = process.argv.slice(2)) {
     return;
   }
   if (options['prepare-structural-ranges-from']) {
-    if (options['audit-profile'] || options.profile || options.binary || options['max-model-calls']) {
+    if (options['audit-profile'] || options.profile || options.binary || options['max-model-calls'] || timeoutMs !== undefined) {
       throw new Error('--prepare-structural-ranges-from cannot be combined with run options');
     }
     if (options['retry-failed-attempt']) {
@@ -142,7 +149,9 @@ async function main(argv = process.argv.slice(2)) {
   try {
     const journal = createFileCodexCliResponseJournal({ directory: path.join(directory, 'cli-responses'),
       ...(options['retry-failed-attempt'] ? { retryFailedAttemptId: options['retry-failed-attempt'] } : {}) });
-    const provider = createCodexCliModelProvider({ journal, ...(options.binary ? { binaryPath: options.binary } : {}) });
+    const provider = createCodexCliModelProvider({ journal,
+      ...(timeoutMs === undefined ? {} : { timeoutMs }),
+      ...(options.binary ? { binaryPath: options.binary } : {}) });
     const result = await runLocalStorylineAnalysis({ directory, extractionProfile, ...auditSelection, provider, maxModelCalls,
       ...(options['retry-failed-attempt'] ? { sourceAuditRecovery: {
         journal, failed_attempt_id: options['retry-failed-attempt'] } } : {}),
