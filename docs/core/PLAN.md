@@ -2,35 +2,39 @@
 
 Date: 2026-09-04
 
-Status: Phase 2 is complete. Phase 3 now starts the primary chronological Deal account.
+Status: The Phase 3 chronological Deal account is live. The ordinary source-to-result exit remains open.
 
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
+- Metsera chronological Deal account: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/storylines/deals/1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Combined Metsera source-checked draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/storylines/deals/1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a?job_id=ordinary-analysis-job%3A4e3f663df54fb8aac898bd4df69080c86e40fad2b972189fdb2797b3de5305bc
 - Saved Metsera development draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f
 - Completed Metsera source-check draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
-- Current phase: Phase 3, primary chronological Deal account
+- Current phase: Phase 3, ordinary source-to-result exit
 - Current delivery target: usable private product through the agreed pilot.
   The 50-deal expansion is deferred and is not a current execution target.
 - Ben's preview limit, 2026-09-08: show the working product before processing
   more than five distinct deals. Metsera and SecureWorks count towards five.
   Pause expansion before the sixth deal until Ben has seen the five-deal version.
   Work on the first five and their shared product continues in the existing order.
-- Latest verified product result: the combined Metsera result is READY in private
-  Preview. It contains 203 unreviewed proposals from 47 selected supplement
-  passages, with signing evidence kept in its separate original filing.
-  All 15 relationship checks and 11 original-value source-audit batches are
-  saved. The ordinary delivery completed with zero new model calls. The exact
-  downloaded package reopens offline with both filing identities and unchanged
-  source files. Linked proposals and the exact November 6 acceptance deadline
-  open in the browser. The exact source quotation, original-filing signing
-  evidence and browser reload pass without script errors or data writes.
-  The complete active test suite and type check pass. Phase 2 is complete.
-  The next item is the primary chronological Deal account. Source coverage is partial; no deal-jump
-  finding is legally accepted. Existing Metsera and SecureWorks results remain
-  unchanged. The 50-deal expansion is deferred.
+- Latest verified product result: the chronological Deal account is live in
+  private Preview at commit 123aad5. The original Metsera Background result
+  retains all 533 records across 532 saved occurrences. Its first 20 events
+  opened in 3.4 seconds with 34,591 bytes of account data. The separate
+  supplement result retains 203 records and opened in 3.5 seconds with 23,614
+  bytes of account data. More events, labelled details, exact source text,
+  collapse, Inspection navigation and reload pass in Chrome. SecureWorks keeps
+  its sole accepted negative finding and the limits of its 121-passage
+  Background examination in Overview. That result's first open took 19.4
+  seconds, so its performance remains a known limitation. The 87 affected
+  checks, 23 source/intake/review integration checks, type check and private
+  Preview build pass. Existing source data, reviews and all 65 original user
+  files remain unchanged. The worker health route still reports OFFLINE.
+  The remaining Phase 3 exit is ordinary source-to-result operation, not more
+  account construction. No new deal or model call was made. The 50-deal run
+  remains deferred.
 - Earlier development history, not current status: the private Preview preserves the saved
   Metsera and SecureWorks drafts and Ben's accepted SecureWorks importance
   correction. The correction does not publish a Storyline. The separate
@@ -4136,7 +4140,7 @@ when. Keep structured fields, review controls and exact source available to
 expand. The current saved-analysis preview is the inspection layer, not the
 finished product. This clarification does not change the task order.
 
-- [ ] Assemble the primary Deal account from saved event occurrences, with
+- [x] Assemble the primary Deal account from saved event occurrences, with
       who did what and when, and expandable labelled details and exact source.
       Implementation started after the Phase 2 exit on 2026-09-10. The server
       must establish order across the complete verified saved result and then
@@ -4158,8 +4162,12 @@ finished product. This clarification does not change the task order.
       inventing an event or presenting an empty account as the result.
       The reviewed implementation is integrated. All 87 affected checks pass,
       with no skipped check. Type checking and targeted lint are clean, and the
-      original 65 user files remain unchanged. Actual private Preview browser
-      checks remain open, so this item is not yet marked complete.
+      original 65 user files remain unchanged. Private Preview commit 123aad5
+      passes the actual Metsera Background and supplement browser checks:
+      exact first-20 order, later pages, labelled details, exact source,
+      collapse, return from Inspection and reload, without errors or writes.
+      The reviewed negative-only SecureWorks result also reopens unchanged in
+      Overview and Inspection. The primary Deal account item is complete.
       A 2026-09-10 implementation check found that the current Sale Process
       page still maps individual proposals or reviewed facts to inspection
       cards. Its short sentences and source controls are implemented, but it
@@ -8811,6 +8819,13 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       visible. Malformed extraction rows remain separate recorded draft
       exclusions, not selected-release proposal outcomes. Independent review is
       clear; the active suite and targeted historical-exclusion checks pass.
+- [ ] Prove the existing Phase 3 source-to-result exit through ordinary operation.
+      This tracks the exit already stated below, not a new feature or a change
+      of order. The current private worker health response is OFFLINE. Screen
+      checks and reopening saved results do not prove that a newly submitted
+      source can proceed to a usable result without developer intervention.
+      Resolve the current service state and complete that proof using the
+      existing deals, preserving saved results and explicit call allowances.
 
 Exit:
 
