@@ -87,10 +87,12 @@ async function combinedAdmission(primary, prior) {
     admission: await core.getAdmissionSet(admissionSetId) };
 }
 
-async function writeCombinedFixture(directory, primary, prior, unitIndex = 0) {
+async function writeCombinedFixture(directory, primary, prior, unitIndex = 0,
+  priorRelativePath = 'prior-source/local-source-bundle.json') {
   const genuine = await combinedAdmission(primary, prior);
   saveLocalSourceBundle({ directory, bundle: primary.bundle });
-  saveLocalSourceBundle({ directory: path.join(directory, 'prior-source'), bundle: prior.bundle });
+  saveLocalSourceBundle({ directory: path.join(directory,
+    path.posix.dirname(priorRelativePath)), bundle: prior.bundle });
   const unit = prior.bundle.source_units[unitIndex];
   const body = {
     schema: 'storylines-combined-local-source-bundle/1.0.0',
@@ -98,7 +100,8 @@ async function writeCombinedFixture(directory, primary, prior, unitIndex = 0) {
     transaction_id: genuine.transactionId,
     admission_set_id: genuine.admissionSetId,
     primary_source_bundle: { bundle_id: primary.bundle.bundle_id, relative_path: 'local-source-bundle.json' },
-    prior_source_bundles: [{ bundle_id: prior.bundle.bundle_id, relative_path: 'prior-source/local-source-bundle.json' }],
+    prior_source_bundles: [{ bundle_id: prior.bundle.bundle_id,
+      relative_path: priorRelativePath }],
     prior_source_evidence: { version: 'storylines-phase1a-prior-source-context/1.0.0',
       sources: [{ transaction_id: genuine.transactionId, admission_set_id: genuine.admissionSetId,
         document_id: unit.document_id, source_unit_id: unit.source_unit_id,

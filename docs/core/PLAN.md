@@ -49,7 +49,7 @@ Execution view:
   passage; all 26 earlier call records remain unchanged. The next ten calls
   completed through passage 36 and paused cleanly. All 47 selected passages
   are now processed, with 203 saved proposals and four proposed later Novo
-  approaches. All 15 relationship checks are complete. Seven of 11 source-audit
+  approaches. All 15 relationship checks are complete. All 11 source-audit
   batches are saved. The third reached its ten-minute call limit with no final
   answer, then one explicit linked retry succeeded. All 66 earlier call files
   are unchanged. The fourth batch also reached that limit without a final
@@ -58,8 +58,12 @@ Execution view:
   one explicit retry succeeded with a fifteen-minute allowance. All 70 earlier
   call files remain unchanged. Batches six and seven then succeeded. Batch
   eight reached the fifteen-minute limit without a final answer. Its failed
-  call is saved, and its one controlled linked retry is running. All 74 earlier
-  call files were fingerprinted first. Source, model and audit profile remain
+  call is saved, and its one controlled linked retry succeeded. All 74 earlier
+  call files remain byte-identical. The final three batches completed normally.
+  The audit is READY at
+  `candidate-source-audit:ef6d821d21549f76a124d0d93849596beea5fca57216ed5c578e9ddb973b1819`,
+  bound to the unchanged final extraction. Its writer has exited cleanly.
+  Source, model and audit profile remain
   unchanged. The proposals remain unreviewed.
   The integrated linked-proposal display passes the full active test suite,
   type check and focused lint. A read of the actual November 4 proposal also
@@ -2739,8 +2743,29 @@ before repairing context selection under a new request identity.
       audit diagnostics for current-format results while keeping older-format
       compatibility. A runtime regression proves that a changed but correctly
       re-addressed page still fails the complete page-set identity check. Root's
-      59 focused checks, type check and lint pass. The full active suite is
-      running. The delay is not yet repaired on Preview.
+      59 focused checks, type check and lint pass. Commit `37a14df` is deployed
+      to private Preview `dpl_CrGWTmjbrkrHyN29CU9NBJf8ao3b`. The actual admin
+      browser check now opens the same five records in 5,442 ms; the stable
+      Sale Process page opens them in 3,390 ms. Both preserve the exact source
+      quotation and reload without script errors or data writes. The stable
+      checklist matches the deployed plan and unauthenticated job access is
+      refused. The broader active suite then completed successfully. Production
+      and saved findings are unchanged.
+      A separate combined-result delivery test then reproduced a missing
+      prior-filing folder during download. Upload and saved-package reopening
+      already worked, but the normal download path created only the analysis
+      folder. The narrow repair creates private parent folders from the
+      validated file list and rechecks each parent before writing. Root's 22
+      package, delivery and combined-source checks pass, including deeper
+      valid prior paths, byte identity, unsafe-path refusal and owned-folder
+      cleanup. Type checking and focused lint pass. Independent review is
+      clear. All eleven audit batches have now completed at
+      `candidate-source-audit:ef6d821d21549f76a124d0d93849596beea5fca57216ed5c578e9ddb973b1819`.
+      The final snapshot remains `6ef390...e552`, with 47 of 47 source units
+      and 15 of 15 relationship checks. The writer has exited with no lock.
+      The reviewed download repair and completed source selection are being
+      deployed together to private Preview. The real combined job is not yet
+      queued, and final source-to-screen verification remains open.
       The private one-job delivery configuration is prepared and
       independently reviewed, with zero model calls allowed. It refuses to
       start while extraction or audit is incomplete. Its Preview selection is

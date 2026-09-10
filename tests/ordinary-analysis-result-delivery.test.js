@@ -3,19 +3,24 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createOrdinaryAnalysisResultFixture } = require('./helpers/ordinary-analysis-result-fixture');
+const { SOURCES, oneDocumentBundle } = require('./helpers/combined-local-source-fixture');
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
+const { DEAL_JUMP_PROCESS_PROFILE } = require('../lib/storylines/phase2-deal-jump-profile');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
   = require('../lib/storylines/phase1c-candidate-source-audit');
 const { prepareOrdinaryAnalysisResultPackage } = require('../lib/server/ordinary-analysis-result-package');
 const { createOrdinaryAnalysisResultDelivery } = require('../lib/server/ordinary-analysis-result-delivery');
 
-async function setup(t) {
-  const saved = await createOrdinaryAnalysisResultFixture(t);
+async function setup(t, fixtureOptions) {
+  const saved = await createOrdinaryAnalysisResultFixture(t, fixtureOptions);
   const directory = path.join(saved.root, 'package');
   const cacheDirectory = path.join(saved.root, 'cache');
   fs.mkdirSync(cacheDirectory, { mode: 0o700 });
-  const profiles = { extractionProfile: DISCLOSURE_PROCESS_PROFILE,
-    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE };
+  const profiles = {
+    extractionProfile: fixtureOptions?.extractionProfile || DISCLOSURE_PROCESS_PROFILE,
+    sourceAuditProfile: fixtureOptions?.sourceAuditProfile
+      || PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE
+  };
   const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
     sourceDirectory: saved.sourceDirectory, outputDirectory: directory, ...profiles });
   const files = new Map();
@@ -33,6 +38,34 @@ async function setup(t) {
   const input = { job: saved.job, receipt, directory, ...profiles };
   return { saved, cacheDirectory, files, writes, reads, storage, delivery, input };
 }
+
+test('downloaded combined delivery exposes the exact nested prior-source package', async t => {
+  const primary = await oneDocumentBundle(SOURCES[1],
+    'On 3 September, Party B made an unsolicited approach to Alpha.');
+  const prior = await oneDocumentBundle(SOURCES[0],
+    'On 1 September, Alpha and Buyer executed and delivered the Merger Agreement.');
+  for (const priorRelativePath of ['prior-source/local-source-bundle.json',
+    'archive/prior-source/local-source-bundle.json']) {
+    const f = await setup(t, { assessmentPartition: 'DEVELOPMENT',
+      extractionProfile: DEAL_JUMP_PROCESS_PROFILE,
+      combinedFixture: { primary, prior, priorRelativePath } });
+    assert.equal(f.input.receipt.schema, 'storylines-ordinary-analysis-result-package/1.1.0');
+    assert.ok(f.input.receipt.files.some(row => row.relative_path === priorRelativePath));
+    await f.delivery.publish(f.input);
+    const opened = await f.delivery.open(f.input);
+    assert.equal(opened.combined_source_bundle_id,
+      f.saved.combined.combined_source_bundle_id);
+    assert.deepEqual(fs.readFileSync(path.join(opened.directory, priorRelativePath)),
+      fs.readFileSync(path.join(f.input.directory, priorRelativePath)));
+    let parent = path.dirname(path.join(opened.directory, priorRelativePath));
+    while (parent !== opened.directory) {
+      assert.equal(fs.statSync(parent).mode & 0o777, 0o700);
+      parent = path.dirname(parent);
+    }
+    opened.release();
+    assert.deepEqual(fs.readdirSync(f.cacheDirectory), []);
+  }
+});
 
 test('private delivery publishes three verified objects before availability and reopens exact saved data', async t => {
   const f = await setup(t);
