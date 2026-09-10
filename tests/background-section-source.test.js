@@ -50,6 +50,19 @@ function assertCompleteAccounting(result) {
   assert.equal(cursor, result.ordered_section.end_byte);
 }
 
+function combinedHeadingHtml() {
+  return defaultHtml()
+    .replaceAll('Background of the Merger', 'Background of the Offer and the Merger')
+    .replace('Recommendation of the Board',
+      'Reasons for the Company Board’s Recommendation')
+    .replace('margin-top:18pt;margin-left:4%"><b><a name="background"',
+      'margin-top:6pt;margin-left:4%"><b><a name="background"')
+    .replace('<b><a name="background"></a>Background of the Offer and the Merger</b>',
+      '<b><i>Background of the Offer and the Merger</i></b>')
+    .replace('<b><i><a name="recommendation"></a>Reasons for the Company Board’s Recommendation',
+      '<b><i>Reasons for the Company Board’s Recommendation');
+}
+
 test('finds the one structural full Background section after TOC and summary duplicates', async () => {
   const fixture = await createBackgroundSourceFixture();
   const result = buildBackgroundSection(fixture);
@@ -63,6 +76,46 @@ test('finds the one structural full Background section after TOC and summary dup
   assert.equal(result.ordered_section.structural_provenance.locator_version, 'background-section-structure/1.0.0');
   assert.equal(result.ordered_section.structural_provenance.end_heading.label, 'Recommendation of the Board');
   assertCompleteAccounting(result);
+});
+
+test('accepts the combined Offer and Merger Background heading', async () => {
+  const fixture = await createBackgroundSourceFixture({ html: combinedHeadingHtml() });
+  const result = buildBackgroundSection(fixture);
+
+  assert.ok(exactSectionText(result, fixture.canonicalBytes)
+    .startsWith('Background of the Offer and the Merger\nOn 3 September'));
+  assert.equal(result.ordered_section.structural_provenance.locator_version,
+    'background-section-structure/1.2.0');
+  assert.equal(result.ordered_section.structural_provenance.start_heading.label,
+    'Background of the Offer and the Merger');
+  assert.equal(result.ordered_section.structural_provenance.end_heading.label,
+    'Reasons for the Company Board’s Recommendation');
+  assertCompleteAccounting(result);
+});
+
+test('keeps the combined-heading terminal boundary fail-closed', async () => {
+  const base = combinedHeadingHtml();
+  const terminal = 'Reasons for the Company Board’s Recommendation';
+  const cases = [
+    base.replace(`<b><i>${terminal}</i></b>`, `<b><i><a href="#reasons">${terminal}</a></i></b>`),
+    base.replace(`<b><i>${terminal}</i></b>`, `<b>${terminal}</b>`),
+    base.replace(`<p style="margin-top:18pt;margin-left:4%"><b><i>${terminal}</i></b></p>`,
+      `<div class="other"><p style="margin-top:18pt;margin-left:4%"><b><i>${terminal}</i></b></p></div>`)
+  ];
+  for (const html of cases) {
+    const fixture = await createBackgroundSourceFixture({ html });
+    assert.throws(() => buildBackgroundSection(fixture),
+      /BACKGROUND_SECTION_STRUCTURE_MISSING/);
+  }
+});
+
+test('does not broaden combined Background headings beyond Offer and Merger', async () => {
+  const html = defaultHtml().replaceAll(
+    'Background of the Merger', 'Background of the Offer and the Financing');
+  const fixture = await createBackgroundSourceFixture({ html });
+
+  assert.throws(() => buildBackgroundSection(fixture),
+    /BACKGROUND_SECTION_STRUCTURE_MISSING/);
 });
 
 test('finds matching bold div section headings without invented anchors', async () => {
@@ -219,7 +272,15 @@ test('preserves the supplied immutable document identity in section and unit ide
   const second = buildBackgroundSection(fixture);
   assert.deepEqual(second, first);
   assert.equal(first.ordered_section.document_id, fixture.document.document_id);
-  assert.match(first.ordered_section.section_id, /^background-section:[a-f0-9]{64}$/);
+  assert.equal(first.ordered_section.section_id,
+    'background-section:bac3df3a2bce6d4e384544192fa169706dec790fc4ccdb179df5a78cb2a546d5');
+  assert.equal(first.ordered_section.structural_provenance.locator_version,
+    'background-section-structure/1.0.0');
+  assert.deepEqual(first.ordered_section.source_unit_ids, [
+    'source-unit:df134a986408606e3f65dd0b171eec83e1f36900a106807f335a21755ce57cf2',
+    'source-unit:662a7bb6ec424cf07da7e78930369d270b02bcf066a9505cf34c142c5494bff7',
+    'source-unit:cc466a0d14c57d2aad40382d314c79622dd1b66e5102176d85b246bd66f5c6b9'
+  ]);
   assert.ok(first.source_units.every((unit) => unit.source_unit_id.includes('source-unit:')));
 });
 

@@ -120,6 +120,8 @@ const groups = [
       'tests/phase2-recorded-metsera-historical-compensation.test.js',
       'tests/phase2-recorded-metsera-board-signing.test.js',
       'tests/phase2-recorded-metsera-exclusivity-lifecycle.test.js',
+      'tests/phase2-recorded-forest-city-exclusivity-extension.test.js',
+      'tests/phase2-recorded-constellation-projection-count.test.js',
       'tests/phase2-recorded-metsera-batch3-recurring-update.test.js',
       'tests/phase2-recorded-metsera-deal-jump-omission.test.js',
       'tests/phase2-recorded-metsera-deal-jump-omission-audit.test.js',

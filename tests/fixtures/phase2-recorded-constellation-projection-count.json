@@ -1,0 +1,2083 @@
+{
+  "fixture_schema": "storylines-recorded-constellation-projection-count/1.0.0",
+  "use": "DEVELOPMENT_RECORDED_NOT_LEGALLY_ADJUDICATED",
+  "qualification_eligibility": "INELIGIBLE_FOR_QUALIFICATION",
+  "human_adjudication": "NO_HUMAN_ADJUDICATION",
+  "acceptance_state": "NOT_ACCEPTED",
+  "legal_meaning_state": "PROPOSED",
+  "source_audit_state": "NOT_RUN",
+  "other_response_proposals": "RECORDED_NOT_ENDORSED",
+  "identity_scope": {
+    "state": "EXACT_INCLUDED_SAVED_OBJECTS_ONLY",
+    "full_analysis_snapshot_embedded": false,
+    "limitation": "The fixture preserves the included saved request, response, model record, candidate, revision, occurrence and source unit exactly. It does not establish the content identity of the complete parent snapshot."
+  },
+  "development_scope": {
+    "kind": "SELECTED_PARAGRAPH",
+    "source_unit_index": 41,
+    "included_source_unit_ids": [
+      "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c"
+    ],
+    "whole_background_section_complete": false,
+    "whole_filing_complete": false
+  },
+  "count_scope": "BOARD_DIRECTED_SETS_FOR_CENTERVIEW_FAIRNESS_ANALYSES_NOT_TOTAL_HISTORICAL_REVISIONS",
+  "source_bundle_id": "local-source-bundle:f7dd4b273d2ef035dc822a965143cc7f9ca80e5b14d1511c6fe9755641bb5cad",
+  "analysis_snapshot_id": "analysis-snapshot:13a713eb7552404f33e4d10fd158d9c0e74db19f280424476edc932aea6d2874",
+  "analysis_run_id": "analysis-run:215fc79f366a37902e55511b8f41073869315b4e6e25ac9171492cdbbab8ba11",
+  "transaction_id": "a471240cb9abea51e979031f2b19c5531a968cb6ede2c8c9366728e884ec707f",
+  "admission_set_id": "9c550a1cb70adffb0c94a35cad588143fc2957d339e45098ed0d5822daf65ef1",
+  "saved_analysis_status": "completed",
+  "response_included_candidate_index": 4,
+  "candidate": {
+    "candidate_id": "candidate:30566fb415b8c8131d2a38f2eec0e8eb3dab042e9fdd6e80a98b1645c601dea6",
+    "concept_id": "projection.version_count",
+    "value": {
+      "disclosure_date": "2021-05-26",
+      "preparer": "members of management",
+      "version_count": 2,
+      "count_basis": "Two sets of projections directed for use by Centerview, identical except for one adjustment in the second case to assumptions relating to the timing of launch.",
+      "related_event_reference": {
+        "kind": "SOURCE_ANCHOR",
+        "concept_id": "governance.decision",
+        "document_id": "cc8d5ea6bd43f6ce2eb0d1ff650676932db93abd530a438993d12ba0cc35bd2b",
+        "source_unit_id": "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+        "evidence_span_id": "evidence-span:b439fde6f4a5e2f7465f3062dfe41538defb68ba74aaa705573acd1a8b7dba8d"
+      }
+    },
+    "document_id": "cc8d5ea6bd43f6ce2eb0d1ff650676932db93abd530a438993d12ba0cc35bd2b",
+    "source_unit_id": "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+    "evidence": {
+      "evidence_span_id": "evidence-span:b9ec51314f014fcdb1557172539dea130d90b04297e8183882710c6753220125",
+      "document_id": "cc8d5ea6bd43f6ce2eb0d1ff650676932db93abd530a438993d12ba0cc35bd2b",
+      "source_unit_id": "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+      "start_byte": 58659,
+      "end_byte": 58890,
+      "quotation": "The Company Board directed representatives of Centerview to use two sets of projections, which projections were identical except that the second case was subject to one adjustment to the assumptions relating to the timing of launch",
+      "quotation_sha256": "e36f09645bb541eb5aee15a646ad1a25e75bf8549bed48010e45383a0c451a01",
+      "verification_state": "EXACT_UNIQUE_MATCH"
+    },
+    "producer_model_run_id": "model-run:a5f7fca705cb92bde4759859e8191952b52e0643dddb95a80eb0c06ced3664ff",
+    "extraction_profile_id": "storylines-process-extraction",
+    "extraction_profile_version": "2.1.0",
+    "field_evidence": {
+      "disclosure_date": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "preparer": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "version_count": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "count_basis": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      },
+      "related_event_reference": {
+        "origin": "CURRENT_EVIDENCE",
+        "evidence_span_ids": []
+      }
+    },
+    "review_state": "PROPOSED",
+    "disposition": "resolved",
+    "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+    "route_provenance": {
+      "router": "BOUNDED_SOURCE_UNIT/V1",
+      "source_unit_id": "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+      "model_run_id": "model-run:a5f7fca705cb92bde4759859e8191952b52e0643dddb95a80eb0c06ced3664ff",
+      "extraction_profile_id": "storylines-process-extraction",
+      "extraction_profile_version": "2.1.0"
+    },
+    "context_field_support": {},
+    "supporting_evidence": [
+      {
+        "evidence_span_id": "evidence-span:b439fde6f4a5e2f7465f3062dfe41538defb68ba74aaa705573acd1a8b7dba8d",
+        "document_id": "cc8d5ea6bd43f6ce2eb0d1ff650676932db93abd530a438993d12ba0cc35bd2b",
+        "source_unit_id": "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+        "start_byte": 58659,
+        "end_byte": 59114,
+        "quotation": "The Company Board directed representatives of Centerview to use two sets of projections, which projections were identical except that the second case was subject to one adjustment to the assumptions relating to the timing of launch, in performing its financial analyses in connection with rendering an opinion to the Company Board of the fairness, from a financial point of view, of the consideration to be paid to the holders of Shares in the transaction",
+        "quotation_sha256": "0ed3c81443408fc15a778797103fce607fe54f11e0c634ffe2dfb82f4b7d0698",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      }
+    ],
+    "supporting_evidence_span_ids": [
+      "evidence-span:b439fde6f4a5e2f7465f3062dfe41538defb68ba74aaa705573acd1a8b7dba8d"
+    ]
+  },
+  "revision": {
+    "revision_id": "revision:b72b3edfc4c435ddb547caa9523b0d0de4475b45cb8afa6527551c893a367ec2",
+    "occurrence_id": "occurrence:d0f7886f425d313004133dba14e0f6412fe4165f97fccf038cc8742ca6dc76af",
+    "candidate_id": "candidate:30566fb415b8c8131d2a38f2eec0e8eb3dab042e9fdd6e80a98b1645c601dea6",
+    "proposed_value": {
+      "disclosure_date": "2021-05-26",
+      "preparer": "members of management",
+      "version_count": 2,
+      "count_basis": "Two sets of projections directed for use by Centerview, identical except for one adjustment in the second case to assumptions relating to the timing of launch.",
+      "related_event_reference": {
+        "kind": "SOURCE_ANCHOR",
+        "concept_id": "governance.decision",
+        "document_id": "cc8d5ea6bd43f6ce2eb0d1ff650676932db93abd530a438993d12ba0cc35bd2b",
+        "source_unit_id": "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+        "evidence_span_id": "evidence-span:b439fde6f4a5e2f7465f3062dfe41538defb68ba74aaa705573acd1a8b7dba8d"
+      }
+    },
+    "evidence_span_id": "evidence-span:b9ec51314f014fcdb1557172539dea130d90b04297e8183882710c6753220125",
+    "producer_model_run_id": "model-run:a5f7fca705cb92bde4759859e8191952b52e0643dddb95a80eb0c06ced3664ff",
+    "disposition": "resolved",
+    "disposition_reason": "KNOWN_CONCEPT_EXACT_PROOF",
+    "review_state": "PROPOSED"
+  },
+  "occurrence": {
+    "occurrence_id": "occurrence:d0f7886f425d313004133dba14e0f6412fe4165f97fccf038cc8742ca6dc76af",
+    "concept_id": "projection.version_count",
+    "relevant_actors": {},
+    "event_anchor": "2021-05-26",
+    "document_id": "cc8d5ea6bd43f6ce2eb0d1ff650676932db93abd530a438993d12ba0cc35bd2b",
+    "source_unit_id": "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+    "review_state": "PROPOSED"
+  },
+  "source_unit": {
+    "source_unit_id": "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+    "document_id": "cc8d5ea6bd43f6ce2eb0d1ff650676932db93abd530a438993d12ba0cc35bd2b",
+    "start_byte": 58329,
+    "end_byte": 59176,
+    "text_sha256": "5f6b6946bb6b6f4fbd12e21ab4d837d667c4fb6aa43831f15cd051cd7cacb231",
+    "text": "On May 26, 2021, a meeting of the Company Board was convened. Representatives of Centerview also discussed certain preliminary financial projections prepared by members of management based on a range of varying assumptions, including but not limited to the timing of approval and probability of success for pelabresib (CPI-0610). The Company Board directed representatives of Centerview to use two sets of projections, which projections were identical except that the second case was subject to one adjustment to the assumptions relating to the timing of launch, in performing its financial analyses in connection with rendering an opinion to the Company Board of the fairness, from a financial point of view, of the consideration to be paid to the holders of Shares in the transaction (for additional detail, see “—Management Projections”)."
+  },
+  "original_bundle_source_unit": {
+    "source_unit_id": "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+    "document_id": "cc8d5ea6bd43f6ce2eb0d1ff650676932db93abd530a438993d12ba0cc35bd2b",
+    "start_byte": 58329,
+    "end_byte": 59176,
+    "text_sha256": "5f6b6946bb6b6f4fbd12e21ab4d837d667c4fb6aa43831f15cd051cd7cacb231",
+    "text": "On May 26, 2021, a meeting of the Company Board was convened. Representatives of Centerview also discussed certain preliminary financial projections prepared by members of management based on a range of varying assumptions, including but not limited to the timing of approval and probability of success for pelabresib (CPI-0610). The Company Board directed representatives of Centerview to use two sets of projections, which projections were identical except that the second case was subject to one adjustment to the assumptions relating to the timing of launch, in performing its financial analyses in connection with rendering an opinion to the Company Board of the fairness, from a financial point of view, of the consideration to be paid to the holders of Shares in the transaction (for additional detail, see “—Management Projections”).",
+    "paragraph_ref": {
+      "paragraph_id": "source-paragraph:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+      "start_byte": 58329,
+      "end_byte": 59176,
+      "fragment_index": 0,
+      "fragment_count": 1,
+      "text_kind": "paragraph"
+    }
+  },
+  "completed_model_record": {
+    "model_run_id": "model-run:a5f7fca705cb92bde4759859e8191952b52e0643dddb95a80eb0c06ced3664ff",
+    "analysis_run_id": "analysis-run:215fc79f366a37902e55511b8f41073869315b4e6e25ac9171492cdbbab8ba11",
+    "purpose": "source-unit-extraction",
+    "request_digest": "model-request:27bc7ed422575c121c28b20307d711b2eaa4bba1e0228121503b37b3b5924722",
+    "response_digest": "model-response:d7ff76b9adbfc7c2466dfeab5cfc4af5e1173ab170466bc00e92e2997f869d2d",
+    "prompt_template_digest": "prompt-template:cc4ff7d601e5e69e1b5e5e5f99e5fe52c6747581dc394550efbef4ff403396b1",
+    "extraction_profile_version": "2.1.0",
+    "source_unit_digest": "5f6b6946bb6b6f4fbd12e21ab4d837d667c4fb6aa43831f15cd051cd7cacb231",
+    "status": "COMPLETED",
+    "response": {
+      "provider": "codex-cli",
+      "model": "gpt-6-astra",
+      "parameters": {
+        "reasoning_effort": "medium",
+        "live_call": true,
+        "actual_model_reporting": "NOT_REPORTED_BY_CLI",
+        "cost_reporting": "NOT_REPORTED_BY_CLI",
+        "output_contract_version": "storylines-codex-cli-process-output/2.1.0",
+        "output_contract_digest": "2dc32e6fcea425a937637cd75cb05032658ae80c7a9e4e1e951fa4b881088eea",
+        "permission_profile_version": "storylines-extraction/1.0.0",
+        "native_final_response": "REQUIRED"
+      },
+      "output": {
+        "candidates": [
+          {
+            "concept_id": "meeting.occurrence",
+            "value": {
+              "meeting_date": "2021-05-26",
+              "meeting_label": "Company Board meeting"
+            },
+            "quotation": "On May 26, 2021, a meeting of the Company Board was convened.",
+            "field_evidence": {
+              "meeting_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "meeting_label": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          },
+          {
+            "concept_id": "meeting.attendance",
+            "value": {
+              "meeting_reference": {
+                "kind": "SOURCE_ANCHOR",
+                "concept_id": "meeting.occurrence",
+                "quotation": "On May 26, 2021, a meeting of the Company Board was convened."
+              },
+              "attendee_name": "Representatives of Centerview",
+              "attendee_role": null
+            },
+            "quotation": "Representatives of Centerview also discussed certain preliminary financial projections prepared by members of management based on a range of varying assumptions, including but not limited to the timing of approval and probability of success for pelabresib (CPI-0610).",
+            "field_evidence": {
+              "meeting_reference": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "attendee_name": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "attendee_role": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          },
+          {
+            "concept_id": "adviser.advice",
+            "value": {
+              "advice_date": "2021-05-26",
+              "relative_time": null,
+              "adviser": "Centerview",
+              "recipient": "Company Board",
+              "subject": "Preliminary financial projections prepared by management using varying assumptions, including the timing of approval and probability of success for pelabresib (CPI-0610).",
+              "disclosed_substance": null,
+              "meeting_reference": {
+                "kind": "SOURCE_ANCHOR",
+                "concept_id": "meeting.occurrence",
+                "quotation": "On May 26, 2021, a meeting of the Company Board was convened."
+              },
+              "substance_disclosure": "ADVICE_REPORTED_ONLY"
+            },
+            "quotation": "Representatives of Centerview also discussed certain preliminary financial projections prepared by members of management based on a range of varying assumptions, including but not limited to the timing of approval and probability of success for pelabresib (CPI-0610).",
+            "field_evidence": {
+              "advice_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "relative_time": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "adviser": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "recipient": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "subject": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "disclosed_substance": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "meeting_reference": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "substance_disclosure": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          },
+          {
+            "concept_id": "governance.decision",
+            "value": {
+              "decision_date": "2021-05-26",
+              "relative_time": null,
+              "decision_body": "Company Board",
+              "decision_action": "Directed representatives of Centerview to use two sets of projections in its financial analyses in connection with rendering a fairness opinion to the Company Board.",
+              "subject": "Two sets of projections, identical except for one adjustment in the second case to assumptions relating to the timing of launch, for analyses of the fairness, from a financial point of view, of the consideration payable to holders of Shares in the transaction.",
+              "conditions": [],
+              "related_event_references": [
+                {
+                  "kind": "SOURCE_ANCHOR",
+                  "concept_id": "meeting.occurrence",
+                  "quotation": "On May 26, 2021, a meeting of the Company Board was convened."
+                }
+              ]
+            },
+            "quotation": "The Company Board directed representatives of Centerview to use two sets of projections, which projections were identical except that the second case was subject to one adjustment to the assumptions relating to the timing of launch, in performing its financial analyses in connection with rendering an opinion to the Company Board of the fairness, from a financial point of view, of the consideration to be paid to the holders of Shares in the transaction",
+            "field_evidence": {
+              "decision_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "relative_time": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "decision_body": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "decision_action": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "subject": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "conditions": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "related_event_references": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          },
+          {
+            "concept_id": "projection.version_count",
+            "value": {
+              "disclosure_date": "2021-05-26",
+              "preparer": "members of management",
+              "version_count": 2,
+              "count_basis": "Two sets of projections directed for use by Centerview, identical except for one adjustment in the second case to assumptions relating to the timing of launch.",
+              "related_event_reference": {
+                "kind": "SOURCE_ANCHOR",
+                "concept_id": "governance.decision",
+                "quotation": "The Company Board directed representatives of Centerview to use two sets of projections, which projections were identical except that the second case was subject to one adjustment to the assumptions relating to the timing of launch, in performing its financial analyses in connection with rendering an opinion to the Company Board of the fairness, from a financial point of view, of the consideration to be paid to the holders of Shares in the transaction"
+              }
+            },
+            "quotation": "The Company Board directed representatives of Centerview to use two sets of projections, which projections were identical except that the second case was subject to one adjustment to the assumptions relating to the timing of launch",
+            "field_evidence": {
+              "disclosure_date": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "preparer": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "version_count": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "count_basis": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              },
+              "related_event_reference": {
+                "origin": "CURRENT_EVIDENCE",
+                "evidence_span_ids": []
+              }
+            }
+          }
+        ],
+        "unresolved_references": [
+          {
+            "reference_text": "—Management Projections",
+            "quotation": "(for additional detail, see “—Management Projections”)"
+          }
+        ],
+        "proposed_coverage": {
+          "state": "COMPLETE",
+          "concept_ids": [
+            "meeting.occurrence",
+            "meeting.attendance",
+            "adviser.advice",
+            "governance.decision",
+            "projection.version_count"
+          ]
+        }
+      },
+      "usage": {
+        "input_tokens": 20827,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1401,
+        "reasoning_output_tokens": 70,
+        "cost_usd": null,
+        "cost_basis": "NOT_REPORTED_BY_CLI"
+      },
+      "diagnostics": [
+        {
+          "code": "CODE_MODE_HOST_DISABLED",
+          "state": "FAIL_CLOSED",
+          "phase": "BEFORE_TURN"
+        }
+      ]
+    },
+    "request": {
+      "purpose": "source-unit-extraction",
+      "extraction_profile": {
+        "profile_id": "storylines-process-extraction",
+        "version": "2.1.0",
+        "process_contract_version": "storylines-process-extraction/2.1.0",
+        "occurrence_identity_version": "4.0.0",
+        "context_selector_version": "ordered-section-context/2.0.0",
+        "mode": "ordered-section-v1",
+        "bounded_input": "ONE_ORDERED_SOURCE_UNIT_WITH_PRIOR_CONTEXT",
+        "limits": {
+          "max_source_unit_bytes": 16384,
+          "max_linkage_candidates": 128,
+          "max_context_items": 64,
+          "max_context_bytes": 65536,
+          "max_extraction_request_bytes": 98304,
+          "max_reconciliation_batch_items": 8,
+          "max_reconciliation_batch_bytes": 65536,
+          "max_reconciliation_evidence_items": 64,
+          "max_reconciliation_request_bytes": 131072
+        },
+        "concepts": {
+          "bid.proposal": {
+            "semantics": "A disclosed offer with bidder, target, date and consideration. Preserve anonymous party labels. Preserve the source's express characterisation of this proposal's binding nature in source_binding_characterisation, including its scope and exceptions. Otherwise use null. This records source language, not a legal conclusion. Signing a separate agreement does not establish that the proposal is binding.",
+            "required_value_fields": [
+              "bidder",
+              "target",
+              "proposal_date",
+              "consideration"
+            ],
+            "value_schema": {
+              "bidder": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "target": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "proposal_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "consideration": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "proposal_label": {
+                "type": "string",
+                "required": false,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "source_binding_characterisation": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              }
+            }
+          },
+          "bid.change": {
+            "semantics": "A disclosed change or same-consideration relationship between offer rounds.",
+            "required_value_fields": [
+              "change_date",
+              "change_type"
+            ],
+            "value_schema": {
+              "change_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "prior_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "revised_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "change_type": {
+                "type": "enum",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true,
+                "values": [
+                  "SAME_CONSIDERATION",
+                  "INCREASE",
+                  "DECREASE",
+                  "MIXED",
+                  "OTHER"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "bid.collective_offer_label": {
+            "semantics": "An explicit source label that names two or more offer rounds together.",
+            "required_value_fields": [
+              "label",
+              "member_bid_references"
+            ],
+            "value_schema": {
+              "label": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "member_bid_references": {
+                "type": "reference_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false,
+                "reference_concept": "bid.proposal"
+              }
+            }
+          },
+          "entity.alias": {
+            "semantics": "An alias stated expressly in the source. Do not infer an undisclosed identity.",
+            "required_value_fields": [
+              "entity_name",
+              "alias"
+            ],
+            "value_schema": {
+              "entity_name": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "alias": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              }
+            }
+          },
+          "meeting.occurrence": {
+            "semantics": "One disclosed meeting. Do not infer attendees from later contacts.",
+            "required_value_fields": [
+              "meeting_date"
+            ],
+            "value_schema": {
+              "meeting_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "meeting_label": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "meeting.attendance": {
+            "semantics": "One person or group expressly stated to be present at a linked meeting.",
+            "required_value_fields": [
+              "meeting_reference",
+              "attendee_name"
+            ],
+            "value_schema": {
+              "meeting_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true,
+                "reference_concept": "meeting.occurrence"
+              },
+              "attendee_name": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "attendee_role": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "exclusivity.request": {
+            "semantics": "A request to negotiate exclusively. It is not an agreement.",
+            "required_value_fields": [
+              "request_date",
+              "requester",
+              "counterparty"
+            ],
+            "value_schema": {
+              "request_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "requester": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "counterparty": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "related_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "exclusivity.conditional_authorisation": {
+            "semantics": "Authority to enter exclusivity only if stated conditions are met.",
+            "required_value_fields": [
+              "authorisation_date",
+              "decision_maker",
+              "authorised_counterparty"
+            ],
+            "value_schema": {
+              "authorisation_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "decision_maker": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "authorised_counterparty": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "related_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": false
+              }
+            }
+          },
+          "exclusivity.entered": {
+            "semantics": "A disclosed entry into an exclusivity agreement with a scheduled end.",
+            "required_value_fields": [
+              "entered_date",
+              "parties"
+            ],
+            "value_schema": {
+              "entered_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false
+              },
+              "related_bid_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "bid.proposal"
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "exclusivity.proposed_term_change": {
+            "semantics": "A proposed change to exclusivity terms. It is not an agreed change.",
+            "required_value_fields": [
+              "proposal_date",
+              "proposer",
+              "change_type"
+            ],
+            "value_schema": {
+              "proposal_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "proposer": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "agreement_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "exclusivity.entered"
+              },
+              "change_type": {
+                "type": "enum",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true,
+                "values": [
+                  "SHORTEN",
+                  "EXTEND",
+                  "OTHER"
+                ]
+              },
+              "proposed_scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "exclusivity.extension": {
+            "semantics": "A disclosed agreed extension. Do not infer it from a proposed later end.",
+            "required_value_fields": [
+              "extension_date",
+              "parties"
+            ],
+            "value_schema": {
+              "extension_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false
+              },
+              "agreement_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "exclusivity.entered"
+              },
+              "prior_scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              }
+            }
+          },
+          "exclusivity.termination": {
+            "semantics": "A disclosed actual termination. Keep actual end distinct from scheduled end.",
+            "required_value_fields": [
+              "termination_date",
+              "parties",
+              "actual_end_at"
+            ],
+            "value_schema": {
+              "termination_date": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": false
+              },
+              "agreement_reference": {
+                "type": "reference",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true,
+                "reference_concept": "exclusivity.entered"
+              },
+              "prior_scheduled_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": false,
+                "nullable": true
+              },
+              "actual_end_at": {
+                "type": "string",
+                "required": true,
+                "required_for_completeness": true,
+                "nullable": true
+              }
+            }
+          },
+          "contact.event": {
+            "semantics": "One disclosed contact. It is not a negotiation, offer or agreement unless the source states that separately.",
+            "required_value_fields": [
+              "actors",
+              "subject"
+            ],
+            "value_schema": {
+              "contact_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "contact_form": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "contact_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "negotiation.event": {
+            "semantics": "One disclosed negotiation or negotiating position. Keep willingness, direction and execution distinct.",
+            "required_value_fields": [
+              "actors",
+              "position_owner",
+              "subject",
+              "disclosed_position"
+            ],
+            "value_schema": {
+              "negotiation_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "position_owner": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_position": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "negotiation_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "process.deal_jump": {
+            "semantics": "One expressly disclosed change from one transaction path or counterparty to another. Preserve the source reason without inferring it.",
+            "required_value_fields": [
+              "actor",
+              "from_subject",
+              "to_subject"
+            ],
+            "value_schema": {
+              "jump_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actor": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "from_subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "to_subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_reason": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "jump_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "governance.decision": {
+            "semantics": "One expressly disclosed Board or committee decision, including its decision maker and action.",
+            "required_value_fields": [
+              "decision_body",
+              "decision_action",
+              "subject"
+            ],
+            "value_schema": {
+              "decision_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "decision_body": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "decision_action": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "decision_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "process.signing": {
+            "semantics": "One expressly disclosed signing or execution event. A direction or authorisation is not execution.",
+            "required_value_fields": [
+              "parties",
+              "agreement_name"
+            ],
+            "value_schema": {
+              "signing_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "parties": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "agreement_name": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "signing_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "process.material_event": {
+            "semantics": "One other source-disclosed material process event, without classifying it as unusual.",
+            "required_value_fields": [
+              "actors",
+              "subject",
+              "description"
+            ],
+            "value_schema": {
+              "event_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "description": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "event_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          },
+          "adviser.engagement": {
+            "semantics": "One disclosed adviser engagement, the client served and the disclosed role.",
+            "required_value_fields": [
+              "adviser",
+              "client",
+              "disclosed_role"
+            ],
+            "value_schema": {
+              "engagement_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "client": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_role": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": []
+          },
+          "adviser.advice": {
+            "semantics": "One disclosed advice event. Preserve adviser, recipient, subject, substance and any linked meeting. Substance is an actual disclosed recommendation, conclusion or analytical point, not the fact that advice was given or its topic. Use SUBSTANCE_STATED only for disclosed substance. Use ADVICE_REPORTED_ONLY when advice is reported without its substance, and keep disclosed_substance null. If the disclosure state is unknown, use null for both fields. A disclosed recommendation remains substance even if its supporting analyses are not disclosed.",
+            "required_value_fields": [
+              "adviser",
+              "recipient",
+              "subject",
+              "disclosed_substance",
+              "substance_disclosure"
+            ],
+            "value_schema": {
+              "advice_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "recipient": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_substance": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "meeting_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "meeting.occurrence"
+                ]
+              },
+              "substance_disclosure": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "SUBSTANCE_STATED",
+                  "ADVICE_REPORTED_ONLY"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "advice_date",
+                  "relative_time"
+                ]
+              },
+              {
+                "type": "ADVICE_SUBSTANCE_DISCLOSED",
+                "state_field": "substance_disclosure",
+                "substance_field": "disclosed_substance"
+              }
+            ]
+          },
+          "adviser.fee": {
+            "semantics": "One disclosed adviser fee. Keep amount or formula, basis and payment conditions separate from opinion delivery.",
+            "required_value_fields": [
+              "adviser",
+              "client",
+              "amount_basis"
+            ],
+            "value_schema": {
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "client": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "amount": {
+                "type": "decimal_string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "currency": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "amount_basis": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "PER_SHARE",
+                  "AGGREGATE"
+                ]
+              },
+              "formula": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "payment_conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "payment_timing": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "values": [
+                  "UPFRONT",
+                  "CONTINGENT",
+                  "MIXED"
+                ]
+              },
+              "engagement_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "adviser.engagement"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "MONEY_AMOUNT_OR_FORMULA",
+                "amount_field": "amount",
+                "currency_field": "currency",
+                "basis_field": "amount_basis",
+                "formula_field": "formula"
+              }
+            ]
+          },
+          "adviser.opinion": {
+            "semantics": "One expressly disclosed opinion delivery or non-delivery. Missing disclosure is not non-delivery.",
+            "required_value_fields": [
+              "adviser",
+              "subject",
+              "delivery_state"
+            ],
+            "value_schema": {
+              "opinion_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "adviser": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "recipient": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "disclosed_conclusion": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "opinion_form": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "values": [
+                  "ORAL",
+                  "WRITTEN",
+                  "ORAL_CONFIRMED_IN_WRITING"
+                ]
+              },
+              "written_opinion_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "delivery_state": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "EXPRESSLY_DELIVERED",
+                  "EXPRESSLY_NOT_DELIVERED"
+                ]
+              },
+              "qualifications": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "advice_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "adviser.advice"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "OPINION_DISCLOSURE",
+                "delivery_state_field": "delivery_state",
+                "date_fields": [
+                  "opinion_date",
+                  "relative_time"
+                ],
+                "delivered_fields": [
+                  "recipient",
+                  "opinion_form"
+                ]
+              }
+            ]
+          },
+          "process.disclosed_interest": {
+            "semantics": "One source-disclosed conflict or process interest. Preserve the disclosure without inventing a legal classification.",
+            "required_value_fields": [
+              "interested_person",
+              "interest_description",
+              "process_relevance"
+            ],
+            "value_schema": {
+              "disclosure_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "interested_person": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "interest_description": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "process_relevance": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "source_characterisation": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": []
+          },
+          "projection.version_count": {
+            "semantics": "One count of projection versions expressly stated by the source. Draft references are not counted.",
+            "required_value_fields": [
+              "version_count",
+              "count_basis"
+            ],
+            "value_schema": {
+              "disclosure_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "preparer": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "version_count": {
+                "type": "positive_integer",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "count_basis": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "related_event_reference": {
+                "type": "reference",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": []
+          },
+          "process.consideration_calculation": {
+            "semantics": "One expressly disclosed price, consideration or premium calculation. Preserve visible inputs and formula without calculating or classifying legal value.",
+            "required_value_fields": [
+              "calculation_kind",
+              "subject",
+              "inputs",
+              "formula",
+              "result_amount",
+              "result_unit",
+              "result_origin"
+            ],
+            "value_schema": {
+              "calculation_kind": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "PRICE",
+                  "CONSIDERATION",
+                  "PREMIUM"
+                ]
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "inputs": {
+                "type": "money_component_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true,
+                "item_schema": {
+                  "label": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "input_role": {
+                    "type": "enum",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true,
+                    "values": [
+                      "COMPARISON_PRICE",
+                      "CONSIDERATION_COMPONENT"
+                    ]
+                  },
+                  "amount": {
+                    "type": "decimal_string",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": true
+                  },
+                  "currency": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": true
+                  },
+                  "amount_basis": {
+                    "type": "enum",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": true,
+                    "values": [
+                      "PER_SHARE",
+                      "AGGREGATE"
+                    ]
+                  },
+                  "payment_timing": {
+                    "type": "enum",
+                    "required": true,
+                    "nullable": true,
+                    "required_for_completeness": false,
+                    "values": [
+                      "UPFRONT",
+                      "CONTINGENT"
+                    ]
+                  }
+                }
+              },
+              "formula": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "result_amount": {
+                "type": "decimal_string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "result_unit": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "MONEY",
+                  "PERCENT"
+                ]
+              },
+              "result_currency": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "result_basis": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false,
+                "values": [
+                  "PER_SHARE",
+                  "AGGREGATE"
+                ]
+              },
+              "conversion_inputs": {
+                "type": "conversion_input_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "item_schema": {
+                  "label": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "from_unit": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "to_unit": {
+                    "type": "string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  },
+                  "factor": {
+                    "type": "decimal_string",
+                    "required": true,
+                    "nullable": false,
+                    "required_for_completeness": true
+                  }
+                }
+              },
+              "conversion_formula": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "result_origin": {
+                "type": "enum",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true,
+                "values": [
+                  "SOURCE_REPORTED"
+                ]
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "COMPLETE_MONEY_COMPONENTS",
+                "field": "inputs"
+              },
+              {
+                "type": "CONSISTENT_CALCULATION_UNITS",
+                "field": "inputs",
+                "conversion_inputs_field": "conversion_inputs",
+                "conversion_formula_field": "conversion_formula"
+              },
+              {
+                "type": "COMPLETE_CALCULATION_RESULT"
+              }
+            ]
+          },
+          "process.important_event": {
+            "semantics": "One residual important process event with a proposed importance reason. It is not labelled unusual.",
+            "required_value_fields": [
+              "actors",
+              "subject",
+              "description",
+              "importance_reason"
+            ],
+            "value_schema": {
+              "event_date": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "relative_time": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": false
+              },
+              "actors": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": true
+              },
+              "subject": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "description": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "importance_reason": {
+                "type": "string",
+                "required": true,
+                "nullable": true,
+                "required_for_completeness": true
+              },
+              "conditions": {
+                "type": "string_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false
+              },
+              "related_event_references": {
+                "type": "reference_array",
+                "required": true,
+                "nullable": false,
+                "required_for_completeness": false,
+                "reference_concepts": [
+                  "contact.event",
+                  "negotiation.event",
+                  "governance.decision",
+                  "process.signing",
+                  "process.deal_jump",
+                  "process.material_event",
+                  "meeting.occurrence",
+                  "bid.proposal",
+                  "exclusivity.entered"
+                ]
+              }
+            },
+            "completeness_rules": [
+              {
+                "type": "DATE_OR_RELATIVE",
+                "fields": [
+                  "event_date",
+                  "relative_time"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "section_manifest_id": "ordered-section-manifest:f0d230ad625cb450c0b667aaa2b288a9801d0ce9cda4d9e4242a24be9694e081",
+      "sequence_index": 0,
+      "preceding_context_checkpoint": {
+        "context_checkpoint_id": "section-context-checkpoint:f8fa62c218ce91df4f27b2fa8c421dab9059845f30dd1e904d6fdc1ca9fc66d0",
+        "section_manifest_id": "ordered-section-manifest:f0d230ad625cb450c0b667aaa2b288a9801d0ce9cda4d9e4242a24be9694e081",
+        "reducer_version": "ordered-section-context/2.0.0",
+        "next_sequence_index": 0,
+        "current_source_unit_id": "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+        "current_source_unit_digest": "5f6b6946bb6b6f4fbd12e21ab4d837d667c4fb6aa43831f15cd051cd7cacb231",
+        "prior_result_count": 0,
+        "prior_result_digest": "ordered-section-prior-results:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "included_item_count": 0,
+        "included_item_digest": "ordered-context-included:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "context_delivery": {
+          "state": "FULL",
+          "omitted_item_count": 0,
+          "omitted_item_digest": "ordered-context-omissions:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "mandatory_items_omitted": 0
+        }
+      },
+      "section_context": {
+        "context_checkpoint_id": "section-context-checkpoint:f8fa62c218ce91df4f27b2fa8c421dab9059845f30dd1e904d6fdc1ca9fc66d0",
+        "candidates": [],
+        "unresolved_references": [],
+        "delivery_summary": {
+          "state": "FULL",
+          "omitted_item_count": 0,
+          "omitted_item_digest": "ordered-context-omissions:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "mandatory_items_omitted": 0
+        }
+      },
+      "source_unit": {
+        "source_unit_id": "source-unit:845a511b8071ffc2d6c2ab0a5729d864249aa1d3c0dae53d56a593c10c446a9c",
+        "document_id": "cc8d5ea6bd43f6ce2eb0d1ff650676932db93abd530a438993d12ba0cc35bd2b",
+        "start_byte": 58329,
+        "end_byte": 59176,
+        "text_sha256": "5f6b6946bb6b6f4fbd12e21ab4d837d667c4fb6aa43831f15cd051cd7cacb231",
+        "text": "On May 26, 2021, a meeting of the Company Board was convened. Representatives of Centerview also discussed certain preliminary financial projections prepared by members of management based on a range of varying assumptions, including but not limited to the timing of approval and probability of success for pelabresib (CPI-0610). The Company Board directed representatives of Centerview to use two sets of projections, which projections were identical except that the second case was subject to one adjustment to the assumptions relating to the timing of launch, in performing its financial analyses in connection with rendering an opinion to the Company Board of the fairness, from a financial point of view, of the consideration to be paid to the holders of Shares in the transaction (for additional detail, see “—Management Projections”)."
+      },
+      "prompt_template": {
+        "template_id": "storylines-ordered-section-source-unit",
+        "version": "1.0.0",
+        "text": "Read only the current source unit and supplied preceding context. Propose atomic meanings with a verbatim quotation from the current unit. For every value field, state CURRENT_EVIDENCE or map PRIOR_CONTEXT to exact earlier evidence span IDs. Record unresolved references. Do not use future text or accept legal meaning.",
+        "digest": "prompt-template:cc4ff7d601e5e69e1b5e5e5f99e5fe52c6747581dc394550efbef4ff403396b1"
+      },
+      "request_digest": "model-request:27bc7ed422575c121c28b20307d711b2eaa4bba1e0228121503b37b3b5924722"
+    },
+    "started_at_ms": 1789002271914,
+    "completed_at_ms": 1789002320621,
+    "elapsed_ms": 48707,
+    "cost_usd": null
+  }
+}

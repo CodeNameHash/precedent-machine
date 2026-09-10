@@ -17,7 +17,16 @@ Execution view:
   more than five distinct deals. Metsera and SecureWorks count towards five.
   Pause expansion before the sixth deal until Ben has seen the five-deal version.
   Work on the first five and their shared product continues in the existing order.
-- Latest verified product result: Live Preview retains one-action publication;
+- Latest verified product result: the private Preview preserves the saved
+  Metsera and SecureWorks drafts and Ben's accepted SecureWorks importance
+  correction. The correction does not publish a Storyline. The normal worker
+  is offline; no model call is active. Two separate local development checks
+  now record the missing exclusivity-extension and projection-count examples,
+  using four new calls in total. Their tests pass. They are not new complete
+  deal ingests or legally accepted facts. The remaining Phase 2 positive
+  example depends on the open deal-jump definition. The five-deal limit and
+  deferred 50-deal expansion are unchanged.
+- Earlier delivery history, not current worker status: Live Preview retains one-action publication;
   Metsera's
   three accepted bid items and deferred Board item are preserved with partial
   coverage; the separate full-Background draft is installed in Preview with
@@ -154,7 +163,7 @@ Execution view:
   and opens checked source text separately. The largest result page is 223,676
   bytes. The excluded model row and partial coverage remain visible. Routine
   automation is not yet qualified
-- Last verified: 2026-09-08
+- Last verified: 2026-09-09
 
 This file is the single executable checklist for the build. Update it in
 place. Do not create another plan, status ledger, work-order tree, authority,
@@ -2423,13 +2432,44 @@ before repairing context selection under a new request identity.
       projection-version count and exclusivity extension have tested recorded
       omissions or bounded observations, not positive examples. Residual
       important event now has a real lawyer-confirmed record, not a machine
-      extraction example. The other three positive types remain missing. A
+      extraction example. A
       bounded check of all three distinct saved result packages found no missed
       model-recorded positive for those types. The same current sources state
       no express projection-version count or exclusivity extension. Do not
       manufacture either. The Metsera pre-signing change of counterparties
       remains a legal classification question, not a reason to repeat completed
       extraction experiments. This fixture item remains open.
+      A separately identified Forest City development check now records an
+      exclusivity extension. The current 2.1 profile read one complete source
+      paragraph in two saved model calls, taking 58.8 seconds. Snapshot
+      `analysis-snapshot:fec71a36fbf9017a38243bc6ec2114044cc1f50f6a8883042268cf5def6c1b20`
+      proposes the March 1, 2018 extension to March 9. The prior end date and
+      original agreement link remain unknown. The source's company label
+      `us` is preserved, not presented as a resolved company identity. Root
+      checked the exact source, complete saved model record and candidate.
+      The recorded regression passes, including the labelled product display,
+      and is included in the normal test command. This check is not complete
+      Background coverage, a source audit, legal acceptance or qualification.
+      Constellation now also has a positive recorded projection count. The
+      current 2.1 profile read its complete May 26 paragraph in two saved model
+      calls, taking 55.3 seconds. Snapshot
+      `analysis-snapshot:13a713eb7552404f33e4d10fd158d9c0e74db19f280424476edc932aea6d2874`
+      preserves the two sets used by Centerview and their launch-timing
+      difference, not two total historical revisions. Its recorded regression
+      passes, including exact primary and supporting text and the labelled
+      product display, and is included in the normal test command. This is not
+      whole-Background coverage, legal acceptance or qualification. Full source
+      preparation required a narrow structural fix for its combined Offer and
+      Merger heading and differently spaced ending heading. The new locator
+      is version 1.2; existing simple-heading results retain their identities.
+      Root review, all 53 neighbouring source tests without skips, the focused
+      display checks, type checking and lint pass. Both exact source bundles
+      reopen unchanged. Matching page-container styles are retained because
+      the filing crosses separate HTML page containers. The complete captured
+      source and both model responses are preserved. Deal jump remains the missing positive type and legal
+      classification question. Constellation is the fifth distinct deal
+      examined, including the unprocessed Envestnet lead; no sixth deal or
+      50-deal expansion is authorised by this fixture work.
 - [x] Replace the live L2, source-context and trust readers with one explicit
       `ReadScope`. Evidence clicks resolve immutable evidence-span identity and
       exact canonical-byte ranges.
