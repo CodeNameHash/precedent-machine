@@ -2,7 +2,7 @@
 
 Date: 2026-09-04
 
-Status: Phase 3 is complete. The ordinary source-to-result check passed. Phase 4 starts with evaluation-deal selection.
+Status: Phase 3 is complete. Five Phase 4 evaluation deals are selected. Their source work awaits clearance of the existing five-deal preview limit.
 
 Execution view:
 
@@ -12,7 +12,7 @@ Execution view:
 - Saved Metsera development draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f
 - Completed Metsera source-check draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
-- Current phase: Phase 4, select five distinct evaluation deals
+- Current phase: Phase 4, freeze evaluation source inputs after preview-limit clearance
 - Current delivery target: usable private product through the agreed pilot.
   The 50-deal expansion is deferred and is not a current execution target.
 - Ben's preview limit, 2026-09-08: show the working product before processing
@@ -62,7 +62,11 @@ Execution view:
   durable request without manual job changes. This closes Phase 3.
   Ben was shown the resulting Metsera account image and direct product link
   before any further deal-source work. The current task is evaluation-deal
-  selection. No new deal was processed. The 50-deal run remains deferred.
+  selection, now recorded below. No new deal was processed. The existing
+  five-deal count includes Forest City, Envestnet and Constellation alongside
+  Metsera and SecureWorks. Showing the Metsera account does not by itself
+  satisfy the stricter five-deal-version wording. Further source work awaits
+  Ben's narrow clearance of that boundary. The 50-deal run remains deferred.
 - Earlier development history, not current status: the private Preview preserves the saved
   Metsera and SecureWorks drafts and Ben's accepted SecureWorks importance
   correction. The correction does not publish a Storyline. The separate
@@ -4159,14 +4163,15 @@ Exit:
 
 ### Phase 3. Make the complete deal usable by a lawyer, 2 to 3 days
 
-Work status: In progress
+Work status: Complete
 
 Ben confirmed the intended output on 2026-09-08. The original Deal Storylines
 experience remains the reference: a readable chronological deal account in
 the new interface, not a page of extraction rows. Lead with who did what and
 when. Keep structured fields, review controls and exact source available to
-expand. The current saved-analysis preview is the inspection layer, not the
-finished product. This clarification does not change the task order.
+expand. The saved-analysis preview remains the inspection layer. The primary
+chronological Deal account is now live. Grounded narrative, search and
+comparison remain Phase 4 work. This clarification does not change task order.
 
 - [x] Assemble the primary Deal account from saved event occurrences, with
       who did what and when, and expandable labelled details and exact source.
@@ -4196,7 +4201,8 @@ finished product. This clarification does not change the task order.
       collapse, return from Inspection and reload, without errors or writes.
       The reviewed negative-only SecureWorks result also reopens unchanged in
       Overview and Inspection. The primary Deal account item is complete.
-      A 2026-09-10 implementation check found that the current Sale Process
+      Earlier finding, resolved by the implementation above: a 2026-09-10 check
+      found that the then-current Sale Process
       page still maps individual proposals or reviewed facts to inspection
       cards. Its short sentences and source controls are implemented, but it
       does not group occurrences or establish account-level order. This is an
@@ -4206,7 +4212,8 @@ finished product. This clarification does not change the task order.
       as proved chronology or invent order for uncertain dates. Verify this
       behaviour with recorded real data, not only synthetic examples.
 
-Parallel scope: only the minimum source-to-screen and selected-review path in
+Historical implementation sequence, not current status: only the minimum
+source-to-screen and selected-review path in
 section 2 proceeds before Phase 2 exits. Broader Phase 3 work waits. This
 exception changes implementation order, not factual acceptance, automation
 qualification, source-coverage requirements or the Phase 3 exit.
@@ -8885,8 +8892,28 @@ remains addressable after a later edit.
 
 ### Phase 4. Add grounded output, search and comparison, 3 to 5 days
 
-- [ ] Select five distinct evaluation deals. Together with Metsera and the
+- [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.
+      Selected 2026-09-10 from the existing proposal, without opening new
+      filings or running models. Initial three, after preview-limit clearance:
+      Kansas City Southern / Canadian Pacific, 2021
+      (`kansas-city-southern-canadian-pacific-2021`);
+      QTS Realty Trust / Blackstone, 2021 (`qts-blackstone-2021`);
+      Inphi / Marvell, 2020 (`inphi-marvell-2020`).
+      Hold the other two source/result sets unseen until the initial evaluation
+      preview: Taleo / Oracle, 2012 (`taleo-oracle-2012`), and
+      Tiffany / LVMH, 2019 (`tiffany-lvmh-2019`).
+      These are programme identities from PROOF-CORPUS-PROPOSAL.json, not yet
+      verified SEC filing identities. Expected variety includes proxy,
+      registration-statement and tender-offer sources, different sectors,
+      older formats, competing bids and changed agreements. Filing paths
+      still require verification. Retain unsupported cases as recorded
+      failures rather than silently replacing them with easier deals.
+      Independent review found no other repository use of these five names.
+      SkyWater, Cooper Tire and TopBuild were rejected for this evaluation
+      because existing rules, fixtures or expected values already use them.
+      This is a deliberate variety sample, not a statistical sample. Results
+      describe these five deals only. The 50-deal execution remains deferred.
 - [ ] Freeze their source inputs and record first-pass extraction results
       before any tuning against them.
       Ben must see the working five-deal version before processing a sixth
