@@ -26,24 +26,26 @@ Execution view:
   this finding on 2026-09-10. Its publication is saved. The published-version
   read repair is live at the stable Preview: authenticated reads return the
   exact accepted finding and pass the product Overview checks. No second
-  publication was made. The in-app browser still shows a login error, so
-  visual reopening remains to be verified with the updated login.
+  publication was made. A fresh authenticated Chrome check now verifies
+  visual reopening, expanded source limits and reload at the stable Preview.
+  The earlier in-app browser login error is not treated as a successful check.
   Whole-filing coverage is not claimed. The normal worker is offline. A separate
   bounded Metsera development test has finished in six saved model calls.
   All five passages completed, but no deal-jump finding was proposed. The
   omission is traced to missing usable execution evidence in the carried
   context. The original proxy contains that passage. A versioned source-only
   context and saved-file reopening repair passes its recorded replay and
-  saved-source checks. Its Preview database update is installed; application
-  deployment remains pending.
+  saved-source checks. Commit db4eac3 and its database update are installed
+  on Preview. Existing saved results and private access checks pass.
   A new bounded run of the 47 saved supplement passages stopped after three
   calls. The model proposed the expected deal jump using the original execution
   passage, but attaching that prior-filing evidence failed with
-  `ORDERED_RANGE_EVIDENCE_SCOPE_INVALID`. Two passages are saved as complete.
+  ORDERED_RANGE_EVIDENCE_SCOPE_INVALID. Two passages are saved as complete.
   The exact response is preserved for a no-new-call repair and replay. No
   accepted deal-jump result is yet claimed. The saved response replay now
   succeeds with zero new calls and unchanged raw responses. A further bounded
-  batch has resumed from the fourth passage; the proposal remains unreviewed.
+  batch completed through passage 13 and paused cleanly. The next bounded
+  batch has resumed from passage 14; the proposal remains unreviewed.
   Two earlier local development checks
   now record the missing exclusivity-extension and projection-count examples,
   using four new calls in total. Their tests pass. They are not new complete
@@ -2588,8 +2590,13 @@ before repairing context selection under a new request identity.
       `analysis-snapshot:c124a8f846a2b6e8f5c9a6d03abbe76c97601f75492f939e0e1c22a824191826`
       completes three of 47 units and saves the deal-jump proposal with the
       exact original-proxy execution span. It remains in the review queue,
-      with unresolved-reference warnings. The next ten-call batch resumes at
-      the fourth passage. No accepted result or complete source audit is claimed.
+      with unresolved-reference warnings. The next ten-call batch completed
+      through passage 13 and paused cleanly, with no failed or repeated call.
+      Snapshot
+      `analysis-snapshot:cda53e6261180ef6af02625130939593291c4f35592a814b5a16f2b9b710bd1d`
+      preserves this progress. Another ten-call batch started from passage 14
+      after terminal process and saved-state checks. No accepted result or
+      complete source audit is claimed.
       The corrected recorded regression preserves all three exact evidence
       records and refuses changed prior evidence. Independent review is clear.
       The production reader reopened the partial draft and all three source
@@ -2602,7 +2609,10 @@ before repairing context selection under a new request identity.
       rejects a missing combined binding or schema. Browser-role execution
       remains refused and row-level security remains enabled. The database
       security check reports only the same 23 informational private-table
-      notices, with no new finding. Application deployment is still pending.
+      notices, with no new finding. Application commit `db4eac3` is now live on
+      Preview deployment `dpl_6ewxXMoWkNvLs91hVabVLbr4ALHq`. The stable alias
+      serves the exact saved checklist and retains the existing Metsera and
+      accepted SecureWorks results. Requests without authentication return 401.
       Constellation is the fifth distinct deal
       examined, including the unprocessed Envestnet lead; no sixth deal or
       50-deal expansion is authorised by this fixture work.
@@ -8379,7 +8389,7 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       remain unavailable in production. Root verified the route boundaries and
       88 checks across the four page/route suites. This closes private-preview
       access, not authorisation for a production cutover.
-- [ ] Require governed source coverage confirmation before any complete
+- [x] Require governed source coverage confirmation before any complete
       statement is published. Require a separate concept-level negative
       inventory and confirmation for each absence statement.
       Human confirmation is the initial calibration path. The approved bounded
@@ -8493,6 +8503,16 @@ may expose a stranded job as RECOVERY_REQUIRED, but never requeue it.
       credentials and cannot be inspected. The checklist item stays open
       pending that user-path check. Preview login was separately reset using
       a server-side password hash; reviewer identity and production are unchanged.
+      That remaining check now passes on Preview commit `db4eac3`. A fresh
+      authenticated Chrome session opens the exact accepted release, renders
+      its statement, expands Source and limits and reloads successfully.
+      The expanded view identifies 121 Background passages and states that
+      the finding does not cover the whole filing or later filings, or prove
+      that no arrangement existed. Root inspected the screenshot. There are
+      no browser errors or writes, and no second publication. The same check
+      passes at the stable Preview alias. Independent review confirms this
+      closes the item. Automation qualification remains deferred to its agreed
+      later phase; no per-result automation is claimed.
 - [x] Publish the reviewed Storyline through
       `publishReviewedStoryline`. Create an inactive release first, then make
       its pointer current inside one explicit user publish action.
