@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { readingGroups, selectReadingPage } = require('../lib/server/ordinary-reading-pages');
 const { decodeReadingPage } = require('../lib/client/ordinary-reading-client');
 const { selectOrdinaryChronologicalAccountPage } = require('../lib/server/ordinary-chronological-account-pages');
+const { projectOrdinaryChronologicalAccount } = require('../lib/client/ordinary-chronological-account');
 const id = (kind, number) => kind + ':' + number.toString(16).padStart(64, '0');
 function occurrence(number, concept, value, date = '2025-08-15') {
   return { occurrence_id: id('occurrence', number), timing: { state: 'EXACT_DATE',
@@ -24,6 +25,60 @@ function account(rows) {
 }
 const ref = number => ({ kind: 'CANDIDATE', candidate_id: id('candidate', number),
   concept_id: 'meeting.occurrence', evidence_span_id: id('evidence-span', number) });
+
+function reviewed(rows) {
+  const facts = rows.flatMap(row => row.records.map(record => ({
+    candidate_id: record.record_id, revision_id: record.selected_revision_id,
+    occurrence_id: record.occurrence_id, concept_id: record.concept_id,
+    evidence_span_ids: record.evidence_span_ids, value: record.value
+  })));
+  const scope = { schema: 'storylines-read-scope/1.0.0', scope_kind: 'STORYLINE_RELEASE',
+    read_scope: { storyline_release_id: id('storyline-release', 1) }, status: 'ready',
+    transaction_id: 'a'.repeat(64), analysis_snapshot_id: id('analysis-snapshot', 1),
+    facts, proposals: [], release: {} };
+  return { facts, account: projectOrdinaryChronologicalAccount(scope) };
+}
+
+test('reviewed links use the exact candidate-to-accepted-revision mapping without rebinding comments', () => {
+  const source = reviewed([
+    occurrence(1, 'meeting.occurrence', { meeting_date: '2025-08-15', meeting_label: 'Board meeting' }),
+    occurrence(2, 'governance.decision', { decision_date: '2025-08-15',
+      decision_action: 'Approved forecasts', related_event_references: [ref(1)] })
+  ]);
+  const before = structuredClone(source);
+  assert.equal(source.account.dated_occurrences[0].records[0].record_id, id('revision', 1));
+  const page = selectReadingPage(source.account, {}, source.facts);
+  assert.equal(page.groups.length, 1);
+  assert.deepEqual(page.groups[0].members.map(row => row.occurrence_id),
+    [id('occurrence', 1), id('occurrence', 2)]);
+  assert.equal(page.ordinary_chronological_account_id,
+    selectOrdinaryChronologicalAccountPage(source.account).ordinary_chronological_account_id);
+  assert.deepEqual(source, before);
+});
+
+test('reviewed candidate links cannot fall back to an unrelated or ambiguous source match', () => {
+  const rows = [
+    occurrence(1, 'meeting.occurrence', { meeting_date: '2025-08-15', meeting_label: 'First meeting' }),
+    occurrence(2, 'governance.decision', { decision_date: '2025-08-15',
+      decision_action: 'Approved', related_event_references: [ref(1)] }),
+    occurrence(3, 'meeting.occurrence', { meeting_date: '2025-08-15', meeting_label: 'Second meeting' })
+  ];
+  rows[2].records[0].evidence_span_ids = [id('evidence-span', 1)];
+  const source = reviewed(rows);
+  assert.equal(readingGroups(source.account, source.facts).length, 2);
+  for (const changed of [{ ...ref(1), candidate_id: id('candidate', 99) },
+    { ...ref(1), evidence_span_id: id('evidence-span', 99) },
+    { ...ref(1), concept_id: 'bid.proposal' },
+    { kind: 'SOURCE_ANCHOR', concept_id: 'meeting.occurrence', evidence_span_id: id('evidence-span', 1) }]) {
+    const next = structuredClone(source);
+    next.account.dated_occurrences[1].records[0].value.related_event_references = [changed];
+    assert.equal(readingGroups(next.account, next.facts).length, 3);
+  }
+  assert.throws(() => readingGroups(source.account, [...source.facts, source.facts[0]]),
+    /REFERENCE_MAPPING_INVALID/);
+  assert.throws(() => readingGroups(source.account, [{ ...source.facts[0], revision_id: id('revision', 99) }]),
+    /REFERENCE_MAPPING_INVALID/);
+});
 
 test('explicit meeting children group without changing source records or comment identity', () => {
   const rows = [occurrence(1, 'meeting.occurrence', { meeting_date: '2025-08-15', meeting_label: 'Board meeting' }),

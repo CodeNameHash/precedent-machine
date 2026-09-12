@@ -67,7 +67,8 @@ function view(release = false) {
       published_at: '2026-09-08T12:00:00.000Z', published_by: 'reviewer:one',
       release_state: 'REVIEWED', reviewed_snapshot_id: `reviewed-snapshot:${'f'.repeat(64)}`,
       storyline_release_id: releaseId, transaction_id: transactionId } : null,
-    facts: release ? [{ revision_id: `revision:${'1'.repeat(64)}`, concept_id: 'bid.proposal',
+    facts: release ? [{ candidate_id: `candidate:${'2'.repeat(64)}`,
+      revision_id: `revision:${'1'.repeat(64)}`, concept_id: 'bid.proposal',
       occurrence_id: occurrenceId,
       value: { bidder: 'Pfizer', target: 'Metsera', proposal_date: '2025-09-21',
         consideration: '$47.50 cash' }, evidence_span_ids: [evidenceId] }] : [],
@@ -219,6 +220,9 @@ test('reviewed scope stays bound to the same saved job and transaction', async (
   assert.deepEqual(calls, [{ job_id: jobId, storyline_release_id: releaseId }]);
   assert.equal(result.props.scopedSaleProcess.scopeView.scope_kind, 'STORYLINE_RELEASE');
   assert.equal(result.props.scopedSaleProcess.scopeView.proposals.length, 0);
+  assert.equal(result.props.scopedSaleProcess.initialReadingPage.groups.length, 1);
+  assert.equal(result.props.scopedSaleProcess.initialReadingPage.ordinary_chronological_account_id,
+    result.props.scopedSaleProcess.initialAccountPage.ordinary_chronological_account_id);
   assert.equal(result.props.scopedSaleProcess.scopeView.facts.length, 1);
   assert.equal(result.props.scopedSaleProcess.initialAccountPage.scope_kind, 'STORYLINE_RELEASE');
   assert.deepEqual(result.props.scopedSaleProcess.initialAccountPage.read_scope,

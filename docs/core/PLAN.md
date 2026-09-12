@@ -8970,6 +8970,13 @@ disclosures open on hover and stay in a side panel on click, calculated
 calendar-day explanations appear, and the mobile panel fits a 390-pixel screen.
 No browser errors or live test comments were introduced. This closes the
 initial page-feedback implementation, not the narrative or deal-evaluation work.
+Independent review then found that accepted revisions use different record IDs
+from draft candidates. The reading page now follows the exact candidate-to-
+accepted-revision mapping supplied by the verified reviewed account. It retains
+the concept and evidence checks, refuses ambiguous or unselected mappings,
+and leaves canonical account and comment identities unchanged. The reviewed
+first response and later filtered reads use the same mapping. The repair
+passes 42 affected checks, type checking and independent review.
 
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.

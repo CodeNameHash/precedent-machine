@@ -48,3 +48,35 @@ test('reading refuses rebound saved results before presenting content', async ()
   assert.equal(response.statusCode, 503);
   assert.deepEqual(response.body, { error: 'reading_unavailable' });
 });
+
+test('reviewed reading route retains exact candidate links after accepted revision selection', async () => {
+  const id = (kind, n) => `${kind}:${String(n).repeat(64)}`;
+  const releaseId = id('storyline-release', 1);
+  const snapshotId = id('analysis-snapshot', 2);
+  const scope = { schema: 'storylines-read-scope/1.0.0', scope_kind: 'STORYLINE_RELEASE',
+    read_scope: { storyline_release_id: releaseId }, status: 'ready',
+    transaction_id: 'a'.repeat(64), analysis_snapshot_id: snapshotId, proposals: [], release: {},
+    facts: [
+      { candidate_id: id('candidate', 3), revision_id: id('revision', 4),
+        occurrence_id: id('occurrence', 5), concept_id: 'meeting.occurrence',
+        evidence_span_ids: [id('evidence-span', 6)],
+        value: { meeting_date: '2025-08-15', meeting_label: 'Board meeting' } },
+      { candidate_id: id('candidate', 7), revision_id: id('revision', 8),
+        occurrence_id: id('occurrence', 9), concept_id: 'governance.decision',
+        evidence_span_ids: [id('evidence-span', 6)], value: { decision_date: '2025-08-15',
+          decision_action: 'Approved forecasts', related_event_references: [{ kind: 'CANDIDATE',
+            candidate_id: id('candidate', 3), concept_id: 'meeting.occurrence',
+            evidence_span_id: id('evidence-span', 6) }] } }
+    ] };
+  const result = { state: 'READY', ordinary_analysis_job_id: jobId,
+    analysis_snapshot_id: snapshotId, analysis_run_id: id('analysis-run', 1), result: scope };
+  const handler = createOrdinaryReadingHandler({ env,
+    resultProvider: () => ({ read: async () => result }) });
+  const response = res();
+  await handler({ method: 'GET', headers: { authorization: auth },
+    query: { job_id: jobId, storyline_release_id: releaseId } }, response);
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.body.result.groups.length, 1);
+  assert.equal(response.body.result.groups[0].members.length, 2);
+  assert.equal(JSON.stringify(response.body).includes(id('candidate', 3)), false);
+});
