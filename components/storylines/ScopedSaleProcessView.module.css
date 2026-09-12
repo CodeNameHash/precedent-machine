@@ -215,7 +215,7 @@
 .readingStatus {
   position: relative;
   margin: 0 0 30px;
-  padding: 14px 170px 14px 0;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -233,9 +233,7 @@
 }
 
 .readingStatus .readingCount {
-  position: absolute;
-  top: 16px;
-  right: 0;
+  margin-top: 8px;
   color: var(--muted);
   font-size: 10px;
   letter-spacing: .04em;

@@ -8918,6 +8918,10 @@ material fields, and all draft rows remain labelled as machine drafts.
 SecureWorks retains its reviewed negative finding in Overview. The combined
 70 affected tests pass. This is presentation work on existing results, not
 generated narrative, new factual qualification or another deal run.
+Private Preview server checks pass for both saved deals. Chrome verifies
+one-click exact quotation and independent labelled Details on Metsera.
+The live window check found header text overlapping the record count; the
+count now stays in normal page flow instead of covering the scope notice.
 
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.
