@@ -14,7 +14,10 @@ function proposalHistoryRows(groups, topic) {
 
 function proposalChartPoints(rows) {
   return rows.flatMap(row => {
-    if (row.timing.state !== 'EXACT_DATE' || !/^\d{4}-\d{2}-\d{2}$/.test(row.timing.label)) return [];
+    const day = row.timing.sort_key;
+    if (row.timing.state !== 'EXACT_DATE' || !/^\d{4}-\d{2}-\d{2}$/.test(day || '')
+      || !Number.isFinite(Date.parse(day + 'T00:00:00Z'))
+      || new Date(day + 'T00:00:00Z').toISOString().slice(0, 10) !== day) return [];
     const proposal = row.proposal;
     if (!proposal) return [];
     const components = proposal.components || [];
@@ -26,7 +29,7 @@ function proposalChartPoints(rows) {
         && value.basis === 'STATED' && /^\d+(?:\.\d+)?$/.test(String(value.amount))
         && Number.isFinite(Number(value.amount))
         ? [{ ...row, kind, amount: Number(value.amount), display: value.display,
-          bidder: proposal.bidder || 'Proposal', date: Date.parse(row.timing.label + 'T00:00:00Z') }]
+          bidder: proposal.bidder || 'Proposal', date: Date.parse(day + 'T00:00:00Z') }]
         : []);
   });
 }
@@ -49,7 +52,7 @@ function ProposalChart({ rows, styles, onJump }) {
   const dateLabel = date => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric',
     timeZone: 'UTC' }).format(new Date(date));
   return h('figure', { className: styles.proposalChart },
-    h('figcaption', null, 'USD per share'),
+    h('figcaption', null, 'Stated USD per share'),
     h('svg', { viewBox: '0 0 290 182', role: 'img', 'aria-label': 'Stated proposal values over time' },
       [0, top / 2, top].map(value => h('g', { key: value },
         h('line', { x1: 34, x2: 272, y1: y(value), y2: y(value), stroke: '#deded7' }),
@@ -63,13 +66,14 @@ function ProposalChart({ rows, styles, onJump }) {
         series.points.map(point => h('a', { key: `${point.occurrenceId}:${point.kind}`,
           href: `#${encodeURIComponent(point.occurrenceId)}`,
           onClick: event => { event.preventDefault(); onJump(point.occurrenceId); },
-          'aria-label': `${dateLabel(point.date)}, ${point.bidder}, ${point.kind}: ${point.display}. Jump to event` },
+          'aria-label': `${dateLabel(point.date)}, ${point.bidder}, ${point.kind}: ${point.display}. ${point.proposal.stated_terms || 'Payment form not shown.'} Jump to event` },
           h('circle', { cx: x(point.date), cy: y(point.amount), r: 3.6, stroke: series.color,
             strokeWidth: 1.4, fill: series.kind === 'maximum' ? '#f6f6f3' : series.color }),
-          h('title', null, `${point.bidder}: ${point.display}`)))))),
+          h('title', null, `${point.bidder}: ${point.display}. ${point.proposal.stated_terms || 'Payment form not shown.'}`)))))),
     h('div', { className: styles.proposalChartLegend }, bidders.map((bidder, index) =>
       h('span', { key: bidder }, h('i', { style: { background: colors[index % colors.length] } }), bidder))),
     h('p', null, 'Solid: upfront value. Dashed: maximum including contingent payments.'),
+    h('p', null, 'Stock prices and CVR payment conditions differ. Lines show stated amounts, not comparable economic value.'),
     rows.some(row => row.hasIssue) && h('p', null, 'Draft values include flagged proposals.'));
 }
 
@@ -78,20 +82,21 @@ function ProposalHistory({ rows, styles, onJump }) {
     || row.proposal?.components?.length);
   return h(React.Fragment, null,
     h(ProposalChart, { rows: visible, styles, onJump }),
-    visible.map(row => h('section', { className: styles.proposalHistoryRow, key: row.occurrenceId },
+    rows.map(row => h('section', { className: styles.proposalHistoryRow, key: row.occurrenceId },
       h('header', null, h('h4', null, readableDate(row.timing)),
-        row.proposal.bidder && h('span', null, row.proposal.bidder)),
+        row.proposal?.bidder && h('span', null, row.proposal.bidder)),
       row.hasIssue && h('p', { className: styles.proposalIssue }, 'Flagged draft'),
-      row.proposal.per_share && h('p', { className: styles.proposalPrice }, row.proposal.per_share.display),
-      row.proposal.components?.length > 0 && h('p', { className: styles.proposalComponents },
+      row.proposal?.per_share && h('p', { className: styles.proposalPrice }, row.proposal.per_share.display),
+      row.proposal?.components?.length > 0 && h('p', { className: styles.proposalComponents },
         row.proposal.components.map(component => component.display).join(' + ')),
-      row.proposal.aggregate && h('p', { className: styles.proposalAggregate },
-        row.proposal.aggregate.basis === 'CALCULATED' ? 'Calculated total: ' : 'Total: ',
+      row.proposal?.aggregate && h('p', { className: styles.proposalAggregate },
+        row.proposal.aggregate.basis === 'CALCULATED' ? 'Calculated: ' : '',
         row.proposal.aggregate.display),
+      !visible.includes(row) && h('p', { className: styles.accountNote }, 'See event for proposal terms.'),
       h('a', { href: `#${encodeURIComponent(row.occurrenceId)}`, onClick: event => {
         event.preventDefault(); onJump(row.occurrenceId); } }, 'Jump to event'))),
     rows.length > visible.length && h('p', { className: styles.accountNote },
-      `${rows.length - visible.length} additional proposal ${rows.length - visible.length === 1 ? 'record has' : 'records have'} no stated value.`));
+      `${rows.length - visible.length} proposal ${rows.length - visible.length === 1 ? 'record is' : 'records are'} not reduced to a numeric value here.`));
 }
 
 module.exports = { ProposalHistory, ProposalChart, proposalHistoryRows, proposalChartPoints };

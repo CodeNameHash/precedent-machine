@@ -104,6 +104,7 @@ test('August 11 proposals show the stated per-share maximum before cash, stock a
   ]);
   assert.deepEqual(pfizer.compact.proposal, {
     bidder: 'Pfizer',
+    stated_terms: 'Up to $39.00 per share of Metsera common stock, consisting of $34.00 in cash plus one non-tradeable contingent value right (“CVR”) representing the right to receive up to $5.00 in cash upon the achievement of certain milestones by specified deadlines.',
     per_share: { display: 'up to $39.00 per share', amount: '39.00', currency: 'USD',
       unit: 'PER_SHARE', maximum: true, approximate: false, basis: 'STATED' },
     aggregate: null,
@@ -124,14 +125,14 @@ test('August 11 proposals show the stated per-share maximum before cash, stock a
   assert.deepEqual(party2.compact.sections[0].tokens.slice(4), [
     { kind: 'VALUE', text: 'up to $90.00 per share' },
     { kind: 'TEXT', text: 'comprised of' },
-    { kind: 'VALUE', text: '$45.00 Party 2 stock/cash mix' },
+    { kind: 'VALUE', text: '$45.00 unspecified Party 2 stock/cash mix' },
     { kind: 'TEXT', text: 'plus' },
-    { kind: 'VALUE', text: 'up to $45.00 Party 2 stock/cash mix CVR' }
+    { kind: 'VALUE', text: 'up to $45.00 unspecified Party 2 stock/cash mix CVR' }
   ]);
   assert.equal(party2.compact.proposal.aggregate, null);
   assert.equal(party2.compact.proposal.bidder, 'Party 2');
   assert.equal(party2.compact.proposal.components[0].display,
-    '$45.00 Party 2 stock/cash mix');
+    '$45.00 unspecified Party 2 stock/cash mix');
   assert.equal(party2.compact.proposal.components[1].contingent, true);
 });
 
@@ -159,6 +160,7 @@ test('a simple actual aggregate-first bid becomes per-share-first prose', () => 
     ] }],
     proposal: {
       bidder: 'Party 1',
+      stated_terms: '$2.0 billion in cash, representing a price of $21.13 per share of Metsera common stock',
       per_share: { display: '$21.13 per share', amount: '21.13', currency: 'USD',
         unit: 'PER_SHARE', maximum: false, approximate: false, basis: 'STATED' },
       aggregate: { display: '$2.0 billion total', amount: '2.0', currency: 'USD',

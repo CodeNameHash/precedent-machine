@@ -76,7 +76,8 @@ test('one compact meeting places attendees beside its title and three controls u
     total_groups: 1, matching_groups: 1, total_records: 4, next_cursor: null };
   const html = renderToStaticMarkup(React.createElement(ReadingDealAccount, {
     account, initialReadingPage: page, jobId: 'job', styles, ...loaders }));
-  assert.equal((html.match(/Board meeting/g) || []).length, 1);
+  assert.equal((html.match(/>Board meeting</g) || []).length, 1);
+  assert.ok(html.includes('aria-label="Comments: Jan 23, 2025, Board meeting"'));
   for (const label of ['Discussion', 'Actions']) {
     assert.ok(html.includes(`<h3>${label}</h3>`));
   }

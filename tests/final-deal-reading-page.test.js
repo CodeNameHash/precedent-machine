@@ -53,7 +53,8 @@ function fakeChronologicalHarness() {
       }
       return { type, props: props || {}, children: flatChildren };
     },
-    useState(initial) { return active.useState(initial); }
+    useState(initial) { return active.useState(initial); },
+    useEffect(callback, dependencies) { return active.useEffect(callback, dependencies); }
   };
   const componentPath = require.resolve('../components/storylines/ChronologicalDealAccount');
   delete require.cache[componentPath];
@@ -62,14 +63,26 @@ function fakeChronologicalHarness() {
   delete require.cache[componentPath];
   function create(Component, props) {
     const states = [];
+    const effects = [];
+    let pending = [];
+    let effectCursor = 0;
     let cursor = 0;
     const harness = { useState(initial) {
       const index = cursor++;
       if (!(index in states)) states[index] = typeof initial === 'function' ? initial() : initial;
       return [states[index], value => { states[index] = typeof value === 'function'
         ? value(states[index]) : value; }];
-    }, render() { cursor = 0; active = harness;
-      try { return Component(props); } finally { active = null; } } };
+    }, useEffect(callback, dependencies) {
+      const index = effectCursor++;
+      if (!effects[index] || dependencies.some((value, ordinal) => value !== effects[index][ordinal])) {
+        effects[index] = dependencies; pending.push(callback);
+      }
+    }, render() { cursor = 0; effectCursor = 0; active = harness;
+      try {
+        const tree = Component(props);
+        const callbacks = pending; pending = []; callbacks.forEach(callback => callback());
+        return tree;
+      } finally { active = null; } } };
     return harness;
   }
   return { ...loaded, create };
