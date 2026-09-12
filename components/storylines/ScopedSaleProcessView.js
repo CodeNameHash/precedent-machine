@@ -68,6 +68,7 @@ function SaleProcessShell({ jobId, activeView, accountAvailable, overviewAvailab
     React.createElement('nav', { className: styles.nav, 'aria-label': 'Deal navigation' },
       React.createElement('p', { className: styles.product }, 'Corpus'),
       React.createElement('a', { className: styles.allDeals, href: '/storylines/deals' }, 'All deals'),
+      React.createElement('a', { className: styles.allDeals, href: '/storylines/search' }, 'Search'),
       React.createElement('div', { className: styles.navList },
         accountAvailable && React.createElement('button', { className: activeView === 'account'
           ? styles.navCurrent : styles.navDestination, type: 'button',

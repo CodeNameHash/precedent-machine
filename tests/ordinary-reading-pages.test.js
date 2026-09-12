@@ -26,6 +26,26 @@ function account(rows) {
 const ref = number => ({ kind: 'CANDIDATE', candidate_id: id('candidate', number),
   concept_id: 'meeting.occurrence', evidence_span_id: id('evidence-span', number) });
 
+test('reading cards preserve a source-check flag without changing canonical identity', () => {
+  const row = occurrence(1, 'process.signing', { agreement_name: 'Three NDAs' });
+  row.records[0].exception_state = 'FLAGGED';
+  const source = account([row]);
+  const before = structuredClone(source);
+  const page = selectReadingPage(source);
+  assert.equal(page.groups[0].members[0].has_review_issue, true);
+  assert.equal(page.ordinary_chronological_account_id,
+    selectOrdinaryChronologicalAccountPage(source).ordinary_chronological_account_id);
+  assert.deepEqual(source, before);
+  const clean = account([occurrence(2, 'process.signing', { agreement_name: 'NDA' })]);
+  assert.equal(selectReadingPage(clean).groups[0].members[0].has_review_issue, false);
+  const invalid = structuredClone(page);
+  delete invalid.groups[0].members[0].has_review_issue;
+  assert.throws(() => decodeReadingPage({ job_id: 'job', result: invalid }, {
+    jobId: 'job', accountId: page.ordinary_chronological_account_id,
+    snapshotId: page.analysis_snapshot_id, readScope: page.read_scope
+  }), /READING_PAGE_INVALID/);
+});
+
 function reviewed(rows) {
   const facts = rows.flatMap(row => row.records.map(record => ({
     candidate_id: record.record_id, revision_id: record.selected_revision_id,

@@ -180,11 +180,12 @@ function ReadableValue({ value, className }) {
     : h(React.Fragment, null, value);
 }
 
-function ReadableRecordValue({ record, value = record.value, extraTechnical = {} }) {
+function ReadableRecordValue({ record, value = record.value, extraTechnical = {}, compact = false }) {
   const readable = {};
   const technical = { ...extraTechnical };
   for (const [field, item] of Object.entries(value || {})) {
-    (technicalField(field, item) ? technical : readable)[field] = item;
+    (technicalField(field, item) || (compact && (item === null || item === ''
+      || (Array.isArray(item) && item.length === 0))) ? technical : readable)[field] = item;
   }
   const references = { record_id: record.record_id, occurrence_id: record.occurrence_id,
     selected_revision_id: record.selected_revision_id, evidence_span_ids: record.evidence_span_ids,
@@ -199,15 +200,15 @@ function ReadableRecordValue({ record, value = record.value, extraTechnical = {}
       h(ReadableValue, { value: references, className: 'accountTechnicalReferences' })));
 }
 
-function RecordDetails({ record, ordinal, multiple, styles }) {
+function RecordDetails({ record, ordinal, multiple, styles, compact = false }) {
   if (record.inspection_required) return h('section', { className: styles.accountRecord },
     multiple && h('h4', null, `Record ${ordinal}`),
     h('p', { className: styles.accountNote },
       'This record is too large for the reading page. Open Inspection to read it.'));
   return h('section', { className: styles.accountRecord },
     multiple && h('h4', null, `Record ${ordinal}`),
-    h('p', { className: styles.accountRecordKind }, recordKind(record)),
-    h(ReadableRecordValue, { record }),
+    !compact && h('p', { className: styles.accountRecordKind }, recordKind(record)),
+    h(ReadableRecordValue, { record, compact }),
     record.later_revisions.length > 0 && h('details', { className: styles.accountSubdetails },
       h('summary', null, `Later saved revisions (${record.later_revisions.length})`),
       h('p', null, 'These proposals are preserved but are not used for the row above.'),
@@ -265,7 +266,7 @@ function ReadingProjection({ reading, styles, embedded }) {
     reading.derived_values?.length > 0 && h('ul', { className: styles.accountQualifiers,
       'aria-label': 'Calculated figures' }, reading.derived_values.map((row, index) => h('li', {
       key: `${row.text}:${index}` }, h('span', { tabIndex: 0, title: row.explanation,
-      'aria-label': `${row.text}. ${row.explanation}` }, h('u', null, row.text))))));
+      'aria-label': `${row.text}. ${row.explanation}` }, 'Calculated: ', h('u', null, row.text))))));
 }
 
 function occurrenceState(occurrence, draft) {
@@ -274,31 +275,46 @@ function occurrenceState(occurrence, draft) {
   return 'Saved proposal';
 }
 
-function ReadingTokens({ tokens, styles }) {
-  return tokens.map((token, index) => ['CATEGORY', 'PARTY', 'VALUE'].includes(token.kind)
-    ? h('span', { key: index, className: token.kind === 'CATEGORY'
-      ? styles.readingCategoryPill : styles.readingPill, title: token.title || undefined }, token.text)
-    : token.kind === 'TEXT' ? h('em', { key: index }, token.text)
-      : h('span', { key: index }, token.text));
+function ConditionText({ text, styles }) {
+  return String(text).split(/(\b(?:unless|only if|provided that|subject to)\b[^.;]*(?:[.;]|$))/ig)
+    .filter(Boolean).map((part, index) => /^(?:unless|only if|provided that|subject to)\b/i.test(part)
+      ? h('strong', { key: index, className: styles.readingCondition }, part) : part);
 }
 
-function CompactReading({ reading, styles }) {
+function ReadingTokens({ tokens, styles, onToken }) {
+  return tokens.map((token, index) => ['CATEGORY', 'PARTY', 'VALUE'].includes(token.kind)
+    ? h(onToken ? 'button' : 'span', { key: index, className: token.kind === 'CATEGORY'
+      ? styles.readingCategoryPill : styles.readingPill, title: token.title || undefined,
+      ...(onToken ? { type: 'button', onClick: () => onToken(token),
+        'aria-label': `${token.kind === 'VALUE' ? 'Show proposals' : 'Filter events'}: ${token.text}` } : {}) }, token.text)
+    : token.kind === 'TEXT' ? h('em', { key: index }, token.text)
+      : h('span', { key: index }, h(ConditionText, { text: token.text, styles })));
+}
+
+function CompactReading({ reading, styles, onToken }) {
   if (!reading?.compact) return h(React.Fragment, null,
     reading?.lead && h('p', { className: styles.accountLead }, reading.lead),
     h(ReadingProjection, { reading, styles, embedded: true }));
-  return reading.compact.sections.map((section, index) => h('div', {
+  const comparison = reading.compact.comparison && h('div', { className: styles.meetingComparison },
+    h('strong', null, reading.compact.comparison.subject),
+    h('div', null, h('span', { className: styles.comparisonLabel }, 'Against'),
+      h('ul', null, reading.compact.comparison.points.map((point, index) => h('li', { key: index }, point)))));
+  return h(React.Fragment, null, comparison,
+    reading.compact.sections.filter(section => !(reading.compact.details_only_in_panel
+    && section.kind === 'DETAILS') && !(comparison && section.kind === 'SUMMARY')).map((section, index) => h('div', {
     key: index, className: styles.compactSummary },
   section.tokens?.length > 0 && h('p', null, h(ReadingTokens, {
     tokens: section.tokens.filter(token => token.kind !== 'CATEGORY'
       || !['Governance action', 'Governance decision', 'Material event', 'Adviser report',
-        'Process event'].includes(token.text)), styles })),
+        'Process event'].includes(token.text)), styles, onToken })),
   section.items?.length > 0 && h('ul', { className: styles.accountQualifiers },
-    section.items.map((item, ordinal) => h('li', { key: ordinal }, item)))));
+    section.items.map((item, ordinal) => h('li', { key: ordinal },
+      h(ConditionText, { text: item, styles })))))));
 }
 
 function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
   readScope, onOpenInspection, styles, draft, loadComments, saveComment, embedded = false,
-  compact = false, summaryContent }) {
+  compact = false, summaryContent, controlledPanel, includeAnchor = true }) {
   const [bodyOpen, setBodyOpen] = React.useState(true);
   const [detail, setDetail] = React.useState(null);
   const [detailsOpen, setDetailsOpen] = React.useState(false);
@@ -381,6 +397,12 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
     finally { setBusyAction(null); }
   }
 
+  React.useEffect(() => {
+    if (controlledPanel === undefined || busyAction) return;
+    if (controlledPanel === 'details' && !detail && !detailError) void openDetails();
+    if (controlledPanel === 'source' && !sourceOpen && !sourceError) void openSource();
+  }, [controlledPanel, busyAction, detail, sourceOpen, detailError, sourceError]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const suffix = occurrence.occurrence_id.split(':').at(-1);
   const bodyId = `occurrence-body-${suffix}`;
   const detailsId = `occurrence-details-${suffix}`;
@@ -396,7 +418,7 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
   const visibleQualifiers = occurrence.qualifiers.filter(row => !readingBullets.has(row.text));
 
   return h('article', { className: styles.accountOccurrence,
-    id: occurrence.occurrence_id,
+    id: includeAnchor ? occurrence.occurrence_id : undefined,
     'data-occurrence-id': occurrence.occurrence_id, 'data-embedded': embedded || undefined },
   !compact && h('div', { className: styles.accountOccurrenceHeader },
     h('p', { className: styles.accountType }, occurrence.reading?.heading || occurrence.heading),
@@ -406,9 +428,13 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
       'aria-label': bodyOpen ? 'Collapse event' : 'Expand event',
       onClick: () => setBodyOpen(open => !open) }, bodyOpen ? 'Collapse' : 'Expand')),
   h('section', { id: bodyId, hidden: !bodyOpen, 'aria-label': 'Event body' },
+    occurrence.has_review_issue && h('p', { className: styles.accountMaterialNotice },
+      'This proposal has an unresolved issue. Do not treat it as confirmed. ',
+      onOpenInspection && h('button', { type: 'button', className: styles.accountTextButton,
+        onClick: onOpenInspection }, 'See Inspection')),
     compact && (summaryContent !== undefined ? summaryContent
       : h(CompactReading, { reading: occurrence.reading, styles })),
-    compact && occurrence.reading?.compact && h(ReadingProjection, {
+    compact && summaryContent !== null && occurrence.reading?.compact && h(ReadingProjection, {
       reading: { derived_values: occurrence.reading.derived_values }, styles, embedded: true }),
     !compact && (occurrence.reading?.lead || occurrence.lead)
       && h('p', { className: styles.accountLead }, occurrence.reading?.lead || occurrence.lead),
@@ -420,7 +446,7 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
       ])),
     !compact && occurrence.summary_requires_details && h('p', { className: styles.accountMaterialNotice },
       'Details required: material fields appear in the labelled record.'),
-    h('div', { className: styles.accountActions },
+    controlledPanel === undefined && h('div', { className: styles.accountActions },
       h('button', { type: 'button', className: styles.accountTextButton,
         'aria-expanded': detailsOpen, 'aria-controls': detailsId,
         'aria-label': 'Show labelled details',
@@ -433,14 +459,21 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
         : `Source${occurrence.evidence_count > 1 ? ` (${occurrence.evidence_count})` : ''}`),
     loadComments && saveComment && h(ItemComments, { occurrenceId: occurrence.occurrence_id,
       loadComments, saveComment, styles })),
+    controlledPanel !== undefined && loadComments && saveComment && h(ItemComments, {
+      occurrenceId: occurrence.occurrence_id, loadComments, saveComment, styles,
+      hideButton: true, controlledOpen: controlledPanel === 'comments' }),
+    controlledPanel && busyAction && h('p', { role: 'status', className: styles.accountNote },
+      `Loading ${controlledPanel}…`),
     detailError && h('p', { role: 'alert', className: styles.accountInlineError }, detailError),
-    detailsOpen && detail && h('section', { id: detailsId, className: styles.accountDetailPanel,
+    controlledPanel === 'details' && detailError && h('button', { type: 'button',
+      className: styles.accountTextButton, onClick: openDetails }, 'Retry details'),
+    (controlledPanel === undefined ? detailsOpen : controlledPanel === 'details') && detail && h('section', { id: detailsId, className: styles.accountDetailPanel,
       'aria-label': 'Labelled event details' },
       compact && h('p', { className: styles.accountNote },
         [occurrenceState(occurrence, draft), occurrence.heading,
           ...(occurrence.reading?.tags || [])].join(' · ')),
       detailNotes.map(note => h('p', { className: styles.accountNote, key: note }, note)),
-      embedded && h(ReadingContext, { reading: occurrence.reading, styles }),
+      embedded && !compact && h(ReadingContext, { reading: occurrence.reading, styles }),
       occurrence.qualifiers.length > 0 && h('details', { className: styles.accountSubdetails },
         h('summary', null, 'Original qualifiers'),
         h('dl', { className: styles.accountQualifiers }, occurrence.qualifiers.flatMap(row => [
@@ -448,13 +481,15 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
           h('dd', { key: `${row.field}:value` }, row.text)
         ]))),
       detail.records.map((record, index) => h(RecordDetails, { key: record.record_id, record,
-        ordinal: index + 1, multiple: detail.total_records > 1, styles })),
+        ordinal: index + 1, multiple: detail.total_records > 1, styles, compact })),
       detail.next_cursor && h('button', { type: 'button', className: styles.accountDetailButton,
         disabled: Boolean(busyAction), onClick: loadMoreRecords },
       busyAction === 'more' ? 'Loading more records…' : 'Load more records')),
-    sourceOpen && h('section', { id: sourceId, className: styles.accountSourcePanel,
+    (controlledPanel === undefined ? sourceOpen : controlledPanel === 'source') && h('section', { id: sourceId, className: styles.accountSourcePanel,
       'aria-label': 'Exact source' },
       sourceError && h('p', { role: 'alert', className: styles.accountInlineError }, sourceError),
+      controlledPanel === 'source' && sourceError && h('button', { type: 'button',
+        className: styles.accountTextButton, onClick: openSource }, 'Retry source'),
       sourceNotice && h('p', { className: styles.accountNote }, sourceNotice),
       detail && h(RecordSources, { record: { inspection_required: false,
         evidence_span_ids: occurrenceEvidenceSpanIds(detail) }, evidence, styles })),
@@ -522,7 +557,7 @@ function ChronologicalDealAccount({ account, busy, error, onLoadMore,
     error && h('p', { className: styles.error, role: 'alert' }, error));
 }
 
-module.exports = { ChronologicalDealAccount, ChronologicalOccurrence, ReadingTokens,
+module.exports = { ChronologicalDealAccount, ChronologicalOccurrence, ReadingTokens, CompactReading, ReadingProjection,
   appendChronologicalOccurrencePage, dealDisplay, loadAllOccurrenceEvidence,
   loadFirstOccurrenceEvidence, loadNextOccurrenceEvidencePage, noSourceNotice, readableDate,
   retryOccurrenceEvidence };

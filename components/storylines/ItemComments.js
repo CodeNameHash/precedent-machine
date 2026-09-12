@@ -10,7 +10,8 @@ function mergeComments(current, incoming) {
     || a.comment_id.localeCompare(b.comment_id));
 }
 
-function ItemComments({ occurrenceId, loadComments, saveComment, styles }) {
+function ItemComments({ occurrenceId, loadComments, saveComment, styles,
+  controlledOpen, hideButton = false }) {
   const [open, setOpen] = React.useState(false);
   const [loaded, setLoaded] = React.useState(false);
   const [comments, setComments] = React.useState([]);
@@ -40,6 +41,12 @@ function ItemComments({ occurrenceId, loadComments, saveComment, styles }) {
     if (!open && !loaded) void read();
   }
 
+  React.useEffect(() => {
+    if (controlledOpen === undefined) return;
+    setOpen(controlledOpen);
+    if (controlledOpen && !loaded) void read();
+  }, [controlledOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function submit(event) {
     event.preventDefault();
     if (inFlight.current || (!pending && !text.trim())) return;
@@ -57,7 +64,7 @@ function ItemComments({ occurrenceId, loadComments, saveComment, styles }) {
   }
 
   return h('div', { className: styles.itemComments },
-    h('button', { type: 'button', className: styles.accountTextButton,
+    !hideButton && h('button', { type: 'button', className: styles.accountTextButton,
       'aria-expanded': open, 'aria-controls': panelId, onClick: toggle },
     comments.length ? `Comments (${comments.length}${next || !loaded ? '+' : ''})` : 'Comments'),
     h('section', { id: panelId, hidden: !open, className: styles.itemCommentPanel,

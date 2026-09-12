@@ -14,7 +14,8 @@ function fakeReactHarness() {
         .filter(value => value !== false && value !== null && value !== undefined) };
     },
     useState(initial) { return active.useState(initial); },
-    useRef(initial) { return active.useRef(initial); }
+    useRef(initial) { return active.useRef(initial); },
+    useEffect(callback, dependencies) { return active.useEffect(callback, dependencies); }
   };
   cached.exports = fake;
   const componentPath = require.resolve('../components/storylines/ItemComments');
@@ -26,8 +27,11 @@ function fakeReactHarness() {
   function create(Component, props, initialStates = {}) {
     const states = [];
     const refs = [];
+    const effects = [];
+    let pendingEffects = [];
     let stateCursor = 0;
     let refCursor = 0;
+    let effectCursor = 0;
     const harness = {
       useState(initial) {
         const index = stateCursor++;
@@ -42,9 +46,21 @@ function fakeReactHarness() {
         if (!refs[index]) refs[index] = { current: initial };
         return refs[index];
       },
-      render() {
-        stateCursor = 0; refCursor = 0; active = harness;
-        try { return Component(props); } finally { active = null; }
+      useEffect(callback, dependencies) {
+        const index = effectCursor++;
+        if (!effects[index] || dependencies.some((value, ordinal) => value !== effects[index][ordinal])) {
+          effects[index] = dependencies; pendingEffects.push(callback);
+        }
+      },
+      render(nextProps) {
+        if (nextProps) props = { ...props, ...nextProps };
+        stateCursor = 0; refCursor = 0; effectCursor = 0; active = harness;
+        try {
+          const tree = Component(props);
+          const callbacks = pendingEffects; pendingEffects = [];
+          callbacks.forEach(callback => callback());
+          return tree;
+        } finally { active = null; }
       }
     };
     return harness;
@@ -71,6 +87,26 @@ const requestId = '11111111-1111-4111-8111-111111111111';
 const savedComment = { comment_id: commentId, comment_request_id: requestId,
   text: 'Persisted after refresh.', created_at: '2026-09-12T17:30:00.000Z' };
 const styles = new Proxy({}, { get: (_target, key) => String(key) });
+
+test('date-column controls can open comments without losing unsaved text when another panel opens', async () => {
+  const { ItemComments, create } = fakeReactHarness();
+  let reads = 0;
+  const view = create(ItemComments, { occurrenceId, styles, hideButton: true, controlledOpen: true,
+    loadComments: async () => { reads += 1; return { comments: [], next_cursor: null }; },
+    async saveComment() {} });
+  view.render(); await tick();
+  let tree = view.render();
+  assert.equal(nodes(tree, node => node.type === 'section')[0].props.hidden, false);
+  assert.equal(nodes(tree, node => node.type === 'button' && text(node) === 'Comments').length, 0);
+  nodes(tree, node => node.type === 'textarea')[0].props.onChange({ target: { value: 'Keep my draft' } });
+  view.render({ controlledOpen: false });
+  tree = view.render();
+  assert.equal(nodes(tree, node => node.type === 'section')[0].props.hidden, true);
+  view.render({ controlledOpen: true });
+  tree = view.render();
+  assert.equal(nodes(tree, node => node.type === 'textarea')[0].props.value, 'Keep my draft');
+  assert.equal(reads, 1);
+});
 
 test('opening a fresh row reads and shows a persisted comment with accessible controls', async () => {
   const { ItemComments, create } = fakeReactHarness();

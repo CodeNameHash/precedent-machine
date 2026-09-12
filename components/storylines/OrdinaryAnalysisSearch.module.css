@@ -1,0 +1,39 @@
+.shell {
+  width: min(1080px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 48px 0 80px;
+  color: #171717;
+  font-family: "DM Sans", sans-serif;
+}
+
+.header { max-width: 720px; margin-bottom: 32px; }
+.header h1 { margin: 4px 0 12px; font-size: clamp(32px, 5vw, 54px); line-height: 1; }
+.eyebrow { margin: 0; color: #68645d; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.form { padding: 24px; border: 1px solid #d9d5cc; background: #fbfaf7; }
+.form fieldset { margin: 0 0 24px; padding: 0; border: 0; }
+.form legend { margin-bottom: 10px; font-weight: 700; }
+.check { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.filters label { display: grid; gap: 6px; font-size: 13px; font-weight: 650; }
+.filters input, .filters select { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #aaa59c; background: white; font: inherit; }
+.primary { min-height: 42px; padding: 9px 16px; border: 1px solid #171717; background: #171717; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+.primary:disabled { cursor: default; opacity: .55; }
+.results { margin-top: 36px; }
+.coverage, .notice { padding: 12px 14px; background: #f0eee8; }
+.notice { border-left: 3px solid #8c6a22; }
+.lane { margin-top: 32px; }
+.lane > h2 { margin-bottom: 4px; font-size: 24px; }
+.lane > p { color: #68645d; }
+.resultCard { margin-top: 14px; padding: 18px; border: 1px solid #d9d5cc; background: white; }
+.resultCard h3 { margin: 12px 0 6px; }
+.resultMeta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: #68645d; font-size: 13px; }
+.links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+.links a { color: #1f4b75; text-underline-offset: 3px; }
+.empty { padding: 18px; border: 1px dashed #c7c1b6; }
+.error { color: #842c24; font-weight: 650; }
+.warning { padding: 10px 12px; border-left: 3px solid #9b5b1a; background: #fff5e7; }
+
+@media (max-width: 760px) {
+  .shell { width: min(100% - 24px, 1080px); padding-top: 28px; }
+  .filters { grid-template-columns: 1fr; }
+}

@@ -52,7 +52,7 @@ test('a bid keeps express price components in per-share then aggregate order', (
     source_binding_characterisation: 'non-binding proposal',
     conditions: ['Subject to completion of due diligence.']
   } });
-  assert.equal(result.heading, 'Bid');
+  assert.equal(result.heading, 'Non-binding proposal');
   assert.equal(result.lead,
     'Party 2 proposed to acquire Metsera for up to $91.00 per share, including a CVR subject to milestones (approximately $3.5 billion in aggregate) (the “August 11 Party 2 Proposal”).');
   assert.deepEqual(result.bullets, [
@@ -63,7 +63,76 @@ test('a bid keeps express price components in per-share then aggregate order', (
     'Subject to completion of due diligence.'
   ]);
   assert.deepEqual(result.participants, ['Party 2', 'Metsera']);
+  assert.deepEqual(result.compact.proposal.aggregate, {
+    display: 'approximately $3.5 billion total', amount: '3.5', currency: 'USD',
+    scale: 'BILLION', approximate: true, basis: 'STATED'
+  });
   assert.doesNotMatch(`${result.lead}\n${result.bullets.join('\n')}`, /2025-08-11/);
+});
+
+test('proposal category says non-binding only when the saved characterisation says so', () => {
+  const base = { bidder: 'Party 2', target: 'Target', proposal_date: '2025-08-11',
+    consideration: '$90.00 per share', proposal_label: null };
+  const nonBinding = projectReadingRecord({ concept_id: 'bid.proposal', value: {
+    ...base, source_binding_characterisation: 'non-binding proposals' } });
+  assert.equal(nonBinding.heading, 'Non-binding proposal');
+  assert.deepEqual(nonBinding.tags, ['Bid']);
+  assert.equal(nonBinding.compact.sections[0].tokens[0].text, 'Non-binding proposal');
+  const unspecified = projectReadingRecord({ concept_id: 'bid.proposal', value: {
+    ...base, source_binding_characterisation: null } });
+  assert.equal(unspecified.heading, 'Proposal');
+  assert.deepEqual(unspecified.tags, ['Bid']);
+  assert.equal(unspecified.compact.sections[0].tokens[0].text, 'Proposal');
+});
+
+test('August 11 proposals show the stated per-share maximum before cash, stock and CVR components', () => {
+  const pfizer = projectReadingRecord({ concept_id: 'bid.proposal', value: {
+    bidder: 'Pfizer', target: 'Metsera', proposal_date: '2025-08-11',
+    consideration: 'Up to $39.00 per share of Metsera common stock, consisting of $34.00 in cash plus one non-tradeable contingent value right (“CVR”) representing the right to receive up to $5.00 in cash upon the achievement of certain milestones by specified deadlines.',
+    proposal_label: 'August 11 Pfizer Proposal',
+    source_binding_characterisation: 'non-binding proposals' } });
+  assert.deepEqual(pfizer.compact.sections[0].tokens, [
+    { kind: 'CATEGORY', text: 'Non-binding proposal' },
+    { kind: 'TEXT', text: 'from' },
+    { kind: 'PARTY', text: 'Pfizer', role: 'BIDDER' },
+    { kind: 'TEXT', text: 'at' },
+    { kind: 'VALUE', text: 'up to $39.00 per share' },
+    { kind: 'TEXT', text: 'comprised of' },
+    { kind: 'VALUE', text: '$34.00 cash' },
+    { kind: 'TEXT', text: 'plus' },
+    { kind: 'VALUE', text: 'up to $5.00 cash CVR' }
+  ]);
+  assert.deepEqual(pfizer.compact.proposal, {
+    bidder: 'Pfizer',
+    per_share: { display: 'up to $39.00 per share', amount: '39.00', currency: 'USD',
+      unit: 'PER_SHARE', maximum: true, approximate: false, basis: 'STATED' },
+    aggregate: null,
+    components: [
+      { kind: 'UPFRONT', display: '$34.00 cash', amount: '34.00', currency: 'USD',
+        unit: 'PER_SHARE', maximum: false, contingent: false, basis: 'STATED' },
+      { kind: 'CVR', display: 'up to $5.00 cash CVR', amount: '5.00', currency: 'USD',
+        unit: 'PER_SHARE', maximum: true, contingent: true, basis: 'STATED' }
+    ]
+  });
+  assert.equal(pfizer.compact.details_only_in_panel, true);
+
+  const party2 = projectReadingRecord({ concept_id: 'bid.proposal', value: {
+    bidder: 'Party 2', target: 'Metsera', proposal_date: '2025-08-11',
+    consideration: 'Up to $90.00 per share of Metsera common stock, consisting of $45.00 in an unspecified mix of Party 2 stock and cash plus one non-tradeable CVR representing the right to receive up to $45.00 in an unspecified mix of Party 2 stock and cash payable upon the achievement of certain clinical development milestones with no specific deadlines.',
+    proposal_label: 'August 11 Party 2 Proposal',
+    source_binding_characterisation: 'non-binding proposals' } });
+  assert.deepEqual(party2.compact.sections[0].tokens.slice(4), [
+    { kind: 'VALUE', text: 'up to $90.00 per share' },
+    { kind: 'TEXT', text: 'comprised of' },
+    { kind: 'VALUE', text: '$45.00 Party 2 stock/cash mix' },
+    { kind: 'TEXT', text: 'plus' },
+    { kind: 'VALUE', text: 'up to $45.00 Party 2 stock/cash mix CVR' }
+  ]);
+  assert.equal(party2.compact.proposal.aggregate, null);
+  assert.equal(party2.compact.proposal.bidder, 'Party 2');
+  assert.equal(party2.compact.proposal.components[0].display,
+    '$45.00 Party 2 stock/cash mix');
+  assert.equal(party2.compact.proposal.components[1].contingent, true);
 });
 
 test('a simple actual aggregate-first bid becomes per-share-first prose', () => {
@@ -80,31 +149,39 @@ test('a simple actual aggregate-first bid becomes per-share-first prose', () => 
     parties: [{ text: 'Metsera', role: 'COMPANY' },
       { text: 'Party 1', role: 'BIDDER' }],
     sections: [{ kind: 'SUMMARY', tokens: [
-      { kind: 'CATEGORY', text: 'Bid' },
+      { kind: 'CATEGORY', text: 'Non-binding proposal' },
       { kind: 'TEXT', text: 'from' },
       { kind: 'PARTY', text: 'Party 1', role: 'BIDDER' },
       { kind: 'TEXT', text: 'at' },
       { kind: 'VALUE', text: '$21.13 per share' },
-      { kind: 'TEXT', text: 'in cash' },
-      { kind: 'DETAIL', text: '($2.0 billion total)' }
-    ] }, { kind: 'QUALIFICATIONS', items: ['non-binding proposal'] }]
+      { kind: 'DETAIL', text: '($2.0 billion total)' },
+      { kind: 'TEXT', text: 'in cash' }
+    ] }],
+    proposal: {
+      bidder: 'Party 1',
+      per_share: { display: '$21.13 per share', amount: '21.13', currency: 'USD',
+        unit: 'PER_SHARE', maximum: false, approximate: false, basis: 'STATED' },
+      aggregate: { display: '$2.0 billion total', amount: '2.0', currency: 'USD',
+        scale: 'BILLION', approximate: false, basis: 'STATED' },
+      components: []
+    }
   });
 });
 
 test('a material description is the lead and diligence access gets a precise heading', () => {
   const result = projectReadingRecord({ concept_id: 'process.material_event', value: {
     event_date: '2025-04-25', relative_time: null,
-    actors: ['Metsera', 'Party 3'], subject: 'Virtual data room',
-    description: 'Party 3 was granted access to Metsera’s virtual data room.',
+    actors: ['Pfizer', 'Metsera'], subject: 'Access to Metsera’s virtual data room',
+    description: 'Pfizer was granted access to Metsera’s virtual data room.',
     conditions: []
-  } });
+  } }, { companyName: 'Metsera' });
   assert.equal(result.heading, 'Diligence Access Granted');
-  assert.equal(result.lead, 'Party 3 was granted access to Metsera’s virtual data room.');
+  assert.equal(result.lead, 'Pfizer was granted access to Metsera’s virtual data room.');
   assert.deepEqual(result.tags, ['Diligence']);
-  assert.equal(result.topic, 'Virtual data room');
+  assert.equal(result.topic, 'Access to Metsera’s virtual data room');
   assert.deepEqual(result.compact.sections[0], { kind: 'SUMMARY', tokens: [
-    { kind: 'CATEGORY', text: 'Virtual data room' },
-    { kind: 'DETAIL', text: 'Party 3 was granted access to Metsera’s virtual data room.' }
+    { kind: 'PARTY', text: 'Pfizer', role: 'COUNTERPARTY' },
+    { kind: 'CATEGORY', text: 'Granted access to Metsera’s virtual data room' }
   ] });
   for (const description of ['Party 3 was not granted access to the data room.',
     'Party 3 would be granted access to the data room.']) {
@@ -123,10 +200,45 @@ test('a material description is the lead and diligence access gets a precise hea
   assert.equal(JSON.stringify(noSubject.compact).includes('Material event'), false);
   assert.equal(JSON.stringify(noSubject.compact).includes('Process event'), false);
   const ipo = projectReadingRecord({ concept_id: 'process.material_event', value: {
-    actors: ['Metsera'], subject: 'Metsera IPOs',
-    description: 'Metsera completed its initial public offering.', conditions: []
+    actors: ['Metsera'], subject: 'Completion of Metsera’s initial public offering',
+    description: 'Metsera completed its initial public offering, issuing and selling 17,569,444 shares of common stock at a public offering price of $18.00 per share.', conditions: []
+  } }, { companyName: 'Metsera' });
+  assert.deepEqual(ipo.compact.sections, [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Completion of Metsera’s initial public offering' },
+    { kind: 'TEXT', text: 'at' },
+    { kind: 'VALUE', text: '$18.00 per share' }
+  ] }, { kind: 'DETAILS', items: [
+    'Issued and sold 17,569,444 shares of common stock.'
+  ] }]);
+  assert.equal(JSON.stringify(ipo.compact.sections[0]).includes('17,569,444'), false);
+  assert.equal(ipo.compact.details_only_in_panel, true);
+});
+
+test('an explicit Board review against alternatives becomes a bounded comparison', () => {
+  const description = 'The Board reviewed the January 23 Party 1 Proposal against Metsera’s impending initial public offering, scheduled for early February 2025 with an expected valuation of approximately $1.8 billion, and potential regulatory concerns with a Party 1 transaction, including the time required for clearance and the possibility of not obtaining clearance.';
+  const result = projectReadingRecord({ concept_id: 'process.material_event', value: {
+    actors: ['the Board'], subject: 'Board review of the January 23 Party 1 Proposal',
+    description, conditions: []
   } });
-  assert.equal(ipo.compact.sections[0].tokens[0].text, 'Metsera IPOs');
+  assert.deepEqual(result.compact.comparison, {
+    subject: 'the January 23 Party 1 Proposal',
+    points: [
+      'Metsera’s impending initial public offering, scheduled for early February 2025 with an expected valuation of approximately $1.8 billion',
+      'potential regulatory concerns with a Party 1 transaction, including the time required for clearance and the possibility of not obtaining clearance'
+    ]
+  });
+  assert.deepEqual(result.compact.sections[0], { kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Board comparison' }
+  ] });
+  assert.equal(JSON.stringify(result.compact.sections[0]).includes(description), false);
+  assert.equal(result.compact.details_only_in_panel, true);
+
+  const unparsed = projectReadingRecord({ concept_id: 'process.material_event', value: {
+    actors: ['the Board'], subject: 'Review',
+    description: 'The Board considered two alternatives.', conditions: []
+  } });
+  assert.equal(Object.hasOwn(unparsed.compact, 'comparison'), false);
+  assert.match(JSON.stringify(unparsed.compact), /considered two alternatives/);
 });
 
 test('governance and negotiation prose remain direct and keep conditions distinct', () => {
@@ -144,6 +256,48 @@ test('governance and negotiation prose remain direct and keep conditions distinc
     subject: 'Preliminary Forecasts', conditions: []
   } });
   assert.deepEqual(forecasts.tags, ['Governance', 'Preliminary', 'Forecasts']);
+
+  const noted = projectReadingRecord({ concept_id: 'governance.decision', value: {
+    decision_body: 'the Board',
+    decision_action: 'Noted that a month long period of exclusivity was longer than it was prepared to agree to.',
+    subject: 'Length of potential exclusivity with Party 2',
+    conditions: ['If the Board would agree to exclusivity at all']
+  } });
+  assert.equal(noted.lead,
+    'A month long period of exclusivity was longer than it was prepared to agree to.');
+  assert.doesNotMatch(noted.lead, /Board noted/i);
+  assert.deepEqual(noted.compact.sections.find(section => section.kind === 'QUALIFICATIONS'), {
+    kind: 'QUALIFICATIONS', items: ['If the Board would agree to exclusivity at all']
+  });
+
+  const covered = projectReadingRecord({ concept_id: 'governance.decision', value: {
+    decision_body: 'the Board',
+    decision_action: 'Determined to inform Party 1 that its proposal was meaningfully insufficient with respect to both value and closing certainty and that Metsera would proceed with its initial public offering unless the proposal was materially improved.',
+    subject: 'Response to the January 23 Party 1 Proposal',
+    conditions: ['Unless the January 23 Party 1 Proposal was materially improved, Metsera would proceed with its initial public offering.']
+  } });
+  assert.match(covered.lead, /^Inform Party 1/);
+  assert.doesNotMatch(covered.lead, /Board determined/i);
+  assert.deepEqual(covered.bullets, []);
+  assert.equal(covered.compact.sections.some(section => section.kind === 'QUALIFICATIONS'), false);
+
+  const reordered = projectReadingRecord({ concept_id: 'governance.decision', value: {
+    decision_body: 'the Board',
+    decision_action: 'Determined that Metsera improved the proposal unless Party 1 would proceed with the IPO.',
+    subject: 'Response to the January 23 Party 1 Proposal',
+    conditions: ['Unless Party 1 improved the proposal, Metsera would proceed with the IPO.']
+  } });
+  assert.deepEqual(reordered.bullets,
+    ['Unless Party 1 improved the proposal, Metsera would proceed with the IPO.']);
+
+  const multiple = projectReadingRecord({ concept_id: 'governance.decision', value: {
+    decision_body: 'the Board',
+    decision_action: 'Determined that Metsera would proceed with the IPO if markets remained open unless Party 1 improved the proposal.',
+    subject: 'Response to the January 23 Party 1 Proposal',
+    conditions: ['Unless Party 1 improved the proposal, Metsera would proceed with the IPO if markets remained open.']
+  } });
+  assert.deepEqual(multiple.bullets,
+    ['Unless Party 1 improved the proposal, Metsera would proceed with the IPO if markets remained open.']);
 
   const negotiation = projectReadingRecord({ concept_id: 'negotiation.event', value: {
     negotiation_date: '2025-09-20', relative_time: null,
@@ -181,6 +335,15 @@ test('contact uses its disclosed form and constrained management-presentation ro
     'Members of Metsera management presented Metsera product candidates to representatives from Party 3.');
   assert.deepEqual(directed.participants,
     ['members of Metsera management', 'representatives from Party 3']);
+  assert.deepEqual(directed.compact, {
+    parties: [{ text: 'Party 3', role: 'COUNTERPARTY' }],
+    sections: [{ kind: 'SUMMARY', tokens: [
+      { kind: 'PARTY', text: 'Party 3', role: 'COUNTERPARTY' },
+      { kind: 'TEXT', text: 'receives' },
+      { kind: 'CATEGORY', text: 'Management presentation' }
+    ] }, { kind: 'DETAILS', items: ['Metsera product candidates'] }],
+    details_only_in_panel: true
+  });
   const undirected = projectReadingRecord({ concept_id: 'contact.event', value: {
     actors: ['Metsera', 'Party 3'], contact_form: 'Telephone call',
     subject: 'Potential transaction', conditions: []
@@ -201,8 +364,24 @@ test('financial-analysis tags are nested and long disclosed substance is retaine
   assert.equal(result.lead, 'Goldman Sachs advised the Board about Preliminary Forecasts.');
   assert.deepEqual(result.tags, ['Adviser', 'Financial analysis', 'Preliminary', 'Forecasts']);
   assert.deepEqual(result.bullets, [substance, 'The analysis was subject to the stated assumptions.']);
-  assert.deepEqual(result.compact.sections.find(section => section.kind === 'DETAILS').items,
-    [substance, 'The analysis was subject to the stated assumptions.']);
+  assert.deepEqual(result.compact.sections[0], { kind: 'SUMMARY', tokens: [
+    { kind: 'DETAIL', text: substance }
+  ] });
+  assert.equal(result.compact.sections.some(section => section.kind === 'DETAILS'
+    && section.items.includes(substance)), false);
+  assert.deepEqual(result.compact.sections.find(section => section.kind === 'QUALIFICATIONS'), {
+    kind: 'QUALIFICATIONS', items: ['The analysis was subject to the stated assumptions.']
+  });
+
+  const attributed = projectReadingRecord({ concept_id: 'adviser.advice', value: {
+    adviser: 'Paul, Weiss', recipient: 'the Board', subject: 'Transaction terms',
+    disclosed_substance: 'Reviewed the proposed transaction terms.',
+    substance_disclosure: 'SUBSTANCE_STATED', qualifications: []
+  } });
+  assert.deepEqual(attributed.compact.sections[0], { kind: 'SUMMARY', tokens: [
+    { kind: 'PARTY', text: 'Paul, Weiss', role: 'ADVISER' },
+    { kind: 'DETAIL', text: 'Reviewed the proposed transaction terms.' }
+  ] });
 });
 
 test('other adviser records retain financial terms through the existing account fallback', () => {
@@ -268,8 +447,49 @@ test('exclusivity shows the stated endpoint and marks a calendar calculation as 
     explanation: 'Calculated from the stated request date to the stated scheduled end date. This is not a contractual duration. The start time is unknown, and no legal day-count convention is applied.'
   }]);
   assert.doesNotMatch(result.lead, /24|September|2025/);
-  assert.deepEqual(result.compact.sections.find(section => section.kind === 'DETAILS').items,
-    result.bullets);
+  assert.deepEqual(result.compact.sections, [{ kind: 'SUMMARY', tokens: [
+    { kind: 'PARTY', text: 'Party 2', role: 'REQUESTER' },
+    { kind: 'TEXT', text: 'requested' },
+    { kind: 'CATEGORY', text: 'exclusivity' },
+    { kind: 'TEXT', text: 'from' },
+    { kind: 'PARTY', text: 'Metsera', role: 'COUNTERPARTY' }
+  ] }, { kind: 'DETAILS', items: [
+    'Scheduled end: September 8, 2025, 9:00 a.m. Eastern Time'
+  ] }, { kind: 'QUALIFICATIONS', items: [
+    'Subject to agreement on the outstanding CVR milestones.'
+  ] }]);
+});
+
+test('conditional exclusivity uses party pills and does not repeat its category', () => {
+  const result = projectReadingRecord({ concept_id: 'exclusivity.conditional_authorisation',
+    value: { authorisation_date: '2025-08-16', decision_maker: 'the Board',
+      authorised_counterparty: 'Party 2', scheduled_end_at: '2025-09-08 09:00 Eastern Time',
+      conditions: [
+        'Unless Party 1 made a revised, detailed proposal above the August 11 Party 2 Proposal',
+        'Provided that alignment could be reached on the outstanding CVR milestone items'
+      ] } });
+  const summary = result.compact.sections[0];
+  assert.deepEqual(summary.tokens, [
+    { kind: 'PARTY', text: 'Board', role: 'DECISION_MAKER' },
+    { kind: 'TEXT', text: 'conditionally authorised' },
+    { kind: 'CATEGORY', text: 'exclusivity' },
+    { kind: 'TEXT', text: 'for' },
+    { kind: 'PARTY', text: 'Party 2', role: 'COUNTERPARTY' }
+  ]);
+  assert.equal(summary.tokens.filter(token => /exclusivity/i.test(token.text)).length, 1);
+  assert.deepEqual(result.compact.sections.at(-1), {
+    kind: 'QUALIFICATIONS', items: result.bullets.slice(1)
+  });
+
+  const entered = projectReadingRecord({ concept_id: 'exclusivity.entered', value: {
+    parties: ['Metsera', 'Party 2', 'Co-investor'], conditions: [] } });
+  assert.deepEqual(entered.compact.parties.map(row => row.text),
+    ['Metsera', 'Party 2', 'Co-investor']);
+  assert.deepEqual(entered.compact.sections[0].tokens.slice(-3), [
+    { kind: 'PARTY', text: 'Party 2', role: 'COUNTERPARTY' },
+    { kind: 'TEXT', text: 'and' },
+    { kind: 'PARTY', text: 'Co-investor', role: 'COUNTERPARTY' }
+  ]);
 });
 
 test('an ISO exclusivity endpoint is readable and retains its stated offset', () => {

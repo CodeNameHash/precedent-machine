@@ -19,17 +19,30 @@ Execution view:
   more than five distinct deals. Metsera and SecureWorks count towards five.
   Pause expansion before the sixth deal until Ben has seen the five-deal version.
   Work on the first five and their shared product continues in the existing order.
-- Latest verified product result: As of 2026-09-12, the Metsera item-feedback changes
-  are live in private Preview. Related records are grouped without changing
-  their saved identities or comments. The initial response contains 12 grouped
-  events. Bidder/event filters search the full saved account. Sources open
-  together, and related disclosures can stay open in a side panel. Desktop,
-  mobile, saved-comment and exact-source checks pass. KCS has passed 72 of 183
-  sections and is continuing. Inphi has read all 76 selected sections; its
-  relationship and source checks and result delivery remain outstanding.
+- Latest verified product result: As of 2026-09-12, the compact Metsera page is
+  live in private Preview at ee5f503. NDA and bid summaries use pills. Board
+  meetings have attendees, subject, discussion and actions. All 455 groups
+  and 532 original occurrences load automatically from 12 initial groups and
+  five later requests. No load-next button is needed. The 533 saved records,
+  existing comments and exact sources remain bound to their original IDs.
+  Desktop and 390-pixel mobile checks pass without horizontal overflow.
+  KCS stopped after 81 of 183 sections at 82 total model calls. Its last
+  response used context-only evidence to support two proposal dates. The
+  response is preserved, and no retry has been made. Inphi completed all 76
+  selected sections and eight relationship checks. Its first source-check
+  batch timed out without a response. The overall job requires recovery:
+  zero of 15 source-check batches are complete, with 85 reserved calls.
   QTS stopped after 68 of 74 sections; its failed
   first-pass response is preserved and has not been retried. No narrative,
   evaluation or automation qualification item is closed by these page changes.
+- Current page revision: Ben requested date-column Details/Source/Comments,
+  compact non-binding proposal wording, a true proposal sidebar with a value
+  graph and event links, party filters, simpler meeting summaries, explicit
+  conditions, and shorter IPO, data-room and presentation entries. These
+  changes and saved-result search are implemented locally and under browser
+  verification. They are not yet the live ee5f503 page. The June 3 meeting
+  grouping needs a separate, verified display attachment. The original four
+  occurrences, their source evidence and comments must remain unchanged.
 - Earlier Phase 3 delivery evidence: the chronological Deal account is live in
   private Preview at commit 123aad5. The original Metsera Background result
   retains all 533 records across 532 saved occurrences. Its first 20 events
@@ -8985,10 +8998,14 @@ Ben requested a further compact-page revision on 2026-09-12: single-line NDA
 and bid summaries with category, party and price pills; company first in an
 NDA; one board-meeting card with attendees, subject, discussion and actions;
 internal categories kept in Details; specific event descriptions; and all
-events shown without a load-next button. This work is in progress, not yet
-claimed live. Existing comments, source bindings and saved facts must remain
-unchanged. Event summaries may load automatically in bounded requests; source
-text and full records remain on demand.
+events shown without a load-next button. This revision is live at ee5f503.
+Chrome verified 455 groups and 532 occurrences, including the January 23
+board card and both January 24 items. The remaining summaries took five
+requests of roughly 24-32 KB each on the observed browser load. Source text
+and full records remain on demand. Authenticated checks preserve saved
+comments and the reviewed SecureWorks negative finding. All 65 original user
+files are unchanged. Focused checks, type checking, lint, the Preview build
+and the full active test run pass.
 
 Ben then expressly authorised building search in parallel. This adds a
 parallel path to Phase 4 without changing the deal-test order. The first
@@ -9085,9 +9102,26 @@ automation qualification.
       block, but analysis validation permits only a heading for that role.
       The saved QTS range is valid under its preparation contract. It will not
       be regenerated or relabelled to evade the check. A narrow validator
-      alignment and regression are being prepared in isolation. Both failed
-      QTS jobs, their source bundles and the running KCS/Inphi code remain
-      unchanged. No replacement QTS job or model call is yet authorised.
+      alignment and regression were then verified in an isolated checkout.
+      Both failed QTS jobs, their source bundles and the KCS/Inphi code remain
+      unchanged. A separate authorised v2 supplement job,
+      `ordinary-analysis-job:9483b68f29a480e01f765eec667ec9c463136231d3d06fe5cd186869908bef81`,
+      used the existing 2.3 profile and this validator alignment. It reached
+      READY at version 15 with no claim after five calls: three source units,
+      one relationship batch and one source-audit batch. Its final snapshot is
+      `analysis-snapshot:1c092709d0f1236984dc660cf2c8847e0df4ebb44b8ad82cf4e1a03a4f94757c`.
+      Both proposals remain FLAGGED and UNQUALIFIED, with no accepted facts
+      or eligible automation revisions. Independent source review confirms
+      that all asserted fields are quoted accurately, but the paragraphs
+      aggregate three NDA counterparties and discussions with two parties.
+      They do not identify one signing or one contact. The concept-fit flags
+      are correct. No legal question, acceptance or further model call is
+      needed for this run. This does not complete the failed proxy or establish
+      whole-filing coverage. Authenticated deployed GET checks pass for the
+      exact READY job, bounded draft page, reading view and source quotation.
+      The reading view has two groups, partial source coverage and no claim
+      of accepted facts. The isolated validator patch is not required to read
+      the completed attachment. No additional catalogue entry has been added.
       Subsequent clean checkpoints confirm KCS 60/183 and Inphi 76/76 source
       units. Inphi is PAUSED at version 228 with no claim, not READY. Completion
       of source reading does not close its relationship checks, source audit

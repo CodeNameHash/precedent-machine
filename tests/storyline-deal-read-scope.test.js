@@ -124,9 +124,9 @@ test('grouped reading renders on the first response and remains bound to the ori
     result.props.scopedSaleProcess));
   assert.match(html, /data-testid="grouped-deal-account"/);
   assert.match(html, /Filter all events/);
-  assert.match(html, /readingCategoryPill">Bid</);
+  assert.match(html, /readingCategoryPill[^>]*>Proposal</);
   assert.match(html, /<em>from<\/em>/);
-  assert.match(html, /readingPill">Pfizer</);
+  assert.match(html, /readingPill[^>]*>Pfizer</);
   assert.match(html, /Consideration: \$47\.50 cash/);
   assert.match(html, />Comments</);
   reading.analysis_snapshot_id = `analysis-snapshot:${'f'.repeat(64)}`;
@@ -303,6 +303,7 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.match(draftHtml, /aria-label="Deal navigation"/);
   assert.match(draftHtml, />Corpus</);
   assert.match(draftHtml, /href="\/storylines\/deals">All deals</);
+  assert.match(draftHtml, /href="\/storylines\/search">Search</);
   assert.match(draftHtml, /aria-current="page">Account</);
   assert.match(draftHtml, />Inspection</);
   assert.equal((draftHtml.match(/<main\b/g) || []).length, 1);

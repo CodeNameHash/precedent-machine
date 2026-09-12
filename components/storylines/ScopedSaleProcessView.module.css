@@ -681,23 +681,34 @@
     margin-left: 0;
   }
 }
+.content > .readingAccount > header h1 { max-width: 32ch; font-size: clamp(26px, 3vw, 38px); line-height: 1.08; }
+.content > .readingAccount { max-width: 1320px; }
+.readingAccount .readingStatus { margin-bottom: 4px; padding: 10px 0; }
 .readingFilters {
   display: flex;
   align-items: end;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 16px 0;
+  padding: 10px 0;
   border-bottom: 1px solid #ddd;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 }
 .readingFilters label { display: grid; gap: 6px; font-size: 13px; }
 .readingFilters select { padding: 8px 12px; border: 1px solid #bbb; border-radius: 4px; max-width: 300px; background: white; }
 .readingFilters p { font-size: 12px; color: #606060; margin: 0 0 8px; }
-.readingTimeline { display: grid; gap: 12px; }
-.readingEvent { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 20px; }
+.readingWorkspace { min-width: 0; }
+.readingWorkspaceWithSidebar { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; align-items: start; }
+.readingTimeline { display: grid; gap: 14px; min-width: 0; }
+.readingEvent { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: start; }
 .readingDate { font-size: 13px; font-weight: 600; padding-top: 12px; }
-.readingDate p { margin: 0 0 8px; }
-.readingGroup { min-width: 0; border: 1px solid #ddd; border-radius: 6px; padding: 10px 14px; background: #fff; }
+.readingDate p { margin: 0 0 6px; }
+.dateControls { display: flex; gap: 4px 10px; flex-wrap: wrap; font-size: 10px; font-weight: 400; }
+.dateControls button[aria-expanded="true"] { font-weight: 700; text-decoration-thickness: 2px; }
+.readingGroup { min-width: 0; border: 1px solid #dededb; border-radius: 8px; padding: 14px 16px; background: #fff; }
+.readingSummary { min-width: 0; font-size: 14px; line-height: 1.55; scroll-margin-top: 24px; }
+.readingSummary:empty { display: none; }
+.readingSummary + .readingSummary { margin-top: 8px; }
+.readingSummary .accountLead { margin: 0; font-size: 14px; line-height: 1.55; }
 .readingGroup > summary { cursor: pointer; font-weight: 600; font-size: 16px; }
 .readingGroup .accountOccurrence { border: 0; border-radius: 0; padding: 5px 0; box-shadow: none; scroll-margin-top: 24px; }
 .readingGroup .accountOccurrence::before { display: none; }
@@ -705,27 +716,71 @@
 .readingGroup .accountLead { font: inherit; font-size: 14px; line-height: 1.45; margin: 0; }
 .readingGroup .accountActions { gap: 12px; margin-top: 5px; font-size: 11px; }
 .compactSummary p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; margin: 0; font-size: 14px; line-height: 1.5; }
-.readingPill, .readingCategoryPill { display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 2px 8px; border-radius: 12px; background: #f0f1ed; font-size: 12px; line-height: 1.45; }
-.readingCategoryPill { background: #e6ece5; font-weight: 650; }
-.meetingTitle { margin: 0 0 8px; font-size: 14px; }
-.meetingSection { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; padding: 5px 0; border-top: 1px solid #eee; }
-.meetingSection h3 { font-size: 12px; font-weight: 600; margin: 5px 0 0; color: #666; }
+.readingPill, .readingCategoryPill { display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 3px 9px; border: 0; border-radius: 12px; background: #f0f1ed; font-size: 12px; line-height: 1.45; color: #1b1b1b; text-align: left; }
+button.readingPill, button.readingCategoryPill { cursor: pointer; }
+button.readingPill:hover, button.readingCategoryPill:hover { background: #dddeda; }
+.readingPill:focus-visible, .readingCategoryPill:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.readingCategoryPill { background: #e7e9e4; font-weight: 650; }
+.readingCondition { font-weight: 700; background: #eeede4; box-decoration-break: clone; padding: 1px 3px; }
+.meetingHeading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 12px; }
+.meetingTitle { margin: 0; font-size: 14px; }
+.meetingSection { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px 0 2px; border-top: 1px solid #eee; }
+.meetingSection + .meetingSection { margin-top: 10px; }
+.meetingSection h3 { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; margin: 5px 0 0; color: #666; }
 .meetingSection > div { min-width: 0; }
-.meetingAttendees { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.meetingAttendees { display: flex; flex-wrap: wrap; gap: 6px; }
+.meetingAttendees .readingSummary + .readingSummary { margin-top: 0; }
+.meetingComparison > strong { display: block; font-size: 13px; margin-bottom: 9px; }
+.meetingComparison > div { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 12px; }
+.comparisonLabel { font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; padding-top: 3px; color: #666; }
+.meetingComparison ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.55; }
+.meetingComparison li + li { margin-top: 8px; }
 .meetingAttendees .accountOccurrence { border: 0; min-width: 0; max-width: 100%; }
 .readingGroup .compactSummary .accountQualifiers { margin: 3px 0; font-size: 12px; }
 .readingGroup ul.accountQualifiers { display: block; padding-left: 22px; }
 .readingGroup ul.accountQualifiers li { margin: 6px 0; line-height: 1.65; }
 .readingTags { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 12px; vertical-align: middle; }
 .readingTags > span { font-size: 11px; font-weight: 400; background: #f0f3f4; padding: 3px 7px; border-radius: 4px; }
-.readingTopics { padding-top: 10px; border-top: 1px solid #eee; }
+.readingTopics { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-top: 10px; margin-top: 10px; border-top: 1px solid #eee; font-size: 11px; }
 .readingTopic { position: relative; display: inline-block; margin: 4px 12px 4px 0; }
-.readingPopover, .readingSidebar { background: white; border: 1px solid #ccc; border-radius: 6px; padding: 20px; box-shadow: 0 8px 30px #0002; overflow-y: auto; text-align: left; }
-.readingPopover { position: absolute; z-index: 20; bottom: 100%; right: 0; width: min(480px, 75vw); max-height: 400px; }
-.readingSidebar { position: fixed; z-index: 100; top: 0; right: 0; width: min(520px, 100vw); height: 100vh; border-radius: 0; }
-.readingPopover p, .readingSidebar p, .readingPopover li, .readingSidebar li { font-size: 13px; line-height: 1.6; white-space: normal; }
-.readingPopover section, .readingSidebar section { border-top: 1px solid #eee; padding: 12px 0; }
+.readingSidebar { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; min-width: 0; padding: 16px; border-left: 2px solid #171717; background: #f6f6f3; text-align: left; }
+.proposalSidebarHeader { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.proposalSidebarHeader h3 { margin: 0; font-size: 17px; letter-spacing: -.02em; }
+.proposalSidebarHeader button { font-size: 11px; }
+.readingSidebar p, .readingSidebar li { font-size: 12px; line-height: 1.55; white-space: normal; }
+.readingSidebar > section { border-top: 1px solid #dededa; padding: 12px 0; }
+.readingSidebar h4 { margin: 0 0 6px; font-size: 11px; color: #555; }
+.readingSidebar a { font-size: 10px; text-decoration: underline; text-underline-offset: 3px; }
+.proposalChart { margin: 18px 0 12px; }
+.proposalChart figcaption { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #666; }
+.proposalChart svg { display: block; width: 100%; height: auto; margin-top: 8px; }
+.proposalChartLegend { display: flex; gap: 7px 14px; flex-wrap: wrap; font-size: 10px; }
+.proposalChartLegend span { display: inline-flex; align-items: center; gap: 5px; }
+.proposalChartLegend i { width: 9px; height: 3px; }
+.proposalChart p { margin: 8px 0 0; font-size: 10px; color: #666; }
+.proposalHistoryRow header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.proposalHistoryRow header span { font-size: 10px; color: #555; }
+.proposalHistoryRow .proposalPrice { font-size: 19px; font-weight: 600; letter-spacing: -.025em; margin: 3px 0; }
+.proposalHistoryRow .proposalComponents { margin: 3px 0; color: #555; font-size: 11px; }
+.proposalHistoryRow .proposalAggregate { margin: 4px 0 8px; font-size: 12px; }
+.proposalHistoryRow .proposalIssue { font-size: 9px; text-transform: uppercase; letter-spacing: .06em; margin: 0; }
+.eventReviewPanel { margin-top: 14px; padding-top: 4px; border-top: 1px solid #ddd; }
+.eventReviewPanel > section > h4 { margin: 14px 0 6px; font-size: 12px; font-weight: 600; }
+.eventReviewPanel .accountDetailPanel, .eventReviewPanel .accountSourcePanel { margin-top: 4px; padding: 12px; background: #f7f7f5; border-left-width: 2px; }
+.eventReviewPanel :global(.accountReadableValues) { display: grid; gap: 0; margin: 0; font-size: 12px; }
+.eventReviewPanel :global(.accountReadableValues) > div { display: grid; grid-template-columns: 125px minmax(0, 1fr); gap: 14px; border-bottom: 1px solid #e7e7e3; padding: 8px 0; }
+.eventReviewPanel :global(.accountReadableValues) dt { color: #666; font-size: 11px; }
+.eventReviewPanel :global(.accountReadableValues) dd { margin: 0; overflow-wrap: anywhere; line-height: 1.55; }
+.eventReviewPanel :global(.accountTechnicalReferences) { font-size: 10px; overflow-wrap: anywhere; }
+@media (max-width: 1100px) {
+  .readingWorkspaceWithSidebar { grid-template-columns: minmax(0, 1fr); }
+  .readingSidebar { grid-row: 1; position: relative; top: 0; max-height: 65vh; border: 1px solid #ddd; border-top: 3px solid #111; }
+}
 @media (max-width: 700px) {
   .readingEvent { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .readingTags { display: flex; margin: 8px 0 0; }
+  .readingDate { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .dateControls { gap: 12px; }
+  .meetingSection { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .eventReviewPanel :global(.accountReadableValues) > div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
 }

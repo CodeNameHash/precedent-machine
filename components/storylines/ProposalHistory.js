@@ -1,0 +1,97 @@
+'use strict';
+
+const React = require('react');
+const { readableDate } = require('./ChronologicalDealAccount');
+const h = React.createElement;
+
+function proposalHistoryRows(groups, topic) {
+  return groups.flatMap(group => group.members.filter(member => member.concept_id === 'bid.proposal'
+    && (topic.key === 'all-proposals' || group.topics.find(row => row.key === topic.key)
+      ?.occurrence_ids.includes(member.occurrence_id)))
+    .map(member => ({ occurrenceId: member.occurrence_id, timing: group.timing,
+      proposal: member.reading.compact?.proposal || null, hasIssue: member.has_review_issue })));
+}
+
+function proposalChartPoints(rows) {
+  return rows.flatMap(row => {
+    if (row.timing.state !== 'EXACT_DATE' || !/^\d{4}-\d{2}-\d{2}$/.test(row.timing.label)) return [];
+    const proposal = row.proposal;
+    if (!proposal) return [];
+    const components = proposal.components || [];
+    const upfront = components.find(value => value.kind === 'UPFRONT')
+      || (proposal.per_share?.maximum === false ? proposal.per_share : null);
+    const maximum = proposal.per_share?.maximum ? proposal.per_share : null;
+    return [['upfront', upfront], ['maximum', maximum]].flatMap(([kind, value]) =>
+      value && value.unit === 'PER_SHARE' && value.currency === 'USD'
+        && value.basis === 'STATED' && /^\d+(?:\.\d+)?$/.test(String(value.amount))
+        && Number.isFinite(Number(value.amount))
+        ? [{ ...row, kind, amount: Number(value.amount), display: value.display,
+          bidder: proposal.bidder || 'Proposal', date: Date.parse(row.timing.label + 'T00:00:00Z') }]
+        : []);
+  });
+}
+
+function ProposalChart({ rows, styles, onJump }) {
+  const points = proposalChartPoints(rows);
+  if (points.length < 2) return null;
+  const bidders = [...new Set(points.map(point => point.bidder))];
+  const colors = ['#171d1a', '#627667', '#79869b', '#927d60', '#80677f'];
+  const first = Math.min(...points.map(point => point.date));
+  const last = Math.max(...points.map(point => point.date));
+  const top = Math.max(10, Math.ceil(Math.max(...points.map(point => point.amount)) / 10) * 10);
+  const x = date => first === last ? 155 : 34 + ((date - first) / (last - first)) * 238;
+  const y = amount => 148 - amount / top * 118;
+  const series = bidders.flatMap((bidder, index) => ['upfront', 'maximum'].map(kind => ({
+    bidder, kind, color: colors[index % colors.length],
+    points: points.filter(point => point.bidder === bidder && point.kind === kind)
+      .sort((a, b) => a.date - b.date)
+  }))).filter(series => series.points.length > 0);
+  const dateLabel = date => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric',
+    timeZone: 'UTC' }).format(new Date(date));
+  return h('figure', { className: styles.proposalChart },
+    h('figcaption', null, 'USD per share'),
+    h('svg', { viewBox: '0 0 290 182', role: 'img', 'aria-label': 'Stated proposal values over time' },
+      [0, top / 2, top].map(value => h('g', { key: value },
+        h('line', { x1: 34, x2: 272, y1: y(value), y2: y(value), stroke: '#deded7' }),
+        h('text', { x: 28, y: y(value) + 3, textAnchor: 'end', fontSize: 9, fill: '#666' }, `$${value}`))),
+      h('text', { x: 34, y: 172, fontSize: 9, fill: '#666' }, dateLabel(first)),
+      h('text', { x: 272, y: 172, textAnchor: 'end', fontSize: 9, fill: '#666' }, dateLabel(last)),
+      series.map(series => h('g', { key: `${series.bidder}:${series.kind}` },
+        series.points.length > 1 && h('polyline', { fill: 'none', stroke: series.color,
+          strokeWidth: 1.6, strokeDasharray: series.kind === 'maximum' ? '4 4' : undefined,
+          points: series.points.map(point => `${x(point.date)},${y(point.amount)}`).join(' ') }),
+        series.points.map(point => h('a', { key: `${point.occurrenceId}:${point.kind}`,
+          href: `#${encodeURIComponent(point.occurrenceId)}`,
+          onClick: event => { event.preventDefault(); onJump(point.occurrenceId); },
+          'aria-label': `${dateLabel(point.date)}, ${point.bidder}, ${point.kind}: ${point.display}. Jump to event` },
+          h('circle', { cx: x(point.date), cy: y(point.amount), r: 3.6, stroke: series.color,
+            strokeWidth: 1.4, fill: series.kind === 'maximum' ? '#f6f6f3' : series.color }),
+          h('title', null, `${point.bidder}: ${point.display}`)))))),
+    h('div', { className: styles.proposalChartLegend }, bidders.map((bidder, index) =>
+      h('span', { key: bidder }, h('i', { style: { background: colors[index % colors.length] } }), bidder))),
+    h('p', null, 'Solid: upfront value. Dashed: maximum including contingent payments.'),
+    rows.some(row => row.hasIssue) && h('p', null, 'Draft values include flagged proposals.'));
+}
+
+function ProposalHistory({ rows, styles, onJump }) {
+  const visible = rows.filter(row => row.proposal?.per_share || row.proposal?.aggregate
+    || row.proposal?.components?.length);
+  return h(React.Fragment, null,
+    h(ProposalChart, { rows: visible, styles, onJump }),
+    visible.map(row => h('section', { className: styles.proposalHistoryRow, key: row.occurrenceId },
+      h('header', null, h('h4', null, readableDate(row.timing)),
+        row.proposal.bidder && h('span', null, row.proposal.bidder)),
+      row.hasIssue && h('p', { className: styles.proposalIssue }, 'Flagged draft'),
+      row.proposal.per_share && h('p', { className: styles.proposalPrice }, row.proposal.per_share.display),
+      row.proposal.components?.length > 0 && h('p', { className: styles.proposalComponents },
+        row.proposal.components.map(component => component.display).join(' + ')),
+      row.proposal.aggregate && h('p', { className: styles.proposalAggregate },
+        row.proposal.aggregate.basis === 'CALCULATED' ? 'Calculated total: ' : 'Total: ',
+        row.proposal.aggregate.display),
+      h('a', { href: `#${encodeURIComponent(row.occurrenceId)}`, onClick: event => {
+        event.preventDefault(); onJump(row.occurrenceId); } }, 'Jump to event'))),
+    rows.length > visible.length && h('p', { className: styles.accountNote },
+      `${rows.length - visible.length} additional proposal ${rows.length - visible.length === 1 ? 'record has' : 'records have'} no stated value.`));
+}
+
+module.exports = { ProposalHistory, ProposalChart, proposalHistoryRows, proposalChartPoints };
