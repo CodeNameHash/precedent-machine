@@ -8951,7 +8951,17 @@ explained, without claiming a contractual duration or inferring share counts.
 The challenged August 15 Party 2 open-items statement has exact source support;
 the earlier page hid that third extract behind another action. No saved
 extraction, comment or factual acceptance was changed. Focused page, comment,
-route and source-boundary checks pass. Live verification is in progress.
+route and source-boundary checks pass. The full active test command also passes.
+Preview commit `aa05738` is live on the stable deal-page address. Read-only live
+checks confirm the first 12 grouped events arrive in the initial response,
+all 532 saved occurrences remain in 455 reading groups, the linked January 23
+meeting contains four records, and combined bidder/event filters work across
+the account. Saved comments are unchanged. Chrome checks confirm that one
+Source action opens all three extracts on the tested item, related CVR
+disclosures open on hover and stay in a side panel on click, calculated
+calendar-day explanations appear, and the mobile panel fits a 390-pixel screen.
+No browser errors or live test comments were introduced. This closes the
+initial page-feedback implementation, not the narrative or deal-evaluation work.
 
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.
