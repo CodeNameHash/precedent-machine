@@ -22,16 +22,32 @@ const { projectOrdinaryChronologicalAccount }
   = require('../lib/client/ordinary-chronological-account');
 const { selectOrdinaryChronologicalAccountPage }
   = require('../lib/server/ordinary-chronological-account-pages');
+const { createOrdinaryAnalysisJob } = require('../lib/storylines/ordinary-analysis-job');
 
-const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
 const releaseId = `storyline-release:${'b'.repeat(64)}`;
 const runId = `analysis-run:${'c'.repeat(64)}`;
 const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
 const evidenceId = `evidence-span:${'e'.repeat(64)}`;
 const occurrenceId = `occurrence:${'6'.repeat(64)}`;
 const transactionId = 'transaction:metsera';
+const selectionKey = 'metsera-saved-background';
+const selectionLabel = 'Metsera saved complete Background run';
+const binding = { host_id: 'ben-mac-studio',
+  source_bundle_id: `local-source-bundle:${'8'.repeat(64)}`,
+  extraction_profile_identity: { profile_id: 'storylines-process-extraction', version: '2.1.0',
+    contract_version: 'storylines-process-extraction/2.1.0', digest: '9'.repeat(64) },
+  source_audit_profile_identity: { profile_id: 'storylines-candidate-source-audit', version: '2.1.0',
+    contract_version: 'storylines-candidate-source-audit/2.1.0', digest: 'a'.repeat(64) },
+  runner_version: 'storylines-local-analysis-runner/1.0.0',
+  provider_settings_digest: 'b'.repeat(64), assessment_partition: 'DEVELOPMENT' };
+const queuedJob = createOrdinaryAnalysisJob({ request: { selection_key: selectionKey,
+  request_nonce: '11111111-1111-4111-8111-111111111111' },
+catalogue: { resolve: () => binding }, clock: () => '2026-09-10T20:25:06.153Z' });
+const jobId = queuedJob.ordinary_analysis_job_id;
 const env = { VERCEL_ENV: 'preview', STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify([{
-  login: 'reviewer', reviewer_id: 'reviewer:one', secret: 'a-secure-reviewer-secret-1234' }]) };
+  login: 'reviewer', reviewer_id: 'reviewer:one', secret: 'a-secure-reviewer-secret-1234' }]),
+STORYLINES_ANALYSIS_SELECTIONS_JSON: JSON.stringify([
+  { selection_key: selectionKey, label: selectionLabel, binding }]) };
 
 function request(authorised = true) {
   return { headers: authorised ? { authorization: `Basic ${Buffer.from(
@@ -75,6 +91,13 @@ function loaded(scopeView) {
   return { state: 'READY', ordinary_analysis_job_id: jobId,
     analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: scopeView };
 }
+function readyJob() {
+  return { ...structuredClone(queuedJob),
+    status: 'READY', version: 3, updated_at: '2026-09-10T20:48:00.000Z',
+    outcome: { analysis_run_id: runId, analysis_snapshot_id: snapshotId,
+      candidate_source_audit_id: `candidate-source-audit:${'4'.repeat(64)}`,
+      completed_source_units: 229, total_source_units: 229 } };
+}
 function draftPage(scopeView = view()) {
   return selectOrdinaryAnalysisDraftPage({ status: 'ready', ordinary_analysis_job_id: jobId,
     analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: scopeView });
@@ -91,13 +114,73 @@ test('Preview resolves one exact saved scope before any legacy deal read', async
   const page = accountPage();
   const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId }, env }, {
+    jobStoreProvider: async () => ({ async readJob(id) {
+      calls.push(['job', id]); return readyJob();
+    } }),
     servingRuntimeProvider: async () => ({ async readChronologicalAccountPage(input) {
-      calls.push(input); return { state: 'READY', ordinary_analysis_job_id: jobId,
+      calls.push(['account', input]); return { state: 'READY', ordinary_analysis_job_id: jobId,
         analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: page };
     } }) });
-  assert.deepEqual(calls, [{ job_id: jobId }]);
-  assert.deepEqual(result.props.scopedSaleProcess, { jobId, initialAccountPage: page });
+  assert.deepEqual(calls.sort((left, right) => left[0].localeCompare(right[0])),
+    [['account', { job_id: jobId }], ['job', jobId]]);
+  assert.deepEqual(result.props.scopedSaleProcess, { jobId,
+    displayMetadata: { sourceSelectionKey: selectionKey, title: selectionLabel },
+    initialAccountPage: page });
   assert.equal(result.props.scopedUnavailable, null);
+});
+
+test('a dynamically admitted selection without a configured label keeps the verified account usable', async () => {
+  let accountReads = 0;
+  let jobReads = 0;
+  const dynamicEnv = { ...env, STORYLINES_ANALYSIS_SELECTIONS_JSON: JSON.stringify([{
+    selection_key: 'other-configured-source', label: 'Other configured source', binding }]) };
+  const page = accountPage();
+  const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId },
+    env: dynamicEnv }, {
+    jobStoreProvider: async () => ({ async readJob(id) {
+      jobReads += 1; assert.equal(id, jobId); return readyJob();
+    } }),
+    servingRuntimeProvider: async () => ({ async readChronologicalAccountPage(input) {
+      accountReads += 1; assert.deepEqual(input, { job_id: jobId });
+      return { state: 'READY', ordinary_analysis_job_id: jobId,
+        analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: page };
+    } }) });
+  assert.equal(accountReads, 1);
+  assert.equal(jobReads, 1);
+  assert.deepEqual(result.props.scopedSaleProcess,
+    { jobId, displayMetadata: null, initialAccountPage: page });
+});
+
+test('display metadata refuses a wrong job, run, snapshot or rebound configured source', async () => {
+  const otherQueued = createOrdinaryAnalysisJob({ request: { selection_key: selectionKey,
+    request_nonce: '22222222-2222-4222-8222-222222222222' },
+  catalogue: { resolve: () => binding }, clock: () => '2026-09-10T20:25:06.153Z' });
+  const otherJob = { ...structuredClone(readyJob()),
+    ordinary_analysis_job_id: otherQueued.ordinary_analysis_job_id,
+    request: structuredClone(otherQueued.request) };
+  const wrongRun = structuredClone(readyJob());
+  wrongRun.outcome.analysis_run_id = `analysis-run:${'8'.repeat(64)}`;
+  const wrongSnapshot = structuredClone(readyJob());
+  wrongSnapshot.outcome.analysis_snapshot_id = `analysis-snapshot:${'9'.repeat(64)}`;
+  const reboundBinding = { ...binding, provider_settings_digest: 'c'.repeat(64) };
+  const reboundEnv = { ...env, STORYLINES_ANALYSIS_SELECTIONS_JSON: JSON.stringify([
+    { selection_key: selectionKey, label: selectionLabel, binding: reboundBinding }]) };
+  for (const [storedJob, selectedEnv] of [[otherJob, env], [wrongRun, env],
+    [wrongSnapshot, env], [readyJob(), reboundEnv]]) {
+    const res = response();
+    const result = await resolveSaleProcessReadScopePage({ req: request(), res,
+      params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId },
+      env: selectedEnv }, {
+      jobStoreProvider: async () => ({ async readJob() { return storedJob; } }),
+      servingRuntimeProvider: async () => ({ async readChronologicalAccountPage() {
+        return { state: 'READY', ordinary_analysis_job_id: jobId,
+          analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: accountPage() };
+      } }) });
+    assert.equal(res.statusCode, 503);
+    assert.deepEqual(result.props, { scopedSaleProcess: null,
+      scopedUnavailable: 'The saved Sale Process view could not be verified.' });
+  }
 });
 
 test('reviewed scope stays bound to the same saved job and transaction', async () => {
@@ -105,6 +188,7 @@ test('reviewed scope stays bound to the same saved job and transaction', async (
   const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId },
     query: { dealId: transactionId, job_id: jobId, storyline_release_id: releaseId }, env }, {
+    jobStoreProvider: async () => ({ async readJob() { return readyJob(); } }),
     runtimeProvider: async () => ({ async read(input) { calls.push(input); return loaded(view(true)); } }) });
   assert.deepEqual(calls, [{ job_id: jobId, storyline_release_id: releaseId }]);
   assert.equal(result.props.scopedSaleProcess.scopeView.scope_kind, 'STORYLINE_RELEASE');
@@ -122,6 +206,7 @@ test('a reviewed release without event occurrences keeps its existing Overview p
   const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId },
     query: { dealId: transactionId, job_id: jobId, storyline_release_id: releaseId }, env }, {
+    jobStoreProvider: async () => ({ async readJob() { return readyJob(); } }),
     runtimeProvider: async () => ({ async read() { return loaded(negativeOnly); } }) });
   assert.equal(result.props.scopedSaleProcess.scopeView.scope_kind, 'STORYLINE_RELEASE');
   assert.equal(result.props.scopedSaleProcess.initialAccountPage, null);
@@ -131,6 +216,7 @@ test('historical saved job uses the existing verified fallback and still returns
   const calls = [];
   const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId }, env }, {
+    jobStoreProvider: async () => ({ async readJob() { return readyJob(); } }),
     servingRuntimeProvider: async () => ({ async readChronologicalAccountPage(input) {
       calls.push(['serving', input]);
       return { state: 'HISTORICAL_NO_ATTACHMENT', ordinary_analysis_job_id: jobId };
@@ -192,7 +278,7 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.doesNotMatch(draftHtml, /Metsera, Inc\. \/ Pfizer Inc\./);
   assert.match(draftHtml, /Deal account/);
   assert.match(draftHtml, /Pfizer made a proposal/);
-  assert.match(draftHtml, /Show labelled details and sources/);
+  assert.match(draftHtml, /Show labelled details/);
   assert.match(draftHtml, /Open saved analysis/);
   assert.match(draftHtml, new RegExp(`/admin/storyline-analysis\\?job_id=${encodeURIComponent(jobId)}`));
   assert.match(draftHtml, /Unqualified saved draft/);

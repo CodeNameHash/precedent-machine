@@ -87,7 +87,7 @@ function SaleProcessShell({ jobId, activeView, accountAvailable, overviewAvailab
 }
 
 function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = null,
-  initialAccountPage = null }) {
+  initialAccountPage = null, displayMetadata = null }) {
   const [assembly, setAssembly] = React.useState(() => initialDraftPage
     ? startOrdinaryAnalysisDraftAssembly(initialDraftPage) : null);
   const [account, setAccount] = React.useState(initialAccountPage);
@@ -155,9 +155,10 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
           accountId: account.ordinary_chronological_account_id, storylineReleaseId }),
         evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
           jobId, readScope, evidenceSpanId }),
-        onOpenInspection: () => selectView('inspection'), styles })
+        onOpenInspection: () => selectView('inspection'), styles, displayMetadata })
       : activeView === 'overview'
         ? React.createElement(ScopedDealOverview, { scopeView: displayed,
+          displayMetadata,
           evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
             jobId, readScope, evidenceSpanId }) })
         : React.createElement(React.Fragment, null,

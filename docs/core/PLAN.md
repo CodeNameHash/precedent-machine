@@ -2,17 +2,17 @@
 
 Date: 2026-09-04
 
-Status: Phase 3 is complete. Five Phase 4 evaluation deals are selected. Their source work awaits clearance of the existing five-deal preview limit.
+Status: Phase 3 is complete. The final deal page is being advanced in parallel under Ben's 2026-09-12 instruction. New evaluation-deal source work remains behind the five-deal preview limit.
 
 Execution view:
 
 - Online checklist: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/launch-plan
-- Metsera chronological Deal account: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/storylines/deals/1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
+- Metsera chronological Deal account: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/storylines/deals/1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a?job_id=ordinary-analysis-job%3Aa47edae33312d1bec3acd8967fb149d01b70c26af65d403dcc66b37e0ff79ada
 - Combined Metsera source-checked draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/storylines/deals/1cf52f329e480f8186f696e36c3f569ac4716c725bb3d45d830f03a9089d6d7a?job_id=ordinary-analysis-job%3A4e3f663df54fb8aac898bd4df69080c86e40fad2b972189fdb2797b3de5305bc
 - Saved Metsera development draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f
 - Completed Metsera source-check draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
-- Current phase: Phase 4, freeze evaluation source inputs after preview-limit clearance
+- Current phase: Phase 4, final deal page in parallel with evaluation preparation
 - Current delivery target: usable private product through the agreed pilot.
   The 50-deal expansion is deferred and is not a current execution target.
 - Ben's preview limit, 2026-09-08: show the working product before processing
@@ -61,8 +61,12 @@ Execution view:
   fixed that failure. The normal service subsequently completed the same
   durable request without manual job changes. This closes Phase 3.
   Ben was shown the resulting Metsera account image and direct product link
-  before any further deal-source work. The current task is evaluation-deal
-  selection, now recorded below. No new deal was processed. The existing
+  before any further deal-source work. Evaluation-deal selection is recorded
+  below. On 2026-09-12 the exact saved Metsera account reopened in Chrome.
+  The in-app browser had rejected its saved credentials; authenticated server
+  reads and the separate Chrome tab both work. Ben then authorised advancing
+  the final deal page in parallel, using existing results. No new deal was
+  processed. The existing
   five-deal count includes Forest City, Envestnet and Constellation alongside
   Metsera and SecureWorks. Showing the Metsera account does not by itself
   satisfy the stricter five-deal-version wording. Further source work awaits
@@ -8891,6 +8895,29 @@ reviewed release contains only current accepted revisions. The prior release
 remains addressable after a later edit.
 
 ### Phase 4. Add grounded output, search and comparison, 3 to 5 days
+
+Work status: In progress
+
+Ben authorised this specific parallel path on 2026-09-12: advance the final
+deal page alongside the next plan work. Use the existing deals. Lead with a
+readable chronological storyline, with labelled data and exact sources in
+separate expandable sections and bounded initial loading. Keep the original
+Deal Storylines experience as the reference. Do not present draft proposals
+as eligible facts or a lawyer-reviewed narrative. Page work may now proceed
+without waiting for evaluation-source expansion. This does not authorise
+another deal, the 50-deal run or any other change of task order. The narrative
+checkboxes below remain open until their actual behaviour is implemented and
+verified, not merely because the page looks finished.
+
+The 2026-09-12 reading-page implementation uses the exact saved selection
+title, compact date groups and separate Details and Source controls. A Source
+action loads at most one record page and its first exact quotation. Further
+records remain explicit actions. Failed quotations retry their exact saved
+source without losing earlier text. Collapsed rows keep notices for omitted
+material fields, and all draft rows remain labelled as machine drafts.
+SecureWorks retains its reviewed negative finding in Overview. The combined
+70 affected tests pass. This is presentation work on existing results, not
+generated narrative, new factual qualification or another deal run.
 
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.

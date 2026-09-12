@@ -16,6 +16,15 @@ function readableDate(timing) {
     Number(match[3]))));
 }
 
+function cleanDisplayText(value) {
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
+}
+
+function dealDisplay(metadata, fallback) {
+  return { title: cleanDisplayText(metadata?.title) || fallback,
+    sourceSelectionKey: cleanDisplayText(metadata?.sourceSelectionKey) };
+}
+
 function appendChronologicalOccurrencePage(current, page) {
   if (!current || !page || current.schema !== page.schema
     || current.schema !== 'storylines-ordinary-chronological-occurrence-page/1.0.0'
@@ -34,92 +43,245 @@ function appendChronologicalOccurrencePage(current, page) {
     records: [...current.records, ...page.records] };
 }
 
-function RecordDetails({ record, readScope, evidence, setEvidence, evidenceLoader, styles }) {
-  if (record.inspection_required) return h('p', { className: styles.accountNote },
-    'This saved record is too large for this account panel. Open Inspection to read it.');
-  const account = projectOrdinaryEventAccount(record.concept_id, record.value);
+async function loadFirstOccurrenceEvidence({ occurrence, detail = null, detailLoader,
+  evidenceLoader, readScope }) {
+  let loaded = detail;
+  if (!loaded) loaded = (await detailLoader({ occurrenceId: occurrence.occurrence_id,
+    cursor: null })).result;
+  const evidenceSpanId = loaded.records.flatMap(record => record.evidence_span_ids)[0] || null;
+  if (!evidenceSpanId) return { detail: loaded, evidenceSpanId: null, evidence: null,
+    evidenceError: null };
+  try {
+    return { detail: loaded, evidenceSpanId,
+      evidence: await evidenceLoader({ readScope, evidenceSpanId }), evidenceError: null };
+  } catch (error) {
+    return { detail: loaded, evidenceSpanId, evidence: null, evidenceError: error };
+  }
+}
+
+async function retryOccurrenceEvidence({ evidenceSpanId, evidenceLoader, readScope }) {
+  if (!evidenceSpanId) throw new Error('ORDINARY_CHRONOLOGICAL_ACCOUNT_EVIDENCE_INVALID');
+  return { evidenceSpanId, evidence: await evidenceLoader({ readScope, evidenceSpanId }) };
+}
+
+function noSourceNotice({ hasReadyEvidence, nextCursor }) {
+  if (hasReadyEvidence) return nextCursor
+    ? 'No source is attached to the newly loaded records. Load more source records.'
+    : 'No source is attached to the newly loaded records.';
+  return nextCursor
+    ? 'No source is attached to these loaded records. Load more source records.'
+    : 'No exact source is attached to this saved row.';
+}
+
+async function loadNextOccurrenceEvidencePage({ occurrence, detail, detailLoader,
+  evidenceLoader, readScope }) {
+  if (!detail?.next_cursor) throw new Error('ORDINARY_CHRONOLOGICAL_ACCOUNT_PAGE_INVALID');
+  const page = (await detailLoader({ occurrenceId: occurrence.occurrence_id,
+    cursor: detail.next_cursor })).result;
+  const loaded = appendChronologicalOccurrencePage(detail, page);
+  const evidenceSpanId = page.records.flatMap(record => record.evidence_span_ids)[0] || null;
+  if (!evidenceSpanId) return { detail: loaded, evidenceSpanId: null, evidence: null,
+    evidenceError: null };
+  try {
+    return { detail: loaded, evidenceSpanId,
+      evidence: await evidenceLoader({ readScope, evidenceSpanId }), evidenceError: null };
+  } catch (error) {
+    return { detail: loaded, evidenceSpanId, evidence: null, evidenceError: error };
+  }
+}
+
+function recordKind(record) {
+  if (record.record_kind === 'LAWYER_AUTHORED_FACT') return 'Lawyer-authored fact';
+  if (record.record_kind === 'REVIEWED_FACT') return 'Reviewed fact';
+  return 'Machine proposal';
+}
+
+function RecordDetails({ record, ordinal, multiple, styles }) {
+  if (record.inspection_required) return h('section', { className: styles.accountRecord },
+    multiple && h('h4', null, `Record ${ordinal}`),
+    h('p', { className: styles.accountNote },
+      'This record is too large for the reading page. Open Inspection to read it.'));
   return h('section', { className: styles.accountRecord },
-    account.lead && h('p', { className: styles.accountLead }, account.lead),
+    multiple && h('h4', null, `Record ${ordinal}`),
+    h('p', { className: styles.accountRecordKind }, recordKind(record)),
     h(ProcessValue, { conceptId: record.concept_id, value: record.value, readableObjects: true }),
-    record.later_revisions.length > 0 && h('details', { className: styles.accountDetails },
-      h('summary', null, 'Later saved revisions'),
-      h('p', null, 'These later proposals are preserved. They are not used as the account value.'),
+    record.later_revisions.length > 0 && h('details', { className: styles.accountSubdetails },
+      h('summary', null, `Later saved revisions (${record.later_revisions.length})`),
+      h('p', null, 'These proposals are preserved but are not used for the row above.'),
       record.later_revisions.map(revision => h('div', { key: revision.revision_id },
         h(ProcessValue, { conceptId: record.concept_id,
-          value: revision.proposed_value, readableObjects: true })))),
-    h('details', { className: styles.accountDetails },
-      h('summary', null, 'Exact sources (' + record.evidence_span_ids.length + ')'),
-      record.evidence_span_ids.map(id => h(ScopeEvidence, { key: id, evidenceSpanId: id,
-        readScope, value: evidence[id], setValue: value => setEvidence(id, value),
-        evidenceLoader }))));
+          value: revision.proposed_value, readableObjects: true })))));
+}
+
+function RecordSources({ record, readScope, evidence, setEvidence, evidenceLoader, styles }) {
+  if (record.inspection_required || record.evidence_span_ids.length === 0) return null;
+  return h('section', { className: styles.accountSourceRecord },
+    record.evidence_span_ids.map((id, index) => h('div', { className: styles.accountSource,
+      key: id },
+    record.evidence_span_ids.length > 1 && h('p', { className: styles.accountSourceLabel },
+      `Source ${index + 1} of ${record.evidence_span_ids.length}`),
+    h(ScopeEvidence, { evidenceSpanId: id, readScope, value: evidence[id],
+      setValue: value => setEvidence(id, value), evidenceLoader }))));
+}
+
+function occurrenceState(occurrence, draft) {
+  if (draft) return 'Machine draft';
+  if (occurrence.review_states.includes('ACCEPTED')) return 'Reviewed fact';
+  return 'Saved proposal';
 }
 
 function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
-  readScope, onOpenInspection, styles }) {
+  readScope, onOpenInspection, styles, draft }) {
   const [detail, setDetail] = React.useState(null);
-  const [expanded, setExpanded] = React.useState(false);
-  const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState('');
+  const [detailsOpen, setDetailsOpen] = React.useState(false);
+  const [sourceOpen, setSourceOpen] = React.useState(false);
+  const [busyAction, setBusyAction] = React.useState(null);
+  const [detailError, setDetailError] = React.useState('');
+  const [sourceError, setSourceError] = React.useState('');
+  const [sourceNotice, setSourceNotice] = React.useState('');
+  const [failedEvidenceSpanId, setFailedEvidenceSpanId] = React.useState(null);
   const [evidence, setEvidenceState] = React.useState({});
   const setEvidence = (id, value) => setEvidenceState(current => ({ ...current, [id]: value }));
-  async function load(cursor = null) {
-    if (busy) return;
-    setBusy(true); setError('');
+
+  async function openDetails() {
+    if (detailsOpen) { setDetailsOpen(false); return; }
+    if (detail) { setDetailsOpen(true); return; }
+    if (busyAction) return;
+    setBusyAction('details'); setDetailError('');
     try {
-      const body = await detailLoader({ occurrenceId: occurrence.occurrence_id, cursor });
-      const next = body.result;
-      setExpanded(true);
-      setDetail(current => current ? appendChronologicalOccurrencePage(current, next) : next);
-    } catch {
-      setError('Saved details could not be verified.');
-    } finally { setBusy(false); }
+      const body = await detailLoader({ occurrenceId: occurrence.occurrence_id, cursor: null });
+      setDetail(body.result); setDetailsOpen(true);
+    } catch { setDetailError('Details could not be verified. Retry this row.'); }
+    finally { setBusyAction(null); }
   }
-  const state = occurrence.qualifications.includes('UNQUALIFIED')
-    ? 'Unqualified draft proposal'
-    : occurrence.review_states.includes('ACCEPTED') ? 'Reviewed fact' : 'Saved proposal';
+
+  async function openSource() {
+    if (sourceOpen && !sourceError) { setSourceOpen(false); return; }
+    if (busyAction) return;
+    const firstLoaded = detail?.records.flatMap(record => record.evidence_span_ids)
+      .find(id => evidence[id]?.state === 'ready');
+    setSourceOpen(true); setBusyAction('source'); setSourceError('');
+    try {
+      if (failedEvidenceSpanId) {
+        const loaded = await retryOccurrenceEvidence({ evidenceSpanId: failedEvidenceSpanId,
+          evidenceLoader, readScope });
+        setEvidence(loaded.evidenceSpanId, { state: 'ready', evidence: loaded.evidence });
+        setFailedEvidenceSpanId(null); setSourceNotice('');
+        return;
+      }
+      if (firstLoaded) { setSourceNotice(''); return; }
+      const loaded = await loadFirstOccurrenceEvidence({ occurrence, detail, detailLoader,
+        evidenceLoader, readScope });
+      setDetail(loaded.detail);
+      if (loaded.evidenceError) {
+        setFailedEvidenceSpanId(loaded.evidenceSpanId);
+        setSourceError('The exact source could not be verified. Retry this row.');
+      } else if (loaded.evidenceSpanId) {
+        setEvidence(loaded.evidenceSpanId, { state: 'ready', evidence: loaded.evidence });
+        setSourceNotice('');
+      } else setSourceNotice(noSourceNotice({ hasReadyEvidence: false,
+        nextCursor: loaded.detail.next_cursor }));
+    } catch { setSourceError('The exact source could not be verified. Retry this row.'); }
+    finally { setBusyAction(null); }
+  }
+
+  async function loadMoreRecords() {
+    if (!detail?.next_cursor || busyAction) return;
+    setBusyAction('more'); setDetailError(''); setSourceError('');
+    setSourceNotice('');
+    try {
+      if (sourceOpen) {
+        const hadReadyEvidence = detail.records.flatMap(record => record.evidence_span_ids)
+          .some(id => evidence[id]?.state === 'ready');
+        const loaded = await loadNextOccurrenceEvidencePage({ occurrence, detail, detailLoader,
+          evidenceLoader, readScope });
+        setDetail(loaded.detail);
+        if (loaded.evidenceError) {
+          setFailedEvidenceSpanId(loaded.evidenceSpanId);
+          setSourceError('The exact source could not be verified. Retry this row.');
+        } else if (loaded.evidence) {
+          setEvidence(loaded.evidenceSpanId, { state: 'ready', evidence: loaded.evidence });
+          setFailedEvidenceSpanId(null);
+        } else setSourceNotice(noSourceNotice({ hasReadyEvidence: hadReadyEvidence,
+          nextCursor: loaded.detail.next_cursor }));
+      } else {
+        const body = await detailLoader({ occurrenceId: occurrence.occurrence_id,
+          cursor: detail.next_cursor });
+        setDetail(appendChronologicalOccurrencePage(detail, body.result));
+      }
+    } catch {
+      if (sourceOpen) setSourceError('More source records could not be verified. Retry this row.');
+      else setDetailError('More saved records could not be verified. Retry this row.');
+    }
+    finally { setBusyAction(null); }
+  }
+
+  const suffix = occurrence.occurrence_id.split(':').at(-1);
+  const detailsId = `occurrence-details-${suffix}`;
+  const sourceId = `occurrence-source-${suffix}`;
+  const detailNotes = [];
+  if (occurrence.summary_requires_details) detailNotes.push('Some material fields appear only below.');
+  if (occurrence.record_count > 1) detailNotes.push(
+    `${occurrence.record_count} saved records share this event identity.`);
+  if (occurrence.later_revision_count > 0) detailNotes.push(
+    `${occurrence.later_revision_count} later saved ${occurrence.later_revision_count === 1
+      ? 'revision is' : 'revisions are'} preserved below.`);
+
   return h('article', { className: styles.accountOccurrence,
     'data-occurrence-id': occurrence.occurrence_id },
   h('div', { className: styles.accountOccurrenceHeader },
-    h('h3', null, occurrence.heading),
-    h('span', { className: styles.accountState }, state)),
+    h('p', { className: styles.accountType }, occurrence.heading),
+    h('span', { className: styles.accountState }, occurrenceState(occurrence, draft))),
   occurrence.lead && h('p', { className: styles.accountLead }, occurrence.lead),
-  occurrence.qualifiers.map(row => h('p', { className: styles.accountQualifier,
-    key: row.field }, h('strong', null, row.field.replaceAll('_', ' ') + ': '), row.text)),
-  occurrence.summary_requires_details && h('p', { className: styles.accountNote },
-    'Material qualifications are available in the labelled details.'),
-  occurrence.record_count > 1 && h('p', { className: styles.accountNote },
-    occurrence.record_count + ' separate saved descriptions share this occurrence identity. '
-      + 'Open the details to read each one.'),
-  occurrence.later_revision_count > 0 && h('p', { className: styles.accountNote },
-    occurrence.later_revision_count + ' later saved '
-      + (occurrence.later_revision_count === 1 ? 'revision is' : 'revisions are')
-      + ' preserved outside the displayed account value.'),
-  detail === null
-    ? h('button', { type: 'button', className: styles.accountDetailButton,
-      disabled: busy, onClick: () => load(null) },
-    busy ? 'Opening details…' : 'Show labelled details and sources')
-    : h('details', { className: styles.accountDetails, open: expanded,
-      onToggle: event => setExpanded(event.currentTarget.open) },
-      h('summary', null, 'Labelled details and exact sources'),
-      h('div', { className: styles.accountDetailPanel },
-      detail.records.map(record => h(RecordDetails, { key: record.record_id, record,
-        readScope, evidence, setEvidence, evidenceLoader, styles })),
-      detail.next_cursor && h('button', { type: 'button', className: styles.accountDetailButton,
-        disabled: busy, onClick: () => load(detail.next_cursor) },
-      busy ? 'Opening more records…' : 'Load more records'))),
-  error && h('p', { role: 'alert', className: styles.error }, error),
+  occurrence.qualifiers.length > 0 && h('dl', { className: styles.accountQualifiers },
+    occurrence.qualifiers.flatMap(row => [
+      h('dt', { key: `${row.field}:term` }, row.field.replaceAll('_', ' ')),
+      h('dd', { key: `${row.field}:value` }, row.text)
+    ])),
+  occurrence.summary_requires_details && h('p', { className: styles.accountMaterialNotice },
+    'Details required: material fields appear in the labelled record.'),
+  h('div', { className: styles.accountActions },
+    h('button', { type: 'button', className: styles.accountTextButton,
+      'aria-expanded': detailsOpen, 'aria-controls': detailsId,
+      'aria-label': 'Show labelled details',
+      disabled: Boolean(busyAction), onClick: openDetails },
+    busyAction === 'details' ? 'Opening details…' : detailError ? 'Retry details' : 'Details'),
+    h('button', { type: 'button', className: styles.accountTextButton,
+      'aria-expanded': sourceOpen, 'aria-controls': sourceId,
+      disabled: Boolean(busyAction), onClick: openSource },
+    busyAction === 'source' ? 'Opening source…' : sourceError ? 'Retry source'
+      : `Source${occurrence.evidence_count > 1 ? ` (${occurrence.evidence_count})` : ''}`)),
+  detailError && h('p', { role: 'alert', className: styles.accountInlineError }, detailError),
+  detailsOpen && detail && h('section', { id: detailsId, className: styles.accountDetailPanel,
+    'aria-label': 'Labelled event details' },
+    detailNotes.map(note => h('p', { className: styles.accountNote, key: note }, note)),
+    detail.records.map((record, index) => h(RecordDetails, { key: record.record_id, record,
+      ordinal: index + 1, multiple: detail.total_records > 1, styles })),
+    detail.next_cursor && h('button', { type: 'button', className: styles.accountDetailButton,
+      disabled: Boolean(busyAction), onClick: loadMoreRecords },
+    busyAction === 'more' ? 'Loading more records…' : 'Load more records')),
+  sourceOpen && h('section', { id: sourceId, className: styles.accountSourcePanel,
+    'aria-label': 'Exact source' },
+    sourceError && h('p', { role: 'alert', className: styles.accountInlineError }, sourceError),
+    sourceNotice && h('p', { className: styles.accountNote }, sourceNotice),
+    detail?.records.map(record => h(RecordSources, { key: record.record_id, record,
+      readScope, evidence, setEvidence, evidenceLoader, styles })),
+    detail?.next_cursor && h('button', { type: 'button', className: styles.accountDetailButton,
+      disabled: Boolean(busyAction), onClick: loadMoreRecords },
+    busyAction === 'more' ? 'Loading more sources…' : 'Load more source records')),
   detail?.records.some(record => record.inspection_required)
-    && h('button', { type: 'button', className: styles.accountDetailButton,
-      onClick: onOpenInspection }, 'Open Inspection') );
+    && (detailsOpen || sourceOpen) && h('button', { type: 'button', className: styles.accountDetailButton,
+      onClick: onOpenInspection }, 'Open Inspection'));
 }
 
 function ChronologicalDealAccount({ account, busy, error, onLoadMore,
-  detailLoader, evidenceLoader, onOpenInspection, styles }) {
+  detailLoader, evidenceLoader, onOpenInspection, styles, displayMetadata = null }) {
   if (!account || typeof detailLoader !== 'function' || typeof evidenceLoader !== 'function') {
     throw new Error('CHRONOLOGICAL_DEAL_ACCOUNT_INPUT_INVALID');
   }
   let priorDate = null;
   let uncertainStarted = false;
+  const draft = account.coverage.qualification === 'UNQUALIFIED_DRAFT';
   const events = [];
   for (const occurrence of account.occurrences) {
     const exact = occurrence.timing.state === 'EXACT_DATE';
@@ -133,34 +295,42 @@ function ChronologicalDealAccount({ account, busy, error, onLoadMore,
       events.push(h('section', { className: styles.accountUncertainHeader,
         key: 'uncertain-heading' },
       h('h2', null, 'Timing not placed'),
-      h('p', null, 'These records have relative, incomplete or invalid stated timing. Their order below is saved source order, not a proven chronology.')));
+      h('p', null, 'These rows have relative or unstated timing. They remain in saved source order.')));
     }
-    events.push(h('div', { key: occurrence.occurrence_id },
+    events.push(h('div', { className: styles.accountEvent, key: occurrence.occurrence_id },
       !exact && h('p', { className: styles.accountTiming }, occurrence.timing.label),
       h(ChronologicalOccurrence, { occurrence, detailLoader, evidenceLoader,
-        readScope: account.read_scope, onOpenInspection, styles })));
+        readScope: account.read_scope, onOpenInspection, styles, draft })));
   }
   const partialSource = account.coverage.source_scope?.state === 'PARTIAL'
     || account.coverage.source_scope?.whole_filing_complete === false
-    || account.coverage.source_gaps_present;
+    || account.coverage.source_gaps_present || account.coverage.status !== 'COMPLETE';
+  const identity = dealDisplay(displayMetadata, 'Deal account');
   return h('main', { className: styles.account, 'data-testid': 'chronological-deal-account' },
     h('header', { className: styles.overviewHeader },
-      h('p', { className: styles.overviewEyebrow }, 'Private lawyer workspace'),
-      h('h1', null, 'Deal account'),
-      h('p', { className: styles.releaseIdentity }, account.coverage.qualification
-        === 'UNQUALIFIED_DRAFT' ? 'Unqualified saved draft' : 'Immutable reviewed release')),
-    h('section', { className: styles.coverage, 'aria-label': 'Account scope' },
-      h('strong', null, 'Account scope'),
-      h('p', null, account.total_records + ' records across ' + account.total_occurrences
-        + ' saved event occurrences.'),
-      partialSource && h('p', null,
-        'Source scope is partial. An unlisted event is not an absence finding.')),
+      h('p', { className: styles.overviewEyebrow }, 'Deal Storylines'),
+      h('h1', null, identity.title),
+      h('p', { className: styles.releaseIdentity }, draft
+        ? 'Unqualified saved draft' : 'Immutable reviewed release')),
+    h('section', { className: styles.readingStatus, 'aria-label': 'Account status and scope' },
+      h('p', null, draft
+        ? 'This account contains machine-proposed events. They have not been accepted as facts.'
+        : 'This saved release contains accepted facts.'),
+      h('p', null, partialSource
+        ? 'Source coverage is partial. A missing row does not prove that an event did not occur.'
+        : 'All source units in this saved scope were processed.'),
+      h('p', { className: styles.readingCount },
+        `${account.total_occurrences} events · ${account.total_records} saved records`)),
     h('section', { className: styles.accountTimeline, 'aria-label': 'Chronological deal account' },
-      events.length > 0 ? events : h('p', null, 'No saved event occurrence is available.')),
-    account.next_cursor && h('button', { type: 'button', className: styles.loadButton,
-      disabled: busy, onClick: onLoadMore },
-    busy ? 'Loading more events…' : 'Load next events'),
+      events.length > 0 ? events : h('p', null, 'No saved event is available.')),
+    account.next_cursor && h('div', { className: styles.accountPageEnd },
+      h('p', null, `Showing ${account.occurrences.length} of ${account.total_occurrences} events.`),
+      h('button', { type: 'button', className: styles.loadButton,
+        disabled: busy, onClick: onLoadMore },
+      busy ? 'Loading more events…' : 'Load next events')),
     error && h('p', { className: styles.error, role: 'alert' }, error));
 }
 
-module.exports = { ChronologicalDealAccount, appendChronologicalOccurrencePage, readableDate };
+module.exports = { ChronologicalDealAccount, appendChronologicalOccurrencePage, dealDisplay,
+  loadFirstOccurrenceEvidence, loadNextOccurrenceEvidencePage, noSourceNotice, readableDate,
+  retryOccurrenceEvidence };

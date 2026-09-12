@@ -302,10 +302,14 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
     <h1>Sale Process unavailable</h1><p>{scopedUnavailable}</p>
     <Link href="/admin/storyline-analysis">Open saved analysis</Link>
   </main>;
-  if (scopedSaleProcess) return <ScopedSaleProcessView key={scopedSaleProcessViewKey(scopedSaleProcess)}
+  if (scopedSaleProcess) return <>
+    <Head><title>{`${scopedSaleProcess.displayMetadata?.title || 'Deal account'} | Deal Storylines`}</title></Head>
+    <ScopedSaleProcessView key={scopedSaleProcessViewKey(scopedSaleProcess)}
     jobId={scopedSaleProcess.jobId}
+    displayMetadata={scopedSaleProcess.displayMetadata || null}
     scopeView={scopedSaleProcess.scopeView || null}
     initialDraftPage={scopedSaleProcess.initialDraftPage || null}
-    initialAccountPage={scopedSaleProcess.initialAccountPage || null} />;
+    initialAccountPage={scopedSaleProcess.initialAccountPage || null} />
+  </>;
   return <LegacyStorylinesDealPage {...legacy} />;
 }
