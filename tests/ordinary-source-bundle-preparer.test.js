@@ -131,6 +131,23 @@ test('a new committed source with one ordinary Background produces a bounded leg
   assert.equal(Object.isFrozen(result.bundle), true);
 });
 
+test('a new committed source with a standalone Mergers heading uses the guarded fallback',
+  async () => {
+    const html = defaultHtml()
+      .replaceAll('Background of the Merger', 'Background of the Mergers');
+    const fixture = await admittedFixture({ html });
+    const result = await prepareOrdinarySourceBundle(fixture);
+
+    assert.equal(result.scope.status, 'SOURCE_SCOPE_SATISFIED');
+    assert.equal(Object.hasOwn(result.bundle.ordered_section, 'collection_version'), false);
+    assert.equal(result.bundle.ordered_section.structural_provenance.locator_version,
+      'background-section-structure/1.3.0');
+    assert.equal(result.bundle.ordered_section.structural_provenance.start_heading.label,
+      'Background of the Mergers');
+    assert.equal(result.bundle.governed_source_descriptor.source_limits.basis,
+      'GUARDED_BACKGROUND_SECTION');
+  });
+
 test('source gaps stop before structural selection and disclose no stored record', async () => {
   const fixture = await admittedFixture({ expectedRoles:
     ['MERGER_PROXY_DEFINITIVE', 'MERGER_AGREEMENT'] });

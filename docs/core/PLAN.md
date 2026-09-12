@@ -8965,6 +8965,35 @@ by this feature.
       inputs and first-pass results before tuning. Keep Taleo and Tiffany
       unseen until the initial three-deal evaluation preview. This approval
       does not permit the 50-deal run or tuning against retained unseen results.
+      Source captures are now frozen through Shared Source Core 1.0.3. KCS
+      has a verified 183-unit Background bundle, `39add29d0bcf54b175b18d287a8b2f12522882a5d2d06fb97014d9de6dee506e`.
+      QTS's definitive proxy and required August 18 supplement share admission
+      `696d76898513845355fc1615af018db185880e6448182b5f346dfd790a6df16a`.
+      Inphi's target-filed definitive proxy is preserved under admission
+      `12ee2cf037cbb4acf0f6db0bf8b376be1e2eee6481a310b32ad9c668fa848918`.
+      Its first automatic section selection refused the plural heading.
+      The admitted source and that refusal are retained, as is an earlier
+      wrong-issuer refusal. The narrow plural-heading repair passes 33 focused
+      checks and preserves earlier singular and combined-heading output.
+      KCS's first pass is running as job
+      `ordinary-analysis-job:db2102f292ac8d710881d67cec39d87c6dca35ad17287b87a724a11b4be1d6e3`,
+      with a separate initial allowance of 12 calls. Its first saved results
+      retain the fixed 2.1 extraction and standard 2.1 source-audit profiles.
+      No complete first pass is yet claimed, so this item remains open.
+      The old service's unused claim and stopped supervisor records were
+      retained byte-for-byte after confirming that no job owned the claim.
+      The old service remains stopped. New evaluation work will use a separate
+      local service identity and the current provider identity, without
+      changing historical bindings or refetching the frozen sources.
+      Inphi's prepared Background now contains 76 units. QTS has a 74-unit
+      proxy Background and a separate three-unit supplement update. The
+      supplement retains its amendment instructions and one exact prior-proxy
+      paragraph, independently checked against its printed-page reference.
+      The two QTS runs will keep separate results and coverage; prior text is
+      supporting evidence only. No new combined-analysis schema was added.
+      The source changes pass 56 affected checks; three older local-fixture
+      checks are skipped. The type check, focused lint and independent review
+      also pass. Existing profile values and source captures are unchanged.
 - [ ] Generate a Storyline narrative only from eligible occurrences and cited
       passages.
 - [ ] Preserve generated, edited and accepted narrative revisions.

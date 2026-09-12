@@ -63,6 +63,11 @@ function combinedHeadingHtml() {
       '<b><i>Reasons for the Company Board’s Recommendation');
 }
 
+function pluralHeadingHtml(options = {}) {
+  return defaultHtml(options)
+    .replaceAll('Background of the Merger', 'Background of the Mergers');
+}
+
 test('finds the one structural full Background section after TOC and summary duplicates', async () => {
   const fixture = await createBackgroundSourceFixture();
   const result = buildBackgroundSection(fixture);
@@ -91,6 +96,56 @@ test('accepts the combined Offer and Merger Background heading', async () => {
   assert.equal(result.ordered_section.structural_provenance.end_heading.label,
     'Reasons for the Company Board’s Recommendation');
   assertCompleteAccounting(result);
+});
+
+test('accepts anchored and unanchored standalone Mergers headings with distinct provenance',
+  async () => {
+    for (const [html, expectedTag, expectedAnchor] of [
+      [pluralHeadingHtml(), 'p', 'background'],
+      [pluralHeadingHtml({ styledDivHeadings: true }), 'div', null]
+    ]) {
+      const fixture = await createBackgroundSourceFixture({ html });
+      const result = buildBackgroundSection(fixture);
+
+      assert.ok(exactSectionText(result, fixture.canonicalBytes)
+        .startsWith('Background of the Mergers\nOn 3 September'));
+      assert.equal(result.ordered_section.structural_provenance.locator_version,
+        'background-section-structure/1.3.0');
+      assert.equal(result.ordered_section.structural_provenance.start_heading.tag_name,
+        expectedTag);
+      assert.equal(result.ordered_section.structural_provenance.start_heading.named_anchor,
+        expectedAnchor);
+      assertCompleteAccounting(result);
+    }
+  });
+
+test('keeps standalone Mergers selection unique and refuses linked TOC-only evidence', async () => {
+  const ambiguous = await createBackgroundSourceFixture({
+    html: pluralHeadingHtml({ duplicateFullHeading: true })
+  });
+  assert.throws(() => buildBackgroundSection(ambiguous),
+    /BACKGROUND_SECTION_STRUCTURE_AMBIGUOUS/);
+
+  const tocOnly = await createBackgroundSourceFixture({
+    html: pluralHeadingHtml({ includeFullHeading: false })
+  });
+  assert.throws(() => buildBackgroundSection(tocOnly),
+    /BACKGROUND_SECTION_STRUCTURE_MISSING/);
+});
+
+test('keeps all previously admitted heading forms byte-identical', async () => {
+  const cases = [
+    [{}, 'b49495ff4763e74ecc7dbdb3ca370eeb622ac68c1ad7344ed5346bc07f2bb1ba'],
+    [{ styledDivHeadings: true },
+      '688ab1a8cd6de71f61eb69c4a9e255aa26dd51703e6e231254640a7eb1ea65b7'],
+    [{ html: combinedHeadingHtml() },
+      'ca1ed362c8e99f49a4de3569debb5859edc497adbb3d5078b2a33bb4d950d9ea']
+  ];
+  for (const [options, expectedDigest] of cases) {
+    const fixture = await createBackgroundSourceFixture(options);
+    const result = buildBackgroundSection(fixture);
+    assert.equal(sha256(Buffer.from(JSON.stringify(result))), expectedDigest);
+  }
 });
 
 test('keeps the combined-heading terminal boundary fail-closed', async () => {
