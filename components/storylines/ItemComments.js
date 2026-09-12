@@ -11,8 +11,8 @@ function mergeComments(current, incoming) {
 }
 
 function ItemComments({ occurrenceId, loadComments, saveComment, styles,
-  controlledOpen, hideButton = false }) {
-  const [open, setOpen] = React.useState(false);
+  controlledOpen, hideButton = false, deferInitialRead = false }) {
+  const [open, setOpen] = React.useState(controlledOpen === true);
   const [loaded, setLoaded] = React.useState(false);
   const [comments, setComments] = React.useState([]);
   const [next, setNext] = React.useState(null);
@@ -44,8 +44,8 @@ function ItemComments({ occurrenceId, loadComments, saveComment, styles,
   React.useEffect(() => {
     if (controlledOpen === undefined) return;
     setOpen(controlledOpen);
-    if (controlledOpen && !loaded) void read();
-  }, [controlledOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (controlledOpen && !loaded && !deferInitialRead) void read();
+  }, [controlledOpen, deferInitialRead]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function submit(event) {
     event.preventDefault();
@@ -80,6 +80,8 @@ function ItemComments({ occurrenceId, loadComments, saveComment, styles,
     loaded && !comments.length && h('p', { className: styles.accountNote }, 'No comments yet.'),
     busy === 'read' && h('p', { role: 'status', className: styles.accountNote }, 'Loading comments…'),
     readError && h('p', { role: 'alert', className: styles.accountInlineError }, readError),
+    !loaded && !readError && busy !== 'read' && h('button', { type: 'button',
+      className: styles.accountDetailButton, onClick: () => read(null) }, 'Load saved comments'),
     (readError || next) && h('button', { type: 'button', className: styles.accountDetailButton,
       disabled: Boolean(busy), onClick: () => read(loaded ? next : null) },
     readError ? 'Retry loading comments' : 'Load more comments'),

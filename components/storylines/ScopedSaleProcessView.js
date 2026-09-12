@@ -5,6 +5,8 @@ const { ReadScopeView } = require('./ReadScopeView.js');
 const { ScopedDealOverview } = require('./ScopedDealOverview.js');
 const { ReadingDealAccount } = require('./ReadingDealAccount.js');
 const { createItemCommentsClient } = require('../../lib/client/ordinary-item-comments-client.js');
+const { createInspectionIssueLoader }
+  = require('../../lib/client/ordinary-inspection-issue-client.js');
 const styles = require('./ScopedSaleProcessView.module.css');
 const { assertOrdinaryDraftPageMatchesJob, loadOrdinaryDraftPage, loadOrdinaryEvidence,
   loadOrdinaryLinkedProposals, loadOrdinaryChronologicalAccountPage }
@@ -60,6 +62,14 @@ function assertChronologicalInspectionPage(page, account) {
   return page;
 }
 
+function createScopedItemCommentsClient({ jobId, account, fetcher }) {
+  if (!account) return null;
+  return createItemCommentsClient({ jobId, analysisSnapshotId: account.analysis_snapshot_id,
+    accountId: account.ordinary_chronological_account_id,
+    storylineReleaseId: account.read_scope?.storyline_release_id || null,
+    ...(fetcher ? { fetcher } : {}) });
+}
+
 function SaleProcessShell({ jobId, activeView, accountAvailable, overviewAvailable,
   inspectionAvailable, onSelectView, children }) {
   return React.createElement('div', { className: styles.root },
@@ -103,9 +113,13 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
   const overviewAvailable = displayed?.scope_kind === 'STORYLINE_RELEASE';
   const inspectionAvailable = Boolean(scopeView || initialDraftPage || initialAccountPage);
   const storylineReleaseId = account?.read_scope?.storyline_release_id || null;
-  const commentsClient = account ? createItemCommentsClient({ jobId,
-    analysisSnapshotId: account.analysis_snapshot_id,
-    accountId: account.ordinary_chronological_account_id, storylineReleaseId }) : null;
+  const commentsClient = createScopedItemCommentsClient({ jobId, account });
+  const accountRunId = account?.read_scope?.analysis_run_id || null;
+  const accountSnapshotId = account?.analysis_snapshot_id || null;
+  const inspectionLoader = React.useMemo(() => accountRunId
+    ? createInspectionIssueLoader({ jobId, analysisSnapshotId: accountSnapshotId,
+      readScope: { analysis_run_id: accountRunId }, initialDraftPage }) : null,
+  [jobId, accountRunId, accountSnapshotId, initialDraftPage]);
 
   async function loadInspectionFirstPage() {
     if (assembly || scopeView || loading.current) return;
@@ -155,6 +169,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     activeView === 'account'
       ? React.createElement(ReadingDealAccount, { account, jobId, initialReadingPage, busy, error,
         loadComments: commentsClient.loadComments, saveComment: commentsClient.saveComment,
+        inspectionLoader,
         onLoadMore: loadMoreAccount,
         detailLoader: ({ occurrenceId, cursor }) => loadOrdinaryChronologicalAccountPage({
           jobId, occurrenceId, cursor,
@@ -180,6 +195,9 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
           error && React.createElement('p', { className: styles.error, role: 'alert' }, error),
           displayed && React.createElement(ReadScopeView, { scopeView: displayed, navigation: null,
             selectedReview: null, displayTitle: 'Inspection',
+            loadComments: commentsClient?.loadComments,
+            saveComment: commentsClient?.saveComment,
+            commentStyles: styles,
             evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
               jobId, readScope, evidenceSpanId }),
             linkedProposalsLoader: displayed.scope_kind === 'ANALYSIS_RUN'
@@ -190,4 +208,5 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
 }
 
 module.exports = { SaleProcessShell, ScopedSaleProcessView, appendChronologicalAccountPage,
-  assertChronologicalInspectionPage, appendVerifiedDraftPage, scopedSaleProcessViewKey };
+  assertChronologicalInspectionPage, appendVerifiedDraftPage, createScopedItemCommentsClient,
+  scopedSaleProcessViewKey };

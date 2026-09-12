@@ -14,6 +14,16 @@ const {
   parseLaunchPlan
 } = require('../lib/admin/launch-plan');
 
+const PREVIEW = 'https://deal-storylines-phase-0-codenamehashs-projects.vercel.app';
+const resultLink = (label, character) => `[${label}](${PREVIEW}/admin/storyline-analysis?job_id=`
+  + `ordinary-analysis-job%3A${character.repeat(64)})`;
+const SAVED_RESULTS_LINE = '- Saved evaluation results, no reruns: '
+  + [resultLink('KCS, stopped after 81/183 sections', 'a'),
+    resultLink('QTS proxy, stopped after 68/74 sections', 'b'),
+    resultLink('Inphi, source reading complete but source checking stopped', 'c'),
+    resultLink('QTS supplement, two flagged draft items', 'd')].join('; ')
+  + '. These are partial or flagged results, not completed deal evaluations.';
+
 function loadPage() {
   const filename = path.resolve(__dirname, '../pages/admin/launch-plan.js');
   const { code } = swc.transformSync(fsSync.readFileSync(filename, 'utf8'), {
@@ -94,6 +104,70 @@ Exit:
   assert.equal(plan.phases[1].state, 'not_started');
   assert.equal(plan.currentPhase, 'Phase 2, remaining source-backed fact groups');
   assert.equal(plan.observedResult, 'one real source loaded through the shared boundary with exact bytes');
+});
+
+test('saved evaluation links and incomplete status derive from their one PLAN line', () => {
+  const plan = parseLaunchPlan(`${SAVED_RESULTS_LINE}\n\n## 7. Delivery checklist\n## 8. Lean verification`);
+  assert.equal(plan.savedEvaluationResults.items.length, 4);
+  assert.deepEqual(plan.savedEvaluationResults.items.map(item => item.label), [
+    'KCS, stopped after 81/183 sections',
+    'QTS proxy, stopped after 68/74 sections',
+    'Inphi, source reading complete but source checking stopped',
+    'QTS supplement, two flagged draft items'
+  ]);
+  assert.ok(plan.savedEvaluationResults.items.every(item => item.href.startsWith(
+    `${PREVIEW}/admin/storyline-analysis?job_id=ordinary-analysis-job%3A`)));
+  assert.equal(plan.savedEvaluationResults.note,
+    'These are partial or flagged results, not completed deal evaluations.');
+});
+
+test('a plan without the saved-result line stays compatible and checklist counts do not change', () => {
+  const source = `## 7. Delivery checklist
+### Phase 0. First phase, 1 day
+- [x] Finished item.
+- [ ] Open item.
+## 8. Lean verification`;
+  const before = parseLaunchPlan(source);
+  const after = parseLaunchPlan(`${SAVED_RESULTS_LINE}\n${source}`);
+  assert.equal(before.savedEvaluationResults, null);
+  assert.deepEqual(after.counts, before.counts);
+  assert.deepEqual(after.phases, before.phases);
+});
+
+test('saved-result links reject unsafe or rebound destinations', () => {
+  const unsafe = [
+    resultLink('   ', 'a'),
+    '[KCS](javascript:alert(1))',
+    '[KCS](https://example.com/admin/storyline-analysis?job_id=ordinary-analysis-job%3A'
+      + `${'a'.repeat(64)})`,
+    `[KCS](${PREVIEW}/other?job_id=ordinary-analysis-job%3A${'a'.repeat(64)})`,
+    `[KCS](${PREVIEW}/admin/storyline-analysis?job_id=ordinary-analysis-job%3A${'a'.repeat(64)}&x=1)`,
+    `[KCS](${PREVIEW}/admin/storyline-analysis?job_id=wrong)`
+  ];
+  const relative = `[KCS](/admin/storyline-analysis?job_id=ordinary-analysis-job%3A${'a'.repeat(64)})`;
+  assert.equal(parseLaunchPlan(SAVED_RESULTS_LINE.replace(
+    resultLink('KCS, stopped after 81/183 sections', 'a'), relative))
+    .savedEvaluationResults.items[0].href,
+  `/admin/storyline-analysis?job_id=ordinary-analysis-job%3A${'a'.repeat(64)}`);
+  for (const link of unsafe) assert.throws(() => parseLaunchPlan(SAVED_RESULTS_LINE.replace(
+    resultLink('KCS, stopped after 81/183 sections', 'a'), link)),
+  /LAUNCH_PLAN_SAVED_RESULT_INVALID/);
+  const links = ['a', 'b', 'c', 'd'].map((character, index) => resultLink(`Result ${index + 1}`, character));
+  const line = values => `- Saved evaluation results, no reruns: ${values.join('; ')}. Partial.`;
+  for (const invalid of [links.slice(0, 3), [...links, resultLink('Result 5', 'e')],
+    [links[0], links[0], links[2], links[3]]]) {
+    assert.throws(() => parseLaunchPlan(line(invalid)), /LAUNCH_PLAN_SAVED_RESULT_INVALID/);
+  }
+});
+
+test('saved-result labels render as escaped text and not markup', () => {
+  const line = SAVED_RESULTS_LINE.replace('KCS, stopped after 81/183 sections',
+    '<img src=x onerror=alert(1)>');
+  const html = renderToStaticMarkup(React.createElement(loadPage(), {
+    plan: parseLaunchPlan(`${line}\n## 7. Delivery checklist\n## 8. Lean verification`) }));
+  assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
+  assert.ok(!html.includes('<img src=x'));
+  assert.ok(html.includes('aria-label="Saved evaluation results"'));
 });
 
 test('declared work in progress does not claim a completed task or phase', () => {

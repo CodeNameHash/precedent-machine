@@ -13,6 +13,7 @@ Execution view:
 - Completed Metsera source-check draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
 - Current phase: Phase 4, first-pass evaluation on the three approved deals
+- Saved evaluation results, no reruns: [KCS, stopped after 81/183 sections](https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3Adb2102f292ac8d710881d67cec39d87c6dca35ad17287b87a724a11b4be1d6e3); [QTS proxy, stopped after 68/74 sections](https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3Afdc749d1aff9a5a517edb89d8eabf6bd9ea08d1019a9d56ce9b9d7c298c22bdf); [Inphi, source reading complete but source checking stopped](https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A509224edcea6bf3b02b6b537c0a772a72a2d05bc080f6b9de0f7e1bc0fef06c1); [QTS supplement, two flagged draft items](https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A9483b68f29a480e01f765eec667ec9c463136231d3d06fe5cd186869908bef81). These are partial or flagged results, not completed deal evaluations.
 - Current delivery target: usable private product through the agreed pilot.
   The 50-deal expansion is deferred and is not a current execution target.
 - Ben's preview limit, 2026-09-08: show the working product before processing
@@ -9026,6 +9027,32 @@ source links. It does not authorise new deals. Structured filters alone do
 not close natural-language compilation, semantic retrieval, comparison or
 automation qualification.
 
+Ben's next reading-page review remains open: combine source-linked meeting
+records beyond January 23; remove repeated proposal headings and condition
+quotations; add exact-item comments in Inspection and beside unresolved issues;
+restore the original timeline's short-summary hierarchy; fix the proposal
+sidebar spacing; group the August 17 proposal and its exclusivity terms where
+their saved relationships support this; and show the September 10 discussions
+with Parties 3, 4, 6 and 7 as one short disclosure. Use the retained original
+Merger Brief components as the visual reference. Keep all original records,
+conditions, citations and comments available without printing each record as a
+separate full summary. The work proceeds in the existing visible UI, grouping
+and review tasks. No new deal run or evaluation retry is authorised by this
+feedback. The prepared numbered-display database update and first Metsera
+publication remain held pending Ben's explicit approval. Do not mark this
+review complete until the actual revised page has been checked.
+
+The compact display and comment changes are integrated locally. One exact
+"Review issue" action opens the saved reason and that item's comment editor.
+Inspection shows an editor for each displayed item without fetching all saved
+comment histories at page load. Duplicate proposal introductions and repeated
+detail text are suppressed only in the short summary; conditions, original
+records, source links and comment identities remain available. The layout
+uses the original timeline's quiet date column and narrower divisions, and
+removes the proposal sidebar's extra right-hand gap. The combined 50 affected
+checks, type check and focused lint pass. These changes do not need the held
+database update. They are not yet claimed live at this checkpoint.
+
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.
       Selected 2026-09-10 from the existing proposal, without opening new
@@ -9065,14 +9092,14 @@ automation qualification.
       The admitted source and that refusal are retained, as is an earlier
       wrong-issuer refusal. The narrow plural-heading repair passes 33 focused
       checks and preserves earlier singular and combined-heading output.
-      KCS's first pass is running as job
+      KCS's first pass started as job
       `ordinary-analysis-job:db2102f292ac8d710881d67cec39d87c6dca35ad17287b87a724a11b4be1d6e3`,
       with a separate initial allowance of 12 calls. Its first saved results
       retain the fixed 2.1 extraction and standard 2.1 source-audit profiles.
-      No complete first pass is yet claimed, so this item remains open.
-      Verified clean checkpoints have saved KCS 36/183 units, QTS 48/74 and
+      This five-deal item remains open. Historical clean checkpoints saved
+      KCS 36/183 units, QTS 48/74 and
       Inphi 36/76, using 120 new model calls through those checkpoints. Further
-      units are in progress. The three deals run in
+      units then continued. The three deals ran in
       separate bounded workers within this same checklist item. No transport
       failure or retry occurred in those batches. QTS proxy job is
       `ordinary-analysis-job:fdc749d1aff9a5a517edb89d8eabf6bd9ea08d1019a9d56ce9b9d7c298c22bdf`;
@@ -9133,8 +9160,8 @@ automation qualification.
       The reading view has two groups, partial source coverage and no claim
       of accepted facts. The isolated validator patch is not required to read
       the completed attachment. No additional catalogue entry has been added.
-      Subsequent clean checkpoints confirm KCS 60/183 and Inphi 76/76 source
-      units. Inphi is PAUSED at version 228 with no claim, not READY. Completion
+      A later historical checkpoint recorded KCS 60/183 and Inphi 76/76 source
+      units. Inphi was PAUSED at version 228 with no claim, not READY. Completion
       of source reading does not close its relationship checks, source audit
       or result delivery.
       The old service's unused claim and stopped supervisor records were
@@ -9151,6 +9178,20 @@ automation qualification.
       The source changes pass 56 affected checks; three older local-fixture
       checks are skipped. The type check, focused lint and independent review
       also pass. Existing profile values and source captures are unchanged.
+      Final first-pass status, independently read on 2026-09-12: KCS is FAILED
+      at version 246 with no claim, after 81/183 completed source units and
+      82 received model responses. Its final provider response was received
+      successfully; the run failed during validation, not transport. Inphi
+      is RECOVERY_REQUIRED at version 255 with no claim. It completed 76/76
+      source units and eight relationship batches, but its first source-check
+      call timed out with no final response. It retains 85 reserved calls,
+      84 completed provider calls and zero of 15 completed source-check
+      batches. Neither worker nor supervisor remains active, and neither
+      lock is held. No retry, lock change or source modification occurred.
+      The three jobs remain separate from the ready, flagged QTS supplement.
+      Exact linked status pages show the correct saved job status but currently
+      use the generic source label "Saved analysis". They are status evidence,
+      not a completed three-deal summary preview. Taleo and Tiffany stay held.
 - [ ] Generate a Storyline narrative only from eligible occurrences and cited
       passages.
 - [ ] Preserve generated, edited and accepted narrative revisions.

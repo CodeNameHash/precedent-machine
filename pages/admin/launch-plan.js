@@ -75,6 +75,20 @@ export default function LaunchPlan({ plan }) {
             <p>{plan.observedResult || 'No verified product result recorded.'}</p>
           </section>
 
+          {plan.savedEvaluationResults && (
+            <section className={styles.savedResults} aria-label="Saved evaluation results">
+              <div>
+                <span className={styles.eyebrow}>Saved evaluation results</span>
+                <p>{plan.savedEvaluationResults.note}</p>
+              </div>
+              <ul>
+                {plan.savedEvaluationResults.items.map((item) => (
+                  <li key={item.href}><a href={item.href}>{item.label}</a></li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <section className={styles.workspace}>
             <div className={styles.phaseList}>
               <div className={styles.sectionTitle}>

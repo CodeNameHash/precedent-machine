@@ -15,7 +15,68 @@ function member(n, concept, heading, lead, topic = null) {
 }
 const loaders = { detailLoader: () => { throw new Error('DETAIL_MUST_NOT_LOAD'); },
   evidenceLoader: () => { throw new Error('SOURCE_MUST_NOT_LOAD'); },
+  inspectionLoader: () => { throw new Error('INSPECTION_MUST_NOT_LOAD'); },
   loadComments: () => { throw new Error('COMMENTS_MUST_NOT_LOAD'); }, saveComment: () => {} };
+
+function interactiveReadingGroup() {
+  let active = null;
+  const reactPath = require.resolve('react');
+  const original = require('react');
+  const cached = require.cache[reactPath];
+  const fake = { ...original,
+    createElement(type, props, ...children) {
+      return { type, props: props || {}, children: children.flat(Infinity)
+        .filter(value => value !== false && value !== null && value !== undefined) };
+    },
+    useState(initial) { return active.useState(initial); },
+    useRef(initial) { return active.useRef(initial); }
+  };
+  cached.exports = fake;
+  const componentPath = require.resolve('../components/storylines/ReadingDealAccount');
+  delete require.cache[componentPath];
+  const loaded = require(componentPath);
+  cached.exports = original;
+  delete require.cache[componentPath];
+  function create(Component, props) {
+    const states = [];
+    const refs = [];
+    let stateCursor = 0;
+    let refCursor = 0;
+    const harness = {
+      useState(initial) {
+        const index = stateCursor++;
+        if (!(index in states)) states[index] = typeof initial === 'function' ? initial() : initial;
+        return [states[index], value => { states[index] = typeof value === 'function'
+          ? value(states[index]) : value; }];
+      },
+      useRef(initial) {
+        const index = refCursor++;
+        if (!refs[index]) refs[index] = { current: initial };
+        return refs[index];
+      },
+      render() {
+        stateCursor = 0; refCursor = 0; active = harness;
+        try { return Component(props); } finally { active = null; }
+      }
+    };
+    return harness;
+  }
+  return { ...loaded, create };
+}
+
+function treeNodes(root, predicate, found = []) {
+  if (!root || typeof root !== 'object') return found;
+  if (predicate(root)) found.push(root);
+  for (const child of root.children || []) treeNodes(child, predicate, found);
+  return found;
+}
+
+function treeText(root) {
+  if (typeof root === 'string' || typeof root === 'number') return String(root);
+  return (root?.children || []).map(treeText).join('');
+}
+
+const tick = () => new Promise(resolve => setImmediate(resolve));
 
 test('an item link waits for its exact occurrence and rejects malformed fragments', () => {
   let available = false;
@@ -108,6 +169,232 @@ test('compact tokens show one category, party pills and italic connectives', () 
   assert.ok(html.includes('class="readingPill">Metsera</span>'));
   assert.ok(!html.includes('Legacy repeated'));
   assert.ok(html.includes(`id="${id(1)}"`));
+});
+
+test('a proposal summary keeps limiting conditions and moves repeated detail behind one control', () => {
+  const proposal = member(1, 'bid.proposal', 'Non-binding proposal',
+    'Pfizer proposed to acquire Metsera for up to $39.00 per share.');
+  proposal.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Non-binding proposal' },
+    { kind: 'TEXT', text: 'from' }, { kind: 'PARTY', text: 'Pfizer' },
+    { kind: 'TEXT', text: 'at' }, { kind: 'VALUE', text: 'up to $39.00 per share' }
+  ] }, { kind: 'DETAILS', items: [
+    'Consideration: same terms as the prior proposal except revised milestones.',
+    'A second long milestone description.'
+  ] }, { kind: 'QUALIFICATIONS', items: [
+    'Subject to completion of due diligence.',
+    'Unless price improved, Metsera would proceed with its IPO.',
+    'Party 1 proposed, but did not enter, exclusivity.'
+  ] }], proposal: { bidder: 'Pfizer', per_share: { display: 'up to $39.00 per share' },
+    aggregate: null, stated_terms: 'Up to $39.00 per share.', components: [] } };
+  const account = { ordinary_chronological_account_id: 'account', analysis_snapshot_id: 'snapshot',
+    read_scope: {}, coverage: { qualification: 'UNQUALIFIED_DRAFT', status: 'COMPLETE' } };
+  const page = { groups: [{ group_id: id(1), heading: 'Non-binding proposal',
+    timing: { state: 'EXACT_DATE', label: '2025-08-11', sort_key: '2025-08-11' },
+    members: [proposal], tags: ['Bid'], topics: [] }],
+  filter: { bidder: '', event: '', topic: '' }, filter_options: { bidders: [], events: [] },
+  total_groups: 1, matching_groups: 1, total_records: 1, next_cursor: null };
+  const html = renderToStaticMarkup(React.createElement(ReadingDealAccount, {
+    account, initialReadingPage: page, jobId: 'job', styles, ...loaders }));
+  assert.equal((html.match(/>Non-binding proposal</g) || []).length, 1);
+  assert.ok(html.includes('Subject to completion of due diligence.'));
+  assert.ok(html.includes('Unless price improved, Metsera would proceed with its IPO.'));
+  assert.ok(html.includes('Party 1 proposed, but did not enter, exclusivity.'));
+  assert.ok(!html.includes('A second long milestone description.'));
+  assert.ok(html.includes('Full proposal terms in Details'));
+  assert.ok(!html.includes('Pfizer proposed to acquire Metsera'));
+});
+
+test('a plural unpriced proposal introduction stays structural beside its priced child', () => {
+  const introduction = member(1, 'bid.proposal', 'Non-binding proposal',
+    'Pfizer made a proposal to acquire Metsera.');
+  introduction.has_review_issue = true;
+  introduction.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Non-binding proposal' }, { kind: 'TEXT', text: 'from' },
+    { kind: 'PARTY', text: 'Pfizer', role: 'BIDDER' }
+  ] }], proposal: { bidder: 'Pfizer', per_share: null, aggregate: null,
+    stated_terms: null, components: [] } };
+  const priced = member(2, 'bid.proposal', 'Non-binding proposal',
+    'Pfizer proposed to acquire Metsera for up to $39.00 per share.');
+  priced.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Non-binding proposal' }, { kind: 'TEXT', text: 'from' },
+    { kind: 'PARTY', text: 'Pfizer', role: 'BIDDER' }, { kind: 'TEXT', text: 'at' },
+    { kind: 'VALUE', text: 'up to $39.00 per share' }
+  ] }], proposal: { bidder: 'Pfizer', per_share: { display: 'up to $39.00 per share' },
+    aggregate: null, stated_terms: 'Up to $39.00 per share.', components: [] } };
+  const condition = member(3, 'negotiation.event', 'Bid condition',
+    'Pfizer required voting and support agreements as a condition to signing.');
+  condition.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Bid condition' },
+    { kind: 'DETAIL', text: condition.reading.lead }
+  ] }, { kind: 'DETAILS', items: ['A longer source-shaped repetition of that condition.'] }] };
+  const account = { ordinary_chronological_account_id: 'account', analysis_snapshot_id: 'snapshot',
+    read_scope: {}, coverage: { qualification: 'UNQUALIFIED_DRAFT', status: 'COMPLETE' } };
+  const page = { groups: [{ group_id: id(1), heading: 'Non-binding proposal',
+    timing: { state: 'EXACT_DATE', label: '2025-08-11', sort_key: '2025-08-11' },
+    members: [introduction, priced, condition], tags: ['Bid'], topics: [] }],
+  filter: { bidder: '', event: '', topic: '' }, filter_options: { bidders: [], events: [] },
+  total_groups: 1, matching_groups: 1, total_records: 3, next_cursor: null };
+  const html = renderToStaticMarkup(React.createElement(ReadingDealAccount, {
+    account, initialReadingPage: page, jobId: 'job', styles, ...loaders }));
+  assert.equal((html.match(/>Non-binding proposal</g) || []).length, 1);
+  assert.ok(html.includes('up to $39.00 per share'));
+  assert.ok(html.includes('required voting and support agreements'));
+  assert.ok(!html.includes('A longer source-shaped repetition'));
+  assert.equal((html.match(/data-occurrence-id=/g) || []).length, 3);
+  assert.ok(html.includes('>Review issue</button>'));
+});
+
+test('a flagged event offers review in its exact event panel', () => {
+  const proposal = member(1, 'bid.proposal', 'Non-binding proposal', 'A proposal was made.');
+  proposal.has_review_issue = true;
+  proposal.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Non-binding proposal' }, { kind: 'TEXT', text: 'from' },
+    { kind: 'PARTY', text: 'Party 1' }
+  ] }] };
+  const account = { ordinary_chronological_account_id: 'account', analysis_snapshot_id: 'snapshot',
+    read_scope: {}, coverage: { qualification: 'UNQUALIFIED_DRAFT', status: 'COMPLETE' } };
+  const page = { groups: [{ group_id: id(1), heading: 'Non-binding proposal',
+    timing: { state: 'EXACT_DATE', label: '2025-08-11', sort_key: '2025-08-11' },
+    members: [proposal], tags: ['Bid'], topics: [] }],
+  filter: { bidder: '', event: '', topic: '' }, filter_options: { bidders: [], events: [] },
+  total_groups: 1, matching_groups: 1, total_records: 1, next_cursor: null };
+  const html = renderToStaticMarkup(React.createElement(ReadingDealAccount, {
+    account, initialReadingPage: page, jobId: 'job', styles, ...loaders }));
+  assert.ok(html.includes('>Review issue</button>'));
+  assert.ok(html.includes('aria-controls="event-review-'));
+});
+
+test('source-linked contacts use one purpose line with every named party and retain every anchor', () => {
+  const parties = ['Party 4', 'Party 6', 'Party 3', 'Party 7'];
+  const members = parties.map((party, index) => {
+    const row = member(index + 1, 'contact.event', 'Contact',
+      `Metsera advisers and ${party} discussed a potential transaction.`,
+      `${party}’s interest in exploring a potential strategic transaction with Metsera`);
+    row.reading.participants = ['representatives of Metsera’s financial advisors', party];
+    return row;
+  });
+  const group = { group_id: members[0].occurrence_id, heading: 'Contact',
+    timing: { state: 'EXACT_DATE', label: '2025-09-10', sort_key: '2025-09-10' },
+    members, tags: ['Contact'], topics: [], summary_links: members.slice(1).map(row => ({
+      basis: 'EXPLICIT_EACH_OF_CONTACT_LIST', anchor_occurrence_id: members[0].occurrence_id,
+      child_occurrence_id: row.occurrence_id })) };
+  const account = { ordinary_chronological_account_id: 'account', analysis_snapshot_id: 'snapshot',
+    read_scope: {}, coverage: { qualification: 'UNQUALIFIED_DRAFT', status: 'COMPLETE' } };
+  const page = { groups: [group], filter: { bidder: '', event: '', topic: '' },
+    filter_options: { bidders: [], events: [] }, total_groups: 1, matching_groups: 1,
+    total_records: 4, next_cursor: null };
+  const html = renderToStaticMarkup(React.createElement(ReadingDealAccount, {
+    account, initialReadingPage: page, jobId: 'job', styles, ...loaders }));
+  assert.equal((html.match(/>Contact<\/button>/g) || []).length, 1);
+  for (const party of parties) assert.equal((html.match(new RegExp(`>${party}<`, 'g')) || []).length, 1);
+  assert.equal((html.match(/data-occurrence-id=/g) || []).length, 4);
+  assert.equal((html.match(/>representatives of Metsera’s financial advisors</g) || []).length, 1);
+  assert.ok(html.includes('interest in exploring a potential strategic transaction with Metsera'));
+  assert.ok(!html.includes('Metsera advisers and Party 6 discussed'));
+});
+
+test('source-linked contacts remain individually visible when their purposes cannot combine', () => {
+  const first = member(1, 'contact.event', 'Contact', 'Party 4 discussed a transaction.',
+    'Party 4’s interest in a transaction');
+  const second = member(2, 'contact.event', 'Contact', 'Party 6 discussed financing.',
+    'Party 6’s interest in financing');
+  first.reading.participants = ['Metsera adviser', 'Party 4'];
+  second.reading.participants = ['Metsera adviser', 'Party 6'];
+  const account = { ordinary_chronological_account_id: 'account', analysis_snapshot_id: 'snapshot',
+    read_scope: {}, coverage: { qualification: 'UNQUALIFIED_DRAFT', status: 'COMPLETE' } };
+  const page = { groups: [{ group_id: first.occurrence_id, heading: 'Contact',
+    timing: { state: 'EXACT_DATE', label: '2025-09-10', sort_key: '2025-09-10' },
+    members: [first, second], tags: ['Contact'], topics: [], summary_links: [{
+      basis: 'EXPLICIT_EACH_OF_CONTACT_LIST', anchor_occurrence_id: first.occurrence_id,
+      child_occurrence_id: second.occurrence_id }] }],
+  filter: { bidder: '', event: '', topic: '' }, filter_options: { bidders: [], events: [] },
+  total_groups: 1, matching_groups: 1, total_records: 2, next_cursor: null };
+  const html = renderToStaticMarkup(React.createElement(ReadingDealAccount, {
+    account, initialReadingPage: page, jobId: 'job', styles, ...loaders }));
+  assert.ok(html.includes('Party 4 discussed a transaction.'));
+  assert.ok(html.includes('Party 6 discussed financing.'));
+  assert.equal((html.match(/data-occurrence-id=/g) || []).length, 2);
+});
+
+test('source-linked proposal changes fold into the proposal but entered exclusivity stays separate', () => {
+  const proposal = member(1, 'bid.proposal', 'Non-binding proposal', 'Party 2 revised its proposal.');
+  const change = member(2, 'bid.change', 'Bid change', 'The CVR milestones changed.');
+  const proposed = member(3, 'exclusivity.proposed_term_change', 'Proposed exclusivity change',
+    'Party 2 proposed a shorter exclusivity period.');
+  const entered = member(4, 'exclusivity.entered', 'Exclusivity entered',
+    'Metsera and Party 2 entered exclusivity.');
+  const members = [proposal, change, proposed, entered];
+  const group = { group_id: proposal.occurrence_id, heading: proposal.heading,
+    timing: { state: 'EXACT_DATE', label: '2025-08-17', sort_key: '2025-08-17' },
+    members, tags: ['Bid'], topics: [], summary_links: [{
+      basis: 'EXACT_REVISED_PROPOSAL_RECORD', anchor_occurrence_id: proposal.occurrence_id,
+      child_occurrence_id: change.occurrence_id }, {
+      basis: 'EXPLICIT_PROPOSAL_EXCLUSIVITY_TERM', anchor_occurrence_id: proposal.occurrence_id,
+      child_occurrence_id: proposed.occurrence_id }] };
+  const account = { ordinary_chronological_account_id: 'account', analysis_snapshot_id: 'snapshot',
+    read_scope: {}, coverage: { qualification: 'UNQUALIFIED_DRAFT', status: 'COMPLETE' } };
+  const page = { groups: [group], filter: { bidder: '', event: '', topic: '' },
+    filter_options: { bidders: [], events: [] }, total_groups: 1, matching_groups: 1,
+    total_records: 4, next_cursor: null };
+  const html = renderToStaticMarkup(React.createElement(ReadingDealAccount, {
+    account, initialReadingPage: page, jobId: 'job', styles, ...loaders }));
+  assert.ok(html.includes('Party 2 revised its proposal.'));
+  assert.ok(!html.includes('The CVR milestones changed.'));
+  assert.ok(html.includes('Party 2 proposed a shorter exclusivity period.'));
+  assert.ok(html.includes('Metsera and Party 2 entered exclusivity.'));
+  assert.equal((html.match(/data-occurrence-id=/g) || []).length, 4);
+});
+
+test('review issue loads only the selected member and keeps exact row panels mounted', async () => {
+  const { ReadingEventGroup, create } = interactiveReadingGroup();
+  const first = member(1, 'bid.proposal', 'Proposal A', 'First proposal.');
+  const second = member(2, 'bid.proposal', 'Proposal B', 'Second proposal.');
+  first.has_review_issue = true; second.has_review_issue = true;
+  first.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Proposal A' }] }] };
+  second.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Proposal B' }] }, { kind: 'DETAILS', items: ['Repeated detail.'] }] };
+  const calls = [];
+  const view = create(ReadingEventGroup, { group: { group_id: first.occurrence_id,
+    heading: 'Proposals', timing: { state: 'EXACT_DATE', label: '2025-08-11' },
+    members: [first, second], tags: ['Bid'], topics: [] }, styles, draft: true, readScope: {},
+  ...loaders, onToken() {}, onTopic() {}, async inspectionLoader(input) {
+    calls.push(input); return { occurrence_id: input.occurrenceId, records: [{
+      candidate_id: `candidate:${'3'.repeat(64)}`, concept_id: 'bid.proposal',
+      exception_state: 'FLAGGED', reasons: ['The stated value needs source confirmation.'] }] };
+  } });
+  let tree = view.render();
+  const reviewButtons = treeNodes(tree, node => node.type === 'button'
+    && treeText(node) === 'Review issue');
+  reviewButtons[0].props.onClick(); await tick(); tree = view.render();
+  assert.deepEqual(calls, [{ occurrenceId: first.occurrence_id, expectedRecordCount: 1 }]);
+  assert.ok(treeText(tree).includes('The stated value needs source confirmation.'));
+  const expandedReview = treeNodes(tree, node => node.type === 'button'
+    && treeText(node) === 'Review issue').map(node => node.props['aria-expanded']);
+  assert.deepEqual(expandedReview, [true, false]);
+  let rows = treeNodes(tree, node => typeof node.type === 'function'
+    && node.type.name === 'ChronologicalOccurrence');
+  assert.deepEqual(rows.map(node => node.props.controlledPanel), ['comments', null]);
+
+  const secondSummary = treeNodes(tree, node => typeof node.type === 'function'
+    && node.type.name === 'CompactReading' && node.props.reading === second.reading)[0];
+  secondSummary.props.onOpenDetails(); tree = view.render();
+  assert.ok(!treeText(tree).includes('The stated value needs source confirmation.'));
+  rows = treeNodes(tree, node => typeof node.type === 'function'
+    && node.type.name === 'ChronologicalOccurrence');
+  assert.deepEqual(rows.map(node => node.props.controlledPanel), [null, 'details']);
+
+  treeNodes(tree, node => node.type === 'button' && treeText(node) === 'Review issue')[0]
+    .props.onClick(); await tick(); tree = view.render();
+  treeNodes(tree, node => node.type === 'button'
+    && /^Comments:/.test(node.props['aria-label'] || ''))[0].props.onClick();
+  tree = view.render();
+  rows = treeNodes(tree, node => typeof node.type === 'function'
+    && node.type.name === 'ChronologicalOccurrence');
+  assert.deepEqual(rows.map(node => node.props.controlledPanel), ['comments', 'comments']);
+  assert.equal(treeNodes(tree, node => node.type === 'button'
+    && /^Comments:/.test(node.props['aria-label'] || ''))[0].props['aria-expanded'], true);
 });
 
 test('a flagged proposal warns on the card before its summary without inventing a failure reason', () => {

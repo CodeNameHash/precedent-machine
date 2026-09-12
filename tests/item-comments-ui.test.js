@@ -88,6 +88,26 @@ const savedComment = { comment_id: commentId, comment_request_id: requestId,
   text: 'Persisted after refresh.', created_at: '2026-09-12T17:30:00.000Z' };
 const styles = new Proxy({}, { get: (_target, key) => String(key) });
 
+test('an open Inspection editor is visible without loading every comment history', async () => {
+  const { ItemComments, create } = fakeReactHarness();
+  let reads = 0;
+  const view = create(ItemComments, { occurrenceId, styles, hideButton: true,
+    controlledOpen: true, deferInitialRead: true,
+    loadComments: async () => { reads += 1; return { comments: [], next_cursor: null }; },
+    async saveComment() {} });
+  let tree = view.render();
+  assert.equal(nodes(tree, node => node.type === 'section')[0].props.hidden, false);
+  assert.equal(nodes(tree, node => node.type === 'textarea').length, 1);
+  assert.equal(reads, 0);
+  const load = nodes(tree, node => node.type === 'button'
+    && text(node) === 'Load saved comments')[0];
+  load.props.onClick();
+  await tick();
+  tree = view.render();
+  assert.equal(reads, 1);
+  assert.match(text(tree), /No comments yet\./);
+});
+
 test('date-column controls can open comments without losing unsaved text when another panel opens', async () => {
   const { ItemComments, create } = fakeReactHarness();
   let reads = 0;

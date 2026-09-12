@@ -102,7 +102,7 @@
 
 .content {
   min-width: 0;
-  max-width: 1120px;
+  max-width: none;
   padding: 42px 54px 80px;
   color: #000;
   background: #fff;
@@ -683,6 +683,7 @@
 }
 .content > .readingAccount > header h1 { max-width: 32ch; font-size: clamp(26px, 3vw, 38px); line-height: 1.08; }
 .content > .readingAccount { max-width: 1320px; }
+.content:has(> .readingAccount) { padding-right: 24px; }
 .readingAccount .readingStatus { margin-bottom: 4px; padding: 10px 0; }
 .readingFilters {
   display: flex;
@@ -698,16 +699,16 @@
 .readingFilters p { font-size: 12px; color: #606060; margin: 0 0 8px; }
 .readingWorkspace { min-width: 0; }
 .readingWorkspaceWithSidebar { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; align-items: start; }
-.readingTimeline { display: grid; gap: 14px; min-width: 0; }
-.readingEvent { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: start; }
+.readingTimeline { display: grid; gap: 0; min-width: 0; }
+.readingEvent { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: start; padding: 12px 0; border-bottom: 1px solid #e0e0e0; }
 .readingDate { font-size: 13px; font-weight: 600; padding-top: 12px; }
 .readingDate p { margin: 0 0 6px; }
 .dateControls { display: flex; gap: 4px 10px; flex-wrap: wrap; font-size: 10px; font-weight: 400; }
 .dateControls button[aria-expanded="true"] { font-weight: 700; text-decoration-thickness: 2px; }
-.readingGroup { min-width: 0; border: 1px solid #dededb; border-radius: 8px; padding: 14px 16px; background: #fff; }
+.readingGroup { min-width: 0; padding: 4px 0 6px 18px; border-left: 2px solid #1f1f1f; background: #fff; }
 .readingSummary { min-width: 0; font-size: 14px; line-height: 1.55; scroll-margin-top: 24px; }
 .readingSummary:empty { display: none; }
-.readingSummary + .readingSummary { margin-top: 8px; }
+.readingSummary + .readingSummary { margin-top: 6px; padding-top: 6px; border-top: 1px solid #eee; }
 .readingSummary .accountLead { margin: 0; font-size: 14px; line-height: 1.55; }
 .readingGroup > summary { cursor: pointer; font-weight: 600; font-size: 16px; }
 .readingGroup .accountOccurrence { border: 0; border-radius: 0; padding: 5px 0; box-shadow: none; scroll-margin-top: 24px; }
@@ -716,6 +717,8 @@
 .readingGroup .accountLead { font: inherit; font-size: 14px; line-height: 1.45; margin: 0; }
 .readingGroup .accountActions { gap: 12px; margin-top: 5px; font-size: 11px; }
 .compactSummary p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; margin: 0; font-size: 14px; line-height: 1.5; }
+.compactMore { margin: 2px 0 0 22px; padding: 0; border: 0; background: transparent; color: #555; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+.compactMore:hover { color: #000; }
 .readingPill, .readingCategoryPill { display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 3px 9px; border: 0; border-radius: 12px; background: #f0f1ed; font-size: 12px; line-height: 1.45; color: #1b1b1b; text-align: left; }
 .readingAccount button.readingPill, .readingAccount button.readingCategoryPill { cursor: pointer; border-radius: 12px; }
 button.readingPill:hover, button.readingCategoryPill:hover { background: #dddeda; }
@@ -766,6 +769,11 @@ button.readingPill:hover, button.readingCategoryPill:hover { background: #dddeda
 .proposalHistoryRow .proposalIssue { font-size: 9px; text-transform: uppercase; letter-spacing: .06em; margin: 0; }
 .eventReviewPanel { margin-top: 14px; padding-top: 4px; border-top: 1px solid #ddd; }
 .eventReviewPanel > section > h4 { margin: 14px 0 6px; font-size: 12px; font-weight: 600; }
+.issueReview { margin: 6px 0 10px; padding: 10px 12px; background: #fff8e8; border-left: 2px solid #b77a19; }
+.issueReview h5 { margin: 0 0 5px; font-size: 12px; }
+.issueReview ul { margin: 0 0 8px; padding-left: 18px; }
+.issueReview li { margin: 3px 0; line-height: 1.45; }
+.issueReview .accountActions { margin-top: 7px; }
 .eventReviewPanel .accountDetailPanel, .eventReviewPanel .accountSourcePanel { margin-top: 4px; padding: 12px; background: #f7f7f5; border-left-width: 2px; }
 .eventReviewPanel :global(.accountReadableValues) { display: grid; gap: 0; margin: 0; font-size: 12px; }
 .eventReviewPanel :global(.accountReadableValues) > div { display: grid; grid-template-columns: 125px minmax(0, 1fr); gap: 14px; border-bottom: 1px solid #e7e7e3; padding: 8px 0; }

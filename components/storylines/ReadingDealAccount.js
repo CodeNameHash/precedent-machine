@@ -89,23 +89,107 @@ function MeetingCard({ group, renderMember, styles }) {
     actions.length > 0 && section('Actions', actions.map(member => renderMember(member))));
 }
 
+function isStructuralProposalIntroduction(member, members) {
+  const proposal = member.concept_id === 'bid.proposal' && member.reading?.compact?.proposal;
+  if (!proposal || proposal.per_share || proposal.aggregate || proposal.stated_terms
+    || proposal.components?.length > 0) return false;
+  return members.some(other => other !== member && other.concept_id === 'bid.proposal'
+    && other.reading?.compact?.proposal?.bidder === proposal.bidder
+    && (other.reading.compact.proposal.per_share || other.reading.compact.proposal.aggregate
+      || other.reading.compact.proposal.stated_terms
+      || other.reading.compact.proposal.components?.length > 0));
+}
+
+function sourceLink(group, childId) {
+  return group.summary_links?.find(link => link.child_occurrence_id === childId) || null;
+}
+
+function contactListReading(anchor, group) {
+  const links = group.summary_links?.filter(link => link.anchor_occurrence_id === anchor.occurrence_id
+    && link.basis === 'EXPLICIT_EACH_OF_CONTACT_LIST') || [];
+  if (links.length === 0) return null;
+  const ids = new Set([anchor.occurrence_id, ...links.map(link => link.child_occurrence_id)]);
+  const members = group.members.filter(member => ids.has(member.occurrence_id));
+  const participantLists = members.map(member => member.reading.participants || []);
+  const common = new Set(participantLists[0]?.filter(name => participantLists
+    .every(list => list.includes(name))) || []);
+  if (common.size === 0) return null;
+  const parties = [...new Set(participantLists.flatMap(list => list.filter(name => !common.has(name))))];
+  if (parties.length !== members.length) return null;
+  const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const purposes = members.map((member, index) => String(member.reading.topic || '').replace(
+    new RegExp(`^${escape(parties[index])}(?:'s|’s)\\s+`, 'i'), ''));
+  if (!purposes[0] || !purposes.every(value => value === purposes[0])) return null;
+  const partyTokens = parties.flatMap((party, index) => [
+    index > 0 && { kind: 'TEXT', text: index === parties.length - 1 ? 'and' : ',' },
+    { kind: 'PARTY', text: party, role: 'COUNTERPARTY' }
+  ].filter(Boolean));
+  const commonTokens = [...common].flatMap((party, index) => [
+    index > 0 && { kind: 'TEXT', text: 'and' },
+    { kind: 'PARTY', text: party, role: 'PARTICIPANT' }
+  ].filter(Boolean));
+  return { ...anchor.reading, compact: { ...anchor.reading.compact,
+    sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Contact' }, ...commonTokens, { kind: 'TEXT', text: 'with' }, ...partyTokens,
+    { kind: 'TEXT', text: 'about' }, { kind: 'DETAIL', text: purposes[0] }
+  ] }, ...(anchor.reading.compact?.sections || []).filter(section => section.kind !== 'SUMMARY')] } };
+}
+
 function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evidenceLoader,
-  onOpenInspection, loadComments, saveComment, onToken, onTopic }) {
+  inspectionLoader, onOpenInspection, loadComments, saveComment, onToken, onTopic }) {
   const [panel, setPanel] = React.useState(null);
+  const [reviewOccurrenceId, setReviewOccurrenceId] = React.useState(null);
+  const [issue, setIssue] = React.useState({ occurrenceId: null, state: 'idle', records: [] });
   const [opened, setOpened] = React.useState(false);
+  const issueRequest = React.useRef(0);
   const panelId = `event-review-${group.group_id.split(':').at(-1)}`;
   const anchor = group.members.find(member => member.occurrence_id === group.group_id);
+  const contactSummary = anchor && contactListReading(anchor, group);
+  async function openIssue(member) {
+    const request = ++issueRequest.current;
+    setOpened(true); setReviewOccurrenceId(member.occurrence_id); setPanel('issue');
+    setIssue({ occurrenceId: member.occurrence_id, state: 'loading', records: [] });
+    try {
+      const result = await inspectionLoader({ occurrenceId: member.occurrence_id,
+        expectedRecordCount: member.record_count });
+      if (request !== issueRequest.current) return;
+      if (result.occurrence_id !== member.occurrence_id) throw new Error('INSPECTION_SCOPE_INVALID');
+      setIssue({ occurrenceId: member.occurrence_id, state: 'ready', records: result.records });
+    } catch {
+      if (request === issueRequest.current) setIssue({ occurrenceId: member.occurrence_id,
+        state: 'error', records: [] });
+    }
+  }
+  function openMemberDetails(member) {
+    issueRequest.current += 1; setOpened(true);
+    setIssue({ occurrenceId: null, state: 'idle', records: [] });
+    setReviewOccurrenceId(member.occurrence_id); setPanel('details');
+  }
   function renderMember(member, summaryContent) {
+    const linked = sourceLink(group, member.occurrence_id);
+    const linkedDuplicate = linked && ((contactSummary
+      && linked.basis === 'EXPLICIT_EACH_OF_CONTACT_LIST')
+      || ['EXACT_CONTACT_NEGOTIATION_DUPLICATE', 'EXACT_REVISED_PROPOSAL_RECORD']
+        .includes(linked.basis));
+    if (summaryContent === undefined && linkedDuplicate) summaryContent = null;
+    if (summaryContent === undefined && contactSummary && member === anchor) {
+      summaryContent = h(CompactReading, { reading: contactSummary, styles,
+        onToken: token => onToken(token, member, group),
+        onOpenDetails: () => openMemberDetails(member) });
+    }
     return h('article', { key: member.occurrence_id,
       id: member.occurrence_id === group.group_id ? undefined : member.occurrence_id,
       'data-occurrence-id': member.occurrence_id, className: styles.readingSummary },
     member.has_review_issue && h('p', { className: styles.accountMaterialNotice },
       'This proposal has an unresolved issue. Do not treat it as confirmed. ',
-      h('button', { type: 'button', className: styles.accountTextButton,
-        onClick: onOpenInspection }, 'See Inspection')),
+      typeof inspectionLoader === 'function' && h('button', { type: 'button', className: styles.accountTextButton,
+        'aria-controls': panelId,
+        'aria-expanded': panel !== null && reviewOccurrenceId === member.occurrence_id,
+        onClick: () => void openIssue(member) }, 'Review issue')),
     summaryContent !== undefined ? summaryContent
       : h(CompactReading, { reading: member.reading, styles,
-        onToken: token => onToken(token, member, group) }),
+        onToken: token => onToken(token, member, group),
+        onOpenDetails: () => openMemberDetails(member) }),
     summaryContent !== null && h(ReadingProjection, {
       reading: { derived_values: member.reading.derived_values }, styles, embedded: true }));
   }
@@ -117,29 +201,53 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
         ['details', 'source', ...(loadComments && saveComment ? ['comments'] : [])].map(value => h('button', { key: value,
           type: 'button', className: styles.accountTextButton,
           'aria-label': `${value[0].toUpperCase() + value.slice(1)}: ${readableDate(group.timing)}, ${group.heading}`,
-          'aria-expanded': panel === value, 'aria-controls': panelId,
-          onClick: () => { setOpened(true); setPanel(current => current === value ? null : value); } },
+          'aria-expanded': reviewOccurrenceId === null && panel === value, 'aria-controls': panelId,
+          onClick: () => { issueRequest.current += 1; setOpened(true); setReviewOccurrenceId(null);
+            setPanel(current => reviewOccurrenceId === null && current === value ? null : value); } },
         value[0].toUpperCase() + value.slice(1))))),
     h('section', { className: styles.readingGroup },
       group.members.some(member => member.concept_id === 'meeting.occurrence')
         ? h(MeetingCard, { group, renderMember, styles })
-        : group.members.map(member => renderMember(member)),
+        : group.members.map(member => renderMember(member,
+          isStructuralProposalIntroduction(member, group.members) ? null : undefined)),
       group.topics.length > 0 && h('div', { className: styles.readingTopics },
         group.topics.map(topic => h('button', { key: topic.key, type: 'button',
           className: styles.accountTextButton, onClick: () => onTopic(topic),
           'aria-label': `Open sidebar: ${topic.label}` }, `${topic.label} · ${topic.group_count}`))),
       opened && h('section', { id: panelId, hidden: panel === null,
         className: styles.eventReviewPanel, 'aria-label': 'Event review' },
-        group.members.map((member, index) => h('section', { key: member.occurrence_id },
-          h('h4', null, `${group.members.length > 1 ? `${index + 1}. ` : ''}${member.reading.topic || member.reading.heading}`),
+        group.members.map((member, index) => {
+          const activeMember = !reviewOccurrenceId || member.occurrence_id === reviewOccurrenceId;
+          const memberPanel = activeMember ? panel === 'issue' ? 'comments' : panel : null;
+          return h('section', { key: member.occurrence_id, hidden: !activeMember },
+          h('h4', null, `${!reviewOccurrenceId && group.members.length > 1
+            ? `${index + 1}. ` : ''}${member.reading.topic || member.reading.heading}`),
+          issue.occurrenceId === member.occurrence_id && h('section', { className: styles.issueReview,
+            'aria-label': 'Why this item needs review' },
+          issue.state === 'loading' && h('p', { role: 'status' }, 'Loading the saved issue…'),
+          issue.state === 'error' && h(React.Fragment, null,
+            h('p', { role: 'alert' }, 'The saved issue could not be verified.'),
+            h('button', { type: 'button', className: styles.accountTextButton,
+              onClick: () => void openIssue(member) }, 'Retry issue')),
+          issue.state === 'ready' && h(React.Fragment, null,
+            h('h5', null, 'Why this needs review'),
+            h('ul', null, issue.records.flatMap(record => record.reasons)
+              .map((reason, ordinal) => h('li', { key: ordinal }, reason)))),
+          h('div', { className: styles.accountActions, 'aria-label': 'Review this item' },
+            ['details', 'source', ...(loadComments && saveComment ? ['comments'] : [])]
+              .map(value => h('button', { key: value, type: 'button',
+                className: styles.accountTextButton,
+                'aria-expanded': panel === value || value === 'comments' && panel === 'issue',
+                onClick: () => setPanel(value) }, value[0].toUpperCase() + value.slice(1))))),
           h(ChronologicalOccurrence, { occurrence: member, detailLoader, evidenceLoader,
             readScope, onOpenInspection, styles, draft, loadComments, saveComment,
-            embedded: true, compact: true, summaryContent: null, controlledPanel: panel,
-            includeAnchor: false }))))));
+            embedded: true, compact: true, summaryContent: null, controlledPanel: memberPanel,
+            includeAnchor: false }));
+        }))));
 }
 
 function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOpenInspection,
-  styles, displayMetadata, loadComments, saveComment, initialReadingPage = null }) {
+  inspectionLoader, styles, displayMetadata, loadComments, saveComment, initialReadingPage = null }) {
   const [page, setPage] = React.useState(initialReadingPage);
   const [filter, setFilter] = React.useState(EMPTY_FILTER);
   const [busy, setBusy] = React.useState(false);
@@ -238,7 +346,7 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
       h('section', { className: styles.readingTimeline, 'aria-label': 'Chronological deal account',
         'aria-busy': busy }, page?.groups.map(group => h(ReadingEventGroup, {
           key: group.group_id, group, styles, draft, readScope: account.read_scope,
-          detailLoader, evidenceLoader, onOpenInspection, loadComments, saveComment,
+          detailLoader, evidenceLoader, inspectionLoader, onOpenInspection, loadComments, saveComment,
           onToken: selectToken, onTopic: setActiveTopic }))),
       activeTopic && h(RelatedHistory, { key: activeTopic.key, topic: activeTopic, binding,
         styles, onClose: () => setActiveTopic(null), onJump: jump })),

@@ -14,6 +14,7 @@ const { projectOrdinaryEventAccount }
 const { revisionParents } = require('../../lib/storylines/revision-lineage');
 const { LawyerAuthoredFactPanel } = require('./LawyerAuthoredFactPanel.js');
 const { NegativeDisclosurePanel } = require('./NegativeDisclosurePanel.js');
+const { ItemComments } = require('./ItemComments.js');
 const { projectReviewedNegativeDisclosure } = require('../../lib/storylines/scoped-deal-overview');
 const styles = require('../../pages/admin/storyline-review.module.css');
 
@@ -880,7 +881,8 @@ function ReadScopeView(props) {
 
 function ReadScopeContent({ scopeView, navigation, selectedReview = null,
   workspaceKey = 'metsera-phase1c-process', evidenceLoader = loadScopedEvidence,
-  linkedProposalsLoader = null, displayTitle = 'Metsera / Pfizer' }) {
+  linkedProposalsLoader = null, displayTitle = 'Metsera / Pfizer',
+  loadComments = null, saveComment = null, commentStyles = styles }) {
   const [evidence, setEvidence] = React.useState({});
   const [flaggedOnly, setFlaggedOnly] = React.useState(false);
   let diagnostics = null;
@@ -997,6 +999,10 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         }, diagnostic.reason_codes.length > 0
           ? h('ul', null, diagnostic.reason_codes.map(code => h('li', { key: code }, DIAGNOSTIC_REASONS[code])))
           : h('p', null, 'No exception recorded. Still an unreviewed draft.')),
+        loadComments && saveComment && item.occurrence_id && h(ItemComments, {
+          occurrenceId: item.occurrence_id, loadComments, saveComment, styles: commentStyles,
+          controlledOpen: true, hideButton: true, deferInitialRead: true
+        }),
         account.supported && h('details', { className: styles.itemDetails },
           h('summary', null, 'Fully labelled details'),
           h(ProcessValue, { value: item.value, readableObjects: true })),

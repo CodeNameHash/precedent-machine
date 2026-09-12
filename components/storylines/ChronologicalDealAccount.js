@@ -291,7 +291,7 @@ function ReadingTokens({ tokens, styles, onToken }) {
       : h('span', { key: index }, h(ConditionText, { text: token.text, styles })));
 }
 
-function CompactReading({ reading, styles, onToken }) {
+function CompactReading({ reading, styles, onToken, onOpenDetails }) {
   if (!reading?.compact) return h(React.Fragment, null,
     reading?.lead && h('p', { className: styles.accountLead }, reading.lead),
     h(ReadingProjection, { reading, styles, embedded: true }));
@@ -299,17 +299,23 @@ function CompactReading({ reading, styles, onToken }) {
     h('strong', null, reading.compact.comparison.subject),
     h('div', null, h('span', { className: styles.comparisonLabel }, 'Against'),
       h('ul', null, reading.compact.comparison.points.map((point, index) => h('li', { key: index }, point)))));
-  return h(React.Fragment, null, comparison,
-    reading.compact.sections.filter(section => !(reading.compact.details_only_in_panel
-    && section.kind === 'DETAILS') && !(comparison && section.kind === 'SUMMARY')).map((section, index) => h('div', {
-    key: index, className: styles.compactSummary },
-  section.tokens?.length > 0 && h('p', null, h(ReadingTokens, {
-    tokens: section.tokens.filter(token => token.kind !== 'CATEGORY'
-      || !['Governance action', 'Governance decision', 'Material event', 'Adviser report',
-        'Process event'].includes(token.text)), styles, onToken })),
-  section.items?.length > 0 && h('ul', { className: styles.accountQualifiers },
-    section.items.map((item, ordinal) => h('li', { key: ordinal },
-      h(ConditionText, { text: item, styles })))))));
+  const hiddenDetails = Boolean(onOpenDetails
+    && reading.compact.sections.some(section => section.kind === 'DETAILS'));
+  const sections = reading.compact.sections.filter(section => !(section.kind === 'DETAILS'
+    && (reading.compact.details_only_in_panel || onOpenDetails))
+    && !(comparison && section.kind === 'SUMMARY')).map((section, index) => h('div', {
+      key: index, className: styles.compactSummary },
+    section.tokens?.length > 0 && h('p', null, h(ReadingTokens, {
+      tokens: section.tokens.filter(token => token.kind !== 'CATEGORY'
+        || !['Governance action', 'Governance decision', 'Material event', 'Adviser report',
+          'Process event'].includes(token.text)), styles, onToken })),
+    section.items?.length > 0 && h('ul', { className: styles.accountQualifiers },
+      section.items.map((item, ordinal) => h('li', { key: ordinal },
+        h(ConditionText, { text: item, styles }))))));
+  return h(React.Fragment, null, comparison, sections,
+    hiddenDetails && h('button', { type: 'button', className: styles.compactMore,
+      onClick: onOpenDetails }, reading.compact.proposal
+      ? 'Full proposal terms in Details' : 'More in Details'));
 }
 
 function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
