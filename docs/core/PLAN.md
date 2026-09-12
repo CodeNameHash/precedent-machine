@@ -19,7 +19,15 @@ Execution view:
   more than five distinct deals. Metsera and SecureWorks count towards five.
   Pause expansion before the sixth deal until Ben has seen the five-deal version.
   Work on the first five and their shared product continues in the existing order.
-- Latest verified product result: the chronological Deal account is live in
+- Latest verified product result, 2026-09-12: the Metsera item-feedback changes
+  are live in private Preview. Related records are grouped without changing
+  their saved identities or comments. The initial response contains 12 grouped
+  events. Bidder/event filters search the full saved account. Sources open
+  together, and related disclosures can stay open in a side panel. Desktop,
+  mobile, saved-comment and exact-source checks pass. The first-pass tests on
+  KCS, QTS and Inphi remain in progress. No narrative, evaluation or automation
+  qualification item is closed by these page changes.
+- Earlier Phase 3 delivery evidence: the chronological Deal account is live in
   private Preview at commit 123aad5. The original Metsera Background result
   retains all 533 records across 532 saved occurrences. Its first 20 events
   opened in 3.4 seconds with 34,591 bytes of account data. The separate
@@ -9007,8 +9015,9 @@ initial page-feedback implementation, not the narrative or deal-evaluation work.
       with a separate initial allowance of 12 calls. Its first saved results
       retain the fixed 2.1 extraction and standard 2.1 source-audit profiles.
       No complete first pass is yet claimed, so this item remains open.
-      Clean initial batches have now saved KCS 24/183 units, QTS 24/74 and
-      Inphi 24/76, using 72 new model calls in total. The three deals run in
+      Verified clean checkpoints have saved KCS 36/183 units, QTS 48/74 and
+      Inphi 36/76, using 120 new model calls through those checkpoints. Further
+      units are in progress. The three deals run in
       separate bounded workers within this same checklist item. No transport
       failure or retry occurred in those batches. QTS proxy job is
       `ordinary-analysis-job:fdc749d1aff9a5a517edb89d8eabf6bd9ea08d1019a9d56ce9b9d7c298c22bdf`;
