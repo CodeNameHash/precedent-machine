@@ -114,11 +114,14 @@ function contactListReading(anchor, group) {
   const common = new Set(participantLists[0]?.filter(name => participantLists
     .every(list => list.includes(name))) || []);
   if (common.size === 0) return null;
-  const parties = [...new Set(participantLists.flatMap(list => list.filter(name => !common.has(name))))];
-  if (parties.length !== members.length) return null;
+  const memberParties = participantLists.map(list => list.filter(name => !common.has(name)));
+  if (memberParties.some(list => list.length !== 1)
+    || new Set(memberParties.flat()).size !== members.length) return null;
+  const parties = memberParties.flat().sort((left, right) => left.localeCompare(right, 'en', {
+    numeric: true, sensitivity: 'base' }));
   const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const purposes = members.map((member, index) => String(member.reading.topic || '').replace(
-    new RegExp(`^${escape(parties[index])}(?:'s|’s)\\s+`, 'i'), ''));
+    new RegExp(`^${escape(memberParties[index][0])}(?:'s|’s)\\s+`, 'i'), ''));
   if (!purposes[0] || !purposes.every(value => value === purposes[0])) return null;
   const partyTokens = parties.flatMap((party, index) => [
     index > 0 && { kind: 'TEXT', text: index === parties.length - 1 ? 'and' : ',' },

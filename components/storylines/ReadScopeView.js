@@ -11,6 +11,8 @@ const { assertOrdinaryDraftDiagnostics }
   = require('../../lib/storylines/ordinary-draft-diagnostics-public');
 const { projectOrdinaryEventAccount }
   = require('../../lib/storylines/ordinary-event-account');
+const { ordinaryDraftProposalOccurrenceId }
+  = require('../../lib/client/ordinary-chronological-account');
 const { revisionParents } = require('../../lib/storylines/revision-lineage');
 const { LawyerAuthoredFactPanel } = require('./LawyerAuthoredFactPanel.js');
 const { NegativeDisclosurePanel } = require('./NegativeDisclosurePanel.js');
@@ -923,6 +925,11 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
     : visibleItems.length === 0
       ? h('p', { role: 'status' }, 'No flagged proposals in these saved checks. All proposals remain unreviewed.')
       : visibleItems.map(({ item, index, diagnostic }) => {
+      let occurrenceId = item.occurrence_id;
+      if (draft && loadComments && saveComment) {
+        try { occurrenceId = ordinaryDraftProposalOccurrenceId(item); }
+        catch { occurrenceId = null; }
+      }
       const evidenceElements = (item.evidence_span_ids || [item.evidence_span_id])
         .filter(Boolean).map(id => h('div', { key: id, id: `saved-evidence-${id}` },
           h('code', { className: styles.evidenceId }, id),
@@ -999,8 +1006,8 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         }, diagnostic.reason_codes.length > 0
           ? h('ul', null, diagnostic.reason_codes.map(code => h('li', { key: code }, DIAGNOSTIC_REASONS[code])))
           : h('p', null, 'No exception recorded. Still an unreviewed draft.')),
-        loadComments && saveComment && item.occurrence_id && h(ItemComments, {
-          occurrenceId: item.occurrence_id, loadComments, saveComment, styles: commentStyles,
+        loadComments && saveComment && occurrenceId && h(ItemComments, {
+          occurrenceId, loadComments, saveComment, styles: commentStyles,
           controlledOpen: true, hideButton: true, deferInitialRead: true
         }),
         account.supported && h('details', { className: styles.itemDetails },

@@ -9049,9 +9049,25 @@ comment histories at page load. Duplicate proposal introductions and repeated
 detail text are suppressed only in the short summary; conditions, original
 records, source links and comment identities remain available. The layout
 uses the original timeline's quiet date column and narrower divisions, and
-removes the proposal sidebar's extra right-hand gap. The combined 50 affected
-checks, type check and focused lint pass. These changes do not need the held
-database update. They are not yet claimed live at this checkpoint.
+removes the proposal sidebar's extra right-hand gap. Browser checking of the
+first candidate found two defects before updating the stable Preview: a sole
+unparsed consideration was hidden, and the comment controls looked for an
+occurrence ID at the wrong level of the saved proposal. Both are repaired.
+The comment controls now use the same checked base-revision identity as the
+timeline. The exact captured August 11 proposal has a regression test for
+both its issue reasons and Inspection editor. All 66 affected checks, type
+checking and focused lint pass in the UI-only deployment copy. These changes
+do not need the held database update. They are not yet claimed live at this
+checkpoint.
+
+Ben also authorised a parallel cross-page consistency pass on 2026-09-12.
+Use the existing deal-page visual style across Deals, Search, saved analysis,
+Inspection and the checklist. Check navigation, page titles, spacing, buttons,
+working destinations and return links that preserve the exact saved deal.
+This is shared product work in Phase 4, not a change to the deal-test order.
+It authorises no database update, new deal run or evaluation retry. The visible
+UI task owns implementation, and the visible review task checks routes and
+link behaviour independently.
 
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.

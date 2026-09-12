@@ -6,6 +6,9 @@ const { planOrdinaryAnalysisDraftPages }
   = require('../lib/server/ordinary-analysis-draft-pages');
 const { createInspectionIssueLoader, REASON_TEXT }
   = require('../lib/client/ordinary-inspection-issue-client');
+const { ordinaryDraftProposalOccurrenceId }
+  = require('../lib/client/ordinary-chronological-account');
+const recordedAugust11 = require('./fixtures/ordinary-inspection-metsera-aug11.json');
 
 const id = (kind, character) => `${kind}:${character.repeat(64)}`;
 const jobId = id('ordinary-analysis-job', '1');
@@ -21,7 +24,7 @@ function body(occurrences = [otherOccurrenceId, targetOccurrenceId, otherOccurre
     const revisionId = `revision:${(index + 1).toString(16).padStart(64, '0')}`;
     const value = { description: `Event ${index + 1} ${'x'.repeat(1200)}` };
     return { candidate_id: candidateId, concept_id: 'process.material_event',
-      occurrence_id: occurrenceId, value, review_state: 'PROPOSED', disposition: 'review_queue',
+      value, review_state: 'PROPOSED', disposition: 'review_queue',
       evidence_span_ids: [], revisions: [{ revision_id: revisionId, candidate_id: candidateId,
         occurrence_id: occurrenceId, proposed_value: value, review_state: 'PROPOSED',
         disposition: 'review_queue' }] };
@@ -60,6 +63,63 @@ function fixture(occurrences, overrides = {}) {
     }) });
   return { loader, pages, calls };
 }
+
+test('the shared occurrence selector rejects malformed base-revision identity', () => {
+  const proposal = body([targetOccurrenceId]).result.proposals[0];
+  assert.equal(ordinaryDraftProposalOccurrenceId(proposal), targetOccurrenceId);
+  for (const mutate of [
+    row => { row.revisions[0].occurrence_id = id('event', '5'); },
+    row => { row.revisions[0].prior_revision_id = id('revision', '9'); },
+    row => { row.revisions.push({ ...structuredClone(row.revisions[0]),
+      revision_id: id('revision', '9') }); },
+    row => { row.revisions.push({ ...structuredClone(row.revisions[0]),
+      revision_id: id('revision', '9'), prior_revision_id: row.revisions[0].revision_id,
+      occurrence_id: otherOccurrenceId }); }
+  ]) {
+    const changed = structuredClone(proposal);
+    mutate(changed);
+    assert.throws(() => ordinaryDraftProposalOccurrenceId(changed),
+      /ORDINARY_CHRONOLOGICAL_ACCOUNT_INPUT_INVALID/);
+  }
+});
+
+test('the captured August 11 production proposal binds through its sole base revision', async () => {
+  assert.equal(recordedAugust11.source.live_writes, 0);
+  assert.equal(recordedAugust11.draft_page_set.page_count, 12);
+  assert.equal(recordedAugust11.draft_page_set.total_proposals, 533);
+  assert.equal(recordedAugust11.draft_page_set.target_page_index, 0);
+  assert.equal(recordedAugust11.draft_page_set.target_item_index, 51);
+  assert.equal(Object.hasOwn(recordedAugust11.proposal, 'occurrence_id'), false);
+  assert.equal(ordinaryDraftProposalOccurrenceId(recordedAugust11.proposal),
+    recordedAugust11.occurrence_id);
+
+  const syntheticEnvelope = body([targetOccurrenceId]);
+  syntheticEnvelope.ordinary_analysis_job_id = recordedAugust11.job_id;
+  syntheticEnvelope.analysis_run_id = recordedAugust11.analysis_run_id;
+  syntheticEnvelope.analysis_snapshot_id = recordedAugust11.analysis_snapshot_id;
+  syntheticEnvelope.result.read_scope = { analysis_run_id: recordedAugust11.analysis_run_id };
+  syntheticEnvelope.result.transaction_id
+    = recordedAugust11.draft_page_set.target_page_common.transaction_id;
+  syntheticEnvelope.result.analysis_snapshot_id = recordedAugust11.analysis_snapshot_id;
+  syntheticEnvelope.result.proposals = [structuredClone(recordedAugust11.proposal)];
+  syntheticEnvelope.result.diagnostics.analysis_snapshot_id = recordedAugust11.analysis_snapshot_id;
+  syntheticEnvelope.result.diagnostics.items = [structuredClone(recordedAugust11.diagnostic)];
+  const page = planOrdinaryAnalysisDraftPages(syntheticEnvelope, {
+    targetBytes: 1, maxBytes: 250000
+  }).pages[0];
+  const loader = createInspectionIssueLoader({ jobId: recordedAugust11.job_id,
+    analysisSnapshotId: recordedAugust11.analysis_snapshot_id,
+    readScope: { analysis_run_id: recordedAugust11.analysis_run_id },
+    fetchPage: async () => structuredClone(page) });
+  const loaded = await loader({ occurrenceId: recordedAugust11.occurrence_id,
+    expectedRecordCount: recordedAugust11.expected_record_count });
+  assert.deepEqual(loaded, { occurrence_id: recordedAugust11.occurrence_id, records: [{
+    candidate_id: recordedAugust11.proposal.candidate_id,
+    concept_id: recordedAugust11.proposal.concept_id,
+    exception_state: recordedAugust11.diagnostic.exception_state,
+    reasons: recordedAugust11.expected_reason_codes.map(code => REASON_TEXT[code])
+  }] });
+});
 
 test('loads only as far as the exact occurrence and returns plain public reasons', async () => {
   const { loader, calls } = fixture([otherOccurrenceId, targetOccurrenceId, otherOccurrenceId]);

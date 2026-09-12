@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { ReadingDealAccount, RelatedHistory, scrollToReadingOccurrence } = require('../components/storylines/ReadingDealAccount');
-const { ChronologicalOccurrence, ReadingTokens } = require('../components/storylines/ChronologicalDealAccount');
+const { ChronologicalOccurrence, CompactReading, ReadingTokens }
+  = require('../components/storylines/ChronologicalDealAccount');
 const styles = new Proxy({}, { get: (_, key) => key });
 const id = n => 'occurrence:' + n.toString(16).padStart(64, '0');
 function member(n, concept, heading, lead, topic = null) {
@@ -205,6 +206,51 @@ test('a proposal summary keeps limiting conditions and moves repeated detail beh
   assert.ok(!html.includes('Pfizer proposed to acquire Metsera'));
 });
 
+test('an unparsed consideration stays visible while its longer record remains in Details', () => {
+  const proposal = member(1, 'bid.proposal', 'Proposal', 'Pfizer made a proposal.');
+  proposal.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Proposal' }, { kind: 'TEXT', text: 'from' },
+    { kind: 'PARTY', text: 'Pfizer' }
+  ] }, { kind: 'DETAILS', items: ['Consideration: $47.50 cash', 'Long repeated source detail.'] },
+  { kind: 'QUALIFICATIONS', items: ['Subject to due diligence.'] }],
+  proposal: { bidder: 'Pfizer', per_share: null, aggregate: null,
+    stated_terms: '$47.50 cash', components: [] } };
+  const account = { ordinary_chronological_account_id: 'account', analysis_snapshot_id: 'snapshot',
+    read_scope: {}, coverage: { qualification: 'UNQUALIFIED_DRAFT', status: 'COMPLETE' } };
+  const page = { groups: [{ group_id: proposal.occurrence_id, heading: proposal.heading,
+    timing: { state: 'EXACT_DATE', label: '2025-08-11', sort_key: '2025-08-11' },
+    members: [proposal], tags: ['Bid'], topics: [] }],
+  filter: { bidder: '', event: '', topic: '' }, filter_options: { bidders: [], events: [] },
+  total_groups: 1, matching_groups: 1, total_records: 1, next_cursor: null };
+  const html = renderToStaticMarkup(React.createElement(ReadingDealAccount, {
+    account, initialReadingPage: page, jobId: 'job', styles, ...loaders }));
+  assert.equal((html.match(/Consideration: \$47\.50 cash/g) || []).length, 1);
+  assert.ok(html.includes('Subject to due diligence.'));
+  assert.ok(!html.includes('Long repeated source detail.'));
+  assert.ok(html.includes('Full proposal terms in Details'));
+});
+
+test('an unparsed revised CVR consideration remains exact in the compact proposal', () => {
+  const consideration = 'Same terms as the August 16 Party 2 Proposal, except revised CVR milestones: '
+    + '$2.50 upon first dosing and $15.00 upon BLA approval.';
+  const proposal = member(1, 'bid.proposal', 'Non-binding proposal', 'Party 2 revised its proposal.');
+  proposal.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Non-binding proposal' }, { kind: 'TEXT', text: 'from' },
+    { kind: 'PARTY', text: 'Party 2' }
+  ] }, { kind: 'DETAILS', items: [`Consideration: ${consideration}`] }],
+  proposal: { bidder: 'Party 2', per_share: null, aggregate: null,
+    stated_terms: consideration, components: [] } };
+  const html = renderToStaticMarkup(React.createElement(CompactReading, {
+    reading: proposal.reading, styles, onOpenDetails() {} }));
+  assert.equal((html.match(new RegExp(consideration.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))
+    || []).length, 1);
+  assert.ok(html.includes('Full proposal terms in Details'));
+  const expanded = renderToStaticMarkup(React.createElement(CompactReading, {
+    reading: proposal.reading, styles }));
+  assert.equal((expanded.match(new RegExp(consideration.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))
+    || []).length, 1);
+});
+
 test('a plural unpriced proposal introduction stays structural beside its priced child', () => {
   const introduction = member(1, 'bid.proposal', 'Non-binding proposal',
     'Pfizer made a proposal to acquire Metsera.');
@@ -290,6 +336,9 @@ test('source-linked contacts use one purpose line with every named party and ret
   for (const party of parties) assert.equal((html.match(new RegExp(`>${party}<`, 'g')) || []).length, 1);
   assert.equal((html.match(/data-occurrence-id=/g) || []).length, 4);
   assert.equal((html.match(/>representatives of Metsera’s financial advisors</g) || []).length, 1);
+  assert.ok(html.indexOf('>Party 3<') < html.indexOf('>Party 4<'));
+  assert.ok(html.indexOf('>Party 4<') < html.indexOf('>Party 6<'));
+  assert.ok(html.indexOf('>Party 6<') < html.indexOf('>Party 7<'));
   assert.ok(html.includes('interest in exploring a potential strategic transaction with Metsera'));
   assert.ok(!html.includes('Metsera advisers and Party 6 discussed'));
 });

@@ -301,6 +301,20 @@ function CompactReading({ reading, styles, onToken, onOpenDetails }) {
       h('ul', null, reading.compact.comparison.points.map((point, index) => h('li', { key: index }, point)))));
   const hiddenDetails = Boolean(onOpenDetails
     && reading.compact.sections.some(section => section.kind === 'DETAILS'));
+  const omittedDetails = Boolean((onOpenDetails || reading.compact.details_only_in_panel)
+    && reading.compact.sections.some(section => section.kind === 'DETAILS'));
+  const proposal = reading.compact.proposal;
+  const recognisedConsideration = proposal && (proposal.per_share || proposal.aggregate
+    || proposal.components?.length > 0);
+  const statedConsideration = !recognisedConsideration && proposal?.stated_terms;
+  const summaryRepresentsConsideration = statedConsideration && reading.compact.sections
+    .filter(section => section.kind === 'SUMMARY').some(section => section.tokens
+      ?.some(token => token.text === statedConsideration));
+  const fallbackConsideration = omittedDetails && statedConsideration && !summaryRepresentsConsideration
+    ? reading.compact.sections.filter(section => section.kind === 'DETAILS')
+      .flatMap(section => section.items || [])
+      .find(item => item === statedConsideration || item === `Consideration: ${statedConsideration}`)
+      || `Consideration: ${statedConsideration}` : null;
   const sections = reading.compact.sections.filter(section => !(section.kind === 'DETAILS'
     && (reading.compact.details_only_in_panel || onOpenDetails))
     && !(comparison && section.kind === 'SUMMARY')).map((section, index) => h('div', {
@@ -313,6 +327,7 @@ function CompactReading({ reading, styles, onToken, onOpenDetails }) {
       section.items.map((item, ordinal) => h('li', { key: ordinal },
         h(ConditionText, { text: item, styles }))))));
   return h(React.Fragment, null, comparison, sections,
+    fallbackConsideration && h('p', { className: styles.compactSummary }, fallbackConsideration),
     hiddenDetails && h('button', { type: 'button', className: styles.compactMore,
       onClick: onOpenDetails }, reading.compact.proposal
       ? 'Full proposal terms in Details' : 'More in Details'));
