@@ -24,8 +24,10 @@ Execution view:
   their saved identities or comments. The initial response contains 12 grouped
   events. Bidder/event filters search the full saved account. Sources open
   together, and related disclosures can stay open in a side panel. Desktop,
-  mobile, saved-comment and exact-source checks pass. KCS and Inphi first-pass
-  tests remain in progress. QTS stopped after 68 of 74 sections; its failed
+  mobile, saved-comment and exact-source checks pass. KCS has passed 60 of 183
+  sections and is continuing. Inphi has read all 76 selected sections; its
+  relationship and source checks and result delivery remain outstanding.
+  QTS stopped after 68 of 74 sections; its failed
   first-pass response is preserved and has not been retried. No narrative,
   evaluation or automation qualification item is closed by these page changes.
 - Earlier Phase 3 delivery evidence: the chronological Deal account is live in
@@ -9056,6 +9058,23 @@ passes 42 affected checks, type checking and independent review.
       raw prior-proxy paragraph. It uses the same frozen settings, has no
       source-intake configuration, and cannot alter or retry the proxy job.
       This is not completion of the proxy, combined coverage or an output merge.
+      The supplement attempt then failed before any model call: job
+      `ordinary-analysis-job:fa61303b96dcac9302dce48fb06b4020a63f3fd59c9fe6cae8f333685fe1f5ea`
+      is FAILED at version 3 with no claim, run, snapshot or result attachment.
+      Its finalised worker record has no reserved call. The 2.1 extraction
+      profile does not permit prior-filing evidence. A memory-only start with
+      the existing 2.3 profile exposed a second preflight defect: source
+      preparation permits a supplement update to start at a verified prose
+      block, but analysis validation permits only a heading for that role.
+      The saved QTS range is valid under its preparation contract. It will not
+      be regenerated or relabelled to evade the check. A narrow validator
+      alignment and regression are being prepared in isolation. Both failed
+      QTS jobs, their source bundles and the running KCS/Inphi code remain
+      unchanged. No replacement QTS job or model call is yet authorised.
+      Subsequent clean checkpoints confirm KCS 60/183 and Inphi 76/76 source
+      units. Inphi is PAUSED at version 228 with no claim, not READY. Completion
+      of source reading does not close its relationship checks, source audit
+      or result delivery.
       The old service's unused claim and stopped supervisor records were
       retained byte-for-byte after confirming that no job owned the claim.
       The old service remains stopped. New evaluation work will use a separate
