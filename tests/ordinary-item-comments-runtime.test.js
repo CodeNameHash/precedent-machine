@@ -17,6 +17,18 @@ const ids = {
   storyline_release_id: null
 };
 
+test('uppercase request UUID is refused before it can commit a non-replayable comment', async () => {
+  let calls = 0;
+  const runtime = createOrdinaryItemCommentsRuntime({ store: {
+    list: async () => {}, append: async () => { calls += 1; }
+  }, servingRuntime: { readChronologicalAccountPage: async () => { calls += 1; } },
+  resultRuntime: { read: async () => { calls += 1; } } });
+  await assert.rejects(runtime.append({ ...ids,
+    comment_request_id: 'AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA', text: 'Note.',
+    reviewer_id: 'reviewer-ben' }), /INPUT_INVALID/);
+  assert.equal(calls, 0);
+});
+
 function ready(overrides = {}) {
   return { state: 'READY', ordinary_analysis_job_id: ids.job_id,
     analysis_run_id: `analysis-run:${'9'.repeat(64)}`,
