@@ -12,7 +12,7 @@ Execution view:
 - Saved Metsera development draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f
 - Completed Metsera source-check draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
-- Current phase: Phase 4, final deal page in parallel with evaluation preparation
+- Current phase: Phase 4, first-pass evaluation on the three approved deals
 - Current delivery target: usable private product through the agreed pilot.
   The 50-deal expansion is deferred and is not a current execution target.
 - Ben's preview limit, 2026-09-08: show the working product before processing
@@ -8980,6 +8980,15 @@ by this feature.
       with a separate initial allowance of 12 calls. Its first saved results
       retain the fixed 2.1 extraction and standard 2.1 source-audit profiles.
       No complete first pass is yet claimed, so this item remains open.
+      Clean initial batches have now saved KCS 24/183 units, QTS 12/74 and
+      Inphi 12/76, using 48 new model calls in total. The three deals run in
+      separate bounded workers within this same checklist item. No transport
+      failure or retry occurred in those batches. QTS proxy job is
+      `ordinary-analysis-job:fdc749d1aff9a5a517edb89d8eabf6bd9ea08d1019a9d56ce9b9d7c298c22bdf`;
+      Inphi job is
+      `ordinary-analysis-job:509224edcea6bf3b02b6b537c0a772a72a2d05bc080f6b9de0f7e1bc0fef06c1`.
+      QTS's supplement stays unqueued until its proxy run finishes. The
+      next bounded continuations preserve these jobs, sources and settings.
       The old service's unused claim and stopped supervisor records were
       retained byte-for-byte after confirming that no job owned the claim.
       The old service remains stopped. New evaluation work will use a separate
