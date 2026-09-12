@@ -8927,10 +8927,14 @@ count now stays in normal page flow instead of covering the scope notice.
 Ben also requested per-item comments on this page on 2026-09-12. This is a
 parallel page task, not a change to the extraction order. Comments belong to
 the exact saved event and remain separate from factual review decisions.
-The comment implementation passes 30 focused checks, including a saved note
+The comment implementation passes 31 focused checks, including a saved note
 surviving a lost reply and a closed/reopened test database. The private Preview
-table is installed with server-only read/append access. Live page verification
-is pending. No new narrative or evaluation checkbox is closed by this feature.
+table is installed with server-only read/append access. The live page at
+`ea64712` displays Comments beside each event. Browser checks confirm loading
+saved comments, typing, empty-note refusal and a readable full-width editor.
+Exact-item reads succeed; a mismatched saved account is refused. No test note
+was placed on a real deal. No new narrative or evaluation checkbox is closed
+by this feature.
 
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.
