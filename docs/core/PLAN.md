@@ -19,7 +19,7 @@ Execution view:
   more than five distinct deals. Metsera and SecureWorks count towards five.
   Pause expansion before the sixth deal until Ben has seen the five-deal version.
   Work on the first five and their shared product continues in the existing order.
-- Latest verified product result, 2026-09-12: the Metsera item-feedback changes
+- Latest verified product result: As of 2026-09-12, the Metsera item-feedback changes
   are live in private Preview. Related records are grouped without changing
   their saved identities or comments. The initial response contains 12 grouped
   events. Bidder/event filters search the full saved account. Sources open
@@ -289,7 +289,7 @@ Execution view:
   and opens checked source text separately. The largest result page is 223,676
   bytes. The excluded model row and partial coverage remain visible. Routine
   automation is not yet qualified
-- Last verified: 2026-09-10
+- Last verified: 2026-09-12
 
 This file is the single executable checklist for the build. Update it in
 place. Do not create another plan, status ledger, work-order tree, authority,
