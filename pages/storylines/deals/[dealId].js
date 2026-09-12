@@ -309,6 +309,7 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
     displayMetadata={scopedSaleProcess.displayMetadata || null}
     scopeView={scopedSaleProcess.scopeView || null}
     initialDraftPage={scopedSaleProcess.initialDraftPage || null}
+    initialReadingPage={scopedSaleProcess.initialReadingPage || null}
     initialAccountPage={scopedSaleProcess.initialAccountPage || null} />
   </>;
   return <LegacyStorylinesDealPage {...legacy} />;

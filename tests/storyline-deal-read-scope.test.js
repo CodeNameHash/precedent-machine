@@ -107,6 +107,8 @@ function accountPage(scopeView = view()) {
 }
 
 test('grouped reading renders on the first response and remains bound to the original comment account', async () => {
+  const pageSource = fs.readFileSync(path.join(__dirname, '../pages/storylines/deals/[dealId].js'), 'utf8');
+  assert.match(pageSource, /initialReadingPage=\{scopedSaleProcess\.initialReadingPage \|\| null\}/);
   const { selectReadingPage } = require('../lib/server/ordinary-reading-pages');
   const reading = selectReadingPage(projectOrdinaryChronologicalAccount(view()));
   const initialAccountPage = accountPage();
