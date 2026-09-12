@@ -24,9 +24,10 @@ Execution view:
   their saved identities or comments. The initial response contains 12 grouped
   events. Bidder/event filters search the full saved account. Sources open
   together, and related disclosures can stay open in a side panel. Desktop,
-  mobile, saved-comment and exact-source checks pass. The first-pass tests on
-  KCS, QTS and Inphi remain in progress. No narrative, evaluation or automation
-  qualification item is closed by these page changes.
+  mobile, saved-comment and exact-source checks pass. KCS and Inphi first-pass
+  tests remain in progress. QTS stopped after 68 of 74 sections; its failed
+  first-pass response is preserved and has not been retried. No narrative,
+  evaluation or automation qualification item is closed by these page changes.
 - Earlier Phase 3 delivery evidence: the chronological Deal account is live in
   private Preview at commit 123aad5. The original Metsera Background result
   retains all 533 records across 532 saved occurrences. Its first 20 events
@@ -9032,6 +9033,29 @@ passes 42 affected checks, type checking and independent review.
       `ordinary-analysis-job:509224edcea6bf3b02b6b537c0a772a72a2d05bc080f6b9de0f7e1bc0fef06c1`.
       QTS's supplement stays unqueued until its proxy run finishes. The
       next bounded continuations preserve these jobs, sources and settings.
+      QTS's proxy attempt then stopped at unit 69 with
+      `CONTEXT_FIELD_SUPPORT_INVALID`. The first 68 of 74 source units and all
+      69 received responses remain exact. Job version 207 is FAILED with no
+      claim; 68 completed worker records and the finalised failed record are
+      retained. There was no transport failure or silent retry. The partial
+      snapshot is `analysis-snapshot:8cb4d167f1cd2927409698c71f0241077f5781c1f4e71cf12d659a05c9ff06c7`,
+      with 263 candidates. No result attachment or usable completed draft is
+      claimed. A no-new-call local replay reproduces the exact failure.
+      The model cited a supplied unresolved-reference passage marked
+      CONTEXT_ONLY. Its original quotation, “Representatives of”, occurred
+      twice, so the passage had been widened for context only. The validator
+      correctly excludes that passage as field support, but the frozen
+      ordered-section prompt did not state that restriction. The valid prior
+      meeting candidate was also absent from this bounded context. This is a
+      recorded prompt/context contract gap, not an invented source reference.
+      No extraction prompt, profile, source selection, saved response or
+      acceptance has been changed. KCS and Inphi retain their frozen settings.
+      With the proxy attempt terminal and preserved, the independently
+      admitted QTS supplement is authorised for its own three-call first pass.
+      Its isolated worker reads exactly three supplement units and one exact
+      raw prior-proxy paragraph. It uses the same frozen settings, has no
+      source-intake configuration, and cannot alter or retry the proxy job.
+      This is not completion of the proxy, combined coverage or an output merge.
       The old service's unused claim and stopped supervisor records were
       retained byte-for-byte after confirming that no job owned the claim.
       The old service remains stopped. New evaluation work will use a separate
