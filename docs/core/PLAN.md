@@ -24,7 +24,7 @@ Execution view:
   their saved identities or comments. The initial response contains 12 grouped
   events. Bidder/event filters search the full saved account. Sources open
   together, and related disclosures can stay open in a side panel. Desktop,
-  mobile, saved-comment and exact-source checks pass. KCS has passed 60 of 183
+  mobile, saved-comment and exact-source checks pass. KCS has passed 72 of 183
   sections and is continuing. Inphi has read all 76 selected sections; its
   relationship and source checks and result delivery remain outstanding.
   QTS stopped after 68 of 74 sections; its failed
@@ -8980,6 +8980,23 @@ the concept and evidence checks, refuses ambiguous or unselected mappings,
 and leaves canonical account and comment identities unchanged. The reviewed
 first response and later filtered reads use the same mapping. The repair
 passes 42 affected checks, type checking and independent review.
+
+Ben requested a further compact-page revision on 2026-09-12: single-line NDA
+and bid summaries with category, party and price pills; company first in an
+NDA; one board-meeting card with attendees, subject, discussion and actions;
+internal categories kept in Details; specific event descriptions; and all
+events shown without a load-next button. This work is in progress, not yet
+claimed live. Existing comments, source bindings and saved facts must remain
+unchanged. Event summaries may load automatically in bounded requests; source
+text and full records remain on demand.
+
+Ben then expressly authorised building search in parallel. This adds a
+parallel path to Phase 4 without changing the deal-test order. The first
+usable slice searches existing saved deals by bidder, event and stated date,
+with readable deal selection, separate draft/reviewed status and exact-item
+source links. It does not authorise new deals. Structured filters alone do
+not close natural-language compilation, semantic retrieval, comparison or
+automation qualification.
 
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.

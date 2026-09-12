@@ -693,15 +693,27 @@
 .readingFilters label { display: grid; gap: 6px; font-size: 13px; }
 .readingFilters select { padding: 8px 12px; border: 1px solid #bbb; border-radius: 4px; max-width: 300px; background: white; }
 .readingFilters p { font-size: 12px; color: #606060; margin: 0 0 8px; }
-.readingTimeline { display: grid; gap: 24px; }
+.readingTimeline { display: grid; gap: 12px; }
 .readingEvent { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 20px; }
 .readingDate { font-size: 13px; font-weight: 600; padding-top: 12px; }
 .readingDate p { margin: 0 0 8px; }
-.readingGroup { min-width: 0; border: 1px solid #ddd; border-radius: 6px; padding: 16px; background: #fff; }
+.readingGroup { min-width: 0; border: 1px solid #ddd; border-radius: 6px; padding: 10px 14px; background: #fff; }
 .readingGroup > summary { cursor: pointer; font-weight: 600; font-size: 16px; }
-.readingGroup .accountOccurrence { border: 0; border-radius: 0; padding: 14px 0; box-shadow: none; }
+.readingGroup .accountOccurrence { border: 0; border-radius: 0; padding: 5px 0; box-shadow: none; scroll-margin-top: 24px; }
+.readingGroup .accountOccurrence::before { display: none; }
 .readingGroup .accountOccurrence + .accountOccurrence { border-top: 1px solid #eee; }
-.readingGroup .accountLead { font-size: 15px; line-height: 1.7; }
+.readingGroup .accountLead { font: inherit; font-size: 14px; line-height: 1.45; margin: 0; }
+.readingGroup .accountActions { gap: 12px; margin-top: 5px; font-size: 11px; }
+.compactSummary p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; margin: 0; font-size: 14px; line-height: 1.5; }
+.readingPill, .readingCategoryPill { display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 2px 8px; border-radius: 12px; background: #f0f1ed; font-size: 12px; line-height: 1.45; }
+.readingCategoryPill { background: #e6ece5; font-weight: 650; }
+.meetingTitle { margin: 0 0 8px; font-size: 14px; }
+.meetingSection { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; padding: 5px 0; border-top: 1px solid #eee; }
+.meetingSection h3 { font-size: 12px; font-weight: 600; margin: 5px 0 0; color: #666; }
+.meetingSection > div { min-width: 0; }
+.meetingAttendees { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.meetingAttendees .accountOccurrence { border: 0; min-width: 0; max-width: 100%; }
+.readingGroup .compactSummary .accountQualifiers { margin: 3px 0; font-size: 12px; }
 .readingGroup ul.accountQualifiers { display: block; padding-left: 22px; }
 .readingGroup ul.accountQualifiers li { margin: 6px 0; line-height: 1.65; }
 .readingTags { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 12px; vertical-align: middle; }

@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { readingGroups, selectReadingPage } = require('../lib/server/ordinary-reading-pages');
-const { decodeReadingPage } = require('../lib/client/ordinary-reading-client');
+const { decodeReadingPage, loadAllReadingPages } = require('../lib/client/ordinary-reading-client');
 const { selectOrdinaryChronologicalAccountPage } = require('../lib/server/ordinary-chronological-account-pages');
 const { projectOrdinaryChronologicalAccount } = require('../lib/client/ordinary-chronological-account');
 const id = (kind, number) => kind + ':' + number.toString(16).padStart(64, '0');
@@ -129,7 +129,9 @@ test('related issue history is scoped to the named position owner', () => {
   occurrence(3, 'negotiation.event', { position_owner: 'Other buyer',
     subject: 'CVR efforts', disclosed_position: 'A different commitment.' })]);
   const groups = readingGroups(source);
-  assert.equal(groups[0].topics[0].group_ids.length, 2);
+  assert.equal(groups[0].topics[0].group_count, 2);
+  assert.deepEqual(groups[0].topics[0].occurrence_ids, [id('occurrence', 1)]);
+  assert.deepEqual(groups[1].topics[0].occurrence_ids, [id('occurrence', 2)]);
   assert.equal(groups[2].topics.length, 0);
 });
 
@@ -143,5 +145,76 @@ test('client rejects wrong snapshot, account, filter and oversized response', ()
     { ordinary_chronological_account_id: id('ordinary-chronological-account', 2) },
     { filter: { bidder: 'wrong', event: '', topic: '' } }]) {
     assert.throws(() => decodeReadingPage({ job_id: jobId, result: { ...page, ...change } }, expected), /INVALID/);
+  }
+});
+
+test('all summaries load automatically without requesting record details or source text', async () => {
+  const source = account(Array.from({ length: 131 }, (_, index) => occurrence(index + 1,
+    'bid.proposal', { bidder: 'A', target: 'T', consideration: '$10 per share' })));
+  const initial = selectReadingPage(source);
+  const calls = []; const progress = [];
+  const all = await loadAllReadingPages({ initialPage: initial,
+    loader: async ({ cursor }) => { calls.push(cursor); return selectReadingPage(source, { cursor }); },
+    onPage: page => progress.push(page.groups.length) });
+  assert.deepEqual(progress, [112, 131]);
+  assert.equal(calls.length, 2); assert.equal(all.next_cursor, null);
+  assert.equal(new Set(all.groups.map(group => group.group_id)).size, 131);
+});
+
+test('a changed selection discards an in-flight page and does not load later pages', async () => {
+  const source = account(Array.from({ length: 31 }, (_, index) => occurrence(index + 1,
+    'bid.proposal', { bidder: 'A', target: 'T', consideration: '$10 per share' })));
+  let current = true; let calls = 0; let updates = 0;
+  const result = await loadAllReadingPages({ initialPage: selectReadingPage(source),
+    isCurrent: () => current, onPage: () => { updates += 1; },
+    loader: async ({ cursor }) => { calls += 1; current = false;
+      return selectReadingPage(source, { cursor }); } });
+  assert.equal(result, null); assert.equal(calls, 1); assert.equal(updates, 0);
+});
+
+test('a failed summary request preserves the last page for exact continuation', async () => {
+  const source = account(Array.from({ length: 131 }, (_, index) => occurrence(index + 1,
+    'bid.proposal', { bidder: 'A', target: 'T', consideration: '$10 per share' })));
+  let saved = selectReadingPage(source); let calls = 0;
+  await assert.rejects(loadAllReadingPages({ initialPage: saved, onPage: page => { saved = page; },
+    loader: async ({ cursor }) => { if (++calls === 2) throw new Error('TRANSPORT_FAILED');
+      return selectReadingPage(source, { cursor }); } }), /TRANSPORT_FAILED/);
+  assert.equal(saved.groups.length, 112);
+  const cursors = [];
+  const complete = await loadAllReadingPages({ initialPage: saved,
+    loader: async ({ cursor }) => { cursors.push(cursor); return selectReadingPage(source, { cursor }); } });
+  assert.deepEqual(cursors, [saved.next_cursor]); assert.equal(complete.groups.length, 131);
+});
+
+test('automatic pagination rejects a non-advancing page even with a new cursor', async () => {
+  const source = account(Array.from({ length: 31 }, (_, index) => occurrence(index + 1,
+    'bid.proposal', { bidder: 'A', target: 'T', consideration: '$10 per share' })));
+  const first = selectReadingPage(source); let calls = 0;
+  await assert.rejects(loadAllReadingPages({ initialPage: first,
+    loader: async ({ cursor }) => { calls += 1; return { ...first, cursor,
+      start_ordinal: first.groups.length, groups: [], next_cursor: 'reading-cursor:' + 'f'.repeat(64) }; }
+  }), /READING_PAGE_INVALID/);
+  assert.equal(calls, 1);
+});
+
+test('client rejects malformed related topics and foreign member identities', () => {
+  const source = account([occurrence(1, 'negotiation.event', { position_owner: 'Party 2',
+    subject: 'CVR efforts', disclosed_position: 'No commitment.' }),
+  occurrence(2, 'negotiation.event', { position_owner: 'Party 2',
+    subject: 'CVR efforts', disclosed_position: 'A stated commitment.' })]);
+  const page = selectReadingPage(source); const jobId = id('ordinary-analysis-job', 1);
+  const expected = { jobId, accountId: page.ordinary_chronological_account_id,
+    snapshotId: page.analysis_snapshot_id, readScope: page.read_scope };
+  assert.equal(decodeReadingPage({ job_id: jobId, result: page }, expected), page);
+  for (const mutate of [group => { delete group.topics; },
+    group => { group.topics[0].occurrence_ids = null; },
+    group => { group.topics[0].occurrence_ids = [id('occurrence', 99)]; },
+    group => { group.topics[0].occurrence_ids.push(group.topics[0].occurrence_ids[0]); },
+    group => { group.topics[0].group_count = -1; },
+    group => { group.topics[0].group_count = 3; },
+    group => { group.topics[0].extra = true; }]) {
+    const malformed = structuredClone(page); mutate(malformed.groups[0]);
+    assert.throws(() => decodeReadingPage({ job_id: jobId, result: malformed }, expected),
+      /READING_PAGE_INVALID/);
   }
 });

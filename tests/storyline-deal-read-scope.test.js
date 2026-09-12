@@ -124,7 +124,10 @@ test('grouped reading renders on the first response and remains bound to the ori
     result.props.scopedSaleProcess));
   assert.match(html, /data-testid="grouped-deal-account"/);
   assert.match(html, /Filter all events/);
-  assert.match(html, /Pfizer made a proposal/);
+  assert.match(html, /readingCategoryPill">Bid</);
+  assert.match(html, /<em>from<\/em>/);
+  assert.match(html, /readingPill">Pfizer</);
+  assert.match(html, /Consideration: \$47\.50 cash/);
   assert.match(html, />Comments</);
   reading.analysis_snapshot_id = `analysis-snapshot:${'f'.repeat(64)}`;
   const denied = response();

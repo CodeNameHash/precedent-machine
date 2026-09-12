@@ -12,7 +12,7 @@ test('an NDA signing has the requested heading and keeps dates out of prose', ()
     conditions: ['The agreement contained a customary standstill.']
   } };
   const before = structuredClone(record);
-  assert.deepEqual(projectReadingRecord(record), {
+  assert.deepEqual(projectReadingRecord(record, { companyName: 'Metsera' }), {
     heading: 'NDA Signed',
     lead: 'Metsera and Party 3 signed a confidentiality agreement.',
     bullets: ['The agreement contained a customary standstill.'],
@@ -20,9 +20,26 @@ test('an NDA signing has the requested heading and keeps dates out of prose', ()
     relative_time: 'Later that day',
     derived_values: [],
     participants: ['Metsera', 'Party 3'],
-    topic: null
+    topic: null,
+    compact: {
+      parties: [{ text: 'Metsera', role: 'COMPANY' },
+        { text: 'Party 3', role: 'COUNTERPARTY' }],
+      sections: [{ kind: 'SUMMARY', tokens: [
+        { kind: 'CATEGORY', text: 'NDA Signed' },
+        { kind: 'TEXT', text: 'between' },
+        { kind: 'PARTY', text: 'Metsera', role: 'COMPANY' },
+        { kind: 'TEXT', text: 'and' },
+        { kind: 'PARTY', text: 'Party 3', role: 'COUNTERPARTY' }
+      ] }, { kind: 'QUALIFICATIONS', items: [
+        'The agreement contained a customary standstill.'
+      ] }]
+    }
   });
   assert.deepEqual(record, before);
+  assert.deepEqual(projectReadingRecord({ concept_id: 'process.signing', value: {
+    parties: ['Party 3', 'Metsera'], agreement_name: 'a confidentiality agreement'
+  } }, { companyName: 'Not Metsera' }).compact.parties,
+  [{ text: 'Party 3', role: 'PARTICIPANT' }, { text: 'Metsera', role: 'PARTICIPANT' }]);
 });
 
 test('a bid keeps express price components in per-share then aggregate order', () => {
@@ -59,6 +76,19 @@ test('a simple actual aggregate-first bid becomes per-share-first prose', () => 
     'Party 1 proposed to acquire Metsera for $21.13 per share ($2.0 billion in total) in cash (the “January 23 Party 1 Proposal”).');
   assert.equal(result.bullets.some(item => item.startsWith('Consideration:')), false);
   assert.doesNotMatch(result.lead, /2025-01-23/);
+  assert.deepEqual(result.compact, {
+    parties: [{ text: 'Metsera', role: 'COMPANY' },
+      { text: 'Party 1', role: 'BIDDER' }],
+    sections: [{ kind: 'SUMMARY', tokens: [
+      { kind: 'CATEGORY', text: 'Bid' },
+      { kind: 'TEXT', text: 'from' },
+      { kind: 'PARTY', text: 'Party 1', role: 'BIDDER' },
+      { kind: 'TEXT', text: 'at' },
+      { kind: 'VALUE', text: '$21.13 per share' },
+      { kind: 'TEXT', text: 'in cash' },
+      { kind: 'DETAIL', text: '($2.0 billion total)' }
+    ] }, { kind: 'QUALIFICATIONS', items: ['non-binding proposal'] }]
+  });
 });
 
 test('a material description is the lead and diligence access gets a precise heading', () => {
@@ -72,12 +102,31 @@ test('a material description is the lead and diligence access gets a precise hea
   assert.equal(result.lead, 'Party 3 was granted access to Metsera’s virtual data room.');
   assert.deepEqual(result.tags, ['Diligence']);
   assert.equal(result.topic, 'Virtual data room');
+  assert.deepEqual(result.compact.sections[0], { kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Virtual data room' },
+    { kind: 'DETAIL', text: 'Party 3 was granted access to Metsera’s virtual data room.' }
+  ] });
   for (const description of ['Party 3 was not granted access to the data room.',
     'Party 3 would be granted access to the data room.']) {
-    assert.equal(projectReadingRecord({ concept_id: 'process.material_event', value: {
+    const projected = projectReadingRecord({ concept_id: 'process.material_event', value: {
       actors: ['Party 3'], subject: 'Data room', description, conditions: []
-    } }).heading, 'Material event');
+    } });
+    assert.equal(projected.heading, 'Material event');
+    assert.equal(projected.compact.sections[0].tokens[0].text, 'Data room');
   }
+  const noSubject = projectReadingRecord({ concept_id: 'process.material_event', value: {
+    actors: ['Metsera'], subject: null, description: 'Metsera completed its IPO.', conditions: []
+  } });
+  assert.deepEqual(noSubject.compact.sections[0], { kind: 'SUMMARY', tokens: [
+    { kind: 'DETAIL', text: 'Metsera completed its IPO.' }
+  ] });
+  assert.equal(JSON.stringify(noSubject.compact).includes('Material event'), false);
+  assert.equal(JSON.stringify(noSubject.compact).includes('Process event'), false);
+  const ipo = projectReadingRecord({ concept_id: 'process.material_event', value: {
+    actors: ['Metsera'], subject: 'Metsera IPOs',
+    description: 'Metsera completed its initial public offering.', conditions: []
+  } });
+  assert.equal(ipo.compact.sections[0].tokens[0].text, 'Metsera IPOs');
 });
 
 test('governance and negotiation prose remain direct and keep conditions distinct', () => {
@@ -152,6 +201,8 @@ test('financial-analysis tags are nested and long disclosed substance is retaine
   assert.equal(result.lead, 'Goldman Sachs advised the Board about Preliminary Forecasts.');
   assert.deepEqual(result.tags, ['Adviser', 'Financial analysis', 'Preliminary', 'Forecasts']);
   assert.deepEqual(result.bullets, [substance, 'The analysis was subject to the stated assumptions.']);
+  assert.deepEqual(result.compact.sections.find(section => section.kind === 'DETAILS').items,
+    [substance, 'The analysis was subject to the stated assumptions.']);
 });
 
 test('other adviser records retain financial terms through the existing account fallback', () => {
@@ -197,6 +248,8 @@ test('long CVR terms split into readable bullets without losing semicolon text',
     'and $22.00 on milestone three.'
   ]);
   assert.equal(result.bullets.join(' ').replace('Consideration: ', ''), consideration);
+  assert.deepEqual(result.compact.sections.find(section => section.kind === 'DETAILS').items,
+    result.bullets);
 });
 
 test('exclusivity shows the stated endpoint and marks a calendar calculation as non-contractual', () => {
@@ -215,6 +268,8 @@ test('exclusivity shows the stated endpoint and marks a calendar calculation as 
     explanation: 'Calculated from the stated request date to the stated scheduled end date. This is not a contractual duration. The start time is unknown, and no legal day-count convention is applied.'
   }]);
   assert.doesNotMatch(result.lead, /24|September|2025/);
+  assert.deepEqual(result.compact.sections.find(section => section.kind === 'DETAILS').items,
+    result.bullets);
 });
 
 test('an ISO exclusivity endpoint is readable and retains its stated offset', () => {
@@ -228,16 +283,26 @@ test('an ISO exclusivity endpoint is readable and retains its stated offset', ()
 
 test('meeting records name a Board meeting and retain disclosed attendees', () => {
   const meeting = projectReadingRecord({ concept_id: 'meeting.occurrence', value: {
-    meeting_date: '2025-08-11', meeting_label: 'Later that day, the Board held a meeting'
+    meeting_date: '2025-08-11', meeting_label: 'Later that day, the Board held a meeting',
+    subject: 'Party 2 proposal', substance: 'The Board discussed the proposal.'
   } });
   assert.equal(meeting.heading, 'Board meeting');
   assert.equal(meeting.lead, 'The Board held a meeting.');
   assert.equal(meeting.relative_time, 'Later that day');
   assert.doesNotMatch(meeting.lead, /2025-08-11|Later that day/);
+  assert.equal(meeting.compact.subject, 'Party 2 proposal');
+  assert.equal(meeting.compact.substance, 'The Board discussed the proposal.');
   const attendance = projectReadingRecord({ concept_id: 'meeting.attendance', value: {
     attendee_name: 'Goldman Sachs', attendee_role: 'financial adviser'
   } });
   assert.deepEqual(attendance.participants, ['Goldman Sachs']);
+  assert.deepEqual(attendance.compact.attendance,
+    [{ name: 'Goldman Sachs', role: 'financial adviser' }]);
+  assert.deepEqual(attendance.compact.sections[0], { kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Meeting attendance' },
+    { kind: 'PARTY', text: 'Goldman Sachs', role: 'ATTENDEE' },
+    { kind: 'DETAIL', text: 'financial adviser' }
+  ] });
 });
 
 test('actual recorded Board labels move later wording and only the meeting date', () => {
@@ -261,7 +326,10 @@ test('actual recorded Board labels move later wording and only the meeting date'
 test('unknown concepts use the existing account only as a safe detail fallback', () => {
   const result = projectReadingRecord({ concept_id: 'unknown.concept', value: { actor: 'A' } });
   assert.deepEqual(result, { heading: 'Saved proposal', lead: null, bullets: [], tags: [],
-    relative_time: null, derived_values: [], participants: [], topic: null });
+    relative_time: null, derived_values: [], participants: [], topic: null,
+    compact: { parties: [], sections: [{ kind: 'SUMMARY', tokens: [
+      { kind: 'CATEGORY', text: 'Saved proposal' }
+    ] }] } });
 });
 
 test('hostile accessors are refused without execution and output is detached plain data', () => {
