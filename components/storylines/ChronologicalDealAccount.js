@@ -7,7 +7,7 @@ const h = React.createElement;
 
 function readableDate(timing) {
   if (timing.state !== 'EXACT_DATE') return timing.label;
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(timing.label);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(timing.sort_key || timing.label);
   if (!match) return timing.label;
   return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric',
     timeZone: 'UTC' }).format(new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1,

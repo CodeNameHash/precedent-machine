@@ -39,10 +39,21 @@ Execution view:
   compact non-binding proposal wording, a true proposal sidebar with a value
   graph and event links, party filters, simpler meeting summaries, explicit
   conditions, and shorter IPO, data-room and presentation entries. These
-  changes and saved-result search are implemented locally and under browser
-  verification. They are not yet the live ee5f503 page. The June 3 meeting
-  grouping needs a separate, verified display attachment. The original four
-  occurrences, their source evidence and comments must remain unchanged.
+  changes and saved-result search are verified in private Preview at 750b131.
+  All 455 groups and 532 original occurrences remain accessible. The graph,
+  exact event links, date-column controls, retained unsaved comment text,
+  labelled details and 390-pixel layout were checked in Chrome. Search returns
+  the current Metsera draft separately from reviewed SecureWorks facts. No
+  source, review or comment was written by these checks. The independent
+  focused test set passes 95 checks. Two later compact-copy changes remove
+  the repeated simple cash-price sentence and capitalise Management
+  Presentation; their recorded examples pass too.
+  The June 3 grouping is prepared separately, not live. Its reviewed migration
+  appends numbered display attachments and retains the original attachment.
+  A database migration and one Metsera display publication need explicit
+  authority before cutover. The original four occurrences, source evidence,
+  account identity and comments remain unchanged. Do not deploy the new
+  publisher before the migration or retry any failed evaluation job.
 - Earlier Phase 3 delivery evidence: the chronological Deal account is live in
   private Preview at commit 123aad5. The original Metsera Background result
   retains all 533 records across 532 saved occurrences. Its first 20 events

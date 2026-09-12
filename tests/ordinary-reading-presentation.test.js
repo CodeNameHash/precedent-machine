@@ -85,6 +85,29 @@ test('proposal category says non-binding only when the saved characterisation sa
   assert.equal(unspecified.compact.sections[0].tokens[0].text, 'Proposal');
 });
 
+test('a simple per-share cash or stock proposal does not repeat its exact stated terms', () => {
+  for (const payment of ['cash', 'stock']) {
+    const statedTerms = `$30.00 per share of Metsera common stock in ${payment}`;
+    const result = projectReadingRecord({ concept_id: 'bid.proposal', value: {
+      bidder: 'Pfizer', target: 'Metsera', proposal_date: '2025-06-02',
+      consideration: statedTerms, proposal_label: 'June 2 Pfizer Proposal',
+      source_binding_characterisation: 'non-binding proposal'
+    } });
+    assert.equal(result.lead,
+      `Pfizer proposed to acquire Metsera for $30.00 per share in ${payment} (the “June 2 Pfizer Proposal”).`);
+    assert.equal(result.bullets.some(item => item.startsWith('Consideration:')), false);
+    assert.deepEqual(result.compact.sections, [{ kind: 'SUMMARY', tokens: [
+      { kind: 'CATEGORY', text: 'Non-binding proposal' },
+      { kind: 'TEXT', text: 'from' },
+      { kind: 'PARTY', text: 'Pfizer', role: 'BIDDER' },
+      { kind: 'TEXT', text: 'at' },
+      { kind: 'VALUE', text: '$30.00 per share' },
+      { kind: 'TEXT', text: `in ${payment}` }
+    ] }]);
+    assert.equal(result.compact.proposal.stated_terms, statedTerms);
+  }
+});
+
 test('August 11 proposals show the stated per-share maximum before cash, stock and CVR components', () => {
   const pfizer = projectReadingRecord({ concept_id: 'bid.proposal', value: {
     bidder: 'Pfizer', target: 'Metsera', proposal_date: '2025-08-11',
@@ -342,7 +365,7 @@ test('contact uses its disclosed form and constrained management-presentation ro
     sections: [{ kind: 'SUMMARY', tokens: [
       { kind: 'PARTY', text: 'Party 3', role: 'COUNTERPARTY' },
       { kind: 'TEXT', text: 'receives' },
-      { kind: 'CATEGORY', text: 'Management presentation' }
+      { kind: 'CATEGORY', text: 'Management Presentation' }
     ] }, { kind: 'DETAILS', items: ['Metsera product candidates'] }],
     details_only_in_panel: true
   });

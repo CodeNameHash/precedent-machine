@@ -66,13 +66,13 @@ function ProposalChart({ rows, styles, onJump }) {
         series.points.map(point => h('a', { key: `${point.occurrenceId}:${point.kind}`,
           href: `#${encodeURIComponent(point.occurrenceId)}`,
           onClick: event => { event.preventDefault(); onJump(point.occurrenceId); },
-          'aria-label': `${dateLabel(point.date)}, ${point.bidder}, ${point.kind}: ${point.display}. ${point.proposal.stated_terms || 'Payment form not shown.'} Jump to event` },
+          'aria-label': `${dateLabel(point.date)}, ${point.bidder}, ${point.kind === 'maximum' ? 'maximum' : 'stated price or initial payment'}: ${point.display}. ${point.proposal.stated_terms || 'Payment form not shown.'} Jump to event` },
           h('circle', { cx: x(point.date), cy: y(point.amount), r: 3.6, stroke: series.color,
             strokeWidth: 1.4, fill: series.kind === 'maximum' ? '#f6f6f3' : series.color }),
           h('title', null, `${point.bidder}: ${point.display}. ${point.proposal.stated_terms || 'Payment form not shown.'}`)))))),
     h('div', { className: styles.proposalChartLegend }, bidders.map((bidder, index) =>
       h('span', { key: bidder }, h('i', { style: { background: colors[index % colors.length] } }), bidder))),
-    h('p', null, 'Solid: upfront value. Dashed: maximum including contingent payments.'),
+    h('p', null, 'Solid: stated price or initial payment. Dashed: maximum including contingent payments.'),
     h('p', null, 'Stock prices and CVR payment conditions differ. Lines show stated amounts, not comparable economic value.'),
     rows.some(row => row.hasIssue) && h('p', null, 'Draft values include flagged proposals.'));
 }
