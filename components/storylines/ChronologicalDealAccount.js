@@ -1,9 +1,6 @@
 'use strict';
 
 const React = require('react');
-const { projectOrdinaryEventAccount }
-  = require('../../lib/storylines/ordinary-event-account');
-const { ProcessValue, ScopeEvidence } = require('./ReadScopeView.js');
 const { ItemComments } = require('./ItemComments.js');
 
 const h = React.createElement;
@@ -42,6 +39,55 @@ function appendChronologicalOccurrencePage(current, page) {
   }
   return { ...page, start_ordinal: 0, cursor: null,
     records: [...current.records, ...page.records] };
+}
+
+async function mapWithConcurrency(values, limit, mapper) {
+  const results = new Array(values.length);
+  let next = 0;
+  async function worker() {
+    while (next < values.length) {
+      const index = next;
+      next += 1;
+      results[index] = await mapper(values[index], index);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, values.length) }, worker));
+  return results;
+}
+
+function occurrenceEvidenceSpanIds(detail) {
+  return [...new Set((detail?.records || []).flatMap(record => record.evidence_span_ids))];
+}
+
+async function loadAllOccurrenceEvidence({ occurrence, detail = null, detailLoader,
+  evidenceLoader, readScope, existingEvidence = {} }) {
+  let loaded = detail;
+  let detailError = null;
+  if (!loaded) loaded = (await detailLoader({ occurrenceId: occurrence.occurrence_id,
+    cursor: null })).result;
+  while (loaded.next_cursor) {
+    try {
+      const page = (await detailLoader({ occurrenceId: occurrence.occurrence_id,
+        cursor: loaded.next_cursor })).result;
+      loaded = appendChronologicalOccurrencePage(loaded, page);
+    } catch (error) {
+      detailError = error;
+      break;
+    }
+  }
+  const pending = occurrenceEvidenceSpanIds(loaded)
+    .filter(id => existingEvidence[id]?.state !== 'ready');
+  const results = await mapWithConcurrency(pending, 4, async evidenceSpanId => {
+    try {
+      return { evidenceSpanId,
+        evidence: await evidenceLoader({ readScope, evidenceSpanId }), error: null };
+    } catch (error) { return { evidenceSpanId, evidence: null, error }; }
+  });
+  return { detail: loaded,
+    evidence: Object.fromEntries(results.filter(row => row.evidence)
+      .map(row => [row.evidenceSpanId, row.evidence])),
+    failedEvidenceSpanIds: results.filter(row => row.error).map(row => row.evidenceSpanId),
+    detailError };
 }
 
 async function loadFirstOccurrenceEvidence({ occurrence, detail = null, detailLoader,
@@ -97,6 +143,62 @@ function recordKind(record) {
   return 'Machine proposal';
 }
 
+const INTERNAL_REFERENCE = /(?:analysis-run|analysis-snapshot|candidate|evidence-span|occurrence|revision|source-unit):[a-f0-9]{64}/;
+
+function readableLabel(field) {
+  const text = field.replaceAll('_', ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function containsInternalReference(value) {
+  if (typeof value === 'string') return INTERNAL_REFERENCE.test(value);
+  if (Array.isArray(value)) return value.some(containsInternalReference);
+  return value && typeof value === 'object'
+    ? Object.values(value).some(containsInternalReference) : false;
+}
+
+function technicalField(field, value) {
+  return /(?:^|_)(?:id|ids)$/.test(field) || containsInternalReference(value);
+}
+
+function semicolonParts(value) {
+  return value.includes(';') ? value.match(/[^;]+;?/g)?.filter(part => part.trim()) : null;
+}
+
+function ReadableValue({ value, className }) {
+  if (value == null || value === '') return h(React.Fragment, null, 'Not stated');
+  if (typeof value === 'boolean') return h(React.Fragment, null, value ? 'Yes' : 'No');
+  if (Array.isArray(value)) return value.length === 0 ? h(React.Fragment, null, 'Not stated')
+    : h('ul', null, value.map((item, index) => h('li', { key: index },
+      h(ReadableValue, { value: item }))));
+  if (typeof value === 'object') return h('dl', { className },
+    Object.entries(value).map(([field, item]) => h('div', { key: field },
+      h('dt', null, readableLabel(field)), h('dd', null, h(ReadableValue, { value: item })))))
+  const parts = semicolonParts(String(value));
+  return parts && parts.length > 1
+    ? h('ul', null, parts.map((part, index) => h('li', { key: index }, part)))
+    : h(React.Fragment, null, value);
+}
+
+function ReadableRecordValue({ record, value = record.value, extraTechnical = {} }) {
+  const readable = {};
+  const technical = { ...extraTechnical };
+  for (const [field, item] of Object.entries(value || {})) {
+    (technicalField(field, item) ? technical : readable)[field] = item;
+  }
+  const references = { record_id: record.record_id, occurrence_id: record.occurrence_id,
+    selected_revision_id: record.selected_revision_id, evidence_span_ids: record.evidence_span_ids,
+    concept_id: record.concept_id, review_state: record.review_state,
+    qualification: record.qualification, exception_state: record.exception_state,
+    automation_outcome: record.automation_outcome, ...technical };
+  return h(React.Fragment, null,
+    Object.keys(readable).length > 0
+      ? h(ReadableValue, { value: readable, className: 'accountReadableValues' })
+      : h('p', null, 'The readable value is not stated.'),
+    h('details', null, h('summary', null, 'Technical references'),
+      h(ReadableValue, { value: references, className: 'accountTechnicalReferences' })));
+}
+
 function RecordDetails({ record, ordinal, multiple, styles }) {
   if (record.inspection_required) return h('section', { className: styles.accountRecord },
     multiple && h('h4', null, `Record ${ordinal}`),
@@ -105,24 +207,65 @@ function RecordDetails({ record, ordinal, multiple, styles }) {
   return h('section', { className: styles.accountRecord },
     multiple && h('h4', null, `Record ${ordinal}`),
     h('p', { className: styles.accountRecordKind }, recordKind(record)),
-    h(ProcessValue, { conceptId: record.concept_id, value: record.value, readableObjects: true }),
+    h(ReadableRecordValue, { record }),
     record.later_revisions.length > 0 && h('details', { className: styles.accountSubdetails },
       h('summary', null, `Later saved revisions (${record.later_revisions.length})`),
       h('p', null, 'These proposals are preserved but are not used for the row above.'),
       record.later_revisions.map(revision => h('div', { key: revision.revision_id },
-        h(ProcessValue, { conceptId: record.concept_id,
-          value: revision.proposed_value, readableObjects: true })))));
+        h(ReadableRecordValue, { record, value: revision.proposed_value,
+          extraTechnical: { revision_id: revision.revision_id,
+            prior_revision_id: revision.prior_revision_id } })))));
 }
 
-function RecordSources({ record, readScope, evidence, setEvidence, evidenceLoader, styles }) {
+function RecordSources({ record, evidence, styles }) {
   if (record.inspection_required || record.evidence_span_ids.length === 0) return null;
   return h('section', { className: styles.accountSourceRecord },
     record.evidence_span_ids.map((id, index) => h('div', { className: styles.accountSource,
       key: id },
     record.evidence_span_ids.length > 1 && h('p', { className: styles.accountSourceLabel },
       `Source ${index + 1} of ${record.evidence_span_ids.length}`),
-    h(ScopeEvidence, { evidenceSpanId: id, readScope, value: evidence[id],
-      setValue: value => setEvidence(id, value), evidenceLoader }))));
+    evidence[id]?.state === 'ready' ? h(React.Fragment, null,
+      h('p', { className: styles.sourceText, role: 'region',
+        'aria-label': 'Evidence from selected saved view', tabIndex: 0 },
+      evidence[id].evidence.quotation),
+      evidence[id].evidence.context_text !== evidence[id].evidence.quotation
+        && h('p', { className: styles.sourceText }, evidence[id].evidence.context_text))
+      : h('p', { className: styles.accountNote },
+        evidence[id]?.state === 'error' ? 'This source extract could not be verified.'
+          : 'This source extract is opening.'))));
+}
+
+function readingContext(reading) {
+  return [
+    ['Relative time', reading?.relative_time],
+    ['Topic', reading?.topic],
+    ['Participants', reading?.participants]
+  ].filter(([_label, value]) => value != null && (!Array.isArray(value) || value.length > 0));
+}
+
+function ReadingContext({ reading, styles }) {
+  const context = readingContext(reading);
+  if (context.length === 0) return null;
+  return h('dl', { className: styles.accountQualifiers },
+    context.flatMap(([label, value]) => [
+      h('dt', { key: `${label}:term` }, label),
+      h('dd', { key: `${label}:value` }, h(ReadableValue, { value }))
+    ]));
+}
+
+function ReadingProjection({ reading, styles, embedded }) {
+  if (!reading) return null;
+  return h(React.Fragment, null,
+    reading.bullets?.length > 0 && h('ul', { className: styles.accountQualifiers,
+      'aria-label': 'Event points' }, reading.bullets.map((bullet, index) => h('li', {
+      key: index }, bullet))),
+    !embedded && reading.tags?.length > 0 && h('ul', { className: styles.readingTags,
+      'aria-label': 'Event tags' }, reading.tags.map(tag => h('li', { key: tag }, tag))),
+    !embedded && h(ReadingContext, { reading, styles }),
+    reading.derived_values?.length > 0 && h('ul', { className: styles.accountQualifiers,
+      'aria-label': 'Calculated figures' }, reading.derived_values.map((row, index) => h('li', {
+      key: `${row.text}:${index}` }, h('span', { tabIndex: 0, title: row.explanation,
+      'aria-label': `${row.text}. ${row.explanation}` }, h('u', null, row.text))))));
 }
 
 function occurrenceState(occurrence, draft) {
@@ -132,7 +275,8 @@ function occurrenceState(occurrence, draft) {
 }
 
 function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
-  readScope, onOpenInspection, styles, draft, loadComments, saveComment }) {
+  readScope, onOpenInspection, styles, draft, loadComments, saveComment, embedded = false }) {
+  const [bodyOpen, setBodyOpen] = React.useState(true);
   const [detail, setDetail] = React.useState(null);
   const [detailsOpen, setDetailsOpen] = React.useState(false);
   const [sourceOpen, setSourceOpen] = React.useState(false);
@@ -140,9 +284,7 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
   const [detailError, setDetailError] = React.useState('');
   const [sourceError, setSourceError] = React.useState('');
   const [sourceNotice, setSourceNotice] = React.useState('');
-  const [failedEvidenceSpanId, setFailedEvidenceSpanId] = React.useState(null);
   const [evidence, setEvidenceState] = React.useState({});
-  const setEvidence = (id, value) => setEvidenceState(current => ({ ...current, [id]: value }));
 
   async function openDetails() {
     if (detailsOpen) { setDetailsOpen(false); return; }
@@ -159,29 +301,25 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
   async function openSource() {
     if (sourceOpen && !sourceError) { setSourceOpen(false); return; }
     if (busyAction) return;
-    const firstLoaded = detail?.records.flatMap(record => record.evidence_span_ids)
-      .find(id => evidence[id]?.state === 'ready');
     setSourceOpen(true); setBusyAction('source'); setSourceError('');
     try {
-      if (failedEvidenceSpanId) {
-        const loaded = await retryOccurrenceEvidence({ evidenceSpanId: failedEvidenceSpanId,
-          evidenceLoader, readScope });
-        setEvidence(loaded.evidenceSpanId, { state: 'ready', evidence: loaded.evidence });
-        setFailedEvidenceSpanId(null); setSourceNotice('');
-        return;
-      }
-      if (firstLoaded) { setSourceNotice(''); return; }
-      const loaded = await loadFirstOccurrenceEvidence({ occurrence, detail, detailLoader,
-        evidenceLoader, readScope });
+      const loaded = await loadAllOccurrenceEvidence({ occurrence, detail, detailLoader,
+        evidenceLoader, readScope, existingEvidence: evidence });
       setDetail(loaded.detail);
-      if (loaded.evidenceError) {
-        setFailedEvidenceSpanId(loaded.evidenceSpanId);
-        setSourceError('The exact source could not be verified. Retry this row.');
-      } else if (loaded.evidenceSpanId) {
-        setEvidence(loaded.evidenceSpanId, { state: 'ready', evidence: loaded.evidence });
-        setSourceNotice('');
-      } else setSourceNotice(noSourceNotice({ hasReadyEvidence: false,
-        nextCursor: loaded.detail.next_cursor }));
+      setEvidenceState(current => ({ ...current,
+        ...Object.fromEntries(Object.entries(loaded.evidence)
+          .map(([id, value]) => [id, { state: 'ready', evidence: value }])),
+        ...Object.fromEntries(loaded.failedEvidenceSpanIds
+          .map(id => [id, { state: 'error' }])) }));
+      if (loaded.detailError) {
+        setSourceError('More source records could not be verified. Retry this row.');
+      } else if (loaded.failedEvidenceSpanIds.length > 0) {
+        setSourceError(`${loaded.failedEvidenceSpanIds.length} source ${
+          loaded.failedEvidenceSpanIds.length === 1 ? 'extract could' : 'extracts could'} not be verified. Retry source.`);
+      } else {
+        setSourceNotice(occurrenceEvidenceSpanIds(loaded.detail).length === 0
+          ? noSourceNotice({ hasReadyEvidence: false, nextCursor: loaded.detail.next_cursor }) : '');
+      }
     } catch { setSourceError('The exact source could not be verified. Retry this row.'); }
     finally { setBusyAction(null); }
   }
@@ -192,19 +330,22 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
     setSourceNotice('');
     try {
       if (sourceOpen) {
-        const hadReadyEvidence = detail.records.flatMap(record => record.evidence_span_ids)
-          .some(id => evidence[id]?.state === 'ready');
-        const loaded = await loadNextOccurrenceEvidencePage({ occurrence, detail, detailLoader,
-          evidenceLoader, readScope });
+        const loaded = await loadAllOccurrenceEvidence({ occurrence, detail, detailLoader,
+          evidenceLoader, readScope, existingEvidence: evidence });
         setDetail(loaded.detail);
-        if (loaded.evidenceError) {
-          setFailedEvidenceSpanId(loaded.evidenceSpanId);
-          setSourceError('The exact source could not be verified. Retry this row.');
-        } else if (loaded.evidence) {
-          setEvidence(loaded.evidenceSpanId, { state: 'ready', evidence: loaded.evidence });
-          setFailedEvidenceSpanId(null);
-        } else setSourceNotice(noSourceNotice({ hasReadyEvidence: hadReadyEvidence,
-          nextCursor: loaded.detail.next_cursor }));
+        setEvidenceState(current => ({ ...current,
+          ...Object.fromEntries(Object.entries(loaded.evidence)
+            .map(([id, value]) => [id, { state: 'ready', evidence: value }])),
+          ...Object.fromEntries(loaded.failedEvidenceSpanIds
+            .map(id => [id, { state: 'error' }])) }));
+        if (loaded.detailError) {
+          setSourceError('More source records could not be verified. Retry this row.');
+        } else if (loaded.failedEvidenceSpanIds.length > 0) {
+          setSourceError('Some source extracts could not be verified. Retry source.');
+        } else if (occurrenceEvidenceSpanIds(loaded.detail).length === 0) {
+          setSourceNotice(noSourceNotice({ hasReadyEvidence: false,
+            nextCursor: loaded.detail.next_cursor }));
+        }
       } else {
         const body = await detailLoader({ occurrenceId: occurrence.occurrence_id,
           cursor: detail.next_cursor });
@@ -218,6 +359,7 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
   }
 
   const suffix = occurrence.occurrence_id.split(':').at(-1);
+  const bodyId = `occurrence-body-${suffix}`;
   const detailsId = `occurrence-details-${suffix}`;
   const sourceId = `occurrence-source-${suffix}`;
   const detailNotes = [];
@@ -227,54 +369,67 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
   if (occurrence.later_revision_count > 0) detailNotes.push(
     `${occurrence.later_revision_count} later saved ${occurrence.later_revision_count === 1
       ? 'revision is' : 'revisions are'} preserved below.`);
+  const readingBullets = new Set(occurrence.reading?.bullets || []);
+  const visibleQualifiers = occurrence.qualifiers.filter(row => !readingBullets.has(row.text));
 
   return h('article', { className: styles.accountOccurrence,
-    'data-occurrence-id': occurrence.occurrence_id },
+    'data-occurrence-id': occurrence.occurrence_id, 'data-embedded': embedded || undefined },
   h('div', { className: styles.accountOccurrenceHeader },
-    h('p', { className: styles.accountType }, occurrence.heading),
-    h('span', { className: styles.accountState }, occurrenceState(occurrence, draft))),
-  occurrence.lead && h('p', { className: styles.accountLead }, occurrence.lead),
-  occurrence.qualifiers.length > 0 && h('dl', { className: styles.accountQualifiers },
-    occurrence.qualifiers.flatMap(row => [
-      h('dt', { key: `${row.field}:term` }, row.field.replaceAll('_', ' ')),
-      h('dd', { key: `${row.field}:value` }, row.text)
-    ])),
-  occurrence.summary_requires_details && h('p', { className: styles.accountMaterialNotice },
-    'Details required: material fields appear in the labelled record.'),
-  h('div', { className: styles.accountActions },
+    h('p', { className: styles.accountType }, occurrence.reading?.heading || occurrence.heading),
+    h('span', { className: styles.accountState }, occurrenceState(occurrence, draft)),
     h('button', { type: 'button', className: styles.accountTextButton,
-      'aria-expanded': detailsOpen, 'aria-controls': detailsId,
-      'aria-label': 'Show labelled details',
-      disabled: Boolean(busyAction), onClick: openDetails },
-    busyAction === 'details' ? 'Opening details…' : detailError ? 'Retry details' : 'Details'),
-    h('button', { type: 'button', className: styles.accountTextButton,
-      'aria-expanded': sourceOpen, 'aria-controls': sourceId,
-      disabled: Boolean(busyAction), onClick: openSource },
-    busyAction === 'source' ? 'Opening source…' : sourceError ? 'Retry source'
-      : `Source${occurrence.evidence_count > 1 ? ` (${occurrence.evidence_count})` : ''}`),
-  loadComments && saveComment && h(ItemComments, { occurrenceId: occurrence.occurrence_id,
-    loadComments, saveComment, styles })),
-  detailError && h('p', { role: 'alert', className: styles.accountInlineError }, detailError),
-  detailsOpen && detail && h('section', { id: detailsId, className: styles.accountDetailPanel,
-    'aria-label': 'Labelled event details' },
-    detailNotes.map(note => h('p', { className: styles.accountNote, key: note }, note)),
-    detail.records.map((record, index) => h(RecordDetails, { key: record.record_id, record,
-      ordinal: index + 1, multiple: detail.total_records > 1, styles })),
-    detail.next_cursor && h('button', { type: 'button', className: styles.accountDetailButton,
-      disabled: Boolean(busyAction), onClick: loadMoreRecords },
-    busyAction === 'more' ? 'Loading more records…' : 'Load more records')),
-  sourceOpen && h('section', { id: sourceId, className: styles.accountSourcePanel,
-    'aria-label': 'Exact source' },
-    sourceError && h('p', { role: 'alert', className: styles.accountInlineError }, sourceError),
-    sourceNotice && h('p', { className: styles.accountNote }, sourceNotice),
-    detail?.records.map(record => h(RecordSources, { key: record.record_id, record,
-      readScope, evidence, setEvidence, evidenceLoader, styles })),
-    detail?.next_cursor && h('button', { type: 'button', className: styles.accountDetailButton,
-      disabled: Boolean(busyAction), onClick: loadMoreRecords },
-    busyAction === 'more' ? 'Loading more sources…' : 'Load more source records')),
-  detail?.records.some(record => record.inspection_required)
-    && (detailsOpen || sourceOpen) && h('button', { type: 'button', className: styles.accountDetailButton,
-      onClick: onOpenInspection }, 'Open Inspection'));
+      'aria-expanded': bodyOpen, 'aria-controls': bodyId,
+      'aria-label': bodyOpen ? 'Collapse event' : 'Expand event',
+      onClick: () => setBodyOpen(open => !open) }, bodyOpen ? 'Collapse' : 'Expand')),
+  h('section', { id: bodyId, hidden: !bodyOpen, 'aria-label': 'Event body' },
+    (occurrence.reading?.lead || occurrence.lead)
+      && h('p', { className: styles.accountLead }, occurrence.reading?.lead || occurrence.lead),
+    h(ReadingProjection, { reading: occurrence.reading, styles, embedded }),
+    visibleQualifiers.length > 0 && h('dl', { className: styles.accountQualifiers },
+      visibleQualifiers.flatMap(row => [
+        h('dt', { key: `${row.field}:term` }, readableLabel(row.field)),
+        h('dd', { key: `${row.field}:value` }, row.text)
+      ])),
+    occurrence.summary_requires_details && h('p', { className: styles.accountMaterialNotice },
+      'Details required: material fields appear in the labelled record.'),
+    h('div', { className: styles.accountActions },
+      h('button', { type: 'button', className: styles.accountTextButton,
+        'aria-expanded': detailsOpen, 'aria-controls': detailsId,
+        'aria-label': 'Show labelled details',
+        disabled: Boolean(busyAction), onClick: openDetails },
+      busyAction === 'details' ? 'Opening details…' : detailError ? 'Retry details' : 'Details'),
+      h('button', { type: 'button', className: styles.accountTextButton,
+        'aria-expanded': sourceOpen, 'aria-controls': sourceId,
+        disabled: Boolean(busyAction), onClick: openSource },
+      busyAction === 'source' ? 'Opening source…' : sourceError ? 'Retry source'
+        : `Source${occurrence.evidence_count > 1 ? ` (${occurrence.evidence_count})` : ''}`),
+    loadComments && saveComment && h(ItemComments, { occurrenceId: occurrence.occurrence_id,
+      loadComments, saveComment, styles })),
+    detailError && h('p', { role: 'alert', className: styles.accountInlineError }, detailError),
+    detailsOpen && detail && h('section', { id: detailsId, className: styles.accountDetailPanel,
+      'aria-label': 'Labelled event details' },
+      detailNotes.map(note => h('p', { className: styles.accountNote, key: note }, note)),
+      embedded && h(ReadingContext, { reading: occurrence.reading, styles }),
+      occurrence.qualifiers.length > 0 && h('details', { className: styles.accountSubdetails },
+        h('summary', null, 'Original qualifiers'),
+        h('dl', { className: styles.accountQualifiers }, occurrence.qualifiers.flatMap(row => [
+          h('dt', { key: `${row.field}:term` }, readableLabel(row.field)),
+          h('dd', { key: `${row.field}:value` }, row.text)
+        ]))),
+      detail.records.map((record, index) => h(RecordDetails, { key: record.record_id, record,
+        ordinal: index + 1, multiple: detail.total_records > 1, styles })),
+      detail.next_cursor && h('button', { type: 'button', className: styles.accountDetailButton,
+        disabled: Boolean(busyAction), onClick: loadMoreRecords },
+      busyAction === 'more' ? 'Loading more records…' : 'Load more records')),
+    sourceOpen && h('section', { id: sourceId, className: styles.accountSourcePanel,
+      'aria-label': 'Exact source' },
+      sourceError && h('p', { role: 'alert', className: styles.accountInlineError }, sourceError),
+      sourceNotice && h('p', { className: styles.accountNote }, sourceNotice),
+      detail && h(RecordSources, { record: { inspection_required: false,
+        evidence_span_ids: occurrenceEvidenceSpanIds(detail) }, evidence, styles })),
+    detail?.records.some(record => record.inspection_required)
+      && (detailsOpen || sourceOpen) && h('button', { type: 'button', className: styles.accountDetailButton,
+        onClick: onOpenInspection }, 'Open Inspection')));
 }
 
 function ChronologicalDealAccount({ account, busy, error, onLoadMore,
@@ -336,6 +491,7 @@ function ChronologicalDealAccount({ account, busy, error, onLoadMore,
     error && h('p', { className: styles.error, role: 'alert' }, error));
 }
 
-module.exports = { ChronologicalDealAccount, appendChronologicalOccurrencePage, dealDisplay,
+module.exports = { ChronologicalDealAccount, ChronologicalOccurrence,
+  appendChronologicalOccurrencePage, dealDisplay, loadAllOccurrenceEvidence,
   loadFirstOccurrenceEvidence, loadNextOccurrenceEvidencePage, noSourceNotice, readableDate,
   retryOccurrenceEvidence };

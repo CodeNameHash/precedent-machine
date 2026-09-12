@@ -681,3 +681,39 @@
     margin-left: 0;
   }
 }
+.readingFilters {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 0;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 24px;
+}
+.readingFilters label { display: grid; gap: 6px; font-size: 13px; }
+.readingFilters select { padding: 8px 12px; border: 1px solid #bbb; border-radius: 4px; max-width: 300px; background: white; }
+.readingFilters p { font-size: 12px; color: #606060; margin: 0 0 8px; }
+.readingTimeline { display: grid; gap: 24px; }
+.readingEvent { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 20px; }
+.readingDate { font-size: 13px; font-weight: 600; padding-top: 12px; }
+.readingDate p { margin: 0 0 8px; }
+.readingGroup { min-width: 0; border: 1px solid #ddd; border-radius: 6px; padding: 16px; background: #fff; }
+.readingGroup > summary { cursor: pointer; font-weight: 600; font-size: 16px; }
+.readingGroup .accountOccurrence { border: 0; border-radius: 0; padding: 14px 0; box-shadow: none; }
+.readingGroup .accountOccurrence + .accountOccurrence { border-top: 1px solid #eee; }
+.readingGroup .accountLead { font-size: 15px; line-height: 1.7; }
+.readingGroup ul.accountQualifiers { display: block; padding-left: 22px; }
+.readingGroup ul.accountQualifiers li { margin: 6px 0; line-height: 1.65; }
+.readingTags { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 12px; vertical-align: middle; }
+.readingTags > span { font-size: 11px; font-weight: 400; background: #f0f3f4; padding: 3px 7px; border-radius: 4px; }
+.readingTopics { padding-top: 10px; border-top: 1px solid #eee; }
+.readingTopic { position: relative; display: inline-block; margin: 4px 12px 4px 0; }
+.readingPopover, .readingSidebar { background: white; border: 1px solid #ccc; border-radius: 6px; padding: 20px; box-shadow: 0 8px 30px #0002; overflow-y: auto; text-align: left; }
+.readingPopover { position: absolute; z-index: 20; bottom: 100%; right: 0; width: min(480px, 75vw); max-height: 400px; }
+.readingSidebar { position: fixed; z-index: 100; top: 0; right: 0; width: min(520px, 100vw); height: 100vh; border-radius: 0; }
+.readingPopover p, .readingSidebar p, .readingPopover li, .readingSidebar li { font-size: 13px; line-height: 1.6; white-space: normal; }
+.readingPopover section, .readingSidebar section { border-top: 1px solid #eee; padding: 12px 0; }
+@media (max-width: 700px) {
+  .readingEvent { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .readingTags { display: flex; margin: 8px 0 0; }
+}

@@ -10,7 +10,7 @@ require.extensions['.css'] = module => { module.exports = new Proxy({}, {
   get: (_target, key) => String(key)
 }); };
 
-const { ChronologicalDealAccount, loadFirstOccurrenceEvidence,
+const { ChronologicalDealAccount, loadAllOccurrenceEvidence, loadFirstOccurrenceEvidence,
   loadNextOccurrenceEvidencePage, noSourceNotice, retryOccurrenceEvidence }
   = require('../components/storylines/ChronologicalDealAccount');
 
@@ -37,6 +37,54 @@ function detailPage(records, { start = 0, cursor = null, next = null } = {}) {
     timing: { state: 'EXACT_DATE', field: 'proposal_date', label: '2025-09-21',
       sort_key: '2025-09-21' }, total_records: 2, start_ordinal: start, cursor,
     records, next_cursor: next };
+}
+
+function fakeChronologicalHarness() {
+  let active = null;
+  const reactPath = require.resolve('react');
+  const original = require('react');
+  const cached = require.cache[reactPath];
+  cached.exports = { ...original,
+    createElement(type, props, ...children) {
+      const flatChildren = children.flat(Infinity)
+        .filter(value => value !== false && value !== null && value !== undefined);
+      if (typeof type === 'function' && type.name !== 'ItemComments') {
+        return type({ ...(props || {}), children: flatChildren });
+      }
+      return { type, props: props || {}, children: flatChildren };
+    },
+    useState(initial) { return active.useState(initial); }
+  };
+  const componentPath = require.resolve('../components/storylines/ChronologicalDealAccount');
+  delete require.cache[componentPath];
+  const loaded = require(componentPath);
+  cached.exports = original;
+  delete require.cache[componentPath];
+  function create(Component, props) {
+    const states = [];
+    let cursor = 0;
+    const harness = { useState(initial) {
+      const index = cursor++;
+      if (!(index in states)) states[index] = typeof initial === 'function' ? initial() : initial;
+      return [states[index], value => { states[index] = typeof value === 'function'
+        ? value(states[index]) : value; }];
+    }, render() { cursor = 0; active = harness;
+      try { return Component(props); } finally { active = null; } } };
+    return harness;
+  }
+  return { ...loaded, create };
+}
+
+function nodes(root, predicate, found = []) {
+  if (!root || typeof root !== 'object') return found;
+  if (predicate(root)) found.push(root);
+  for (const child of root.children || []) nodes(child, predicate, found);
+  return found;
+}
+
+function nodeText(root) {
+  if (typeof root === 'string' || typeof root === 'number') return String(root);
+  return (root?.children || []).map(nodeText).join('');
 }
 
 test('one Source action loads one detail page and stops when it has no source', async () => {
@@ -144,4 +192,201 @@ test('the reading page uses verified display metadata and keeps a generic fallba
   assert.doesNotMatch(labelled, /Material qualifications are available|separate saved descriptions/);
   const fallback = renderToStaticMarkup(React.createElement(ChronologicalDealAccount, props));
   assert.match(fallback, />Deal account</);
+});
+
+test('one Source action loads every detail page and each unique extract with concurrency four', async () => {
+  const ids = Array.from({ length: 6 }, (_value, index) =>
+    `evidence-span:${String(index + 10).padStart(64, '0')}`);
+  const firstCursor = `ordinary-chronological-occurrence-page-cursor:${suffix('6')}`;
+  const secondCursor = `ordinary-chronological-occurrence-page-cursor:${suffix('7')}`;
+  const detailCalls = [];
+  let active = 0;
+  let maximum = 0;
+  const evidenceCalls = [];
+  const loaded = await loadAllOccurrenceEvidence({ occurrence: { occurrence_id: occurrenceId },
+    readScope, detailLoader: async ({ cursor }) => {
+      detailCalls.push(cursor);
+      if (cursor === null) return { result: { ...detailPage([record(1, [ids[0], ids[1]])],
+        { next: firstCursor }), total_records: 3 } };
+      if (cursor === firstCursor) return { result: { ...detailPage([record(2,
+        [ids[1], ids[2]])], { start: 1, cursor: firstCursor, next: secondCursor }),
+        total_records: 3 } };
+      return { result: { ...detailPage([record(3, ids.slice(3))],
+        { start: 2, cursor: secondCursor }), total_records: 3 } };
+    }, evidenceLoader: async ({ evidenceSpanId }) => {
+      evidenceCalls.push(evidenceSpanId);
+      active += 1;
+      maximum = Math.max(maximum, active);
+      await new Promise(resolve => setImmediate(resolve));
+      active -= 1;
+      return { quotation: `Quotation for ${evidenceSpanId}.`,
+        context_text: `Quotation for ${evidenceSpanId}.` };
+    } });
+  assert.deepEqual(detailCalls, [null, firstCursor, secondCursor]);
+  assert.deepEqual(evidenceCalls.sort(), ids.slice().sort());
+  assert.equal(maximum, 4);
+  assert.equal(loaded.detail.records.length, 3);
+  assert.deepEqual(Object.keys(loaded.evidence).sort(), ids.slice().sort());
+  assert.deepEqual(loaded.failedEvidenceSpanIds, []);
+  assert.equal(loaded.detailError, null);
+});
+
+test('Source keeps successful extracts and retries only failed evidence', async () => {
+  const ids = Array.from({ length: 3 }, (_value, index) =>
+    `evidence-span:${String(index + 20).padStart(64, '0')}`);
+  const page = { ...detailPage([record(1, ids)]), total_records: 1 };
+  const firstCalls = [];
+  const first = await loadAllOccurrenceEvidence({ occurrence: { occurrence_id: occurrenceId },
+    detail: page, readScope, async detailLoader() { throw new Error('detail reread'); },
+    evidenceLoader: async ({ evidenceSpanId }) => {
+      firstCalls.push(evidenceSpanId);
+      if (evidenceSpanId === ids[1]) throw new Error('temporary');
+      return { quotation: evidenceSpanId, context_text: evidenceSpanId };
+    } });
+  assert.deepEqual(firstCalls.sort(), ids.slice().sort());
+  assert.deepEqual(Object.keys(first.evidence).sort(), [ids[0], ids[2]].sort());
+  assert.deepEqual(first.failedEvidenceSpanIds, [ids[1]]);
+  const retryCalls = [];
+  const retried = await loadAllOccurrenceEvidence({ occurrence: { occurrence_id: occurrenceId },
+    detail: first.detail, existingEvidence: Object.fromEntries(Object.entries(first.evidence)
+      .map(([id, value]) => [id, { state: 'ready', evidence: value }])), readScope,
+    async detailLoader() { throw new Error('detail reread'); },
+    evidenceLoader: async ({ evidenceSpanId }) => {
+      retryCalls.push(evidenceSpanId);
+      return { quotation: evidenceSpanId, context_text: evidenceSpanId };
+    } });
+  assert.deepEqual(retryCalls, [ids[1]]);
+  assert.deepEqual(Object.keys(retried.evidence), [ids[1]]);
+  assert.deepEqual(retried.failedEvidenceSpanIds, []);
+});
+
+test('an occurrence is independently collapsible and uses its supplied reading projection', async () => {
+  const { ChronologicalOccurrence, create } = fakeChronologicalHarness();
+  const calls = [];
+  const styles = new Proxy({}, { get: (_target, key) => String(key) });
+  const occurrence = { occurrence_id: occurrenceId,
+    timing: { state: 'EXACT_DATE', field: 'proposal_date', label: '2025-09-21',
+      sort_key: '2025-09-21' }, record_count: 1, concept_id: 'bid.proposal',
+    heading: 'Legacy heading', lead: 'Legacy lead.', qualifiers: [{ field: 'modality',
+      text: 'Subject to diligence' }], summary_requires_details: false, evidence_count: 2,
+    later_revision_count: 0, review_states: ['PROPOSED'], qualifications: [],
+    automation_outcomes: ['EXCLUDED'], reading: { heading: 'Readable event heading',
+      lead: 'Readable event lead.', bullets: ['First point.', 'Second point.'],
+      tags: ['Board', 'Bid'], relative_time: 'Two days later', participants: ['Board', 'Bidder A'],
+      topic: 'Proposal review', derived_values: [{ text: '$48.00 per share',
+        explanation: 'Calculated from the saved exchange ratio and reference price.' }] } };
+  const page = { ...detailPage([{ ...record(1, [evidenceId,
+    `evidence-span:${suffix('8')}`]), value: { description: 'First step; second step; final step',
+      source_unit_id: `source-unit:${suffix('9')}` } }]), total_records: 1 };
+  const loadComments = async () => ({ comments: [], next_cursor: null });
+  const saveComment = async () => null;
+  const view = create(ChronologicalOccurrence, { occurrence, readScope, styles, draft: true,
+    onOpenInspection() {}, loadComments, saveComment,
+    detailLoader: async input => { calls.push(['detail', input.cursor]); return { result: page }; },
+    evidenceLoader: async input => { calls.push(['evidence', input.evidenceSpanId]); return {
+      quotation: `Exact ${input.evidenceSpanId}`, context_text: `Exact ${input.evidenceSpanId}` }; } });
+  let tree = view.render();
+  assert.deepEqual(calls, []);
+  assert.match(nodeText(tree), /Readable event heading/);
+  assert.match(nodeText(tree), /Readable event lead/);
+  assert.doesNotMatch(nodeText(tree), /Legacy heading|Legacy lead/);
+  assert.match(nodeText(tree), /First point\.Second point\./);
+  assert.match(nodeText(tree), /BoardBid/);
+  assert.match(nodeText(tree), /Two days later/);
+  const calculated = nodes(tree, node => node.props?.title
+    === 'Calculated from the saved exchange ratio and reference price.')[0];
+  assert.equal(calculated.props.tabIndex, 0);
+  assert.match(calculated.props['aria-label'], /\$48\.00 per share.*Calculated/);
+  const comments = nodes(tree, node => node.type?.name === 'ItemComments')[0];
+  assert.equal(comments.props.occurrenceId, occurrenceId);
+  assert.equal(comments.props.loadComments, loadComments);
+  assert.equal(comments.props.saveComment, saveComment);
+  const collapse = nodes(tree, node => node.type === 'button'
+    && node.props['aria-label'] === 'Collapse event')[0];
+  collapse.props.onClick();
+  tree = view.render();
+  assert.equal(nodes(tree, node => node.props?.['aria-label'] === 'Event body')[0].props.hidden, true);
+  const other = create(ChronologicalOccurrence, { occurrence: { ...occurrence,
+    occurrence_id: `occurrence:${suffix('a')}` }, readScope, styles, draft: true,
+    onOpenInspection() {}, detailLoader: async () => ({ result: page }),
+    evidenceLoader: async () => null });
+  assert.equal(nodes(other.render(), node => node.props?.['aria-label'] === 'Event body')[0]
+    .props.hidden, false);
+});
+
+test('Source opens all extracts without per-extract actions and Details hides raw IDs', async () => {
+  const { ChronologicalOccurrence, create } = fakeChronologicalHarness();
+  const secondEvidence = `evidence-span:${suffix('8')}`;
+  const styles = new Proxy({}, { get: (_target, key) => String(key) });
+  const occurrence = { occurrence_id: occurrenceId,
+    timing: { state: 'EXACT_DATE', field: 'proposal_date', label: '2025-09-21',
+      sort_key: '2025-09-21' }, record_count: 1, concept_id: 'bid.proposal',
+    heading: 'Proposal', lead: 'Lead.', qualifiers: [], summary_requires_details: false,
+    evidence_count: 2, later_revision_count: 0, review_states: ['PROPOSED'],
+    qualifications: [], automation_outcomes: ['EXCLUDED'] };
+  const page = { ...detailPage([{ ...record(1, [evidenceId, secondEvidence]), value: {
+    description: 'First step; second step; final step',
+    source_unit_id: `source-unit:${suffix('9')}` } }]), total_records: 1 };
+  const calls = [];
+  const view = create(ChronologicalOccurrence, { occurrence, readScope, styles, draft: true,
+    onOpenInspection() {}, detailLoader: async input => { calls.push(['detail', input.cursor]);
+      return { result: page }; }, evidenceLoader: async input => {
+      calls.push(['evidence', input.evidenceSpanId]); return { quotation: input.evidenceSpanId,
+        context_text: input.evidenceSpanId }; } });
+  let tree = view.render();
+  const source = nodes(tree, node => node.type === 'button' && /^Source/.test(nodeText(node)))[0];
+  await source.props.onClick();
+  tree = view.render();
+  assert.deepEqual(calls, [['detail', null], ['evidence', evidenceId],
+    ['evidence', secondEvidence]]);
+  assert.doesNotMatch(nodeText(tree), /Read checked evidence|Retry checked evidence/);
+  assert.match(nodeText(tree), new RegExp(evidenceId));
+  const details = nodes(tree, node => node.type === 'button' && nodeText(node) === 'Details')[0];
+  await details.props.onClick();
+  tree = view.render();
+  assert.match(nodeText(tree), /DescriptionFirst step; second step; final step/);
+  const technical = nodes(tree, node => node.type === 'details'
+    && nodeText(node).includes('Technical references'))[0];
+  assert.ok(technical);
+  assert.equal(technical.props.open, undefined);
+  assert.match(nodeText(technical), new RegExp(`source-unit:${suffix('9')}`));
+  const mainValues = nodes(tree, node => node.type === 'dl'
+    && node.props.className === 'accountReadableValues');
+  assert.ok(mainValues.every(value => !nodeText(value).includes('source-unit:')));
+});
+
+test('an embedded occurrence leaves group metadata outside and preserves it in Details', async () => {
+  const { ChronologicalOccurrence, create } = fakeChronologicalHarness();
+  const styles = new Proxy({}, { get: (_target, key) => String(key) });
+  const bullet = 'The board reviewed the proposal.';
+  const occurrence = { occurrence_id: occurrenceId,
+    timing: { state: 'EXACT_DATE', field: 'proposal_date', label: '2025-09-21',
+      sort_key: '2025-09-21' }, record_count: 1, concept_id: 'bid.proposal',
+    heading: 'Proposal', lead: 'Lead.', qualifiers: [
+      { field: 'source_characterisation', text: bullet },
+      { field: 'condition', text: 'Subject to confirmatory diligence.' }],
+    summary_requires_details: false, evidence_count: 0, later_revision_count: 0,
+    review_states: ['PROPOSED'], qualifications: [], automation_outcomes: ['EXCLUDED'],
+    reading: { heading: 'Board review', lead: 'The board considered the bid.',
+      bullets: [bullet], tags: ['Board'], relative_time: 'Two days later',
+      topic: 'Proposal review', participants: ['Board', 'Bidder A'],
+      derived_values: [{ text: '$48.00 per share', explanation: 'Saved calculation.' }] } };
+  const page = { ...detailPage([record(1, [])]), total_records: 1 };
+  const view = create(ChronologicalOccurrence, { occurrence, readScope, styles, draft: true,
+    embedded: true, onOpenInspection() {}, detailLoader: async () => ({ result: page }),
+    evidenceLoader: async () => null });
+  let tree = view.render();
+  assert.match(nodeText(tree), /The board reviewed the proposal\./);
+  assert.equal((nodeText(tree).match(/The board reviewed the proposal\./g) || []).length, 1);
+  assert.match(nodeText(tree), /Subject to confirmatory diligence\./);
+  assert.doesNotMatch(nodeText(tree), /Two days later|Proposal review|Bidder A/);
+  assert.equal(nodes(tree, node => node.props?.['aria-label'] === 'Event tags').length, 0);
+  const details = nodes(tree, node => node.type === 'button' && nodeText(node) === 'Details')[0];
+  await details.props.onClick();
+  tree = view.render();
+  assert.match(nodeText(tree), /Relative timeTwo days later/);
+  assert.match(nodeText(tree), /TopicProposal review/);
+  assert.match(nodeText(tree), /ParticipantsBoardBidder A/);
+  assert.match(nodeText(tree), /Original qualifiers/);
+  assert.match(nodeText(tree), /Source characterisationThe board reviewed the proposal\./);
 });

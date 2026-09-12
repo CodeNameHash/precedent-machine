@@ -8910,7 +8910,7 @@ another deal, the 50-deal run or any other change of task order. The narrative
 checkboxes below remain open until their actual behaviour is implemented and
 verified, not merely because the page looks finished.
 
-The 2026-09-12 reading-page implementation uses the exact saved selection
+The initial 2026-09-12 reading-page implementation uses the exact saved selection
 title, compact date groups and separate Details and Source controls. A Source
 action loads at most one record page and its first exact quotation. Further
 records remain explicit actions. Failed quotations retry their exact saved
@@ -8935,6 +8935,23 @@ saved comments, typing, empty-note refusal and a readable full-width editor.
 Exact-item reads succeed; a mismatched saved account is refused. No test note
 was placed on a real deal. No new narrative or evaluation checkbox is closed
 by this feature.
+
+Ben supplied 22 item comments on the Metsera page on 2026-09-12, including
+one withdrawal of the missing-bidder point. The follow-up page work keeps
+every saved occurrence and comment identity, but groups explicitly linked
+meeting records and proposal conditions for reading. A call after a meeting
+remains separate. Bidder and event filters apply to the complete saved account
+before selecting a small page. The first grouped page is rendered on the
+server. Dates move out of repeated prose; NDA, diligence and presentation
+headings become specific. Original qualifications and records remain in
+Details. Source opens all attached extracts together, with four concurrent
+reads and retry of failed extracts only. Related disclosure previews can stay
+open as a side panel. Calculated calendar-day differences are underlined and
+explained, without claiming a contractual duration or inferring share counts.
+The challenged August 15 Party 2 open-items statement has exact source support;
+the earlier page hid that third extract behind another action. No saved
+extraction, comment or factual acceptance was changed. Focused page, comment,
+route and source-boundary checks pass. Live verification is in progress.
 
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.
@@ -8980,8 +8997,8 @@ by this feature.
       with a separate initial allowance of 12 calls. Its first saved results
       retain the fixed 2.1 extraction and standard 2.1 source-audit profiles.
       No complete first pass is yet claimed, so this item remains open.
-      Clean initial batches have now saved KCS 24/183 units, QTS 12/74 and
-      Inphi 12/76, using 48 new model calls in total. The three deals run in
+      Clean initial batches have now saved KCS 24/183 units, QTS 24/74 and
+      Inphi 24/76, using 72 new model calls in total. The three deals run in
       separate bounded workers within this same checklist item. No transport
       failure or retry occurred in those batches. QTS proxy job is
       `ordinary-analysis-job:fdc749d1aff9a5a517edb89d8eabf6bd9ea08d1019a9d56ce9b9d7c298c22bdf`;

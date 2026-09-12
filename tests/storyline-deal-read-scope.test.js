@@ -106,6 +106,30 @@ function accountPage(scopeView = view()) {
   return selectOrdinaryChronologicalAccountPage(projectOrdinaryChronologicalAccount(scopeView));
 }
 
+test('grouped reading renders on the first response and remains bound to the original comment account', async () => {
+  const { selectReadingPage } = require('../lib/server/ordinary-reading-pages');
+  const reading = selectReadingPage(projectOrdinaryChronologicalAccount(view()));
+  const initialAccountPage = accountPage();
+  const providers = { jobStoreProvider: async () => ({ readJob: async () => readyJob() }),
+    servingRuntimeProvider: async () => ({ readReadingView: async () => ({
+      ...loaded(initialAccountPage), reading }) }) };
+  const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId }, env }, providers);
+  assert.equal(result.props.scopedSaleProcess.initialReadingPage.ordinary_chronological_account_id,
+    initialAccountPage.ordinary_chronological_account_id);
+  const html = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
+    result.props.scopedSaleProcess));
+  assert.match(html, /data-testid="grouped-deal-account"/);
+  assert.match(html, /Filter all events/);
+  assert.match(html, /Pfizer made a proposal/);
+  assert.match(html, />Comments</);
+  reading.analysis_snapshot_id = `analysis-snapshot:${'f'.repeat(64)}`;
+  const denied = response();
+  await resolveSaleProcessReadScopePage({ req: request(), res: denied,
+    params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId }, env }, providers);
+  assert.equal(denied.statusCode, 503);
+});
+
 test('Preview resolves one exact saved scope before any legacy deal read', async () => {
   const pageSource = fs.readFileSync(path.join(__dirname, '../pages/storylines/deals/[dealId].js'), 'utf8');
   assert.ok(pageSource.indexOf('resolveSaleProcessReadScopePage(context)')

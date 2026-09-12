@@ -3,7 +3,7 @@
 const React = require('react');
 const { ReadScopeView } = require('./ReadScopeView.js');
 const { ScopedDealOverview } = require('./ScopedDealOverview.js');
-const { ChronologicalDealAccount } = require('./ChronologicalDealAccount.js');
+const { ReadingDealAccount } = require('./ReadingDealAccount.js');
 const { createItemCommentsClient } = require('../../lib/client/ordinary-item-comments-client.js');
 const styles = require('./ScopedSaleProcessView.module.css');
 const { assertOrdinaryDraftPageMatchesJob, loadOrdinaryDraftPage, loadOrdinaryEvidence,
@@ -88,7 +88,7 @@ function SaleProcessShell({ jobId, activeView, accountAvailable, overviewAvailab
 }
 
 function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = null,
-  initialAccountPage = null, displayMetadata = null }) {
+  initialAccountPage = null, initialReadingPage = null, displayMetadata = null }) {
   const [assembly, setAssembly] = React.useState(() => initialDraftPage
     ? startOrdinaryAnalysisDraftAssembly(initialDraftPage) : null);
   const [account, setAccount] = React.useState(initialAccountPage);
@@ -152,7 +152,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
   return React.createElement(SaleProcessShell, { jobId, activeView, accountAvailable,
     overviewAvailable, inspectionAvailable, onSelectView: selectView },
     activeView === 'account'
-      ? React.createElement(ChronologicalDealAccount, { account, busy, error,
+      ? React.createElement(ReadingDealAccount, { account, jobId, initialReadingPage, busy, error,
         loadComments: commentsClient.loadComments, saveComment: commentsClient.saveComment,
         onLoadMore: loadMoreAccount,
         detailLoader: ({ occurrenceId, cursor }) => loadOrdinaryChronologicalAccountPage({
