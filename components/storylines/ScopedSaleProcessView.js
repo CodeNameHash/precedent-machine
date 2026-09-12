@@ -4,6 +4,7 @@ const React = require('react');
 const { ReadScopeView } = require('./ReadScopeView.js');
 const { ScopedDealOverview } = require('./ScopedDealOverview.js');
 const { ChronologicalDealAccount } = require('./ChronologicalDealAccount.js');
+const { createItemCommentsClient } = require('../../lib/client/ordinary-item-comments-client.js');
 const styles = require('./ScopedSaleProcessView.module.css');
 const { assertOrdinaryDraftPageMatchesJob, loadOrdinaryDraftPage, loadOrdinaryEvidence,
   loadOrdinaryLinkedProposals, loadOrdinaryChronologicalAccountPage }
@@ -101,6 +102,9 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
   const overviewAvailable = displayed?.scope_kind === 'STORYLINE_RELEASE';
   const inspectionAvailable = Boolean(scopeView || initialDraftPage || initialAccountPage);
   const storylineReleaseId = account?.read_scope?.storyline_release_id || null;
+  const commentsClient = account ? createItemCommentsClient({ jobId,
+    analysisSnapshotId: account.analysis_snapshot_id,
+    accountId: account.ordinary_chronological_account_id, storylineReleaseId }) : null;
 
   async function loadInspectionFirstPage() {
     if (assembly || scopeView || loading.current) return;
@@ -149,6 +153,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     overviewAvailable, inspectionAvailable, onSelectView: selectView },
     activeView === 'account'
       ? React.createElement(ChronologicalDealAccount, { account, busy, error,
+        loadComments: commentsClient.loadComments, saveComment: commentsClient.saveComment,
         onLoadMore: loadMoreAccount,
         detailLoader: ({ occurrenceId, cursor }) => loadOrdinaryChronologicalAccountPage({
           jobId, occurrenceId, cursor,

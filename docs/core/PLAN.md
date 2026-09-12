@@ -2,7 +2,7 @@
 
 Date: 2026-09-04
 
-Status: Phase 3 is complete. The final deal page is being advanced in parallel under Ben's 2026-09-12 instruction. New evaluation-deal source work remains behind the five-deal preview limit.
+Status: Phase 3 is complete. The improved reading page is live. Ben approved the first-pass evaluation work for Kansas City Southern, QTS and Inphi on 2026-09-12. Taleo, Tiffany and the 50-deal run remain held.
 
 Execution view:
 
@@ -68,9 +68,10 @@ Execution view:
   the final deal page in parallel, using existing results. No new deal was
   processed. The existing
   five-deal count includes Forest City, Envestnet and Constellation alongside
-  Metsera and SecureWorks. Showing the Metsera account does not by itself
-  satisfy the stricter five-deal-version wording. Further source work awaits
-  Ben's narrow clearance of that boundary. The 50-deal run remains deferred.
+  Metsera and SecureWorks. After seeing the improved reading page, Ben
+  expressly approved crossing that limit for Kansas City Southern, QTS and
+  Inphi on 2026-09-12. This permits their source capture and first-pass
+  extraction. Taleo and Tiffany remain unseen. The 50-deal run remains deferred.
 - Earlier development history, not current status: the private Preview preserves the saved
   Metsera and SecureWorks drafts and Ben's accepted SecureWorks importance
   correction. The correction does not publish a Storyline. The separate
@@ -8923,6 +8924,14 @@ one-click exact quotation and independent labelled Details on Metsera.
 The live window check found header text overlapping the record count; the
 count now stays in normal page flow instead of covering the scope notice.
 
+Ben also requested per-item comments on this page on 2026-09-12. This is a
+parallel page task, not a change to the extraction order. Comments belong to
+the exact saved event and remain separate from factual review decisions.
+The comment implementation passes 30 focused checks, including a saved note
+surviving a lost reply and a closed/reopened test database. The private Preview
+table is installed with server-only read/append access. Live page verification
+is pending. No new narrative or evaluation checkbox is closed by this feature.
+
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.
       Selected 2026-09-10 from the existing proposal, without opening new
@@ -8947,11 +8956,11 @@ count now stays in normal page flow instead of covering the scope notice.
       describe these five deals only. The 50-deal execution remains deferred.
 - [ ] Freeze their source inputs and record first-pass extraction results
       before any tuning against them.
-      Ben must see the working five-deal version before processing a sixth
-      distinct deal. The two development deals count, so initially process
-      only three of these five evaluation deals. Keep the other two unseen
-      until that preview has been shown. This does not change their evaluation
-      role or permit tuning against retained unseen results.
+      Ben approved the next three on 2026-09-12 after the existing-deal page
+      was shown: Kansas City Southern, QTS and Inphi. Preserve their source
+      inputs and first-pass results before tuning. Keep Taleo and Tiffany
+      unseen until the initial three-deal evaluation preview. This approval
+      does not permit the 50-deal run or tuning against retained unseen results.
 - [ ] Generate a Storyline narrative only from eligible occurrences and cited
       passages.
 - [ ] Preserve generated, edited and accepted narrative revisions.

@@ -4,6 +4,7 @@ const React = require('react');
 const { projectOrdinaryEventAccount }
   = require('../../lib/storylines/ordinary-event-account');
 const { ProcessValue, ScopeEvidence } = require('./ReadScopeView.js');
+const { ItemComments } = require('./ItemComments.js');
 
 const h = React.createElement;
 
@@ -131,7 +132,7 @@ function occurrenceState(occurrence, draft) {
 }
 
 function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
-  readScope, onOpenInspection, styles, draft }) {
+  readScope, onOpenInspection, styles, draft, loadComments, saveComment }) {
   const [detail, setDetail] = React.useState(null);
   const [detailsOpen, setDetailsOpen] = React.useState(false);
   const [sourceOpen, setSourceOpen] = React.useState(false);
@@ -250,7 +251,9 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
       'aria-expanded': sourceOpen, 'aria-controls': sourceId,
       disabled: Boolean(busyAction), onClick: openSource },
     busyAction === 'source' ? 'Opening source…' : sourceError ? 'Retry source'
-      : `Source${occurrence.evidence_count > 1 ? ` (${occurrence.evidence_count})` : ''}`)),
+      : `Source${occurrence.evidence_count > 1 ? ` (${occurrence.evidence_count})` : ''}`),
+  loadComments && saveComment && h(ItemComments, { occurrenceId: occurrence.occurrence_id,
+    loadComments, saveComment, styles })),
   detailError && h('p', { role: 'alert', className: styles.accountInlineError }, detailError),
   detailsOpen && detail && h('section', { id: detailsId, className: styles.accountDetailPanel,
     'aria-label': 'Labelled event details' },
@@ -275,7 +278,8 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
 }
 
 function ChronologicalDealAccount({ account, busy, error, onLoadMore,
-  detailLoader, evidenceLoader, onOpenInspection, styles, displayMetadata = null }) {
+  detailLoader, evidenceLoader, onOpenInspection, styles, displayMetadata = null,
+  loadComments = null, saveComment = null }) {
   if (!account || typeof detailLoader !== 'function' || typeof evidenceLoader !== 'function') {
     throw new Error('CHRONOLOGICAL_DEAL_ACCOUNT_INPUT_INVALID');
   }
@@ -300,7 +304,8 @@ function ChronologicalDealAccount({ account, busy, error, onLoadMore,
     events.push(h('div', { className: styles.accountEvent, key: occurrence.occurrence_id },
       !exact && h('p', { className: styles.accountTiming }, occurrence.timing.label),
       h(ChronologicalOccurrence, { occurrence, detailLoader, evidenceLoader,
-        readScope: account.read_scope, onOpenInspection, styles, draft })));
+        readScope: account.read_scope, onOpenInspection, styles, draft,
+        loadComments, saveComment })));
   }
   const partialSource = account.coverage.source_scope?.state === 'PARTIAL'
     || account.coverage.source_scope?.whole_filing_complete === false
