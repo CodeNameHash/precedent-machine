@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const Module = require('node:module');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 require.extensions['.css'] = module => { module.exports = new Proxy({}, {
@@ -11,7 +12,8 @@ require.extensions['.css'] = module => { module.exports = new Proxy({}, {
 }); };
 const { resolveSaleProcessReadScopePage }
   = require('../lib/server/sale-process-read-scope-page');
-const { ScopedSaleProcessView, appendVerifiedDraftPage, scopedSaleProcessViewKey }
+const { ScopedSaleProcessView, appendVerifiedDraftPage, scopedSaleProcessViewKey, scopedViewHref,
+  scopedOccurrenceHref }
   = require('../components/storylines/ScopedSaleProcessView');
 const { startOrdinaryAnalysisDraftAssembly }
   = require('../lib/client/ordinary-analysis-draft-pages');
@@ -155,7 +157,10 @@ test('Preview resolves one exact saved scope before any legacy deal read', async
     [['account', { job_id: jobId }], ['job', jobId]]);
   assert.deepEqual(result.props.scopedSaleProcess, { jobId,
     displayMetadata: { sourceSelectionKey: selectionKey, title: selectionLabel },
+    storylineReleaseId: null, initialView: 'account',
     initialAccountPage: page });
+  assert.deepEqual(result.props.scopedRecovery,
+    { jobId, storylineReleaseId: null, view: null });
   assert.equal(result.props.scopedUnavailable, null);
 });
 
@@ -179,7 +184,8 @@ test('a dynamically admitted selection without a configured label keeps the veri
   assert.equal(accountReads, 1);
   assert.equal(jobReads, 1);
   assert.deepEqual(result.props.scopedSaleProcess,
-    { jobId, displayMetadata: null, initialAccountPage: page });
+    { jobId, displayMetadata: null, storylineReleaseId: null,
+      initialView: 'account', initialAccountPage: page });
 });
 
 test('display metadata refuses a wrong job, run, snapshot or rebound configured source', async () => {
@@ -209,7 +215,8 @@ test('display metadata refuses a wrong job, run, snapshot or rebound configured 
       } }) });
     assert.equal(res.statusCode, 503);
     assert.deepEqual(result.props, { scopedSaleProcess: null,
-      scopedUnavailable: 'The saved Sale Process view could not be verified.' });
+      scopedUnavailable: 'The saved Sale Process view could not be verified.',
+      scopedRecovery: { jobId, storylineReleaseId: null, view: null } });
   }
 });
 
@@ -222,6 +229,8 @@ test('reviewed scope stays bound to the same saved job and transaction', async (
     runtimeProvider: async () => ({ async read(input) { calls.push(input); return loaded(view(true)); } }) });
   assert.deepEqual(calls, [{ job_id: jobId, storyline_release_id: releaseId }]);
   assert.equal(result.props.scopedSaleProcess.scopeView.scope_kind, 'STORYLINE_RELEASE');
+  assert.equal(result.props.scopedSaleProcess.storylineReleaseId, releaseId);
+  assert.equal(result.props.scopedSaleProcess.initialView, 'account');
   assert.equal(result.props.scopedSaleProcess.scopeView.proposals.length, 0);
   assert.equal(result.props.scopedSaleProcess.initialReadingPage.groups.length, 1);
   assert.equal(result.props.scopedSaleProcess.initialReadingPage.ordinary_chronological_account_id,
@@ -272,10 +281,10 @@ test('production, wrong deal, unknown query and unauthorised requests do not exp
     calls += 1; const page = accountPage(); return { state: 'READY', ordinary_analysis_job_id: jobId,
       analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: page };
   } });
-  assert.equal(await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+  assert.deepEqual(await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId },
     env: { ...env, VERCEL_ENV: 'production', NODE_ENV: 'development' } },
-  { runtimeProvider, servingRuntimeProvider }), null);
+  { runtimeProvider, servingRuntimeProvider }), { notFound: true });
   assert.deepEqual(await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: 'transaction:other' }, query: { dealId: 'transaction:other', job_id: jobId }, env },
   { runtimeProvider, servingRuntimeProvider }), { notFound: true });
@@ -304,7 +313,11 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.match(draftHtml, />Corpus</);
   assert.match(draftHtml, /href="\/storylines\/deals">All deals</);
   assert.match(draftHtml, /href="\/storylines\/search">Search</);
-  assert.match(draftHtml, /aria-current="page">Account</);
+  assert.match(draftHtml, /aria-current="page">Timeline</);
+  for (const [label, viewName] of [['Proposal history', 'proposals'], ['Documents', 'documents'],
+    ['Advisers', 'advisers']]) {
+    assert.match(draftHtml, new RegExp(`view=${viewName}[^>]*>${label}<`));
+  }
   assert.match(draftHtml, />Inspection</);
   assert.equal((draftHtml.match(/<main\b/g) || []).length, 1);
   assert.doesNotMatch(draftHtml, />Overview</);
@@ -318,11 +331,15 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.match(draftHtml, /Unqualified saved draft/);
   assert.doesNotMatch(draftHtml, /Immutable reviewed release/);
   const releaseHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
-    { jobId, scopeView: view(true), initialAccountPage: accountPage(view(true)) }));
+    { jobId, scopeView: view(true), storylineReleaseId: releaseId,
+      initialAccountPage: accountPage(view(true)) }));
   assert.match(releaseHtml, />Overview</);
   assert.match(releaseHtml, />Inspection</);
-  assert.match(releaseHtml, /aria-current="page">Account</);
+  assert.match(releaseHtml, /aria-current="page">Timeline</);
   assert.match(releaseHtml, /Immutable reviewed release/);
+  assert.match(releaseHtml, new RegExp(`/admin/storyline-analysis\\?job_id=${
+    encodeURIComponent(jobId)}&amp;storyline_release_id=${encodeURIComponent(releaseId)}`));
+  assert.match(releaseHtml, /Open reviewed analysis/);
   assert.match(releaseHtml, /Pfizer made a proposal/);
   assert.doesNotMatch(releaseHtml, /These are not reviewed facts/);
 });
@@ -385,6 +402,9 @@ test('saved job and scope identity changes force a fresh paged view', () => {
     scopedSaleProcessViewKey({ jobId, initialAccountPage: { ...firstAccount,
       ordinary_chronological_account_id:
         `ordinary-chronological-account:${'8'.repeat(64)}` } }));
+  assert.notEqual(scopedSaleProcessViewKey({ jobId, initialAccountPage: firstAccount,
+    initialView: 'account' }), scopedSaleProcessViewKey({ jobId,
+    initialAccountPage: firstAccount, initialView: 'inspection' }));
   const pageSource = fs.readFileSync(path.join(__dirname,
     '../pages/storylines/deals/[dealId].js'), 'utf8');
   assert.match(pageSource, /key=\{scopedSaleProcessViewKey\(scopedSaleProcess\)\}/);
@@ -453,13 +473,147 @@ test('ready analysis exposes the exact scoped Sale Process destination', () => {
   assert.equal(saleProcessHref(jobId, view()),
     `/storylines/deals/${encodeURIComponent(transactionId)}?job_id=${encodeURIComponent(jobId)}`);
   assert.equal(saleProcessHref('wrong', view()), null);
+  assert.equal(saleProcessHref(jobId, view(true)),
+    `/storylines/deals/${encodeURIComponent(transactionId)}?job_id=${encodeURIComponent(jobId)
+    }&storyline_release_id=${encodeURIComponent(releaseId)}`);
+  assert.equal(saleProcessHref(jobId, { ...view(true), read_scope: {} }), null);
 });
 
-test('Preview unscoped route asks for a verified saved analysis and other environments stay legacy', async () => {
+test('Preview bare routes require an exact saved scope while public bare routes stay legacy', async () => {
   const preview = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId }, query: { dealId: transactionId }, env });
   assert.match(preview.props.scopedUnavailable, /verified saved analysis/);
   assert.equal(await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId }, query: { dealId: transactionId },
     env: { ...env, VERCEL_ENV: 'staging', NODE_ENV: 'test' } }), null);
+  assert.equal(await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId }, query: { dealId: transactionId, page: '2' },
+    env: { ...env, VERCEL_ENV: 'staging', NODE_ENV: 'test' } }), null);
+  assert.deepEqual(await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId }, query: { dealId: transactionId, page: '2' }, env }),
+  { notFound: true });
+  assert.deepEqual(await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId }, query: { dealId: transactionId, extra: 'x' },
+    env: { ...env, VERCEL_ENV: 'staging', NODE_ENV: 'test' } }), { notFound: true });
+});
+
+test('validated view locators are bookmarkable and preserve the exact saved scope', async () => {
+  const draft = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId },
+    query: { dealId: transactionId, job_id: jobId, view: 'inspection' }, env }, {
+    jobStoreProvider: async () => ({ async readJob() { return readyJob(); } }),
+    servingRuntimeProvider: async () => ({ async readChronologicalAccountPage() {
+      return { ...loaded(accountPage()) };
+    } }) });
+  assert.equal(draft.props.scopedSaleProcess.initialView, 'inspection');
+  assert.deepEqual(draft.props.scopedRecovery,
+    { jobId, storylineReleaseId: null, view: 'inspection' });
+
+  const release = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId,
+      storyline_release_id: releaseId, view: 'overview' }, env }, {
+    jobStoreProvider: async () => ({ async readJob() { return readyJob(); } }),
+    runtimeProvider: async () => ({ async read() { return loaded(view(true)); } }) });
+  assert.equal(release.props.scopedSaleProcess.initialView, 'overview');
+  assert.deepEqual(release.props.scopedRecovery,
+    { jobId, storylineReleaseId: releaseId, view: 'overview' });
+  assert.equal(scopedViewHref({ jobId, transactionId, storylineReleaseId: releaseId,
+    view: 'inspection' }), `/storylines/deals/${encodeURIComponent(transactionId)
+    }?job_id=${encodeURIComponent(jobId)}&storyline_release_id=${encodeURIComponent(releaseId)
+    }&view=inspection`);
+  assert.equal(scopedOccurrenceHref({ jobId, transactionId, storylineReleaseId: releaseId,
+    occurrenceId }), `/storylines/deals/${encodeURIComponent(transactionId)
+    }?job_id=${encodeURIComponent(jobId)}&storyline_release_id=${encodeURIComponent(releaseId)
+    }&view=account#${encodeURIComponent(occurrenceId)}`);
+  assert.equal(scopedOccurrenceHref({ jobId, transactionId,
+    occurrenceId: 'occurrence:bad' }), null);
+
+  const html = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
+    { ...release.props.scopedSaleProcess, initialView: 'inspection' }));
+  assert.match(html, /aria-current="page"[^>]*>Inspection</);
+  assert.match(html, new RegExp(`storyline_release_id=${encodeURIComponent(releaseId)
+    }&amp;view=account`));
+  const proposalsHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
+    { ...release.props.scopedSaleProcess, initialView: 'proposals' }));
+  assert.match(proposalsHtml, /aria-current="page">Proposal history</);
+  assert.match(proposalsHtml, /Open event and sources/);
+
+  for (const query of [
+    { dealId: transactionId, job_id: jobId, view: 'unknown' },
+    { dealId: transactionId, job_id: jobId, view: ['account'] }
+  ]) {
+    assert.deepEqual(await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+      params: { dealId: transactionId }, query, env }), { notFound: true });
+  }
+
+  for (const viewName of ['proposals', 'documents', 'advisers']) {
+    const selected = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+      params: { dealId: transactionId },
+      query: { dealId: transactionId, job_id: jobId, view: viewName }, env }, {
+      jobStoreProvider: async () => ({ async readJob() { return readyJob(); } }),
+      servingRuntimeProvider: async () => ({ async readChronologicalAccountPage() {
+        return { ...loaded(accountPage()) };
+      } }) });
+    assert.equal(selected.props.scopedSaleProcess.initialView, viewName);
+  }
+});
+
+test('a bookmarked draft Inspection loads the exact saved job and preserves browser history state', async () => {
+  const effects = [];
+  const state = [];
+  let stateIndex = 0;
+  const react = { ...React,
+    useState(initial) {
+      const index = stateIndex++;
+      state[index] = typeof initial === 'function' ? initial() : initial;
+      return [state[index], value => {
+        state[index] = typeof value === 'function' ? value(state[index]) : value;
+      }];
+    },
+    useRef: initial => ({ current: initial }),
+    useCallback: value => value,
+    useMemo: value => value(),
+    useEffect: effect => { effects.push(effect); } };
+  const componentPath = path.resolve(__dirname,
+    '../components/storylines/ScopedSaleProcessView.js');
+  const originalRequire = Module.prototype.require;
+  const draftLoads = [];
+  const componentModule = new Module(componentPath, module);
+  componentModule.filename = componentPath;
+  componentModule.paths = Module._nodeModulePaths(path.dirname(componentPath));
+  componentModule.require = function requireForMountedInspection(requestPath) {
+    if (requestPath === 'react') return react;
+    if (requestPath === '../../lib/client/ordinary-analysis-client.js') {
+      const client = originalRequire.call(this, requestPath);
+      return { ...client, async loadOrdinaryDraftPage(input) {
+        draftLoads.push(input); return draftPage();
+      } };
+    }
+    return originalRequire.call(this, requestPath);
+  };
+  componentModule._compile(fs.readFileSync(componentPath, 'utf8'), componentPath);
+  const priorWindow = global.window;
+  const retainedHistoryState = { retained: true };
+  const pushed = [];
+  let popState = null;
+  global.window = { location: { search: `?job_id=${encodeURIComponent(jobId)
+    }&view=inspection` }, history: { state: retainedHistoryState,
+    pushState: (...args) => pushed.push(args) },
+  addEventListener(name, listener) { if (name === 'popstate') popState = listener; },
+  removeEventListener() {} };
+  try {
+    const mounted = componentModule.exports.ScopedSaleProcessView({ jobId,
+      initialAccountPage: accountPage(), initialView: 'inspection' });
+    const cleanups = effects.map(effect => effect()).filter(value => typeof value === 'function');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(draftLoads, [{ jobId }]);
+    mounted.props.onSelectView('account');
+    assert.equal(pushed.length, 1);
+    assert.equal(pushed[0][0], retainedHistoryState);
+    assert.match(pushed[0][2], new RegExp(`job_id=${encodeURIComponent(jobId)}&view=account$`));
+    assert.equal(typeof popState, 'function');
+    cleanups.forEach(cleanup => cleanup());
+  } finally {
+    global.window = priorWindow;
+  }
 });

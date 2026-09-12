@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import { useState } from 'react';
 import styles from './launch-plan.module.css';
+import ProductNavigation from '../../components/chrome/ProductNavigation.js';
 
 const STATE_LABEL = {
   complete: 'Complete',
@@ -14,16 +15,21 @@ const STATE_CLASS = {
   not_started: styles.notStartedState
 };
 
-export default function LaunchPlan({ plan }) {
-  const currentIndex = Math.max(0, plan.phases.findIndex((phase) => phase.state !== 'complete'));
-  const [openPhase, setOpenPhase] = useState(plan.phases[currentIndex]?.id || null);
-
+export default function LaunchPlan({ plan, authenticationRequired = false }) {
+  const phases = plan?.phases || [];
+  const currentIndex = Math.max(0, phases.findIndex((phase) => phase.state !== 'complete'));
+  const [openPhase, setOpenPhase] = useState(phases[currentIndex]?.id || null);
+  if (authenticationRequired) return <><Head><title>Reviewer access | Deal Storylines</title></Head>
+    <main className={styles.authRequired}>
+    <h1>Reviewer access required</h1><p>Reload this page with the saved review credentials.</p>
+  </main></>;
   return (
     <>
       <Head>
         <title>Deal Storylines launch plan</title>
         <meta name="robots" content="noindex,nofollow" />
       </Head>
+      <ProductNavigation pathname="/admin/launch-plan" privateTools />
       <main className={styles.shell}>
         <aside className={styles.rail}>
           <div className={styles.brand}>DEAL<br />STORYLINES</div>
@@ -158,5 +164,5 @@ export default function LaunchPlan({ plan }) {
 
 export async function getServerSideProps(context) {
   const { getLaunchPlanServerSideProps } = require('../../lib/admin/launch-plan');
-  return getLaunchPlanServerSideProps(process.cwd(), process.env, context.req.method);
+  return getLaunchPlanServerSideProps(process.cwd(), process.env, context.req.method, context);
 }

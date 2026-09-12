@@ -116,7 +116,7 @@ test('saved evaluation links and incomplete status derive from their one PLAN li
     'QTS supplement, two flagged draft items'
   ]);
   assert.ok(plan.savedEvaluationResults.items.every(item => item.href.startsWith(
-    `${PREVIEW}/admin/storyline-analysis?job_id=ordinary-analysis-job%3A`)));
+    '/admin/storyline-analysis?job_id=ordinary-analysis-job%3A')));
   assert.equal(plan.savedEvaluationResults.note,
     'These are partial or flagged results, not completed deal evaluations.');
 });
@@ -191,10 +191,18 @@ Exit:
 });
 
 test('launch checklist application route is visible only in development and previews', async () => {
+  const credentials = [{ login: 'ben', reviewer_id: 'reviewer-ben',
+    secret: 'a-long-test-only-secret-for-review' }];
+  const headers = { authorization: `Basic ${Buffer.from(
+    `${credentials[0].login}:${credentials[0].secret}`).toString('base64')}` };
+  const context = () => ({ req: { headers }, res: { headers: {},
+    setHeader(key, value) { this.headers[key] = value; } } });
+  const previewContext = context();
   const preview = await getLaunchPlanServerSideProps(process.cwd(), {
     NODE_ENV: 'production',
-    VERCEL_ENV: 'preview'
-  });
+    VERCEL_ENV: 'preview',
+    STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify(credentials)
+  }, 'GET', previewContext);
   const production = await getLaunchPlanServerSideProps(process.cwd(), {
     NODE_ENV: 'production',
     VERCEL_ENV: 'production'
@@ -204,8 +212,37 @@ test('launch checklist application route is visible only in development and prev
   }, 'POST');
 
   assert.ok(preview.props.plan);
+  assert.equal(previewContext.res.headers['Cache-Control'], 'private, no-store, max-age=0');
+  assert.equal(previewContext.res.headers.Vary, 'Authorization');
   assert.deepEqual(production, { notFound: true });
   assert.deepEqual(post, { notFound: true });
+  const contradictoryEnv = await getLaunchPlanServerSideProps('/does-not-exist', {
+    NODE_ENV: 'development', VERCEL_ENV: 'production'
+  }, 'GET', context());
+  assert.deepEqual(contradictoryEnv, { notFound: true });
+});
+
+test('checklist refuses unauthorised reads before opening the plan file', async () => {
+  for (const method of ['GET', 'HEAD']) {
+    const res = { headers: {}, setHeader(key, value) { this.headers[key] = value; } };
+    const denied = await getLaunchPlanServerSideProps('/does-not-exist', {
+      NODE_ENV: 'production', VERCEL_ENV: 'preview'
+    }, method, { req: { headers: {} }, res });
+    assert.equal(res.statusCode, 401);
+    assert.match(res.headers['WWW-Authenticate'], /^Basic realm=/);
+    assert.equal(res.headers['Cache-Control'], 'private, no-store, max-age=0');
+    assert.equal(res.headers.Pragma, 'no-cache');
+    assert.equal(res.headers.Vary, 'Authorization');
+    assert.deepEqual(denied, { props: { plan: null, authenticationRequired: true } });
+  }
+  assert.deepEqual(await getLaunchPlanServerSideProps('/does-not-exist', {
+    VERCEL_ENV: 'preview'
+  }), { notFound: true });
+  const html = renderToStaticMarkup(React.createElement(loadPage(), {
+    plan: null, authenticationRequired: true
+  }));
+  assert.match(html, /Reviewer access required/);
+  assert.doesNotMatch(html, /Saved evaluation results|Product navigation|ordinary-analysis-job/);
 });
 
 test('launch checklist renders the active five-deal pilot and defers expansion', async () => {

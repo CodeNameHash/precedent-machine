@@ -144,6 +144,12 @@ test('one compact meeting places attendees beside its title and three controls u
     assert.ok(html.includes(`<h3>${label}</h3>`));
   }
   assert.ok(html.includes('aria-label="Attendees"'));
+  assert.match(html, /role="group" aria-label="Attendees"/);
+  assert.match(html, /role="group" aria-label="Event review controls"/);
+  assert.match(html, /href="#deal-timeline">Skip to events<\/a>/);
+  assert.match(html, /href="#deal-timeline-end">Skip past events<\/a>/);
+  assert.match(html, /id="deal-timeline" tabindex="-1"/);
+  assert.match(html, /id="deal-timeline-end" tabindex="-1"/);
   assert.ok(!html.includes('<h3>Subject</h3>'));
   assert.ok(html.includes('title="Goldman Sachs"'));
   assert.ok(html.includes('Financial adviser (Goldman Sachs)'));

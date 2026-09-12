@@ -7,6 +7,8 @@ import { OrdinaryProgressiveDraftView } from '../../components/storylines/Ordina
 import analysisClient from '../../lib/client/ordinary-analysis-client.js';
 import intakeClient from '../../lib/client/ordinary-source-intake-client.js';
 import progressiveDraft from '../../lib/client/ordinary-progressive-draft.js';
+import ProductNavigation from '../../components/chrome/ProductNavigation.js';
+import Head from 'next/head';
 
 const { pollDelay, loadOrdinaryEvidence, retryFailedJob, loadOrdinaryAnalysisWorkerHealth }
   = analysisClient;
@@ -213,7 +215,7 @@ export async function getServerSideProps(context) {
   return pageServer.resolveOrdinaryAnalysisPage(context);
 }
 
-export default function StorylineIngest({ unavailable }) {
+export function StorylineIngestContent({ unavailable }) {
   const [selections, setSelections] = useState([]);
   const [selectionKey, setSelectionKey] = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
@@ -461,4 +463,10 @@ export default function StorylineIngest({ unavailable }) {
     onRetryFailed={retryFailed}
     onChooseNew={chooseNew} onBack={saved ? back : null} onReset={resetInvalid ? reset : null}
     onRetryStorage={storageReadFailed ? restore : null} />;
+}
+
+export default function StorylineIngest(props) {
+  return <><Head><title>Analyse a filing | Deal Storylines</title></Head>
+    <ProductNavigation pathname="/admin/storyline-ingest" jobId={props.linkedJobId || null} privateTools />
+    <StorylineIngestContent {...props} /></>;
 }

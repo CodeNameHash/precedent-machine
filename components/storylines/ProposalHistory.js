@@ -34,7 +34,7 @@ function proposalChartPoints(rows) {
   });
 }
 
-function ProposalChart({ rows, styles, onJump }) {
+function ProposalChart({ rows, styles, onJump, timelineHref = null }) {
   const points = proposalChartPoints(rows);
   if (points.length < 2) return null;
   const bidders = [...new Set(points.map(point => point.bidder))];
@@ -64,8 +64,13 @@ function ProposalChart({ rows, styles, onJump }) {
           strokeWidth: 1.6, strokeDasharray: series.kind === 'maximum' ? '4 4' : undefined,
           points: series.points.map(point => `${x(point.date)},${y(point.amount)}`).join(' ') }),
         series.points.map(point => h('a', { key: `${point.occurrenceId}:${point.kind}`,
-          href: `#${encodeURIComponent(point.occurrenceId)}`,
-          onClick: event => { event.preventDefault(); onJump(point.occurrenceId); },
+          href: typeof timelineHref === 'function' ? timelineHref(point.occurrenceId)
+            : `#${encodeURIComponent(point.occurrenceId)}`,
+          onClick: event => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey
+              || event.altKey || typeof onJump !== 'function') return;
+            event.preventDefault(); onJump(point.occurrenceId);
+          },
           'aria-label': `${dateLabel(point.date)}, ${point.bidder}, ${point.kind === 'maximum' ? 'maximum' : 'stated price or initial payment'}: ${point.display}. ${point.proposal.stated_terms || 'Payment form not shown.'} Jump to event` },
           h('circle', { cx: x(point.date), cy: y(point.amount), r: 3.6, stroke: series.color,
             strokeWidth: 1.4, fill: series.kind === 'maximum' ? '#f6f6f3' : series.color }),

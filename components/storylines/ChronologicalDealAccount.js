@@ -291,6 +291,15 @@ function ReadingTokens({ tokens, styles, onToken }) {
       : h('span', { key: index }, h(ConditionText, { text: token.text, styles })));
 }
 
+function proposalComponentLabels(proposal) {
+  if (!proposal) return [];
+  if (proposal.components?.length > 0) return proposal.components.map(component => ({
+    text: component.display,
+    contingent: Boolean(component.contingent)
+  }));
+  return [];
+}
+
 function CompactReading({ reading, styles, onToken, onOpenDetails }) {
   if (!reading?.compact) return h(React.Fragment, null,
     reading?.lead && h('p', { className: styles.accountLead }, reading.lead),
@@ -304,6 +313,10 @@ function CompactReading({ reading, styles, onToken, onOpenDetails }) {
   const omittedDetails = Boolean((onOpenDetails || reading.compact.details_only_in_panel)
     && reading.compact.sections.some(section => section.kind === 'DETAILS'));
   const proposal = reading.compact.proposal;
+  const summaryTokenText = reading.compact.sections.filter(section => section.kind === 'SUMMARY')
+    .flatMap(section => section.tokens || []).map(token => token.text);
+  const proposalComponents = proposalComponentLabels(proposal)
+    .filter(component => !summaryTokenText.includes(component.text));
   const recognisedConsideration = proposal && (proposal.per_share || proposal.aggregate
     || proposal.components?.length > 0);
   const statedConsideration = !recognisedConsideration && proposal?.stated_terms;
@@ -327,6 +340,12 @@ function CompactReading({ reading, styles, onToken, onOpenDetails }) {
       section.items.map((item, ordinal) => h('li', { key: ordinal },
         h(ConditionText, { text: item, styles }))))));
   return h(React.Fragment, null, comparison, sections,
+    proposalComponents.length > 0 && h('div', { className: styles.proposalComponents,
+      role: 'group', 'aria-label': 'Consideration components' }, proposalComponents.map((component, index) =>
+      h(onToken ? 'button' : 'span', { key: `${component.text}:${index}`,
+        ...(onToken ? { type: 'button', onClick: () => onToken({ kind: 'VALUE', text: component.text }),
+          'aria-label': `Show proposals: ${component.text}` } : {}) }, component.text,
+        component.contingent && h('strong', null, ' · contingent')))),
     fallbackConsideration && h('p', { className: styles.compactSummary }, fallbackConsideration),
     hiddenDetails && h('button', { type: 'button', className: styles.compactMore,
       onClick: onOpenDetails }, reading.compact.proposal

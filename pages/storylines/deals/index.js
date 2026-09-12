@@ -14,6 +14,7 @@
 // top" reads in the same legacy typographic language as the table below it.
 
 import Head from 'next/head';
+import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
 import Shell from '../../../components/chrome/Shell';
 import EmptyState from '../../../components/chrome/EmptyState';
@@ -22,22 +23,14 @@ import { TypedNumber } from '../../../components/chrome/fidelity/TypedNumber';
 import { StatsStrip } from '../../../components/storylines/library/StatsStrip';
 import { DealTable } from '../../../components/legacy/DealTable';
 import { loadLibraryPage } from '../../../lib/server/library-data';
+import ProductNavigation from '../../../components/chrome/ProductNavigation';
+import { savedDealHref } from '../../../components/chrome/ProductNavigation';
 
-export async function getServerSideProps() {
-  let result;
-  try {
-    result = await loadLibraryPage();
-  } catch (err) {
-    return { props: { error: err.message || String(err) } };
-  }
-  return {
-    props: {
-      release: { release_id: result.release.release_id, as_of: result.release.as_of },
-      releaseStamp: result.releaseStamp,
-      deals: result.deals,
-      stats: result.stats,
-    },
-  };
+export async function getServerSideProps(context) {
+  const { resolveDealsPage } = require('../../../lib/admin/deals-page');
+  const { loadOrdinaryAnalysisSearchPage } = require('../../../lib/server/ordinary-analysis-search-route');
+  return resolveDealsPage({ context, env: process.env,
+    searchLoader: loadOrdinaryAnalysisSearchPage, libraryLoader: loadLibraryPage });
 }
 
 const DEAL_COLUMNS = [
@@ -82,7 +75,30 @@ const DEAL_COLUMNS = [
   },
 ];
 
-export default function DealsLibraryPage({ error, release, releaseStamp, deals, stats }) {
+function DealsLibraryContent({ error, release, releaseStamp, deals, stats,
+  savedCatalogue = null, authenticationRequired = false, catalogueUnavailable = false }) {
+  if (authenticationRequired) return <><ProductNavigation pathname="/storylines/deals" privateTools />
+    <main className="brf" style={{ minHeight: '100vh', padding: 32 }}><h1>Reviewer access required</h1>
+      <p>Reload this page with the saved review credentials.</p></main></>;
+  if (catalogueUnavailable) return <><ProductNavigation pathname="/storylines/deals" privateTools />
+    <main className="brf" style={{ minHeight: '100vh', padding: 32 }}><h1>Deals</h1>
+      <p role="alert">Saved deals could not be verified. Reload to retry.</p></main></>;
+  if (savedCatalogue) return <><ProductNavigation pathname="/storylines/deals" privateTools />
+    <main className="brf" style={{ minHeight: '100vh', padding: 32 }}>
+      <h1>Deals</h1><p>Saved evaluation results. Drafts are not reviewed precedent.</p>
+      <div style={{ borderTop: '2px solid #111', marginTop: 24 }}>
+        {savedCatalogue.scopes.length === 0 && <p>No verified saved deals are available.</p>}
+        {savedCatalogue.scopes.map(scope => {
+          const locator = scope.result_locator;
+          const href = savedDealHref(locator);
+          return <article key={scope.scope_key} style={{ padding: '18px 0', borderBottom: '1px solid #bbb' }}>
+            <p className="brf-label brf-label-9">{scope.lane === 'REVIEWED' ? 'Reviewed' : 'Saved draft, not precedent'}</p>
+            <h2 style={{ margin: '6px 0 10px', fontSize: 20 }}>{scope.label}</h2>
+            <Link href={href} className="brf-btn">Open deal</Link>
+          </article>;
+        })}
+      </div>
+    </main></>;
   if (error) {
     return (
       <Shell title="Deals">
@@ -116,4 +132,9 @@ export default function DealsLibraryPage({ error, release, releaseStamp, deals, 
       )}
     </Shell>
   );
+}
+
+export default function DealsLibraryPage(props) {
+  return <><Head><title>Deals | Deal Storylines</title></Head>
+    <DealsLibraryContent {...props} /></>;
 }

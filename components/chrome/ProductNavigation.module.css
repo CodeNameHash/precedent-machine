@@ -1,0 +1,7 @@
+.header { min-height: 52px; padding: 0 24px; border-bottom: 1px solid #333; background: #050505; color: #fff; display: flex; align-items: center; gap: 34px; font-family: Arial, sans-serif; }
+.brand { color: #fff; font-size: 14px; font-weight: 750; text-decoration: none; }
+.header nav { display: flex; align-items: stretch; gap: 24px; min-height: 52px; }
+.link { color: #aaa; display: flex; align-items: center; border-bottom: 2px solid transparent; font-size: 12px; text-decoration: none; }
+.link:hover { color: #fff; }
+.link[aria-current="page"] { color: #fff; border-bottom-color: #fff; }
+@media (max-width: 560px) { .header { padding: 10px 16px; gap: 8px; align-items: flex-start; flex-direction: column; } .header nav { min-height: 34px; gap: 14px; flex-wrap: wrap; } .link { min-height: 30px; } }

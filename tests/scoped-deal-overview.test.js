@@ -215,20 +215,27 @@ test('Overview requires the bound evidence loader and never falls back to anothe
     { scopeView: validatedReleaseView() })), /SCOPED_DEAL_OVERVIEW_EVIDENCE_LOADER_REQUIRED/);
 });
 
-test('the shell exposes Account, Overview and Inspection without changing their selected state', () => {
+test('the shell exposes bookmarkable deal subviews and the Inspection tool', () => {
   const selected = [];
-  const shell = SaleProcessShell({ jobId: ids.job, activeView: 'account',
-    accountAvailable: true, overviewAvailable: true, inspectionAvailable: true,
+  const shell = SaleProcessShell({ jobId: ids.job, transactionId: 'transaction:recorded',
+    activeView: 'account',
+    accountAvailable: true, overviewAvailable: true, subviewsAvailable: true,
+    inspectionAvailable: true,
     onSelectView: value => selected.push(value), children: 'Body' });
-  const buttons = collectElements(shell).filter(element => element.type === 'button');
-  assert.deepEqual(buttons.map(button => button.props.children),
-    ['Account', 'Overview', 'Inspection']);
-  assert.equal(buttons[0].props['aria-current'], 'page');
-  assert.equal(buttons[1].props['aria-current'], undefined);
-  buttons[1].props.onClick();
-  assert.deepEqual(selected, ['overview']);
+  const links = collectElements(shell).filter(element => element.type === 'a'
+    && ['Timeline', 'Proposal history', 'Documents', 'Advisers', 'Overview', 'Inspection']
+      .includes(element.props.children));
+  assert.deepEqual(links.map(link => link.props.children),
+    ['Timeline', 'Proposal history', 'Documents', 'Advisers', 'Overview', 'Inspection']);
+  assert.equal(links[0].props['aria-current'], 'page');
+  assert.equal(links[1].props['aria-current'], undefined);
+  assert.match(links[1].props.href, /view=proposals$/);
+  links[1].props.onClick();
+  assert.deepEqual(selected, ['proposals']);
   const draftHtml = renderToStaticMarkup(SaleProcessShell({ jobId: ids.job,
+    transactionId: 'transaction:recorded',
     activeView: 'account', accountAvailable: true, overviewAvailable: false,
+    subviewsAvailable: false,
     inspectionAvailable: true, onSelectView: () => {},
     children: 'Body' }));
   assert.doesNotMatch(draftHtml, />Overview</);

@@ -21,12 +21,18 @@ Execution view:
   Pause expansion before the sixth deal until Ben has seen the five-deal version.
   Work on the first five and their shared product continues in the existing order.
 - Latest verified product result: As of 2026-09-12, the compact Metsera page is
-  live in private Preview at ee5f503. NDA and bid summaries use pills. Board
+  live in private Preview at 0b09cd3. NDA and bid summaries use pills. Board
   meetings have attendees, subject, discussion and actions. All 455 groups
   and 532 original occurrences load automatically from 12 initial groups and
   five later requests. No load-next button is needed. The 533 saved records,
   existing comments and exact sources remain bound to their original IDs.
   Desktop and 390-pixel mobile checks pass without horizontal overflow.
+  A single Review issue action now opens the exact saved reasons and comment
+  editor. Inspection shows 52 editors for its first 52 proposals without
+  fetching every comment history. Unsaved text survives a Source round trip.
+  The proposal sidebar has a 25-pixel right margin at 1280 pixels. Four saved
+  evaluation links are visible in the checklist. June meeting grouping still
+  awaits explicit database approval; no new evaluation call was made.
   KCS stopped after 81 of 183 sections at 82 total model calls. Its last
   response used context-only evidence to support two proposal dates. The
   response is preserved, and no retry has been made. Inphi completed all 76
@@ -9056,9 +9062,14 @@ occurrence ID at the wrong level of the saved proposal. Both are repaired.
 The comment controls now use the same checked base-revision identity as the
 timeline. The exact captured August 11 proposal has a regression test for
 both its issue reasons and Inspection editor. All 66 affected checks, type
-checking and focused lint pass in the UI-only deployment copy. These changes
-do not need the held database update. They are not yet claimed live at this
-checkpoint.
+checking and focused lint pass in the UI-only deployment copy. Independent
+review and the exact live response replay pass. Commit 0b09cd3 is now live on
+the stable private Preview. Browser checks confirm both August 11 issue
+reasons, one-click comments, 52 visible Inspection editors with no history
+request burst, retained unsaved text, exact sources, all 532 occurrences,
+the proposal graph and sidebar, and 390-pixel layouts. Authenticated HTTP
+checks preserve existing comments and the reviewed SecureWorks finding.
+These checks made no live writes and did not need the held database update.
 
 Ben also authorised a parallel cross-page consistency pass on 2026-09-12.
 Use the existing deal-page visual style across Deals, Search, saved analysis,
@@ -9068,6 +9079,30 @@ This is shared product work in Phase 4, not a change to the deal-test order.
 It authorises no database update, new deal run or evaluation retry. The visible
 UI task owns implementation, and the visible review task checks routes and
 link behaviour independently.
+
+The cross-page audit found bare Deals links that cannot select a saved
+analysis, links that drop reviewed scope, and recovery links that lose job
+identity. These are being repaired without relaxing exact selection or
+allowing private saved-scope URLs to become unrelated production content.
+The checklist now has a prepared reviewer-access guard and same-origin
+result links. Shared navigation and visual consistency remain under review.
+Ben reviewed the four local designs and selected A for the recurring proposal,
+Board meeting and NDA cards. Apply its compact dated rail to the live reading
+page, preserving every saved occurrence, qualification, source and comment.
+He also requested Proposal history, Documents and Advisers views under each
+deal. These must use the same saved result and exact event links. Documents
+must distinguish disclosed agreement terms from an original document held
+by the product. The views and selected design are being integrated; they
+are not yet claimed live. This does not approve the held database change.
+
+Ben then requested detailed issue explanations on the review page. Show the
+specific saved extraction and source-check findings for each event, including
+affected fields, relevant source context and what requires review. A generic
+flag must not be presented as proof that the underlying event is wrong.
+If the saved record gives no finer reason, state that limit. Keep comments
+bound to the exact event and do not infer factual acceptance from a note.
+This read-only diagnostic display is being implemented without new model
+calls, saved-result changes or database publication.
 
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.

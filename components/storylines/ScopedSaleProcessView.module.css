@@ -700,12 +700,19 @@
 .readingWorkspace { min-width: 0; }
 .readingWorkspaceWithSidebar { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 24px; align-items: start; }
 .readingTimeline { display: grid; gap: 0; min-width: 0; }
-.readingEvent { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: start; padding: 12px 0; border-bottom: 1px solid #e0e0e0; }
-.readingDate { font-size: 13px; font-weight: 600; padding-top: 12px; }
+.readingEvent { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: start; padding: 16px 0; border-bottom: 1px solid #d9d9d5; }
+.readingDate { font-size: 12px; font-weight: 700; padding-top: 8px; }
 .readingDate p { margin: 0 0 6px; }
 .dateControls { display: flex; gap: 4px 10px; flex-wrap: wrap; font-size: 10px; font-weight: 400; }
+.dateControls button, .compactMore, .readingAccount .accountTextButton { min-height: 24px; }
+.timelineSkips { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 10px; font-size: 12px; }
+.timelineSkips a, .timelineReturn { display: inline-flex; align-items: center; min-height: 24px; }
+.timelineSkips a:focus-visible, .timelineReturn:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
 .dateControls button[aria-expanded="true"] { font-weight: 700; text-decoration-thickness: 2px; }
-.readingGroup { min-width: 0; padding: 4px 0 6px 18px; border-left: 2px solid #1f1f1f; background: #fff; }
+.readingGroup { position: relative; min-width: 0; padding: 4px 0 8px 20px; border-left: 1px solid #cacac5; background: #fff; }
+.timelineMarker { position: absolute; top: 8px; left: -6px; z-index: 1; width: 9px; height: 9px; box-sizing: border-box; border: 2px solid #1f1f1f; border-radius: 50%; background: #fff; }
+.readingGroup[data-event-kind="proposal"] .timelineMarker { border-radius: 1px; background: #1f1f1f; }
+.readingGroup[data-event-kind="board"] .timelineMarker { width: 11px; height: 11px; left: -7px; border-color: #72591e; background: #c8aa5d; }
 .readingSummary { min-width: 0; font-size: 14px; line-height: 1.55; scroll-margin-top: 24px; }
 .readingSummary:empty { display: none; }
 .readingSummary + .readingSummary { margin-top: 6px; padding-top: 6px; border-top: 1px solid #eee; }
@@ -719,8 +726,14 @@
 .compactSummary p { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; margin: 0; font-size: 14px; line-height: 1.5; }
 .compactMore { margin: 2px 0 0 22px; padding: 0; border: 0; background: transparent; color: #555; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
 .compactMore:hover { color: #000; }
+.proposalComponents { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0 3px; }
+.proposalComponents span, .proposalComponents button { padding: 4px 8px; border-radius: 999px; background: #eeede8; color: #3c3c38; font-size: 11px; line-height: 1.35; }
+.proposalComponents button { min-height: 24px; border: 0; cursor: pointer; }
+.proposalComponents button:focus-visible { outline: 2px solid #111; outline-offset: 3px; }
+.proposalComponents strong { font-weight: 700; color: #4a3919; }
+.proposalAggregate { margin: 5px 0 0; color: #555; font-size: 12px; }
 .readingPill, .readingCategoryPill { display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 3px 9px; border: 0; border-radius: 12px; background: #f0f1ed; font-size: 12px; line-height: 1.45; color: #1b1b1b; text-align: left; }
-.readingAccount button.readingPill, .readingAccount button.readingCategoryPill { cursor: pointer; border-radius: 12px; }
+.readingAccount button.readingPill, .readingAccount button.readingCategoryPill { cursor: pointer; border-radius: 12px; min-height: 24px; }
 button.readingPill:hover, button.readingCategoryPill:hover { background: #dddeda; }
 .readingPill:focus-visible, .readingCategoryPill:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 .readingCategoryPill { background: #e7e9e4; font-weight: 650; }
@@ -739,6 +752,10 @@ button.readingPill:hover, button.readingCategoryPill:hover { background: #dddeda
 .meetingComparison ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.55; }
 .meetingComparison li + li { margin-top: 8px; }
 .meetingAttendees .accountOccurrence { border: 0; min-width: 0; max-width: 100%; }
+.meetingMore { margin-top: 7px; }
+.meetingMore > summary { width: fit-content; min-height: 24px; color: #555; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.meetingMore[open] > summary { color: #111; }
+.meetingMore > .readingSummary { margin-top: 7px; }
 .readingGroup .compactSummary .accountQualifiers { margin: 3px 0; font-size: 12px; }
 .readingGroup ul.accountQualifiers { display: block; padding-left: 22px; }
 .readingGroup ul.accountQualifiers li { margin: 6px 0; line-height: 1.65; }

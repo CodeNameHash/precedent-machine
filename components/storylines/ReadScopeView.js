@@ -1002,6 +1002,7 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
           'aria-labelledby': headingId }, h('p', null,
           'No short account is available. The full labelled proposal is shown.'),
         h(ProcessValue, { value: item.value, readableObjects: true })), diagnostic && h('div', {
+          role: 'group',
           'aria-label': 'Saved draft checks'
         }, diagnostic.reason_codes.length > 0
           ? h('ul', null, diagnostic.reason_codes.map(code => h('li', { key: code }, DIAGNOSTIC_REASONS[code])))

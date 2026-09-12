@@ -56,6 +56,7 @@ import { ActionInspector } from "@/components/storylines/deal/ActionInspector";
 import { usd, pct } from "@/lib/ui/format";
 import { format, parseISO } from "date-fns";
 import { ScopedSaleProcessView, scopedSaleProcessViewKey } from "@/components/storylines/ScopedSaleProcessView";
+import ProductNavigation from "@/components/chrome/ProductNavigation";
 
 /** PM's masthead date voice: "Sep 21, 2025", UTC-pinned so a date-only string
  *  never shifts a day across timezones (DealHeader.jsx does exactly this). */
@@ -296,21 +297,33 @@ function LegacyStorylinesDealPage({ deal, plumbing, release }) {
   );
 }
 
+function analysisRecoveryHref(scopedRecovery) {
+  if (!scopedRecovery?.jobId) return '/admin/storyline-analysis';
+  const query = new URLSearchParams({ job_id: scopedRecovery.jobId,
+    ...(scopedRecovery.storylineReleaseId
+      ? { storyline_release_id: scopedRecovery.storylineReleaseId } : {}) });
+  return `/admin/storyline-analysis?${query}`;
+}
+
 export default function StorylinesDealPage({ scopedSaleProcess = null,
-  scopedUnavailable = null, ...legacy }) {
-  if (scopedUnavailable) return <main className="brf" style={{ minHeight: "100vh", padding: 24 }}>
+  scopedUnavailable = null, scopedRecovery = null, ...legacy }) {
+  if (scopedUnavailable) return <><ProductNavigation pathname="/storylines/deals/[dealId]" />
+    <main className="brf" style={{ minHeight: "100vh", padding: 24 }}>
     <h1>Sale Process unavailable</h1><p>{scopedUnavailable}</p>
-    <Link href="/admin/storyline-analysis">Open saved analysis</Link>
-  </main>;
+    <Link href={analysisRecoveryHref(scopedRecovery)}>Open saved analysis</Link>
+  </main></>;
   if (scopedSaleProcess) return <>
     <Head><title>{`${scopedSaleProcess.displayMetadata?.title || 'Deal account'} | Deal Storylines`}</title></Head>
     <ScopedSaleProcessView key={scopedSaleProcessViewKey(scopedSaleProcess)}
     jobId={scopedSaleProcess.jobId}
+    storylineReleaseId={scopedSaleProcess.storylineReleaseId || null}
+    initialView={scopedSaleProcess.initialView || 'account'}
     displayMetadata={scopedSaleProcess.displayMetadata || null}
     scopeView={scopedSaleProcess.scopeView || null}
     initialDraftPage={scopedSaleProcess.initialDraftPage || null}
     initialReadingPage={scopedSaleProcess.initialReadingPage || null}
     initialAccountPage={scopedSaleProcess.initialAccountPage || null} />
   </>;
-  return <LegacyStorylinesDealPage {...legacy} />;
+  return <><ProductNavigation pathname="/storylines/deals/[dealId]" />
+    <LegacyStorylinesDealPage {...legacy} /></>;
 }

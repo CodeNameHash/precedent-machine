@@ -8,6 +8,11 @@ const groups = [
     prevents: 'an ungrounded snapshot, unsafe Deal Terms display, or checklist drift',
     files: [
       'tests/launch-plan.test.js',
+      'tests/product-navigation.test.js',
+      'tests/editorial-reading-timeline.test.js',
+      'tests/deal-subviews.test.js',
+      'tests/deal-subview-container.test.js',
+      'tests/deals-page-routing.test.js',
       'tests/phase0-analysis.test.js',
       'tests/shared-source-core-consumer.test.js',
       'tests/deal-terms-adapter.test.js',

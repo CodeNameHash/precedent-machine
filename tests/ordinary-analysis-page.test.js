@@ -718,6 +718,52 @@ test('linked PAUSED, recheck and READY browser paths never access analysis-reque
   }
 });
 
+test('a reviewed link verifies the bounded job page then returns only the exact release', async () => {
+  const { loadLinkedPageState } = loadPage();
+  const ready = linkedJob('a', 'READY');
+  const releaseId = `storyline-release:${'b'.repeat(64)}`;
+  const reviewed = { status: 'ready', ordinary_analysis_job_id: ready.ordinary_analysis_job_id,
+    analysis_run_id: ready.outcome.analysis_run_id,
+    analysis_snapshot_id: ready.outcome.analysis_snapshot_id,
+    result: { schema: 'storylines-read-scope/1.0.0',
+      read_scope: { storyline_release_id: releaseId }, scope_kind: 'STORYLINE_RELEASE',
+      transaction_id: 'transaction:test', analysis_snapshot_id: ready.outcome.analysis_snapshot_id,
+      status: 'ready', release: { analysis_snapshot_id: ready.outcome.analysis_snapshot_id,
+        parent_release_id: null, published_at: '2026-09-12T12:00:00.000Z',
+        release_state: 'REVIEWED', reviewed_snapshot_id: `reviewed-snapshot:${'c'.repeat(64)}`,
+        storyline_release_id: releaseId, transaction_id: 'transaction:test' },
+      facts: [], proposals: [], execution_coverage: {}, trust: {}, evidence_span_ids: [] } };
+  const urls = [];
+  const fetcher = linkedFetcher([ready], { result: linkedResult(ready),
+    onCall(url) { urls.push(url); } });
+  const releaseFetcher = async (url, options) => {
+    if (new URL(url, 'https://preview.example').searchParams.has('storyline_release_id')) {
+      urls.push(url);
+      return { ok: true, status: 200, json: async () => structuredClone(reviewed) };
+    }
+    return fetcher(url, options);
+  };
+  const loaded = await loadLinkedPageState(ready.ordinary_analysis_job_id, releaseId, releaseFetcher);
+  assert.equal(loaded.scopeView.scope_kind, 'STORYLINE_RELEASE');
+  assert.equal(loaded.scopeView.release.storyline_release_id, releaseId);
+  assert.equal(loaded.draftPage, null);
+  assert.equal(urls.filter(url => url.includes('draft_page=1')).length, 1);
+  assert.equal(urls.filter(url => url.includes('storyline_release_id=')).length, 1);
+
+  for (const mutate of [
+    value => { value.analysis_run_id = `analysis-run:${'1'.repeat(64)}`; },
+    value => { value.analysis_snapshot_id = `analysis-snapshot:${'2'.repeat(64)}`; },
+    value => { value.result.release.storyline_release_id = `storyline-release:${'3'.repeat(64)}`; }
+  ]) {
+    const invalid = structuredClone(reviewed); mutate(invalid);
+    await assert.rejects(loadLinkedPageState(ready.ordinary_analysis_job_id, releaseId,
+      async (url, options) => new URL(url, 'https://preview.example').searchParams
+        .has('storyline_release_id')
+        ? { ok: true, status: 200, json: async () => invalid } : fetcher(url, options)),
+    /RELEASE_NOT_VERIFIED/);
+  }
+});
+
 test('the mounted linked page loads, rechecks and opens READY without browser request storage', async () => {
   const root = linkedJob('a', 'PAUSED');
   const paused = await mountLinkedPage({ linkedJobId: root.ordinary_analysis_job_id,
@@ -1195,6 +1241,7 @@ test('server page authenticates before accepting one exact job link', async () =
     STORYLINES_REVIEWER_CREDENTIALS_JSON: JSON.stringify(credentials) };
   const auth = `Basic ${Buffer.from(`${credentials[0].login}:${credentials[0].secret}`).toString('base64')}`;
   const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+  const releaseId = `storyline-release:${'b'.repeat(64)}`;
   const makeRes = () => ({ statusCode: null, headers: {},
     setHeader(key, value) { this.headers[key] = value; } });
 
@@ -1210,8 +1257,15 @@ test('server page authenticates before accepting one exact job link', async () =
   assert.deepEqual(linked, { props: { unavailable: null, linkedJobId: jobId } });
   assert.equal(linkedRes.headers['Cache-Control'], 'private, no-store, max-age=0');
 
+  const reviewed = await resolveOrdinaryAnalysisPage({ req: { headers: { authorization: auth } },
+    res: makeRes(), query: { job_id: jobId, storyline_release_id: releaseId }, env },
+  { allowJobLink: true });
+  assert.deepEqual(reviewed, { props: { unavailable: null, linkedJobId: jobId,
+    linkedStorylineReleaseId: releaseId } });
+
   for (const query of [{ job_id: [jobId, jobId] }, { job_id: jobId, extra: 'x' },
-    { job_id: 'bad' }, { extra: 'x' }]) {
+    { job_id: 'bad' }, { job_id: jobId, storyline_release_id: 'bad' },
+    { storyline_release_id: releaseId }, { extra: 'x' }]) {
     const result = await resolveOrdinaryAnalysisPage({ req: { headers: { authorization: auth } },
       res: makeRes(), query, env }, { allowJobLink: true });
     assert.deepEqual(result, { notFound: true });

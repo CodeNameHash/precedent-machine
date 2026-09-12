@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Head from 'next/head';
 import styles from './storyline-analysis.module.css';
 import pageServer from '../../lib/server/ordinary-analysis-page.js';
 import { OrdinaryDraftView } from '../../components/storylines/OrdinaryDraftView.js';
@@ -6,9 +7,11 @@ import { OrdinaryProgressiveDraftView } from '../../components/storylines/Ordina
 import Link from 'next/link';
 import analysisClient from '../../lib/client/ordinary-analysis-client.js';
 import progressiveDraft from '../../lib/client/ordinary-progressive-draft.js';
+import ProductNavigation from '../../components/chrome/ProductNavigation.js';
 
 const { selectionResponse, jobResponse, loadLinkedAnalysis, loadOrdinaryDraftPage,
-  assertOrdinaryDraftPageMatchesJob, loadOrdinaryLinkedProposals } = analysisClient;
+  assertOrdinaryDraftPageMatchesJob, loadOrdinaryLinkedProposals,
+  loadOrdinaryReviewedRelease } = analysisClient;
 const { acceptDraftPage, loadRemainingDraftPages, commitDraftAssemblyForReview } = progressiveDraft;
 export const { pollDelay, statusMessage, loadSavedJob, readyResult,
   decodeResultResponse, loadOrdinaryEvidence } = analysisClient;
@@ -111,9 +114,25 @@ export function selectBrowserSource({ storage, selections, selectionKey, busy, s
     resetInvalid: false, storageReadFailed: false, error: '' };
 }
 
-export async function loadLinkedPageState(linkedJobId,
+export async function loadLinkedPageState(linkedJobId, linkedStorylineReleaseId = null,
   fetcher = window.fetch.bind(window)) {
+  if (typeof linkedStorylineReleaseId === 'function') {
+    fetcher = linkedStorylineReleaseId;
+    linkedStorylineReleaseId = null;
+  }
   const linked = await loadLinkedAnalysis({ job_id: linkedJobId, draft_page: true }, fetcher);
+  if (linkedStorylineReleaseId !== null && linked.job.status === 'READY') {
+    const reviewed = await loadOrdinaryReviewedRelease({
+      jobId: linked.job.ordinary_analysis_job_id, storylineReleaseId: linkedStorylineReleaseId,
+      fetcher
+    });
+    if (reviewed.analysis_run_id !== linked.job.outcome?.analysis_run_id
+      || reviewed.analysis_snapshot_id !== linked.job.outcome?.analysis_snapshot_id) {
+      throw new Error('ORDINARY_ANALYSIS_RELEASE_NOT_VERIFIED');
+    }
+    return { job: linked.job, recoveryHistory: linked.recovery_history,
+      scopeView: reviewed.result, draftPage: null, message: 'Reviewed release loaded.' };
+  }
   return { job: linked.job, recoveryHistory: linked.recovery_history,
     scopeView: linked.scope_view, draftPage: linked.draft_page || null,
     message: linked.result_pending
@@ -190,7 +209,8 @@ export async function getServerSideProps(context) {
   return pageServer.resolveOrdinaryAnalysisPage(context, { allowJobLink: true });
 }
 
-export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
+export function StorylineAnalysisSession({ unavailable, linkedJobId = null,
+  linkedStorylineReleaseId = null }) {
   const [selections, setSelections] = useState([]);
   const [saved, setSaved] = useState(null);
   const [job, setJob] = useState(null);
@@ -260,7 +280,7 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
     const timer = setTimeout(async () => {
       setBusy(true);
       try {
-        const loaded = await loadLinkedPageState(linkedJobId,
+        const loaded = await loadLinkedPageState(linkedJobId, linkedStorylineReleaseId,
           (url, options) => window.fetch(url, { ...options, signal: controller.signal }));
         if (controller.signal.aborted) return;
         setJob(loaded.job); setRecoveryHistory(loaded.recoveryHistory);
@@ -284,7 +304,7 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
       } finally { if (!controller.signal.aborted) setBusy(false); }
     }, pollAttempt === 0 ? 0 : pollDelay(pollAttempt - 1));
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [linkedJobId, stopped, scopeView, error, unavailable, pollAttempt]);
+  }, [linkedJobId, linkedStorylineReleaseId, stopped, scopeView, error, unavailable, pollAttempt]);
 
   const selectionLabel = useMemo(() => selections.find(row =>
     row.selection_key === saved?.selection_key)?.label
@@ -394,8 +414,12 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
       setError('The browser could not save the selected source. No analysis was submitted.');
     }
   }
-  if (unavailable) return <main className={styles.unavailable}><h1>Analysis unavailable</h1>
-    <p>{unavailable}</p></main>;
+  const withNavigation = content => <><Head><title>{selectionLabel || 'Saved analysis'} | Deal Storylines</title></Head>
+    <ProductNavigation pathname="/admin/storyline-analysis"
+    jobId={linkedJobId} dealId={scopeView?.transaction_id || null}
+    storylineReleaseId={linkedStorylineReleaseId} privateTools />{content}</>;
+  if (unavailable) return withNavigation(<main className={styles.unavailable}><h1>Analysis unavailable</h1>
+    <p>{unavailable}</p></main>);
   const displayedJobId = linkedJobId ? job?.ordinary_analysis_job_id : saved?.job_id;
   const evidenceLoader = ({ readScope, evidenceSpanId }) =>
     loadOrdinaryEvidence({ jobId: displayedJobId, readScope, evidenceSpanId });
@@ -403,9 +427,9 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
     statedRevisionId, referencedCandidateId, cursor }) => loadOrdinaryLinkedProposals({
     jobId: displayedJobId, analysisSnapshotId, anchorCandidateId, statedRevisionId,
     referencedCandidateId, cursor });
-  if (scopeView) return <OrdinaryDraftView jobId={displayedJobId} scopeView={scopeView} navigation={null}
+  if (scopeView) return withNavigation(<OrdinaryDraftView jobId={displayedJobId} scopeView={scopeView} navigation={null}
       displayTitle={selectionLabel} evidenceLoader={evidenceLoader}
-      linkedProposalsLoader={linkedProposalsLoader} />;
+      linkedProposalsLoader={linkedProposalsLoader} />);
   if (draftAssembly) {
     const loadPages = async loadAll => {
       if (!draftAssembly.state.next_cursor || busy) return;
@@ -432,15 +456,15 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
         if (mounted.current && pageRequest.current === requestNumber) setBusy(false);
       }
     };
-    return <PagedDraftView assembly={draftAssembly} jobId={displayedJobId} busy={busy} error={pageError}
+    return withNavigation(<PagedDraftView assembly={draftAssembly} jobId={displayedJobId} busy={busy} error={pageError}
       title={selectionLabel} evidenceLoader={evidenceLoader}
       linkedProposalsLoader={linkedProposalsLoader}
       reviewScopeExtensionRef={reviewScopeExtensionRef}
-      onLoadMore={() => loadPages(false)} onLoadAll={() => loadPages(true)} />;
+      onLoadMore={() => loadPages(false)} onLoadAll={() => loadPages(true)} />);
   }
   const displayedSelections = linkedJobId
     ? [{ selection_key: job?.selection_key || 'linked', label: selectionLabel }] : selections;
-  return <AnalysisPageView selections={displayedSelections} job={job} message={message} error={error}
+  return withNavigation(<AnalysisPageView selections={displayedSelections} job={job} message={message} error={error}
     busy={busy} stopped={stopped} requestStateReady={requestStateReady}
     selectedSelectionKey={linkedJobId ? displayedSelections[0].selection_key : selectedSelectionKey}
     onSelectSelection={selectSelection}
@@ -449,10 +473,13 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null }) {
     onCheck={() => { setError(''); setStopped(false); setPollAttempt(0); }}
     onClear={resetInvalid ? clear : null}
     onRetryStorage={storageReadFailed ? () => restoreFromStorage(selections) : null}
-    recoveryHistory={recoveryHistory} linkedMode={linkedJobId !== null} />;
+    recoveryHistory={recoveryHistory} linkedMode={linkedJobId !== null} />);
 }
 
 export default function StorylineAnalysis(props) {
-  const sessionKey = props.linkedJobId ? `job:${props.linkedJobId}` : 'new-analysis';
+  const sessionKey = props.linkedJobId
+    ? `job:${props.linkedJobId}${props.linkedStorylineReleaseId
+      ? `:release:${props.linkedStorylineReleaseId}` : ''}`
+    : 'new-analysis';
   return <StorylineAnalysisSession key={sessionKey} {...props} />;
 }

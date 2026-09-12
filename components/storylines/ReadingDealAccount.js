@@ -14,6 +14,9 @@ function scrollToReadingOccurrence(hash, document) {
   if (!/^occurrence:[a-f0-9]{64}$/.test(id)) return false;
   const target = document.getElementById(id);
   if (!target) return false;
+  for (let ancestor = target.parentElement; ancestor; ancestor = ancestor.parentElement) {
+    if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+  }
   target.scrollIntoView({ block: 'center' });
   return true;
 }
@@ -66,6 +69,8 @@ function MeetingCard({ group, renderMember, styles }) {
   const actions = group.members.filter(member => member.concept_id === 'governance.decision');
   const discussions = group.members.filter(member => !['meeting.occurrence', 'meeting.attendance',
     'governance.decision'].includes(member.concept_id));
+  const shownActions = actions.slice(0, 3);
+  const furtherActions = actions.slice(3);
   function section(label, children) {
     return h('section', { className: styles.meetingSection, 'aria-label': label, key: label },
       h('h3', null, label), h('div', null, children));
@@ -74,7 +79,7 @@ function MeetingCard({ group, renderMember, styles }) {
     h('header', { className: styles.meetingHeading },
       h('h2', { className: styles.meetingTitle },
         h('span', { className: styles.readingCategoryPill }, meeting.reading.heading)),
-    attendees.length > 0 && h('div', { className: styles.meetingAttendees, 'aria-label': 'Attendees' },
+    attendees.length > 0 && h('div', { className: styles.meetingAttendees, role: 'group', 'aria-label': 'Attendees' },
       attendees.map(member => renderMember(member, h('span', {
         className: styles.readingPill, tabIndex: 0,
         title: member.attendance?.name || member.reading.participants.join(', ') },
@@ -86,7 +91,35 @@ function MeetingCard({ group, renderMember, styles }) {
         && !/^(?:board\s+)?meeting\.?$/i.test(meeting.reading.lead)
         ? h('p', { className: styles.accountLead }, meeting.reading.lead) : null),
     discussions.length > 0 && section('Discussion', discussions.map(member => renderMember(member))),
-    actions.length > 0 && section('Actions', actions.map(member => renderMember(member))));
+    actions.length > 0 && section('Actions', [
+      ...shownActions.map(member => renderMember(member)),
+      furtherActions.length > 0 && h('details', { className: styles.meetingMore, key: 'further-actions' },
+        h('summary', null, `${furtherActions.length} further saved decisions`),
+        furtherActions.map(member => renderMember(member)))
+    ]));
+}
+
+function eventKind(group) {
+  if (group.members.some(member => member.concept_id === 'meeting.occurrence')) return 'board';
+  if (group.members.some(member => member.concept_id === 'bid.proposal')) return 'proposal';
+  if (group.members.some(member => /\bNDA\b/i.test(member.reading?.heading || member.heading || ''))) return 'nda';
+  return 'event';
+}
+
+function targetFirstNdaReading(reading) {
+  if (!reading?.compact) return reading;
+  const summary = reading.compact.sections.find(section => section.kind === 'SUMMARY');
+  const category = summary?.tokens?.find(token => token.kind === 'CATEGORY');
+  const parties = summary?.tokens?.filter(token => token.kind === 'PARTY') || [];
+  const company = parties.find(token => token.role === 'COMPANY');
+  const counterparties = parties.filter(token => token !== company);
+  if (!category || !company || counterparties.length === 0) return reading;
+  const partyTokens = [company, ...counterparties].flatMap((token, index) => [
+    index > 0 && { kind: 'TEXT', text: '/' }, token
+  ].filter(Boolean));
+  return { ...reading, compact: { ...reading.compact,
+    sections: reading.compact.sections.map(section => section === summary
+      ? { ...section, tokens: [category, ...partyTokens] } : section) } };
 }
 
 function isStructuralProposalIntroduction(member, members) {
@@ -148,6 +181,7 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
   const panelId = `event-review-${group.group_id.split(':').at(-1)}`;
   const anchor = group.members.find(member => member.occurrence_id === group.group_id);
   const contactSummary = anchor && contactListReading(anchor, group);
+  const kind = eventKind(group);
   async function openIssue(member) {
     const request = ++issueRequest.current;
     setOpened(true); setReviewOccurrenceId(member.occurrence_id); setPanel('issue');
@@ -180,6 +214,7 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
         onToken: token => onToken(token, member, group),
         onOpenDetails: () => openMemberDetails(member) });
     }
+    const reading = kind === 'nda' ? targetFirstNdaReading(member.reading) : member.reading;
     return h('article', { key: member.occurrence_id,
       id: member.occurrence_id === group.group_id ? undefined : member.occurrence_id,
       'data-occurrence-id': member.occurrence_id, className: styles.readingSummary },
@@ -190,7 +225,7 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
         'aria-expanded': panel !== null && reviewOccurrenceId === member.occurrence_id,
         onClick: () => void openIssue(member) }, 'Review issue')),
     summaryContent !== undefined ? summaryContent
-      : h(CompactReading, { reading: member.reading, styles,
+      : h(CompactReading, { reading, styles,
         onToken: token => onToken(token, member, group),
         onOpenDetails: () => openMemberDetails(member) }),
     summaryContent !== null && h(ReadingProjection, {
@@ -200,7 +235,7 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
     h('div', { className: styles.readingDate },
       h('p', null, readableDate(group.timing)),
       anchor?.reading.relative_time && h('p', { className: styles.accountNote }, anchor.reading.relative_time),
-      h('div', { className: styles.dateControls, 'aria-label': 'Event review controls' },
+      h('div', { className: styles.dateControls, role: 'group', 'aria-label': 'Event review controls' },
         ['details', 'source', ...(loadComments && saveComment ? ['comments'] : [])].map(value => h('button', { key: value,
           type: 'button', className: styles.accountTextButton,
           'aria-label': `${value[0].toUpperCase() + value.slice(1)}: ${readableDate(group.timing)}, ${group.heading}`,
@@ -208,7 +243,8 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
           onClick: () => { issueRequest.current += 1; setOpened(true); setReviewOccurrenceId(null);
             setPanel(current => reviewOccurrenceId === null && current === value ? null : value); } },
         value[0].toUpperCase() + value.slice(1))))),
-    h('section', { className: styles.readingGroup },
+    h('section', { className: styles.readingGroup, 'data-event-kind': kind },
+      h('i', { className: styles.timelineMarker, 'aria-hidden': true }),
       group.members.some(member => member.concept_id === 'meeting.occurrence')
         ? h(MeetingCard, { group, renderMember, styles })
         : group.members.map(member => renderMember(member,
@@ -320,6 +356,9 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
     onLoadMore: () => void load(EMPTY_FILTER), detailLoader, evidenceLoader, onOpenInspection,
     styles, displayMetadata, loadComments, saveComment });
   return h('main', { className: `${styles.account} ${styles.readingAccount}`, 'data-testid': 'grouped-deal-account' },
+    h('nav', { className: styles.timelineSkips, 'aria-label': 'Timeline shortcuts' },
+      h('a', { href: '#deal-timeline' }, 'Skip to events'),
+      h('a', { href: '#deal-timeline-end' }, 'Skip past events')),
     h('header', { className: styles.overviewHeader },
       h('p', { className: styles.overviewEyebrow }, 'Deal Storylines'), h('h1', null, identity.title),
       h('p', { className: styles.releaseIdentity }, draft ? 'Machine draft' : 'Reviewed account')),
@@ -346,7 +385,7 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
     error && h('p', { role: 'alert' }, error, ' ', h('button', { type: 'button',
       onClick: () => void load(filter, Boolean(matchingFilter)) }, 'Retry')),
     h('div', { className: activeTopic ? styles.readingWorkspaceWithSidebar : styles.readingWorkspace },
-      h('section', { className: styles.readingTimeline, 'aria-label': 'Chronological deal account',
+      h('section', { id: 'deal-timeline', tabIndex: -1, className: styles.readingTimeline, 'aria-label': 'Chronological deal account',
         'aria-busy': busy }, page?.groups.map(group => h(ReadingEventGroup, {
           key: group.group_id, group, styles, draft, readScope: account.read_scope,
           detailLoader, evidenceLoader, inspectionLoader, onOpenInspection, loadComments, saveComment,
@@ -354,8 +393,10 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
       activeTopic && h(RelatedHistory, { key: activeTopic.key, topic: activeTopic, binding,
         styles, onClose: () => setActiveTopic(null), onJump: jump })),
     page?.groups.length === 0 && h('p', null, 'No event matches these filters.'),
-    page && !page.next_cursor && h('p', { className: styles.accountNote },
-      `All ${page.matching_groups} matching events shown.`));
+    h('div', { id: 'deal-timeline-end', tabIndex: -1 },
+      page && !page.next_cursor && h('p', { className: styles.accountNote },
+        `All ${page.matching_groups} matching events shown.`),
+      h('a', { href: '#deal-timeline', className: styles.timelineReturn }, 'Back to events')));
 }
 
 module.exports = { ReadingDealAccount, RelatedHistory, MeetingCard, ReadingEventGroup, scrollToReadingOccurrence };

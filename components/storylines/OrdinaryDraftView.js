@@ -15,6 +15,11 @@ function saleProcessHref(jobId, scopeView) {
   if (!/^ordinary-analysis-job:[a-f0-9]{64}$/.test(jobId || '')
     || typeof scopeView?.transaction_id !== 'string' || !scopeView.transaction_id) return null;
   const query = new URLSearchParams({ job_id: jobId });
+  if (scopeView?.scope_kind === 'STORYLINE_RELEASE') {
+    if (!/^storyline-release:[a-f0-9]{64}$/.test(
+      scopeView?.read_scope?.storyline_release_id || '')) return null;
+    query.set('storyline_release_id', scopeView.read_scope.storyline_release_id);
+  }
   return `/storylines/deals/${encodeURIComponent(scopeView.transaction_id)}?${query}`;
 }
 
