@@ -67,9 +67,11 @@ Its proposal-response Search controls pass synthetic browser checks. The
 other visible task has completed the opt-in extraction and review profile.
 Root has integrated and independently verified the exact response filters
 and source bindings. The clean full offline suite and type check pass on
-1c59a82. Private 5542e94 passes HTTP and browser acceptance. The next local
-repair makes Search and Comparison refuse unknown event types before reads,
-using the same 26-event vocabulary as the form and typed compiler. The other
+1c59a82. Private 547bacc passes HTTP and browser acceptance for the shared
+26-event vocabulary and unknown-query refusal. Private b4caed1 passes HTTP
+and browser verification of matching-record wording, sources and event links.
+The visible tasks now prepare the separately labelled semantic retrieval
+path while actual model calls remain held. The other
 visible task is checking the smallest authority needed for actual 2.4 results;
 no model or data work is enabled by that preflight. The corrected preflight
 uses the existing exact 95-passage Background-only bundle, not the older
@@ -77,6 +79,11 @@ uses the existing exact 95-passage Background-only bundle, not the older
 calls, including source checks and reference resolution. This is a bounded
 attempt, not a completion guarantee. One DEVELOPMENT selection can point to
 that saved directory without recapture or a dynamic source-policy change.
+The stopped worker's four old static selections contain outdated provider
+bindings, so appending the new selection and restarting is not safe. An
+isolated configuration is being checked. It must retain the existing total
+reservation accounting and worker lock; a fresh state directory must not reset
+the budget or allow concurrent work. No old selection may be silently rebound.
 The proposed absolute ceiling is 575 against 393 calls already reserved.
 Ben's explicit approval is pending. No configuration, job or service was changed.
 Queue
@@ -9946,7 +9953,7 @@ or saved legal acceptance was written during verification.
       check separate from the untouched qualification set. In particular,
       extraction commentary must not pass as supported financial content,
       and aggregate contacts must not pass the single-contact meaning.
-- [ ] Add typed natural-language query compilation and refusal.
+- [x] Add typed natural-language query compilation and refusal.
       The declared grammar covers 26 saved event types, one bidder, inclusive
       dates, quoted words and the three exact saved response categories.
       Unsupported fields, operators and qualifiers produce a typed refusal,
@@ -9959,7 +9966,11 @@ or saved legal acceptance was written during verification.
       Private 547bacc passes the live request check: unknown event types are
       refused in all three query versions, while 45 saved Board decisions
       remain searchable. The stable private alias points to that build.
-      Browser acceptance of this final refusal repair is pending. Semantic
+      Private browser acceptance passes: one valid natural query makes one
+      exact request; an inherited-name term and an unknown saved event URL
+      both show a refusal and make no search request. No page errors occurred.
+      This closes the declared bounded compiler, not general language search.
+      Semantic
       retrieval and five-deal product acceptance remain separate requirements.
 - [ ] Add deterministic structured search and comparison.
       Local matching-record display repair: an event-filter result now takes
@@ -9967,7 +9978,12 @@ or saved legal acceptance was written during verification.
       rather than the first unrelated record in a shared occurrence. Event
       links, review warnings, conditions and response-specific detail remain
       unchanged. The unfiltered display is unchanged. All 102 neighbouring
-      Search and Comparison checks pass. Private verification is pending.
+      Search and Comparison checks pass. Private b4caed1 returns exact saved
+      Board wording and record-bound sources. All 45 saved Board results have
+      one event type, so the mixed-record case is verified by the synthetic
+      regression, not claimed as a live saved-data case. Browser verification
+      passes: 45/359 Board results, exact source context, and the original
+      job and occurrence retained in the event link. No page errors or writes.
 - [ ] Add labelled semantic retrieval for differently worded passages.
 - [ ] Create a named, versioned comparison universe before showing unusual
       findings.
