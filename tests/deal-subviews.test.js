@@ -125,6 +125,70 @@ test('documents present supported recorded Metsera positions by exact subject wi
   }
 });
 
+test('documents retain exact NDA terms and named execution-version disclosures only', () => {
+  const rows = documentSections([
+    group('a', [member('a', 'confidentiality.standstill_terms', {
+      heading: 'Confidentiality terms', lead: 'The agreements did not contain standstills.',
+      bullets: [], topic: 'Standstill provisions' })]),
+    group('b', [member('b', 'process.material_event', { heading: 'Material event',
+      lead: 'Counterparties received diligence materials.', bullets: [],
+      topic: 'Access to due diligence materials' })]),
+    group('c', [member('c', 'process.material_event', { heading: 'Material event',
+      lead: 'Execution versions contained specific exceptions.', bullets: [],
+      topic: 'Exceptions to the definition of Company Material Adverse Effect' })]),
+    group('d', [member('d', 'process.material_event', { heading: 'Material event',
+      lead: 'An unrelated process event.', bullets: [], topic: 'Unrelated process event' })])
+  ]);
+  assert.deepEqual(rows.ndas.map(row => row.occurrenceId), [occurrenceId('a'), occurrenceId('b')]);
+  assert.deepEqual(rows.terms.map(row => row.occurrenceId), [occurrenceId('c')]);
+  assert.equal(Object.values(rows).flat().some(row => row.occurrenceId === occurrenceId('d')), false);
+});
+
+test('documents browse exact initial and execution disclosures together without claiming resolution', () => {
+  const sections = documentSections([
+    group('a', [member('a', 'negotiation.event', { heading: 'Negotiation',
+      lead: 'Pfizer’s initial agreement provisions required a 4% termination fee.', bullets: [],
+      topic: 'Metsera termination fee' })]),
+    group('b', [member('b', 'negotiation.event', { heading: 'Negotiation',
+      lead: 'A 3.7% fee was reflected in the shared execution versions.', bullets: [],
+      topic: 'Termination fee' })]),
+    group('c', [member('c', 'negotiation.event', { heading: 'Negotiation',
+      lead: 'A same-day discussion mentioned a fee.', bullets: [], topic: 'Termination fee' })])
+  ]);
+  const topics = negotiatedTopics(sections.terms);
+  assert.equal(topics.length, 1);
+  assert.equal(topics[0].label, 'Termination fee');
+  assert.deepEqual(topics[0].rows.map(row => row.phaseLabel),
+    ['Initial disclosed provision', 'Execution-version disclosure', null]);
+  const html = renderToStaticMarkup(React.createElement(DocumentsView,
+    { groups: [group('a', [member('a', 'negotiation.event', { heading: 'Negotiation',
+      lead: 'Pfizer’s initial agreement provisions required a 4% termination fee.', bullets: [],
+      topic: 'Metsera termination fee' })]), group('b', [member('b', 'negotiation.event', {
+      heading: 'Negotiation', lead: 'A 3.7% fee was reflected in the shared execution versions.',
+      bullets: [], topic: 'Termination fee' })])], complete: true, styles, timelineHref }));
+  assert.match(html, /Initial disclosed provision/);
+  assert.match(html, /Execution-version disclosure/);
+  assert.doesNotMatch(html, /resolved|superseded|agreed change/i);
+});
+
+test('documents use a neutral MAE family without narrowing the execution disclosure', () => {
+  const sections = documentSections([
+    group('a', [member('a', 'negotiation.event', { heading: 'Negotiation',
+      lead: 'The initial agreement provisions addressed regulatory matters.', bullets: [],
+      topic: 'Regulatory matters in the definition of Company Material Adverse Effect' })]),
+    group('b', [member('b', 'process.material_event', { heading: 'Material event',
+      lead: 'Execution versions contained specific exceptions.', bullets: [],
+      topic: 'Exceptions to the definition of Company Material Adverse Effect' })])
+  ]);
+  const topics = negotiatedTopics(sections.terms);
+  assert.equal(topics.length, 1);
+  assert.equal(topics[0].label, 'Company Material Adverse Effect');
+  assert.deepEqual(topics[0].rows.map(row => row.subject), [
+    'Regulatory matters in the definition of Company Material Adverse Effect',
+    'Exceptions to the definition of Company Material Adverse Effect'
+  ]);
+});
+
 test('document topics combine exact subjects only and label proposal changes neutrally', () => {
   const rows = documentSections([group('a', [
     member('a', 'negotiation.event', { heading: 'Negotiation',

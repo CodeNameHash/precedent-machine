@@ -42,6 +42,40 @@ test('an NDA signing has the requested heading and keeps dates out of prose', ()
   [{ text: 'Party 3', role: 'PARTICIPANT' }, { text: 'Metsera', role: 'PARTICIPANT' }]);
 });
 
+test('disclosed confidentiality terms and one-party document execution stay literal', () => {
+  const terms = projectReadingRecord({ concept_id: 'confidentiality.standstill_terms', value: {
+    parties: ['Metsera', 'Pfizer', 'Party 1'],
+    agreement_description:
+      'The confidentiality agreements first entered into by Metsera with the listed counterparties',
+    contained_standstill_provisions: false
+  } });
+  assert.equal(terms.heading, 'Confidentiality terms');
+  assert.equal(terms.topic, 'Standstill provisions');
+  assert.equal(terms.lead,
+    'The confidentiality agreements first entered into by Metsera with the listed counterparties did not contain standstill provisions.');
+  assert.deepEqual(terms.participants, ['Metsera', 'Pfizer', 'Party 1']);
+
+  const execution = projectReadingRecord({ concept_id: 'process.signing', value: {
+    signing_date: '2025-09-21', parties: ['BofA Securities, Inc.'],
+    agreement_name: 'engagement letter with BofA Securities, Inc.', conditions: []
+  } });
+  assert.equal(execution.lead,
+    'Execution of the engagement letter with BofA Securities, Inc. was disclosed.');
+  assert.doesNotMatch(execution.lead, /BofA Securities, Inc\. signed/);
+});
+
+test('a bid change leads with its saved description and does not infer a direction', () => {
+  const result = projectReadingRecord({ concept_id: 'bid.change', value: {
+    change_date: '2025-09-10', change_type: 'OTHER',
+    description: 'Pfizer sent a revised non-binding proposal. The source does not state the direction.',
+    prior_bid_reference: null, revised_bid_reference: null
+  } });
+  assert.equal(result.heading, 'Proposal change');
+  assert.equal(result.lead,
+    'Pfizer sent a revised non-binding proposal. The source does not state the direction.');
+  assert.deepEqual(result.bullets, ['Change type: OTHER']);
+});
+
 test('a bid keeps express price components in per-share then aggregate order', () => {
   const result = projectReadingRecord({ concept_id: 'bid.proposal', value: {
     proposal_date: '2025-08-11', bidder: 'Party 2', target: 'Metsera',

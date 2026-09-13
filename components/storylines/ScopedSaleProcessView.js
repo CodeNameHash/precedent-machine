@@ -49,6 +49,28 @@ function scopedOccurrenceHref({ jobId, transactionId, storylineReleaseId = null,
   return href ? `${href}#${encodeURIComponent(occurrenceId)}` : null;
 }
 
+function preserveDocumentReturnAnchor(windowObject, returnAnchor) {
+  if (!windowObject?.history?.replaceState
+    || !/^document-row-occurrence:[a-f0-9]{64}$/.test(returnAnchor || '')) return false;
+  const current = new URL(windowObject.location.href);
+  current.hash = encodeURIComponent(returnAnchor);
+  const href = `${current.pathname}${current.search}${current.hash}`;
+  const state = windowObject.history.state && typeof windowObject.history.state === 'object'
+    && !Array.isArray(windowObject.history.state)
+    ? { ...windowObject.history.state, url: href, as: href } : windowObject.history.state;
+  windowObject.history.replaceState(state, '', href);
+  return true;
+}
+
+function pushScopedOccurrence(windowObject, href) {
+  if (!windowObject?.history?.pushState || typeof href !== 'string' || !href) return false;
+  const state = windowObject.history.state && typeof windowObject.history.state === 'object'
+    && !Array.isArray(windowObject.history.state)
+    ? { ...windowObject.history.state, url: href, as: href } : windowObject.history.state;
+  windowObject.history.pushState(state, '', href);
+  return true;
+}
+
 function scopedSaleProcessViewKey({ jobId, scopeView = null, initialDraftPage = null,
   initialAccountPage = null, initialView = null } = {}) {
   const identity = scopeView
@@ -195,11 +217,12 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
   const evidenceLoader = input => loadOrdinaryEvidence({ jobId, ...input });
   const occurrenceHref = occurrenceId => scopedOccurrenceHref({ jobId, transactionId,
     storylineReleaseId, occurrenceId });
-  function openTimeline(occurrenceId) {
+  function openTimeline(occurrenceId, returnAnchor = null) {
     const href = occurrenceHref(occurrenceId);
     if (!href) return;
     if (typeof window !== 'undefined' && window.history?.pushState) {
-      window.history.pushState(window.history.state, '', href);
+      preserveDocumentReturnAnchor(window, returnAnchor);
+      pushScopedOccurrence(window, href);
       setActiveView('account');
     }
   }
@@ -364,4 +387,5 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
 
 module.exports = { SaleProcessShell, ScopedSaleProcessView, appendChronologicalAccountPage,
   assertChronologicalInspectionPage, appendVerifiedDraftPage, createScopedItemCommentsClient,
-  backgroundIncludedRecordIds, scopedSaleProcessViewKey, scopedViewHref, scopedOccurrenceHref };
+  backgroundIncludedRecordIds, preserveDocumentReturnAnchor, pushScopedOccurrence,
+  scopedSaleProcessViewKey, scopedViewHref, scopedOccurrenceHref };

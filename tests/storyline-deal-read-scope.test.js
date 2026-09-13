@@ -13,7 +13,7 @@ require.extensions['.css'] = module => { module.exports = new Proxy({}, {
 const { resolveSaleProcessReadScopePage }
   = require('../lib/server/sale-process-read-scope-page');
 const { ScopedSaleProcessView, appendVerifiedDraftPage, scopedSaleProcessViewKey, scopedViewHref,
-  scopedOccurrenceHref }
+  scopedOccurrenceHref, preserveDocumentReturnAnchor, pushScopedOccurrence }
   = require('../components/storylines/ScopedSaleProcessView');
 const { startOrdinaryAnalysisDraftAssembly }
   = require('../lib/client/ordinary-analysis-draft-pages');
@@ -585,6 +585,29 @@ test('validated view locators are bookmarkable and preserve the exact saved scop
     }&view=account#${encodeURIComponent(occurrenceId)}`);
   assert.equal(scopedOccurrenceHref({ jobId, transactionId,
     occurrenceId: 'occurrence:bad' }), null);
+  const replaced = [];
+  const windowObject = { location: { href: 'https://example.test/storylines/deals/deal?view=documents' },
+    history: { state: { marker: 1 }, replaceState(state, title, href) {
+      replaced.push({ state, title, href: href.toString() });
+      this.state = state;
+    }, pushState(state, title, href) {
+      replaced.push({ state, title, href });
+      this.state = state;
+    } } };
+  const returnAnchor = `document-row-occurrence:${'b'.repeat(64)}`;
+  assert.equal(preserveDocumentReturnAnchor(windowObject, returnAnchor), true);
+  assert.equal(replaced[0].href,
+    `/storylines/deals/deal?view=documents#document-row-occurrence%3A${'b'.repeat(64)}`);
+  assert.equal(replaced[0].state.url, replaced[0].href);
+  assert.equal(replaced[0].state.as, replaced[0].href);
+  assert.equal(preserveDocumentReturnAnchor(windowObject, 'document-row-other'), false);
+  assert.equal(replaced.length, 1);
+  const accountHref = `/storylines/deals/deal?job_id=${jobId}&view=account#${encodeURIComponent(
+    occurrenceId)}`;
+  assert.equal(pushScopedOccurrence(windowObject, accountHref), true);
+  assert.equal(replaced[1].href, accountHref);
+  assert.equal(replaced[1].state.url, accountHref);
+  assert.equal(replaced[1].state.as, accountHref);
 
   const html = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     { ...release.props.scopedSaleProcess, initialView: 'inspection' }));

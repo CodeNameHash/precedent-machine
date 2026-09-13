@@ -149,6 +149,10 @@ function DealSubviewContainer({ view, renderer: Renderer, jobId, account = null,
     if (!initialComplete) void load();
     return () => { generation.current += 1; };
   }, [initialComplete, load]);
+  React.useEffect(() => {
+    if (view === 'documents' && state.status === 'READY' && typeof document !== 'undefined'
+      && typeof window !== 'undefined') restoreDocumentReturnAnchor(document, window.location.hash);
+  }, [view, state.status]);
   if (state.status !== 'READY') return React.createElement('main', {
     'aria-label': `${view} view`, 'data-testid': 'deal-subview-status' },
   React.createElement('h1', null, view === 'proposals' ? 'Proposal history'
@@ -177,5 +181,17 @@ function DealSubviewContainer({ view, renderer: Renderer, jobId, account = null,
       styles, onOpenTimeline, timelineHref }));
 }
 
+function restoreDocumentReturnAnchor(documentObject, hash) {
+  if (!documentObject || typeof documentObject.getElementById !== 'function'
+    || typeof hash !== 'string') return false;
+  let id;
+  try { id = decodeURIComponent(hash.replace(/^#/, '')); } catch { return false; }
+  if (!/^document-row-occurrence:[a-f0-9]{64}$/.test(id)) return false;
+  const target = documentObject.getElementById(id);
+  if (!target || typeof target.scrollIntoView !== 'function') return false;
+  target.scrollIntoView({ block: 'start' });
+  return true;
+}
+
 module.exports = { DealSubviewContainer, loadCompleteSubviewReadingPage,
-  verifiedReadingBinding };
+  restoreDocumentReturnAnchor, verifiedReadingBinding };

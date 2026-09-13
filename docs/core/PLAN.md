@@ -9189,9 +9189,13 @@ Documents acceptance check, 13 September 2026: the Background-only page retains
 seven NDA dates/counterparties and exact source links, but still omits saved
 standstill terms and execution-version MAE terms. Related termination-fee and
 CVR disclosures need neutral topic grouping without an inferred resolution.
-A one-party adviser engagement is incorrectly worded as self-signing, and
-returning from an event loses the Documents topic position. The visible
-Background task owns these concrete fixes. Documents remains incomplete.
+A one-party adviser engagement was incorrectly worded as self-signing, and
+returning from an event lost the Documents topic position. These concrete
+fixes are implemented and independently reviewed, with 68 focused tests
+passing. Topic families are neutral and not deal-specific. The one-party
+wording reports disclosed execution without inventing another signatory.
+The return anchor preserves both the exact URL and router history metadata.
+The combined browser check is still required before closing Documents.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser

@@ -197,3 +197,18 @@ test('an incomplete server page is not rendered as a complete subview', () => {
   assert.match(html, /Loading the saved deal view/);
   assert.doesNotMatch(html, /must not render/);
 });
+
+test('a verified Documents return anchor restores only its exact saved topic position', () => {
+  const { restoreDocumentReturnAnchor }
+    = require('../components/storylines/DealSubviewContainer');
+  let scrolled = 0;
+  const exact = `#document-row-occurrence%3A${'a'.repeat(64)}`;
+  const documentObject = { getElementById(id) {
+    assert.equal(id, `document-row-occurrence:${'a'.repeat(64)}`);
+    return { scrollIntoView() { scrolled += 1; } };
+  } };
+  assert.equal(restoreDocumentReturnAnchor(documentObject, exact), true);
+  assert.equal(scrolled, 1);
+  assert.equal(restoreDocumentReturnAnchor(documentObject, '#document-row-other'), false);
+  assert.equal(scrolled, 1);
+});
