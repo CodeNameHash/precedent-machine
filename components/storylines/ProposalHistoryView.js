@@ -19,6 +19,47 @@ function eventHref(occurrenceId, timelineHref) {
     : `#${encodeURIComponent(occurrenceId)}`;
 }
 
+function separateEconomicsRows(groups, proposalRows) {
+  const attached = new Set(proposalRows.flatMap(row =>
+    (row.calculations || []).map(item => item.occurrenceId)));
+  return groups.flatMap(group => group.members.filter(member =>
+    member.concept_id === 'process.consideration_calculation'
+      && !attached.has(member.occurrence_id)).map(member => ({
+    occurrenceId: member.occurrence_id, timing: group.timing,
+    reading: member.reading, qualifiers: member.qualifiers || [],
+    hasIssue: member.has_review_issue === true
+  })));
+}
+
+function SeparateEconomics({ rows, styles, onOpenTimeline, timelineHref }) {
+  if (!rows.length) return null;
+  return h('section', { 'aria-labelledby': 'separate-proposal-economics' },
+    h('h2', { id: 'separate-proposal-economics' }, 'Other disclosed premiums and values'),
+    h('p', null, 'These disclosures have no saved link to a specific proposal. Their stated basis is shown below.'),
+    rows.map(row => {
+      const calculation = row.reading?.compact?.calculation;
+      const returnAnchor = proposalRowAnchor(row.occurrenceId);
+      const details = [...new Set([...(calculation?.conditions || []),
+        ...(row.reading?.bullets || []), ...row.qualifiers.map(item => item.text)]
+        .filter(value => typeof value === 'string' && value.trim()))];
+      return h('article', { className: styles.dealSubviewRow, key: row.occurrenceId,
+        id: returnAnchor },
+      h('p', { className: styles.dealSubviewDate }, readableDate(row.timing)),
+      h('h3', null, calculation
+        ? `Source-reported ${calculation.kind.toLowerCase()}: ${calculation.display}`
+        : row.reading?.heading || 'Disclosed calculation'),
+      calculation?.subject ? h('p', null, calculation.subject)
+        : row.reading?.lead && h('p', null, row.reading.lead),
+      details.length > 0 && h('ul', null, details.map((text, index) => h('li', { key: index }, text))),
+      row.hasIssue && h('p', { className: styles.dealSubviewIssue }, 'Flagged draft'),
+      h('a', { href: eventHref(row.occurrenceId, timelineHref), onClick: event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey
+          || event.altKey || typeof onOpenTimeline !== 'function') return;
+        event.preventDefault(); onOpenTimeline(row.occurrenceId, returnAnchor);
+      } }, 'Open disclosure and sources'));
+    }));
+}
+
 function ProposalHistoryView({ groups = [], complete = false, styles = {},
   onOpenTimeline = null, timelineHref = null }) {
   const rows = proposalHistoryRows(groups, { key: 'all-proposals' });
@@ -70,10 +111,12 @@ function ProposalHistoryView({ groups = [], complete = false, styles = {},
           h('ul', null, terms.map((term, index) => h('li', { key: `${index}:${term}` }, term)))),
         sourceLink);
     }),
+    h(SeparateEconomics, { rows: separateEconomicsRows(groups, rows), styles,
+      onOpenTimeline, timelineHref }),
     !complete && h('p', { className: styles.dealSubviewStatus, role: 'status' },
       'More verified proposal events are loading.'),
     complete && rows.length === 0 && h('p', { className: styles.dealSubviewStatus, role: 'status' },
       'No proposal events are in this saved account.'));
 }
 
-module.exports = { ProposalHistoryView, proposalTerms };
+module.exports = { ProposalHistoryView, proposalTerms, separateEconomicsRows, SeparateEconomics };

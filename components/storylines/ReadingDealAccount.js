@@ -4,11 +4,73 @@ const React = require('react');
 const { ChronologicalDealAccount, ChronologicalOccurrence, CompactReading, ReadingProjection, readableDate, dealDisplay,
   appendChronologicalOccurrencePage }
   = require('./ChronologicalDealAccount');
-const { loadAllReadingPages } = require('../../lib/client/ordinary-reading-client');
+const { loadAllReadingPages, loadReadingPage }
+  = require('../../lib/client/ordinary-reading-client');
 const { ProposalHistory, proposalHistoryRows, isStructuralProposalIntroduction } = require('./ProposalHistory');
 const { InspectionIssueDetail } = require('./InspectionIssueDetail');
 const h = React.createElement;
 const EMPTY_FILTER = { bidder: '', event: '', topic: '' };
+const MAX_HISTORY_PREVIEWS = 6;
+
+function withHistoryPreview(current, key, preview) {
+  return Object.fromEntries([...Object.entries(current).filter(([saved]) => saved !== key),
+    [key, preview]].slice(-MAX_HISTORY_PREVIEWS));
+}
+
+function relatedTopic(member, group) {
+  return group.topics.find(topic => topic.key.startsWith('bids:')
+    && topic.occurrence_ids.includes(member.occurrence_id)) || null;
+}
+
+function relatedPreviewRows(page, topic) {
+  if (!page) return [];
+  return page.groups.flatMap(group => {
+    const ids = new Set(group.topics.find(row => row.key === topic.key)?.occurrence_ids || []);
+    return group.members.filter(member => ids.has(member.occurrence_id)).map(member => ({
+      date: readableDate(group.timing), text: member.reading.lead || member.reading.heading,
+      unresolved: member.has_review_issue === true, unknown: member.scope_unknown === true
+    }));
+  }).slice(0, 3);
+}
+
+function loadRelatedHistoryPreview(binding, topic, loader = loadReadingPage) {
+  return loader({ ...binding,
+    filter: topic.key === 'all-proposals' ? { ...EMPTY_FILTER, event: 'Bid' }
+      : { ...EMPTY_FILTER, topic: topic.key }, cursor: null });
+}
+
+function relatedPreview(topic, group, savedPreview = null) {
+  if (!topic) return null;
+  const rows = relatedPreviewRows(savedPreview?.page, topic);
+  return { label: topic.label, group_count: topic.group_count,
+    unresolved: group.members.some(member => topic.occurrence_ids.includes(member.occurrence_id)
+      && member.has_review_issue) || rows.some(row => row.unresolved), rows };
+}
+
+function RelatedHistoryTrigger({ topic, group, styles, onOpen, savedPreview, onPreview }) {
+  const preview = relatedPreview(topic, group, savedPreview);
+  const count = `${preview.group_count} saved event${preview.group_count === 1 ? '' : 's'}`;
+  const warning = preview.unresolved ? ' Some items need review.' : '';
+  const previewId = `related-history-${group.group_id.split(':').at(-1)}-${
+    topic.key.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+  return h('button', { type: 'button', className: `${styles.accountTextButton} ${
+    styles.readingHistoryTrigger}`, onClick: () => onOpen(topic),
+  onMouseEnter: () => onPreview(topic), onFocus: () => onPreview(topic),
+  onKeyDown: event => { if (event.key === 'Escape') event.currentTarget.blur(); },
+  'aria-describedby': previewId,
+  'aria-label': `Open sidebar: ${topic.label}. ${topic.label}, ${count}.${warning} Click to open and pin the full history sidebar.` },
+  `${topic.label} · ${topic.group_count}`,
+  h('span', { id: previewId, role: 'tooltip', className: styles.readingHistoryPreview },
+    h('strong', null, `${topic.label} · ${count}`),
+    preview.rows.length > 0 ? preview.rows.map((row, ordinal) => h('span', {
+      key: ordinal, className: styles.readingHistoryRow }, h('time', null, row.date), ' ',
+    row.unknown && 'Section not confirmed: ', row.unresolved && 'Unconfirmed: ', row.text))
+      : h('span', null, savedPreview?.state === 'ERROR'
+        ? 'Saved history could not be loaded. Focus again to retry.'
+        : savedPreview?.state === 'LOADING' ? 'Loading saved history…'
+          : 'Move here to load the saved history.'),
+    warning && h('span', null, warning.trim())));
+}
 
 function backgroundDetailLoader(loader, binding, includedRecordIds) {
   const allowed = new Set(includedRecordIds || []);
@@ -50,7 +112,7 @@ function scrollToReadingOccurrence(hash, document) {
 }
 
 function RelatedHistory({ topic, binding, styles, onClose, onJump }) {
-  const [preview, setPreview] = React.useState(null);
+  const [preview, setPreview] = React.useState(topic.preview || null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
   const loading = React.useRef(false);
@@ -60,9 +122,10 @@ function RelatedHistory({ topic, binding, styles, onClose, onJump }) {
     const current = ++generation.current;
     loading.current = true; setBusy(true); setError('');
     try {
+      const seededPreview = preview || await topic.previewPromise?.catch(() => null) || null;
       await loadAllReadingPages({ ...binding,
         filter: topic.key === 'all-proposals' ? { ...EMPTY_FILTER, event: 'Bid' }
-          : { ...EMPTY_FILTER, topic: topic.key }, initialPage: preview,
+          : { ...EMPTY_FILTER, topic: topic.key }, initialPage: seededPreview,
         isCurrent: () => generation.current === current, onPage: setPreview });
     } catch { setError('Related events could not be loaded. Retry.'); }
     finally { loading.current = false; setBusy(false); }
@@ -215,7 +278,8 @@ function contactListReading(anchor, group) {
 
 function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evidenceLoader,
   inspectionLoader, onOpenInspection, loadComments, saveComment, onToken, onTopic,
-  sourceContext = false, backgroundDisclosure = false }) {
+  onPreviewTopic = () => {}, historyPreviews = {}, sourceContext = false,
+  backgroundDisclosure = false }) {
   const [panel, setPanel] = React.useState(null);
   const [reviewOccurrenceId, setReviewOccurrenceId] = React.useState(null);
   const [issue, setIssue] = React.useState({ occurrenceId: null, state: 'idle', records: [] });
@@ -261,6 +325,13 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
     if (summaryContent === undefined && contactSummary && member === anchor) {
       summaryContent = h(CompactReading, { reading: contactSummary, styles,
         onToken: token => onToken(token, member, group),
+        previewForToken: token => token.kind === 'VALUE'
+          ? relatedPreview(relatedTopic(member, group), group,
+            historyPreviews[relatedTopic(member, group)?.key]) : null,
+        onPreviewToken: () => {
+          const topic = relatedTopic(member, group); if (topic) onPreviewTopic(topic);
+        },
+        previewIdPrefix: member.occurrence_id,
         onOpenDetails: () => openMemberDetails(member) });
     }
     const reading = kind === 'nda' ? targetFirstNdaReading(member.reading) : member.reading;
@@ -277,6 +348,13 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
       : h(React.Fragment, null,
         h(CompactReading, { reading, styles,
           onToken: token => onToken(token, member, group),
+          previewForToken: token => token.kind === 'VALUE'
+            ? relatedPreview(relatedTopic(member, group), group,
+              historyPreviews[relatedTopic(member, group)?.key]) : null,
+          onPreviewToken: () => {
+            const topic = relatedTopic(member, group); if (topic) onPreviewTopic(topic);
+          },
+          previewIdPrefix: member.occurrence_id,
           onOpenDetails: () => openMemberDetails(member) }),
         member === proposals[0] && h(BidEconomics, { members: groupedCalculations, styles })),
     summaryContent !== null && h(ReadingProjection, {
@@ -304,9 +382,9 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
           foldedCalculationIds.has(member.occurrence_id)
             || isStructuralProposalIntroduction(member, group.members) ? null : undefined)),
       group.topics.length > 0 && h('div', { className: styles.readingTopics },
-        group.topics.map(topic => h('button', { key: topic.key, type: 'button',
-          className: styles.accountTextButton, onClick: () => onTopic(topic),
-          'aria-label': `Open sidebar: ${topic.label}` }, `${topic.label} · ${topic.group_count}`))),
+        group.topics.map(topic => h(RelatedHistoryTrigger, { key: topic.key, topic, group,
+          styles, onOpen: onTopic, savedPreview: historyPreviews[topic.key],
+          onPreview: onPreviewTopic }))),
       opened && h('section', { id: panelId, hidden: panel === null,
         className: styles.eventReviewPanel, 'aria-label': 'Event review' },
         group.members.map((member, index) => {
@@ -352,7 +430,10 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
   const [activeTopic, setActiveTopic] = React.useState(null);
+  const [historyPreviews, setHistoryPreviews] = React.useState({});
   const generation = React.useRef(0);
+  const previewGeneration = React.useRef(0);
+  const previewRequests = React.useRef(new Map());
   const locatedFragment = React.useRef(null);
   const binding = { jobId, accountId: account.ordinary_chronological_account_id,
     snapshotId: account.analysis_snapshot_id, readScope: account.read_scope,
@@ -373,13 +454,47 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
     } catch { if (generation.current === current) setError('The reading page could not be loaded. Retry.'); }
     finally { if (generation.current === current) setBusy(false); }
   }
+  function previewTopic(topic) {
+    if (previewRequests.current.has(topic.key)) return previewRequests.current.get(topic.key);
+    const current = previewGeneration.current;
+    setHistoryPreviews(value => withHistoryPreview(value, topic.key,
+      { state: 'LOADING', page: null }));
+    let tracked;
+    tracked = loadRelatedHistoryPreview(binding, topic).then(preview => {
+      if (previewGeneration.current === current) setHistoryPreviews(value => withHistoryPreview(
+        value, topic.key, { state: 'READY', page: preview }));
+      return preview;
+    }, () => {
+      if (previewRequests.current.get(topic.key) === tracked) {
+        previewRequests.current.delete(topic.key);
+      }
+      if (previewGeneration.current === current) setHistoryPreviews(value => withHistoryPreview(
+        value, topic.key, { state: 'ERROR', page: null }));
+      return null;
+    });
+    previewRequests.current.set(topic.key, tracked);
+    while (previewRequests.current.size > MAX_HISTORY_PREVIEWS) {
+      previewRequests.current.delete(previewRequests.current.keys().next().value);
+    }
+    return tracked;
+  }
+  function openTopic(topic) {
+    setActiveTopic({ ...topic,
+      ...(historyPreviews[topic.key]?.state === 'READY'
+        ? { preview: historyPreviews[topic.key].page } : {}),
+      ...(previewRequests.current.has(topic.key)
+        ? { previewPromise: previewRequests.current.get(topic.key) } : {}) });
+  }
   React.useEffect(() => {
+    previewGeneration.current += 1;
+    previewRequests.current.clear();
+    setHistoryPreviews({});
     locatedFragment.current = null;
     const selectedScope = startsInBackground ? 'background' : null;
     const seed = selectedScope ? null : initialReadingPage;
     setFilter(EMPTY_FILTER); setPage(seed); setActiveTopic(null);
     void load(EMPTY_FILTER, true, seed, selectedScope);
-    return () => { generation.current += 1; }; },
+    return () => { generation.current += 1; previewGeneration.current += 1; }; },
     [jobId, account.ordinary_chronological_account_id]); // eslint-disable-line react-hooks/exhaustive-deps
   React.useEffect(() => {
     function locate() {
@@ -407,12 +522,13 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
   const partial = account.coverage.source_scope?.whole_filing_complete === false
     || account.coverage.source_scope?.state === 'PARTIAL' || account.coverage.source_gaps_present
     || account.coverage.status !== 'COMPLETE';
-  function selectToken(token, member) {
+  function selectToken(token, member, group) {
     if (token.kind === 'PARTY') change('bidder', token.text);
     else if (token.kind === 'VALUE') {
       const next = { ...EMPTY_FILTER, event: 'Bid' };
       setFilter(next); void load(next);
-      setActiveTopic({ key: 'all-proposals', label: 'All proposals' });
+      openTopic(relatedTopic(member, group)
+        || { key: 'all-proposals', label: 'All proposals' });
     } else if (token.kind === 'CATEGORY') {
       const event = member.reading.tags.find(value => value !== 'Preliminary');
       if (event) change('event', event);
@@ -433,7 +549,8 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
       h(ReadingEventGroup, { group, styles, draft, readScope: account.read_scope,
         detailLoader: scopedDetails, evidenceLoader, inspectionLoader: scopedInspection,
         onOpenInspection, loadComments, saveComment,
-        onToken: selectToken, onTopic: setActiveTopic, backgroundDisclosure,
+        onToken: selectToken, onTopic: openTopic, onPreviewTopic: previewTopic,
+        historyPreviews, backgroundDisclosure,
         sourceContext: timelineScope === 'background' }));
   }
   if (!page && !backgroundAvailable) return h(ChronologicalDealAccount, { account, busy, error,
@@ -495,5 +612,6 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
       adviserBackground.map(group => renderGroup(group, true))));
 }
 
-module.exports = { ReadingDealAccount, RelatedHistory, MeetingCard, ReadingEventGroup, scrollToReadingOccurrence,
+module.exports = { ReadingDealAccount, RelatedHistory, MeetingCard, ReadingEventGroup,
+  loadRelatedHistoryPreview, relatedPreviewRows, scrollToReadingOccurrence,
   backgroundDetailLoader };

@@ -24,6 +24,7 @@ function adviserSections(groups) {
     if (!categories.has(category)) categories.set(category, []);
     categories.get(category).push({ occurrenceId: member.occurrence_id, timing: group.timing,
       heading: member.reading.heading, attribution: savedAttribution(member),
+      backgroundDisclosure: member.reading.compact?.disclosure_kind === 'ADVISER_SCOPE',
       lead: member.reading.lead, bullets: member.reading.bullets,
       qualifications: member.qualifiers || [], hasIssue: member.has_review_issue });
   }
@@ -58,7 +59,7 @@ function AdviserRow({ row, styles, onOpenTimeline, timelineHref }) {
     onClick: event => { if (event.button === 0 && !event.metaKey && !event.ctrlKey
       && !event.shiftKey && !event.altKey && typeof onOpenTimeline === 'function') {
       event.preventDefault(); onOpenTimeline(row.occurrenceId, returnAnchor);
-    } } }, 'Open event and sources'));
+    } } }, row.backgroundDisclosure ? 'Open disclosure and sources' : 'Open event and sources'));
 }
 
 function AdvisersView({ groups = [], complete = false, styles = {},

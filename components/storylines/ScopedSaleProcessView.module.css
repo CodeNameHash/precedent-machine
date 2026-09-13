@@ -742,6 +742,12 @@
 button.readingPill:hover, button.readingCategoryPill:hover { background: #dddeda; }
 .readingPill:focus-visible, .readingCategoryPill:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 .readingCategoryPill { background: #e7e9e4; font-weight: 650; }
+.readingHistoryTrigger { position: relative; }
+.readingHistoryPreview { position: absolute; z-index: 20; left: 50%; bottom: calc(100% + 8px); width: max-content; max-width: min(280px, calc(100vw - 32px)); padding: 8px 10px; border: 1px solid #c9c9c3; border-radius: 4px; background: #171717; color: #fff; box-shadow: 0 5px 18px rgb(0 0 0 / 18%); font-size: 11px; font-weight: 450; line-height: 1.45; text-align: left; white-space: normal; opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, 3px); transition: opacity 120ms ease, transform 120ms ease, visibility 120ms ease; }
+.readingHistoryPreview strong, .readingHistoryPreview > span { display: block; }
+.readingHistoryRow { margin-top: 6px; }
+.readingHistoryPreview time { color: #d7d7d0; font-weight: 650; }
+.readingHistoryTrigger:hover .readingHistoryPreview, .readingHistoryTrigger:focus-visible .readingHistoryPreview { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 .readingCondition { font-weight: 700; background: #eeede4; box-decoration-break: clone; padding: 1px 3px; }
 .meetingHeading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 12px; }
 .meetingTitle { margin: 0; font-size: 14px; }

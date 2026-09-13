@@ -51,6 +51,8 @@ function deferred() {
 function readingController() {
   const calls = [];
   const pending = [];
+  const previewCalls = [];
+  const previewPending = [];
   async function loadAllReadingPages(input) {
     calls.push(input);
     if (input.initialPage && input.initialPage.next_cursor === null) return input.initialPage;
@@ -61,7 +63,13 @@ function readingController() {
     input.onPage(page);
     return page;
   }
-  return { calls, pending, loadAllReadingPages };
+  async function loadReadingPage(input) {
+    previewCalls.push(input);
+    const request = deferred();
+    previewPending.push(request);
+    return request.promise;
+  }
+  return { calls, pending, previewCalls, previewPending, loadAllReadingPages, loadReadingPage };
 }
 
 function hookReact() {
@@ -152,7 +160,8 @@ function loadReadingComponent(controller) {
   componentModule.require = function requireForHarness(requestPath) {
     if (requestPath === 'react') return React;
     if (requestPath === '../../lib/client/ordinary-reading-client') {
-      return { loadAllReadingPages: controller.loadAllReadingPages };
+      return { loadAllReadingPages: controller.loadAllReadingPages,
+        loadReadingPage: controller.loadReadingPage };
     }
     if (requestPath === './ChronologicalDealAccount') {
       return { ChronologicalDealAccount: () => null, ChronologicalOccurrence: () => null,
@@ -283,6 +292,48 @@ test('related history retains the Background boundary supplied by the account', 
     await mounted.settle();
   } finally { mounted.unmount(); }
 
+});
+
+test('hover then immediate click shares one bound preview request with the persistent sidebar', async () => {
+  const controller = readingController();
+  const { React, ReadingDealAccount } = loadReadingComponent(controller);
+  const priorWindow = global.window;
+  const priorDocument = global.document;
+  global.window = browser();
+  global.document = { getElementById: () => null };
+  const topic = { key: 'cvr-efforts', label: 'CVR efforts', group_count: 2,
+    occurrence_ids: [occurrenceId] };
+  const member = { occurrence_id: occurrenceId, concept_id: 'negotiation.event',
+    has_review_issue: false, scope_unknown: false, reading: { heading: 'Negotiation',
+      lead: 'No efforts commitment.', bullets: [], tags: ['Negotiation'] } };
+  const group = { group_id: occurrenceId, members: [member], topics: [topic],
+    summary_links: [], timing: { state: 'EXACT_DATE', label: '2025-08-16' } };
+  const initial = readingPage({ groups: [group], totalRecords: 1 });
+  const mounted = React.mount(ReadingDealAccount, { account: account(), jobId,
+    initialReadingPage: initial, styles });
+  try {
+    await mounted.settle();
+    const event = walk(mounted.tree).find(node => node.type?.name === 'ReadingEventGroup');
+    const first = event.props.onPreviewTopic(topic);
+    const second = event.props.onPreviewTopic(topic);
+    assert.equal(first, second);
+    assert.equal(controller.previewCalls.length, 1);
+    assert.deepEqual(controller.previewCalls[0], { jobId, accountId, snapshotId,
+      readScope: { analysis_run_id: runId }, filter: { bidder: '', event: '',
+        topic: 'cvr-efforts' }, cursor: null });
+    event.props.onTopic(topic);
+    await mounted.settle();
+    const sidebar = walk(mounted.tree).find(node => node.type?.name === 'RelatedHistory');
+    assert.equal(sidebar.props.topic.previewPromise, first);
+    controller.previewPending[0].resolve(initial);
+    await first;
+    await mounted.settle();
+    assert.equal(controller.previewCalls.length, 1);
+  } finally {
+    mounted.unmount();
+    global.window = priorWindow;
+    global.document = priorDocument;
+  }
 });
 
 test('opening a mixed occurrence keeps only Background records and their sources', async () => {

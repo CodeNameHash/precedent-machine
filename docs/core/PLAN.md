@@ -59,8 +59,9 @@ claims of continuation, resolution or changed position require saved support.
 
 Current allocation: root integrates and verifies the combined product changes.
 The visible Background task has completed Documents and Board browser acceptance
-and the code connecting a browser-requested narrative draft to the existing
-private worker. It now verifies that connection's disabled live state. Queue
+and verified the disabled live state of browser-requested narrative drafts.
+It now fixes and verifies comment 21's short hover history and pinned sidebar.
+Root checks the remaining Proposal history requirements in parallel. Queue
 code and its database migration remain preparation only: no
 migration apply, configuration enablement, job submission or model call is
 authorised. The visible search task has completed navigation, bounded loading
@@ -9071,7 +9072,17 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       outside the chronology into collapsed Adviser background. Original
       anchors, Details, Source and Comments remain, and actual advice and mixed
       groups remain chronological events. The 59 affected checks, type check
-      and independent 28-check review pass; live acceptance is pending.
+      and independent 28-check review pass. Live 43f341b verifies 218 chronology
+      events and two collapsed adviser-background disclosures, with the original
+      Goldman comment and exact source context. Advisers still includes the
+      disclosure; its exact link opens the collapsed section and Back restores
+      the adviser row. A 390-pixel screen has no overflow or browser errors.
+      The shared private Preview serves this correction; all saved records remain.
+      Comment 21's short hover history and pinned sidebar now pass local and
+      independent checks. The first page is shared when a user clicks during
+      loading; dated lines retain review labels and Escape dismisses the tooltip.
+      Combined chronology, adviser and proposal checks pass 65 tests. Browser
+      acceptance of this hover change is pending.
       Comments 20, 29 and 34 retain their source/classification review warnings.
       Comment 31 and overall concision still need Ben's product review. The
       other comments are implemented, explicitly withdrawn or excluded because
@@ -9094,6 +9105,13 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       per-share then aggregate value, cash/stock/CVR components, premiums,
       conditions and exact event links. Label calculations and contingent
       amounts. Keep economics with the relevant proposal, not separate events.
+      Local completion work on 13 September exposes the saved 53% premium in
+      Proposal history without inventing its missing proposal link. Separate
+      disclosures retain their stated basis, qualifications, warning and exact
+      source/event route. Exactly linked calculations stay with their proposal,
+      including disclosures that cannot be reduced to a compact value. The
+      29 proposal/subview checks pass. Private browser acceptance is pending;
+      the exact premium association is still missing, so this item remains open.
 - [x] Finish Advisers and parties with disclosed roles, fees, advice and
       interests. Do not turn a defined role or attendance into an engagement
       event. Retain source, date and qualification detail where disclosed.

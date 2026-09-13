@@ -7,7 +7,9 @@ const cheerio = require('cheerio');
 require.extensions['.css'] = module => { module.exports = new Proxy({}, {
   get: (_target, key) => String(key)
 }); };
-const { ReadingDealAccount, RelatedHistory, scrollToReadingOccurrence } = require('../components/storylines/ReadingDealAccount');
+const { ReadingDealAccount, RelatedHistory, loadRelatedHistoryPreview, relatedPreviewRows,
+  scrollToReadingOccurrence }
+  = require('../components/storylines/ReadingDealAccount');
 const { ChronologicalOccurrence, CompactReading, ReadingTokens }
   = require('../components/storylines/ChronologicalDealAccount');
 const styles = new Proxy({}, { get: (_, key) => key });
@@ -109,6 +111,68 @@ test('party, category and price pills expose accessible click actions', () => {
   assert.equal(buttons[2].props['aria-label'], 'Show proposals: $21.13 per share');
 });
 
+test('a proposal value previews its exact related history before click pins the sidebar', () => {
+  const token = { kind: 'VALUE', text: '$21.13 per share' };
+  const selected = [];
+  const buttons = ReadingTokens({ tokens: [token], styles,
+    onToken: value => selected.push(value), previewIdPrefix: 'proposal-one',
+    previewForToken: () => ({ label: 'Party 1 proposals', group_count: 8,
+      unresolved: true, rows: [{ date: 'Jan 23, 2025', text: '$21.13 per share',
+        unresolved: false, unknown: false }, { date: 'Aug 15, 2025', text: 'Revised proposal',
+        unresolved: true, unknown: false }] }),
+  onPreviewToken: value => selected.push(['preview', value]) });
+  const button = buttons[0];
+  assert.equal(button.type, 'button');
+  assert.equal(button.props['aria-describedby'], 'proposal-one-0-related-history');
+  assert.equal(button.props['aria-label'],
+    'Show proposals: $21.13 per share. Party 1 proposals, 8 saved events. Some items need review. Jan 23, 2025: $21.13 per share Aug 15, 2025: Unconfirmed: Revised proposal Click to open and pin the full history sidebar.');
+  const preview = button.props.children[1];
+  assert.equal(preview.type, 'span');
+  assert.equal(preview.props.id, 'proposal-one-0-related-history');
+  assert.equal(preview.props.role, 'tooltip');
+  const previewHtml = renderToStaticMarkup(preview);
+  assert.match(previewHtml, /Party 1 proposals/);
+  assert.match(previewHtml, /8 saved events/);
+  assert.match(previewHtml, /Jan 23, 2025.*\$21.13 per share/);
+  assert.match(previewHtml, /Aug 15, 2025.*Unconfirmed:.*Revised proposal/);
+  let blurred = 0;
+  button.props.onKeyDown({ key: 'Escape', currentTarget: { blur() { blurred++; } } });
+  assert.equal(blurred, 1);
+  button.props.onMouseEnter();
+  button.props.onClick();
+  assert.deepEqual(selected, [['preview', token], token]);
+});
+
+test('the bounded preview contains only members in the exact saved relationship', () => {
+  const topic = { key: 'cvr-efforts', label: 'CVR efforts', group_count: 2,
+    occurrence_ids: [id(1)] };
+  const included = member(1, 'negotiation.event', 'Negotiation', 'No efforts commitment.');
+  included.has_review_issue = true; included.scope_unknown = true;
+  const excluded = member(2, 'bid.proposal', 'Proposal', 'Unrelated proposal.');
+  const omitted = member(3, 'negotiation.event', 'Negotiation', 'No saved warning.');
+  topic.occurrence_ids.push(omitted.occurrence_id);
+  const rows = relatedPreviewRows({ groups: [{ timing: { state: 'EXACT_DATE',
+    label: '2025-08-16', sort_key: '2025-08-16' }, topics: [topic],
+  members: [included, excluded, omitted] }] }, topic);
+  assert.deepEqual(rows, [{ date: 'Aug 16, 2025', text: 'No efforts commitment.',
+    unresolved: true, unknown: true }, { date: 'Aug 16, 2025', text: 'No saved warning.',
+    unresolved: false, unknown: false }]);
+});
+
+test('hover preview reads one page with the exact saved scope and relationship', async () => {
+  const topic = { key: 'cvr-efforts', label: 'CVR efforts', group_count: 2,
+    occurrence_ids: [id(1)] };
+  const binding = { jobId: 'job', accountId: 'account', snapshotId: 'snapshot',
+    readScope: { storyline_release_id: 'release' }, timelineScope: 'background' };
+  const calls = [];
+  const page = { groups: [] };
+  assert.equal(await loadRelatedHistoryPreview(binding, topic, async input => {
+    calls.push(input); return page;
+  }), page);
+  assert.deepEqual(calls, [{ ...binding, filter: { bidder: '', event: '', topic: 'cvr-efforts' },
+    cursor: null }]);
+});
+
 test('unless remains explicit and emphasised in a decision sentence', () => {
   const html = renderToStaticMarkup(React.createElement(ReadingTokens, {
     tokens: [{ kind: 'DETAIL', text: 'Proceed with the IPO unless the proposal is improved.' }], styles }));
@@ -125,6 +189,31 @@ test('related history renders as a persistent sidebar without hover instructions
   assert.ok(!html.includes('popover'));
   assert.ok(!html.includes('Related saved disclosures'));
   assert.ok(!html.includes('This does not establish'));
+});
+
+test('a tracked topic exposes a hover and focus preview while click still selects the sidebar', () => {
+  const proposal = member(1, 'bid.proposal', 'Non-binding proposal', 'Party 1 proposed $21.13.');
+  proposal.has_review_issue = true;
+  proposal.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Non-binding proposal' },
+    { kind: 'TEXT', text: 'at' }, { kind: 'VALUE', text: '$21.13 per share' }] }] };
+  const selected = [];
+  const group = { group_id: proposal.occurrence_id, heading: proposal.heading,
+    timing: { state: 'EXACT_DATE', label: '2025-01-23', sort_key: '2025-01-23' },
+    members: [proposal], tags: ['Bid'], summary_links: [], topics: [{
+      key: 'bids:Party 1', label: 'Party 1 proposals', group_count: 8,
+      occurrence_ids: [proposal.occurrence_id] }] };
+  const html = renderToStaticMarkup(React.createElement(
+    require('../components/storylines/ReadingDealAccount').ReadingEventGroup,
+    { group, styles, draft: true, readScope: {}, ...loaders, onToken() {},
+      onTopic: topic => selected.push(topic) }));
+  const $ = cheerio.load(html);
+  const triggers = $('[aria-label*="Click to open and pin the full history sidebar"]');
+  assert.equal(triggers.length, 2);
+  assert.equal($('[role="tooltip"]').length, 2);
+  assert.match(triggers.first().attr('aria-label'), /Some items need review/);
+  assert.match(triggers.last().text(), /Party 1 proposals · 8/);
+  assert.ok(!html.includes('role="dialog"'));
 });
 
 test('one compact meeting keeps its saved discussion, actions and attendees behind one disclosure', () => {

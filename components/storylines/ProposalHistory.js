@@ -29,8 +29,14 @@ function proposalHistoryRows(groups, topic) {
         const child = group.members.find(item => item.occurrence_id === link.child_occurrence_id
           && item.concept_id === 'process.consideration_calculation');
         const calculation = child?.reading.compact?.calculation;
-        return calculation ? [{ ...calculation, occurrenceId: child.occurrence_id,
-          hasIssue: child.has_review_issue }] : [];
+        if (!child) return [];
+        return [{ ...(calculation || {}), occurrenceId: child.occurrence_id,
+          formatted: Boolean(calculation), heading: child.reading?.heading,
+          lead: child.reading?.lead,
+          conditions: [...new Set([...(calculation?.conditions || []),
+            ...(child.reading?.bullets || []), ...(child.qualifiers || []).map(item => item.text)]
+            .filter(value => typeof value === 'string' && value.trim()))],
+          hasIssue: child.has_review_issue }];
       }) })));
 }
 
@@ -48,8 +54,10 @@ function ProposalCalculations({ row, onJump, timelineHref = null, returnAnchor =
   if (!row.calculations?.length) return null;
   return h('ul', { 'aria-label': 'Linked proposal calculations' }, row.calculations.map(item =>
     h('li', { key: item.occurrenceId },
-      h('strong', null, `Source-reported ${item.kind.toLowerCase()}: ${item.display}`),
-      item.subject && h('p', null, item.subject),
+      h('strong', null, item.kind && item.display
+        ? `Source-reported ${item.kind.toLowerCase()}: ${item.display}`
+        : item.heading || 'Disclosed calculation'),
+      (item.subject || item.lead) && h('p', null, item.subject || item.lead),
       item.conditions?.length > 0 && h('ul', null,
         item.conditions.map((text, index) => h('li', { key: index }, text))),
       item.hasIssue && h('p', null, 'Flagged draft'),

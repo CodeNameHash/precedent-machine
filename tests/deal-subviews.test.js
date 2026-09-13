@@ -7,7 +7,8 @@ const { renderToStaticMarkup } = require('react-dom/server');
 require.extensions['.css'] = module => { module.exports = new Proxy({}, {
   get: (_target, key) => key
 }); };
-const { ProposalHistoryView } = require('../components/storylines/ProposalHistoryView');
+const { ProposalHistoryView, separateEconomicsRows, SeparateEconomics }
+  = require('../components/storylines/ProposalHistoryView');
 const { DocumentsView, documentSections, negotiatedTopics }
   = require('../components/storylines/DocumentsView');
 const { AdvisersView } = require('../components/storylines/AdvisersView');
@@ -93,6 +94,77 @@ test('proposal cards retain payment labels and their exact return row', () => {
     && element.props.children === 'Open event and sources');
   link.props.onClick({ button: 0, preventDefault() {} });
   assert.deepEqual(opened, [[occurrenceId('1'), `proposal-row-${occurrenceId('1')}`]]);
+});
+
+test('proposal history retains unlinked premiums without assigning them to a nearby proposal', () => {
+  const groups = fixture();
+  const reading = { heading: 'Premium', lead: '53% premium.', bullets: [],
+    compact: { calculation: { kind: 'PREMIUM', display: '53%',
+      subject: 'Upfront consideration over the prior closing share price',
+      conditions: ['Excludes contingent consideration.'] } } };
+  const premium = member('b', 'process.consideration_calculation', reading, true);
+  premium.qualifiers = [{ field: 'result_origin', text: 'source reported' }];
+  groups.push(group('b', [premium]));
+  const html = renderToStaticMarkup(React.createElement(ProposalHistoryView,
+    { groups, complete: true, styles, timelineHref }));
+  const { load } = require('cheerio'); const $ = load(html);
+  const row = $(`article[id="proposal-row-${occurrenceId('b')}"]`);
+  assert.match(row.text(), /Source-reported premium: 53%/);
+  assert.match(row.text(), /Upfront consideration over the prior closing share price/);
+  assert.match(row.text(), /Excludes contingent consideration/);
+  assert.match(row.text(), /source reported/);
+  assert.match(row.text(), /Flagged draft/);
+  assert.equal(row.find('a').attr('href'), timelineHref(occurrenceId('b')));
+  assert.match(html, /no saved link to a specific proposal/);
+  assert.doesNotMatch($(`article[id="proposal-row-${occurrenceId('1')}"]`).text(), /53%/);
+
+  const opened = [];
+  const tree = SeparateEconomics({ rows: separateEconomicsRows(groups, []), styles,
+    timelineHref, onOpenTimeline: (...args) => opened.push(args) });
+  function elements(node) {
+    return React.isValidElement(node)
+      ? [node, ...React.Children.toArray(node.props.children).flatMap(elements)] : [];
+  }
+  const link = elements(tree).find(element => element.type === 'a');
+  link.props.onClick({ button: 0, preventDefault() {} });
+  assert.deepEqual(opened, [[occurrenceId('b'), `proposal-row-${occurrenceId('b')}`]]);
+  link.props.onClick({ button: 0, metaKey: true, preventDefault() { assert.fail(); } });
+  assert.equal(opened.length, 1);
+  assert.deepEqual(separateEconomicsRows(groups, [{ calculations: [
+    { occurrenceId: occurrenceId('b') }
+  ] }]), []);
+});
+
+test('unformatted economics remain visible without claiming a source-reported calculation', () => {
+  const groups = [group('c', [member('c', 'process.consideration_calculation', {
+    heading: 'Consideration calculation', lead: 'Qualified calculation disclosure.',
+    bullets: ['Basis not specified.'], compact: null
+  })])];
+  const html = renderToStaticMarkup(React.createElement(ProposalHistoryView,
+    { groups, complete: true, styles, timelineHref }));
+  assert.match(html, /Qualified calculation disclosure/);
+  assert.match(html, /Basis not specified/);
+  assert.doesNotMatch(html, /Source-reported/);
+});
+
+test('an exactly linked unformatted calculation stays with its proposal and keeps qualifiers', () => {
+  const groups = fixture();
+  groups[0].members.push({ ...member('d', 'process.consideration_calculation', {
+    heading: 'Premium disclosure', lead: 'Premium depends on the stated price basis.',
+    bullets: ['Excludes contingent payments.'], compact: null
+  }, true), qualifiers: [{ field: 'basis', text: 'Reference price not specified.' }] });
+  groups[0].summary_links = [{ basis: 'EXACT_PROPOSAL_CONSIDERATION_CALCULATION',
+    anchor_occurrence_id: occurrenceId('1'), child_occurrence_id: occurrenceId('d') }];
+  const html = renderToStaticMarkup(React.createElement(ProposalHistoryView,
+    { groups, complete: true, styles, timelineHref }));
+  const { load } = require('cheerio'); const $ = load(html);
+  const row = $(`article[id="proposal-row-${occurrenceId('1')}"]`);
+  assert.match(row.text(), /Premium depends on the stated price basis/);
+  assert.match(row.text(), /Excludes contingent payments/);
+  assert.match(row.text(), /Reference price not specified/);
+  assert.match(row.text(), /Flagged draft/);
+  assert.equal(row.find('a').first().attr('href'), timelineHref(occurrenceId('d')));
+  assert.doesNotMatch(html, /no saved link|Source-reported/);
 });
 
 test('an unpriced introduction is collapsed without losing its own source or warning', () => {

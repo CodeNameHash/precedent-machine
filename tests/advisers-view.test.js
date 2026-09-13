@@ -106,3 +106,17 @@ test('adviser event links return to the exact row and retain modified-click beha
   assert.equal(opened.length, 1);
   assert.equal(link.props.href, timelineHref(row.occurrenceId));
 });
+
+test('scope-only adviser links name a disclosure and retain the exact source destination', () => {
+  const selected = groups([{ concept_id: 'adviser.advice', value: {
+    advice_date: null, adviser: 'Goldman Sachs', disclosed_substance: null,
+    meeting_reference: null, recipient: 'Metsera',
+    subject: 'Advice and analyses in respect of the various proposals received',
+    substance_disclosure: 'ADVICE_REPORTED_ONLY'
+  } }]);
+  const html = renderToStaticMarkup(React.createElement(AdvisersView,
+    { groups: selected, complete: true, styles, timelineHref }));
+  assert.match(html, /Open disclosure and sources/);
+  assert.doesNotMatch(html, /Open event and sources/);
+  assert.match(html, new RegExp(`view=account#${encodeURIComponent(selected[0].group_id)}`));
+});

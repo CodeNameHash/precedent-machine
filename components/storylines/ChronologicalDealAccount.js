@@ -290,12 +290,55 @@ function ConditionText({ text, styles }) {
       ? h('strong', { key: index, className: styles.readingCondition }, part) : part);
 }
 
-function ReadingTokens({ tokens, styles, onToken }) {
+function relatedHistoryPreview(preview) {
+  if (!preview || typeof preview.label !== 'string' || !preview.label.trim()
+    || !Number.isSafeInteger(preview.group_count) || preview.group_count < 1
+    || typeof preview.unresolved !== 'boolean') return null;
+  const count = `${preview.group_count} saved event${preview.group_count === 1 ? '' : 's'}`;
+  const warning = preview.unresolved ? ' Some items need review.' : '';
+  const rows = Array.isArray(preview.rows) && preview.rows.every(row => row
+    && typeof row.date === 'string' && row.date.trim()
+    && typeof row.text === 'string' && row.text.trim()
+    && typeof row.unresolved === 'boolean' && typeof row.unknown === 'boolean')
+    ? preview.rows.slice(0, 3) : [];
+  const rowText = rows.map(row => `${row.date}: ${row.unknown ? 'Section not confirmed: ' : ''}${
+    row.unresolved ? 'Unconfirmed: ' : ''}${row.text}`)
+    .join(' ');
+  return { label: preview.label, count, warning, rows,
+    accessible: `${preview.label}, ${count}.${warning}${rowText ? ` ${rowText}` : ''
+    } Click to open and pin the full history sidebar.` };
+}
+
+function ReadingTokens({ tokens, styles, onToken, previewForToken, previewIdPrefix,
+  onPreviewToken }) {
   return tokens.map((token, index) => ['CATEGORY', 'PARTY', 'VALUE'].includes(token.kind)
-    ? h(onToken ? 'button' : 'span', { key: index, className: token.kind === 'CATEGORY'
-      ? styles.readingCategoryPill : styles.readingPill, title: token.title || undefined,
-      ...(onToken ? { type: 'button', onClick: () => onToken(token),
-        'aria-label': `${token.kind === 'VALUE' ? 'Show proposals' : 'Filter events'}: ${token.text}` } : {}) }, token.text)
+    ? (() => {
+      const preview = onToken && previewForToken
+        ? relatedHistoryPreview(previewForToken(token)) : null;
+      const previewId = preview && previewIdPrefix
+        ? `${previewIdPrefix}-${index}-related-history` : null;
+      const action = `${token.kind === 'VALUE' ? 'Show proposals' : 'Filter events'}: ${token.text}`;
+      return h(onToken ? 'button' : 'span', { key: index,
+        className: `${token.kind === 'CATEGORY' ? styles.readingCategoryPill
+          : styles.readingPill}${preview ? ` ${styles.readingHistoryTrigger}` : ''}`,
+        title: token.title || undefined,
+        ...(onToken ? { type: 'button', onClick: () => onToken(token),
+          onMouseEnter: preview && onPreviewToken ? () => onPreviewToken(token) : undefined,
+          onFocus: preview && onPreviewToken ? () => onPreviewToken(token) : undefined,
+          onKeyDown: preview ? event => {
+            if (event.key === 'Escape') event.currentTarget.blur();
+          } : undefined,
+          'aria-describedby': previewId || undefined,
+          'aria-label': preview ? `${action}. ${preview.accessible}` : action } : {}) },
+      token.text, preview && h('span', { id: previewId || undefined, role: 'tooltip',
+        className: styles.readingHistoryPreview },
+      h('strong', null, `${preview.label} · ${preview.count}`),
+      preview.rows.length > 0 ? preview.rows.map((row, ordinal) => h('span', {
+        key: ordinal, className: styles.readingHistoryRow }, h('time', null, row.date), ' ',
+      row.unknown && 'Section not confirmed: ', row.unresolved && 'Unconfirmed: ', row.text))
+        : h('span', null, 'Move here to load the saved history.'),
+      preview.warning && h('span', null, preview.warning.trim())));
+    })()
     : token.kind === 'TEXT' ? h('em', { key: index }, token.text)
       : h('span', { key: index }, h(ConditionText, { text: token.text, styles })));
 }
@@ -309,7 +352,8 @@ function proposalComponentLabels(proposal) {
   return [];
 }
 
-function CompactReading({ reading, styles, onToken, onOpenDetails }) {
+function CompactReading({ reading, styles, onToken, onOpenDetails, previewForToken,
+  previewIdPrefix, onPreviewToken }) {
   if (!reading?.compact) return h(React.Fragment, null,
     reading?.lead && h('p', { className: styles.accountLead }, reading.lead),
     h(ReadingProjection, { reading, styles, embedded: true }));
@@ -344,7 +388,8 @@ function CompactReading({ reading, styles, onToken, onOpenDetails }) {
     section.tokens?.length > 0 && h('p', null, h(ReadingTokens, {
       tokens: section.tokens.filter(token => token.kind !== 'CATEGORY'
         || !['Governance action', 'Governance decision', 'Material event', 'Adviser report',
-          'Process event'].includes(token.text)), styles, onToken })),
+          'Process event'].includes(token.text)), styles, onToken, previewForToken,
+      previewIdPrefix: `${previewIdPrefix || 'reading'}-${index}`, onPreviewToken })),
     section.items?.length > 0 && h('ul', { className: styles.accountQualifiers },
       section.items.map((item, ordinal) => h('li', { key: ordinal },
         h(ConditionText, { text: item, styles }))))));
