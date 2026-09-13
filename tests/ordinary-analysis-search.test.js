@@ -23,6 +23,7 @@ function scope(lane, occurrences) {
     label: lane === 'DRAFT' ? 'Metsera / Pfizer, saved draft' : 'SecureWorks / Sophos, reviewed',
     lane, ordinary_analysis_job_id: id('ordinary-analysis-job', lane === 'DRAFT' ? 'a' : 'b'),
     storyline_release_id: lane === 'REVIEWED' ? id('storyline-release', 'c') : null,
+    background_record_ids: occurrences.flatMap(row => row.records.map(record => record.record_id)),
     account: { schema: 'storylines-ordinary-chronological-account/1.0.0',
       scope_kind: lane === 'DRAFT' ? 'ANALYSIS_RUN' : 'STORYLINE_RELEASE',
       read_scope: lane === 'DRAFT' ? { analysis_run_id: id('analysis-run', 'd') }
@@ -162,4 +163,19 @@ test('text and topic search refuse malformed criteria and bind pagination to the
     { topic: 'REJECTED' }, { text: 'bad\ntext' }]) {
     assert.throws(() => searchOrdinaryAnalysis({ scopes, query: { ...selected, ...change } }), /QUERY_INVALID/);
   }
+});
+
+test('search cursors bind Background membership rather than accepting a former full-filing offset', () => {
+  const selected = query({ limit: 1 });
+  const scopes = [scope('DRAFT', [exact, unknown])];
+  const first = searchOrdinaryAnalysis({ scopes, query: selected });
+  assert.ok(first.next_cursor);
+  const changed = structuredClone(scopes);
+  changed[0].background_record_ids = [changed[0].background_record_ids[0]];
+  assert.throws(() => searchOrdinaryAnalysis({ scopes: changed,
+    query: { ...selected, cursor: first.next_cursor } }), /QUERY_INVALID/);
+  const { contentId } = require('../lib/storylines/phase0-analysis');
+  const legacy = contentId('ordinary-analysis-search-cursor', { query: selected, offset: 1 });
+  assert.throws(() => searchOrdinaryAnalysis({ scopes,
+    query: { ...selected, cursor: legacy } }), /QUERY_INVALID/);
 });

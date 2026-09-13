@@ -48,6 +48,11 @@ function uniqueGroups(page) {
     && new Set(page.groups.map(group => group.group_id)).size === page.groups.length;
 }
 
+function selectedInitialPage(initialReadingPage) {
+  return initialReadingPage?.schema !== 'storylines-reading-page/1.3.0'
+    ? null : initialReadingPage;
+}
+
 function verifiedReadingBinding({ jobId, account = null, initialReadingPage = null }) {
   if (!JOB_ID.test(jobId || '') || (!account && !initialReadingPage)) {
     throw new Error('DEAL_SUBVIEW_SCOPE_INVALID');
@@ -58,10 +63,12 @@ function verifiedReadingBinding({ jobId, account = null, initialReadingPage = nu
   const readScope = initialReadingPage?.read_scope || account?.read_scope;
   const transactionId = initialReadingPage?.transaction_id || account?.transaction_id;
   const coverage = initialReadingPage?.coverage || account?.coverage;
+  const expectedSchema = initialReadingPage?.schema === 'storylines-reading-page/1.3.0'
+    ? 'storylines-reading-page/1.3.0' : 'storylines-reading-page/1.2.0';
   if (!ACCOUNT_ID.test(accountId || '') || !SNAPSHOT_ID.test(snapshotId || '')
     || !validReadScope(readScope) || typeof transactionId !== 'string' || !transactionId
     || !validCoverage(coverage)
-    || (initialReadingPage && (initialReadingPage.schema !== 'storylines-reading-page/1.2.0'
+    || (initialReadingPage && (initialReadingPage.schema !== expectedSchema
       || initialReadingPage.cursor !== null || initialReadingPage.start_ordinal !== 0
       || initialReadingPage.matching_groups !== initialReadingPage.total_groups
       || !uniqueGroups(initialReadingPage)
@@ -73,7 +80,9 @@ function verifiedReadingBinding({ jobId, account = null, initialReadingPage = nu
   if (initialReadingPage) {
     try {
       decodeReadingPage({ job_id: jobId, result: initialReadingPage }, { jobId, accountId,
-        snapshotId, readScope, filter: EMPTY_FILTER, cursor: initialReadingPage.cursor });
+        snapshotId, readScope, filter: EMPTY_FILTER, cursor: initialReadingPage.cursor,
+        timelineScope: expectedSchema === 'storylines-reading-page/1.3.0'
+          ? 'background' : null });
     } catch { throw new Error('DEAL_SUBVIEW_SCOPE_INVALID'); }
   }
   return { jobId, accountId, snapshotId, readScope, transactionId, coverage };
@@ -82,8 +91,11 @@ function verifiedReadingBinding({ jobId, account = null, initialReadingPage = nu
 async function loadCompleteSubviewReadingPage({ jobId, account = null,
   initialReadingPage = null, isCurrent = () => true,
   loader = loadAllReadingPages } = {}) {
-  const binding = verifiedReadingBinding({ jobId, account, initialReadingPage });
-  const page = await loader({ ...binding, filter: EMPTY_FILTER, initialPage: initialReadingPage,
+  const selectedInitial = selectedInitialPage(initialReadingPage);
+  const binding = verifiedReadingBinding({ jobId, account, initialReadingPage: selectedInitial });
+  const timelineScope = 'background';
+  const page = await loader({ ...binding, filter: EMPTY_FILTER, initialPage: selectedInitial,
+    timelineScope,
     isCurrent, onPage(current) {
       if (!pageMatchesBinding(current, binding)) throw new Error('DEAL_SUBVIEW_SCOPE_INVALID');
     } });
@@ -95,7 +107,7 @@ async function loadCompleteSubviewReadingPage({ jobId, account = null,
     || !pageMatchesBinding(page, binding)) throw new Error('DEAL_SUBVIEW_SCOPE_INVALID');
   try {
     decodeAssembledReadingPage({ job_id: jobId, result: page }, { ...binding,
-      filter: EMPTY_FILTER, cursor: null });
+      filter: EMPTY_FILTER, cursor: null, timelineScope });
   } catch { throw new Error('DEAL_SUBVIEW_SCOPE_INVALID'); }
   return page;
 }
@@ -108,21 +120,22 @@ function DealSubviewContainer({ view, renderer: Renderer, jobId, account = null,
     || typeof onOpenTimeline !== 'function' || typeof timelineHref !== 'function') {
     throw new Error('DEAL_SUBVIEW_SCOPE_INVALID');
   }
-  const binding = verifiedReadingBinding({ jobId, account, initialReadingPage });
-  const initialComplete = initialReadingPage?.next_cursor === null
-    && initialReadingPage?.start_ordinal === 0
-    && initialReadingPage?.groups?.length === initialReadingPage?.matching_groups
-    && initialReadingPage?.matching_groups === initialReadingPage?.total_groups
-    && uniqueGroups(initialReadingPage);
+  const selectedInitial = selectedInitialPage(initialReadingPage);
+  const binding = verifiedReadingBinding({ jobId, account, initialReadingPage: selectedInitial });
+  const initialComplete = selectedInitial?.next_cursor === null
+    && selectedInitial?.start_ordinal === 0
+    && selectedInitial?.groups?.length === selectedInitial?.matching_groups
+    && selectedInitial?.matching_groups === selectedInitial?.total_groups
+    && uniqueGroups(selectedInitial);
   const [state, setState] = React.useState(() => initialComplete
-    ? { status: 'READY', page: initialReadingPage, message: null }
+    ? { status: 'READY', page: selectedInitial, message: null }
     : { status: 'LOADING', page: null, message: null });
   const generation = React.useRef(0);
   const load = React.useCallback(async () => {
     const request = ++generation.current;
     setState({ status: 'LOADING', page: null, message: null });
     try {
-      const page = await completePageLoader({ jobId, account, initialReadingPage,
+      const page = await completePageLoader({ jobId, account, initialReadingPage: selectedInitial,
         isCurrent: () => generation.current === request });
       if (generation.current === request && page) {
         setState({ status: 'READY', page, message: null });
@@ -131,7 +144,7 @@ function DealSubviewContainer({ view, renderer: Renderer, jobId, account = null,
       if (generation.current === request) setState({ status: 'ERROR', page: null,
         message: 'The saved deal view could not be verified. Retry.' });
     }
-  }, [jobId, account, initialReadingPage, completePageLoader]);
+  }, [jobId, account, selectedInitial, completePageLoader]);
   React.useEffect(() => {
     if (!initialComplete) void load();
     return () => { generation.current += 1; };

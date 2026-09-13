@@ -132,6 +132,16 @@ test('loads only as far as the exact occurrence and returns plain public reasons
   assert.deepEqual(calls.map(call => call.jobId), [jobId, jobId]);
 });
 
+test('a mixed occurrence exposes only its verified Background record issues', async () => {
+  const { loader } = fixture([targetOccurrenceId, targetOccurrenceId]);
+  const included = `candidate:${'2'.padStart(64, '0')}`;
+  const result = await loader({ occurrenceId: targetOccurrenceId, expectedRecordCount: 1,
+    includedRecordIds: [included] });
+  assert.deepEqual(result.records.map(record => record.candidate_id), [included]);
+  await assert.rejects(loader({ occurrenceId: targetOccurrenceId, expectedRecordCount: 1,
+    includedRecordIds: [] }), /ORDINARY_INSPECTION_ISSUE_NOT_FOUND/);
+});
+
 test('continues across partial pages for every expected record and caches verified pages', async () => {
   const { loader, calls } = fixture([targetOccurrenceId, otherOccurrenceId, targetOccurrenceId]);
   const first = await loader({ occurrenceId: targetOccurrenceId, expectedRecordCount: 2 });

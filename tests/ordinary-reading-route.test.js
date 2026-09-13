@@ -44,12 +44,12 @@ test('reading refuses rebound saved results before presenting content', async ()
     state: 'READY', ordinary_analysis_job_id: `ordinary-analysis-job:${'2'.repeat(64)}`,
     result: { secret: 'must not be returned' }
   }) }) });
-  await handler({ method: 'GET', query: { job_id: jobId }, headers: { authorization: auth } }, response);
+  await handler({ method: 'GET', query: { job_id: jobId, timeline_scope: 'background' }, headers: { authorization: auth } }, response);
   assert.equal(response.statusCode, 503);
   assert.deepEqual(response.body, { error: 'reading_unavailable' });
 });
 
-test('draft reading uses the verified grouped view with exact filters and rejects a rebound page', async () => {
+test('product reading refuses an unscoped saved view before loading its content', async () => {
   const run = `analysis-run:${'2'.repeat(64)}`;
   const snapshot = `analysis-snapshot:${'3'.repeat(64)}`;
   const accountId = `ordinary-chronological-account:${'4'.repeat(64)}`;
@@ -69,11 +69,11 @@ test('draft reading uses the verified grouped view with exact filters and reject
   const request = { method: 'GET', headers: { authorization: auth },
     query: { job_id: jobId, bidder: 'Party 1' } };
   const response = res(); await handler(request, response);
-  assert.equal(response.statusCode, 200);
-  assert.deepEqual(calls, [{ job_id: jobId, bidder: 'Party 1' }]);
+  assert.equal(response.statusCode, 400);
+  assert.deepEqual(calls, []);
   page.filter.bidder = 'Party 2';
   const denied = res(); await handler(request, denied);
-  assert.equal(denied.statusCode, 503);
+  assert.equal(denied.statusCode, 400);
 });
 
 test('reviewed reading route retains exact candidate links after accepted revision selection', async () => {
@@ -98,10 +98,23 @@ test('reviewed reading route retains exact candidate links after accepted revisi
   const result = { state: 'READY', ordinary_analysis_job_id: jobId,
     analysis_snapshot_id: snapshotId, analysis_run_id: id('analysis-run', 1), result: scope };
   const handler = createOrdinaryReadingHandler({ env,
-    resultProvider: () => ({ read: async () => result }) });
+    resultProvider: () => ({ read: async () => result, readBackgroundRecordScope: async () => ({
+      state: 'READY', ordinary_analysis_job_id: jobId, analysis_run_id: result.analysis_run_id,
+      analysis_snapshot_id: snapshotId, result: {
+        contract_version: 'storylines-ordinary-background-record-scope/1.0.0',
+        analysis_snapshot_id: snapshotId, analysis_run_id: result.analysis_run_id,
+        transaction_id: scope.transaction_id,
+        background_candidate_ids: scope.facts.map(fact => fact.candidate_id),
+        outside_background_candidate_ids: [], unknown_scope_candidate_ids: [],
+        candidate_counts: { all: 2, background: 2, outside_background: 0, unknown_scope: 0 },
+        disclosure_chain_state: 'SELECTED_BASE_FILING_ONLY', latest_disclosure_complete: false,
+        whole_filing_complete: false, background_range: { range_id: 'range:background',
+          start_byte: 0, end_byte: 1000, text_sha256: 'a'.repeat(64) }
+      }
+    }) }) });
   const response = res();
   await handler({ method: 'GET', headers: { authorization: auth },
-    query: { job_id: jobId, storyline_release_id: releaseId } }, response);
+    query: { job_id: jobId, storyline_release_id: releaseId, timeline_scope: 'background' } }, response);
   assert.equal(response.statusCode, 200);
   assert.equal(response.body.result.groups.length, 1);
   assert.equal(response.body.result.groups[0].members.length, 2);

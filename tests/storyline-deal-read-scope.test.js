@@ -129,7 +129,7 @@ test('Background timeline starts with an honest loading shell and retains the or
   assert.match(html, /Loading Background events/);
   assert.match(html, /Checking which saved events belong to the Background section/);
   assert.doesNotMatch(html, /Consideration: \$47\.50 cash/);
-  assert.match(html, /All saved sections/);
+  assert.doesNotMatch(html, /All saved sections/);
   reading.analysis_snapshot_id = `analysis-snapshot:${'f'.repeat(64)}`;
   const denied = response();
   await resolveSaleProcessReadScopePage({ req: request(), res: denied,
@@ -388,15 +388,16 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.match(releaseHtml, />Overview</);
   assert.match(releaseHtml, />Inspection</);
   assert.match(releaseHtml, /aria-current="page">Timeline</);
-  assert.match(releaseHtml, /Immutable reviewed release/);
+  assert.match(releaseHtml, /Reviewed account/);
+  assert.match(releaseHtml, /Loading Background events/);
   assert.match(releaseHtml, new RegExp(`/admin/storyline-analysis\\?job_id=${
     encodeURIComponent(jobId)}&amp;storyline_release_id=${encodeURIComponent(releaseId)}`));
   assert.match(releaseHtml, /Open reviewed analysis/);
-  assert.match(releaseHtml, /Pfizer made a proposal/);
+  assert.doesNotMatch(releaseHtml, /Pfizer made a proposal/);
   assert.doesNotMatch(releaseHtml, /These are not reviewed facts/);
 });
 
-test('Sale Process draft wires linked proposals while a reviewed release does not', () => {
+test('Sale Process Inspection does not let a linked record bypass the Background boundary', () => {
   const draft = view();
   const bidId = `candidate:${'4'.repeat(64)}`;
   const jumpId = `candidate:${'5'.repeat(64)}`;
@@ -419,8 +420,12 @@ test('Sale Process draft wires linked proposals while a reviewed release does no
           concept_id: 'bid.proposal', evidence_span_id: evidenceId }] },
       evidence_span_id: evidenceId, review_state: 'PROPOSED', disposition: 'review_queue' }] }];
   const draftHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
-    { jobId, initialDraftPage: draftPage(draft) }));
-  assert.match(draftHtml, />Show linked proposals</);
+    { jobId, initialDraftPage: draftPage(draft), initialReadingPage: {
+      schema: 'storylines-reading-page/1.3.0', timeline_scope: {
+        basis: 'VERIFIED_BACKGROUND_RANGE', included_record_ids: [jumpId] }
+    } }));
+  assert.match(draftHtml, /Novo Nordisk made a revised proposal/);
+  assert.doesNotMatch(draftHtml, />Show linked proposals|\$86\.20 per share/);
   const releaseHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     { jobId, scopeView: view(true), initialAccountPage: accountPage(view(true)) }));
   assert.doesNotMatch(releaseHtml, /Show linked proposals/);
@@ -589,7 +594,7 @@ test('validated view locators are bookmarkable and preserve the exact saved scop
   const proposalsHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     { ...release.props.scopedSaleProcess, initialView: 'proposals' }));
   assert.match(proposalsHtml, /aria-current="page">Proposal history</);
-  assert.match(proposalsHtml, /Open event and sources/);
+  assert.match(proposalsHtml, /Loading the saved deal view/);
 
   for (const query of [
     { dealId: transactionId, job_id: jobId, view: 'unknown' },

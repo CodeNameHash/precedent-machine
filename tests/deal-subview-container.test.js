@@ -26,6 +26,14 @@ const base = { schema: 'storylines-reading-page/1.2.0',
 const complete = { ...base, groups: [{ group_id: `occurrence:${'6'.repeat(64)}`,
   members: [{ occurrence_id: `occurrence:${'6'.repeat(64)}`, has_review_issue: false,
     reading: { heading: 'Proposal', bullets: [] } }], topics: [] }], next_cursor: null };
+const backgroundComplete = { ...complete, schema: 'storylines-reading-page/1.3.0',
+  timeline_scope: { basis: 'VERIFIED_BACKGROUND_RANGE', qualification: 'SELECTED_BASE_FILING_ONLY',
+    latest_disclosure_complete: false, outside_background_record_count: 1,
+    unknown_scope_record_count: 0, included_record_ids: [`candidate:${'6'.repeat(64)}`],
+    background_range: { range_id: 'range:background',
+      start_byte: 10, end_byte: 20, text_sha256: 'a'.repeat(64) } },
+  groups: complete.groups.map(group => ({ ...group,
+    members: group.members.map(member => ({ ...member, scope_unknown: false })) })) };
 const account = { ordinary_chronological_account_id: accountId,
   analysis_snapshot_id: snapshotId, transaction_id: transactionId,
   read_scope: { analysis_run_id: runId }, coverage: draftCoverage };
@@ -48,17 +56,31 @@ test('the shared loader exposes only a complete verified reading page', async ()
   assert.equal(await loadCompleteSubviewReadingPage({ jobId, account,
     initialReadingPage: base, loader: async input => {
       calls += 1;
-      assert.equal(input.initialPage, base);
+      assert.equal(input.initialPage, null);
+      assert.equal(input.timelineScope, 'background');
       assert.deepEqual(input.filter, { bidder: '', event: '', topic: '' });
-      return complete;
-    } }), complete);
+      return backgroundComplete;
+    } }), backgroundComplete);
   assert.equal(calls, 1);
-  for (const result of [{ ...complete, next_cursor: `reading-cursor:${'8'.repeat(64)}` },
-    { ...complete, groups: [] }, { ...complete, transaction_id: 'transaction:other' },
-    { ...complete, coverage: { ...draftCoverage, status: 'PARTIAL' } }]) {
+  for (const result of [{ ...backgroundComplete, next_cursor: `reading-cursor:${'8'.repeat(64)}` },
+    { ...backgroundComplete, groups: [] },
+    { ...backgroundComplete, transaction_id: 'transaction:other' },
+    { ...backgroundComplete, coverage: { ...draftCoverage, status: 'PARTIAL' } }]) {
     await assert.rejects(loadCompleteSubviewReadingPage({ jobId, account,
       initialReadingPage: base, loader: async () => result }), /DEAL_SUBVIEW_SCOPE_INVALID/);
   }
+});
+
+test('draft detail views discard an unscoped seed and require the verified Background page', async () => {
+  const selected = await loadCompleteSubviewReadingPage({ jobId, account,
+    initialReadingPage: complete, loader: async input => {
+      assert.equal(input.initialPage, null);
+      assert.equal(input.timelineScope, 'background');
+      return backgroundComplete;
+    } });
+  assert.equal(selected, backgroundComplete);
+  await assert.rejects(loadCompleteSubviewReadingPage({ jobId, account,
+    initialReadingPage: complete, loader: async () => complete }), /DEAL_SUBVIEW_SCOPE_INVALID/);
 });
 
 test('the shared loader accepts a complete view larger than one valid transport page', async () => {
@@ -68,12 +90,15 @@ test('the shared loader accepts a complete view larger than one valid transport 
       has_review_issue: false, reading: { heading: character.repeat(130000), bullets: [] } }],
     topics: []
   }));
-  const pageOne = { ...base, total_groups: 2, matching_groups: 2, total_records: 2,
-    groups: [groups[0]] };
-  const pageTwo = { ...base, total_groups: 2, matching_groups: 2, total_records: 2,
-    start_ordinal: 1, cursor: pageOne.next_cursor, groups: [groups[1]], next_cursor: null };
+  groups.forEach(group => group.members.forEach(member => { member.scope_unknown = false; }));
+  const timeline_scope = { ...backgroundComplete.timeline_scope,
+    included_record_ids: ['7', '8'].map(character => `candidate:${character.repeat(64)}`) };
+  const pageOne = { ...backgroundComplete, total_groups: 2, matching_groups: 2, total_records: 2,
+    timeline_scope, groups: [groups[0]], next_cursor: base.next_cursor };
+  const pageTwo = { ...backgroundComplete, total_groups: 2, matching_groups: 2, total_records: 2,
+    timeline_scope, start_ordinal: 1, cursor: pageOne.next_cursor, groups: [groups[1]], next_cursor: null };
   const expected = { jobId, accountId, snapshotId, readScope: account.read_scope,
-    filter: base.filter };
+    filter: base.filter, timelineScope: 'background' };
   for (const page of [pageOne, pageTwo]) {
     assert.doesNotThrow(() => decodeReadingPage({ job_id: jobId, result: page },
       { ...expected, cursor: page.cursor }));
@@ -90,16 +115,16 @@ test('the shared loader accepts a complete view larger than one valid transport 
 test('a foreign intermediate page cannot be hidden behind a valid final page', async () => {
   await assert.rejects(loadCompleteSubviewReadingPage({ jobId, account,
     initialReadingPage: base, loader: async input => {
-      input.onPage({ ...base, transaction_id: 'transaction:other' });
-      return complete;
+      input.onPage({ ...backgroundComplete, transaction_id: 'transaction:other' });
+      return backgroundComplete;
     } }), /DEAL_SUBVIEW_SCOPE_INVALID/);
 });
 
 test('empty-filter views reject missing groups and duplicate groups on both ready paths', async () => {
   const forged = [
-    { ...complete, total_groups: 2 },
-    { ...complete, total_groups: 2, matching_groups: 2,
-      groups: [complete.groups[0], structuredClone(complete.groups[0])] }
+    { ...backgroundComplete, total_groups: 2 },
+    { ...backgroundComplete, total_groups: 2, matching_groups: 2,
+      groups: [backgroundComplete.groups[0], structuredClone(backgroundComplete.groups[0])] }
   ];
   for (const result of forged) {
     await assert.rejects(loadCompleteSubviewReadingPage({ jobId, account,
@@ -111,7 +136,7 @@ test('empty-filter views reject missing groups and duplicate groups on both read
   }
 });
 
-test('a complete server page renders a selected pure view without another read', () => {
+test('a complete verified Background page renders a selected pure view without another read', () => {
   let reads = 0;
   function Renderer(props) {
     return React.createElement('main', { 'data-testid': 'proposal-history' },
@@ -119,7 +144,7 @@ test('a complete server page renders a selected pure view without another read',
   }
   const html = renderToStaticMarkup(React.createElement(DealSubviewContainer, {
     view: 'proposals', renderer: Renderer, jobId, account,
-    initialReadingPage: complete, styles: {}, onOpenTimeline() {},
+    initialReadingPage: backgroundComplete, styles: {}, onOpenTimeline() {},
     timelineHref() { return '/timeline'; },
     completePageLoader: async () => { reads += 1; }
   }));
@@ -133,7 +158,7 @@ test('a complete server page renders a selected pure view without another read',
 
 test('reviewed subviews carry the exact reviewed-version notice without changing page trust', () => {
   const releaseId = `storyline-release:${'7'.repeat(64)}`;
-  const reviewed = { ...complete, read_scope: { storyline_release_id: releaseId },
+  const reviewed = { ...backgroundComplete, read_scope: { storyline_release_id: releaseId },
     coverage: { status: 'COMPLETE', source_gaps_present: false, source_scope: null,
       qualification: 'REVIEWED_RELEASE' } };
   function Renderer() { return React.createElement('div', null, 'Reviewed rows'); }
@@ -144,6 +169,22 @@ test('reviewed subviews carry the exact reviewed-version notice without changing
   assert.match(html, /Saved reviewed version/);
   assert.match(html, /Only facts accepted in that version can appear here/);
   assert.doesNotMatch(html, /Source coverage is partial/);
+});
+
+test('reviewed detail loading also requires the mapped Background page', async () => {
+  const releaseId = `storyline-release:${'7'.repeat(64)}`;
+  const coverage = { status: 'COMPLETE', source_gaps_present: false, source_scope: null,
+    qualification: 'REVIEWED_RELEASE' };
+  const reviewedAccount = { ...account, read_scope: { storyline_release_id: releaseId }, coverage };
+  const unscoped = { ...complete, read_scope: reviewedAccount.read_scope, coverage };
+  const background = { ...backgroundComplete, read_scope: reviewedAccount.read_scope, coverage };
+  assert.equal(await loadCompleteSubviewReadingPage({ jobId, account: reviewedAccount,
+    initialReadingPage: unscoped, loader: async input => {
+      assert.equal(input.initialPage, null);
+      assert.equal(input.timelineScope, 'background');
+      assert.deepEqual(input.readScope, { storyline_release_id: releaseId });
+      return background;
+    } }), background);
 });
 
 test('an incomplete server page is not rendered as a complete subview', () => {

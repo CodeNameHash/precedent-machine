@@ -45,6 +45,7 @@ function scope({ lane, character, transactionId, releaseCharacter = null }) {
   const releaseId = releaseCharacter ? id('storyline-release', releaseCharacter) : null;
   return { scope_key: `${lane.toLowerCase()}-deal`, label: `${lane} saved deal`, lane,
     ordinary_analysis_job_id: jobId, storyline_release_id: releaseId,
+    background_record_ids: selected.records.map(record => record.record_id),
     account: { schema: 'storylines-ordinary-chronological-account/1.0.0',
       scope_kind: lane === 'DRAFT' ? 'ANALYSIS_RUN' : 'STORYLINE_RELEASE',
       read_scope: lane === 'DRAFT' ? { analysis_run_id: runId }

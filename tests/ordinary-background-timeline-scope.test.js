@@ -44,7 +44,7 @@ function scope() {
     whole_filing_complete: false };
 }
 
-test('Background timeline excludes only proved outside records and labels unknown scope', () => {
+test('Background product includes only proved Background records and preserves saved data', () => {
   const full = account();
   const before = structuredClone(full);
   const unscoped = selectReadingPage(full);
@@ -57,30 +57,68 @@ test('Background timeline excludes only proved outside records and labels unknow
   assert.equal(page.ordinary_chronological_account_id,
     unscoped.ordinary_chronological_account_id);
   assert.deepEqual(page.groups.map(group => group.group_id),
-    [id('occurrence', 1), id('occurrence', 3)]);
+    [id('occurrence', 1)]);
   assert.equal(page.groups[0].members[0].scope_unknown, false);
-  assert.equal(page.groups[1].members[0].scope_unknown, true);
   assert.deepEqual(page.timeline_scope, { basis: 'VERIFIED_BACKGROUND_RANGE',
+    included_record_ids: [id('candidate', 1)],
     background_range: { range_id: id('structural-range', 1), start_byte: 139265,
       end_byte: 196515, text_sha256: 'c'.repeat(64) },
     outside_background_record_count: 1, unknown_scope_record_count: 1,
     qualification: 'SELECTED_BASE_FILING_ONLY', latest_disclosure_complete: false });
-  assert.equal(page.total_records, 3);
+  assert.equal(page.total_records, 1);
   assert.doesNotThrow(() => decodeReadingPage({ job_id: 'job', result: page }, {
     jobId: 'job', accountId: page.ordinary_chronological_account_id,
     snapshotId: page.analysis_snapshot_id, readScope: page.read_scope,
     timelineScope: 'background' }));
+  for (const total of [undefined, -1, 1.5, 3]) {
+    assert.throws(() => decodeReadingPage({ job_id: 'job', result: { ...page, total_records: total } }, {
+      jobId: 'job', accountId: page.ordinary_chronological_account_id,
+      snapshotId: page.analysis_snapshot_id, readScope: page.read_scope,
+      timelineScope: 'background' }), /READING_PAGE_INVALID/);
+  }
 });
 
-test('Background scope refuses missing membership and reviewed account rebinding', () => {
+test('Background scope refuses missing membership and a different saved snapshot', () => {
   const incomplete = scope();
   incomplete.unknown_scope_candidate_ids = [];
   assert.throws(() => selectReadingPage(account(), {}, [], [], [], incomplete),
     /READING_BACKGROUND_SCOPE_INVALID/);
+  const rebound = account();
+  rebound.analysis_snapshot_id = id('analysis-snapshot', 2);
+  assert.throws(() => selectReadingPage(rebound, {}, [], [], [], scope()),
+    /READING_BACKGROUND_SCOPE_INVALID/);
+});
+
+test('reviewed Background scope maps accepted revisions and excludes outside, unknown and unbound additions', () => {
   const reviewed = account();
   reviewed.scope_kind = 'STORYLINE_RELEASE';
   reviewed.read_scope = { storyline_release_id: id('storyline-release', 1) };
-  assert.throws(() => selectReadingPage(reviewed, {}, [], [], [], scope()),
+  const facts = reviewed.dated_occurrences.map(row => {
+    const record = row.records[0];
+    const fact = { candidate_id: record.record_id, revision_id: record.selected_revision_id,
+      occurrence_id: row.occurrence_id, concept_id: record.concept_id };
+    record.record_id = fact.revision_id;
+    record.record_kind = 'REVIEWED_FACT';
+    return fact;
+  });
+  const added = occurrence(4);
+  added.records[0].record_id = id('lawyer-fact', 4);
+  added.records[0].record_kind = 'LAWYER_AUTHORED_FACT';
+  reviewed.dated_occurrences.push(added);
+  reviewed.record_count += 1; reviewed.occurrence_count += 1;
+  const lawyer = { lawyer_fact_id: id('lawyer-fact', 4),
+    occurrence_id: added.occurrence_id, concept_id: added.records[0].concept_id,
+    reclassified_source: null };
+  const before = structuredClone(reviewed);
+  const page = selectReadingPage(reviewed, {}, facts, [], [], scope(), [lawyer]);
+  assert.deepEqual(page.groups.map(row => row.group_id), [id('occurrence', 1)]);
+  assert.deepEqual(reviewed, before);
+  assert.equal(page.read_scope.storyline_release_id, reviewed.read_scope.storyline_release_id);
+  const reclassified = { ...lawyer, reclassified_source: { candidate_id: id('candidate', 1) } };
+  assert.equal(selectReadingPage(reviewed, {}, facts, [], [], scope(), [reclassified]).groups.length, 2);
+  assert.throws(() => selectReadingPage(reviewed, {}, [...facts, facts[0]], [], [], scope()),
+    /READING_BACKGROUND_SCOPE_INVALID/);
+  assert.throws(() => selectReadingPage(reviewed, {}, [{ ...facts[0], revision_id: id('revision', 99) }], [], [], scope()),
     /READING_BACKGROUND_SCOPE_INVALID/);
 });
 
@@ -117,7 +155,19 @@ test('reading route applies Background scope only for the explicit draft timelin
         return { ...structuredClone(loaded), meeting_anchors: { anchors: [], source_links: [] } };
       }
     }),
-    resultProvider: () => { resultProviderCalls += 1; return { async readBackgroundRecordScope() {
+    resultProvider: () => { resultProviderCalls += 1; return {
+      async read({ storyline_release_id }) {
+        const reviewed = structuredClone(loaded);
+        reviewed.result.scope_kind = 'STORYLINE_RELEASE';
+        reviewed.result.read_scope = { storyline_release_id };
+        reviewed.result.release = {};
+        reviewed.result.facts = reviewed.result.proposals.map(proposal => ({
+          candidate_id: proposal.candidate_id, revision_id: proposal.revisions[0].revision_id,
+          occurrence_id: proposal.revisions[0].occurrence_id, concept_id: proposal.concept_id,
+          value: proposal.value, evidence_span_ids: proposal.evidence_span_ids }));
+        reviewed.result.proposals = [];
+        return reviewed;
+      }, async readBackgroundRecordScope() {
       scopeReads += 1;
       return { state: 'READY', ordinary_analysis_job_id: jobId,
         analysis_run_id: loaded.analysis_run_id, analysis_snapshot_id: loaded.analysis_snapshot_id,
@@ -131,7 +181,7 @@ test('reading route applies Background scope only for the explicit draft timelin
   assert.equal(scopeReads, 1);
   assert.equal(anchoredDraftReads, 1);
   assert.equal(fullDraftReads, 0);
-  assert.equal(response.body.result.groups.length, 2);
+  assert.equal(response.body.result.groups.length, 1);
   assert.equal(response.body.result.timeline_scope.outside_background_record_count, 1);
   const repeated = { ...response, body: null, statusCode: null };
   await handler({ method: 'GET', headers: { authorization: credentials },
@@ -140,10 +190,12 @@ test('reading route applies Background scope only for the explicit draft timelin
   assert.equal(resultProviderCalls, 1);
   assert.equal(scopeReads, 2);
 
-  const invalid = { ...response, body: null, statusCode: null };
+  const reviewedResponse = { ...response, body: null, statusCode: null };
   await handler({ method: 'GET', headers: { authorization: credentials }, query: {
     job_id: jobId, timeline_scope: 'background', storyline_release_id: id('storyline-release', 1)
-  } }, invalid);
-  assert.equal(invalid.statusCode, 400);
-  assert.equal(scopeReads, 2);
+  } }, reviewedResponse);
+  assert.equal(reviewedResponse.statusCode, 200);
+  assert.equal(reviewedResponse.body.result.groups.length, 1);
+  assert.equal(reviewedResponse.body.result.read_scope.storyline_release_id, id('storyline-release', 1));
+  assert.equal(scopeReads, 3);
 });

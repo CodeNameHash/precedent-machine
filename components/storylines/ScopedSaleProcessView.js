@@ -1,7 +1,7 @@
 'use strict';
 
 const React = require('react');
-const { ReadScopeView } = require('./ReadScopeView.js');
+const { ReadScopeView, includedRecordIdSet } = require('./ReadScopeView.js');
 const { loadOrdinaryInspectionIssueDetail }
   = require('../../lib/client/ordinary-inspection-issue-detail-client');
 const { ScopedDealOverview } = require('./ScopedDealOverview.js');
@@ -23,6 +23,7 @@ const { assertOrdinaryDraftPageMatchesJob, loadOrdinaryDraftPage, loadOrdinaryEv
 const { appendOrdinaryAnalysisDraftPage, startOrdinaryAnalysisDraftAssembly,
   verifyOrdinaryAnalysisDraftPageSet }
   = require('../../lib/client/ordinary-analysis-draft-pages.js');
+const { loadReadingPage } = require('../../lib/client/ordinary-reading-client.js');
 
 const JOB_ID = /^ordinary-analysis-job:[a-f0-9]{64}$/;
 const RELEASE_ID = /^storyline-release:[a-f0-9]{64}$/;
@@ -103,6 +104,14 @@ function createScopedItemCommentsClient({ jobId, account, fetcher }) {
     ...(fetcher ? { fetcher } : {}) });
 }
 
+function backgroundIncludedRecordIds(page) {
+  if (page?.schema !== 'storylines-reading-page/1.3.0'
+    || page.timeline_scope?.basis !== 'VERIFIED_BACKGROUND_RANGE') {
+    throw new Error('BACKGROUND_RECORD_SCOPE_INVALID');
+  }
+  return [...includedRecordIdSet(page.timeline_scope.included_record_ids)];
+}
+
 function SaleProcessShell({ jobId, transactionId, storylineReleaseId, activeView,
   accountAvailable, overviewAvailable, subviewsAvailable, inspectionAvailable,
   onSelectView, children }) {
@@ -148,10 +157,14 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
   const [account, setAccount] = React.useState(initialAccountPage);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
+  const [backgroundPage, setBackgroundPage] = React.useState(() =>
+    initialReadingPage?.timeline_scope ? initialReadingPage : null);
+  const [backgroundScopeError, setBackgroundScopeError] = React.useState('');
   const defaultView = initialAccountPage ? 'account'
     : scopeView?.scope_kind === 'STORYLINE_RELEASE' ? 'overview' : 'inspection';
   const [activeView, setActiveView] = React.useState(initialView || defaultView);
   const loading = React.useRef(false);
+  const backgroundLoading = React.useRef(false);
   const displayed = scopeView || assembly?.result;
   const accountAvailable = Boolean(account);
   const overviewAvailable = displayed?.scope_kind === 'STORYLINE_RELEASE';
@@ -168,6 +181,14 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
       readScope: { analysis_run_id: accountRunId }, initialDraftPage,
       fetchIssueDetail: loadOrdinaryInspectionIssueDetail }) : null,
   [jobId, accountRunId, accountSnapshotId, initialDraftPage]);
+  let includedRecordIds = null;
+  let initialBackgroundScopeInvalid = false;
+  if (backgroundPage) {
+    try { includedRecordIds = backgroundIncludedRecordIds(backgroundPage); }
+    catch { initialBackgroundScopeInvalid = true; }
+  }
+  const backgroundBoundaryError = backgroundScopeError || (initialBackgroundScopeInvalid
+    ? 'The Background item scope could not be verified.' : '');
   const detailLoader = ({ occurrenceId, cursor }) => loadOrdinaryChronologicalAccountPage({
     jobId, occurrenceId, cursor, accountId: account?.ordinary_chronological_account_id,
     storylineReleaseId });
@@ -195,6 +216,25 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
       setError('The saved inspection view could not be verified.');
     } finally { loading.current = false; setBusy(false); }
   }, [assembly, scopeView, jobId, account]);
+  const loadBackgroundScope = React.useCallback(async () => {
+    const binding = account || initialReadingPage;
+    if (backgroundPage) {
+      try { backgroundIncludedRecordIds(backgroundPage); return; }
+      catch { setBackgroundScopeError('The Background item scope could not be verified.'); }
+    }
+    if (backgroundLoading.current || !binding) return;
+    backgroundLoading.current = true; setBackgroundScopeError('');
+    try {
+      const page = await loadReadingPage({ jobId,
+        accountId: binding.ordinary_chronological_account_id,
+        snapshotId: binding.analysis_snapshot_id, readScope: binding.read_scope,
+        timelineScope: 'background' });
+      backgroundIncludedRecordIds(page);
+      setBackgroundPage(page);
+    } catch {
+      setBackgroundScopeError('The Background item scope could not be verified.');
+    } finally { backgroundLoading.current = false; }
+  }, [account, initialReadingPage, backgroundPage, jobId]);
   function selectView(next) {
     const href = scopedViewHref({ jobId, transactionId, storylineReleaseId, view: next });
     if (href && typeof window !== 'undefined' && window.history?.pushState) {
@@ -202,6 +242,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     }
     setActiveView(next);
     if (next === 'inspection') void loadInspectionFirstPage();
+    if (next === 'inspection' || next === 'overview') void loadBackgroundScope();
   }
   React.useEffect(() => {
     if (typeof window === 'undefined' || !window.addEventListener) return undefined;
@@ -215,12 +256,16 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
       if (available) {
         setActiveView(next);
         if (next === 'inspection') void loadInspectionFirstPage();
+        if (next === 'inspection' || next === 'overview') void loadBackgroundScope();
       }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, [defaultView, accountAvailable, overviewAvailable, subviewsAvailable, inspectionAvailable,
-    loadInspectionFirstPage]);
+    loadInspectionFirstPage, loadBackgroundScope]);
+  React.useEffect(() => {
+    if (activeView === 'inspection' || activeView === 'overview') void loadBackgroundScope();
+  }, [activeView, loadBackgroundScope]);
   React.useEffect(() => {
     if (activeView === 'inspection') void loadInspectionFirstPage();
   }, [activeView, loadInspectionFirstPage]);
@@ -271,10 +316,16 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
           dealTitle: dealDisplay(displayMetadata, 'Saved deal').title,
           timelineHref: occurrenceHref })
       : activeView === 'overview'
-        ? React.createElement(ScopedDealOverview, { scopeView: displayed,
+        ? includedRecordIds
+          ? React.createElement(ScopedDealOverview, { scopeView: displayed,
           displayMetadata, jobId,
+          includedRecordIds,
           evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
             jobId, readScope, evidenceSpanId }) })
+          : React.createElement('p', { className: backgroundBoundaryError
+            ? styles.error : styles.pagingStatus,
+          role: backgroundBoundaryError ? 'alert' : 'status' }, backgroundBoundaryError
+            || 'Checking which saved facts belong to the Background section.')
         : React.createElement(React.Fragment, null,
           assembly && React.createElement('section', { className: styles.paging,
             'aria-label': 'Saved proposal pages' },
@@ -286,11 +337,17 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
           !assembly && React.createElement('p', { className: styles.pagingStatus, role: 'status' },
             busy ? 'Opening saved inspection…' : 'Saved inspection is available.'),
           error && React.createElement('p', { className: styles.error, role: 'alert' }, error),
+          !includedRecordIds && React.createElement('p', { className: backgroundBoundaryError
+            ? styles.error : styles.pagingStatus,
+          role: backgroundBoundaryError ? 'alert' : 'status' }, backgroundBoundaryError
+            || 'Checking which saved proposals belong to the Background section.'),
           !assembly && error && React.createElement('button', { className: styles.loadButton,
             type: 'button', disabled: busy, onClick: loadInspectionFirstPage
           }, busy ? 'Opening saved inspection…' : 'Retry saved inspection'),
-          displayed && React.createElement(ReadScopeView, { scopeView: displayed, navigation: null,
+          displayed && includedRecordIds && React.createElement(ReadScopeView, {
+            scopeView: displayed, navigation: null,
             selectedReview: null, displayTitle: 'Inspection',
+            includedRecordIds,
             issueDetailLoader: displayed.scope_kind === 'ANALYSIS_RUN' && displayed.diagnostics
               ? args => loadOrdinaryInspectionIssueDetail({ ...args, jobId,
                 analysisRunId: displayed.read_scope.analysis_run_id,
@@ -310,4 +367,4 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
 
 module.exports = { SaleProcessShell, ScopedSaleProcessView, appendChronologicalAccountPage,
   assertChronologicalInspectionPage, appendVerifiedDraftPage, createScopedItemCommentsClient,
-  scopedSaleProcessViewKey, scopedViewHref, scopedOccurrenceHref };
+  backgroundIncludedRecordIds, scopedSaleProcessViewKey, scopedViewHref, scopedOccurrenceHref };

@@ -25,6 +25,17 @@ const styles = require('../../pages/admin/storyline-review.module.css');
 
 const Link = LinkModule.default || LinkModule;
 const h = React.createElement;
+const BACKGROUND_RECORD_ID = /^(?:candidate|revision|lawyer-authored-fact):[a-f0-9]{64}$/;
+
+function includedRecordIdSet(includedRecordIds) {
+  if (includedRecordIds === null || includedRecordIds === undefined) return null;
+  if (!Array.isArray(includedRecordIds)
+    || includedRecordIds.some(value => !BACKGROUND_RECORD_ID.test(value || ''))
+    || new Set(includedRecordIds).size !== includedRecordIds.length) {
+    throw new Error('BACKGROUND_RECORD_SCOPE_INVALID');
+  }
+  return new Set(includedRecordIds);
+}
 
 const DIAGNOSTIC_REASONS = Object.freeze({
   ORIGINAL_EXTRACTION_FINDING: 'The original extraction flagged this proposal.',
@@ -884,7 +895,8 @@ function ReadScopeView(props) {
 function ReadScopeContent({ scopeView, navigation, selectedReview = null,
   workspaceKey = 'metsera-phase1c-process', evidenceLoader = loadScopedEvidence,
   linkedProposalsLoader = null, displayTitle = 'Metsera / Pfizer',
-  loadComments = null, saveComment = null, commentStyles = styles, issueDetailLoader = null }) {
+  loadComments = null, saveComment = null, commentStyles = styles, issueDetailLoader = null,
+  includedRecordIds = null }) {
   const [evidence, setEvidence] = React.useState({});
   const [flaggedOnly, setFlaggedOnly] = React.useState(false);
   let diagnostics = null;
@@ -895,17 +907,27 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         h('p', { role: 'alert' }, 'Saved draft checks could not be verified. No flag status is available.'));
     }
   }
+  let allowedRecordIds;
+  try { allowedRecordIds = includedRecordIdSet(includedRecordIds); }
+  catch {
+    return h('main', { className: styles.page }, h('h1', null, 'Saved view unavailable'),
+      h('p', { role: 'alert' }, 'The Background item scope could not be verified. No saved item is shown.'));
+  }
   const draft = scopeView.scope_kind === 'ANALYSIS_RUN';
   const partialDraft = draft && scopeView.schema === 'storylines-read-scope-partial/1.0.0';
   const items = draft ? scopeView.proposals : scopeView.facts;
-  const flaggedCount = diagnostics?.items.filter(item => item.exception_state === 'FLAGGED').length || 0;
+  const scopedItems = items.map((item, index) => ({ item, index,
+    diagnostic: diagnostics?.items[index] })).filter(({ item }) => !allowedRecordIds
+      || allowedRecordIds.has(draft ? item.candidate_id : item.revision_id));
+  const flaggedCount = scopedItems.filter(({ diagnostic }) =>
+    diagnostic?.exception_state === 'FLAGGED').length;
   const execution = scopeView.execution_coverage;
   const releaseCoverage = [...new Set((scopeView.trust?.confirmed_coverage || [])
     .map(row => row.coverage_state).filter(Boolean))];
   const updateEvidence = (id, value) => setEvidence(current => ({ ...current, [id]: value }));
-  const visibleItems = items.map((item, index) => ({ item, index, diagnostic: diagnostics?.items[index] }))
+  const visibleItems = scopedItems
     .filter(({ diagnostic }) => !diagnostics || !flaggedOnly || diagnostic.exception_state === 'FLAGGED');
-  const candidateExclusions = draft ? scopeView.candidate_exclusions || [] : [];
+  const candidateExclusions = draft && !allowedRecordIds ? scopeView.candidate_exclusions || [] : [];
   const exclusionElements = candidateExclusions.map((item, index) => h('article', {
     key: item.candidate_exclusion_id
   },
@@ -920,7 +942,7 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
   h(ScopeEvidence, { evidenceSpanId, readScope: scopeView.read_scope,
     workspaceKey, value: evidence[evidenceSpanId],
     setValue: value => updateEvidence(evidenceSpanId, value), evidenceLoader })))));
-  const itemElements = items.length === 0
+  const itemElements = scopedItems.length === 0
     ? h('p', null, draft ? 'No proposal was saved.' : 'No reviewed fact was saved.')
     : visibleItems.length === 0
       ? h('p', { role: 'status' }, 'No flagged proposals in these saved checks. All proposals remain unreviewed.')
@@ -936,7 +958,8 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
           h(ScopeEvidence, { evidenceSpanId: id, readScope: scopeView.read_scope,
             workspaceKey, value: evidence[id], setValue: value => updateEvidence(id, value),
             evidenceLoader })));
-      const laterRevisions = draft ? (item.revisions || []).filter(revision => revisionParents(revision).length > 0) : [];
+      const laterRevisions = draft && !allowedRecordIds
+        ? (item.revisions || []).filter(revision => revisionParents(revision).length > 0) : [];
       const baseLinkedRevisions = draft ? (item.revisions || []).filter(revision =>
         revisionParents(revision).length === 0
         && bidCandidateReferences(revision.proposed_value).length > 0) : [];
@@ -962,7 +985,7 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
           h('div', null, h('dt', null, 'Prior revision identifiers'), h('dd', null,
             revisionParents(revision).map(id => h('div', { key: id }, h('code', null, id)))))),
         h(ProcessValue, { value: revision.proposed_value, readableObjects: true }),
-        linkedTargets.map((referencedCandidateId, targetIndex) =>
+        !allowedRecordIds && linkedTargets.map((referencedCandidateId, targetIndex) =>
           h(LinkedProposalsControl, { key: referencedCandidateId,
             anchorCandidateId: item.candidate_id, revision, referencedCandidateId,
             targetOrdinal: targetIndex + 1, targetCount: linkedTargets.length,
@@ -1026,12 +1049,12 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         baseLinkedRevisions.flatMap(revision => {
           const targets = [...new Set(bidCandidateReferences(revision.proposed_value)
             .map(reference => reference.candidate_id))];
-          return targets.map((referencedCandidateId, targetIndex) => h(LinkedProposalsControl, {
+          return !allowedRecordIds ? targets.map((referencedCandidateId, targetIndex) => h(LinkedProposalsControl, {
             key: `${revision.revision_id}:${referencedCandidateId}`,
             anchorCandidateId: item.candidate_id, revision, referencedCandidateId,
             targetOrdinal: targetIndex + 1, targetCount: targets.length,
             analysisSnapshotId: scopeView.analysis_snapshot_id, loader: linkedProposalsLoader,
-            evidence, updateEvidence, evidenceLoader, workspaceKey }));
+            evidence, updateEvidence, evidenceLoader, workspaceKey })) : [];
         }),
         laterRevisionElements.length > 0 && h('details', { className: styles.itemDetails,
           'aria-label': 'Later proposed revisions' },
@@ -1056,14 +1079,17 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
       h('strong', null, 'Unqualified draft.'),
       h('p', null, 'Accuracy has not been established. All proposals remain unreviewed.'),
       h('p', null, 'An absence of flags does not establish accuracy or full-filing coverage.')),
-    draft && h(ReferenceFollowupStatus, { followup: scopeView.reference_followup,
+    draft && !allowedRecordIds && h(ReferenceFollowupStatus, { followup: scopeView.reference_followup,
       evidenceControl: row => h(ScopeEvidence, { evidenceSpanId: row.evidence_span_id,
         readScope: scopeView.read_scope, workspaceKey, value: evidence[row.evidence_span_id],
         setValue: value => updateEvidence(row.evidence_span_id, value), evidenceLoader }) }),
-    h(SelectedSourceScope, { scope: scopeView.trust?.source_scope }),
+    !allowedRecordIds && h(SelectedSourceScope, { scope: scopeView.trust?.source_scope }),
     h('section', { className: styles.card, 'aria-label': 'Trust for selected saved view' },
-      h('p', { className: styles.label }, 'Trust for this view only'), draft
-        ? h(React.Fragment, null, h('p', null, `Extraction status: ${scopeView.status}.`),
+      h('p', { className: styles.label }, 'Trust for this view only'), allowedRecordIds
+        ? h(React.Fragment, null,
+          h('p', null, 'This product view is limited to records verified for the Background section.'),
+          h('p', null, 'Later disclosures and other filing sections are not included.'))
+        : draft ? h(React.Fragment, null, h('p', null, `Extraction status: ${scopeView.status}.`),
           h('p', null, `${execution?.processed_source_unit_ids?.length || 0} source units processed. ${
             execution?.failed_source_unit_ids?.length || 0} failed. ${
             execution?.source_gaps?.length || 0} source gaps recorded.`),
@@ -1073,14 +1099,14 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         : h(React.Fragment, null, h('p', null, `Coverage: ${releaseCoverage.length === 0
           ? 'not confirmed' : releaseCoverage.map(value => String(value).toLowerCase()).join(', ')}.`),
         h('p', null, `${scopeView.trust?.excluded_items?.length || 0} excluded items.`)),
-      h(SavedSourceGaps, { gaps: execution?.source_gaps })),
+      !allowedRecordIds && h(SavedSourceGaps, { gaps: execution?.source_gaps })),
     h('section', { className: styles.card,
       'aria-label': draft ? 'Draft proposals' : 'Reviewed facts' },
     h('p', { className: styles.label }, draft ? 'Draft proposals' : 'Reviewed facts'),
     diagnostics && h('div', { className: styles.actions, role: 'group', 'aria-label': 'Show proposals' },
       h('button', { type: 'button', 'aria-pressed': !flaggedOnly,
         className: flaggedOnly ? styles.secondary : undefined,
-        onClick: () => setFlaggedOnly(false) }, `${partialDraft ? 'All loaded proposals' : 'All proposals'} (${items.length})`),
+        onClick: () => setFlaggedOnly(false) }, `${partialDraft ? 'All loaded proposals' : 'All proposals'} (${scopedItems.length})`),
       h('button', { type: 'button', 'aria-pressed': flaggedOnly,
         className: !flaggedOnly ? styles.secondary : undefined,
         onClick: () => setFlaggedOnly(true) }, `Flagged only (${flaggedCount})`)),
@@ -1096,9 +1122,12 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         status: 'PUBLISHED', sourceLabel: finding.source_scope.source_role,
         examinedPassageCount: finding.source_scope.examined_source_unit_ids.length, styles });
     }),
-    !draft && (scopeView.lawyer_authored_facts || []).length > 0
+    !draft && (scopeView.lawyer_authored_facts || [])
+      .filter(item => !allowedRecordIds || allowedRecordIds.has(item.lawyer_fact_id)).length > 0
       && h(LawyerAuthoredFactPanel, { readOnly: true, controller: { state: 'READY',
-        workspace: { lawyer_authored_facts: scopeView.lawyer_authored_facts, source_units: [] },
+        workspace: { lawyer_authored_facts: (scopeView.lawyer_authored_facts || [])
+          .filter(item => !allowedRecordIds || allowedRecordIds.has(item.lawyer_fact_id)),
+        source_units: [] },
         drafts: [], busy: false, message: null, onLoadSourceUnit: async () => null },
       conceptTitle: processConceptTitle,
       renderValue: (conceptId, value) => h(ProcessValue, { conceptId, value, readableObjects: true }),
@@ -1145,6 +1174,7 @@ module.exports = { CONCEPT_TITLES, DISPLAY_VALUES, FIELD_LABELS, ProcessReferenc
   LinkedProposalsPage, appendLinkedProposalsPage, ProcessValue, ProcessValueEditor, ProcessValueList,
   ReadScopeNavigation, ReadScopeView,
   ReferenceFollowupStatus, ScopeEvidence,
+  includedRecordIdSet,
   SelectedSourceScope, addStructuredArrayItem, createStructuredArrayItem, fieldLabel,
   loadScopedEvidence, parseProcessFieldValue, processConceptTitle, removeStructuredArrayItem,
   updateStructuredArrayItem };

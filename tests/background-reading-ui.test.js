@@ -34,6 +34,7 @@ function readingPage({ background = false, totalRecords = 9, groups = [] } = {})
   filter_options: { bidders: [], events: [] }, matching_groups: groups.length,
   total_groups: groups.length, total_records: totalRecords, groups,
   ...(background ? { timeline_scope: { basis: 'VERIFIED_BACKGROUND_RANGE',
+    included_record_ids: [],
     qualification: 'SELECTED_BASE_FILING_ONLY', latest_disclosure_complete: false,
     outside_background_record_count: 8, unknown_scope_record_count: 0,
     background_range: { range_id: 'background-range:test', start_byte: 0, end_byte: 100,
@@ -199,7 +200,7 @@ function browser(hash = '') {
 
 const styles = new Proxy({}, { get: (_target, key) => String(key) });
 
-test('Background timeline switches scope without a full-filing flash or stale response', async () => {
+test('Background timeline has no full-filing toggle or error fallback', async () => {
   const controller = readingController();
   const { React, ReadingDealAccount } = loadReadingComponent(controller);
   const priorWindow = global.window;
@@ -217,34 +218,22 @@ test('Background timeline switches scope without a full-filing flash or stale re
     assert.match(textContent(mounted.tree), /Loading Background events/);
     assert.doesNotMatch(textContent(mounted.tree), /9 saved records/);
 
-    const scopeSelect = walk(mounted.tree).find(node => node.type === 'select'
-      && node.props.value === 'background');
-    scopeSelect.props.onChange({ target: { value: 'all' } });
+    assert.doesNotMatch(textContent(mounted.tree), /All saved sections/);
+    controller.pending[0].reject(new Error('Scope unavailable'));
     await mounted.settle();
-    assert.equal(controller.calls.length, 2);
-    assert.equal(controller.calls[1].timelineScope, null);
+    assert.match(textContent(mounted.tree), /could not be loaded/);
+    assert.doesNotMatch(textContent(mounted.tree), /Show all saved sections/);
+    assert.doesNotMatch(textContent(mounted.tree), /9 saved records/);
+    walk(mounted.tree).find(node => node.type === 'button'
+      && textContent(node) === 'Retry').props.onClick();
+    await mounted.settle();
+    assert.equal(controller.calls[1].timelineScope, 'background');
     assert.equal(controller.calls[1].initialPage, null);
-    assert.match(textContent(mounted.tree), /Loading all events/);
-    assert.doesNotMatch(textContent(mounted.tree), /9 saved records/);
-
-    controller.pending[1].resolve(readingPage());
-    await mounted.settle();
-    assert.match(textContent(mounted.tree), /0 grouped events · 9 saved records/);
-    controller.pending[0].resolve(readingPage({ background: true, totalRecords: 1 }));
-    await mounted.settle();
-    assert.match(textContent(mounted.tree), /0 grouped events · 9 saved records/);
-    assert.doesNotMatch(textContent(mounted.tree), /8 records from other sections/);
-
-    const allSelect = walk(mounted.tree).find(node => node.type === 'select'
-      && node.props.value === 'all');
-    allSelect.props.onChange({ target: { value: 'background' } });
-    await mounted.settle();
-    assert.equal(controller.calls[2].timelineScope, 'background');
-    assert.doesNotMatch(textContent(mounted.tree), /9 saved records/);
-    controller.pending[2].resolve(readingPage({ background: true, totalRecords: 1 }));
+    controller.pending[1].resolve(readingPage({ background: true, totalRecords: 1 }));
     await mounted.settle();
     assert.match(textContent(mounted.tree), /Later disclosures are not included/);
-    assert.match(textContent(mounted.tree), /8 records from other sections remain available/);
+    assert.match(textContent(mounted.tree), /All deal views and search are limited to Background/);
+    assert.doesNotMatch(textContent(mounted.tree), /remain available/);
   } finally {
     mounted.unmount();
     global.window = priorWindow;
@@ -252,17 +241,13 @@ test('Background timeline switches scope without a full-filing flash or stale re
   }
 });
 
-test('an exact outside-Background event hash starts in full saved context', async () => {
+test('an exact outside-Background event hash cannot switch to full saved context', async () => {
   const controller = readingController();
   const { React, ReadingDealAccount } = loadReadingComponent(controller);
   const priorWindow = global.window;
   const priorDocument = global.document;
-  let scrolls = 0;
   global.window = browser(`#${encodeURIComponent(occurrenceId)}`);
-  global.document = { getElementById: idValue => idValue === occurrenceId
-    ? { parentElement: null, scrollIntoView({ block }) {
-      assert.equal(block, 'center'); scrolls += 1;
-    } } : null };
+  global.document = { getElementById: () => null };
   const fullPage = readingPage({ groups: [{ group_id: occurrenceId,
     members: [{ occurrence_id: occurrenceId, scope_unknown: false }], topics: [] }] });
   const mounted = React.mount(ReadingDealAccount, { account: account(), jobId,
@@ -270,13 +255,13 @@ test('an exact outside-Background event hash starts in full saved context', asyn
   try {
     await mounted.settle();
     assert.equal(controller.calls.length, 1);
-    assert.equal(controller.calls[0].timelineScope, null);
-    assert.equal(controller.calls[0].initialPage, fullPage);
-    assert.ok(scrolls > 0);
-    assert.equal(walk(mounted.tree).find(node => node.type === 'select'
-      && ['all', 'background'].includes(node.props.value)).props.value, 'all');
-    assert.match(textContent(mounted.tree), /1 grouped events · 9 saved records/);
-    assert.doesNotMatch(textContent(mounted.tree), /Later disclosures are not included/);
+    assert.equal(controller.calls[0].timelineScope, 'background');
+    assert.equal(controller.calls[0].initialPage, null);
+    assert.doesNotMatch(textContent(mounted.tree), /1 grouped events · 9 saved records/);
+    controller.pending[0].resolve(readingPage({ background: true }));
+    await mounted.settle();
+    assert.match(textContent(mounted.tree), /Later disclosures are not included/);
+    assert.equal(controller.calls.length, 1);
   } finally {
     mounted.unmount();
     global.window = priorWindow;
@@ -284,26 +269,48 @@ test('an exact outside-Background event hash starts in full saved context', asyn
   }
 });
 
-test('related history and detailed views retain the full saved-account scope', async () => {
+test('related history retains the Background boundary supplied by the account', async () => {
   const controller = readingController();
   const { React, RelatedHistory } = loadReadingComponent(controller);
   const mounted = React.mount(RelatedHistory, { topic: { key: 'all-proposals',
     label: 'All proposals' }, binding: { jobId, accountId, snapshotId,
-    readScope: { analysis_run_id: runId } }, styles, onClose() {}, onJump() {} });
+    readScope: { analysis_run_id: runId }, timelineScope: 'background' }, styles, onClose() {}, onJump() {} });
   try {
     await mounted.settle();
     assert.equal(controller.calls.length, 1);
-    assert.equal(Object.hasOwn(controller.calls[0], 'timelineScope'), false);
-    controller.pending[0].resolve(readingPage());
+    assert.equal(controller.calls[0].timelineScope, 'background');
+    controller.pending[0].resolve(readingPage({ background: true }));
     await mounted.settle();
   } finally { mounted.unmount(); }
 
-  const { loadCompleteSubviewReadingPage }
-    = require('../components/storylines/DealSubviewContainer.js');
-  let detailedInput = null;
-  const page = readingPage();
-  const loaded = await loadCompleteSubviewReadingPage({ jobId, account: account(),
-    loader: async input => { detailedInput = input; input.onPage(page); return page; } });
-  assert.equal(loaded, page);
-  assert.equal(Object.hasOwn(detailedInput, 'timelineScope'), false);
+});
+
+test('opening a mixed occurrence keeps only Background records and their sources', async () => {
+  const { backgroundDetailLoader } = require('../components/storylines/ReadingDealAccount');
+  const insideId = id('candidate', '6'); const outsideId = id('candidate', '7');
+  const first = { schema: 'storylines-ordinary-chronological-occurrence-page/1.0.0',
+    ordinary_chronological_account_id: accountId, analysis_snapshot_id: snapshotId,
+    read_scope: { analysis_run_id: runId }, occurrence_id: occurrenceId,
+    timing: { state: 'UNSTATED' }, total_records: 2, start_ordinal: 0, cursor: null,
+    next_cursor: id('ordinary-chronological-occurrence-page-cursor', '8'),
+    records: [{ record_id: outsideId, value: { secret: 'Outside text' },
+      evidence_span_ids: [id('evidence-span', '7')] }] };
+  const second = { ...first, start_ordinal: 1, cursor: first.next_cursor, next_cursor: null,
+    records: [{ record_id: insideId, value: { description: 'Inside text' },
+      evidence_span_ids: [id('evidence-span', '6')] }] };
+  const before = structuredClone([first, second]);
+  const binding = { accountId, snapshotId, readScope: first.read_scope };
+  const load = backgroundDetailLoader(async ({ cursor }) => ({ result: cursor ? second : first }),
+    binding, [insideId]);
+  const body = await load({ occurrenceId });
+  assert.deepEqual(body.result.records, second.records);
+  assert.equal(body.result.total_records, 1);
+  assert.equal(body.result.cursor, null);
+  assert.equal(body.result.start_ordinal, 0);
+  assert.equal(body.result.next_cursor, null);
+  assert.doesNotMatch(JSON.stringify(body), /Outside text/);
+  assert.deepEqual([first, second], before);
+  await assert.rejects(backgroundDetailLoader(async () => ({ result: first }),
+    { ...binding, snapshotId: id('analysis-snapshot', '9') }, [insideId])({ occurrenceId }),
+  /BACKGROUND_DETAIL_SCOPE_INVALID/);
 });

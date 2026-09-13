@@ -5,7 +5,8 @@ const { projectOrdinaryEventAccount }
   = require('../../lib/storylines/ordinary-event-account');
 const { projectScopedDealOverview }
   = require('../../lib/storylines/scoped-deal-overview');
-const { ProcessValue, ScopeEvidence, fieldLabel, processConceptTitle }
+const { ProcessValue, ScopeEvidence, fieldLabel, processConceptTitle,
+  includedRecordIdSet }
   = require('./ReadScopeView.js');
 const { dealDisplay } = require('./ChronologicalDealAccount.js');
 const { NegativeDisclosurePanel } = require('./NegativeDisclosurePanel.js');
@@ -81,10 +82,20 @@ function FactSource({ fact, readScope, evidence, setEvidenceValue, evidenceLoade
         value: evidence[id], setValue: value => setEvidenceValue(id, value), evidenceLoader })))));
 }
 
-function ScopedDealOverview({ scopeView, evidenceLoader, displayMetadata = null, jobId = null }) {
+function ScopedDealOverview({ scopeView, evidenceLoader, displayMetadata = null, jobId = null,
+  includedRecordIds = null }) {
   if (typeof evidenceLoader !== 'function') throw new Error('SCOPED_DEAL_OVERVIEW_EVIDENCE_LOADER_REQUIRED');
   const overview = projectScopedDealOverview(scopeView);
   const [evidence, setEvidence] = React.useState({});
+  let allowedRecordIds;
+  try {
+    allowedRecordIds = includedRecordIdSet(includedRecordIds);
+  } catch {
+    return h('main', { className: styles.overview }, h('h1', null, 'Saved view unavailable'),
+      h('p', { role: 'alert' }, 'The Background item scope could not be verified. No saved item is shown.'));
+  }
+  const facts = allowedRecordIds
+    ? overview.facts.filter(fact => allowedRecordIds.has(fact.fact_id)) : overview.facts;
   const setEvidenceValue = (id, value) => setEvidence(current => ({ ...current, [id]: value }));
   const identity = dealDisplay(displayMetadata, 'Overview');
   return h('main', { className: styles.overview, 'data-testid': 'scoped-deal-overview' },
@@ -95,16 +106,19 @@ function ScopedDealOverview({ scopeView, evidenceLoader, displayMetadata = null,
     h('section', { className: styles.readingStatus, 'aria-label': 'Overview coverage' },
       h('strong', null, 'Reviewed facts'),
       h('p', null, coverageMessage(overview.coverage))),
-    jobId && h(ScopedDealNarrative, { key: `${jobId}:${overview.storyline_release_id}`,
-      jobId, scopeView, evidenceLoader }),
+    jobId && (facts.length === overview.facts.length
+      ? h(ScopedDealNarrative, { key: `${jobId}:${overview.storyline_release_id}`,
+        jobId, scopeView, evidenceLoader })
+      : h('p', { role: 'status' },
+        'The saved summary covers a wider source scope. It is not shown in this Background-only view.')),
     (overview.negative_disclosures || []).map(finding => h(NegativeDisclosurePanel, {
       key: finding.reviewed_negative_disclosure_id, status: 'PUBLISHED',
       sourceLabel: finding.source_scope.source_role,
       examinedPassageCount: finding.source_scope.examined_source_unit_ids.length, styles })),
     h('section', { className: styles.overviewFacts, 'aria-label': 'Reviewed process facts' },
-      overview.facts.length === 0
+      facts.length === 0
         ? h('p', { role: 'status' }, 'No reviewed process fact was saved in this release.')
-        : overview.facts.map((fact, index) => h('article', { className: styles.overviewFact,
+        : facts.map((fact, index) => h('article', { className: styles.overviewFact,
           key: fact.fact_id, 'data-fact-id': fact.fact_id,
           'data-release-id': overview.storyline_release_id },
         h('h2', null, `${index + 1}. ${processConceptTitle(fact.concept_id, fact.value)}`),

@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { readingGroups, selectReadingPage } = require('../lib/server/ordinary-reading-pages');
 const { decodeReadingPage, loadAllReadingPages } = require('../lib/client/ordinary-reading-client');
 const { selectOrdinaryChronologicalAccountPage } = require('../lib/server/ordinary-chronological-account-pages');
@@ -49,6 +50,19 @@ test('verified display anchors group decisions without changing IDs and bind con
     assert.throws(() => selectReadingPage(source, {}, [], [{ ...anchor, ...change }]), /ANCHOR_INVALID/);
   }
   assert.throws(() => selectReadingPage(source, {}, [], [anchor, anchor]), /ANCHOR_INVALID/);
+});
+
+test('unscoped continuation keeps its legacy bytes when no display links exist', () => {
+  const source = account(Array.from({ length: 20 }, (_, index) => occurrence(index + 1,
+    'process.material_event', { description: `Saved event ${index}` })));
+  const page = selectReadingPage(source);
+  const expected = 'reading-cursor:' + createHash('sha256').update(JSON.stringify({
+    accountId: page.ordinary_chronological_account_id,
+    filter: { bidder: '', event: '', topic: '' }, ordinal: 12,
+    version: 'storylines-reading-page/1.2.0'
+  })).digest('hex');
+  assert.equal(page.next_cursor, expected);
+  assert.equal(selectReadingPage(source, { cursor: expected }).start_ordinal, 12);
 });
 
 test('before and after Board meeting events remain separate even with an explicit meeting reference', () => {

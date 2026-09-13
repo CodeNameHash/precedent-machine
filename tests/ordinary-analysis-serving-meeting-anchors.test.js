@@ -192,6 +192,36 @@ test('1.2 serves a separate immutable display-anchor object bound to the draft a
   assert.deepEqual(await opened.readMeetingAnchors(proof.account), proof.value);
 });
 
+test('1.2 accepts the exact proposal-calculation display link with an unstated child date', () => {
+  const verifiedDraft = draft();
+  const proposal = verifiedDraft.result.proposals.find(row => row.candidate_id
+    === ids.contactAnchorCandidate);
+  const calculation = verifiedDraft.result.proposals.find(row => row.candidate_id
+    === ids.contactChildCandidate);
+  proposal.concept_id = 'bid.proposal';
+  proposal.value = { proposal_date: '2025-06-03', bidder: 'Pfizer',
+    consideration: 'Up to $39.00 per share' };
+  proposal.revisions[0].proposed_value = structuredClone(proposal.value);
+  calculation.concept_id = 'process.consideration_calculation';
+  calculation.value = { calculation_kind: 'CONSIDERATION', subject: 'Maximum consideration',
+    inputs: [], formula: '$34.00 plus up to $5.00', result_amount: '39.00',
+    result_unit: 'MONEY', result_currency: 'USD', result_basis: 'PER_SHARE',
+    conversion_inputs: [], conversion_formula: null, result_origin: 'SOURCE_REPORTED',
+    related_event_references: [] };
+  calculation.revisions[0].proposed_value = structuredClone(calculation.value);
+  const proof = anchors(verifiedDraft);
+  Object.assign(proof.value.source_links[0], {
+    anchor_concept_id: 'bid.proposal', child_concept_id: 'process.consideration_calculation',
+    basis: 'EXACT_PROPOSAL_CONSIDERATION_CALCULATION'
+  });
+  assert.doesNotThrow(() => buildOrdinaryAnalysisServingArtifact({ authority: authority(),
+    verified_draft: verifiedDraft,
+    verified_evidence: [evidence(ids.meetingEvidence, 10),
+      evidence(ids.decisionEvidence, 20)].sort((a, b) =>
+      a.evidence_span_id.localeCompare(b.evidence_span_id)),
+    verified_meeting_anchors: proof.value }));
+});
+
 test('1.2 refuses anchor/account rebinding and malformed proof', async () => {
   const verifiedDraft = draft(); const proof = anchors(verifiedDraft);
   for (const change of [value => { value.ordinary_chronological_account_id = id('ordinary-chronological-account', 'f'); },

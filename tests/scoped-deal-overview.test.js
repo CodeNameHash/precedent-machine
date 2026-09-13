@@ -190,6 +190,40 @@ test('Overview renders accepted process facts, partial coverage and checked evid
   assert.doesNotMatch(html, /Draft bidder|proposal was saved|Accept as shown|Edit and accept/);
 });
 
+test('product Overview renders only records in the verified Background allow-list', () => {
+  const source = validatedReleaseView();
+  const html = renderToStaticMarkup(React.createElement(ScopedDealOverview, {
+    scopeView: source, includedRecordIds: [ids.revision], jobId: ids.job,
+    evidenceLoader: async () => null
+  }));
+  assert.match(html, /Recorded bidder acquisition proposal/);
+  assert.doesNotMatch(html, /Transaction path change|Recorded target.*renewed discussions/);
+  assert.equal((html.match(/Read checked evidence/g) || []).length, 1);
+  assert.match(html, /saved summary covers a wider source scope/);
+  assert.doesNotMatch(html, /Loading saved summary/);
+});
+
+test('a wholly Background reviewed version retains its original narrative scope', () => {
+  const source = validatedReleaseView({ includeLawyer: false });
+  const before = structuredClone(source);
+  const html = renderToStaticMarkup(React.createElement(ScopedDealOverview, {
+    scopeView: source, includedRecordIds: [ids.revision], jobId: ids.job,
+    evidenceLoader: async () => null
+  }));
+  assert.match(html, /Loading saved summary/);
+  assert.doesNotMatch(html, /wider source scope/);
+  assert.deepEqual(source, before);
+});
+
+test('product Overview fails closed when the Background allow-list is malformed', () => {
+  const html = renderToStaticMarkup(React.createElement(ScopedDealOverview, {
+    scopeView: validatedReleaseView(), includedRecordIds: [ids.revision, ids.revision],
+    evidenceLoader: async () => null
+  }));
+  assert.match(html, /Saved view unavailable/);
+  assert.doesNotMatch(html, /Recorded bidder acquisition proposal|Read checked evidence/);
+});
+
 test('an empty reviewed release states that no fact was saved without claiming absence', () => {
   const html = renderToStaticMarkup(React.createElement(ScopedDealOverview,
     { scopeView: validatedReleaseView({ empty: true }), evidenceLoader: async () => null }));

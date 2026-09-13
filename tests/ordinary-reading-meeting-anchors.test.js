@@ -6,6 +6,7 @@ const { createHash } = require('node:crypto');
 
 const { deriveOrdinaryReadingMeetingAnchors }
   = require('../lib/server/ordinary-reading-meeting-anchors');
+const { contentId } = require('../lib/storylines/phase0-analysis');
 
 const id = (kind, number) => `${kind}:${number.toString(16).padStart(64, '0')}`;
 const SNAPSHOT_ID = 'analysis-snapshot:dc52063ee8a9a5d491a2faab6c62dd5e6d7e2a098439e6ae9786bc120e54a348';
@@ -124,6 +125,57 @@ function recordedJune3() {
   return { account, snapshot };
 }
 
+function recordedProposalCalculation() {
+  const input = recordedJune3();
+  const quotation = 'Pfizer proposed to acquire Metsera for up to $39.00 per share, consisting '
+    + 'of $34.00 in cash plus one CVR representing the right to receive up to $5.00 in cash.';
+  const sourceUnitId = id('source-unit', 200);
+  const evidenceBody = { document_id: DOCUMENT_ID, source_unit_id: sourceUnitId,
+    start_byte: 200000, end_byte: 200000 + Buffer.byteLength(quotation), quotation,
+    quotation_sha256: createHash('sha256').update(quotation).digest('hex'),
+    verification_state: 'EXACT_UNIQUE_MATCH' };
+  const evidenceId = contentId('evidence-span', evidenceBody);
+  const proposalId = id('candidate', 202); const calculationId = id('candidate', 203);
+  const proposalOccurrence = id('occurrence', 202); const calculationOccurrence = id('occurrence', 203);
+  const proposalRevision = id('revision', 202); const calculationRevision = id('revision', 203);
+  const selectedEvidence = { evidence_span_id: evidenceId, ...evidenceBody };
+  const proposalValue = { proposal_date: '2025-06-02', bidder: 'Pfizer',
+    consideration: 'Up to $39.00 per share, consisting of $34.00 in cash plus a CVR of up to $5.00.' };
+  const sourceAnchor = { kind: 'SOURCE_ANCHOR', concept_id: 'bid.proposal',
+    document_id: DOCUMENT_ID, source_unit_id: sourceUnitId, evidence_span_id: evidenceId };
+  const calculationValue = { calculation_kind: 'CONSIDERATION',
+    subject: 'Maximum consideration per share', inputs: [],
+    formula: '$34.00 plus up to $5.00', result_amount: '39.00', result_unit: 'MONEY',
+    result_currency: 'USD', result_basis: 'PER_SHARE', conversion_inputs: [],
+    conversion_formula: null, result_origin: 'SOURCE_REPORTED',
+    related_event_references: [sourceAnchor] };
+  const proposal = candidate(proposalId, 'bid.proposal', proposalValue, selectedEvidence, sourceUnitId);
+  const calculation = candidate(calculationId, 'process.consideration_calculation',
+    calculationValue, selectedEvidence, sourceUnitId);
+  input.snapshot.source_units.push({ source_unit_id: sourceUnitId, document_id: DOCUMENT_ID,
+    start_byte: 200000, end_byte: 200000 + Buffer.byteLength(quotation), text: quotation,
+    text_sha256: createHash('sha256').update(quotation).digest('hex') });
+  input.snapshot.candidates.push(proposal, calculation);
+  input.snapshot.revisions.push({ revision_id: proposalRevision, occurrence_id: proposalOccurrence,
+    candidate_id: proposalId, proposed_value: proposalValue, evidence_span_id: evidenceId },
+  { revision_id: calculationRevision, occurrence_id: calculationOccurrence,
+    candidate_id: calculationId, proposed_value: calculationValue, evidence_span_id: evidenceId });
+  input.snapshot.occurrences.push(occurrence(proposalOccurrence, 'bid.proposal', sourceUnitId),
+    occurrence(calculationOccurrence, 'process.consideration_calculation', sourceUnitId));
+  const proposalRecord = record(proposalId, proposalOccurrence, 'bid.proposal', proposalValue,
+    proposalRevision, evidenceId);
+  const calculationRecord = record(calculationId, calculationOccurrence,
+    'process.consideration_calculation', calculationValue, calculationRevision, evidenceId);
+  input.account.dated_occurrences.push({ occurrence_id: proposalOccurrence,
+    timing: { state: 'EXACT_DATE', field: 'proposal_date', label: '2025-06-02',
+      sort_key: '2025-06-02' }, records: [proposalRecord] },
+  { occurrence_id: calculationOccurrence,
+    timing: { state: 'UNSTATED', field: null, label: 'Date not stated', sort_key: null },
+    records: [calculationRecord] });
+  input.account.record_count += 2; input.account.occurrence_count += 2;
+  return { input, proposalId, calculationId, proposalOccurrence, calculationOccurrence };
+}
+
 test('recorded June 3 source proof creates three display anchors and preserves four identities', () => {
   const input = recordedJune3();
   const before = structuredClone(input);
@@ -141,6 +193,47 @@ test('recorded June 3 source proof creates three display anchors and preserves f
   assert.equal(new Set([MEETING_OCCURRENCE,
     ...result.anchors.map(row => row.child_occurrence_id)]).size, 4);
   assert.deepEqual(input, before);
+});
+
+test('an exact source-reported proposal calculation links to its proposal', () => {
+  const fixture = recordedProposalCalculation();
+  const links = deriveOrdinaryReadingMeetingAnchors(fixture.input).source_links;
+  assert.deepEqual(links, [{ anchor_occurrence_id: fixture.proposalOccurrence,
+    child_occurrence_id: fixture.calculationOccurrence,
+    anchor_candidate_id: fixture.proposalId, child_candidate_id: fixture.calculationId,
+    anchor_concept_id: 'bid.proposal', child_concept_id: 'process.consideration_calculation',
+    document_id: DOCUMENT_ID, source_unit_id: id('source-unit', 200),
+    anchor_evidence_span_id: fixture.input.snapshot.candidates.find(row => row.candidate_id
+      === fixture.proposalId).evidence.evidence_span_id,
+    child_evidence_span_id: fixture.input.snapshot.candidates.find(row => row.candidate_id
+      === fixture.proposalId).evidence.evidence_span_id,
+    basis: 'EXACT_PROPOSAL_CONSIDERATION_CALCULATION' }]);
+});
+
+test('proposal calculation display links fail closed on amount, currency, basis and ambiguity', () => {
+  for (const mutate of [
+    fixture => { fixture.input.snapshot.candidates.find(row => row.candidate_id
+      === fixture.calculationId).value.result_amount = '40.00'; },
+    fixture => { fixture.input.snapshot.candidates.find(row => row.candidate_id
+      === fixture.calculationId).value.result_currency = 'EUR'; },
+    fixture => { fixture.input.snapshot.candidates.find(row => row.candidate_id
+      === fixture.calculationId).value.result_basis = 'AGGREGATE'; },
+    fixture => {
+      const selected = fixture.input.snapshot.candidates.find(row => row.candidate_id
+        === fixture.calculationId);
+      selected.value.related_event_references.push(structuredClone(
+        selected.value.related_event_references[0]));
+    }
+  ]) {
+    const fixture = recordedProposalCalculation(); mutate(fixture);
+    const selected = fixture.input.snapshot.candidates.find(row => row.candidate_id
+      === fixture.calculationId);
+    fixture.input.snapshot.revisions.find(row => row.candidate_id === fixture.calculationId)
+      .proposed_value = structuredClone(selected.value);
+    fixture.input.account.dated_occurrences.find(row => row.occurrence_id
+      === fixture.calculationOccurrence).records[0].value = structuredClone(selected.value);
+    assert.deepEqual(deriveOrdinaryReadingMeetingAnchors(fixture.input).source_links, []);
+  }
 });
 
 test('generic Following discussion alone is not a meeting link', () => {
@@ -169,6 +262,19 @@ test('an event following the Board meeting remains a separate occurrence', () =>
   const input = recordedJune3();
   const selected = input.snapshot.candidates.find(row => row.candidate_id === decisions[0].candidate);
   selected.value.relative_time = 'Following the Board meeting';
+  input.snapshot.revisions.find(row => row.candidate_id === decisions[0].candidate)
+    .proposed_value.relative_time = selected.value.relative_time;
+  input.account.dated_occurrences.find(row => row.occurrence_id === decisions[0].occurrence)
+    .records[0].value.relative_time = selected.value.relative_time;
+  const anchors = deriveOrdinaryReadingMeetingAnchors(input).anchors;
+  assert.equal(anchors.length, decisions.length - 1);
+  assert.ok(!anchors.some(row => row.child_candidate_id === decisions[0].candidate));
+});
+
+test('an event following a named dated Board meeting remains separate', () => {
+  const input = recordedJune3();
+  const selected = input.snapshot.candidates.find(row => row.candidate_id === decisions[0].candidate);
+  selected.value.relative_time = 'Following the June 3, 2025 Board meeting';
   input.snapshot.revisions.find(row => row.candidate_id === decisions[0].candidate)
     .proposed_value.relative_time = selected.value.relative_time;
   input.account.dated_occurrences.find(row => row.occurrence_id === decisions[0].occurrence)

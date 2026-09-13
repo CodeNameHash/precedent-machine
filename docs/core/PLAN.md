@@ -17,6 +17,11 @@ implementation notes below are evidence of past work, not additional tasks.
    boundaries, meeting grouping, repeated proposal labels, adviser definitions
    misread as events, contact direction, and readable source context. Do not
    silently repair or accept saved facts through a display change.
+   Ben clarified that Background is the boundary for every current product
+   view and search, not only the chronology. Keep wider extracted records
+   privately for possible future use. Do not show outside or unconfirmed
+   section records in the current product, including through direct links,
+   related-item panels or a full-filing fallback.
 2. Build the detailed deal views alongside the chronology. A lawyer can move
    from the short event to its topics, actions, negotiated terms and evidence,
    then back without losing position or comments. Finish Documents first
@@ -9047,9 +9052,11 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       One actual event appears once. Keep qualifications visible where needed
       for meaning. Put full saved detail, sources and comments behind the event.
       Validate against Ben's 36 saved Metsera comments, including withdrawals.
-- [ ] Keep Background chronology within its verified section boundary while
-      preserving later-section facts for the views that need them. Label any
-      unknown or outside scope. Do not remove saved extraction or review data.
+- [ ] Keep every current deal view and search within the verified Background
+      section. Detailed views add detail from that section, not other sections.
+      Retain outside and unconfirmed records privately without exposing them
+      through full-filing switches, error fallbacks or direct event links.
+      Do not remove saved extraction, comments or review data.
 - [ ] Deliver a Board meetings view and matching expandable timeline entries:
       attendees beside the meeting, concise topics, advice, every supported
       determination and follow-up action. Support topic/action search and
@@ -9078,7 +9085,23 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       reviewed results separate and open exact event/context. This does not
       by itself close natural-language compilation or semantic retrieval below.
 
-Implementation status, not completion, 12 September 2026: private Preview ba9b43f now
+Latest scope correction, 12 September 2026: Ben rejected keeping other filing
+sections in the detailed views and current search. At private Preview 3b249b7,
+Metsera's timeline filter shows 359 Background records out of 533 saved records.
+The other 174 records are outside Background; none has unknown membership.
+The stable shared URL still points to that Preview. The next private Preview
+is prepared with the same boundary across Timeline, Proposal history, Board
+meetings, Documents, Advisers, Inspection, Overview and search. Outside and
+unconfirmed records cannot return through the full-filing switch, related
+items or mixed-event details. Reviewed Background findings and original
+comments remain available. A narrative covering a wider fact set is withheld.
+The saved-data check confirms 359 included records, four children in the June
+meeting and a separate later letter. The August 11 calculation is grouped
+with its proposal. No source or comment is being deleted, and no deal is
+being rerun. Private Preview deployment and the one authorised Metsera display
+publication still need live verification before this item is marked complete.
+
+Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser
 rows and retained detail. The timeline shows the first saved Board action with
 its conditions, with further discussion and actions expandable. Search can
