@@ -361,6 +361,32 @@ test('production, wrong deal, unknown query and unauthorised requests do not exp
   { notFound: true });
 });
 
+test('bookmarked Board filters are bounded and available only to the meetings view', async () => {
+  let reads = 0;
+  const providers = {
+    jobStoreProvider: async () => ({ async readJob() { return readyJob(); } }),
+    servingRuntimeProvider: async () => ({ async readChronologicalAccountPage() {
+      reads += 1; return { state: 'READY', ordinary_analysis_job_id: jobId,
+        analysis_run_id: runId, analysis_snapshot_id: snapshotId, result: accountPage() };
+    } })
+  };
+  const filtered = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId,
+      view: 'meetings', meeting_query: 'clinical risk',
+      meeting_topic: 'Clinical trial-related risk' }, env }, providers);
+  assert.deepEqual(filtered.props.scopedSaleProcess.initialBoardMeetingFilters,
+    { query: 'clinical risk', topic: 'Clinical trial-related risk' });
+  assert.equal(reads, 1);
+  for (const query of [
+    { dealId: transactionId, job_id: jobId, view: 'documents', meeting_query: 'clinical' },
+    { dealId: transactionId, job_id: jobId, view: 'meetings', meeting_query: ['a', 'b'] },
+    { dealId: transactionId, job_id: jobId, view: 'meetings', meeting_query: 'x'.repeat(201) },
+    { dealId: transactionId, job_id: jobId, view: 'meetings', meeting_topic: 'x'.repeat(513) }
+  ]) assert.deepEqual(await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId }, query, env }, providers), { notFound: true });
+  assert.equal(reads, 1);
+});
+
 test('saved draft account is primary while release and draft inspection remain available', () => {
   const draftHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     { jobId, initialAccountPage: accountPage() }));
@@ -468,6 +494,10 @@ test('saved job and scope identity changes force a fresh paged view', () => {
   assert.notEqual(scopedSaleProcessViewKey({ jobId, initialAccountPage: firstAccount,
     initialView: 'account' }), scopedSaleProcessViewKey({ jobId,
     initialAccountPage: firstAccount, initialView: 'inspection' }));
+  assert.notEqual(scopedSaleProcessViewKey({ jobId, initialAccountPage: firstAccount,
+    initialView: 'meetings', initialBoardMeetingFilters: { query: '', topic: '' } }),
+  scopedSaleProcessViewKey({ jobId, initialAccountPage: firstAccount,
+    initialView: 'meetings', initialBoardMeetingFilters: { query: 'risk', topic: '' } }));
   const pageSource = fs.readFileSync(path.join(__dirname,
     '../pages/storylines/deals/[dealId].js'), 'utf8');
   assert.match(pageSource, /key=\{scopedSaleProcessViewKey\(scopedSaleProcess\)\}/);
@@ -607,11 +637,11 @@ test('validated view locators are bookmarkable and preserve the exact saved scop
   assert.equal(replaced[0].state.as, replaced[0].href);
   assert.equal(preserveDocumentReturnAnchor(windowObject, 'document-row-other'), false);
   assert.equal(replaced.length, 1);
-  windowObject.location.href = 'https://example.test/storylines/deals/deal?view=meetings';
+  windowObject.location.href = 'https://example.test/storylines/deals/deal?view=meetings&meeting_query=clinical+risk&meeting_topic=CVR+efforts';
   const boardAnchor = `board-record-occurrence:${'c'.repeat(64)}`;
   assert.equal(preserveSubviewReturnAnchor(windowObject, boardAnchor), true);
   assert.equal(replaced[1].href,
-    `/storylines/deals/deal?view=meetings#board-record-occurrence%3A${'c'.repeat(64)}`);
+    `/storylines/deals/deal?view=meetings&meeting_query=clinical+risk&meeting_topic=CVR+efforts#board-record-occurrence%3A${'c'.repeat(64)}`);
   windowObject.location.href = 'https://example.test/storylines/deals/deal?view=proposals';
   const proposalAnchor = `proposal-row-occurrence:${'d'.repeat(64)}`;
   assert.equal(preserveSubviewReturnAnchor(windowObject, proposalAnchor), true);

@@ -11,6 +11,44 @@ function unique(values) {
   return result;
 }
 
+function validFilterText(value, maximum) {
+  return typeof value === 'string' && value.length <= maximum
+    && !/[\u0000-\u001f\u007f]/.test(value);
+}
+
+function readBoardMeetingFilterState(windowObject, allowedTopics) {
+  let current;
+  try { current = new URL(windowObject?.location?.href); } catch { return { query: '', topic: '' }; }
+  const queries = current.searchParams.getAll('meeting_query');
+  const topics = current.searchParams.getAll('meeting_topic');
+  const query = queries.length === 0 ? '' : queries.length === 1 ? queries[0] : null;
+  const topic = topics.length === 0 ? '' : topics.length === 1 ? topics[0] : null;
+  if (current.searchParams.get('view') !== 'meetings' || !validFilterText(query, 200)
+    || !validFilterText(topic, 512) || (topic && !allowedTopics.includes(topic))) {
+    return { query: '', topic: '' };
+  }
+  return { query, topic };
+}
+
+function writeBoardMeetingFilterState(windowObject, filterState, allowedTopics) {
+  if (!windowObject?.history?.replaceState || !filterState
+    || !validFilterText(filterState.query, 200) || !validFilterText(filterState.topic, 512)
+    || (filterState.topic && !allowedTopics.includes(filterState.topic))) return false;
+  let current;
+  try { current = new URL(windowObject.location.href); } catch { return false; }
+  if (current.searchParams.get('view') !== 'meetings') return false;
+  current.searchParams.delete('meeting_query');
+  current.searchParams.delete('meeting_topic');
+  if (filterState.query) current.searchParams.set('meeting_query', filterState.query);
+  if (filterState.topic) current.searchParams.set('meeting_topic', filterState.topic);
+  const href = `${current.pathname}${current.search}${current.hash}`;
+  const state = windowObject.history.state && typeof windowObject.history.state === 'object'
+    && !Array.isArray(windowObject.history.state)
+    ? { ...windowObject.history.state, url: href, as: href } : windowObject.history.state;
+  try { windowObject.history.replaceState(state, '', href); } catch { return false; }
+  return true;
+}
+
 function memberText(member) {
   const reading = member.reading || {};
   return [reading.heading, reading.lead, reading.topic, ...(reading.bullets || []),
@@ -159,15 +197,25 @@ function BoardMeetingsView({ groups = [], complete = false, styles = {},
   const [localFilters, setLocalFilters] = React.useState({ query: '', topic: '' });
   const controlled = filterState && typeof filterState.query === 'string'
     && typeof filterState.topic === 'string';
-  const filters = controlled ? filterState : localFilters;
+  const suppliedFilters = controlled ? filterState : localFilters;
+  const allRows = boardMeetingRows(groups);
+  const topics = unique(allRows.flatMap(row => row.savedTopics));
+  const topicIsInvalid = suppliedFilters.topic && !topics.includes(suppliedFilters.topic);
+  const filters = React.useMemo(() => topicIsInvalid
+    ? { ...suppliedFilters, topic: '' } : suppliedFilters, [suppliedFilters, topicIsInvalid]);
   const { query, topic } = filters;
-  function updateFilters(next) {
+  function updateFilters(next, allowedTopics) {
+    if (typeof window !== 'undefined') writeBoardMeetingFilterState(window, next, allowedTopics);
     if (!controlled) setLocalFilters(next);
     if (typeof onFilterStateChange === 'function') onFilterStateChange(next);
   }
-  const allRows = boardMeetingRows(groups);
   const rows = boardMeetingRows(groups, { query, topic });
-  const topics = unique(allRows.flatMap(row => row.savedTopics));
+  React.useEffect(() => {
+    if (filters === suppliedFilters) return;
+    if (typeof window !== 'undefined') writeBoardMeetingFilterState(window, filters, topics);
+    if (!controlled) setLocalFilters(filters);
+    if (typeof onFilterStateChange === 'function') onFilterStateChange(filters);
+  }, [controlled, filters, onFilterStateChange, suppliedFilters, topics]);
   const overview = new Map(boardMeetingOverview(rows).map(row => [row.meetingOccurrenceId, row]));
   return h('section', { className: styles.dealSubview, 'aria-labelledby': 'board-meetings-title' },
     h('header', { className: styles.dealSubviewHeader },
@@ -176,11 +224,12 @@ function BoardMeetingsView({ groups = [], complete = false, styles = {},
       h('p', null, 'Saved meeting records keep attendance, discussion, advice and actions separate. Meeting records without a stated type are identified separately.')),
     allRows.length > 0 && h('form', { role: 'search', onSubmit: event => event.preventDefault() },
       h('label', null, 'Search meetings', h('input', { type: 'search', value: query,
+        maxLength: 200,
         placeholder: 'Search saved wording, e.g. insufficient, regulatory concerns',
-        onChange: event => updateFilters({ ...filters, query: event.target.value }) })),
+        onChange: event => updateFilters({ ...filters, query: event.target.value }, topics) })),
       h('p', null, 'Search matches all entered words in the saved wording.'),
       h('label', null, 'Saved topic', h('select', { value: topic,
-        onChange: event => updateFilters({ ...filters, topic: event.target.value }) },
+        onChange: event => updateFilters({ ...filters, topic: event.target.value }, topics) },
       h('option', { value: '' }, 'All saved topics'),
       topics.map(value => h('option', { value, key: value }, value))))),
     rows.map(row => h('article', { className: styles.dealSubviewSection,
@@ -226,4 +275,5 @@ function BoardMeetingsView({ groups = [], complete = false, styles = {},
 }
 
 module.exports = { BoardMeetingsView, EventLink, boardMeetingOverview, boardMeetingRows,
-  meetingType, sameTopicMeetingLabel };
+  meetingType, readBoardMeetingFilterState, sameTopicMeetingLabel,
+  writeBoardMeetingFilterState };

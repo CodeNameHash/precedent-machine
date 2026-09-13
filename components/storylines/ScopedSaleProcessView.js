@@ -85,14 +85,15 @@ function pushScopedOccurrence(windowObject, href) {
 }
 
 function scopedSaleProcessViewKey({ jobId, scopeView = null, initialDraftPage = null,
-  initialAccountPage = null, initialView = null } = {}) {
+  initialAccountPage = null, initialView = null, initialBoardMeetingFilters = null } = {}) {
   const identity = scopeView
     ? scopeView.analysis_snapshot_id + ':' + JSON.stringify(scopeView.read_scope)
     : initialAccountPage
       ? initialAccountPage.analysis_snapshot_id + ':'
         + initialAccountPage.ordinary_chronological_account_id
       : initialDraftPage?.analysis_snapshot_id + ':' + initialDraftPage?.result?.page_set_id;
-  return jobId + ':' + identity + ':' + (initialView || 'default');
+  return jobId + ':' + identity + ':' + (initialView || 'default')
+    + ':' + JSON.stringify(initialBoardMeetingFilters);
 }
 
 async function appendVerifiedDraftPage(current, page) {
@@ -186,7 +187,8 @@ function SaleProcessShell({ jobId, transactionId, storylineReleaseId, activeView
 
 function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = null,
   initialAccountPage = null, initialReadingPage = null, displayMetadata = null,
-  storylineReleaseId: suppliedReleaseId = null, initialView = null }) {
+  storylineReleaseId: suppliedReleaseId = null, initialView = null,
+  initialBoardMeetingFilters = null }) {
   const [assembly, setAssembly] = React.useState(() => initialDraftPage
     ? startOrdinaryAnalysisDraftAssembly(initialDraftPage) : null);
   const [account, setAccount] = React.useState(initialAccountPage);
@@ -198,7 +200,8 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
   const defaultView = initialAccountPage ? 'account'
     : scopeView?.scope_kind === 'STORYLINE_RELEASE' ? 'overview' : 'inspection';
   const [activeView, setActiveView] = React.useState(initialView || defaultView);
-  const [boardMeetingFilters, setBoardMeetingFilters] = React.useState({ query: '', topic: '' });
+  const [boardMeetingFilters, setBoardMeetingFilters] = React.useState(() =>
+    initialBoardMeetingFilters || { query: '', topic: '' });
   const loading = React.useRef(false);
   const backgroundLoading = React.useRef(false);
   const displayed = scopeView || assembly?.result;

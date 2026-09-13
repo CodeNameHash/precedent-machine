@@ -9221,7 +9221,11 @@ Proposal and Adviser event round trips return to their exact rows. The Board upd
 each compact topic/action overview inside its meeting. Its completed live
 check at 4d948a3 restored the query, topic and exact child row after Back. The
 initial loading screen had briefly hidden the controls; it was not filter
-loss. URL-backed filters are being added for refresh and bookmark retention.
+loss. URL-backed filters now pass the server and component checks for refresh
+and bookmark retention. Unknown topics clear, empty filters remove the address
+parameters, and failed browser-history writes do not undo the user's input.
+The change passes independent review and 58 focused checks; its new live
+refresh/bookmark check remains open.
 Attendees appear beside the Board heading on desktop and wrap at 390 pixels,
 with their exact names, roles and source controls retained. The Board and
 Advisers acceptance items are complete for these existing saved results.
@@ -9254,7 +9258,10 @@ suite must run again. Its next run passed the 1,453-test extraction category
 with four declared skips. A later review-render test still inspected the old
 page wrapper instead of the keyed saved-view child. That assertion is updated
 to check both children exist and their keys differ; all 24 focused review and
-navigation tests pass. Remaining full-suite groups still need to complete.
+navigation tests pass. All remaining test groups subsequently passed,
+including 847 review checks, 68 extraction-execution checks, 16 correction
+checks, 43 resolution checks, 25 source-to-review checks, 54 narrative checks
+and 48 trust/release checks.
 No deal was rerun and the stable shared URL remains on 2a86f5c.
 
 Source-opening repair, 13 September 2026: draft source context now reads the
@@ -9266,7 +9273,11 @@ Independent review and 37 runtime/route, 58 search and 10 existing context
 checks pass. A read-only Metsera comparison returned identical quotation and
 context bytes: 10,093 milliseconds on the old path and 3,932 on the new path.
 The outside-Background record was refused. These are local service timings,
-not yet a live browser performance claim. No saved data or model call changed.
+not yet a live browser performance claim. At private Preview 7c48fc7, HTTP
+checks return the same full quotation/context result as the old reader and
+refuse the outside record with the unchanged generic error. The independent
+411-byte quotation/2,393-byte context check also passes. Live browser timing
+is still being checked. No saved data or model call changed.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser

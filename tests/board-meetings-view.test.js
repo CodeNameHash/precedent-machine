@@ -9,7 +9,8 @@ const { renderToStaticMarkup } = require('react-dom/server');
 require.extensions['.css'] = module => { module.exports = new Proxy({}, {
   get: (_target, key) => key
 }); };
-const { BoardMeetingsView, boardMeetingRows }
+const { BoardMeetingsView, boardMeetingRows, readBoardMeetingFilterState,
+  writeBoardMeetingFilterState }
   = require('../components/storylines/BoardMeetingsView');
 const { projectReadingRecord } = require('../lib/storylines/ordinary-reading-presentation');
 const { projectOrdinaryEventAccount } = require('../lib/storylines/ordinary-event-account');
@@ -17,6 +18,30 @@ const recorded = require('./fixtures/phase2-recorded-metsera-batch13-governance-
 
 const styles = new Proxy({}, { get: (_target, key) => key });
 const occurrenceId = character => `occurrence:${character.repeat(64)}`;
+
+function renderBoardEffects(props) {
+  const originalState = React.useState;
+  const originalEffect = React.useEffect;
+  const originalMemo = React.useMemo;
+  const effects = [];
+  React.useState = initial => [typeof initial === 'function' ? initial() : initial, () => {}];
+  React.useEffect = effect => { effects.push(effect); };
+  React.useMemo = value => value();
+  try {
+    const tree = BoardMeetingsView(props);
+    effects.forEach(effect => effect());
+    return tree;
+  } finally {
+    React.useState = originalState;
+    React.useEffect = originalEffect;
+    React.useMemo = originalMemo;
+  }
+}
+
+function elementNodes(node) {
+  if (!React.isValidElement(node)) return [];
+  return [node, ...React.Children.toArray(node.props.children).flatMap(elementNodes)];
+}
 
 function projectedMember(character, candidate, extra = {}) {
   const account = projectOrdinaryEventAccount(candidate.concept_id, candidate.value);
@@ -97,6 +122,58 @@ test('search and topic filters use only text present in saved meeting records', 
     topic: 'Length of potential exclusivity with Party 2' }).length, 1);
   assert.equal(boardMeetingRows([group], { topic: 'length of potential exclusivity with Party 2' })
     .length, 0);
+});
+
+test('board filters round-trip through one bounded meetings URL', () => {
+  const calls = [];
+  const windowObject = {
+    location: { href: 'https://example.test/deal?job_id=job&view=meetings' },
+    history: { state: { marker: 1 }, replaceState(state, title, href) {
+      calls.push({ state, title, href }); this.state = state;
+      windowObject.location.href = `https://example.test${href}`;
+    } }
+  };
+  const allowed = ['CVR efforts'];
+  assert.equal(writeBoardMeetingFilterState(windowObject,
+    { query: 'clinical risk', topic: 'CVR efforts' }, allowed), true);
+  assert.match(calls[0].href, /meeting_query=clinical\+risk/);
+  assert.match(calls[0].href, /meeting_topic=CVR\+efforts/);
+  assert.equal(calls[0].state.url, calls[0].href);
+  assert.equal(calls[0].state.as, calls[0].href);
+  assert.deepEqual(readBoardMeetingFilterState(windowObject, allowed),
+    { query: 'clinical risk', topic: 'CVR efforts' });
+  assert.equal(writeBoardMeetingFilterState(windowObject, { query: '', topic: '' }, allowed), true);
+  assert.doesNotMatch(calls[1].href, /meeting_(?:query|topic)/);
+  assert.equal(writeBoardMeetingFilterState(windowObject,
+    { query: 'x'.repeat(201), topic: '' }, allowed), false);
+  windowObject.history.replaceState = () => { throw new Error('HISTORY_UNAVAILABLE'); };
+  assert.equal(writeBoardMeetingFilterState(windowObject,
+    { query: 'clinical', topic: '' }, allowed), false);
+  windowObject.location.href = 'https://example.test/deal?view=meetings&meeting_topic=Other';
+  assert.deepEqual(readBoardMeetingFilterState(windowObject, allowed), { query: '', topic: '' });
+  windowObject.location.href = 'https://example.test/deal?view=meetings&meeting_query=a&meeting_query=b';
+  assert.deepEqual(readBoardMeetingFilterState(windowObject, allowed), { query: '', topic: '' });
+});
+
+test('board filter effects clear an unknown bookmark and survive unavailable history', () => {
+  const group = metseraMeetingGroup();
+  const changes = [];
+  renderBoardEffects({ groups: [group], complete: true, styles, timelineHref,
+    filterState: { query: 'clinical', topic: 'Unknown topic' },
+    onFilterStateChange: value => changes.push(value) });
+  assert.deepEqual(changes, [{ query: 'clinical', topic: '' }]);
+
+  const priorWindow = global.window;
+  global.window = { location: { href: 'https://example.test/deal?view=meetings' },
+    history: { replaceState() { throw new Error('HISTORY_UNAVAILABLE'); } } };
+  try {
+    const tree = renderBoardEffects({ groups: [group], complete: true, styles, timelineHref,
+      filterState: { query: '', topic: '' },
+      onFilterStateChange: value => changes.push(value) });
+    const input = elementNodes(tree).find(node => node.type === 'input' && node.props.type === 'search');
+    input.props.onChange({ target: { value: 'regulatory risk' } });
+  } finally { global.window = priorWindow; }
+  assert.deepEqual(changes.at(-1), { query: 'regulatory risk', topic: '' });
 });
 
 test('exact shared topics are labelled without an inferred sequence or outcome', () => {
