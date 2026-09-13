@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import ProductNavigation from '../../components/chrome/ProductNavigation.js';
 import styles from './storyline-review.module.css';
 import route from '../../lib/server/phase1b-review-route.js';
 import runtime from '../../lib/server/phase1b-review-store.js';
@@ -382,14 +383,16 @@ export function decodeReviewWorkspacePayload(value) {
 }
 
 export default function StorylineReview(props) {
-  if (props.readScopeView) return <ReadScopeView scopeView={props.readScopeView}
+  if (props.readScopeView) return <><ProductNavigation pathname="/admin/storyline-review" privateTools />
+    <ReadScopeView scopeView={props.readScopeView}
     key={`${props.readScopeWorkspaceKey || 'metsera-phase1c-process'}:${JSON.stringify(
       props.readScopeView.read_scope)}`}
     navigation={props.readScopeNavigation}
-    workspaceKey={props.readScopeWorkspaceKey || 'metsera-phase1c-process'} />;
+    workspaceKey={props.readScopeWorkspaceKey || 'metsera-phase1c-process'} /></>;
   const workspace = decodeReviewWorkspacePayload(props.workspace);
-  return <ReviewWorkspace key={workspace?.analysis_snapshot_id || 'unavailable'}
-    {...props} workspace={workspace} />;
+  return <><ProductNavigation pathname="/admin/storyline-review" privateTools />
+    <ReviewWorkspace key={workspace?.analysis_snapshot_id || 'unavailable'}
+    {...props} workspace={workspace} /></>;
 }
 
 export function shouldLoadSourceContext(analysisSnapshotId, workspaceMode, explicitProcessRequest = false) {

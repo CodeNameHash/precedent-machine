@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const Module = require('node:module');
 const path = require('node:path');
 const swc = require('next/dist/build/swc');
+const React = require('react');
 
 function loadNavigation() {
   const filename = path.resolve(__dirname, '../components/chrome/ProductNavigation.js');
@@ -45,4 +46,42 @@ test('product navigation has truthful primary routes and exact saved context', (
     storyline_release_id: `storyline-release:${'b'.repeat(64)}` }),
   `/storylines/deals/deal%2Fone?job_id=${encodeURIComponent(jobId)}`
     + `&storyline_release_id=${encodeURIComponent(`storyline-release:${'b'.repeat(64)}`)}`);
+});
+
+test('both review entry paths use the shared navigation without inventing a current deal', () => {
+  const filename = path.resolve(__dirname, '../pages/admin/storyline-review.js');
+  const { code } = swc.transformSync(fs.readFileSync(filename, 'utf8'), {
+    filename, jsc: { parser: { syntax: 'ecmascript', jsx: true },
+      transform: { react: { runtime: 'automatic' } }, target: 'es2020' }, module: { type: 'commonjs' } });
+  const originalLoad = Module._load;
+  const navigation = () => null;
+  const scopeView = () => null;
+  Module._load = function load(request, parent, isMain) {
+    if (request === '../../components/chrome/ProductNavigation.js') return navigation;
+    if (request === '../../components/storylines/ReadScopeView.js') return { ReadScopeView: scopeView };
+    if (request.endsWith('.css') || request.startsWith('../../lib/server/')) return {};
+    if (request === '../../lib/storylines/phase1c-review-transport.js') {
+      return { decodePhase1CReviewTransport: value => value };
+    }
+    return originalLoad.call(this, request, parent, isMain);
+  };
+  let Page;
+  try {
+    const loaded = new Module(filename, module); loaded.filename = filename;
+    loaded.paths = Module._nodeModulePaths(path.dirname(filename)); loaded._compile(code, filename);
+    Page = loaded.exports.default;
+  } finally { Module._load = originalLoad; }
+  for (const props of [{ workspace: null, unavailable: 'Unavailable' },
+    { readScopeView: { read_scope: { analysis_run_id: 'saved' } },
+      readScopeWorkspaceKey: 'exact-workspace', readScopeNavigation: { saved: true } }]) {
+    const children = React.Children.toArray(Page(props).props.children);
+    const header = children.find(child => child.type === navigation);
+    assert.deepEqual(header.props, { pathname: '/admin/storyline-review', privateTools: true });
+    if (props.readScopeView) {
+      const content = children.find(child => child.type === scopeView);
+      assert.equal(content.props.scopeView, props.readScopeView);
+      assert.equal(content.props.workspaceKey, 'exact-workspace');
+      assert.equal(content.props.navigation, props.readScopeNavigation);
+    }
+  }
 });
