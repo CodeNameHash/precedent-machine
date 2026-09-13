@@ -69,6 +69,29 @@ test('proposal history keeps stated value and conditions tied to the exact timel
   assert.deepEqual(opened, []);
 });
 
+test('proposal cards retain payment labels and their exact return row', () => {
+  const groups = fixture();
+  const proposal = groups[0].members[0].reading.compact.proposal;
+  proposal.payment_form = 'stock';
+  proposal.components.push({ display: 'up to $5 CVR', contingent: true, basis: 'STATED' });
+  const html = renderToStaticMarkup(React.createElement(ProposalHistoryView,
+    { groups, complete: true, styles, timelineHref }));
+  assert.match(html, /Up to \$40 per share in stock/);
+  assert.match(html, /up to \$5 CVR · contingent/);
+  assert.ok(html.includes(`id="proposal-row-${occurrenceId('1')}"`));
+  const opened = [];
+  const view = ProposalHistoryView({ groups, complete: true, styles, timelineHref,
+    onOpenTimeline: (...args) => opened.push(args) });
+  function elements(node) {
+    if (!React.isValidElement(node)) return [];
+    return [node, ...React.Children.toArray(node.props.children).flatMap(elements)];
+  }
+  const link = elements(view).find(element => element.type === 'a'
+    && element.props.children === 'Open event and sources');
+  link.props.onClick({ button: 0, preventDefault() {} });
+  assert.deepEqual(opened, [[occurrenceId('1'), `proposal-row-${occurrenceId('1')}`]]);
+});
+
 test('an incomplete empty input reports loading and does not make an empty-scope claim', () => {
   for (const View of [ProposalHistoryView, DocumentsView, AdvisersView]) {
     const html = renderToStaticMarkup(React.createElement(View, { groups: [], styles }));

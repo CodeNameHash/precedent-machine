@@ -9182,8 +9182,15 @@ a second Back-navigation issue after leaving Search for an event. The repair
 now records the exact Search URL in the router's history metadata, handles
 restored browser pages and prevents stale responses from restoring an earlier
 query. Tests cover two Back steps, a new search after Back and repeated returns
-to the same query. It still requires the actual browser replay after deployment.
-No new extraction, publication or database write is involved.
+to the same query. Private Preview f17d8b2 passes that complete browser sequence:
+11 supported matches, 20 broader matches, the exact event, Back through both
+queries and finally the empty Search page. Each address agrees with the visible
+filters and results. A different search after Back and repeated event returns
+also pass, with fresh result requests. Unsupported rejection wording makes no
+search request. Search requests took 2.441-4.211 seconds; the deeply linked
+event appeared after five Background requests, about 20 seconds total. At
+390 pixels there is no horizontal overflow or browser error. No new extraction,
+publication or database write is involved.
 
 Documents acceptance check, 13 September 2026: the Background-only page retains
 seven NDA dates/counterparties and exact source links, but still omits saved

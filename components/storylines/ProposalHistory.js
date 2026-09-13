@@ -9,7 +9,43 @@ function proposalHistoryRows(groups, topic) {
     && (topic.key === 'all-proposals' || group.topics.find(row => row.key === topic.key)
       ?.occurrence_ids.includes(member.occurrence_id)))
     .map(member => ({ occurrenceId: member.occurrence_id, timing: group.timing,
-      proposal: member.reading.compact?.proposal || null, hasIssue: member.has_review_issue })));
+      proposal: member.reading.compact?.proposal || null, hasIssue: member.has_review_issue,
+      calculations: (group.summary_links || []).filter(link =>
+        link.basis === 'EXACT_PROPOSAL_CONSIDERATION_CALCULATION'
+        && link.anchor_occurrence_id === member.occurrence_id).flatMap(link => {
+        const child = group.members.find(item => item.occurrence_id === link.child_occurrence_id
+          && item.concept_id === 'process.consideration_calculation');
+        const calculation = child?.reading.compact?.calculation;
+        return calculation ? [{ ...calculation, occurrenceId: child.occurrence_id,
+          hasIssue: child.has_review_issue }] : [];
+      }) })));
+}
+
+function proposalRowAnchor(occurrenceId) {
+  return /^occurrence:[a-f0-9]{64}$/.test(occurrenceId || '')
+    ? `proposal-row-${occurrenceId}` : null;
+}
+
+function componentLabel(component) {
+  return `${component.basis === 'CALCULATED' ? 'Calculated: ' : ''}${component.display}`
+    + (component.contingent ? ' · contingent' : '');
+}
+
+function ProposalCalculations({ row, onJump, timelineHref = null, returnAnchor = null }) {
+  if (!row.calculations?.length) return null;
+  return h('ul', { 'aria-label': 'Linked proposal calculations' }, row.calculations.map(item =>
+    h('li', { key: item.occurrenceId },
+      h('strong', null, `Source-reported ${item.kind.toLowerCase()}: ${item.display}`),
+      item.subject && h('p', null, item.subject),
+      item.conditions?.length > 0 && h('ul', null,
+        item.conditions.map((text, index) => h('li', { key: index }, text))),
+      item.hasIssue && h('p', null, 'Flagged draft'),
+      h('a', { href: typeof timelineHref === 'function' ? timelineHref(item.occurrenceId)
+        : `#${encodeURIComponent(item.occurrenceId)}`, onClick: event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey
+          || event.altKey || typeof onJump !== 'function') return;
+        event.preventDefault(); onJump(item.occurrenceId, returnAnchor);
+      } }, 'Calculation source'))));
 }
 
 function proposalChartPoints(rows) {
@@ -34,7 +70,7 @@ function proposalChartPoints(rows) {
   });
 }
 
-function ProposalChart({ rows, styles, onJump, timelineHref = null }) {
+function ProposalChart({ rows, styles, onJump, timelineHref = null, returnAnchorFor = null }) {
   const points = proposalChartPoints(rows);
   if (points.length < 2) return null;
   const bidders = [...new Set(points.map(point => point.bidder))];
@@ -69,7 +105,8 @@ function ProposalChart({ rows, styles, onJump, timelineHref = null }) {
           onClick: event => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey
               || event.altKey || typeof onJump !== 'function') return;
-            event.preventDefault(); onJump(point.occurrenceId);
+            event.preventDefault(); onJump(point.occurrenceId,
+              typeof returnAnchorFor === 'function' ? returnAnchorFor(point.occurrenceId) : null);
           },
           'aria-label': `${dateLabel(point.date)}, ${point.bidder}, ${point.kind === 'maximum' ? 'maximum' : 'stated price or initial payment'}: ${point.display}. ${point.proposal.stated_terms || 'Payment form not shown.'} Jump to event` },
           h('circle', { cx: x(point.date), cy: y(point.amount), r: 3.6, stroke: series.color,
@@ -91,17 +128,20 @@ function ProposalHistory({ rows, styles, onJump }) {
       h('header', null, h('h4', null, readableDate(row.timing)),
         row.proposal?.bidder && h('span', null, row.proposal.bidder)),
       row.hasIssue && h('p', { className: styles.proposalIssue }, 'Flagged draft'),
-      row.proposal?.per_share && h('p', { className: styles.proposalPrice }, row.proposal.per_share.display),
+      row.proposal?.per_share && h('p', { className: styles.proposalPrice }, row.proposal.per_share.display,
+        row.proposal.payment_form ? ` in ${row.proposal.payment_form}` : ''),
       row.proposal?.components?.length > 0 && h('p', { className: styles.proposalComponents },
-        row.proposal.components.map(component => component.display).join(' + ')),
+        row.proposal.components.map(componentLabel).join(' + ')),
       row.proposal?.aggregate && h('p', { className: styles.proposalAggregate },
         row.proposal.aggregate.basis === 'CALCULATED' ? 'Calculated: ' : '',
         row.proposal.aggregate.display),
       !visible.includes(row) && h('p', { className: styles.accountNote }, 'See event for proposal terms.'),
+      h(ProposalCalculations, { row, onJump }),
       h('a', { href: `#${encodeURIComponent(row.occurrenceId)}`, onClick: event => {
         event.preventDefault(); onJump(row.occurrenceId); } }, 'Jump to event'))),
     rows.length > visible.length && h('p', { className: styles.accountNote },
       `${rows.length - visible.length} proposal ${rows.length - visible.length === 1 ? 'record is' : 'records are'} not reduced to a numeric value here.`));
 }
 
-module.exports = { ProposalHistory, ProposalChart, proposalHistoryRows, proposalChartPoints };
+module.exports = { ProposalHistory, ProposalChart, proposalHistoryRows, proposalChartPoints,
+  proposalRowAnchor, componentLabel, ProposalCalculations };

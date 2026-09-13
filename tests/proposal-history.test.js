@@ -6,7 +6,8 @@ const { renderToStaticMarkup } = require('react-dom/server');
 require.extensions['.css'] = module => { module.exports = new Proxy({}, {
   get: (_target, key) => String(key)
 }); };
-const { ProposalHistory, proposalChartPoints, proposalHistoryRows }
+const { ProposalHistory, ProposalChart, proposalChartPoints, proposalHistoryRows,
+  proposalRowAnchor, componentLabel, ProposalCalculations }
   = require('../components/storylines/ProposalHistory');
 const styles = new Proxy({}, { get: (_, key) => key });
 const money = (amount, extra = {}) => ({ display: `$${amount} per share`, amount,
@@ -78,4 +79,74 @@ test('graph retains different payment forms and CVR conditions without implying 
   assert.ok(html.includes('not comparable economic value'));
   terms.forEach(term => assert.ok(html.includes(term)));
   assert.equal((html.match(/aria-label="[^\"]+clinical milestones/g) || []).length, 2);
+});
+
+test('only an exact saved calculation link attaches economics to its proposal', () => {
+  const proposal = { occurrence_id: row(1).occurrenceId, concept_id: 'bid.proposal',
+    reading: { compact: { proposal: { bidder: 'Party 1', components: [] } } } };
+  const calc = { occurrence_id: row(2).occurrenceId,
+    concept_id: 'process.consideration_calculation', has_review_issue: true,
+    reading: { compact: { calculation: { kind: 'PREMIUM', display: '20%',
+      subject: 'Premium to the stated reference price', conditions: ['Based on the stated date.'] } } } };
+  const group = { timing: row(1).timing, topics: [], members: [proposal, calc] };
+  const rows = () => proposalHistoryRows([group], { key: 'all-proposals' });
+  assert.deepEqual(rows()[0].calculations, []);
+  group.summary_links = [{ basis: 'EXACT_PROPOSAL_CONSIDERATION_CALCULATION',
+    anchor_occurrence_id: proposal.occurrence_id, child_occurrence_id: calc.occurrence_id }];
+  assert.equal(rows()[0].calculations[0].occurrenceId, calc.occurrence_id);
+  const html = renderToStaticMarkup(React.createElement(ProposalCalculations, {
+    row: rows()[0], timelineHref: id => `/exact?job_id=saved#${encodeURIComponent(id)}` }));
+  assert.match(html, /Source-reported premium: 20%/);
+  assert.match(html, /Premium to the stated reference price/);
+  assert.match(html, /Based on the stated date/);
+  assert.match(html, /Flagged draft/);
+  assert.ok(html.includes(`/exact?job_id=saved#${encodeURIComponent(calc.occurrence_id)}`));
+  for (const altered of [
+    { anchor_occurrence_id: row(3).occurrenceId },
+    { child_occurrence_id: row(3).occurrenceId },
+    { basis: 'EXACT_REVISED_PROPOSAL_RECORD' }
+  ]) {
+    const copy = { ...group, summary_links: [{ ...group.summary_links[0], ...altered }] };
+    assert.deepEqual(proposalHistoryRows([copy], { key: 'all-proposals' })[0].calculations, []);
+  }
+});
+
+test('compact histories label payment form, calculated components and contingent amounts', () => {
+  const entry = row(1, { per_share: money('21.13'), payment_form: 'cash',
+    aggregate: { display: '$2 billion total', basis: 'CALCULATED' }, components: [] });
+  const html = renderToStaticMarkup(React.createElement(ProposalHistory, {
+    rows: [entry], styles, onJump() {} }));
+  assert.match(html, /\$21.13 per share in cash/);
+  assert.match(html, /Calculated: \$2 billion total/);
+  assert.equal(componentLabel({ display: 'up to $5 CVR', contingent: true, basis: 'STATED' }),
+    'up to $5 CVR · contingent');
+  assert.equal(componentLabel({ display: '$10', contingent: false, basis: 'CALCULATED' }),
+    'Calculated: $10');
+});
+
+function elements(node) {
+  if (!React.isValidElement(node)) return [];
+  return [node, ...React.Children.toArray(node.props.children).flatMap(elements)];
+}
+
+test('chart and calculation links preserve the proposal row without overriding modified clicks', () => {
+  const rows = [row(1, { per_share: money('20'), components: [] }),
+    row(2, { per_share: money('22'), components: [] })];
+  const calls = [];
+  const anchor = proposalRowAnchor(rows[0].occurrenceId);
+  assert.equal(anchor, `proposal-row-${rows[0].occurrenceId}`);
+  assert.equal(proposalRowAnchor('occurrence:invalid'), null);
+  const chart = ProposalChart({ rows, styles, onJump: (...args) => calls.push(args),
+    returnAnchorFor: proposalRowAnchor });
+  const link = elements(chart).find(element => element.type === 'a');
+  link.props.onClick({ button: 0, preventDefault() {} });
+  assert.deepEqual(calls, [[rows[0].occurrenceId, anchor]]);
+  link.props.onClick({ button: 0, ctrlKey: true, preventDefault() { assert.fail(); } });
+  assert.equal(calls.length, 1);
+  const calculation = ProposalCalculations({ row: { calculations: [{ kind: 'PRICE',
+    display: '$22', occurrenceId: rows[1].occurrenceId, conditions: [] }] },
+  returnAnchor: anchor, onJump: (...args) => calls.push(args) });
+  elements(calculation).find(element => element.type === 'a').props
+    .onClick({ button: 0, preventDefault() {} });
+  assert.deepEqual(calls[1], [rows[1].occurrenceId, anchor]);
 });

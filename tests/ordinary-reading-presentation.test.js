@@ -220,6 +220,7 @@ test('a simple actual aggregate-first bid becomes per-share-first prose', () => 
     proposal: {
       bidder: 'Party 1',
       stated_terms: '$2.0 billion in cash, representing a price of $21.13 per share of Metsera common stock',
+      payment_form: 'cash',
       per_share: { display: '$21.13 per share', amount: '21.13', currency: 'USD',
         unit: 'PER_SHARE', maximum: false, approximate: false, basis: 'STATED' },
       aggregate: { display: '$2.0 billion total', amount: '2.0', currency: 'USD',
