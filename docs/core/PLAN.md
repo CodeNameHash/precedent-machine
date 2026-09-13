@@ -71,7 +71,15 @@ and source bindings. The clean full offline suite and type check pass on
 repair makes Search and Comparison refuse unknown event types before reads,
 using the same 26-event vocabulary as the form and typed compiler. The other
 visible task is checking the smallest authority needed for actual 2.4 results;
-no model or data work is enabled by that preflight. Queue
+no model or data work is enabled by that preflight. The corrected preflight
+uses the existing exact 95-passage Background-only bundle, not the older
+229-passage selection across six sections. Its initial estimate is 182 new
+calls, including source checks and reference resolution. This is a bounded
+attempt, not a completion guarantee. One DEVELOPMENT selection can point to
+that saved directory without recapture or a dynamic source-policy change.
+The proposed absolute ceiling is 575 against 393 calls already reserved.
+Ben's explicit approval is pending. No configuration, job or service was changed.
+Queue
 code and its database migration remain preparation only: no
 migration apply, configuration enablement, job submission or model call is
 authorised. The visible search task has completed navigation, bounded loading
@@ -9948,9 +9956,18 @@ or saved legal acceptance was written during verification.
       result read; the same fix covers Comparison. Inherited programming-object
       names cannot become event or response terms. The 101 focused checks and
       type check pass; independent vocabulary and parser reviews are clear.
-      Private acceptance of this final refusal repair is pending. Semantic
+      Private 547bacc passes the live request check: unknown event types are
+      refused in all three query versions, while 45 saved Board decisions
+      remain searchable. The stable private alias points to that build.
+      Browser acceptance of this final refusal repair is pending. Semantic
       retrieval and five-deal product acceptance remain separate requirements.
 - [ ] Add deterministic structured search and comparison.
+      Local matching-record display repair: an event-filter result now takes
+      its short wording and primary sources from the exact matching records,
+      rather than the first unrelated record in a shared occurrence. Event
+      links, review warnings, conditions and response-specific detail remain
+      unchanged. The unfiltered display is unchanged. All 102 neighbouring
+      Search and Comparison checks pass. Private verification is pending.
 - [ ] Add labelled semantic retrieval for differently worded passages.
 - [ ] Create a named, versioned comparison universe before showing unusual
       findings.

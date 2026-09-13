@@ -227,6 +227,53 @@ test('filters by bidder and event, paginates deterministically, and refuses unkn
   /ORDINARY_ANALYSIS_SEARCH_QUERY_INVALID/);
 });
 
+test('event filter displays only matching record wording and source within a mixed occurrence', () => {
+  const sibling = occurrence('3', 'process.material_event', {
+    event_date: '2025-09-10', description: 'Management discussed a separate process update.'
+  }, { state: 'EXACT_DATE', field: 'event_date', label: '2025-09-10',
+    sort_key: '2025-09-10' });
+  const decision = occurrence('4', 'governance.decision', {
+    decision_body: 'Board', decision_action: 'The Board authorised further discussions.',
+    subject: 'Party 1 proposal', conditions: [], qualifications: ['Subject to fiduciary duties.']
+  }, sibling.timing).records[0];
+  decision.occurrence_id = sibling.occurrence_id;
+  const laterDecision = occurrence('5', 'governance.decision', {
+    decision_body: 'Board', decision_action: 'The Board requested revised terms.',
+    subject: 'Party 2 proposal', conditions: ['Improved price.'], qualifications: []
+  }, sibling.timing).records[0];
+  laterDecision.occurrence_id = sibling.occurrence_id;
+  sibling.records.push(decision, laterDecision);
+  const nonmatch = occurrence('6', 'contact.event', { parties: ['Target', 'Party 3'],
+    contact_date: '2025-09-10', relative_time: null,
+    description: 'The parties held an unrelated call.' }, sibling.timing);
+  const selectedScope = scope('DRAFT', [sibling, nonmatch]);
+  const selected = query({ schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+    event: 'governance.decision', text: null, topic: null });
+  const result = searchOrdinaryAnalysis({ scopes: [selectedScope], query: selected });
+  assert.equal(result.coverage.examined_occurrence_count, 2);
+  assert.equal(result.coverage.matched_occurrence_count, 1);
+  const row = result.lanes.draft[0];
+  assert.equal(row.heading, 'Governance action');
+  assert.match(row.lead, /authorised further discussions/i);
+  assert.deepEqual(row.event_types, ['process.material_event', 'governance.decision']);
+  assert.deepEqual(row.source_links.map(link => link.evidence_span_id),
+    [...decision.evidence_span_ids, ...laterDecision.evidence_span_ids]);
+  const source = new URL(row.source_links[0].href, 'https://search.example');
+  assert.equal(source.searchParams.get('occurrence_id'), sibling.occurrence_id);
+  assert.equal(source.searchParams.get('record_id'), decision.record_id);
+  assert.equal(row.href.endsWith(`#${encodeURIComponent(sibling.occurrence_id)}`), true);
+  assert.equal(row.unresolved_issue, false);
+  assert.ok(row.decision_details.some(detail => detail.text === 'Subject to fiduciary duties.'));
+  assert.ok(row.decision_details.some(detail => detail.text === 'Improved price.'));
+
+  const unfiltered = searchOrdinaryAnalysis({ scopes: [selectedScope], query: {
+    ...selected, event: null } }).lanes.draft[0];
+  assert.notEqual(unfiltered.heading, row.heading);
+  assert.match(unfiltered.lead, /separate process update/i);
+  assert.deepEqual(unfiltered.source_links.map(link => link.evidence_span_id),
+    sibling.records.flatMap(record => record.evidence_span_ids));
+});
+
 test('known bidder attribution finds later contacts and reviewed links retain release authority', () => {
   const contact = searchOrdinaryAnalysis({ scopes: [scope('DRAFT', [exact, unknown])],
     query: query({ bidder: 'Pfizer', event: 'contact.event' }) });
