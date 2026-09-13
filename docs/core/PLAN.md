@@ -9066,7 +9066,7 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       determination and follow-up action. Support topic/action search and
       supported links to prior and later discussions. Do not confuse similar
       subject matter with an established continuation or resolution.
-- [ ] Deliver Documents as a useful record of NDAs, merger-agreement points
+- [x] Deliver Documents as a useful record of NDAs, merger-agreement points
       negotiated and other agreements: compact party positions by date and
       topic, supported changes, full details, source context and event links.
       Distinguish disclosed terms from possession of an actual document.
@@ -9093,7 +9093,7 @@ Latest scope correction, 12 September 2026: Ben rejected keeping other filing
 sections in the detailed views and current search. At private Preview 3b249b7,
 Metsera's timeline filter shows 359 Background records out of 533 saved records.
 The other 174 records are outside Background; none has unknown membership.
-The stable shared URL now points to private Preview 7bf969f, including the
+The stable shared URL now points to private Preview 2a86f5c, including the
 b366f99 scope correction and f7b3df9 narrow-screen layout repair, with the same
 boundary across Timeline, Proposal history, Board
 meetings, Documents, Advisers, Inspection, Overview and search. Outside and
@@ -9192,17 +9192,21 @@ event appeared after five Background requests, about 20 seconds total. At
 390 pixels there is no horizontal overflow or browser error. No new extraction,
 publication or database write is involved.
 
-Documents acceptance check, 13 September 2026: the Background-only page retains
-seven NDA dates/counterparties and exact source links, but still omits saved
-standstill terms and execution-version MAE terms. Related termination-fee and
-CVR disclosures need neutral topic grouping without an inferred resolution.
-A one-party adviser engagement was incorrectly worded as self-signing, and
-returning from an event lost the Documents topic position. These concrete
-fixes are implemented and independently reviewed, with 68 focused tests
-passing. Topic families are neutral and not deal-specific. The one-party
-wording reports disclosed execution without inventing another signatory.
-The return anchor preserves both the exact URL and router history metadata.
-The combined browser check is still required before closing Documents.
+Documents acceptance passed on private Preview 2a86f5c, 13 September 2026.
+The Background-only page shows 89 document rows across three sections and 69
+negotiated-topic groups. It includes saved standstill terms, diligence access
+and September 21 execution-version MAE terms. Initial and execution disclosures
+for termination fees and CVR terms appear together without claiming resolution
+or supersession. Topic families are neutral and not deal-specific. Proposal
+changes show their saved descriptions. The one-party engagement wording reports
+disclosed execution without inventing another signatory. The exact MAE source
+sentence and bounded before/after context opened, but took about 62 seconds.
+Source-opening speed remains open under interface performance. Desktop and
+390-pixel checks preserve the exact document row, saved job and scroll position
+after opening an event and pressing Back. No overflow or browser errors were
+recorded. Comment controls remain intact; no comment was written. Independent
+review, 68 focused tests, type checking and the remote build pass. Documents
+functionality is verified; Ben's next product review is still welcome.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser

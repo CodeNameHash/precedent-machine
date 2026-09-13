@@ -42,7 +42,9 @@ function Qualifications({ rows }) {
 }
 
 function AdviserRow({ row, styles, onOpenTimeline, timelineHref }) {
-  return h('article', { className: styles.dealSubviewRow },
+  const returnAnchor = /^occurrence:[a-f0-9]{64}$/.test(row.occurrenceId || '')
+    ? `adviser-row-${row.occurrenceId}` : null;
+  return h('article', { className: styles.dealSubviewRow, id: returnAnchor },
     h('p', { className: styles.dealSubviewDate }, readableDate(row.timing)),
     h('h3', null, row.attribution),
     row.lead && h('p', null, row.lead),
@@ -55,7 +57,7 @@ function AdviserRow({ row, styles, onOpenTimeline, timelineHref }) {
       : `#${encodeURIComponent(row.occurrenceId)}`,
     onClick: event => { if (event.button === 0 && !event.metaKey && !event.ctrlKey
       && !event.shiftKey && !event.altKey && typeof onOpenTimeline === 'function') {
-      event.preventDefault(); onOpenTimeline(row.occurrenceId);
+      event.preventDefault(); onOpenTimeline(row.occurrenceId, returnAnchor);
     } } }, 'Open event and sources'));
 }
 
@@ -78,4 +80,4 @@ function AdvisersView({ groups = [], complete = false, styles = {},
       'No adviser events are in this saved account.'));
 }
 
-module.exports = { AdvisersView, adviserSections, savedAttribution };
+module.exports = { AdvisersView, AdviserRow, adviserSections, savedAttribution };

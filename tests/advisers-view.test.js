@@ -7,7 +7,7 @@ const { renderToStaticMarkup } = require('react-dom/server');
 require.extensions['.css'] = module => { module.exports = new Proxy({}, {
   get: (_target, key) => key
 }); };
-const { AdvisersView, adviserSections }
+const { AdvisersView, AdviserRow, adviserSections }
   = require('../components/storylines/AdvisersView');
 const { projectReadingRecord } = require('../lib/storylines/ordinary-reading-presentation');
 const { projectOrdinaryEventAccount } = require('../lib/storylines/ordinary-event-account');
@@ -79,4 +79,30 @@ test('the recorded future-services disclosure is shown without an adviser-relati
   assert.match(html, /<h3[^>]*>Morgan Stanley<\/h3>/);
   assert.match(html, /may seek to provide financial advisory and financing services/);
   assert.doesNotMatch(html, /adviser interest/i);
+});
+
+test('saved contingent fees have visible amounts without claiming they were paid', () => {
+  const fee = metsera.candidates.find(row => row.concept_id === 'adviser.fee');
+  const selected = groups([fee]);
+  const html = renderToStaticMarkup(React.createElement(AdvisersView,
+    { groups: selected, complete: true, styles, timelineHref }));
+  assert.match(html, /Disclosed fee: \$30,000,000 total\. Contingent payment\./);
+  assert.ok(html.indexOf('Disclosed fee:') < html.indexOf('<details'));
+  assert.match(html, /Consummation of the Merger/);
+  assert.doesNotMatch(html, /was paid|has received/);
+});
+
+test('adviser event links return to the exact row and retain modified-click behaviour', () => {
+  const fee = metsera.candidates.find(row => row.concept_id === 'adviser.fee');
+  const row = adviserSections(groups([fee])).get('Fees')[0];
+  const opened = [];
+  const tree = AdviserRow({ row, styles, timelineHref,
+    onOpenTimeline: (...args) => opened.push(args) });
+  assert.equal(tree.props.id, `adviser-row-${row.occurrenceId}`);
+  const link = React.Children.toArray(tree.props.children).find(child => child.type === 'a');
+  link.props.onClick({ button: 0, preventDefault() {} });
+  assert.deepEqual(opened, [[row.occurrenceId, `adviser-row-${row.occurrenceId}`]]);
+  link.props.onClick({ button: 0, metaKey: true, preventDefault() { assert.fail(); } });
+  assert.equal(opened.length, 1);
+  assert.equal(link.props.href, timelineHref(row.occurrenceId));
 });

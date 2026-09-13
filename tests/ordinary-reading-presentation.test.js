@@ -521,8 +521,38 @@ test('other adviser records retain financial terms through the existing account 
   } });
   assert.equal(result.heading, 'Adviser fee');
   assert.deepEqual(result.tags, ['Adviser']);
+  assert.equal(result.lead, 'Disclosed fee: $45 million total. Mixed payment timing.');
   for (const text of ['$45 million', '$5 million payable on announcement and $40 million on closing',
     'Closing of the merger.']) assert.ok(result.bullets.some(bullet => bullet.includes(text)));
+});
+
+test('dated engagements and fee summaries keep the stated limits without inferring payment', () => {
+  const value = { engagement_date: '2025-01-01', adviser: 'Firm A', client: 'Company',
+    disclosed_role: 'Financial adviser', conditions: [] };
+  const engagement = projectReadingRecord({ concept_id: 'adviser.engagement', value });
+  assert.equal(engagement.lead, 'Firm A was engaged by Company. Role: Financial adviser.');
+  const definition = projectReadingRecord({ concept_id: 'adviser.engagement',
+    value: { ...value, engagement_date: null } });
+  assert.equal(definition.lead, 'Firm A was identified as Financial adviser.');
+  assert.ok(definition.bullets.includes('No engagement date is recorded.'));
+  for (const [amount, currency, expected] of [['12500.50', 'EUR', 'EUR 12,500.50'],
+    ['1234.5678', 'USD', '$1,234.5678'],
+    ['9007199254740993', 'USD', '$9,007,199,254,740,993']]) {
+    const fee = projectReadingRecord({ concept_id: 'adviser.fee', value: {
+      adviser: 'Firm A', amount, currency, amount_basis: 'AGGREGATE',
+      payment_timing: 'CONTINGENT', payment_conditions: ['Completion.'] } });
+    assert.equal(fee.lead, `Disclosed fee: ${expected} total. Contingent payment.`);
+    assert.ok(fee.bullets.includes('Completion.'));
+  }
+  assert.equal(projectReadingRecord({ concept_id: 'adviser.fee', value: {
+    adviser: 'Firm A', amount: null, formula: 'As agreed.' } }).lead, 'Fee amount not stated.');
+  for (const extra of [{ formula: null, payment_conditions: [] },
+    { formula: 'Half on signing.', payment_conditions: [] },
+    { formula: null, payment_conditions: ['Completion.'] }]) {
+    assert.equal(projectReadingRecord({ concept_id: 'adviser.fee', value: {
+      adviser: 'Firm A', amount: '100', currency: 'USD', payment_timing: 'MIXED',
+      ...extra } }).lead, 'Disclosed fee: $100. Mixed payment timing.');
+  }
 });
 
 test('advice and opinion wording preserves reported-only and non-delivery states', () => {
