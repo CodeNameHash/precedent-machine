@@ -12,11 +12,11 @@ function compile(input, scopeKeys = scopes) {
   return compileOrdinaryAnalysisTypedSearch({ input, scopeKeys });
 }
 
-test('compiles the explicit Board-response term into the ordinary 1.1 query only', () => {
+test('compiles the explicit Board-response term into the source-backed 1.2 query', () => {
   const result = compile('Board responses to proposals');
   assert.equal(result.ok, true);
   assert.deepEqual(result.query, {
-    schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+    schema: 'storylines-ordinary-analysis-search-query/1.2.0',
     scope_keys: scopes,
     bidder: null,
     event: null,
@@ -25,7 +25,8 @@ test('compiles the explicit Board-response term into the ordinary 1.1 query only
     cursor: null,
     limit: 20,
     text: null,
-    topic: 'PROPOSAL_RESPONSE'
+    topic: 'PROPOSAL_RESPONSE',
+    response_category: null
   });
   assert.match(result.interpretation, /Board responses to proposals/);
   assert.equal(result.broader_search, null);
@@ -62,6 +63,7 @@ test('normalises only case, spacing and clause order while keeping literal value
   assert.equal(first.normalized_input,
     'show BOARD RESPONSES TO PROPOSALS ; words: Regulatory concerns ; bidder: Pfizer');
   assert.equal(compile('find board responses to proposals').query.topic, 'PROPOSAL_RESPONSE');
+  assert.equal(compile('find proposal responses').query.response_category, null);
   assert.equal(compile('show all saved events').query.topic, null);
 });
 
@@ -70,7 +72,7 @@ test('compiles one bounded natural Board-response question with supported qualif
     + '2025-01-01 and 2025-09-30 mentioning "closing certainty"?');
   assert.equal(result.ok, true);
   assert.deepEqual(result.query, {
-    schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+    schema: 'storylines-ordinary-analysis-search-query/1.2.0',
     scope_keys: scopes,
     bidder: 'Pfizer',
     event: null,
@@ -79,7 +81,8 @@ test('compiles one bounded natural Board-response question with supported qualif
     cursor: null,
     limit: 20,
     text: 'closing certainty',
-    topic: 'PROPOSAL_RESPONSE'
+    topic: 'PROPOSAL_RESPONSE',
+    response_category: null
   });
   assert.match(result.interpretation, /Board responses to proposals/);
   assert.match(result.interpretation, /bidder "Pfizer"/);
@@ -182,8 +185,8 @@ test('does not drop a natural qualifier from a refused classification request', 
 });
 
 test('refuses legal classification and keeps the broader Board search behind a separate offer', () => {
-  for (const input of ['Outright rejections; bidder: Pfizer', 'Conditional refusals; bidder: Pfizer',
-    'Reasons for saying no to a bid; bidder: Pfizer', 'Board said no to proposals; bidder: Pfizer',
+  for (const input of ['Reasons for saying no to a bid; bidder: Pfizer',
+    'Board said no to proposals; bidder: Pfizer',
     'Bids the Board did not accept; bidder: Pfizer']) {
     const result = compile(input);
     assert.equal(result.ok, false);
@@ -195,6 +198,45 @@ test('refuses legal classification and keeps the broader Board search behind a s
     assert.equal(result.broader_search.query.topic, 'PROPOSAL_RESPONSE');
     assert.equal(result.broader_search.query.bidder, 'Pfizer');
     assert.deepEqual(result.broader_search.query.scope_keys, scopes);
+  }
+});
+
+test('compiles only exact saved response categories into the 1.2 query', () => {
+  const cases = [
+    ['Outright rejections; bidder: Pfizer', 'OUTRIGHT_REJECTION'],
+    ['Conditional refusals; bidder: Pfizer', 'CONDITIONAL_REFUSAL'],
+    ['Concerns without rejection; bidder: Pfizer', 'CONCERN_WITHOUT_REJECTION'],
+    ['Board responses to proposals; response: outright rejection', 'OUTRIGHT_REJECTION'],
+    ['Proposal responses; response category: concern without rejection',
+      'CONCERN_WITHOUT_REJECTION'],
+    ['Board responses to proposals; response: outright rejection; event: Board decisions',
+      'OUTRIGHT_REJECTION'],
+    ['Board responses to proposals; response: CONDITIONAL_REFUSAL', 'CONDITIONAL_REFUSAL']
+  ];
+  for (const [input, responseCategory] of cases) {
+    const result = compile(input);
+    assert.equal(result.ok, true, input);
+    assert.equal(result.query.schema, 'storylines-ordinary-analysis-search-query/1.2.0', input);
+    assert.equal(result.query.topic, 'PROPOSAL_RESPONSE', input);
+    assert.equal(result.query.response_category, responseCategory, input);
+    assert.match(result.interpretation, /saved response category/i, input);
+  }
+  assert.equal(compile('Proposal responses; response: outright rejection; event: Board decisions')
+    .query.event, 'governance.decision');
+  assert.equal(compile('rejections; bidder: Pfizer').failure.reason,
+    'LEGAL_CLASSIFICATION_UNSUPPORTED');
+});
+
+test('fails closed on unknown or duplicate response category filters', () => {
+  const cases = [
+    ['Board responses to proposals; response: probably rejected', 'INVALID_RESPONSE_CATEGORY'],
+    ['Outright rejections; response: outright rejection', 'DUPLICATE_FILTER']
+  ];
+  for (const [input, reason] of cases) {
+    const result = compile(input);
+    assert.equal(result.ok, false, input);
+    assert.equal(result.failure.reason, reason, input);
+    assert.equal(result.query, null, input);
   }
 });
 

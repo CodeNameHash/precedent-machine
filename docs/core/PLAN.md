@@ -61,20 +61,21 @@ Current allocation: root integrates and verifies the combined product changes.
 The visible Background task has completed Documents and Board browser acceptance
 and verified the disabled live state of browser-requested narrative drafts.
 Comment 21's short hover history and pinned sidebar are now live and verified.
-That task has clarified comment 29's category warning locally without accepting
-a fact, and now connects the source labels to the reading interface.
-Root checks the remaining Proposal history requirements and integrates the
-source-display repairs for comments 20 and 34. Queue
+That task has completed browser acceptance of comments 20, 29 and 34 without
+accepting a fact. Their source labels and warning explanation are live.
+It now implements the proposal-response Search controls and verifies them
+with synthetic results. Root integrates the exact response filters and
+source bindings while the other visible task extends the existing extraction
+and review profile. Queue
 code and its database migration remain preparation only: no
 migration apply, configuration enablement, job submission or model call is
 authorised. The visible search task has completed navigation, bounded loading
 and the Inspection count correction. Its bounded plain-English Search is now
 live and browser-verified. Its fixed reviewed-set comparison code and query
 return navigation pass independent and synthetic browser checks; real data
-activation remains held. That task now makes source ordering and field-use
-labels reflect exact saved evidence identities, without changing the saved
-facts. It owns the bounded source-data read while the Background task owns
-the interface wiring. Reassign each task to the next
+activation remains held. The new proposal-response profile remains code-only:
+no existing deal is reclassified and no default profile is activated.
+Reassign each task to the next
 independent item above when its current work is verified. No extra research or
 new platform work is required before these behaviours reach the page.
 
@@ -9188,13 +9189,24 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       stated reason, Board action and source. Explain the match, keep draft and
       reviewed results separate and open exact event/context. This does not
       by itself close natural-language compilation or semantic retrieval below.
-      The next code-only change reuses extraction, source checking and review.
-      A new versioned profile will retain source-backed draft response
-      categories and stated reasons. It will not alter frozen older profiles
-      or classify existing text by keywords. Search will match saved categories
-      per decision, not label a whole meeting. Unclassified wording remains
-      visible. No manual-only assessment workflow, model call, default-profile
-      activation or saved-data write is authorised by this implementation.
+      Local implementation on 13 September reuses extraction, source checking
+      and review through opt-in profile 2.4. Older profiles and defaults are
+      unchanged. It retains draft response categories and stated reasons on
+      each decision, or a native Board/committee discussion event for a concern
+      without a decision. It does not create a decision or classify by keywords.
+      Search 1.2 matches category, bidder and words within the same response.
+      Exact original proposal quotations resolve source references before the
+      Background filter; an outside, ambiguous or context-only proposal cannot
+      supply a classified match. Unclassified wording remains available.
+      Each response retains its record type, review status, reason, conditions,
+      proposal and exact source links. Offline extraction-to-search/client
+      verification passes, including exclusion of the linked proposal from
+      Background. Synthetic browser checks cover all categories, unclassified
+      and reviewed results, exact quotations, Back/refresh and 390-pixel layout.
+      No manual-only assessment workflow, model call, default-profile activation
+      or saved-data write is authorised. Real classified results are not yet
+      available, so this checklist item remains open. Combined clean verification
+      and private deployment are next.
 
 Latest scope correction, 12 September 2026: Ben rejected keeping other filing
 sections in the detailed views and current search. At private Preview 3b249b7,

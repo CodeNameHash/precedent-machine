@@ -197,7 +197,7 @@ function backgroundBase(base, mutate = () => {}) {
   return { ...base, attachment, objects, snapshot, analysisDescriptor: descriptor };
 }
 
-function sourceContextBase(base) {
+function sourceContextBase(base, mutateSnapshot = () => {}) {
   const authority = structuredClone(base.legacyAttachment.authority);
   const analysisDescriptor = authority.package_files.find(row =>
     row.relative_path === 'analysis/phase1a-analysis.json');
@@ -233,6 +233,7 @@ function sourceContextBase(base) {
     range_ref: { range_id: ranges[index ? 1 : 0].range_id,
       range_key: ranges[index ? 1 : 0].range_key,
       scope_role: ranges[index ? 1 : 0].scope_role } }));
+  mutateSnapshot(snapshot);
   delete snapshot.section_manifest.section_manifest_id;
   snapshot.section_manifest.section_manifest_id = contentId('ordered-section-manifest',
     snapshot.section_manifest);
@@ -304,6 +305,84 @@ function sourceContextBase(base) {
   return { ...base, job, attachment, objects, projected, analysisDescriptor, sourceDescriptor,
     background, included: selected(included), outside: selected(outside) };
 }
+
+test('proposal reference bindings use every exact primary proposal evidence and exclude context evidence',
+  async t => {
+    let contextEvidenceSpanId;
+    let targetCandidateId;
+    let targetPrimaryEvidenceSpanId;
+    const recorded = await fixture(t, { extractionCandidateFactory: request => {
+      const value = { bidder: `Party ${request.source_unit.sequence_index + 1}`,
+        target: 'Target', proposal_date: '2025-01-23', consideration: '$20 per share',
+        proposal_label: null, source_binding_characterisation: 'non-binding' };
+      return [{ concept_id: 'bid.proposal', value, quotation: request.source_unit.text,
+        field_evidence: Object.fromEntries(Object.keys(value).map(field => [field,
+          { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }])) }];
+    } });
+    const base = sourceContextBase(recorded, snapshot => {
+      const proposal = snapshot.candidates.find(row => row.concept_id === 'bid.proposal');
+      const context = snapshot.candidates.find(row => row.concept_id === 'bid.proposal'
+        && row.candidate_id !== proposal.candidate_id
+        && row.evidence?.verification_state === 'EXACT_UNIQUE_MATCH');
+      assert.ok(proposal); assert.ok(context);
+      targetCandidateId = proposal.candidate_id;
+      targetPrimaryEvidenceSpanId = proposal.evidence.evidence_span_id;
+      contextEvidenceSpanId = context.evidence.evidence_span_id;
+      proposal.supporting_evidence = [structuredClone(context.evidence)];
+      proposal.supporting_evidence_span_ids = [contextEvidenceSpanId];
+    });
+    const state = JSON.parse(base.objects.get(`objects/${base.analysisDescriptor.sha256}.json`));
+    const snapshot = state.snapshots[base.job.outcome.analysis_snapshot_id];
+    const proposals = snapshot.candidates.filter(row => row.concept_id === 'bid.proposal');
+    const f = runtimeFixture(base);
+    const value = await f.runtime.readProposalReferenceBindings({
+      job_id: base.job.ordinary_analysis_job_id });
+    assert.equal(value.state, 'READY');
+    assert.deepEqual(value.result, { analysis_snapshot_id: base.job.outcome.analysis_snapshot_id,
+      bindings: proposals.map(row => ({ candidate_id: row.candidate_id,
+        document_id: row.evidence.document_id, source_unit_id: row.evidence.source_unit_id,
+        evidence_span_id: row.evidence.evidence_span_id }))
+        .sort((left, right) => left.candidate_id.localeCompare(right.candidate_id)) });
+    assert.equal(value.result.bindings.find(row => row.candidate_id === targetCandidateId)
+      .evidence_span_id, targetPrimaryEvidenceSpanId);
+    assert.notEqual(targetPrimaryEvidenceSpanId, contextEvidenceSpanId);
+    assert.deepEqual([...f.storageReads].sort(), [
+      `objects/${base.attachment.manifest_descriptor.sha256}.json`,
+      `objects/${base.analysisDescriptor.sha256}.json`,
+      `objects/${base.sourceDescriptor.sha256}.json`
+    ].sort());
+    assert.equal(f.dbRequests.length, 2);
+    assert.equal(f.bucketChecks, 1);
+  });
+
+test('proposal reference bindings preserve pending state and reject changed bytes or the wrong snapshot',
+  async t => {
+    const original = await fixture(t);
+    const pendingJob = structuredClone(original.job);
+    pendingJob.status = 'QUEUED'; pendingJob.version = 0; pendingJob.outcome = null;
+    pendingJob.updated_at = pendingJob.created_at;
+    const pending = runtimeFixture(original, { job: pendingJob });
+    assert.deepEqual(await pending.runtime.readProposalReferenceBindings({
+      job_id: pendingJob.ordinary_analysis_job_id }), {
+      state: 'PENDING', ordinary_analysis_job_id: pendingJob.ordinary_analysis_job_id,
+      analysis_status: 'QUEUED', reason: 'ANALYSIS_NOT_READY' });
+    assert.equal(pending.storageReads.length, 0);
+
+    const exact = sourceContextBase(original);
+    const changedObjects = new Map(exact.objects);
+    changedObjects.set(`objects/${exact.analysisDescriptor.sha256}.json`, Buffer.from('{}\n'));
+    const changed = runtimeFixture(exact, { objects: changedObjects });
+    await assert.rejects(changed.runtime.readProposalReferenceBindings({
+      job_id: exact.job.ordinary_analysis_job_id }), /RESULT_STORAGE_(BYTES_INVALID|DIGEST_MISMATCH)/);
+
+    const wrong = backgroundBase(original, state => {
+      state.snapshots[original.job.outcome.analysis_snapshot_id].analysis_snapshot_id
+        = `analysis-snapshot:${'f'.repeat(64)}`;
+    });
+    const mismatched = runtimeFixture(wrong);
+    await assert.rejects(mismatched.runtime.readProposalReferenceBindings({
+      job_id: wrong.job.ordinary_analysis_job_id }), /ORDINARY_BACKGROUND_SNAPSHOT_INVALID/);
+  });
 
 test('Background membership reads only the independently pinned analysis object and manifest', async t => {
   const base = backgroundBase(await fixture(t));

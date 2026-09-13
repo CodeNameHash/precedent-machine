@@ -116,6 +116,43 @@ test('topic-search response retains exact Board wording and refuses extra or reb
     ok: true, status: 200, json: async () => body }) });
   const decoded = await read(result);
   assert.deepEqual(decoded, result);
+  const responseQuery = { ...selected, schema: 'storylines-ordinary-analysis-search-query/1.2.0',
+    response_category: 'CONDITIONAL_REFUSAL' };
+  const responseResult = structuredClone(result);
+  responseResult.schema = 'storylines-ordinary-analysis-search-result/1.2.0';
+  responseResult.query = responseQuery;
+  const decision = responseResult.lanes.draft[0];
+  decision.proposal_responses = [{ record_id: `candidate:${'e'.repeat(64)}`,
+    concept_id: 'governance.decision',
+    revision_id: `revision:${'e'.repeat(64)}`, category: 'CONDITIONAL_REFUSAL',
+    stated_reason: 'The price was insufficient.', action: 'Proceed unless improved.',
+    conditions: ['Unless materially improved.'], source_links: structuredClone(decision.source_links),
+    referenced_proposals: structuredClone(decision.referenced_proposals) }];
+  const readResponse = body => searchOrdinaryAnalyses({ query: responseQuery, catalogue,
+    fetcher: async () => ({ ok: true, status: 200, json: async () => body }) });
+  assert.deepEqual(await readResponse(responseResult), responseResult);
+  const mixed = structuredClone(responseResult);
+  mixed.lanes.draft[0].event_types.push('process.material_event');
+  assert.deepEqual(await readResponse(mixed), mixed);
+  mixed.lanes.draft[0].proposal_responses[0].concept_id = 'process.material_event';
+  await assert.rejects(readResponse(mixed), /RESPONSE_INVALID/);
+  for (const mutate of [
+    value => { delete value.concept_id; },
+    value => { value.concept_id = 'contact.event'; },
+    value => { value.category = 'OUTRIGHT_REJECTION'; },
+    value => { value.category = null; },
+    value => { value.referenced_proposals = []; },
+    value => { value.record_id = `candidate:${'f'.repeat(64)}`; },
+    value => { value.revision_id = 'wrong'; },
+    value => { value.source_links = []; },
+    value => { value.stated_reason = {}; },
+    value => { value.conditions = 'Unless improved.'; },
+    value => { value.source_links[0].href += '&private=1'; }
+  ]) {
+    const altered = structuredClone(responseResult);
+    mutate(altered.lanes.draft[0].proposal_responses[0]);
+    await assert.rejects(readResponse(altered), /RESPONSE_INVALID/);
+  }
   const proposal = decoded.lanes.draft[0].referenced_proposals[0];
   const proposalRow = { ...decoded.lanes.draft[0], occurrence_id: proposal.occurrence_id,
     source_links: [proposal.source_link] };

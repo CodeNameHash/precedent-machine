@@ -6,14 +6,74 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 require.extensions['.css'] = module => { module.exports = {}; };
 const { OrdinaryAnalysisSearch, SearchResults, SearchSource } = require('../components/storylines/OrdinaryAnalysisSearch');
+const { ProcessValueList } = require('../components/storylines/ReadScopeView');
 
 test('search offers topic and detailed wording filters rather than claiming an automatic rejection judgement', () => {
   const html = renderToStaticMarkup(React.createElement(OrdinaryAnalysisSearch, {
     initialCatalogue: { scopes: [] }, fetcher: async () => { throw new Error('NO_REQUEST'); } }));
-  assert.match(html, /Board responses to proposals/);
+  assert.match(html, /Proposal responses/);
   assert.match(html, /Words in saved detail/);
   assert.match(html, /insufficient or regulatory concerns/);
   assert.doesNotMatch(html, /Confirmed rejections/);
+  assert.match(html, /Saved response category/);
+});
+
+test('renders saved proposal responses without merging their meaning or authority', () => {
+  const source = number => ({ evidence_span_id: `evidence-span:${number.repeat(64)}`,
+    href: `/source-${number}` });
+  const proposal = { occurrence_id: `occurrence:${'b'.repeat(64)}`,
+    heading: 'Party 1 proposal', lead: '$45.00 in cash plus a CVR.', unresolved_issue: false,
+    date_state: 'EXACT_DATE', date: '2025-09-10', source_link: source('c') };
+  const result = { schema: 'storylines-ordinary-analysis-search-result/1.2.0',
+    query: { response_category: 'CONDITIONAL_REFUSAL' },
+    coverage: { matched_occurrence_count: 1, examined_occurrence_count: 3,
+      excluded_unknown_date_count: 0 }, next_cursor: null, lanes: { reviewed: [], draft: [{
+      occurrence_id: `occurrence:${'a'.repeat(64)}`, deal_label: 'Synthetic deal',
+      date_state: 'EXACT_DATE', date: '2025-09-11', heading: 'Board response', lead: null,
+      decision_details: [], referenced_proposals: [], match_explanation: 'Exact saved response.',
+      proposal_responses: [{ record_id: `governance-decision:${'d'.repeat(64)}`,
+        concept_id: 'governance.decision',
+        revision_id: `candidate-revision:${'e'.repeat(64)}`, category: 'CONDITIONAL_REFUSAL',
+        stated_reason: 'The price was insufficient.', action: 'The Board declined to proceed.',
+        conditions: ['A materially improved proposal'], source_links: [source('f')],
+        referenced_proposals: [proposal] }],
+      unresolved_issue: false, bidders: ['Party 1'], source_links: [source('9')], href: '/event'
+    }] } };
+  const html = renderToStaticMarkup(React.createElement(SearchResults, { result }));
+  assert.match(html, /Draft, not precedent/);
+  assert.match(html, /Draft response category: Conditional refusal/);
+  assert.match(html, /The price was insufficient/);
+  assert.match(html, /The Board declined to proceed/);
+  assert.match(html, /A materially improved proposal/);
+  assert.match(html, /Response source 1/);
+  assert.match(html, /Referenced proposal/);
+  assert.match(html, /\$45\.00 in cash plus a CVR/);
+});
+
+test('category-filtered empty lanes state that no match does not prove absence', () => {
+  const result = { query: { response_category: 'OUTRIGHT_REJECTION' },
+    coverage: { matched_occurrence_count: 0, examined_occurrence_count: 25,
+      excluded_unknown_date_count: 0 }, next_cursor: null,
+    lanes: { reviewed: [], draft: [] } };
+  const html = renderToStaticMarkup(React.createElement(SearchResults, { result }));
+  assert.match(html, /No saved event with this response category matched/);
+  assert.match(html, /does not prove that no such response occurred/);
+  assert.match(html, /Reviewed precedent/);
+  assert.match(html, /Draft, not precedent/);
+});
+
+test('inspection renders proposal response fields with source-scoped labels', () => {
+  const value = { event_date: '2025-01-23', relative_time: null, actors: ['the Board'],
+    subject: 'Party 1 proposal', description: 'The Board discussed closing certainty.',
+    conditions: [], related_event_references: [],
+    proposal_response_category: 'CONCERN_WITHOUT_REJECTION',
+    proposal_response_stated_reason: 'The Board raised a closing-certainty concern.' };
+  const html = renderToStaticMarkup(React.createElement(ProcessValueList,
+    { conceptId: 'process.material_event', value }));
+  assert.match(html, /Saved response category/);
+  assert.match(html, /Concern discussed, no refusal stated/);
+  assert.match(html, /Stated response reason or concern/);
+  assert.doesNotMatch(html, /concern_without_rejection/);
 });
 
 test('Board search results show the action and conditions behind the short result and keep draft authority', () => {

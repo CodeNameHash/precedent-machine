@@ -32,7 +32,8 @@ function profileIdentity(profile) {
 
 async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = null, storeFormat = null,
   sourceAuditProfile = PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
-  extractionProfile = DISCLOSURE_PROCESS_PROFILE, combinedFixture = null } = {}) {
+  extractionProfile = DISCLOSURE_PROCESS_PROFILE, combinedFixture = null,
+  extractionCandidateFactory = null } = {}) {
   let bundle;
   if (combinedFixture) {
     bundle = combinedFixture.primary.bundle;
@@ -59,10 +60,13 @@ async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = nu
       const value = { contact_date: null, relative_time: request.source_unit.text,
         actors: [request.source_unit.text.split(/\s+/u)[0]], contact_form: null,
         subject: request.source_unit.text, conditions: [], related_event_references: [] };
-      return { candidates: [{ concept_id: 'contact.event', value, quotation: request.source_unit.text,
+      const candidates = extractionCandidateFactory ? extractionCandidateFactory(request)
+        : [{ concept_id: 'contact.event', value, quotation: request.source_unit.text,
         field_evidence: Object.fromEntries(Object.keys(value).map(field => [field,
-          { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }])) }], unresolved_references: [],
-      proposed_coverage: { state: 'COMPLETE', concept_ids: ['contact.event'] } };
+          { origin: 'CURRENT_EVIDENCE', evidence_span_ids: [] }])) }];
+      return { candidates, unresolved_references: [],
+        proposed_coverage: { state: 'COMPLETE',
+          concept_ids: [...new Set(candidates.map(row => row.concept_id))] } };
     } });
   const auditProvider = createModelProvider({ provider: 'offline-test', model: 'result-audit',
     parameters: { output_contract_version: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_OUTPUT_CONTRACT_VERSION,

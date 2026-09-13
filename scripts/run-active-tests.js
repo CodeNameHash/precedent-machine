@@ -100,6 +100,7 @@ const groups = [
       'tests/phase2-disclosure-profile.test.js',
       'tests/phase2-clarified-profile.test.js',
       'tests/phase2-deal-jump-definition.test.js',
+      'tests/phase2-proposal-response-profile.test.js',
       'tests/phase2-prior-source-evidence.test.js',
       'tests/phase2-recorded-metsera-deal-jump-original.test.js',
       'tests/phase2-recorded-metsera-deal-jump-linked-result.test.js',

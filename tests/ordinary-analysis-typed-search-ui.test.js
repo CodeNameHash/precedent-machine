@@ -104,7 +104,7 @@ test('shows bounded question guidance, exact-filter fallback and the exact Backg
   assert.match(html, /ordinary question/i);
   assert.match(html, /All quoted words must appear, but their order can differ/i);
   assert.match(html, /cannot classify a response as a rejection/i);
-  assert.match(html, /Board responses to proposals; bidder: Pfizer; from: 2025-01-01/);
+  assert.match(html, /Proposal responses; response category: conditional refusal; bidder: Pfizer/);
   assert.match(html, /All saved events.*all saved Background events/i);
   assert.match(html, /verified Background sections/i);
   assert.match(html, /Other filing sections and later disclosures that have not been processed are not included/);
@@ -177,14 +177,44 @@ test('typed Search runs only the compiled query and synchronises the structured 
     assert.equal(calls.length, 1);
     assert.equal(calls[0].url, '/api/storylines/analysis-search');
     assert.deepEqual(JSON.parse(calls[0].options.body), {
-      schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+      schema: 'storylines-ordinary-analysis-search-query/1.2.0',
       scope_keys: ['secureworks-sophos-reviewed', 'metsera-pfizer-draft'],
       bidder: 'Pfizer', event: null, date_from: '2025-01-01', date_to: null,
-      cursor: null, limit: 20, text: 'closing certainty', topic: 'PROPOSAL_RESPONSE'
+      cursor: null, limit: 20, text: 'closing certainty', topic: 'PROPOSAL_RESPONSE',
+      response_category: null
     });
     control(tree, 'Bidder', 'input').props.onChange({ target: { value: 'Metsera' } });
     tree = harness.render();
     assert.doesNotMatch(text(tree), /Interpreted as:/);
+    await tick();
+  } finally { harness.restore(); }
+});
+
+test('saved response category selection submits an exact 1.2 query and selects its topic', async () => {
+  const calls = [];
+  const fetcher = async (url, options) => {
+    calls.push({ url, options });
+    return { ok: false, status: 500, json: async () => ({}) };
+  };
+  const harness = hookHarness(fetcher);
+  try {
+    let tree = harness.render();
+    control(tree, 'Saved response category', 'select').props.onChange({ target: {
+      value: 'CONDITIONAL_REFUSAL' } });
+    tree = harness.render();
+    assert.equal(control(tree, 'Topic', 'select').props.value, 'PROPOSAL_RESPONSE');
+    assert.equal(control(tree, 'Event', 'select').props.value, '');
+    assert.equal(control(tree, 'Saved response category', 'select').props.value,
+      'CONDITIONAL_REFUSAL');
+    all(tree, 'form')[0].props.onSubmit({ preventDefault() {} });
+    tree = harness.render();
+    assert.equal(calls.length, 1);
+    assert.deepEqual(JSON.parse(calls[0].options.body), {
+      schema: 'storylines-ordinary-analysis-search-query/1.2.0',
+      scope_keys: ['secureworks-sophos-reviewed', 'metsera-pfizer-draft'],
+      bidder: null, event: null, date_from: null, date_to: null, cursor: null, limit: 20,
+      text: null, topic: 'PROPOSAL_RESPONSE', response_category: 'CONDITIONAL_REFUSAL'
+    });
     await tick();
   } finally { harness.restore(); }
 });

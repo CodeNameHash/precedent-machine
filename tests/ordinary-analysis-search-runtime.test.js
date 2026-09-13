@@ -150,9 +150,24 @@ test('reviewed runtime maps an included proposal candidate to its current saved 
     analysis_snapshot_id: reviewedEntry.analysis_snapshot_id,
     background_candidate_ids: [proposalCandidateId, decisionCandidateId],
     candidate_counts: { all: 2, background: 2, outside_background: 0, unknown_scope: 0 } });
+  let bindingReads = 0;
+  let badBinding = false;
+  const sourceAnchor = { kind: 'SOURCE_ANCHOR', concept_id: 'bid.proposal',
+    document_id: 'a'.repeat(64), source_unit_id: id('source-unit', 'b'),
+    evidence_span_id: proposalEvidenceId };
   const runtime = createOrdinaryAnalysisSearchRuntime({ catalogue: [reviewedEntry],
     jobStore: { readJob: async () => structuredClone(reviewedJob) },
-    draftReader: { readDraft: async () => { throw Error('UNUSED'); } },
+    draftReader: { readDraft: async () => { throw Error('UNUSED'); },
+      readProposalReferenceBindings: async input => {
+        assert.deepEqual(input, { job_id: reviewedEntry.ordinary_analysis_job_id });
+        bindingReads += 1;
+        return { state: 'READY', ordinary_analysis_job_id: reviewedEntry.ordinary_analysis_job_id,
+          analysis_run_id: reviewedEntry.analysis_run_id,
+          analysis_snapshot_id: badBinding ? entry.analysis_snapshot_id : reviewedEntry.analysis_snapshot_id,
+          result: { analysis_snapshot_id: reviewedEntry.analysis_snapshot_id, bindings: [{
+            candidate_id: proposalCandidateId, document_id: sourceAnchor.document_id,
+            source_unit_id: sourceAnchor.source_unit_id, evidence_span_id: proposalEvidenceId }] } };
+      } },
     reviewedReader: { read: async () => ({ state: 'READY',
       ordinary_analysis_job_id: reviewedEntry.ordinary_analysis_job_id,
       analysis_run_id: reviewedEntry.analysis_run_id,
@@ -166,4 +181,19 @@ test('reviewed runtime maps an included proposal candidate to its current saved 
     proposalOccurrenceId);
   assert.match(found.lanes.reviewed[0].referenced_proposals[0].source_link.href,
     new RegExp(encodeURIComponent(proposalRevisionId)));
+  assert.equal(bindingReads, 0);
+  Object.assign(reviewedResult.facts[1].value, {
+    proposal_response_category: 'OUTRIGHT_REJECTION',
+    proposal_response_stated_reason: 'The price was insufficient.',
+    related_event_references: [sourceAnchor] });
+  const responseQuery = { ...query, schema: 'storylines-ordinary-analysis-search-query/1.2.0',
+    scope_keys: [reviewedEntry.scope_key], text: null, topic: 'PROPOSAL_RESPONSE',
+    response_category: 'OUTRIGHT_REJECTION' };
+  const response = await runtime.search(responseQuery);
+  assert.equal(bindingReads, 1);
+  assert.equal(response.lanes.reviewed[0].proposal_responses[0].category, 'OUTRIGHT_REJECTION');
+  assert.match(response.lanes.reviewed[0].proposal_responses[0].referenced_proposals[0].source_link.href,
+    new RegExp(encodeURIComponent(proposalRevisionId)));
+  badBinding = true;
+  await assert.rejects(runtime.search(responseQuery), /PROPOSAL_BINDING_INVALID/);
 });

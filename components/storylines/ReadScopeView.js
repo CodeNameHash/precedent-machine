@@ -7,6 +7,8 @@ const { PHASE2_PROCESS_PROFILE } = require('../../lib/storylines/phase2-process-
 const { DISCLOSURE_PROCESS_PROFILE } = require('../../lib/storylines/phase2-disclosure-profile');
 const { CLARIFIED_PROCESS_PROFILE } = require('../../lib/storylines/phase2-clarified-profile');
 const { DEAL_JUMP_PROCESS_PROFILE } = require('../../lib/storylines/phase2-deal-jump-profile');
+const { PROPOSAL_RESPONSE_PROCESS_PROFILE }
+  = require('../../lib/storylines/phase2-proposal-response-profile');
 const { assertOrdinaryDraftDiagnostics }
   = require('../../lib/storylines/ordinary-draft-diagnostics-public');
 const { projectOrdinaryEventAccount }
@@ -98,13 +100,17 @@ const CONCEPT_TITLES = Object.freeze({
 });
 const DISPLAY_VALUES = Object.freeze({ ON_OR_AROUND: 'On or around',
   PROPOSAL_BASIS: 'Basis of the proposal', THEREAFTER: 'Thereafter', MAY_NOT: 'May not',
-  ENTER_TRANSACTION: 'Enter into a transaction', BEFORE: 'Before' });
+  ENTER_TRANSACTION: 'Enter into a transaction', BEFORE: 'Before',
+  OUTRIGHT_REJECTION: 'Outright rejection', CONDITIONAL_REFUSAL: 'Conditional refusal',
+  CONCERN_WITHOUT_REJECTION: 'Concern discussed, no refusal stated' });
 const FIELD_LABELS = Object.freeze({ date_qualifier: 'Date wording',
   timing_reference: 'Timing wording', modality: 'Qualification', willingness: 'Action',
   relationship: 'Proposed order', approach_date: 'Approach date', target: 'Target',
   approaching_party: 'Approaching party', signed_up_buyer: 'Signed-up buyer',
   post_signing_basis: 'Post-signing timing basis', approach_description: 'Approach',
-  signed_agreement_reference: 'Signed agreement' });
+  signed_agreement_reference: 'Signed agreement',
+  proposal_response_category: 'Saved response category',
+  proposal_response_stated_reason: 'Stated response reason or concern' });
 
 function fieldLabel(field) { return FIELD_LABELS[field] || field.replaceAll('_', ' '); }
 function processConceptTitle(conceptId, value = {}) {
@@ -263,7 +269,8 @@ function StructuredArrayEditor({ field, current, onChange, value, itemSchema }) 
 function inferredProcessProfile(conceptId, value) {
   const valueFields = Object.keys(value || {}).sort().join('\0');
   return [PROCESS_EXTRACTION_PROFILE, PHASE2_PROCESS_PROFILE, DISCLOSURE_PROCESS_PROFILE,
-    CLARIFIED_PROCESS_PROFILE, DEAL_JUMP_PROCESS_PROFILE].find(profile => {
+    CLARIFIED_PROCESS_PROFILE, PROPOSAL_RESPONSE_PROCESS_PROFILE, DEAL_JUMP_PROCESS_PROFILE]
+    .find(profile => {
     const schema = profile.concepts[conceptId]?.value_schema;
     return schema && Object.keys(schema).sort().join('\0') === valueFields;
   }) || PROCESS_EXTRACTION_PROFILE;

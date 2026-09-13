@@ -30,6 +30,13 @@ const EVENTS = Object.freeze([
   ['projection.version_count', 'Projection versions'],
   ['process.consideration_calculation', 'Consideration calculations']
 ]);
+const RESPONSE_CATEGORIES = Object.freeze([
+  ['', 'All saved response categories'],
+  ['OUTRIGHT_REJECTION', 'Outright rejection'],
+  ['CONDITIONAL_REFUSAL', 'Conditional refusal'],
+  ['CONCERN_WITHOUT_REJECTION', 'Concern discussed, no refusal stated']
+]);
+const RESPONSE_CATEGORY_LABELS = Object.freeze(Object.fromEntries(RESPONSE_CATEGORIES));
 
 function SearchSource({ row, link, index, label = null, fetcher = fetch }) {
   const [state, setState] = React.useState({ status: 'IDLE', evidence: null });
@@ -53,23 +60,42 @@ function SearchSource({ row, link, index, label = null, fetcher = fetch }) {
 }
 
 function ResultRow({ row, styles, fetcher }) {
+  function proposalCard(proposal, label, key) {
+    return h('section', { key, className: styles.proposalContext, 'aria-label': label },
+      h('p', { className: styles.resultMeta }, label, proposal.date && ` · ${proposal.date}`),
+      h('h4', null, proposal.heading), proposal.lead && h('p', null, proposal.lead),
+      proposal.unresolved_issue && h('p', { className: styles.warning },
+        'This linked proposal has an unresolved issue. Do not treat it as confirmed.'),
+      h(SearchSource, { row: { ...row, occurrence_id: proposal.occurrence_id,
+        source_links: [proposal.source_link] }, link: proposal.source_link, index: 0,
+      label: 'Proposal source', fetcher }));
+  }
   return h('article', { className: styles.resultCard },
     h('div', { className: styles.resultMeta },
       h('span', null, row.deal_label), h('span', null,
         row.date_state === 'EXACT_DATE' ? row.date : row.date || 'Date not stated')),
     h('h3', null, row.heading), row.lead && h('p', null, row.lead),
     row.match_explanation && h('p', { className: styles.coverage }, row.match_explanation),
-    row.referenced_proposals?.map(proposal => h('section', {
-      key: `${proposal.occurrence_id}:${proposal.source_link.evidence_span_id}`,
-      className: styles.proposalContext, 'aria-label': 'Relevant saved proposal' },
-    h('p', { className: styles.resultMeta }, 'Relevant saved proposal',
-      proposal.date && ` · ${proposal.date}`),
-    h('h4', null, proposal.heading), proposal.lead && h('p', null, proposal.lead),
-    proposal.unresolved_issue && h('p', { className: styles.warning },
-      'This linked proposal has an unresolved issue. Do not treat it as confirmed.'),
-    h(SearchSource, { row: { ...row, occurrence_id: proposal.occurrence_id,
-      source_links: [proposal.source_link] }, link: proposal.source_link, index: 0,
-    label: 'Proposal source', fetcher }))),
+    (!row.proposal_responses || row.proposal_responses.length === 0)
+      && row.referenced_proposals?.map(proposal => proposalCard(proposal, 'Relevant saved proposal',
+        `${proposal.occurrence_id}:${proposal.source_link.evidence_span_id}`)),
+    row.proposal_responses?.map(response => h('section', { key: response.record_id,
+      className: styles.proposalContext, 'aria-label': 'Saved proposal response' },
+    h('h4', null, 'Saved proposal response'),
+    h('p', { className: styles.resultMeta }, response.category
+      ? `${row.lane === 'REVIEWED' ? 'Reviewed' : 'Draft'} response category: ${
+        RESPONSE_CATEGORY_LABELS[response.category]}`
+      : 'No saved response category'),
+    response.stated_reason && h('p', null, `Stated reason: ${response.stated_reason}`),
+    response.action && h('p', null, `Action: ${response.action}`),
+    response.conditions.length > 0 && h('div', null, h('p', null, 'Conditions:'),
+      h('ul', null, response.conditions.map(condition => h('li', { key: condition }, condition)))),
+    response.source_links.map((link, index) => h(SearchSource, {
+      key: `${response.record_id}:${link.evidence_span_id}`,
+      row: { ...row, source_links: response.source_links }, link, index,
+      label: `Response source ${index + 1}`, fetcher })),
+    response.referenced_proposals.map(proposal => proposalCard(proposal, 'Referenced proposal',
+      `${response.record_id}:${proposal.occurrence_id}:${proposal.source_link.evidence_span_id}`)))),
     row.decision_details?.length > 0 && h('details', null,
       h('summary', null, 'Stated reason or concern, Board action and conditions'),
       h('dl', null, row.decision_details.flatMap((detail, index) => [
@@ -104,6 +130,9 @@ function SearchResults({ result, styles = {}, fetcher }) {
         coverage.examined_occurrence_count} examined events.`),
     coverage.excluded_unknown_date_count > 0 && h('p', { className: styles.notice },
       `${coverage.excluded_unknown_date_count} saved events without an exact date were excluded by the date filter.`),
+    result.query?.response_category && coverage.matched_occurrence_count === 0
+      && h('p', { className: styles.notice },
+        'No saved event with this response category matched. This does not prove that no such response occurred.'),
     lanes.map(([key, title, note]) => h('section', { key, className: styles.lane,
       'aria-labelledby': `${key}-results-title` },
     h('h2', { id: `${key}-results-title` }, title), h('p', null, note),
@@ -136,10 +165,12 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
   const [error, setError] = React.useState('');
   const [typedInput, setTypedInput] = React.useState('');
   const [typedState, setTypedState] = React.useState(null);
+  const [responseCategory, setResponseCategory] = React.useState('');
   const generation = React.useRef(0);
   function syncVisibleQuery(query) {
     setSelected(query.scope_keys); setBidder(query.bidder || ''); setEvent(query.event || '');
     setText(query.text || ''); setTopic(query.topic || '');
+    setResponseCategory(query.response_category || '');
     setDateFrom(query.date_from || ''); setDateTo(query.date_to || '');
   }
   function clearTyped() { setTypedInput(''); setTypedState(null); }
@@ -169,7 +200,8 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
       catch { refuseLocation(); return; }
       if (!query) {
         setSelected(catalogue.scopes.map(row => row.scope_key));
-        setBidder(''); setEvent(''); setText(''); setTopic(''); setDateFrom(''); setDateTo('');
+        setBidder(''); setEvent(''); setText(''); setTopic(''); setResponseCategory('');
+        setDateFrom(''); setDateTo('');
         clearTyped(); setResult(null); setBusy(false); setError('');
         return;
       }
@@ -192,9 +224,13 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
   }, [catalogue, fetcher]);
 
   function makeQuery(cursor = null) {
-    return { schema: 'storylines-ordinary-analysis-search-query/1.1.0', scope_keys: selected,
+    const responseQuery = topic === 'PROPOSAL_RESPONSE' || Boolean(responseCategory);
+    return { schema: responseQuery
+      ? 'storylines-ordinary-analysis-search-query/1.2.0'
+      : 'storylines-ordinary-analysis-search-query/1.1.0', scope_keys: selected,
       bidder: bidder.trim() || null, event: event || null, date_from: dateFrom || null,
-      date_to: dateTo || null, cursor, limit: 20, text: text.trim() || null, topic: topic || null };
+      date_to: dateTo || null, cursor, limit: 20, text: text.trim() || null, topic: topic || null,
+      ...(responseQuery ? { response_category: responseCategory || null } : {}) };
   }
   function change(setter, value) {
     generation.current += 1; clearTyped(); setter(value); setResult(null); setBusy(false); setError('');
@@ -262,9 +298,9 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
       h('summary', null, 'Ask about saved events'),
       h('p', null, 'Ask one supported ordinary question about a saved event type. You can name one bidder, use an inclusive date range and put search words in quotation marks. All quoted words must appear, but their order can differ.'),
       h('p', null, 'Example: Which Board decisions involve Pfizer between 2025-01-01 and 2025-09-30 mentioning "closing certainty"?'),
-      h('p', null, 'You can also use exact filters: Board responses to proposals; bidder: Pfizer; from: 2025-01-01'),
+      h('p', null, 'You can also use exact filters: Proposal responses; response category: conditional refusal; bidder: Pfizer'),
       h('p', null, 'All saved events means all saved Background events in the selected filings.'),
-      h('p', null, 'Search can show saved Board-response wording. It cannot classify a response as a rejection.'),
+      h('p', null, 'Search can filter a saved response category. It cannot classify a response as a rejection from other wording.'),
       h('label', null, h('span', null, 'Typed filters or ordinary question'), h('input', { value: typedInput,
         maxLength: 512, onChange: value => { setTypedInput(value.target.value); setTypedState(null); },
         onKeyDown: eventObject => {
@@ -286,9 +322,15 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
         'Interpreted as: Board responses to proposals with the supported typed filters shown below.')),
     h('div', { className: styles.filters },
       h('label', null, h('span', null, 'Topic'), h('select', { value: topic,
-        onChange: value => change(setTopic, value.target.value) },
+        onChange: value => { change(setTopic, value.target.value);
+          if (value.target.value !== 'PROPOSAL_RESPONSE') setResponseCategory(''); } },
         h('option', { value: '' }, 'All topics'),
-        h('option', { value: 'PROPOSAL_RESPONSE' }, 'Board responses to proposals'))),
+        h('option', { value: 'PROPOSAL_RESPONSE' }, 'Proposal responses'))),
+      h('label', null, h('span', null, 'Saved response category'),
+        h('select', { value: responseCategory,
+          onChange: value => { change(setResponseCategory, value.target.value);
+            if (value.target.value) setTopic('PROPOSAL_RESPONSE'); } },
+        RESPONSE_CATEGORIES.map(([value, label]) => h('option', { key: value, value }, label)))),
       h('label', null, h('span', null, 'Words in saved detail'), h('input', { value: text,
         maxLength: 200, onChange: value => change(setText, value.target.value),
         placeholder: 'For example, insufficient or regulatory concerns' })),
@@ -302,7 +344,9 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
       h('label', null, h('span', null, 'To date'), h('input', { type: 'date', value: dateTo,
         onChange: value => change(setDateTo, value.target.value) }))),
     topic === 'PROPOSAL_RESPONSE' && h('p', { className: styles.notice },
-      'To explore reasons for saying no to a bid, start with Board responses. A relevant proposal appears only when the saved Board record has an exact link to it. The saved records do not contain a separate rejection classification or reason field. Read the exact Board action, stated context, conditions and source: a concern, a conditional refusal and an outright rejection are different.'),
+      'A response category appears only when the saved record has an exact proposal link and source quotation. Read the stated reason, action, conditions and source. No classified match does not prove that no such response occurred.'),
+    responseCategory && h('p', { className: styles.notice },
+      'For this category filter, bidder means a bidder on the same linked proposal. Words must appear in that same response\'s saved action, reason or conditions.'),
     h('button', { type: 'submit', className: styles.primary,
       disabled: busy || selected.length === 0 }, busy ? 'Checking saved deals…' : 'Search saved deals')),
     error && h('p', { role: 'alert', className: styles.error }, error),
@@ -312,4 +356,5 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
     busy ? 'Loading…' : 'Load more results'));
 }
 
-module.exports = { OrdinaryAnalysisSearch, SearchResults, SearchSource, EVENTS };
+module.exports = { OrdinaryAnalysisSearch, SearchResults, SearchSource, EVENTS,
+  RESPONSE_CATEGORIES };

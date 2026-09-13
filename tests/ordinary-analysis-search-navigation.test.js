@@ -77,6 +77,25 @@ test('executed search URL preserves filters and selected saved scopes without re
   assert.equal(href.includes('ordinary-analysis-job:'), false);
 });
 
+test('saved response category URL round-trips 1.2 without upgrading old 1.1 links', () => {
+  const categorised = query({ schema: 'storylines-ordinary-analysis-search-query/1.2.0',
+    response_category: 'OUTRIGHT_REJECTION' });
+  const href = ordinaryAnalysisSearchHref(categorised);
+  const parsed = new URL(href, 'https://search.example');
+  assert.equal(parsed.searchParams.get('response'), 'OUTRIGHT_REJECTION');
+  assert.deepEqual(decodeOrdinaryAnalysisSearchLocation(parsed.search, catalogue), categorised);
+  const allResponses = query({ schema: 'storylines-ordinary-analysis-search-query/1.2.0',
+    response_category: null });
+  assert.deepEqual(decodeOrdinaryAnalysisSearchLocation(
+    new URL(ordinaryAnalysisSearchHref(allResponses), 'https://search.example').search, catalogue),
+  allResponses);
+  const oldHref = ordinaryAnalysisSearchHref(query());
+  assert.equal(new URL(oldHref, 'https://search.example').searchParams.has('response'), false);
+  assert.equal(decodeOrdinaryAnalysisSearchLocation(
+    new URL(oldHref, 'https://search.example').search, catalogue).schema,
+  'storylines-ordinary-analysis-search-query/1.1.0');
+});
+
 test('Back and Forward restore only the exact bounded URL query', () => {
   const first = new URL(ordinaryAnalysisSearchHref(query({ text: 'first search' })),
     'https://search.example').search;

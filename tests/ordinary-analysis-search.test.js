@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 
 const { searchOrdinaryAnalysis } = require('../lib/storylines/ordinary-analysis-search');
 const { mentionsExactPartyName } = require('../lib/storylines/ordinary-analysis-search');
+const { decodeOrdinaryAnalysisSearchResult }
+  = require('../lib/client/ordinary-analysis-search-client');
 
 const id = (kind, character) => `${kind}:${character.repeat(64)}`;
 
@@ -50,6 +52,145 @@ function query(changes = {}) {
     scope_keys: ['metsera-pfizer-draft'], bidder: null, event: null,
     date_from: null, date_to: null, cursor: null, limit: 20, ...changes };
 }
+
+test('response category search uses saved per-decision values, never matching words', () => {
+  const proposal = structuredClone(exact);
+  const categories = ['OUTRIGHT_REJECTION', 'CONDITIONAL_REFUSAL', 'CONCERN_WITHOUT_REJECTION'];
+  const decisions = [...categories, null].map((category, index) => occurrence(String(index + 3),
+    'governance.decision', { decision_body: 'Board', decision_action: 'Discussed the proposal.',
+      subject: 'Proposal response', conditions: ['Subject to the stated condition.'],
+      proposal_response_category: category,
+      proposal_response_stated_reason: 'The price was insufficient.',
+      related_event_references: [{ kind: 'CANDIDATE', candidate_id: proposal.records[0].record_id,
+        concept_id: 'bid.proposal', evidence_span_id: proposal.records[0].evidence_span_ids[0] }] },
+    { state: 'EXACT_DATE', label: '2025-09-10', sort_key: '2025-09-10' }));
+  const current = scope('DRAFT', [proposal, ...decisions]);
+  const selected = query({ schema: 'storylines-ordinary-analysis-search-query/1.2.0',
+    text: null, topic: 'PROPOSAL_RESPONSE', response_category: null });
+  for (const category of categories) {
+    const result = searchOrdinaryAnalysis({ scopes: [current],
+      query: { ...selected, response_category: category } });
+    assert.equal(result.schema, 'storylines-ordinary-analysis-search-result/1.2.0');
+    assert.equal(result.lanes.draft.length, 1);
+    const row = result.lanes.draft[0];
+    assert.equal(row.eligible_for_precedent, false);
+    assert.equal(row.proposal_responses[0].category, category);
+    assert.equal(row.proposal_responses[0].stated_reason, 'The price was insufficient.');
+    assert.deepEqual(row.proposal_responses[0].conditions, ['Subject to the stated condition.']);
+    assert.equal(row.proposal_responses[0].referenced_proposals[0].occurrence_id,
+      proposal.occurrence_id);
+    const link = new URL(row.proposal_responses[0].source_links[0].href, 'http://test.local');
+    assert.equal(link.searchParams.get('record_id'), row.proposal_responses[0].record_id);
+    assert.equal(link.searchParams.get('occurrence_id'), row.occurrence_id);
+    assert.match(row.match_explanation, /saved response category/i);
+    const catalogue = { scopes: [{ scope_key: current.scope_key, result_locator: {
+      transaction_id: current.account.transaction_id,
+      ordinary_analysis_job_id: current.ordinary_analysis_job_id, storyline_release_id: null } }] };
+    assert.deepEqual(decodeOrdinaryAnalysisSearchResult(result, result.query, catalogue), result);
+  }
+  const all = searchOrdinaryAnalysis({ scopes: [current], query: selected });
+  assert.equal(all.lanes.draft.length, 4);
+  assert.equal(all.lanes.draft.filter(row => row.proposal_responses[0].category === null).length, 1);
+  const bounded = structuredClone(current);
+  bounded.background_record_ids = decisions.map(row => row.records[0].record_id);
+  assert.equal(searchOrdinaryAnalysis({ scopes: [bounded],
+    query: { ...selected, response_category: categories[0] } }).lanes.draft.length, 0);
+  const unlinked = searchOrdinaryAnalysis({ scopes: [bounded], query: selected });
+  assert.ok(unlinked.lanes.draft.every(row => row.proposal_responses[0].category === null));
+  assert.ok(unlinked.lanes.draft.every(row => row.proposal_responses[0].stated_reason));
+  const oldQuery = { ...selected, schema: 'storylines-ordinary-analysis-search-query/1.1.0' };
+  delete oldQuery.response_category;
+  assert.ok(searchOrdinaryAnalysis({ scopes: [current], query: oldQuery }).lanes.draft
+    .every(row => !Object.hasOwn(row, 'proposal_responses')));
+  assert.throws(() => searchOrdinaryAnalysis({ scopes: [current],
+    query: { ...selected, response_category: 'REJECTED' } }), /QUERY_INVALID/);
+  const invalid = structuredClone(current);
+  invalid.account.dated_occurrences[1].records[0].value.proposal_response_category = 'REJECTED';
+  assert.throws(() => searchOrdinaryAnalysis({ scopes: [invalid], query: selected }), /INPUT_INVALID/);
+  const reviewedOccurrences = structuredClone([proposal, ...decisions]);
+  const bindings = reviewedOccurrences.map(item => {
+    const record = item.records[0];
+    const candidate = record.record_id;
+    record.record_id = candidate.replace('candidate:', 'reviewed-revision:');
+    record.selected_revision_id = record.record_id;
+    record.record_kind = 'REVIEWED_FACT';
+    record.review_state = 'ACCEPTED';
+    return { candidate_id: candidate, record_id: record.record_id };
+  });
+  const reviewedScope = scope('REVIEWED', reviewedOccurrences);
+  reviewedScope.record_reference_bindings = bindings;
+  const reviewed = searchOrdinaryAnalysis({ scopes: [reviewedScope], query: { ...selected,
+    scope_keys: [reviewedScope.scope_key], response_category: categories[0] } });
+  const reviewedCatalogue = { scopes: [{ scope_key: reviewedScope.scope_key, result_locator: {
+    transaction_id: reviewedScope.account.transaction_id,
+    ordinary_analysis_job_id: reviewedScope.ordinary_analysis_job_id,
+    storyline_release_id: reviewedScope.storyline_release_id } }] };
+  assert.deepEqual(decodeOrdinaryAnalysisSearchResult(reviewed, reviewed.query, reviewedCatalogue), reviewed);
+  assert.equal(reviewed.lanes.reviewed[0].eligible_for_precedent, true);
+  assert.match(reviewed.lanes.reviewed[0].proposal_responses[0].revision_id, /^reviewed-revision:/);
+  const otherProposal = occurrence('9', 'bid.proposal', { bidder: 'Party 2', target: 'Metsera',
+    proposal_date: '2025-09-08', description: 'Party 2 proposed cash.' }, proposal.timing);
+  const mixed = structuredClone(decisions[0]);
+  const sibling = structuredClone(decisions[3].records[0]);
+  sibling.occurrence_id = mixed.occurrence_id;
+  sibling.value.proposal_response_stated_reason = 'Regulatory concerns about Party 2.';
+  sibling.value.related_event_references = [{ kind: 'CANDIDATE', concept_id: 'bid.proposal',
+    candidate_id: otherProposal.records[0].record_id,
+    evidence_span_id: otherProposal.records[0].evidence_span_ids[0] }];
+  mixed.records.push(sibling);
+  const mixedScope = scope('DRAFT', [proposal, otherProposal, mixed]);
+  for (const filters of [{ bidder: 'Party 2' }, { text: 'regulatory' }]) {
+    assert.equal(searchOrdinaryAnalysis({ scopes: [mixedScope], query: { ...selected,
+      response_category: categories[0], ...filters } }).lanes.draft.length, 0);
+  }
+  const concern = structuredClone(decisions[2]);
+  concern.records[0].concept_id = 'process.material_event';
+  concern.records[0].value.description = 'The Board discussed closing concerns.';
+  delete concern.records[0].value.decision_action;
+  const concernScope = scope('DRAFT', [proposal, concern]);
+  const concerns = searchOrdinaryAnalysis({ scopes: [concernScope], query: { ...selected,
+    response_category: 'CONCERN_WITHOUT_REJECTION' } });
+  assert.deepEqual(concerns.lanes.draft[0].event_types, ['process.material_event']);
+  assert.equal(concerns.lanes.draft[0].proposal_responses[0].action,
+    'The Board discussed closing concerns.');
+  const broadConcerns = searchOrdinaryAnalysis({ scopes: [concernScope], query: selected });
+  assert.match(broadConcerns.lanes.draft[0].match_explanation, /proposal response or stated concern/);
+  assert.doesNotMatch(broadConcerns.lanes.draft[0].match_explanation, /Board-decision/);
+  const concernCatalogue = { scopes: [{ scope_key: concernScope.scope_key, result_locator: {
+    transaction_id: concernScope.account.transaction_id,
+    ordinary_analysis_job_id: concernScope.ordinary_analysis_job_id, storyline_release_id: null } }] };
+  assert.deepEqual(decodeOrdinaryAnalysisSearchResult(concerns, concerns.query, concernCatalogue), concerns);
+  const invalidConcern = structuredClone(concernScope);
+  invalidConcern.account.dated_occurrences[1].records[0].value.proposal_response_category = 'OUTRIGHT_REJECTION';
+  assert.throws(() => searchOrdinaryAnalysis({ scopes: [invalidConcern], query: selected }), /INPUT_INVALID/);
+  const anchor = { kind: 'SOURCE_ANCHOR', concept_id: 'bid.proposal',
+    document_id: 'd'.repeat(64), source_unit_id: id('source-unit', 'd'),
+    evidence_span_id: proposal.records[0].evidence_span_ids[0] };
+  const anchoredDecision = structuredClone(decisions[0]);
+  anchoredDecision.records[0].value.related_event_references = [anchor];
+  const contextOnlyProposal = structuredClone(otherProposal);
+  contextOnlyProposal.records[0].evidence_span_ids.push(anchor.evidence_span_id);
+  const anchoredScope = scope('DRAFT', [proposal, contextOnlyProposal, anchoredDecision]);
+  anchoredScope.proposal_source_bindings = [{ candidate_id: proposal.records[0].record_id,
+    document_id: anchor.document_id, source_unit_id: anchor.source_unit_id,
+    evidence_span_id: anchor.evidence_span_id }];
+  const anchoredQuery = { ...selected, response_category: categories[0], bidder: 'Pfizer' };
+  const anchoredResult = searchOrdinaryAnalysis({ scopes: [anchoredScope], query: anchoredQuery });
+  assert.equal(anchoredResult.lanes.draft.length, 1);
+  assert.equal(anchoredResult.lanes.draft[0].proposal_responses[0].referenced_proposals[0]
+    .occurrence_id, proposal.occurrence_id);
+  const outsidePrimary = structuredClone(anchoredScope);
+  outsidePrimary.background_record_ids = outsidePrimary.background_record_ids
+    .filter(value => value !== proposal.records[0].record_id);
+  assert.equal(searchOrdinaryAnalysis({ scopes: [outsidePrimary], query: anchoredQuery }).lanes.draft.length, 0);
+  const ambiguousAnchor = structuredClone(anchoredScope);
+  ambiguousAnchor.proposal_source_bindings.push({ ...ambiguousAnchor.proposal_source_bindings[0],
+    candidate_id: contextOnlyProposal.records[0].record_id });
+  assert.equal(searchOrdinaryAnalysis({ scopes: [ambiguousAnchor], query: anchoredQuery }).lanes.draft.length, 0);
+  const wrongLocation = structuredClone(anchoredScope);
+  wrongLocation.proposal_source_bindings[0].source_unit_id = id('source-unit', 'c');
+  assert.equal(searchOrdinaryAnalysis({ scopes: [wrongLocation], query: anchoredQuery }).lanes.draft.length, 0);
+});
 
 test('searches all selected saved occurrences and keeps draft authority separate', () => {
   const result = searchOrdinaryAnalysis({ scopes: [scope('DRAFT', [exact, unknown])], query: query() });
