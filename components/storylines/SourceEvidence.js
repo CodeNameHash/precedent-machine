@@ -57,7 +57,7 @@ function SourceEvidence({ evidence }) {
     h('mark', { className: sourceStyles.sourceHighlight }, parts.exact),
     parts.after),
     wider && h('p', { className: sourceStyles.sourceNote },
-      'Highlighted text is the exact source for this item.'));
+      'Highlighted text is the saved quotation. Other text provides context.'));
 }
 
 module.exports = { SourceEvidence, splitEvidenceContext };

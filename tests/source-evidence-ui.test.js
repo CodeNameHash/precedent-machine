@@ -31,7 +31,8 @@ test('checked source shows its saved context once and highlights the exact byte 
   assert.equal(html.split(quotation).length - 1, 1);
   assert.ok(html.includes('aria-label="Saved source context"'));
   assert.ok(html.includes('<mark class="sourceHighlight">The exact “quoted” text.</mark>'));
-  assert.ok(html.includes('Highlighted text is the exact source for this item.'));
+  assert.ok(html.includes('Highlighted text is the saved quotation. Other text provides context.'));
+  assert.ok(!html.includes('the exact source for this item'));
   assert.ok(html.includes('Before £2. '));
   assert.ok(html.includes(' After.'));
   assert.equal(splitEvidenceContext({ ...evidence,
@@ -49,7 +50,7 @@ test('a checked quote without wider context remains a highlighted source passage
   };
   const html = renderToStaticMarkup(React.createElement(SourceEvidence, { evidence, styles }));
   assert.ok(html.includes('<mark class="sourceHighlight">Pfizer offered $39 per share.</mark>'));
-  assert.ok(!html.includes('Highlighted text is the exact source for this item.'));
+  assert.ok(!html.includes('Other text provides context.'));
 });
 
 test('misbound context cannot replace or hide the checked quotation', () => {

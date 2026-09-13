@@ -39,7 +39,8 @@ const preview = {
 
 async function setup(t, { selectionKey, assessmentPartition = null,
   sourceAuditProfile = PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
-  includeVerifiedArtifact = false, verifiedArtifactFactory = null } = {}) {
+  includeVerifiedArtifact = false, verifiedArtifactFactory = null,
+  backgroundScopeProjector = null } = {}) {
   const saved = await createOrdinaryAnalysisResultFixture(t, { assessmentPartition,
     sourceAuditProfile });
   if (selectionKey) {
@@ -91,6 +92,7 @@ async function setup(t, { selectionKey, assessmentPartition = null,
   const env = { ...preview, STORYLINES_ANALYSIS_RESULT_CACHE_DIR: cacheDirectory };
   const clientCalls = [];
   const runtime = createOrdinaryAnalysisResultRuntime({ env,
+    ...(backgroundScopeProjector ? { backgroundScopeProjector } : {}),
     clientFactory(url, key, options) {
       clientCalls.push({ url, key, options: structuredClone(options) });
       assert.equal(url, preview.STORYLINES_ANALYSIS_JOB_SUPABASE_URL);
@@ -230,6 +232,42 @@ test('READY job returns one exact read-only inspection issue detail', async t =>
     await assert.rejects(f.runtime.readInspectionIssue({ ...input, [key]: [input[key]] }),
       /ORDINARY_ANALYSIS_RESULT_RUNTIME_INPUT_INVALID/);
   }
+  assert.equal(f.deliveryOpens, 2);
+});
+
+test('READY job returns bounded Background source metadata without a draft-page scan', async t => {
+  let allowedCandidateId = null;
+  const f = await setup(t, { includeVerifiedArtifact: true,
+    backgroundScopeProjector({ analysis_snapshot: snapshot }) {
+      return { background_candidate_ids: [allowedCandidateId
+        || snapshot.candidates[0].candidate_id] };
+    } });
+  const snapshot = createFilePhase1AStore({ directory: path.join(f.packageDirectory, 'analysis'),
+    readOnly: true }).getSnapshot(f.saved.job.outcome.analysis_snapshot_id);
+  const candidate = snapshot.candidates[0];
+  allowedCandidateId = candidate.candidate_id;
+  const revision = snapshot.revisions.find(row => row.candidate_id === candidate.candidate_id
+    && !Object.hasOwn(row, 'prior_revision_id') && !Object.hasOwn(row, 'prior_revision_ids'));
+  const input = { job_id: f.saved.job.ordinary_analysis_job_id,
+    analysis_snapshot_id: snapshot.analysis_snapshot_id, candidate_id: candidate.candidate_id,
+    revision_id: revision.revision_id, occurrence_id: revision.occurrence_id };
+  const result = await f.runtime.readInspectionIssueSourceMetadata(input);
+  assert.equal(result.state, 'READY');
+  assert.equal(result.result.schema, 'storylines-ordinary-source-metadata/1.0.0');
+  assert.equal(result.result.candidate_source_audit_id,
+    f.saved.job.outcome.candidate_source_audit_id);
+  assert.equal(result.result.primary_evidence_span_id, candidate.evidence.evidence_span_id);
+  assert.ok(result.result.field_support.flatMap(row => row.evidence_items).every(item =>
+    item.document_id === candidate.document_id && Number.isSafeInteger(item.start_byte)
+      && Number.isSafeInteger(item.end_byte) && /^[a-f0-9]{64}$/.test(item.quotation_sha256)));
+  assert.equal(f.releases, 1);
+  assert.equal(f.deliveryOpens, 1);
+
+  await assert.rejects(f.runtime.readInspectionIssueSourceMetadata({ ...input,
+    candidate_id: `candidate:${'f'.repeat(64)}` }),
+  /ORDINARY_ANALYSIS_RESULT_RUNTIME_ISSUE_SCOPE_INVALID/);
+  await assert.rejects(f.runtime.readInspectionIssueSourceMetadata({ ...input,
+    occurrence_id: 'bad' }), /ORDINARY_ANALYSIS_RESULT_RUNTIME_INPUT_INVALID/);
   assert.equal(f.deliveryOpens, 2);
 });
 

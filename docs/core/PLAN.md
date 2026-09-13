@@ -60,15 +60,21 @@ claims of continuation, resolution or changed position require saved support.
 Current allocation: root integrates and verifies the combined product changes.
 The visible Background task has completed Documents and Board browser acceptance
 and verified the disabled live state of browser-requested narrative drafts.
-It now fixes and verifies comment 21's short hover history and pinned sidebar.
-Root checks the remaining Proposal history requirements in parallel. Queue
+Comment 21's short hover history and pinned sidebar are now live and verified.
+That task has clarified comment 29's category warning locally without accepting
+a fact, and now connects the source labels to the reading interface.
+Root checks the remaining Proposal history requirements and integrates the
+source-display repairs for comments 20 and 34. Queue
 code and its database migration remain preparation only: no
 migration apply, configuration enablement, job submission or model call is
 authorised. The visible search task has completed navigation, bounded loading
 and the Inspection count correction. Its bounded plain-English Search is now
-live and browser-verified. It now builds the fixed reviewed-corpus connection
-required for structured comparison, without treating draft catalogue entries
-as reviewed comparison data. Reassign each task to the next
+live and browser-verified. Its fixed reviewed-set comparison code and query
+return navigation pass independent and synthetic browser checks; real data
+activation remains held. That task now makes source ordering and field-use
+labels reflect exact saved evidence identities, without changing the saved
+facts. It owns the bounded source-data read while the Background task owns
+the interface wiring. Reassign each task to the next
 independent item above when its current work is verified. No extra research or
 new platform work is required before these behaviours reach the page.
 
@@ -9102,6 +9108,18 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       all eight Party 1 rows and jumps to the exact event. There are no browser
       errors or data writes. The shared private Preview now serves 7cb7c8b.
       Comments 20, 29 and 34 retain their source/classification review warnings.
+      A fresh read-only check on 13 September separates their remaining display
+      issues. Comment 20's proposal-omission wording is now correct and has an
+      exact supporting quotation, but the first attached quotation provides
+      date context about Party 1. Comment 34's contact wording is supported by
+      the third quotation; its first two quotations supply the antecedent and
+      page-break bridge. Evidence IDs are sorted as identifiers, not by their
+      role. Source ordering and purpose labels are being repaired using exact
+      saved identities, without changing facts or publishing another snapshot.
+      Comment 29's source supports the drafting activity, but the saved category
+      requires one contact rather than several exchanges over a date range.
+      Its warning needs to distinguish supported fields from category fit.
+      The saved warnings remain; comments are not instructions to accept facts.
       Comment 31 and overall concision still need Ben's product review. The
       other comments are implemented, explicitly withdrawn or excluded because
       they refer to content outside Background. Feedback is not factual acceptance.

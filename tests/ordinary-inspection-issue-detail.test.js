@@ -213,6 +213,40 @@ test('the detail presentation shows saved findings and citations without raw pri
     'raw_response', 'resolved']) assert.equal(html.includes(text), false, text);
 });
 
+test('a saved check separates supported fields from a rejected event category', () => {
+  const value = detail();
+  const reason = 'The cited passage describes several draft exchanges across a date range, not one disclosed contact.';
+  value.source_audit.concept_fit = { state: 'UNSUPPORTED', reason,
+    evidence_items: value.source_audit.concept_fit.evidence_items };
+  value.source_audit.issue_codes = ['CONCEPT_FIT_UNSUPPORTED'];
+  const html = renderToStaticMarkup(React.createElement(InspectionIssueDetail, { issue: {
+    detail_state: 'available', what_to_review: 'Review the saved event category.',
+    extraction: value.extraction, source_audit: value.source_audit } }));
+  const textContent = cheerio.load(html).text();
+  assert.match(textContent, /saved source check supports the original saved fields/i);
+  assert.match(textContent, /did not accept this event category/i);
+  assert.equal(textContent.includes(reason), true);
+  assert.doesNotMatch(textContent, /the source does not support this event type/i);
+  assert.doesNotMatch(textContent, /no activity occurred|activity did not occur/i);
+});
+
+test('a partial field check never says that all displayed fields are supported', () => {
+  const value = detail();
+  const reason = 'The saved check cannot determine whether the passage fits this event category.';
+  value.source_audit.field_support_state = 'PARTIAL';
+  value.source_audit.concept_fit = { state: 'UNCERTAIN', reason,
+    evidence_items: value.source_audit.concept_fit.evidence_items };
+  value.source_audit.issue_codes = ['FIELD_SUPPORT_INCOMPLETE', 'CONCEPT_FIT_UNCERTAIN'];
+  const html = renderToStaticMarkup(React.createElement(InspectionIssueDetail, { issue: {
+    detail_state: 'available', what_to_review: 'Review incomplete field support.',
+    extraction: value.extraction, source_audit: value.source_audit } }));
+  const textContent = cheerio.load(html).text();
+  assert.doesNotMatch(textContent, /supports the original saved fields/i);
+  assert.match(textContent, /did not confirm support for every original saved field/i);
+  assert.match(textContent, /was uncertain whether the passage fits this event category/i);
+  assert.equal(textContent.includes(reason), true);
+});
+
 test('a saved detail with no finer reason says so without inventing one', () => {
   const value = detail(); value.source_audit.concept_fit = {
     state: 'NOT_CHECKED', reason: null, evidence_items: [] };

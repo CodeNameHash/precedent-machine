@@ -26,8 +26,8 @@ const CHECK_TEXT = Object.freeze({
   PROPOSAL_SOURCE_AUDIT_INCOMPLETE: 'The saved source checks for this bid are incomplete.',
   SOURCE_AUDIT_FINDING_INVALID: 'A saved source finding failed validation.',
   CONCEPT_FIT_INVALID: 'The event-type check failed validation.',
-  CONCEPT_FIT_UNSUPPORTED: 'The source does not support this event type.',
-  CONCEPT_FIT_UNCERTAIN: 'The source check is uncertain whether the passage describes this event type.',
+  CONCEPT_FIT_UNSUPPORTED: 'The saved source check did not accept this event category.',
+  CONCEPT_FIT_UNCERTAIN: 'The saved source check was uncertain whether the passage fits this event category.',
   SOURCE_AUDIT_PROPOSAL_INVALID: 'A proposed correction from the source check failed validation.',
   DEPENDENCY_SOURCE_AUDIT_ISSUE: 'A referenced event has a saved source issue.'
 });
@@ -51,6 +51,17 @@ function explanation(extraction) {
   const reason = extraction?.disposition_reason;
   if (reason === null) return 'No specific extraction reason was saved.';
   return EXTRACTION_REASON_TEXT[reason] || `The saved extraction recorded ${label(reason).toLowerCase()}.`;
+}
+function sourceCheckSeparation(audit) {
+  if (audit.selected_value_scope !== 'ORIGINAL_AUDITED'
+    || !['UNSUPPORTED', 'UNCERTAIN'].includes(audit.concept_fit.state)) return null;
+  const fields = audit.field_support_state === 'SUPPORTED'
+    ? 'The saved source check supports the original saved fields'
+    : 'The saved source check did not confirm support for every original saved field';
+  const category = audit.concept_fit.state === 'UNSUPPORTED'
+    ? 'it did not accept this event category.'
+    : 'it was uncertain whether the passage fits this event category.';
+  return `${fields}, ${audit.field_support_state === 'SUPPORTED' ? 'but' : 'and'} ${category}`;
 }
 function FindingList({ title, values, styles }) {
   if (!values?.length) return null;
@@ -94,8 +105,10 @@ function InspectionIssueDetail({ issue, styles = {} }) {
         React.createElement('h5', null, 'Source check'),
         React.createElement('p', null,
           'These are separate source checks. A supported result here does not clear the original flag or accept the event as a fact.'),
+        sourceCheckSeparation(audit)
+          ? React.createElement('p', null, sourceCheckSeparation(audit)) : null,
         React.createElement('p', null,
-          `Event-type check: ${label(audit.concept_fit.state)}. This check asks whether the passage describes this type of event.`),
+          `Saved event-category check: ${label(audit.concept_fit.state)}. This check asks whether the passage describes this type of event.`),
         audit.concept_fit.reason ? React.createElement('p', null, audit.concept_fit.reason) : null,
         !audit.concept_fit.reason ? React.createElement('p', null, NO_FINER_DETAIL) : null,
         ...quotes(audit.concept_fit.evidence_items),

@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
@@ -457,6 +458,47 @@ test('account route maps bounded chronology and detail reads without opening the
     result: { ...accountPage, reviewer_id: 'private' } });
   assert.equal((await invoke(handler,
     request({ query: { job_id: jobId, account_page: '1' } }))).statusCode, 503);
+});
+
+test('source metadata route derives its audit binding and rejects mixed or changed identities', async () => {
+  const runId = `analysis-run:${'c'.repeat(64)}`;
+  const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
+  const candidateId = `candidate:${'1'.repeat(64)}`;
+  const revisionId = `revision:${'2'.repeat(64)}`;
+  const occurrenceId = `occurrence:${'3'.repeat(64)}`;
+  const quotation = 'The exact saved source.';
+  const metadata = { schema: 'storylines-ordinary-source-metadata/1.0.0',
+    analysis_snapshot_id: snapshotId,
+    candidate_source_audit_id: `candidate-source-audit:${'4'.repeat(64)}`,
+    candidate_id: candidateId, revision_id: revisionId, occurrence_id: occurrenceId,
+    primary_evidence_span_id: evidenceId, selected_value_scope: 'ORIGINAL_AUDITED',
+    field_support: [{ json_pointer: '/subject', origin: 'CANDIDATE_QUOTATION',
+      evidence_items: [{ evidence_span_id: `candidate-source-audit-evidence:${'5'.repeat(64)}`,
+        document_id: '6'.repeat(64), source_unit_id: `source-unit:${'7'.repeat(64)}`,
+        start_byte: 10, end_byte: 10 + Buffer.byteLength(quotation), quotation,
+        quotation_sha256: crypto.createHash('sha256').update(quotation).digest('hex'),
+        verification_state: 'EXACT_UNIQUE_MATCH' }] }] };
+  const calls = [];
+  const handler = createOrdinaryAnalysisResultHandler({ env, runtimeProvider: () => ({
+    async readInspectionIssueSourceMetadata(input) { calls.push(input); return { state: 'READY',
+      ordinary_analysis_job_id: jobId, analysis_run_id: runId,
+      analysis_snapshot_id: snapshotId, result: metadata }; }
+  }) });
+  const query = { job_id: jobId, source_metadata: '1', analysis_snapshot_id: snapshotId,
+    candidate_id: candidateId, revision_id: revisionId, occurrence_id: occurrenceId };
+  const good = await invoke(handler, request({ query }));
+  assert.equal(good.statusCode, 200);
+  assert.equal(good.body.result.primary_evidence_span_id, evidenceId);
+  assert.deepEqual(calls, [{ job_id: jobId, analysis_snapshot_id: snapshotId,
+    candidate_id: candidateId, revision_id: revisionId, occurrence_id: occurrenceId }]);
+  assert.equal((await invoke(handler, request({ query: { ...query, issue_detail: '1' } }))).statusCode,
+    400);
+  metadata.field_support[0].evidence_items[0].quotation_sha256 = '0'.repeat(64);
+  assert.equal((await invoke(handler, request({ query }))).statusCode, 503);
+  metadata.field_support[0].evidence_items[0].quotation_sha256 = crypto.createHash('sha256')
+    .update(quotation).digest('hex');
+  metadata.revision_id = `revision:${'9'.repeat(64)}`;
+  assert.equal((await invoke(handler, request({ query }))).statusCode, 503);
 });
 
 test('default result route constructs the serving runtime for a paged draft', async () => {
