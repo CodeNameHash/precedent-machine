@@ -9289,9 +9289,23 @@ Proposal-history clarity: an unpriced, termless introductory disclosure now
 starts collapsed only when its same named bidder has a priced or termed
 proposal in the same verified group. Its own text, warning, source and event
 link remain accessible. Standalone and different-bidder disclosures remain
-full rows. Independent review and 39 focused presentation checks pass. The
-combined live browser check remains open; this does not close the separate
-premium-link limitation.
+full rows. Independent review and 39 focused presentation checks pass. Live
+Preview f43eacb retains all 23 disclosures, with only two introductions collapsed.
+The Pfizer introduction retains its exact text, warning and original event link.
+Opening that event and pressing Back restores its exact proposal row. The
+390-pixel layout has no overflow or browser errors. This does not close the
+separate premium-link limitation.
+
+Saved comment 20 exposed a remaining wording error. The exact live occurrence
+8633ece337ae38d5e17248077da48dfbf1bd98143a7e07965d33fb16c27a7efd
+maps to candidate 8a65168d7518070728eacd8c97b0291703d4a12586ed5dad10c2c2da22946aeb.
+Its source supports the proposal's omission of the open items, not the extra
+sentence saying that the parties held negotiations about them. The original
+audit flags that distinction. The display now keeps the saved omission sentence
+alone under a neutral heading, without clearing its warning or changing its
+source, comment, classification or review state. The change passes 44 focused
+presentation checks, type checking and independent review. Live acceptance
+remains open.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser
@@ -9366,8 +9380,10 @@ Details. Source opens all attached extracts together, with four concurrent
 reads and retry of failed extracts only. Related disclosure previews can stay
 open as a side panel. Calculated calendar-day differences are underlined and
 explained, without claiming a contractual duration or inferring share counts.
-The challenged August 15 Party 2 open-items statement has exact source support;
-the earlier page hid that third extract behind another action. No saved
+The challenged August 15 Party 2 proposal-omission sentence has exact source
+support; the earlier page hid that third extract behind another action. The
+additional generated negotiation sentence did not have that support and is
+corrected in the later saved-comment-20 update above. No saved
 extraction, comment or factual acceptance was changed. Focused page, comment,
 route and source-boundary checks pass. The full active test command also passes.
 Preview commit `aa05738` is live on the stable deal-page address. Read-only live

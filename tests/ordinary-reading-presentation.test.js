@@ -399,6 +399,35 @@ test('governance and negotiation prose remain direct and keep conditions distinc
     'Party 1 informed Metsera that it did not intend to submit a revised proposal at that time.');
 });
 
+test('a proposal omission does not invent negotiations from the saved category', () => {
+  const record = { concept_id: 'negotiation.event', value: {
+    actors: ['Party 2', 'Metsera'], position_owner: 'Party 2',
+    negotiation_date: '2025-08-15', subject: 'August 11 Party 2 Open Items',
+    disclosed_position: 'The August 15 Party 2 Proposal did not address any of the August 11 Party 2 Open Items.',
+    conditions: ['The disclosure does not say whether the items were later resolved.']
+  } };
+  const before = structuredClone(record);
+  const result = projectReadingRecord(record);
+  assert.equal(result.heading, 'Proposal disclosure');
+  assert.equal(result.lead, record.value.disclosed_position);
+  assert.deepEqual(result.bullets, record.value.conditions);
+  assert.deepEqual(result.tags, ['Proposal disclosure']);
+  assert.doesNotMatch(JSON.stringify(result.compact), /held negotiations/);
+  assert.deepEqual(record, before);
+  const genuine = projectReadingRecord({ concept_id: 'negotiation.event', value: {
+    actors: ['Party 2', 'Metsera'], position_owner: 'Party 2', subject: 'Open items',
+    disclosed_position: 'Party 2 negotiated the open items. The proposal did not address financing.'
+  } });
+  assert.equal(genuine.heading, 'Negotiation');
+  assert.match(genuine.lead, /held negotiations/);
+  const discussion = projectReadingRecord({ concept_id: 'negotiation.event', value: {
+    actors: ['Party 2', 'Metsera'], subject: 'Financing',
+    disclosed_position: 'The parties discussed why the proposal did not address financing.'
+  } });
+  assert.equal(discussion.heading, 'Negotiation');
+  assert.match(discussion.lead, /held negotiations/);
+});
+
 test('source-reported bid economics has one short saved display without deriving a new amount', () => {
   const premium = projectReadingRecord({ concept_id: 'process.consideration_calculation', value: {
     calculation_kind: 'PREMIUM', subject: 'Reported approximate premium of upfront consideration over the closing share price',
