@@ -11,6 +11,7 @@ const groups = [
       'tests/product-navigation.test.js',
       'tests/editorial-reading-timeline.test.js',
       'tests/background-reading-ui.test.js',
+      'tests/reading-adviser-background.test.js',
       'tests/source-evidence-ui.test.js',
       'tests/deal-subviews.test.js',
       'tests/board-meetings-view.test.js',

@@ -215,7 +215,7 @@ function contactListReading(anchor, group) {
 
 function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evidenceLoader,
   inspectionLoader, onOpenInspection, loadComments, saveComment, onToken, onTopic,
-  sourceContext = false }) {
+  sourceContext = false, backgroundDisclosure = false }) {
   const [panel, setPanel] = React.useState(null);
   const [reviewOccurrenceId, setReviewOccurrenceId] = React.useState(null);
   const [issue, setIssue] = React.useState({ occurrenceId: null, state: 'idle', records: [] });
@@ -224,7 +224,7 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
   const panelId = `event-review-${group.group_id.split(':').at(-1)}`;
   const anchor = group.members.find(member => member.occurrence_id === group.group_id);
   const contactSummary = anchor && contactListReading(anchor, group);
-  const kind = eventKind(group);
+  const kind = backgroundDisclosure ? 'adviser-background' : eventKind(group);
   const proposals = group.members.filter(member => member.concept_id === 'bid.proposal');
   const groupedCalculations = kind === 'proposal' && proposals.length === 1
     && proposals[0].occurrence_id === group.group_id
@@ -284,7 +284,7 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
   }
   return h('div', { id: group.group_id, className: styles.readingEvent, 'data-group-id': group.group_id },
     h('div', { className: styles.readingDate },
-      h('p', null, readableDate(group.timing)),
+      h('p', null, backgroundDisclosure ? 'Adviser background' : readableDate(group.timing)),
       anchor?.reading.relative_time
         && anchor.reading.relative_time.trim() !== readableDate(group.timing).trim()
         && h('p', { className: styles.accountNote }, anchor.reading.relative_time),
@@ -297,7 +297,7 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
             setPanel(current => reviewOccurrenceId === null && current === value ? null : value); } },
         value[0].toUpperCase() + value.slice(1))))),
     h('section', { className: styles.readingGroup, 'data-event-kind': kind },
-      h('i', { className: styles.timelineMarker, 'aria-hidden': true }),
+      !backgroundDisclosure && h('i', { className: styles.timelineMarker, 'aria-hidden': true }),
       group.members.some(member => member.concept_id === 'meeting.occurrence')
         ? h(MeetingCard, { group, renderMember, styles })
         : group.members.map(member => renderMember(member,
@@ -397,6 +397,11 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
     setFilter(next); void load(next);
   }
   const identity = dealDisplay(displayMetadata, 'Deal account');
+  const adviserBackground = (page?.groups || []).filter(group => group.members.every(member =>
+    member.concept_id === 'adviser.advice'
+    && member.reading?.compact?.disclosure_kind === 'ADVISER_SCOPE'));
+  const adviserBackgroundIds = new Set(adviserBackground.map(group => group.group_id));
+  const eventGroups = page?.groups.filter(group => !adviserBackgroundIds.has(group.group_id));
   const draft = account.coverage.qualification === 'UNQUALIFIED_DRAFT';
   const matchingFilter = page && ['bidder', 'event', 'topic'].every(key => page.filter[key] === filter[key]);
   const partial = account.coverage.source_scope?.whole_filing_complete === false
@@ -421,6 +426,16 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
       void load(EMPTY_FILTER, false, null, timelineScope);
     } else locatedFragment.current = window.location.hash;
   }
+  function renderGroup(group, backgroundDisclosure = false) {
+    return h(React.Fragment, { key: group.group_id },
+      group.members.some(member => member.scope_unknown) && h('p', { className: styles.accountNote },
+        'Section not confirmed. This event is retained for review.'),
+      h(ReadingEventGroup, { group, styles, draft, readScope: account.read_scope,
+        detailLoader: scopedDetails, evidenceLoader, inspectionLoader: scopedInspection,
+        onOpenInspection, loadComments, saveComment,
+        onToken: selectToken, onTopic: setActiveTopic, backgroundDisclosure,
+        sourceContext: timelineScope === 'background' }));
+  }
   if (!page && !backgroundAvailable) return h(ChronologicalDealAccount, { account, busy, error,
     onLoadMore: () => void load(EMPTY_FILTER), detailLoader, evidenceLoader, onOpenInspection,
     styles, displayMetadata, loadComments, saveComment });
@@ -440,8 +455,8 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
           ? 'Timeline from the Background section of the selected filing. Later disclosures are not included.'
           : 'Checking which saved events belong to the Background section.'),
       page?.timeline_scope && h('p', null,
-        `${page.total_groups} grouped events. All deal views and search are limited to Background.`),
-      page && !page.timeline_scope && h('p', null, `${page.total_groups} grouped events · ${page.total_records} saved records`)),
+        `${page.total_records} saved details. All deal views and search are limited to Background.`),
+      page && !page.timeline_scope && h('p', null, `${page.total_records} saved details`)),
     h('section', { className: styles.readingFilters, 'aria-label': 'Filter all events' },
       h('label', null, 'Party', h('select', { value: filter.bidder, disabled: !page,
         onChange: event => change('bidder', event.target.value) },
@@ -454,7 +469,8 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
       (filter.bidder || filter.event) && h('button', { type: 'button',
         onClick: () => { setFilter(EMPTY_FILTER); void load(EMPTY_FILTER); } }, 'Clear filters'),
       page && h('p', null, matchingFilter
-        ? `${page.matching_groups} matching events in this view`
+        ? page.next_cursor ? `${eventGroups.length} events loaded`
+          : `${eventGroups.length} matching events in this view`
         : 'Updating filters. Previous results remain below.')),
     (busy || !page && !error) && h('p', { role: 'status' },
       `Loading ${timelineScope === 'background' ? 'Background' : 'all'} events${page ? ` (${page.groups.length} of ${page.matching_groups})` : ''}…`),
@@ -462,22 +478,21 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
       onClick: () => void load(filter, Boolean(matchingFilter)) }, 'Retry')),
     h('div', { className: activeTopic ? styles.readingWorkspaceWithSidebar : styles.readingWorkspace },
       h('section', { id: 'deal-timeline', tabIndex: -1, className: styles.readingTimeline, 'aria-label': 'Chronological deal account',
-        'aria-busy': busy }, page?.groups.map(group => h(React.Fragment, { key: group.group_id },
-        group.members.some(member => member.scope_unknown) && h('p', { className: styles.accountNote },
-          'Section not confirmed. This event is retained for review.'),
-        h(ReadingEventGroup, {
-          group, styles, draft, readScope: account.read_scope,
-          detailLoader: scopedDetails, evidenceLoader, inspectionLoader: scopedInspection,
-          onOpenInspection, loadComments, saveComment,
-          onToken: selectToken, onTopic: setActiveTopic,
-          sourceContext: timelineScope === 'background' })))),
+        'aria-busy': busy }, eventGroups?.map(group => renderGroup(group))),
       activeTopic && h(RelatedHistory, { key: activeTopic.key, topic: activeTopic, binding,
         styles, onClose: () => setActiveTopic(null), onJump: jump })),
-    page?.groups.length === 0 && h('p', null, 'No event matches these filters.'),
+    eventGroups?.length === 0 && !page.next_cursor
+      && h('p', null, 'No chronological event matches these filters.'),
     h('div', { id: 'deal-timeline-end', tabIndex: -1 },
       page && !page.next_cursor && h('p', { className: styles.accountNote },
-        `All ${page.matching_groups} matching events shown.`),
-      h('a', { href: '#deal-timeline', className: styles.timelineReturn }, 'Back to events')));
+        `All ${eventGroups.length} matching events shown.`),
+      h('a', { href: '#deal-timeline', className: styles.timelineReturn }, 'Back to events')),
+    adviserBackground.length > 0 && h('details', {
+      className: styles.meetingMore, 'aria-label': 'Adviser background' },
+      h('summary', null, `Adviser background (${adviserBackground.length})`),
+      h('p', { className: styles.accountNote },
+        'These disclosures describe adviser roles and scope, not separate events. They also remain in Advisers.'),
+      adviserBackground.map(group => renderGroup(group, true))));
 }
 
 module.exports = { ReadingDealAccount, RelatedHistory, MeetingCard, ReadingEventGroup, scrollToReadingOccurrence,

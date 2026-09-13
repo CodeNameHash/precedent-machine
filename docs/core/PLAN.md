@@ -9064,6 +9064,18 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       One actual event appears once. Keep qualifications visible where needed
       for meaning. Put full saved detail, sources and comments behind the event.
       Validate against Ben's 36 saved Metsera comments, including withdrawals.
+      Full comment mapping on 13 September identifies the remaining mechanical
+      items as comment 21's hover-to-sidebar history and comment 36's adviser
+      scope definition appearing as an event. The latter now has a locally
+      verified display correction: only wholly scope-only adviser groups move
+      outside the chronology into collapsed Adviser background. Original
+      anchors, Details, Source and Comments remain, and actual advice and mixed
+      groups remain chronological events. The 59 affected checks, type check
+      and independent 28-check review pass; live acceptance is pending.
+      Comments 20, 29 and 34 retain their source/classification review warnings.
+      Comment 31 and overall concision still need Ben's product review. The
+      other comments are implemented, explicitly withdrawn or excluded because
+      they refer to content outside Background. Feedback is not factual acceptance.
 - [x] Keep every current deal view and search within the verified Background
       section. Detailed views add detail from that section, not other sections.
       Retain outside and unconfirmed records privately without exposing them

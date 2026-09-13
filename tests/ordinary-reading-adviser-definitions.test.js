@@ -53,6 +53,7 @@ test('comment 36 presents continuing adviser boilerplate as scope, not a dated a
   } };
   const result = projectReadingRecord(record);
   assert.equal(result.heading, 'Disclosed adviser scope');
+  assert.equal(result.compact.disclosure_kind, 'ADVISER_SCOPE');
   assert.equal(result.lead,
     'Goldman Sachs had a disclosed scope covering advice and analyses in respect of the various proposals received.');
   assert.equal(result.relative_time, 'After Metsera’s initial public offering');
