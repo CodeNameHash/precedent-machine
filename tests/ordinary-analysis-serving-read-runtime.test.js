@@ -7,6 +7,7 @@ const path = require('node:path');
 const { createClient } = require('@supabase/supabase-js');
 
 const { DISCLOSURE_PROCESS_PROFILE } = require('../lib/storylines/phase2-disclosure-profile');
+const { DEAL_JUMP_PROCESS_PROFILE } = require('../lib/storylines/phase2-deal-jump-profile');
 const { contentId } = require('../lib/storylines/phase0-analysis');
 const { sha256 } = require('../lib/storylines/utf8-coordinates');
 const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE }
@@ -36,6 +37,8 @@ const { RESULT_BUCKET, MAX_OBJECT_BYTES }
   = require('../lib/server/ordinary-analysis-result-storage');
 const { createOrdinaryAnalysisResultFixture }
   = require('./helpers/ordinary-analysis-result-fixture');
+const { SOURCES, oneDocumentBundle }
+  = require('./helpers/combined-local-source-fixture');
 
 const ENV = Object.freeze({ STORYLINES_ANALYSIS_JOB_STORE_ENV: 'preview',
   STORYLINES_ANALYSIS_JOB_SUPABASE_URL: 'https://ioszocoyphyxbgsugumg.supabase.co',
@@ -46,15 +49,17 @@ function tableRow(job) {
   return { schema_version: schema, ...structuredClone(rest) };
 }
 
-async function fixture(t) {
-  const saved = await createOrdinaryAnalysisResultFixture(t);
+async function fixture(t, options = {}) {
+  const saved = await createOrdinaryAnalysisResultFixture(t, options);
+  const extractionProfile = options.extractionProfile || DISCLOSURE_PROCESS_PROFILE;
+  const sourceAuditProfile = options.sourceAuditProfile
+    || PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE;
   const packageDirectory = path.join(saved.root, 'package');
   const cacheDirectory = path.join(saved.root, 'cache');
   fs.mkdirSync(cacheDirectory, { mode: 0o700 });
   const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
     sourceDirectory: saved.sourceDirectory, outputDirectory: packageDirectory,
-    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
-    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+    extractionProfile, sourceAuditProfile });
   const objects = new Map();
   const storage = {
     async put({ key, bytes }) { objects.set(key, Buffer.from(bytes)); return { key }; },
@@ -62,23 +67,20 @@ async function fixture(t) {
   };
   const delivery = createOrdinaryAnalysisResultDelivery({ storage, cacheDirectory });
   await delivery.publish({ job: saved.job, directory: packageDirectory, receipt,
-    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
-    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+    extractionProfile, sourceAuditProfile });
   let attachment;
   const publisher = createOrdinaryAnalysisServingPublisher({ delivery, storage,
     attachmentStore: { async install({ attachment: value }) {
       attachment = structuredClone(value); return value;
     } } });
   await publisher.publish({ job: saved.job, receipt,
-    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
-    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+    extractionProfile, sourceAuditProfile });
   const opened = await delivery.open({ job: saved.job, receipt,
-    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
-    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+    extractionProfile, sourceAuditProfile });
   let projected;
   try {
     projected = projectOrdinaryAnalysisReadyDraft({ job: saved.job,
-      sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+      sourceAuditProfile,
       verified_artifact: opened.verified_artifact });
   } finally {
     await opened.release();
@@ -97,7 +99,8 @@ async function fixture(t) {
   const legacyAttachment = createOrdinaryAnalysisServingAttachment({ job: saved.job,
     authority: legacyAuthority, result_package_receipt_id: attachment.result_package_receipt_id,
     manifest_descriptor: legacyArtifact.manifest_descriptor });
-  return { job: saved.job, attachment, objects, legacyAttachment, legacyObjects, projected };
+  return { job: saved.job, attachment, objects, legacyAttachment, legacyObjects, projected,
+    packageDirectory };
 }
 
 function runtimeFixture(base, overrides = {}) {
@@ -192,6 +195,114 @@ function backgroundBase(base, mutate = () => {}) {
     result_package_receipt_id: deriveOrdinaryAnalysisResultReceiptId({ job: base.job, files: authority.package_files }),
     manifest_descriptor: artifact.manifest_descriptor });
   return { ...base, attachment, objects, snapshot, analysisDescriptor: descriptor };
+}
+
+function sourceContextBase(base) {
+  const authority = structuredClone(base.legacyAttachment.authority);
+  const analysisDescriptor = authority.package_files.find(row =>
+    row.relative_path === 'analysis/phase1a-analysis.json');
+  const sourceDescriptor = authority.package_files.find(row =>
+    row.relative_path === 'local-source-bundle.json');
+  const state = JSON.parse(base.objects.get(`objects/${analysisDescriptor.sha256}.json`));
+  const sourceBundle = JSON.parse(base.objects.get(`objects/${sourceDescriptor.sha256}.json`));
+  const priorRunId = base.job.outcome.analysis_run_id;
+  const priorSnapshotId = base.job.outcome.analysis_snapshot_id;
+  const snapshot = state.snapshots[priorSnapshotId];
+  const run = state.runs[priorRunId];
+  const canonicalBytes = Buffer.from(sourceBundle.package_document.canonical_utf8_base64, 'base64');
+  const units = snapshot.section_manifest.units;
+  const first = units[0];
+  const background = { range_id: 'range:BACKGROUND', range_key: 'BACKGROUND',
+    scope_role: 'BACKGROUND', start_byte: first.start_byte, end_byte: first.end_byte,
+    text_sha256: sha256(canonicalBytes.subarray(first.start_byte, first.end_byte)) };
+  const remaining = units.slice(1);
+  const other = { range_id: 'range:BOARD', range_key: 'BOARD_RECOMMENDATION_REASONS',
+    scope_role: 'BOARD_RECOMMENDATION_REASONS', start_byte: remaining[0].start_byte,
+    end_byte: remaining.at(-1).end_byte,
+    text_sha256: sha256(canonicalBytes.subarray(remaining[0].start_byte,
+      remaining.at(-1).end_byte)) };
+  const ranges = [background, other];
+  snapshot.source_scope = { state: 'PARTIAL', basis: 'SELECTED_STRUCTURAL_RANGES',
+    whole_filing_complete: false, document_id: snapshot.section_manifest.document_id,
+    selected_source_unit_ids: units.map(row => row.source_unit_id), selected_ranges: ranges };
+  snapshot.section_manifest.source_scope = { state: 'SELECTED_RANGES_ONLY',
+    whole_document_complete: false, selected_range_ids: ranges.map(row => row.range_id) };
+  snapshot.section_manifest.ranges = ranges;
+  snapshot.section_manifest.unit_provenance = units.map((unit, index) => ({
+    source_unit_id: unit.source_unit_id,
+    range_ref: { range_id: ranges[index ? 1 : 0].range_id,
+      range_key: ranges[index ? 1 : 0].range_key,
+      scope_role: ranges[index ? 1 : 0].scope_role } }));
+  delete snapshot.section_manifest.section_manifest_id;
+  snapshot.section_manifest.section_manifest_id = contentId('ordered-section-manifest',
+    snapshot.section_manifest);
+  run.section_manifest = structuredClone(snapshot.section_manifest);
+  const runBody = {
+    contract_version: run.contract_version,
+    transaction_id: run.transaction_id,
+    admission_set_id: run.admission_set_id,
+    extraction_profile_id: run.extraction_profile_id,
+    idempotency_key: run.idempotency_key,
+    ...(run.source_bundle_id == null ? {} : { source_bundle_id: run.source_bundle_id }),
+    ...(run.combined_source_bundle_id == null ? {}
+      : { combined_source_bundle_id: run.combined_source_bundle_id }),
+    ...(run.prior_source_evidence == null ? {}
+      : { prior_source_evidence: run.prior_source_evidence }),
+    ...(run.ordered_section == null ? {} : { ordered_section: run.ordered_section }),
+    ...(run.governed_source_descriptor == null ? {}
+      : { governed_source_descriptor: run.governed_source_descriptor }),
+    extraction_profile_version: run.extraction_profile.version,
+    extraction_profile_digest: contentId('extraction-profile', run.extraction_profile),
+    occurrence_identity_version: run.occurrence_identity_version,
+    section_manifest_id: run.section_manifest.section_manifest_id
+  };
+  const analysisRunId = contentId('analysis-run', runBody);
+  run.analysis_run_id = analysisRunId;
+  snapshot.analysis_run_id = analysisRunId;
+  delete snapshot.analysis_snapshot_id;
+  const analysisSnapshotId = contentId('analysis-snapshot', snapshot);
+  snapshot.analysis_snapshot_id = analysisSnapshotId;
+  run.analysis_snapshot_id = analysisSnapshotId;
+  delete state.runs[priorRunId];
+  delete state.snapshots[priorSnapshotId];
+  state.runs[analysisRunId] = run;
+  state.snapshots[analysisSnapshotId] = snapshot;
+  const analysisBytes = Buffer.from(JSON.stringify(state));
+  analysisDescriptor.sha256 = sha256(analysisBytes);
+  analysisDescriptor.byte_length = analysisBytes.length;
+  const job = structuredClone(base.job);
+  job.outcome.analysis_run_id = analysisRunId;
+  job.outcome.analysis_snapshot_id = analysisSnapshotId;
+  authority.ready_outcome = structuredClone(job.outcome);
+  const projected = structuredClone(base.projected);
+  projected.analysis_snapshot_id = analysisSnapshotId;
+  projected.read_scope.analysis_run_id = analysisRunId;
+  delete projected.diagnostics;
+  const artifact = buildOrdinaryAnalysisServingArtifact({ authority,
+    verified_draft: { state: 'READY', ordinary_analysis_job_id: job.ordinary_analysis_job_id,
+      analysis_run_id: analysisRunId, analysis_snapshot_id: analysisSnapshotId,
+      result: projected } });
+  const objects = new Map(base.objects);
+  objects.set(`objects/${analysisDescriptor.sha256}.json`, analysisBytes);
+  for (const object of artifact.objects) objects.set(`objects/${object.sha256}.json`, object.readBytes());
+  const attachment = createOrdinaryAnalysisServingAttachment({ job, authority,
+    result_package_receipt_id: deriveOrdinaryAnalysisResultReceiptId({ job,
+      files: authority.package_files }), manifest_descriptor: artifact.manifest_descriptor });
+  const account = projectOrdinaryChronologicalAccount(projected);
+  const occurrences = [...account.dated_occurrences, ...account.uncertain_occurrences];
+  const backgroundIds = new Set(snapshot.candidates.filter(row =>
+    row.source_unit_id === first.source_unit_id).map(row => row.candidate_id));
+  const included = occurrences.flatMap(occurrence => occurrence.records.map(record =>
+    ({ occurrence, record }))).find(row => backgroundIds.has(row.record.record_id));
+  const outside = occurrences.flatMap(occurrence => occurrence.records.map(record =>
+    ({ occurrence, record }))).find(row => !backgroundIds.has(row.record.record_id));
+  assert.ok(included); assert.ok(outside);
+  const selected = row => ({ job_id: job.ordinary_analysis_job_id,
+    analysis_snapshot_id: analysisSnapshotId,
+    occurrence_id: row.occurrence.occurrence_id, record_id: row.record.record_id,
+    evidence_span_id: row.record.evidence_span_ids[0] });
+  return { ...base, job, attachment, objects, projected, analysisDescriptor, sourceDescriptor,
+    background, included: selected(included), outside: selected(outside) };
 }
 
 test('Background membership reads only the independently pinned analysis object and manifest', async t => {
@@ -639,6 +750,77 @@ test('reads one zero-context evidence object and one trust object without packag
   assert.equal(trustFixture.storageReads.length, 2);
   assert.deepEqual(trust.result,
     JSON.parse(base.objects.get(trustFixture.storageReads[1])));
+});
+
+test('reads one bounded draft source context from only attachment-pinned serving objects', async t => {
+  const base = sourceContextBase(await fixture(t));
+  const f = runtimeFixture(base);
+  const result = await f.runtime.readSourceContext(base.included);
+  assert.equal(result.state, 'READY');
+  assert.equal(result.analysis_snapshot_id, base.job.outcome.analysis_snapshot_id);
+  assert.equal(result.result.evidence_span_id, base.included.evidence_span_id);
+  assert.equal(result.result.read_scope.analysis_run_id, base.job.outcome.analysis_run_id);
+  assert.ok(result.result.context_start_byte >= base.background.start_byte);
+  assert.ok(result.result.context_end_byte <= base.background.end_byte);
+  assert.ok(result.result.context_text.includes(result.result.quotation));
+  assert.ok(f.storageReads.includes(`objects/${base.analysisDescriptor.sha256}.json`));
+  assert.ok(f.storageReads.includes(`objects/${base.sourceDescriptor.sha256}.json`));
+  const manifest = JSON.parse(base.objects.get(
+    `objects/${base.attachment.manifest_descriptor.sha256}.json`));
+  assert.deepEqual([...f.storageReads].sort(), [
+    `objects/${base.attachment.manifest_descriptor.sha256}.json`,
+    ...manifest.draft_page_set.pages.map(row => `objects/${row.sha256}.json`),
+    `objects/${base.analysisDescriptor.sha256}.json`,
+    `objects/${base.sourceDescriptor.sha256}.json`
+  ].sort());
+  assert.equal(f.dbRequests.length, 2);
+  assert.equal(f.bucketChecks, 1);
+  const audit = base.attachment.authority.package_files.find(row =>
+    row.relative_path === 'analysis/candidate-source-audit.json');
+  assert.ok(!f.storageReads.includes(`objects/${audit.sha256}.json`));
+
+  const outside = runtimeFixture(base);
+  await assert.rejects(outside.runtime.readSourceContext(base.outside),
+    /SOURCE_CONTEXT_OUTSIDE_BACKGROUND/);
+
+  const corruptObjects = new Map(base.objects);
+  corruptObjects.set(`objects/${base.sourceDescriptor.sha256}.json`, Buffer.from('{}\n'));
+  const corrupt = runtimeFixture(base, { objects: corruptObjects });
+  await assert.rejects(corrupt.runtime.readSourceContext(base.included),
+    /RESULT_STORAGE_(BYTES_INVALID|DIGEST_MISMATCH)/);
+});
+
+test('source context declares exact unsupported and historical layouts without reading package files', async t => {
+  const historicalBase = await fixture(t);
+  const historical = runtimeFixture(historicalBase, { attachment: null });
+  assert.deepEqual(await historical.runtime.readSourceContext({
+    job_id: historicalBase.job.ordinary_analysis_job_id,
+    analysis_snapshot_id: historicalBase.job.outcome.analysis_snapshot_id,
+    occurrence_id: `occurrence:${'1'.repeat(64)}`,
+    record_id: `candidate:${'2'.repeat(64)}`,
+    evidence_span_id: `evidence-span:${'3'.repeat(64)}` }), {
+    state: 'HISTORICAL_NO_ATTACHMENT',
+    ordinary_analysis_job_id: historicalBase.job.ordinary_analysis_job_id });
+  assert.equal(historical.storageReads.length, 0);
+
+  const primary = await oneDocumentBundle(SOURCES[1],
+    'Current filing Background event for the supported transaction.');
+  const prior = await oneDocumentBundle(SOURCES[0],
+    'Prior filing Background event for the supported transaction.');
+  const combinedBase = await fixture(t, { assessmentPartition: 'DEVELOPMENT',
+    extractionProfile: DEAL_JUMP_PROCESS_PROFILE, combinedFixture: { primary, prior } });
+  const combined = runtimeFixture(combinedBase);
+  assert.deepEqual(await combined.runtime.readSourceContext({
+    job_id: combinedBase.job.ordinary_analysis_job_id,
+    analysis_snapshot_id: combinedBase.job.outcome.analysis_snapshot_id,
+    occurrence_id: `occurrence:${'4'.repeat(64)}`,
+    record_id: `candidate:${'5'.repeat(64)}`,
+    evidence_span_id: `evidence-span:${'6'.repeat(64)}` }), {
+    state: 'UNSUPPORTED_SOURCE_CONTEXT_LAYOUT',
+    ordinary_analysis_job_id: combinedBase.job.ordinary_analysis_job_id,
+    reason: 'COMBINED_SOURCE_PACKAGE' });
+  assert.deepEqual(combined.storageReads,
+    [`objects/${combinedBase.attachment.manifest_descriptor.sha256}.json`]);
 });
 
 test('returns explicit absence states and uses historical fallback only for an exact null attachment',

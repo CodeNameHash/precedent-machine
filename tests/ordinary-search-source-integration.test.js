@@ -106,17 +106,28 @@ function handlers() {
   const draftEvidence = evidenceEnvelope(draft, 'Draft source: regulatory concerns.');
   const reviewedEvidence = evidenceEnvelope(reviewed, 'Reviewed source: regulatory concerns.');
   const evidence = createOrdinaryAnalysisResultHandler({ env,
-    servingRuntimeProvider: () => ({ readEvidence: async () => structuredClone(draftEvidence) }),
-    runtimeProvider: () => ({ read: async () => structuredClone(reviewedEvidence),
+    servingRuntimeProvider: () => ({
+      readEvidence: async () => structuredClone(draftEvidence),
       readSourceContext: async input => {
-        const selected = input.job_id === draft.ordinary_analysis_job_id ? draft : reviewed;
-        const record = selected.account.dated_occurrences[0].records[0];
-        assert.equal(input.analysis_snapshot_id, selected.account.analysis_snapshot_id);
+        const record = draft.account.dated_occurrences[0].records[0];
+        assert.equal(input.job_id, draft.ordinary_analysis_job_id);
+        assert.equal(input.analysis_snapshot_id, draft.account.analysis_snapshot_id);
         assert.equal(input.occurrence_id, record.occurrence_id);
         assert.equal(input.record_id, record.record_id);
         assert.equal(input.evidence_span_id, record.evidence_span_ids[0]);
-        assert.equal(input.storyline_release_id || null, selected.storyline_release_id);
-        return structuredClone(selected === draft ? draftEvidence : reviewedEvidence);
+        return structuredClone(draftEvidence);
+      }
+    }),
+    runtimeProvider: () => ({ read: async () => structuredClone(reviewedEvidence),
+      readSourceContext: async input => {
+        const record = reviewed.account.dated_occurrences[0].records[0];
+        assert.equal(input.job_id, reviewed.ordinary_analysis_job_id);
+        assert.equal(input.analysis_snapshot_id, reviewed.account.analysis_snapshot_id);
+        assert.equal(input.occurrence_id, record.occurrence_id);
+        assert.equal(input.record_id, record.record_id);
+        assert.equal(input.evidence_span_id, record.evidence_span_ids[0]);
+        assert.equal(input.storyline_release_id, reviewed.storyline_release_id);
+        return structuredClone(reviewedEvidence);
       } }) });
   return { search, evidence };
 }

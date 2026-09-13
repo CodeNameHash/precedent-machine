@@ -9257,6 +9257,17 @@ to check both children exist and their keys differ; all 24 focused review and
 navigation tests pass. Remaining full-suite groups still need to complete.
 No deal was rerun and the stable shared URL remains on 2a86f5c.
 
+Source-opening repair, 13 September 2026: draft source context now reads the
+original analysis and source objects pinned by the saved delivery record. It
+checks the exact event and Background boundary without rebuilding the full
+audit package. Reviewed and combined-source results keep their existing
+verified path. Changed or mismatched objects do not trigger a fallback.
+Independent review and 37 runtime/route, 58 search and 10 existing context
+checks pass. A read-only Metsera comparison returned identical quotation and
+context bytes: 10,093 milliseconds on the old path and 3,932 on the new path.
+The outside-Background record was refused. These are local service timings,
+not yet a live browser performance claim. No saved data or model call changed.
+
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser
 rows and retained detail. The timeline shows the first saved Board action with

@@ -337,34 +337,71 @@ test('unpaged ready draft preserves the closed retained-exclusion coverage pair'
     }
   });
 
-  test('source context bypasses exact-only serving evidence and binds the visible record', async () => {
+  test('draft source context uses serving pins and falls back only for declared layouts', async () => {
     const runId = `analysis-run:${'c'.repeat(64)}`;
     const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
     const occurrenceId = `occurrence:${'1'.repeat(64)}`;
     const recordId = `candidate:${'2'.repeat(64)}`;
-    let servingReads = 0;
-    const calls = [];
+    const servingCalls = [];
+    const legacyCalls = [];
+    const ready = input => ({ state: 'READY', ordinary_analysis_job_id: jobId,
+      analysis_run_id: runId, analysis_snapshot_id: snapshotId,
+      result: { schema: 'storylines-scoped-evidence/1.0.0',
+        read_scope: input.storyline_release_id
+          ? { storyline_release_id: input.storyline_release_id } : { analysis_run_id: runId },
+        evidence_span_id: evidenceId,
+        document_id: 'e'.repeat(64), source_unit_id: `source-unit:${'f'.repeat(64)}`,
+        start_byte: 8, end_byte: 20, quotation: 'Exact source.',
+        context_start_byte: 0, context_end_byte: 28,
+        context_text: 'Before. Exact source. After.' } });
+    const serving = { async readSourceContext(input) {
+      servingCalls.push(structuredClone(input)); return ready(input);
+    }, async readEvidence() { return { state: 'UNSUPPORTED_SOURCE_CONTEXT_LAYOUT',
+      ordinary_analysis_job_id: jobId, reason: 'COMBINED_SOURCE_PACKAGE' }; } };
     const handler = createOrdinaryAnalysisResultHandler({ env,
-      servingRuntimeProvider: () => ({ async readEvidence() { servingReads++; } }),
+      servingRuntimeProvider: () => serving,
       runtimeProvider: () => ({ async readSourceContext(input) {
-        calls.push(structuredClone(input));
-        return { state: 'READY', ordinary_analysis_job_id: jobId,
-          analysis_run_id: runId, analysis_snapshot_id: snapshotId,
-          result: { schema: 'storylines-scoped-evidence/1.0.0',
-            read_scope: { analysis_run_id: runId }, evidence_span_id: evidenceId,
-            document_id: 'e'.repeat(64), source_unit_id: `source-unit:${'f'.repeat(64)}`,
-            start_byte: 8, end_byte: 20, quotation: 'Exact source.',
-            context_start_byte: 0, context_end_byte: 28,
-            context_text: 'Before. Exact source. After.' } };
+        legacyCalls.push(structuredClone(input)); return ready(input);
       } }) });
     const response = await invoke(handler, request({ query: { job_id: jobId,
       evidence_span_id: evidenceId, source_context: '1', analysis_snapshot_id: snapshotId,
       occurrence_id: occurrenceId, record_id: recordId } }));
     assert.equal(response.statusCode, 200);
     assert.equal(response.body.result.context_text, 'Before. Exact source. After.');
-    assert.equal(servingReads, 0);
-    assert.deepEqual(calls, [{ job_id: jobId, evidence_span_id: evidenceId,
+    assert.deepEqual(servingCalls, [{ job_id: jobId, evidence_span_id: evidenceId,
       analysis_snapshot_id: snapshotId, occurrence_id: occurrenceId, record_id: recordId }]);
+    assert.equal(legacyCalls.length, 0);
+
+    serving.readSourceContext = async () => ({ state: 'HISTORICAL_NO_ATTACHMENT',
+      ordinary_analysis_job_id: jobId });
+    assert.equal((await invoke(handler, request({ query: { job_id: jobId,
+      evidence_span_id: evidenceId, source_context: '1', analysis_snapshot_id: snapshotId,
+      occurrence_id: occurrenceId, record_id: recordId } }))).statusCode, 200);
+    serving.readSourceContext = async () => ({ state: 'UNSUPPORTED_SOURCE_CONTEXT_LAYOUT',
+      ordinary_analysis_job_id: jobId, reason: 'COMBINED_SOURCE_PACKAGE' });
+    assert.equal((await invoke(handler, request({ query: { job_id: jobId,
+      evidence_span_id: evidenceId, source_context: '1', analysis_snapshot_id: snapshotId,
+      occurrence_id: occurrenceId, record_id: recordId } }))).statusCode, 200);
+    assert.equal(legacyCalls.length, 2);
+
+    serving.readSourceContext = async () => { throw new Error('PINNED_BYTES_CORRUPT'); };
+    assert.equal((await invoke(handler, request({ query: { job_id: jobId,
+      evidence_span_id: evidenceId, source_context: '1', analysis_snapshot_id: snapshotId,
+      occurrence_id: occurrenceId, record_id: recordId } }))).statusCode, 503);
+    assert.equal(legacyCalls.length, 2);
+
+    assert.equal((await invoke(handler, request({ query: { job_id: jobId,
+      evidence_span_id: evidenceId } }))).statusCode, 503);
+    assert.equal(legacyCalls.length, 2);
+
+    const releaseId = `storyline-release:${'9'.repeat(64)}`;
+    const reviewed = await invoke(handler, request({ query: { job_id: jobId,
+      evidence_span_id: evidenceId, source_context: '1', analysis_snapshot_id: snapshotId,
+      occurrence_id: occurrenceId, record_id: `revision:${'2'.repeat(64)}`,
+      storyline_release_id: releaseId } }));
+    assert.equal(reviewed.statusCode, 200);
+    assert.equal(reviewed.body.result.read_scope.storyline_release_id, releaseId);
+    assert.equal(legacyCalls.length, 3);
     for (const key of ['analysis_snapshot_id', 'occurrence_id', 'record_id']) {
       const query = { job_id: jobId, evidence_span_id: evidenceId, source_context: '1',
         analysis_snapshot_id: snapshotId, occurrence_id: occurrenceId, record_id: recordId };
