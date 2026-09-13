@@ -9082,7 +9082,11 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       independent checks. The first page is shared when a user clicks during
       loading; dated lines retain review labels and Escape dismisses the tooltip.
       Combined chronology, adviser and proposal checks pass 65 tests. Browser
-      acceptance of this hover change is pending.
+      acceptance of this hover change is pending. Browser testing of d001fc2
+      confirmed three exact-topic dated lines from one Background read, but
+      exposed Escape leaving the tooltip visible while still hovered. The
+      b80eef2 correction explicitly dismisses it and passes 30 related checks.
+      Final browser acceptance remains pending.
       Comments 20, 29 and 34 retain their source/classification review warnings.
       Comment 31 and overall concision still need Ben's product review. The
       other comments are implemented, explicitly withdrawn or excluded because
@@ -9110,8 +9114,13 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       disclosures retain their stated basis, qualifications, warning and exact
       source/event route. Exactly linked calculations stay with their proposal,
       including disclosures that cannot be reduced to a compact value. The
-      29 proposal/subview checks pass. Private browser acceptance is pending;
-      the exact premium association is still missing, so this item remains open.
+      29 proposal/subview checks pass. Private d001fc2 browser acceptance finds
+      24 separate economics disclosures and both existing linked calculations.
+      The 53% premium opens its exact three source spans; Back restores its
+      original row. At 390 pixels there is no horizontal overflow or browser
+      error. A follow-up keeps unformatted raw calculation details collapsed
+      and removes the repeated source-origin label. The exact premium
+      association is still missing, so this item remains open.
 - [x] Finish Advisers and parties with disclosed roles, fees, advice and
       interests. Do not turn a defined role or attendance into an engagement
       event. Retain source, date and qualification detail where disclosed.

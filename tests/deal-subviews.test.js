@@ -112,7 +112,7 @@ test('proposal history retains unlinked premiums without assigning them to a nea
   assert.match(row.text(), /Source-reported premium: 53%/);
   assert.match(row.text(), /Upfront consideration over the prior closing share price/);
   assert.match(row.text(), /Excludes contingent consideration/);
-  assert.match(row.text(), /source reported/);
+  assert.doesNotMatch(row.text(), /source reported/);
   assert.match(row.text(), /Flagged draft/);
   assert.equal(row.find('a').attr('href'), timelineHref(occurrenceId('b')));
   assert.match(html, /no saved link to a specific proposal/);
@@ -145,6 +145,9 @@ test('unformatted economics remain visible without claiming a source-reported ca
   assert.match(html, /Qualified calculation disclosure/);
   assert.match(html, /Basis not specified/);
   assert.doesNotMatch(html, /Source-reported/);
+  const { load } = require('cheerio'); const $ = load(html);
+  assert.equal($('details').attr('open'), undefined);
+  assert.equal($('details summary').text(), 'Saved calculation details');
 });
 
 test('an exactly linked unformatted calculation stays with its proposal and keeps qualifiers', () => {

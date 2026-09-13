@@ -40,17 +40,23 @@ function SeparateEconomics({ rows, styles, onOpenTimeline, timelineHref }) {
       const calculation = row.reading?.compact?.calculation;
       const returnAnchor = proposalRowAnchor(row.occurrenceId);
       const details = [...new Set([...(calculation?.conditions || []),
-        ...(row.reading?.bullets || []), ...row.qualifiers.map(item => item.text)]
+        ...(row.reading?.bullets || []), ...row.qualifiers.filter(item =>
+          !calculation || item.field !== 'result_origin' || item.text !== 'source reported')
+          .map(item => item.text)]
         .filter(value => typeof value === 'string' && value.trim()))];
+      const detailList = details.length > 0
+        && h('ul', null, details.map((text, index) => h('li', { key: index }, text)));
       return h('article', { className: styles.dealSubviewRow, key: row.occurrenceId,
         id: returnAnchor },
       h('p', { className: styles.dealSubviewDate }, readableDate(row.timing)),
       h('h3', null, calculation
         ? `Source-reported ${calculation.kind.toLowerCase()}: ${calculation.display}`
         : row.reading?.heading || 'Disclosed calculation'),
-      calculation?.subject ? h('p', null, calculation.subject)
-        : row.reading?.lead && h('p', null, row.reading.lead),
-      details.length > 0 && h('ul', null, details.map((text, index) => h('li', { key: index }, text))),
+      calculation ? h(React.Fragment, null,
+        calculation.subject && h('p', null, calculation.subject), detailList)
+        : h('details', { className: styles.dealSubviewDetails },
+          h('summary', null, 'Saved calculation details'),
+          row.reading?.lead && h('p', null, row.reading.lead), detailList),
       row.hasIssue && h('p', { className: styles.dealSubviewIssue }, 'Flagged draft'),
       h('a', { href: eventHref(row.occurrenceId, timelineHref), onClick: event => {
         if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey
