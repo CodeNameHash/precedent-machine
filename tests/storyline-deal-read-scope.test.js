@@ -112,16 +112,16 @@ function accountPage(scopeView = view()) {
 test('Background timeline starts with an honest loading shell and retains the original comment account', async () => {
   const pageSource = fs.readFileSync(path.join(__dirname, '../pages/storylines/deals/[dealId].js'), 'utf8');
   assert.match(pageSource, /initialReadingPage=\{scopedSaleProcess\.initialReadingPage \|\| null\}/);
-  const { selectReadingPage } = require('../lib/server/ordinary-reading-pages');
-  const reading = selectReadingPage(projectOrdinaryChronologicalAccount(view()));
   const initialAccountPage = accountPage();
   const providers = { jobStoreProvider: async () => ({ readJob: async () => readyJob() }),
-    servingRuntimeProvider: async () => ({ readReadingView: async () => ({
-      ...loaded(initialAccountPage), reading }) }) };
+    servingRuntimeProvider: async () => ({
+      readReadingView: async () => { throw new Error('UNUSED_FULL_READING_MUST_NOT_BE_LOADED'); },
+      readChronologicalAccountPage: async () => loaded(initialAccountPage) }) };
   const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId }, env }, providers);
-  assert.equal(result.props.scopedSaleProcess.initialReadingPage.ordinary_chronological_account_id,
+  assert.equal(result.props.scopedSaleProcess.initialAccountPage.ordinary_chronological_account_id,
     initialAccountPage.ordinary_chronological_account_id);
+  assert.equal(result.props.scopedSaleProcess.initialReadingPage, undefined);
   const html = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     result.props.scopedSaleProcess));
   assert.match(html, /data-testid="grouped-deal-account"/);
@@ -130,7 +130,7 @@ test('Background timeline starts with an honest loading shell and retains the or
   assert.match(html, /Checking which saved events belong to the Background section/);
   assert.doesNotMatch(html, /Consideration: \$47\.50 cash/);
   assert.doesNotMatch(html, /All saved sections/);
-  reading.analysis_snapshot_id = `analysis-snapshot:${'f'.repeat(64)}`;
+  initialAccountPage.analysis_snapshot_id = `analysis-snapshot:${'f'.repeat(64)}`;
   const denied = response();
   await resolveSaleProcessReadScopePage({ req: request(), res: denied,
     params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId }, env }, providers);
