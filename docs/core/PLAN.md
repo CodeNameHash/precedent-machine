@@ -9376,8 +9376,14 @@ Unsupported conditions are refused, not discarded. A broader Board-response
 search requires a separate action and a fully recognised request; it cannot
 silently drop a party, date or price condition. The original explicit filters
 remain available. Independent review found and fixed lost-qualifier cases;
-22 compiler/UI checks and 59 related Search checks pass. Browser acceptance
-is pending. This does not supply the missing rejection classifications or
+22 compiler/UI checks and 59 related Search checks pass. Read-only browser
+acceptance passes on private Preview beaf76f: a Board-decision question with
+Pfizer, inclusive dates and quoted words returns 11 of 359 saved Background
+events and opens the exact source. Unsupported rejection qualifiers make no
+request. Quoted "rejected" remains a text search, not a classification. Explicit
+filters, the separate broader-search action, Back/Forward, keyboard submission
+and 390-pixel layout pass with no browser errors or saved-data writes.
+This does not supply the missing rejection classifications or
 close general natural-language, semantic retrieval or comparison acceptance.
 
 Ordinary narrative connection, code-only verification: a browser request now
@@ -9393,7 +9399,20 @@ worker, edit and crash-recovery flow and executable local database checks.
 Independent review verifies the repaired release binding and expired-claim
 replay. These checks used fake model transport, not a real generation. The
 private migration, configuration enablement and first real generation remain
-held. No narrative acceptance checkbox is closed by these code checks.
+held. Independent UI review also passes. The first full active test run stopped
+at an old exact method-list expectation which omitted the two new narrative
+methods; the corrected runtime suite passes all 13 checks. A complete rerun is
+still required. No narrative acceptance checkbox is closed by these code checks.
+
+Read-only narrative preflight: the only reviewed release attached to a current
+READY ordinary job is SecureWorks. It has zero eligible positive facts and
+cannot support narrative generation. The current Metsera job has no reviewed
+release; its older release is not attached to that job. Private Preview has no
+narrative queue table, generation is disabled and the local service is stopped.
+The recorded call total remains 393 of the 394 limit. A real acceptance check
+requires an eligible reviewed version from an existing job and separate approval
+for the private migration, configuration, one request and one worker iteration.
+Do not accept facts on Ben's behalf or broaden eligibility to create a demo.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser
