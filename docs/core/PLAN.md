@@ -67,7 +67,7 @@ Its proposal-response Search controls pass synthetic browser checks. The
 other visible task has completed the opt-in extraction and review profile.
 Root has integrated and independently verified the exact response filters
 and source bindings. The clean full offline suite and type check pass on
-1c59a82. Private deployment verification is next. Queue
+1c59a82. Private 5542e94 passes HTTP and browser acceptance. Queue
 code and its database migration remain preparation only: no
 migration apply, configuration enablement, job submission or model call is
 authorised. The visible search task has completed navigation, bounded loading
@@ -9209,7 +9209,19 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       available, so this checklist item remains open. Independent review is
       clear after adding record-level type validation for mixed meetings.
       The full active offline suite and type check pass on clean 1c59a82.
-      Private deployment verification is next.
+      Private 5542e94 HTTP checks pass: wider response search returns 20 saved
+      results, exact sources open, outside-Background text is excluded, and all
+      three new category filters honestly return zero on the unchanged records.
+      Query 1.2 supports combined topic and event filters. Existing comments,
+      reviewed Background findings, deal views and checklist reads are unchanged.
+      Private 5542e94 browser acceptance passes: all three category filters
+      retain the honest 0-of-359 result, broader search retains 20 results and
+      exact sources, and combined topic/event filtering works. Event-to-Back
+      and refresh restore the exact 1.2 query. At 390 pixels the page and body
+      fit the viewport, all controls remain visible, and the console has no
+      errors. The isolated browser is closed. The shared private alias receives
+      this verified runtime with this checklist update. No factual classification,
+      database update, further display publication or model call was made.
 
 Latest scope correction, 12 September 2026: Ben rejected keeping other filing
 sections in the detailed views and current search. At private Preview 3b249b7,
