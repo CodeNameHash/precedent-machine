@@ -188,6 +188,37 @@ test('a dynamically admitted selection without a configured label keeps the veri
       initialView: 'account', initialAccountPage: page });
 });
 
+test('a reviewed saved scope uses its exact trusted catalogue title without inferring metadata', async () => {
+  const dynamicEnv = { ...env, STORYLINES_ANALYSIS_SELECTIONS_JSON: JSON.stringify([{
+    selection_key: 'other-configured-source', label: 'Other configured source', binding }]) };
+  const trustedScope = { scope_key: 'secureworks-sophos-reviewed',
+    label: 'SecureWorks / Sophos, reviewed', lane: 'REVIEWED',
+    transaction_id: transactionId, ordinary_analysis_job_id: jobId,
+    selection_key: selectionKey, source_bundle_id: binding.source_bundle_id,
+    analysis_run_id: runId, analysis_snapshot_id: snapshotId,
+    candidate_source_audit_id: `candidate-source-audit:${'4'.repeat(64)}`,
+    storyline_release_id: releaseId };
+  const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId,
+      storyline_release_id: releaseId }, env: dynamicEnv }, {
+    displayCatalogue: [trustedScope],
+    jobStoreProvider: async () => ({ async readJob() { return readyJob(); } }),
+    runtimeProvider: async () => ({ async read() { return loaded(view(true)); } }) });
+  assert.deepEqual(result.props.scopedSaleProcess.displayMetadata,
+    { sourceSelectionKey: selectionKey, title: trustedScope.label });
+
+  const rebound = { ...trustedScope, source_bundle_id: `local-source-bundle:${'f'.repeat(64)}` };
+  const deniedResponse = response();
+  const denied = await resolveSaleProcessReadScopePage({ req: request(), res: deniedResponse,
+    params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId,
+      storyline_release_id: releaseId }, env: dynamicEnv }, {
+    displayCatalogue: [rebound],
+    jobStoreProvider: async () => ({ async readJob() { return readyJob(); } }),
+    runtimeProvider: async () => ({ async read() { return loaded(view(true)); } }) });
+  assert.equal(deniedResponse.statusCode, 503);
+  assert.equal(denied.props.scopedSaleProcess, null);
+});
+
 test('display metadata refuses a wrong job, run, snapshot or rebound configured source', async () => {
   const otherQueued = createOrdinaryAnalysisJob({ request: { selection_key: selectionKey,
     request_nonce: '22222222-2222-4222-8222-222222222222' },

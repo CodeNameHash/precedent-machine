@@ -314,6 +314,12 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
   </main></>;
   if (scopedSaleProcess) return <>
     <Head><title>{`${scopedSaleProcess.displayMetadata?.title || 'Deal account'} | Deal Storylines`}</title></Head>
+    <ProductNavigation pathname="/storylines/deals/[dealId]" privateTools
+      jobId={scopedSaleProcess.jobId}
+      dealId={scopedSaleProcess.initialAccountPage?.transaction_id
+        || scopedSaleProcess.scopeView?.transaction_id
+        || scopedSaleProcess.initialDraftPage?.result?.transaction_id}
+      storylineReleaseId={scopedSaleProcess.storylineReleaseId || null} />
     <ScopedSaleProcessView key={scopedSaleProcessViewKey(scopedSaleProcess)}
     jobId={scopedSaleProcess.jobId}
     storylineReleaseId={scopedSaleProcess.storylineReleaseId || null}

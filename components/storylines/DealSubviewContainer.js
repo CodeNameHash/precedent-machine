@@ -1,7 +1,7 @@
 'use strict';
 
 const React = require('react');
-const { decodeReadingPage, loadAllReadingPages }
+const { decodeReadingPage, decodeAssembledReadingPage, loadAllReadingPages }
   = require('../../lib/client/ordinary-reading-client');
 
 const JOB_ID = /^ordinary-analysis-job:[a-f0-9]{64}$/;
@@ -94,7 +94,7 @@ async function loadCompleteSubviewReadingPage({ jobId, account = null,
     || !same(page.filter, EMPTY_FILTER)
     || !pageMatchesBinding(page, binding)) throw new Error('DEAL_SUBVIEW_SCOPE_INVALID');
   try {
-    decodeReadingPage({ job_id: jobId, result: page }, { ...binding,
+    decodeAssembledReadingPage({ job_id: jobId, result: page }, { ...binding,
       filter: EMPTY_FILTER, cursor: null });
   } catch { throw new Error('DEAL_SUBVIEW_SCOPE_INVALID'); }
   return page;

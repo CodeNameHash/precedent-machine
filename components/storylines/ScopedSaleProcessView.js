@@ -2,6 +2,8 @@
 
 const React = require('react');
 const { ReadScopeView } = require('./ReadScopeView.js');
+const { loadOrdinaryInspectionIssueDetail }
+  = require('../../lib/client/ordinary-inspection-issue-detail-client');
 const { ScopedDealOverview } = require('./ScopedDealOverview.js');
 const { ReadingDealAccount } = require('./ReadingDealAccount.js');
 const { dealDisplay } = require('./ChronologicalDealAccount.js');
@@ -161,7 +163,8 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
   const accountSnapshotId = account?.analysis_snapshot_id || null;
   const inspectionLoader = React.useMemo(() => accountRunId
     ? createInspectionIssueLoader({ jobId, analysisSnapshotId: accountSnapshotId,
-      readScope: { analysis_run_id: accountRunId }, initialDraftPage }) : null,
+      readScope: { analysis_run_id: accountRunId }, initialDraftPage,
+      fetchIssueDetail: loadOrdinaryInspectionIssueDetail }) : null,
   [jobId, accountRunId, accountSnapshotId, initialDraftPage]);
   const detailLoader = ({ occurrenceId, cursor }) => loadOrdinaryChronologicalAccountPage({
     jobId, occurrenceId, cursor, accountId: account?.ordinary_chronological_account_id,
@@ -285,6 +288,11 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
           }, busy ? 'Opening saved inspection…' : 'Retry saved inspection'),
           displayed && React.createElement(ReadScopeView, { scopeView: displayed, navigation: null,
             selectedReview: null, displayTitle: 'Inspection',
+            issueDetailLoader: displayed.scope_kind === 'ANALYSIS_RUN' && displayed.diagnostics
+              ? args => loadOrdinaryInspectionIssueDetail({ ...args, jobId,
+                analysisRunId: displayed.read_scope.analysis_run_id,
+                analysisSnapshotId: displayed.analysis_snapshot_id,
+                candidateSourceAuditId: displayed.diagnostics.candidate_source_audit_id }) : null,
             loadComments: commentsClient?.loadComments,
             saveComment: commentsClient?.saveComment,
             commentStyles: styles,

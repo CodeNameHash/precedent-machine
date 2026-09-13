@@ -6,6 +6,8 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { DealSubviewContainer, loadCompleteSubviewReadingPage, verifiedReadingBinding }
   = require('../components/storylines/DealSubviewContainer');
+const { decodeReadingPage, loadAllReadingPages }
+  = require('../lib/client/ordinary-reading-client');
 
 const jobId = `ordinary-analysis-job:${'1'.repeat(64)}`;
 const accountId = `ordinary-chronological-account:${'2'.repeat(64)}`;
@@ -57,6 +59,32 @@ test('the shared loader exposes only a complete verified reading page', async ()
     await assert.rejects(loadCompleteSubviewReadingPage({ jobId, account,
       initialReadingPage: base, loader: async () => result }), /DEAL_SUBVIEW_SCOPE_INVALID/);
   }
+});
+
+test('the shared loader accepts a complete view larger than one valid transport page', async () => {
+  const groups = ['7', '8'].map(character => ({
+    group_id: `occurrence:${character.repeat(64)}`,
+    members: [{ occurrence_id: `occurrence:${character.repeat(64)}`,
+      has_review_issue: false, reading: { heading: character.repeat(130000), bullets: [] } }],
+    topics: []
+  }));
+  const pageOne = { ...base, total_groups: 2, matching_groups: 2, total_records: 2,
+    groups: [groups[0]] };
+  const pageTwo = { ...base, total_groups: 2, matching_groups: 2, total_records: 2,
+    start_ordinal: 1, cursor: pageOne.next_cursor, groups: [groups[1]], next_cursor: null };
+  const expected = { jobId, accountId, snapshotId, readScope: account.read_scope,
+    filter: base.filter };
+  for (const page of [pageOne, pageTwo]) {
+    assert.doesNotThrow(() => decodeReadingPage({ job_id: jobId, result: page },
+      { ...expected, cursor: page.cursor }));
+  }
+  const combined = await loadCompleteSubviewReadingPage({ jobId, account,
+    loader: input => loadAllReadingPages({ ...input, loader: async ({ cursor }) => {
+      const page = cursor === null ? pageOne : pageTwo;
+      return decodeReadingPage({ job_id: jobId, result: page }, { ...expected, cursor });
+    } }) });
+  assert.equal(combined.groups.length, 2);
+  assert.ok(Buffer.byteLength(JSON.stringify(combined), 'utf8') > 250000);
 });
 
 test('a foreign intermediate page cannot be hidden behind a valid final page', async () => {

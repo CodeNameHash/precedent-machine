@@ -199,6 +199,40 @@ test('READY job resolves fixed profiles and returns only its verified draft proj
   }
 });
 
+test('READY job returns one exact read-only inspection issue detail', async t => {
+  const f = await setup(t, { includeVerifiedArtifact: true });
+  const snapshot = createFilePhase1AStore({ directory: path.join(f.packageDirectory, 'analysis'),
+    readOnly: true }).getSnapshot(f.saved.job.outcome.analysis_snapshot_id);
+  const candidate = snapshot.candidates[0];
+  const revision = snapshot.revisions.find(row => row.candidate_id === candidate.candidate_id
+    && !Object.hasOwn(row, 'prior_revision_id') && !Object.hasOwn(row, 'prior_revision_ids'));
+  const input = { job_id: f.saved.job.ordinary_analysis_job_id,
+    analysis_snapshot_id: snapshot.analysis_snapshot_id,
+    candidate_source_audit_id: f.saved.job.outcome.candidate_source_audit_id,
+    candidate_id: candidate.candidate_id, revision_id: revision.revision_id,
+    occurrence_id: revision.occurrence_id };
+  const result = await f.runtime.readInspectionIssue(input);
+  assert.equal(result.state, 'READY');
+  assert.equal(result.analysis_run_id, snapshot.analysis_run_id);
+  assert.equal(result.result.candidate_id, candidate.candidate_id);
+  assert.equal(result.result.revision_id, revision.revision_id);
+  assert.equal(result.result.source_audit.concept_fit.reason,
+    'Synthetic package fixture. No semantic conclusion is claimed.');
+  assert.equal(f.releases, 1);
+  assert.equal(JSON.stringify(result).includes('model_runs'), false);
+  await assert.rejects(f.runtime.readInspectionIssue({ ...input,
+    candidate_source_audit_id: `candidate-source-audit:${'f'.repeat(64)}` }),
+  /ORDINARY_ANALYSIS_RESULT_RUNTIME_ISSUE_BINDING_MISMATCH/);
+  assert.equal(f.releases, 2);
+  await assert.rejects(f.runtime.readInspectionIssue({ ...input, occurrence_id: 'bad' }),
+  /ORDINARY_ANALYSIS_RESULT_RUNTIME_INPUT_INVALID/);
+  for (const key of Object.keys(input)) {
+    await assert.rejects(f.runtime.readInspectionIssue({ ...input, [key]: [input[key]] }),
+      /ORDINARY_ANALYSIS_RESULT_RUNTIME_INPUT_INVALID/);
+  }
+  assert.equal(f.deliveryOpens, 2);
+});
+
 test('shared READY projection matches the legacy package fallback without reopening analysis files', async t => {
   const legacy = await setup(t);
   const shared = await setup(t, { includeVerifiedArtifact: true });

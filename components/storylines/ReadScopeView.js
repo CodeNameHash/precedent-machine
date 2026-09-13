@@ -17,6 +17,8 @@ const { revisionParents } = require('../../lib/storylines/revision-lineage');
 const { LawyerAuthoredFactPanel } = require('./LawyerAuthoredFactPanel.js');
 const { NegativeDisclosurePanel } = require('./NegativeDisclosurePanel.js');
 const { ItemComments } = require('./ItemComments.js');
+const { InspectionIssueDetailDisclosure } = require('./InspectionIssueDetailDisclosure');
+const { REASON_TEXT: INSPECTION_REASON_TEXT } = require('../../lib/client/ordinary-inspection-issue-client');
 const { projectReviewedNegativeDisclosure } = require('../../lib/storylines/scoped-deal-overview');
 const styles = require('../../pages/admin/storyline-review.module.css');
 
@@ -884,7 +886,7 @@ function ReadScopeView(props) {
 function ReadScopeContent({ scopeView, navigation, selectedReview = null,
   workspaceKey = 'metsera-phase1c-process', evidenceLoader = loadScopedEvidence,
   linkedProposalsLoader = null, displayTitle = 'Metsera / Pfizer',
-  loadComments = null, saveComment = null, commentStyles = styles }) {
+  loadComments = null, saveComment = null, commentStyles = styles, issueDetailLoader = null }) {
   const [evidence, setEvidence] = React.useState({});
   const [flaggedOnly, setFlaggedOnly] = React.useState(false);
   let diagnostics = null;
@@ -941,6 +943,9 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
         revisionParents(revision).length === 0
         && bidCandidateReferences(revision.proposed_value).length > 0) : [];
       const competingRevisions = diagnostic?.reason_codes.includes('COMPETING_REVISIONS');
+      const issueRevision = issueDetailLoader && diagnostic?.exception_state === 'FLAGGED'
+        ? (item.revisions || []).find(revision => revision.revision_id === diagnostic.selected_revision_id)
+        : null;
       const laterRevisionElements = laterRevisions.map((revision, revisionIndex) => {
         const linkedTargets = [...new Set(bidCandidateReferences(revision.proposed_value)
           .map(reference => reference.candidate_id))];
@@ -1005,8 +1010,14 @@ function ReadScopeContent({ scopeView, navigation, selectedReview = null,
           role: 'group',
           'aria-label': 'Saved draft checks'
         }, diagnostic.reason_codes.length > 0
-          ? h('ul', null, diagnostic.reason_codes.map(code => h('li', { key: code }, DIAGNOSTIC_REASONS[code])))
+          ? h('ul', null, diagnostic.reason_codes.map(code => h('li', { key: code },
+            INSPECTION_REASON_TEXT[code] || DIAGNOSTIC_REASONS[code])))
           : h('p', null, 'No exception recorded. Still an unreviewed draft.')),
+        issueRevision && h(InspectionIssueDetailDisclosure, {
+          key: issueRevision.revision_id, candidateId: item.candidate_id, conceptId: item.concept_id,
+          revision: issueRevision, occurrenceId: issueRevision.occurrence_id,
+          loadDetail: issueDetailLoader, styles: commentStyles
+        }),
         loadComments && saveComment && occurrenceId && h(ItemComments, {
           occurrenceId, loadComments, saveComment, styles: commentStyles,
           controlledOpen: true, hideButton: true, deferInitialRead: true

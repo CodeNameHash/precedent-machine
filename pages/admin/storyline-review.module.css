@@ -58,3 +58,10 @@
 .releaseFact p { line-height: 1.5; }
 .releaseFact summary { cursor: pointer; font-weight: 700; }
 @media (max-width: 900px) { .page { padding: 20px; } .grid, .releaseFlow { grid-template-columns: 1fr; } .fields { grid-template-columns: 1fr; } .header { align-items: start; } }
+.issueDetail { display: grid; gap: 12px; min-width: 0; margin: 12px 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.issueDetailSection { border-top: 1px solid #ddd5c4; padding-top: 10px; }
+.issueDetail h5 { margin: 0 0 5px; font-size: 13px; }
+.issueDetail p { margin: 4px 0; }
+.issueDetail blockquote { margin: 8px 0; padding: 8px 12px; border-left: 2px solid #c1b397; background: #fffdf7; }
+.issueDetail dt { margin-top: 10px; font-weight: 650; }
+.issueDetail dd { margin-left: 0; }

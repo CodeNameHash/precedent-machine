@@ -5,6 +5,7 @@ const { ChronologicalDealAccount, ChronologicalOccurrence, CompactReading, Readi
   = require('./ChronologicalDealAccount');
 const { loadAllReadingPages } = require('../../lib/client/ordinary-reading-client');
 const { ProposalHistory, proposalHistoryRows } = require('./ProposalHistory');
+const { InspectionIssueDetail } = require('./InspectionIssueDetail');
 const h = React.createElement;
 const EMPTY_FILTER = { bidder: '', event: '', topic: '' };
 
@@ -219,7 +220,7 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
       id: member.occurrence_id === group.group_id ? undefined : member.occurrence_id,
       'data-occurrence-id': member.occurrence_id, className: styles.readingSummary },
     member.has_review_issue && h('p', { className: styles.accountMaterialNotice },
-      'This proposal has an unresolved issue. Do not treat it as confirmed. ',
+      'This event record has an unresolved issue. Do not treat it as confirmed. ',
       typeof inspectionLoader === 'function' && h('button', { type: 'button', className: styles.accountTextButton,
         'aria-controls': panelId,
         'aria-expanded': panel !== null && reviewOccurrenceId === member.occurrence_id,
@@ -271,7 +272,9 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
           issue.state === 'ready' && h(React.Fragment, null,
             h('h5', null, 'Why this needs review'),
             h('ul', null, issue.records.flatMap(record => record.reasons)
-              .map((reason, ordinal) => h('li', { key: ordinal }, reason)))),
+              .map((reason, ordinal) => h('li', { key: ordinal }, reason))),
+            issue.records.filter(record => record.detail_state).map(record =>
+              h(InspectionIssueDetail, { key: record.candidate_id, issue: record, styles }))),
           h('div', { className: styles.accountActions, 'aria-label': 'Review this item' },
             ['details', 'source', ...(loadComments && saveComment ? ['comments'] : [])]
               .map(value => h('button', { key: value, type: 'button',

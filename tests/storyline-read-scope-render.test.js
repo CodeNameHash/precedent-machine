@@ -209,7 +209,7 @@ test('ordinary diagnostics show unreviewed drafts, readable reasons and optional
     { scopeView: view, navigation: null, displayTitle: 'Selected filing' })));
   assert.match($.root().text(), /Unqualified draft/);
   assert.match($.root().text(), /All proposals remain unreviewed/);
-  assert.match($.root().text(), /has not confirmed that the passage fits this proposal type/);
+  assert.match($.root().text(), /has not confirmed that the passage fits this event type/);
   assert.match($.root().text(), /No exception recorded. Still an unreviewed draft/);
   assert.equal($('button[aria-pressed="true"]').text(), 'All proposals (2)');
   assert.equal($('button[aria-pressed="false"]').text(), 'Flagged only (1)');
