@@ -9078,7 +9078,7 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
 - [x] Finish Advisers and parties with disclosed roles, fees, advice and
       interests. Do not turn a defined role or attendance into an engagement
       event. Retain source, date and qualification detail where disclosed.
-- [ ] Make the interface consistent across deal views, library, search,
+- [x] Make the interface consistent across deal views, library, search,
       inspection, review and checklist. Verify direct links, back navigation,
       source context, retained comments, keyboard use, narrow screens and
       bounded initial loading. All events remain reachable without a manual
@@ -9339,8 +9339,20 @@ five-page objects in 2.672 seconds rather than 14.943 seconds, using 111 rather
 than 575 storage/database requests. The Inspection banner now counts visible
 Background candidates against the verified Background total, not the full audit.
 The implementer reports 150 passing related checks. Root's combined set passes
-102 checks and type checking. Live acceptance remains open; no deployed speed
-improvement is yet claimed.
+102 checks and type checking. The complete active offline test command passes
+on clean commit a4f909e. Live HTTP returns exactly the same five page objects,
+including an exact non-zero continuation. The old multi-request check took
+26.444 seconds and the batch took 4.948 seconds, including command overhead.
+Actual browser navigation completed the full Timeline in 6.660 seconds, compared
+with 24.497 seconds before. One batch request took 3.945 seconds and transferred
+87,848 bytes. The result contains 220 groups and 359 records. Pfizer filtering
+returns 78 groups and 171 records; clearing restores all events. Exact-event
+Back navigation passes. Inspection shows 52 loaded of 359 Background proposals.
+An aborted filter batch retains the prior 359 records and offers Retry; retry
+returns the exact filtered result. Narrow-screen and browser-error checks pass.
+This completes the shared-interface item. On-demand source opening remains a
+known 15-17-second usability limit, not a claim of instant access. No model,
+saved-data or publication write was made.
 
 The repeated timeline warning is now the compact, explicit "Unconfirmed:
 unresolved issue", followed by the same exact-item Review issue control. Full
