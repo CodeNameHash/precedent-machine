@@ -409,6 +409,7 @@ test('Sale Process shell keeps the locked black-and-white responsive frame', () 
   const css = fs.readFileSync(path.join(__dirname,
     '../components/storylines/ScopedSaleProcessView.module.css'), 'utf8');
   assert.match(css, /grid-template-columns:\s*194px minmax\(0, 1fr\)/);
+  assert.match(css, /@media \(max-width: 760px\)\s*\{\s*\.shell\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/);
   assert.match(css, /\.nav\s*\{[^}]*background:\s*#000/s);
   assert.match(css, /\.content\s*\{[^}]*background:\s*#fff/s);
   assert.match(css, /border:\s*1px solid #000/);

@@ -20,7 +20,21 @@ Execution view:
   more than five distinct deals. Metsera and SecureWorks count towards five.
   Pause expansion before the sixth deal until Ben has seen the five-deal version.
   Work on the first five and their shared product continues in the existing order.
-- Latest verified product result: As of 2026-09-12, the compact Metsera page is
+- Latest verified product result: Design A provides the compact dated timeline. Each
+  saved deal has Proposal history, Documents and Advisers views, with links
+  to the exact event. Shared navigation preserves the saved job and reviewed
+  version. Review issue and Inspection now show the saved extraction reason,
+  source-check explanation, field-linked quotations, correction warnings and
+  related-event findings. A later supported source check does not clear an
+  earlier flag or accept a fact. Comments retain their original event IDs.
+  Detail is fetched on demand, not for every event at page load. Existing
+  sources, saved results and comments are unchanged. No deal was rerun.
+  Full active tests and independent issue/API checks pass. Desktop views and
+  the exact August 11 Pfizer and June 3 Board explanations were checked live.
+  Final browser checks cover the mobile grid correction and shared link.
+  June meeting grouping still needs the separate database approval. These
+  page changes do not close the narrative, evaluation or qualification work.
+- Previous verification: As of 2026-09-12, the compact Metsera page was
   live in private Preview at 0b09cd3. NDA and bid summaries use pills. Board
   meetings have attendees, subject, discussion and actions. All 455 groups
   and 532 original occurrences load automatically from 12 initial groups and
@@ -9082,18 +9096,19 @@ link behaviour independently.
 
 The cross-page audit found bare Deals links that cannot select a saved
 analysis, links that drop reviewed scope, and recovery links that lose job
-identity. These are being repaired without relaxing exact selection or
+identity. These are repaired without relaxing exact selection or
 allowing private saved-scope URLs to become unrelated production content.
-The checklist now has a prepared reviewer-access guard and same-origin
-result links. Shared navigation and visual consistency remain under review.
+The checklist now has a reviewer-access guard and same-origin result links.
+Shared navigation preserves the selected deal and reviewed version.
 Ben reviewed the four local designs and selected A for the recurring proposal,
 Board meeting and NDA cards. Apply its compact dated rail to the live reading
 page, preserving every saved occurrence, qualification, source and comment.
 He also requested Proposal history, Documents and Advisers views under each
 deal. These must use the same saved result and exact event links. Documents
 must distinguish disclosed agreement terms from an original document held
-by the product. The views and selected design are being integrated; they
-are not yet claimed live. This does not approve the held database change.
+by the product. The views and selected design are implemented and verified
+in private Preview. A mobile grid correction keeps the navigation strip from
+widening the screen. This does not approve the held database change.
 
 Ben then requested detailed issue explanations on the review page. Show the
 specific saved extraction and source-check findings for each event, including
@@ -9101,8 +9116,16 @@ affected fields, relevant source context and what requires review. A generic
 flag must not be presented as proof that the underlying event is wrong.
 If the saved record gives no finer reason, state that limit. Keep comments
 bound to the exact event and do not infer factual acceptance from a note.
-This read-only diagnostic display is being implemented without new model
-calls, saved-result changes or database publication.
+This read-only diagnostic display is implemented without new model calls,
+saved-result changes or database publication. The existing Review issue
+action opens the richer detail and comment controls. Inspection shows the
+initial explanation immediately and fetches the full saved source check only
+on request. The exact August 11 Pfizer record shows the saved finding about
+omitted consideration and a duplicate offer entry, with the $39/$34/$5 source
+quotation. The June 3 decision distinguishes an unresolved reference to
+another event from the later supported source check. Unsupported identity
+requests fail without returning a different event's detail. No user comment
+or saved legal acceptance was written during verification.
 
 - [x] Select five distinct evaluation deals. Together with Metsera and the
       calibration deal, these seven count towards the internal 50.
