@@ -54,6 +54,7 @@ function fakeChronologicalHarness() {
       return { type, props: props || {}, children: flatChildren };
     },
     useState(initial) { return active.useState(initial); },
+    useRef(initial) { return active.useRef(initial); },
     useEffect(callback, dependencies) { return active.useEffect(callback, dependencies); }
   };
   const componentPath = require.resolve('../components/storylines/ChronologicalDealAccount');
@@ -72,6 +73,10 @@ function fakeChronologicalHarness() {
       if (!(index in states)) states[index] = typeof initial === 'function' ? initial() : initial;
       return [states[index], value => { states[index] = typeof value === 'function'
         ? value(states[index]) : value; }];
+    }, useRef(initial) {
+      const index = cursor++;
+      if (!(index in states)) states[index] = { current: initial };
+      return states[index];
     }, useEffect(callback, dependencies) {
       const index = effectCursor++;
       if (!effects[index] || dependencies.some((value, ordinal) => value !== effects[index][ordinal])) {
@@ -373,8 +378,8 @@ test('Source opens all extracts without per-extract actions and Details hides ra
   assert.deepEqual(calls, [['detail', null], ['evidence', evidenceId],
     ['evidence', secondEvidence]]);
   assert.doesNotMatch(nodeText(tree), /Read checked evidence|Retry checked evidence/);
-  assert.match(nodeText(tree), /Source 1 of 2.*The first exact quotation/);
-  assert.match(nodeText(tree), /Source 2 of 2.*The second exact quotation/);
+  assert.match(nodeText(tree), /Attached quotation 1 of 2.*The first exact quotation/);
+  assert.match(nodeText(tree), /Attached quotation 2 of 2.*The second exact quotation/);
   assert.doesNotMatch(nodeText(tree), /(?:evidence-span|source-unit):/);
   const details = nodes(tree, node => node.type === 'button' && nodeText(node) === 'Details')[0];
   await details.props.onClick();
