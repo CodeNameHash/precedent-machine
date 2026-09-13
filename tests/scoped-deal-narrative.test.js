@@ -7,7 +7,8 @@ const { renderToStaticMarkup } = require('react-dom/server');
 require.extensions['.css'] = module => { module.exports = new Proxy({}, {
   get: (_target, key) => String(key)
 }); };
-const { ScopedDealNarrative, NarrativeAssertions, narrativeStatus }
+const { ScopedDealNarrative, NarrativeAssertions, narrativeStatus,
+  shouldPollGeneration, retainedGenerationOperation }
   = require('../components/storylines/ScopedDealNarrative');
 
 test('narrative sources remain lazy, scoped and safely rendered', () => {
@@ -38,4 +39,16 @@ test('narrative labels distinguish edited and generated drafts from explicit hum
   assert.equal(narrativeStatus({ support_status: 'DRAFT', revision_kind: 'GENERATED' }), 'Generated draft');
   assert.equal(narrativeStatus({ support_status: 'DRAFT', revision_kind: 'EDITED' }), 'Edited draft');
   assert.equal(narrativeStatus({ support_status: 'HUMAN_REVIEWED', revision_kind: 'ACCEPTED' }), 'Human-reviewed');
+});
+
+test('draft status checks are bounded and an uncertain admission keeps one operation', () => {
+  assert.equal(shouldPollGeneration('QUEUED', 0), true);
+  assert.equal(shouldPollGeneration('RUNNING', 29), true);
+  assert.equal(shouldPollGeneration('RUNNING', 30), false);
+  assert.equal(shouldPollGeneration('READY', 0), false);
+  let generated = 0;
+  const randomUUID = () => { generated++; return '11111111-1111-4111-8111-111111111111'; };
+  const first = retainedGenerationOperation(null, randomUUID);
+  assert.equal(retainedGenerationOperation(first, randomUUID), first);
+  assert.equal(generated, 1);
 });

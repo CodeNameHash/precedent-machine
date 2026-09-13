@@ -132,3 +132,39 @@ test('narrative inputs and reviewer identity are closed before package access', 
   { reviewer_id: '' }), /ORDINARY_SELECTED_REVIEW_RUNTIME_AUTH_INVALID/);
   assert.equal(f.opens, before);
 });
+
+test('ordinary product admits one exact narrative draft job without running a model', async t => {
+  const f = await setup(t);
+  const published = await publishOne(f);
+  const releaseId = published.result.storyline_release_id;
+  const runtime = f.createRuntime({ ...f.env, STORYLINES_NARRATIVE_GENERATION_ENABLED: 'true' });
+  const command = { job_id: f.saved.job.ordinary_analysis_job_id,
+    storyline_release_id: releaseId,
+    operation_id: '77777777-7777-4777-8777-777777777777',
+    expected_narrative_head_id: null };
+  const admitted = await runtime.prepareNarrativeGeneration(command, reviewer);
+  assert.equal(admitted.result.status, 'QUEUED');
+  assert.match(admitted.result.narrative_generation_job_id,
+    /^ordinary-narrative-generation-job:[a-f0-9]{64}$/);
+  assert.deepEqual(await runtime.prepareNarrativeGeneration(command, reviewer), admitted);
+  assert.deepEqual(await runtime.getNarrativeGenerationStatus({ job_id: command.job_id,
+    storyline_release_id: releaseId }, reviewer), admitted);
+  await assert.rejects(runtime.getNarrativeGenerationStatus({ job_id: command.job_id,
+    storyline_release_id: `storyline-release:${'f'.repeat(64)}` }, reviewer),
+  /NARRATIVE_RELEASE_MISMATCH/);
+  assert.equal((await runtime.readNarrative({ job_id: command.job_id,
+    storyline_release_id: releaseId }, reviewer)).result.narrative_head_id, null);
+});
+
+test('narrative generation admission is closed when its queue is disabled', async t => {
+  const f = await setup(t);
+  const releaseId = (await publishOne(f)).result.storyline_release_id;
+  const input = { job_id: f.saved.job.ordinary_analysis_job_id,
+    storyline_release_id: releaseId };
+  assert.deepEqual(await f.runtime.getNarrativeGenerationStatus(input, reviewer), {
+    state: 'UNAVAILABLE', ordinary_analysis_job_id: input.job_id,
+    analysis_snapshot_id: null, result: null });
+  await assert.rejects(f.runtime.prepareNarrativeGeneration({ ...input,
+    operation_id: '77777777-7777-4777-8777-777777777777',
+    expected_narrative_head_id: null }, reviewer), /NARRATIVE_GENERATION_DISABLED/);
+});

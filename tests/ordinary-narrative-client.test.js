@@ -86,4 +86,25 @@ test('conflicts and unavailable requests remain failures, never empty history or
   await assert.rejects(unavailable.load(), /NARRATIVE_UNAVAILABLE/);
 });
 
+test('generation request and status remain separate from narrative approval', async () => {
+  const generation = { state: 'READY', ordinary_analysis_job_id: jobId,
+    analysis_snapshot_id: scopeView.analysis_snapshot_id, result: {
+      schema: 'storylines-ordinary-narrative-generation-status/1.0.0',
+      narrative_generation_job_id: makeId('ordinary-narrative-generation-job', '9'),
+      status: 'QUEUED', version: 0, created_at: '2026-09-13T12:00:00.000Z',
+      updated_at: '2026-09-13T12:00:00.000Z', narrative_revision_id: null } };
+  const calls = [];
+  const client = createOrdinaryNarrativeClient({ ...binding, fetcher: async (url, options) => {
+    calls.push({ url, options }); return { ok: true, json: async () => generation };
+  } });
+  assert.deepEqual(await client.loadGenerationStatus(), generation);
+  await client.requestGeneration({ operationId: '77777777-7777-4777-8777-777777777777',
+    expectedNarrativeHeadId: null });
+  assert.deepEqual(JSON.parse(calls[1].options.body), { action: 'generate_narrative',
+    job_id: jobId, storyline_release_id: releaseId,
+    operation_id: '77777777-7777-4777-8777-777777777777',
+    expected_narrative_head_id: null });
+  assert.equal(JSON.stringify(calls[1]).includes('accept'), false);
+});
+
 module.exports = { binding, history };

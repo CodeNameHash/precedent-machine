@@ -32,6 +32,7 @@ async function createOrdinarySelectedReviewRuntimeFixture(t,
   let openedReceipt = receipt;
   let openedDirectory = packageDirectory;
   const negativeJobs = new Map();
+  const narrativeJobs = new Map();
 
   function jobQuery() {
     let selectedId;
@@ -111,14 +112,43 @@ async function createOrdinarySelectedReviewRuntimeFixture(t,
       } };
   }
 
+  function narrativeQuery() {
+    let selectedJobId = null;
+    let selectedOrdinaryId = null;
+    let selectedReleaseId = null;
+    let selectedLimit = 10;
+    return { select() { return this; }, eq(field, value) {
+      if (field === 'narrative_generation_job_id') selectedJobId = value;
+      if (field === 'ordinary_analysis_job_id') selectedOrdinaryId = value;
+      if (field === 'state->request->>storyline_release_id') selectedReleaseId = value;
+      return this;
+    }, order() { return this; }, limit(value) { selectedLimit = value; return this; },
+    async maybeSingle() { const job = selectedJobId ? narrativeJobs.get(selectedJobId)
+      : [...narrativeJobs.values()].filter(row => row.request.ordinary_analysis_job_id
+        === selectedOrdinaryId && row.request.storyline_release_id === selectedReleaseId)
+        .sort((left, right) => right.updated_at.localeCompare(left.updated_at))[0];
+      return { data: job ? { state: structuredClone(job) } : null, error: null }; },
+    then(resolve, reject) { return Promise.resolve({ data: [...narrativeJobs.values()]
+      .filter(job => job.request.ordinary_analysis_job_id === selectedOrdinaryId)
+      .sort((left, right) => right.updated_at.localeCompare(left.updated_at))
+      .slice(0, selectedLimit).map(state => ({ state: structuredClone(state) })), error: null })
+      .then(resolve, reject); } };
+  }
+
   const client = {
     from(table) {
       if (table === 'storyline_analysis_jobs') return jobQuery();
       if (table === 'storyline_review_workspaces') return reviewQuery();
       if (table === 'storyline_negative_disclosure_jobs') return negativeQuery();
+      if (table === 'storyline_narrative_generation_jobs') return narrativeQuery();
       throw new Error(`unexpected table ${table}`);
     },
     async rpc(name, params) {
+      if (name === 'storyline_list_claimable_narrative_generation_jobs') {
+        return { data: [...narrativeJobs.values()].filter(job => job.request.host_id
+          === params.p_host_id && ['QUEUED', 'RUNNING'].includes(job.status))
+          .slice(0, params.p_limit).map(job => structuredClone(job)), error: null };
+      }
       if (name === 'storyline_save_negative_disclosure_job') {
         const current = negativeJobs.get(params.p_job_id);
         if (params.p_expected_version === null) {
@@ -127,6 +157,16 @@ async function createOrdinarySelectedReviewRuntimeFixture(t,
           return { data: null, error: null };
         }
         negativeJobs.set(params.p_job_id, structuredClone(params.p_next_state));
+        return { data: structuredClone(params.p_next_state), error: null };
+      }
+      if (name === 'storyline_save_narrative_generation_job') {
+        const current = narrativeJobs.get(params.p_job_id);
+        if (params.p_expected_version === null) {
+          if (current) return { data: structuredClone(current), error: null };
+        } else if (!current || current.version !== params.p_expected_version) {
+          return { data: null, error: null };
+        }
+        narrativeJobs.set(params.p_job_id, structuredClone(params.p_next_state));
         return { data: structuredClone(params.p_next_state), error: null };
       }
       assert.equal(name, 'storyline_append_selected_review_batch');
@@ -158,7 +198,7 @@ async function createOrdinarySelectedReviewRuntimeFixture(t,
       } });
   }
   const runtime = createRuntime();
-  return { saved, snapshot, receipt, runtime, memory, env,
+  return { saved, snapshot, receipt, runtime, memory, env, client,
     createRuntime,
     get releases() { return releases; }, get opens() { return opens; },
     set currentJob(value) { currentJob = value; },
@@ -167,7 +207,10 @@ async function createOrdinarySelectedReviewRuntimeFixture(t,
     set openedDirectory(value) { openedDirectory = value; },
     saveNegativeJob(value) { negativeJobs.set(value.negative_disclosure_job_id,
       structuredClone(value)); },
-    getNegativeJob(id) { return structuredClone(negativeJobs.get(id) || null); } };
+    getNegativeJob(id) { return structuredClone(negativeJobs.get(id) || null); },
+    saveNarrativeJob(value) { narrativeJobs.set(value.narrative_generation_job_id,
+      structuredClone(value)); },
+    getNarrativeJob(id) { return structuredClone(narrativeJobs.get(id) || null); } };
 }
 
 module.exports = { createOrdinarySelectedReviewRuntimeFixture };

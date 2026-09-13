@@ -116,6 +116,32 @@ test('POST edits and accepts only with JSON and a same-origin request', async ()
     headers: { ...request().headers, 'content-type': 'text/plain' } }))).statusCode, 415);
 });
 
+test('route admits and reads a narrative generation job without accepting wording', async () => {
+  const calls = [];
+  const status = { state: 'READY', ordinary_analysis_job_id: jobId,
+    analysis_snapshot_id: snapshotId, result: {
+      schema: 'storylines-ordinary-narrative-generation-status/1.0.0',
+      narrative_generation_job_id: `ordinary-narrative-generation-job:${'a'.repeat(64)}`,
+      status: 'QUEUED', version: 0, created_at: '2026-09-13T12:00:00.000Z',
+      updated_at: '2026-09-13T12:00:00.000Z', narrative_revision_id: null } };
+  const runtime = { async getNarrativeGenerationStatus(input) { calls.push(['read', input]);
+    return status; }, async prepareNarrativeGeneration(input) { calls.push(['prepare', input]);
+    return status; } };
+  const handler = createOrdinaryNarrativeHandler({ env, runtimeProvider: () => runtime });
+  const read = await invoke(handler, request({ query: { job_id: jobId,
+    storyline_release_id: releaseId, view: 'generation_status' } }));
+  assert.equal(read.statusCode, 200);
+  const body = { action: 'generate_narrative', job_id: jobId,
+    storyline_release_id: releaseId, operation_id: '77777777-7777-4777-8777-777777777777',
+    expected_narrative_head_id: null };
+  const admitted = await invoke(handler, request({ method: 'POST', query: {}, body }));
+  assert.equal(admitted.statusCode, 200);
+  assert.equal(admitted.body.result.status, 'QUEUED');
+  assert.deepEqual(calls, [['read', { job_id: jobId, storyline_release_id: releaseId }],
+    ['prepare', { job_id: jobId, storyline_release_id: releaseId,
+      operation_id: body.operation_id, expected_narrative_head_id: null }]]);
+});
+
 test('route refuses extra private runtime fields and maps narrative conflicts', async () => {
   const privateResult = publicResult([revision()]);
   privateResult.result.worker_id = 'private-worker';

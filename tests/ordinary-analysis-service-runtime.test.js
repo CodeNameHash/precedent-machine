@@ -76,6 +76,29 @@ test('supplementary worker uses the same frozen preview configuration only when 
   }
 });
 
+test('narrative worker is opt-in and receives the same frozen worker resources', async () => {
+  const env = { ...environment(), STORYLINES_NARRATIVE_GENERATION_ENABLED: 'true' };
+  const driver = { inspect() {}, runOneIteration() {} };
+  let narrativeOptions;
+  let serviceOptions;
+  let checks = 0;
+  const runtime = createOrdinaryAnalysisServiceRuntime({ env,
+    clientFactory: () => supabaseClient({}),
+    workerRuntimeFactory: () => ({ withExclusiveSession() {} }),
+    publisherFactory: () => ({ publish() {} }),
+    narrativeWorkerRuntimeFactory(options) { narrativeOptions = options;
+      return { narrativeGenerationDriver: driver,
+        checkConfig() { checks++; return { status: 'CONFIG_OK' }; } }; },
+    serviceRunner: async options => { serviceOptions = options; return { status: 'STOPPED' }; } });
+  assert.deepEqual(runtime.checkConfig(), { status: 'CONFIG_OK' });
+  await runtime.run();
+  assert.equal(narrativeOptions.env.STORYLINES_NARRATIVE_GENERATION_ENABLED, 'true');
+  assert.equal(typeof narrativeOptions.queueClientFactory, 'function');
+  assert.equal(typeof narrativeOptions.storageClientFactory, 'function');
+  assert.equal(serviceOptions.narrativeGenerationDriver, driver);
+  assert.equal(checks, 1);
+});
+
 test('supplementary activation rejects ambiguous flags and incomplete driver contracts', () => {
   for (const value of ['TRUE', '', '1', true]) {
     assert.throws(() => createOrdinaryAnalysisServiceRuntime({
@@ -90,6 +113,16 @@ test('supplementary activation rejects ambiguous flags and incomplete driver con
       workerRuntimeFactory: () => ({ withExclusiveSession() {} }),
       publisherFactory: () => ({ publish() {} }),
       negativeWorkerRuntimeFactory: () => negative
+    }), /CONFIG_INVALID/);
+  }
+  for (const narrative of [null, {}, { narrativeGenerationDriver: { runOneIteration() {} },
+    checkConfig() {} }, { narrativeGenerationDriver: { inspect() {}, runOneIteration() {} } }]) {
+    assert.throws(() => createOrdinaryAnalysisServiceRuntime({
+      env: { ...environment(), STORYLINES_NARRATIVE_GENERATION_ENABLED: 'true' },
+      clientFactory: () => supabaseClient({}),
+      workerRuntimeFactory: () => ({ withExclusiveSession() {} }),
+      publisherFactory: () => ({ publish() {} }),
+      narrativeWorkerRuntimeFactory: () => narrative
     }), /CONFIG_INVALID/);
   }
 });

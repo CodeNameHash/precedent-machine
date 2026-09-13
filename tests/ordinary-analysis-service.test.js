@@ -107,6 +107,20 @@ test('supplementary examination and ordinary work share one durable call ceiling
   assert.equal(result.reason, 'ITERATION_LIMIT');
 });
 
+test('ordinary, negative and narrative work share one unchanged durable call ceiling', async () => {
+  const saved = fixture({ usage: 5, results: [paused] });
+  const negative = negativeFixture({ usage: 2, steps: [{ state: 'IDLE' }] });
+  const narrative = negativeFixture({ usage: 1,
+    steps: [{ state: 'PROGRESSED', reserved: 1 }] });
+  const result = await run(saved, { negativeDisclosureDriver: negative,
+    narrativeGenerationDriver: narrative, maxTotalReservedCalls: 10, maxIterations: 2 });
+  assert.equal(result.total_durable_reserved_calls, 10);
+  assert.deepEqual(negative.ceilings, [4, 3]);
+  assert.deepEqual(narrative.ceilings, [3, 3]);
+  assert.deepEqual(saved.events.filter(row => row[0] === 'run'),
+    [['run', { maxTotalReservedCalls: 6 }]]);
+});
+
 test('supplementary saved-response completion can progress at the exact spending ceiling', async () => {
   const saved = fixture({ usage: 5 });
   const negative = negativeFixture({ usage: 3, steps: [{ state: 'PROGRESSED' }] });

@@ -9380,6 +9380,21 @@ remain available. Independent review found and fixed lost-qualifier cases;
 is pending. This does not supply the missing rejection classifications or
 close general natural-language, semantic retrieval or comparison acceptance.
 
+Ordinary narrative connection, code-only verification: a browser request now
+creates one saved job for the exact reviewed version and narrative input. The
+existing private worker saves the response and a generated draft; page reads,
+edits and history use that same version. A lost admission reply retains its
+request identity. A completed response interrupted before draft saving can
+resume under a new owned claim with zero new calls. Uncertain responses stay
+in recovery. The existing global call limit is unchanged. Generation status
+failure does not hide saved narrative text, and status checks are serial and
+bounded. Root's 88 focused checks pass, including the full synthetic request,
+worker, edit and crash-recovery flow and executable local database checks.
+Independent review verifies the repaired release binding and expired-claim
+replay. These checks used fake model transport, not a real generation. The
+private migration, configuration enablement and first real generation remain
+held. No narrative acceptance checkbox is closed by these code checks.
+
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser
 rows and retained detail. The timeline shows the first saved Board action with

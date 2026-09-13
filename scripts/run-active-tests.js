@@ -399,6 +399,12 @@ const groups = [
       'tests/ordinary-selected-review-narrative-runtime.test.js',
       'tests/ordinary-narrative-client.test.js',
       'tests/ordinary-narrative-browser-flow.test.js',
+      'tests/ordinary-narrative-generation-job.test.js',
+      'tests/ordinary-narrative-generation-job-store.test.js',
+      'tests/ordinary-narrative-generation-driver.test.js',
+      'tests/ordinary-narrative-generation-worker-runtime.test.js',
+      'tests/ordinary-narrative-generation-migration.test.js',
+      'tests/scoped-deal-narrative-generation-flow.test.js',
       'tests/scoped-deal-narrative.test.js'
     ]
   },
