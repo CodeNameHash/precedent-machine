@@ -55,8 +55,21 @@ function RelatedHistoryTrigger({ topic, group, styles, onOpen, savedPreview, onP
     topic.key.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
   return h('button', { type: 'button', className: `${styles.accountTextButton} ${
     styles.readingHistoryTrigger}`, onClick: () => onOpen(topic),
-  onMouseEnter: () => onPreview(topic), onFocus: () => onPreview(topic),
-  onKeyDown: event => { if (event.key === 'Escape') event.currentTarget.blur(); },
+  onMouseEnter: event => {
+    event.currentTarget.removeAttribute('data-history-dismissed');
+    onPreview(topic);
+  },
+  onMouseLeave: event => event.currentTarget.removeAttribute('data-history-dismissed'),
+  onFocus: event => {
+    event.currentTarget.removeAttribute('data-history-dismissed');
+    onPreview(topic);
+  },
+  onKeyDown: event => {
+    if (event.key === 'Escape') {
+      event.currentTarget.setAttribute('data-history-dismissed', 'true');
+      event.currentTarget.blur();
+    }
+  },
   'aria-describedby': previewId,
   'aria-label': `Open sidebar: ${topic.label}. ${topic.label}, ${count}.${warning} Click to open and pin the full history sidebar.` },
   `${topic.label} · ${topic.group_count}`,

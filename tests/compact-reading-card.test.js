@@ -136,9 +136,16 @@ test('a proposal value previews its exact related history before click pins the 
   assert.match(previewHtml, /Jan 23, 2025.*\$21.13 per share/);
   assert.match(previewHtml, /Aug 15, 2025.*Unconfirmed:.*Revised proposal/);
   let blurred = 0;
-  button.props.onKeyDown({ key: 'Escape', currentTarget: { blur() { blurred++; } } });
+  const attributes = new Map();
+  const currentTarget = { blur() { blurred++; },
+    setAttribute(name, value) { attributes.set(name, value); },
+    removeAttribute(name) { attributes.delete(name); } };
+  button.props.onKeyDown({ key: 'Escape', currentTarget });
   assert.equal(blurred, 1);
-  button.props.onMouseEnter();
+  assert.equal(attributes.get('data-history-dismissed'), 'true');
+  button.props.onMouseLeave({ currentTarget });
+  assert.equal(attributes.has('data-history-dismissed'), false);
+  button.props.onMouseEnter({ currentTarget });
   button.props.onClick();
   assert.deepEqual(selected, [['preview', token], token]);
 });

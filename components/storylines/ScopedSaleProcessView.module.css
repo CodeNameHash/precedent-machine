@@ -747,7 +747,7 @@ button.readingPill:hover, button.readingCategoryPill:hover { background: #dddeda
 .readingHistoryPreview strong, .readingHistoryPreview > span { display: block; }
 .readingHistoryRow { margin-top: 6px; }
 .readingHistoryPreview time { color: #d7d7d0; font-weight: 650; }
-.readingHistoryTrigger:hover .readingHistoryPreview, .readingHistoryTrigger:focus-visible .readingHistoryPreview { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.readingHistoryTrigger:not([data-history-dismissed="true"]):hover .readingHistoryPreview, .readingHistoryTrigger:not([data-history-dismissed="true"]):focus-visible .readingHistoryPreview { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 .readingCondition { font-weight: 700; background: #eeede4; box-decoration-break: clone; padding: 1px 3px; }
 .meetingHeading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 12px; }
 .meetingTitle { margin: 0; font-size: 14px; }

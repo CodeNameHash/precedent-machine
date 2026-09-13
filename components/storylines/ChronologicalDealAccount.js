@@ -323,10 +323,22 @@ function ReadingTokens({ tokens, styles, onToken, previewForToken, previewIdPref
           : styles.readingPill}${preview ? ` ${styles.readingHistoryTrigger}` : ''}`,
         title: token.title || undefined,
         ...(onToken ? { type: 'button', onClick: () => onToken(token),
-          onMouseEnter: preview && onPreviewToken ? () => onPreviewToken(token) : undefined,
-          onFocus: preview && onPreviewToken ? () => onPreviewToken(token) : undefined,
+          onMouseEnter: preview && onPreviewToken ? event => {
+            event.currentTarget.removeAttribute('data-history-dismissed');
+            onPreviewToken(token);
+          } : undefined,
+          onMouseLeave: preview ? event => {
+            event.currentTarget.removeAttribute('data-history-dismissed');
+          } : undefined,
+          onFocus: preview && onPreviewToken ? event => {
+            event.currentTarget.removeAttribute('data-history-dismissed');
+            onPreviewToken(token);
+          } : undefined,
           onKeyDown: preview ? event => {
-            if (event.key === 'Escape') event.currentTarget.blur();
+            if (event.key === 'Escape') {
+              event.currentTarget.setAttribute('data-history-dismissed', 'true');
+              event.currentTarget.blur();
+            }
           } : undefined,
           'aria-describedby': previewId || undefined,
           'aria-label': preview ? `${action}. ${preview.accessible}` : action } : {}) },
