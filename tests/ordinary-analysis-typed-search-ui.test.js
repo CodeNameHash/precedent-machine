@@ -97,15 +97,62 @@ function hookHarness(fetcher, initialResult = null) {
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-test('shows a compact bounded typed-filter section and the exact Background search limit', () => {
+test('shows bounded question guidance, exact-filter fallback and the exact Background search limit', () => {
   const html = renderToStaticMarkup(React.createElement(OrdinaryAnalysisSearch, {
     initialCatalogue: catalogue, styles: {} }));
-  assert.match(html, /Type search filters/);
+  assert.match(html, /Ask about saved events/);
+  assert.match(html, /ordinary question/i);
+  assert.match(html, /All quoted words must appear, but their order can differ/i);
+  assert.match(html, /cannot classify a response as a rejection/i);
   assert.match(html, /Board responses to proposals; bidder: Pfizer; from: 2025-01-01/);
   assert.match(html, /All saved events.*all saved Background events/i);
   assert.match(html, /verified Background sections/i);
   assert.match(html, /Other filing sections and later disclosures that have not been processed are not included/);
-  assert.doesNotMatch(html, /natural-language search/i);
+});
+
+test('natural Search runs only the exact compiled query and shows its interpretation', async () => {
+  const calls = [];
+  const fetcher = async (url, options) => {
+    calls.push({ url, options });
+    return { ok: false, status: 500, json: async () => ({}) };
+  };
+  const harness = hookHarness(fetcher);
+  try {
+    let tree = harness.render();
+    control(tree, 'Typed filters', 'input').props.onChange({ target: { value:
+      'Which Board decisions involve Pfizer between 2025-01-01 and 2025-09-30 '
+      + 'mentioning "closing certainty"?' } });
+    tree = harness.render();
+    button(tree, 'Search question or filters').props.onClick();
+    tree = harness.render();
+    assert.equal(calls.length, 1);
+    assert.deepEqual(JSON.parse(calls[0].options.body), {
+      schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+      scope_keys: ['secureworks-sophos-reviewed', 'metsera-pfizer-draft'],
+      bidder: 'Pfizer', event: 'governance.decision', date_from: '2025-01-01',
+      date_to: '2025-09-30', cursor: null, limit: 20,
+      text: 'closing certainty', topic: null
+    });
+    assert.match(text(tree), /Interpreted as: Board decisions/);
+    assert.match(text(tree), /bidder "Pfizer"/);
+    assert.match(text(tree), /all search words "closing certainty"/);
+    await tick();
+  } finally { harness.restore(); }
+});
+
+test('unsupported natural qualifier makes no request and explains the refusal', () => {
+  const calls = [];
+  const harness = hookHarness(async (...args) => { calls.push(args); });
+  try {
+    let tree = harness.render();
+    control(tree, 'Typed filters', 'input').props.onChange({ target: {
+      value: 'Show Board decisions not involving Pfizer' } });
+    tree = harness.render();
+    button(tree, 'Search question or filters').props.onClick();
+    tree = harness.render();
+    assert.equal(calls.length, 0);
+    assert.match(text(tree), /cannot compile negative or exclusion constraints/i);
+  } finally { harness.restore(); }
 });
 
 test('typed Search runs only the compiled query and synchronises the structured controls', async () => {
@@ -120,7 +167,7 @@ test('typed Search runs only the compiled query and synchronises the structured 
     control(tree, 'Typed filters', 'input').props.onChange({ target: { value:
       'Board responses to proposals; bidder: Pfizer; from: 2025-01-01; words: closing certainty' } });
     tree = harness.render();
-    button(tree, 'Search typed filters').props.onClick();
+    button(tree, 'Search question or filters').props.onClick();
     tree = harness.render();
     assert.equal(control(tree, 'Topic', 'select').props.value, 'PROPOSAL_RESPONSE');
     assert.equal(control(tree, 'Bidder', 'input').props.value, 'Pfizer');
@@ -155,7 +202,7 @@ test('classification refusal makes no request and the broader query needs its ow
     control(tree, 'Typed filters', 'input').props.onChange({ target: {
       value: 'Board said no to proposals; bidder: Pfizer' } });
     tree = harness.render();
-    button(tree, 'Search typed filters').props.onClick();
+    button(tree, 'Search question or filters').props.onClick();
     tree = harness.render();
     assert.equal(calls.length, 0);
     assert.equal(component(tree, 'SearchResults').props.result, null);
@@ -190,7 +237,7 @@ test('restored URL state replaces visible filters and clears stale typed text an
     control(tree, 'Typed filters', 'input').props.onChange({ target: {
       value: 'Board responses to proposals; bidder: Pfizer' } });
     tree = harness.render();
-    button(tree, 'Search typed filters').props.onClick();
+    button(tree, 'Search question or filters').props.onClick();
     tree = harness.render();
     assert.match(text(tree), /Interpreted as:/);
     const restoredQuery = { schema: 'storylines-ordinary-analysis-search-query/1.1.0',
@@ -236,7 +283,7 @@ test('persisted bare Search clears a pending typed query and discards its late v
     let tree = harness.render(); harness.runEffects();
     control(tree, 'Typed filters', 'input').props.onChange({ target: {
       value: 'Board responses to proposals; bidder: Pfizer' } });
-    tree = harness.render(); button(tree, 'Search typed filters').props.onClick();
+    tree = harness.render(); button(tree, 'Search question or filters').props.onClick();
     tree = harness.render();
     assert.match(text(tree), /Interpreted as:/);
     assert.equal(control(tree, 'Bidder', 'input').props.value, 'Pfizer');

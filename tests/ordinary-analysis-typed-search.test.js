@@ -51,7 +51,7 @@ test('compiles every ordinary filter and preserves the selected saved scopes in 
     text: 'closing certainty',
     topic: null
   });
-  assert.match(result.interpretation, /literal words "closing certainty"/);
+  assert.match(result.interpretation, /all search words "closing certainty"/);
 });
 
 test('normalises only case, spacing and clause order while keeping literal values exact', () => {
@@ -63,6 +63,122 @@ test('normalises only case, spacing and clause order while keeping literal value
     'show BOARD RESPONSES TO PROPOSALS ; words: Regulatory concerns ; bidder: Pfizer');
   assert.equal(compile('find board responses to proposals').query.topic, 'PROPOSAL_RESPONSE');
   assert.equal(compile('show all saved events').query.topic, null);
+});
+
+test('compiles one bounded natural Board-response question with supported qualifiers', () => {
+  const result = compile('What did the Board say about proposals from Pfizer between '
+    + '2025-01-01 and 2025-09-30 mentioning "closing certainty"?');
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.query, {
+    schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+    scope_keys: scopes,
+    bidder: 'Pfizer',
+    event: null,
+    date_from: '2025-01-01',
+    date_to: '2025-09-30',
+    cursor: null,
+    limit: 20,
+    text: 'closing certainty',
+    topic: 'PROPOSAL_RESPONSE'
+  });
+  assert.match(result.interpretation, /Board responses to proposals/);
+  assert.match(result.interpretation, /bidder "Pfizer"/);
+  assert.match(result.interpretation, /all search words "closing certainty"/);
+});
+
+test('compiles ordinary request forms for existing event types only', () => {
+  const cases = [
+    ['Show me Board decisions involving Pfizer from 2025-01-01 to 2025-09-30',
+      'governance.decision', 'Pfizer', '2025-01-01', '2025-09-30', null],
+    ['Which meetings mention "regulatory concerns"?',
+      'meeting.occurrence', null, null, null, 'regulatory concerns'],
+    ['Find proposals from Pfizer', 'bid.proposal', 'Pfizer', null, null, null],
+    ['List adviser opinions on or after 2025-06-01',
+      'adviser.opinion', null, '2025-06-01', null, null],
+    ['Show signing on or before 2025-09-30',
+      'process.signing', null, null, '2025-09-30', null]
+  ];
+  for (const [input, event, bidder, dateFrom, dateTo, text] of cases) {
+    const result = compile(input);
+    assert.equal(result.ok, true, input);
+    assert.equal(result.query.event, event, input);
+    assert.equal(result.query.bidder, bidder, input);
+    assert.equal(result.query.date_from, dateFrom, input);
+    assert.equal(result.query.date_to, dateTo, input);
+    assert.equal(result.query.text, text, input);
+    assert.equal(result.query.topic, null, input);
+  }
+});
+
+test('keeps quoted rejection wording as literal text and never classifies it', () => {
+  const result = compile('Show meetings mentioning "did not accept or rejected"');
+  assert.equal(result.ok, true);
+  assert.equal(result.query.event, 'meeting.occurrence');
+  assert.equal(result.query.text, 'did not accept or rejected');
+  assert.equal(result.query.topic, null);
+  assert.match(result.interpretation, /all search words "did not accept or rejected"/);
+});
+
+test('refuses a natural event subject that conflicts with an explicit event filter', () => {
+  const result = compile('Which meetings; event: Board decisions');
+  assert.equal(result.ok, false);
+  assert.equal(result.failure.reason, 'DUPLICATE_FILTER');
+  assert.equal(result.query, null);
+});
+
+test('fails closed on negation, ambiguity and unsupported natural constraints', () => {
+  const cases = [
+    ['Show Board decisions not involving Pfizer', 'UNSUPPORTED_CONSTRAINT'],
+    ['Show meetings or Board decisions', 'AMBIGUOUS_REQUEST'],
+    ['Show proposals from Pfizer about price', 'UNSUPPORTED_LANGUAGE'],
+    ['Find proposals from Pfizer and Novo', 'AMBIGUOUS_REQUEST'],
+    ['Find proposals from Pfizer worth $40', 'UNSUPPORTED_LANGUAGE'],
+    ['Find proposals from Pfizer in 2025', 'UNSUPPORTED_LANGUAGE'],
+    ['Find proposals from Pfizer on 2025-01-01', 'UNSUPPORTED_LANGUAGE'],
+    ['Show Board decisions with more than two conditions', 'UNSUPPORTED_CONSTRAINT'],
+    ['Show meetings after 2025-01-01', 'UNSUPPORTED_CONSTRAINT'],
+    ['Show meetings mentioning regulatory concerns', 'UNSUPPORTED_LANGUAGE'],
+    ['Show meetings containing exact wording "closing certainty"', 'UNSUPPORTED_CONSTRAINT'],
+    ['Show meetings mention "regulatory concerns', 'MALFORMED_NATURAL_QUERY'],
+    ['Show proposals from Pfizer from Novo', 'DUPLICATE_FILTER']
+  ];
+  for (const [input, reason] of cases) {
+    const result = compile(input);
+    assert.equal(result.ok, false, input);
+    assert.equal(result.failure.reason, reason, input);
+    assert.equal(result.query, null, input);
+    assert.equal(result.broader_search, null, input);
+  }
+});
+
+test('requires quotation marks for a bidder name that needs natural-language separators', () => {
+  const result = compile('Find proposals from "Procter and Gamble" between '
+    + '2025-01-01 and 2025-09-30');
+  assert.equal(result.ok, true);
+  assert.equal(result.query.bidder, 'Procter and Gamble');
+  assert.equal(result.query.date_from, '2025-01-01');
+  assert.equal(result.query.date_to, '2025-09-30');
+});
+
+test('validates natural-language date ranges without weakening exact date rules', () => {
+  const invalid = compile('Show meetings between 2025-02-30 and 2025-03-10');
+  assert.equal(invalid.ok, false);
+  assert.equal(invalid.failure.reason, 'INVALID_DATE');
+  const reversed = compile('Show meetings between 2025-09-30 and 2025-01-01');
+  assert.equal(reversed.ok, false);
+  assert.equal(reversed.failure.reason, 'INVALID_DATE_RANGE');
+});
+
+test('does not drop a natural qualifier from a refused classification request', () => {
+  for (const input of ["Why did the Board reject Pfizer's bid?",
+    'Reasons for rejecting bids from Pfizer', 'Why did Pfizer reject proposals?',
+    'Find proposals rejected in 2025', 'Show rejected proposals over $40']) {
+    const result = compile(input);
+    assert.equal(result.ok, false, input);
+    assert.equal(result.failure.reason, 'LEGAL_CLASSIFICATION_UNSUPPORTED', input);
+    assert.equal(result.broader_search, null, input);
+    assert.match(result.failure.message, /cannot compile every part/i, input);
+  }
 });
 
 test('refuses legal classification and keeps the broader Board search behind a separate offer', () => {
@@ -86,7 +202,7 @@ test('treats an explicit words clause as literal text, not a rejection classific
   const result = compile('Board responses to proposals; words: rejected');
   assert.equal(result.ok, true);
   assert.equal(result.query.text, 'rejected');
-  assert.match(result.interpretation, /literal words "rejected"/);
+  assert.match(result.interpretation, /all search words "rejected"/);
   assert.doesNotMatch(result.interpretation, /classified/i);
 });
 

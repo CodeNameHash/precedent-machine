@@ -59,10 +59,13 @@ claims of continuation, resolution or changed position require saved support.
 
 Current allocation: root integrates and verifies the combined product changes.
 The visible Background task has completed Documents and Board browser acceptance
-and now checks the remaining ordinary narrative-generation connection without
-making a model call. The visible search task has verified common navigation and
-now removes repeated loading work and corrects the Inspection count display
-without changing source or section checks. Reassign each task to the next
+and now connects a browser-requested narrative draft to the existing private
+worker. Queue code and its database migration remain preparation only: no
+migration apply, configuration enablement, job submission or model call is
+authorised. The visible search task has completed navigation, bounded loading
+and the Inspection count correction. It now adds plain-English requests that
+compile to supported saved-event filters, with explicit refusal of unsupported
+legal classification. Reassign each task to the next
 independent item above when its current work is verified. No extra research or
 new platform work is required before these behaviours reach the page.
 
@@ -460,9 +463,11 @@ Preserve the granular facts, source context and comments underneath it.
   discard this detail to shorten the timeline.
 - Bids: keep consideration components, premiums and disclosed calculations
   with the relevant proposal rather than separate calculation events.
-- Source scope: keep the Background chronology distinct from later Reasons,
-  financial-adviser and other sections. Preserve those sections for the named
-  detail views that need them. Do not silently remove saved extraction records.
+- Source scope: use only the verified Background section in every current
+  product view and search. Later Reasons, financial-adviser and other sections
+  remain private originals for possible future expansion, not current detail
+  content. Preserve saved extraction records and comments without exposing
+  outside-section records through direct links or fallback readers.
 
 These are acceptance requirements for the existing chronology, meeting,
 document, narrative and search items, not a change in task order or authority
@@ -9363,6 +9368,17 @@ Review issue opens the exact original source-check explanation. The original
 comment remains attached. Narrow-screen layout and authenticated page/checklist
 checks pass. The shared private preview now serves this version; no new
 extraction or display publication occurred.
+
+Plain-English Search preparation, 13 September 2026: supported event questions
+now compile to the existing saved-event filters for one bidder, inclusive dates
+and quoted search words. All words must occur, but their order can differ.
+Unsupported conditions are refused, not discarded. A broader Board-response
+search requires a separate action and a fully recognised request; it cannot
+silently drop a party, date or price condition. The original explicit filters
+remain available. Independent review found and fixed lost-qualifier cases;
+22 compiler/UI checks and 59 related Search checks pass. Browser acceptance
+is pending. This does not supply the missing rejection classifications or
+close general natural-language, semantic retrieval or comparison acceptance.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser
