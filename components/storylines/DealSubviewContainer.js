@@ -114,10 +114,13 @@ async function loadCompleteSubviewReadingPage({ jobId, account = null,
 
 function DealSubviewContainer({ view, renderer: Renderer, jobId, account = null,
   initialReadingPage = null, styles, onOpenTimeline, timelineHref,
+  rendererProps = null,
   dealTitle = 'Saved deal',
   completePageLoader = loadCompleteSubviewReadingPage }) {
   if (!SUBVIEWS.has(view) || typeof Renderer !== 'function' || !styles
-    || typeof onOpenTimeline !== 'function' || typeof timelineHref !== 'function') {
+    || typeof onOpenTimeline !== 'function' || typeof timelineHref !== 'function'
+    || (rendererProps !== null && (typeof rendererProps !== 'object'
+      || Array.isArray(rendererProps) || Object.getPrototypeOf(rendererProps) !== Object.prototype))) {
     throw new Error('DEAL_SUBVIEW_SCOPE_INVALID');
   }
   const selectedInitial = selectedInitialPage(initialReadingPage);
@@ -150,8 +153,10 @@ function DealSubviewContainer({ view, renderer: Renderer, jobId, account = null,
     return () => { generation.current += 1; };
   }, [initialComplete, load]);
   React.useEffect(() => {
-    if (view === 'documents' && state.status === 'READY' && typeof document !== 'undefined'
-      && typeof window !== 'undefined') restoreDocumentReturnAnchor(document, window.location.hash);
+    if (state.status === 'READY' && typeof document !== 'undefined'
+      && typeof window !== 'undefined') {
+      restoreSubviewReturnAnchor(document, window.location.hash, view);
+    }
   }, [view, state.status]);
   if (state.status !== 'READY') return React.createElement('main', {
     'aria-label': `${view} view`, 'data-testid': 'deal-subview-status' },
@@ -177,21 +182,32 @@ function DealSubviewContainer({ view, renderer: Renderer, jobId, account = null,
       : 'Saved machine draft. These events have not been accepted as facts.'),
     partial && React.createElement('p', null,
       'Source coverage is partial. A missing row does not prove that an event did not occur.')),
-    React.createElement(Renderer, { groups: state.page.groups, complete: true,
+    React.createElement(Renderer, { ...(rendererProps || {}), groups: state.page.groups, complete: true,
       styles, onOpenTimeline, timelineHref }));
 }
 
-function restoreDocumentReturnAnchor(documentObject, hash) {
+const RETURN_ANCHOR_BY_VIEW = Object.freeze({
+  advisers: /^adviser-row-occurrence:[a-f0-9]{64}$/,
+  documents: /^document-row-occurrence:[a-f0-9]{64}$/,
+  meetings: /^board-(?:meeting|record)-occurrence:[a-f0-9]{64}$/,
+  proposals: /^proposal-row-occurrence:[a-f0-9]{64}$/
+});
+
+function restoreSubviewReturnAnchor(documentObject, hash, view) {
   if (!documentObject || typeof documentObject.getElementById !== 'function'
     || typeof hash !== 'string') return false;
   let id;
   try { id = decodeURIComponent(hash.replace(/^#/, '')); } catch { return false; }
-  if (!/^document-row-occurrence:[a-f0-9]{64}$/.test(id)) return false;
+  if (!RETURN_ANCHOR_BY_VIEW[view]?.test(id)) return false;
   const target = documentObject.getElementById(id);
   if (!target || typeof target.scrollIntoView !== 'function') return false;
   target.scrollIntoView({ block: 'start' });
   return true;
 }
 
+function restoreDocumentReturnAnchor(documentObject, hash) {
+  return restoreSubviewReturnAnchor(documentObject, hash, 'documents');
+}
+
 module.exports = { DealSubviewContainer, loadCompleteSubviewReadingPage,
-  restoreDocumentReturnAnchor, verifiedReadingBinding };
+  restoreDocumentReturnAnchor, restoreSubviewReturnAnchor, verifiedReadingBinding };

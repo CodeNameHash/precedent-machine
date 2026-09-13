@@ -11,6 +11,9 @@ const { ProposalHistoryView } = require('../components/storylines/ProposalHistor
 const { DocumentsView, documentSections, negotiatedTopics }
   = require('../components/storylines/DocumentsView');
 const { AdvisersView } = require('../components/storylines/AdvisersView');
+const { BoardMeetingsView, EventLink: BoardEventLink, boardMeetingOverview,
+  sameTopicMeetingLabel }
+  = require('../components/storylines/BoardMeetingsView');
 const { projectReadingRecord } = require('../lib/storylines/ordinary-reading-presentation');
 const { projectOrdinaryEventAccount } = require('../lib/storylines/ordinary-event-account');
 const metseraPositions = require('./fixtures/phase2-recorded-metsera-negotiating-positions.json');
@@ -276,4 +279,77 @@ test('graph points and proposal rows both retain the exact saved scope in their 
   assert.ok(links.length >= 3);
   assert.ok(links.every(href => href.includes('job_id=job')
     && href.includes('storyline_release_id=release') && href.includes('view=account#')));
+});
+
+test('board meetings expose exact return anchors and a compact saved-topic overview', () => {
+  const first = group('a', [
+    member('a', 'meeting.occurrence', { heading: 'Board meeting', lead: 'The board met.',
+      bullets: [] }),
+    member('b', 'meeting.attendance', { heading: 'Attendance', lead: 'A director attended.',
+      bullets: [], participants: ['Director A'] }),
+    member('c', 'adviser.advice', { heading: 'Adviser advice', lead: 'Advice was received.',
+      bullets: [], topic: 'Regulatory matters' }),
+    member('d', 'governance.decision', { heading: 'Approved next steps',
+      lead: 'The board approved next steps.', bullets: [], topic: 'Process steps' })
+  ]);
+  first.topics = [
+    { key: 'regulatory', label: 'Regulatory matters', group_count: 2 },
+    { key: 'regulatory-copy', label: 'Regulatory matters', group_count: 1 }
+  ];
+  first.members[2].qualifiers = [{ field: 'recipient', text: 'Recipient not stated' }];
+  const second = group('e', [member('e', 'meeting.occurrence', {
+    heading: 'Committee meeting', lead: 'The committee met.', bullets: [] })]);
+  second.timing = { state: 'EXACT_DATE', label: '2025-09-12', sort_key: '2025-09-12' };
+  second.topics = [{ key: 'regulatory', label: 'Regulatory matters', group_count: 2 }];
+  const overview = boardMeetingOverview(require('../components/storylines/BoardMeetingsView')
+    .boardMeetingRows([first, second]));
+  assert.deepEqual(overview[0].labels,
+    ['Regulatory matters', 'Process steps', 'Approved next steps']);
+  const html = renderToStaticMarkup(React.createElement(BoardMeetingsView,
+    { groups: [first, second], complete: true, styles, timelineHref }));
+  assert.doesNotMatch(html, /aria-label="Meeting overview"/);
+  assert.equal((html.match(/aria-label="Meeting summary"/g) || []).length, 2);
+  assert.ok(html.includes(`id="board-meeting-${occurrenceId('a')}"`));
+  assert.ok(html.includes(`id="board-record-${occurrenceId('b')}"`));
+  assert.ok(html.includes(`id="board-record-${occurrenceId('c')}"`));
+  assert.match(html, /Later saved topic: Regulatory matters, Sep 12, 2025/);
+  assert.match(html, /Earlier saved topic: Regulatory matters, Sep 10, 2025/);
+  assert.match(html, /Recipient not stated/);
+  assert.doesNotMatch(html, /continued|resolved|superseded/i);
+  const opened = [];
+  const link = BoardEventLink({ occurrenceId: occurrenceId('c'),
+    returnAnchor: `board-record-${occurrenceId('c')}`,
+    onOpenTimeline: (...args) => opened.push(args) });
+  link.props.onClick({ button: 0, preventDefault() {} });
+  assert.deepEqual(opened,
+    [[occurrenceId('c'), `board-record-${occurrenceId('c')}`]]);
+});
+
+test('meeting summaries use filtered rows and omit a generic action label beside its topic', () => {
+  const meeting = group('a', [
+    member('a', 'meeting.occurrence', { heading: 'Board meeting', lead: 'The board met.',
+      bullets: [] }),
+    member('b', 'governance.decision', { heading: 'Governance action',
+      lead: 'The board acted.', bullets: [], topic: 'Regulatory response' })
+  ]);
+  meeting.topics = [{ key: 'saved:response', label: 'Regulatory response', group_count: 1 }];
+  const html = renderToStaticMarkup(React.createElement(BoardMeetingsView,
+    { groups: [meeting], complete: true, styles, timelineHref,
+      filterState: { query: 'no match', topic: '' } }));
+  assert.doesNotMatch(html, /aria-label="Meeting summary"/);
+  const visible = renderToStaticMarkup(React.createElement(BoardMeetingsView,
+    { groups: [meeting], complete: true, styles, timelineHref,
+      filterState: { query: '', topic: 'Regulatory response' } }));
+  assert.match(visible, /aria-label="Meeting summary"/);
+  assert.equal((visible.match(/Governance action/g) || []).length, 0);
+});
+
+test('same-topic meeting labels remain neutral unless both dates are exact and different', () => {
+  const exact = date => ({ state: 'EXACT_DATE', label: date, sort_key: date });
+  assert.equal(sameTopicMeetingLabel('Topic', exact('2025-09-10'), exact('2025-09-12')),
+    'Later saved topic: Topic, Sep 12, 2025');
+  assert.equal(sameTopicMeetingLabel('Topic', exact('2025-09-10'), exact('2025-09-10')),
+    'Same saved topic: Topic, Sep 10, 2025');
+  assert.equal(sameTopicMeetingLabel('Topic', { state: 'DATE_RANGE', label: 'September 2025' },
+    exact('2025-09-12')), 'Same saved topic: Topic, Sep 12, 2025');
 });

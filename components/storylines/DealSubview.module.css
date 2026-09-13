@@ -73,6 +73,38 @@
   flex-wrap: wrap;
 }
 
+.meetingAttendees {
+  display: flex;
+  flex: 1 1 280px;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.meetingAttendees li {
+  background: #f3f3ef;
+  border: 1px solid #d7d7d0;
+  border-radius: 999px;
+  max-width: 100%;
+  padding: 4px 9px;
+}
+
+.meetingAttendees a {
+  min-height: 24px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .meetingAttendees {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
 .dealSubviewValue {
   font-size: 18px;
   max-width: 100%;

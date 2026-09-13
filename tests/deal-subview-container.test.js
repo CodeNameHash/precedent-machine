@@ -156,6 +156,20 @@ test('a complete verified Background page renders a selected pure view without a
   assert.equal(reads, 0);
 });
 
+test('the shared container passes bounded view state to the selected renderer', () => {
+  let rendered;
+  const filterState = { query: 'regulatory', topic: 'CVR efforts' };
+  const onFilterStateChange = () => {};
+  function Renderer(props) { rendered = props; return React.createElement('section'); }
+  renderToStaticMarkup(React.createElement(DealSubviewContainer, {
+    view: 'meetings', renderer: Renderer, rendererProps: { filterState, onFilterStateChange },
+    jobId, account, initialReadingPage: backgroundComplete, styles: {},
+    onOpenTimeline() {}, timelineHref() { return '/timeline'; }
+  }));
+  assert.equal(rendered.filterState, filterState);
+  assert.equal(rendered.onFilterStateChange, onFilterStateChange);
+});
+
 test('reviewed subviews carry the exact reviewed-version notice without changing page trust', () => {
   const releaseId = `storyline-release:${'7'.repeat(64)}`;
   const reviewed = { ...backgroundComplete, read_scope: { storyline_release_id: releaseId },
@@ -199,16 +213,33 @@ test('an incomplete server page is not rendered as a complete subview', () => {
 });
 
 test('a verified Documents return anchor restores only its exact saved topic position', () => {
-  const { restoreDocumentReturnAnchor }
+  const { restoreDocumentReturnAnchor, restoreSubviewReturnAnchor }
     = require('../components/storylines/DealSubviewContainer');
   let scrolled = 0;
   const exact = `#document-row-occurrence%3A${'a'.repeat(64)}`;
   const documentObject = { getElementById(id) {
-    assert.equal(id, `document-row-occurrence:${'a'.repeat(64)}`);
+    assert.match(id, /^(?:document-row|proposal-row|adviser-row|board-(?:meeting|record))-occurrence:[a-f0-9]{64}$/);
     return { scrollIntoView() { scrolled += 1; } };
   } };
   assert.equal(restoreDocumentReturnAnchor(documentObject, exact), true);
   assert.equal(scrolled, 1);
   assert.equal(restoreDocumentReturnAnchor(documentObject, '#document-row-other'), false);
   assert.equal(scrolled, 1);
+  assert.equal(restoreSubviewReturnAnchor(documentObject,
+    `#board-record-occurrence%3A${'b'.repeat(64)}`, 'meetings'), true);
+  assert.equal(scrolled, 2);
+  assert.equal(restoreSubviewReturnAnchor(documentObject,
+    `#proposal-row-occurrence%3A${'c'.repeat(64)}`, 'proposals'), true);
+  assert.equal(scrolled, 3);
+  assert.equal(restoreSubviewReturnAnchor(documentObject,
+    `#proposal-row-occurrence%3A${'c'.repeat(64)}`, 'meetings'), false);
+  assert.equal(restoreSubviewReturnAnchor(documentObject,
+    `#board-meeting-occurrence%3A${'d'.repeat(64)}`, 'documents'), false);
+  assert.equal(restoreSubviewReturnAnchor(documentObject,
+    `#adviser-row-occurrence%3A${'e'.repeat(64)}`, 'advisers'), true);
+  assert.equal(restoreSubviewReturnAnchor(documentObject,
+    `#adviser-row-occurrence%3A${'e'.repeat(63)}g`, 'advisers'), false);
+  assert.equal(restoreSubviewReturnAnchor(documentObject,
+    `#adviser-row-occurrence%3A${'e'.repeat(64)}-modified`, 'advisers'), false);
+  assert.equal(scrolled, 4);
 });

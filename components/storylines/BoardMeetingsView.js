@@ -82,11 +82,12 @@ function eventHref(occurrenceId, timelineHref) {
     : `#${encodeURIComponent(occurrenceId)}`;
 }
 
-function EventLink({ occurrenceId, timelineHref, onOpenTimeline, label = 'Return to event and sources' }) {
+function EventLink({ occurrenceId, returnAnchor, timelineHref, onOpenTimeline,
+  label = 'Return to event and sources' }) {
   return h('a', { href: eventHref(occurrenceId, timelineHref), onClick: event => {
     if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey
       && !event.altKey && typeof onOpenTimeline === 'function') {
-      event.preventDefault(); onOpenTimeline(occurrenceId);
+      event.preventDefault(); onOpenTimeline(occurrenceId, returnAnchor);
     }
   } }, label);
 }
@@ -102,30 +103,72 @@ function Qualifications({ member }) {
     })));
 }
 
+function recordAnchor(member) {
+  return `board-record-${member.occurrence_id}`;
+}
+
 function MeetingRecord({ member, styles, timelineHref, onOpenTimeline }) {
   const reading = member.reading;
   const heading = reading.topic || reading.heading;
-  return h('article', { className: styles.dealSubviewRow },
+  return h('article', { className: styles.dealSubviewRow, id: recordAnchor(member) },
     h('h4', null, heading), reading.lead && h('p', null, reading.lead),
     h(Qualifications, { member }),
     reading.bullets?.length > 0 && h('details', { className: styles.dealSubviewDetails },
       h('summary', null, 'Full saved detail'), h('ul', null,
         reading.bullets.map((text, index) => h('li', { key: `${index}:${text}` }, text)))),
     member.has_review_issue && h('p', { className: styles.dealSubviewIssue }, 'Flagged draft'),
-    h(EventLink, { occurrenceId: member.occurrence_id, timelineHref, onOpenTimeline }));
+    h(EventLink, { occurrenceId: member.occurrence_id, returnAnchor: recordAnchor(member),
+      timelineHref, onOpenTimeline }));
 }
 
 function meetingAnchor(row) {
   return `board-meeting-${row.meeting.occurrence_id}`;
 }
 
+function exactDate(timing) {
+  if (timing?.state !== 'EXACT_DATE' || !/^\d{4}-\d{2}-\d{2}$/.test(timing.sort_key || '')) {
+    return null;
+  }
+  const date = new Date(`${timing.sort_key}T00:00:00Z`);
+  return Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== timing.sort_key
+    ? null : timing.sort_key;
+}
+
+function sameTopicMeetingLabel(label, currentTiming, relatedTiming) {
+  const current = exactDate(currentTiming);
+  const related = exactDate(relatedTiming);
+  const relation = current && related && current !== related
+    ? related < current ? 'Earlier saved topic' : 'Later saved topic'
+    : 'Same saved topic';
+  return `${relation}: ${label}, ${readableDate(relatedTiming)}`;
+}
+
+function boardMeetingOverview(rows) {
+  return rows.map(row => ({ meetingOccurrenceId: row.meeting.occurrence_id,
+    heading: row.meeting.reading.heading, timing: row.group.timing,
+    labels: unique([...(row.group.topics || []).map(saved => saved.label),
+      ...row.actions.flatMap(member => [member.reading?.topic,
+        member.reading?.topic && member.reading?.heading === 'Governance action'
+          ? null : member.reading?.heading])]) }))
+    .filter(row => row.labels.length > 0);
+}
+
 function BoardMeetingsView({ groups = [], complete = false, styles = {},
-  onOpenTimeline = null, timelineHref = null }) {
-  const [query, setQuery] = React.useState('');
-  const [topic, setTopic] = React.useState('');
+  onOpenTimeline = null, timelineHref = null, filterState = null,
+  onFilterStateChange = null }) {
+  const [localFilters, setLocalFilters] = React.useState({ query: '', topic: '' });
+  const controlled = filterState && typeof filterState.query === 'string'
+    && typeof filterState.topic === 'string';
+  const filters = controlled ? filterState : localFilters;
+  const { query, topic } = filters;
+  function updateFilters(next) {
+    if (!controlled) setLocalFilters(next);
+    if (typeof onFilterStateChange === 'function') onFilterStateChange(next);
+  }
   const allRows = boardMeetingRows(groups);
   const rows = boardMeetingRows(groups, { query, topic });
   const topics = unique(allRows.flatMap(row => row.savedTopics));
+  const overview = new Map(boardMeetingOverview(rows).map(row => [row.meetingOccurrenceId, row]));
   return h('section', { className: styles.dealSubview, 'aria-labelledby': 'board-meetings-title' },
     h('header', { className: styles.dealSubviewHeader },
       h('p', { className: styles.dealSubviewEyebrow }, 'Deal record'),
@@ -134,27 +177,32 @@ function BoardMeetingsView({ groups = [], complete = false, styles = {},
     allRows.length > 0 && h('form', { role: 'search', onSubmit: event => event.preventDefault() },
       h('label', null, 'Search meetings', h('input', { type: 'search', value: query,
         placeholder: 'Search saved wording, e.g. insufficient, regulatory concerns',
-        onChange: event => setQuery(event.target.value) })),
+        onChange: event => updateFilters({ ...filters, query: event.target.value }) })),
       h('p', null, 'Search matches all entered words in the saved wording.'),
       h('label', null, 'Saved topic', h('select', { value: topic,
-        onChange: event => setTopic(event.target.value) },
+        onChange: event => updateFilters({ ...filters, topic: event.target.value }) },
       h('option', { value: '' }, 'All saved topics'),
       topics.map(value => h('option', { value, key: value }, value))))),
     rows.map(row => h('article', { className: styles.dealSubviewSection,
       id: meetingAnchor(row), key: row.group.group_id },
     h('header', { className: styles.dealSubviewRowHeader },
       h('div', null, h('p', { className: styles.dealSubviewDate }, readableDate(row.group.timing)),
-        h('h2', null, row.meeting.reading.heading))),
+        h('h2', null, row.meeting.reading.heading)),
+      row.attendees.length > 0 && h('ul', { className: styles.meetingAttendees,
+        'aria-label': 'Attendees' }, row.attendees.map(member => h('li', {
+        key: member.occurrence_id, id: recordAnchor(member) },
+      h('span', null, member.attendance?.name || member.reading.participants?.join(', '),
+        member.attendance?.role ? `, ${member.attendance.role}` : ''), ' ',
+      h(EventLink, { occurrenceId: member.occurrence_id, returnAnchor: recordAnchor(member),
+        timelineHref, onOpenTimeline, label: 'Sources' }))))),
+    overview.has(row.meeting.occurrence_id) && h('p', { 'aria-label': 'Meeting summary' },
+      h('strong', null, 'Key saved topics: '),
+      overview.get(row.meeting.occurrence_id).labels.join(', ')),
     row.meetingType === 'UNSPECIFIED' && h('p', { className: styles.dealSubviewStatus },
       'Meeting type not stated in the saved heading or summary.'),
     row.meeting.reading.lead && h('p', null, row.meeting.reading.lead),
-    h(EventLink, { occurrenceId: row.meeting.occurrence_id, timelineHref, onOpenTimeline }),
-    row.attendees.length > 0 && h('section', null, h('h3', null, 'Attendees'),
-      h('ul', null, row.attendees.map(member => h('li', { key: member.occurrence_id },
-        h('span', null, member.attendance?.name || member.reading.participants?.join(', '),
-          member.attendance?.role ? `, ${member.attendance.role}` : ''), ' ',
-        h(EventLink, { occurrenceId: member.occurrence_id, timelineHref,
-          onOpenTimeline, label: 'Sources' }))))),
+    h(EventLink, { occurrenceId: row.meeting.occurrence_id, returnAnchor: meetingAnchor(row),
+      timelineHref, onOpenTimeline }),
     row.advice.length + row.discussion.length > 0 && h('section', null,
       h('h3', null, 'Advice and discussion'), [...row.advice, ...row.discussion].map(member =>
         h(MeetingRecord, { key: member.occurrence_id, member, styles,
@@ -165,7 +213,8 @@ function BoardMeetingsView({ groups = [], complete = false, styles = {},
     row.sameTopicMeetings.length > 0 && h('aside', null, h('h3', null, 'Same saved topic'),
       h('ul', null, row.sameTopicMeetings.map(related => h('li', { key: related.identity },
         h(EventLink, { occurrenceId: related.meetingOccurrenceId, timelineHref, onOpenTimeline,
-          label: `Same saved topic: ${related.label}, ${readableDate(related.timing)}` }))))))),
+          returnAnchor: meetingAnchor(row), label: sameTopicMeetingLabel(related.label,
+            row.group.timing, related.timing) }))))))),
     allRows.length > 0 && rows.length === 0 && h('p', {
       className: styles.dealSubviewStatus, role: 'status' },
     'No saved board meetings match these filters.'),
@@ -176,4 +225,5 @@ function BoardMeetingsView({ groups = [], complete = false, styles = {},
     'No board meetings are in this saved account.'));
 }
 
-module.exports = { BoardMeetingsView, boardMeetingRows, meetingType };
+module.exports = { BoardMeetingsView, EventLink, boardMeetingOverview, boardMeetingRows,
+  meetingType, sameTopicMeetingLabel };

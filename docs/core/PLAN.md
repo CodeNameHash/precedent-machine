@@ -9208,6 +9208,30 @@ recorded. Comment controls remain intact; no comment was written. Independent
 review, 68 focused tests, type checking and the remote build pass. Documents
 functionality is verified; Ben's next product review is still welcome.
 
+Next detail-view work, 13 September 2026: private Preview b8ef354 shows payment
+forms and contingent labels in Proposal history, with economics attached only
+through an existing exact proposal-calculation link. Browser checks show 23
+proposal disclosures, two linked calculations, the value chart and no
+horizontal overflow at 390 pixels. Other same-date economics are not attached
+by inference. Adviser summaries in private Preview a4d3675 show 25 Background
+disclosures, including the stated $10,000,000 contingent BofA fee and its payment
+conditions. Role definitions still say "identified as", not "engaged". These
+changes pass focused tests and independent review. Exact return-to-row checks
+for these two views await the shared navigation update. The Board update keeps
+each compact topic/action overview inside its meeting and retains meeting
+filters on an event round trip; its combined browser check remains pending.
+
+Search proposal context in private Preview a4d3675 follows exact saved candidate
+references only. Reviewed references map to the current included revision in
+the verified saved version. The linked proposal retains its own issue flag and
+source control, separately from the Board source. The reviewed-reference fix
+passes independent review and 58 Search checks. Live acceptance remains
+pending. Saved records still lack a separate rejection classification and
+reason field, so this does not close the rejection-search checklist item or
+claim general natural-language search. No model call or saved-data write was
+made. The older review page now uses the shared product navigation in code;
+that small change still awaits deployment and live verification.
+
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser
 rows and retained detail. The timeline shows the first saved Board action with

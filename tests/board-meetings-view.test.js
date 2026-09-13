@@ -73,7 +73,8 @@ test('board view renders compact meeting detail with a source return for each sa
   assert.match(html, /Board and committee meetings/);
   assert.match(html, /insufficient, regulatory concerns/);
   assert.match(html, /Search matches all entered words in the saved wording/);
-  assert.match(html, /Attendees/);
+  assert.match(html, /<header[^>]*dealSubviewRowHeader[^>]*>.*aria-label="Attendees".*<\/header>/s);
+  assert.doesNotMatch(html, /<h3>Attendees<\/h3>/);
   assert.match(html, /members of Metsera management/);
   assert.match(html, /Advice and discussion/);
   assert.match(html, /August 11 Party 2 Open Items/);
@@ -111,9 +112,11 @@ test('exact shared topics are labelled without an inferred sequence or outcome',
   const html = renderToStaticMarkup(React.createElement(BoardMeetingsView,
     { groups: [first, second], complete: true, styles, timelineHref }));
   assert.match(html, /Same saved topic/);
+  assert.match(html, /Later saved topic: CVR efforts, Aug 13, 2025/);
+  assert.match(html, /Earlier saved topic: CVR efforts, Aug 12, 2025/);
   assert.match(html, /CVR efforts/);
   assert.match(html, new RegExp(`view=account#${encodeURIComponent(second.members[0].occurrence_id)}`));
-  assert.doesNotMatch(html, /href="#board-meeting/);
+  assert.ok(html.includes(`id="board-meeting-${second.members[0].occurrence_id}"`));
   assert.doesNotMatch(html, /earlier meeting|later meeting|continued|resolved|superseded/i);
 });
 
@@ -152,4 +155,5 @@ test('detail grid cannot expand past its available page width', () => {
   assert.match(css, /\.dealSubview\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);
   assert.match(css, /\.dealSubview\s+label\s*\{[^}]*display:\s*grid/s);
   assert.match(css, /\.dealSubview\s+:is\(input,\s*select\)\s*\{[^}]*max-width:\s*100%/s);
+  assert.match(css, /\.meetingAttendees\s*\{[^}]*flex-wrap:\s*wrap/s);
 });

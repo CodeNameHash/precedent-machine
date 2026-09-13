@@ -13,7 +13,8 @@ require.extensions['.css'] = module => { module.exports = new Proxy({}, {
 const { resolveSaleProcessReadScopePage }
   = require('../lib/server/sale-process-read-scope-page');
 const { ScopedSaleProcessView, appendVerifiedDraftPage, scopedSaleProcessViewKey, scopedViewHref,
-  scopedOccurrenceHref, preserveDocumentReturnAnchor, pushScopedOccurrence }
+  scopedOccurrenceHref, preserveDocumentReturnAnchor, preserveSubviewReturnAnchor,
+  pushScopedOccurrence }
   = require('../components/storylines/ScopedSaleProcessView');
 const { startOrdinaryAnalysisDraftAssembly }
   = require('../lib/client/ordinary-analysis-draft-pages');
@@ -232,6 +233,10 @@ test('the exact saved deal title takes priority over a technical selection label
   assert.equal(result.props.scopedSaleProcess.displayMetadata.title, 'Metsera / Pfizer');
   assert.equal(result.props.scopedSaleProcess.initialAccountPage.ordinary_chronological_account_id,
     accountPage().ordinary_chronological_account_id);
+  const html = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
+    result.props.scopedSaleProcess));
+  assert.match(html, /<p class="product">Metsera \/ Pfizer<\/p>/);
+  assert.doesNotMatch(html, />Corpus</);
   const reviewed = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
     params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId,
       storyline_release_id: releaseId }, env }, {
@@ -362,7 +367,7 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.match(draftHtml, /data-testid="sale-process-shell"/);
   assert.match(draftHtml, /aria-label="Storyline deal record"/);
   assert.match(draftHtml, /aria-label="Deal navigation"/);
-  assert.match(draftHtml, />Corpus</);
+  assert.match(draftHtml, />Saved deal</);
   assert.match(draftHtml, /href="\/storylines\/deals">All deals</);
   assert.match(draftHtml, /href="\/storylines\/search">Search</);
   assert.match(draftHtml, /aria-current="page">Timeline</);
@@ -602,12 +607,26 @@ test('validated view locators are bookmarkable and preserve the exact saved scop
   assert.equal(replaced[0].state.as, replaced[0].href);
   assert.equal(preserveDocumentReturnAnchor(windowObject, 'document-row-other'), false);
   assert.equal(replaced.length, 1);
+  windowObject.location.href = 'https://example.test/storylines/deals/deal?view=meetings';
+  const boardAnchor = `board-record-occurrence:${'c'.repeat(64)}`;
+  assert.equal(preserveSubviewReturnAnchor(windowObject, boardAnchor), true);
+  assert.equal(replaced[1].href,
+    `/storylines/deals/deal?view=meetings#board-record-occurrence%3A${'c'.repeat(64)}`);
+  windowObject.location.href = 'https://example.test/storylines/deals/deal?view=proposals';
+  const proposalAnchor = `proposal-row-occurrence:${'d'.repeat(64)}`;
+  assert.equal(preserveSubviewReturnAnchor(windowObject, proposalAnchor), true);
+  assert.equal(preserveSubviewReturnAnchor(windowObject, boardAnchor), false);
+  windowObject.location.href = 'https://example.test/storylines/deals/deal?view=advisers';
+  const adviserAnchor = `adviser-row-occurrence:${'e'.repeat(64)}`;
+  assert.equal(preserveSubviewReturnAnchor(windowObject, adviserAnchor), true);
+  assert.equal(preserveSubviewReturnAnchor(windowObject, `${adviserAnchor}-modified`), false);
+  assert.equal(preserveSubviewReturnAnchor(windowObject, proposalAnchor), false);
   const accountHref = `/storylines/deals/deal?job_id=${jobId}&view=account#${encodeURIComponent(
     occurrenceId)}`;
   assert.equal(pushScopedOccurrence(windowObject, accountHref), true);
-  assert.equal(replaced[1].href, accountHref);
-  assert.equal(replaced[1].state.url, accountHref);
-  assert.equal(replaced[1].state.as, accountHref);
+  assert.equal(replaced[4].href, accountHref);
+  assert.equal(replaced[4].state.url, accountHref);
+  assert.equal(replaced[4].state.as, accountHref);
 
   const html = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     { ...release.props.scopedSaleProcess, initialView: 'inspection' }));

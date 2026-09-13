@@ -49,10 +49,19 @@ function scopedOccurrenceHref({ jobId, transactionId, storylineReleaseId = null,
   return href ? `${href}#${encodeURIComponent(occurrenceId)}` : null;
 }
 
-function preserveDocumentReturnAnchor(windowObject, returnAnchor) {
-  if (!windowObject?.history?.replaceState
-    || !/^document-row-occurrence:[a-f0-9]{64}$/.test(returnAnchor || '')) return false;
-  const current = new URL(windowObject.location.href);
+const RETURN_ANCHOR_BY_VIEW = Object.freeze({
+  advisers: /^adviser-row-occurrence:[a-f0-9]{64}$/,
+  documents: /^document-row-occurrence:[a-f0-9]{64}$/,
+  meetings: /^board-(?:meeting|record)-occurrence:[a-f0-9]{64}$/,
+  proposals: /^proposal-row-occurrence:[a-f0-9]{64}$/
+});
+
+function preserveSubviewReturnAnchor(windowObject, returnAnchor) {
+  if (!windowObject?.history?.replaceState) return false;
+  let current;
+  try { current = new URL(windowObject.location.href); } catch { return false; }
+  const matcher = RETURN_ANCHOR_BY_VIEW[current.searchParams.get('view')];
+  if (!matcher?.test(returnAnchor || '')) return false;
   current.hash = encodeURIComponent(returnAnchor);
   const href = `${current.pathname}${current.search}${current.hash}`;
   const state = windowObject.history.state && typeof windowObject.history.state === 'object'
@@ -60,6 +69,10 @@ function preserveDocumentReturnAnchor(windowObject, returnAnchor) {
     ? { ...windowObject.history.state, url: href, as: href } : windowObject.history.state;
   windowObject.history.replaceState(state, '', href);
   return true;
+}
+
+function preserveDocumentReturnAnchor(windowObject, returnAnchor) {
+  return preserveSubviewReturnAnchor(windowObject, returnAnchor);
 }
 
 function pushScopedOccurrence(windowObject, href) {
@@ -136,7 +149,7 @@ function backgroundIncludedRecordIds(page) {
 
 function SaleProcessShell({ jobId, transactionId, storylineReleaseId, activeView,
   accountAvailable, overviewAvailable, subviewsAvailable, inspectionAvailable,
-  onSelectView, children }) {
+  dealTitle, onSelectView, children }) {
   const viewLink = (view, label, available) => available && React.createElement('a', {
     className: activeView === view ? styles.navCurrent : styles.navDestination,
     href: scopedViewHref({ jobId, transactionId, storylineReleaseId, view }),
@@ -154,7 +167,7 @@ function SaleProcessShell({ jobId, transactionId, storylineReleaseId, activeView
     React.createElement('article', { className: styles.shell,
       'aria-label': 'Storyline deal record', 'data-testid': 'sale-process-shell' },
     React.createElement('nav', { className: styles.nav, 'aria-label': 'Deal navigation' },
-      React.createElement('p', { className: styles.product }, 'Corpus'),
+      React.createElement('p', { className: styles.product }, dealTitle),
       React.createElement('a', { className: styles.allDeals, href: '/storylines/deals' }, 'All deals'),
       React.createElement('a', { className: styles.allDeals, href: '/storylines/search' }, 'Search'),
       React.createElement('div', { className: styles.navList },
@@ -185,6 +198,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
   const defaultView = initialAccountPage ? 'account'
     : scopeView?.scope_kind === 'STORYLINE_RELEASE' ? 'overview' : 'inspection';
   const [activeView, setActiveView] = React.useState(initialView || defaultView);
+  const [boardMeetingFilters, setBoardMeetingFilters] = React.useState({ query: '', topic: '' });
   const loading = React.useRef(false);
   const backgroundLoading = React.useRef(false);
   const displayed = scopeView || assembly?.result;
@@ -221,7 +235,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     const href = occurrenceHref(occurrenceId);
     if (!href) return;
     if (typeof window !== 'undefined' && window.history?.pushState) {
-      preserveDocumentReturnAnchor(window, returnAnchor);
+      preserveSubviewReturnAnchor(window, returnAnchor);
       pushScopedOccurrence(window, href);
       setActiveView('account');
     }
@@ -319,9 +333,10 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     } finally { loading.current = false; setBusy(false); }
   }
   if (!account && !displayed) return null;
+  const dealTitle = dealDisplay(displayMetadata, 'Saved deal').title;
   return React.createElement(SaleProcessShell, { jobId, transactionId, storylineReleaseId,
     activeView, accountAvailable, overviewAvailable, subviewsAvailable,
-    inspectionAvailable, onSelectView: selectView },
+    inspectionAvailable, dealTitle, onSelectView: selectView },
     activeView === 'account'
       ? React.createElement(ReadingDealAccount, { account, jobId, initialReadingPage, busy, error,
         backgroundTimeline: true,
@@ -335,7 +350,9 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
         ? React.createElement(DealSubviewContainer, { view: activeView,
           renderer: SUBVIEW_RENDERERS[activeView], jobId, account,
           initialReadingPage, styles: mergedSubviewStyles, onOpenTimeline: openTimeline,
-          dealTitle: dealDisplay(displayMetadata, 'Saved deal').title,
+          dealTitle,
+          rendererProps: activeView === 'meetings' ? { filterState: boardMeetingFilters,
+            onFilterStateChange: setBoardMeetingFilters } : null,
           timelineHref: occurrenceHref })
       : activeView === 'overview'
         ? includedRecordIds
@@ -387,5 +404,6 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
 
 module.exports = { SaleProcessShell, ScopedSaleProcessView, appendChronologicalAccountPage,
   assertChronologicalInspectionPage, appendVerifiedDraftPage, createScopedItemCommentsClient,
-  backgroundIncludedRecordIds, preserveDocumentReturnAnchor, pushScopedOccurrence,
+  backgroundIncludedRecordIds, preserveDocumentReturnAnchor, preserveSubviewReturnAnchor,
+  pushScopedOccurrence,
   scopedSaleProcessViewKey, scopedViewHref, scopedOccurrenceHref };
