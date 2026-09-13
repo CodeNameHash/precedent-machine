@@ -11,6 +11,17 @@
   padding-bottom: 18px;
 }
 
+.dealSubview label {
+  display: grid;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.dealSubview :is(input, select) {
+  max-width: 100%;
+  width: 100%;
+}
+
 .dealSubviewHeader h1,
 .dealSubviewRow h2,
 .dealSubviewSection h2 {

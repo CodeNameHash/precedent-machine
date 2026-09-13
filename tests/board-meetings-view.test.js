@@ -150,4 +150,6 @@ test('detail grid cannot expand past its available page width', () => {
   const css = fs.readFileSync(path.join(__dirname,
     '../components/storylines/DealSubview.module.css'), 'utf8');
   assert.match(css, /\.dealSubview\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);
+  assert.match(css, /\.dealSubview\s+label\s*\{[^}]*display:\s*grid/s);
+  assert.match(css, /\.dealSubview\s+:is\(input,\s*select\)\s*\{[^}]*max-width:\s*100%/s);
 });
