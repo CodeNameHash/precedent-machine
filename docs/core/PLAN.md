@@ -9224,8 +9224,9 @@ initial loading screen had briefly hidden the controls; it was not filter
 loss. URL-backed filters now pass the server and component checks for refresh
 and bookmark retention. Unknown topics clear, empty filters remove the address
 parameters, and failed browser-history writes do not undo the user's input.
-The change passes independent review and 58 focused checks; its new live
-refresh/bookmark check remains open.
+The change passes independent review and 58 focused checks. Live Preview
+fbb537a exposed a missing page-to-view filter property. That property and a
+regression check are now added; the new live refresh/bookmark check remains open.
 Attendees appear beside the Board heading on desktop and wrap at 390 pixels,
 with their exact names, roles and source controls retained. The Board and
 Advisers acceptance items are complete for these existing saved results.
@@ -9262,7 +9263,8 @@ navigation tests pass. All remaining test groups subsequently passed,
 including 847 review checks, 68 extraction-execution checks, 16 correction
 checks, 43 resolution checks, 25 source-to-review checks, 54 narrative checks
 and 48 trust/release checks.
-No deal was rerun and the stable shared URL remains on 2a86f5c.
+No deal was rerun. The stable shared URL was subsequently moved to verified
+private Preview 7c48fc7, including the source-opening repair below.
 
 Source-opening repair, 13 September 2026: draft source context now reads the
 original analysis and source objects pinned by the saved delivery record. It
@@ -9273,11 +9275,23 @@ Independent review and 37 runtime/route, 58 search and 10 existing context
 checks pass. A read-only Metsera comparison returned identical quotation and
 context bytes: 10,093 milliseconds on the old path and 3,932 on the new path.
 The outside-Background record was refused. These are local service timings,
-not yet a live browser performance claim. At private Preview 7c48fc7, HTTP
+not a live browser performance claim. At private Preview 7c48fc7, HTTP
 checks return the same full quotation/context result as the old reader and
 refuse the outside record with the unchanged generic error. The independent
-411-byte quotation/2,393-byte context check also passes. Live browser timing
-is still being checked. No saved data or model call changed.
+411-byte quotation/2,393-byte context check also passes. Live browser checks
+opened the exact April 22 NDA source in 16.838 seconds and two separate Board
+and proposal sources in 15.118-15.469 seconds. Exact highlighted quotations and
+bounded context were retained, with no browser errors. Source opening is still
+too slow; the local timing is not the deployed timing. No saved data or model
+call changed.
+
+Proposal-history clarity: an unpriced, termless introductory disclosure now
+starts collapsed only when its same named bidder has a priced or termed
+proposal in the same verified group. Its own text, warning, source and event
+link remain accessible. Standalone and different-bidder disclosures remain
+full rows. Independent review and 39 focused presentation checks pass. The
+combined live browser check remains open; this does not close the separate
+premium-link limitation.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser

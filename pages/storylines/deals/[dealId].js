@@ -328,6 +328,7 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
     scopeView={scopedSaleProcess.scopeView || null}
     initialDraftPage={scopedSaleProcess.initialDraftPage || null}
     initialReadingPage={scopedSaleProcess.initialReadingPage || null}
+    initialBoardMeetingFilters={scopedSaleProcess.initialBoardMeetingFilters || null}
     initialAccountPage={scopedSaleProcess.initialAccountPage || null} />
   </>;
   return <><ProductNavigation pathname="/storylines/deals/[dealId]" />

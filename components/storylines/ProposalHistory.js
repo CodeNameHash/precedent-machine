@@ -4,12 +4,25 @@ const React = require('react');
 const { readableDate } = require('./ChronologicalDealAccount');
 const h = React.createElement;
 
+function isStructuralProposalIntroduction(member, members) {
+  const proposal = member.concept_id === 'bid.proposal' && member.reading?.compact?.proposal;
+  if (!proposal || !proposal.bidder || proposal.per_share || proposal.aggregate || proposal.stated_terms
+    || proposal.components?.length > 0) return false;
+  return members.some(other => other !== member && other.concept_id === 'bid.proposal'
+    && other.reading?.compact?.proposal?.bidder === proposal.bidder
+    && (other.reading.compact.proposal.per_share || other.reading.compact.proposal.aggregate
+      || other.reading.compact.proposal.stated_terms
+      || other.reading.compact.proposal.components?.length > 0));
+}
+
 function proposalHistoryRows(groups, topic) {
   return groups.flatMap(group => group.members.filter(member => member.concept_id === 'bid.proposal'
     && (topic.key === 'all-proposals' || group.topics.find(row => row.key === topic.key)
       ?.occurrence_ids.includes(member.occurrence_id)))
     .map(member => ({ occurrenceId: member.occurrence_id, timing: group.timing,
       proposal: member.reading.compact?.proposal || null, hasIssue: member.has_review_issue,
+      introductory: isStructuralProposalIntroduction(member, group.members),
+      lead: member.reading.lead,
       calculations: (group.summary_links || []).filter(link =>
         link.basis === 'EXACT_PROPOSAL_CONSIDERATION_CALCULATION'
         && link.anchor_occurrence_id === member.occurrence_id).flatMap(link => {
@@ -144,4 +157,4 @@ function ProposalHistory({ rows, styles, onJump }) {
 }
 
 module.exports = { ProposalHistory, ProposalChart, proposalHistoryRows, proposalChartPoints,
-  proposalRowAnchor, componentLabel, ProposalCalculations };
+  proposalRowAnchor, componentLabel, ProposalCalculations, isStructuralProposalIntroduction };

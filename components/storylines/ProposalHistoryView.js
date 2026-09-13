@@ -35,6 +35,19 @@ function ProposalHistoryView({ groups = [], complete = false, styles = {},
       const proposal = row.proposal;
       const terms = proposalTerms(row, groups);
       const returnAnchor = proposalRowAnchor(row.occurrenceId);
+      const sourceLink = h('a', { href: eventHref(row.occurrenceId, timelineHref),
+        onClick: event => { if (event.button === 0 && !event.metaKey && !event.ctrlKey
+          && !event.shiftKey && !event.altKey && typeof onOpenTimeline === 'function') {
+          event.preventDefault(); onOpenTimeline(row.occurrenceId, returnAnchor);
+        } } }, 'Open event and sources');
+      if (row.introductory) return h('details', { className: styles.dealSubviewDetails,
+        key: row.occurrenceId, id: returnAnchor },
+      h('summary', null, `${readableDate(row.timing)} · ${proposal.bidder}: additional saved disclosure`,
+        row.hasIssue ? ' · Flagged draft' : ''),
+      row.lead && h('p', null, row.lead),
+      terms.length > 0 && h('ul', null, terms.map((term, index) =>
+        h('li', { key: `${index}:${term}` }, term))),
+      sourceLink);
       return h('article', { className: styles.dealSubviewRow, key: row.occurrenceId,
         id: returnAnchor },
         h('header', { className: styles.dealSubviewRowHeader },
@@ -55,11 +68,7 @@ function ProposalHistoryView({ groups = [], complete = false, styles = {},
         terms.length > 0 && h('details', { className: styles.dealSubviewDetails },
           h('summary', null, 'Disclosed terms and conditions'),
           h('ul', null, terms.map((term, index) => h('li', { key: `${index}:${term}` }, term)))),
-        h('a', { href: eventHref(row.occurrenceId, timelineHref),
-          onClick: event => { if (event.button === 0 && !event.metaKey && !event.ctrlKey
-            && !event.shiftKey && !event.altKey && typeof onOpenTimeline === 'function') {
-            event.preventDefault(); onOpenTimeline(row.occurrenceId, returnAnchor);
-          } } }, 'Open event and sources'));
+        sourceLink);
     }),
     !complete && h('p', { className: styles.dealSubviewStatus, role: 'status' },
       'More verified proposal events are loading.'),

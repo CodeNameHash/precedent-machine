@@ -501,6 +501,8 @@ test('saved job and scope identity changes force a fresh paged view', () => {
   const pageSource = fs.readFileSync(path.join(__dirname,
     '../pages/storylines/deals/[dealId].js'), 'utf8');
   assert.match(pageSource, /key=\{scopedSaleProcessViewKey\(scopedSaleProcess\)\}/);
+  assert.match(pageSource,
+    /initialBoardMeetingFilters=\{scopedSaleProcess\.initialBoardMeetingFilters \|\| null\}/);
 });
 
 test('a final loaded page must verify the complete saved page-set digest', async () => {

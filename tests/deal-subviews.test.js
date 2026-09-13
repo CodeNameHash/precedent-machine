@@ -95,6 +95,31 @@ test('proposal cards retain payment labels and their exact return row', () => {
   assert.deepEqual(opened, [[occurrenceId('1'), `proposal-row-${occurrenceId('1')}`]]);
 });
 
+test('an unpriced introduction is collapsed without losing its own source or warning', () => {
+  const groups = fixture();
+  const introduction = member('a', 'bid.proposal', { heading: 'Non-binding proposal',
+    lead: 'Pfizer made a proposal to acquire Metsera.', bullets: ['Non-binding proposals'],
+    compact: { proposal: { bidder: 'Pfizer', per_share: null, aggregate: null,
+      stated_terms: null, components: [] } } }, true);
+  groups[0].members.unshift(introduction);
+  const { load } = require('cheerio');
+  const render = value => load(renderToStaticMarkup(React.createElement(ProposalHistoryView,
+    { groups: value, complete: true, styles, timelineHref })));
+  const $ = render(groups);
+  const row = $(`details[id="proposal-row-${occurrenceId('a')}"]`);
+  assert.equal(row.length, 1);
+  assert.equal(row.attr('open'), undefined);
+  assert.match(row.children('summary').text(), /Pfizer: additional saved disclosure · Flagged draft/);
+  assert.match(row.text(), /Pfizer made a proposal/);
+  assert.equal(row.find('a').attr('href'), timelineHref(occurrenceId('a')));
+  assert.equal($(`article[id="proposal-row-${occurrenceId('1')}"]`).length, 1);
+  assert.equal(groups[0].members.length, 2);
+  const alone = render([group('a', [introduction])]);
+  assert.equal(alone(`article[id="proposal-row-${occurrenceId('a')}"]`).length, 1);
+  introduction.reading.compact.proposal.bidder = 'Party 2';
+  assert.equal(render(groups)(`article[id="proposal-row-${occurrenceId('a')}"]`).length, 1);
+});
+
 test('an incomplete empty input reports loading and does not make an empty-scope claim', () => {
   for (const View of [ProposalHistoryView, DocumentsView, AdvisersView]) {
     const html = renderToStaticMarkup(React.createElement(View, { groups: [], styles }));
