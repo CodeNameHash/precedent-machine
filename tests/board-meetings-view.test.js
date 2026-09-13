@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 require.extensions['.css'] = module => { module.exports = new Proxy({}, {
@@ -142,4 +144,10 @@ test('board view distinguishes loading, filtered-empty and complete-empty states
   const empty = renderToStaticMarkup(React.createElement(BoardMeetingsView,
     { groups: [], complete: true, styles }));
   assert.match(empty, /No board meetings are in this saved account/);
+});
+
+test('detail grid cannot expand past its available page width', () => {
+  const css = fs.readFileSync(path.join(__dirname,
+    '../components/storylines/DealSubview.module.css'), 'utf8');
+  assert.match(css, /\.dealSubview\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);
 });

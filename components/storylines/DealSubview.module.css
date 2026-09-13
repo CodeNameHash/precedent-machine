@@ -1,6 +1,7 @@
 .dealSubview {
   display: grid;
   gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   overflow-wrap: anywhere;
 }
