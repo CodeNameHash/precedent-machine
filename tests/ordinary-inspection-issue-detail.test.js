@@ -164,7 +164,8 @@ test('the existing Review issue action loads rich detail once and preserves the 
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0], { jobId, analysisRunId: runId, analysisSnapshotId: snapshotId,
     candidateSourceAuditId: auditId, candidateId, revisionId, occurrenceId });
-  assert.equal(result.records[0].what_to_review, recordedReason);
+  assert.match(result.records[0].what_to_review, /marked its proof as inadequate/);
+  assert.equal(result.records[0].source_audit.concept_fit.reason, recordedReason);
   assert.equal(result.records[0].extraction.disposition_reason, 'KNOWN_CONCEPT_INADEQUATE_PROOF');
   assert.equal(result.records[0].source_audit.concept_fit.evidence_items[1].quotation,
     recordedConsiderationQuotation);

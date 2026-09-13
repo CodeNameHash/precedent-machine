@@ -93,6 +93,8 @@ function InspectionIssueDetail({ issue, styles = {} }) {
       React.createElement('section', { className: styles.issueDetailSection },
         React.createElement('h5', null, 'Source check'),
         React.createElement('p', null,
+          'These are separate source checks. A supported result here does not clear the original flag or accept the event as a fact.'),
+        React.createElement('p', null,
           `Event-type check: ${label(audit.concept_fit.state)}. This check asks whether the passage describes this type of event.`),
         audit.concept_fit.reason ? React.createElement('p', null, audit.concept_fit.reason) : null,
         !audit.concept_fit.reason ? React.createElement('p', null, NO_FINER_DETAIL) : null,

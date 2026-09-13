@@ -27,8 +27,7 @@ function InspectionIssueDetailDisclosure({ candidateId, conceptId, revision, occ
     } catch { setState({ status: 'error', detail: null }); }
   }
   if (state.status === 'ready') return React.createElement(InspectionIssueDetail, {
-    issue: { detail_state: 'available', what_to_review:
-      state.detail.source_audit.concept_fit.reason || whatToReview,
+    issue: { detail_state: 'available', what_to_review: whatToReview,
     extraction: state.detail.extraction, source_audit: state.detail.source_audit }, styles });
   return React.createElement('section', { 'aria-label': 'Review issue details',
     className: styles.issueDetail },
