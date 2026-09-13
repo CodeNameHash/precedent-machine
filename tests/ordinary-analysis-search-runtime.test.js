@@ -38,6 +38,28 @@ function backgroundScope() {
         all: 0, background: 0, outside_background: 0, unknown_scope: 0 } } };
 }
 
+test('draft search uses pinned Background membership and never downgrades a failed proof', async () => {
+  let failFast = false;
+  let fullScopeReads = 0;
+  const runtime = createOrdinaryAnalysisSearchRuntime({ catalogue: [entry],
+    jobStore: { readJob: async () => structuredClone(job) },
+    draftReader: { readDraft: async () => ({ state: 'READY',
+      ordinary_analysis_job_id: entry.ordinary_analysis_job_id,
+      analysis_run_id: entry.analysis_run_id, analysis_snapshot_id: entry.analysis_snapshot_id,
+      result: structuredClone(result) }),
+    readBackgroundRecordScope: async () => {
+      if (failFast) throw Error('CORRUPT_PINNED_BYTES');
+      return backgroundScope();
+    } }, reviewedReader: { read: async () => { throw Error('UNUSED'); },
+      readBackgroundRecordScope: async () => { fullScopeReads++; return backgroundScope(); } } });
+  const found = await runtime.search(query);
+  assert.equal(found.coverage.selected_scope_count, 1);
+  assert.equal(fullScopeReads, 0);
+  failFast = true;
+  await assert.rejects(runtime.search(query), /BACKGROUND_SCOPE_INVALID/);
+  assert.equal(fullScopeReads, 0);
+});
+
 test('runtime lists readable saved scopes and verifies the exact job before search', async () => {
   const calls = [];
   const runtime = createOrdinaryAnalysisSearchRuntime({ catalogue: [entry],

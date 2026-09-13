@@ -57,10 +57,11 @@ in the reading page. A compact summary must not omit a condition that changes
 its meaning. Similar topics across meetings may be browseable together, but
 claims of continuation, resolution or changed position require saved support.
 
-Current allocation: root integrates and verifies the product changes. The
-visible Background task has completed scope and meeting grouping and now
-adds bounded source context. The visible search task fixes return navigation
-and adds explicit typed filters and refusal of unsupported questions. Reassign each task to the next
+Current allocation: root integrates the verified product changes and resolves
+the remaining slow first load. The visible Background task has verified scope,
+meeting grouping and bounded source context, and now checks Documents against
+its acceptance checklist. The visible search task verifies typed filters,
+refusal, source expansion and return navigation. Reassign each task to the next
 independent item above when its current work is verified. No extra research or
 new platform work is required before these behaviours reach the page.
 
@@ -9125,18 +9126,20 @@ is now repaired and browser-verified in private Preview 00bc49b. Returning from
 an event restores the exact submitted query, selected deals and freshly checked
 results. Running a different search and pressing Back also restores the first
 search. The outside-section example still returns zero across 359 Background
-events. No result facts are cached in browser storage. The saved Source transport still
-returns only the exact quotation, so the context-capable display is not yet
-enough for Ben's surrounding-text request. A bounded, verified, on-demand
-context read is being added without changing or republishing saved evidence.
-A bounded typed-filter compiler and its Search-page controls are implemented
-and locally tested. They support explicit Board-response requests and typed filters,
+events. No result facts are cached in browser storage. Private Preview code
+5f38fb5 adds a bounded, verified, on-demand context read without changing or
+republishing saved evidence. Live API and browser checks returned the exact
+411-byte quotation inside 2,393 context bytes. The preceding and following
+sentences appear, the quotation is highlighted, and an outside-Background
+request is refused without source text. Desktop and 390-pixel checks passed;
+saved comment controls remain intact and no test comment was added.
+A bounded typed-filter compiler and its Search-page controls are implemented.
+They support explicit Board-response requests and typed filters,
 not general natural-language questions. Unsupported rejection questions produce
 a refusal and a separate broader-search offer, never an automatic classification.
-The context reader and Timeline/Search wiring are also implemented and pass
-independent review. A read-only saved Metsera check returned 411 exact quote
-bytes inside 2,393 context bytes, all within Background. Ten automated checks
-of the complete new record-authorisation method pass before deployment.
+The context reader and Timeline/Search wiring pass independent review. Ten
+automated checks cover the complete new record-authorisation method. The full
+active suite, type checking, targeted lint and remote build pass for 5f38fb5.
 
 Live opening fault found during final verification: draft page requests
 occasionally returned 503 or exceeded 55 seconds. A read-only trace reproduced
@@ -9152,9 +9155,35 @@ request still failed in the latest browser check. A separate request-scoped
 storage read session is implemented to check private bucket settings once per operation, still
 checking every object's original bytes and rechecking settings on the next
 operation. Its read-only saved-data check returned in 5.933 seconds with one
-bucket check, 107 object reads, no failed reads and no writes. The combined
-change still requires live verification. No new extraction, publication or
-database write is involved.
+bucket check, 107 object reads, no failed reads and no writes. In combined
+Preview 5f38fb5 the complete Background loaded with 220 groups and 359 records.
+Cold loading remains too slow: the browser recorded a 31.805-second initial
+Background read, then four continuation reads of 2.800-3.696 seconds. One API
+attempt exceeded 55 seconds; a subsequent timed read passed all pages. Cold
+typed search took 41.524 seconds, while the explicit broader search then took
+1.984 seconds. Source opening took about 16 seconds. These are known remaining
+performance issues, not a completed bounded-loading checklist. Local tracing
+separates the serving read (4.792 seconds) from the complete-package Background
+scope proof (7.848 seconds). A narrower equivalent proof is implemented and
+independently reviewed. It reads only the original analysis object pinned by
+the validated database attachment, plus its display manifest. It never trusts
+a replacement receipt. The saved Metsera check returned the exact same complete
+scope object in 1.897 seconds, with 359 Background and 174 outside records.
+Tests reject modified analysis bytes, mismatched run/profile/completion proof,
+and attempts to use full-package fallback after a failed pinned read. Draft
+timeline and search use the new path; reviewed scopes keep full verification.
+This narrower read still needs live timing checks. The browser also exposed
+a second Back-navigation issue after leaving Search for an event; the current
+repair is being checked against the actual router history before deployment.
+No new extraction, publication or database write is involved.
+
+Documents acceptance check, 13 September 2026: the Background-only page retains
+seven NDA dates/counterparties and exact source links, but still omits saved
+standstill terms and execution-version MAE terms. Related termination-fee and
+CVR disclosures need neutral topic grouping without an inferred resolution.
+A one-party adviser engagement is incorrectly worded as self-signing, and
+returning from an event loses the Documents topic position. The visible
+Background task owns these concrete fixes. Documents remains incomplete.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser

@@ -231,6 +231,7 @@ const groups = [
       'tests/ordinary-analysis-ready-draft.test.js',
       'tests/ordinary-analysis-serving-publisher.test.js',
       'tests/ordinary-analysis-serving-read-runtime.test.js',
+      'tests/ordinary-background-scope-reader.test.js',
       'tests/ordinary-analysis-draft-pages-adversarial.test.js',
       'tests/ordinary-analysis-result-runtime.test.js',
       'tests/ordinary-analysis-source-context-runtime.test.js',

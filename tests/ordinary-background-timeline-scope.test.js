@@ -147,8 +147,10 @@ test('reading route applies Background scope only for the explicit draft timelin
   let fullDraftReads = 0;
   let anchoredDraftReads = 0;
   let resultProviderCalls = 0;
+  let fastScopeReader = null;
   const handler = createOrdinaryReadingHandler({ env,
     servingProvider: () => ({
+      ...(fastScopeReader ? { readBackgroundRecordScope: fastScopeReader } : {}),
       readDraft: async () => { fullDraftReads += 1; return structuredClone(loaded); },
       readDraftWithMeetingAnchors: async () => {
         anchoredDraftReads += 1;
@@ -198,4 +200,19 @@ test('reading route applies Background scope only for the explicit draft timelin
   assert.equal(reviewedResponse.body.result.groups.length, 1);
   assert.equal(reviewedResponse.body.result.read_scope.storyline_release_id, id('storyline-release', 1));
   assert.equal(scopeReads, 3);
+  fastScopeReader = async () => ({ state: 'READY', ordinary_analysis_job_id: jobId,
+    analysis_run_id: loaded.analysis_run_id, analysis_snapshot_id: loaded.analysis_snapshot_id,
+    result: scope() });
+  const fastResponse = { ...response, body: null, statusCode: null };
+  await handler({ method: 'GET', headers: { authorization: credentials },
+    query: { job_id: jobId, timeline_scope: 'background' } }, fastResponse);
+  assert.equal(fastResponse.statusCode, 200);
+  assert.deepEqual(fastResponse.body, response.body);
+  assert.equal(scopeReads, 3, 'pinned draft membership must not reopen the full package');
+  fastScopeReader = async () => { throw Error('CORRUPT_PINNED_BYTES'); };
+  const refused = { ...response, body: null, statusCode: null };
+  await handler({ method: 'GET', headers: { authorization: credentials },
+    query: { job_id: jobId, timeline_scope: 'background' } }, refused);
+  assert.equal(refused.statusCode, 503);
+  assert.equal(scopeReads, 3, 'corrupt pinned bytes must not trigger a fallback');
 });

@@ -159,6 +159,110 @@ function runtimeFixture(base, overrides = {}) {
   setBucketMetadata(value) { bucketMetadata = value; } };
 }
 
+function backgroundBase(base, mutate = () => {}) {
+  const authority = structuredClone(base.legacyAttachment.authority);
+  const descriptor = authority.package_files.find(row => row.relative_path === 'analysis/phase1a-analysis.json');
+  const state = JSON.parse(base.objects.get(`objects/${descriptor.sha256}.json`));
+  const snapshot = state.snapshots[base.job.outcome.analysis_snapshot_id];
+  const units = snapshot.section_manifest.units;
+  const ranges = ['BACKGROUND', 'BOARD_RECOMMENDATION_REASONS'].map((key, index) => ({
+    range_id: `range:${key}`, range_key: key, scope_role: key,
+    start_byte: index * 100, end_byte: (index + 1) * 100, text_sha256: String(index).repeat(64) }));
+  snapshot.source_scope = { state: 'PARTIAL', basis: 'SELECTED_STRUCTURAL_RANGES',
+    whole_filing_complete: false, document_id: snapshot.section_manifest.document_id,
+    selected_source_unit_ids: units.map(row => row.source_unit_id), selected_ranges: ranges };
+  snapshot.section_manifest.source_scope = { state: 'SELECTED_RANGES_ONLY',
+    whole_document_complete: false, selected_range_ids: ranges.map(row => row.range_id) };
+  snapshot.section_manifest.ranges = ranges;
+  snapshot.section_manifest.unit_provenance = units.map((unit, index) => ({
+    source_unit_id: unit.source_unit_id,
+    range_ref: { range_id: ranges[index ? 1 : 0].range_id,
+      range_key: ranges[index ? 1 : 0].range_key, scope_role: ranges[index ? 1 : 0].scope_role } }));
+  mutate(state);
+  const bytes = Buffer.from(JSON.stringify(state));
+  descriptor.sha256 = sha256(bytes); descriptor.byte_length = bytes.length;
+  const artifact = buildOrdinaryAnalysisServingArtifact({ authority,
+    verified_draft: { state: 'READY', ordinary_analysis_job_id: base.job.ordinary_analysis_job_id,
+      analysis_run_id: base.job.outcome.analysis_run_id,
+      analysis_snapshot_id: base.job.outcome.analysis_snapshot_id, result: base.projected } });
+  const objects = new Map(base.objects);
+  objects.set(`objects/${descriptor.sha256}.json`, bytes);
+  for (const object of artifact.objects) objects.set(`objects/${object.sha256}.json`, object.readBytes());
+  const attachment = createOrdinaryAnalysisServingAttachment({ job: base.job, authority,
+    result_package_receipt_id: deriveOrdinaryAnalysisResultReceiptId({ job: base.job, files: authority.package_files }),
+    manifest_descriptor: artifact.manifest_descriptor });
+  return { ...base, attachment, objects, snapshot, analysisDescriptor: descriptor };
+}
+
+test('Background membership reads only the independently pinned analysis object and manifest', async t => {
+  const base = backgroundBase(await fixture(t));
+  const f = runtimeFixture(base);
+  const scope = await f.runtime.readBackgroundRecordScope({ job_id: base.job.ordinary_analysis_job_id });
+  assert.equal(scope.state, 'READY');
+  assert.equal(scope.result.candidate_counts.all, base.snapshot.candidates.length);
+  assert.ok(scope.result.candidate_counts.background > 0);
+  assert.ok(scope.result.candidate_counts.outside_background > 0);
+  assert.deepEqual(f.storageReads, [`objects/${base.attachment.manifest_descriptor.sha256}.json`,
+    `objects/${base.analysisDescriptor.sha256}.json`]);
+  assert.equal(f.bucketChecks, 1);
+  await f.runtime.readBackgroundRecordScope({ job_id: base.job.ordinary_analysis_job_id });
+  assert.equal(f.bucketChecks, 2);
+  assert.equal(f.dbRequests.length, 4);
+});
+
+test('replacing receipt and analysis cannot change the attachment-pinned Background membership', async t => {
+  const base = backgroundBase(await fixture(t));
+  const original = runtimeFixture(base);
+  const expected = await original.runtime.readBackgroundRecordScope({ job_id: base.job.ordinary_analysis_job_id });
+  const changed = JSON.parse(base.objects.get(`objects/${base.analysisDescriptor.sha256}.json`));
+  const snapshot = changed.snapshots[base.job.outcome.analysis_snapshot_id];
+  snapshot.candidates.forEach(row => { row.source_unit_id = snapshot.source_scope.selected_source_unit_ids[0]; });
+  const bytes = Buffer.from(JSON.stringify(changed));
+  const files = structuredClone(base.attachment.authority.package_files);
+  Object.assign(files.find(row => row.relative_path === 'analysis/phase1a-analysis.json'),
+    { sha256: sha256(bytes), byte_length: bytes.length });
+  const objects = new Map(base.objects);
+  objects.set(`objects/${sha256(bytes)}.json`, bytes);
+  objects.set(`jobs/${base.job.ordinary_analysis_job_id.split(':')[1]}/${base.job.version}.json`,
+    Buffer.from(JSON.stringify({ schema: 'storylines-ordinary-analysis-result-package/1.0.0',
+      ordinary_analysis_job_id: base.job.ordinary_analysis_job_id, job_version: base.job.version,
+      request_binding: base.job.request.binding, ready_outcome: base.job.outcome,
+      receipt_id: deriveOrdinaryAnalysisResultReceiptId({ job: base.job, files }), files })));
+  const hostile = runtimeFixture(base, { objects });
+  assert.deepEqual(await hostile.runtime.readBackgroundRecordScope({ job_id: base.job.ordinary_analysis_job_id }), expected);
+  assert.ok(!hostile.storageReads.some(key => key.startsWith('jobs/')));
+  objects.set(`objects/${base.analysisDescriptor.sha256}.json`, bytes);
+  await assert.rejects(hostile.runtime.readBackgroundRecordScope({ job_id: base.job.ordinary_analysis_job_id }),
+    /BYTES_INVALID|DIGEST_MISMATCH/);
+});
+
+test('pinned Background snapshot refuses mismatched completion, run, profile and range proof', async t => {
+  const original = await fixture(t);
+  const snapshotId = original.job.outcome.analysis_snapshot_id;
+  const runId = original.job.outcome.analysis_run_id;
+  const mutations = [
+    state => { state.schema = 'unknown'; },
+    state => { state.snapshots[snapshotId].analysis_run_id = 'wrong'; },
+    state => { state.runs[runId].analysis_snapshot_id = 'wrong'; },
+    state => { state.snapshots[snapshotId].status = 'partial'; },
+    state => { state.runs[runId].status = 'running'; },
+    state => { state.snapshots[snapshotId].execution_coverage.status = 'PARTIAL'; },
+    state => { state.snapshots[snapshotId].execution_coverage.processed_source_unit_ids.pop(); },
+    state => { state.snapshots[snapshotId].extraction_profile = {}; },
+    state => { state.runs[runId].extraction_profile = {}; },
+    state => { state.runs[runId].governed_source_descriptor = { rebound: true }; },
+    state => { state.runs[runId].combined_source_bundle_id = 'unbound'; },
+    state => { state.snapshots[snapshotId].section_manifest.unit_provenance[0].range_ref.scope_role = 'OTHER'; }
+  ];
+  for (const mutate of mutations) {
+    const base = backgroundBase(original, mutate);
+    const f = runtimeFixture(base);
+    await assert.rejects(f.runtime.readBackgroundRecordScope({ job_id: base.job.ordinary_analysis_job_id }),
+      /ORDINARY_BACKGROUND_SNAPSHOT_INVALID|BACKGROUND_RECORD_SCOPE_INVALID/);
+    assert.equal(f.storageReads.length, 2);
+  }
+});
+
 function largeLegacyBase(base) {
   const result = structuredClone(base.projected);
   delete result.reference_followup;
