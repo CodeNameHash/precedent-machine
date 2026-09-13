@@ -63,10 +63,11 @@ and verified the disabled live state of browser-requested narrative drafts.
 Comment 21's short hover history and pinned sidebar are now live and verified.
 That task has completed browser acceptance of comments 20, 29 and 34 without
 accepting a fact. Their source labels and warning explanation are live.
-It now implements the proposal-response Search controls and verifies them
-with synthetic results. Root integrates the exact response filters and
-source bindings while the other visible task extends the existing extraction
-and review profile. Queue
+Its proposal-response Search controls pass synthetic browser checks. The
+other visible task has completed the opt-in extraction and review profile.
+Root has integrated and independently verified the exact response filters
+and source bindings. The clean full offline suite and type check pass on
+1c59a82. Private deployment verification is next. Queue
 code and its database migration remain preparation only: no
 migration apply, configuration enablement, job submission or model call is
 authorised. The visible search task has completed navigation, bounded loading
@@ -9205,8 +9206,10 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       and reviewed results, exact quotations, Back/refresh and 390-pixel layout.
       No manual-only assessment workflow, model call, default-profile activation
       or saved-data write is authorised. Real classified results are not yet
-      available, so this checklist item remains open. Combined clean verification
-      and private deployment are next.
+      available, so this checklist item remains open. Independent review is
+      clear after adding record-level type validation for mixed meetings.
+      The full active offline suite and type check pass on clean 1c59a82.
+      Private deployment verification is next.
 
 Latest scope correction, 12 September 2026: Ben rejected keeping other filing
 sections in the detailed views and current search. At private Preview 3b249b7,
