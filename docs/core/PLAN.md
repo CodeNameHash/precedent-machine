@@ -9172,9 +9172,17 @@ scope object in 1.897 seconds, with 359 Background and 174 outside records.
 Tests reject modified analysis bytes, mismatched run/profile/completion proof,
 and attempts to use full-package fallback after a failed pinned read. Draft
 timeline and search use the new path; reviewed scopes keep full verification.
-This narrower read still needs live timing checks. The browser also exposed
-a second Back-navigation issue after leaving Search for an event; the current
-repair is being checked against the actual router history before deployment.
+Private Preview 7c40261 verifies the narrower read live: all 220 groups and
+359 Background records loaded; browser requests took 3.304-3.424 seconds each.
+The full API check also preserved the June meeting and proposal calculation
+groups. Search and exact source checks pass, with the outside phrase excluded.
+At 390 pixels there is no horizontal overflow, no load-next-events button and
+no outside event restored. No browser errors were recorded. The browser also exposed
+a second Back-navigation issue after leaving Search for an event. The repair
+now records the exact Search URL in the router's history metadata, handles
+restored browser pages and prevents stale responses from restoring an earlier
+query. Tests cover two Back steps, a new search after Back and repeated returns
+to the same query. It still requires the actual browser replay after deployment.
 No new extraction, publication or database write is involved.
 
 Documents acceptance check, 13 September 2026: the Background-only page retains

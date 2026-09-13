@@ -25,31 +25,43 @@ function query(changes = {}) {
     ...changes };
 }
 
-function fakeWindow(initialSearch = '') {
-  const listeners = new Set();
-  const entries = [initialSearch];
+function fakeWindow(initialSearch = '', initialState = { page: 'search' }) {
+  const listeners = { popstate: new Set(), pageshow: new Set(), pagehide: new Set() };
+  const entries = [{ href: initialSearch || '/storylines/search', state: initialState }];
   let entry = 0;
-  function select(href) {
-    const parsed = new URL(href, 'https://search.example');
+  function select(saved) {
+    const parsed = new URL(saved.href, 'https://search.example');
     windowObject.location.pathname = parsed.pathname;
     windowObject.location.search = parsed.search;
+    windowObject.history.state = saved.state;
   }
   const windowObject = { location: { pathname: '/storylines/search', search: initialSearch },
-    history: { state: { page: 'search' }, replaceState(state, _title, href) {
-      this.state = state;
-      entries[entry] = href; select(href);
+    history: { state: initialState, replaceState(state, _title, href) {
+      entries[entry] = { href, state }; select(entries[entry]);
     }, pushState(state, _title, href) {
-      this.state = state; entries.splice(entry + 1); entries.push(href); entry += 1; select(href);
+      entries.splice(entry + 1); entries.push({ href, state }); entry += 1; select(entries[entry]);
     }, back() {
       if (entry === 0) return;
       entry -= 1; select(entries[entry]);
-      for (const listener of listeners) listener();
+      for (const listener of listeners.popstate) listener({ type: 'popstate' });
     } },
-    addEventListener(type, listener) { if (type === 'popstate') listeners.add(listener); },
-    removeEventListener(type, listener) { if (type === 'popstate') listeners.delete(listener); },
+    addEventListener(type, listener) { listeners[type]?.add(listener); },
+    removeEventListener(type, listener) { listeners[type]?.delete(listener); },
     dispatchPop(search) {
       this.location.search = search;
-      for (const listener of listeners) listener();
+      for (const listener of listeners.popstate) listener({ type: 'popstate' });
+    },
+    dispatchPageShow(search, persisted = true) {
+      this.location.search = search;
+      for (const listener of listeners.pageshow) listener({ type: 'pageshow', persisted });
+    },
+    dispatchPageHide(persisted = true) {
+      for (const listener of listeners.pagehide) listener({ type: 'pagehide', persisted });
+    },
+    navigate(href) {
+      entries.splice(entry + 1); entries.push({ href,
+        state: { url: href, as: href, options: {}, __N: true, key: 'event-key' } });
+      entry += 1; select(entries[entry]);
     } };
   return windowObject;
 }
@@ -82,7 +94,45 @@ test('Back and Forward restore only the exact bounded URL query', () => {
   assert.deepEqual(restored, [query({ text: 'first search' }), secondQuery]);
 });
 
-test('executed search A then executed search B pushes history so Back restores A', () => {
+test('supported search, broader search, event and two Back steps preserve exact URL order', () => {
+  const first = query({ text: 'first executed search' });
+  const second = query({ text: 'second executed search' });
+  const restored = [];
+  const locations = [];
+  const states = [];
+  const nextState = { url: '/storylines/search', as: '/storylines/search',
+    options: { _shouldResolveHref: false }, __N: true, key: 'search-key' };
+  const windowObject = fakeWindow('', nextState);
+  const stop = observeOrdinaryAnalysisSearchLocation({ windowObject, catalogue,
+    onChange: value => restored.push(value), onInvalid: error => { throw error; } });
+  pushOrdinaryAnalysisSearchLocation(first, windowObject);
+  locations.push(`${windowObject.location.pathname}${windowObject.location.search}`);
+  states.push(structuredClone(windowObject.history.state));
+  pushOrdinaryAnalysisSearchLocation(second, windowObject);
+  locations.push(`${windowObject.location.pathname}${windowObject.location.search}`);
+  states.push(structuredClone(windowObject.history.state));
+  windowObject.navigate('/storylines/deals/metsera?job_id=ordinary-analysis-job%3Aexact#occurrence');
+  locations.push(`${windowObject.location.pathname}${windowObject.location.search}`);
+  windowObject.history.back();
+  locations.push(`${windowObject.location.pathname}${windowObject.location.search}`);
+  windowObject.history.back();
+  locations.push(`${windowObject.location.pathname}${windowObject.location.search}`);
+  stop();
+  assert.deepEqual(restored, [second, first]);
+  assert.deepEqual(locations, [ordinaryAnalysisSearchHref(first), ordinaryAnalysisSearchHref(second),
+    '/storylines/deals/metsera?job_id=ordinary-analysis-job%3Aexact',
+    ordinaryAnalysisSearchHref(second), ordinaryAnalysisSearchHref(first)]);
+  assert.deepEqual(states.map(state => ({ url: state.url, as: state.as,
+    shallow: state.options.shallow, scroll: state.options.scroll, key: state.key })), [
+    { url: ordinaryAnalysisSearchHref(first), as: ordinaryAnalysisSearchHref(first),
+      shallow: true, scroll: false, key: 'search-key' },
+    { url: ordinaryAnalysisSearchHref(second), as: ordinaryAnalysisSearchHref(second),
+      shallow: true, scroll: false, key: 'search-key' }
+  ]);
+  assert.deepEqual(decodeOrdinaryAnalysisSearchLocation(windowObject.location.search, catalogue), first);
+});
+
+test('an explicit search after Back cannot hide a later return to the same URL', () => {
   const first = query({ text: 'first executed search' });
   const second = query({ text: 'second executed search' });
   const restored = [];
@@ -90,11 +140,50 @@ test('executed search A then executed search B pushes history so Back restores A
   const stop = observeOrdinaryAnalysisSearchLocation({ windowObject, catalogue,
     onChange: value => restored.push(value), onInvalid: error => { throw error; } });
   pushOrdinaryAnalysisSearchLocation(first, windowObject);
+  windowObject.navigate('/storylines/deals/metsera?job_id=ordinary-analysis-job%3Aexact#occurrence');
+  windowObject.history.back();
   pushOrdinaryAnalysisSearchLocation(second, windowObject);
   windowObject.history.back();
   stop();
-  assert.deepEqual(restored, [first]);
+  assert.deepEqual(restored, [first, first]);
   assert.deepEqual(decodeOrdinaryAnalysisSearchLocation(windowObject.location.search, catalogue), first);
+});
+
+test('each BFCache return observes an unchanged Search URL once', () => {
+  const first = query({ text: 'first executed search' });
+  const search = new URL(ordinaryAnalysisSearchHref(first), 'https://search.example').search;
+  const restored = [];
+  const windowObject = fakeWindow(search);
+  const stop = observeOrdinaryAnalysisSearchLocation({ windowObject, catalogue,
+    onChange: value => restored.push(value), onInvalid: error => { throw error; } });
+  windowObject.dispatchPageHide(true);
+  windowObject.dispatchPageShow(search, true);
+  windowObject.dispatchPop(search);
+  windowObject.dispatchPageHide(true);
+  windowObject.dispatchPageShow(search, true);
+  windowObject.dispatchPop(search);
+  stop();
+  assert.deepEqual(restored, [first, first]);
+});
+
+test('persisted page restoration observes the current URL once and clears a bare Search entry', () => {
+  const supported = query({ text: 'supported search' });
+  const broader = query({ scope_keys: ['metsera-pfizer-draft'], bidder: null,
+    event: null, date_from: null, date_to: null, text: null, topic: 'PROPOSAL_RESPONSE' });
+  const restored = [];
+  const windowObject = fakeWindow();
+  const stop = observeOrdinaryAnalysisSearchLocation({ windowObject, catalogue,
+    onChange: value => restored.push(value), onInvalid: error => { throw error; } });
+  pushOrdinaryAnalysisSearchLocation(supported, windowObject);
+  pushOrdinaryAnalysisSearchLocation(broader, windowObject);
+  windowObject.dispatchPageShow(new URL(ordinaryAnalysisSearchHref(broader),
+    'https://search.example').search, true);
+  windowObject.dispatchPop(windowObject.location.search);
+  windowObject.dispatchPageShow('', true);
+  stop();
+  windowObject.dispatchPageShow(new URL(ordinaryAnalysisSearchHref(supported),
+    'https://search.example').search, true);
+  assert.deepEqual(restored, [broader, null]);
 });
 
 test('marked URL state refuses duplicate, malformed, unknown-scope and foreign parameters', () => {

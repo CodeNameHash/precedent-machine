@@ -11,8 +11,14 @@ const { ordinaryAnalysisSearchHref }
   = require('../lib/client/ordinary-analysis-search-navigation');
 
 const catalogue = { schema: 'storylines-ordinary-analysis-search-catalogue/1.0.0', scopes: [
-  { scope_key: 'secureworks-sophos-reviewed', label: 'SecureWorks / Sophos, reviewed' },
-  { scope_key: 'metsera-pfizer-draft', label: 'Metsera / Pfizer, saved draft' }
+  { scope_key: 'secureworks-sophos-reviewed', label: 'SecureWorks / Sophos, reviewed',
+    lane: 'REVIEWED', result_locator: { transaction_id: 'secureworks-sophos',
+      ordinary_analysis_job_id: `ordinary-analysis-job:${'1'.repeat(64)}`,
+      storyline_release_id: `storyline-release:${'2'.repeat(64)}` } },
+  { scope_key: 'metsera-pfizer-draft', label: 'Metsera / Pfizer, saved draft',
+    lane: 'DRAFT', result_locator: { transaction_id: 'metsera-pfizer',
+      ordinary_analysis_job_id: `ordinary-analysis-job:${'3'.repeat(64)}`,
+      storyline_release_id: null } }
 ] };
 const oldResult = { coverage: { matched_occurrence_count: 1, examined_occurrence_count: 1,
   excluded_unknown_date_count: 0 }, next_cursor: null, lanes: { reviewed: [], draft: [{
@@ -172,11 +178,11 @@ test('classification refusal makes no request and the broader query needs its ow
 
 test('restored URL state replaces visible filters and clears stale typed text and interpretation', async () => {
   const originalWindow = global.window;
-  const listeners = new Set();
+  const listeners = { popstate: new Set(), pageshow: new Set() };
   global.window = { location: { pathname: '/storylines/search', search: '' },
     history: { state: null, pushState() {} },
-    addEventListener(type, listener) { if (type === 'popstate') listeners.add(listener); },
-    removeEventListener(type, listener) { if (type === 'popstate') listeners.delete(listener); } };
+    addEventListener(type, listener) { listeners[type]?.add(listener); },
+    removeEventListener(type, listener) { listeners[type]?.delete(listener); } };
   const fetcher = async () => ({ ok: false, status: 500, json: async () => ({}) });
   const harness = hookHarness(fetcher);
   try {
@@ -193,7 +199,7 @@ test('restored URL state replaces visible filters and clears stale typed text an
       text: 'restored words', topic: null };
     const href = ordinaryAnalysisSearchHref(restoredQuery);
     global.window.location.search = new URL(href, 'https://search.example').search;
-    for (const listener of listeners) listener();
+    for (const listener of listeners.popstate) listener({ type: 'popstate' });
     await tick();
     tree = harness.render();
     assert.equal(control(tree, 'Typed filters', 'input').props.value, '');
@@ -202,6 +208,50 @@ test('restored URL state replaces visible filters and clears stale typed text an
     assert.deepEqual(all(tree, 'input').filter(node => node.props.type === 'checkbox')
       .map(node => node.props.checked), [false, true]);
     assert.doesNotMatch(text(tree), /Interpreted as:/);
+  } finally {
+    harness.restore(); global.window = originalWindow;
+  }
+});
+
+test('persisted bare Search clears a pending typed query and discards its late valid result', async () => {
+  const originalWindow = global.window;
+  const listeners = { popstate: new Set(), pageshow: new Set() };
+  global.window = { location: { pathname: '/storylines/search', search: '' },
+    history: { state: null, pushState() {} },
+    addEventListener(type, listener) { listeners[type]?.add(listener); },
+    removeEventListener(type, listener) { listeners[type]?.delete(listener); } };
+  let release;
+  const fetcher = async (_url, options) => new Promise(resolve => {
+    const query = JSON.parse(options.body);
+    release = () => resolve({ ok: true, status: 200, json: async () => ({
+      schema: 'storylines-ordinary-analysis-search-result/1.1.0', query,
+      coverage: { selected_scope_count: query.scope_keys.length,
+        examined_occurrence_count: 0, matched_occurrence_count: 0,
+        excluded_unknown_date_count: 0, complete: true },
+      lanes: { reviewed: [], draft: [] }, next_cursor: null
+    }) });
+  });
+  const harness = hookHarness(fetcher, oldResult);
+  try {
+    let tree = harness.render(); harness.runEffects();
+    control(tree, 'Typed filters', 'input').props.onChange({ target: {
+      value: 'Board responses to proposals; bidder: Pfizer' } });
+    tree = harness.render(); button(tree, 'Search typed filters').props.onClick();
+    tree = harness.render();
+    assert.match(text(tree), /Interpreted as:/);
+    assert.equal(control(tree, 'Bidder', 'input').props.value, 'Pfizer');
+    global.window.location.search = '';
+    for (const listener of listeners.pageshow) listener({ type: 'pageshow', persisted: true });
+    tree = harness.render();
+    assert.equal(control(tree, 'Typed filters', 'input').props.value, '');
+    assert.equal(control(tree, 'Bidder', 'input').props.value, '');
+    assert.equal(control(tree, 'Topic', 'select').props.value, '');
+    assert.equal(component(tree, 'SearchResults').props.result, null);
+    assert.doesNotMatch(text(tree), /Checking saved deals|Interpreted as:/);
+    release(); await tick();
+    tree = harness.render();
+    assert.equal(component(tree, 'SearchResults').props.result, null);
+    assert.equal(control(tree, 'Bidder', 'input').props.value, '');
   } finally {
     harness.restore(); global.window = originalWindow;
   }
