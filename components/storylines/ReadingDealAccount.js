@@ -2,7 +2,8 @@
 
 const React = require('react');
 const { ChronologicalDealAccount, ChronologicalOccurrence, CompactReading, ReadingProjection, readableDate, dealDisplay,
-  appendChronologicalOccurrencePage }
+  appendChronologicalOccurrencePage, activateRelatedHistoryPreview,
+  deactivateRelatedHistoryPreview }
   = require('./ChronologicalDealAccount');
 const { loadAllReadingPages, loadReadingPage }
   = require('../../lib/client/ordinary-reading-client');
@@ -54,16 +55,23 @@ function RelatedHistoryTrigger({ topic, group, styles, onOpen, savedPreview, onP
   const previewId = `related-history-${group.group_id.split(':').at(-1)}-${
     topic.key.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
   return h('button', { type: 'button', className: `${styles.accountTextButton} ${
-    styles.readingHistoryTrigger}`, onClick: () => onOpen(topic),
+    styles.readingHistoryTrigger}`, onClick: event => {
+    deactivateRelatedHistoryPreview(event.currentTarget);
+    onOpen(topic);
+  },
   onMouseEnter: event => {
-    event.currentTarget.removeAttribute('data-history-dismissed');
+    activateRelatedHistoryPreview(event.currentTarget, 'hover');
     onPreview(topic);
   },
-  onMouseLeave: event => event.currentTarget.removeAttribute('data-history-dismissed'),
+  onMouseLeave: event => {
+    deactivateRelatedHistoryPreview(event.currentTarget, 'hover');
+    event.currentTarget.removeAttribute('data-history-dismissed');
+  },
   onFocus: event => {
-    event.currentTarget.removeAttribute('data-history-dismissed');
+    activateRelatedHistoryPreview(event.currentTarget, 'focus');
     onPreview(topic);
   },
+  onBlur: event => deactivateRelatedHistoryPreview(event.currentTarget, 'focus'),
   onKeyDown: event => {
     if (event.key === 'Escape') {
       event.currentTarget.setAttribute('data-history-dismissed', 'true');
@@ -136,12 +144,18 @@ function RelatedHistory({ topic, binding, styles, onClose, onJump }) {
     loading.current = true; setBusy(true); setError('');
     try {
       const seededPreview = preview || await topic.previewPromise?.catch(() => null) || null;
+      if (generation.current !== current) return;
+      if (seededPreview) setPreview(seededPreview);
       await loadAllReadingPages({ ...binding,
         filter: topic.key === 'all-proposals' ? { ...EMPTY_FILTER, event: 'Bid' }
           : { ...EMPTY_FILTER, topic: topic.key }, initialPage: seededPreview,
         isCurrent: () => generation.current === current, onPage: setPreview });
-    } catch { setError('Related events could not be loaded. Retry.'); }
-    finally { loading.current = false; setBusy(false); }
+    } catch {
+      if (generation.current === current) setError('Related events could not be loaded. Retry.');
+    } finally {
+      loading.current = false;
+      if (generation.current === current) setBusy(false);
+    }
   }
   React.useEffect(() => { void open(); return () => { generation.current += 1; }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const proposals = topic.key === 'all-proposals' || topic.key.startsWith('bids:');

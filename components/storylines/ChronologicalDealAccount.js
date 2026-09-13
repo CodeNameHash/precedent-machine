@@ -309,6 +309,49 @@ function relatedHistoryPreview(preview) {
     } Click to open and pin the full history sidebar.` };
 }
 
+const historyPreviewPlacement = new WeakMap();
+
+function positionRelatedHistoryPreview(trigger) {
+  const tooltip = trigger?.querySelector?.('[role="tooltip"]');
+  const viewport = trigger?.ownerDocument?.documentElement?.clientWidth;
+  if (!tooltip || !Number.isFinite(viewport) || viewport <= 0 || !trigger.style) return;
+  trigger.style.removeProperty('--reading-history-shift');
+  const bounds = tooltip.getBoundingClientRect();
+  const margin = 16;
+  const shift = bounds.left < margin ? margin - bounds.left
+    : bounds.right > viewport - margin ? viewport - margin - bounds.right : 0;
+  if (shift) trigger.style.setProperty('--reading-history-shift', `${shift}px`);
+}
+
+function activateRelatedHistoryPreview(trigger, mode) {
+  if (!trigger || !['hover', 'focus'].includes(mode)) return;
+  trigger.removeAttribute('data-history-dismissed');
+  let state = historyPreviewPlacement.get(trigger);
+  if (!state) {
+    const view = trigger.ownerDocument?.defaultView;
+    const reposition = () => positionRelatedHistoryPreview(trigger);
+    const observer = typeof view?.ResizeObserver === 'function'
+      ? new view.ResizeObserver(reposition) : null;
+    observer?.observe(trigger.querySelector?.('[role="tooltip"]'));
+    view?.addEventListener?.('resize', reposition);
+    state = { focus: false, hover: false, observer, reposition, view };
+    historyPreviewPlacement.set(trigger, state);
+  }
+  state[mode] = true;
+  positionRelatedHistoryPreview(trigger);
+}
+
+function deactivateRelatedHistoryPreview(trigger, mode = null) {
+  const state = historyPreviewPlacement.get(trigger);
+  if (!state) return;
+  if (mode) state[mode] = false;
+  else { state.hover = false; state.focus = false; }
+  if (state.hover || state.focus) return;
+  state.observer?.disconnect();
+  state.view?.removeEventListener?.('resize', state.reposition);
+  historyPreviewPlacement.delete(trigger);
+}
+
 function ReadingTokens({ tokens, styles, onToken, previewForToken, previewIdPrefix,
   onPreviewToken }) {
   return tokens.map((token, index) => ['CATEGORY', 'PARTY', 'VALUE'].includes(token.kind)
@@ -322,18 +365,24 @@ function ReadingTokens({ tokens, styles, onToken, previewForToken, previewIdPref
         className: `${token.kind === 'CATEGORY' ? styles.readingCategoryPill
           : styles.readingPill}${preview ? ` ${styles.readingHistoryTrigger}` : ''}`,
         title: token.title || undefined,
-        ...(onToken ? { type: 'button', onClick: () => onToken(token),
+        ...(onToken ? { type: 'button', onClick: preview ? event => {
+          deactivateRelatedHistoryPreview(event.currentTarget);
+          onToken(token);
+        } : () => onToken(token),
           onMouseEnter: preview && onPreviewToken ? event => {
-            event.currentTarget.removeAttribute('data-history-dismissed');
+            activateRelatedHistoryPreview(event.currentTarget, 'hover');
             onPreviewToken(token);
           } : undefined,
           onMouseLeave: preview ? event => {
+            deactivateRelatedHistoryPreview(event.currentTarget, 'hover');
             event.currentTarget.removeAttribute('data-history-dismissed');
           } : undefined,
           onFocus: preview && onPreviewToken ? event => {
-            event.currentTarget.removeAttribute('data-history-dismissed');
+            activateRelatedHistoryPreview(event.currentTarget, 'focus');
             onPreviewToken(token);
           } : undefined,
+          onBlur: preview ? event => deactivateRelatedHistoryPreview(
+            event.currentTarget, 'focus') : undefined,
           onKeyDown: preview ? event => {
             if (event.key === 'Escape') {
               event.currentTarget.setAttribute('data-history-dismissed', 'true');
@@ -667,4 +716,5 @@ function ChronologicalDealAccount({ account, busy, error, onLoadMore,
 module.exports = { ChronologicalDealAccount, ChronologicalOccurrence, ReadingTokens, CompactReading, ReadingProjection,
   appendChronologicalOccurrencePage, dealDisplay, loadAllOccurrenceEvidence,
   loadFirstOccurrenceEvidence, loadNextOccurrenceEvidencePage, noSourceNotice, readableDate,
-  retryOccurrenceEvidence };
+  retryOccurrenceEvidence, positionRelatedHistoryPreview, activateRelatedHistoryPreview,
+  deactivateRelatedHistoryPreview };

@@ -97,8 +97,10 @@ test('compares only exact eligible positive facts and retains exact sources and 
   assert.match(result.releases[0].facts[0].source_links[0].href, /source_context=1/);
   assert.match(result.releases[0].facts[0].event_href, /^\/storylines\/deals\//);
   assert.deepEqual(result.releases[0].facts[0].details, ['Only if price improves.']);
-  assert.match(result.qualification, /No matching fact is not an absence finding/);
-  assert.doesNotMatch(JSON.stringify(result), /typical|unusual|relative_claim|ABSENT/);
+  assert.match(result.qualification, /No match does not mean the event did not happen/);
+  assert.match(result.qualification, /does not show whether a feature is common or unusual/);
+  assert.doesNotMatch(JSON.stringify({ ...result, qualification: null }),
+    /typical|unusual|relative_claim|ABSENT/);
 });
 
 test('fails closed on rebound scopes, release membership and fact identity', () => {

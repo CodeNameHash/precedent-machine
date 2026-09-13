@@ -47,9 +47,9 @@ function ComparisonResults({ result, availability, styles, fetcher }) {
   const members = new Map(availability.eligible_releases
     .map(row => [row.storyline_release_id, row]));
   return h('section', { className: styles.results, 'aria-live': 'polite' },
-    h('p', { className: styles.coverage }, `${result.coverage.matching_fact_count} matching eligible ${
+    h('p', { className: styles.coverage }, `${result.coverage.matching_fact_count} matching reviewed ${
       result.coverage.matching_fact_count === 1 ? 'fact' : 'facts'} across ${
-      result.coverage.selected_release_count} reviewed releases.`),
+      result.coverage.selected_release_count} deals.`),
     h('p', { className: styles.notice }, result.qualification),
     result.releases.map(release => h('section', { key: release.storyline_release_id,
       className: styles.lane }, h('h2', null, release.label),
@@ -60,7 +60,7 @@ function ComparisonResults({ result, availability, styles, fetcher }) {
         PARTIAL: 'Source coverage is partial.', FAILED: 'Source coverage failed.' }
         [release.release_coverage.status])),
     release.facts.length === 0 ? h('p', { className: styles.empty },
-      'No matching eligible positive fact. This is not an absence finding.')
+      'No reviewed facts match this filter. This does not show that the event did not happen.')
       : release.facts.map(fact => h('article', { key: fact.record_id,
         className: styles.resultCard },
       h('div', { className: styles.resultMeta },
@@ -110,7 +110,7 @@ function OrdinaryAnalysisComparison({ initialAvailability, styles = {}, fetcher 
       if (mounted.current && generation.current === token) setResult(found);
     } catch {
       if (mounted.current && generation.current === token) {
-        setError('Comparison could not verify every selected release. Retry the comparison.');
+        setError('Comparison could not verify every selected deal version. Retry the comparison.');
       }
     } finally {
       if (mounted.current && generation.current === token) setBusy(false);
@@ -126,27 +126,26 @@ function OrdinaryAnalysisComparison({ initialAvailability, styles = {}, fetcher 
   return h('main', { className: styles.shell },
     h('header', { className: styles.header }, h('p', { className: styles.eyebrow },
       'Deal storylines'), h('h1', null, 'Compare reviewed deal histories'),
-    h('p', null, 'Compare exact saved facts across one fixed reviewed corpus.')),
+    h('p', null, 'Compare reviewed facts from a fixed set of saved deal versions.')),
     !availability.comparison_enabled ? h(BlockedComparison, { styles })
       : h(React.Fragment, null,
         h('p', { className: styles.coverage }, `${availability.comparison_universe.name}, version ${
-          availability.comparison_universe.version}. Search index version ${
-          availability.search_index.version}.`),
+          availability.comparison_universe.version}.`),
         h('form', { className: styles.form, onSubmit: compare },
-          h('fieldset', null, h('legend', null, 'Reviewed releases'),
+          h('fieldset', null, h('legend', null, 'Reviewed deals'),
             availability.eligible_releases.map(release => h('label', {
               className: styles.check, key: release.storyline_release_id },
             h('input', { type: 'checkbox', checked: selected.includes(release.storyline_release_id),
               onChange: event => toggle(release.storyline_release_id, event.target.checked) }),
             h('span', null, release.label, h('small', null,
-              ` Eligible positive facts: ${release.eligible_positive_fact_count}.`))))),
+              ` Reviewed facts: ${release.eligible_positive_fact_count}.`))))),
           h('div', { className: styles.filters }, h('label', null,
-            'Compare exact saved facts', h('select', { value: concept,
+            'Event type', h('select', { value: concept,
               onChange: event => { generation.current += 1; setConcept(event.target.value);
                 setResult(null); setError(''); setBusy(false); } },
             CONCEPTS.map(([value, label]) => h('option', { key: value, value }, label))))),
           selected.length < 2 && h('p', { className: styles.notice },
-            'Select at least two reviewed releases.'),
+            'Select at least two reviewed deals.'),
           error && h('p', { className: styles.error, role: 'alert' }, error),
           h('button', { className: styles.primary, type: 'submit',
             disabled: busy || selected.length < 2 }, busy ? 'Comparing…' : 'Compare selected deals')),

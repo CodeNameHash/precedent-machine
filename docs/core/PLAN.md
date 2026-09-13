@@ -9086,7 +9086,12 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       confirmed three exact-topic dated lines from one Background read, but
       exposed Escape leaving the tooltip visible while still hovered. The
       b80eef2 correction explicitly dismisses it and passes 30 related checks.
-      Final browser acceptance remains pending.
+      A second browser check found that a complete first page was adopted but
+      not rendered in the sidebar, and that a narrow-screen tooltip crossed
+      the screen edge. Both repairs are implemented: the complete page is
+      rendered only while current, and tooltip position is measured without
+      an animated transform and kept within the viewport. Inactive tooltips
+      do not occupy layout space. Final browser acceptance remains pending.
       Comments 20, 29 and 34 retain their source/classification review warnings.
       Comment 31 and overall concision still need Ben's product review. The
       other comments are implemented, explicitly withdrawn or excluded because

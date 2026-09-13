@@ -10,7 +10,9 @@ require.extensions['.css'] = module => { module.exports = new Proxy({}, {
 const { ReadingDealAccount, RelatedHistory, loadRelatedHistoryPreview, relatedPreviewRows,
   scrollToReadingOccurrence }
   = require('../components/storylines/ReadingDealAccount');
-const { ChronologicalOccurrence, CompactReading, ReadingTokens }
+const { ChronologicalOccurrence, CompactReading, ReadingTokens,
+  positionRelatedHistoryPreview, activateRelatedHistoryPreview,
+  deactivateRelatedHistoryPreview }
   = require('../components/storylines/ChronologicalDealAccount');
 const styles = new Proxy({}, { get: (_, key) => key });
 const id = n => 'occurrence:' + n.toString(16).padStart(64, '0');
@@ -146,8 +148,49 @@ test('a proposal value previews its exact related history before click pins the 
   button.props.onMouseLeave({ currentTarget });
   assert.equal(attributes.has('data-history-dismissed'), false);
   button.props.onMouseEnter({ currentTarget });
-  button.props.onClick();
+  button.props.onClick({ currentTarget });
   assert.deepEqual(selected, [['preview', token], token]);
+});
+
+test('related history placement clamps both viewport edges and updates on resize', () => {
+  let bounds = { left: -45, right: 235 };
+  const properties = new Map();
+  const listeners = new Map();
+  let disconnected = 0;
+  const tooltip = { getBoundingClientRect: () => bounds };
+  const view = { ResizeObserver: class {
+    constructor(callback) { this.callback = callback; }
+    observe() {}
+    disconnect() { disconnected += 1; }
+  }, addEventListener(name, callback) { listeners.set(name, callback); },
+  removeEventListener(name, callback) {
+    if (listeners.get(name) === callback) listeners.delete(name);
+  } };
+  const trigger = { ownerDocument: { documentElement: { clientWidth: 390 }, defaultView: view },
+    querySelector: () => tooltip, removeAttribute() {}, style: {
+      removeProperty(name) { properties.delete(name); },
+      setProperty(name, value) { properties.set(name, value); }
+    } };
+  activateRelatedHistoryPreview(trigger, 'hover');
+  assert.equal(properties.get('--reading-history-shift'), '61px');
+  bounds = { left: 200, right: 480 };
+  listeners.get('resize')();
+  assert.equal(properties.get('--reading-history-shift'), '-106px');
+  bounds = { left: 40, right: 320 };
+  positionRelatedHistoryPreview(trigger);
+  assert.equal(properties.has('--reading-history-shift'), false);
+  deactivateRelatedHistoryPreview(trigger, 'hover');
+  assert.equal(listeners.has('resize'), false);
+  assert.equal(disconnected, 1);
+});
+
+test('inactive history tooltips do not affect layout and placement changes do not animate', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname,
+    '../components/storylines/ScopedSaleProcessView.module.css'), 'utf8');
+  const previewRule = css.match(/\.readingHistoryPreview\s*\{([^}]+)\}/)[1];
+  assert.match(previewRule, /display:\s*none/);
+  assert.doesNotMatch(previewRule, /transition:[^;]*transform/);
+  assert.match(css, /:focus-visible \.readingHistoryPreview\s*\{\s*display:\s*block/);
 });
 
 test('the bounded preview contains only members in the exact saved relationship', () => {

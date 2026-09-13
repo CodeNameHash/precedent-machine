@@ -146,8 +146,9 @@ test('offers deterministic structured comparison only for the bound corpus relea
   assert.match(html, /Five reviewed deals/);
   assert.match(html, /Deal One reviewed/);
   assert.match(html, /Deal Two reviewed/);
-  assert.match(html, /Eligible positive facts: 2/);
-  assert.match(html, /Compare exact saved facts/);
+  assert.match(html, /Reviewed facts: 2/);
+  assert.match(html, /Event type/);
+  assert.doesNotMatch(html, /eligible positive|corpus|search index|reviewed releases/i);
   assert.match(html, /<button[^>]*>Compare selected deals<\/button>/);
   assert.doesNotMatch(html, /draft|typical|unusual/i);
 });
@@ -167,7 +168,7 @@ test('renders exact event return navigation and source context controls without 
     analysis_snapshot_id: first.analysis_snapshot_id, occurrence_id: occurrenceId,
     record_id: recordId }).toString()}`;
   const result = { coverage: { matching_fact_count: 1, selected_release_count: 2 },
-    qualification: 'No matching fact is not an absence finding.', releases: [
+    qualification: COMPARISON_QUALIFICATION, releases: [
       { ...first, state: 'MATCHING_ELIGIBLE_POSITIVE_FACTS', matching_fact_count: 1,
         release_coverage: { status: 'COMPLETE', source_gaps_present: false,
           qualification: 'REVIEWED_RELEASE' },
@@ -189,8 +190,9 @@ test('renders exact event return navigation and source context controls without 
   assert.match(html, /Only if price improves\./);
   assert.match(html, /This reviewed deal records source gaps\./);
   assert.match(html, /Source coverage is partial\./);
-  assert.match(html, /No matching eligible positive fact\. This is not an absence finding\./);
-  assert.doesNotMatch(html, /typical|unusual|ABSENT/i);
+  assert.match(html, /No reviewed facts match this filter\. This does not show that the event did not happen\./);
+  assert.ok(html.includes(COMPARISON_QUALIFICATION));
+  assert.doesNotMatch(html.replace(COMPARISON_QUALIFICATION, ''), /typical|unusual|ABSENT/i);
 });
 
 test('does not display a late result after the selected concept changes', async t => {

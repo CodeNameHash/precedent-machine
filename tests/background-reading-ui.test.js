@@ -89,6 +89,8 @@ function hookReact() {
     const slots = [];
     let cursor = 0;
     let dirty = false;
+    let unmounted = false;
+    let writesAfterUnmount = 0;
     let pendingEffects = [];
     let tree = null;
     const hooks = {
@@ -97,6 +99,7 @@ function hookReact() {
         if (!slots[index]) slots[index] = { kind: 'state', value: typeof initial === 'function'
           ? initial() : initial };
         return [slots[index].value, next => {
+          if (unmounted) writesAfterUnmount += 1;
           slots[index].value = typeof next === 'function' ? next(slots[index].value) : next;
           dirty = true;
         }];
@@ -142,9 +145,11 @@ function hookReact() {
     }
     function unmount() {
       slots.forEach(slot => slot?.cleanup?.());
+      unmounted = true;
     }
     render();
-    return { get tree() { return tree; }, render, settle, unmount };
+    return { get tree() { return tree; }, get writesAfterUnmount() { return writesAfterUnmount; },
+      render, settle, unmount };
   };
   return React;
 }
@@ -166,6 +171,7 @@ function loadReadingComponent(controller) {
     if (requestPath === './ChronologicalDealAccount') {
       return { ChronologicalDealAccount: () => null, ChronologicalOccurrence: () => null,
         CompactReading: () => null, ReadingProjection: () => null,
+        activateRelatedHistoryPreview() {}, deactivateRelatedHistoryPreview() {},
         readableDate: value => value?.label || '',
         dealDisplay: metadata => ({ title: metadata?.title || 'Deal account' }) };
     }
@@ -294,9 +300,9 @@ test('related history retains the Background boundary supplied by the account', 
 
 });
 
-test('hover then immediate click shares one bound preview request with the persistent sidebar', async () => {
+test('hover then immediate click shares and renders one bound preview request in the persistent sidebar', async () => {
   const controller = readingController();
-  const { React, ReadingDealAccount } = loadReadingComponent(controller);
+  const { React, ReadingDealAccount, RelatedHistory } = loadReadingComponent(controller);
   const priorWindow = global.window;
   const priorDocument = global.document;
   global.window = browser();
@@ -325,15 +331,35 @@ test('hover then immediate click shares one bound preview request with the persi
     await mounted.settle();
     const sidebar = walk(mounted.tree).find(node => node.type?.name === 'RelatedHistory');
     assert.equal(sidebar.props.topic.previewPromise, first);
+    const mountedSidebar = React.mount(RelatedHistory, sidebar.props);
+    await mountedSidebar.settle();
     controller.previewPending[0].resolve(initial);
     await first;
+    await mountedSidebar.settle();
     await mounted.settle();
     assert.equal(controller.previewCalls.length, 1);
+    assert.match(textContent(mountedSidebar.tree), /No efforts commitment/);
+    mountedSidebar.unmount();
   } finally {
     mounted.unmount();
     global.window = priorWindow;
     global.document = priorDocument;
   }
+});
+
+test('an unmounted related sidebar cannot adopt a late hover preview', async () => {
+  const controller = readingController();
+  const { React, RelatedHistory } = loadReadingComponent(controller);
+  const preview = deferred();
+  const mounted = React.mount(RelatedHistory, { topic: { key: 'cvr-efforts',
+    label: 'CVR efforts', previewPromise: preview.promise }, binding: { jobId, accountId,
+    snapshotId, readScope: { analysis_run_id: runId } }, styles, onClose() {}, onJump() {} });
+  await mounted.settle();
+  mounted.unmount();
+  preview.resolve(readingPage());
+  await preview.promise;
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(mounted.writesAfterUnmount, 0);
 });
 
 test('opening a mixed occurrence keeps only Background records and their sources', async () => {
