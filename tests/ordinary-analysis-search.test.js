@@ -118,20 +118,28 @@ test('bidder attribution uses exact name boundaries and preserves source-check w
 });
 
 test('proposal-response search retains outright, conditional and concern wording without inventing a rejection classification', () => {
+  const proposal = occurrence('7', 'bid.proposal', { bidder: 'Party 1', target: 'Metsera',
+    proposal_date: '2025-01-23', proposal_label: 'January 23 Party 1 Proposal',
+    consideration: '$2.0 billion in cash, representing a price of $21.13 per share',
+    source_binding_characterisation: 'non-binding proposal' },
+  { state: 'EXACT_DATE', label: '2025-01-23', sort_key: '2025-01-23' });
+  proposal.records[0].exception_state = 'FLAGGED';
   const examples = [
     ['3', 'Rejected the proposal because the price was inadequate.', []],
     ['4', 'Proceed with the IPO unless the proposal is materially improved.', ['Unless materially improved.']],
     ['5', 'Discussed regulatory concerns about the proposal without deciding whether to reject it.', []]
   ].map(([key, decision_action, conditions]) => occurrence(key, 'governance.decision', {
     decision_body: 'Board', decision_action, subject: 'Party 1 proposal', conditions,
-    decision_date: '2025-09-10'
+    decision_date: '2025-09-10', related_event_references: key === '4' ? [{ kind: 'CANDIDATE',
+      candidate_id: proposal.records[0].record_id, concept_id: 'bid.proposal',
+      evidence_span_id: proposal.records[0].evidence_span_ids[0] }] : []
   }, { state: 'EXACT_DATE', label: '2025-09-10', sort_key: '2025-09-10' }));
   const unrelated = occurrence('6', 'governance.decision', { decision_body: 'Board',
     decision_action: 'Approved minutes.', subject: 'Prior meeting', conditions: [] },
   { state: 'EXACT_DATE', label: '2025-09-10', sort_key: '2025-09-10' });
   const selected = query({ schema: 'storylines-ordinary-analysis-search-query/1.1.0',
     text: null, topic: 'PROPOSAL_RESPONSE' });
-  const result = searchOrdinaryAnalysis({ scopes: [scope('DRAFT', [...examples, unrelated])], query: selected });
+  const result = searchOrdinaryAnalysis({ scopes: [scope('DRAFT', [...examples, unrelated, proposal])], query: selected });
   assert.equal(result.schema, 'storylines-ordinary-analysis-search-result/1.1.0');
   assert.equal(result.lanes.draft.length, 3);
   for (const [index, row] of result.lanes.draft.entries()) {
@@ -141,12 +149,88 @@ test('proposal-response search retains outright, conditional and concern wording
     assert.equal(Object.hasOwn(row, 'rejection_state'), false);
     assert.equal(row.eligible_for_precedent, false);
   }
+  assert.deepEqual(result.lanes.draft[0].referenced_proposals, []);
+  assert.deepEqual(result.lanes.draft[2].referenced_proposals, []);
+  assert.deepEqual(result.lanes.draft[1].referenced_proposals.map(row => ({
+    occurrence_id: row.occurrence_id, heading: row.heading, lead: row.lead,
+    unresolved_issue: row.unresolved_issue, date_state: row.date_state, date: row.date,
+    evidence_span_id: row.source_link.evidence_span_id
+  })), [{ occurrence_id: proposal.occurrence_id, heading: 'Non-binding proposal',
+    lead: 'Party 1 proposed to acquire Metsera for $21.13 per share ($2.0 billion in total) in cash (the “January 23 Party 1 Proposal”).',
+    unresolved_issue: true, date_state: 'EXACT_DATE', date: '2025-01-23',
+    evidence_span_id: proposal.records[0].evidence_span_ids[0] }]);
+  const proposalSource = new URL(result.lanes.draft[1].referenced_proposals[0].source_link.href,
+    'https://search.example');
+  assert.equal(proposalSource.searchParams.get('occurrence_id'), proposal.occurrence_id);
+  assert.equal(proposalSource.searchParams.get('record_id'), proposal.records[0].record_id);
   assert.ok(result.lanes.draft[1].decision_details.some(detail => detail.text === 'Unless materially improved.'));
   const refined = searchOrdinaryAnalysis({ scopes: [scope('DRAFT', examples)],
     query: { ...selected, text: 'regulatory concerns' } });
   assert.equal(refined.lanes.draft.length, 1);
   assert.match(refined.lanes.draft[0].lead, /without deciding whether to reject/);
   assert.match(refined.lanes.draft[0].match_explanation, /text match, not a legal classification/);
+
+  const outside = scope('DRAFT', [examples[1], proposal]);
+  outside.background_record_ids = [examples[1].records[0].record_id];
+  const bounded = searchOrdinaryAnalysis({ scopes: [outside], query: selected });
+  assert.deepEqual(bounded.lanes.draft[0].referenced_proposals, []);
+
+  const rebound = structuredClone(examples[1]);
+  rebound.records[0].value.related_event_references[0].evidence_span_id = id('evidence-span', '8');
+  assert.throws(() => searchOrdinaryAnalysis({
+    scopes: [scope('DRAFT', [rebound, proposal])], query: selected
+  }), /ORDINARY_ANALYSIS_SEARCH_INPUT_INVALID/);
+});
+
+test('reviewed proposal context resolves only an exact included candidate-to-revision binding', () => {
+  const proposal = occurrence('7', 'bid.proposal', { bidder: 'Party 1', target: 'Target',
+    proposal_date: '2025-01-23', description: 'Party 1 submitted a proposal.' },
+  { state: 'EXACT_DATE', label: '2025-01-23', sort_key: '2025-01-23' });
+  const proposalCandidateId = proposal.records[0].record_id;
+  const proposalRevisionId = id('revision', '7');
+  proposal.records[0].record_id = proposalRevisionId;
+  proposal.records[0].record_kind = 'REVIEWED_FACT';
+  proposal.records[0].review_state = 'ACCEPTED';
+  const decision = occurrence('8', 'governance.decision', { decision_body: 'Board',
+    decision_action: 'Declined to proceed on the stated terms.', subject: 'Party 1 proposal',
+    conditions: [], decision_date: '2025-01-24', related_event_references: [{ kind: 'CANDIDATE',
+      candidate_id: proposalCandidateId, concept_id: 'bid.proposal',
+      evidence_span_id: proposal.records[0].evidence_span_ids[0] }] },
+  { state: 'EXACT_DATE', label: '2025-01-24', sort_key: '2025-01-24' });
+  decision.records[0].record_id = id('revision', '8');
+  decision.records[0].record_kind = 'REVIEWED_FACT';
+  decision.records[0].review_state = 'ACCEPTED';
+  const reviewed = scope('REVIEWED', [decision, proposal]);
+  reviewed.record_reference_bindings = [{ candidate_id: proposalCandidateId,
+    record_id: proposalRevisionId }];
+  const selected = query({ schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+    scope_keys: [reviewed.scope_key], text: null, topic: 'PROPOSAL_RESPONSE' });
+  const found = searchOrdinaryAnalysis({ scopes: [reviewed], query: selected });
+  assert.equal(found.lanes.reviewed[0].referenced_proposals[0].heading, 'Proposal');
+  const source = new URL(found.lanes.reviewed[0].referenced_proposals[0].source_link.href,
+    'https://search.example');
+  assert.equal(source.searchParams.get('record_id'), proposalRevisionId);
+
+  const outside = structuredClone(reviewed);
+  outside.background_record_ids = [decision.records[0].record_id];
+  outside.record_reference_bindings = [];
+  assert.deepEqual(searchOrdinaryAnalysis({ scopes: [outside], query: selected })
+    .lanes.reviewed[0].referenced_proposals, []);
+
+  for (const bindings of [
+    [{ candidate_id: proposalCandidateId, record_id: id('revision', '9') }],
+    [{ candidate_id: proposalCandidateId, record_id: proposalRevisionId },
+      { candidate_id: proposalCandidateId, record_id: proposalRevisionId }]
+  ]) {
+    assert.throws(() => searchOrdinaryAnalysis({ scopes: [{ ...reviewed,
+      record_reference_bindings: bindings }], query: selected }),
+    /ORDINARY_ANALYSIS_SEARCH_INPUT_INVALID/);
+  }
+  const wrongEvidence = structuredClone(reviewed);
+  wrongEvidence.account.dated_occurrences[0].records[0].value
+    .related_event_references[0].evidence_span_id = id('evidence-span', '9');
+  assert.throws(() => searchOrdinaryAnalysis({ scopes: [wrongEvidence], query: selected }),
+  /ORDINARY_ANALYSIS_SEARCH_INPUT_INVALID/);
 });
 
 test('text and topic search refuse malformed criteria and bind pagination to the actual words', () => {

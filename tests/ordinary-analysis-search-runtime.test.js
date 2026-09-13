@@ -108,3 +108,62 @@ test('runtime rejects the complete query before any saved-result read', async ()
   ]) await assert.rejects(runtime.search(invalid), /QUERY_INVALID/);
   assert.equal(reads, 0);
 });
+
+test('reviewed runtime maps an included proposal candidate to its current saved revision', async () => {
+  const reviewedEntry = { ...entry, scope_key: 'test-deal-reviewed', lane: 'REVIEWED',
+    ordinary_analysis_job_id: id('ordinary-analysis-job', '6'),
+    analysis_run_id: id('analysis-run', '7'), analysis_snapshot_id: id('analysis-snapshot', '8'),
+    candidate_source_audit_id: id('candidate-source-audit', '9'),
+    storyline_release_id: id('storyline-release', 'a') };
+  const proposalCandidateId = id('candidate', 'b');
+  const proposalRevisionId = id('revision', 'c');
+  const proposalEvidenceId = id('evidence-span', 'd');
+  const proposalOccurrenceId = id('occurrence', 'e');
+  const decisionCandidateId = id('candidate', 'f');
+  const decisionRevisionId = id('revision', '1');
+  const decisionEvidenceId = id('evidence-span', '2');
+  const decisionOccurrenceId = id('occurrence', '3');
+  const reviewedResult = { ...result, scope_kind: 'STORYLINE_RELEASE',
+    read_scope: { storyline_release_id: reviewedEntry.storyline_release_id },
+    analysis_snapshot_id: reviewedEntry.analysis_snapshot_id, proposals: [], facts: [{
+      candidate_id: proposalCandidateId, revision_id: proposalRevisionId,
+      occurrence_id: proposalOccurrenceId, concept_id: 'bid.proposal',
+      value: { bidder: 'Party 1', target: 'Target', proposal_date: '2025-01-23',
+        description: 'Party 1 submitted a proposal.' }, evidence_span_ids: [proposalEvidenceId]
+    }, { candidate_id: decisionCandidateId, revision_id: decisionRevisionId,
+      occurrence_id: decisionOccurrenceId, concept_id: 'governance.decision',
+      value: { decision_body: 'Board', decision_action: 'Declined to proceed.',
+        subject: 'Party 1 proposal', conditions: [], decision_date: '2025-01-24',
+        related_event_references: [{ kind: 'CANDIDATE', candidate_id: proposalCandidateId,
+          concept_id: 'bid.proposal', evidence_span_id: proposalEvidenceId }] },
+      evidence_span_ids: [decisionEvidenceId] }], release: {} };
+  const reviewedJob = structuredClone(job);
+  reviewedJob.ordinary_analysis_job_id = reviewedEntry.ordinary_analysis_job_id;
+  reviewedJob.outcome.analysis_run_id = reviewedEntry.analysis_run_id;
+  reviewedJob.outcome.analysis_snapshot_id = reviewedEntry.analysis_snapshot_id;
+  reviewedJob.outcome.candidate_source_audit_id = reviewedEntry.candidate_source_audit_id;
+  const reviewedBackground = backgroundScope();
+  reviewedBackground.ordinary_analysis_job_id = reviewedEntry.ordinary_analysis_job_id;
+  reviewedBackground.analysis_run_id = reviewedEntry.analysis_run_id;
+  reviewedBackground.analysis_snapshot_id = reviewedEntry.analysis_snapshot_id;
+  Object.assign(reviewedBackground.result, { analysis_run_id: reviewedEntry.analysis_run_id,
+    analysis_snapshot_id: reviewedEntry.analysis_snapshot_id,
+    background_candidate_ids: [proposalCandidateId, decisionCandidateId],
+    candidate_counts: { all: 2, background: 2, outside_background: 0, unknown_scope: 0 } });
+  const runtime = createOrdinaryAnalysisSearchRuntime({ catalogue: [reviewedEntry],
+    jobStore: { readJob: async () => structuredClone(reviewedJob) },
+    draftReader: { readDraft: async () => { throw Error('UNUSED'); } },
+    reviewedReader: { read: async () => ({ state: 'READY',
+      ordinary_analysis_job_id: reviewedEntry.ordinary_analysis_job_id,
+      analysis_run_id: reviewedEntry.analysis_run_id,
+      analysis_snapshot_id: reviewedEntry.analysis_snapshot_id,
+      result: structuredClone(reviewedResult) }),
+    readBackgroundRecordScope: async () => structuredClone(reviewedBackground) } });
+  const found = await runtime.search({ ...query,
+    schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+    scope_keys: [reviewedEntry.scope_key], text: null, topic: 'PROPOSAL_RESPONSE' });
+  assert.equal(found.lanes.reviewed[0].referenced_proposals[0].occurrence_id,
+    proposalOccurrenceId);
+  assert.match(found.lanes.reviewed[0].referenced_proposals[0].source_link.href,
+    new RegExp(encodeURIComponent(proposalRevisionId)));
+});

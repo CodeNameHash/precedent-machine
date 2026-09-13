@@ -85,6 +85,14 @@ test('client binds every row and link to the submitted query', async () => {
 test('topic-search response retains exact Board wording and refuses extra or rebound details', async () => {
   const selected = { ...query, schema: 'storylines-ordinary-analysis-search-query/1.1.0',
     text: 'unless', topic: 'PROPOSAL_RESPONSE' };
+  const proposalOccurrenceId = `occurrence:${'f'.repeat(64)}`;
+  const proposalEvidenceId = `evidence-span:${'f'.repeat(64)}`;
+  const proposalRecordId = `candidate:${'f'.repeat(64)}`;
+  const proposalSource = { evidence_span_id: proposalEvidenceId,
+    href: '/api/storylines/analysis-result?' + new URLSearchParams({ job_id: jobId,
+      evidence_span_id: proposalEvidenceId, source_context: '1',
+      analysis_snapshot_id: `analysis-snapshot:${'d'.repeat(64)}`,
+      occurrence_id: proposalOccurrenceId, record_id: proposalRecordId }) };
   const catalogue = { schema: 'storylines-ordinary-analysis-search-catalogue/1.0.0', scopes: [{
     scope_key: 'metsera-pfizer-draft', label: 'Metsera / Pfizer, saved draft', lane: 'DRAFT',
     result_locator: resultLocator }] };
@@ -98,17 +106,53 @@ test('topic-search response retains exact Board wording and refuses extra or reb
           occurrence_id: occurrenceId, record_id: `candidate:${'e'.repeat(64)}` }) }],
       evidence_scope: { analysis_run_id: `analysis-run:${'a'.repeat(64)}` },
       match_explanation: 'Text match only.', decision_details: [{ label: 'Conditions',
-        text: 'Unless the proposal materially improves.' }] }] }, next_cursor: null };
+        text: 'Unless the proposal materially improves.' }], referenced_proposals: [{
+        occurrence_id: proposalOccurrenceId, heading: 'Non-binding proposal',
+        lead: 'Party 1 proposed to acquire the target for $21.13 per share.',
+        unresolved_issue: true, date_state: 'EXACT_DATE', date: '2025-01-23',
+        source_link: proposalSource }] }] },
+    next_cursor: null };
   const read = body => searchOrdinaryAnalyses({ query: selected, catalogue, fetcher: async () => ({
     ok: true, status: 200, json: async () => body }) });
-  assert.deepEqual(await read(result), result);
+  const decoded = await read(result);
+  assert.deepEqual(decoded, result);
+  const proposal = decoded.lanes.draft[0].referenced_proposals[0];
+  const proposalRow = { ...decoded.lanes.draft[0], occurrence_id: proposal.occurrence_id,
+    source_links: [proposal.source_link] };
+  const proposalEvidence = { schema: 'storylines-scoped-evidence/1.0.0',
+    read_scope: proposalRow.evidence_scope, evidence_span_id: proposalEvidenceId,
+    document_id: 'f'.repeat(64), source_unit_id: `source-unit:${'e'.repeat(64)}`,
+    start_byte: 0, end_byte: 15, quotation: 'Proposal source',
+    context_start_byte: 0, context_end_byte: 15, context_text: 'Proposal source' };
+  const opened = await loadOrdinarySearchEvidence({ row: proposalRow,
+    link: proposal.source_link, fetcher: async url => {
+      assert.equal(url, proposal.source_link.href);
+      return { ok: true, status: 200, json: async () => ({ status: 'ready',
+        ordinary_analysis_job_id: jobId,
+        analysis_run_id: proposalRow.evidence_scope.analysis_run_id,
+        analysis_snapshot_id: `analysis-snapshot:${'d'.repeat(64)}`,
+        result: proposalEvidence }) };
+    } });
+  assert.deepEqual(opened, proposalEvidence);
   for (const mutate of [value => { value.query.text = 'rejected'; },
     value => { value.lanes.draft[0].decision_details[0].label = 'Confirmed rejection'; },
     value => { value.lanes.draft[0].decision_details[0].private_raw = 'forbidden'; },
     value => { value.lanes.draft[0].evidence_scope = { storyline_release_id: 'foreign' }; },
     value => { value.lanes.draft[0].source_links[0].href += '&record_id=duplicate'; },
     value => { value.lanes.draft[0].source_links[0].href = value.lanes.draft[0].source_links[0].href
-      .replace(encodeURIComponent(occurrenceId), encodeURIComponent(`occurrence:${'f'.repeat(64)}`)); }]) {
+      .replace(encodeURIComponent(occurrenceId), encodeURIComponent(proposalOccurrenceId)); },
+    value => { value.lanes.draft[0].referenced_proposals[0].classification = 'REJECTION'; },
+    value => { value.lanes.draft[0].referenced_proposals[0].unresolved_issue = 'yes'; },
+    value => { value.lanes.draft[0].referenced_proposals[0].source_link.evidence_span_id = evidenceId; },
+    value => { value.lanes.draft[0].referenced_proposals[0].source_link.href = value.lanes.draft[0]
+      .referenced_proposals[0].source_link.href.replace(`analysis-snapshot%3A${'d'.repeat(64)}`,
+        `analysis-snapshot%3A${'c'.repeat(64)}`); },
+    value => { value.lanes.draft[0].referenced_proposals[0].source_link.href = value.lanes.draft[0]
+      .referenced_proposals[0].source_link.href.replace(encodeURIComponent(proposalOccurrenceId),
+        encodeURIComponent(occurrenceId)); },
+    value => { value.lanes.draft[0].referenced_proposals[0].source_link.href = value.lanes.draft[0]
+      .referenced_proposals[0].source_link.href.replace(encodeURIComponent(jobId),
+        encodeURIComponent(`ordinary-analysis-job:${'f'.repeat(64)}`)); }]) {
     const altered = structuredClone(result); mutate(altered);
     await assert.rejects(read(altered), /RESPONSE_INVALID/);
   }

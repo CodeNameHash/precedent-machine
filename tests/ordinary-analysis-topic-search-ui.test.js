@@ -17,17 +17,30 @@ test('search offers topic and detailed wording filters rather than claiming an a
 });
 
 test('Board search results show the action and conditions behind the short result and keep draft authority', () => {
+  const proposalEvidenceId = `evidence-span:${'a'.repeat(64)}`;
   const result = { coverage: { matched_occurrence_count: 1, examined_occurrence_count: 10,
     excluded_unknown_date_count: 0 }, next_cursor: null, lanes: { reviewed: [], draft: [{
     occurrence_id: 'synthetic', deal_label: 'Synthetic deal', date_state: 'EXACT_DATE', date: '2025-01-23',
     heading: 'Board decision', lead: 'Proceed with the IPO unless the offer improves.',
     decision_details: [{ label: 'Conditions', text: 'Unless the proposal is materially improved.' }],
+    referenced_proposals: [{ occurrence_id: `occurrence:${'b'.repeat(64)}`,
+      heading: 'Non-binding proposal',
+      lead: 'Party 1 proposed to acquire Metsera for $21.13 per share.',
+      unresolved_issue: true, date_state: 'EXACT_DATE', date: '2025-01-23', source_link: {
+        evidence_span_id: proposalEvidenceId, href: `/source?evidence_span_id=${proposalEvidenceId}` } }],
     match_explanation: 'Saved wording mentions a proposal. This does not establish rejection.',
-    bidders: [], source_links: [], href: '/synthetic' }] } };
+    unresolved_issue: false, bidders: [], source_links: [{ evidence_span_id: proposalEvidenceId,
+      href: `/board-source?evidence_span_id=${proposalEvidenceId}` }],
+    evidence_scope: { analysis_run_id: `analysis-run:${'c'.repeat(64)}` }, href: '/synthetic' }] } };
   const html = renderToStaticMarkup(React.createElement(SearchResults, { result }));
   assert.match(html, /Draft, not precedent/);
-  assert.match(html, /Board action, stated context and conditions/);
+  assert.match(html, /Stated reason or concern, Board action and conditions/);
   assert.match(html, /Unless the proposal is materially improved/);
+  assert.match(html, /Relevant saved proposal/);
+  assert.match(html, /Party 1 proposed to acquire Metsera for \$21\.13 per share/);
+  assert.match(html, /Proposal source/);
+  assert.match(html, /This linked proposal has an unresolved issue\. Do not treat it as confirmed\./);
+  assert.match(html, /Source 1/);
   assert.match(html, /does not establish rejection/);
   assert.match(html, /Open saved event/);
 });

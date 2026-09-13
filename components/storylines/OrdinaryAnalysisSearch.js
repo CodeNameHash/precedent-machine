@@ -31,7 +31,7 @@ const EVENTS = Object.freeze([
   ['process.consideration_calculation', 'Consideration calculations']
 ]);
 
-function SearchSource({ row, link, index, fetcher = fetch }) {
+function SearchSource({ row, link, index, label = null, fetcher = fetch }) {
   const [state, setState] = React.useState({ status: 'IDLE', evidence: null });
   const loading = React.useRef(false);
   async function load() {
@@ -44,7 +44,7 @@ function SearchSource({ row, link, index, fetcher = fetch }) {
     finally { loading.current = false; }
   }
   return h('details', { onToggle: event => { if (event.currentTarget.open) void load(); } },
-    h('summary', null, `Source ${index + 1}`),
+    h('summary', null, label || `Source ${index + 1}`),
     state.status === 'READY' ? h(SourceEvidence, { evidence: state.evidence })
       : state.status === 'ERROR' ? h('div', null,
         h('p', { role: 'alert' }, 'This source could not be verified.'),
@@ -59,8 +59,19 @@ function ResultRow({ row, styles, fetcher }) {
         row.date_state === 'EXACT_DATE' ? row.date : row.date || 'Date not stated')),
     h('h3', null, row.heading), row.lead && h('p', null, row.lead),
     row.match_explanation && h('p', { className: styles.coverage }, row.match_explanation),
+    row.referenced_proposals?.map(proposal => h('section', {
+      key: `${proposal.occurrence_id}:${proposal.source_link.evidence_span_id}`,
+      className: styles.proposalContext, 'aria-label': 'Relevant saved proposal' },
+    h('p', { className: styles.resultMeta }, 'Relevant saved proposal',
+      proposal.date && ` · ${proposal.date}`),
+    h('h4', null, proposal.heading), proposal.lead && h('p', null, proposal.lead),
+    proposal.unresolved_issue && h('p', { className: styles.warning },
+      'This linked proposal has an unresolved issue. Do not treat it as confirmed.'),
+    h(SearchSource, { row: { ...row, occurrence_id: proposal.occurrence_id,
+      source_links: [proposal.source_link] }, link: proposal.source_link, index: 0,
+    label: 'Proposal source', fetcher }))),
     row.decision_details?.length > 0 && h('details', null,
-      h('summary', null, 'Board action, stated context and conditions'),
+      h('summary', null, 'Stated reason or concern, Board action and conditions'),
       h('dl', null, row.decision_details.flatMap((detail, index) => [
         h('dt', { key: `${index}:label` }, detail.label),
         h('dd', { key: `${index}:text` }, detail.text)
@@ -289,7 +300,7 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
       h('label', null, h('span', null, 'To date'), h('input', { type: 'date', value: dateTo,
         onChange: value => change(setDateTo, value.target.value) }))),
     topic === 'PROPOSAL_RESPONSE' && h('p', { className: styles.notice },
-      'To explore reasons for saying no to a bid, start with Board responses. Read the action and conditions: a concern, a conditional refusal and an outright rejection are different. These results are not automatically classified as rejections.'),
+      'To explore reasons for saying no to a bid, start with Board responses. A relevant proposal appears only when the saved Board record has an exact link to it. The saved records do not contain a separate rejection classification or reason field. Read the exact Board action, stated context, conditions and source: a concern, a conditional refusal and an outright rejection are different.'),
     h('button', { type: 'submit', className: styles.primary,
       disabled: busy || selected.length === 0 }, busy ? 'Checking saved deals…' : 'Search saved deals')),
     error && h('p', { role: 'alert', className: styles.error }, error),
