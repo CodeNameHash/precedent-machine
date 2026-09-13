@@ -9093,8 +9093,14 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       an animated transform and kept within the viewport. Inactive tooltips
       do not occupy layout space. The clean 7cb7c8b checkout passes type checking
       and the full active test suite. Its Git-built private Preview opens all
-      three checked deal views and the checklist. Final hover and sidebar
-      browser acceptance remains pending; the shared link still serves 43f341b.
+      three checked deal views and the checklist. Final browser acceptance of
+      7cb7c8b passes: both screen edges retain a 16-pixel margin, inactive
+      tooltips do not widen a 390-pixel screen, resize remains bounded, and
+      Escape dismisses while the pointer remains over the trigger. Exact
+      topic lines retain review warnings. A fresh price hover followed by
+      immediate click makes one shared topic read; the pinned sidebar renders
+      all eight Party 1 rows and jumps to the exact event. There are no browser
+      errors or data writes. The shared private Preview now serves 7cb7c8b.
       Comments 20, 29 and 34 retain their source/classification review warnings.
       Comment 31 and overall concision still need Ben's product review. The
       other comments are implemented, explicitly withdrawn or excluded because
@@ -9127,7 +9133,9 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       The 53% premium opens its exact three source spans; Back restores its
       original row. At 390 pixels there is no horizontal overflow or browser
       error. A follow-up keeps unformatted raw calculation details collapsed
-      and removes the repeated source-origin label. The exact premium
+      and removes the repeated source-origin label. The 7cb7c8b browser check
+      confirms that all eight raw calculation-detail disclosures start
+      collapsed, with no desktop overflow. The exact premium
       association is still missing, so this item remains open.
 - [x] Finish Advisers and parties with disclosed roles, fees, advice and
       interests. Do not turn a defined role or attendance into an engagement
