@@ -107,4 +107,15 @@ test('generation request and status remain separate from narrative approval', as
   assert.equal(JSON.stringify(calls[1]).includes('accept'), false);
 });
 
+test('client accepts an exact no-eligible-facts status without treating it as a job', async () => {
+  const unavailable = { state: 'READY', ordinary_analysis_job_id: jobId,
+    analysis_snapshot_id: scopeView.analysis_snapshot_id, result: {
+      schema: 'storylines-ordinary-narrative-generation-status/1.0.0',
+      narrative_generation_job_id: null, status: 'NO_ELIGIBLE_FACTS', version: 0,
+      created_at: null, updated_at: null, narrative_revision_id: null } };
+  const client = createOrdinaryNarrativeClient({ ...binding, fetcher: async () => ({
+    ok: true, json: async () => unavailable }) });
+  assert.deepEqual(await client.loadGenerationStatus(), unavailable);
+});
+
 module.exports = { binding, history };

@@ -128,6 +128,20 @@ test('generation-status failure does not hide saved editable narrative history',
   assert.doesNotMatch(text(tree), /The saved summary could not be loaded/);
 });
 
+test('a reviewed version without eligible facts explains the limit without offering generation', async t => {
+  let requests = 0;
+  const view = harness(t, { load: async () => empty(),
+    loadGenerationStatus: async () => status('NO_ELIGIBLE_FACTS'),
+    requestGeneration: async () => { requests++; } });
+  view.render(); await tick();
+  const tree = view.render();
+  assert.match(text(tree), /no positive facts that can support a draft/);
+  assert.match(text(tree), /Review and publish at least one fact/);
+  assert.ok(!buttons(tree).some(value => /Request draft|Retry same request/.test(text(value))));
+  assert.equal(view.timers.size, 0);
+  assert.equal(requests, 0);
+});
+
 test('uncertain generation admission retries the same operation and never approves wording', async t => {
   const operations = [];
   const view = harness(t, { load: async () => empty(),

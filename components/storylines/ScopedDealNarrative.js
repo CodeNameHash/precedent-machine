@@ -146,6 +146,9 @@ function ScopedDealNarrative({ jobId, scopeView, evidenceLoader, client: supplie
     history && !head && generationStatus === 'NOT_RUN' && h('div', { className: styles.actions },
       h('button', { type: 'button', disabled: busy, onClick: requestGeneration },
         busy ? 'Requesting…' : 'Request draft')),
+    history && !head && generationStatus === 'NO_ELIGIBLE_FACTS'
+      && h('p', { className: styles.note },
+        'This reviewed version has no positive facts that can support a draft. Review and publish at least one fact before requesting wording.'),
     history && !head && ['QUEUED', 'RUNNING'].includes(generationStatus)
       && h(React.Fragment, null, h('p', { className: styles.note, role: 'status' },
         generationStatus === 'QUEUED' ? 'Draft requested. Waiting for the private worker.'

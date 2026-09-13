@@ -59,13 +59,15 @@ claims of continuation, resolution or changed position require saved support.
 
 Current allocation: root integrates and verifies the combined product changes.
 The visible Background task has completed Documents and Board browser acceptance
-and now connects a browser-requested narrative draft to the existing private
-worker. Queue code and its database migration remain preparation only: no
+and the code connecting a browser-requested narrative draft to the existing
+private worker. It now verifies that connection's disabled live state. Queue
+code and its database migration remain preparation only: no
 migration apply, configuration enablement, job submission or model call is
 authorised. The visible search task has completed navigation, bounded loading
-and the Inspection count correction. It now adds plain-English requests that
-compile to supported saved-event filters, with explicit refusal of unsupported
-legal classification. Reassign each task to the next
+and the Inspection count correction. Its bounded plain-English Search is now
+live and browser-verified. It now builds the fixed reviewed-corpus connection
+required for structured comparison, without treating draft catalogue entries
+as reviewed comparison data. Reassign each task to the next
 independent item above when its current work is verified. No extra research or
 new platform work is required before these behaviours reach the page.
 
@@ -9379,7 +9381,8 @@ remain available. Independent review found and fixed lost-qualifier cases;
 22 compiler/UI checks and 59 related Search checks pass. Read-only browser
 acceptance passes on private Preview beaf76f: a Board-decision question with
 Pfizer, inclusive dates and quoted words returns 11 of 359 saved Background
-events and opens the exact source. Unsupported rejection qualifiers make no
+events and opens the exact source. The shared Preview now serves beaf76f.
+Unsupported rejection qualifiers make no
 request. Quoted "rejected" remains a text search, not a classification. Explicit
 filters, the separate broader-search action, Back/Forward, keyboard submission
 and 390-pixel layout pass with no browser errors or saved-data writes.
@@ -9401,8 +9404,13 @@ replay. These checks used fake model transport, not a real generation. The
 private migration, configuration enablement and first real generation remain
 held. Independent UI review also passes. The first full active test run stopped
 at an old exact method-list expectation which omitted the two new narrative
-methods; the corrected runtime suite passes all 13 checks. A complete rerun is
-still required. No narrative acceptance checkbox is closed by these code checks.
+methods; after that correction, the complete active suite passes on clean
+cd4a2cf. A further eligibility correction gives a precise no-eligible-facts
+status and refuses generation before queue creation for negative-only reviewed
+versions. The page explains the limit and offers no request. All 34 affected
+checks and type checking pass, including the protected negative-only publication
+path and six page-flow cases. No narrative acceptance checkbox is closed by
+these code checks.
 
 Read-only narrative preflight: the only reviewed release attached to a current
 READY ordinary job is SecureWorks. It has zero eligible positive facts and

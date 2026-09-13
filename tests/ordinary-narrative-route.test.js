@@ -142,6 +142,32 @@ test('route admits and reads a narrative generation job without accepting wordin
       operation_id: body.operation_id, expected_narrative_head_id: null }]]);
 });
 
+test('generation status reports a reviewed release with no eligible facts without a job', async () => {
+  const status = { state: 'READY', ordinary_analysis_job_id: jobId,
+    analysis_snapshot_id: snapshotId, result: {
+      schema: 'storylines-ordinary-narrative-generation-status/1.0.0',
+      narrative_generation_job_id: null, status: 'NO_ELIGIBLE_FACTS', version: 0,
+      created_at: null, updated_at: null, narrative_revision_id: null } };
+  const handler = createOrdinaryNarrativeHandler({ env, runtimeProvider: () => ({
+    async getNarrativeGenerationStatus() { return status; }
+  }) });
+  const response = await invoke(handler, request({ query: { job_id: jobId,
+    storyline_release_id: releaseId, view: 'generation_status' } }));
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body, status);
+  const refusing = createOrdinaryNarrativeHandler({ env, runtimeProvider: () => ({
+    async prepareNarrativeGeneration() {
+      throw new Error('ORDINARY_SELECTED_REVIEW_RUNTIME_NARRATIVE_GENERATION_NO_ELIGIBLE_FACTS');
+    }
+  }) });
+  const refused = await invoke(refusing, request({ method: 'POST', query: {}, body: {
+    action: 'generate_narrative', job_id: jobId, storyline_release_id: releaseId,
+    operation_id: '77777777-7777-4777-8777-777777777777',
+    expected_narrative_head_id: null } }));
+  assert.equal(refused.statusCode, 422);
+  assert.deepEqual(refused.body, { error: 'narrative_generation_no_eligible_facts' });
+});
+
 test('route refuses extra private runtime fields and maps narrative conflicts', async () => {
   const privateResult = publicResult([revision()]);
   privateResult.result.worker_id = 'private-worker';

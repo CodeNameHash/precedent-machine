@@ -451,6 +451,24 @@ test('negative-only summary creates its exact empty review workspace and publish
   assert.equal(reviewed.accepted_negative_disclosures.length, 1);
   assert.equal(reviewed.accepted_negative_disclosures[0].receipt_id,
     ready.outcome.receipt.receipt_id);
+  const narrativeRuntime = ordinary.createRuntime({ ...ordinary.env,
+    STORYLINES_NEGATIVE_DISCLOSURE_ENABLED: 'true',
+    STORYLINES_NARRATIVE_GENERATION_ENABLED: 'true' });
+  const narrativeScope = { job_id: ordinary.saved.job.ordinary_analysis_job_id,
+    storyline_release_id: published.result.storyline_release_id };
+  const narrativeStatus = await narrativeRuntime.getNarrativeGenerationStatus(
+    narrativeScope, reviewer);
+  assert.deepEqual(narrativeStatus.result, {
+    schema: 'storylines-ordinary-narrative-generation-status/1.0.0',
+    narrative_generation_job_id: null, status: 'NO_ELIGIBLE_FACTS', version: 0,
+    created_at: null, updated_at: null, narrative_revision_id: null
+  });
+  await assert.rejects(narrativeRuntime.prepareNarrativeGeneration({ ...narrativeScope,
+    operation_id: '99999999-9999-4999-8999-999999999999',
+    expected_narrative_head_id: null }, reviewer),
+  /NARRATIVE_GENERATION_NO_ELIGIBLE_FACTS/);
+  assert.deepEqual(await narrativeRuntime.getNarrativeGenerationStatus(narrativeScope,
+    reviewer), narrativeStatus);
   const cold = ordinary.createRuntime({ ...ordinary.env,
     STORYLINES_NEGATIVE_DISCLOSURE_ENABLED: 'true' });
   assert.deepEqual((await cold.listReviewGroups({
