@@ -9126,8 +9126,19 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       The source interface now orders original quotations first and combines
       field-use labels when records share a quotation. Local tests cover slow
       requests, navigation, unavailable metadata and unchanged review status.
-      Combined interface browser acceptance is pending. These changes do not
-      accept a candidate or authorise another display publication.
+      Combined aa5c9d2 browser acceptance passes. Comment 20 opens the original
+      omission quotation first, retaining both context quotations. Comment 34
+      renders quotations while their role read is pending, then puts the exact
+      contact quotation first. Comment 29 distinguishes supported original
+      fields from the unsupported category, retaining its full saved reason.
+      At 390 pixels the page and all three event panels fit without clipping
+      or browser errors. No write requests were made. Existing comments and
+      SecureWorks' reviewed Background finding are unchanged. The full active
+      run found three old test-harness failures in one file; its missing ref
+      support and expected source labels are corrected in ce726a9, with all
+      11 checks passing. All remaining test groups pass. The clean product
+      type check and private build pass. These changes do not accept a
+      candidate or authorise another display publication.
       Comment 31 and overall concision still need Ben's product review. The
       other comments are implemented, explicitly withdrawn or excluded because
       they refer to content outside Background. Feedback is not factual acceptance.
@@ -9177,6 +9188,13 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       stated reason, Board action and source. Explain the match, keep draft and
       reviewed results separate and open exact event/context. This does not
       by itself close natural-language compilation or semantic retrieval below.
+      The next code-only change reuses extraction, source checking and review.
+      A new versioned profile will retain source-backed draft response
+      categories and stated reasons. It will not alter frozen older profiles
+      or classify existing text by keywords. Search will match saved categories
+      per decision, not label a whole meeting. Unclassified wording remains
+      visible. No manual-only assessment workflow, model call, default-profile
+      activation or saved-data write is authorised by this implementation.
 
 Latest scope correction, 12 September 2026: Ben rejected keeping other filing
 sections in the detailed views and current search. At private Preview 3b249b7,
