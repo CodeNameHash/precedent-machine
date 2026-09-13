@@ -97,7 +97,9 @@ function nodes(root, predicate, found = []) {
 
 function nodeText(root) {
   if (typeof root === 'string' || typeof root === 'number') return String(root);
-  return (root?.children || []).map(nodeText).join('');
+  const children = root?.children || (Array.isArray(root?.props?.children)
+    ? root.props.children : root?.props?.children == null ? [] : [root.props.children]);
+  return children.map(nodeText).join('');
 }
 
 test('one Source action loads one detail page and stops when it has no source', async () => {
@@ -330,6 +332,8 @@ test('an occurrence is independently collapsible and uses its supplied reading p
 test('Source opens all extracts without per-extract actions and Details hides raw IDs', async () => {
   const { ChronologicalOccurrence, create } = fakeChronologicalHarness();
   const secondEvidence = `evidence-span:${suffix('8')}`;
+  const quotations = new Map([[evidenceId, 'The first exact quotation.'],
+    [secondEvidence, 'The second exact quotation.']]);
   const styles = new Proxy({}, { get: (_target, key) => String(key) });
   const occurrence = { occurrence_id: occurrenceId,
     timing: { state: 'EXACT_DATE', field: 'proposal_date', label: '2025-09-21',
@@ -344,8 +348,9 @@ test('Source opens all extracts without per-extract actions and Details hides ra
   const view = create(ChronologicalOccurrence, { occurrence, readScope, styles, draft: true,
     onOpenInspection() {}, detailLoader: async input => { calls.push(['detail', input.cursor]);
       return { result: page }; }, evidenceLoader: async input => {
-      calls.push(['evidence', input.evidenceSpanId]); return { quotation: input.evidenceSpanId,
-        context_text: input.evidenceSpanId }; } });
+      calls.push(['evidence', input.evidenceSpanId]); return {
+        quotation: quotations.get(input.evidenceSpanId),
+        context_text: quotations.get(input.evidenceSpanId) }; } });
   let tree = view.render();
   const source = nodes(tree, node => node.type === 'button' && /^Source/.test(nodeText(node)))[0];
   await source.props.onClick();
@@ -353,7 +358,9 @@ test('Source opens all extracts without per-extract actions and Details hides ra
   assert.deepEqual(calls, [['detail', null], ['evidence', evidenceId],
     ['evidence', secondEvidence]]);
   assert.doesNotMatch(nodeText(tree), /Read checked evidence|Retry checked evidence/);
-  assert.match(nodeText(tree), new RegExp(evidenceId));
+  assert.match(nodeText(tree), /Source 1 of 2.*The first exact quotation/);
+  assert.match(nodeText(tree), /Source 2 of 2.*The second exact quotation/);
+  assert.doesNotMatch(nodeText(tree), /(?:evidence-span|source-unit):/);
   const details = nodes(tree, node => node.type === 'button' && nodeText(node) === 'Details')[0];
   await details.props.onClick();
   tree = view.render();

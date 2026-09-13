@@ -2,6 +2,7 @@
 
 const React = require('react');
 const { ItemComments } = require('./ItemComments.js');
+const { SourceEvidence } = require('./SourceEvidence.js');
 
 const h = React.createElement;
 
@@ -225,12 +226,8 @@ function RecordSources({ record, evidence, styles }) {
       key: id },
     record.evidence_span_ids.length > 1 && h('p', { className: styles.accountSourceLabel },
       `Source ${index + 1} of ${record.evidence_span_ids.length}`),
-    evidence[id]?.state === 'ready' ? h(React.Fragment, null,
-      h('p', { className: styles.sourceText, role: 'region',
-        'aria-label': 'Evidence from selected saved view', tabIndex: 0 },
-      evidence[id].evidence.quotation),
-      evidence[id].evidence.context_text !== evidence[id].evidence.quotation
-        && h('p', { className: styles.sourceText }, evidence[id].evidence.context_text))
+    evidence[id]?.state === 'ready' ? h(SourceEvidence, {
+      evidence: evidence[id].evidence, styles })
       : h('p', { className: styles.accountNote },
         evidence[id]?.state === 'error' ? 'This source extract could not be verified.'
           : 'This source extract is opening.'))));

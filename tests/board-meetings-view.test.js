@@ -1,0 +1,145 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
+require.extensions['.css'] = module => { module.exports = new Proxy({}, {
+  get: (_target, key) => key
+}); };
+const { BoardMeetingsView, boardMeetingRows }
+  = require('../components/storylines/BoardMeetingsView');
+const { projectReadingRecord } = require('../lib/storylines/ordinary-reading-presentation');
+const { projectOrdinaryEventAccount } = require('../lib/storylines/ordinary-event-account');
+const recorded = require('./fixtures/phase2-recorded-metsera-batch13-governance-observations.json');
+
+const styles = new Proxy({}, { get: (_target, key) => key });
+const occurrenceId = character => `occurrence:${character.repeat(64)}`;
+
+function projectedMember(character, candidate, extra = {}) {
+  const account = projectOrdinaryEventAccount(candidate.concept_id, candidate.value);
+  return { occurrence_id: occurrenceId(character), concept_id: candidate.concept_id,
+    reading: projectReadingRecord(candidate), qualifiers: account.qualifiers,
+    has_review_issue: false, ...extra };
+}
+
+function metseraMeetingGroup() {
+  const request = recorded.recorded_batches[0].completed_model_record.request;
+  const meeting = request.reference_candidates.find(row => row.concept_id === 'meeting.occurrence');
+  const advice = request.candidates.find(row => row.concept_id === 'adviser.advice');
+  assert.ok(meeting); assert.ok(advice);
+  const actions = recorded.candidates.filter(row => row.value.decision_date === '2025-08-12');
+  return { group_id: occurrenceId('1'),
+    timing: { state: 'EXACT_DATE', label: '2025-08-12', sort_key: '2025-08-12' },
+    members: [projectedMember('1', meeting), {
+      occurrence_id: occurrenceId('2'), concept_id: 'meeting.attendance',
+      reading: { heading: 'Meeting attendance', lead: null, bullets: [],
+        participants: ['members of Metsera management'], topic: null },
+      attendance: { name: 'members of Metsera management', role: 'Metsera management' },
+      qualifiers: [], has_review_issue: false
+    }, projectedMember('3', advice), ...actions.map((candidate, index) =>
+      projectedMember(String(index + 4), candidate))],
+    topics: actions.map(candidate => ({ key: `saved:${candidate.value.subject}`,
+      label: candidate.value.subject, group_count: 1,
+      occurrence_ids: [occurrenceId(String(actions.indexOf(candidate) + 4))] })) };
+}
+
+function timelineHref(id) {
+  return `/storylines/deals/transaction%3Atest?job_id=job&storyline_release_id=release&view=account#${
+    encodeURIComponent(id)}`;
+}
+
+test('board meeting rows preserve actual Metsera advice, actions, conditions and attendees', () => {
+  const group = metseraMeetingGroup();
+  const [row] = boardMeetingRows([group]);
+  assert.equal(row.meeting.occurrence_id, occurrenceId('1'));
+  assert.deepEqual(row.attendees.map(item => item.attendance.name),
+    ['members of Metsera management']);
+  assert.equal(row.advice.length, 1);
+  assert.equal(row.actions.length, 5);
+  assert.ok(row.actions.some(item => item.reading.lead.includes(
+    'meaningful commitments from Party 2')));
+  assert.ok(row.actions.some(item => item.qualifiers.some(qualifier =>
+    qualifier.text === 'If the Board would agree to exclusivity at all')));
+  assert.ok(row.savedTopics.includes('Length of potential exclusivity with Party 2'));
+});
+
+test('board view renders compact meeting detail with a source return for each saved record', () => {
+  const group = metseraMeetingGroup();
+  const html = renderToStaticMarkup(React.createElement(BoardMeetingsView,
+    { groups: [group], complete: true, styles, timelineHref }));
+  assert.match(html, /Board and committee meetings/);
+  assert.match(html, /insufficient, regulatory concerns/);
+  assert.match(html, /Search matches all entered words in the saved wording/);
+  assert.match(html, /Attendees/);
+  assert.match(html, /members of Metsera management/);
+  assert.match(html, /Advice and discussion/);
+  assert.match(html, /August 11 Party 2 Open Items/);
+  assert.match(html, /Actions and decisions/);
+  assert.match(html, /Length of potential exclusivity with Party 2/);
+  assert.match(html, /If the Board would agree to exclusivity at all/);
+  assert.match(html, /Return to event and sources/);
+  for (const member of group.members) {
+    assert.match(html, new RegExp(`view=account#${encodeURIComponent(member.occurrence_id)}`));
+  }
+});
+
+test('search and topic filters use only text present in saved meeting records', () => {
+  const group = metseraMeetingGroup();
+  assert.equal(boardMeetingRows([group], { query: 'clinical trial-related risk' }).length, 1);
+  assert.equal(boardMeetingRows([group], { query: 'risk clinical' }).length, 1);
+  assert.equal(boardMeetingRows([group], { query: 'clinical, risk' }).length, 1);
+  assert.equal(boardMeetingRows([group], { query: 'not in the saved meeting' }).length, 0);
+  assert.equal(boardMeetingRows([group], {
+    topic: 'Length of potential exclusivity with Party 2' }).length, 1);
+  assert.equal(boardMeetingRows([group], { topic: 'length of potential exclusivity with Party 2' })
+    .length, 0);
+});
+
+test('exact shared topics are labelled without an inferred sequence or outcome', () => {
+  const first = metseraMeetingGroup();
+  const second = structuredClone(first);
+  second.group_id = occurrenceId('a');
+  second.timing = { state: 'EXACT_DATE', label: '2025-08-13', sort_key: '2025-08-13' };
+  second.members = second.members.map((member, index) => ({ ...member,
+    occurrence_id: occurrenceId(String.fromCharCode('a'.charCodeAt(0) + index)) }));
+  const shared = { key: 'saved:CVR efforts', label: 'CVR efforts', group_count: 2 };
+  first.topics = [{ ...shared, occurrence_ids: [first.members[3].occurrence_id] }];
+  second.topics = [{ ...shared, occurrence_ids: [second.members[3].occurrence_id] }];
+  const html = renderToStaticMarkup(React.createElement(BoardMeetingsView,
+    { groups: [first, second], complete: true, styles, timelineHref }));
+  assert.match(html, /Same saved topic/);
+  assert.match(html, /CVR efforts/);
+  assert.match(html, new RegExp(`view=account#${encodeURIComponent(second.members[0].occurrence_id)}`));
+  assert.doesNotMatch(html, /href="#board-meeting/);
+  assert.doesNotMatch(html, /earlier meeting|later meeting|continued|resolved|superseded/i);
+});
+
+test('explicit management meetings are excluded and unspecified meetings are labelled separately', () => {
+  const board = metseraMeetingGroup();
+  const management = structuredClone(board);
+  management.group_id = occurrenceId('d');
+  management.members[0] = { ...management.members[0], occurrence_id: occurrenceId('d'),
+    reading: { ...management.members[0].reading, heading: 'Management meeting',
+      lead: 'Management discussed the Board response with Party 1.' } };
+  const unspecified = structuredClone(board);
+  unspecified.group_id = occurrenceId('e');
+  unspecified.members[0] = { ...unspecified.members[0], occurrence_id: occurrenceId('e'),
+    reading: { ...unspecified.members[0].reading, heading: 'Meeting', lead: null } };
+  const rows = boardMeetingRows([board, management, unspecified]);
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows.map(row => row.meetingType), ['BOARD_OR_COMMITTEE', 'UNSPECIFIED']);
+  const html = renderToStaticMarkup(React.createElement(BoardMeetingsView,
+    { groups: [board, management, unspecified], complete: true, styles, timelineHref }));
+  assert.doesNotMatch(html, /Management discussed the Board response with Party 1/);
+  assert.match(html, /Meeting type not stated in the saved heading or summary/);
+});
+
+test('board view distinguishes loading, filtered-empty and complete-empty states', () => {
+  const loading = renderToStaticMarkup(React.createElement(BoardMeetingsView,
+    { groups: [], styles }));
+  assert.match(loading, /More verified board meeting records are loading/);
+  const empty = renderToStaticMarkup(React.createElement(BoardMeetingsView,
+    { groups: [], complete: true, styles }));
+  assert.match(empty, /No board meetings are in this saved account/);
+});

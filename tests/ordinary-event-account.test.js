@@ -125,8 +125,8 @@ test('recorded negotiation lead preserves the exact attributed position and dead
   const before = structuredClone(value);
   const account = projectOrdinaryEventAccount('negotiation.event', value);
   assert.equal(account.lead,
-    `November 4, 2025: Negotiation record involving Novo Nordisk and Metsera: ${value.subject}. Position of Novo Nordisk: ${value.disclosed_position}`);
-  assert.doesNotMatch(account.lead, /Negotiations involving/);
+    `November 4, 2025: Novo Nordisk and Metsera held negotiations regarding ${value.subject}. ${value.disclosed_position}`);
+  assert.doesNotMatch(account.lead, /\b(?:Actor|Position of|Negotiation record)\b/);
   assert.deepEqual(account.qualifiers.find(row => row.field === 'conditions'),
     { field: 'conditions', text: value.conditions.join('; ') });
   assert.deepEqual(value, before);
@@ -151,8 +151,17 @@ test('recorded exclusive-access request remains a negotiating position, not comp
     'candidate:491a7c3db36263d9c4c4f6354efb6655a0c22ff8955e78e0b2f76fee6d77e04e');
   const before = structuredClone(candidate.value);
   const account = projectOrdinaryEventAccount(candidate.concept_id, candidate.value);
-  assert.match(account.lead, /Negotiation record involving/);
-  assert.doesNotMatch(account.lead, /Negotiations involving/);
+  assert.match(account.lead, /held negotiations/);
+  assert.doesNotMatch(account.lead, /\b(?:Actor|Position of|Negotiation record)\b/);
   assert.ok(account.lead.includes(candidate.value.disclosed_position));
   assert.deepEqual(candidate.value, before);
+});
+
+test('a fragmentary negotiating position retains its disclosed owner', () => {
+  const value = { negotiation_date: null, relative_time: null,
+    actors: ['Metsera', 'Pfizer'], position_owner: 'Metsera', subject: 'Definitive documents',
+    disclosed_position: 'Willingness to negotiate definitive documentation.', conditions: [] };
+  const account = projectOrdinaryEventAccount('negotiation.event', value);
+  assert.equal(account.lead,
+    'Metsera and Pfizer held negotiations regarding Definitive documents. The disclosure attributes this position to Metsera: Willingness to negotiate definitive documentation.');
 });

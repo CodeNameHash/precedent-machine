@@ -6,8 +6,15 @@ const { readableDate } = require('./ChronologicalDealAccount');
 const h = React.createElement;
 const CATEGORY = { 'adviser.engagement': 'Roles and engagements',
   'adviser.advice': 'Advice and involvement', 'adviser.opinion': 'Opinions',
-  'adviser.fee': 'Fees' };
+  'adviser.fee': 'Fees', 'process.disclosed_interest': 'Disclosed interests' };
 const CATEGORY_ORDER = Object.values(CATEGORY);
+
+function savedAttribution(member) {
+  const adviser = member.reading.compact?.parties?.find(party => party.role === 'ADVISER');
+  if (adviser?.text) return adviser.text;
+  return member.reading.participants?.[0] || member.participants?.[0]
+    || member.reading.heading;
+}
 
 function adviserSections(groups) {
   const categories = new Map();
@@ -16,18 +23,33 @@ function adviserSections(groups) {
     if (!category) continue;
     if (!categories.has(category)) categories.set(category, []);
     categories.get(category).push({ occurrenceId: member.occurrence_id, timing: group.timing,
-      heading: member.reading.heading, lead: member.reading.lead,
-      bullets: member.reading.bullets, hasIssue: member.has_review_issue });
+      heading: member.reading.heading, attribution: savedAttribution(member),
+      lead: member.reading.lead, bullets: member.reading.bullets,
+      qualifications: member.qualifiers || [], hasIssue: member.has_review_issue });
   }
   return categories;
+}
+
+function Qualifications({ rows }) {
+  if (rows.length === 0) return null;
+  return h('div', null,
+    h('strong', null, rows.length === 1 ? 'Qualification' : 'Qualifications'),
+    h('ul', null, rows.map(row => {
+      const label = row.field.replaceAll('_', ' ');
+      return h('li', { key: `${row.field}:${row.text}` },
+        `${label[0].toUpperCase()}${label.slice(1)}: ${row.text}`);
+    })));
 }
 
 function AdviserRow({ row, styles, onOpenTimeline, timelineHref }) {
   return h('article', { className: styles.dealSubviewRow },
     h('p', { className: styles.dealSubviewDate }, readableDate(row.timing)),
+    h('h3', null, row.attribution),
     row.lead && h('p', null, row.lead),
-    row.bullets.length > 0 && h('ul', null,
-      row.bullets.map((text, index) => h('li', { key: `${index}:${text}` }, text))),
+    h(Qualifications, { rows: row.qualifications }),
+    row.bullets.length > 0 && h('details', { className: styles.dealSubviewDetails },
+      h('summary', null, 'Full saved detail'), h('ul', null,
+        row.bullets.map((text, index) => h('li', { key: `${index}:${text}` }, text)))),
     row.hasIssue && h('p', { className: styles.dealSubviewIssue }, 'Flagged draft'),
     h('a', { href: typeof timelineHref === 'function' ? timelineHref(row.occurrenceId)
       : `#${encodeURIComponent(row.occurrenceId)}`,
@@ -56,4 +78,4 @@ function AdvisersView({ groups = [], complete = false, styles = {},
       'No adviser events are in this saved account.'));
 }
 
-module.exports = { AdvisersView, adviserSections };
+module.exports = { AdvisersView, adviserSections, savedAttribution };

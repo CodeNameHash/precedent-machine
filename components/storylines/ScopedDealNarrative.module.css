@@ -1,0 +1,18 @@
+.panel { margin: 0 0 28px; padding: 20px; border: 1px solid var(--line, #d8d8d2); border-radius: 10px; background: #fafaf7; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.header h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.badge { padding: 4px 8px; border: 1px solid #bcbcb2; border-radius: 16px; font-size: 11px; }
+.note { margin: 10px 0; max-width: 76ch; color: #55574e; font-size: 12px; line-height: 1.5; }
+.rows { padding-left: 22px; max-width: 84ch; }
+.rows li { padding: 6px 0; font-size: 14px; line-height: 1.6; }
+.rows p { margin: 0 0 4px; white-space: pre-wrap; }
+.sources, .history { margin-top: 10px; font-size: 12px; }
+.sources summary, .history summary { cursor: pointer; width: fit-content; text-decoration: underline; text-underline-offset: 3px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.actions button { border: 1px solid #76786b; border-radius: 5px; background: white; color: #1c2116; padding: 8px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+.actions button:disabled { opacity: .5; cursor: default; }
+.editor { display: grid; gap: 5px; margin-bottom: 12px; font-size: 12px; }
+.editor textarea { box-sizing: border-box; width: 100%; min-height: 90px; padding: 10px; border: 1px solid #878b79; border-radius: 4px; background: white; color: #141811; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
+.error { color: #842d20; font-size: 12px; }
+.history article { padding: 12px 0; border-top: 1px solid #deded6; }
+@media (max-width: 600px) { .panel { padding: 14px; } .actions button { min-height: 42px; } }

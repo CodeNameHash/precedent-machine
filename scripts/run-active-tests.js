@@ -10,7 +10,10 @@ const groups = [
       'tests/launch-plan.test.js',
       'tests/product-navigation.test.js',
       'tests/editorial-reading-timeline.test.js',
+      'tests/source-evidence-ui.test.js',
       'tests/deal-subviews.test.js',
+      'tests/board-meetings-view.test.js',
+      'tests/advisers-view.test.js',
       'tests/deal-subview-container.test.js',
       'tests/deals-page-routing.test.js',
       'tests/phase0-analysis.test.js',
@@ -50,6 +53,7 @@ const groups = [
       'tests/ordinary-source-scope.test.js',
       'tests/ordinary-governed-source-descriptor.test.js',
       'tests/ordinary-background-examination-source.test.js',
+      'tests/ordinary-background-record-scope.test.js',
       'tests/ordinary-negative-disclosure-inventory.test.js',
       'tests/ordinary-negative-disclosure-audit.test.js',
       'tests/ordinary-negative-disclosure-job.test.js',
@@ -232,6 +236,8 @@ const groups = [
       'tests/ordinary-analysis-search-runtime.test.js',
       'tests/ordinary-analysis-search-route.test.js',
       'tests/ordinary-analysis-search-client.test.js',
+      'tests/ordinary-analysis-topic-search-ui.test.js',
+      'tests/ordinary-search-source-integration.test.js',
       'tests/linked-proposals-public.test.js',
       'tests/ordinary-analysis-linked-proposals-route.test.js',
       'tests/scoped-trust-report.test.js',
@@ -364,6 +370,22 @@ const groups = [
     name: 'Source-to-review integration',
     prevents: 'a grounded source result from losing coverage, evidence or review warnings before release',
     files: ['tests/review-gate9.test.js', 'tests/review-units.test.js']
+  },
+  {
+    name: 'Grounded narrative and retained review history',
+    prevents: 'uncited narrative, a false review label, lost versions or cross-deal edits',
+    files: [
+      'tests/grounded-narrative-input.test.js',
+      'tests/grounded-narrative-generation.test.js',
+      'tests/ordinary-narrative-revision.test.js',
+      'tests/ordinary-narrative-runtime.test.js',
+      'tests/ordinary-narrative-runtime-boundaries.test.js',
+      'tests/ordinary-narrative-route.test.js',
+      'tests/ordinary-selected-review-narrative-runtime.test.js',
+      'tests/ordinary-narrative-client.test.js',
+      'tests/ordinary-narrative-browser-flow.test.js',
+      'tests/scoped-deal-narrative.test.js'
+    ]
   },
   {
     name: 'Trust, coverage and release',

@@ -4,6 +4,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
+const cheerio = require('cheerio');
+require.extensions['.css'] = module => { module.exports = new Proxy({}, {
+  get: (_target, key) => String(key)
+}); };
 const { ReadingDealAccount } = require('../components/storylines/ReadingDealAccount');
 const { scrollToReadingOccurrence } = require('../components/storylines/ReadingDealAccount');
 const { CompactReading } = require('../components/storylines/ChronologicalDealAccount');
@@ -109,6 +113,7 @@ test('the editorial timeline keeps NDA, proposal and Board groups concise withou
   }];
 
   const html = render(groups);
+  const $ = cheerio.load(html);
   assert.match(html, /data-event-kind="nda"/);
   assert.match(html, /data-event-kind="proposal"/);
   assert.match(html, /data-event-kind="board"/);
@@ -119,8 +124,16 @@ test('the editorial timeline keeps NDA, proposal and Board groups concise withou
   assert.ok(html.includes('Subject to voting and support agreements'));
   assert.ok(!html.includes('Full repeated consideration paragraph.'));
   assert.ok(html.includes('Full proposal terms in Details'));
-  assert.ok(html.includes('<summary>2 further saved decisions</summary>'));
-  assert.ok(html.includes('<strong class="readingCondition">unless the proposal was materially improved.</strong>'));
+  const boardDisclosure = $('[data-event-kind="board"] > details.meetingMore');
+  assert.equal(boardDisclosure.length, 1);
+  assert.equal(boardDisclosure.children('summary').text(),
+    'Meeting details: 1 discussion and 4 further actions');
+  assert.equal(boardDisclosure.find('.meetingSection').length, 2);
+  assert.equal($('[data-event-kind="board"] > header [aria-label="Attendees"]').text(),
+    'Financial adviser (Goldman Sachs)');
+  assert.equal($('[data-event-kind="board"] > .readingSummary .readingCondition').text(),
+    'unless the proposal was materially improved.');
+  assert.equal(boardDisclosure.html().includes('unless the proposal was materially improved.'), false);
   assert.ok(html.includes('Saved decision 5.'));
   assert.equal((html.match(/aria-label="Event review controls"/g) || []).length, 3);
   assert.equal((html.match(/data-occurrence-id=/g) || []).length, 10);

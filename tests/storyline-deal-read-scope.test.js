@@ -345,7 +345,7 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.match(draftHtml, /href="\/storylines\/deals">All deals</);
   assert.match(draftHtml, /href="\/storylines\/search">Search</);
   assert.match(draftHtml, /aria-current="page">Timeline</);
-  for (const [label, viewName] of [['Proposal history', 'proposals'], ['Documents', 'documents'],
+  for (const [label, viewName] of [['Proposal history', 'proposals'], ['Board meetings', 'meetings'], ['Documents', 'documents'],
     ['Advisers', 'advisers']]) {
     assert.match(draftHtml, new RegExp(`view=${viewName}[^>]*>${label}<`));
   }
@@ -578,7 +578,7 @@ test('validated view locators are bookmarkable and preserve the exact saved scop
       params: { dealId: transactionId }, query, env }), { notFound: true });
   }
 
-  for (const viewName of ['proposals', 'documents', 'advisers']) {
+  for (const viewName of ['proposals', 'meetings', 'documents', 'advisers']) {
     const selected = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
       params: { dealId: transactionId },
       query: { dealId: transactionId, job_id: jobId, view: viewName }, env }, {

@@ -4,10 +4,16 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
+require.extensions['.css'] = module => { module.exports = new Proxy({}, {
+  get: (_target, key) => key
+}); };
 const { ProposalHistoryView } = require('../components/storylines/ProposalHistoryView');
-const { DocumentsView } = require('../components/storylines/DocumentsView');
-const { documentSections } = require('../components/storylines/DocumentsView');
+const { DocumentsView, documentSections, negotiatedTopics }
+  = require('../components/storylines/DocumentsView');
 const { AdvisersView } = require('../components/storylines/AdvisersView');
+const { projectReadingRecord } = require('../lib/storylines/ordinary-reading-presentation');
+const { projectOrdinaryEventAccount } = require('../lib/storylines/ordinary-event-account');
+const metseraPositions = require('./fixtures/phase2-recorded-metsera-negotiating-positions.json');
 
 const styles = new Proxy({}, { get: (_target, key) => key });
 const occurrenceId = character => `occurrence:${character.repeat(64)}`;
@@ -77,12 +83,68 @@ test('documents show disclosed agreement information without claiming that a fil
   assert.match(html, /NDAs and confidentiality agreements/);
   assert.match(html, /NDA Signed/);
   assert.match(html, /No standstill provision/);
-  assert.match(html, /Proposed or discussed terms/);
+  assert.match(html, /Key negotiated points and party positions/);
   assert.match(html, /Reverse termination fee revised/);
   assert.match(html, /Disclosed agreement information/);
   assert.match(html, /source disclosure does not mean that the signed document is held/);
   assert.doesNotMatch(html, /Adviser fee/);
   assert.match(html, new RegExp(`view=account#${encodeURIComponent(occurrenceId('4'))}`));
+  assert.match(html, /Return to event and sources/);
+  assert.match(html, /Change to proposal/);
+});
+
+test('documents present supported recorded Metsera positions by exact subject without inventing links', () => {
+  const findings = new Map(metseraPositions.findings.map(row =>
+    [row.candidate_id, row.concept_fit.state]));
+  const candidates = metseraPositions.candidates.filter(candidate =>
+    candidate.concept_id === 'negotiation.event' && findings.get(candidate.candidate_id) === 'SUPPORTED');
+  const groups = candidates.map((candidate, index) => {
+    const account = projectOrdinaryEventAccount(candidate.concept_id, candidate.value);
+    return group(String(index + 7), [{
+      ...member(String(index + 7), candidate.concept_id,
+        projectReadingRecord(candidate)), qualifiers: account.qualifiers
+    }]);
+  });
+  const html = renderToStaticMarkup(React.createElement(DocumentsView,
+    { groups, complete: true, styles, timelineHref }));
+  for (const candidate of candidates) {
+    assert.match(html, new RegExp(candidate.value.subject.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    assert.match(html, new RegExp(candidate.value.disclosed_position
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    for (const condition of candidate.value.conditions) {
+      assert.match(html, new RegExp(condition.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    }
+  }
+  assert.match(html, /Negotiated point navigation/);
+  assert.match(html, /Matching subjects organise this view only/);
+  assert.match(html, /Full saved detail/);
+  assert.doesNotMatch(html, /Change to proposal/);
+  assert.doesNotMatch(html, /changed from|earlier position|later position/i);
+  for (let index = 0; index < candidates.length; index++) {
+    assert.match(html, new RegExp(`view=account#${encodeURIComponent(occurrenceId(String(index + 7)))}`));
+  }
+});
+
+test('document topics combine exact subjects only and label proposal changes neutrally', () => {
+  const rows = documentSections([group('a', [
+    member('a', 'negotiation.event', { heading: 'Negotiation',
+      lead: 'Party 1 stated its position.', bullets: [], topic: 'Termination fee' }),
+    member('b', 'negotiation.event', { heading: 'Negotiation',
+      lead: 'Metsera stated its position.', bullets: [], topic: 'Termination fee' }),
+    member('c', 'negotiation.event', { heading: 'Negotiation',
+      lead: 'Party 2 stated its position.', bullets: [], topic: 'termination fee' })
+  ]), group('d', [member('d', 'bid.change', { heading: 'Proposal change',
+    lead: 'A possible change was flagged.', bullets: [], topic: 'Price' }, true)])]).terms;
+  const topics = negotiatedTopics(rows);
+  assert.equal(topics.length, 3);
+  assert.deepEqual(topics[0].rows.map(row => row.occurrenceId),
+    [occurrenceId('a'), occurrenceId('b')]);
+  const html = renderToStaticMarkup(React.createElement(DocumentsView,
+    { groups: [group('d', [member('d', 'bid.change', { heading: 'Proposal change',
+      lead: 'A possible change was flagged.', bullets: [], topic: 'Price' }, true)])],
+    complete: true, styles, timelineHref }));
+  assert.match(html, /Change to proposal/);
+  assert.doesNotMatch(html, /Supported change/);
 });
 
 test('advisers are grouped by exact concept category while preserving disclosed names', () => {

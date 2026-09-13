@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
+require.extensions['.css'] = module => { module.exports = {}; };
 
 const { OrdinaryAnalysisSearch, SearchResults }
   = require('../../components/storylines/OrdinaryAnalysisSearch');
@@ -46,8 +47,8 @@ test('results visibly separate draft from reviewed facts and disclose unknown-da
   assert.match(html, /4 saved events without an exact date were excluded/);
   assert.match(html, /Pfizer proposed cash and a CVR/);
   assert.match(html, /Open saved event/);
-  assert.match(html, /Exact source 1/);
-  assert.match(html, /This proposal has an unresolved issue\. Do not treat it as confirmed\./);
+  assert.match(html, /Open source in saved event 1/);
+  assert.match(html, /This saved event has an unresolved issue\. Do not treat it as confirmed\./);
 });
 
 test('empty lanes do not imply that later result pages are empty', () => {

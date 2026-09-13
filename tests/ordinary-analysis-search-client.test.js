@@ -81,3 +81,28 @@ test('client binds every row and link to the submitted query', async () => {
     await assert.rejects(run(changed), /ORDINARY_ANALYSIS_SEARCH_CLIENT_RESPONSE_INVALID/);
   }
 });
+
+test('topic-search response retains exact Board wording and refuses extra or rebound details', async () => {
+  const selected = { ...query, schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+    text: 'unless', topic: 'PROPOSAL_RESPONSE' };
+  const catalogue = { schema: 'storylines-ordinary-analysis-search-catalogue/1.0.0', scopes: [{
+    scope_key: 'metsera-pfizer-draft', label: 'Metsera / Pfizer, saved draft', lane: 'DRAFT',
+    result_locator: resultLocator }] };
+  const result = { schema: 'storylines-ordinary-analysis-search-result/1.1.0', query: selected,
+    coverage: { selected_scope_count: 1, examined_occurrence_count: 1,
+      matched_occurrence_count: 1, excluded_unknown_date_count: 0, complete: true },
+    lanes: { reviewed: [], draft: [{ ...row, event_types: ['governance.decision'],
+      evidence_scope: { analysis_run_id: `analysis-run:${'a'.repeat(64)}` },
+      match_explanation: 'Text match only.', decision_details: [{ label: 'Conditions',
+        text: 'Unless the proposal materially improves.' }] }] }, next_cursor: null };
+  const read = body => searchOrdinaryAnalyses({ query: selected, catalogue, fetcher: async () => ({
+    ok: true, status: 200, json: async () => body }) });
+  assert.deepEqual(await read(result), result);
+  for (const mutate of [value => { value.query.text = 'rejected'; },
+    value => { value.lanes.draft[0].decision_details[0].label = 'Confirmed rejection'; },
+    value => { value.lanes.draft[0].decision_details[0].private_raw = 'forbidden'; },
+    value => { value.lanes.draft[0].evidence_scope = { storyline_release_id: 'foreign' }; }]) {
+    const altered = structuredClone(result); mutate(altered);
+    await assert.rejects(read(altered), /RESPONSE_INVALID/);
+  }
+});

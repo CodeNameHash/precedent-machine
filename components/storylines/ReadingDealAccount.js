@@ -68,36 +68,61 @@ function MeetingCard({ group, renderMember, styles }) {
   const meeting = group.members.find(member => member.concept_id === 'meeting.occurrence');
   const attendees = group.members.filter(member => member.concept_id === 'meeting.attendance');
   const actions = group.members.filter(member => member.concept_id === 'governance.decision');
+  const primaryAction = actions[0] || null;
+  const furtherActions = actions.slice(1);
   const discussions = group.members.filter(member => !['meeting.occurrence', 'meeting.attendance',
     'governance.decision'].includes(member.concept_id));
-  const shownActions = actions.slice(0, 3);
-  const furtherActions = actions.slice(3);
   function section(label, children) {
     return h('section', { className: styles.meetingSection, 'aria-label': label, key: label },
       h('h3', null, label), h('div', null, children));
   }
+  function attendee(member) {
+    const name = member.attendance?.name || member.reading.participants.join(', ');
+    const role = member.attendance?.role;
+    const label = role
+      ? `${role}${/financial/i.test(role) && member.attendance?.name ? ` (${member.attendance.name})` : ''}`
+      : name;
+    return renderMember(member, h('span', { className: styles.readingPill,
+      tabIndex: 0, title: name }, label));
+  }
+  const count = (number, singular) => `${number} ${singular}${number === 1 ? '' : 's'}`;
+  const disclosureItems = [
+    discussions.length && count(discussions.length, 'discussion'),
+    furtherActions.length && count(furtherActions.length, 'further action')
+  ].filter(Boolean);
+  const disclosureLabel = `Meeting details: ${disclosureItems.join(', ')
+    .replace(/, ([^,]+)$/, ' and $1')}`;
+  const hasDetail = disclosureItems.length > 0;
   return h(React.Fragment, null,
     h('header', { className: styles.meetingHeading },
       h('h2', { className: styles.meetingTitle },
         h('span', { className: styles.readingCategoryPill }, meeting.reading.heading)),
-    attendees.length > 0 && h('div', { className: styles.meetingAttendees, role: 'group', 'aria-label': 'Attendees' },
-      attendees.map(member => renderMember(member, h('span', {
-        className: styles.readingPill, tabIndex: 0,
-        title: member.attendance?.name || member.reading.participants.join(', ') },
-      member.attendance?.role
-        ? `${member.attendance.role}${/financial/i.test(member.attendance.role)
-          && member.attendance.name ? ` (${member.attendance.name})` : ''}`
-        : member.attendance?.name || member.reading.participants.join(', ')))))),
+      attendees.length > 0 && h('div', { className: styles.meetingAttendees,
+        role: 'group', 'aria-label': 'Attendees' }, attendees.map(attendee))),
     renderMember(meeting, discussions.length === 0 && meeting.reading.lead
         && !/^(?:board\s+)?meeting\.?$/i.test(meeting.reading.lead)
         ? h('p', { className: styles.accountLead }, meeting.reading.lead) : null),
-    discussions.length > 0 && section('Discussion', discussions.map(member => renderMember(member))),
-    actions.length > 0 && section('Actions', [
-      ...shownActions.map(member => renderMember(member)),
-      furtherActions.length > 0 && h('details', { className: styles.meetingMore, key: 'further-actions' },
-        h('summary', null, `${furtherActions.length} further saved decisions`),
-        furtherActions.map(member => renderMember(member)))
-    ]));
+    primaryAction && renderMember(primaryAction),
+    hasDetail && h('details', { className: styles.meetingMore },
+      h('summary', null, disclosureLabel),
+      discussions.length > 0 && section('Discussion', discussions.map(member => renderMember(member))),
+      furtherActions.length > 0 && section('Further actions',
+        furtherActions.map(member => renderMember(member)))));
+}
+
+function BidEconomics({ members, styles }) {
+  if (members.length === 0) return null;
+  return h('div', { className: styles.bidEconomics, role: 'group',
+    'aria-label': 'Bid economics' }, members.map(member => {
+    const calculation = member.reading.compact.calculation;
+    return h('div', { className: styles.bidEconomicsItem, key: member.occurrence_id },
+      h('span', { className: styles.bidEconomicValue },
+        h('strong', null, calculation.kind === 'PREMIUM'
+          ? 'Premium' : member.reading.heading), ' ', calculation.display),
+      calculation.subject && h('small', null, calculation.subject),
+      calculation.conditions?.length > 0 && h('ul', null,
+        calculation.conditions.map((condition, index) => h('li', { key: index }, condition))));
+  }));
 }
 
 function eventKind(group) {
@@ -183,6 +208,12 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
   const anchor = group.members.find(member => member.occurrence_id === group.group_id);
   const contactSummary = anchor && contactListReading(anchor, group);
   const kind = eventKind(group);
+  const proposals = group.members.filter(member => member.concept_id === 'bid.proposal');
+  const groupedCalculations = kind === 'proposal' && proposals.length === 1
+    && proposals[0].occurrence_id === group.group_id
+    ? group.members.filter(member => member.concept_id === 'process.consideration_calculation'
+      && member.reading?.compact?.calculation) : [];
+  const foldedCalculationIds = new Set(groupedCalculations.map(member => member.occurrence_id));
   async function openIssue(member) {
     const request = ++issueRequest.current;
     setOpened(true); setReviewOccurrenceId(member.occurrence_id); setPanel('issue');
@@ -226,9 +257,11 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
         'aria-expanded': panel !== null && reviewOccurrenceId === member.occurrence_id,
         onClick: () => void openIssue(member) }, 'Review issue')),
     summaryContent !== undefined ? summaryContent
-      : h(CompactReading, { reading, styles,
-        onToken: token => onToken(token, member, group),
-        onOpenDetails: () => openMemberDetails(member) }),
+      : h(React.Fragment, null,
+        h(CompactReading, { reading, styles,
+          onToken: token => onToken(token, member, group),
+          onOpenDetails: () => openMemberDetails(member) }),
+        member === proposals[0] && h(BidEconomics, { members: groupedCalculations, styles })),
     summaryContent !== null && h(ReadingProjection, {
       reading: { derived_values: member.reading.derived_values }, styles, embedded: true }));
   }
@@ -249,7 +282,8 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
       group.members.some(member => member.concept_id === 'meeting.occurrence')
         ? h(MeetingCard, { group, renderMember, styles })
         : group.members.map(member => renderMember(member,
-          isStructuralProposalIntroduction(member, group.members) ? null : undefined)),
+          foldedCalculationIds.has(member.occurrence_id)
+            || isStructuralProposalIntroduction(member, group.members) ? null : undefined)),
       group.topics.length > 0 && h('div', { className: styles.readingTopics },
         group.topics.map(topic => h('button', { key: topic.key, type: 'button',
           className: styles.accountTextButton, onClick: () => onTopic(topic),

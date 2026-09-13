@@ -3,6 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
+require.extensions['.css'] = module => { module.exports = new Proxy({}, {
+  get: (_target, key) => String(key)
+}); };
 const { ProposalHistory, proposalChartPoints, proposalHistoryRows }
   = require('../components/storylines/ProposalHistory');
 const styles = new Proxy({}, { get: (_, key) => key });

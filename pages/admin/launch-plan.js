@@ -17,7 +17,9 @@ const STATE_CLASS = {
 
 export default function LaunchPlan({ plan, authenticationRequired = false }) {
   const phases = plan?.phases || [];
-  const currentIndex = Math.max(0, phases.findIndex((phase) => phase.state !== 'complete'));
+  const namedIndex = phases.findIndex(phase => plan?.currentPhase?.startsWith(phase.label + ','));
+  const currentIndex = namedIndex >= 0 ? namedIndex
+    : Math.max(0, phases.findIndex((phase) => phase.state !== 'complete'));
   const [openPhase, setOpenPhase] = useState(phases[currentIndex]?.id || null);
   if (authenticationRequired) return <><Head><title>Reviewer access | Deal Storylines</title></Head>
     <main className={styles.authRequired}>
@@ -80,6 +82,18 @@ export default function LaunchPlan({ plan, authenticationRequired = false }) {
             <span>Recent observed product result</span>
             <p>{plan.observedResult || 'No verified product result recorded.'}</p>
           </section>
+
+          {plan.productWorkOrder?.length > 0 && (
+            <section className={styles.savedResults} aria-label="Current product work order">
+              <div>
+                <span className={styles.eyebrow}>Current product work order</span>
+                <p>Concise chronology. Complete detail when needed. Search alongside page work.</p>
+              </div>
+              <ol>
+                {plan.productWorkOrder.map((step, index) => <li key={index}>{step}</li>)}
+              </ol>
+            </section>
+          )}
 
           {plan.savedEvaluationResults && (
             <section className={styles.savedResults} aria-label="Saved evaluation results">

@@ -3,6 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
+const cheerio = require('cheerio');
+require.extensions['.css'] = module => { module.exports = new Proxy({}, {
+  get: (_target, key) => String(key)
+}); };
 const { ReadingDealAccount, RelatedHistory, scrollToReadingOccurrence } = require('../components/storylines/ReadingDealAccount');
 const { ChronologicalOccurrence, CompactReading, ReadingTokens }
   = require('../components/storylines/ChronologicalDealAccount');
@@ -123,7 +127,7 @@ test('related history renders as a persistent sidebar without hover instructions
   assert.ok(!html.includes('This does not establish'));
 });
 
-test('one compact meeting places attendees beside its title and three controls under its date', () => {
+test('one compact meeting keeps its saved discussion, actions and attendees behind one disclosure', () => {
   const meeting = member(1, 'meeting.occurrence', 'Board meeting', 'Board meeting.');
   const attendee = { ...member(2, 'meeting.attendance', 'Attendance', null),
     attendance: { name: 'Goldman Sachs', role: 'Financial adviser' } };
@@ -138,13 +142,19 @@ test('one compact meeting places attendees beside its title and three controls u
     total_groups: 1, matching_groups: 1, total_records: 4, next_cursor: null };
   const html = renderToStaticMarkup(React.createElement(ReadingDealAccount, {
     account, initialReadingPage: page, jobId: 'job', styles, ...loaders }));
+  const $ = cheerio.load(html);
   assert.equal((html.match(/>Board meeting</g) || []).length, 1);
   assert.ok(html.includes('aria-label="Comments: Jan 23, 2025, Board meeting"'));
-  for (const label of ['Discussion', 'Actions']) {
-    assert.ok(html.includes(`<h3>${label}</h3>`));
-  }
-  assert.ok(html.includes('aria-label="Attendees"'));
-  assert.match(html, /role="group" aria-label="Attendees"/);
+  const disclosure = $('[data-event-kind="board"] > details.meetingMore');
+  assert.equal(disclosure.length, 1);
+  assert.equal(disclosure.attr('open'), undefined);
+  assert.equal(disclosure.children('summary').text(), 'Meeting details: 1 discussion');
+  assert.deepEqual(disclosure.find('h3').map((_index, node) => $(node).text()).get(),
+    ['Discussion']);
+  assert.equal($('[data-event-kind="board"] > header [role="group"][aria-label="Attendees"]').length, 1);
+  assert.equal(disclosure.text().includes('Authorised discussions.'), false);
+  assert.equal($('[data-event-kind="board"] > .readingSummary').text().includes(
+    'Authorised discussions.'), true);
   assert.match(html, /role="group" aria-label="Event review controls"/);
   assert.match(html, /href="#deal-timeline">Skip to events<\/a>/);
   assert.match(html, /href="#deal-timeline-end">Skip past events<\/a>/);
@@ -160,6 +170,35 @@ test('one compact meeting places attendees beside its title and three controls u
   assert.equal((html.match(/>Details<\/button>/g) || []).length, 1);
   assert.equal((html.match(/>Source<\/button>/g) || []).length, 1);
   assert.equal((html.match(/>Comments<\/button>/g) || []).length, 1);
+});
+
+test('verified proposal grouping keeps one saved calculation inside the bid display', () => {
+  const proposal = member(1, 'bid.proposal', 'Non-binding proposal', 'Party 2 made a proposal.');
+  proposal.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Non-binding proposal' }, { kind: 'TEXT', text: 'from' },
+    { kind: 'PARTY', text: 'Party 2', role: 'BIDDER' }
+  ] }], proposal: { bidder: 'Party 2', components: [] } };
+  const premium = member(2, 'process.consideration_calculation', 'Consideration calculation',
+    '53% premium.');
+  premium.reading.compact = { sections: [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Premium' }, { kind: 'VALUE', text: '53%' }
+  ] }], calculation: { kind: 'PREMIUM', display: '53%',
+    subject: 'Premium of upfront consideration in the proposal' } };
+  const account = { ordinary_chronological_account_id: 'account', analysis_snapshot_id: 'snapshot',
+    read_scope: {}, coverage: { qualification: 'UNQUALIFIED_DRAFT', status: 'COMPLETE' } };
+  const page = { groups: [{ group_id: proposal.occurrence_id, heading: proposal.heading,
+    timing: { state: 'EXACT_DATE', label: '2025-08-16', sort_key: '2025-08-16' },
+    members: [proposal, premium], tags: ['Bid'], topics: [] }],
+  filter: { bidder: '', event: '', topic: '' }, filter_options: { bidders: [], events: [] },
+  total_groups: 1, matching_groups: 1, total_records: 2, next_cursor: null };
+  const html = renderToStaticMarkup(React.createElement(ReadingDealAccount, {
+    account, initialReadingPage: page, jobId: 'job', styles, ...loaders }));
+  const $ = cheerio.load(html);
+  assert.equal($('[role="group"][aria-label="Bid economics"]').text(),
+    'Premium 53%Premium of upfront consideration in the proposal');
+  assert.equal($('[data-event-kind="proposal"] > .readingSummary').length, 2);
+  assert.equal($('[data-event-kind="proposal"] > .readingSummary').eq(1).text(), '');
+  assert.equal((html.match(/data-occurrence-id=/g) || []).length, 2);
 });
 
 test('compact tokens show one category, party pills and italic connectives', () => {

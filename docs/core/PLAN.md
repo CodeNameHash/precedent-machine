@@ -1,8 +1,63 @@
 # Deal Storylines internal-launch implementation plan
 
-Date: 2026-09-04
+Date: 2026-09-12
 
-Status: Phase 3 is complete. The improved reading page is live. Ben approved the first-pass evaluation work for Kansas City Southern, QTS and Inphi on 2026-09-12. Taleo, Tiffany and the 50-deal run remain held.
+Status: Rebuilt around the lawyer-facing product on 2026-09-12. The source-to-review path is delivered, but the final reading experience, detailed views, grounded narrative and search are not complete. Existing-data product work and search proceed in parallel. New runs and the 50-deal expansion remain held.
+
+## Current product work order
+
+This is the current execution order approved by Ben on 12 September 2026.
+It supersedes earlier layout deferrals and manager-order notes where they
+conflict. The detailed phase checklist remains the completion record. Prior
+implementation notes below are evidence of past work, not additional tasks.
+
+1. Correct the current reading product while retaining the saved evidence.
+   Use the original Metsera Merger Brief for concise chronology, with the
+   selected Design A visual style. Address the saved comments: Background
+   boundaries, meeting grouping, repeated proposal labels, adviser definitions
+   misread as events, contact direction, and readable source context. Do not
+   silently repair or accept saved facts through a display change.
+2. Build the detailed deal views alongside the chronology. A lawyer can move
+   from the short event to its topics, actions, negotiated terms and evidence,
+   then back without losing position or comments. Finish Documents first
+   while meeting grouping is being repaired, then Board meetings, Proposals
+   and Advisers. Use one common navigation and source/comment pattern.
+3. Advance search in parallel using the existing saved deals. Start with
+   explicit topic and event filters. Ben's preferred first example is reasons
+   for rejecting a bid. Show the relevant proposal, the stated reason, the
+   Board's action and exact source. Distinguish outright rejection, a conditional
+   refusal and discussion of a concern without a rejection. Show review
+   status and source. Then complete typed natural-language search, separately
+   labelled similar-wording retrieval and comparison as specified in Phase 4.
+   Do not present keyword matches as legal classifications or reviewed facts.
+4. Finish the already-started grounded narrative path: read, edit, retain
+   previous versions and record explicit human review. Connect controlled
+   generation through the ordinary product path. Generated text remains a
+   draft until its meaning has been checked or reviewed. No new model call is
+   authorised by this plan rewrite.
+5. Verify the complete experience on existing results, including long deals,
+   mobile use, direct links, source expansion, comment retention, search and
+   return navigation. Deploy verified private Preview changes incrementally.
+   Keep code-only, locally verified, live-verified and awaiting Ben's product
+   review distinct. Do not mark the product complete from narrow tests.
+6. Close remaining evaluation and automation items in their existing order
+   once the exact required authority and evidence are available. Preserve
+   failed attempts. Do not retry KCS, QTS or Inphi, process Taleo or Tiffany,
+   expand the corpus, or perform the deferred 50-deal run under this rewrite.
+
+Design rule: concise by default, complete on request. Use natural sentences,
+dates, parties, values and conditions. Show key outcomes in the timeline.
+Keep the structured detail for useful legal questions, not as repeated labels
+in the reading page. A compact summary must not omit a condition that changes
+its meaning. Similar topics across meetings may be browseable together, but
+claims of continuation, resolution or changed position require saved support.
+
+Current allocation: root integrates the product, narrative controls and search;
+the visible presentation task fixes the reading cards and source context; the
+visible source task corrects Background scope without deleting saved records;
+the visible detail-view task improves Documents. Reassign each task to the next
+independent item above when its current work is verified. No extra research or
+new platform work is required before these behaviours reach the page.
 
 Execution view:
 
@@ -12,7 +67,7 @@ Execution view:
 - Saved Metsera development draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A6975f12f51da54f74b38a06b93b6f9bed05715eb0178ffd704ac0243d066a82f
 - Completed Metsera source-check draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A4525a0fdb4d938ea1bdbc4a59f70191103a722906e7037212275495bb649c083
 - Saved SecureWorks calibration draft: https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A11c2f5c678917284e2fa9f6655c178e7169fbf23af68ce5dd0f2246f37b95fc4
-- Current phase: Phase 4, first-pass evaluation on the three approved deals
+- Current phase: Phase 4, lawyer-facing reading, detail views and search in parallel
 - Saved evaluation results, no reruns: [KCS, stopped after 81/183 sections](https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3Adb2102f292ac8d710881d67cec39d87c6dca35ad17287b87a724a11b4be1d6e3); [QTS proxy, stopped after 68/74 sections](https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3Afdc749d1aff9a5a517edb89d8eabf6bd9ea08d1019a9d56ce9b9d7c298c22bdf); [Inphi, source reading complete but source checking stopped](https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A509224edcea6bf3b02b6b537c0a772a72a2d05bc080f6b9de0f7e1bc0fef06c1); [QTS supplement, two flagged draft items](https://deal-storylines-phase-0-codenamehashs-projects.vercel.app/admin/storyline-analysis?job_id=ordinary-analysis-job%3A9483b68f29a480e01f765eec667ec9c463136231d3d06fe5cd186869908bef81). These are partial or flagged results, not completed deal evaluations.
 - Current delivery target: usable private product through the agreed pilot.
   The 50-deal expansion is deferred and is not a current execution target.
@@ -373,6 +428,34 @@ A lawyer must be able to use the ordinary product interface to:
 
 No developer, manual fixture or one-off script may be part of the ordinary
 user flow.
+
+Ben's confirmed product direction, 12 September 2026: use the original
+Metsera Merger Brief as the quick-reading reference. Better extraction must
+improve accuracy and available detail, not turn the timeline into a longer
+copy of the Background section. Keep one concise entry for each actual event.
+Preserve the granular facts, source context and comments underneath it.
+
+- Board meetings: show a short meeting summary and key outcome. Expand to
+  discussion topics, advice and each determination or follow-up action.
+  Make those topics and actions searchable. For example, finding boards that
+  discussed IPO pricing must not require five lines about IPO pricing in every
+  summary. Detailed meeting views and expanded entries must link supported
+  earlier and later discussions of the same matter. A shared date or a similar
+  phrase alone does not establish that link.
+- Documents: retain key points negotiated in the merger agreement and other
+  documents, the parties' positions and supported changes over time. Do not
+  discard this detail to shorten the timeline.
+- Bids: keep consideration components, premiums and disclosed calculations
+  with the relevant proposal rather than separate calculation events.
+- Source scope: keep the Background chronology distinct from later Reasons,
+  financial-adviser and other sections. Preserve those sections for the named
+  detail views that need them. Do not silently remove saved extraction records.
+
+These are acceptance requirements for the existing chronology, meeting,
+document, narrative and search items, not a change in task order or authority
+for new deal runs. The requirements remain unverified until the ordinary
+product demonstrates them. Ben's saved comments are feedback, not acceptance
+of proposed facts or automatic publication.
 
 Normal ingestion is automated. Fact-by-fact lawyer review is a calibration and
 exception-handling tool, not the required workflow for every fact or filing.
@@ -8954,6 +9037,59 @@ remains addressable after a later edit.
 ### Phase 4. Add grounded output, search and comparison, 3 to 5 days
 
 Work status: In progress
+
+Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
+
+- [ ] Deliver the concise original-style deal chronology with Design A cards.
+      One actual event appears once. Keep qualifications visible where needed
+      for meaning. Put full saved detail, sources and comments behind the event.
+      Validate against Ben's 36 saved Metsera comments, including withdrawals.
+- [ ] Keep Background chronology within its verified section boundary while
+      preserving later-section facts for the views that need them. Label any
+      unknown or outside scope. Do not remove saved extraction or review data.
+- [ ] Deliver a Board meetings view and matching expandable timeline entries:
+      attendees beside the meeting, concise topics, advice, every supported
+      determination and follow-up action. Support topic/action search and
+      supported links to prior and later discussions. Do not confuse similar
+      subject matter with an established continuation or resolution.
+- [ ] Deliver Documents as a useful record of NDAs, merger-agreement points
+      negotiated and other agreements: compact party positions by date and
+      topic, supported changes, full details, source context and event links.
+      Distinguish disclosed terms from possession of an actual document.
+- [ ] Finish Proposals as a compact value history with readable charts,
+      per-share then aggregate value, cash/stock/CVR components, premiums,
+      conditions and exact event links. Label calculations and contingent
+      amounts. Keep economics with the relevant proposal, not separate events.
+- [ ] Finish Advisers and parties with disclosed roles, fees, advice and
+      interests. Do not turn a defined role or attendance into an engagement
+      event. Retain source, date and qualification detail where disclosed.
+- [ ] Make the interface consistent across deal views, library, search,
+      inspection, review and checklist. Verify direct links, back navigation,
+      source context, retained comments, keyboard use, narrow screens and
+      bounded initial loading. All events remain reachable without a manual
+      load-next-events button.
+- [ ] Add useful topic and event search over existing saved details, starting
+      with reasons for rejecting a bid. Distinguish actual rejection from
+      conditional refusal and a concern without a rejection. Show the proposal,
+      stated reason, Board action and source. Explain the match, keep draft and
+      reviewed results separate and open exact event/context. This does not
+      by itself close natural-language compilation or semantic retrieval below.
+
+Implementation status, not completion, 12 September 2026: the local product now
+has a Board meetings view, dated document negotiation subjects, compact adviser
+rows and retained detail. The timeline shows the first saved Board action with
+its conditions, with further discussion and actions expandable. Search can
+filter Board responses to proposals and words in saved detail. It shows the
+saved action, context and conditions, without classifying every result as a
+rejection. Source passages open within the search page on request.
+
+Authenticated narrative read, edit and explicit wording-review controls are
+connected to retained versions. Synthetic tests cover lost replies, stale edits
+and source-bound history. They do not establish supported real-model narrative
+or a finished live product. No generated narrative has been accepted on Ben's
+behalf. The Background-only timeline fix and saved June meeting publication
+remain separate open work. These local changes still need the private Preview
+check before being reported as live.
 
 Ben authorised this specific parallel path on 2026-09-12: advance the final
 deal page alongside the next plan work. Use the existing deals. Lead with a

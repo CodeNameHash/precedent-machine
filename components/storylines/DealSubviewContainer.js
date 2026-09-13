@@ -9,7 +9,7 @@ const ACCOUNT_ID = /^ordinary-chronological-account:[a-f0-9]{64}$/;
 const SNAPSHOT_ID = /^analysis-snapshot:[a-f0-9]{64}$/;
 const RUN_ID = /^analysis-run:[a-f0-9]{64}$/;
 const RELEASE_ID = /^storyline-release:[a-f0-9]{64}$/;
-const SUBVIEWS = new Set(['proposals', 'documents', 'advisers']);
+const SUBVIEWS = new Set(['proposals', 'meetings', 'documents', 'advisers']);
 const EMPTY_FILTER = Object.freeze({ bidder: '', event: '', topic: '' });
 
 function same(left, right) {
@@ -139,6 +139,7 @@ function DealSubviewContainer({ view, renderer: Renderer, jobId, account = null,
   if (state.status !== 'READY') return React.createElement('main', {
     'aria-label': `${view} view`, 'data-testid': 'deal-subview-status' },
   React.createElement('h1', null, view === 'proposals' ? 'Proposal history'
+    : view === 'meetings' ? 'Board meetings'
     : view[0].toUpperCase() + view.slice(1)),
   React.createElement('p', null, dealTitle),
   React.createElement('p', { role: state.status === 'ERROR' ? 'alert' : 'status' },

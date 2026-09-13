@@ -1,6 +1,8 @@
 'use strict';
 
 const React = require('react');
+const { SourceEvidence } = require('./SourceEvidence');
+const { loadOrdinaryEvidence } = require('../../lib/client/ordinary-analysis-client');
 const { loadOrdinaryAnalysisSearchCatalogue, searchOrdinaryAnalyses }
   = require('../../lib/client/ordinary-analysis-search-client');
 
@@ -25,23 +27,55 @@ const EVENTS = Object.freeze([
   ['process.consideration_calculation', 'Consideration calculations']
 ]);
 
-function ResultRow({ row, styles }) {
+function SearchSource({ row, link, index, fetcher = fetch }) {
+  const [state, setState] = React.useState({ status: 'IDLE', evidence: null });
+  const loading = React.useRef(false);
+  async function load() {
+    if (loading.current || state.status === 'READY') return;
+    loading.current = true; setState({ status: 'LOADING', evidence: null });
+    try {
+      const jobId = new URL(link.href, 'http://search.local').searchParams.get('job_id');
+      const evidence = await loadOrdinaryEvidence({ jobId, readScope: row.evidence_scope,
+        evidenceSpanId: link.evidence_span_id, fetcher });
+      setState({ status: 'READY', evidence });
+    } catch { setState({ status: 'ERROR', evidence: null }); }
+    finally { loading.current = false; }
+  }
+  return h('details', { onToggle: event => { if (event.currentTarget.open) void load(); } },
+    h('summary', null, `Source ${index + 1}`),
+    state.status === 'READY' ? h(SourceEvidence, { evidence: state.evidence })
+      : state.status === 'ERROR' ? h('div', null,
+        h('p', { role: 'alert' }, 'This source could not be verified.'),
+        h('button', { type: 'button', onClick: () => void load() }, 'Retry source'))
+        : h('p', { role: 'status' }, 'Loading saved source…'));
+}
+
+function ResultRow({ row, styles, fetcher }) {
   return h('article', { className: styles.resultCard },
     h('div', { className: styles.resultMeta },
       h('span', null, row.deal_label), h('span', null,
         row.date_state === 'EXACT_DATE' ? row.date : row.date || 'Date not stated')),
     h('h3', null, row.heading), row.lead && h('p', null, row.lead),
+    row.match_explanation && h('p', { className: styles.coverage }, row.match_explanation),
+    row.decision_details?.length > 0 && h('details', null,
+      h('summary', null, 'Board action, stated context and conditions'),
+      h('dl', null, row.decision_details.flatMap((detail, index) => [
+        h('dt', { key: `${index}:label` }, detail.label),
+        h('dd', { key: `${index}:text` }, detail.text)
+      ]))),
     row.unresolved_issue && h('p', { className: styles.warning },
-      'This proposal has an unresolved issue. Do not treat it as confirmed.'),
+      'This saved event has an unresolved issue. Do not treat it as confirmed.'),
     row.bidders.length > 0 && h('p', { className: styles.resultMeta },
       `Bidder: ${row.bidders.join(', ')}`),
     h('div', { className: styles.links },
       h('a', { href: row.href }, 'Open saved event'),
-      row.source_links.map((link, index) => h('a', { key: link.evidence_span_id,
-        href: link.href, target: '_blank', rel: 'noreferrer' }, `Exact source ${index + 1}`))));
+      row.source_links.map((link, index) => row.evidence_scope
+        ? h(SearchSource, { key: `${row.scope_key}:${link.evidence_span_id}`, row, link, index, fetcher })
+        : h('a', { key: link.evidence_span_id,
+          href: row.href }, `Open source in saved event ${index + 1}`))));
 }
 
-function SearchResults({ result, styles = {} }) {
+function SearchResults({ result, styles = {}, fetcher }) {
   if (!result) return null;
   const coverage = result.coverage;
   const lanes = [
@@ -64,7 +98,7 @@ function SearchResults({ result, styles = {} }) {
       ? `No ${key === 'reviewed' ? 'reviewed facts' : 'saved draft events'} on this page. More matching events remain.`
       : key === 'reviewed' ? 'No reviewed facts match these filters.'
         : 'No saved draft events match these filters.')
-      : result.lanes[key].map(row => h(ResultRow, { key: row.occurrence_id, row, styles })))));
+      : result.lanes[key].map(row => h(ResultRow, { key: `${row.scope_key}:${row.occurrence_id}`, row, styles, fetcher })))));
 }
 
 function mergeResults(current, next) {
@@ -80,6 +114,8 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
     initialCatalogue?.scopes.map(row => row.scope_key) || []);
   const [bidder, setBidder] = React.useState('');
   const [event, setEvent] = React.useState('');
+  const [text, setText] = React.useState('');
+  const [topic, setTopic] = React.useState('');
   const [dateFrom, setDateFrom] = React.useState('');
   const [dateTo, setDateTo] = React.useState('');
   const [result, setResult] = React.useState(initialResult);
@@ -97,9 +133,9 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
   }, [catalogue, fetcher]);
 
   function makeQuery(cursor = null) {
-    return { schema: 'storylines-ordinary-analysis-search-query/1.0.0', scope_keys: selected,
+    return { schema: 'storylines-ordinary-analysis-search-query/1.1.0', scope_keys: selected,
       bidder: bidder.trim() || null, event: event || null, date_from: dateFrom || null,
-      date_to: dateTo || null, cursor, limit: 20 };
+      date_to: dateTo || null, cursor, limit: 20, text: text.trim() || null, topic: topic || null };
   }
   function change(setter, value) {
     generation.current += 1; setter(value); setResult(null); setError('');
@@ -129,7 +165,7 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
   return h('main', { className: styles.shell },
     h('header', { className: styles.header }, h('p', { className: styles.eyebrow }, 'Deal storylines'),
       h('h1', null, 'Search saved deal histories'),
-      h('p', null, 'Filter events already saved in the selected deal analyses. This does not start a new analysis.')),
+      h('p', null, 'Find the relevant discussion or decision, then inspect its context and source. This searches saved detail without starting a new analysis.')),
     h('form', { className: styles.form, onSubmit: eventObject => {
       eventObject.preventDefault(); void runSearch(); } },
     h('fieldset', null, h('legend', null, 'Saved deals'),
@@ -138,6 +174,13 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
           onChange: () => toggle(scope.scope_key) }), h('span', null, scope.label)))
       || h('p', null, 'Loading saved deals…')),
     h('div', { className: styles.filters },
+      h('label', null, h('span', null, 'Topic'), h('select', { value: topic,
+        onChange: value => change(setTopic, value.target.value) },
+        h('option', { value: '' }, 'All topics'),
+        h('option', { value: 'PROPOSAL_RESPONSE' }, 'Board responses to proposals'))),
+      h('label', null, h('span', null, 'Words in saved detail'), h('input', { value: text,
+        maxLength: 200, onChange: value => change(setText, value.target.value),
+        placeholder: 'For example, insufficient or regulatory concerns' })),
       h('label', null, h('span', null, 'Bidder'), h('input', { value: bidder,
         onChange: value => change(setBidder, value.target.value), placeholder: 'For example, Pfizer' })),
       h('label', null, h('span', null, 'Event'), h('select', { value: event,
@@ -147,13 +190,15 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
         onChange: value => change(setDateFrom, value.target.value) })),
       h('label', null, h('span', null, 'To date'), h('input', { type: 'date', value: dateTo,
         onChange: value => change(setDateTo, value.target.value) }))),
+    topic === 'PROPOSAL_RESPONSE' && h('p', { className: styles.notice },
+      'To explore reasons for saying no to a bid, start with Board responses. Read the action and conditions: a concern, a conditional refusal and an outright rejection are different. These results are not automatically classified as rejections.'),
     h('button', { type: 'submit', className: styles.primary,
       disabled: busy || selected.length === 0 }, busy ? 'Checking saved deals…' : 'Search saved deals')),
     error && h('p', { role: 'alert', className: styles.error }, error),
-    h(SearchResults, { result, styles }),
+    h(SearchResults, { result, styles, fetcher }),
     result?.next_cursor && h('button', { type: 'button', className: styles.primary,
       disabled: busy, onClick: () => void runSearch(result.next_cursor, result.query) },
     busy ? 'Loading…' : 'Load more results'));
 }
 
-module.exports = { OrdinaryAnalysisSearch, SearchResults, EVENTS };
+module.exports = { OrdinaryAnalysisSearch, SearchResults, SearchSource, EVENTS };

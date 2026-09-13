@@ -18,6 +18,7 @@ const { LawyerAuthoredFactPanel } = require('./LawyerAuthoredFactPanel.js');
 const { NegativeDisclosurePanel } = require('./NegativeDisclosurePanel.js');
 const { ItemComments } = require('./ItemComments.js');
 const { InspectionIssueDetailDisclosure } = require('./InspectionIssueDetailDisclosure');
+const { SourceEvidence } = require('./SourceEvidence.js');
 const { REASON_TEXT: INSPECTION_REASON_TEXT } = require('../../lib/client/ordinary-inspection-issue-client');
 const { projectReviewedNegativeDisclosure } = require('../../lib/storylines/scoped-deal-overview');
 const styles = require('../../pages/admin/storyline-review.module.css');
@@ -331,11 +332,8 @@ function ScopeEvidence({ evidenceSpanId, readScope, workspaceKey, value, setValu
     try { setValue({ state: 'ready', evidence: await evidenceLoader({ readScope,
       evidenceSpanId, workspaceKey }) }); } catch { setValue({ state: 'error' }); }
   }
-  if (current.state === 'ready') return h('div', null,
-    h('p', { className: styles.sourceText, role: 'region',
-      'aria-label': 'Evidence from selected saved view', tabIndex: 0 }, current.evidence.quotation),
-    current.evidence.context_text !== current.evidence.quotation
-      && h('p', { className: styles.sourceText }, current.evidence.context_text));
+  if (current.state === 'ready') return h(SourceEvidence, {
+    evidence: current.evidence, styles });
   if (current.state === 'loading') return h('p', { role: 'status' }, 'Opening checked evidence…');
   return h('button', { type: 'button', onClick: requestEvidence },
     current.state === 'error' ? 'Retry checked evidence' : 'Read checked evidence');

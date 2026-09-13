@@ -115,3 +115,51 @@ test('bidder attribution uses exact name boundaries and preserves source-check w
   assert.equal(unfiltered.lanes.draft.find(item => item.occurrence_id === bidderA.occurrence_id)
     .unresolved_issue, false);
 });
+
+test('proposal-response search retains outright, conditional and concern wording without inventing a rejection classification', () => {
+  const examples = [
+    ['3', 'Rejected the proposal because the price was inadequate.', []],
+    ['4', 'Proceed with the IPO unless the proposal is materially improved.', ['Unless materially improved.']],
+    ['5', 'Discussed regulatory concerns about the proposal without deciding whether to reject it.', []]
+  ].map(([key, decision_action, conditions]) => occurrence(key, 'governance.decision', {
+    decision_body: 'Board', decision_action, subject: 'Party 1 proposal', conditions,
+    decision_date: '2025-09-10'
+  }, { state: 'EXACT_DATE', label: '2025-09-10', sort_key: '2025-09-10' }));
+  const unrelated = occurrence('6', 'governance.decision', { decision_body: 'Board',
+    decision_action: 'Approved minutes.', subject: 'Prior meeting', conditions: [] },
+  { state: 'EXACT_DATE', label: '2025-09-10', sort_key: '2025-09-10' });
+  const selected = query({ schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+    text: null, topic: 'PROPOSAL_RESPONSE' });
+  const result = searchOrdinaryAnalysis({ scopes: [scope('DRAFT', [...examples, unrelated])], query: selected });
+  assert.equal(result.schema, 'storylines-ordinary-analysis-search-result/1.1.0');
+  assert.equal(result.lanes.draft.length, 3);
+  for (const [index, row] of result.lanes.draft.entries()) {
+    assert.match(row.match_explanation, /does not establish rejection/);
+    assert.deepEqual(row.decision_details.find(detail => detail.label === 'Board action'), {
+      label: 'Board action', text: examples[index].records[0].value.decision_action });
+    assert.equal(Object.hasOwn(row, 'rejection_state'), false);
+    assert.equal(row.eligible_for_precedent, false);
+  }
+  assert.ok(result.lanes.draft[1].decision_details.some(detail => detail.text === 'Unless materially improved.'));
+  const refined = searchOrdinaryAnalysis({ scopes: [scope('DRAFT', examples)],
+    query: { ...selected, text: 'regulatory concerns' } });
+  assert.equal(refined.lanes.draft.length, 1);
+  assert.match(refined.lanes.draft[0].lead, /without deciding whether to reject/);
+  assert.match(refined.lanes.draft[0].match_explanation, /text match, not a legal classification/);
+});
+
+test('text and topic search refuse malformed criteria and bind pagination to the actual words', () => {
+  const selected = query({ schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+    text: 'Pfizer', topic: null, limit: 1 });
+  const scopes = [scope('DRAFT', [exact, unknown])];
+  const first = searchOrdinaryAnalysis({ scopes, query: selected });
+  assert.ok(first.next_cursor);
+  const second = searchOrdinaryAnalysis({ scopes, query: { ...selected, cursor: first.next_cursor } });
+  assert.equal(second.lanes.draft.length, 1);
+  assert.throws(() => searchOrdinaryAnalysis({ scopes, query: {
+    ...selected, text: 'unrelated', cursor: first.next_cursor } }), /QUERY_INVALID/);
+  for (const change of [{ text: '' }, { text: 'x'.repeat(201) }, { text: ['Pfizer'] },
+    { topic: 'REJECTED' }, { text: 'bad\ntext' }]) {
+    assert.throws(() => searchOrdinaryAnalysis({ scopes, query: { ...selected, ...change } }), /QUERY_INVALID/);
+  }
+});

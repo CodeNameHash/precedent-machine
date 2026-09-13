@@ -10,6 +10,7 @@ const { dealDisplay } = require('./ChronologicalDealAccount.js');
 const { DealSubviewContainer } = require('./DealSubviewContainer.js');
 const { ProposalHistoryView } = require('./ProposalHistoryView.js');
 const { DocumentsView } = require('./DocumentsView.js');
+const { BoardMeetingsView } = require('./BoardMeetingsView.js');
 const { AdvisersView } = require('./AdvisersView.js');
 const subviewStyles = require('./DealSubview.module.css');
 const { createItemCommentsClient } = require('../../lib/client/ordinary-item-comments-client.js');
@@ -25,9 +26,9 @@ const { appendOrdinaryAnalysisDraftPage, startOrdinaryAnalysisDraftAssembly,
 
 const JOB_ID = /^ordinary-analysis-job:[a-f0-9]{64}$/;
 const RELEASE_ID = /^storyline-release:[a-f0-9]{64}$/;
-const VIEWS = new Set(['account', 'overview', 'proposals', 'documents', 'advisers', 'inspection']);
+const VIEWS = new Set(['account', 'overview', 'proposals', 'meetings', 'documents', 'advisers', 'inspection']);
 const SUBVIEW_RENDERERS = Object.freeze({ proposals: ProposalHistoryView,
-  documents: DocumentsView, advisers: AdvisersView });
+  meetings: BoardMeetingsView, documents: DocumentsView, advisers: AdvisersView });
 const mergedSubviewStyles = { ...styles, ...subviewStyles };
 
 function scopedViewHref({ jobId, transactionId, storylineReleaseId = null, view }) {
@@ -128,6 +129,7 @@ function SaleProcessShell({ jobId, transactionId, storylineReleaseId, activeView
       React.createElement('div', { className: styles.navList },
         viewLink('account', 'Timeline', accountAvailable),
         viewLink('proposals', 'Proposal history', subviewsAvailable),
+        viewLink('meetings', 'Board meetings', subviewsAvailable),
         viewLink('documents', 'Documents', subviewsAvailable),
         viewLink('advisers', 'Advisers', subviewsAvailable),
         viewLink('overview', 'Overview', overviewAvailable),
@@ -269,7 +271,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
           timelineHref: occurrenceHref })
       : activeView === 'overview'
         ? React.createElement(ScopedDealOverview, { scopeView: displayed,
-          displayMetadata,
+          displayMetadata, jobId,
           evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
             jobId, readScope, evidenceSpanId }) })
         : React.createElement(React.Fragment, null,

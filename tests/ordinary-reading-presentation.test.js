@@ -102,7 +102,8 @@ test('a simple per-share cash or stock proposal does not repeat its exact stated
       { kind: 'PARTY', text: 'Pfizer', role: 'BIDDER' },
       { kind: 'TEXT', text: 'at' },
       { kind: 'VALUE', text: '$30.00 per share' },
-      { kind: 'TEXT', text: `in ${payment}` }
+      { kind: 'TEXT', text: 'in' },
+      { kind: 'VALUE', text: payment }
     ] }]);
     assert.equal(result.compact.proposal.stated_terms, statedTerms);
   }
@@ -179,7 +180,8 @@ test('a simple actual aggregate-first bid becomes per-share-first prose', () => 
       { kind: 'TEXT', text: 'at' },
       { kind: 'VALUE', text: '$21.13 per share' },
       { kind: 'DETAIL', text: '($2.0 billion total)' },
-      { kind: 'TEXT', text: 'in cash' }
+      { kind: 'TEXT', text: 'in' },
+      { kind: 'VALUE', text: 'cash' }
     ] }],
     proposal: {
       bidder: 'Party 1',
@@ -339,6 +341,20 @@ test('governance and negotiation prose remain direct and keep conditions distinc
     disclosed_position: 'Party 1 discussed financing.', conditions: ['The bid remained subject to financing.']
   } });
   assert.deepEqual(generic.tags, ['Negotiation']);
+  assert.equal(generic.lead,
+    'Party 1 and Metsera held negotiations regarding Financing. Party 1 discussed financing.');
+
+  const metsera = projectReadingRecord({ concept_id: 'negotiation.event', value: {
+    negotiation_date: 'September 13, 2025 and September 14, 2025',
+    actors: ['representatives of Metsera', 'Metsera’s advisors',
+      'representatives of Party 1', 'Party 1’s advisors'],
+    position_owner: 'representatives of Metsera and its advisors',
+    subject: 'Terms of the September 11 Party 1 Proposal and the potential alternative transaction structure.',
+    disclosed_position: 'Sought to improve the terms of the September 11 Party 1 Proposal and to explore the potential alternative transaction structure.',
+    conditions: []
+  } });
+  assert.equal(metsera.lead,
+    'Representatives of Metsera, Metsera’s advisors, representatives of Party 1 and Party 1’s advisors held negotiations regarding Terms of the September 11 Party 1 Proposal and the potential alternative transaction structure. Representatives of Metsera and its advisors sought to improve the terms of the September 11 Party 1 Proposal and to explore the potential alternative transaction structure.');
   const decline = projectReadingRecord({ concept_id: 'negotiation.event', value: {
     actors: ['representatives of Party 1', 'Metsera'], position_owner: 'Party 1',
     subject: 'Revised proposal',
@@ -346,6 +362,59 @@ test('governance and negotiation prose remain direct and keep conditions distinc
   } });
   assert.equal(decline.lead,
     'Party 1 informed Metsera that it did not intend to submit a revised proposal at that time.');
+});
+
+test('source-reported bid economics has one short saved display without deriving a new amount', () => {
+  const premium = projectReadingRecord({ concept_id: 'process.consideration_calculation', value: {
+    calculation_kind: 'PREMIUM', subject: 'Reported approximate premium of upfront consideration over the closing share price',
+    result_amount: '53', result_currency: null, result_unit: 'PERCENT', result_basis: null,
+    formula: null, result_origin: 'SOURCE_REPORTED',
+    conditions: ['Based on the stated closing share price.']
+  } });
+  assert.equal(premium.lead, 'Approximately 53% premium.');
+  assert.deepEqual(premium.compact.calculation, {
+    kind: 'PREMIUM', display: 'approximately 53%',
+    subject: 'Reported approximate premium of upfront consideration over the closing share price',
+    conditions: ['Based on the stated closing share price.']
+  });
+  assert.deepEqual(premium.compact.sections, [{ kind: 'SUMMARY', tokens: [
+    { kind: 'CATEGORY', text: 'Premium' }, { kind: 'VALUE', text: 'approximately 53%' },
+    { kind: 'DETAIL', text: 'Reported approximate premium of upfront consideration over the closing share price' }
+  ] }, { kind: 'QUALIFICATIONS', items: ['Based on the stated closing share price.'] }]);
+
+  const consideration = projectReadingRecord({ concept_id: 'process.consideration_calculation', value: {
+    calculation_kind: 'CONSIDERATION', subject: 'Maximum consideration per share',
+    result_amount: '39.00', result_currency: 'USD', result_unit: 'MONEY',
+    result_basis: 'PER_SHARE', formula: '$34.00 plus up to $5.00',
+    result_origin: 'SOURCE_REPORTED'
+  } });
+  assert.equal(consideration.lead, 'Up to $39.00 per share.');
+  assert.deepEqual(consideration.compact.calculation, {
+    kind: 'CONSIDERATION', display: 'up to $39.00 per share',
+    subject: 'Maximum consideration per share', conditions: []
+  });
+
+  const noPremiumBasis = projectReadingRecord({ concept_id: 'process.consideration_calculation', value: {
+    calculation_kind: 'PREMIUM', subject: null, result_amount: '53', result_currency: null,
+    result_unit: 'PERCENT', result_basis: null, formula: null, result_origin: 'SOURCE_REPORTED'
+  } });
+  assert.equal(Object.hasOwn(noPremiumBasis.compact, 'calculation'), false);
+
+  const incomplete = projectReadingRecord({ concept_id: 'process.consideration_calculation', value: {
+    calculation_kind: 'CONSIDERATION', subject: 'Maximum consideration', result_amount: null,
+    result_currency: 'USD', result_unit: 'MONEY', result_basis: 'PER_SHARE', formula: '$34 plus $5'
+  } });
+  assert.equal(Object.hasOwn(incomplete.compact, 'calculation'), false);
+  assert.ok(JSON.stringify(incomplete).includes('$34 plus $5'));
+});
+
+test('a fragmentary negotiating position still names its disclosed owner', () => {
+  const result = projectReadingRecord({ concept_id: 'negotiation.event', value: {
+    actors: ['Metsera', 'Pfizer'], position_owner: 'Metsera', subject: 'Definitive documents',
+    disclosed_position: 'Willingness to negotiate definitive documentation.', conditions: []
+  } });
+  assert.equal(result.lead,
+    'Metsera and Pfizer held negotiations regarding Definitive documents. The disclosure attributes this position to Metsera: Willingness to negotiate definitive documentation.');
 });
 
 test('contact uses its disclosed form and constrained management-presentation roles', () => {
@@ -422,6 +491,12 @@ test('other adviser records retain financial terms through the existing account 
 });
 
 test('advice and opinion wording preserves reported-only and non-delivery states', () => {
+  assert.equal(projectReadingRecord({ concept_id: 'adviser.opinion', value: {
+    adviser: 'Goldman Sachs', recipient: 'the Board', delivery_state: 'DELIVERED'
+  } }).lead, 'Goldman Sachs gave an opinion to the Board.');
+  assert.equal(projectReadingRecord({ concept_id: 'adviser.opinion', value: {
+    adviser: 'Goldman Sachs', delivery_state: 'DELIVERED'
+  } }).lead, 'Goldman Sachs gave an opinion.');
   const reported = projectReadingRecord({ concept_id: 'adviser.advice', value: {
     adviser: 'Legal counsel', recipient: 'the Board', subject: 'Regulatory matters',
     disclosed_substance: null, substance_disclosure: 'ADVICE_REPORTED_ONLY'

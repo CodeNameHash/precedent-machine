@@ -223,10 +223,10 @@ test('the shell exposes bookmarkable deal subviews and the Inspection tool', () 
     inspectionAvailable: true,
     onSelectView: value => selected.push(value), children: 'Body' });
   const links = collectElements(shell).filter(element => element.type === 'a'
-    && ['Timeline', 'Proposal history', 'Documents', 'Advisers', 'Overview', 'Inspection']
+    && ['Timeline', 'Proposal history', 'Board meetings', 'Documents', 'Advisers', 'Overview', 'Inspection']
       .includes(element.props.children));
   assert.deepEqual(links.map(link => link.props.children),
-    ['Timeline', 'Proposal history', 'Documents', 'Advisers', 'Overview', 'Inspection']);
+    ['Timeline', 'Proposal history', 'Board meetings', 'Documents', 'Advisers', 'Overview', 'Inspection']);
   assert.equal(links[0].props['aria-current'], 'page');
   assert.equal(links[1].props['aria-current'], undefined);
   assert.match(links[1].props.href, /view=proposals$/);

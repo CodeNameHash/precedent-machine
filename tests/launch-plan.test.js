@@ -106,6 +106,18 @@ Exit:
   assert.equal(plan.observedResult, 'one real source loaded through the shared boundary with exact bytes');
 });
 
+test('current product work order is visible without changing checklist completion', async () => {
+  const plan = await loadLaunchPlan(process.cwd());
+  assert.equal(plan.productWorkOrder.length, 6);
+  assert.match(plan.productWorkOrder[0], /original Metsera Merger Brief/);
+  assert.match(plan.productWorkOrder[2], /reasons for rejecting a bid/);
+  assert.match(plan.productWorkOrder[2], /conditional refusal/);
+  const html = renderToStaticMarkup(React.createElement(loadPage(), { plan }));
+  assert.match(html, /aria-label="Current product work order"/);
+  assert.match(html, /Board meetings view/);
+  assert.match(html, /No new model call is authorised/);
+});
+
 test('saved evaluation links and incomplete status derive from their one PLAN line', () => {
   const plan = parseLaunchPlan(`${SAVED_RESULTS_LINE}\n\n## 7. Delivery checklist\n## 8. Lean verification`);
   assert.equal(plan.savedEvaluationResults.items.length, 4);

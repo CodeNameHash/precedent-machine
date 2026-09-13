@@ -94,10 +94,11 @@ test('authored runtime binds the saved package and reviewer, preserves source te
 
 test('runtime creates, reads and decides only one selected DEVELOPMENT batch', async t => {
   const f = await setup(t);
-  assert.deepEqual(Object.keys(f.runtime).sort(), ['appendDecision', 'appendLawyerAuthoredFact', 'createBatch',
+  assert.deepEqual(Object.keys(f.runtime).sort(), ['acceptNarrative', 'appendDecision', 'appendLawyerAuthoredFact', 'createBatch',
+    'editNarrative',
     'getNegativeDisclosurePublicationSummary', 'getNegativeDisclosureStatus', 'getPublicationSummary',
     'listReviewGroups', 'prepareNegativeDisclosure', 'publishNegativeDisclosureReviewedVersion',
-    'publishReviewedVersion', 'readAuthoringWorkspace', 'readBatch', 'readNegativeDisclosureResult',
+    'publishReviewedVersion', 'readAuthoringWorkspace', 'readBatch', 'readNarrative', 'readNegativeDisclosureResult',
     'readNegativeDisclosureSource', 'replayCorrection', 'retryNegativeDisclosure']);
   assert.deepEqual(await f.runtime.listReviewGroups({ job_id: f.saved.job.ordinary_analysis_job_id,
     after_selected_review_batch_id: null, limit: 10 }, reviewer), {

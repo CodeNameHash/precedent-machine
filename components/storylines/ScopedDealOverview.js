@@ -9,6 +9,7 @@ const { ProcessValue, ScopeEvidence, fieldLabel, processConceptTitle }
   = require('./ReadScopeView.js');
 const { dealDisplay } = require('./ChronologicalDealAccount.js');
 const { NegativeDisclosurePanel } = require('./NegativeDisclosurePanel.js');
+const { ScopedDealNarrative } = require('./ScopedDealNarrative.js');
 const styles = require('./ScopedSaleProcessView.module.css');
 
 const h = React.createElement;
@@ -80,7 +81,7 @@ function FactSource({ fact, readScope, evidence, setEvidenceValue, evidenceLoade
         value: evidence[id], setValue: value => setEvidenceValue(id, value), evidenceLoader })))));
 }
 
-function ScopedDealOverview({ scopeView, evidenceLoader, displayMetadata = null }) {
+function ScopedDealOverview({ scopeView, evidenceLoader, displayMetadata = null, jobId = null }) {
   if (typeof evidenceLoader !== 'function') throw new Error('SCOPED_DEAL_OVERVIEW_EVIDENCE_LOADER_REQUIRED');
   const overview = projectScopedDealOverview(scopeView);
   const [evidence, setEvidence] = React.useState({});
@@ -94,6 +95,8 @@ function ScopedDealOverview({ scopeView, evidenceLoader, displayMetadata = null 
     h('section', { className: styles.readingStatus, 'aria-label': 'Overview coverage' },
       h('strong', null, 'Reviewed facts'),
       h('p', null, coverageMessage(overview.coverage))),
+    jobId && h(ScopedDealNarrative, { key: `${jobId}:${overview.storyline_release_id}`,
+      jobId, scopeView, evidenceLoader }),
     (overview.negative_disclosures || []).map(finding => h(NegativeDisclosurePanel, {
       key: finding.reviewed_negative_disclosure_id, status: 'PUBLISHED',
       sourceLabel: finding.source_scope.source_role,
