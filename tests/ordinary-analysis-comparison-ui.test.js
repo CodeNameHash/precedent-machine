@@ -10,6 +10,8 @@ const { OrdinaryAnalysisComparison, ComparisonResults }
   = require('../components/storylines/OrdinaryAnalysisComparison');
 const { COMPARISON_QUALIFICATION }
   = require('../lib/storylines/ordinary-analysis-comparison-public');
+const { ordinaryAnalysisComparisonHref }
+  = require('../lib/client/ordinary-analysis-comparison');
 
 const id = (kind, character) => `${kind}:${character.repeat(64)}`;
 
@@ -86,7 +88,7 @@ function comparisonResult(conceptId, lead) {
         state: 'NO_MATCHING_ELIGIBLE_POSITIVE_FACT', matching_fact_count: 0, facts: [] }
     ], qualification: COMPARISON_QUALIFICATION };
 }
-function mountedHarness(t, fetcher) {
+function mountedHarness(t, fetcher, { windowObject = null } = {}) {
   const original = Object.fromEntries(['useState', 'useRef', 'useEffect']
     .map(name => [name, React[name]]));
   const hooks = []; let index = 0; let effects = []; let mounted = true;
@@ -121,11 +123,51 @@ function mountedHarness(t, fetcher) {
   return { render() {
     index = 0; effects = [];
     const tree = OrdinaryAnalysisComparison({ initialAvailability: available,
-      styles: {}, fetcher });
+      styles: {}, fetcher, windowObject });
     effects.forEach(effect => effect());
     return tree;
   }, unmount, writesAfterUnmount: () => writesAfterUnmount,
   stateValues: () => hooks.map(row => row?.value) };
+}
+
+function query(changes = {}) {
+  return { schema: 'storylines-ordinary-analysis-comparison-query/1.0.0',
+    corpus_read_scope: available.corpus_read_scope,
+    selected_storyline_release_ids: available.eligible_releases
+      .map(row => row.storyline_release_id), concept_id: 'governance.decision', ...changes };
+}
+
+function fakeWindow(initialSearch = '') {
+  const nextState = { url: '/storylines/compare', as: '/storylines/compare', options: {},
+    __N: true, key: 'comparison-key' };
+  const listeners = { popstate: new Set(), pageshow: new Set(), pagehide: new Set() };
+  const entries = [{ href: `/storylines/compare${initialSearch}`, state: nextState }];
+  let entry = 0;
+  function select(saved) {
+    const parsed = new URL(saved.href, 'https://comparison.example');
+    windowObject.location.pathname = parsed.pathname;
+    windowObject.location.search = parsed.search;
+    windowObject.history.state = saved.state;
+  }
+  const windowObject = { location: { pathname: '/storylines/compare', search: initialSearch },
+    history: { state: nextState, replaceState(state, _title, href) {
+      entries[entry] = { href, state }; select(entries[entry]);
+    }, pushState(state, _title, href) {
+      entries.splice(entry + 1); entries.push({ href, state }); entry += 1;
+      select(entries[entry]);
+    }, back() {
+      if (entry === 0) return;
+      entry -= 1; select(entries[entry]);
+      for (const listener of listeners.popstate) listener({ type: 'popstate' });
+    } },
+    addEventListener(type, listener) { listeners[type]?.add(listener); },
+    removeEventListener(type, listener) { listeners[type]?.delete(listener); },
+    navigate(href) {
+      entries.splice(entry + 1); entries.push({ href,
+        state: { url: href, as: href, options: {}, __N: true, key: 'event-key' } });
+      entry += 1; select(entries[entry]);
+    } };
+  return windowObject;
 }
 
 test('shows the honest live blocker without offering a comparison action', () => {
@@ -239,4 +281,80 @@ test('does not write comparison state after unmount', async t => {
     json: async () => comparisonResult('governance.decision', 'Late response.') });
   await tick(); await tick();
   assert.equal(view.writesAfterUnmount(), 0);
+});
+
+test('a bare page does not compare until the user submits', async t => {
+  let calls = 0;
+  const view = mountedHarness(t, async () => { calls += 1; return null; },
+    { windowObject: fakeWindow() });
+  view.render(); await tick();
+  assert.equal(calls, 0);
+  assert.equal(view.stateValues()[2], null);
+});
+
+test('refresh and event Back restore the exact submitted query by requesting results again', async t => {
+  let calls = 0;
+  const fetcher = async () => { calls += 1; return { ok: true, status: 200,
+    json: async () => comparisonResult('governance.decision', `Fresh result ${calls}.`) }; };
+  const submitted = query();
+  const markedSearch = new URL(ordinaryAnalysisComparisonHref(submitted, available,
+    ['governance.decision', 'bid.proposal']), 'https://comparison.example').search;
+  const refreshWindow = fakeWindow(markedSearch);
+  const refreshView = mountedHarness(t, fetcher, { windowObject: refreshWindow });
+  refreshView.render(); await tick(); await tick();
+  assert.equal(calls, 1);
+  assert.equal(refreshView.stateValues()[2].releases[0].facts[0].lead, 'Fresh result 1.');
+
+  const backWindow = fakeWindow();
+  const backView = mountedHarness(t, fetcher, { windowObject: backWindow });
+  let tree = backView.render();
+  tree = backView.render();
+  find(tree, 'form')[0].props.onSubmit({ preventDefault() {} });
+  await tick(); await tick();
+  assert.equal(calls, 2);
+  assert.match(backWindow.location.search, /comparison=1/);
+  backWindow.navigate(comparisonResult('governance.decision', 'Event result.')
+    .releases[0].facts[0].event_href);
+  backWindow.history.back();
+  await tick(); await tick();
+  assert.equal(calls, 3);
+  assert.equal(backView.stateValues()[2].releases[0].facts[0].lead, 'Fresh result 3.');
+});
+
+test('a changed saved set or malformed URL resets safely without requesting facts', async t => {
+  const valid = new URL(ordinaryAnalysisComparisonHref(query(), available,
+    ['governance.decision', 'bid.proposal']), 'https://comparison.example');
+  valid.searchParams.set('set', id('corpus-scope', 'f'));
+  let calls = 0;
+  const windowObject = fakeWindow(valid.search);
+  const view = mountedHarness(t, async () => { calls += 1; return null; }, { windowObject });
+  view.render(); await tick();
+  assert.equal(calls, 0);
+  assert.equal(windowObject.location.search, '');
+  assert.equal(view.stateValues()[2], null);
+  assert.match(view.stateValues()[4], /not valid for the current reviewed set/i);
+});
+
+test('Back restores the earlier submitted event type after a later comparison', async t => {
+  const concepts = [];
+  const fetcher = async (_url, options) => {
+    const submitted = JSON.parse(options.body); concepts.push(submitted.concept_id);
+    return { ok: true, status: 200,
+      json: async () => comparisonResult(submitted.concept_id, submitted.concept_id) };
+  };
+  const windowObject = fakeWindow();
+  const view = mountedHarness(t, fetcher, { windowObject });
+  let tree = view.render(); tree = view.render();
+  find(tree, 'form')[0].props.onSubmit({ preventDefault() {} });
+  await tick(); await tick();
+  tree = view.render();
+  find(tree, 'select')[0].props.onChange({ target: { value: 'bid.proposal' } });
+  tree = view.render();
+  find(tree, 'form')[0].props.onSubmit({ preventDefault() {} });
+  await tick(); await tick();
+  windowObject.history.back();
+  await tick(); await tick();
+  assert.deepEqual(concepts, ['governance.decision', 'bid.proposal', 'governance.decision']);
+  assert.equal(view.stateValues()[1], 'governance.decision');
+  assert.equal(view.stateValues()[2].concept_id, 'governance.decision');
 });

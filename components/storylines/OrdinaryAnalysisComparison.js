@@ -3,7 +3,9 @@
 const React = require('react');
 const { SourceEvidence } = require('./SourceEvidence');
 const { decodeOrdinaryAnalysisComparisonAvailability, compareOrdinaryAnalyses,
-  loadOrdinaryComparisonEvidence }
+  loadOrdinaryComparisonEvidence, decodeOrdinaryAnalysisComparisonLocation,
+  observeOrdinaryAnalysisComparisonLocation, pushOrdinaryAnalysisComparisonLocation,
+  replaceOrdinaryAnalysisComparisonLocation }
   = require('../../lib/client/ordinary-analysis-comparison');
 
 const h = React.createElement;
@@ -20,6 +22,17 @@ const CONCEPTS = Object.freeze([
   ['adviser.opinion', 'Adviser opinions'], ['adviser.engagement', 'Adviser engagements'],
   ['adviser.fee', 'Adviser fees'], ['process.disclosed_interest', 'Disclosed interests']
 ]);
+const CONCEPT_IDS = Object.freeze(CONCEPTS.map(([value]) => value));
+const VERIFIED_AVAILABILITIES = new WeakMap();
+
+function verifiedAvailability(value) {
+  if (value && typeof value === 'object' && VERIFIED_AVAILABILITIES.has(value)) {
+    return VERIFIED_AVAILABILITIES.get(value);
+  }
+  const verified = decodeOrdinaryAnalysisComparisonAvailability(value);
+  if (value && typeof value === 'object') VERIFIED_AVAILABILITIES.set(value, verified);
+  return verified;
+}
 
 function ComparisonSource({ release, fact, link, index, fetcher }) {
   const [state, setState] = React.useState({ status: 'IDLE', evidence: null });
@@ -83,28 +96,22 @@ function BlockedComparison({ styles }) {
       h('a', { href: '/storylines/search' }, 'Inspect saved deals separately')));
 }
 
-function OrdinaryAnalysisComparison({ initialAvailability, styles = {}, fetcher = fetch }) {
-  const availability = decodeOrdinaryAnalysisComparisonAvailability(initialAvailability);
-  const [selected, setSelected] = React.useState(() => availability.eligible_releases
-    .map(row => row.storyline_release_id));
+function OrdinaryAnalysisComparison({ initialAvailability, styles = {}, fetcher = fetch,
+  windowObject }) {
+  const availability = verifiedAvailability(initialAvailability);
+  const defaultSelected = availability.eligible_releases.map(row => row.storyline_release_id);
+  const navigationWindow = windowObject
+    || (typeof window === 'undefined' ? null : window);
+  const [selected, setSelected] = React.useState(() => defaultSelected);
   const [concept, setConcept] = React.useState(CONCEPTS[0][0]);
   const [result, setResult] = React.useState(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
   const generation = React.useRef(0);
   const mounted = React.useRef(false);
-  React.useEffect(() => {
-    mounted.current = true;
-    return () => { mounted.current = false; generation.current += 1; };
-  }, []);
-  async function compare(event) {
-    event.preventDefault();
-    if (busy || selected.length < 2) return;
+  async function runQuery(query) {
     const token = ++generation.current;
     setBusy(true); setError(''); setResult(null);
-    const query = { schema: 'storylines-ordinary-analysis-comparison-query/1.0.0',
-      corpus_read_scope: availability.corpus_read_scope,
-      selected_storyline_release_ids: selected, concept_id: concept };
     try {
       const found = await compareOrdinaryAnalyses({ query, availability, fetcher });
       if (mounted.current && generation.current === token) setResult(found);
@@ -115,6 +122,64 @@ function OrdinaryAnalysisComparison({ initialAvailability, styles = {}, fetcher 
     } finally {
       if (mounted.current && generation.current === token) setBusy(false);
     }
+  }
+  React.useEffect(() => {
+    mounted.current = true;
+    let stop = () => {};
+    if (availability.comparison_enabled && navigationWindow) {
+      const reset = queryError => {
+        generation.current += 1;
+        setSelected(availability.eligible_releases.map(row => row.storyline_release_id));
+        setConcept(CONCEPTS[0][0]); setResult(null); setBusy(false);
+        setError(queryError || '');
+      };
+      const restore = async query => {
+        if (!query) { reset(); return; }
+        setSelected(query.selected_storyline_release_ids);
+        setConcept(query.concept_id); setResult(null); setError(''); setBusy(true);
+        const token = ++generation.current;
+        try {
+          const found = await compareOrdinaryAnalyses({ query, availability, fetcher });
+          if (mounted.current && generation.current === token) setResult(found);
+        } catch {
+          if (mounted.current && generation.current === token) {
+            setError('Comparison could not verify every selected deal version. Retry the comparison.');
+          }
+        } finally {
+          if (mounted.current && generation.current === token) setBusy(false);
+        }
+      };
+      const invalid = () => {
+        reset('This saved comparison link is not valid for the current reviewed set. Choose deals and compare again.');
+        try {
+          replaceOrdinaryAnalysisComparisonLocation(null, availability, CONCEPT_IDS,
+            navigationWindow);
+        } catch {}
+      };
+      try {
+        void restore(decodeOrdinaryAnalysisComparisonLocation(navigationWindow.location.search,
+          availability, CONCEPT_IDS));
+      } catch { invalid(); }
+      stop = observeOrdinaryAnalysisComparisonLocation({ windowObject: navigationWindow,
+        availability, conceptIds: CONCEPT_IDS, onChange: query => void restore(query),
+        onInvalid: invalid });
+    }
+    return () => { stop(); mounted.current = false; generation.current += 1; };
+  }, [availability, fetcher, navigationWindow]);
+  async function compare(event) {
+    event.preventDefault();
+    if (busy || selected.length < 2) return;
+    const query = { schema: 'storylines-ordinary-analysis-comparison-query/1.0.0',
+      corpus_read_scope: availability.corpus_read_scope,
+      selected_storyline_release_ids: selected, concept_id: concept };
+    try {
+      if (navigationWindow) pushOrdinaryAnalysisComparisonLocation(query, availability,
+        CONCEPT_IDS, navigationWindow);
+    } catch {
+      if (mounted.current) setError('This comparison could not be saved in browser history.');
+      return;
+    }
+    await runQuery(query);
   }
   function toggle(releaseId, checked) {
     generation.current += 1;

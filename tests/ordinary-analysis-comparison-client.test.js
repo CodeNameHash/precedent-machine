@@ -4,7 +4,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { decodeOrdinaryAnalysisComparisonAvailability,
-  compareOrdinaryAnalyses, loadOrdinaryComparisonEvidence }
+  compareOrdinaryAnalyses, loadOrdinaryComparisonEvidence,
+  decodeOrdinaryAnalysisComparisonLocation, observeOrdinaryAnalysisComparisonLocation,
+  ordinaryAnalysisComparisonHref, pushOrdinaryAnalysisComparisonLocation,
+  replaceOrdinaryAnalysisComparisonLocation }
   = require('../lib/client/ordinary-analysis-comparison');
 const { COMPARISON_QUALIFICATION }
   = require('../lib/storylines/ordinary-analysis-comparison-public');
@@ -61,6 +64,41 @@ const result = { schema: 'storylines-ordinary-analysis-comparison-result/1.0.0',
         qualification: 'REVIEWED_RELEASE' },
       state: 'NO_MATCHING_ELIGIBLE_POSITIVE_FACT', matching_fact_count: 0, facts: [] }
   ], qualification: COMPARISON_QUALIFICATION };
+const conceptIds = ['governance.decision', 'bid.proposal'];
+
+function fakeWindow(initialSearch = '', initialState = { page: 'comparison' }) {
+  const listeners = { popstate: new Set(), pageshow: new Set(), pagehide: new Set() };
+  const entries = [{ href: `/storylines/compare${initialSearch}`, state: initialState }];
+  let entry = 0;
+  function select(saved) {
+    const parsed = new URL(saved.href, 'https://comparison.example');
+    windowObject.location.pathname = parsed.pathname;
+    windowObject.location.search = parsed.search;
+    windowObject.history.state = saved.state;
+  }
+  const windowObject = { location: { pathname: '/storylines/compare', search: initialSearch },
+    history: { state: initialState, replaceState(state, _title, href) {
+      entries[entry] = { href, state }; select(entries[entry]);
+    }, pushState(state, _title, href) {
+      entries.splice(entry + 1); entries.push({ href, state }); entry += 1;
+      select(entries[entry]);
+    }, back() {
+      if (entry === 0) return;
+      entry -= 1; select(entries[entry]);
+      for (const listener of listeners.popstate) listener({ type: 'popstate' });
+    } },
+    addEventListener(type, listener) { listeners[type]?.add(listener); },
+    removeEventListener(type, listener) { listeners[type]?.delete(listener); },
+    dispatchPageShow(persisted = true) {
+      for (const listener of listeners.pageshow) listener({ type: 'pageshow', persisted });
+    },
+    navigate(href) {
+      entries.splice(entry + 1); entries.push({ href,
+        state: { url: href, as: href, options: {}, __N: true, key: 'event-key' } });
+      entry += 1; select(entries[entry]);
+    } };
+  return windowObject;
+}
 
 test('decodes the exact immutable availability contract', () => {
   assert.deepEqual(decodeOrdinaryAnalysisComparisonAvailability(availability), availability);
@@ -121,4 +159,60 @@ test('opens exact source context using the selected release and fact identities'
         analysis_snapshot_id: id('analysis-snapshot', '6'), result: evidence }) }; } });
   assert.match(call[0], /source_context=1/);
   assert.match(call[0], new RegExp(encodeURIComponent(fact.record_id)));
+});
+
+test('comparison URL stores only the exact submitted query and validates it against availability', () => {
+  const href = ordinaryAnalysisComparisonHref(query, availability, conceptIds);
+  const parsed = new URL(href, 'https://comparison.example');
+  assert.equal(parsed.pathname, '/storylines/compare');
+  assert.deepEqual(decodeOrdinaryAnalysisComparisonLocation(parsed.search,
+    availability, conceptIds), query);
+  assert.deepEqual([...parsed.searchParams.keys()], ['comparison', 'set', 'deal', 'deal', 'event']);
+  for (const key of ['result', 'fact', 'job_id', 'analysis_snapshot_id']) {
+    assert.equal(parsed.searchParams.has(key), false);
+  }
+});
+
+test('comparison URL rejects changed sets, unknown deals and malformed input', () => {
+  const valid = new URL(ordinaryAnalysisComparisonHref(query, availability, conceptIds),
+    'https://comparison.example');
+  const changedSet = new URL(valid); changedSet.searchParams.set('set', id('corpus-scope', 'f'));
+  const unknownDeal = new URL(valid); unknownDeal.searchParams.delete('deal');
+  unknownDeal.searchParams.append('deal', query.selected_storyline_release_ids[1]);
+  unknownDeal.searchParams.append('deal', id('storyline-release', 'f'));
+  const unknownEvent = new URL(valid); unknownEvent.searchParams.set('event', 'unknown.event');
+  assert.equal(decodeOrdinaryAnalysisComparisonLocation('', availability, conceptIds), null);
+  for (const search of [`${valid.search}&event=bid.proposal`, `${valid.search}&result=saved`,
+    changedSet.search, unknownDeal.search, unknownEvent.search]) {
+    assert.throws(() => decodeOrdinaryAnalysisComparisonLocation(search,
+      availability, conceptIds), /ORDINARY_ANALYSIS_COMPARISON_CLIENT_LOCATION_INVALID/);
+  }
+});
+
+test('comparison history preserves Next state and observes event Back as a fresh query', () => {
+  const nextState = { url: '/storylines/compare', as: '/storylines/compare',
+    options: { _shouldResolveHref: false }, __N: true, key: 'comparison-key' };
+  const windowObject = fakeWindow('', nextState); const restored = [];
+  const stop = observeOrdinaryAnalysisComparisonLocation({ windowObject, availability, conceptIds,
+    onChange: value => restored.push(value), onInvalid: error => { throw error; } });
+  const href = pushOrdinaryAnalysisComparisonLocation(query, availability, conceptIds, windowObject);
+  assert.equal(windowObject.history.state.url, href);
+  assert.equal(windowObject.history.state.as, href);
+  assert.equal(windowObject.history.state.options.shallow, true);
+  assert.equal(windowObject.history.state.options.scroll, false);
+  assert.equal(windowObject.history.state.key, 'comparison-key');
+  windowObject.navigate(result.releases[0].facts[0].event_href);
+  windowObject.history.back();
+  assert.deepEqual(restored, [query]);
+  stop();
+});
+
+test('location replacement can restore or clear the current comparison entry', () => {
+  const windowObject = fakeWindow();
+  replaceOrdinaryAnalysisComparisonLocation(query, availability, conceptIds, windowObject);
+  assert.deepEqual(decodeOrdinaryAnalysisComparisonLocation(windowObject.location.search,
+    availability, conceptIds), query);
+  replaceOrdinaryAnalysisComparisonLocation(null, availability, conceptIds, windowObject);
+  assert.equal(windowObject.location.search, '');
+  assert.deepEqual(windowObject.history.state, { page: 'comparison' });
 });

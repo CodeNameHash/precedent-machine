@@ -9091,7 +9091,10 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       the screen edge. Both repairs are implemented: the complete page is
       rendered only while current, and tooltip position is measured without
       an animated transform and kept within the viewport. Inactive tooltips
-      do not occupy layout space. Final browser acceptance remains pending.
+      do not occupy layout space. The clean 7cb7c8b checkout passes type checking
+      and the full active test suite. Its Git-built private Preview opens all
+      three checked deal views and the checklist. Final hover and sidebar
+      browser acceptance remains pending; the shared link still serves 43f341b.
       Comments 20, 29 and 34 retain their source/classification review warnings.
       Comment 31 and overall concision still need Ben's product review. The
       other comments are implemented, explicitly withdrawn or excluded because
@@ -9472,6 +9475,14 @@ completed product item. Non-empty browser testing uses synthetic reviewed
 fixtures only. Actual activation still requires eligible reviewed facts from
 at least two existing deals and the expressly held configuration authority.
 The retained zero-positive-fact SecureWorks version cannot satisfy this need.
+The submitted comparison query now remains in its URL: exact saved-set ID,
+selected deal versions and event type only. Refresh and event-to-Back restore
+those controls and request verified results again. No result facts are kept
+in browser history. Invalid or changed sets clear without requesting facts.
+Independent review and 43 comparison/Search regression checks pass. A synthetic
+browser round trip retained two selected deals and Proposals, with a changed
+response marker proving a fresh read. Temporary fixtures and routes were removed.
+This is code and synthetic verification, not activation on the existing deals.
 
 Semantic retrieval remains separate and open. The repository's existing
 retrieval and phrase-clustering paths are lexical. There is no verified vector
