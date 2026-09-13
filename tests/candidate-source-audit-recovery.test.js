@@ -529,7 +529,8 @@ test('an independent file-store CAS winner converges received revalidation on on
   const recovered = await runCandidateSourceAudit({ ...state.input, store: wrappedStore,
     provider: current,
     recovery: { journal: state.journal, received_attempt_id: state.attempt.attempt_id } });
-  assert.equal(recovered.status, 'partial');
+  assert.equal(recovered.status, 'ready');
+  assert.ok(recovered.audit);
   assert.equal(conflicts, 1);
   const run = winningStore.findRunByIdempotencyKey(state.input.idempotency_key);
   assert.equal(run.recovery_lineage.length, 2);
@@ -572,6 +573,30 @@ test('received revalidation completes only its failed batch and cold repeat does
   assert.equal(cold.liveCallCount, 0);
   assert.deepEqual(fs.readFileSync(path.join(state.analysis, 'candidate-source-audit.json')), storeBytes);
   assert.deepEqual(fs.readFileSync(attemptPath), journalBytes);
+});
+
+test('final recovery publishes the audit and ready state in its one completion write', async t => {
+  const state = await twoBatchFailure(t, 2);
+  const selected = state.retry(state.firstAttempt);
+  const store = state.input.store;
+  let completions = 0;
+  const wrapped = { ...store,
+    completeRecoveryBatch(...args) {
+      completions += 1;
+      const result = store.completeRecoveryBatch(...args);
+      const saved = store.getRun(result.audit_run_id);
+      assert.equal(saved.status, 'ready');
+      assert.ok(store.getAudit(saved.candidate_source_audit_id));
+      return result;
+    },
+    putAudit() { throw new Error('SEPARATE_RECOVERY_AUDIT_WRITE_FORBIDDEN'); }
+  };
+  const result = await runCandidateSourceAudit({ ...state.input, ...selected, store: wrapped });
+  assert.equal(result.status, 'ready');
+  assert.equal(completions, 1);
+  assert.equal(selected.calls(), 1);
+  const { readCandidateSourceAuditResult } = require('../lib/storylines/phase1c-candidate-source-audit-runner');
+  assert.equal(readCandidateSourceAuditResult(state.input).status, 'ready');
 });
 
 test('two cold callers recover one received retry without duplicate model records', async t => {
@@ -688,6 +713,41 @@ test('an atomic recovery record collision preserves both the run and model histo
       { ...record, model_run_id: 'new-model' }, { status: 'partial' }),
     /AUDIT_RUN_VERSION_CONFLICT/);
     assert.deepEqual(store.getRun(run.audit_run_id), run);
+    assert.deepEqual(store.listModelRuns(run.audit_run_id), [record]);
+  }
+});
+
+test('final recovery rolls back its run and model when the audit collides or is not bound', t => {
+  const { createMemoryCandidateSourceAuditStore }
+    = require('../lib/storylines/phase1c-candidate-source-audit-store');
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'atomic-final-audit-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const store of [createMemoryCandidateSourceAuditStore(),
+    createFileCandidateSourceAuditStore({ directory: root })]) {
+    const run = { audit_run_id: 'run-final', idempotency_key: 'final', version: 1,
+      status: 'failed', batch_ids: ['batch-final'] };
+    const record = { model_run_id: 'model-final', audit_run_id: run.audit_run_id,
+      status: 'COMPLETED', raw_response: { output: 'first' } };
+    const savedAudit = { candidate_source_audit_id: 'audit-final', batch_ids: run.batch_ids,
+      output: 'saved' };
+    const patch = { status: 'ready', candidate_source_audit_id: savedAudit.candidate_source_audit_id,
+      completed_batch_ids: run.batch_ids };
+    store.putRun(run);
+    store.putAudit(savedAudit);
+    assert.throws(() => store.completeRecoveryBatch(run.audit_run_id, 1, record, patch,
+      { ...savedAudit, output: 'changed' }), /CANDIDATE_SOURCE_AUDIT_ID_COLLISION/);
+    for (const [changedPatch, changedAudit] of [[patch, null],
+      [{ ...patch, candidate_source_audit_id: 'other' }, savedAudit],
+      [{ ...patch, completed_batch_ids: [] }, savedAudit],
+      [patch, { ...savedAudit, batch_ids: [] }]]) {
+      assert.throws(() => store.completeRecoveryBatch(run.audit_run_id, 1, record,
+        changedPatch, changedAudit), /AUDIT_RECOVERY_FINAL_AUDIT_INVALID/);
+    }
+    assert.deepEqual(store.getRun(run.audit_run_id), run);
+    assert.deepEqual(store.listModelRuns(run.audit_run_id), []);
+    assert.deepEqual(store.getAudit(savedAudit.candidate_source_audit_id), savedAudit);
+    store.completeRecoveryBatch(run.audit_run_id, 1, record, patch, savedAudit);
+    assert.equal(store.getRun(run.audit_run_id).status, 'ready');
     assert.deepEqual(store.listModelRuns(run.audit_run_id), [record]);
   }
 });

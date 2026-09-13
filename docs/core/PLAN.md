@@ -57,11 +57,11 @@ in the reading page. A compact summary must not omit a condition that changes
 its meaning. Similar topics across meetings may be browseable together, but
 claims of continuation, resolution or changed position require saved support.
 
-Current allocation: root integrates the verified product changes and resolves
-the remaining slow first load. The visible Background task has verified scope,
-meeting grouping and bounded source context, and now checks Documents against
-its acceptance checklist. The visible search task verifies typed filters,
-refusal, source expansion and return navigation. Reassign each task to the next
+Current allocation: root integrates and verifies the combined product changes.
+The visible Background task has completed Documents acceptance and now fixes
+Board filters lost during an event round trip. The visible search task has
+verified exact linked proposal context and now reduces source-opening time
+without changing source or section checks. Reassign each task to the next
 independent item above when its current work is verified. No extra research or
 new platform work is required before these behaviours reach the page.
 
@@ -9218,19 +9218,36 @@ disclosures, including the stated $10,000,000 contingent BofA fee and its paymen
 conditions. Role definitions still say "identified as", not "engaged". These
 changes pass focused tests and independent review. Exact return-to-row checks
 for these two views await the shared navigation update. The Board update keeps
-each compact topic/action overview inside its meeting and retains meeting
-filters on an event round trip; its combined browser check remains pending.
+each compact topic/action overview inside its meeting. Its completed live
+check at 4d948a3 restored the query, topic and exact child row after Back. The
+initial loading screen had briefly hidden the controls; it was not filter
+loss. URL-backed filters are being added for refresh and bookmark retention.
 
 Search proposal context in private Preview a4d3675 follows exact saved candidate
 references only. Reviewed references map to the current included revision in
 the verified saved version. The linked proposal retains its own issue flag and
 source control, separately from the Board source. The reviewed-reference fix
-passes independent review and 58 Search checks. Live acceptance remains
-pending. Saved records still lack a separate rejection classification and
+passes independent review and 58 Search checks. Live acceptance passed on
+a4d3675: 20 Board-response results, separate exact proposal and Board sources,
+source retry, 390-pixel layout, and preserved search state after an event round
+trip. Saved records still lack a separate rejection classification and
 reason field, so this does not close the rejection-search checklist item or
 claim general natural-language search. No model call or saved-data write was
-made. The older review page now uses the shared product navigation in code;
-that small change still awaits deployment and live verification.
+made. The older review page now uses the shared product navigation in private
+Preview 4d948a3. Authenticated page checks confirm Deals, Search and Checklist
+links. Browser checks confirm the comment editor, disabled empty Save action,
+no horizontal overflow at 390 pixels and no page errors. No comment was saved.
+
+Combined verification at 4d948a3 is not complete. The full offline test command
+stopped in a category with 1,446 passing tests, one failure and four skips. Two
+simultaneous recovery callers returned a write conflict and a partial result,
+instead of one ready result. The same test passed three isolated runs, but
+that does not clear the full-run failure. A deterministic regression reproduced
+the intermediate partial state. The repair saves the final recovery record,
+audit and ready state in one locked write. Both recovery paths and collision
+rollback pass independent review and 46 focused checks. The combined full
+suite must run again. No deal was rerun and the stable shared URL remains on
+2a86f5c.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser
