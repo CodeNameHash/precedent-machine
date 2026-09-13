@@ -109,13 +109,13 @@ function publisherWithObservedReader(observer) {
   }
 }
 
-test('publisher verifies every 1.1 object before installing the sole attachment', async t => {
+test('publisher verifies every 1.2 object before installing the sole attachment', async t => {
   const f = await setup(t);
   const modelCalls = f.saved.provider.callCount;
   const attachment = await f.publisher.publish(f.input);
   assert.deepEqual(attachment, f.installed);
   assert.equal(attachment.authority.derivation_version,
-    'storylines-ordinary-analysis-serving-derivation/1.1.0');
+    'storylines-ordinary-analysis-serving-derivation/1.2.0');
   assert.equal(f.events.at(-1).type, 'install');
   const puts = f.events.filter(row => row.type === 'put');
   const firstPut = f.events.findIndex(row => row.type === 'put');
@@ -130,7 +130,8 @@ test('publisher verifies every 1.1 object before installing the sole attachment'
     `objects/${attachment.manifest_descriptor.sha256}.json`,
     ...manifest.draft_page_set.pages.map(row => `objects/${row.sha256}.json`),
     `objects/${manifest.trust.sha256}.json`,
-    ...manifest.evidence.objects.map(row => `objects/${row.sha256}.json`)
+    ...manifest.evidence.objects.map(row => `objects/${row.sha256}.json`),
+    `objects/${manifest.meeting_anchors.sha256}.json`
   ]);
   assert.equal(f.saved.provider.callCount, modelCalls);
 });

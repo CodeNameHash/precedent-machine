@@ -121,6 +121,18 @@ test('generated narrative appends one immutable DRAFT with complete model proven
   assertOrdinaryNarrativeState(result.state);
 });
 
+test('a large saved review workspace can read empty history and append without relaxing command limits', () => {
+  const before = workspace();
+  before.analysis_snapshot.source_context = Array.from({ length: 104200 }, () => 'saved');
+  assert.equal(assertOrdinaryNarrativeState(before), before);
+  const generated = appendGeneratedNarrativeRevision(before, generatedCommand());
+  assert.equal(generated.state.analysis_snapshot.source_context.length, 104200);
+  const replay = appendGeneratedNarrativeRevision(generated.state, generatedCommand());
+  assert.equal(replay.replayed, true);
+  const oversizedCommand = generatedCommand({ extra: Array.from({ length: 104200 }, () => 'input') });
+  assert.throws(() => appendGeneratedNarrativeRevision(before, oversizedCommand), /NARRATIVE_PLAIN_DATA_INVALID/);
+});
+
 test('same request replays exactly and changed request content conflicts', () => {
   const first = appendGeneratedNarrativeRevision(workspace(), generatedCommand());
   const replay = appendGeneratedNarrativeRevision(first.state, generatedCommand({

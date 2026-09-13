@@ -39,7 +39,7 @@ const preview = {
 
 async function setup(t, { selectionKey, assessmentPartition = null,
   sourceAuditProfile = PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
-  includeVerifiedArtifact = false } = {}) {
+  includeVerifiedArtifact = false, verifiedArtifactFactory = null } = {}) {
   const saved = await createOrdinaryAnalysisResultFixture(t, { assessmentPartition,
     sourceAuditProfile });
   if (selectionKey) {
@@ -53,10 +53,10 @@ async function setup(t, { selectionKey, assessmentPartition = null,
     sourceDirectory: saved.sourceDirectory, outputDirectory: packageDirectory,
     extractionProfile: DISCLOSURE_PROCESS_PROFILE,
     sourceAuditProfile });
-  const verifiedArtifact = includeVerifiedArtifact
+  const verifiedArtifact = verifiedArtifactFactory ? verifiedArtifactFactory(saved) : (includeVerifiedArtifact
     ? (await reopenOrdinaryAnalysisResultPackageWithArtifact({ job: saved.job,
       directory: packageDirectory, receipt, extractionProfile: DISCLOSURE_PROCESS_PROFILE,
-      sourceAuditProfile })).verified_artifact : null;
+      sourceAuditProfile })).verified_artifact : null);
   let currentJob = structuredClone(saved.job);
   let releases = 0;
   let deliveryOpens = 0;
@@ -473,4 +473,38 @@ test('a delivered package with a wrong identity is still released', async t => {
   await assert.rejects(f.runtime.read({ job_id: f.saved.job.ordinary_analysis_job_id }),
     /RESULT_RUNTIME_DELIVERY_INVALID/);
   assert.equal(f.releases, 1);
+});
+
+test('Background scope is derived once from the verified package snapshot without evidence reads', async t => {
+  let artifact;
+  const f = await setup(t, { verifiedArtifactFactory(saved) {
+    const documentId = 'a'.repeat(64);
+    const range = { range_id: `structural-range:${'b'.repeat(64)}`, range_key: 'BACKGROUND',
+      scope_role: 'BACKGROUND', start_byte: 100, end_byte: 200, text_sha256: 'c'.repeat(64) };
+    const sourceUnitId = `source-unit:${'d'.repeat(64)}`;
+    artifact = { snapshot: { analysis_snapshot_id: saved.job.outcome.analysis_snapshot_id,
+      analysis_run_id: saved.job.outcome.analysis_run_id, transaction_id: 'e'.repeat(64),
+      source_scope: { state: 'PARTIAL', basis: 'SELECTED_STRUCTURAL_RANGES',
+        whole_filing_complete: false, document_id: documentId,
+        selected_source_unit_ids: [sourceUnitId], selected_ranges: [range] },
+      section_manifest: { section_manifest_id: `ordered-section-manifest:${'f'.repeat(64)}`,
+        document_id: documentId, source_scope: { state: 'SELECTED_RANGES_ONLY',
+          whole_document_complete: false, selected_range_ids: [range.range_id],
+          excluded_range_ids: [] }, ranges: [range], unit_provenance: [{
+          source_unit_id: sourceUnitId, range_ref: { range_id: range.range_id,
+            range_key: range.range_key, scope_role: range.scope_role } }] },
+      candidates: [{ candidate_id: `candidate:${'1'.repeat(64)}`, document_id: documentId,
+        source_unit_id: sourceUnitId }] } };
+    return artifact;
+  } });
+  const result = await f.runtime.readBackgroundRecordScope({
+    job_id: f.saved.job.ordinary_analysis_job_id });
+  assert.equal(result.state, 'READY');
+  assert.equal(result.result.candidate_counts.background, 1);
+  assert.equal(result.result.background_range.start_byte, 100);
+  artifact.snapshot.candidates.push(structuredClone(artifact.snapshot.candidates[0]));
+  assert.deepEqual(await f.runtime.readBackgroundRecordScope({
+    job_id: f.saved.job.ordinary_analysis_job_id }), result);
+  assert.equal(f.deliveryOpens, 2);
+  assert.equal(f.releases, 2);
 });

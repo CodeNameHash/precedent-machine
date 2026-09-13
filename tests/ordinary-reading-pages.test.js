@@ -26,6 +26,47 @@ function account(rows) {
 const ref = number => ({ kind: 'CANDIDATE', candidate_id: id('candidate', number),
   concept_id: 'meeting.occurrence', evidence_span_id: id('evidence-span', number) });
 
+test('verified display anchors group decisions without changing IDs and bind continuation cursors', () => {
+  const rows = [occurrence(1, 'meeting.occurrence', { meeting_label: 'Board meeting' }),
+    occurrence(2, 'governance.decision', { decision_action: 'Approved forecasts' }),
+    ...Array.from({ length: 20 }, (_, index) => occurrence(index + 3, 'process.material_event', {
+      description: `Saved event ${index}` }))];
+  const source = account(rows);
+  const before = structuredClone(source);
+  const anchor = { child_occurrence_id: id('occurrence', 2), meeting_occurrence_id: id('occurrence', 1),
+    child_candidate_id: id('candidate', 2), meeting_candidate_id: id('candidate', 1),
+    child_evidence_span_id: id('evidence-span', 2), meeting_evidence_span_id: id('evidence-span', 1) };
+  const prior = selectReadingPage(source);
+  const next = selectReadingPage(source, {}, [], [anchor]);
+  assert.equal(next.total_groups, prior.total_groups - 1);
+  assert.deepEqual(next.groups[0].members.map(member => member.occurrence_id),
+    [id('occurrence', 1), id('occurrence', 2)]);
+  assert.equal(next.ordinary_chronological_account_id, prior.ordinary_chronological_account_id);
+  assert.throws(() => selectReadingPage(source, { cursor: prior.next_cursor }, [], [anchor]), /CURSOR_INVALID/);
+  assert.deepEqual(source, before);
+  for (const change of [{ child_candidate_id: id('candidate', 99) },
+    { meeting_evidence_span_id: id('evidence-span', 99) }, { child_occurrence_id: id('occurrence', 99) }]) {
+    assert.throws(() => selectReadingPage(source, {}, [], [{ ...anchor, ...change }]), /ANCHOR_INVALID/);
+  }
+  assert.throws(() => selectReadingPage(source, {}, [], [anchor, anchor]), /ANCHOR_INVALID/);
+});
+
+test('before and after Board meeting events remain separate even with an explicit meeting reference', () => {
+  for (const relative_time of ['after the Board meeting', 'following that meeting',
+    'before this Board meeting', 'after the meeting']) {
+    const source = account([
+      occurrence(1, 'meeting.occurrence', { meeting_label: 'Board meeting' }),
+      occurrence(2, 'governance.decision', { decision_action: 'Contact Pfizer',
+        relative_time, meeting_reference: ref(1) })
+    ]);
+    assert.equal(selectReadingPage(source).total_groups, 2);
+    const anchor = { child_occurrence_id: id('occurrence', 2), meeting_occurrence_id: id('occurrence', 1),
+      child_candidate_id: id('candidate', 2), meeting_candidate_id: id('candidate', 1),
+      child_evidence_span_id: id('evidence-span', 2), meeting_evidence_span_id: id('evidence-span', 1) };
+    assert.throws(() => selectReadingPage(source, {}, [], [anchor]), /READING_MEETING_ANCHOR_INVALID/);
+  }
+});
+
 test('reading cards preserve a source-check flag without changing canonical identity', () => {
   const row = occurrence(1, 'process.signing', { agreement_name: 'Three NDAs' });
   row.records[0].exception_state = 'FLAGGED';
@@ -44,6 +85,53 @@ test('reading cards preserve a source-check flag without changing canonical iden
     jobId: 'job', accountId: page.ordinary_chronological_account_id,
     snapshotId: page.analysis_snapshot_id, readScope: page.read_scope
   }), /READING_PAGE_INVALID/);
+});
+
+test('verified source links combine one disclosure and proposed terms without merging entered exclusivity', () => {
+  const rows = [occurrence(1, 'bid.proposal', { bidder: 'Party 2', consideration: 'Revised milestones' }),
+    occurrence(2, 'bid.change', { description: 'Revised milestones and proposed exclusivity' }),
+    occurrence(3, 'exclusivity.proposed_term_change', { requesting_party: 'Party 2' }),
+    occurrence(4, 'exclusivity.entered', { parties: ['Target', 'Party 2'] }),
+    occurrence(5, 'contact.event', { participants: ['Target advisers', 'Party 3'] }),
+    occurrence(6, 'contact.event', { participants: ['Target advisers', 'Party 4'] })];
+  for (const index of [1, 2]) rows[index].records[0].evidence_span_ids = [id('evidence-span', 1)];
+  rows[5].records[0].evidence_span_ids = [id('evidence-span', 5)];
+  const link = (anchor, child, basis) => ({
+    anchor_occurrence_id: rows[anchor].occurrence_id, child_occurrence_id: rows[child].occurrence_id,
+    anchor_candidate_id: rows[anchor].records[0].record_id, child_candidate_id: rows[child].records[0].record_id,
+    anchor_concept_id: rows[anchor].records[0].concept_id, child_concept_id: rows[child].records[0].concept_id,
+    anchor_evidence_span_id: rows[anchor].records[0].evidence_span_ids[0],
+    child_evidence_span_id: rows[child].records[0].evidence_span_ids[0], basis
+  });
+  const links = [link(0, 1, 'EXACT_REVISED_PROPOSAL_RECORD'),
+    link(0, 2, 'EXPLICIT_PROPOSAL_EXCLUSIVITY_TERM'), link(4, 5, 'EXPLICIT_EACH_OF_CONTACT_LIST')];
+  const source = account(rows), before = structuredClone(source);
+  const grouped = selectReadingPage(source, {}, [], [], links);
+  assert.equal(grouped.groups.length, 3);
+  assert.deepEqual(grouped.groups[0].members.map(row => row.occurrence_id), rows.slice(0, 3).map(row => row.occurrence_id));
+  assert.equal(grouped.groups[1].members[0].occurrence_id, rows[3].occurrence_id);
+  assert.equal(grouped.groups[2].members.length, 2);
+  assert.equal(grouped.groups[0].summary_links.length, 2);
+  const expected = { jobId: 'job', accountId: grouped.ordinary_chronological_account_id,
+    snapshotId: grouped.analysis_snapshot_id, readScope: grouped.read_scope };
+  assert.equal(decodeReadingPage({ job_id: 'job', result: grouped }, expected), grouped);
+  for (const invalid of [{ basis: 'SAME_DATE' }, { child_occurrence_id: id('occurrence', 99) },
+    { anchor_occurrence_id: id('occurrence', 3) }, { extra: true }]) {
+    const changed = structuredClone(grouped);
+    Object.assign(changed.groups[0].summary_links[0], invalid);
+    assert.throws(() => decodeReadingPage({ job_id: 'job', result: changed }, expected), /READING_PAGE_INVALID/);
+  }
+  assert.equal(grouped.ordinary_chronological_account_id,
+    selectReadingPage(source).ordinary_chronological_account_id);
+  assert.deepEqual(source, before);
+  for (const change of [{ child_candidate_id: id('candidate', 99) },
+    { child_evidence_span_id: id('evidence-span', 99) }, { basis: 'SAME_DATE' },
+    { child_concept_id: 'exclusivity.entered' }]) {
+    assert.throws(() => selectReadingPage(source, {}, [], [], [{ ...links[0], ...change }]), /SOURCE_LINK_INVALID/);
+  }
+  assert.throws(() => selectReadingPage(source, {}, [], [], [...links, links[0]]), /SOURCE_LINK_INVALID/);
+  assert.throws(() => selectReadingPage(source, {}, [], [], [links[2],
+    link(5, 4, 'EXPLICIT_EACH_OF_CONTACT_LIST')]), /SOURCE_LINK_INVALID/);
 });
 
 function reviewed(rows) {

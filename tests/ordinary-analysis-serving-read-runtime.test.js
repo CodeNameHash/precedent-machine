@@ -25,6 +25,10 @@ const { createOrdinaryAnalysisServingAttachment }
   = require('../lib/server/ordinary-analysis-serving-attachment');
 const { createOrdinaryAnalysisServingReadRuntime }
   = require('../lib/server/ordinary-analysis-serving-read-runtime');
+const { projectOrdinaryChronologicalAccount }
+  = require('../lib/client/ordinary-chronological-account');
+const { selectOrdinaryChronologicalAccountPage }
+  = require('../lib/server/ordinary-chronological-account-pages');
 const { appendOrdinaryAnalysisDraftPage, decodeOrdinaryAnalysisDraftPage,
   startOrdinaryAnalysisDraftAssembly, verifyOrdinaryAnalysisDraftPageSet }
   = require('../lib/client/ordinary-analysis-draft-pages');
@@ -304,6 +308,43 @@ test('chronological account reads the complete verified draft before selecting b
   }
 });
 
+test('reading view returns account-bound meeting anchors and old artefacts return explicit absence',
+  async t => {
+    const base = await fixture(t);
+    const current = runtimeFixture(base);
+    const loaded = await current.runtime.readReadingView({
+      job_id: base.job.ordinary_analysis_job_id, event: '', bidder: '', topic: '' });
+    assert.equal(loaded.state, 'READY');
+    assert.equal(loaded.meeting_anchors.schema,
+      'storylines-reading-meeting-anchors/1.1.0');
+    assert.equal(loaded.meeting_anchors.analysis_snapshot_id,
+      base.job.outcome.analysis_snapshot_id);
+    assert.equal(loaded.meeting_anchors.ordinary_chronological_account_id,
+      loaded.result.ordinary_chronological_account_id);
+    assert.ok(Array.isArray(loaded.meeting_anchors.anchors));
+    assert.deepEqual(loaded.reading.filter, { bidder: '', event: '', topic: '' });
+    const manifest = JSON.parse(base.objects.get(
+      `objects/${base.attachment.manifest_descriptor.sha256}.json`));
+    assert.equal(current.storageReads.at(-1),
+      `objects/${manifest.meeting_anchors.sha256}.json`);
+    const draftWithAnchors = await current.runtime.readDraftWithMeetingAnchors({
+      job_id: base.job.ordinary_analysis_job_id });
+    assert.deepEqual(draftWithAnchors.result, loaded.result && (await current.runtime.readDraft({
+      job_id: base.job.ordinary_analysis_job_id })).result);
+    assert.deepEqual(draftWithAnchors.meeting_anchors, loaded.meeting_anchors);
+    const legacy = runtimeFixture(base,
+      { attachment: base.legacyAttachment, objects: base.legacyObjects });
+    const old = await legacy.runtime.readReadingView({
+      job_id: base.job.ordinary_analysis_job_id });
+    assert.equal(old.state, 'READY');
+    assert.equal(old.meeting_anchors, null);
+    const invalid = runtimeFixture(base);
+    await assert.rejects(invalid.runtime.readReadingView({
+      job_id: base.job.ordinary_analysis_job_id, cursor: 'reading-cursor:bad' }),
+    /SERVING_READ_RUNTIME_INPUT_INVALID/);
+    assert.equal(invalid.dbRequests.length, 0);
+  });
+
 test('refuses a serving draft whose audit diagnostics do not match the READY job', async t => {
   const base = await fixture(t);
   const job = structuredClone(base.job);
@@ -337,13 +378,17 @@ test('refuses a complete serving page set without the READY audit diagnostics', 
     `objects/${base.attachment.manifest_descriptor.sha256}.json`));
   const evidence = priorManifest.evidence.objects.map(row => JSON.parse(
     base.objects.get(`objects/${row.sha256}.json`)));
+  const meetingAnchors = JSON.parse(base.objects.get(
+    `objects/${priorManifest.meeting_anchors.sha256}.json`));
+  meetingAnchors.ordinary_chronological_account_id = selectOrdinaryChronologicalAccountPage(
+    projectOrdinaryChronologicalAccount(result)).ordinary_chronological_account_id;
   const artifact = buildOrdinaryAnalysisServingArtifact({
     authority: base.attachment.authority,
     verified_draft: { state: 'READY',
       ordinary_analysis_job_id: base.job.ordinary_analysis_job_id,
       analysis_run_id: base.job.outcome.analysis_run_id,
       analysis_snapshot_id: base.job.outcome.analysis_snapshot_id, result },
-    verified_evidence: evidence
+    verified_evidence: evidence, verified_meeting_anchors: meetingAnchors
   });
   const objects = new Map();
   for (const object of artifact.objects) {

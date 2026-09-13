@@ -323,8 +323,12 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
 }
 
 function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOpenInspection,
-  inspectionLoader, styles, displayMetadata, loadComments, saveComment, initialReadingPage = null }) {
-  const [page, setPage] = React.useState(initialReadingPage);
+  inspectionLoader, styles, displayMetadata, loadComments, saveComment, initialReadingPage = null,
+  backgroundTimeline = false }) {
+  const backgroundAvailable = account.scope_kind === 'ANALYSIS_RUN';
+  const startsInBackground = backgroundAvailable && backgroundTimeline;
+  const [timelineScope, setTimelineScope] = React.useState(startsInBackground ? 'background' : null);
+  const [page, setPage] = React.useState(startsInBackground ? null : initialReadingPage);
   const [filter, setFilter] = React.useState(EMPTY_FILTER);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
@@ -333,11 +337,11 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
   const locatedFragment = React.useRef(null);
   const binding = { jobId, accountId: account.ordinary_chronological_account_id,
     snapshotId: account.analysis_snapshot_id, readScope: account.read_scope };
-  async function load(nextFilter = filter, more = false, seed = page) {
+  async function load(nextFilter = filter, more = false, seed = page, selectedScope = timelineScope) {
     const current = ++generation.current;
     setBusy(true); setError('');
     try {
-      await loadAllReadingPages({ ...binding, filter: nextFilter,
+      await loadAllReadingPages({ ...binding, filter: nextFilter, timelineScope: selectedScope,
         initialPage: more ? seed : null,
         isCurrent: () => generation.current === current,
         onPage: next => setPage(next) });
@@ -346,8 +350,12 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
   }
   React.useEffect(() => {
     locatedFragment.current = null;
-    setFilter(EMPTY_FILTER); setPage(initialReadingPage); setActiveTopic(null);
-    void load(EMPTY_FILTER, true, initialReadingPage);
+    const directEvent = /^#occurrence(?::|%3A)[a-f0-9]{64}$/i.test(window.location.hash);
+    const selectedScope = startsInBackground && !directEvent ? 'background' : null;
+    const seed = selectedScope ? null : initialReadingPage;
+    setTimelineScope(selectedScope);
+    setFilter(EMPTY_FILTER); setPage(seed); setActiveTopic(null);
+    void load(EMPTY_FILTER, true, seed, selectedScope);
     return () => { generation.current += 1; }; },
     [jobId, account.ordinary_chronological_account_id]); // eslint-disable-line react-hooks/exhaustive-deps
   React.useEffect(() => {
@@ -364,6 +372,10 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
   function change(key, value) {
     const next = { ...filter, [key]: value };
     setFilter(next); void load(next);
+  }
+  function changeTimelineScope(nextScope) {
+    setTimelineScope(nextScope); setFilter(EMPTY_FILTER); setPage(null); setActiveTopic(null);
+    void load(EMPTY_FILTER, false, null, nextScope);
   }
   const identity = dealDisplay(displayMetadata, 'Deal account');
   const draft = account.coverage.qualification === 'UNQUALIFIED_DRAFT';
@@ -386,10 +398,11 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
     locatedFragment.current = null;
     window.location.hash = encodeURIComponent(occurrenceId);
     if (!scrollToReadingOccurrence(window.location.hash, document)) {
-      setFilter(EMPTY_FILTER); void load(EMPTY_FILTER);
+      setTimelineScope(null); setFilter(EMPTY_FILTER); setPage(null);
+      void load(EMPTY_FILTER, false, null, null);
     } else locatedFragment.current = window.location.hash;
   }
-  if (!page) return h(ChronologicalDealAccount, { account, busy, error,
+  if (!page && !backgroundAvailable) return h(ChronologicalDealAccount, { account, busy, error,
     onLoadMore: () => void load(EMPTY_FILTER), detailLoader, evidenceLoader, onOpenInspection,
     styles, displayMetadata, loadComments, saveComment });
   return h('main', { className: `${styles.account} ${styles.readingAccount}`, 'data-testid': 'grouped-deal-account' },
@@ -403,8 +416,21 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
       h('p', null, draft ? 'These machine-proposed events have not been accepted as facts.'
         : 'This saved account contains accepted facts.'),
       partial && h('p', null, 'Source coverage is partial. A missing event does not prove it did not occur.'),
-      page && h('p', null, `${page.total_groups} grouped events · ${page.total_records} saved records`)),
+      timelineScope === 'background' && h('p', null,
+        page?.timeline_scope
+          ? 'Timeline from the Background section of the selected filing. Later disclosures are not included.'
+          : 'Checking which saved events belong to the Background section.'),
+      page?.timeline_scope && h('p', null,
+        `${page.total_groups} grouped events. ${page.timeline_scope.outside_background_record_count} records from other sections remain available in the detailed views.`),
+      page?.timeline_scope?.unknown_scope_record_count > 0 && h('p', null,
+        `${page.timeline_scope.unknown_scope_record_count} records have an unconfirmed section and remain visible.`),
+      page && !page.timeline_scope && h('p', null, `${page.total_groups} grouped events · ${page.total_records} saved records`)),
     h('section', { className: styles.readingFilters, 'aria-label': 'Filter all events' },
+      backgroundAvailable && h('label', null, 'Show', h('select', {
+        value: timelineScope || 'all', onChange: event =>
+          changeTimelineScope(event.target.value === 'background' ? 'background' : null) },
+      h('option', { value: 'background' }, 'Background timeline'),
+      h('option', { value: 'all' }, 'All saved sections'))),
       h('label', null, 'Party', h('select', { value: filter.bidder, disabled: !page,
         onChange: event => change('bidder', event.target.value) },
         h('option', { value: '' }, 'All parties'), page?.filter_options.bidders.map(value =>
@@ -416,17 +442,23 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
       (filter.bidder || filter.event) && h('button', { type: 'button',
         onClick: () => { setFilter(EMPTY_FILTER); void load(EMPTY_FILTER); } }, 'Clear filters'),
       page && h('p', null, matchingFilter
-        ? `${page.matching_groups} matching events across the saved account`
+        ? `${page.matching_groups} matching events in this view`
         : 'Updating filters. Previous results remain below.')),
-    busy && h('p', { role: 'status' }, `Loading all events${page ? ` (${page.groups.length} of ${page.matching_groups})` : ''}…`),
+    (busy || !page && !error) && h('p', { role: 'status' },
+      `Loading ${timelineScope === 'background' ? 'Background' : 'all'} events${page ? ` (${page.groups.length} of ${page.matching_groups})` : ''}…`),
     error && h('p', { role: 'alert' }, error, ' ', h('button', { type: 'button',
-      onClick: () => void load(filter, Boolean(matchingFilter)) }, 'Retry')),
+      onClick: () => void load(filter, Boolean(matchingFilter)) }, 'Retry'),
+      timelineScope === 'background' && h('button', { type: 'button',
+        onClick: () => changeTimelineScope(null) }, 'Show all saved sections')),
     h('div', { className: activeTopic ? styles.readingWorkspaceWithSidebar : styles.readingWorkspace },
       h('section', { id: 'deal-timeline', tabIndex: -1, className: styles.readingTimeline, 'aria-label': 'Chronological deal account',
-        'aria-busy': busy }, page?.groups.map(group => h(ReadingEventGroup, {
-          key: group.group_id, group, styles, draft, readScope: account.read_scope,
+        'aria-busy': busy }, page?.groups.map(group => h(React.Fragment, { key: group.group_id },
+        group.members.some(member => member.scope_unknown) && h('p', { className: styles.accountNote },
+          'Section not confirmed. This event is retained for review.'),
+        h(ReadingEventGroup, {
+          group, styles, draft, readScope: account.read_scope,
           detailLoader, evidenceLoader, inspectionLoader, onOpenInspection, loadComments, saveComment,
-          onToken: selectToken, onTopic: setActiveTopic }))),
+          onToken: selectToken, onTopic: setActiveTopic })))),
       activeTopic && h(RelatedHistory, { key: activeTopic.key, topic: activeTopic, binding,
         styles, onClose: () => setActiveTopic(null), onJump: jump })),
     page?.groups.length === 0 && h('p', null, 'No event matches these filters.'),

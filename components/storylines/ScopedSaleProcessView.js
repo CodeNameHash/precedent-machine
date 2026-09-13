@@ -257,6 +257,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     inspectionAvailable, onSelectView: selectView },
     activeView === 'account'
       ? React.createElement(ReadingDealAccount, { account, jobId, initialReadingPage, busy, error,
+        backgroundTimeline: true,
         loadComments: commentsClient.loadComments, saveComment: commentsClient.saveComment,
         inspectionLoader,
         onLoadMore: loadMoreAccount,

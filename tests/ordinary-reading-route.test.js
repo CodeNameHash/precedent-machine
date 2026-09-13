@@ -49,6 +49,33 @@ test('reading refuses rebound saved results before presenting content', async ()
   assert.deepEqual(response.body, { error: 'reading_unavailable' });
 });
 
+test('draft reading uses the verified grouped view with exact filters and rejects a rebound page', async () => {
+  const run = `analysis-run:${'2'.repeat(64)}`;
+  const snapshot = `analysis-snapshot:${'3'.repeat(64)}`;
+  const accountId = `ordinary-chronological-account:${'4'.repeat(64)}`;
+  const readScope = { analysis_run_id: run };
+  const page = { schema: 'storylines-reading-page/1.2.0', analysis_snapshot_id: snapshot,
+    ordinary_chronological_account_id: accountId, read_scope: readScope,
+    transaction_id: 'a'.repeat(64), filter: { bidder: 'Party 1', event: '', topic: '' },
+    cursor: null, next_cursor: null, groups: [], total_groups: 0, matching_groups: 0,
+    start_ordinal: 0, filter_options: { bidders: [], events: [] } };
+  const calls = [];
+  const handler = createOrdinaryReadingHandler({ env, servingProvider: () => ({
+    readReadingView: async input => { calls.push(input); return { state: 'READY',
+      ordinary_analysis_job_id: jobId, analysis_run_id: run, analysis_snapshot_id: snapshot,
+      result: { analysis_snapshot_id: snapshot, ordinary_chronological_account_id: accountId,
+        read_scope: readScope, transaction_id: 'a'.repeat(64) }, reading: page }; }
+  }) });
+  const request = { method: 'GET', headers: { authorization: auth },
+    query: { job_id: jobId, bidder: 'Party 1' } };
+  const response = res(); await handler(request, response);
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(calls, [{ job_id: jobId, bidder: 'Party 1' }]);
+  page.filter.bidder = 'Party 2';
+  const denied = res(); await handler(request, denied);
+  assert.equal(denied.statusCode, 503);
+});
+
 test('reviewed reading route retains exact candidate links after accepted revision selection', async () => {
   const id = (kind, n) => `${kind}:${String(n).repeat(64)}`;
   const releaseId = id('storyline-release', 1);

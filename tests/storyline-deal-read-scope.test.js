@@ -109,7 +109,7 @@ function accountPage(scopeView = view()) {
   return selectOrdinaryChronologicalAccountPage(projectOrdinaryChronologicalAccount(scopeView));
 }
 
-test('grouped reading renders on the first response and remains bound to the original comment account', async () => {
+test('Background timeline starts with an honest loading shell and retains the original comment account', async () => {
   const pageSource = fs.readFileSync(path.join(__dirname, '../pages/storylines/deals/[dealId].js'), 'utf8');
   assert.match(pageSource, /initialReadingPage=\{scopedSaleProcess\.initialReadingPage \|\| null\}/);
   const { selectReadingPage } = require('../lib/server/ordinary-reading-pages');
@@ -126,11 +126,10 @@ test('grouped reading renders on the first response and remains bound to the ori
     result.props.scopedSaleProcess));
   assert.match(html, /data-testid="grouped-deal-account"/);
   assert.match(html, /Filter all events/);
-  assert.match(html, /readingCategoryPill[^>]*>Proposal</);
-  assert.match(html, /<em>from<\/em>/);
-  assert.match(html, /readingPill[^>]*>Pfizer</);
-  assert.match(html, /Consideration: \$47\.50 cash/);
-  assert.match(html, />Comments</);
+  assert.match(html, /Loading Background events/);
+  assert.match(html, /Checking which saved events belong to the Background section/);
+  assert.doesNotMatch(html, /Consideration: \$47\.50 cash/);
+  assert.match(html, /All saved sections/);
   reading.analysis_snapshot_id = `analysis-snapshot:${'f'.repeat(64)}`;
   const denied = response();
   await resolveSaleProcessReadScopePage({ req: request(), res: denied,
@@ -217,6 +216,28 @@ test('a reviewed saved scope uses its exact trusted catalogue title without infe
     runtimeProvider: async () => ({ async read() { return loaded(view(true)); } }) });
   assert.equal(deniedResponse.statusCode, 503);
   assert.equal(denied.props.scopedSaleProcess, null);
+});
+
+test('the exact saved deal title takes priority over a technical selection label', async () => {
+  const trusted = { scope_key: 'metsera-pfizer-draft', label: 'Metsera / Pfizer, saved draft',
+    lane: 'DRAFT', transaction_id: transactionId, ordinary_analysis_job_id: jobId,
+    selection_key: selectionKey, source_bundle_id: binding.source_bundle_id,
+    analysis_run_id: runId, analysis_snapshot_id: snapshotId,
+    candidate_source_audit_id: readyJob().outcome.candidate_source_audit_id,
+    storyline_release_id: null };
+  const result = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId }, env }, {
+    displayCatalogue: [trusted], jobStoreProvider: async () => ({ readJob: async () => readyJob() }),
+    servingRuntimeProvider: async () => ({ readChronologicalAccountPage: async () => loaded(accountPage()) }) });
+  assert.equal(result.props.scopedSaleProcess.displayMetadata.title, 'Metsera / Pfizer');
+  assert.equal(result.props.scopedSaleProcess.initialAccountPage.ordinary_chronological_account_id,
+    accountPage().ordinary_chronological_account_id);
+  const reviewed = await resolveSaleProcessReadScopePage({ req: request(), res: response(),
+    params: { dealId: transactionId }, query: { dealId: transactionId, job_id: jobId,
+      storyline_release_id: releaseId }, env }, {
+    displayCatalogue: [trusted], jobStoreProvider: async () => ({ readJob: async () => readyJob() }),
+    runtimeProvider: async () => ({ read: async () => loaded(view(true)) }) });
+  assert.equal(reviewed.props.scopedSaleProcess.storylineReleaseId, releaseId);
 });
 
 test('display metadata refuses a wrong job, run, snapshot or rebound configured source', async () => {
@@ -355,11 +376,11 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.doesNotMatch(draftHtml, />Deal terms</);
   assert.doesNotMatch(draftHtml, /Metsera, Inc\. \/ Pfizer Inc\./);
   assert.match(draftHtml, /Deal account/);
-  assert.match(draftHtml, /Pfizer made a proposal/);
-  assert.match(draftHtml, /Show labelled details/);
+  assert.match(draftHtml, /Loading Background events/);
+  assert.doesNotMatch(draftHtml, /Pfizer made a proposal/);
   assert.match(draftHtml, /Open saved analysis/);
   assert.match(draftHtml, new RegExp(`/admin/storyline-analysis\\?job_id=${encodeURIComponent(jobId)}`));
-  assert.match(draftHtml, /Unqualified saved draft/);
+  assert.match(draftHtml, /Machine draft/);
   assert.doesNotMatch(draftHtml, /Immutable reviewed release/);
   const releaseHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     { jobId, scopeView: view(true), storylineReleaseId: releaseId,

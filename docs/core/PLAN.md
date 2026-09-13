@@ -87,7 +87,10 @@ Execution view:
   Full active tests and independent issue/API checks pass. Desktop views and
   the exact August 11 Pfizer and June 3 Board explanations were checked live.
   Final browser checks cover the mobile grid correction and shared link.
-  June meeting grouping still needs the separate database approval. These
+  Ben approved the June meeting database update and one Metsera display
+  publication with "Just do it". The database update is applied in private
+  Preview. All six original attachments are retained unchanged. The new
+  Metsera display still needs publication and live verification. These
   page changes do not close the narrative, evaluation or qualification work.
 - Previous verification: As of 2026-09-12, the compact Metsera page was
   live in private Preview at 0b09cd3. NDA and bid summaries use pills. Board
@@ -124,10 +127,10 @@ Execution view:
   focused test set passes 95 checks. Two later compact-copy changes remove
   the repeated simple cash-price sentence and capitalise Management
   Presentation; their recorded examples pass too.
-  The June 3 grouping is prepared separately, not live. Its reviewed migration
+  The June 3 grouping is prepared separately, not yet published. Its applied migration
   appends numbered display attachments and retains the original attachment.
-  A database migration and one Metsera display publication need explicit
-  authority before cutover. The original four occurrences, source evidence,
+  Ben authorised the database migration and one Metsera display publication.
+  The original four occurrences, source evidence,
   account identity and comments remain unchanged. Do not deploy the new
   publisher before the migration or retry any failed evaluation job.
 - Earlier Phase 3 delivery evidence: the chronological Deal account is live in
@@ -1090,7 +1093,7 @@ turn each technical stage into a separate user click or treat per-fact review
 as the default end state. A requirement for actual human review still needs
 the corresponding observed interface action, not an agent claim.
 
-### Phase 0. Clear the road and establish the seam, 2 to 3 days
+### Phase 0. Clear the road and establish the seam
 
 - [x] Adopt this file as the only checklist.
 - [x] Identify the exact admission, source-read, extraction, resolution,
@@ -1158,7 +1161,7 @@ Exit:
 - Ben can open the generated checklist page and see the same checklist state
   as this file.
 
-### Phase 1A. Prove one bid through the extraction spine, 2 to 3 days
+### Phase 1A. Prove one bid through the extraction spine
 
 - [x] Add the injected model provider and durable model-run record.
 - [x] Add recorded-response replay with zero model calls.
@@ -1200,7 +1203,7 @@ Exit:
 - Later estimates are revised from this measured work rather than kept because
   they were written first.
 
-### Phase 1B. Prove review, correction and republication for one bid, UNESTIMATED pending a measured review and correction slice
+### Phase 1B. Prove review, correction and republication for one bid
 
 - [x] Add the minimum authenticated evidence view and one-item review queue.
 - [x] Show the bid proposal, exact paragraph, governing context and wider
@@ -1467,7 +1470,7 @@ successor capability; live history is reported separately and never implied
 by the fixture. Reviewed factual output contains only accepted revisions and
 the trust envelope keeps every excluded or incomplete item visible.
 
-### Phase 1C. Extend the proven spine to meetings and exclusivity, UNESTIMATED pending Phase 1B and publication measurements
+### Phase 1C. Extend the proven spine to meetings and exclusivity
 
 Start after the Phase 1B capability tests and first-publication measurements
 pass. No artificial live successor is required.
@@ -2260,7 +2263,7 @@ These checks prove engineering capability, not reliable autonomous semantic
 judgement, completed review or automatic-publication qualification. Durable
 reference follow-up remains a bounded improvement alongside Phase 2.
 
-### Phase 2. Add the remaining internal-release fact groups, 2 to 4 days
+### Phase 2. Add the remaining internal-release fact groups
 
 Work status: Complete
 
@@ -4305,7 +4308,7 @@ Exit:
 - Missing or partial disclosure is shown honestly.
 - No deal-specific keyword patch is needed to make either deal work.
 
-### Phase 3. Make the complete deal usable by a lawyer, 2 to 3 days
+### Phase 3. Make the complete deal usable by a lawyer
 
 Work status: Complete
 
@@ -9034,7 +9037,7 @@ Ben confirms source coverage and publishes the first reviewed Storyline. The
 reviewed release contains only current accepted revisions. The prior release
 remains addressable after a later edit.
 
-### Phase 4. Add grounded output, search and comparison, 3 to 5 days
+### Phase 4. Add grounded output, search and comparison
 
 Work status: In progress
 
@@ -9075,7 +9078,7 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       reviewed results separate and open exact event/context. This does not
       by itself close natural-language compilation or semantic retrieval below.
 
-Implementation status, not completion, 12 September 2026: the local product now
+Implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser
 rows and retained detail. The timeline shows the first saved Board action with
 its conditions, with further discussion and actions expandable. Search can
@@ -9083,13 +9086,21 @@ filter Board responses to proposals and words in saved detail. It shows the
 saved action, context and conditions, without classifying every result as a
 rejection. Source passages open within the search page on request.
 
+Read-only browser checks passed for the Timeline, Board meetings, Documents,
+Advisers, Proposal history and Board-response search. The search returned 22
+matching saved events and its source and exact-event return links worked.
+The stable shared URL has not yet been moved to this unique Preview.
+
 Authenticated narrative read, edit and explicit wording-review controls are
 connected to retained versions. Synthetic tests cover lost replies, stale edits
 and source-bound history. They do not establish supported real-model narrative
 or a finished live product. No generated narrative has been accepted on Ben's
-behalf. The Background-only timeline fix and saved June meeting publication
-remain separate open work. These local changes still need the private Preview
-check before being reported as live.
+behalf. The Background-only timeline is implemented and passes its local
+scope-switching and exact-event tests. It still needs combined live verification
+with the saved June meeting publication. That publication is authorised but
+not yet applied. A large saved review workspace exposed an overly small
+summary-read limit; its fix passes local regression tests and needs the
+original live request checked again.
 
 Ben authorised this specific parallel path on 2026-09-12: advance the final
 deal page alongside the next plan work. Use the existing deals. Lead with a
@@ -9194,8 +9205,9 @@ Merger Brief components as the visual reference. Keep all original records,
 conditions, citations and comments available without printing each record as a
 separate full summary. The work proceeds in the existing visible UI, grouping
 and review tasks. No new deal run or evaluation retry is authorised by this
-feedback. The prepared numbered-display database update and first Metsera
-publication remain held pending Ben's explicit approval. Do not mark this
+feedback. Ben has since authorised the numbered-display database update and
+one Metsera display publication. The database update is applied; the display
+publication is pending. Do not mark this
 review complete until the actual revised page has been checked.
 
 The compact display and comment changes are integrated locally. One exact
@@ -9435,7 +9447,7 @@ differently worded precedent, compare results, inspect exact context,
 distinguish absence from incomplete coverage and create a reviewed grounded
 restatement.
 
-### Phase 5. Measure the retained five-deal pilot, 2 to 4 days plus lawyer review
+### Phase 5. Measure the retained five-deal pilot
 
 - [ ] Verify the correct filings manually. Do not wait for automated EDGAR
       discovery.
@@ -9481,7 +9493,7 @@ from machine work. Selecting the 50-deal corpus, its further validation subset
 and forecasting the remaining 43 are deferred with the expansion. They do not
 block the current private-product goal.
 
-### Phase 6. Complete the 50-deal internal release, measured estimate plus lawyer review
+### Phase 6. Deferred: 50-deal expansion
 
 Deferred by Ben. Retain this future scope for reference, but do not execute
 the 50-deal run or work solely needed for that expansion without his renewed
