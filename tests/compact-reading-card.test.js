@@ -354,6 +354,9 @@ test('a flagged event offers review in its exact event panel', () => {
     account, initialReadingPage: page, jobId: 'job', styles, ...loaders }));
   assert.ok(html.includes('>Review issue</button>'));
   assert.ok(html.includes('aria-controls="event-review-'));
+  assert.ok(html.includes('Unconfirmed: unresolved issue.'));
+  assert.ok(html.indexOf('Unconfirmed: unresolved issue.') < html.indexOf('>Non-binding proposal<'));
+  assert.ok(!html.includes('This event record has an unresolved issue. Do not treat it as confirmed.'));
 });
 
 test('source-linked contacts use one purpose line with every named party and retain every anchor', () => {

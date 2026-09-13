@@ -268,7 +268,7 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
       id: member.occurrence_id === group.group_id ? undefined : member.occurrence_id,
       'data-occurrence-id': member.occurrence_id, className: styles.readingSummary },
     member.has_review_issue && h('p', { className: styles.accountMaterialNotice },
-      'This event record has an unresolved issue. Do not treat it as confirmed. ',
+      'Unconfirmed: unresolved issue. ',
       typeof inspectionLoader === 'function' && h('button', { type: 'button', className: styles.accountTextButton,
         'aria-controls': panelId,
         'aria-expanded': panel !== null && reviewOccurrenceId === member.occurrence_id,

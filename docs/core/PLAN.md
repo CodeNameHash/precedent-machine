@@ -58,10 +58,10 @@ its meaning. Similar topics across meetings may be browseable together, but
 claims of continuation, resolution or changed position require saved support.
 
 Current allocation: root integrates and verifies the combined product changes.
-The visible Background task has completed Documents acceptance and now fixes
-Board filters lost during an event round trip. The visible search task has
-verified exact linked proposal context and now reduces source-opening time
-without changing source or section checks. Reassign each task to the next
+The visible Background task has completed Documents acceptance and now finishes
+live Board bookmark and filter checks. The visible search task has verified
+common navigation and now diagnoses remaining loading time and the Inspection
+count display without changing source or section checks. Reassign each task to the next
 independent item above when its current work is verified. No extra research or
 new platform work is required before these behaviours reach the page.
 
@@ -9304,8 +9304,28 @@ sentence saying that the parties held negotiations about them. The original
 audit flags that distinction. The display now keeps the saved omission sentence
 alone under a neutral heading, without clearing its warning or changing its
 source, comment, classification or review state. The change passes 44 focused
-presentation checks, type checking and independent review. Live acceptance
-remains open.
+presentation checks, type checking and independent review. Live Preview
+258bc44 shows only the supported omission sentence. Its original warning and
+Ben's source-support comment remain visible on the exact event. No horizontal
+overflow or browser error occurs at 390 pixels. The exact checklist and three
+deal routes also pass authenticated HTTP checks.
+
+Common navigation acceptance passed on fbb537a and carries forward through the
+unrelated f43eacb display changes. Library, exact saved deal, Proposal history,
+Documents, Advisers, Search, exact result, Inspection, saved analysis and checklist
+links preserve their intended saved scope. Empty results, failed Search and an
+unbound legacy route show explicit states and recovery controls. Actual keyboard
+navigation retains visible focus. All checked pages fit 390 pixels with no
+browser errors. Loading time remains open: some transitions took 18-40 seconds.
+The Inspection paging banner also reports the whole saved extraction count
+before its Background filter; its wording and rendered membership are being
+checked. These findings do not close the combined interface/performance item.
+
+The repeated timeline warning is now the compact, explicit "Unconfirmed:
+unresolved issue", followed by the same exact-item Review issue control. Full
+warnings remain in expanded details and Inspection. Conditions and draft status
+are unchanged. Independent review, 28 focused checks and type checking pass;
+the new compact wording still needs its live visual check.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser
