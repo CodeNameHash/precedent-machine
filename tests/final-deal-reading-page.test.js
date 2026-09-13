@@ -118,6 +118,21 @@ test('one Source action loads one detail page and stops when it has no source', 
   assert.equal(result.evidenceError, null);
 });
 
+test('a visible record requests wider source context with its exact saved identity', async () => {
+  let evidenceInput;
+  const savedRecord = record(1, [evidenceId]);
+  const result = await loadAllOccurrenceEvidence({ occurrence: { occurrence_id: occurrenceId },
+    readScope, detail: detailPage([savedRecord]), detailLoader: async () => {
+      throw new Error('detail reread');
+    }, evidenceLoader: async input => { evidenceInput = input; return {
+      quotation: 'Exact source.', context_text: 'Before. Exact source. After.' }; },
+    sourceContext: true });
+  assert.equal(result.evidence[evidenceId].quotation, 'Exact source.');
+  assert.deepEqual(evidenceInput, { readScope, evidenceSpanId: evidenceId,
+    sourceContext: true, analysisSnapshotId: `analysis-snapshot:${suffix('5')}`,
+    occurrenceId, recordId: savedRecord.record_id });
+});
+
 test('each later Source action loads only the next page and its first exact quotation', async () => {
   const second = `ordinary-chronological-occurrence-page-cursor:${suffix('6')}`;
   const third = `ordinary-chronological-occurrence-page-cursor:${suffix('7')}`;

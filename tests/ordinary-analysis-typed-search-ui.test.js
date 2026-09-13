@@ -1,0 +1,208 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
+require.extensions['.css'] = module => { module.exports = {}; };
+
+const { OrdinaryAnalysisSearch } = require('../components/storylines/OrdinaryAnalysisSearch');
+const { ordinaryAnalysisSearchHref }
+  = require('../lib/client/ordinary-analysis-search-navigation');
+
+const catalogue = { schema: 'storylines-ordinary-analysis-search-catalogue/1.0.0', scopes: [
+  { scope_key: 'secureworks-sophos-reviewed', label: 'SecureWorks / Sophos, reviewed' },
+  { scope_key: 'metsera-pfizer-draft', label: 'Metsera / Pfizer, saved draft' }
+] };
+const oldResult = { coverage: { matched_occurrence_count: 1, examined_occurrence_count: 1,
+  excluded_unknown_date_count: 0 }, next_cursor: null, lanes: { reviewed: [], draft: [{
+  scope_key: 'metsera-pfizer-draft', deal_label: 'Metsera / Pfizer', date_state: 'EXACT_DATE',
+  date: '2025-01-01', heading: 'Old result', lead: null, decision_details: [],
+  unresolved_issue: false, bidders: [], source_links: [], href: '/old'
+}] } };
+
+function all(node, type, found = []) {
+  if (!node || typeof node !== 'object') return found;
+  if (node.type === type) found.push(node);
+  React.Children.forEach(node.props?.children, child => all(child, type, found));
+  return found;
+}
+
+function text(node) {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  return React.Children.toArray(node?.props?.children).map(text).join('');
+}
+
+function control(tree, labelText, type) {
+  const label = all(tree, 'label').find(node => text(node).includes(labelText));
+  assert.ok(label, `missing label ${labelText}`);
+  return all(label, type)[0];
+}
+
+function button(tree, label) {
+  const found = all(tree, 'button').find(node => text(node) === label);
+  assert.ok(found, `missing button ${label}`);
+  return found;
+}
+
+function component(tree, name) {
+  let found = null;
+  (function visit(node) {
+    if (!node || typeof node !== 'object' || found) return;
+    if (typeof node.type === 'function' && node.type.name === name) { found = node; return; }
+    React.Children.forEach(node.props?.children, visit);
+  }(tree));
+  assert.ok(found, `missing component ${name}`);
+  return found;
+}
+
+function hookHarness(fetcher, initialResult = null) {
+  const originalState = React.useState;
+  const originalRef = React.useRef;
+  const originalEffect = React.useEffect;
+  const states = [];
+  const refs = [];
+  const effects = [];
+  let stateIndex = 0;
+  let refIndex = 0;
+  React.useState = initial => {
+    const index = stateIndex++;
+    if (!(index in states)) states[index] = typeof initial === 'function' ? initial() : initial;
+    return [states[index], next => { states[index] = typeof next === 'function'
+      ? next(states[index]) : next; }];
+  };
+  React.useRef = initial => {
+    const index = refIndex++;
+    if (!(index in refs)) refs[index] = { current: initial };
+    return refs[index];
+  };
+  React.useEffect = callback => { effects.push(callback); };
+  return {
+    render() {
+      stateIndex = 0; refIndex = 0;
+      return OrdinaryAnalysisSearch({ initialCatalogue: catalogue, initialResult, styles: {}, fetcher });
+    },
+    runEffects() { effects.splice(0).forEach(callback => callback()); },
+    restore() {
+      React.useState = originalState; React.useRef = originalRef; React.useEffect = originalEffect;
+    }
+  };
+}
+
+const tick = () => new Promise(resolve => setImmediate(resolve));
+
+test('shows a compact bounded typed-filter section and the exact Background search limit', () => {
+  const html = renderToStaticMarkup(React.createElement(OrdinaryAnalysisSearch, {
+    initialCatalogue: catalogue, styles: {} }));
+  assert.match(html, /Type search filters/);
+  assert.match(html, /Board responses to proposals; bidder: Pfizer; from: 2025-01-01/);
+  assert.match(html, /All saved events.*all saved Background events/i);
+  assert.match(html, /verified Background sections/i);
+  assert.match(html, /Other filing sections and later disclosures that have not been processed are not included/);
+  assert.doesNotMatch(html, /natural-language search/i);
+});
+
+test('typed Search runs only the compiled query and synchronises the structured controls', async () => {
+  const calls = [];
+  const fetcher = async (url, options) => {
+    calls.push({ url, options });
+    return { ok: false, status: 500, json: async () => ({}) };
+  };
+  const harness = hookHarness(fetcher);
+  try {
+    let tree = harness.render();
+    control(tree, 'Typed filters', 'input').props.onChange({ target: { value:
+      'Board responses to proposals; bidder: Pfizer; from: 2025-01-01; words: closing certainty' } });
+    tree = harness.render();
+    button(tree, 'Search typed filters').props.onClick();
+    tree = harness.render();
+    assert.equal(control(tree, 'Topic', 'select').props.value, 'PROPOSAL_RESPONSE');
+    assert.equal(control(tree, 'Bidder', 'input').props.value, 'Pfizer');
+    assert.equal(control(tree, 'From date', 'input').props.value, '2025-01-01');
+    assert.equal(control(tree, 'Words in saved detail', 'input').props.value, 'closing certainty');
+    assert.match(text(tree), /Interpreted as: Board responses to proposals/);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, '/api/storylines/analysis-search');
+    assert.deepEqual(JSON.parse(calls[0].options.body), {
+      schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+      scope_keys: ['secureworks-sophos-reviewed', 'metsera-pfizer-draft'],
+      bidder: 'Pfizer', event: null, date_from: '2025-01-01', date_to: null,
+      cursor: null, limit: 20, text: 'closing certainty', topic: 'PROPOSAL_RESPONSE'
+    });
+    control(tree, 'Bidder', 'input').props.onChange({ target: { value: 'Metsera' } });
+    tree = harness.render();
+    assert.doesNotMatch(text(tree), /Interpreted as:/);
+    await tick();
+  } finally { harness.restore(); }
+});
+
+test('classification refusal makes no request and the broader query needs its own warned action', async () => {
+  const calls = [];
+  const fetcher = async (url, options) => {
+    calls.push({ url, options });
+    return { ok: false, status: 500, json: async () => ({}) };
+  };
+  const harness = hookHarness(fetcher, oldResult);
+  try {
+    let tree = harness.render();
+    assert.equal(component(tree, 'SearchResults').props.result, oldResult);
+    control(tree, 'Typed filters', 'input').props.onChange({ target: {
+      value: 'Board said no to proposals; bidder: Pfizer' } });
+    tree = harness.render();
+    button(tree, 'Search typed filters').props.onClick();
+    tree = harness.render();
+    assert.equal(calls.length, 0);
+    assert.equal(component(tree, 'SearchResults').props.result, null);
+    assert.match(text(tree), /cannot establish whether a response is an outright rejection/i);
+    assert.match(text(tree), /includes discussion and conditional responses/i);
+    assert.match(text(tree), /does not establish rejection/i);
+    button(tree, 'Search Board responses to proposals').props.onClick();
+    tree = harness.render();
+    assert.equal(calls.length, 1);
+    const query = JSON.parse(calls[0].options.body);
+    assert.equal(query.topic, 'PROPOSAL_RESPONSE');
+    assert.equal(query.bidder, 'Pfizer');
+    assert.deepEqual(query.scope_keys, ['secureworks-sophos-reviewed', 'metsera-pfizer-draft']);
+    assert.equal(control(tree, 'Topic', 'select').props.value, 'PROPOSAL_RESPONSE');
+    assert.equal(control(tree, 'Bidder', 'input').props.value, 'Pfizer');
+    assert.equal(all(tree, 'button').some(node => text(node) === 'Search Board responses to proposals'), false);
+    await tick();
+  } finally { harness.restore(); }
+});
+
+test('restored URL state replaces visible filters and clears stale typed text and interpretation', async () => {
+  const originalWindow = global.window;
+  const listeners = new Set();
+  global.window = { location: { pathname: '/storylines/search', search: '' },
+    history: { state: null, pushState() {} },
+    addEventListener(type, listener) { if (type === 'popstate') listeners.add(listener); },
+    removeEventListener(type, listener) { if (type === 'popstate') listeners.delete(listener); } };
+  const fetcher = async () => ({ ok: false, status: 500, json: async () => ({}) });
+  const harness = hookHarness(fetcher);
+  try {
+    let tree = harness.render(); harness.runEffects();
+    control(tree, 'Typed filters', 'input').props.onChange({ target: {
+      value: 'Board responses to proposals; bidder: Pfizer' } });
+    tree = harness.render();
+    button(tree, 'Search typed filters').props.onClick();
+    tree = harness.render();
+    assert.match(text(tree), /Interpreted as:/);
+    const restoredQuery = { schema: 'storylines-ordinary-analysis-search-query/1.1.0',
+      scope_keys: ['metsera-pfizer-draft'], bidder: 'Metsera', event: null,
+      date_from: null, date_to: null, cursor: null, limit: 20,
+      text: 'restored words', topic: null };
+    const href = ordinaryAnalysisSearchHref(restoredQuery);
+    global.window.location.search = new URL(href, 'https://search.example').search;
+    for (const listener of listeners) listener();
+    await tick();
+    tree = harness.render();
+    assert.equal(control(tree, 'Typed filters', 'input').props.value, '');
+    assert.equal(control(tree, 'Bidder', 'input').props.value, 'Metsera');
+    assert.equal(control(tree, 'Words in saved detail', 'input').props.value, 'restored words');
+    assert.deepEqual(all(tree, 'input').filter(node => node.props.type === 'checkbox')
+      .map(node => node.props.checked), [false, true]);
+    assert.doesNotMatch(text(tree), /Interpreted as:/);
+  } finally {
+    harness.restore(); global.window = originalWindow;
+  }
+});

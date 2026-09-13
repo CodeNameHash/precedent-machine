@@ -103,11 +103,14 @@ async function fixture(t) {
 function runtimeFixture(base, overrides = {}) {
   const dbRequests = [];
   const storageReads = [];
+  let bucketChecks = 0;
   let activeStorageReads = 0;
   let maximumConcurrentStorageReads = 0;
   let job = Object.hasOwn(overrides, 'job') ? overrides.job : base.job;
   let attachment = Object.hasOwn(overrides, 'attachment')
     ? overrides.attachment : base.attachment;
+  let bucketMetadata = overrides.bucketMetadata || { id: RESULT_BUCKET,
+    name: RESULT_BUCKET, public: false, file_size_limit: MAX_OBJECT_BYTES };
   const objects = overrides.objects || base.objects;
   const dbFetch = async (url, init = {}) => {
     const parsed = new URL(url);
@@ -124,8 +127,9 @@ function runtimeFixture(base, overrides = {}) {
   const clientFactory = (url, key, options) => createClient(url, key,
     { ...options, global: { fetch: dbFetch } });
   const storageClientFactory = () => ({ storage: {
-    async getBucket(name) { return { data: { id: name, name, public: false,
-      file_size_limit: MAX_OBJECT_BYTES }, error: null }; },
+    async getBucket(name) { assert.equal(name, RESULT_BUCKET); bucketChecks++; return bucketMetadata.error
+      ? { data: null, error: bucketMetadata.error }
+      : { data: structuredClone(bucketMetadata), error: null }; },
     from(name) {
       assert.equal(name, RESULT_BUCKET);
       return {
@@ -149,8 +153,10 @@ function runtimeFixture(base, overrides = {}) {
   } });
   return { runtime: createOrdinaryAnalysisServingReadRuntime({ env: ENV,
     clientFactory, storageClientFactory }), dbRequests, storageReads,
+  get bucketChecks() { return bucketChecks; },
   get maximumConcurrentStorageReads() { return maximumConcurrentStorageReads; },
-  setJob(value) { job = value; }, setAttachment(value) { attachment = value; } };
+  setJob(value) { job = value; }, setAttachment(value) { attachment = value; },
+  setBucketMetadata(value) { bucketMetadata = value; } };
 }
 
 function largeLegacyBase(base) {
@@ -242,6 +248,7 @@ test('reads only the manifest and selected public draft child through installed 
   assert.deepEqual(f.dbRequests.map(row => row.path), ['/rest/v1/storyline_analysis_jobs',
     '/rest/v1/rpc/storyline_read_analysis_serving_attachment']);
   assert.equal(f.storageReads.length, 2);
+  assert.equal(f.bucketChecks, 1);
   assert.equal(f.storageReads[0], `objects/${base.attachment.manifest_descriptor.sha256}.json`);
   assert.ok(f.storageReads[1].startsWith('objects/'));
   assert.ok(!f.storageReads.some(key => key.startsWith('jobs/')));
@@ -327,6 +334,7 @@ test('reading view returns account-bound meeting anchors and old artefacts retur
       `objects/${base.attachment.manifest_descriptor.sha256}.json`));
     assert.equal(current.storageReads.at(-1),
       `objects/${manifest.meeting_anchors.sha256}.json`);
+    assert.equal(current.bucketChecks, 1);
     const draftWithAnchors = await current.runtime.readDraftWithMeetingAnchors({
       job_id: base.job.ordinary_analysis_job_id });
     assert.deepEqual(draftWithAnchors.result, loaded.result && (await current.runtime.readDraft({
@@ -439,6 +447,7 @@ test('reads a multi-page draft once with at most four concurrent child reads', a
   const result = await f.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id });
   assert.equal(result.result.proposals.length, 1200);
   assert.equal(f.maximumConcurrentStorageReads, 4);
+  assert.equal(f.bucketChecks, 1);
   assert.equal(f.storageReads.length, 1 + manifest.draft_page_set.pages.length);
   assert.deepEqual(f.storageReads.slice(1).sort(), manifest.draft_page_set.pages
     .map(row => `objects/${row.sha256}.json`).sort());
@@ -449,6 +458,39 @@ test('reads a multi-page draft once with at most four concurrent child reads', a
   await assert.rejects(missing.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id }),
     /SERVING_ARTIFACT_OBJECT_MISSING/);
   assert.ok(!missing.storageReads.some(key => key.startsWith('jobs/')));
+});
+
+test('each top-level serving read starts a fresh verified bucket session', async t => {
+  const base = await fixture(t);
+  const f = runtimeFixture(base);
+  await f.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id });
+  const firstObjectReads = f.storageReads.length;
+  await f.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id });
+  assert.equal(f.bucketChecks, 2);
+  assert.equal(f.dbRequests.length, 4);
+  assert.equal(f.storageReads.length, firstObjectReads * 2);
+  f.setBucketMetadata({ id: RESULT_BUCKET, name: RESULT_BUCKET,
+    public: true, file_size_limit: MAX_OBJECT_BYTES });
+  await assert.rejects(f.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id }),
+    /PRIVATE_BUCKET_REQUIRED/);
+  assert.equal(f.bucketChecks, 3);
+  assert.equal(f.dbRequests.length, 6);
+  assert.equal(f.storageReads.length, firstObjectReads * 2);
+});
+
+test('verified read session still refuses corrupt child bytes', async t => {
+  const base = await fixture(t);
+  const objects = new Map(base.objects);
+  const manifest = JSON.parse(objects.get(
+    `objects/${base.attachment.manifest_descriptor.sha256}.json`));
+  const childKey = `objects/${manifest.draft_page_set.pages[0].sha256}.json`;
+  const corrupt = Buffer.from(objects.get(childKey));
+  corrupt[0] = corrupt[0] === 123 ? 91 : 123;
+  objects.set(childKey, corrupt);
+  const f = runtimeFixture(base, { objects });
+  await assert.rejects(f.runtime.readDraft({ job_id: base.job.ordinary_analysis_job_id }),
+    /DIGEST_MISMATCH/);
+  assert.equal(f.bucketChecks, 1);
 });
 
 test('refuses correctly re-addressed pages under a stale final page-set identity', async t => {

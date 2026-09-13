@@ -53,7 +53,10 @@ test('search source opens lazily in the page and rejects evidence from another s
       source_unit_id: id('source-unit', 'f'), start_byte: 0, end_byte: 6,
       quotation: 'Source', context_start_byte: 0, context_end_byte: 6, context_text: 'Source'
     } }) }; };
-  const render = () => SearchSource({ row: { evidence_scope: readScope }, link, index: 0, fetcher });
+  const render = () => SearchSource({ row: { evidence_scope: readScope,
+    occurrence_id: id('occurrence', 'd'), source_links: [link],
+    href: `/storylines/deals/test?${new URLSearchParams({ job_id: jobId })}` },
+  link, index: 0, fetcher });
   try {
     let tree = render(); assert.equal(calls, 0);
     tree.props.onToggle({ currentTarget: { open: false } }); assert.equal(calls, 0);

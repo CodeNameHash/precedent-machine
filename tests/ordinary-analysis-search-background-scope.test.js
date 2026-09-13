@@ -86,6 +86,24 @@ test('a mixed occurrence cannot leak outside-section wording or source evidence'
   assert.doesNotMatch(JSON.stringify(result), /Outside-section/);
 });
 
+test('current search source links bind context to an included record even in a mixed occurrence', () => {
+  const background = record('1', 'Background negotiation.');
+  const outside = { ...record('2', 'Outside advice.'), occurrence_id: background.occurrence_id };
+  const selected = searchScope([background], [background.record_id]);
+  selected.account.dated_occurrences[0].records.unshift(outside);
+  selected.account.record_count = 2;
+  const result = searchOrdinaryAnalysis({ scopes: [selected], query: {
+    ...query(), schema: 'storylines-ordinary-analysis-search-query/1.1.0', text: null, topic: null
+  } });
+  const source = new URL(result.lanes.draft[0].source_links[0].href, 'http://search.local');
+  assert.equal(source.searchParams.get('source_context'), '1');
+  assert.equal(source.searchParams.get('analysis_snapshot_id'), selected.account.analysis_snapshot_id);
+  assert.equal(source.searchParams.get('occurrence_id'), background.occurrence_id);
+  assert.equal(source.searchParams.get('record_id'), background.record_id);
+  assert.equal(source.searchParams.get('evidence_span_id'), background.evidence_span_ids[0]);
+  assert.equal(result.lanes.draft[0].source_links.length, 1);
+});
+
 function proposal(character, text) {
   const candidateId = id('candidate', character);
   const revisionId = id('revision', character);

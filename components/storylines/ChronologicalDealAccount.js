@@ -60,8 +60,17 @@ function occurrenceEvidenceSpanIds(detail) {
   return [...new Set((detail?.records || []).flatMap(record => record.evidence_span_ids))];
 }
 
+function evidenceRequest(detail, occurrence, readScope, evidenceSpanId, sourceContext) {
+  const base = { readScope, evidenceSpanId };
+  if (!sourceContext) return base;
+  const record = detail.records.find(row => row.evidence_span_ids.includes(evidenceSpanId));
+  if (!record) throw new Error('ORDINARY_CHRONOLOGICAL_ACCOUNT_EVIDENCE_INVALID');
+  return { ...base, sourceContext: true, analysisSnapshotId: detail.analysis_snapshot_id,
+    occurrenceId: occurrence.occurrence_id, recordId: record.record_id };
+}
+
 async function loadAllOccurrenceEvidence({ occurrence, detail = null, detailLoader,
-  evidenceLoader, readScope, existingEvidence = {} }) {
+  evidenceLoader, readScope, existingEvidence = {}, sourceContext = false }) {
   let loaded = detail;
   let detailError = null;
   if (!loaded) loaded = (await detailLoader({ occurrenceId: occurrence.occurrence_id,
@@ -81,7 +90,8 @@ async function loadAllOccurrenceEvidence({ occurrence, detail = null, detailLoad
   const results = await mapWithConcurrency(pending, 4, async evidenceSpanId => {
     try {
       return { evidenceSpanId,
-        evidence: await evidenceLoader({ readScope, evidenceSpanId }), error: null };
+        evidence: await evidenceLoader(evidenceRequest(loaded, occurrence, readScope,
+          evidenceSpanId, sourceContext)), error: null };
     } catch (error) { return { evidenceSpanId, evidence: null, error }; }
   });
   return { detail: loaded,
@@ -92,7 +102,7 @@ async function loadAllOccurrenceEvidence({ occurrence, detail = null, detailLoad
 }
 
 async function loadFirstOccurrenceEvidence({ occurrence, detail = null, detailLoader,
-  evidenceLoader, readScope }) {
+  evidenceLoader, readScope, sourceContext = false }) {
   let loaded = detail;
   if (!loaded) loaded = (await detailLoader({ occurrenceId: occurrence.occurrence_id,
     cursor: null })).result;
@@ -101,7 +111,8 @@ async function loadFirstOccurrenceEvidence({ occurrence, detail = null, detailLo
     evidenceError: null };
   try {
     return { detail: loaded, evidenceSpanId,
-      evidence: await evidenceLoader({ readScope, evidenceSpanId }), evidenceError: null };
+      evidence: await evidenceLoader(evidenceRequest(loaded, occurrence, readScope,
+        evidenceSpanId, sourceContext)), evidenceError: null };
   } catch (error) {
     return { detail: loaded, evidenceSpanId, evidence: null, evidenceError: error };
   }
@@ -122,7 +133,7 @@ function noSourceNotice({ hasReadyEvidence, nextCursor }) {
 }
 
 async function loadNextOccurrenceEvidencePage({ occurrence, detail, detailLoader,
-  evidenceLoader, readScope }) {
+  evidenceLoader, readScope, sourceContext = false }) {
   if (!detail?.next_cursor) throw new Error('ORDINARY_CHRONOLOGICAL_ACCOUNT_PAGE_INVALID');
   const page = (await detailLoader({ occurrenceId: occurrence.occurrence_id,
     cursor: detail.next_cursor })).result;
@@ -132,7 +143,8 @@ async function loadNextOccurrenceEvidencePage({ occurrence, detail, detailLoader
     evidenceError: null };
   try {
     return { detail: loaded, evidenceSpanId,
-      evidence: await evidenceLoader({ readScope, evidenceSpanId }), evidenceError: null };
+      evidence: await evidenceLoader(evidenceRequest(loaded, occurrence, readScope,
+        evidenceSpanId, sourceContext)), evidenceError: null };
   } catch (error) {
     return { detail: loaded, evidenceSpanId, evidence: null, evidenceError: error };
   }
@@ -351,7 +363,8 @@ function CompactReading({ reading, styles, onToken, onOpenDetails }) {
 
 function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
   readScope, onOpenInspection, styles, draft, loadComments, saveComment, embedded = false,
-  compact = false, summaryContent, controlledPanel, includeAnchor = true }) {
+  compact = false, summaryContent, controlledPanel, includeAnchor = true,
+  sourceContext = false }) {
   const [bodyOpen, setBodyOpen] = React.useState(true);
   const [detail, setDetail] = React.useState(null);
   const [detailsOpen, setDetailsOpen] = React.useState(false);
@@ -380,7 +393,7 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
     setSourceOpen(true); setBusyAction('source'); setSourceError('');
     try {
       const loaded = await loadAllOccurrenceEvidence({ occurrence, detail, detailLoader,
-        evidenceLoader, readScope, existingEvidence: evidence });
+        evidenceLoader, readScope, existingEvidence: evidence, sourceContext });
       setDetail(loaded.detail);
       setEvidenceState(current => ({ ...current,
         ...Object.fromEntries(Object.entries(loaded.evidence)
@@ -407,7 +420,7 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
     try {
       if (sourceOpen) {
         const loaded = await loadAllOccurrenceEvidence({ occurrence, detail, detailLoader,
-          evidenceLoader, readScope, existingEvidence: evidence });
+          evidenceLoader, readScope, existingEvidence: evidence, sourceContext });
         setDetail(loaded.detail);
         setEvidenceState(current => ({ ...current,
           ...Object.fromEntries(Object.entries(loaded.evidence)

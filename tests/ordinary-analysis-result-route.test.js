@@ -337,6 +337,42 @@ test('unpaged ready draft preserves the closed retained-exclusion coverage pair'
     }
   });
 
+  test('source context bypasses exact-only serving evidence and binds the visible record', async () => {
+    const runId = `analysis-run:${'c'.repeat(64)}`;
+    const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
+    const occurrenceId = `occurrence:${'1'.repeat(64)}`;
+    const recordId = `candidate:${'2'.repeat(64)}`;
+    let servingReads = 0;
+    const calls = [];
+    const handler = createOrdinaryAnalysisResultHandler({ env,
+      servingRuntimeProvider: () => ({ async readEvidence() { servingReads++; } }),
+      runtimeProvider: () => ({ async readSourceContext(input) {
+        calls.push(structuredClone(input));
+        return { state: 'READY', ordinary_analysis_job_id: jobId,
+          analysis_run_id: runId, analysis_snapshot_id: snapshotId,
+          result: { schema: 'storylines-scoped-evidence/1.0.0',
+            read_scope: { analysis_run_id: runId }, evidence_span_id: evidenceId,
+            document_id: 'e'.repeat(64), source_unit_id: `source-unit:${'f'.repeat(64)}`,
+            start_byte: 8, end_byte: 20, quotation: 'Exact source.',
+            context_start_byte: 0, context_end_byte: 28,
+            context_text: 'Before. Exact source. After.' } };
+      } }) });
+    const response = await invoke(handler, request({ query: { job_id: jobId,
+      evidence_span_id: evidenceId, source_context: '1', analysis_snapshot_id: snapshotId,
+      occurrence_id: occurrenceId, record_id: recordId } }));
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.body.result.context_text, 'Before. Exact source. After.');
+    assert.equal(servingReads, 0);
+    assert.deepEqual(calls, [{ job_id: jobId, evidence_span_id: evidenceId,
+      analysis_snapshot_id: snapshotId, occurrence_id: occurrenceId, record_id: recordId }]);
+    for (const key of ['analysis_snapshot_id', 'occurrence_id', 'record_id']) {
+      const query = { job_id: jobId, evidence_span_id: evidenceId, source_context: '1',
+        analysis_snapshot_id: snapshotId, occurrence_id: occurrenceId, record_id: recordId };
+      delete query[key];
+      assert.equal((await invoke(handler, request({ query }))).statusCode, 400);
+    }
+  });
+
 test('account route maps bounded chronology and detail reads without opening the legacy result', async () => {
   const runId = `analysis-run:${'c'.repeat(64)}`;
   const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;

@@ -2,12 +2,13 @@
 
 const React = require('react');
 const { SourceEvidence } = require('./SourceEvidence');
-const { loadOrdinaryEvidence } = require('../../lib/client/ordinary-analysis-client');
-const { loadOrdinaryAnalysisSearchCatalogue, searchOrdinaryAnalyses }
+const { loadOrdinaryAnalysisSearchCatalogue, loadOrdinarySearchEvidence, searchOrdinaryAnalyses }
   = require('../../lib/client/ordinary-analysis-search-client');
 const { decodeOrdinaryAnalysisSearchLocation, observeOrdinaryAnalysisSearchLocation,
   pushOrdinaryAnalysisSearchLocation, reloadOrdinaryAnalysisSearchLocation }
   = require('../../lib/client/ordinary-analysis-search-navigation');
+const { compileOrdinaryAnalysisTypedSearch }
+  = require('../../lib/client/ordinary-analysis-typed-search');
 
 const h = React.createElement;
 const EVENTS = Object.freeze([
@@ -37,9 +38,7 @@ function SearchSource({ row, link, index, fetcher = fetch }) {
     if (loading.current || state.status === 'READY') return;
     loading.current = true; setState({ status: 'LOADING', evidence: null });
     try {
-      const jobId = new URL(link.href, 'http://search.local').searchParams.get('job_id');
-      const evidence = await loadOrdinaryEvidence({ jobId, readScope: row.evidence_scope,
-        evidenceSpanId: link.evidence_span_id, fetcher });
+      const evidence = await loadOrdinarySearchEvidence({ row, link, fetcher });
       setState({ status: 'READY', evidence });
     } catch { setState({ status: 'ERROR', evidence: null }); }
     finally { loading.current = false; }
@@ -124,7 +123,15 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
   const [result, setResult] = React.useState(initialResult);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
+  const [typedInput, setTypedInput] = React.useState('');
+  const [typedState, setTypedState] = React.useState(null);
   const generation = React.useRef(0);
+  function syncVisibleQuery(query) {
+    setSelected(query.scope_keys); setBidder(query.bidder || ''); setEvent(query.event || '');
+    setText(query.text || ''); setTopic(query.topic || '');
+    setDateFrom(query.date_from || ''); setDateTo(query.date_to || '');
+  }
+  function clearTyped() { setTypedInput(''); setTypedState(null); }
   React.useEffect(() => {
     if (catalogue) return undefined;
     let live = true;
@@ -138,13 +145,10 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
   React.useEffect(() => {
     if (!catalogue || typeof window === 'undefined') return undefined;
     function applyQuery(query) {
-      setSelected(query.scope_keys); setBidder(query.bidder || ''); setEvent(query.event || '');
-      setText(query.text || ''); setTopic(query.topic || '');
-      setDateFrom(query.date_from || ''); setDateTo(query.date_to || '');
-      setResult(null); setError('');
+      syncVisibleQuery(query); clearTyped(); setResult(null); setError('');
     }
     function refuseLocation() {
-      generation.current += 1; setResult(null); setBusy(false);
+      generation.current += 1; clearTyped(); setResult(null); setBusy(false);
       setError('The saved search link could not be verified. No search was run.');
     }
     async function restoreLocation(search) {
@@ -155,7 +159,7 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
       if (!query) {
         setSelected(catalogue.scopes.map(row => row.scope_key));
         setBidder(''); setEvent(''); setText(''); setTopic(''); setDateFrom(''); setDateTo('');
-        setResult(null); setBusy(false); setError('');
+        clearTyped(); setResult(null); setBusy(false); setError('');
         return;
       }
       applyQuery(query); setBusy(true);
@@ -182,12 +186,12 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
       date_to: dateTo || null, cursor, limit: 20, text: text.trim() || null, topic: topic || null };
   }
   function change(setter, value) {
-    generation.current += 1; setter(value); setResult(null); setBusy(false); setError('');
+    generation.current += 1; clearTyped(); setter(value); setResult(null); setBusy(false); setError('');
   }
-  async function runSearch(cursor = null, priorQuery = null) {
+  async function runSearch(cursor = null, priorQuery = null, directQuery = null) {
     if (selected.length === 0 || busy) return;
     const token = ++generation.current;
-    const submitted = priorQuery ? { ...priorQuery, cursor } : makeQuery(cursor);
+    const submitted = directQuery || (priorQuery ? { ...priorQuery, cursor } : makeQuery(cursor));
     setBusy(true); setError('');
     try {
       const next = await searchOrdinaryAnalyses({ query: submitted, catalogue, fetcher });
@@ -204,22 +208,69 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
     }
     finally { if (generation.current === token) setBusy(false); }
   }
+  function runTypedSearch() {
+    if (busy) return;
+    const compilation = compileOrdinaryAnalysisTypedSearch({ input: typedInput,
+      scopeKeys: selected });
+    if (!compilation.ok) {
+      generation.current += 1; setResult(null); setBusy(false); setError('');
+      setTypedState({ mode: 'REFUSED', compilation });
+      return;
+    }
+    syncVisibleQuery(compilation.query); setResult(null); setError('');
+    setTypedState({ mode: 'COMPILED', compilation });
+    void runSearch(null, null, compilation.query);
+  }
+  function runBroaderTypedSearch() {
+    if (busy || typedState?.mode !== 'REFUSED') return;
+    const query = typedState.compilation.broader_search?.query;
+    if (!query) return;
+    syncVisibleQuery(query); setResult(null); setError('');
+    setTypedState({ mode: 'BROADER', compilation: typedState.compilation });
+    void runSearch(null, null, query);
+  }
   function toggle(key) {
-    generation.current += 1; setResult(null); setBusy(false); setError('');
+    generation.current += 1; clearTyped(); setResult(null); setBusy(false); setError('');
     setSelected(values => values.includes(key) ? values.filter(value => value !== key)
       : [...values, key]);
   }
   return h('main', { className: styles.shell },
     h('header', { className: styles.header }, h('p', { className: styles.eyebrow }, 'Deal storylines'),
       h('h1', null, 'Search saved deal histories'),
-      h('p', null, 'Find the relevant discussion or decision, then inspect its context and source. This searches saved detail without starting a new analysis.')),
+      h('p', null, 'Find the relevant discussion or decision, then inspect its context and source. This searches saved detail without starting a new analysis.'),
+      h('p', { className: styles.notice },
+        'Search is limited to verified Background sections in the selected saved filings. Other filing sections and later disclosures that have not been processed are not included.')),
     h('form', { className: styles.form, onSubmit: eventObject => {
-      eventObject.preventDefault(); void runSearch(); } },
+      eventObject.preventDefault(); clearTyped(); void runSearch(); } },
     h('fieldset', null, h('legend', null, 'Saved deals'),
       catalogue?.scopes.map(scope => h('label', { key: scope.scope_key, className: styles.check },
         h('input', { type: 'checkbox', checked: selected.includes(scope.scope_key),
           onChange: () => toggle(scope.scope_key) }), h('span', null, scope.label)))
       || h('p', null, 'Loading saved deals…')),
+    h('details', { className: styles.notice },
+      h('summary', null, 'Type search filters'),
+      h('p', null, 'Use one supported subject, then add typed filters with semicolons. This is a small exact syntax.'),
+      h('p', null, 'Example: Board responses to proposals; bidder: Pfizer; from: 2025-01-01'),
+      h('p', null, 'All saved events means all saved Background events in the selected filings.'),
+      h('label', null, h('span', null, 'Typed filters'), h('input', { value: typedInput,
+        maxLength: 512, onChange: value => { setTypedInput(value.target.value); setTypedState(null); },
+        onKeyDown: eventObject => {
+          if (eventObject.key === 'Enter') { eventObject.preventDefault(); runTypedSearch(); }
+        }, placeholder: 'Board responses to proposals; words: regulatory concerns' })),
+      h('button', { type: 'button', className: styles.primary,
+        disabled: busy || selected.length === 0 || !typedInput.trim(), onClick: runTypedSearch },
+      busy ? 'Checking saved deals…' : 'Search typed filters'),
+      typedState?.mode === 'COMPILED' && h('p', { className: styles.coverage },
+        `Interpreted as: ${typedState.compilation.interpretation}`),
+      typedState?.mode === 'REFUSED' && h('p', { role: 'alert', className: styles.error },
+        typedState.compilation.failure.message),
+      typedState?.compilation.broader_search && h('p', { className: styles.warning },
+        typedState.compilation.broader_search.note),
+      typedState?.mode === 'REFUSED' && typedState.compilation.broader_search
+        && h('button', { type: 'button', className: styles.primary, disabled: busy,
+          onClick: runBroaderTypedSearch }, typedState.compilation.broader_search.label),
+      typedState?.mode === 'BROADER' && h('p', { className: styles.coverage },
+        'Interpreted as: Board responses to proposals with the supported typed filters shown below.')),
     h('div', { className: styles.filters },
       h('label', null, h('span', null, 'Topic'), h('select', { value: topic,
         onChange: value => change(setTopic, value.target.value) },

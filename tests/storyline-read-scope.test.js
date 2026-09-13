@@ -1018,6 +1018,34 @@ test('evidence reads are byte-exact, UTF-8 safe and restricted to the selected s
     /READ_SCOPE_SOURCE_BYTES_MISMATCH/);
 });
 
+test('verified range context can include adjacent canonical text without crossing its range', async () => {
+  const fx = fixture();
+  const contextRange = { range_id: 'range:background', range_key: 'BACKGROUND',
+    scope_role: 'BACKGROUND', start_byte: 0,
+    end_byte: fx.acceptedEvidence.end_byte,
+    text_sha256: sha256(fx.canonicalBytes.subarray(0, fx.acceptedEvidence.end_byte)) };
+  const snapshot = reidentifySnapshot(fx.snapshot, body => {
+    body.source_scope = { state: 'PARTIAL', basis: 'SELECTED_STRUCTURAL_RANGES',
+      whole_filing_complete: false, document_id: fx.document.document_id,
+      selected_source_unit_ids: body.source_units.map(unit => unit.source_unit_id),
+      selected_ranges: [contextRange] };
+  });
+  const run = { ...fx.run, analysis_snapshot_id: snapshot.analysis_snapshot_id };
+  const reader = createStorylineReadScopeReader({ analysisStore: analysisStoreFor(run, snapshot),
+    reviewStore: await reviewStoreFor(fx), loadCanonicalSource: async () => ({
+      document: fx.document, canonicalBytes: Buffer.from(fx.canonicalBytes) }) });
+  const evidence = await reader.readEvidence({ analysis_run_id: run.analysis_run_id },
+    fx.acceptedEvidence.evidence_span_id,
+    { before_bytes: 1024, after_bytes: 1024, context_range: contextRange });
+  assert.equal(evidence.context_text, `Opening 😀\n${fx.acceptedEvidence.quotation}`);
+  assert.equal(evidence.context_start_byte, 0);
+  assert.equal(evidence.context_end_byte, contextRange.end_byte);
+  await assert.rejects(reader.readEvidence({ analysis_run_id: run.analysis_run_id },
+    fx.acceptedEvidence.evidence_span_id, { before_bytes: 1024, after_bytes: 1024,
+      context_range: { ...contextRange, text_sha256: '0'.repeat(64) } }),
+  /READ_SCOPE_CONTEXT_RANGE_INVALID/);
+});
+
 test('changed identities and duplicate release locations fail closed', async () => {
   const fx = fixture();
   const reviewStore = await reviewStoreFor(fx);

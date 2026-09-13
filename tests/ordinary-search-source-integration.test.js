@@ -107,7 +107,17 @@ function handlers() {
   const reviewedEvidence = evidenceEnvelope(reviewed, 'Reviewed source: regulatory concerns.');
   const evidence = createOrdinaryAnalysisResultHandler({ env,
     servingRuntimeProvider: () => ({ readEvidence: async () => structuredClone(draftEvidence) }),
-    runtimeProvider: () => ({ read: async () => structuredClone(reviewedEvidence) }) });
+    runtimeProvider: () => ({ read: async () => structuredClone(reviewedEvidence),
+      readSourceContext: async input => {
+        const selected = input.job_id === draft.ordinary_analysis_job_id ? draft : reviewed;
+        const record = selected.account.dated_occurrences[0].records[0];
+        assert.equal(input.analysis_snapshot_id, selected.account.analysis_snapshot_id);
+        assert.equal(input.occurrence_id, record.occurrence_id);
+        assert.equal(input.record_id, record.record_id);
+        assert.equal(input.evidence_span_id, record.evidence_span_ids[0]);
+        assert.equal(input.storyline_release_id || null, selected.storyline_release_id);
+        return structuredClone(selected === draft ? draftEvidence : reviewedEvidence);
+      } }) });
   return { search, evidence };
 }
 
@@ -166,6 +176,8 @@ test('1.1 handler, client and source opener preserve exact draft and reviewed id
   assert.match(reviewedSource.html, /Reviewed source: regulatory concerns/);
   const evidenceCalls = calls.filter(call => call.url.includes('analysis-result'));
   assert.equal(evidenceCalls.length, 2);
+  assert.ok(evidenceCalls.every(call => new URL(call.url, 'https://preview.example')
+    .searchParams.get('source_context') === '1'));
   assert.match(evidenceCalls[0].url, /job_id=ordinary-analysis-job%3A1{64}/);
   assert.doesNotMatch(evidenceCalls[0].url, /storyline_release_id=/);
   assert.match(evidenceCalls[1].url, /storyline_release_id=storyline-release%3A3{64}/);

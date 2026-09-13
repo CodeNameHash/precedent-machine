@@ -36,7 +36,8 @@ function fixture(overrides = {}) {
     async getBucket(name) {
       calls.getBucket++;
       assert.equal(name, RESULT_BUCKET);
-      return overrides.bucket || { data: { id: name, name, public: false,
+      return (typeof overrides.bucket === 'function' ? overrides.bucket(name, calls)
+        : overrides.bucket) || { data: { id: name, name, public: false,
         file_size_limit: MAX_OBJECT_BYTES }, error: null };
     },
     from(name) { assert.equal(name, RESULT_BUCKET); return bucket; }
@@ -60,6 +61,41 @@ test('private result bytes upload once, read back exactly and reuse without repl
   await f.store.put({ key, bytes });
   assert.equal(f.calls.upload, 1);
   assert.equal(f.calls.getBucket, 4);
+});
+
+test('one verified read session checks bucket privacy once and keeps every object verification', async () => {
+  const f = fixture();
+  f.files.set(key, bytes);
+  const session = await f.store.openVerifiedReadSession();
+  assert.deepEqual(await session.read({ key, sha256, byteLength: bytes.length }), bytes);
+  assert.deepEqual(await session.read({ key, sha256, byteLength: bytes.length }), bytes);
+  assert.equal(f.calls.getBucket, 1);
+  assert.equal(f.calls.download, 2);
+  f.files.set(key, Buffer.from('x'.repeat(bytes.length)));
+  await assert.rejects(session.read({ key, sha256, byteLength: bytes.length }), /DIGEST_MISMATCH/);
+  assert.equal(f.calls.getBucket, 1);
+});
+
+test('a new verified read session rechecks privacy and refuses revocation before download', async () => {
+  let available = true;
+  const f = fixture({ bucket: name => ({ data: { id: name, name,
+    public: !available, file_size_limit: MAX_OBJECT_BYTES }, error: null }) });
+  f.files.set(key, bytes);
+  const first = await f.store.openVerifiedReadSession();
+  assert.deepEqual(await first.read({ key, sha256, byteLength: bytes.length }), bytes);
+  available = false;
+  await assert.rejects(f.store.openVerifiedReadSession(), /PRIVATE_BUCKET_REQUIRED/);
+  assert.equal(f.calls.getBucket, 2);
+  assert.equal(f.calls.download, 1);
+});
+
+test('bucket transport failure is unavailable, not evidence that a private bucket became public', async () => {
+  const f = fixture({ bucket: { data: null, error: { status: 502, message: 'upstream' } } });
+  await assert.rejects(f.store.openVerifiedReadSession(), error =>
+    /BUCKET_UNAVAILABLE/.test(error.message) && !/PRIVATE_BUCKET_REQUIRED/.test(error.message));
+  await assert.rejects(f.store.read({ key }), error =>
+    /BUCKET_UNAVAILABLE/.test(error.message) && !/PRIVATE_BUCKET_REQUIRED/.test(error.message));
+  assert.equal(f.calls.download, 0);
 });
 
 test('receipt paths allow one immutable value and reject conflicting saved bytes', async () => {

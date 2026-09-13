@@ -1087,6 +1087,18 @@ test('ordinary evidence loader binds exact public identities without key-order a
         result: { ...result, extra: true } }) }) }), /EVIDENCE_NOT_VERIFIED/);
   await assert.rejects(loadOrdinaryEvidence({ jobId: 'bad', readScope: { analysis_run_id: runId },
     evidenceSpanId: evidenceId, fetcher }), /EVIDENCE_NOT_VERIFIED/);
+
+  const occurrenceId = `occurrence:${'1'.repeat(64)}`;
+  const recordId = `candidate:${'2'.repeat(64)}`;
+  const contextual = await loadOrdinaryEvidence({ jobId, readScope: { analysis_run_id: runId },
+    evidenceSpanId: evidenceId, analysisSnapshotId: snapshotId, occurrenceId, recordId,
+    sourceContext: true, fetcher });
+  assert.equal(contextual.quotation, 'Exact.');
+  assert.equal(requested.url,
+    `/api/storylines/analysis-result?job_id=${encodeURIComponent(jobId)
+    }&evidence_span_id=${encodeURIComponent(evidenceId)}&source_context=1&analysis_snapshot_id=${
+      encodeURIComponent(snapshotId)}&occurrence_id=${encodeURIComponent(occurrenceId)
+    }&record_id=${encodeURIComponent(recordId)}`);
 });
 
 test('ordinary evidence loader accepts the canonical shared-source document identity', async t => {

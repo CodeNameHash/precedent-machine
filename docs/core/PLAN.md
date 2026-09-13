@@ -9092,7 +9092,8 @@ Latest scope correction, 12 September 2026: Ben rejected keeping other filing
 sections in the detailed views and current search. At private Preview 3b249b7,
 Metsera's timeline filter shows 359 Background records out of 533 saved records.
 The other 174 records are outside Background; none has unknown membership.
-The stable shared URL now points to private Preview b366f99, with the same
+The stable shared URL now points to private Preview 7bf969f, including the
+b366f99 scope correction and f7b3df9 narrow-screen layout repair, with the same
 boundary across Timeline, Proposal history, Board
 meetings, Documents, Advisers, Inspection, Overview and search. Outside and
 unconfirmed records cannot return through the full-filing switch, related
@@ -9119,14 +9120,41 @@ grid repair passed at 1280 and 390 pixels in private Preview f7b3df9 with no
 horizontal overflow or browser errors. An old outside-event link does not
 restore the excluded event or a full-filing switch.
 
-Two remaining interface gaps were confirmed during this verification. Browser
-Back from a search result clears the submitted query; URL-bound search state
-is implemented and locally verified without caching result facts. Explicit
-search submissions create history entries, so Back can also restore an earlier
-search. The saved Source transport also
+Two interface gaps were confirmed during this verification. Search navigation
+is now repaired and browser-verified in private Preview 00bc49b. Returning from
+an event restores the exact submitted query, selected deals and freshly checked
+results. Running a different search and pressing Back also restores the first
+search. The outside-section example still returns zero across 359 Background
+events. No result facts are cached in browser storage. The saved Source transport still
 returns only the exact quotation, so the context-capable display is not yet
 enough for Ben's surrounding-text request. A bounded, verified, on-demand
 context read is being added without changing or republishing saved evidence.
+A bounded typed-filter compiler and its Search-page controls are implemented
+and locally tested. They support explicit Board-response requests and typed filters,
+not general natural-language questions. Unsupported rejection questions produce
+a refusal and a separate broader-search offer, never an automatic classification.
+The context reader and Timeline/Search wiring are also implemented and pass
+independent review. A read-only saved Metsera check returned 411 exact quote
+bytes inside 2,393 context bytes, all within Background. Ten automated checks
+of the complete new record-authorisation method pass before deployment.
+
+Live opening fault found during final verification: draft page requests
+occasionally returned 503 or exceeded 55 seconds. A read-only trace reproduced
+a 50-second storage bucket-metadata request ending in HTTP 502. Every saved
+object read repeated that metadata check. The server also loaded all meeting
+evidence to produce an initial reading page that the Background UI discarded.
+Commit 7bf969f removes that duplicate initial meeting-evidence read while
+retaining exact job, account and source identity checks. Against the same saved
+data locally, the initial read took 2.240 seconds rather than 12.255 seconds.
+These are backend timings, not a claimed live page-load result. The small
+opening repair is live and the page shell passes, but the Background content
+request still failed in the latest browser check. A separate request-scoped
+storage read session is implemented to check private bucket settings once per operation, still
+checking every object's original bytes and rechecking settings on the next
+operation. Its read-only saved-data check returned in 5.933 seconds with one
+bucket check, 107 object reads, no failed reads and no writes. The combined
+change still requires live verification. No new extraction, publication or
+database write is involved.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser

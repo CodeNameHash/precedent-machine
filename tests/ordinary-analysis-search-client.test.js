@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { loadOrdinaryAnalysisSearchCatalogue, searchOrdinaryAnalyses }
+const { loadOrdinaryAnalysisSearchCatalogue, searchOrdinaryAnalyses, loadOrdinarySearchEvidence }
   = require('../lib/client/ordinary-analysis-search-client');
 
 const query = { schema: 'storylines-ordinary-analysis-search-query/1.0.0',
@@ -92,6 +92,10 @@ test('topic-search response retains exact Board wording and refuses extra or reb
     coverage: { selected_scope_count: 1, examined_occurrence_count: 1,
       matched_occurrence_count: 1, excluded_unknown_date_count: 0, complete: true },
     lanes: { reviewed: [], draft: [{ ...row, event_types: ['governance.decision'],
+      source_links: [{ evidence_span_id: evidenceId,
+        href: row.source_links[0].href + '&' + new URLSearchParams({ source_context: '1',
+          analysis_snapshot_id: `analysis-snapshot:${'d'.repeat(64)}`,
+          occurrence_id: occurrenceId, record_id: `candidate:${'e'.repeat(64)}` }) }],
       evidence_scope: { analysis_run_id: `analysis-run:${'a'.repeat(64)}` },
       match_explanation: 'Text match only.', decision_details: [{ label: 'Conditions',
         text: 'Unless the proposal materially improves.' }] }] }, next_cursor: null };
@@ -101,8 +105,50 @@ test('topic-search response retains exact Board wording and refuses extra or reb
   for (const mutate of [value => { value.query.text = 'rejected'; },
     value => { value.lanes.draft[0].decision_details[0].label = 'Confirmed rejection'; },
     value => { value.lanes.draft[0].decision_details[0].private_raw = 'forbidden'; },
-    value => { value.lanes.draft[0].evidence_scope = { storyline_release_id: 'foreign' }; }]) {
+    value => { value.lanes.draft[0].evidence_scope = { storyline_release_id: 'foreign' }; },
+    value => { value.lanes.draft[0].source_links[0].href += '&record_id=duplicate'; },
+    value => { value.lanes.draft[0].source_links[0].href = value.lanes.draft[0].source_links[0].href
+      .replace(encodeURIComponent(occurrenceId), encodeURIComponent(`occurrence:${'f'.repeat(64)}`)); }]) {
     const altered = structuredClone(result); mutate(altered);
     await assert.rejects(read(altered), /RESPONSE_INVALID/);
   }
+});
+
+test('search context transport retains the record binding and refuses rebound or partial links', async () => {
+  const snapshotId = `analysis-snapshot:${'d'.repeat(64)}`;
+  const recordId = `candidate:${'e'.repeat(64)}`;
+  const link = { evidence_span_id: evidenceId,
+    href: '/api/storylines/analysis-result?' + new URLSearchParams({ job_id: jobId,
+      evidence_span_id: evidenceId, source_context: '1', analysis_snapshot_id: snapshotId,
+      occurrence_id: occurrenceId, record_id: recordId }) };
+  const scopedRow = { ...row, source_links: [link],
+    evidence_scope: { analysis_run_id: `analysis-run:${'a'.repeat(64)}` } };
+  const evidence = { schema: 'storylines-scoped-evidence/1.0.0',
+    read_scope: scopedRow.evidence_scope, evidence_span_id: evidenceId,
+    document_id: 'f'.repeat(64), source_unit_id: `source-unit:${'a'.repeat(64)}`,
+    start_byte: 7, end_byte: 12, quotation: 'quote', context_start_byte: 0,
+    context_end_byte: 18, context_text: 'Before quote after' };
+  let calls = 0;
+  const fetcher = async url => {
+    calls += 1;
+    assert.equal(url, link.href);
+    return { ok: true, status: 200, json: async () => ({ status: 'ready',
+      ordinary_analysis_job_id: jobId, analysis_run_id: scopedRow.evidence_scope.analysis_run_id,
+      analysis_snapshot_id: snapshotId, result: evidence }) };
+  };
+  assert.deepEqual(await loadOrdinarySearchEvidence({ row: scopedRow, link, fetcher }), evidence);
+  assert.equal(calls, 1);
+  for (const edit of [
+    params => params.set('occurrence_id', `occurrence:${'f'.repeat(64)}`),
+    params => params.set('job_id', `ordinary-analysis-job:${'f'.repeat(64)}`),
+    params => params.delete('record_id'),
+    params => params.set('source_context', 'all'),
+    params => params.append('record_id', recordId)
+  ]) {
+    const source = new URL(link.href, 'http://search.local'); edit(source.searchParams);
+    const altered = { ...link, href: source.pathname + source.search };
+    await assert.rejects(loadOrdinarySearchEvidence({ row: { ...scopedRow, source_links: [altered] },
+      link: altered, fetcher }), /RESPONSE_INVALID/);
+  }
+  assert.equal(calls, 1);
 });

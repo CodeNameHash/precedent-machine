@@ -225,7 +225,8 @@ function contactListReading(anchor, group) {
 }
 
 function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evidenceLoader,
-  inspectionLoader, onOpenInspection, loadComments, saveComment, onToken, onTopic }) {
+  inspectionLoader, onOpenInspection, loadComments, saveComment, onToken, onTopic,
+  sourceContext = false }) {
   const [panel, setPanel] = React.useState(null);
   const [reviewOccurrenceId, setReviewOccurrenceId] = React.useState(null);
   const [issue, setIssue] = React.useState({ occurrenceId: null, state: 'idle', records: [] });
@@ -347,7 +348,7 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
           h(ChronologicalOccurrence, { occurrence: member, detailLoader, evidenceLoader,
             readScope, onOpenInspection, styles, draft, loadComments, saveComment,
             embedded: true, compact: true, summaryContent: null, controlledPanel: memberPanel,
-            includeAnchor: false }));
+            includeAnchor: false, sourceContext }));
         }))));
 }
 
@@ -479,7 +480,8 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
           group, styles, draft, readScope: account.read_scope,
           detailLoader: scopedDetails, evidenceLoader, inspectionLoader: scopedInspection,
           onOpenInspection, loadComments, saveComment,
-          onToken: selectToken, onTopic: setActiveTopic })))),
+          onToken: selectToken, onTopic: setActiveTopic,
+          sourceContext: timelineScope === 'background' })))),
       activeTopic && h(RelatedHistory, { key: activeTopic.key, topic: activeTopic, binding,
         styles, onClose: () => setActiveTopic(null), onJump: jump })),
     page?.groups.length === 0 && h('p', null, 'No event matches these filters.'),

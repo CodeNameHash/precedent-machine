@@ -192,8 +192,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
   const detailLoader = ({ occurrenceId, cursor }) => loadOrdinaryChronologicalAccountPage({
     jobId, occurrenceId, cursor, accountId: account?.ordinary_chronological_account_id,
     storylineReleaseId });
-  const evidenceLoader = ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
-    jobId, readScope, evidenceSpanId });
+  const evidenceLoader = input => loadOrdinaryEvidence({ jobId, ...input });
   const occurrenceHref = occurrenceId => scopedOccurrenceHref({ jobId, transactionId,
     storylineReleaseId, occurrenceId });
   function openTimeline(occurrenceId) {
@@ -320,8 +319,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
           ? React.createElement(ScopedDealOverview, { scopeView: displayed,
           displayMetadata, jobId,
           includedRecordIds,
-          evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
-            jobId, readScope, evidenceSpanId }) })
+          evidenceLoader: input => loadOrdinaryEvidence({ jobId, ...input }) })
           : React.createElement('p', { className: backgroundBoundaryError
             ? styles.error : styles.pagingStatus,
           role: backgroundBoundaryError ? 'alert' : 'status' }, backgroundBoundaryError
@@ -356,8 +354,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
             loadComments: commentsClient?.loadComments,
             saveComment: commentsClient?.saveComment,
             commentStyles: styles,
-            evidenceLoader: ({ readScope, evidenceSpanId }) => loadOrdinaryEvidence({
-              jobId, readScope, evidenceSpanId }),
+            evidenceLoader: input => loadOrdinaryEvidence({ jobId, ...input }),
             linkedProposalsLoader: displayed.scope_kind === 'ANALYSIS_RUN'
               ? ({ analysisSnapshotId, anchorCandidateId, statedRevisionId,
                 referencedCandidateId, cursor }) => loadOrdinaryLinkedProposals({ jobId,
