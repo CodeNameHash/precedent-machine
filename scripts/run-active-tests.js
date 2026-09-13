@@ -301,6 +301,7 @@ const groups = [
       'tests/ordinary-inspection-issue-client.test.js',
       'tests/ordinary-inspection-issue-detail.test.js',
       'tests/ordinary-source-presentation.test.js',
+      'tests/ordinary-source-presentation-ui.test.js',
       'tests/proposal-history.test.js',
       'tests/ordinary-analysis-page.test.js',
       'tests/ordinary-analysis-linked-proposals-client.test.js',

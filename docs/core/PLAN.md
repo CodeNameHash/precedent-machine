@@ -9120,6 +9120,14 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       requires one contact rather than several exchanges over a date range.
       Its warning needs to distinguish supported fields from category fit.
       The saved warnings remain; comments are not instructions to accept facts.
+      Private c9aa024 verifies the bounded source-metadata read for comments
+      20 and 34 against their exact saved candidates and original quotations.
+      The browser client verifies quotation hashes. No data was written.
+      The source interface now orders original quotations first and combines
+      field-use labels when records share a quotation. Local tests cover slow
+      requests, navigation, unavailable metadata and unchanged review status.
+      Combined interface browser acceptance is pending. These changes do not
+      accept a candidate or authorise another display publication.
       Comment 31 and overall concision still need Ben's product review. The
       other comments are implemented, explicitly withdrawn or excluded because
       they refer to content outside Background. Feedback is not factual acceptance.

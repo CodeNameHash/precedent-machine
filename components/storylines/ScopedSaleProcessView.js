@@ -2,7 +2,7 @@
 
 const React = require('react');
 const { ReadScopeView, includedRecordIdSet } = require('./ReadScopeView.js');
-const { loadOrdinaryInspectionIssueDetail }
+const { loadOrdinaryInspectionIssueDetail, loadOrdinarySourceMetadata }
   = require('../../lib/client/ordinary-inspection-issue-detail-client');
 const { ScopedDealOverview } = require('./ScopedDealOverview.js');
 const { ReadingDealAccount } = require('./ReadingDealAccount.js');
@@ -220,6 +220,15 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
       readScope: { analysis_run_id: accountRunId }, initialDraftPage,
       fetchIssueDetail: loadOrdinaryInspectionIssueDetail }) : null,
   [jobId, accountRunId, accountSnapshotId, initialDraftPage]);
+  const sourcePurposeLoader = React.useCallback(({ candidateId, revisionId, occurrenceId }) =>
+    loadOrdinarySourceMetadata({ jobId, analysisRunId: accountRunId,
+      analysisSnapshotId: accountSnapshotId, candidateId, revisionId, occurrenceId }),
+  [jobId, accountRunId, accountSnapshotId]);
+  const sourcePurposeEnabled = account?.scope_kind === 'ANALYSIS_RUN'
+    && account?.coverage?.qualification === 'UNQUALIFIED_DRAFT'
+    && Boolean(accountRunId && accountSnapshotId);
+  const sourcePurposeScopeKey = sourcePurposeEnabled
+    ? JSON.stringify([jobId, accountRunId, accountSnapshotId]) : null;
   let includedRecordIds = null;
   let initialBackgroundScopeInvalid = false;
   if (backgroundPage) {
@@ -353,6 +362,8 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
         onLoadMore: loadMoreAccount,
         detailLoader,
         evidenceLoader,
+        sourcePurposeLoader: sourcePurposeEnabled ? sourcePurposeLoader : null,
+        sourcePurposeScopeKey,
         onOpenInspection: () => selectView('inspection'), styles, displayMetadata })
       : SUBVIEW_RENDERERS[activeView]
         ? React.createElement(DealSubviewContainer, { view: activeView,

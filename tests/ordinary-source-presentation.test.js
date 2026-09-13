@@ -77,6 +77,31 @@ test('the original quotation renders first and exact contained audit spans ident
   assert.notEqual(audit.evidence_span_id, primaryId);
 });
 
+test('shared quotations combine purposes and become original when any original record selects them', () => {
+  const secondCandidateId = id('candidate', 'a');
+  const secondRevisionId = id('revision', 'b');
+  const shared = 'Shared quotation identifies the parties and date.';
+  const first = record({ evidence_span_ids: [otherId, primaryId] });
+  const second = record({ record_id: secondCandidateId, selected_revision_id: secondRevisionId,
+    evidence_span_ids: [primaryId] });
+  const firstMetadata = sourceDetail([
+    { json_pointer: '/contact_date', origin: 'CANDIDATE_QUOTATION',
+      evidence_items: [auditEvidence('8', 'date', 144)] }
+  ], { primary_evidence_span_id: otherId });
+  const secondMetadata = sourceDetail([
+    { json_pointer: '/actors', origin: 'CANDIDATE_QUOTATION',
+      evidence_items: [auditEvidence('9', 'parties', 132)] }
+  ], { candidate_id: secondCandidateId, revision_id: secondRevisionId });
+  const presentation = projectOrdinarySourcePresentation({ detail: detail([first, second]),
+    evidence: { [otherId]: attachment(otherId, 'First record primary.', 20),
+      [primaryId]: attachment(primaryId, shared, 100) },
+    sourceDetails: new Map([[candidateId, firstMetadata], [secondCandidateId, secondMetadata]]) });
+  assert.deepEqual(presentation.map(row => [row.evidence_span_id, row.label, row.field_purposes]), [
+    [otherId, 'Original quotation', []],
+    [primaryId, 'Original quotation', ['Date', 'Parties']]
+  ]);
+});
+
 test('field-use labels require one containing attachment in the same document and source unit', () => {
   const primary = 'Primary attachment covers this text.';
   const other = 'Other attachment.';

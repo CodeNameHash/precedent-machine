@@ -3,6 +3,8 @@
 const React = require('react');
 const { ItemComments } = require('./ItemComments.js');
 const { SourceEvidence } = require('./SourceEvidence.js');
+const { loadOrdinarySourcePurposeDetails, projectOrdinarySourcePresentation }
+  = require('../../lib/client/ordinary-source-presentation.js');
 
 const h = React.createElement;
 
@@ -60,6 +62,12 @@ function occurrenceEvidenceSpanIds(detail) {
   return [...new Set((detail?.records || []).flatMap(record => record.evidence_span_ids))];
 }
 
+function sourcePurposeRecordBinding(scopeKey, detail) {
+  return JSON.stringify([scopeKey, detail.analysis_snapshot_id, detail.occurrence_id,
+    detail.records.map(record => [record.record_id, record.record_kind,
+      record.selected_revision_id, record.occurrence_id, record.evidence_span_ids])]);
+}
+
 function evidenceRequest(detail, occurrence, readScope, evidenceSpanId, sourceContext) {
   const base = { readScope, evidenceSpanId };
   if (!sourceContext) return base;
@@ -70,30 +78,36 @@ function evidenceRequest(detail, occurrence, readScope, evidenceSpanId, sourceCo
 }
 
 async function loadAllOccurrenceEvidence({ occurrence, detail = null, detailLoader,
-  evidenceLoader, readScope, existingEvidence = {}, sourceContext = false }) {
+  evidenceLoader, readScope, existingEvidence = {}, sourceContext = false,
+  onDetail = null, isCurrent = () => true }) {
   let loaded = detail;
   let detailError = null;
   if (!loaded) loaded = (await detailLoader({ occurrenceId: occurrence.occurrence_id,
     cursor: null })).result;
+  if (!isCurrent()) return null;
   while (loaded.next_cursor) {
     try {
       const page = (await detailLoader({ occurrenceId: occurrence.occurrence_id,
         cursor: loaded.next_cursor })).result;
+      if (!isCurrent()) return null;
       loaded = appendChronologicalOccurrencePage(loaded, page);
     } catch (error) {
       detailError = error;
       break;
     }
   }
+  if (onDetail) onDetail(loaded);
   const pending = occurrenceEvidenceSpanIds(loaded)
     .filter(id => existingEvidence[id]?.state !== 'ready');
   const results = await mapWithConcurrency(pending, 4, async evidenceSpanId => {
+    if (!isCurrent()) return { evidenceSpanId, evidence: null, obsolete: true };
     try {
       return { evidenceSpanId,
         evidence: await evidenceLoader(evidenceRequest(loaded, occurrence, readScope,
           evidenceSpanId, sourceContext)), error: null };
     } catch (error) { return { evidenceSpanId, evidence: null, error }; }
   });
+  if (!isCurrent()) return null;
   return { detail: loaded,
     evidence: Object.fromEntries(results.filter(row => row.evidence)
       .map(row => [row.evidenceSpanId, row.evidence])),
@@ -231,17 +245,20 @@ function RecordDetails({ record, ordinal, multiple, styles, compact = false }) {
             prior_revision_id: revision.prior_revision_id } })))));
 }
 
-function RecordSources({ record, evidence, styles }) {
-  if (record.inspection_required || record.evidence_span_ids.length === 0) return null;
+function RecordSources({ detail, evidence, sourceDetails, styles }) {
+  const rows = projectOrdinarySourcePresentation({ detail, evidence, sourceDetails });
+  if (rows.length === 0) return null;
   return h('section', { className: styles.accountSourceRecord },
-    record.evidence_span_ids.map((id, index) => h('div', { className: styles.accountSource,
-      key: id },
-    record.evidence_span_ids.length > 1 && h('p', { className: styles.accountSourceLabel },
-      `Source ${index + 1} of ${record.evidence_span_ids.length}`),
-    evidence[id]?.state === 'ready' ? h(SourceEvidence, {
-      evidence: evidence[id].evidence, styles })
+    rows.map(row => h('div', { className: styles.accountSource,
+      key: row.evidence_span_id },
+    h('p', { className: styles.accountSourceLabel }, row.label),
+    row.field_purposes.length > 0 && h('p', { className: styles.accountNote },
+      `Saved check used this for: ${row.field_purposes.join(', ')}`),
+    evidence[row.evidence_span_id]?.state === 'ready' ? h(SourceEvidence, {
+      evidence: evidence[row.evidence_span_id].evidence, styles })
       : h('p', { className: styles.accountNote },
-        evidence[id]?.state === 'error' ? 'This source extract could not be verified.'
+        evidence[row.evidence_span_id]?.state === 'error'
+          ? 'This source extract could not be verified.'
           : 'This source extract is opening.'))));
 }
 
@@ -470,7 +487,7 @@ function CompactReading({ reading, styles, onToken, onOpenDetails, previewForTok
 function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
   readScope, onOpenInspection, styles, draft, loadComments, saveComment, embedded = false,
   compact = false, summaryContent, controlledPanel, includeAnchor = true,
-  sourceContext = false }) {
+  sourceContext = false, sourcePurposeLoader = null, sourcePurposeScopeKey = null }) {
   const [bodyOpen, setBodyOpen] = React.useState(true);
   const [detail, setDetail] = React.useState(null);
   const [detailsOpen, setDetailsOpen] = React.useState(false);
@@ -480,6 +497,76 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
   const [sourceError, setSourceError] = React.useState('');
   const [sourceNotice, setSourceNotice] = React.useState('');
   const [evidence, setEvidenceState] = React.useState({});
+  const [sourceDetails, setSourceDetails] = React.useState(new Map());
+  const [sourceDetailsBinding, setSourceDetailsBinding] = React.useState(null);
+  const sourcePurposeCacheRef = React.useRef(new Map());
+  const sourcePurposeGeneration = React.useRef(0);
+  const sourcePurposeBinding = React.useRef(null);
+  const sourcePurposeMounted = React.useRef(false);
+  const sourceOperation = React.useRef(0);
+  const currentSourceScope = React.useRef(null);
+  currentSourceScope.current = { loader: sourcePurposeLoader, scopeKey: sourcePurposeScopeKey,
+    occurrenceId: occurrence.occurrence_id };
+
+  React.useEffect(() => {
+    sourcePurposeMounted.current = true;
+    sourcePurposeGeneration.current += 1;
+    sourceOperation.current += 1;
+    sourcePurposeBinding.current = null;
+    sourcePurposeCacheRef.current = new Map();
+    setDetail(null);
+    setDetailsOpen(false);
+    setSourceOpen(false);
+    setBusyAction(null);
+    setDetailError('');
+    setSourceError('');
+    setSourceNotice('');
+    setEvidenceState({});
+    setSourceDetails(new Map());
+    setSourceDetailsBinding(null);
+    return () => {
+      sourcePurposeMounted.current = false;
+      sourcePurposeGeneration.current += 1;
+      sourcePurposeBinding.current = null;
+    };
+  }, [sourcePurposeLoader, sourcePurposeScopeKey, occurrence.occurrence_id]);
+
+  function startSourceOperation() {
+    return { token: ++sourceOperation.current,
+      generation: sourcePurposeGeneration.current,
+      loader: sourcePurposeLoader, scopeKey: sourcePurposeScopeKey,
+      occurrenceId: occurrence.occurrence_id };
+  }
+
+  function sourceOperationIsCurrent(operation) {
+    const scope = currentSourceScope.current;
+    return sourcePurposeMounted.current
+      && sourceOperation.current === operation.token
+      && sourcePurposeGeneration.current === operation.generation
+      && scope.loader === operation.loader && scope.scopeKey === operation.scopeKey
+      && scope.occurrenceId === operation.occurrenceId;
+  }
+
+  function loadSourcePurpose(loadedDetail, operation) {
+    if (typeof sourcePurposeLoader !== 'function' || !sourceOperationIsCurrent(operation)) return;
+    const generation = sourcePurposeGeneration.current;
+    const binding = sourcePurposeRecordBinding(sourcePurposeScopeKey, loadedDetail);
+    if (sourcePurposeBinding.current !== binding) {
+      setSourceDetails(new Map());
+      setSourceDetailsBinding(null);
+    }
+    sourcePurposeBinding.current = binding;
+    void loadOrdinarySourcePurposeDetails({ detail: loadedDetail,
+      issueDetailLoader: sourcePurposeLoader, cache: sourcePurposeCacheRef.current })
+      .catch(() => new Map()).then(next => {
+        if (sourceOperationIsCurrent(operation)
+          && sourcePurposeMounted.current && sourcePurposeGeneration.current === generation
+          && sourcePurposeBinding.current === binding) {
+          setSourceDetails(next);
+          setSourceDetailsBinding(binding);
+        }
+      });
+  }
 
   async function openDetails() {
     if (detailsOpen) { setDetailsOpen(false); return; }
@@ -496,10 +583,14 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
   async function openSource() {
     if (sourceOpen && !sourceError) { setSourceOpen(false); return; }
     if (busyAction) return;
+    const operation = startSourceOperation();
     setSourceOpen(true); setBusyAction('source'); setSourceError('');
     try {
       const loaded = await loadAllOccurrenceEvidence({ occurrence, detail, detailLoader,
-        evidenceLoader, readScope, existingEvidence: evidence, sourceContext });
+        evidenceLoader, readScope, existingEvidence: evidence, sourceContext,
+        onDetail: value => loadSourcePurpose(value, operation),
+        isCurrent: () => sourceOperationIsCurrent(operation) });
+      if (!loaded || !sourceOperationIsCurrent(operation)) return;
       setDetail(loaded.detail);
       setEvidenceState(current => ({ ...current,
         ...Object.fromEntries(Object.entries(loaded.evidence)
@@ -515,18 +606,27 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
         setSourceNotice(occurrenceEvidenceSpanIds(loaded.detail).length === 0
           ? noSourceNotice({ hasReadyEvidence: false, nextCursor: loaded.detail.next_cursor }) : '');
       }
-    } catch { setSourceError('The exact source could not be verified. Retry this row.'); }
-    finally { setBusyAction(null); }
+    } catch {
+      if (sourceOperationIsCurrent(operation)) {
+        setSourceError('The exact source could not be verified. Retry this row.');
+      }
+    } finally {
+      if (sourceOperationIsCurrent(operation)) setBusyAction(null);
+    }
   }
 
   async function loadMoreRecords() {
     if (!detail?.next_cursor || busyAction) return;
     setBusyAction('more'); setDetailError(''); setSourceError('');
     setSourceNotice('');
+    const operation = sourceOpen ? startSourceOperation() : null;
     try {
       if (sourceOpen) {
         const loaded = await loadAllOccurrenceEvidence({ occurrence, detail, detailLoader,
-          evidenceLoader, readScope, existingEvidence: evidence, sourceContext });
+          evidenceLoader, readScope, existingEvidence: evidence, sourceContext,
+          onDetail: value => loadSourcePurpose(value, operation),
+          isCurrent: () => sourceOperationIsCurrent(operation) });
+        if (!loaded || !sourceOperationIsCurrent(operation)) return;
         setDetail(loaded.detail);
         setEvidenceState(current => ({ ...current,
           ...Object.fromEntries(Object.entries(loaded.evidence)
@@ -547,10 +647,15 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
         setDetail(appendChronologicalOccurrencePage(detail, body.result));
       }
     } catch {
-      if (sourceOpen) setSourceError('More source records could not be verified. Retry this row.');
-      else setDetailError('More saved records could not be verified. Retry this row.');
+      if (sourceOpen) {
+        if (sourceOperationIsCurrent(operation)) {
+          setSourceError('More source records could not be verified. Retry this row.');
+        }
+      } else setDetailError('More saved records could not be verified. Retry this row.');
     }
-    finally { setBusyAction(null); }
+    finally {
+      if (!sourceOpen || sourceOperationIsCurrent(operation)) setBusyAction(null);
+    }
   }
 
   React.useEffect(() => {
@@ -572,6 +677,8 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
       ? 'revision is' : 'revisions are'} preserved below.`);
   const readingBullets = new Set(occurrence.reading?.bullets || []);
   const visibleQualifiers = occurrence.qualifiers.filter(row => !readingBullets.has(row.text));
+  const visibleSourceDetails = detail && sourceDetailsBinding
+    === sourcePurposeRecordBinding(sourcePurposeScopeKey, detail) ? sourceDetails : new Map();
 
   return h('article', { className: styles.accountOccurrence,
     id: includeAnchor ? occurrence.occurrence_id : undefined,
@@ -647,8 +754,7 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
       controlledPanel === 'source' && sourceError && h('button', { type: 'button',
         className: styles.accountTextButton, onClick: openSource }, 'Retry source'),
       sourceNotice && h('p', { className: styles.accountNote }, sourceNotice),
-      detail && h(RecordSources, { record: { inspection_required: false,
-        evidence_span_ids: occurrenceEvidenceSpanIds(detail) }, evidence, styles })),
+      detail && h(RecordSources, { detail, evidence, sourceDetails: visibleSourceDetails, styles })),
     detail?.records.some(record => record.inspection_required)
       && (detailsOpen || sourceOpen) && h('button', { type: 'button', className: styles.accountDetailButton,
         onClick: onOpenInspection }, 'Open Inspection')));
@@ -656,7 +762,8 @@ function ChronologicalOccurrence({ occurrence, detailLoader, evidenceLoader,
 
 function ChronologicalDealAccount({ account, busy, error, onLoadMore,
   detailLoader, evidenceLoader, onOpenInspection, styles, displayMetadata = null,
-  loadComments = null, saveComment = null }) {
+  loadComments = null, saveComment = null, sourcePurposeLoader = null,
+  sourcePurposeScopeKey = null }) {
   if (!account || typeof detailLoader !== 'function' || typeof evidenceLoader !== 'function') {
     throw new Error('CHRONOLOGICAL_DEAL_ACCOUNT_INPUT_INVALID');
   }
@@ -682,7 +789,7 @@ function ChronologicalDealAccount({ account, busy, error, onLoadMore,
       !exact && h('p', { className: styles.accountTiming }, occurrence.timing.label),
       h(ChronologicalOccurrence, { occurrence, detailLoader, evidenceLoader,
         readScope: account.read_scope, onOpenInspection, styles, draft,
-        loadComments, saveComment })));
+        loadComments, saveComment, sourcePurposeLoader, sourcePurposeScopeKey })));
   }
   const partialSource = account.coverage.source_scope?.state === 'PARTIAL'
     || account.coverage.source_scope?.whole_filing_complete === false

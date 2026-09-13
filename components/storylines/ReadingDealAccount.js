@@ -306,7 +306,7 @@ function contactListReading(anchor, group) {
 function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evidenceLoader,
   inspectionLoader, onOpenInspection, loadComments, saveComment, onToken, onTopic,
   onPreviewTopic = () => {}, historyPreviews = {}, sourceContext = false,
-  backgroundDisclosure = false }) {
+  backgroundDisclosure = false, sourcePurposeLoader = null, sourcePurposeScopeKey = null }) {
   const [panel, setPanel] = React.useState(null);
   const [reviewOccurrenceId, setReviewOccurrenceId] = React.useState(null);
   const [issue, setIssue] = React.useState({ occurrenceId: null, state: 'idle', records: [] });
@@ -442,13 +442,14 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
           h(ChronologicalOccurrence, { occurrence: member, detailLoader, evidenceLoader,
             readScope, onOpenInspection, styles, draft, loadComments, saveComment,
             embedded: true, compact: true, summaryContent: null, controlledPanel: memberPanel,
-            includeAnchor: false, sourceContext }));
+            includeAnchor: false, sourceContext, sourcePurposeLoader,
+            sourcePurposeScopeKey }));
         }))));
 }
 
 function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOpenInspection,
   inspectionLoader, styles, displayMetadata, loadComments, saveComment, initialReadingPage = null,
-  backgroundTimeline = false }) {
+  backgroundTimeline = false, sourcePurposeLoader = null, sourcePurposeScopeKey = null }) {
   const backgroundAvailable = ['ANALYSIS_RUN', 'STORYLINE_RELEASE'].includes(account.scope_kind);
   const startsInBackground = backgroundAvailable && backgroundTimeline;
   const timelineScope = startsInBackground ? 'background' : null;
@@ -578,11 +579,13 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
         onOpenInspection, loadComments, saveComment,
         onToken: selectToken, onTopic: openTopic, onPreviewTopic: previewTopic,
         historyPreviews, backgroundDisclosure,
-        sourceContext: timelineScope === 'background' }));
+        sourceContext: timelineScope === 'background', sourcePurposeLoader,
+        sourcePurposeScopeKey }));
   }
   if (!page && !backgroundAvailable) return h(ChronologicalDealAccount, { account, busy, error,
     onLoadMore: () => void load(EMPTY_FILTER), detailLoader, evidenceLoader, onOpenInspection,
-    styles, displayMetadata, loadComments, saveComment });
+    styles, displayMetadata, loadComments, saveComment, sourcePurposeLoader,
+    sourcePurposeScopeKey });
   return h('main', { className: `${styles.account} ${styles.readingAccount}`, 'data-testid': 'grouped-deal-account' },
     h('nav', { className: styles.timelineSkips, 'aria-label': 'Timeline shortcuts' },
       h('a', { href: '#deal-timeline' }, 'Skip to events'),
