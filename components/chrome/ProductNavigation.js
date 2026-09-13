@@ -9,7 +9,8 @@ function productNavigationItems({ pathname, jobId = null, dealId = null, storyli
     privateTools
       ? { href: '/storylines/search', label: 'Search', current: pathname === '/storylines/search' }
       : { href: '/storylines', label: 'Phrasebook', current: pathname === '/storylines' }];
-  if (privateTools) items.push(...(!jobId ? [{ href: '/admin/storyline-analysis', label: 'Analyse',
+  if (privateTools) items.push({ href: '/storylines/compare', label: 'Compare',
+    current: pathname === '/storylines/compare' }, ...(!jobId ? [{ href: '/admin/storyline-analysis', label: 'Analyse',
     current: pathname === '/admin/storyline-analysis' }] : []),
   { href: '/admin/storyline-ingest', label: 'Intake', current: pathname === '/admin/storyline-ingest' },
   { href: '/admin/launch-plan', label: 'Launch checklist', current: pathname === '/admin/launch-plan' });

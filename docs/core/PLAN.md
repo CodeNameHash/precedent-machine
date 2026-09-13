@@ -9451,6 +9451,29 @@ checks and type checking pass, including the protected negative-only publication
 path and six page-flow cases. No narrative acceptance checkbox is closed by
 these code checks.
 
+Structured comparison preparation, 13 September 2026: the private Compare page
+and authenticated read-only request path are implemented. One fixed package
+binds the exact reviewed deal versions, their complete Background fact IDs,
+source links, conditions and coverage to a content-checked index. Requests
+reopen the saved versions and refuse changed content or a different snapshot.
+No match is not reported as an absence finding. Changed selections cannot
+restore stale results. Independent review and 24 comparison/navigation checks
+pass, including the two exact private file-bundling paths. The future package
+must be supplied before build at
+`server-data/ordinary-analysis-comparison/comparison-package.json`, with its
+exact SHA256 configured server-side. No real package or configuration has been
+added. Comparison therefore remains unavailable on existing data, not a
+completed product item. Non-empty browser testing uses synthetic reviewed
+fixtures only. Actual activation still requires eligible reviewed facts from
+at least two existing deals and the expressly held configuration authority.
+The retained zero-positive-fact SecureWorks version cannot satisfy this need.
+
+Semantic retrieval remains separate and open. The repository's existing
+retrieval and phrase-clustering paths are lexical. There is no verified vector
+index for current Background facts. Do not label keyword matches as semantic
+results. A real content-bound embedding index and authorised query encoding
+are required before that feature can be activated.
+
 Read-only narrative preflight: the only reviewed release attached to a current
 READY ordinary job is SecureWorks. It has zero eligible positive facts and
 cannot support narrative generation. The current Metsera job has no reviewed

@@ -3,6 +3,8 @@ const processSourceFiles = [
   'server-data/metsera-phase1c-process/analysis/phase1a-analysis.json',
   'server-data/metsera-phase1c-process/analysis/candidate-source-audit.json',
 ];
+const comparisonPackageFile
+  = 'server-data/ordinary-analysis-comparison/comparison-package.json';
 
 /** @type {import('next').NextConfig} */
 module.exports = {
@@ -37,6 +39,8 @@ module.exports = {
       '/admin/launch-plan': ['docs/core/PLAN.md'],
       '/admin/storyline-review': processSourceFiles,
       '/api/storylines/review': processSourceFiles,
+      '/storylines/compare': [comparisonPackageFile],
+      '/api/storylines/analysis-comparison': [comparisonPackageFile],
     },
   },
 };
