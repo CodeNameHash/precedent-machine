@@ -9,27 +9,12 @@ const { decodeOrdinaryAnalysisSearchLocation, observeOrdinaryAnalysisSearchLocat
   = require('../../lib/client/ordinary-analysis-search-navigation');
 const { compileOrdinaryAnalysisTypedSearch }
   = require('../../lib/client/ordinary-analysis-typed-search');
+const { ORDINARY_SEARCH_EVENTS }
+  = require('../../lib/storylines/ordinary-analysis-search-vocabulary');
 
 const h = React.createElement;
-const EVENTS = Object.freeze([
-  ['', 'All events'], ['bid.proposal', 'Proposals'], ['bid.change', 'Changes to proposals'],
-  ['bid.collective_offer_label', 'Collective offer labels'], ['entity.alias', 'Party aliases'],
-  ['meeting.occurrence', 'Meetings'], ['contact.event', 'Calls and other contacts'],
-  ['meeting.attendance', 'Meeting attendees'],
-  ['negotiation.event', 'Negotiating positions'], ['governance.decision', 'Board decisions'],
-  ['process.material_event', 'Material process events'], ['process.signing', 'Signing'],
-  ['process.deal_jump', 'Deal jumps'], ['process.important_event', 'Other important events'],
-  ['exclusivity.request', 'Exclusivity requests'], ['exclusivity.entered', 'Exclusivity entered'],
-  ['exclusivity.conditional_authorisation', 'Conditional exclusivity authority'],
-  ['exclusivity.proposed_term_change', 'Proposed exclusivity changes'],
-  ['exclusivity.extension', 'Exclusivity extensions'],
-  ['exclusivity.termination', 'Exclusivity terminations'],
-  ['adviser.advice', 'Adviser advice'], ['adviser.opinion', 'Adviser opinions'],
-  ['adviser.engagement', 'Adviser engagements'], ['adviser.fee', 'Adviser fees'],
-  ['process.disclosed_interest', 'Disclosed interests'],
-  ['projection.version_count', 'Projection versions'],
-  ['process.consideration_calculation', 'Consideration calculations']
-]);
+const EVENTS = Object.freeze([Object.freeze(['', 'All events']),
+  ...ORDINARY_SEARCH_EVENTS.map(row => Object.freeze([row.concept_id, row.label]))]);
 const RESPONSE_CATEGORIES = Object.freeze([
   ['', 'All saved response categories'],
   ['OUTRIGHT_REJECTION', 'Outright rejection'],

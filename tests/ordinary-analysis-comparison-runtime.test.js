@@ -119,6 +119,12 @@ test('reads each exact reviewed release once and compares only its pinned Backgr
   assert.equal(availability.eligible_releases[0].eligible_positive_fact_count, 1);
   assert.equal(availability.eligible_releases[0].analysis_snapshot_id,
     f.members[0].analysis_snapshot_id);
+  await assert.rejects(runtime.compare({
+    schema: 'storylines-ordinary-analysis-comparison-query/1.0.0',
+    corpus_read_scope: { corpus_scope_id: f.corpusScope.corpus_scope_id },
+    selected_storyline_release_ids: f.members.map(row => row.storyline_release_id),
+    concept_id: 'invented.semantic' }), /QUERY_INVALID/);
+  assert.deepEqual(calls, []);
   const result = await runtime.compare({
     schema: 'storylines-ordinary-analysis-comparison-query/1.0.0',
     corpus_read_scope: { corpus_scope_id: f.corpusScope.corpus_scope_id },

@@ -67,7 +67,11 @@ Its proposal-response Search controls pass synthetic browser checks. The
 other visible task has completed the opt-in extraction and review profile.
 Root has integrated and independently verified the exact response filters
 and source bindings. The clean full offline suite and type check pass on
-1c59a82. Private 5542e94 passes HTTP and browser acceptance. Queue
+1c59a82. Private 5542e94 passes HTTP and browser acceptance. The next local
+repair makes Search and Comparison refuse unknown event types before reads,
+using the same 26-event vocabulary as the form and typed compiler. The other
+visible task is checking the smallest authority needed for actual 2.4 results;
+no model or data work is enabled by that preflight. Queue
 code and its database migration remain preparation only: no
 migration apply, configuration enablement, job submission or model call is
 authorised. The visible search task has completed navigation, bounded loading
@@ -9935,6 +9939,17 @@ or saved legal acceptance was written during verification.
       extraction commentary must not pass as supported financial content,
       and aggregate contacts must not pass the single-contact meaning.
 - [ ] Add typed natural-language query compilation and refusal.
+      The declared grammar covers 26 saved event types, one bidder, inclusive
+      dates, quoted words and the three exact saved response categories.
+      Unsupported fields, operators and qualifiers produce a typed refusal,
+      without dropping the qualifier or running a broader query automatically.
+      Local follow-up on 13 September unifies the form, compiler, saved URL
+      and server event vocabulary. Unknown concepts now fail before any saved
+      result read; the same fix covers Comparison. Inherited programming-object
+      names cannot become event or response terms. The 101 focused checks and
+      type check pass; independent vocabulary and parser reviews are clear.
+      Private acceptance of this final refusal repair is pending. Semantic
+      retrieval and five-deal product acceptance remain separate requirements.
 - [ ] Add deterministic structured search and comparison.
 - [ ] Add labelled semantic retrieval for differently worded passages.
 - [ ] Create a named, versioned comparison universe before showing unusual

@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 
 const { compileOrdinaryAnalysisTypedSearch }
   = require('../lib/client/ordinary-analysis-typed-search');
+const { ORDINARY_SEARCH_EVENTS, ORDINARY_SEARCH_EVENT_LABELS, ORDINARY_SEARCH_EVENT_TERMS }
+  = require('../lib/storylines/ordinary-analysis-search-vocabulary');
 
 const scopes = ['secureworks-sophos-reviewed', 'metsera-pfizer-draft'];
 
@@ -110,6 +112,35 @@ test('compiles ordinary request forms for existing event types only', () => {
     assert.equal(result.query.date_to, dateTo, input);
     assert.equal(result.query.text, text, input);
     assert.equal(result.query.topic, null, input);
+  }
+});
+
+test('shared vocabulary supplies every compiler phrase and one unique labelled event option', () => {
+  assert.ok(Object.isFrozen(ORDINARY_SEARCH_EVENTS));
+  assert.ok(Object.isFrozen(ORDINARY_SEARCH_EVENT_LABELS));
+  assert.ok(Object.isFrozen(ORDINARY_SEARCH_EVENT_TERMS));
+  assert.equal(ORDINARY_SEARCH_EVENTS.length, 26);
+  assert.equal(new Set(ORDINARY_SEARCH_EVENTS.map(row => row.concept_id)).size, 26);
+  assert.equal(new Set(ORDINARY_SEARCH_EVENTS.map(row => row.label)).size, 26);
+  for (const row of ORDINARY_SEARCH_EVENTS) {
+    assert.ok(Object.isFrozen(row));
+    assert.ok(Object.isFrozen(row.accepted_phrases));
+    for (const phrase of row.accepted_phrases) {
+      const result = compile(`Show ${phrase}`);
+      assert.equal(result.ok, true, phrase);
+      assert.equal(result.query.event, row.concept_id, phrase);
+    }
+  }
+});
+
+test('inherited object names cannot become event or response-category terms', () => {
+  for (const name of ['constructor', '__proto__', 'prototype', 'toString']) {
+    for (const input of [name, `all saved events; event: ${name}`,
+      `all saved events; response: ${name}`]) {
+      const result = compile(input);
+      assert.equal(result.ok, false, input);
+      assert.equal(result.query, null, input);
+    }
   }
 });
 

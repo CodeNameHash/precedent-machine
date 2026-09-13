@@ -103,6 +103,7 @@ test('runtime rejects the complete query before any saved-result read', async ()
   for (const invalid of [
     { ...query, scope_keys: [entry.scope_key, entry.scope_key] },
     { ...query, bidder: 7 },
+    { ...query, event: 'invented.semantic' },
     { ...query, limit: 51 },
     { ...query, cursor: 'not-a-cursor' }
   ]) await assert.rejects(runtime.search(invalid), /QUERY_INVALID/);

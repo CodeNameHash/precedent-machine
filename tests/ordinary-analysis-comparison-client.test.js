@@ -135,6 +135,21 @@ test('posts one exact query and rejects a result rebound to another corpus', asy
   /ORDINARY_ANALYSIS_COMPARISON_CLIENT_RESPONSE_INVALID/);
 });
 
+test('unknown comparison event types are refused before a request or saved URL is created', async () => {
+  const unknown = { ...query, concept_id: 'invented.semantic' };
+  let requests = 0;
+  await assert.rejects(compareOrdinaryAnalyses({ query: unknown, availability,
+    fetcher: async () => { requests++; throw new Error('MUST_NOT_REQUEST'); } }), /QUERY_INVALID/);
+  assert.equal(requests, 0);
+  assert.throws(() => ordinaryAnalysisComparisonHref(unknown, availability,
+    [...conceptIds, unknown.concept_id]), /QUERY_INVALID/);
+  const knownUrl = ordinaryAnalysisComparisonHref(query, availability, conceptIds);
+  const location = new URL(knownUrl, 'https://comparison.example');
+  location.searchParams.set('event', unknown.concept_id);
+  assert.throws(() => decodeOrdinaryAnalysisComparisonLocation(location.search, availability,
+    [...conceptIds, unknown.concept_id]), /LOCATION_INVALID/);
+});
+
 test('opens exact source context using the selected release and fact identities', async () => {
   let call;
   const evidence = { schema: 'storylines-scoped-evidence/1.0.0',

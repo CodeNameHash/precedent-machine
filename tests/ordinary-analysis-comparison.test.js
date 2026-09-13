@@ -111,6 +111,7 @@ test('fails closed on rebound scopes, release membership and fact identity', () 
     concept_id: 'governance.decision' };
   const [first, second] = releases;
   for (const changed of [
+    { ...query, concept_id: 'invented.semantic' },
     { ...query, corpus_read_scope: { corpus_scope_id: id('corpus-scope', 'f') } },
     { ...query, selected_storyline_release_ids: [query.selected_storyline_release_ids[0]] },
     { ...query, selected_storyline_release_ids: [...query.selected_storyline_release_ids,

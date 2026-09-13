@@ -6,9 +6,12 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 require.extensions['.css'] = module => { module.exports = {}; };
 
-const { OrdinaryAnalysisSearch } = require('../components/storylines/OrdinaryAnalysisSearch');
+const { EVENTS, OrdinaryAnalysisSearch }
+  = require('../components/storylines/OrdinaryAnalysisSearch');
 const { ordinaryAnalysisSearchHref }
   = require('../lib/client/ordinary-analysis-search-navigation');
+const { ORDINARY_SEARCH_EVENTS }
+  = require('../lib/storylines/ordinary-analysis-search-vocabulary');
 
 const catalogue = { schema: 'storylines-ordinary-analysis-search-catalogue/1.0.0', scopes: [
   { scope_key: 'secureworks-sophos-reviewed', label: 'SecureWorks / Sophos, reviewed',
@@ -96,6 +99,11 @@ function hookHarness(fetcher, initialResult = null) {
 }
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
+
+test('event control is an exact projection of the shared search vocabulary', () => {
+  assert.deepEqual(EVENTS, [['', 'All events'], ...ORDINARY_SEARCH_EVENTS
+    .map(row => [row.concept_id, row.label])]);
+});
 
 test('shows bounded question guidance, exact-filter fallback and the exact Background search limit', () => {
   const html = renderToStaticMarkup(React.createElement(OrdinaryAnalysisSearch, {

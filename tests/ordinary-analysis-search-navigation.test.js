@@ -96,6 +96,14 @@ test('saved response category URL round-trips 1.2 without upgrading old 1.1 link
   'storylines-ordinary-analysis-search-query/1.1.0');
 });
 
+test('saved URLs refuse a syntactically valid unknown event concept', () => {
+  assert.throws(() => decodeOrdinaryAnalysisSearchLocation(
+    '?search=1&scope=metsera-pfizer-draft&event=invented.semantic', catalogue),
+  /ORDINARY_ANALYSIS_SEARCH_NAVIGATION_INVALID/);
+  assert.throws(() => ordinaryAnalysisSearchHref(query({ event: 'invented.semantic' })),
+    /ORDINARY_ANALYSIS_SEARCH_NAVIGATION_INVALID/);
+});
+
 test('Back and Forward restore only the exact bounded URL query', () => {
   const first = new URL(ordinaryAnalysisSearchHref(query({ text: 'first search' })),
     'https://search.example').search;
