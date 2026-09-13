@@ -3,7 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { readingGroups, selectReadingPage } = require('../lib/server/ordinary-reading-pages');
-const { decodeReadingPage, loadAllReadingPages } = require('../lib/client/ordinary-reading-client');
+const { decodeReadingPage, decodeReadingPageBatch, loadReadingPageBatch, loadAllReadingPages,
+  MAX_READING_BATCH_PAGES, MAX_READING_BATCH_RECORDS, MAX_READING_BATCH_BYTES }
+  = require('../lib/client/ordinary-reading-client');
 const { selectOrdinaryChronologicalAccountPage } = require('../lib/server/ordinary-chronological-account-pages');
 const { projectOrdinaryChronologicalAccount } = require('../lib/client/ordinary-chronological-account');
 const id = (kind, number) => kind + ':' + number.toString(16).padStart(64, '0');
@@ -317,6 +319,111 @@ test('automatic pagination rejects a non-advancing page even with a new cursor',
       start_ordinal: first.groups.length, groups: [], next_cursor: 'reading-cursor:' + 'f'.repeat(64) }; }
   }), /READING_PAGE_INVALID/);
   assert.equal(calls, 1);
+});
+
+test('bounded Background batches preserve page bytes and reject mixed or non-adjacent pages', async () => {
+  const source = account(Array.from({ length: 231 }, (_, index) => occurrence(index + 1,
+    'bid.proposal', { bidder: 'A', target: 'T', consideration: '$10 per share' })));
+  const candidateIds = source.dated_occurrences.map(row => row.records[0].record_id);
+  const backgroundScope = { contract_version: 'storylines-ordinary-background-record-scope/1.0.0',
+    analysis_snapshot_id: source.analysis_snapshot_id,
+    analysis_run_id: source.read_scope.analysis_run_id, transaction_id: source.transaction_id,
+    background_candidate_ids: candidateIds, outside_background_candidate_ids: [],
+    unknown_scope_candidate_ids: [], candidate_counts: { all: candidateIds.length,
+      background: candidateIds.length, outside_background: 0, unknown_scope: 0 },
+    disclosure_chain_state: 'SELECTED_BASE_FILING_ONLY', latest_disclosure_complete: false,
+    whole_filing_complete: false, background_range: { range_id: 'range:background',
+      start_byte: 0, end_byte: 1000, text_sha256: 'a'.repeat(64) } };
+  const pages = [];
+  let cursor = null;
+  do {
+    const page = selectReadingPage(source, { cursor }, [], [], [], backgroundScope);
+    pages.push(page); cursor = page.next_cursor;
+  } while (cursor);
+  assert.ok(pages.length > 1);
+  const jobId = id('ordinary-analysis-job', 1);
+  const expected = { jobId, accountId: pages[0].ordinary_chronological_account_id,
+    snapshotId: pages[0].analysis_snapshot_id, readScope: pages[0].read_scope,
+    timelineScope: 'background' };
+  const body = { schema: 'storylines-reading-page-batch/1.0.0', job_id: jobId,
+    cursor: null, next_cursor: pages.at(-1).next_cursor, pages };
+  assert.deepEqual(decodeReadingPageBatch(body, expected), pages);
+  const continuation = { ...body, cursor: pages[1].cursor, pages: pages.slice(1) };
+  assert.deepEqual(decodeReadingPageBatch(continuation,
+    { ...expected, cursor: pages[1].cursor }), pages.slice(1));
+  let requestedUrl = null;
+  assert.deepEqual(await loadReadingPageBatch({ ...expected, fetcher: async url => {
+    requestedUrl = url; return { ok: true, async json() { return body; } };
+  } }), pages);
+  assert.match(requestedUrl, /[?&]batch=1(?:&|$)/);
+  assert.ok(pages.length <= MAX_READING_BATCH_PAGES);
+  assert.ok(pages.flatMap(page => page.groups.flatMap(group => group.members)).length
+    <= MAX_READING_BATCH_RECORDS);
+  assert.ok(Buffer.byteLength(JSON.stringify(body)) <= MAX_READING_BATCH_BYTES);
+  for (const mutate of [
+    value => { value.job_id = id('ordinary-analysis-job', 9); },
+    value => { value.pages[1].ordinary_chronological_account_id
+      = id('ordinary-chronological-account', 9); },
+    value => { value.pages[1].analysis_snapshot_id = id('analysis-snapshot', 9); },
+    value => { value.pages[0].start_ordinal = 1; },
+    value => { value.pages[1].start_ordinal += 1; },
+    value => { value.pages[0].groups[1] = structuredClone(value.pages[0].groups[0]); },
+    value => { value.pages[0].groups[1].members[0]
+      = structuredClone(value.pages[0].groups[0].members[0]); },
+    value => { value.pages[1].groups[0] = structuredClone(value.pages[0].groups[0]); },
+    value => { value.pages[0].timeline_scope.basis = 'UNVERIFIED'; },
+    value => { value.next_cursor = 'reading-cursor:' + 'f'.repeat(64); },
+    value => { value.pages = Array(MAX_READING_BATCH_PAGES + 1).fill(value.pages[0]); },
+    value => { value.pages[0].groups[0].members = Array(MAX_READING_BATCH_RECORDS + 1)
+      .fill(value.pages[0].groups[0].members[0]); }
+  ]) {
+    const invalid = structuredClone(body); mutate(invalid);
+    assert.throws(() => decodeReadingPageBatch(invalid, expected), /READING_PAGE_BATCH_INVALID/);
+  }
+  const repeatedCursor = { ...structuredClone(body), pages: structuredClone(pages.slice(0, 2)) };
+  repeatedCursor.pages[1].next_cursor = repeatedCursor.pages[1].cursor;
+  repeatedCursor.next_cursor = repeatedCursor.pages[1].next_cursor;
+  assert.throws(() => decodeReadingPageBatch(repeatedCursor, expected),
+    /READING_PAGE_BATCH_INVALID/);
+  const extraTerminal = structuredClone(body);
+  extraTerminal.pages.push({ ...structuredClone(extraTerminal.pages.at(-1)),
+    cursor: null, start_ordinal: extraTerminal.pages.at(-1).matching_groups, groups: [] });
+  assert.throws(() => decodeReadingPageBatch(extraTerminal, expected),
+    /READING_PAGE_BATCH_INVALID/);
+});
+
+test('Background automatic loading consumes bounded batches and continues with the next batch cursor', async () => {
+  const source = account(Array.from({ length: 231 }, (_, index) => occurrence(index + 1,
+    'bid.proposal', { bidder: 'A', target: 'T', consideration: '$10 per share' })));
+  const candidateIds = source.dated_occurrences.map(row => row.records[0].record_id);
+  const backgroundScope = { contract_version: 'storylines-ordinary-background-record-scope/1.0.0',
+    analysis_snapshot_id: source.analysis_snapshot_id,
+    analysis_run_id: source.read_scope.analysis_run_id, transaction_id: source.transaction_id,
+    background_candidate_ids: candidateIds, outside_background_candidate_ids: [],
+    unknown_scope_candidate_ids: [], candidate_counts: { all: candidateIds.length,
+      background: candidateIds.length, outside_background: 0, unknown_scope: 0 },
+    disclosure_chain_state: 'SELECTED_BASE_FILING_ONLY', latest_disclosure_complete: false,
+    whole_filing_complete: false, background_range: { range_id: 'range:background',
+      start_byte: 0, end_byte: 1000, text_sha256: 'a'.repeat(64) } };
+  const allPages = [];
+  let cursor = null;
+  do {
+    const page = selectReadingPage(source, { cursor }, [], [], [], backgroundScope);
+    allPages.push(page); cursor = page.next_cursor;
+  } while (cursor);
+  const calls = [];
+  const batchLoader = async ({ cursor: requested }) => {
+    calls.push(requested);
+    const start = allPages.findIndex(page => page.cursor === requested);
+    return allPages.slice(start, start + 2);
+  };
+  const complete = await loadAllReadingPages({ jobId: id('ordinary-analysis-job', 1),
+    accountId: allPages[0].ordinary_chronological_account_id,
+    snapshotId: allPages[0].analysis_snapshot_id, readScope: allPages[0].read_scope,
+    timelineScope: 'background', batchLoader });
+  assert.deepEqual(calls, [null, allPages[2]?.cursor].filter(value => value !== undefined));
+  assert.equal(complete.groups.length, 231);
+  assert.equal(complete.next_cursor, null);
 });
 
 test('client rejects malformed related topics and foreign member identities', () => {

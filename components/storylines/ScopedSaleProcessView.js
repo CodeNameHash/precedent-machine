@@ -228,6 +228,11 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
   }
   const backgroundBoundaryError = backgroundScopeError || (initialBackgroundScopeInvalid
     ? 'The Background item scope could not be verified.' : '');
+  const backgroundProposalIds = includedRecordIds?.filter(id => id.startsWith('candidate:')) || [];
+  const backgroundProposalIdSet = new Set(backgroundProposalIds);
+  const loadedBackgroundProposalCount = assembly ? new Set(assembly.result.proposals
+    .map(proposal => proposal.candidate_id)
+    .filter(id => backgroundProposalIdSet.has(id))).size : 0;
   const detailLoader = ({ occurrenceId, cursor }) => loadOrdinaryChronologicalAccountPage({
     jobId, occurrenceId, cursor, accountId: account?.ordinary_chronological_account_id,
     storylineReleaseId });
@@ -371,7 +376,9 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
           assembly && React.createElement('section', { className: styles.paging,
             'aria-label': 'Saved proposal pages' },
           React.createElement('p', { className: styles.pagingStatus, role: 'status' },
-            `Loaded ${assembly.loaded} of ${assembly.total} proposals.`),
+            includedRecordIds
+              ? `Loaded ${loadedBackgroundProposalCount} of ${backgroundProposalIds.length} Background proposals.`
+              : 'Checking which saved proposals belong to the Background section.'),
           !assembly.complete && React.createElement('button', { className: styles.loadButton,
             type: 'button', disabled: busy, onClick: loadMoreInspection
           }, busy ? 'Loading saved proposals…' : 'Load more saved proposals')),

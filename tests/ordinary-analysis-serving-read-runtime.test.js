@@ -321,6 +321,25 @@ test('Background membership reads only the independently pinned analysis object 
   assert.equal(f.dbRequests.length, 4);
 });
 
+test('combined Background reading opens one verified serving session for draft, scope and anchors', async t => {
+  const base = backgroundBase(await fixture(t));
+  const manifest = JSON.parse(base.objects.get(
+    `objects/${base.attachment.manifest_descriptor.sha256}.json`));
+  const f = runtimeFixture(base);
+  const loaded = await f.runtime.readBackgroundReadingView({
+    job_id: base.job.ordinary_analysis_job_id });
+  assert.equal(loaded.state, 'READY');
+  assert.equal(loaded.background_scope.analysis_snapshot_id, loaded.analysis_snapshot_id);
+  assert.equal(loaded.result.proposals.length, base.projected.proposals.length);
+  assert.equal(f.bucketChecks, 1);
+  assert.equal(f.dbRequests.length, 2);
+  assert.equal(f.storageReads.length, 2 + manifest.draft_page_set.pages.length);
+  assert.equal(f.storageReads.filter(key => key
+    === `objects/${base.attachment.manifest_descriptor.sha256}.json`).length, 1);
+  assert.equal(f.storageReads.filter(key => key
+    === `objects/${base.analysisDescriptor.sha256}.json`).length, 1);
+});
+
 test('replacing receipt and analysis cannot change the attachment-pinned Background membership', async t => {
   const base = backgroundBase(await fixture(t));
   const original = runtimeFixture(base);

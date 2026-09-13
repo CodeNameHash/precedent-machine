@@ -456,6 +456,8 @@ test('Sale Process Inspection does not let a linked record bypass the Background
         basis: 'VERIFIED_BACKGROUND_RANGE', included_record_ids: [jumpId] }
     } }));
   assert.match(draftHtml, /Novo Nordisk made a revised proposal/);
+  assert.match(draftHtml, /Loaded 1 of 1 Background proposals/);
+  assert.doesNotMatch(draftHtml, /Loaded 2 of 2 proposals/);
   assert.doesNotMatch(draftHtml, />Show linked proposals|\$86\.20 per share/);
   const releaseHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     { jobId, scopeView: view(true), initialAccountPage: accountPage(view(true)) }));

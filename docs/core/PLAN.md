@@ -1,6 +1,6 @@
 # Deal Storylines internal-launch implementation plan
 
-Date: 2026-09-12
+Date: 2026-09-13
 
 Status: Rebuilt around the lawyer-facing product on 2026-09-12. The source-to-review path is delivered, but the final reading experience, detailed views, grounded narrative and search are not complete. Existing-data product work and search proceed in parallel. New runs and the 50-deal expansion remain held.
 
@@ -58,10 +58,11 @@ its meaning. Similar topics across meetings may be browseable together, but
 claims of continuation, resolution or changed position require saved support.
 
 Current allocation: root integrates and verifies the combined product changes.
-The visible Background task has completed Documents acceptance and now finishes
-live Board bookmark and filter checks. The visible search task has verified
-common navigation and now diagnoses remaining loading time and the Inspection
-count display without changing source or section checks. Reassign each task to the next
+The visible Background task has completed Documents and Board browser acceptance
+and now checks the remaining ordinary narrative-generation connection without
+making a model call. The visible search task has verified common navigation and
+now removes repeated loading work and corrects the Inspection count display
+without changing source or section checks. Reassign each task to the next
 independent item above when its current work is verified. No extra research or
 new platform work is required before these behaviours reach the page.
 
@@ -9226,7 +9227,11 @@ and bookmark retention. Unknown topics clear, empty filters remove the address
 parameters, and failed browser-history writes do not undo the user's input.
 The change passes independent review and 58 focused checks. Live Preview
 fbb537a exposed a missing page-to-view filter property. That property and a
-regression check are now added; the new live refresh/bookmark check remains open.
+regression check are now added. Live f43eacb acceptance passes: exact bookmarked
+query and topic survive hard refresh and the child-event round trip. Clearing
+both removes the parameters and restores 18 meetings, including after refresh.
+An unknown topic clears without losing the valid query. Narrow-screen layout,
+attendee wrapping and browser-error checks pass.
 Attendees appear beside the Board heading on desktop and wrap at 390 pixels,
 with their exact names, roles and source controls retained. The Board and
 Advisers acceptance items are complete for these existing saved results.
@@ -9321,11 +9326,31 @@ The Inspection paging banner also reports the whole saved extraction count
 before its Background filter; its wording and rendered membership are being
 checked. These findings do not close the combined interface/performance item.
 
+Bounded loading repair: the measured old Timeline took 24.497 seconds from
+navigation to all 220 groups. Five sequential requests rebuilt the same saved
+package. A new optional batch response opens the verified package once and
+returns at most six unchanged pages, 1,000 event records and 1.5 MB. Larger
+results continue automatically from the original next-page marker. The old
+single-page response stays compatible. The client checks exact saved identity,
+page order, unique event/group IDs, bounds and continuation before display.
+It rejects missing initial pages, repeated markers and pages after the end.
+Independent server review passes. A local read-only comparison returned identical
+five-page objects in 2.672 seconds rather than 14.943 seconds, using 111 rather
+than 575 storage/database requests. The Inspection banner now counts visible
+Background candidates against the verified Background total, not the full audit.
+The implementer reports 150 passing related checks. Root's combined set passes
+102 checks and type checking. Live acceptance remains open; no deployed speed
+improvement is yet claimed.
+
 The repeated timeline warning is now the compact, explicit "Unconfirmed:
 unresolved issue", followed by the same exact-item Review issue control. Full
 warnings remain in expanded details and Inspection. Conditions and draft status
-are unchanged. Independent review, 28 focused checks and type checking pass;
-the new compact wording still needs its live visual check.
+are unchanged. Independent review, 28 focused checks and type checking pass.
+Live 9155877 shows the shorter warning before the unchanged event summary;
+Review issue opens the exact original source-check explanation. The original
+comment remains attached. Narrow-screen layout and authenticated page/checklist
+checks pass. The shared private preview now serves this version; no new
+extraction or display publication occurred.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser

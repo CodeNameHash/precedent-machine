@@ -3,7 +3,8 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { selectReadingPage } = require('../lib/server/ordinary-reading-pages');
-const { decodeReadingPage } = require('../lib/client/ordinary-reading-client');
+const { decodeReadingPage, MAX_READING_BATCH_PAGES, MAX_READING_BATCH_RECORDS,
+  MAX_READING_BATCH_BYTES } = require('../lib/client/ordinary-reading-client');
 const { createOrdinaryReadingHandler } = require('../lib/server/ordinary-reading-route');
 
 const id = (kind, number) => `${kind}:${number.toString(16).padStart(64, '0')}`;
@@ -215,4 +216,77 @@ test('reading route applies Background scope only for the explicit draft timelin
     query: { job_id: jobId, timeline_scope: 'background' } }, refused);
   assert.equal(refused.statusCode, 503);
   assert.equal(scopeReads, 3, 'corrupt pinned bytes must not trigger a fallback');
+});
+
+test('reading route returns a bounded adjacent page batch from one verified Background read', async () => {
+  const jobId = id('ordinary-analysis-job', 1);
+  const source = account();
+  source.dated_occurrences = Array.from({ length: 701 }, (_, index) => occurrence(index + 1));
+  source.dated_occurrences.forEach(row => {
+    row.records[0].value.event_date = '2025-09-01';
+    row.timing = { state: 'EXACT_DATE', field: 'event_date', label: '2025-09-01',
+      sort_key: '2025-09-01' };
+  });
+  source.record_count = 701; source.occurrence_count = 701;
+  const projection = { schema: 'storylines-read-scope/1.0.0', scope_kind: 'ANALYSIS_RUN',
+    read_scope: source.read_scope, transaction_id: source.transaction_id,
+    analysis_snapshot_id: source.analysis_snapshot_id, status: 'ready', release: null,
+    facts: [], proposals: source.dated_occurrences.map(row => ({
+      candidate_id: row.records[0].record_id, concept_id: row.records[0].concept_id,
+      value: row.records[0].value, evidence_span_ids: row.records[0].evidence_span_ids,
+      review_state: 'PROPOSED', disposition: 'resolved', revisions: [{
+        candidate_id: row.records[0].record_id, occurrence_id: row.occurrence_id,
+        revision_id: row.records[0].selected_revision_id, proposed_value: row.records[0].value,
+        evidence_span_id: row.records[0].evidence_span_ids[0] }] })),
+    execution_coverage: { status: 'COMPLETE', processed_source_unit_ids: [],
+      failed_source_unit_ids: [], source_gaps: [] }, trust: {}, evidence_span_ids: [] };
+  const selectedScope = scope();
+  selectedScope.background_candidate_ids = projection.proposals.map(row => row.candidate_id);
+  selectedScope.outside_background_candidate_ids = [];
+  selectedScope.unknown_scope_candidate_ids = [];
+  selectedScope.candidate_counts = { all: 701, background: 701,
+    outside_background: 0, unknown_scope: 0 };
+  let combinedReads = 0;
+  let corrupt = false;
+  const loaded = { state: 'READY', ordinary_analysis_job_id: jobId,
+    analysis_run_id: source.read_scope.analysis_run_id,
+    analysis_snapshot_id: source.analysis_snapshot_id, result: projection,
+    background_scope: selectedScope, meeting_anchors: { anchors: [], source_links: [] } };
+  const secret = 'test-only-private-review-secret';
+  const credentials = `Basic ${Buffer.from(`ben:${secret}`).toString('base64')}`;
+  const env = { VERCEL_ENV: 'preview', STORYLINES_REVIEWER_CREDENTIALS_JSON:
+    JSON.stringify([{ login: 'ben', reviewer_id: 'reviewer-ben', secret }]) };
+  const handler = createOrdinaryReadingHandler({ env, resultProvider: () => ({}),
+    servingProvider: () => ({
+    async readBackgroundReadingView() { combinedReads += 1;
+      if (corrupt) throw new Error('CORRUPT_PINNED_BACKGROUND');
+      return structuredClone(loaded); },
+    async readDraftWithMeetingAnchors() { assert.fail('combined read must be used'); },
+    async readBackgroundRecordScope() { assert.fail('combined read must be used'); }
+  }) });
+  const response = { headers: {}, setHeader(key, value) { this.headers[key] = value; },
+    status(value) { this.statusCode = value; return this; }, json(value) { this.body = value; return this; } };
+  await handler({ method: 'GET', headers: { authorization: credentials }, query: {
+    job_id: jobId, timeline_scope: 'background', batch: '1' } }, response);
+  assert.equal(response.statusCode, 200);
+  assert.equal(combinedReads, 1);
+  assert.equal(response.body.schema, 'storylines-reading-page-batch/1.0.0');
+  assert.ok(response.body.pages.length > 1);
+  assert.ok(response.body.pages.length <= MAX_READING_BATCH_PAGES);
+  assert.ok(response.body.pages.flatMap(page => page.groups.flatMap(group => group.members)).length
+    <= MAX_READING_BATCH_RECORDS);
+  assert.ok(Buffer.byteLength(JSON.stringify(response.body)) <= MAX_READING_BATCH_BYTES);
+  assert.equal(response.body.pages[0].cursor, null);
+  for (let index = 1; index < response.body.pages.length; index += 1) {
+    assert.equal(response.body.pages[index].cursor,
+      response.body.pages[index - 1].next_cursor);
+  }
+  assert.equal(response.body.next_cursor, response.body.pages.at(-1).next_cursor);
+  assert.match(response.body.next_cursor, /^reading-cursor:/);
+  corrupt = true;
+  const refused = { ...response, body: null, statusCode: null };
+  await handler({ method: 'GET', headers: { authorization: credentials }, query: {
+    job_id: jobId, timeline_scope: 'background', batch: '1' } }, refused);
+  assert.equal(refused.statusCode, 503);
+  assert.equal(combinedReads, 2);
 });
