@@ -885,7 +885,13 @@ test('saved draft and release views stay separate and contain no review actions'
     readScopeWorkspaceKey: 'metsera-phase1c-process' });
   const releasePage = StorylineReview({ readScopeView: releaseView(), readScopeNavigation: navigation,
     readScopeWorkspaceKey: 'metsera-phase1c-process' });
-  assert.notEqual(draftPage.key, releasePage.key);
+  const draftContent = React.Children.toArray(draftPage.props.children)
+    .find(child => child.type === ReadScopeView);
+  const releaseContent = React.Children.toArray(releasePage.props.children)
+    .find(child => child.type === ReadScopeView);
+  assert.ok(draftContent);
+  assert.ok(releaseContent);
+  assert.notEqual(draftContent.key, releaseContent.key);
 
   const release = cheerio.load(renderToStaticMarkup(React.createElement(ReadScopeView,
     { scopeView: releaseView(), navigation })));

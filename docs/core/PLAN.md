@@ -9061,7 +9061,7 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       Retain outside and unconfirmed records privately without exposing them
       through full-filing switches, error fallbacks or direct event links.
       Do not remove saved extraction, comments or review data.
-- [ ] Deliver a Board meetings view and matching expandable timeline entries:
+- [x] Deliver a Board meetings view and matching expandable timeline entries:
       attendees beside the meeting, concise topics, advice, every supported
       determination and follow-up action. Support topic/action search and
       supported links to prior and later discussions. Do not confuse similar
@@ -9074,7 +9074,7 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       per-share then aggregate value, cash/stock/CVR components, premiums,
       conditions and exact event links. Label calculations and contingent
       amounts. Keep economics with the relevant proposal, not separate events.
-- [ ] Finish Advisers and parties with disclosed roles, fees, advice and
+- [x] Finish Advisers and parties with disclosed roles, fees, advice and
       interests. Do not turn a defined role or attendance into an engagement
       event. Retain source, date and qualification detail where disclosed.
 - [ ] Make the interface consistent across deal views, library, search,
@@ -9216,12 +9216,16 @@ horizontal overflow at 390 pixels. Other same-date economics are not attached
 by inference. Adviser summaries in private Preview a4d3675 show 25 Background
 disclosures, including the stated $10,000,000 contingent BofA fee and its payment
 conditions. Role definitions still say "identified as", not "engaged". These
-changes pass focused tests and independent review. Exact return-to-row checks
-for these two views await the shared navigation update. The Board update keeps
+changes pass focused tests and independent review. At private Preview 4d948a3,
+Proposal and Adviser event round trips return to their exact rows. The Board update keeps
 each compact topic/action overview inside its meeting. Its completed live
 check at 4d948a3 restored the query, topic and exact child row after Back. The
 initial loading screen had briefly hidden the controls; it was not filter
 loss. URL-backed filters are being added for refresh and bookmark retention.
+Attendees appear beside the Board heading on desktop and wrap at 390 pixels,
+with their exact names, roles and source controls retained. The Board and
+Advisers acceptance items are complete for these existing saved results.
+Proposal premiums without an exact saved link remain a separate limitation.
 
 Search proposal context in private Preview a4d3675 follows exact saved candidate
 references only. Reviewed references map to the current included revision in
@@ -9246,8 +9250,12 @@ that does not clear the full-run failure. A deterministic regression reproduced
 the intermediate partial state. The repair saves the final recovery record,
 audit and ready state in one locked write. Both recovery paths and collision
 rollback pass independent review and 46 focused checks. The combined full
-suite must run again. No deal was rerun and the stable shared URL remains on
-2a86f5c.
+suite must run again. Its next run passed the 1,453-test extraction category
+with four declared skips. A later review-render test still inspected the old
+page wrapper instead of the keyed saved-view child. That assertion is updated
+to check both children exist and their keys differ; all 24 focused review and
+navigation tests pass. Remaining full-suite groups still need to complete.
+No deal was rerun and the stable shared URL remains on 2a86f5c.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser
