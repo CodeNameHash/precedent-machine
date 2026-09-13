@@ -5,6 +5,9 @@ const { SourceEvidence } = require('./SourceEvidence');
 const { loadOrdinaryEvidence } = require('../../lib/client/ordinary-analysis-client');
 const { loadOrdinaryAnalysisSearchCatalogue, searchOrdinaryAnalyses }
   = require('../../lib/client/ordinary-analysis-search-client');
+const { decodeOrdinaryAnalysisSearchLocation, observeOrdinaryAnalysisSearchLocation,
+  pushOrdinaryAnalysisSearchLocation, reloadOrdinaryAnalysisSearchLocation }
+  = require('../../lib/client/ordinary-analysis-search-navigation');
 
 const h = React.createElement;
 const EVENTS = Object.freeze([
@@ -132,13 +135,54 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
     return () => { live = false; };
   }, [catalogue, fetcher]);
 
+  React.useEffect(() => {
+    if (!catalogue || typeof window === 'undefined') return undefined;
+    function applyQuery(query) {
+      setSelected(query.scope_keys); setBidder(query.bidder || ''); setEvent(query.event || '');
+      setText(query.text || ''); setTopic(query.topic || '');
+      setDateFrom(query.date_from || ''); setDateTo(query.date_to || '');
+      setResult(null); setError('');
+    }
+    function refuseLocation() {
+      generation.current += 1; setResult(null); setBusy(false);
+      setError('The saved search link could not be verified. No search was run.');
+    }
+    async function restoreLocation(search) {
+      const token = ++generation.current;
+      let query;
+      try { query = decodeOrdinaryAnalysisSearchLocation(search, catalogue); }
+      catch { refuseLocation(); return; }
+      if (!query) {
+        setSelected(catalogue.scopes.map(row => row.scope_key));
+        setBidder(''); setEvent(''); setText(''); setTopic(''); setDateFrom(''); setDateTo('');
+        setResult(null); setBusy(false); setError('');
+        return;
+      }
+      applyQuery(query); setBusy(true);
+      try {
+        const restored = await reloadOrdinaryAnalysisSearchLocation({ search, catalogue,
+          searcher: submitted => searchOrdinaryAnalyses({ query: submitted, catalogue, fetcher }),
+          isCurrent: () => generation.current === token });
+        if (restored && !restored.stale) setResult(restored.result);
+      } catch {
+        if (generation.current === token) {
+          setError('Search could not verify every selected saved deal. Retry the search.');
+        }
+      } finally { if (generation.current === token) setBusy(false); }
+    }
+    const stop = observeOrdinaryAnalysisSearchLocation({ windowObject: window, catalogue,
+      onChange: () => void restoreLocation(window.location.search), onInvalid: refuseLocation });
+    void restoreLocation(window.location.search);
+    return stop;
+  }, [catalogue, fetcher]);
+
   function makeQuery(cursor = null) {
     return { schema: 'storylines-ordinary-analysis-search-query/1.1.0', scope_keys: selected,
       bidder: bidder.trim() || null, event: event || null, date_from: dateFrom || null,
       date_to: dateTo || null, cursor, limit: 20, text: text.trim() || null, topic: topic || null };
   }
   function change(setter, value) {
-    generation.current += 1; setter(value); setResult(null); setError('');
+    generation.current += 1; setter(value); setResult(null); setBusy(false); setError('');
   }
   async function runSearch(cursor = null, priorQuery = null) {
     if (selected.length === 0 || busy) return;
@@ -148,6 +192,9 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
     try {
       const next = await searchOrdinaryAnalyses({ query: submitted, catalogue, fetcher });
       if (generation.current === token) {
+        if (!cursor && typeof window !== 'undefined') {
+          pushOrdinaryAnalysisSearchLocation(submitted, window);
+        }
         setResult(cursor ? current => mergeResults(current, next) : next);
       }
     } catch {
@@ -155,10 +202,10 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
         setError('Search could not verify every selected saved deal. Retry the search.');
       }
     }
-    finally { setBusy(false); }
+    finally { if (generation.current === token) setBusy(false); }
   }
   function toggle(key) {
-    generation.current += 1; setResult(null); setError('');
+    generation.current += 1; setResult(null); setBusy(false); setError('');
     setSelected(values => values.includes(key) ? values.filter(value => value !== key)
       : [...values, key]);
   }

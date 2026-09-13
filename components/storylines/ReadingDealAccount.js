@@ -295,7 +295,9 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
   return h('div', { id: group.group_id, className: styles.readingEvent, 'data-group-id': group.group_id },
     h('div', { className: styles.readingDate },
       h('p', null, readableDate(group.timing)),
-      anchor?.reading.relative_time && h('p', { className: styles.accountNote }, anchor.reading.relative_time),
+      anchor?.reading.relative_time
+        && anchor.reading.relative_time.trim() !== readableDate(group.timing).trim()
+        && h('p', { className: styles.accountNote }, anchor.reading.relative_time),
       h('div', { className: styles.dateControls, role: 'group', 'aria-label': 'Event review controls' },
         ['details', 'source', ...(loadComments && saveComment ? ['comments'] : [])].map(value => h('button', { key: value,
           type: 'button', className: styles.accountTextButton,

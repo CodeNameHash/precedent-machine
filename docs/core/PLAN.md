@@ -57,10 +57,10 @@ in the reading page. A compact summary must not omit a condition that changes
 its meaning. Similar topics across meetings may be browseable together, but
 claims of continuation, resolution or changed position require saved support.
 
-Current allocation: root integrates the product, narrative controls and search;
-the visible presentation task fixes the reading cards and source context; the
-visible source task corrects Background scope without deleting saved records;
-the visible detail-view task improves Documents. Reassign each task to the next
+Current allocation: root integrates and verifies the product changes. The
+visible Background task has completed scope and meeting grouping and now
+adds bounded source context. The visible search task fixes return navigation
+and adds explicit typed filters and refusal of unsupported questions. Reassign each task to the next
 independent item above when its current work is verified. No extra research or
 new platform work is required before these behaviours reach the page.
 
@@ -95,7 +95,10 @@ Execution view:
   Ben approved the June meeting database update and one Metsera display
   publication with "Just do it". The database update is applied in private
   Preview. All six original attachments are retained unchanged. The new
-  Metsera display still needs publication and live verification. These
+  Metsera display was published once as generation 2. Live reading verifies
+  220 groups and 359 Background records, including the corrected June meeting
+  and August 11 calculation. All six original attachments, the saved job,
+  source receipt and 36 comments are unchanged. These
   page changes do not close the narrative, evaluation or qualification work.
 - Previous verification: As of 2026-09-12, the compact Metsera page was
   live in private Preview at 0b09cd3. NDA and bid summaries use pills. Board
@@ -9052,7 +9055,7 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       One actual event appears once. Keep qualifications visible where needed
       for meaning. Put full saved detail, sources and comments behind the event.
       Validate against Ben's 36 saved Metsera comments, including withdrawals.
-- [ ] Keep every current deal view and search within the verified Background
+- [x] Keep every current deal view and search within the verified Background
       section. Detailed views add detail from that section, not other sections.
       Retain outside and unconfirmed records privately without exposing them
       through full-filing switches, error fallbacks or direct event links.
@@ -9089,8 +9092,8 @@ Latest scope correction, 12 September 2026: Ben rejected keeping other filing
 sections in the detailed views and current search. At private Preview 3b249b7,
 Metsera's timeline filter shows 359 Background records out of 533 saved records.
 The other 174 records are outside Background; none has unknown membership.
-The stable shared URL still points to that Preview. The next private Preview
-is prepared with the same boundary across Timeline, Proposal history, Board
+The stable shared URL now points to private Preview b366f99, with the same
+boundary across Timeline, Proposal history, Board
 meetings, Documents, Advisers, Inspection, Overview and search. Outside and
 unconfirmed records cannot return through the full-filing switch, related
 items or mixed-event details. Reviewed Background findings and original
@@ -9098,8 +9101,32 @@ comments remain available. A narrative covering a wider fact set is withheld.
 The saved-data check confirms 359 included records, four children in the June
 meeting and a separate later letter. The August 11 calculation is grouped
 with its proposal. No source or comment is being deleted, and no deal is
-being rerun. Private Preview deployment and the one authorised Metsera display
-publication still need live verification before this item is marked complete.
+being rerun. The one authorised Metsera display publication is complete as
+generation 2, attachment b94001411a78a4ad3d0fa9f25ca2cbe81ba2f2ea535ef84f552bc73cf8c65ad9.
+Live reading verifies 220 groups, 359 records and the exact meeting/calculation
+membership. Search verifies that an outside-section phrase returns zero and
+the Background contact example returns one result. Source opening and exact
+event navigation work in the browser. At 390 pixels, the page has no horizontal
+overflow or browser error. The full active suite, 103 focused integration checks,
+type checking and private remote build passed. Original attachment, job and
+comment hashes remain unchanged. Inspection was checked in the browser with
+359 Background records, each retaining its source and comment controls.
+SecureWorks Overview retains its reviewed Background absence finding and
+honest empty narrative state. Final browser checks passed for Proposal history,
+Documents, Advisers and Board meetings, including inside and outside section
+controls. The Board topic selector exposed a width problem; the shared detail
+grid repair passed at 1280 and 390 pixels in private Preview f7b3df9 with no
+horizontal overflow or browser errors. An old outside-event link does not
+restore the excluded event or a full-filing switch.
+
+Two remaining interface gaps were confirmed during this verification. Browser
+Back from a search result clears the submitted query; URL-bound search state
+is implemented and locally verified without caching result facts. Explicit
+search submissions create history entries, so Back can also restore an earlier
+search. The saved Source transport also
+returns only the exact quotation, so the context-capable display is not yet
+enough for Ben's surrounding-text request. A bounded, verified, on-demand
+context read is being added without changing or republishing saved evidence.
 
 Earlier implementation status, not completion, 12 September 2026: private Preview ba9b43f now
 has a Board meetings view, dated document negotiation subjects, compact adviser

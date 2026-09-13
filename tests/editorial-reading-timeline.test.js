@@ -56,6 +56,20 @@ function render(groups) {
   }));
 }
 
+test('the date column does not repeat an identical relative time and retains additional timing', () => {
+  const contact = member(70, 'contact.event', 'Contact', 'A supported conversation.', null);
+  contact.reading.relative_time = 'Following the conversations during the week of August 4, 2025';
+  const group = { group_id: contact.occurrence_id, heading: 'Contact',
+    timing: { state: 'RELATIVE', label: contact.reading.relative_time, sort_key: null },
+    members: [contact], tags: [], topics: [] };
+  let $ = cheerio.load(render([group]));
+  assert.equal($('.readingDate > p').length, 1);
+  group.timing = { state: 'EXACT_DATE', label: '2025-08-04', sort_key: '2025-08-04' };
+  $ = cheerio.load(render([group]));
+  assert.equal($('.readingDate > p').length, 2);
+  assert.match($('.readingDate').text(), /Following the conversations/);
+});
+
 test('the editorial timeline keeps NDA, proposal and Board groups concise without losing controls', () => {
   const nda = member(1, 'process.signing', 'NDA Signed', 'Repeated NDA sentence.', {
     sections: [{ kind: 'SUMMARY', tokens: [

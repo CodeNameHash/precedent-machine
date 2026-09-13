@@ -242,6 +242,7 @@ const groups = [
       'tests/ordinary-background-lawyer-records.test.js',
       'tests/ordinary-analysis-search-route.test.js',
       'tests/ordinary-analysis-search-client.test.js',
+      'tests/ordinary-analysis-search-navigation.test.js',
       'tests/ordinary-analysis-topic-search-ui.test.js',
       'tests/ordinary-search-source-integration.test.js',
       'tests/linked-proposals-public.test.js',
