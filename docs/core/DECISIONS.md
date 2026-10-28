@@ -3,6 +3,35 @@
 This file records Ben's product and legal decisions. Add a date, the decision,
 its practical effect, and any superseded decision.
 
+## 2026-09-13: combined private Sale Process product
+
+Ben approved the combined extraction and presentation plan in
+`docs/core/PLAN.md` with "okay go ahead" after discussing its search and evidence
+design. Implement two independent first readings, whole-Background event reading
+and detailed related-passage extraction, then explicit source-checked comparison,
+event assembly and shared reading/search. The approved B/C cards remain the UI
+design. Use coded fields for repeated filtering/calculation and source-linked
+text for discussion and reasons. Routine automated processing does not require
+Ben's confirmation of every fact; automatic meaning checks are not human review.
+
+This is the immediate private-product scope: Background only, Metsera first,
+then suitable existing authorised deals up to five. The 50-deal run and broader
+public programme remain deferred, not prerequisites to this private delivery.
+Do not run a separately held deal under this approval. Production database and
+deployment authority remain separate. No external Precedent Machine writes or
+new shared runtime/data dependencies are authorised.
+
+Effect: the approved sequence supersedes earlier immediate-task orders and the
+single-source-unit model-call restriction for this scoped Sale Process work.
+Exact evidence still resolves independently to each admitted source passage;
+reading several related passages does not create an implied combined source.
+The private product starts with concise events and expandable complete detail,
+not an extraction-record dump. Search may use meaning-based retrieval and checked
+source interpretation, separately from deterministic coded filters. It must
+preserve uncertainty and must not label generated classifications as human
+acceptance. This approval does not populate any historical W1/W8/W10 or public
+approval record or change its direct-approval requirements.
+
 ## 2026-09-03
 
 ### One modular deal product

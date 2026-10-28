@@ -94,6 +94,52 @@ test('client page compilation excludes the server authentication dependency', ()
   assert.doesNotMatch(code, /phase1b-review-route|resolveServerPage/);
 });
 
+test('linked analysis loads source labels without reading browser state or starting work', async () => {
+  const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
+  const rows = [{ selection_key: 'kcs-evaluation', label: 'Kansas City Southern / Canadian Pacific' }];
+  const calls = [];
+  const opened = await mountLinkedPage({ linkedJobId: jobId, fetcher: async (url, options) => {
+    calls.push({ url, options });
+    if (url === '/api/storylines/analysis-jobs') return { ok: true,
+      json: async () => ({ selections: rows }) };
+    return { ok: false, status: 404, json: async () => ({ error: 'job_not_found' }) };
+  } });
+  assert.deepEqual(opened.states[0], rows);
+  assert.equal(opened.storageCalls, 0);
+  assert.equal(calls.some(row => row.options?.method === 'POST'), false);
+});
+
+test('linked analysis title follows its job, not the first or browser-selected deal', () => {
+  const { analysisSelectionLabel } = loadPage();
+  const selections = [{ selection_key: 'metsera', label: 'Metsera / Pfizer' },
+    { selection_key: 'kcs', label: 'Kansas City Southern / Canadian Pacific' }];
+  const input = { linkedJobId: 'linked', selections, job: { selection_key: 'kcs' },
+    saved: { selection_key: 'metsera' }, selectedSelectionKey: 'metsera' };
+  assert.equal(analysisSelectionLabel(input), selections[1].label);
+  assert.equal(analysisSelectionLabel({ ...input, job: null }), 'Saved analysis');
+  assert.equal(analysisSelectionLabel({ ...input, job: { selection_key: 'missing' } }), 'Saved analysis');
+  assert.equal(analysisSelectionLabel({ ...input, linkedJobId: null }), selections[0].label);
+});
+
+test('held jobs retain exact labels without becoming startable selections', () => {
+  const { analysisSelectionLabel } = loadPage();
+  const jobs = [
+    ['db2102f292ac8d710881d67cec39d87c6dca35ad17287b87a724a11b4be1d6e3',
+      'kcs-cp-2021-evaluation-first-pass-v1', 'Kansas City Southern / Canadian Pacific (2021)'],
+    ['fdc749d1aff9a5a517edb89d8eabf6bd9ea08d1019a9d56ce9b9d7c298c22bdf',
+      'qts-blackstone-2021-proxy-evaluation-first-pass-v1', 'QTS / Blackstone (2021), proxy only'],
+    ['509224edcea6bf3b02b6b537c0a772a72a2d05bc080f6b9de0f7e1bc0fef06c1',
+      'inphi-marvell-2020-evaluation-first-pass-v1', 'Inphi / Marvell (2020)']
+  ];
+  for (const [id, selection_key, label] of jobs) {
+    const job = { ordinary_analysis_job_id: `ordinary-analysis-job:${id}`, selection_key };
+    assert.equal(analysisSelectionLabel({ linkedJobId: job.ordinary_analysis_job_id,
+      job, selections: [] }), label);
+    assert.equal(analysisSelectionLabel({ linkedJobId: job.ordinary_analysis_job_id,
+      job: { ...job, selection_key: 'different' }, selections: [] }), 'Saved analysis');
+  }
+});
+
 test('ordinary page has one human source action and no review workflow', () => {
   const { AnalysisPageView } = loadPage();
   const html = renderToStaticMarkup(React.createElement(AnalysisPageView, {

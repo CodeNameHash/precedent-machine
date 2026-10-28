@@ -124,6 +124,8 @@ async function loadDealIndex() {
 }
 
 export async function getServerSideProps({ query }) {
+  const entry=require('../../lib/server/current-private-readings').privateReadingEntryRedirect({query,env:process.env});
+  if(entry)return entry;
   const { loadPhrasebookResult } = require('../../lib/server/phrasebook-data');
   const catalog = require('../../components/storylines/phrasebook/concept-catalog');
   const vocab = require('../../components/storylines/phrasebook/vocabulary-catalog');

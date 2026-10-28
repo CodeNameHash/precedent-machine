@@ -1,0 +1,110 @@
+Compiled reader local performance, 27 October 2026
+
+Command:
+node scripts/experiments/measure-compiled-reader-fixture.cjs
+
+Node: v25.9.0. No application code, source records or frozen files changed.
+No server, network, model call or deployment. Temporary synthetic files are
+removed by the existing fixture cleanup. No checks are skipped.
+
+Method:
+Reuse fixture() from tests/compiled-registered-reading.test.js without running
+its test bodies. Load 25 fresh resolver objects for each case. Then make 1,000
+sets of preview, event-detail and source calls through the final resolver.
+Instrument actual synchronous file reads, opens, file-status calls and JSON
+parsing. Times below are milliseconds. Cold means a new resolver, not a cold
+operating-system file cache or a new Node process.
+
+Existing one-event fixture, per cold load:
+  Compiled file: 1 read, 5,091 bytes.
+  Original input: 1 read, 3 bytes.
+  File operations: 2 opens, 4 path-status checks, 4 descriptor-status checks.
+  Mean elapsed: 0.166298. Raw reads: 0.012515. JSON parsing: 0.008957.
+  Remaining elapsed: about 0.144827, including hashing, validation, freezing,
+  file-status checks, resolver construction and instrumentation overhead.
+  Warm 3,000 operations: 2.366333 total. No file reads or JSON parsing.
+
+Scaled synthetic case, same one-event fixture, per cold load:
+  Compiled file: 1 read, 465,746 bytes.
+  Original inputs: 16 reads, 4,194,304 bytes total.
+  File operations: 17 opens, 34 path-status checks, 34 descriptor-status checks.
+  Mean elapsed: 2.282205. Raw reads: 0.279918. JSON parsing: 0.252812.
+  Remaining elapsed: about 1.749475, with the same mixed costs listed above.
+  Warm 3,000 operations: 2.823709 total. No file reads or JSON parsing.
+
+Interpretation:
+Original input verification occurs once per loaded resolver. Warm preview and
+sidebar detail access does not repeat it. The current runtime keeps the loader
+promise within each runtime instance. A separate cold process will load again.
+These fixture costs do not explain a seconds-long page or sidebar delay.
+The residual time is not a pure hash or source-verification measurement.
+
+Limits:
+Module loading, process startup, HTTP, response serialisation, browser rendering,
+large event counts and real corrected-file parsing are outside this measurement.
+The larger case contains synthetic input bytes and one event, not a full pilot.
+File cache is not cleared. Instrumentation itself adds overhead. No hosted or
+whole-pilot performance claim is supported.
+
+Next recommended step:
+Keep all current checks and the existing loader authority unchanged. Measure
+the actual selected compiled package through page and sidebar demand handlers,
+separating initial load, response size/serialisation and warm access. Only then
+choose a specific repair. No new receipt authority or check-skipping mode is
+justified by these measurements alone.
+
+Actual registered Metsera package, additional read-only check:
+Command:
+node scripts/experiments/measure-compiled-reader-fixture.cjs --metsera-documents-20261017
+
+Registration: metsera-combined-reading-documents-20261017
+Revision: 5da709e4e4675dd48b80faea828eeb3836526c16cd25a71463a52d53dd101b29
+File: .extract-runs/compiled-private-readers-20261018/metsera.json
+SHA256: 84431ef8ee90922cfc517237a37f43a8d609f2fcda3f95577ade95c5d60ccbbc
+The path and expected hash match registered-combined-reading-runtime.js:330.
+The standard checked loader accepts this package and all original input hashes.
+This package contains 119 events.
+
+Reproducible three-load result:
+  Each load reads 1 compiled file, 6,223,078 bytes, and 3 original files,
+  34,297,478 bytes. Total: 40,520,556 bytes per new resolver.
+  Each load makes 4 opens, 14 path-status checks and 8 descriptor-status checks.
+  Cold elapsed: 47.870917, 40.671791, 42.321709 ms.
+  Raw read subsets: 4.103875, 2.826374, 2.845208 ms.
+  JSON parse subsets: 12.979750, 9.301667, 11.788875 ms, one parse each.
+  Warm 9 operations: 0.087875 ms total, zero file reads/parses.
+  Resolver response JSON sizes: preview 392,189 bytes; first event detail
+  27,780 bytes; first source 11,630 bytes.
+  Serialising those three responses: 0.920459 ms.
+
+An initial separate three-load probe found the same reads/bytes and cold times
+of 51.18, 42.94 and 39.90 ms. No additional repeats are needed here.
+These are resolver response sizes, not HTTP page payload measurements.
+Actual saved-data measurement therefore confirms nonzero cold verification
+cost, but not a seconds-long local loader problem. Keep checks. The next useful
+measurement is full page/demand handling and browser/network time, not a new
+compiled trust model. No production latency conclusion follows from this test.
+
+Actual local page and sidebar handlers:
+Used resolveRegisteredCombinedReadingPage and
+createRegisteredCombinedReadingDemandHandler with the existing test response
+shape, an explicit test-only authentication verifier, and the unchanged
+createRegisteredCombinedReadingRuntime. Selected the same registration above.
+No listener was found on port 3000. No server was started.
+Authentication refusal returned 401 before the runtime was read.
+
+  Cold page: 63.963333 ms, 4 saved-file reads, 40,520,556 bytes.
+  Warm page: 4.614125 ms, no saved-file reads.
+  Page props JSON: 201,991 bytes. Serialisation: 0.410584 ms cold,
+  0.388791 ms warm.
+  First event sidebar: HTTP handler status 200, exact requested event ID,
+  0.686083 ms, 18,856 JSON bytes, no saved-file reads.
+  Repeated sidebar: 0.179292 ms, same response size, no saved-file reads.
+  Sidebar serialisation: 0.266833 ms first, 0.033291 ms repeated.
+
+These are direct handler invocations, not HTTP requests. Test authentication
+does not prove real credentials, hosted authentication or middleware. Process
+startup, network transfer, browser fetching, hydration and rendering remain
+unmeasured. Neither of these two local layers explains a seconds-long delay.
+Stop local probing here. The next useful evidence is an authorised browser
+network trace against the running preview. Retain existing backend checks.

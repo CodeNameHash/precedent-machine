@@ -1,0 +1,27 @@
+'use strict';
+const {createHash}=require('node:crypto');
+const {contentId}=require('../../lib/storylines/phase0-analysis');
+const {PHASE2_PROCESS_PROFILE}=require('../../lib/storylines/phase2-process-profile');
+const hash=value=>createHash('sha256').update(value).digest('hex');
+const id=(kind,n)=>`${kind}:${n.toString(16).padStart(64,'0')}`;
+const seal=(kind,value,key)=>{const copy=structuredClone(value);delete copy[key];return {...copy,[key]:contentId(kind,copy)};};
+function fixture() {
+  const texts=['Metsera renewed discussions before signing.','The BofA letter was executed on September 21. BofA was not engaged to, and did not, render an opinion. A $10 million fee was payable at closing, with expense reimbursement.'];
+  const bytes=Buffer.from(texts.join('\n')),units=texts.map((text,i)=>({source_unit_id:id('source-unit',i+1),document_id:'a'.repeat(64),start_byte:i?Buffer.byteLength(texts[0])+1:0,end_byte:i?bytes.length:Buffer.byteLength(text)}));
+  const values=[
+    ['process.deal_jump',{jump_date:'2025-09-04',relative_time:null,actor:'Metsera',from_subject:'Party 2',to_subject:'Pfizer',disclosed_reason:'Party 2 withdrew.',conditions:[],related_event_references:[]}],
+    ['adviser.engagement',{engagement_date:'2025-09-21',adviser:'BofA',client:null,disclosed_role:'Engagement expressly excluded an opinion.',conditions:['Expense reimbursement.'],related_event_reference:null}],
+    ['adviser.fee',{adviser:'BofA',client:null,amount:'10000000',currency:'$',amount_basis:'AGGREGATE',formula:null,payment_conditions:['At closing.'],payment_timing:'CONTINGENT',engagement_reference:null}]
+  ];
+  const raw=values.map(([concept_id,value],i)=>({candidate_ref:`local-${i}`,source_unit_id:units[i?1:0].source_unit_id,concept_id,value,quotation:texts[i?1:0]}));
+  const snapshot=seal('analysis-snapshot',{extraction_profile:PHASE2_PROCESS_PROFILE,source_units:units,candidates:raw.map((r,i)=>({candidate_id:id('candidate',i+1),concept_id:r.concept_id,source_unit_id:r.source_unit_id,route_provenance:{structural_group_id:id('structural-group',1)},value:r.value,evidence:{quotation:r.quotation}}))},'analysis_snapshot_id');
+  const records=raw.map((r,i)=>{const record_ref={occurrence_id:id('occurrence',i+1),concept_id:r.concept_id,record_kind:'DRAFT_PROPOSAL',record_id:id('candidate',i+1),selected_revision_id:id('revision',i+1)};return {record_ref,record:{...record_ref,value:structuredClone(r.value),evidence_span_ids:[id('evidence-span',i+1)]},selected_evidence_span_ids:[id('evidence-span',i+1)],checks:{structural:{state:'PASS'},model:{state:'NOT_CHECKED',assessment_id:null},human:{state:'NOT_REVIEWED'}},history_reference:{record_ref}};});
+  const source_account={schema:'storylines-ordinary-chronological-account/1.0.0',scope_kind:'ANALYSIS_RUN',transaction_id:'metsera',analysis_snapshot_id:snapshot.analysis_snapshot_id,read_scope:{analysis_run_id:id('analysis-run',1)},record_count:3,occurrence_count:3,dated_occurrences:records.map((r,i)=>({occurrence_id:r.record_ref.occurrence_id,timing:{state:'EXACT_DATE',label:i?'2025-09-21':'2025-09-04',sort_key:i?'2025-09-21':'2025-09-04'},records:[structuredClone(r.record)]})),uncertain_occurrences:[]};
+  const fact_account=seal('combined-fact-account',{schema:'storylines-combined-fact-account/1.0.0',source_account_id:contentId('ordinary-chronological-account',source_account),source_binding:{analysis_snapshot_id:snapshot.analysis_snapshot_id,canonical_sha256:hash(bytes),document_id:'a'.repeat(64),background_range:{source_unit_ids:units.map(u=>u.source_unit_id),start_byte:0,end_byte:bytes.length,text_sha256:hash(bytes)}},records,held_records:[],evidence_catalog:[],coverage:{source_examination:'NOT_ESTABLISHED'}},'account_id');
+  const result=Buffer.from(JSON.stringify({output:{group_outputs:[{structural_group_id:id('structural-group',1),output:{candidates:raw}}]}}));
+  const evidence=i=>[{source_index:i,source_unit_id:units[i].source_unit_id,quotation:texts[i]}];
+  const artifact={schema:'proposed-source-semantic-holds/1',fact_acceptance:false,human:false,human_review_state:'NOT_REVIEWED',authorship:{method:'AGENT_AUTHORED',model:null,model_run_id:null},result_files:[{window_id:'window',file:'window.result.json',sha256:hash(result)}],record_bindings:raw.map(r=>({window_id:'window',candidate_ref:r.candidate_ref,structural_group_id:id('structural-group',1),concept_id:r.concept_id,source_unit_id:r.source_unit_id,original_candidate_sha256:hash(JSON.stringify(r))})),holds:[{id:'jump',record:{window_id:'window',candidate_ref:'local-0'},field:'concept_id',state:'CONFLICTING',observed_value:'process.deal_jump',issue:'Pre-signing is not a deal jump.',scope:'CONCEPT_CLASSIFICATION_ONLY',evidence:evidence(0)},{id:'role',record:{window_id:'window',candidate_ref:'local-1'},field:'disclosed_role',state:'CONFLICTING',observed_value:values[1][1].disclosed_role,issue:'Not engaged to does not prove express exclusion.',scope:'FIELD_ONLY',evidence:evidence(1)},{id:'date',record:{window_id:'window',candidate_ref:'local-1'},field:'engagement_date',state:'UNRESOLVED',observed_value:'2025-09-21',issue:'Letter date does not establish service start.',scope:'FIELD_INTERPRETATION_ONLY',evidence:evidence(1)}]};
+  const artifact_bytes=Buffer.from(JSON.stringify(artifact));
+  return {fact_account,source_account,snapshot,canonical_bytes:bytes,artifact_bytes,expected_artifact_sha256:hash(artifact_bytes),recorded_results:[{window_id:'window',bytes:result}]};
+}
+module.exports={fixture,seal,hash,id};

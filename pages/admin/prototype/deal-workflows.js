@@ -3,8 +3,21 @@ import { useRouter } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
 import styles from './deal-workflows.module.css';
 
-const VIEWS = ['documents', 'sale-process', 'deal-terms', 'pending'];
+const VIEWS = [
+  'documents',
+  'sale-process',
+  'deal-terms',
+  'closing-status',
+  'opinions-projections',
+  'management-interests',
+  'cross-deal',
+  'access-boundary'
+];
 const VARIANTS = ['A', 'B', 'C'];
+
+function viewSupportsVariants(view) {
+  return view === 'documents' || view === 'sale-process';
+}
 
 export async function getServerSideProps() {
   if (process.env.NODE_ENV !== 'development') return { notFound: true };
@@ -16,12 +29,12 @@ const SHELL = {
   targetTicker: 'Nasdaq: MTSR',
   acquirer: 'Pfizer Inc.',
   acquirerTicker: 'NYSE: PFE',
-  status: 'Signed, pending close',
+  status: 'Historical signed-not-closed snapshot',
   dates: [
-    { label: 'Signed', value: 'August 10, 2026' },
-    { label: 'Announced', value: 'August 11, 2026' },
-    { label: 'Revised', value: 'August 28, 2026' },
-    { label: 'Closed', value: 'Not closed' }
+    { label: 'Signed', value: '21 September 2025' },
+    { label: 'Announced', value: '22 September 2025' },
+    { label: 'Revised', value: 'Not in this snapshot' },
+    { label: 'Closed', value: 'Not closed as at 30 September 2025' }
   ],
   targetAdvisers: [
     ['Legal', 'Wachtell, Lipton, Rosen & Katz'],
@@ -49,10 +62,30 @@ const VIEW_COPY = {
     intro:
       'This throwaway route tests module entry, subnavigation and a mock evidence-to-correction handoff. It does not load a live package or mutate any record.'
   },
-  pending: {
-    title: 'Signed-but-not-closed tracker',
+  'closing-status': {
+    title: 'Closing Status',
     intro:
-      'This throwaway route shows observable milestones only. It uses fixture states and mock staleness. It does not assert undisclosed closing-condition satisfaction.'
+      'Historical fixture snapshot as at 30 September 2025. It shows disclosed milestones only and does not assert closing-condition satisfaction.'
+  },
+  'opinions-projections': {
+    title: 'Opinions and Projections',
+    intro:
+      'This fixture shows the owned destination and its reading order. It does not claim an extracted opinion, valuation analysis or forecast set.'
+  },
+  'management-interests': {
+    title: 'Management and Interests',
+    intro:
+      'This fixture shows the owned destination for treatment, payments, arrangements and interests. It does not claim person-level facts.'
+  },
+  'cross-deal': {
+    title: 'Cross-deal search and comparison',
+    intro:
+      'This fixture shows a query and comparison workflow, with module ownership, evidence links and typed missing states. It does not run a live search.'
+  },
+  'access-boundary': {
+    title: 'Internal sign-in and session boundary',
+    intro:
+      'This is a boundary prototype only. It deliberately does not simulate a sign-in or session. W3C implements the real access control.'
   }
 };
 
@@ -71,13 +104,13 @@ const DOC_FIXTURE = {
         {
           step: 'Exec',
           title: 'Agreement and plan of merger',
-          meta: 'Filed August 11, 2026 · Instrument version 1 · Exhibit 2.1',
+          meta: 'Fixture date: 21 September 2025 · Instrument version 1 · Exhibit 2.1',
           detail: 'Establishes baseline price, reverse termination fee and outside date.'
         },
         {
           step: 'Amend',
           title: 'Amendment No. 1 to merger agreement',
-          meta: 'Filed August 29, 2026 · Instrument version 2 · Exhibit 2.1/A',
+          meta: 'Fixture date: later instrument amendment · Instrument version 2 · Exhibit 2.1/A',
           detail: 'Revises price and outside date. Remains one agreement lineage.'
         }
       ]
@@ -89,13 +122,13 @@ const DOC_FIXTURE = {
         {
           step: 'DEFM14A',
           title: 'Definitive proxy statement',
-          meta: 'Filed August 18, 2026 · SEC filing version 1',
+          meta: 'Fixture date: 30 September 2025 · SEC filing version 1',
           detail: 'Contains background of the merger and shareholder vote materials.'
         },
         {
           step: 'DEFM14A/A',
           title: 'Proxy amendment',
-          meta: 'Filed August 31, 2026 · SEC filing version 2',
+          meta: 'Fixture date: later filing amendment · SEC filing version 2',
           detail: 'Adds supplemental disclosure and refreshed meeting logistics.'
         }
       ]
@@ -107,7 +140,7 @@ const DOC_FIXTURE = {
         {
           step: '8-K',
           title: 'Signing press release attachment',
-          meta: 'Filed August 11, 2026 · Duplicate bytes of party release',
+          meta: 'Fixture date: 22 September 2025 · Duplicate bytes of party release',
           detail: 'Shows the fixture-only duplicate-byte classification.'
         }
       ]
@@ -119,17 +152,17 @@ const READER_FIXTURE = {
   concepts: ['outreach', 'bid', 'exclusivity', 'price change', 'committee meeting', 'conflict'],
   paragraphs: [
     {
-      lead: 'June 30, 2026.',
+      lead: 'Fixture disclosure passage.',
       text:
         ' The Metsera board directed management to begin a limited outreach process. Goldman Sachs contacted three counterparties and one counterparty requested additional diligence materials.'
     },
     {
-      lead: 'July 8, 2026.',
+      lead: 'Fixture disclosure passage.',
       text:
         ' Pfizer submitted an initial written indication at $31.00 per share, subject to exclusivity and confirmatory diligence. The special committee met that evening and requested a higher offer.'
     },
     {
-      lead: 'August 2, 2026.',
+      lead: 'Fixture disclosure passage.',
       text:
         ' After further negotiation, Pfizer increased its offer to $34.50 per share. Metsera then granted a short exclusivity period while counsel marked the merger agreement.'
     }
@@ -172,28 +205,28 @@ const PENDING_FIXTURE = {
       detail: 'Definitive proxy statement filed. Proxy amendment later filed with supplemental disclosure.',
       state: 'current',
       badge: 'Filed',
-      asOf: 'August 31, 2026'
+      asOf: '30 September 2025'
     },
     {
       title: 'Target shareholder approval',
       detail: 'Meeting scheduled. No completed vote disclosed yet.',
       state: 'stale',
       badge: 'Awaiting vote',
-      asOf: 'August 31, 2026'
+      asOf: '30 September 2025'
     },
     {
       title: 'HSR',
       detail: 'HSR submitted. Early termination not disclosed.',
       state: 'current',
       badge: 'Pending',
-      asOf: 'August 28, 2026'
+      asOf: '30 September 2025'
     },
     {
       title: 'Other named regulatory approvals',
       detail: 'No other named approvals in the fixture package.',
       state: 'current',
       badge: 'None named',
-      asOf: 'August 31, 2026'
+      asOf: '30 September 2025'
     },
     {
       title: 'General closing conditions',
@@ -454,7 +487,7 @@ function SaleProcessView({ variant, evidenceOpen, setEvidenceOpen }) {
         </div>
         <div className={styles.readerText}>
           {READER_FIXTURE.paragraphs.map((paragraph, index) => (
-            <ReaderParagraph key={paragraph.lead} paragraph={paragraph} index={index} variant={variant} />
+            <ReaderParagraph key={`${paragraph.lead}-${index}`} paragraph={paragraph} index={index} variant={variant} />
           ))}
           <div>
             <button
@@ -548,7 +581,7 @@ function DealTermsView({ variant, activeSection, setActiveSection, correctionOpe
   );
 }
 
-function PendingView({ variant }) {
+function ClosingStatusView({ variant }) {
   const layoutClass =
     variant === 'A' ? styles.trackerLayoutA : variant === 'B' ? styles.trackerLayoutB : styles.trackerLayoutC;
 
@@ -558,7 +591,7 @@ function PendingView({ variant }) {
         <div className={styles.panelHeader}>
           <h3 className={styles.panelTitle}>Observable milestones only</h3>
           <div className={styles.panelIntro}>
-            This tracker reports last disclosed state, source date and staleness. General closing conditions remain outside this surface.
+            Historical fixture snapshot as at 30 September 2025. This tracker reports last disclosed state, source date and staleness. General closing conditions remain outside this surface.
           </div>
         </div>
         <div style={{ padding: 18 }}>
@@ -598,7 +631,108 @@ function PendingView({ variant }) {
   );
 }
 
+const OPINIONS_FIXTURE = [
+  ['Advisers and fees', 'Named financial advisers, engagement scope and fee disclosure remain together.'],
+  ['Opinions and analysis', 'Opinion date, selected methods, valuation ranges and source evidence have one owner.'],
+  ['Projection versions', 'Dated forecast sets and changes between versions remain distinct from valuation inputs.']
+];
+
+const MANAGEMENT_FIXTURE = [
+  ['Equity and rollover', 'Treatment, acceleration and rollover remain tied to the named holder where disclosure supports it.'],
+  ['Payments and arrangements', 'Retention, employment, severance and parachute disclosure have one owned reading path.'],
+  ['Interests and conflicts', 'Disclosed director, officer and adviser interests remain linked to evidence and typed missing states.']
+];
+
+function OwnedModuleView({ title, intro, rows }) {
+  return (
+    <div className={styles.workflowLayout}>
+      <section className={styles.panel}>
+        <div className={styles.panelHeader}>
+          <h3 className={styles.panelTitle}>{title}</h3>
+          <div className={styles.panelIntro}>{intro}</div>
+        </div>
+        <div className={styles.stack} style={{ padding: 18 }}>
+          {rows.map(([label, value]) => (
+            <div className={styles.documentCard} key={label}>
+              <h4 className={styles.documentTitle}>{label}</h4>
+              <div className={styles.muted}>{value}</div>
+              <div className={styles.chainMeta}>Fixture-only module boundary. No extracted facts or admitted evidence.</div>
+            </div>
+          ))}
+        </div>
+      </section>
+      <aside className={styles.sidePanel}>
+        <div className={styles.sidePanelHeader}>
+          <h3 className={styles.panelTitle}>Ownership rule</h3>
+        </div>
+        <div style={{ padding: 18 }} className={styles.sideCopy}>
+          This destination owns its evidence, comparison and later correction flow. Overview may link here but does not own the legal answer.
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function CrossDealView() {
+  const [query, setQuery] = useState('reverse termination fee and match right');
+  return (
+    <div className={styles.workflowLayout}>
+      <section className={styles.panel}>
+        <div className={styles.panelHeader}>
+          <h3 className={styles.panelTitle}>Search and compare workflow</h3>
+          <div className={styles.panelIntro}>The input is local fixture state. It never calls a search service.</div>
+        </div>
+        <div className={styles.searchFixture}>
+          <label htmlFor="fixture-search" className={styles.metaGroupTitle}>Fixture query</label>
+          <input id="fixture-search" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <div className={styles.callout}>Showing fixture result shape for: <strong>{query || 'an empty query'}</strong></div>
+          <div className={styles.compareTable}>
+            <div><strong>Metsera / Pfizer</strong><span>Deal Terms</span><span>Mock source link, not admitted evidence</span></div>
+            <div><strong>Comparison deal A</strong><span>Deal Terms</span><span>Typed missing: fee source not in fixture</span></div>
+            <div><strong>Comparison deal B</strong><span>Sale Process</span><span>Mock source link, not admitted evidence</span></div>
+          </div>
+        </div>
+      </section>
+      <aside className={styles.sidePanel}>
+        <div className={styles.sidePanelHeader}><h3 className={styles.panelTitle}>Contract</h3></div>
+        <div style={{ padding: 18 }} className={styles.sideCopy}>
+          Search and comparison keep the source link, the owning module and a typed missing state. A result never becomes a free-form summary.
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function AccessBoundaryView() {
+  return (
+    <div className={styles.workflowLayout}>
+      <section className={styles.panel}>
+        <div className={styles.panelHeader}>
+          <h3 className={styles.panelTitle}>Protected route boundary</h3>
+          <div className={styles.panelIntro}>This screen intentionally has no sign-in button, token, cookie, role switch or simulated session.</div>
+        </div>
+        <div className={styles.stack} style={{ padding: 18 }}>
+          <div className={styles.callout}><span className={styles.calloutStrong}>Required future path:</span> request → real internal sign-in → server-verified session → protected read or mutation.</div>
+          <div className={styles.callout}>This fixture route is public only because it is a development-only scope prototype. It is not evidence that a protected route is accessible.</div>
+          <div className={styles.muted}>W3C implements the real internal authentication and session contract. This route cannot demonstrate it and does not pretend to.</div>
+        </div>
+      </section>
+      <aside className={styles.sidePanel}>
+        <div className={styles.sidePanelHeader}><h3 className={styles.panelTitle}>Explicit non-equivalents</h3></div>
+        <div style={{ padding: 18 }}>
+          <ul className={styles.statusList}>
+            <li>A fixture toggle is not a session.</li>
+            <li>A public URL is not protected access.</li>
+            <li>Browser-only state is not authorisation.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
 function EvidenceAndVariantRail({ variant, view, evidenceOpen, correctionOpen }) {
+  const variantEnabled = viewSupportsVariants(view);
   return (
     <div className={styles.stack}>
       <aside className={styles.evidenceDrawer}>
@@ -636,18 +770,25 @@ function EvidenceAndVariantRail({ variant, view, evidenceOpen, correctionOpen })
       </aside>
 
       <aside className={styles.variantPanel}>
-        <div className={styles.metaGroupTitle}>Variant {variant}</div>
-        <ul className={styles.variantList}>
-          <li>A: two-column working view.</li>
-          <li>B: single-column reading view.</li>
-          <li>C: split rail view with more side structure.</li>
-        </ul>
+        <div className={styles.metaGroupTitle}>{variantEnabled ? `Variant ${variant}` : 'Approval shell'}</div>
+        {variantEnabled ? (
+          <ul className={styles.variantList}>
+            <li>A: two-column working view.</li>
+            <li>B: single-column reading view.</li>
+            <li>C: split rail view with more side structure.</li>
+          </ul>
+        ) : (
+          <div className={styles.muted}>
+            This workflow stays on Variant A. Documents and Sale Process are the only variant-tested views.
+          </div>
+        )}
       </aside>
     </div>
   );
 }
 
 function VariantSwitcher({ view, variant, setVariant }) {
+  if (!['documents', 'sale-process'].includes(view)) return null;
   return (
     <div className={`${styles.switcher} ${styles.variantPanel}`}>
       <div className={styles.metaGroupTitle}>Dev-only variant switcher</div>
@@ -666,9 +807,11 @@ function VariantSwitcher({ view, variant, setVariant }) {
           ))}
         </div>
         <div className={styles.switcherHint}>
+          <strong>Variant A is the approval candidate.</strong>
+          <br />
           Use click, or <span className={styles.kbd}>←</span> and <span className={styles.kbd}>→</span> when the focus is not in a field.
           <br />
-          Current view: {view}.
+          Variants answer only the document and disclosure-reader layout question. Current view: {view}.
         </div>
       </div>
     </div>
@@ -677,24 +820,33 @@ function VariantSwitcher({ view, variant, setVariant }) {
 
 export default function DealWorkflowsPrototypePage() {
   const { view, variant, update } = useQueryState();
+  const effectiveVariant = viewSupportsVariants(view) ? variant : 'A';
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [correctionOpen, setCorrectionOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('summary');
 
-  const setView = (nextView) => update(nextView, variant);
-  const setVariant = (nextVariant) => update(view, nextVariant);
+  const setView = (nextView) => update(nextView, viewSupportsVariants(nextView) ? variant : 'A');
+  const setVariant = (nextVariant) => {
+    if (!viewSupportsVariants(view)) return;
+    update(view, nextVariant);
+  };
+
+  useEffect(() => {
+    if (!viewSupportsVariants(view) && variant !== 'A') update(view, 'A');
+  }, [update, variant, view]);
 
   useEffect(() => {
     setEvidenceOpen(false);
     setCorrectionOpen(false);
-  }, [view, variant]);
+  }, [effectiveVariant, view]);
 
   useEffect(() => {
+    if (!viewSupportsVariants(view)) return undefined;
     const onKeyDown = (event) => {
       if (isTypingTarget(event.target)) return;
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       event.preventDefault();
-      const currentIndex = VARIANTS.indexOf(variant);
+      const currentIndex = VARIANTS.indexOf(effectiveVariant);
       const delta = event.key === 'ArrowRight' ? 1 : -1;
       const nextIndex = (currentIndex + delta + VARIANTS.length) % VARIANTS.length;
       update(view, VARIANTS[nextIndex]);
@@ -702,17 +854,17 @@ export default function DealWorkflowsPrototypePage() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [update, variant, view]);
+  }, [effectiveVariant, update, view]);
 
   const content = useMemo(() => {
-    if (view === 'documents') return <DocumentsView variant={variant} />;
+    if (view === 'documents') return <DocumentsView variant={effectiveVariant} />;
     if (view === 'sale-process') {
-      return <SaleProcessView variant={variant} evidenceOpen={evidenceOpen} setEvidenceOpen={setEvidenceOpen} />;
+      return <SaleProcessView variant={effectiveVariant} evidenceOpen={evidenceOpen} setEvidenceOpen={setEvidenceOpen} />;
     }
     if (view === 'deal-terms') {
       return (
         <DealTermsView
-          variant={variant}
+          variant={effectiveVariant}
           activeSection={activeSection}
           setActiveSection={setActiveSection}
           correctionOpen={correctionOpen}
@@ -720,8 +872,16 @@ export default function DealWorkflowsPrototypePage() {
         />
       );
     }
-    return <PendingView variant={variant} />;
-  }, [activeSection, correctionOpen, evidenceOpen, variant, view]);
+    if (view === 'closing-status') return <ClosingStatusView variant={effectiveVariant} />;
+    if (view === 'opinions-projections') {
+      return <OwnedModuleView title="Opinions and Projections" intro="One full destination for adviser, fee, opinion, analysis and projection-version scope." rows={OPINIONS_FIXTURE} />;
+    }
+    if (view === 'management-interests') {
+      return <OwnedModuleView title="Management and Interests" intro="One full destination for treatment, payments, arrangements and person-level interests." rows={MANAGEMENT_FIXTURE} />;
+    }
+    if (view === 'cross-deal') return <CrossDealView />;
+    return <AccessBoundaryView />;
+  }, [activeSection, correctionOpen, effectiveVariant, evidenceOpen, view]);
 
   return (
     <div className={styles.page}>
@@ -731,20 +891,20 @@ export default function DealWorkflowsPrototypePage() {
 
       <div className={styles.notice}>
         <div>
-          Development-only prototype route, fixture data only, no network, no persistence, no production route changes.
+          Development-only prototype route, fixture data only, no network, no persistence, no production route changes. Closing Status is a historical snapshot as at 30 September 2025.
         </div>
-        <div>{viewRoute(view, variant)}</div>
+        <div>{viewRoute(view, effectiveVariant)}</div>
       </div>
 
       <div className={styles.layout}>
-        <Shell view={view} variant={variant} setView={setView} />
+        <Shell view={view} variant={effectiveVariant} setView={setView} />
       </div>
 
       <div className={styles.body}>
         <div className={styles.workflowLayout}>
           <div className={styles.stack}>{content}</div>
           <EvidenceAndVariantRail
-            variant={variant}
+            variant={effectiveVariant}
             view={view}
             evidenceOpen={evidenceOpen}
             correctionOpen={correctionOpen}
@@ -752,7 +912,7 @@ export default function DealWorkflowsPrototypePage() {
         </div>
       </div>
 
-      <VariantSwitcher view={view} variant={variant} setVariant={setVariant} />
+      <VariantSwitcher view={view} variant={effectiveVariant} setVariant={setVariant} />
     </div>
   );
 }

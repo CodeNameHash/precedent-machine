@@ -21,6 +21,69 @@ function bindingFor(profiles) {
   };
 }
 
+test('reported occurrence resolves only with its explicit development audit pair', () => {
+  const input = { extractionProfileKey: 'phase2-reported-occurrence/2.10',
+    sourceAuditProfileKey: 'phase2-concept-fit/development-six-candidate-96k-sixteen-source/1' };
+  for (const assessmentPartition of [undefined, 'QUALIFICATION', 'PRODUCTION']) {
+    assert.equal(resolveOrdinaryAnalysisProfiles({ ...input, assessmentPartition }), null);
+  }
+  const profiles = resolveOrdinaryAnalysisProfiles({ ...input, assessmentPartition: 'DEVELOPMENT' });
+  assert.ok(profiles);
+  assert.equal(ordinaryAnalysisProfileIdentity(profiles.extractionProfile).digest,
+    'd927e0616204cb756c461ca7326cdd0d93b1b45b3708163da2a5288b21de9a29');
+  assert.equal(ordinaryAnalysisProfileIdentity(profiles.sourceAuditProfile).digest,
+    '7a1416120e23481f9d47021f500ff07ec339512dd24d92d25fa041d990ad1345');
+  assert.deepEqual(resolveOrdinaryAnalysisProfilesForBinding({ ...bindingFor(profiles),
+    assessment_partition: 'DEVELOPMENT' }), profiles);
+  assert.equal(resolveOrdinaryAnalysisProfilesForBinding(bindingFor(profiles)), null);
+  assert.equal(resolveOrdinaryAnalysisProfiles({ ...input, assessmentPartition: 'DEVELOPMENT',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1-six-candidate-96k' }), null);
+  profiles.extractionProfile.version = 'tampered';
+  assert.equal(resolveOrdinaryAnalysisProfiles({ ...input, assessmentPartition: 'DEVELOPMENT' })
+    .extractionProfile.version, '2.10.0');
+});
+
+test('sixteen-source audit setting is separately identified and development-only', () => {
+  const input = { extractionProfileKey: 'phase2-proposal-origin/2.9',
+    sourceAuditProfileKey: 'phase2-concept-fit/development-six-candidate-96k-sixteen-source/1' };
+  for (const assessmentPartition of [undefined, 'QUALIFICATION', 'PRODUCTION']) {
+    assert.equal(resolveOrdinaryAnalysisProfiles({ ...input, assessmentPartition }), null);
+  }
+  const profiles = resolveOrdinaryAnalysisProfiles({ ...input, assessmentPartition: 'DEVELOPMENT' });
+  assert.ok(profiles);
+  assert.equal(profiles.sourceAuditProfile.limits.max_source_units_per_batch, 16);
+  assert.equal(profiles.sourceAuditProfile.limits.max_candidates_per_batch, 6);
+  assert.equal(profiles.sourceAuditProfile.limits.max_batch_bytes, 98304);
+  assert.equal(ordinaryAnalysisProfileIdentity(profiles.sourceAuditProfile).digest,
+    '7a1416120e23481f9d47021f500ff07ec339512dd24d92d25fa041d990ad1345');
+  const binding = { ...bindingFor(profiles), assessment_partition: 'DEVELOPMENT' };
+  assert.deepEqual(resolveOrdinaryAnalysisProfilesForBinding(binding), profiles);
+  assert.equal(resolveOrdinaryAnalysisProfilesForBinding({ ...binding, assessment_partition: 'QUALIFICATION' }), null);
+  assert.equal(BOUNDED_SIX_96K_CONCEPT_FIT_SOURCE_AUDIT_PROFILE.limits.max_source_units_per_batch, 12);
+  profiles.sourceAuditProfile.limits.max_source_units_per_batch = 99;
+  assert.equal(resolveOrdinaryAnalysisProfiles({ ...input, assessmentPartition: 'DEVELOPMENT' })
+    .sourceAuditProfile.limits.max_source_units_per_batch, 16);
+});
+
+test('proposal-origin profile resolves only with an explicit development scope', () => {
+  const input = { extractionProfileKey: 'phase2-proposal-origin/2.9',
+    sourceAuditProfileKey: 'phase2-concept-fit/2.1-six-candidate-96k' };
+  assert.equal(resolveOrdinaryAnalysisProfiles(input), null);
+  for (const assessmentPartition of ['QUALIFICATION', 'PRODUCTION', null]) {
+    assert.equal(resolveOrdinaryAnalysisProfiles({ ...input, assessmentPartition }), null);
+  }
+  const profiles = resolveOrdinaryAnalysisProfiles({ ...input, assessmentPartition: 'DEVELOPMENT' });
+  assert.equal(profiles.extractionProfile.version, '2.9.0');
+  assert.deepEqual(profiles.extractionProfile,
+    require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE);
+  const binding = bindingFor(profiles);
+  assert.equal(resolveOrdinaryAnalysisProfilesForBinding(binding), null);
+  assert.equal(resolveOrdinaryAnalysisProfilesForBinding({ ...binding, assessment_partition: 'QUALIFICATION' }), null);
+  assert.deepEqual(resolveOrdinaryAnalysisProfilesForBinding({ ...binding, assessment_partition: 'DEVELOPMENT' }), profiles);
+  profiles.extractionProfile.version = 'changed';
+  assert.equal(resolveOrdinaryAnalysisProfiles({ ...input, assessmentPartition: 'DEVELOPMENT' }).extractionProfile.version, '2.9.0');
+});
+
 test('the resolver retains the historical 32-candidate profile', () => {
   const profiles = resolveOrdinaryAnalysisProfiles({
     extractionProfileKey: 'phase2-disclosure/2.1',

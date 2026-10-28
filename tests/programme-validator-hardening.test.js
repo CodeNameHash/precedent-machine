@@ -9,16 +9,76 @@ const test = require('node:test');
 const {
   validateExpectedDocumentRuleSemantics,
   validateHighConsequenceJit,
+  validateEarlyPmHandoffState,
   validatePushedRepairBranch,
   validateRecoveryRefCoverage,
   readReferencedArtifactAtCommit,
   normalizeProofCorpusReviewRows,
   validateFeatures,
+  validatePmHandoffReceipt,
   validatePlainEnglishDescription,
+  validateRoadmapDescriptionPolicy,
   validateRoadmap
 } = require('../scripts/validate-programme-registers');
 
 const digest = (bytes) => `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}`;
+
+function clonePmReceiptToAlternateSnapshot(rootDir, milestoneId, alternateTip) {
+  const receiptPath = path.join(rootDir, `docs/reports/pm-handoff-receipts/${milestoneId}.json`);
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+  const originalSnapshotRoot = receipt.protocol.path.match(/^(docs\/reports\/pm-handoff-receipts\/snapshot-[0-9a-f]{40})\//)[1];
+  const alternateSnapshotRoot = `docs/reports/pm-handoff-receipts/snapshot-${alternateTip}`;
+  const rewriteRef = (reference) => {
+    const nextPath = reference.path.replace(originalSnapshotRoot, alternateSnapshotRoot);
+    fs.mkdirSync(path.dirname(path.join(rootDir, nextPath)), { recursive: true });
+    fs.copyFileSync(path.join(rootDir, reference.path), path.join(rootDir, nextPath));
+    reference.path = nextPath;
+  };
+  for (const reference of [receipt.protocol, receipt.pins, receipt.message, receipt.live_capture.verifier_output, receipt.offline_replay.verifier_output]) {
+    rewriteRef(reference);
+  }
+  for (const row of receipt.live_capture.command_evidence) {
+    rewriteRef(row.stdout);
+    rewriteRef(row.stderr);
+  }
+  receipt.live_capture.fetched_tip_commit_sha = alternateTip;
+  receipt.live_capture.commit_object_id = alternateTip;
+  receipt.offline_replay.observed_remote_tip_commit_sha = alternateTip;
+  const revParseRow = receipt.live_capture.command_evidence.find((row) => row.command === 'git rev-parse origin/coord/deal-terms');
+  const lsTreeRow = receipt.live_capture.command_evidence.find((row) => row.command.startsWith('git ls-tree -r '));
+  const revParseBytes = Buffer.from(`${alternateTip}\n`);
+  fs.writeFileSync(path.join(rootDir, revParseRow.stdout.path), revParseBytes);
+  revParseRow.stdout.digest = digest(revParseBytes);
+  lsTreeRow.command = lsTreeRow.command.replace(/[0-9a-f]{40}/, alternateTip);
+  const liveOutputPath = path.join(rootDir, receipt.live_capture.verifier_output.path);
+  const liveOutput = JSON.parse(fs.readFileSync(liveOutputPath, 'utf8'));
+  liveOutput.fetched_tip_commit_sha = alternateTip;
+  fs.writeFileSync(liveOutputPath, `${JSON.stringify(liveOutput, null, 2)}\n`);
+  receipt.live_capture.verifier_output.digest = digest(fs.readFileSync(liveOutputPath));
+  const replayOutputPath = path.join(rootDir, receipt.offline_replay.verifier_output.path);
+  const replayOutput = JSON.parse(fs.readFileSync(replayOutputPath, 'utf8'));
+  replayOutput.observed_remote_tip_commit_sha = alternateTip;
+  fs.writeFileSync(replayOutputPath, `${JSON.stringify(replayOutput, null, 2)}\n`);
+  receipt.offline_replay.verifier_output.digest = digest(fs.readFileSync(replayOutputPath));
+  fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`);
+}
+
+function appendHostilePmCommandRow(rootDir, receipt, milestoneId, command, stdoutText = 'hostile stdout\n', stderrText = '') {
+  const snapshotRoot = receipt.protocol.path.match(/^(docs\/reports\/pm-handoff-receipts\/snapshot-[0-9a-f]{40})\//)[1];
+  const stem = `hostile-${receipt.live_capture.command_evidence.length + 1}`;
+  const stdoutPath = `${snapshotRoot}/command-logs/${milestoneId}/${stem}.stdout.log`;
+  const stderrPath = `${snapshotRoot}/command-logs/${milestoneId}/${stem}.stderr.log`;
+  const stdoutBytes = Buffer.from(stdoutText);
+  const stderrBytes = Buffer.from(stderrText);
+  fs.writeFileSync(path.join(rootDir, stdoutPath), stdoutBytes);
+  fs.writeFileSync(path.join(rootDir, stderrPath), stderrBytes);
+  receipt.live_capture.command_evidence.push({
+    command,
+    exit_code: 0,
+    stdout: { path: stdoutPath, digest: digest(stdoutBytes) },
+    stderr: { path: stderrPath, digest: digest(stderrBytes) }
+  });
+}
 
 test('high-consequence verification requires the exact configured command and explicit metadata', () => {
   const row = { id: 'W2-8', status: 'not_started' };
@@ -122,12 +182,75 @@ test('roadmap descriptions are plain, bounded, and single-sentence', () => {
 test('external Deal Terms rows are exempt from the internal description requirement', () => {
   const root = path.join(__dirname, '..');
   const roadmap = JSON.parse(fs.readFileSync(path.join(root, 'docs/core/ROADMAP.json'), 'utf8'));
-  const schema = JSON.parse(fs.readFileSync(path.join(root, 'docs/core/ROADMAP.schema.json'), 'utf8'));
-  const plan = fs.readFileSync(path.join(root, 'docs/PLAN.md'), 'utf8');
   for (const row of roadmap.workstreams) {
     if (row.work_type === 'internal') row.plain_english_description = 'Explains the work and its result.';
     else delete row.plain_english_description;
     for (const child of row.children || []) child.plain_english_description = 'Explains the work and its result.';
   }
-  assert.doesNotThrow(() => validateRoadmap(roadmap, plan, schema, root));
+  assert.doesNotThrow(() => validateRoadmapDescriptionPolicy(roadmap));
+  const internal = roadmap.workstreams.find((row) => row.work_type === 'internal');
+  delete internal.plain_english_description;
+  assert.throws(() => validateRoadmapDescriptionPolicy(roadmap), /plain_english_description must be non-empty/);
+});
+
+test('W0P complete requires the full four-record PM snapshot chain', () => {
+  const root = path.join(__dirname, '..');
+  const roadmap = JSON.parse(fs.readFileSync(path.join(root, 'docs/core/ROADMAP.json'), 'utf8'));
+  for (const id of ['DA-C1', 'DA-C2', 'DA-C3', 'DA-A0008', 'W0P']) {
+    roadmap.workstreams.find((item) => item.id === id).status = 'complete';
+  }
+  assert.doesNotThrow(() => validateEarlyPmHandoffState(root, roadmap));
+  roadmap.workstreams.find((item) => item.id === 'DA-C2').status = 'external';
+  assert.throws(() => validateEarlyPmHandoffState(root, roadmap), /W0P cannot complete before DA-C2 is complete/);
+});
+
+test('W0P complete rejects a mixed-tip PM snapshot even if one receipt stays internally consistent', () => {
+  const root = path.join(__dirname, '..');
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-handoff-validator-'));
+  fs.mkdirSync(path.join(tempRoot, 'docs/reports'), { recursive: true });
+  fs.cpSync(path.join(root, 'docs/reports/pm-handoff-receipt.schema.json'), path.join(tempRoot, 'docs/reports/pm-handoff-receipt.schema.json'));
+  fs.cpSync(path.join(root, 'docs/reports/pm-handoff-receipts'), path.join(tempRoot, 'docs/reports/pm-handoff-receipts'), { recursive: true });
+  const alternateTip = 'cccccccccccccccccccccccccccccccccccccccc';
+  clonePmReceiptToAlternateSnapshot(tempRoot, 'DA-C2', alternateTip);
+  assert.doesNotThrow(() => validatePmHandoffReceipt(tempRoot, 'DA-C2', { external_ref: 'Precedent Machine A-0006', message_id: 'A-0006', classification: 'contract_delivery' }));
+  const roadmap = JSON.parse(fs.readFileSync(path.join(root, 'docs/core/ROADMAP.json'), 'utf8'));
+  for (const id of ['DA-C1', 'DA-C2', 'DA-C3', 'DA-A0008', 'W0P']) {
+    roadmap.workstreams.find((item) => item.id === id).status = 'complete';
+  }
+  assert.throws(() => validateEarlyPmHandoffState(tempRoot, roadmap), /one exact fetched tip snapshot/);
+});
+
+test('central PM validator rejects non-exact rev-parse stdout', () => {
+  const root = path.join(__dirname, '..');
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-handoff-central-revparse-'));
+  fs.mkdirSync(path.join(tempRoot, 'docs/reports'), { recursive: true });
+  fs.cpSync(path.join(root, 'docs/reports/pm-handoff-receipt.schema.json'), path.join(tempRoot, 'docs/reports/pm-handoff-receipt.schema.json'));
+  fs.cpSync(path.join(root, 'docs/reports/pm-handoff-receipts'), path.join(tempRoot, 'docs/reports/pm-handoff-receipts'), { recursive: true });
+  const receiptPath = path.join(tempRoot, 'docs/reports/pm-handoff-receipts/DA-C3.json');
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+  const revParse = receipt.live_capture.command_evidence.find((row) => row.command === 'git rev-parse origin/coord/deal-terms');
+  const stdoutBytes = Buffer.from(`${receipt.live_capture.fetched_tip_commit_sha}\nextra\n`);
+  fs.writeFileSync(path.join(tempRoot, revParse.stdout.path), stdoutBytes);
+  revParse.stdout.digest = digest(stdoutBytes);
+  fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`);
+  assert.throws(
+    () => validatePmHandoffReceipt(tempRoot, 'DA-C3', { external_ref: 'Precedent Machine A-0007', message_id: 'A-0007', classification: 'contract_delivery' }),
+    /rev-parse stdout does not match fetched_tip_commit_sha/
+  );
+});
+
+test('central PM validator rejects extra live commands', () => {
+  const root = path.join(__dirname, '..');
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-handoff-central-extra-'));
+  fs.mkdirSync(path.join(tempRoot, 'docs/reports'), { recursive: true });
+  fs.cpSync(path.join(root, 'docs/reports/pm-handoff-receipt.schema.json'), path.join(tempRoot, 'docs/reports/pm-handoff-receipt.schema.json'));
+  fs.cpSync(path.join(root, 'docs/reports/pm-handoff-receipts'), path.join(tempRoot, 'docs/reports/pm-handoff-receipts'), { recursive: true });
+  const receiptPath = path.join(tempRoot, 'docs/reports/pm-handoff-receipts/DA-C2.json');
+  const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
+  appendHostilePmCommandRow(tempRoot, receipt, 'DA-C2', 'git status --short');
+  fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`);
+  assert.throws(
+    () => validatePmHandoffReceipt(tempRoot, 'DA-C2', { external_ref: 'Precedent Machine A-0006', message_id: 'A-0006', classification: 'contract_delivery' }),
+    /exactly six command-evidence rows|command set is wrong/
+  );
 });

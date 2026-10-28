@@ -1,0 +1,79 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{createHash}=require('node:crypto');
+const {createFilePhase1AStore}=require('../../lib/storylines/phase1a-store');
+const {runLocalStorylineAnalysis}=require('../../lib/storylines/local-analysis-runner');
+const {createCodexCliModelProvider,createCodexCliTransport}=require('../../lib/storylines/codex-cli-model-provider');
+const {createFileCodexCliResponseJournal}=require('../../lib/storylines/codex-cli-response-journal');
+const {buildArgs,saveExclusive}=require('./run-metsera-output-pilot.cjs');
+const root=path.resolve(__dirname,'../..'),original=path.join(root,'.extract-runs/kcs-cp-2021-source-evaluation-aDsnJ7');
+const directory=path.join(root,'.extract-runs/kcs-instruction13-restart-20261019');
+const sha=value=>createHash('sha256').update(value).digest('hex');
+const settings={model:'gpt-6-astra',reasoningEffort:'medium',timeoutMs:600000,maxInputBytes:262144,maxStdoutBytes:1048576,maxStderrBytes:131072};
+function runtimeFiles(directory){
+  return fs.readdirSync(directory,{withFileTypes:true}).flatMap(entry=>{
+    const file=path.join(directory,entry.name);
+    if(entry.isDirectory())return runtimeFiles(file);
+    assert(entry.isFile(),'Runtime symlink refused: '+file);return [file];
+  });
+}
+function prepare(){
+  const inventory=JSON.parse(fs.readFileSync(path.join(root,'.extract-runs/pilot-request-preparation-inventory-20261018.json'))).deals[0];
+  const source=fs.readFileSync(path.join(original,'local-source-bundle.json'));
+  assert.equal(sha(source),inventory.source_bundle_sha256);
+  const run=createFilePhase1AStore({directory:path.join(original,'analysis'),readOnly:true}).getRun(inventory.analysis_run_id);
+  assert.equal(sha(JSON.stringify(run)),inventory.run_sha256);assert.equal(run.extraction_profile.version,'2.1.0');
+  const tested=JSON.parse(fs.readFileSync(path.join(root,'.extract-runs/kcs-qts-field-support-development-20261018/frozen.json')));
+  const binary=tested.cases.find(row=>row.id==='kcs').execution.command;
+  fs.mkdirSync(directory,{mode:0o700});
+  fs.copyFileSync(path.join(original,'local-source-bundle.json'),path.join(directory,'local-source-bundle.json'),fs.constants.COPYFILE_EXCL);
+  saveExclusive(path.join(directory,'profile.json'),run.extraction_profile);
+  const files=[...runtimeFiles(path.join(root,'lib')),...runtimeFiles(path.join(root,'scripts'))].sort();
+  const manifest={schema:'kcs-instruction13-restart/1',authority:'Ben released KCS full-run hold on 2026-10-19. Production and 50-deal expansion excluded.',
+    original_run_id:run.analysis_run_id,original_run_sha256:inventory.run_sha256,source_sha256:sha(source),
+    profile_sha256:sha(fs.readFileSync(path.join(directory,'profile.json'))),settings,binary,binary_sha256:sha(fs.readFileSync(binary)),
+    extraction_prompt_version:'1.3.0',calls_per_batch:8,request_retries:0,stream_retries:0,
+    dependencies:Object.fromEntries(files.map(file=>[path.relative(root,file),sha(fs.readFileSync(file))])),
+    original_run_resume:false,acceptance:false,publication:false};
+  saveExclusive(path.join(directory,'prepared.json'),manifest);return manifest;
+}
+function verify(){
+  const m=JSON.parse(fs.readFileSync(path.join(directory,'prepared.json')));
+  assert.deepEqual(m.settings,settings);assert.equal(m.extraction_prompt_version,'1.3.0');assert.equal(m.calls_per_batch,8);
+  for(const [file,hash]of Object.entries(m.dependencies))assert.equal(sha(fs.readFileSync(path.join(root,file))),hash,'Dependency changed: '+file);
+  for(const file of [path.join(original,'local-source-bundle.json'),path.join(directory,'local-source-bundle.json')])assert.equal(sha(fs.readFileSync(file)),m.source_sha256);
+  assert.equal(sha(fs.readFileSync(path.join(directory,'profile.json'))),m.profile_sha256);
+  assert.equal(sha(fs.readFileSync(m.binary)),m.binary_sha256);
+  const old=createFilePhase1AStore({directory:path.join(original,'analysis'),readOnly:true}).getRun(m.original_run_id);
+  assert.equal(sha(JSON.stringify(old)),m.original_run_sha256);return m;
+}
+async function execute(){
+  const m=verify(),batch=fs.mkdtempSync(path.join(directory,'batch-'));
+  const abort=new AbortController(),stop=()=>abort.abort();
+  process.once('SIGINT',stop);process.once('SIGTERM',stop);
+  const save=(name,value)=>saveExclusive(path.join(batch,name),value);
+  save('started.json',{at:new Date().toISOString(),maximum_calls:8,prepared_sha256:sha(fs.readFileSync(path.join(directory,'prepared.json')))});
+  const transport=createCodexCliTransport();let calls=0;
+  const journal=createFileCodexCliResponseJournal({directory:path.join(directory,'cli-responses'),maxResponseBytes:settings.maxStdoutBytes});
+  const provider=createCodexCliModelProvider({...settings,binaryPath:m.binary,journal,signal:abort.signal,transport:async options=>{
+    verify();assert(calls<8);const number=++calls,finalFile=options.args[options.args.indexOf('--output-last-message')+1];
+    const args=buildArgs(options.cwd,finalFile);
+    assert(args.some(arg=>arg.includes('request_max_retries=0,stream_max_retries=0')));
+    save(number+'-invocation.json',{command:options.command,args,stdin_sha256:sha(options.stdin),stdin_bytes:Buffer.byteLength(options.stdin),at:new Date().toISOString()});
+    save(number+'-request.txt',options.stdin);
+    try{const result=await transport({...options,args});save(number+'-transport.json',result);return result;}
+    catch(error){save(number+'-failure.json',{message:error.message,...(error.transportResult?{transport:error.transportResult}:{})});throw error;}
+    finally{if(fs.existsSync(finalFile))save(number+'-native-final.txt',fs.readFileSync(finalFile,'utf8'));}
+  }});
+  try{
+    const result=await runLocalStorylineAnalysis({directory,extractionProfile:JSON.parse(fs.readFileSync(path.join(directory,'profile.json'))),
+      extractionPromptVersion:'1.3.0',provider,maxModelCalls:8,signal:abort.signal,onProgress:p=>console.log(JSON.stringify(p))});
+    verify();save('result.json',{...result,transport_calls:calls,acceptance:false,publication:false});console.log(JSON.stringify(result));
+    return result;
+  }catch(error){save('failure.json',{message:error.message,transport_calls:calls});throw error;}
+  finally{process.removeListener('SIGINT',stop);process.removeListener('SIGTERM',stop);}
+}
+module.exports={prepare,verify,execute,directory};
+if(require.main===module){const action=process.argv[2];assert(['--prepare','--verify','--execute'].includes(action));
+  Promise.resolve(action==='--prepare'?prepare():action==='--verify'?verify():execute()).then(result=>{
+    if(action!=='--execute')console.log(JSON.stringify({directory,action,model_calls:0,profile:'2.1.0',prompt:'1.3.0'}));
+  }).catch(error=>{console.error(error.stack);process.exitCode=1;});}

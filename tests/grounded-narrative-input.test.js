@@ -60,6 +60,20 @@ function readerFor(projection = reviewedScope(), evidence = [scopedEvidence()]) 
   } };
 }
 
+test('legacy single-span release facts adapt without changing acceptance or adding evidence',async()=>{
+  const projection=reviewedScope();delete projection.facts[0].evidence_span_ids;
+  const before=structuredClone(projection),source=readerFor(projection);
+  const legacy=await prepareGroundedNarrativeInput({reader:source.reader,storyline_release_id:releaseId});
+  const current=await prepareGroundedNarrativeInput({reader:readerFor().reader,storyline_release_id:releaseId});
+  assert.deepEqual(legacy,current);assert.deepEqual(projection,before);
+  for(const invalid of [null,[],[id('evidence-span','e')]]){
+    const bad=reviewedScope();bad.facts[0].evidence_span_ids=invalid;
+    await assert.rejects(()=>prepareGroundedNarrativeInput({reader:readerFor(bad).reader,storyline_release_id:releaseId}),/RELEASE_INVALID/);
+  }
+  await assert.rejects(()=>prepareGroundedNarrativeInput({reader:readerFor(projection,[]).reader,
+    storyline_release_id:releaseId}),/CITATION_MEMBERSHIP_INVALID/);
+});
+
 test('prepares immutable identified narrative facts from one reviewed release and exact evidence', async () => {
   const source = readerFor();
   const result = await prepareGroundedNarrativeInput({ reader: source.reader,

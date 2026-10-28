@@ -812,6 +812,22 @@ test('selected review editor supports a newer saved process category without ser
   assert.equal(panel.find('input[value="Potential transaction"]').length, 1);
   assert.equal(panel.find('textarea').filter((_index, element) =>
     $(element).val() === 'Party 1').length, 1);
+  assert.doesNotMatch(panel.text(), /Source citation needs review/);
+  const item = batch.items[0];
+  batch.field_origin_comparison = {notices:[{candidate_id:item.candidate_id,
+    revision_id:item.current_displayed_revision_id,value_id:item.current_displayed_value_id,json_pointer:'/subject'}]};
+  const renderNotice = () => renderToStaticMarkup(React.createElement(ReadScopeView, {
+    scopeView:view,navigation:null,selectedReview:selectedReview({state:'SAVED',batch,
+      draftsByCandidateId:{[proposal.candidate_id]:{decision:'DEFER',reason:'',dirty:false,conflict:false,pending:false}}})}));
+  assert.match(renderNotice(), /Source citation needs review/);
+  assert.match(renderNotice(), /does not by itself show that the fact is wrong/);
+  assert.match(renderNotice(), />subject</);
+  assert.doesNotMatch(renderNotice(), /\/subject/);
+  batch.field_origin_comparison.notices[0].candidate_id = 'candidate:foreign';
+  assert.doesNotMatch(renderNotice(), /Source citation needs review/);
+  batch.field_origin_comparison.notices[0].candidate_id = item.candidate_id;
+  batch.field_origin_comparison.notices[0].revision_id = 'revision:stale';
+  assert.doesNotMatch(renderNotice(), /Source citation needs review/);
 });
 
 test('invalid draft checks never render an apparently clean proposal list', () => {

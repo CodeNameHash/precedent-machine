@@ -57,6 +57,11 @@ import { usd, pct } from "@/lib/ui/format";
 import { format, parseISO } from "date-fns";
 import { ScopedSaleProcessView, scopedSaleProcessViewKey } from "@/components/storylines/ScopedSaleProcessView";
 import ProductNavigation from "@/components/chrome/ProductNavigation";
+import { LawyerReadingAccount } from "@/components/storylines/LawyerReadingAccount";
+import { CombinedReadingSearch } from "@/components/storylines/CombinedReadingSearch";
+import lawyerReadingStyles from "@/components/storylines/prototype/EventConcepts.module.css";
+import lawyerDetailStyles from "@/components/storylines/LawyerEventDetails.module.css";
+import lawyerSearchStyles from "@/components/storylines/CombinedReadingSearch.module.css";
 
 /** PM's masthead date voice: "Sep 21, 2025", UTC-pinned so a date-only string
  *  never shifts a day across timezones (DealHeader.jsx does exactly this). */
@@ -71,6 +76,9 @@ function briefDate(iso) {
 
 export async function getServerSideProps(context) {
   const { params, query } = context;
+  const { resolveRegisteredCombinedReadingPage } = require("@/lib/server/registered-combined-reading-page");
+  const registered = await resolveRegisteredCombinedReadingPage(context);
+  if (registered) return registered;
   const { resolveSaleProcessReadScopePage } = require("@/lib/server/sale-process-read-scope-page");
   const scoped = await resolveSaleProcessReadScopePage(context);
   if (scoped) return scoped;
@@ -306,7 +314,40 @@ function analysisRecoveryHref(scopedRecovery) {
 }
 
 export default function StorylinesDealPage({ scopedSaleProcess = null,
-  scopedUnavailable = null, scopedRecovery = null, ...legacy }) {
+  scopedUnavailable = null, scopedRecovery = null,
+  registeredCombinedReading = null, registeredCombinedUnavailable = null,
+  registeredCombinedSearch = null,
+  ...legacy }) {
+  if (registeredCombinedUnavailable) return <><ProductNavigation pathname="/storylines/deals/[dealId]" />
+    <main className="brf" style={{ minHeight: "100vh", padding: 24 }}>
+    <h1>Combined reading unavailable</h1><p>{registeredCombinedUnavailable}</p>
+  </main></>;
+  if (registeredCombinedSearch) return <>
+    <Head><title>{`Corpus - ${registeredCombinedSearch.dealName}`}</title><meta name="robots" content="noindex,nofollow" /></Head>
+    <ProductNavigation pathname="/storylines/deals/[dealId]" privateTools
+      dealId={registeredCombinedSearch.metadata.requestContext.transaction_id} />
+    <CombinedReadingSearch metadata={registeredCombinedSearch.metadata}
+      styles={{...lawyerReadingStyles, ...lawyerSearchStyles}} />
+  </>;
+  if (registeredCombinedReading) return <>
+    <Head><title>{`Corpus - ${registeredCombinedReading.dealName}`}</title></Head>
+    <ProductNavigation pathname="/storylines/deals/[dealId]" privateTools
+      dealId={registeredCombinedReading.binding.transaction_id} />
+    <LawyerReadingAccount draft={registeredCombinedReading.draft}
+      presentation={registeredCombinedReading.presentation}
+      sourceUnits={registeredCombinedReading.sourceUnits}
+      revision={registeredCombinedReading.revision}
+      dealName={registeredCombinedReading.dealName}
+      hideSearch={registeredCombinedReading.hideSearch}
+      styles={lawyerReadingStyles} detailStyles={lawyerDetailStyles}
+      persistNotes sourceMode="shared" view={registeredCombinedReading.view}
+      initialEventId={registeredCombinedReading.initialEventId}
+      viewSelections={registeredCombinedReading.viewSelections}
+      viewIssues={registeredCombinedReading.viewIssues}
+      demand={registeredCombinedReading.demand}
+      route={registeredCombinedReading.route}
+      notes={registeredCombinedReading.notes} />
+  </>;
   if (scopedUnavailable) return <><ProductNavigation pathname="/storylines/deals/[dealId]" />
     <main className="brf" style={{ minHeight: "100vh", padding: 24 }}>
     <h1>Sale Process unavailable</h1><p>{scopedUnavailable}</p>

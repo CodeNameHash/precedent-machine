@@ -147,8 +147,8 @@ test('deadline kills and reaps a ready real child that ignores the first termina
     });
     child.once('error', error => { clearTimeout(timer); reject(error); });
   });
-  const runner = createOrdinarySourceCaptureProcess({ env, termination_grace_ms: 30,
-    spawnImpl: () => child });
+  // Use the real termination grace for OS scheduling under the full parallel suite.
+  const runner = createOrdinarySourceCaptureProcess({ env, spawnImpl: () => child });
   await assert.rejects(runner.run(input(200)), /UNCERTAIN/);
   assert.equal(closed, true);
   assert.equal(exitSignal, 'SIGKILL');

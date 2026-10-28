@@ -1,0 +1,486 @@
+.root {
+  display: grid;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.root.root > section {
+  margin: 0;
+  padding: 0 0 1rem;
+}
+
+.root.root > section > h3 {
+  margin: 0 0 0.7rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.root.root > .current,
+.root.root > .terms,
+.root.root > [data-detail-section="consideration"],
+.root.root > [data-detail-section="terms-and-conditions"] {
+  padding: 1rem;
+}
+
+.root.root > [data-detail-section="consideration"],
+.root.root > [data-detail-section="terms-and-conditions"] {
+  border: 1px solid #a7b7cb;
+  border-left: 4px solid #365f8d;
+  border-radius: 0.5rem;
+}
+
+.root.root > [data-detail-section="consideration"] {
+  background: #f4f7fb;
+}
+
+.root.root p {
+  line-height: 1.65;
+}
+
+.root.root [data-detail-section="discussion"] > div,
+.root.root [data-detail-section="advice"] > div,
+.root.root [data-detail-section="decisions"] > div {
+  padding: 0.45rem 0;
+}
+
+.root.root [data-detail-section="decisions"] {
+  padding: 0.9rem;
+  border-left: 3px solid #8060ad;
+  background: #f7f4fb;
+}
+
+.root.root [data-condition-lead] {
+  color: #74510e;
+  background: #fff0c7;
+  padding: 0.1rem 0.3rem;
+  font-weight: 700;
+}
+
+.root.root [data-detail-section="attendees"] dl > div {
+  grid-template-columns: minmax(85px, 0.7fr) minmax(0, 1.4fr);
+}
+
+.root.root > details {
+  border-top: 1px solid #e0e4e9;
+  padding-top: 0.75rem;
+}
+
+.root.root summary {
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.root.root details[open] > summary {
+  margin-bottom: 0.65rem;
+}
+
+@media (min-width: 1101px) {
+  .layout.layout {
+    grid-template-columns: 194px minmax(0, 1fr) clamp(400px, 34vw, 560px);
+  }
+}
+
+.current {
+  padding: 1rem;
+  border: 1px solid #a7b7cb;
+  border-left: 4px solid #365f8d;
+  border-radius: 0.5rem;
+  background: #f4f7fb;
+}
+
+.terms {
+  padding: 1rem;
+  border: 1px solid #a7b7cb;
+  border-left: 4px solid #365f8d;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.prior {
+  padding: 0.875rem;
+  border: 1px solid #d7dadd;
+  border-radius: 0.5rem;
+  background: #f8f8f7;
+}
+
+.change {
+  padding: 0.875rem;
+  border-left: 4px solid #9a6a18;
+  background: #fbf7ee;
+}
+
+.calculation {
+  padding: 0.875rem;
+  border: 1px solid #d2d8df;
+  border-radius: 0.5rem;
+}
+
+.relationship {
+  padding: 0.75rem 0;
+  border-top: 1px solid #d9dde2;
+}
+
+.action {
+  display: block;
+  margin-top: 0.35rem;
+  color: #5d6570;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.root.root[data-event-kind="proposal"] {
+  gap: 0.9rem;
+  --proposal-label-width: 108px;
+}
+
+.root.root > .proposalCard {
+  padding: 0;
+  border: 1px solid #dce4ef;
+  background: white;
+}
+
+.root .proposalCard > header {
+  display: grid;
+  grid-template-columns: var(--proposal-label-width) minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  background: #f3f6fb;
+  border-bottom: 1px solid #dce4ef;
+}
+
+.root .proposalCard > header > * {
+  padding: 9px 12px;
+}
+
+.root .proposalCard > header > span {
+  font-size: 10px;
+  letter-spacing: 0;
+  color: #286fce;
+}
+
+.root .proposalCard > header strong {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+.root .proposalCard dl {
+  grid-template-columns: 108px minmax(0, 1fr);
+}
+
+.root .proposalCard dt,
+.root .proposalCard dd {
+  padding: 12px;
+}
+
+.root .proposalCard dd p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.root .proposalCard dd > button {
+  display: block;
+  margin-top: 8px;
+}
+
+.priorDate {
+  display: block;
+  margin-top: 5px;
+  font-size: 10px;
+  color: #555;
+}
+
+.proposalDelta {
+  margin-top: 10px;
+  font-size: 11px;
+}
+
+.root.root .considerationBlock > h3,
+.root.root .termsTable > h3 {
+  margin: 0;
+  padding: 6px 12px;
+  background: #f3f6fb;
+  border-bottom: 1px solid #dce4ef;
+  color: #555;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.root.root .proposalCard > .termsTable {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.root.root .proposalCard > .termsTable > h3 {
+  border-top: 1px solid #dce4ef;
+  border-bottom: 1px solid #dce4ef;
+}
+
+.considerationStatement,
+.valueBasis {
+  padding: 10px 12px;
+}
+
+.considerationBlock .proposalDelta {
+  margin-top: 0;
+}
+
+.considerationBlock .comparisonTable caption {
+  padding: 0 12px 7px;
+}
+
+.considerationBlock .comparisonTable th,
+.considerationBlock .comparisonTable td {
+  padding: 10px 12px;
+}
+
+.considerationBlock .comparisonTable th {
+  border-left: 0;
+}
+
+.considerationBlock .comparisonTable td {
+  border-right: 0;
+}
+
+.considerationBlock .proposalDelta > small {
+  padding: 0 12px;
+}
+
+.comparisonTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  table-layout: fixed;
+}
+
+.comparisonTable caption {
+  text-align: left;
+  color: #777;
+  font-size: 9px;
+  padding: 0 0 5px;
+}
+
+.comparisonTable th,
+.comparisonTable td {
+  padding: 7px 6px;
+  border: 1px solid #e1e5eb;
+  vertical-align: top;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.comparisonTable th {
+  width: var(--proposal-label-width, 108px);
+  box-sizing: border-box;
+  font-weight: 400;
+  color: #666;
+  background: #f8f9fb;
+}
+
+.comparisonTable td:nth-child(2) {
+  width: 25%;
+}
+
+.root.root > .termsTable {
+  padding: 0;
+  border: 1px solid #dce4ef;
+  border-radius: 0;
+  background: white;
+}
+
+.termsTable table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.termsTable th,
+.termsTable td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #dce4ef;
+  vertical-align: top;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.termsTable th {
+  width: var(--proposal-label-width, 108px);
+  box-sizing: border-box;
+  background: #f8f9fb;
+  color: #666;
+  font-weight: 400;
+}
+
+.termsTable th h4,
+.termsTable td p,
+.termsTable td ul {
+  margin: 0;
+  font: inherit;
+}
+
+.termsTable td > div {
+  padding: 0;
+}
+
+.comparisonTable th strong {
+  display: inline;
+  margin-left: 6px;
+  font-weight: 600;
+  color: #222;
+}
+
+.comparisonLink {
+  display: inline;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #53657b;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.comparisonLink span {
+  font-weight: 600;
+  color: #222;
+}
+
+.calculatedValue {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+.comparisonLink:hover {
+  text-decoration: underline;
+}
+
+.proposalDelta small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.5;
+  color: #666;
+}
+
+.bidHistory {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.bidHistory > li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.bidHistory > li[aria-current="step"] {
+  background: #f3f6fb;
+  box-shadow: inset 3px 0 #286fce;
+}
+
+.historyDate {
+  padding: 12px 9px;
+  color: #666;
+  font-size: 10px;
+  border-right: 1px solid #e5e5e5;
+}
+
+.historyDate small {
+  display: block;
+  margin-top: 5px;
+  color: #666;
+}
+
+.historyBody {
+  padding: 12px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.historyTitle {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  color: #444;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.historyTitle:hover {
+  text-decoration: underline;
+}
+
+.historyBody p {
+  margin: 6px 0;
+}
+
+.historyBody dl {
+  margin: 8px 0;
+}
+
+.historyBody dt {
+  font-weight: 600;
+}
+
+.historyBody dd {
+  margin: 2px 0 8px;
+}
+
+.root.root[data-event-kind="proposal"] > section:not(.proposalCard) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.root.root[data-event-kind="proposal"] > section > h3 {
+  padding: 0 0 9px;
+  margin: 0;
+  border-bottom: 2px solid #286fce;
+  color: #1f1f1f;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.root.root[data-event-kind="proposal"] > section:not(.proposalCard) > div {
+  padding: 12px;
+  margin: 0;
+  border: 1px solid #e5e5e5;
+  border-top: 0;
+  border-radius: 0;
+  background: white;
+}
+
+.root.root[data-event-kind="proposal"] h4 {
+  margin: 0 0 7px;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+.root.root[data-event-kind="proposal"] .action {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+@media (max-width: 600px) {
+  .root .proposalCard dl {
+    grid-template-columns: 108px minmax(0, 1fr);
+  }
+
+  .root .proposalCard dt {
+    background: #fafafa;
+    border-bottom: 1px solid #eee;
+    overflow-wrap: normal;
+  }
+
+  .root .proposalCard dt,
+  .root .proposalCard dd {
+    padding: 10px;
+    font-size: 11px;
+  }
+}

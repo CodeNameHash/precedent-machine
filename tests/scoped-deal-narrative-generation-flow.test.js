@@ -33,7 +33,7 @@ function button(node, label) {
   assert.ok(found, `Missing button: ${label}`);
   return found;
 }
-function harness(t, client) {
+function harness(t, client, renderComponent = null) {
   const names = ['useState', 'useRef', 'useMemo', 'useCallback', 'useEffect'];
   const original = Object.fromEntries(names.map(name => [name, React[name]]));
   const originalSetTimeout = global.setTimeout;
@@ -99,8 +99,9 @@ function harness(t, client) {
     render() {
       index = 0;
       effects = [];
-      const tree = ScopedDealNarrative({ jobId: 'fixture-job', scopeView: {},
-        evidenceLoader: async () => {}, client });
+      const tree = renderComponent ? renderComponent(client)
+        : ScopedDealNarrative({ jobId: 'fixture-job', scopeView: {},
+          evidenceLoader: async () => {}, client });
       effects.forEach(effect => effect());
       return tree;
     },
@@ -116,6 +117,38 @@ function harness(t, client) {
     writesAfterUnmount: () => writesAfterUnmount
   };
 }
+
+test('saved wording check loads on click and discards a late response after leaving the version', async t => {
+  const { NarrativeSupport } = require('../components/storylines/ScopedDealNarrative');
+  const pending = deferred(); let calls = 0;
+  const view = harness(t, { loadSupport: id => {
+    assert.equal(id, 'selected-revision'); calls++; return pending.promise;
+  } }, client => NarrativeSupport({ client,
+    revision: { narrative_revision_id: 'selected-revision', assertions: [] } }));
+  const initial = view.render(); assert.equal(calls, 0);
+  const loading = button(initial, 'Saved wording check').props.onClick();
+  assert.equal(calls, 1); assert.match(text(view.render()), /Loading check/);
+  view.unmount();
+  pending.resolve({ is_current_head: true, assessments: [] });
+  await loading;
+  assert.equal(view.writesAfterUnmount(), 0);
+});
+
+test('saved wording check shows explicit absence and a failure without implying review', async t => {
+  const { NarrativeSupport } = require('../components/storylines/ScopedDealNarrative');
+  let unavailable = false;
+  const view = harness(t, { loadSupport: async () => {
+    if (unavailable) throw Error('offline');
+    return { is_current_head: true, assessments: [] };
+  } }, client => NarrativeSupport({ client,
+    revision: { narrative_revision_id: 'selected-revision', assertions: [] } }));
+  await button(view.render(), 'Saved wording check').props.onClick();
+  assert.match(text(view.render()), /No machine check is saved for this version/);
+  unavailable = true;
+  await button(view.render(), 'Saved wording check').props.onClick();
+  assert.match(text(view.render()), /could not be loaded/);
+  assert.doesNotMatch(text(view.render()), /Human-reviewed|No issues found/);
+});
 
 test('generation-status failure does not hide saved editable narrative history', async t => {
   const view = harness(t, { load: async () => draft(),

@@ -155,6 +155,26 @@ test('serving metadata validator returns detached exact authority and manifest d
     manifest_descriptor: selectedManifest }), /SERVING_ARTIFACT_AUTHORITY_INVALID/);
 });
 
+for (const promptVersion of ['1.2.0', '1.3.0']) test('serving metadata preserves selected prompt identity: '+promptVersion, () => {
+  const selectedAuthority = authorityV1_1();
+  selectedAuthority.request_binding.extraction_prompt_version = promptVersion;
+  const descriptor = { serving_manifest_id:
+    `ordinary-analysis-serving-manifest:${'f'.repeat(64)}`, byte_length: 100,
+  sha256: '1'.repeat(64) };
+  assert.deepEqual(validateOrdinaryAnalysisServingMetadata({ authority: selectedAuthority,
+    manifest_descriptor: descriptor }).authority, selectedAuthority);
+  for (const version of [null, '1.0.0', 1.2, ['1.2.0']]) {
+    const invalid = structuredClone(selectedAuthority);
+    invalid.request_binding.extraction_prompt_version = version;
+    assert.throws(() => validateOrdinaryAnalysisServingMetadata({ authority: invalid,
+      manifest_descriptor: descriptor }), /SERVING_ARTIFACT_AUTHORITY_INVALID/);
+  }
+  const invalid = structuredClone(selectedAuthority);
+  delete invalid.request_binding.assessment_partition;
+  assert.throws(() => validateOrdinaryAnalysisServingMetadata({ authority: invalid,
+    manifest_descriptor: descriptor }), /SERVING_ARTIFACT_AUTHORITY_INVALID/);
+});
+
 test('serving metadata accepts the exact combined package inventory only with combined authority', () => {
   const selectedAuthority = authorityV1_1();
   selectedAuthority.request_binding.combined_source_bundle_id =

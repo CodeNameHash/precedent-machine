@@ -24,7 +24,7 @@ function argumentsFrom(argv) {
     if (['--help', '--prepare-metsera', '--status'].includes(key)) options[key.slice(2)] = true;
     else if (['--directory', '--profile', '--audit-profile', '--retry-failed-attempt',
       '--prepare-structural-ranges-from', '--structural-profile-version',
-      '--max-model-calls', '--binary', '--timeout-ms'].includes(key)) {
+      '--max-model-calls', '--binary', '--timeout-ms', '--extraction-prompt-version', '--persistent-source-evidence'].includes(key)) {
       const value = argv[++index];
       if (!value || value.startsWith('--')) throw new Error(`Missing value for ${key}`);
       options[key.slice(2)] = value;
@@ -42,16 +42,31 @@ function readProfile(file, label) {
 
 async function main(argv = process.argv.slice(2)) {
   const options = argumentsFrom(argv);
+  if (options['persistent-source-evidence'] && (options.status || options['prepare-metsera'] || options['prepare-structural-ranges-from'])) {
+    throw new Error('--persistent-source-evidence is only supported for explicit runs');
+  }
   if (options.help) {
     console.log('Optional per-call time limit: --timeout-ms N (1 to 900000 milliseconds; default 120000). This does not change saved request identity.');
     console.log('Structural-range preparation defaults to version 1.1.0. Add --structural-profile-version 1.2.0 to include the Board recommendation and reasons without changing an existing bundle.');
     console.log('Optional audit selection for run or status: --audit-profile AUDIT_PROFILE.json. Extraction and audit profiles are separate.');
+    console.log('Explicit 2.9 source context: --persistent-source-evidence SELECTION.json with --extraction-prompt-version 1.3.0. Reuse the same selection when resuming; passages are not selected automatically.');
+    console.log('Optional extraction instructions for a new ordered-section run: --extraction-prompt-version 1.2.0 or 1.3.0. Omit to preserve the existing default. On --status, this checks the saved version without changing it. Source preparation does not accept this option.');
     console.log('Explicit recovery: --retry-failed-attempt CODEX_CLI_ATTEMPT_ID. This preserves the failed attempt and creates a separate linked attempt. It never retries a pending call.');
     console.log('Inspect saved progress without a model call:\n  node scripts/run-local-storyline-analysis.js --directory PATH --status [--audit-profile AUDIT_PROFILE.json]');
     console.log('Prepare the complete Metsera Background once:\n  node scripts/run-local-storyline-analysis.js --directory PATH --prepare-metsera\nPrepare pinned structural ranges from an existing verified bundle, without a network call:\n  node scripts/run-local-storyline-analysis.js --directory NEW_PATH --prepare-structural-ranges-from EXISTING_PATH\nRun or resume saved source with an ordered extraction profile:\n  node scripts/run-local-storyline-analysis.js --directory PATH --profile PROFILE.json [--max-model-calls N] [--binary ABSOLUTE_PATH]\nRuns locally through the saved Codex sign-in. Ctrl-C requests a pause after the current call is saved. No review decisions or online data are changed.');
     return;
   }
   if (!options.directory) throw new Error('--directory is required');
+  const extractionPromptVersion = options['extraction-prompt-version'];
+  if (extractionPromptVersion !== undefined && !['1.2.0', '1.3.0'].includes(extractionPromptVersion)) {
+    throw new Error('--extraction-prompt-version supports only 1.2.0 or 1.3.0');
+  }
+  if (extractionPromptVersion !== undefined
+    && (options['prepare-metsera'] || options['prepare-structural-ranges-from'])) {
+    throw new Error('--extraction-prompt-version cannot be combined with source preparation');
+  }
+  const promptSelection = { ...(extractionPromptVersion === undefined ? {} : { extractionPromptVersion }),
+    ...(options['persistent-source-evidence'] ? { persistentSourceEvidence: readProfile(options['persistent-source-evidence'], 'Persistent source evidence') } : {}) };
   const timeoutMs = options['timeout-ms'] === undefined ? undefined : Number(options['timeout-ms']);
   if (timeoutMs !== undefined && (!/^[1-9][0-9]*$/.test(options['timeout-ms'])
     || !Number.isSafeInteger(timeoutMs) || timeoutMs > 900000)) {
@@ -72,7 +87,7 @@ async function main(argv = process.argv.slice(2)) {
       .some(key => options[key] != null)) {
       throw new Error('--status cannot be combined with run or preparation options');
     }
-    console.log(JSON.stringify(readLocalStorylineStatus({ directory, ...auditSelection })));
+    console.log(JSON.stringify(readLocalStorylineStatus({ directory, ...auditSelection, ...promptSelection })));
     return;
   }
   if (options['prepare-metsera']) {
@@ -152,7 +167,7 @@ async function main(argv = process.argv.slice(2)) {
     const provider = createCodexCliModelProvider({ journal,
       ...(timeoutMs === undefined ? {} : { timeoutMs }),
       ...(options.binary ? { binaryPath: options.binary } : {}) });
-    const result = await runLocalStorylineAnalysis({ directory, extractionProfile, ...auditSelection, provider, maxModelCalls,
+    const result = await runLocalStorylineAnalysis({ directory, extractionProfile, ...auditSelection, ...promptSelection, provider, maxModelCalls,
       ...(options['retry-failed-attempt'] ? { sourceAuditRecovery: {
         journal, failed_attempt_id: options['retry-failed-attempt'] } } : {}),
       signal: abort.signal, onProgress: progress => console.log(JSON.stringify(progress)) });

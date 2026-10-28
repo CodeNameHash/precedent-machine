@@ -34,6 +34,28 @@ function revision() {
         revision_id: factRevisionId, evidence_span_ids: [evidenceId] }] }] };
 }
 
+test('support view is a revision-bound read and refuses private response fields', async () => {
+  const result = { schema: 'storylines-narrative-support-view/1.0.0',
+    storyline_release_id: releaseId, narrative_revision_id: revisionId,
+    is_current_head: true, source_scope: 'SUPPLIED_ELIGIBLE_FACTS_ONLY', assessments: [] };
+  let calls = 0;
+  const handler = createOrdinaryNarrativeHandler({ env, runtimeProvider: () => ({
+    async readNarrativeSupport(input, auth) {
+      calls++;
+      assert.equal(input.narrative_revision_id, revisionId);
+      assert.equal(auth.reviewer_id, 'test-reviewer');
+      return { state: 'READY', ordinary_analysis_job_id: jobId, analysis_snapshot_id: snapshotId, result };
+    }
+  }) });
+  const req = request({ query: { job_id: jobId, storyline_release_id: releaseId,
+    narrative_revision_id: revisionId, view: 'support' } });
+  assert.deepEqual((await invoke(handler, req)).body, result);
+  result.model = 'private-model';
+  assert.equal((await invoke(handler, req)).statusCode, 503);
+  assert.equal((await invoke(handler, request({ query: { ...req.query, narrative_revision_id: 'wrong' } }))).statusCode, 400);
+  assert.equal(calls, 2);
+});
+
 function request(changes = {}) {
   return { method: 'GET', query: { job_id: jobId, storyline_release_id: releaseId },
     headers: { authorization: `Basic ${Buffer.from(

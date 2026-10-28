@@ -33,12 +33,14 @@ function profileIdentity(profile) {
 async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = null, storeFormat = null,
   sourceAuditProfile = PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
   extractionProfile = DISCLOSURE_PROCESS_PROFILE, combinedFixture = null,
-  extractionCandidateFactory = null } = {}) {
+  extractionCandidateFactory = null, extractionPromptVersion, sourceAuditFindingFactory = null,
+  roleSourceSelection = false, roleSourceSelectionVersion, sourceText, candidateProofProcessing } = {}) {
   let bundle;
   if (combinedFixture) {
     bundle = combinedFixture.primary.bundle;
   } else {
-    const source = await createBackgroundSourceFixture();
+    const source = await createBackgroundSourceFixture(sourceText ? {html:require('./background-section-structure-fixture')
+      .defaultHtml().replace('The board met and discussed several paths.',sourceText)} : {});
     const section = buildBackgroundSection(source);
     bundle = createLocalSourceBundle({ transactionId: source.transactionId,
       admissionSetId: source.admissionSetId,
@@ -53,6 +55,9 @@ async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = nu
       combinedFixture.prior, 0, combinedFixture.priorRelativePath)
     : null;
   if (!combinedFixture) saveLocalSourceBundle({ directory: sourceDirectory, bundle });
+  const role = roleSourceSelection ? require('../../lib/storylines/ordinary-role-source-selection')
+    .deriveOrdinaryRoleSourceSelection({directory:sourceDirectory,extractionProfile,extractionPromptVersion,assessmentPartition,
+      ...(roleSourceSelectionVersion ? {selectionVersion:roleSourceSelectionVersion} : {})}).binding : null;
   if (storeFormat) createFilePhase1AStore({ directory: path.join(sourceDirectory, 'analysis'), format: storeFormat });
   const extractionProvider = createModelProvider({ provider: 'offline-test', model: 'result-extraction',
     parameters: { output_contract_version: DISCLOSURE_PROCESS_OUTPUT_CONTRACT_VERSION,
@@ -79,13 +84,17 @@ async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = nu
             source_unit_id: candidate.source_unit_id, quotation: candidate.evidence.quotation }] })),
         source_findings: [], concept_fit: { state: 'UNCERTAIN',
           reason: 'Synthetic package fixture. No semantic conclusion is claimed.', citations: [{
-            source_unit_id: candidate.source_unit_id, quotation: candidate.evidence.quotation }] } })),
+            source_unit_id: candidate.source_unit_id, quotation: candidate.evidence.quotation }] } }))
+        .map(finding => sourceAuditFindingFactory ? sourceAuditFindingFactory(finding, request) : finding),
       audit_proposals: [] }) });
   const provider = { get callCount() { return extractionProvider.callCount + auditProvider.callCount; },
     complete: request => request.purpose === 'candidate-source-audit'
       ? auditProvider.complete(request) : extractionProvider.complete(request) };
   const result = await runLocalStorylineAnalysis({ directory: sourceDirectory,
     extractionProfile,
+    ...(candidateProofProcessing === undefined ? {} : { candidateProofProcessing }),
+    ...(extractionPromptVersion === undefined ? {} : { extractionPromptVersion }),
+    ...(role?.persistent_source_evidence ? {persistentSourceEvidence:role.persistent_source_evidence} : {}),
     sourceAuditProfile, provider });
   assert.equal(result.status, 'ready', JSON.stringify(result));
   const binding = { host_id: 'test-host', source_bundle_id: bundle.bundle_id,
@@ -94,6 +103,9 @@ async function createOrdinaryAnalysisResultFixture(t, { assessmentPartition = nu
     source_audit_profile_identity: profileIdentity(sourceAuditProfile),
     runner_version: 'storylines-local-analysis-runner/1.0.0',
     provider_settings_digest: 'd'.repeat(64),
+    ...(extractionPromptVersion === undefined ? {} : { extraction_prompt_version: extractionPromptVersion }),
+    ...(role ? {role_source_selection:role} : {}),
+    ...(candidateProofProcessing === undefined ? {} : { candidate_proof_processing: candidateProofProcessing }),
     ...(assessmentPartition === null ? {} : { assessment_partition: assessmentPartition }) };
   const queued = createOrdinaryAnalysisJob({ request: { selection_key: 'metsera-process',
     request_nonce: '11111111-1111-4111-8111-111111111111' },

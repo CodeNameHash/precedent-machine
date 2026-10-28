@@ -51,6 +51,34 @@ async function sourceFixture(root) {
   return { directory, bundle };
 }
 
+for(const [occurrence,recent] of [[false,false],[true,false],[true,true]])test('private development catalogue requires exact rederived role selection and refuses an omitted selection occurrence='+occurrence+' recent='+recent,async t=>{
+ const root=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'ordinary-role-runtime-')));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const {directory}=await sourceFixture(root),auth=path.join(root,'auth'),binary=path.join(root,'codex');fs.mkdirSync(auth,{mode:0o700});fs.writeFileSync(binary,'#!/bin/sh\nexit 1\n',{mode:0o700});
+ const profile=recent?require('../lib/storylines/phase2-recent-meeting-occurrence-profile').RECENT_MEETING_OCCURRENCE_PROCESS_PROFILE:occurrence?require('../lib/storylines/phase2-reported-occurrence-profile').REPORTED_OCCURRENCE_PROCESS_PROFILE:require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE;
+ const prompt=recent?'1.5.0':occurrence?'1.4.0':'1.3.0';
+ const selection=require('../lib/storylines/ordinary-role-source-selection').deriveOrdinaryRoleSourceSelection({directory,extractionProfile:profile,extractionPromptVersion:prompt,assessmentPartition:'DEVELOPMENT',selectionVersion:occurrence?'ordinary-role-source-selection/2':'ordinary-role-source-selection/1'}).binding;
+ const row={selection_key:'development-role',directory,assessment_partition:'DEVELOPMENT',extraction_profile_key:recent?'phase2-recent-meeting-occurrence/2.13':occurrence?'phase2-reported-occurrence/2.10':'phase2-proposal-origin/2.9',source_audit_profile_key:occurrence?'phase2-concept-fit/development-six-candidate-96k-sixteen-source/1':'phase2-concept-fit/2.1-six-candidate-96k',extraction_prompt_version:prompt,role_source_selection:selection,binary_path:binary,codex_home:auth,model:'model',reasoning_effort:'high',max_input_bytes:131072,max_stdout_bytes:1048576,max_stderr_bytes:65536,...(recent?{candidate_proof_processing:{version:'reported-occurrence-candidate-disposition/1',mode:'DEVELOPMENT'}}:{})};
+ const make=value=>createOrdinaryAnalysisWorkerExecutionCatalogue(JSON.stringify([value]),{hostId:'host'}),catalogue=make(row);
+ assert.deepEqual(catalogue.resolve(row.selection_key).role_source_selection,selection);assert.deepEqual(catalogue.bindingFor(row.selection_key).role_source_selection,selection);
+ const missing={...row};delete missing.role_source_selection;assert.throws(()=>make(missing),/EXECUTION_CONFIG_INVALID/);
+ assert.throws(()=>make({...row,role_source_selection:{...selection,selection_id:'role-source-retrieval:'+'0'.repeat(64)}}),/SELECTION_CHANGED/);
+ assert.throws(()=>make({...row,assessment_partition:'EVALUATION'}),/EXECUTION_CONFIG_INVALID/);
+ if(recent){const missingProof={...row};delete missingProof.candidate_proof_processing;assert.throws(()=>make(missingProof),/EXECUTION_CONFIG_INVALID/);
+ assert.throws(()=>make({...row,extraction_prompt_version:'1.4.0'}),/EXECUTION_CONFIG_INVALID/);}
+ if(occurrence){
+  const processing={version:'reported-occurrence-candidate-disposition/1',mode:'DEVELOPMENT'};
+  const proof=make({...row,candidate_proof_processing:processing});
+  assert.deepEqual(proof.resolve(row.selection_key).candidate_proof_processing,processing);
+  assert.deepEqual(proof.bindingFor(row.selection_key).candidate_proof_processing,processing);
+  for(const option of [null,{...processing,mode:'EVALUATION'},{...processing,extra:true}])
+   assert.throws(()=>make({...row,candidate_proof_processing:option}),/EXECUTION_CONFIG_INVALID/);
+  assert.throws(()=>make({...row,extraction_prompt_version:'1.3.0'}),/EXECUTION_CONFIG_INVALID/);
+  assert.throws(()=>make({...row,source_audit_profile_key:'phase2-concept-fit/2.1-six-candidate-96k'}),/EXECUTION_CONFIG_INVALID/);
+  assert.throws(()=>make({...row,role_source_selection:{...selection,version:'ordinary-role-source-selection/1'}}),/POLICY_INVALID/);
+ }
+ else assert.throws(()=>make({...row,candidate_proof_processing:{version:'reported-occurrence-candidate-disposition/1',mode:'DEVELOPMENT'}}),/EXECUTION_CONFIG_INVALID/);
+});
+
 test('private execution catalogue resolves one exact disclosure execution and binding', async () => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ordinary-worker-runtime-')));
   try {
@@ -87,6 +115,27 @@ test('private execution catalogue resolves one exact disclosure execution and bi
     assert.equal(binding.extraction_profile_identity.version, '2.1.0');
     assert.equal(binding.source_audit_profile_identity.version, '2.1.0');
     assert.match(binding.provider_settings_digest, /^[a-f0-9]{64}$/);
+    const promptRow = { ...JSON.parse(serialised)[0], extraction_prompt_version: '1.2.0' };
+    const promptCatalogue = createOrdinaryAnalysisWorkerExecutionCatalogue(
+      JSON.stringify([promptRow]), { hostId: 'ben-local-host' });
+    assert.deepEqual(promptCatalogue.bindingFor(promptRow.selection_key),
+      { ...binding, extraction_prompt_version: '1.2.0' });
+    assert.deepEqual(promptCatalogue.resolve(promptRow.selection_key),
+      { ...execution, extraction_prompt_version: '1.2.0' });
+    const currencyCatalogue = createOrdinaryAnalysisWorkerExecutionCatalogue(
+      JSON.stringify([{ ...promptRow, extraction_prompt_version: '1.3.0' }]), { hostId: 'ben-local-host' });
+    assert.equal(currencyCatalogue.resolve(promptRow.selection_key).extraction_prompt_version, '1.3.0');
+    assert.throws(() => currencyCatalogue.assertSelectionCatalogue({
+      resolve: () => promptCatalogue.bindingFor(promptRow.selection_key),
+      listSelections: () => [{ selection_key: promptRow.selection_key }] }), /BINDING_MISMATCH/);
+    assert.throws(() => promptCatalogue.assertSelectionCatalogue({
+      resolve: () => binding, listSelections: () => [{ selection_key: promptRow.selection_key }] }),
+    /BINDING_MISMATCH/);
+    for (const version of [null, '', '1.0.0', '1.4.0']) {
+      assert.throws(() => createOrdinaryAnalysisWorkerExecutionCatalogue(
+        JSON.stringify([{ ...promptRow, extraction_prompt_version: version }]),
+        { hostId: 'ben-local-host' }), /CONFIG_INVALID/);
+    }
     const boundedRow = { ...JSON.parse(serialised)[0],
       source_audit_profile_key: 'phase2-concept-fit/2.1-six-candidate' };
     const bounded = createOrdinaryAnalysisWorkerExecutionCatalogue(

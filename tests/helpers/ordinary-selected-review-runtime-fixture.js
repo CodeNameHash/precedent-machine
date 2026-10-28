@@ -15,13 +15,19 @@ const { createOrdinaryAnalysisResultFixture }
   = require('./ordinary-analysis-result-fixture');
 
 async function createOrdinarySelectedReviewRuntimeFixture(t,
-  { assessmentPartition = 'DEVELOPMENT' } = {}) {
-  const saved = await createOrdinaryAnalysisResultFixture(t, { assessmentPartition });
+  { assessmentPartition = 'DEVELOPMENT', extractionPromptVersion,
+    extractionProfile=DISCLOSURE_PROCESS_PROFILE,sourceAuditProfile=PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE,
+    roleSourceSelection=false,roleSourceSelectionVersion,sourceText,sourceAuditFindingFactory,
+    candidateProofProcessing, extractionCandidateFactory } = {}) {
+  const saved = await createOrdinaryAnalysisResultFixture(t, { assessmentPartition,
+    extractionProfile,sourceAuditProfile,roleSourceSelection,roleSourceSelectionVersion,sourceText,sourceAuditFindingFactory,
+    candidateProofProcessing, extractionCandidateFactory,
+    ...(extractionPromptVersion === undefined ? {} : { extractionPromptVersion }) });
   const packageDirectory = path.join(saved.root, 'selected-review-runtime-package');
   const receipt = await prepareOrdinaryAnalysisResultPackage({ job: saved.job,
     sourceDirectory: saved.sourceDirectory, outputDirectory: packageDirectory,
-    extractionProfile: DISCLOSURE_PROCESS_PROFILE,
-    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE });
+    extractionProfile,
+    sourceAuditProfile });
   const snapshot = createFilePhase1AStore({ directory: path.join(packageDirectory, 'analysis'),
     readOnly: true }).getSnapshot(saved.job.outcome.analysis_snapshot_id);
   const memory = createMemoryPhase1BStore();

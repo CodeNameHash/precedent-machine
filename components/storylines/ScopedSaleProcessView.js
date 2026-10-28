@@ -17,6 +17,7 @@ const { createItemCommentsClient } = require('../../lib/client/ordinary-item-com
 const { createInspectionIssueLoader }
   = require('../../lib/client/ordinary-inspection-issue-client.js');
 const styles = require('./ScopedSaleProcessView.module.css');
+const lawyerStyles = require('./OrdinaryLawyerTimeline.module.css');
 const { assertOrdinaryDraftPageMatchesJob, loadOrdinaryDraftPage, loadOrdinaryEvidence,
   loadOrdinaryLinkedProposals, loadOrdinaryChronologicalAccountPage }
   = require('../../lib/client/ordinary-analysis-client.js');
@@ -356,7 +357,7 @@ function ScopedSaleProcessView({ jobId, scopeView = null, initialDraftPage = nul
     inspectionAvailable, dealTitle, onSelectView: selectView },
     activeView === 'account'
       ? React.createElement(ReadingDealAccount, { account, jobId, initialReadingPage, busy, error,
-        backgroundTimeline: true,
+        backgroundTimeline: true, lawyerStyles,
         loadComments: commentsClient.loadComments, saveComment: commentsClient.saveComment,
         inspectionLoader,
         onLoadMore: loadMoreAccount,

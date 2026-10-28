@@ -22,10 +22,84 @@ const { createBackgroundSourceFixture, defaultHtml }
   = require('./helpers/background-section-structure-fixture');
 const {
   createOrdinarySourceExecutionRegistry,
+  readPinnedOrdinarySourceSelection,
   createOrdinarySourceInstalledExecutionPolicy
 } = require('../lib/server/ordinary-source-execution-registry');
 
 const SOURCE_URL = 'https://www.sec.gov/Archives/edgar/data/0000000001/000000000126000001/example.htm';
+
+test('development role policy requires explicit 2.9 scope while legacy policy stays unchanged', t => {
+  const { createOrdinaryDevelopmentRoleSourceExecutionPolicy: createDevelopment } = require('../lib/server/ordinary-source-execution-registry');
+  const root = temporaryRoot(t), old = installedPolicy(root);
+  const options = { policy_id: 'development-role-context', version: '1.0.0',
+    durable_invocation_identity: old.durable_invocation_identity, provider_options: old.provider_options,
+    assessment_partition: 'DEVELOPMENT', extraction_prompt_version: '1.3.0',
+    role_source_policy: { version: 'ordinary-role-source-selection/1' } };
+  const policy = createDevelopment(options);
+  assert.equal(policy.schema, 'storylines-ordinary-source-installed-execution-policy/1.2.0');
+  assert.equal(policy.extraction_profile_identity.version, '2.9.0');
+  assert.equal(policy.assessment_partition, 'DEVELOPMENT');
+  assert.equal(old.extraction_profile_identity.version, '2.1.0');
+  assert(!Object.hasOwn(old, 'role_source_policy'));
+  assert.deepEqual(createOrdinarySourceInstalledExecutionPolicy({ policy_id: old.policy_id,
+    version: old.version, durable_invocation_identity: old.durable_invocation_identity,
+    provider_options: old.provider_options }), old);
+  for (const patch of [{ assessment_partition: 'EVALUATION' }, { assessment_partition: undefined },
+    { extraction_prompt_version: '1.2.0' }, { role_source_policy: null },
+    { role_source_policy: { version: 'ordinary-role-source-selection/1', inferred_roles: true } }]) {
+    assert.throws(() => createDevelopment({ ...options, ...patch }), /POLICY_INVALID/);
+  }
+  assert.doesNotThrow(() => createOrdinarySourceExecutionRegistry({ directory: root, host_id: 'development', installed_policy: policy }));
+  const expanded={...options,role_source_policy:{version:'ordinary-role-source-selection/2'},
+    source_audit_profile_key:'phase2-concept-fit/development-six-candidate-96k-sixteen-source/1'};
+  const newPolicy=createDevelopment(expanded);
+  assert.equal(newPolicy.schema,'storylines-ordinary-source-installed-execution-policy/1.4.0');
+  assert.equal(newPolicy.source_audit_profile_identity.digest,'7a1416120e23481f9d47021f500ff07ec339512dd24d92d25fa041d990ad1345');
+  for(const patch of [{source_audit_profile_key:null},{source_audit_profile_key:'unknown'},
+    {role_source_policy:{version:'ordinary-role-source-selection/1'}},{assessment_partition:'EVALUATION'}])
+    assert.throws(()=>createDevelopment({...expanded,...patch}),/POLICY_INVALID/);
+  const oldTwo=createDevelopment({...options,role_source_policy:{version:'ordinary-role-source-selection/2'}});
+  assert.equal(oldTwo.schema,'storylines-ordinary-source-installed-execution-policy/1.3.0');
+  assert(!Object.hasOwn(oldTwo,'source_audit_profile_key'));
+  const {createOrdinaryReportedOccurrenceExecutionPolicy:createOccurrence}=require('../lib/server/ordinary-source-execution-registry');
+  const occurrenceOptions={...expanded,extraction_profile_key:'phase2-reported-occurrence/2.10',extraction_prompt_version:'1.4.0'};
+  const occurrence=createOccurrence(occurrenceOptions);
+  assert.equal(occurrence.schema,'storylines-ordinary-source-installed-execution-policy/1.5.0');
+  assert.equal(occurrence.extraction_profile_identity.digest,'d927e0616204cb756c461ca7326cdd0d93b1b45b3708163da2a5288b21de9a29');
+  assert.deepEqual(occurrence.source_audit_profile_identity,newPolicy.source_audit_profile_identity);
+  const {createOrdinaryCandidateProofExecutionPolicy:createProof}=require('../lib/server/ordinary-source-execution-registry');
+  const processing={version:'reported-occurrence-candidate-disposition/1',mode:'DEVELOPMENT'};
+  const proof=createProof({...occurrenceOptions,candidate_proof_processing:processing});
+  assert.equal(proof.schema,'storylines-ordinary-source-installed-execution-policy/1.6.0');
+  assert.deepEqual(proof.candidate_proof_processing,processing);
+  assert.deepEqual(proof.extraction_profile_identity,occurrence.extraction_profile_identity);
+  assert.doesNotThrow(()=>createOrdinarySourceExecutionRegistry({directory:root,host_id:'development',installed_policy:proof}));
+  for(const value of [null,{...processing,mode:'EVALUATION'},{...processing,extra:true}])
+    assert.throws(()=>createProof({...occurrenceOptions,candidate_proof_processing:value}),/POLICY_INVALID/);
+  assert.deepEqual(createOccurrence(occurrenceOptions),occurrence);
+  for(const patch of [{extraction_profile_key:undefined},{extraction_profile_key:'phase2-proposal-origin/2.9'},
+    {extraction_prompt_version:'1.3.0'},{source_audit_profile_key:undefined},
+    {source_audit_profile_key:'phase2-concept-fit/2.1-six-candidate-96k'},
+    {role_source_policy:{version:'ordinary-role-source-selection/1'}},{assessment_partition:'EVALUATION'}])
+    assert.throws(()=>createOccurrence({...occurrenceOptions,...patch}),/POLICY_INVALID/);
+  assert.throws(()=>createDevelopment(occurrenceOptions),/POLICY_INVALID/);
+  assert.deepEqual(createDevelopment(expanded),newPolicy);
+  const {createOrdinaryRecentMeetingExecutionPolicy:createRecent}=require('../lib/server/ordinary-source-execution-registry');
+  const recentOptions={...occurrenceOptions,extraction_profile_key:'phase2-recent-meeting-occurrence/2.13',
+    extraction_prompt_version:'1.5.0',candidate_proof_processing:processing};
+  const recent=createRecent(recentOptions);
+  assert.equal(recent.schema,'storylines-ordinary-source-installed-execution-policy/1.7.0');
+  assert.equal(recent.extraction_profile_identity.digest,'7109e0806ae334d7b70496b7a97d0b51ace62b40fbce1a1a4287a6f0788581f6');
+  assert.doesNotThrow(()=>createOrdinarySourceExecutionRegistry({directory:root,host_id:'development',installed_policy:recent}));
+  for(const patch of [{extraction_prompt_version:'1.4.0'},{extraction_profile_key:'phase2-reported-occurrence/2.10'},
+    {candidate_proof_processing:undefined},{candidate_proof_processing:{...processing,mode:'EVALUATION'}},
+    {candidate_proof_processing:{...processing,extra:true}},{assessment_partition:'EVALUATION'},
+    {assessment_partition:'PRODUCTION'},{role_source_policy:{version:'ordinary-role-source-selection/1'}},
+    {source_audit_profile_key:'phase2-concept-fit/2.1-six-candidate-96k'}])
+    assert.throws(()=>createRecent({...recentOptions,...patch}),/POLICY_INVALID/);
+  assert.throws(()=>createProof(recentOptions),/POLICY_INVALID/);
+  assert.deepEqual(createProof({...occurrenceOptions,candidate_proof_processing:processing}),proof);
+});
 
 function clone(value) {
   return structuredClone(value);
@@ -188,6 +262,166 @@ function installInput(request, bundle) {
     source_bundle: bundle };
 }
 
+function selectPrompt(policy, version = '1.2.0') {
+  return createOrdinarySourceInstalledExecutionPolicy({ policy_id: policy.policy_id,
+    version: policy.version, durable_invocation_identity: policy.durable_invocation_identity,
+    provider_options: policy.provider_options, extraction_prompt_version: version });
+}
+
+function developmentPolicy(legacy, roleVersion = 'ordinary-role-source-selection/1', expanded = false, occurrence = false, processing = false) {
+  const api = require('../lib/server/ordinary-source-execution-registry');
+  return (processing ? api.createOrdinaryCandidateProofExecutionPolicy : occurrence ? api.createOrdinaryReportedOccurrenceExecutionPolicy : api.createOrdinaryDevelopmentRoleSourceExecutionPolicy)({
+    ...(processing?{candidate_proof_processing:{version:'reported-occurrence-candidate-disposition/1',mode:'DEVELOPMENT'}}:{}),
+    policy_id: 'development-role-context', version: '1.0.0',
+    durable_invocation_identity: legacy.durable_invocation_identity, provider_options: legacy.provider_options,
+    assessment_partition: 'DEVELOPMENT', extraction_prompt_version: occurrence ? '1.4.0' : '1.3.0',
+    ...(occurrence ? { extraction_profile_key: api.REPORTED_OCCURRENCE_PROFILE_KEY } : {}),
+    role_source_policy: { version: roleVersion },
+    ...(expanded ? {source_audit_profile_key:'phase2-concept-fit/development-six-candidate-96k-sixteen-source/1'} : {})
+  });
+}
+
+for (const [roleVersion,expanded,occurrence=false,processing=false] of [['ordinary-role-source-selection/1',false], ['ordinary-role-source-selection/2',false], ['ordinary-role-source-selection/2',true], ['ordinary-role-source-selection/2',true,true],['ordinary-role-source-selection/2',true,true,true]])
+for (const roleText of [null, roleVersion.endsWith('/1') ? 'Jane was the Chief Executive Officer of Target.' : 'Jane was Group Managing Director of Target.']) {
+  test('development registry binds exact source selection and private receipt on cold resolution: '+roleVersion+' '+Boolean(roleText)+' expanded='+expanded+' occurrence='+occurrence+' processing='+processing, async t => {
+    const root = temporaryRoot(t), legacy = installedPolicy(root), policy = developmentPolicy(legacy, roleVersion, expanded, occurrence,processing);
+    assert.equal(policy.schema, 'storylines-ordinary-source-installed-execution-policy/'+(processing?'1.6.0':occurrence?'1.5.0':expanded?'1.4.0':roleVersion.endsWith('/1') ? '1.2.0' : '1.3.0'));
+    const request = intake(policy, { assessment_partition: 'DEVELOPMENT' });
+    const bundle = await sourceBundle({ governedRequest: request,
+      ...(roleText ? { html: defaultHtml().replace('The board met and discussed several paths.', roleText) } : {}) });
+    const open = installed => createOrdinarySourceExecutionRegistry({ directory: root, host_id: 'source-host', installed_policy: installed });
+    const installed = open(policy).install(installInput(request, bundle));
+    const resolved = open(policy).resolve(installed.selection_key);
+    assert.equal(resolved.execution.extraction_profile.version, occurrence ? '2.10.0' : '2.9.0');
+    assert.equal(resolved.execution.source_audit_profile.limits.max_candidates_per_batch, 6);
+    assert.equal(resolved.execution.source_audit_profile.limits.max_source_units_per_batch, expanded?16:12);
+    assert.equal(resolved.execution.source_audit_profile.limits.max_batch_bytes,98304);
+    if(expanded)assert.throws(()=>open(developmentPolicy(legacy,roleVersion)).resolve(installed.selection_key),/RECORD_INVALID/);
+    assert.equal(resolved.execution.extraction_prompt_version, occurrence ? '1.4.0' : '1.3.0');
+    assert.deepEqual(resolved.binding.role_source_selection, resolved.execution.role_source_selection);
+    assert.equal(resolved.binding.role_source_selection.version, roleVersion);
+    const job = require('../lib/storylines/ordinary-analysis-job').createOrdinaryAnalysisJob({
+      request: { selection_key: installed.selection_key, request_nonce: '22222222-2222-4222-8222-222222222222' },
+      catalogue: open(policy).selectionCatalogue });
+    assert.equal(job.schema, processing ? 'storylines-ordinary-analysis-job/1.7.0' : occurrence ? 'storylines-ordinary-analysis-job/1.6.0' : 'storylines-ordinary-analysis-job/1.5.0');
+    if(processing){assert.deepEqual(job.request.binding.candidate_proof_processing,policy.candidate_proof_processing);
+      assert.deepEqual(resolved.execution.candidate_proof_processing,policy.candidate_proof_processing);}
+    assert.deepEqual(job.request.binding.role_source_selection, resolved.binding.role_source_selection);
+    assert.equal(resolved.binding.role_source_selection.persistent_source_evidence === null, !roleText);
+    const file = path.join(root, installed.selection_key, 'execution.json');
+    const record = JSON.parse(fs.readFileSync(file));
+    assert.equal(record.role_source_receipt.state, roleText ? 'EVIDENCE_SELECTED' : 'NO_MATCH_ROLE_UNKNOWN');
+    assert.deepEqual(open(policy).install(installInput(request, bundle)), installed);
+    assert.throws(() => open(legacy).resolve(installed.selection_key), /RECORD_INVALID/);
+    for (const mutate of [value => { delete value.binding.role_source_selection; },
+      value => { value.binding.role_source_selection.version = roleVersion.endsWith('/1') ? 'ordinary-role-source-selection/2' : 'ordinary-role-source-selection/1'; },
+      value => { value.binding.role_source_selection = null; },
+      value => { delete value.role_source_receipt; },
+      value => { value.role_source_receipt.state = 'INFERRED'; },
+      value => { value.binding.role_source_selection.selection_id = 'role-source-retrieval:'+'0'.repeat(64); },
+      value => { value.installed_policy.provider_settings_digest = ordinaryAnalysisProviderSettingsDigest(
+        policy.durable_invocation_identity, { ...policy.provider_options, parserVersion: 'storylines-codex-cli-jsonl/1.0.0' }); }]) {
+      const changed = clone(record); mutate(changed); delete changed.record_sha256;
+      changed.record_sha256 = crypto.createHash('sha256').update(canonicalJson(changed)).digest('hex');
+      fs.writeFileSync(file, canonicalJson(changed)+'\n');
+      assert.throws(() => open(policy).resolve(installed.selection_key), /RECORD_INVALID|SELECTION_CHANGED/);
+    }
+  });
+}
+
+for (const [roleVersion,occurrence=false] of [['ordinary-role-source-selection/1'], ['ordinary-role-source-selection/2'], ['ordinary-role-source-selection/2',true]])
+test('development registry refuses wrong partition before writes and overflow before any execution record: '+roleVersion+' occurrence='+occurrence, async t => {
+  const root = temporaryRoot(t), policy = developmentPolicy(installedPolicy(root), roleVersion, occurrence, occurrence);
+  const registry = createOrdinarySourceExecutionRegistry({ directory: root, host_id: 'source-host', installed_policy: policy });
+  for (const partition of [undefined, 'EVALUATION']) {
+    const request = intake(policy, { assessment_partition: partition });
+    const bundle = await sourceBundle({ governedRequest: request });
+    assert.throws(() => registry.install(installInput(request, bundle)), /PROMPT_SOURCE_UNSUPPORTED/);
+    assert(!fs.existsSync(path.join(root, 'intake')));
+  }
+  const request = intake(policy, { assessment_partition: 'DEVELOPMENT' });
+  const profile = require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE;
+  const text = Array.from({ length: profile.limits.max_context_items + 1 }, (_, i) => `Person ${i} was Chief Executive Officer.`).join('</p><p>');
+  const bundle = await sourceBundle({ governedRequest: request,
+    html: defaultHtml().replace('The board met and discussed several paths.', text) });
+  assert.throws(() => registry.install(installInput(request, bundle)), /OVERFLOW_REFUSED/);
+  const selection = `intake/${request.ordinary_source_intake_id.split(':')[1]}`;
+  assert(!fs.existsSync(path.join(root, selection, 'execution.json')));
+  assert.equal(registry.resolve(selection), null);
+});
+
+for (const promptVersion of ['1.2.0', '1.3.0']) test('new-source prompt selection survives installation, reopen and job creation: '+promptVersion, async t => {
+  const root = temporaryRoot(t);
+  const legacy = installedPolicy(root);
+  const policy = selectPrompt(legacy, promptVersion);
+  assert.equal(legacy.schema, 'storylines-ordinary-source-installed-execution-policy/1.0.0');
+  assert.equal(Object.hasOwn(legacy, 'extraction_prompt_version'), false);
+  assert.notEqual(policy.identity.digest, legacy.identity.digest);
+  assert.deepEqual(policy, selectPrompt(legacy, promptVersion));
+  const request = intake(policy, { assessment_partition: 'DEVELOPMENT' });
+  const bundle = await sourceBundle({ governedRequest: request });
+  const open = installed => createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: installed });
+  const installed = open(policy).install(installInput(request, bundle));
+  const reopened = open(policy);
+  const result = reopened.resolve(installed.selection_key);
+  assert.equal(result.binding.extraction_prompt_version, promptVersion);
+  assert.equal(result.execution.extraction_prompt_version, promptVersion);
+  assert.equal(result.binding.assessment_partition, 'DEVELOPMENT');
+  assert.deepEqual(reopened.install(installInput(request, bundle)), installed);
+  const { createOrdinaryAnalysisJob } = require('../lib/storylines/ordinary-analysis-job');
+  const job = createOrdinaryAnalysisJob({ request: {
+    selection_key: installed.selection_key, request_nonce: '22222222-2222-4222-8222-222222222222'
+  }, catalogue: reopened.selectionCatalogue });
+  assert.equal(job.schema, 'storylines-ordinary-analysis-job/1.4.0');
+  assert.equal(job.request.binding.extraction_prompt_version, promptVersion);
+  assert.throws(() => open(selectPrompt(legacy, promptVersion === '1.2.0' ? '1.3.0' : '1.2.0')).resolve(installed.selection_key), /RECORD_INVALID/);
+  assert.throws(() => open(legacy).resolve(installed.selection_key), /RECORD_INVALID/);
+});
+
+test('selected intake policy refuses an unclassified source before saving it', async t => {
+  const root = temporaryRoot(t);
+  const policy = selectPrompt(installedPolicy(root));
+  const registry = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy });
+  const request = intake(policy);
+  const bundle = await sourceBundle();
+  assert.throws(() => registry.install(installInput(request, bundle)), /PROMPT_SOURCE_UNSUPPORTED/);
+  assert.equal(fs.existsSync(path.join(root, 'intake')), false);
+});
+
+const retainedStructuralBundle = path.resolve(__dirname,
+  '../.extract-runs/ordinary-service-development/sources/metsera/local-source-bundle.json');
+test('selected intake refuses a valid structural-range collection before saving a selection',
+  { skip: !fs.existsSync(retainedStructuralBundle) }, t => {
+  const root = temporaryRoot(t);
+  const policy = selectPrompt(installedPolicy(root));
+  const request = intake(policy, { assessment_partition: 'DEVELOPMENT' });
+  const bundle = JSON.parse(fs.readFileSync(retainedStructuralBundle, 'utf8'));
+  assert.ok(bundle.ordered_section.collection_version);
+  const registry = createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: policy });
+  assert.throws(() => registry.install(installInput(request, bundle)), /PROMPT_SOURCE_UNSUPPORTED/);
+  assert.equal(fs.existsSync(path.join(root, 'intake')), false);
+});
+
+test('unsupported prompt versions and relabelled policies are refused without execution', t => {
+  const root = temporaryRoot(t);
+  const legacy = installedPolicy(root);
+  for (const version of ['1.1.0', '1.4.0', '', null, 1.2]) {
+    assert.throws(() => selectPrompt(legacy, version), /POLICY_INVALID/);
+  }
+  const selected = selectPrompt(legacy);
+  for (const policy of [
+    { ...legacy, extraction_prompt_version: '1.2.0' },
+    { ...selected, extraction_prompt_version: '1.1.0' },
+    { ...selected, identity: legacy.identity }
+  ]) {
+    assert.throws(() => createOrdinarySourceExecutionRegistry({ directory: root,
+      host_id: 'source-host', installed_policy: policy }), /POLICY_INVALID/);
+  }
+});
+
 async function installedRegistry(t) {
   const root = temporaryRoot(t);
   const policy = installedPolicy(root);
@@ -253,6 +487,26 @@ test('install creates one immutable intake-keyed selection and both synchronous 
 
   const reopened = createOrdinarySourceExecutionRegistry({ directory: root,
     host_id: 'source-host', installed_policy: policy });
+  assert.deepEqual(reopened.resolve(selectionKey), { binding: installed.binding, execution });
+  const policyPin = value => crypto.createHash('sha256').update(canonicalJson(value)).digest('hex');
+  const readPinned = (value, pin = policyPin(value)) => readPinnedOrdinarySourceSelection({
+    directory: root, host_id: 'source-host', installed_policy: value,
+    policy_sha256: pin, selection_key: selectionKey });
+  const historicalRead = readPinned(policy);
+  assert.deepEqual(historicalRead.binding, installed.binding);
+  assert.equal(Object.hasOwn(historicalRead, 'execution'), false);
+  assert.deepEqual(Object.keys(historicalRead).sort(), ['binding', 'record', 'source_directory']);
+  assert.throws(() => readPinned(policy, '0'.repeat(64)), /POLICY_PIN_INVALID/);
+  const badIdentity = clone(policy);
+  badIdentity.identity.digest = '0'.repeat(64);
+  assert.throws(() => readPinned(badIdentity), /POLICY_INVALID/);
+  const unknownPolicy = clone(policy);
+  unknownPolicy.schema = 'storylines-ordinary-source-installed-execution-policy/999.0.0';
+  const { identity: ignoredUnknownIdentity, ...unknownBody } = unknownPolicy;
+  unknownPolicy.identity.digest = contentId('ordinary-source-installed-execution-policy', unknownBody).split(':')[1];
+  assert.throws(() => readPinned(unknownPolicy), /POLICY_INVALID/);
+  assert.throws(() => createOrdinarySourceExecutionRegistry({ directory: root,
+    host_id: 'source-host', installed_policy: badIdentity }), /POLICY_INVALID/);
   assert.deepEqual(reopened.resolve(selectionKey), { binding: installed.binding, execution });
   execution.provider_options.model = 'changed';
   assert.equal(registry.executionCatalogue.resolve(selectionKey).provider_options.model, 'gpt-5.4');

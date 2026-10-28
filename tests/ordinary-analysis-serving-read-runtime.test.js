@@ -197,7 +197,7 @@ function backgroundBase(base, mutate = () => {}) {
   return { ...base, attachment, objects, snapshot, analysisDescriptor: descriptor };
 }
 
-function sourceContextBase(base, mutateSnapshot = () => {}) {
+function sourceContextBase(base, mutateSnapshot = () => {}, mutateProjection = () => {}) {
   const authority = structuredClone(base.legacyAttachment.authority);
   const analysisDescriptor = authority.package_files.find(row =>
     row.relative_path === 'analysis/phase1a-analysis.json');
@@ -278,6 +278,7 @@ function sourceContextBase(base, mutateSnapshot = () => {}) {
   const projected = structuredClone(base.projected);
   projected.analysis_snapshot_id = analysisSnapshotId;
   projected.read_scope.analysis_run_id = analysisRunId;
+  mutateProjection(projected);
   delete projected.diagnostics;
   const artifact = buildOrdinaryAnalysisServingArtifact({ authority,
     verified_draft: { state: 'READY', ordinary_analysis_job_id: job.ordinary_analysis_job_id,
@@ -886,6 +887,23 @@ test('reads one bounded draft source context from only attachment-pinned serving
   const corrupt = runtimeFixture(base, { objects: corruptObjects });
   await assert.rejects(corrupt.runtime.readSourceContext(base.included),
     /RESULT_STORAGE_(BYTES_INVALID|DIGEST_MISMATCH)/);
+});
+
+test('a Background record cannot expose attached evidence from a different section', async t => {
+  let candidateId, evidenceId;
+  const base = sourceContextBase(await fixture(t), snapshot => {
+    const first = snapshot.candidates[0], other = snapshot.candidates.find(row =>
+      row.source_unit_id !== first.source_unit_id);
+    candidateId = first.candidate_id; evidenceId = other.evidence.evidence_span_id;
+    first.supporting_evidence = [...(first.supporting_evidence || []), structuredClone(other.evidence)];
+    first.supporting_evidence_span_ids = [...(first.supporting_evidence_span_ids || []),
+      other.evidence.evidence_span_id];
+  }, projected => {
+    projected.proposals.find(row => row.candidate_id === candidateId).evidence_span_ids.push(evidenceId);
+  });
+  const f = runtimeFixture(base);
+  await assert.rejects(f.runtime.readSourceContext({...base.included,
+    evidence_span_id:base.outside.evidence_span_id}), /SOURCE_CONTEXT_OUTSIDE_BACKGROUND/);
 });
 
 test('source context declares exact unsupported and historical layouts without reading package files', async t => {

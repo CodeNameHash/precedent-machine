@@ -1,0 +1,329 @@
+{
+  "revision": "7bbd3bb8db593de101e4c6376e87db9214604a345b5d30384ee56062ae165d6e",
+  "groups": [
+    {
+      "group_id": "combined-timeline-group:00c83b84d562b9e803f170ea36952f48d12fc013ea0840879dccb1fc8ceec8e0",
+      "date_label": "2024 to September 2025",
+      "title": "Counterparty discussions",
+      "summary": "Strategic-transaction discussions with Pfizer and Parties 1–6, not necessarily continuous.",
+      "event_ids": [
+        "occurrence:3926c0a55255b6be4904c635b3520cf4ec7733edb31593fc57abc0510a105c61"
+      ],
+      "source_units": [
+        1
+      ]
+    },
+    {
+      "group_id": "combined-timeline-group:c9919a8c197a5d4c2503c9365a154bef560f6409162090cd291baf70a0716650",
+      "date_label": "Summer 2025",
+      "title": "Discussions and diligence",
+      "summary": "Transaction discussions and further diligence: Parties 1, 2 and 5; Pfizer continued both.",
+      "event_ids": [
+        "occurrence:6448150b877713bfc6e2bac954529360454db8e6037969976aea513643d53227",
+        "occurrence:eb3bd1db7e9b6027ba746c7565668f9b5442e4f74eab5e92f1aa1e7129c7c4e1",
+        "occurrence:23bbe63deedfd3aca7708543e7ce95c6dfbd8a38d413486f865af6e4429a2879",
+        "occurrence:54e78829e773447dbc77ce32e13ae1ee9c99b1be60034dae45352ef14771fca1"
+      ],
+      "source_units": [
+        11
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "occurrence:3926c0a55255b6be4904c635b3520cf4ec7733edb31593fc57abc0510a105c61",
+      "date": {
+        "label": "Between 2024 and September 2025",
+        "start": null,
+        "end": null,
+        "precision": "RELATIVE"
+      },
+      "source_units": [
+        1
+      ],
+      "card": {
+        "kind": "event",
+        "title": "Metsera engages seven potential counterparties",
+        "points": [
+          {
+            "text": "Discussions with Pfizer and Parties 1–6 took place between 2024 and September 2025.",
+            "record_ids": [
+              "combined-event-claim:88b2e77b09c4eb73f6b9dd2ee63bcfd4de247eb48ddbd328b5508a85866d0105"
+            ],
+            "source_units": [
+              1
+            ]
+          }
+        ]
+      },
+      "card_sources": {
+        "title": [
+          1
+        ]
+      },
+      "detail": {
+        "discussion": [
+          {
+            "id": "combined-event-claim:88b2e77b09c4eb73f6b9dd2ee63bcfd4de247eb48ddbd328b5508a85866d0105",
+            "topic": "Discussion",
+            "text": "Discussions with Pfizer and Parties 1–6 took place between 2024 and September 2025.",
+            "source_units": [
+              1
+            ]
+          }
+        ],
+        "advice": [],
+        "decisions": [],
+        "terms": [
+          {
+            "id": "combined-event-claim:b2d2347682068e7532d38a55d394e85ffe05e7d23fe7653247221eeeae37bf2a",
+            "topic": "Term",
+            "text": "Metsera engages seven potential counterparties",
+            "source_units": [
+              1
+            ]
+          }
+        ],
+        "follow_up": []
+      },
+      "related": [],
+      "timeline_visibility": "DETAIL_ONLY"
+    },
+    {
+      "id": "occurrence:6448150b877713bfc6e2bac954529360454db8e6037969976aea513643d53227",
+      "date": {
+        "label": "Summer of 2025",
+        "start": null,
+        "end": null,
+        "precision": "RELATIVE"
+      },
+      "source_units": [
+        11
+      ],
+      "card": {
+        "kind": "event",
+        "title": "Party 1 undertakes discussions and diligence",
+        "points": [
+          {
+            "text": "During summer 2025, strategic-transaction discussions took place alongside further diligence of Metsera.",
+            "record_ids": [
+              "combined-event-claim:41943a154c7a362069ead91ec321c71d2c6d1dfc6a975933db0cf1214e6d92ac"
+            ],
+            "source_units": [
+              11
+            ]
+          }
+        ]
+      },
+      "card_sources": {
+        "title": [
+          11
+        ]
+      },
+      "detail": {
+        "discussion": [
+          {
+            "id": "combined-event-claim:41943a154c7a362069ead91ec321c71d2c6d1dfc6a975933db0cf1214e6d92ac",
+            "topic": "Discussion",
+            "text": "During summer 2025, strategic-transaction discussions took place alongside further diligence of Metsera.",
+            "source_units": [
+              11
+            ]
+          }
+        ],
+        "advice": [],
+        "decisions": [],
+        "terms": [
+          {
+            "id": "combined-event-claim:110a50f58b669a0c6f2a8a480a68e054ee8910a9235361f5e4e67ba5eacc43de",
+            "topic": "Term",
+            "text": "Party 1 undertakes discussions and diligence",
+            "source_units": [
+              11
+            ]
+          }
+        ],
+        "follow_up": []
+      },
+      "related": [],
+      "timeline_visibility": "DETAIL_ONLY"
+    },
+    {
+      "id": "occurrence:eb3bd1db7e9b6027ba746c7565668f9b5442e4f74eab5e92f1aa1e7129c7c4e1",
+      "date": {
+        "label": "Summer of 2025",
+        "start": null,
+        "end": null,
+        "precision": "RELATIVE"
+      },
+      "source_units": [
+        11
+      ],
+      "card": {
+        "kind": "event",
+        "title": "Party 2 undertakes discussions and diligence",
+        "points": [
+          {
+            "text": "During summer 2025, strategic-transaction discussions took place alongside further diligence of Metsera.",
+            "record_ids": [
+              "combined-event-claim:205dc567e9a42abe5365f3bf1e60d5640298a0aaf8b1b25bfac32387761ea036"
+            ],
+            "source_units": [
+              11
+            ]
+          }
+        ]
+      },
+      "card_sources": {
+        "title": [
+          11
+        ]
+      },
+      "detail": {
+        "discussion": [
+          {
+            "id": "combined-event-claim:205dc567e9a42abe5365f3bf1e60d5640298a0aaf8b1b25bfac32387761ea036",
+            "topic": "Discussion",
+            "text": "During summer 2025, strategic-transaction discussions took place alongside further diligence of Metsera.",
+            "source_units": [
+              11
+            ]
+          }
+        ],
+        "advice": [],
+        "decisions": [],
+        "terms": [
+          {
+            "id": "combined-event-claim:a90fa19fb245ce285dcbea46ddc0657dcaf6e7e11ea07a3d06d4d43768e79e02",
+            "topic": "Term",
+            "text": "Party 2 undertakes discussions and diligence",
+            "source_units": [
+              11
+            ]
+          }
+        ],
+        "follow_up": []
+      },
+      "related": [],
+      "timeline_visibility": "DETAIL_ONLY"
+    },
+    {
+      "id": "occurrence:23bbe63deedfd3aca7708543e7ce95c6dfbd8a38d413486f865af6e4429a2879",
+      "date": {
+        "label": "Summer of 2025",
+        "start": null,
+        "end": null,
+        "precision": "RELATIVE"
+      },
+      "source_units": [
+        11
+      ],
+      "card": {
+        "kind": "event",
+        "title": "Party 5 undertakes discussions and diligence",
+        "points": [
+          {
+            "text": "During summer 2025, strategic-transaction discussions took place alongside further diligence of Metsera.",
+            "record_ids": [
+              "combined-event-claim:9ac7610c45b2846c7ee1b7fd0537be3e7b5bbce4df3b360383943216b68c9127"
+            ],
+            "source_units": [
+              11
+            ]
+          }
+        ]
+      },
+      "card_sources": {
+        "title": [
+          11
+        ]
+      },
+      "detail": {
+        "discussion": [
+          {
+            "id": "combined-event-claim:9ac7610c45b2846c7ee1b7fd0537be3e7b5bbce4df3b360383943216b68c9127",
+            "topic": "Discussion",
+            "text": "During summer 2025, strategic-transaction discussions took place alongside further diligence of Metsera.",
+            "source_units": [
+              11
+            ]
+          }
+        ],
+        "advice": [],
+        "decisions": [],
+        "terms": [
+          {
+            "id": "combined-event-claim:cb563f99d788c0bb890305f406a484faaea57741be187f8d30883dbe3ea629d1",
+            "topic": "Term",
+            "text": "Party 5 undertakes discussions and diligence",
+            "source_units": [
+              11
+            ]
+          }
+        ],
+        "follow_up": []
+      },
+      "related": [],
+      "timeline_visibility": "DETAIL_ONLY"
+    },
+    {
+      "id": "occurrence:54e78829e773447dbc77ce32e13ae1ee9c99b1be60034dae45352ef14771fca1",
+      "date": {
+        "label": "Summer of 2025",
+        "start": null,
+        "end": null,
+        "precision": "RELATIVE"
+      },
+      "source_units": [
+        11
+      ],
+      "card": {
+        "kind": "event",
+        "title": "Pfizer continues discussions and diligence",
+        "points": [
+          {
+            "text": "During summer 2025, Pfizer continued further diligence and discussions with Metsera.",
+            "record_ids": [
+              "combined-event-claim:a0e26652c7c0c44e6c718f30f730f02a033912058f532d345cd5272bc6bdef81"
+            ],
+            "source_units": [
+              11
+            ]
+          }
+        ]
+      },
+      "card_sources": {
+        "title": [
+          11
+        ]
+      },
+      "detail": {
+        "discussion": [
+          {
+            "id": "combined-event-claim:a0e26652c7c0c44e6c718f30f730f02a033912058f532d345cd5272bc6bdef81",
+            "topic": "Discussion",
+            "text": "During summer 2025, Pfizer continued further diligence and discussions with Metsera.",
+            "source_units": [
+              11
+            ]
+          }
+        ],
+        "advice": [],
+        "decisions": [],
+        "terms": [
+          {
+            "id": "combined-event-claim:bc7ccc6052f821853930ffa8bd42a8c0e1d3a134b8bd13fc85751856c9852ae1",
+            "topic": "Term",
+            "text": "Pfizer continues discussions and diligence",
+            "source_units": [
+              11
+            ]
+          }
+        ],
+        "follow_up": []
+      },
+      "related": [],
+      "timeline_visibility": "DETAIL_ONLY"
+    }
+  ]
+}

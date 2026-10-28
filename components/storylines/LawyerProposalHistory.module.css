@@ -1,0 +1,27 @@
+.history{max-width:1000px;margin:28px auto 0;color:#202b39}
+.heading{font-size:17px;font-weight:600;margin:0 0 16px}
+.group{margin-bottom:24px;border:1px solid #dfe5ed;border-radius:7px;overflow:hidden;background:#fff}
+.groupHeading{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 16px;border-bottom:2px solid #286fce;background:#f6f9fe}
+.groupHeading h3{font-size:15px;font-weight:600;margin:0;color:#215caa}
+.groupHeading>span{font-size:11px;color:#687587;white-space:nowrap}
+.item{display:grid;grid-template-columns:116px minmax(0,1fr);gap:16px;padding:15px 16px;cursor:pointer;outline-offset:-3px}
+.item+.item{border-top:1px solid #e7ebf1}
+.item:hover{background:#fafcff}
+.item:focus-visible{outline:2px solid #286fce}
+.item[data-selected]{background:#f0f6ff;box-shadow:inset 3px 0 #286fce}
+.date{font-size:12px;line-height:1.5;color:#617087;overflow-wrap:anywhere;padding-top:2px}
+.body{min-width:0}
+.itemHeading{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:9px}
+.itemHeading h4{font-size:13px;font-weight:600;line-height:1.5;margin:0}
+.itemHeading>span{font-size:20px;line-height:1;color:#5277a5}
+.consideration,.conditions{margin:0}
+.consideration{background:#f5f8fd;border-left:2px solid #b6cceb;padding:7px 10px}
+.conditions{padding-top:7px}
+.term{display:grid;grid-template-columns:108px minmax(0,1fr);gap:10px;font-size:12px;line-height:1.55}
+.term+.term{margin-top:5px}
+.term dt{font-size:10px;color:#64748b;padding-top:2px}
+.term dd{margin:0;overflow-wrap:anywhere}
+.term strong{font-weight:600;color:#1f3b60}
+.previous{display:block;font-size:11px;color:#617087;margin-top:3px}
+.note{margin:8px 0 0;font-size:11px;line-height:1.5;color:#617087}
+@media(max-width:640px){.item{grid-template-columns:1fr;gap:5px;padding:13px 12px}.groupHeading{padding:11px 12px}.term{grid-template-columns:1fr;gap:1px}.term+.term{margin-top:8px}.date{padding:0;font-size:11px}.itemHeading{margin-bottom:7px}.consideration{padding:7px 9px}}

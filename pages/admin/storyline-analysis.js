@@ -8,6 +8,7 @@ import Link from 'next/link';
 import analysisClient from '../../lib/client/ordinary-analysis-client.js';
 import progressiveDraft from '../../lib/client/ordinary-progressive-draft.js';
 import ProductNavigation from '../../components/chrome/ProductNavigation.js';
+import { InitialRunReview } from '../../components/storylines/InitialRunReview.js';
 
 const { selectionResponse, jobResponse, loadLinkedAnalysis, loadOrdinaryDraftPage,
   assertOrdinaryDraftPageMatchesJob, loadOrdinaryLinkedProposals,
@@ -209,6 +210,15 @@ export async function getServerSideProps(context) {
   return pageServer.resolveOrdinaryAnalysisPage(context, { allowJobLink: true });
 }
 
+export function analysisSelectionLabel({ linkedJobId, selections, job, saved, selectedSelectionKey }) {
+  if (linkedJobId) return selections.find(row => row.selection_key === job?.selection_key)?.label
+    || require('../../lib/client/saved-analysis-labels').savedAnalysisLabel(job)
+    || 'Saved analysis';
+  return selections.find(row => row.selection_key === saved?.selection_key)?.label
+    || selections.find(row => row.selection_key === selectedSelectionKey)?.label
+    || selections[0]?.label || 'Saved analysis';
+}
+
 export function StorylineAnalysisSession({ unavailable, linkedJobId = null,
   linkedStorylineReleaseId = null }) {
   const [selections, setSelections] = useState([]);
@@ -256,19 +266,19 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null,
   }, []);
 
   useEffect(() => {
-    if (unavailable || linkedJobId) return;
+    if (unavailable) return;
     let cancelled = false;
     (async () => {
       try {
-        const response = await fetch('/api/storylines/analysis-jobs', { credentials: 'same-origin' });
+        const response = await window.fetch('/api/storylines/analysis-jobs', { credentials: 'same-origin' });
         const body = await response.json();
         if (!response.ok) throw new Error('SELECTIONS_UNAVAILABLE');
         const rows = selectionResponse(body);
         if (cancelled) return;
         setSelections(rows);
-        restoreFromStorage(rows);
+        if (!linkedJobId) restoreFromStorage(rows);
       } catch {
-        if (!cancelled) setError('The available source could not be verified.');
+        if (!cancelled && !linkedJobId) setError('The available source could not be verified.');
       }
     })();
     return () => { cancelled = true; };
@@ -306,11 +316,9 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null,
     return () => { clearTimeout(timer); controller.abort(); };
   }, [linkedJobId, linkedStorylineReleaseId, stopped, scopeView, error, unavailable, pollAttempt]);
 
-  const selectionLabel = useMemo(() => selections.find(row =>
-    row.selection_key === saved?.selection_key)?.label
-      || selections.find(row => row.selection_key === selectedSelectionKey)?.label
-      || (linkedJobId ? 'Saved analysis' : selections[0]?.label || 'Saved analysis'),
-  [linkedJobId, selections, saved?.selection_key, selectedSelectionKey]);
+  const selectionLabel = useMemo(() => analysisSelectionLabel({ linkedJobId, selections,
+    job, saved, selectedSelectionKey }),
+  [linkedJobId, selections, job, saved, selectedSelectionKey]);
 
   const poll = useCallback(async (request, isCurrent) => {
     if (!request) return false;
@@ -477,6 +485,7 @@ export function StorylineAnalysisSession({ unavailable, linkedJobId = null,
 }
 
 export default function StorylineAnalysis(props) {
+  if(props.evaluationKey)return <InitialRunReview key={props.evaluationKey} evaluationKey={props.evaluationKey} unavailable={props.unavailable} />;
   const sessionKey = props.linkedJobId
     ? `job:${props.linkedJobId}${props.linkedStorylineReleaseId
       ? `:release:${props.linkedStorylineReleaseId}` : ''}`

@@ -14,7 +14,7 @@ const { assertOrdinaryDraftDiagnostics }
 const { projectOrdinaryEventAccount }
   = require('../../lib/storylines/ordinary-event-account');
 const { ordinaryDraftProposalOccurrenceId }
-  = require('../../lib/client/ordinary-chronological-account');
+  = require('../../lib/client/ordinary-chronological-account-contract');
 const { revisionParents } = require('../../lib/storylines/revision-lineage');
 const { LawyerAuthoredFactPanel } = require('./LawyerAuthoredFactPanel.js');
 const { NegativeDisclosurePanel } = require('./NegativeDisclosurePanel.js');
@@ -716,6 +716,11 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
       const newerDraft = loadedInDraft && (diagnostic.selected_revision_id !== item.original_selected_revision_id
         || diagnostic.selected_value_id !== item.original_selected_value_id);
       const editedValue = draft.edited_value || item.current_value;
+      const originNotices = (controller.batch.field_origin_comparison?.notices || []).filter(notice =>
+        notice.candidate_id === item.candidate_id && notice.revision_id === item.current_displayed_revision_id
+          && notice.value_id === item.current_displayed_value_id);
+      const originFields = [...new Set(originNotices.map(notice => notice.json_pointer?.split('/')[1])
+        .filter(field => field && Object.hasOwn(item.current_value, field)).map(fieldLabel))];
       const note = draft.reason || '';
       const savedDecisionNote = item.current_decision?.reason || '';
       const acknowledgedOverlay = draft.acknowledgement?.overlay;
@@ -734,6 +739,10 @@ function SelectedReviewPanel({ controller, items, diagnostics, scopeView, eviden
         })));
       return h('article', { key: item.candidate_id },
         h('h2', null, processConceptTitle(item.concept_id, item.current_value)),
+        originNotices.length > 0 && h('div', { role:'note' },
+          h('p', {className:styles.label}, 'Source citation needs review'),
+          originFields.length > 0 && h('p', null, originFields.join(', ')),
+          h('p', null, 'The source review used another passage for a field that extraction labelled as current. This does not by itself show that the fact is wrong.')),
         !loadedInDraft && h('p', { role: 'status' },
           'This saved review item is verified by the server but is not loaded in the current draft pages.'),
         newerDraft && h('p', { role: 'status' },

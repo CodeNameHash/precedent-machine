@@ -16,6 +16,40 @@ const { createOrdinarySelectedReviewRuntimeFixture: setup }
 
 const reviewer = Object.freeze({ reviewer_id: 'lawyer-ben' });
 
+test('selected support view returns exact saved checks without provider records or promotion', async t => {
+  const f = await setup(t);
+  const published = await publishOne(f), releaseId = published.result.storyline_release_id;
+  const generated = await seedGeneratedNarrative(f, releaseId);
+  const { prepareNarrativeSupportReview, recordNarrativeSupportReview } = require('../lib/storylines/narrative-support-review');
+  const { createNarrativeSupportAssessmentRuntime } = require('../lib/server/narrative-support-assessment-runtime');
+  const entry = await f.memory.readByStorylineReleaseId(releaseId);
+  const request = prepareNarrativeSupportReview({ state: entry.state,
+    narrative_revision_id: generated.revision.narrative_revision_id });
+  const response = { request_digest: request.request_digest, provider: 'synthetic', model: 'synthetic',
+    parameters: {}, usage: { input_tokens: 0, output_tokens: 0, cost_usd: 0 }, output: {
+      assertion_checks: request.assertions.map(a => ({ assertion_id: a.assertion_id,
+        outcome: 'UNCERTAIN', explanation: 'Synthetic test, no model check.', references: a.references })),
+      fact_coverage: request.narrative_input.facts.map(fact => ({ occurrence_id: fact.occurrence_id,
+        revision_id: fact.revision_id, outcome: 'UNCERTAIN', assertion_ids: [],
+        evidence_span_ids: fact.evidence_span_ids, explanation: 'Synthetic test.' })) } };
+  const assessment = recordNarrativeSupportReview({ state: entry.state, request, response,
+    reviewed_at: '2026-10-18T23:00:00.000Z' });
+  await createNarrativeSupportAssessmentRuntime({ store: f.memory, reviewer }).save(releaseId, assessment);
+  const input = { job_id: f.saved.job.ordinary_analysis_job_id, storyline_release_id: releaseId,
+    narrative_revision_id: generated.revision.narrative_revision_id };
+  const result = await f.runtime.readNarrativeSupport(input, reviewer);
+  assert.equal(result.result.assessments[0].outcome, 'UNCERTAIN');
+  assert.equal(result.result.is_current_head, true);
+  assert.equal(JSON.stringify(result).includes('parameters'), false);
+  assert.equal(JSON.stringify(result).includes('prompt_template'), false);
+  const view = require('../lib/client/narrative-support-view');
+  assert.doesNotThrow(() => view.assertNarrativeSupportView(result.result, input));
+  assert.equal((await f.memory.readByStorylineReleaseId(releaseId)).state.narrative_revisions[
+    input.narrative_revision_id].support_status, 'DRAFT');
+  await assert.rejects(f.runtime.readNarrativeSupport({ ...input,
+    narrative_revision_id: 'narrative-revision:' + 'f'.repeat(64) }, reviewer));
+});
+
 async function publishOne(f) {
   const created = await f.runtime.createBatch({ job_id: f.saved.job.ordinary_analysis_job_id,
     mode: 'CALIBRATION', selected_candidate_ids: [f.snapshot.candidates[0].candidate_id],

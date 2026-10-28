@@ -4,16 +4,7 @@ const React = require('react');
 const { readableDate } = require('./ChronologicalDealAccount');
 const h = React.createElement;
 
-function isStructuralProposalIntroduction(member, members) {
-  const proposal = member.concept_id === 'bid.proposal' && member.reading?.compact?.proposal;
-  if (!proposal || !proposal.bidder || proposal.per_share || proposal.aggregate || proposal.stated_terms
-    || proposal.components?.length > 0) return false;
-  return members.some(other => other !== member && other.concept_id === 'bid.proposal'
-    && other.reading?.compact?.proposal?.bidder === proposal.bidder
-    && (other.reading.compact.proposal.per_share || other.reading.compact.proposal.aggregate
-      || other.reading.compact.proposal.stated_terms
-      || other.reading.compact.proposal.components?.length > 0));
-}
+const { isStructuralProposalIntroduction } = require('../../lib/storylines/ordinary-proposal-introduction');
 
 function proposalHistoryRows(groups, topic) {
   return groups.flatMap(group => group.members.filter(member => member.concept_id === 'bid.proposal'

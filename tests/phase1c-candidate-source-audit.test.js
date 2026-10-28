@@ -945,6 +945,22 @@ test('bundle preserves raw candidates while projecting source-backed proposal, r
   const wrongOrder = buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot, batches, outputs: wrongOrderOutputs });
   assert.ok(projectCandidateSourceAuditIssues(wrongOrder).candidate_issues
     .find(row => row.candidate_id === willingness.candidate_id).issue_codes.includes('SOURCE_AUDIT_FINDING_INVALID'));
+
+  const unknownSourceOutputs = structuredClone(outputs);
+  const affected = unknownSourceOutputs[0].findings[2];
+  const support = affected.field_support.find(row => row.json_pointer === '/consideration');
+  support.origin = 'MULTI_UNIT_COMPOSITION';
+  support.citations.push(citation('source-unit:81',
+    'Party 1 would pay Metsera $50.00 in cash per share of Metsera common stock'));
+  support.citations[1].source_unit_id = 'source-unit:truncated';
+  const unknownSource = buildCandidateSourceAuditBundle({ analysis_snapshot: snapshot,
+    batches, outputs: unknownSourceOutputs });
+  const invalidAssessment = unknownSource.field_support_assessments
+    .find(row => row.candidate_id === adjusted.candidate_id);
+  assert.ok(invalidAssessment.validation_errors.includes('SOURCE_AUDIT_CITATION_OUTSIDE_BATCH'));
+  assert.equal(invalidAssessment.field_support.some(row => row.json_pointer === '/consideration'), false);
+  assert.ok(projectCandidateSourceAuditIssues(unknownSource).candidate_issues
+    .find(row => row.candidate_id === adjusted.candidate_id).issue_codes.includes('SOURCE_AUDIT_FINDING_INVALID'));
 });
 
 test('invalid or incomplete evidence affects only its candidate and a genuine self-contained bid remains clear', () => {

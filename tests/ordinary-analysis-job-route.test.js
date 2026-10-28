@@ -167,6 +167,31 @@ test('browser cannot supply paths, profiles, claims, model settings or retry con
   assert.equal(calls, 0);
 });
 
+test('development profile and role context remain server-owned for enqueue and retry', async () => {
+  let calls = 0;
+  const handler = createOrdinaryAnalysisJobHandler({ env,
+    runtimeProvider: () => { calls += 1; throw Error('must not load'); } });
+  const overrides = {
+    extraction_profile: { version: '2.9.0' }, extraction_profile_identity: { version: '2.9.0' },
+    extractionProfileKey: 'phase2-proposal-origin/2.9', extraction_prompt_version: '1.3.0',
+    source_audit_profile: { version: '2.1.0' }, assessment_partition: 'DEVELOPMENT',
+    role_source_policy: { version: 'ordinary-role-source-selection/1' },
+    role_source_selection: { version: 'ordinary-role-source-selection/1', persistent_source_evidence: null },
+    persistent_source_evidence: { sources: [{ quotation: 'Client-supplied role claim.' }] },
+    section_context: { text: 'Client-supplied context.' }, context_text: 'Client-supplied context.',
+    binding: { assessment_partition: 'DEVELOPMENT' }
+  };
+  const retry = { action: 'RETRY_FAILED', ordinary_source_intake_id: `ordinary-source-intake:${'e'.repeat(64)}`,
+    failed_job_id: `ordinary-analysis-job:${'1'.repeat(64)}`, request_nonce: body.request_nonce };
+  for (const [key, value] of Object.entries(overrides)) {
+    for (const base of [body, retry]) {
+      assert.equal((await invoke(handler, request({ method: 'POST', body: { ...base, [key]: value } }))).statusCode, 400, key);
+    }
+    assert.equal((await invoke(handler, request({ query: { [key]: value } }))).statusCode, 400, key);
+  }
+  assert.equal(calls, 0);
+});
+
 test('unknown selections and private runtime errors fail closed without revealing details', async () => {
   const f = fixture();
   assert.equal((await invoke(f.handler, request({ method: 'POST',

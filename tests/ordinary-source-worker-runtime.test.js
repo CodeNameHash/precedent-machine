@@ -87,6 +87,26 @@ test('source worker runtime binds policy, bounded adapters and lazy per-claim co
     saved.options.storageClientFactory);
 });
 
+for (const promptVersion of ['1.2.0', '1.3.0']) test('worker configuration forwards explicit extraction instructions: '+promptVersion, t => {
+  const saved = fixture(t);
+  const original = JSON.parse(saved.options.env.STORYLINES_SOURCE_EXECUTION_POLICY_JSON);
+  saved.options.env.STORYLINES_SOURCE_EXECUTION_POLICY_JSON = JSON.stringify({
+    ...original, extraction_prompt_version: promptVersion });
+  createOrdinarySourceWorkerRuntime(saved.options);
+  assert.equal(saved.calls.find(row => row[0] === 'policy')[1].extraction_prompt_version, promptVersion);
+  for (const version of [null, '1.1.0', '1.4.0', 1.2]) {
+    const invalid = fixture(t);
+    invalid.options.env.STORYLINES_SOURCE_EXECUTION_POLICY_JSON = JSON.stringify({
+      ...original, extraction_prompt_version: version });
+    assert.throws(() => createOrdinarySourceWorkerRuntime(invalid.options), /CONFIG_INVALID/);
+    assert.equal(invalid.calls.length, 0);
+  }
+  const legacy = fixture(t);
+  createOrdinarySourceWorkerRuntime(legacy.options);
+  assert.equal(Object.hasOwn(legacy.calls.find(row => row[0] === 'policy')[1],
+    'extraction_prompt_version'), false);
+});
+
 test('recovery catalogues reuse policy, source and registry validation without intake services', t => {
   const saved = fixture(t);
   const catalogues = createOrdinarySourceRecoveryCatalogues({
@@ -104,6 +124,91 @@ test('recovery catalogues reuse policy, source and registry validation without i
     assert.equal(saved.calls.some(row => row[0] === forbidden), false);
   }
 });
+
+for (const [name, construct] of [['normal', createOrdinarySourceWorkerRuntime], ['recovery', createOrdinarySourceRecoveryCatalogues]]) {
+  for (const [roleVersion,expanded,occurrence=false,processing=false,recent=false] of [['ordinary-role-source-selection/1',false],['ordinary-role-source-selection/2',false],['ordinary-role-source-selection/2',true],['ordinary-role-source-selection/2',true,true],['ordinary-role-source-selection/2',true,true,true],['ordinary-role-source-selection/2',true,true,true,true]])
+  test('explicit server development role policy '+roleVersion+' expanded='+expanded+' occurrence='+occurrence+' processing='+processing+' recent='+recent+' selects exact factory in '+name+' constructor', t => {
+    const saved = fixture(t), codexHome = path.join(saved.root, 'codex-home');
+    fs.mkdirSync(codexHome, { mode: 0o700 });
+    const providerOptions = { model: 'gpt-5.4', reasoningEffort: 'high', binaryPath: process.execPath,
+      parentEnv: { CODEX_HOME: codexHome }, maxInputBytes: 262144, maxStdoutBytes: 1048576, maxStderrBytes: 65536 };
+    const config = { policy_id: 'development-role-context', version: '1.0.0', provider_options: providerOptions,
+      extraction_prompt_version: recent ? '1.5.0' : occurrence ? '1.4.0' : '1.3.0', assessment_partition: 'DEVELOPMENT',
+      ...(occurrence ? { extraction_profile_key: recent ? 'phase2-recent-meeting-occurrence/2.13' : 'phase2-reported-occurrence/2.10' } : {}),
+      ...(processing?{candidate_proof_processing:{version:'reported-occurrence-candidate-disposition/1',mode:'DEVELOPMENT'}}:{}),
+      role_source_policy: { version: roleVersion },
+      ...(expanded?{source_audit_profile_key:'phase2-concept-fit/development-six-candidate-96k-sixteen-source/1'}:{}) };
+    const api = require('../lib/server/ordinary-source-execution-registry');
+    const policy = (recent ? api.createOrdinaryRecentMeetingExecutionPolicy : processing ? api.createOrdinaryCandidateProofExecutionPolicy : occurrence ? api.createOrdinaryReportedOccurrenceExecutionPolicy : api.createOrdinaryDevelopmentRoleSourceExecutionPolicy)({
+      ...config, durable_invocation_identity: createCodexCliModelProvider(providerOptions).durableInvocationIdentity });
+    saved.options.env.STORYLINES_SOURCE_EXECUTION_POLICY_JSON = JSON.stringify(config);
+    saved.options.providerFactory = createCodexCliModelProvider;
+    saved.options.policyFactory = () => { throw Error('LEGACY_FACTORY_MUST_NOT_RUN'); };
+    saved.options.catalogueFactory = () => ({ listSelections: () => [{ source_selection_key: 'development' }],
+      resolve: () => ({ execution_policy: policy.identity, assessment_partition: 'DEVELOPMENT' }) });
+    construct(saved.options);
+    assert.deepEqual(saved.calls.find(row => row[0] === 'registry')[1].installed_policy, policy);
+    saved.calls.length = 0;
+    saved.options.catalogueFactory = () => ({ listSelections: () => [{ source_selection_key: 'development' }],
+      resolve: () => ({ execution_policy: policy.identity, assessment_partition: 'EVALUATION' }) });
+    assert.throws(() => construct(saved.options), /CONFIG_INVALID/);
+    assert.equal(saved.calls.some(row => ['registry', 'intakeStore', 'analysisStore'].includes(row[0])), false);
+    const { identity: omitted, ...historicalBody } = structuredClone(policy);
+    historicalBody.provider_settings_digest = require('../lib/storylines/ordinary-analysis-worker').ordinaryAnalysisProviderSettingsDigest(
+      policy.durable_invocation_identity, { ...policy.provider_options, parserVersion: 'storylines-codex-cli-jsonl/1.0.0' });
+    const historicalIdentity = { policy_id: policy.policy_id, version: policy.version,
+      digest: require('../lib/storylines/phase0-analysis').contentId('ordinary-source-installed-execution-policy', historicalBody).split(':')[1] };
+    saved.options.catalogueFactory = () => ({ listSelections: () => [{ source_selection_key: 'development' }],
+      resolve: () => ({ execution_policy: historicalIdentity, assessment_partition: 'DEVELOPMENT' }) });
+    assert.throws(() => construct(saved.options), /CONFIG_INVALID/);
+    assert.equal(saved.calls.some(row => ['registry', 'intakeStore', 'analysisStore'].includes(row[0])), false);
+  });
+  test('reported occurrence settings reject mixed versions before adapters in '+name+' constructor',t=>{
+    const base={policy_id:'occurrence',version:'1',provider_options:{model:'model'},assessment_partition:'DEVELOPMENT',
+      extraction_profile_key:'phase2-reported-occurrence/2.10',extraction_prompt_version:'1.4.0',
+      source_audit_profile_key:'phase2-concept-fit/development-six-candidate-96k-sixteen-source/1',
+      role_source_policy:{version:'ordinary-role-source-selection/2'}};
+    for(const patch of [{extraction_profile_key:undefined},{extraction_profile_key:'phase2-proposal-origin/2.9'},
+      {extraction_prompt_version:'1.3.0'},{source_audit_profile_key:undefined},{source_audit_profile_key:'unknown'},
+      {role_source_policy:undefined},{role_source_policy:{version:'ordinary-role-source-selection/1'}},
+      {assessment_partition:'EVALUATION'},{persistent_source_evidence:{sources:[]}}]){
+      const saved=fixture(t);saved.options.env.STORYLINES_SOURCE_EXECUTION_POLICY_JSON=JSON.stringify({...base,...patch});
+      assert.throws(()=>construct(saved.options),/CONFIG_INVALID/);assert.equal(saved.calls.length,0);
+    }
+  });
+  test('development role settings reject wrong or incomplete scope before adapters in '+name+' constructor', t => {
+    const base = { policy_id: 'development-role-context', version: '1.0.0', provider_options: { model: 'model' },
+      extraction_prompt_version: '1.3.0', assessment_partition: 'DEVELOPMENT',
+      role_source_policy: { version: 'ordinary-role-source-selection/1' } };
+    for (const patch of [{ assessment_partition: 'EVALUATION' }, { assessment_partition: undefined },
+      { extraction_prompt_version: '1.2.0' }, { extraction_prompt_version: undefined },
+      { role_source_policy: null }, { role_source_policy: undefined }, { role_source_policy: { version: 'future' } },
+      { role_source_policy: { version: 'ordinary-role-source-selection/1', text: 'Untrusted roles' } },
+      {source_audit_profile_key:'phase2-concept-fit/development-six-candidate-96k-sixteen-source/1'},
+      {source_audit_profile_key:'unknown'},
+      { persistent_source_evidence: { sources: [] } }]) {
+      const saved = fixture(t);
+      saved.options.env.STORYLINES_SOURCE_EXECUTION_POLICY_JSON = JSON.stringify({ ...base, ...patch });
+      assert.throws(() => construct(saved.options), /CONFIG_INVALID/);
+      assert.equal(saved.calls.length, 0);
+    }
+  });
+  test('recent meeting settings reject missing proof and mixed versions before adapters in '+name+' constructor',t=>{
+    const base={policy_id:'recent',version:'1',provider_options:{model:'model'},assessment_partition:'DEVELOPMENT',
+      extraction_profile_key:'phase2-recent-meeting-occurrence/2.13',extraction_prompt_version:'1.5.0',
+      source_audit_profile_key:'phase2-concept-fit/development-six-candidate-96k-sixteen-source/1',
+      role_source_policy:{version:'ordinary-role-source-selection/2'},
+      candidate_proof_processing:{version:'reported-occurrence-candidate-disposition/1',mode:'DEVELOPMENT'}};
+    for(const patch of [{candidate_proof_processing:undefined},{candidate_proof_processing:{...base.candidate_proof_processing,extra:true}},
+      {candidate_proof_processing:{...base.candidate_proof_processing,mode:'EVALUATION'}},
+      {extraction_prompt_version:'1.4.0'},{extraction_profile_key:'phase2-reported-occurrence/2.10'},
+      {assessment_partition:'EVALUATION'},{assessment_partition:'PRODUCTION'},
+      {role_source_policy:{version:'ordinary-role-source-selection/1'}},{source_audit_profile_key:undefined}]){
+      const saved=fixture(t);saved.options.env.STORYLINES_SOURCE_EXECUTION_POLICY_JSON=JSON.stringify({...base,...patch});
+      assert.throws(()=>construct(saved.options),/CONFIG_INVALID/);assert.equal(saved.calls.length,0);
+    }
+  });
+}
 
 test('source worker runtime accepts the exact historical policy only in recovery mode', async t => {
   const saved = fixture(t);

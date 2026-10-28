@@ -1,0 +1,290 @@
+{
+  "schema": "prospective-recurring-activity-cases/1",
+  "source_snapshot_id": "analysis-snapshot:1d8b6ffb3e47f7cac9fc8935ea59001182d424732f2da6181275bcabbc614c28",
+  "historical_process_contract": "storylines-process-extraction/2.5.0",
+  "original_results_changed": false,
+  "model_calls": 0,
+  "cases": [
+    {
+      "candidate_id": "candidate:1611f5471b726b1c73ea0c1e05cb21be0555674f64f8930e58e80a54f52ac714",
+      "source_unit_id": "source-unit:28319b0ab246cc5bec7a29303589c9c15f4c0cdbd8ef49bcfae2a5987d29b6d4",
+      "original_value": {
+        "activity_kind": "INFORMATION_AND_DISCUSSIONS",
+        "activity_description": "Discussions between the Company and Party A continued periodically into 2020.",
+        "reported_count": null,
+        "count_unit": "CONTACTS",
+        "count_qualifier": "UNKNOWN",
+        "period": "into 2020",
+        "known_participants": [
+          "Company",
+          "Party A"
+        ],
+        "conditions": []
+      },
+      "original_evidence": {
+        "evidence_span_id": "evidence-span:b3160f3fb88773a9ab7dde8cde1ac23e7790f4c7dffd7590da303f19366dc19b",
+        "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+        "source_unit_id": "source-unit:28319b0ab246cc5bec7a29303589c9c15f4c0cdbd8ef49bcfae2a5987d29b6d4",
+        "start_byte": 154637,
+        "end_byte": 154713,
+        "quotation": "Discussions between the Company and Party A continued periodically into 2020",
+        "quotation_sha256": "65818e384d5e4e47626361a646c16f878a51332f32121fcd01ad28cc19e7412f",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "original_concept_fit": {
+        "state": "SUPPORTED",
+        "reason": "The source collectively reports recurring discussions over a stated period, rather than one individual contact. The candidate preserves the named participants and does not invent a count.",
+        "citations": [
+          {
+            "source_unit_id": "source-unit:28319b0ab246cc5bec7a29303589c9c15f4c0cdbd8ef49bcfae2a5987d29b6d4",
+            "quotation": "Discussions between the Company and Party A continued periodically into 2020"
+          }
+        ]
+      },
+      "prospective_classification": "SUMMARY_ACTIVITY",
+      "separate_activity_not_established": false
+    },
+    {
+      "candidate_id": "candidate:ace22321cf714a5e5d4dc8c9d64472aeb6c07d06605c977542d1a4f430688c23",
+      "source_unit_id": "source-unit:28319b0ab246cc5bec7a29303589c9c15f4c0cdbd8ef49bcfae2a5987d29b6d4",
+      "original_value": {
+        "activity_kind": "INFORMATION_AND_DISCUSSIONS",
+        "activity_description": "Discussions between the Company and Party A continued periodically through the fall of 2020.",
+        "reported_count": null,
+        "count_unit": "CONTACTS",
+        "count_qualifier": "UNKNOWN",
+        "period": "through the fall of 2020",
+        "known_participants": [
+          "Company",
+          "Party A"
+        ],
+        "conditions": []
+      },
+      "original_evidence": {
+        "evidence_span_id": "evidence-span:d914d2d622fb1bf0ec23f12ea4b1e224166e350f2a6ea3c8d08bdab6c4e59d62",
+        "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+        "source_unit_id": "source-unit:28319b0ab246cc5bec7a29303589c9c15f4c0cdbd8ef49bcfae2a5987d29b6d4",
+        "start_byte": 155265,
+        "end_byte": 155494,
+        "quotation": "Discussions continued periodically through the fall of 2020, and on or about November 5, 2020, members of the Company’s management team and representatives of Party A met to review financial information provided by the Company.",
+        "quotation_sha256": "5f152d6ec790504a09a62ece412955c4d3c6139bad62407454e746374ff27b74",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "original_concept_fit": {
+        "state": "UNSUPPORTED",
+        "reason": "The fields describe recurring bilateral discussions with one identified counterparty. The source does not present this record as a collective process activity or stage cohort. Literal support for the discussions does not establish aggregate-activity concept fit.",
+        "citations": [
+          {
+            "source_unit_id": "source-unit:28319b0ab246cc5bec7a29303589c9c15f4c0cdbd8ef49bcfae2a5987d29b6d4",
+            "quotation": "Discussions continued periodically through the fall of 2020, and on or about November 5, 2020, members of the Company’s management team and representatives of Party A met to review financial information provided by the Company."
+          }
+        ]
+      },
+      "prospective_classification": "SUMMARY_ACTIVITY",
+      "separate_activity_not_established": false
+    },
+    {
+      "candidate_id": "candidate:dc2922aea59ec4c098d378df321b36194fc8f0a8f5728d538197e67b1350efd7",
+      "source_unit_id": "source-unit:28319b0ab246cc5bec7a29303589c9c15f4c0cdbd8ef49bcfae2a5987d29b6d4",
+      "original_value": {
+        "activity_kind": "DILIGENCE",
+        "activity_description": "Party A engaged in due diligence and discussions with Company representatives to understand the Company, its business and potential capital funding opportunities.",
+        "reported_count": null,
+        "count_unit": "PARTIES",
+        "count_qualifier": "UNKNOWN",
+        "period": "Over the next several months",
+        "known_participants": [
+          "Party A"
+        ],
+        "conditions": []
+      },
+      "original_evidence": {
+        "evidence_span_id": "evidence-span:8dc411b6f4b8f9a171bca7f5e02c42f84f26f616f5b3f9c3bfedc3aae07465b4",
+        "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+        "source_unit_id": "source-unit:28319b0ab246cc5bec7a29303589c9c15f4c0cdbd8ef49bcfae2a5987d29b6d4",
+        "start_byte": 154800,
+        "end_byte": 154999,
+        "quotation": "Over the next several months, Party A engaged in due diligence and discussions with representatives of the Company to understand the Company, its business and potential capital funding opportunities.",
+        "quotation_sha256": "f67318b792b9bf224044eda2b138683fd688c3764c143eb52341913848b89d4f",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "original_concept_fit": {
+        "state": "UNSUPPORTED",
+        "reason": "The source describes Party A's individual diligence activity over several months. It does not report a collective process activity or stage cohort. The duration and literal field support do not establish aggregate-activity concept fit.",
+        "citations": [
+          {
+            "source_unit_id": "source-unit:28319b0ab246cc5bec7a29303589c9c15f4c0cdbd8ef49bcfae2a5987d29b6d4",
+            "quotation": "Over the next several months, Party A engaged in due diligence and discussions with representatives of the Company to understand the Company, its business and potential capital funding opportunities."
+          }
+        ]
+      },
+      "prospective_classification": "SUMMARY_ACTIVITY",
+      "separate_activity_not_established": false
+    },
+    {
+      "candidate_id": "candidate:8e84133c355238655591e2126d262c4f44b1ad3a92cc8e678f61e45a79807022",
+      "source_unit_id": "source-unit:7b8b8c07343642cc178a6192bfcbe8c28d7bca7ecbaa0eeec0b8ca02dc789390",
+      "original_value": {
+        "activity_kind": "INFORMATION_AND_DISCUSSIONS",
+        "activity_description": "The Company and Party B continued to have discussions.",
+        "reported_count": null,
+        "count_unit": "CONTACTS",
+        "count_qualifier": "UNKNOWN",
+        "period": null,
+        "known_participants": [
+          "Company",
+          "Party B"
+        ],
+        "conditions": []
+      },
+      "original_evidence": {
+        "evidence_span_id": "evidence-span:de6ebe72ad615fba90a3dfe4827a9255b8d8bdcad9bb1887229b983ec4065155",
+        "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+        "source_unit_id": "source-unit:7b8b8c07343642cc178a6192bfcbe8c28d7bca7ecbaa0eeec0b8ca02dc789390",
+        "start_byte": 156298,
+        "end_byte": 156376,
+        "quotation": "Party B engaged in due diligence and the parties continued to have discussions",
+        "quotation_sha256": "e15e52d08c2401380e5c9334acfa4c5c7723eef1101780d66eecaf6579b9b2c0",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "original_concept_fit": {
+        "state": "UNSUPPORTED",
+        "reason": "The source describes continuing discussions in one bilateral relationship. It does not report a collective process activity or stage cohort. The continuation in the later source unit describes the same discussions, not a separate aggregate.",
+        "citations": [
+          {
+            "source_unit_id": "source-unit:7b8b8c07343642cc178a6192bfcbe8c28d7bca7ecbaa0eeec0b8ca02dc789390",
+            "quotation": "Party B engaged in due diligence and the parties continued to have discussions"
+          },
+          {
+            "source_unit_id": "source-unit:aa8dd68857ab1af3e1a086bcab68a70ffa7ccdfc024957e7b81b46791c53182b",
+            "quotation": "regarding the Company and its business and potential future opportunities for joint ventures, PIPE transactions, and build-to-suit investments, as well as funding opportunities for potential acquisitions by the Company."
+          }
+        ]
+      },
+      "prospective_classification": "SUMMARY_ACTIVITY",
+      "separate_activity_not_established": true
+    },
+    {
+      "candidate_id": "candidate:cd6f5fe57ff9bd4456154dacb4e06c5b03a38b889d4a7dcda8bc14e6bc2a53e6",
+      "source_unit_id": "source-unit:7b8b8c07343642cc178a6192bfcbe8c28d7bca7ecbaa0eeec0b8ca02dc789390",
+      "original_value": {
+        "activity_kind": "DILIGENCE",
+        "activity_description": "Party B engaged in due diligence.",
+        "reported_count": null,
+        "count_unit": "PARTIES",
+        "count_qualifier": "UNKNOWN",
+        "period": null,
+        "known_participants": [
+          "Party B"
+        ],
+        "conditions": []
+      },
+      "original_evidence": {
+        "evidence_span_id": "evidence-span:ad61a0d49dc474cad724cd2f72fea6f8c739d31ee930b7b7a0056ec9d7fe6f57",
+        "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+        "source_unit_id": "source-unit:7b8b8c07343642cc178a6192bfcbe8c28d7bca7ecbaa0eeec0b8ca02dc789390",
+        "start_byte": 156298,
+        "end_byte": 156330,
+        "quotation": "Party B engaged in due diligence",
+        "quotation_sha256": "17c7204ec1eab00018ef9bf3053d22bdcf4b3360574db09ac48ebef5fb0d54a5",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "original_concept_fit": {
+        "state": "UNSUPPORTED",
+        "reason": "The source reports diligence by one identified party. It does not report a collective activity or stage cohort. Literal support for the diligence statement does not establish aggregate concept fit.",
+        "citations": [
+          {
+            "source_unit_id": "source-unit:7b8b8c07343642cc178a6192bfcbe8c28d7bca7ecbaa0eeec0b8ca02dc789390",
+            "quotation": "Party B engaged in due diligence"
+          }
+        ]
+      },
+      "prospective_classification": "SUMMARY_ACTIVITY",
+      "separate_activity_not_established": false
+    },
+    {
+      "candidate_id": "candidate:ff98f1181ea3a46ead4e809d0060a1dd315a80b1dff8f6a9f5377a746d3d6905",
+      "source_unit_id": "source-unit:7b8b8c07343642cc178a6192bfcbe8c28d7bca7ecbaa0eeec0b8ca02dc789390",
+      "original_value": {
+        "activity_kind": "INFORMATION_AND_DISCUSSIONS",
+        "activity_description": "The Company had introductory discussions with Party B regarding potential capital funding opportunities, focused on developing relationships.",
+        "reported_count": null,
+        "count_unit": "CONTACTS",
+        "count_qualifier": "UNKNOWN",
+        "period": "beginning in early March 2020",
+        "known_participants": [
+          "Company",
+          "Party B"
+        ],
+        "conditions": [
+          "The discussion did not address specific capital needs or structures or any particular transaction."
+        ]
+      },
+      "original_evidence": {
+        "evidence_span_id": "evidence-span:11fd2e393a41d6bb25759188d38dd43f26e46e627d8ee47181d3d10a37aabed0",
+        "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+        "source_unit_id": "source-unit:7b8b8c07343642cc178a6192bfcbe8c28d7bca7ecbaa0eeec0b8ca02dc789390",
+        "start_byte": 155751,
+        "end_byte": 156210,
+        "quotation": "In addition to these discussions, beginning in early March 2020, the Company had discussions with an infrastructure investment manager, which we refer to as “Party B,” regarding potential capital funding opportunities. The discussion was similar to other introductory conversations with potential third-party capital providers and did not address specific capital needs or structures or any particular transaction, but focused on developing relationships.",
+        "quotation_sha256": "706e18056250628a49229584e38a28fb9ae27af1c3df81de4a832bf19cf2198d",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "original_concept_fit": {
+        "state": "UNSUPPORTED",
+        "reason": "This is a party-specific account of introductory discussions. The comparison with other introductory conversations does not make the identified bilateral discussions a source-reported collective activity or stage cohort.",
+        "citations": [
+          {
+            "source_unit_id": "source-unit:7b8b8c07343642cc178a6192bfcbe8c28d7bca7ecbaa0eeec0b8ca02dc789390",
+            "quotation": "In addition to these discussions, beginning in early March 2020, the Company had discussions with an infrastructure investment manager, which we refer to as “Party B,” regarding potential capital funding opportunities. The discussion was similar to other introductory conversations with potential third-party capital providers and did not address specific capital needs or structures or any particular transaction, but focused on developing relationships."
+          }
+        ]
+      },
+      "prospective_classification": "SUMMARY_ACTIVITY",
+      "separate_activity_not_established": false
+    },
+    {
+      "candidate_id": "candidate:fa9582cc245790a7d8939356314a48a3aabd5cc06db43c5f9abdb5120ec2a69f",
+      "source_unit_id": "source-unit:aa8dd68857ab1af3e1a086bcab68a70ffa7ccdfc024957e7b81b46791c53182b",
+      "original_value": {
+        "activity_kind": "INFORMATION_AND_DISCUSSIONS",
+        "activity_description": "The Company and Party B discussed the Company and its business, potential future joint ventures, PIPE transactions, build-to-suit investments, and funding opportunities for potential acquisitions by the Company.",
+        "reported_count": null,
+        "count_unit": "CONTACTS",
+        "count_qualifier": "UNKNOWN",
+        "period": null,
+        "known_participants": [
+          "Company",
+          "Party B"
+        ],
+        "conditions": []
+      },
+      "original_evidence": {
+        "evidence_span_id": "evidence-span:ff5711e5ff27eed2fbd5e9836ff3993a0fd9abdcf9597d1e75e214a2cad1c222",
+        "document_id": "9b8553220b3c30ef97c210d0129fadc45ea54daa6975e2946e4e64648f740d90",
+        "source_unit_id": "source-unit:aa8dd68857ab1af3e1a086bcab68a70ffa7ccdfc024957e7b81b46791c53182b",
+        "start_byte": 156398,
+        "end_byte": 156617,
+        "quotation": "regarding the Company and its business and potential future opportunities for joint ventures, PIPE transactions, and build-to-suit investments, as well as funding opportunities for potential acquisitions by the Company.",
+        "quotation_sha256": "4f3fa6d854022d6c0100b4e5a91cfad4550246549bdaa38177a5f01f8f2536fa",
+        "verification_state": "EXACT_UNIQUE_MATCH"
+      },
+      "original_concept_fit": {
+        "state": "UNSUPPORTED",
+        "reason": "The source fragment continues the sentence about discussions with Party B. It adds their subject matter, not a distinct collective activity or stage cohort. It also describes the same discussions as candidate:8e84133c355238655591e2126d262c4f44b1ad3a92cc8e678f61e45a79807022.",
+        "citations": [
+          {
+            "source_unit_id": "source-unit:7b8b8c07343642cc178a6192bfcbe8c28d7bca7ecbaa0eeec0b8ca02dc789390",
+            "quotation": "Party B engaged in due diligence and the parties continued to have discussions"
+          },
+          {
+            "source_unit_id": "source-unit:aa8dd68857ab1af3e1a086bcab68a70ffa7ccdfc024957e7b81b46791c53182b",
+            "quotation": "regarding the Company and its business and potential future opportunities for joint ventures, PIPE transactions, and build-to-suit investments, as well as funding opportunities for potential acquisitions by the Company."
+          }
+        ]
+      },
+      "prospective_classification": "SUMMARY_ACTIVITY",
+      "separate_activity_not_established": true
+    }
+  ]
+}

@@ -76,10 +76,21 @@ const DEAL_COLUMNS = [
 ];
 
 function DealsLibraryContent({ error, release, releaseStamp, deals, stats,
-  savedCatalogue = null, authenticationRequired = false, catalogueUnavailable = false }) {
+  savedCatalogue = null, authenticationRequired = false, catalogueUnavailable = false, currentReadings = null }) {
   if (authenticationRequired) return <><ProductNavigation pathname="/storylines/deals" privateTools />
     <main className="brf" style={{ minHeight: '100vh', padding: 32 }}><h1>Reviewer access required</h1>
       <p>Reload this page with the saved review credentials.</p></main></>;
+  if (currentReadings) return <><ProductNavigation pathname="/storylines/deals" privateTools />
+    <main className="brf" style={{ minHeight: '100vh', padding: 32 }}>
+      <h1>Deals</h1>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 16, marginTop: 24 }}>
+        {currentReadings.map(reading => <article key={reading.href} style={{ border: '1px solid #ccc', padding: 20 }}>
+          <h2 style={{ margin: '0 0 18px', fontSize: 22 }}>{reading.label}</h2>
+          <Link className="brf-btn" href={reading.href}>Open deal</Link>
+        </article>)}
+      </div>
+      <p style={{ marginTop: 32 }}><Link href="/storylines/deals?saved=1" prefetch={false} className="brf-btn">Earlier saved analyses</Link></p>
+    </main></>;
   if (catalogueUnavailable) return <><ProductNavigation pathname="/storylines/deals" privateTools />
     <main className="brf" style={{ minHeight: '100vh', padding: 32 }}><h1>Deals</h1>
       <p role="alert">Saved deals could not be verified. Reload to retry.</p></main></>;

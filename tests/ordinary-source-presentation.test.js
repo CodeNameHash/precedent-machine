@@ -70,7 +70,7 @@ test('the original quotation renders first and exact contained audit spans ident
   const presentation = projectOrdinarySourcePresentation({ detail: detail(), evidence,
     sourceDetails: new Map([[candidateId, sourceDetail(fieldSupport)]]) });
   assert.deepEqual(presentation.map(row => [row.evidence_span_id, row.label, row.field_purposes]), [
-    [primaryId, 'Original quotation', ['Date', 'Parties', 'Related event', 'Stated position',
+    [primaryId, 'Original quotation', ['Date', 'Disclosed negotiation', 'Parties', 'Related event',
       'Subject']],
     [otherId, 'Other attached quotation', []]
   ]);

@@ -25,6 +25,7 @@ const state = {
   backgroundCandidateIds: [ids.candidate],
   lawyerRecordIds: [],
   evidenceCalls: [],
+  exactOverrides: {},
   releases: 0
 };
 
@@ -66,7 +67,8 @@ replaceExports('../lib/server/storyline-read-scope', {
     readEvidence: async (_scope, evidenceId, options) => {
       state.evidenceCalls.push({ evidenceId, options: structuredClone(options) });
       const exact = { evidence_span_id: evidenceId, document_id: ids.document,
-        source_unit_id: ids.unit, start_byte: 80, end_byte: 100, quotation: 'Exact evidence.' };
+        source_unit_id: ids.unit, start_byte: 80, end_byte: 100, quotation: 'Exact evidence.',
+        ...state.exactOverrides };
       return options ? { ...exact, context_start_byte: 0, context_end_byte: 200,
         context_text: 'Wider verified source context.' } : exact;
     }
@@ -112,6 +114,7 @@ test.beforeEach(() => {
   state.backgroundCandidateIds = [ids.candidate];
   state.lawyerRecordIds = [];
   state.evidenceCalls = [];
+  state.exactOverrides = {};
   state.releases = 0;
 });
 
@@ -158,6 +161,20 @@ test('actual runtime refuses outside, unattached and rebound source requests', a
       /RESULT_RUNTIME_SOURCE_CONTEXT_BINDING_MISMATCH/);
     assert.deepEqual(state.evidenceCalls, []);
     assert.equal(state.releases, 1);
+  });
+});
+
+test('Background-owned records cannot open outside, crossing or foreign supporting evidence', async t => {
+  for (const [name, exactOverrides] of [
+    ['outside', { start_byte: 210, end_byte: 230 }],
+    ['crossing', { start_byte: 190, end_byte: 210 }],
+    ['foreign document', { document_id: '0'.repeat(64) }],
+    ['foreign unit', { source_unit_id: `source-unit:${'0'.repeat(64)}` }]
+  ]) await t.test(name, async () => {
+    state.exactOverrides = exactOverrides;
+    state.evidenceCalls = [];
+    await assert.rejects(runtime.readSourceContext(input()), /SOURCE_CONTEXT_OUTSIDE_BACKGROUND/);
+    assert.equal(state.evidenceCalls.length, 1);
   });
 });
 

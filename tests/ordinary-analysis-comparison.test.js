@@ -4,7 +4,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { createOrdinaryAnalysisCorpusScope, createOrdinaryAnalysisComparisonIndex,
-  createOrdinaryAnalysisComparisonPackage, compareOrdinaryAnalysisReleasedFacts }
+  createOrdinaryAnalysisComparisonPackage, compareOrdinaryAnalysisReleasedFacts,
+  createOrdinaryAnalysisReleaseCollection, assertOrdinaryAnalysisReleaseCollection,
+  prepareOrdinaryAnalysisCollectionComparison }
   = require('../lib/storylines/ordinary-analysis-comparison');
 
 const id = (kind, character) => `${kind}:${character.repeat(64)}`;
@@ -56,6 +58,42 @@ function released(memberRow, character, conceptId) {
         memberRow.ordinary_analysis_job_id)}&storyline_release_id=${encodeURIComponent(
         memberRow.storyline_release_id)}#${encodeURIComponent(id('occurrence', character))}` })) };
 }
+
+test('one eligible deal can be named and versioned but cannot enable comparison', () => {
+  const { releases } = scope();
+  const collection = createOrdinaryAnalysisReleaseCollection({ name: 'Reviewed deals',
+    version: '1', search_index_version: '1', releases: releases.slice(0, 1) });
+  assert.equal(Object.isFrozen(collection.search_index.releases[0].facts), true);
+  assert.deepEqual(prepareOrdinaryAnalysisCollectionComparison({ collection,
+    collection_id: collection.collection_id }), { collection_id: collection.collection_id,
+    state: 'INSUFFICIENT_ELIGIBLE_DEALS', eligible_deal_count: 1,
+    comparison_enabled: false, comparison_package: null });
+  assert.throws(() => createOrdinaryAnalysisComparisonIndex({ version: '1',
+    releases: releases.slice(0, 1) }), /INPUT_INVALID/);
+  assert.throws(() => prepareOrdinaryAnalysisCollectionComparison({ collection }),
+    /COLLECTION_VERSION_REQUIRED/);
+  for (const mutate of [value => { value.name = 'Other'; },
+    value => { value.search_index.version = '2'; },
+    value => { value.search_index.releases[0].facts[0].lead = 'Changed'; },
+    value => { value.search_index.releases[0].analysis_snapshot_id = id('analysis-snapshot', 'f'); }]) {
+    const changed = structuredClone(collection); mutate(changed);
+    assert.throws(() => assertOrdinaryAnalysisReleaseCollection(changed), /ORDINARY_ANALYSIS_COMPARISON_/);
+  }
+  const successor = createOrdinaryAnalysisReleaseCollection({ name: collection.name,
+    version: '2', search_index_version: '2', releases });
+  assert.throws(() => prepareOrdinaryAnalysisCollectionComparison({ collection: successor,
+    collection_id: collection.collection_id }), /COLLECTION_VERSION_MISMATCH/);
+  const ready = prepareOrdinaryAnalysisCollectionComparison({ collection: successor,
+    collection_id: successor.collection_id });
+  assert.equal(ready.comparison_enabled, true);
+  assert.equal(ready.comparison_package.corpus_scope.eligible_releases.length, 2);
+  for (const invalid of [[...releases, releases[0]],
+    [{ ...releases[0], facts: [] }],
+    [{ ...releases[0], ordinary_analysis_job_id: null }]]) {
+    assert.throws(() => createOrdinaryAnalysisReleaseCollection({ name: 'Reviewed deals',
+      version: '1', search_index_version: '1', releases: invalid }), /INPUT_INVALID/);
+  }
+});
 
 test('creates one immutable CorpusReadScope from exact release, universe and index identities', () => {
   const { corpus: value, index, comparisonPackage } = scope();

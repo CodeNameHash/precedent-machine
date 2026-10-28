@@ -50,9 +50,9 @@ independent Core Product or Sale Process work.
 | ID | Workstream | Status | Duration | Start after | Completion requires | Gate |
 | --- | --- | --- | ---: | --- | --- | --- |
 | W0 | Baseline repository recovery | complete | 2-3 days | none | none | M0 |
-| W0A | Baseline code and recovery audit closeout | not_started | 2-3 days | W0 | none | M1 |
-| W0P | Precedent Machine handoff receipt verification | not_started | 1-1 days | W0 | none | M1 |
-| W1 | Product scope and interface lock | not_started | 5-8 days | W0 | none | M1 |
+| W0A | Baseline code and recovery audit closeout | complete | 2-3 days | W0 | none | M1 |
+| W0P | Precedent Machine handoff receipt verification | complete | 1-1 days | W0 | none | M1 |
+| W1 | Product scope and interface lock | in_progress | 5-8 days | W0 | none | M1 |
 | W2B | W2 foundation brief review | not_started | 2-3 days | W1 | none | M1 |
 | W2 | Shared technical contracts | not_started | 13-20 days | W1, W2B | DA-C3, W0A | M1 |
 | W2I | Plan, contract and brief integration | not_started | 2-3 days | W2 | none | M1 |
@@ -119,8 +119,9 @@ Working recovery rule:
 
 ## W0A. Close the baseline code and recovery audit
 
-Status: not started. W0A runs beside W1-4 once execution begins. W1-4 cannot
-close until W0A closes.
+Status: complete at commit `2a0cf04`. W1-4 can now rely on the sealed W0A
+evidence. The evidence remains bound to its audited commit and does not change
+when later programme work moves the branch tip.
 
 Outputs:
 
@@ -148,8 +149,9 @@ state and the later owner, but it does not block W2 on a remote archive write.
 
 ## W0P. Verify early Precedent Machine handoff receipts
 
-Status: not started. W0P runs beside W1 and W0A. It gates only the consumers
-that need exact Precedent Machine handoff evidence.
+Status: complete. W0P captured and verified the four-message Precedent Machine
+handoff chain at coordination commit `2a48ace`. It gates only consumers that
+need those exact package-contract facts.
 
 Outputs:
 
@@ -455,6 +457,8 @@ stays in that repository. The control board records only read-only dependencies:
 
 | External milestone | Required result here |
 | --- | --- |
+| DA-C1 package contract draft 1 | exact A-0004 bytes retained as the first historical record in the verified contract-delivery chain |
+| DA-C2 package contract draft 2 | exact A-0006 bytes retained because DA-C3 depends on this earlier contract-delivery record |
 | DA-C3 package contract draft 3 | schema version 1.2.0, the only allowed consumer fields and offline verification contract, but still external here until W0P records the exact handoff receipt |
 | DA-E1 first real ten-agreement issue-only run | first real V2 source for a wiring package; review-only by design |
 | DA-R1 one-deal review-only wiring package | importer fixture; never user-facing release evidence |
@@ -473,9 +477,9 @@ stays in that repository. The control board records only read-only dependencies:
 | DA-RU exact frozen W13 included-universe package | Deal Storylines placeholder for an exact Deal Terms package for every W13-1 included member; no adopted PM milestone exists yet, so this cannot start before Ben approves public Deal Terms expansion and a later producer branch is committed |
 
 This lane relies only on `PINS.md` and numbered answers on the Git coordination
-branch. `DA-C3` stays external until W0P binds its exact fetched tip and copied
-source bytes. `DA-A0008` stays informational until the same live snapshot binds
-its copied bytes. The early one-deal and five-deal packages are review-only
+branch. W0P binds A-0004, A-0006, A-0007 and A-0008 from one fetched snapshot,
+so the full early contract-delivery chain can be verified offline. `DA-A0008`
+stays informational even after its copied bytes are verified. The early one-deal and five-deal packages are review-only
 wiring inputs. They cannot satisfy a user-facing gate. Dates after the first
 real run remain unknown until the producer provides evidence.
 

@@ -458,6 +458,25 @@ test('browser-owned identity, qualification, unknown actions and malformed reque
   assert.equal(calls, 0);
 });
 
+test('development role batches retain private binding and reject malformed selection', async () => {
+  for (const malformed of [false, true]) {
+    const group = internalGroup(), batch = group.result.batch;
+    batch.schema = 'storylines-ordinary-selected-review-batch/1.1.0';
+    batch.role_source_selection = { version: 'ordinary-role-source-selection/1',
+      selection_id: `role-source-retrieval:${'a'.repeat(64)}`, persistent_source_evidence: null };
+    if (malformed) delete batch.role_source_selection.persistent_source_evidence;
+    batch.request_fingerprint = contentId('ordinary-selected-review-request', Object.fromEntries(
+      Object.entries(batch).filter(([key]) => !['selected_review_batch_id', 'request_fingerprint', 'created_at'].includes(key))));
+    batch.selected_review_batch_id = contentId('ordinary-selected-review-batch', Object.fromEntries(
+      Object.entries(batch).filter(([key]) => key !== 'selected_review_batch_id')));
+    const handler = createOrdinarySelectedReviewHandler({ env,
+      runtimeProvider: () => ({ async createBatch() { return group; } }) });
+    const response = await invoke(handler, request({ method: 'POST', body: createRequest }));
+    assert.equal(response.statusCode, malformed ? 503 : 200);
+    assert.equal(JSON.stringify(response.body).includes('role_source_selection'), false);
+  }
+});
+
 test('selected group responses expose only the exact chosen items without private batch records', async () => {
   const group = internalGroup();
   const handler = createOrdinarySelectedReviewHandler({ env,

@@ -23,6 +23,46 @@ const { projectOrdinaryAnalysisReadyDraft }
 const { createOrdinaryAnalysisResultFixture }
   = require('./helpers/ordinary-analysis-result-fixture');
 
+for(const [occurrence,processing,recent] of [[false,false,false],[true,false,false],[true,true,false],[true,true,true]])test(`role-selected READY drafts retain exact evidence and remain unqualified, occurrence=${occurrence} processing=${processing} recent=${recent}`, async t => {
+  for (const sourceText of ['Jane was Chief Executive Officer.', 'Representatives met.']) {
+    const profile = recent ? require('../lib/storylines/phase2-recent-meeting-occurrence-profile').RECENT_MEETING_OCCURRENCE_PROCESS_PROFILE
+      : occurrence ? require('../lib/storylines/phase2-reported-occurrence-profile').REPORTED_OCCURRENCE_PROCESS_PROFILE
+      : require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE;
+    const sourceAuditProfile = require('../lib/server/ordinary-analysis-profile-resolver')[occurrence
+      ? 'DEVELOPMENT_SIXTEEN_SOURCE_AUDIT_PROFILE':'BOUNDED_SIX_96K_CONCEPT_FIT_SOURCE_AUDIT_PROFILE'];
+    const saved = await createOrdinaryAnalysisResultFixture(t, { extractionProfile: profile,
+      sourceAuditProfile, extractionPromptVersion: recent?'1.5.0':occurrence?'1.4.0':'1.3.0', roleSourceSelection: true, sourceText,
+      ...(processing?{candidateProofProcessing:{version:'reported-occurrence-candidate-disposition/1',mode:'DEVELOPMENT'}}:{}),
+      ...(occurrence?{roleSourceSelectionVersion:'ordinary-role-source-selection/2'}:{}),
+      assessmentPartition: 'DEVELOPMENT' });
+    const directory = saved.sourceDirectory;
+    const snapshot = createFilePhase1AStore({ directory: path.join(directory, 'analysis'), readOnly: true })
+      .getSnapshot(saved.job.outcome.analysis_snapshot_id);
+    const audit = readSavedCandidateSourceAudit({ snapshot, directory, sourceAuditProfile }).audit;
+    const projection = await createSavedStorylineReadScopeReader({ directory,
+      reviewStore: { readByStorylineReleaseId: async () => null } })
+      .read({ analysis_run_id: saved.job.outcome.analysis_run_id });
+    const input = { job: saved.job, sourceAuditProfile, verified_artifact: { snapshot, audit, projection } };
+    const before = structuredClone(input);
+    const result = projectOrdinaryAnalysisReadyDraft(input);
+    assert.deepEqual(input, before);
+    assert.deepEqual(result.proposals, projection.proposals);
+    assert.ok(result.diagnostics.items.every(row => row.qualification === 'UNQUALIFIED'));
+    assert.ok(result.diagnostics.automation.assessments.every(row => row.outcome === 'EXCLUDED'));
+    assert.deepEqual(result.diagnostics.automation.eligible_revision_ids, []);
+    assert.equal(JSON.stringify(result.diagnostics).includes('role_source_selection'), false);
+    for (const mutate of [
+      x => { x.job.request.binding.assessment_partition = 'EVALUATION'; },
+      x => { delete x.job.request.binding.role_source_selection; },
+      x => { x.job.request.binding.role_source_selection.persistent_source_evidence = { version: 'forged' }; },
+      x => { x.verified_artifact.snapshot.audit_extraction_context = { version: 'forged' }; }
+    ]) {
+      const changed = structuredClone(input); mutate(changed);
+      assert.throws(() => projectOrdinaryAnalysisReadyDraft(changed), /READY_DRAFT_/);
+    }
+  }
+});
+
 async function fixture(t) {
   const saved = await createOrdinaryAnalysisResultFixture(t);
   const directory = saved.sourceDirectory;

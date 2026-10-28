@@ -1,0 +1,14 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {registration,artifact}=require('../lib/server/registered-tiffany-nov21-reading');
+const {registeredReadingForRevision,createRegisteredCombinedReadingRuntime,selectionOf}=require('../lib/server/registered-combined-reading-runtime');
+test('November21 reader keeps the November3 reader available',()=>{const prior=require('../lib/server/registered-tiffany-nov3-reading').registration;assert.notEqual(prior.reading_revision,registration.reading_revision);assert.deepEqual(registeredReadingForRevision(prior.reading_revision),prior);assert.deepEqual(registeredReadingForRevision(registration.reading_revision),registration);});
+test('November21 reader and search preserve conditional withdrawal without a new proposal card',{skip:!fs.existsSync(path.join(__dirname,'..',artifact.compiled.path))},async()=>{
+ const runtime=createRegisteredCombinedReadingRuntime({directory:path.resolve(__dirname,'..')}),selection=selectionOf(registration),page=await runtime.readPage(selection);assert.equal(page.preview.draft.events.length,192);
+ const id='occurrence:e021e46842e99ecd23d59d17416bb1608b20f4f231cd6ad70ea9e14b9e51bd1e',event=page.preview.draft.events.find(e=>e.id===id);assert.notEqual(event.card.kind,'proposal');assert.notEqual(event.card.kind,'board');assert.match(JSON.stringify(event.card),/could withdraw and reconsider later/);assert.match(JSON.stringify(event.card),/Belloni told Farah/);
+ const prior=require('../lib/server/registered-tiffany-nov3-reading');const previous=await runtime.readPage(selectionOf(prior.registration));assert.equal(page.preview.draft.events.filter(e=>e.card.kind==='proposal').length,previous.preview.draft.events.filter(e=>e.card.kind==='proposal').length);
+ const detail=await runtime.demand(selection,{revision:registration.reading_revision,preview_id:registration.preview_id,mode:'events',event_id:id}),text=JSON.stringify(detail);assert.match(text,/November 21 passage does not restate that earlier condition/);assert.match(text,/if it could begin confirmatory due diligence/);assert.doesNotMatch(text,/names candidate ref0192/);
+ const search=require('../lib/server/registered-combined-reading-search').createRegisteredCombinedReadingSearchRuntime(),metadata=await search.metadata(selection);assert.equal(metadata.passageCount,145);
+ for(const mode of [undefined,'passages'])assert.match(JSON.stringify(await search.search(selection,{index:metadata.indexId,q:'best price',...(mode?{mode}:{})})),/best price/i);
+ await assert.rejects(search.metadata({...selection,reading_revision:'0'.repeat(64)}),/MISMATCH|UNAVAILABLE|INVALID/);await assert.rejects(search.search(selection,{index:'combined-search-index:'+'0'.repeat(64),q:'best price'}),/INDEX_CHANGED/);
+});

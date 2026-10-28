@@ -472,6 +472,60 @@ test('source-reported bid economics has one short saved display without deriving
   assert.ok(JSON.stringify(incomplete).includes('$34 plus $5'));
 });
 
+test('reported premium display retains the exact result qualification rather than guessing from subject',()=>{
+  const value={calculation_kind:'PREMIUM',subject:'Premium over the closing price',result_amount:'19',
+    result_currency:null,result_unit:'PERCENT',result_basis:null,formula:null,result_origin:'SOURCE_REPORTED',
+    conditions:[],reported_result_text:'The price represented approximately 19% premium.'};
+  const render=value=>projectReadingRecord({concept_id:'process.consideration_calculation',value});
+  assert.equal(render(value).lead,'Approximately 19% premium.');
+  for(const qualifier of ['about','roughly','nearly','at least','at most','more than','less than','up to']){
+    const result=render({...value,reported_result_text:value.reported_result_text.replace('approximately',qualifier)});
+    assert.equal(result.compact.calculation.display,`${qualifier} 19%`);
+  }
+  for(const qualifier of ['no more than','not less than','approximately up to','not approximately',
+    'no less than','at least approximately','not quite','almost','around','not a','rather than','only','at most approximately',
+    'over','under','in excess of','upwards of']){
+    const result=render({...value,reported_result_text:value.reported_result_text.replace('approximately',qualifier)});
+    assert.equal(Object.hasOwn(result.compact,'calculation'),false,qualifier);
+    assert.ok(JSON.stringify(result).includes(qualifier));
+  }
+  for(const lead of ['','The price represented ','The price represents ','The price was ','The price is ',
+    'This represented ','This represents ','This was ','This is ']){
+    assert.equal(render({...value,reported_result_text:`${lead}a 19% premium.`}).lead,'19% premium.');
+  }
+  for(const text of ['The price would represent 19% premium.','The price could represent 19% premium.',
+    'If approved, the price represents 19% premium.','The price represented 19% premium if approved.',
+    'The offer allegedly represented 19% premium.','The price represented 19% premium to the closing price.']){
+    const result=render({...value,reported_result_text:text});
+    assert.equal(result.lead,text);assert.equal(Object.hasOwn(result.compact,'calculation'),false);
+  }
+  const sentence='The price represented approximately 19% premium to the closing price and 19% premium to the average price.';
+  const selected={...value,reported_result_text:sentence,reported_result_clause:'approximately 19% premium to the closing price'};
+  assert.equal(render(selected).lead,sentence);
+  assert.equal(render({...selected,reported_result_clause:'19% premium to the average price'}).lead,sentence);
+  const different={...selected,reported_result_text:sentence.replace('and 19%','and 21%'),
+    reported_result_clause:'21% premium to the average price',result_amount:'21'};
+  assert.equal(render(different).lead,different.reported_result_text);
+  assert.equal(render({...different,subject:'Approximate premium over the average price'}).lead,different.reported_result_text);
+  assert.equal(render({...different,reported_result_clause:selected.reported_result_clause,result_amount:'19'}).lead,different.reported_result_text);
+  assert.equal(render({...value,reported_result_clause:value.reported_result_text}).lead,'Approximately 19% premium.');
+  for(const changed of [{...value,reported_result_text:null},{...value,result_amount:'20'},
+    {...value,reported_result_text:sentence},{...selected,reported_result_clause:'approximately 19% premium to a foreign price'},
+    {...selected,reported_result_clause:'19% premium to the closing price'},
+    {...value,reported_result_text:'The indicated range was between 19% and 21% premium to the closing price.'},
+    {...value,result_amount:'21',reported_result_text:'The range was 19% to 21% premium to the closing price.',
+      reported_result_clause:'21% premium to the closing price'},
+    {...selected,reported_result_text:`${sentence} ${sentence}`}]){
+    assert.equal(Object.hasOwn(render(changed).compact,'calculation'),false);
+  }
+  assert.equal(render({...value,reported_result_text:'The price represented 19% premium.'}).lead,'19% premium.');
+  const qts='The written proposal stated that the proposed price represented a 19% premium to the $63.10 per share closing price of the Company’s Class A common stock on May 6, 2021 and a 19% premium to the trailing 90-day VWAP over such period.';
+  for(const clause of [qts.slice(0,qts.indexOf(' and a ')),'a 19% premium to the trailing 90-day VWAP over such period.']){
+    const result=render({...value,reported_result_text:qts,reported_result_clause:clause});
+    assert.equal(result.lead,qts);assert.equal(Object.hasOwn(result.compact,'calculation'),false);
+  }
+});
+
 test('a fragmentary negotiating position still names its disclosed owner', () => {
   const result = projectReadingRecord({ concept_id: 'negotiation.event', value: {
     actors: ['Metsera', 'Pfizer'], position_owner: 'Metsera', subject: 'Definitive documents',
@@ -559,7 +613,7 @@ test('dated engagements and fee summaries keep the stated limits without inferri
   const value = { engagement_date: '2025-01-01', adviser: 'Firm A', client: 'Company',
     disclosed_role: 'Financial adviser', conditions: [] };
   const engagement = projectReadingRecord({ concept_id: 'adviser.engagement', value });
-  assert.equal(engagement.lead, 'Firm A was engaged by Company. Role: Financial adviser.');
+  assert.equal(engagement.lead, 'Firm A: disclosed role for Company. Role: Financial adviser.');
   const definition = projectReadingRecord({ concept_id: 'adviser.engagement',
     value: { ...value, engagement_date: null } });
   assert.equal(definition.lead, 'Firm A was identified as Financial adviser.');
@@ -582,6 +636,32 @@ test('dated engagements and fee summaries keep the stated limits without inferri
       adviser: 'Firm A', amount: '100', currency: 'USD', payment_timing: 'MIXED',
       ...extra } }).lead, 'Disclosed fee: $100. Mixed payment timing.');
   }
+});
+
+test('a dated start of advisory work does not become a formal appointment', () => {
+  const record = { concept_id: 'adviser.engagement', value: {
+    adviser: 'Morgan Stanley', client: 'Company', engagement_date: '2024-06-25',
+    disclosed_role: 'Providing financial advice, at the Company’s request, on strategic and financial matters, including periodic review of strategic alternatives to enhance stockholder value.',
+    conditions: [], related_event_reference: null
+  } };
+  const before = structuredClone(record);
+  const shown = projectReadingRecord(record);
+  assert.equal(shown.heading, 'Disclosed adviser role');
+  assert.match(shown.lead, /Providing financial advice, at the Company’s request/);
+  assert.doesNotMatch(JSON.stringify(shown), /was engaged|appointed|letter signed/i);
+  assert.deepEqual(record, before);
+});
+
+test('a joinder to an existing confidentiality agreement is not a new NDA', () => {
+  const record={concept_id:'process.signing',value:{parties:['Dell'],
+    agreement_name:'Customary joinder to the Company’s confidentiality agreement with Party B',
+    signing_date:'Between September 19, 2024 and September 20, 2024',conditions:[]}};
+  const before=structuredClone(record),shown=projectReadingRecord(record);
+  assert.equal(shown.heading,'Joinder signed');
+  assert.match(shown.lead,/^Dell signed Customary joinder/);
+  assert.match(shown.lead,/Company’s confidentiality agreement with Party B/);
+  assert.doesNotMatch(JSON.stringify(shown),/NDA Signed|Dell, Company|between Dell/i);
+  assert.deepEqual(record,before);
 });
 
 test('advice and opinion wording preserves reported-only and non-delivery states', () => {

@@ -1,0 +1,9 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../..'),directory=path.join(root,'.extract-runs/qts-june6-same-source-derived-20261019-v3');
+const correction=JSON.parse(fs.readFileSync(path.join(directory,'draft-addition.json')));
+assert.equal(correction.correction_id,'draft-meeting-detail-addition:24ab8926b67295d3f29dd687ac1d5a32cd208e8f53c5b5dfb495c4a2e16b1770');
+const review={version:'ordered-source-repair-review/1',state:'SOURCE_REVIEWED_NOT_ACCEPTED',correction_id:correction.correction_id,request_digest:correction.request_digest,response_digest:correction.response_digest,
+ reviewed_operations:[{candidate_id:correction.candidate_id,field:'meeting_detail_addition',status:'SOURCE_SUPPORTED',evidence_span_ids:correction.evidence.map(e=>e.evidence_span_id),explanation:'Independent root review compared the whole source65 and adjoining65–71 against the actual one-call response. The Board received a negotiation-status update. No presenter, specific term, decision, recommendation or agreement is invented. Exact original June6 meeting proof supports only existing-meeting ownership. The raw ordinary unresolved result and original measured producer remain retained.'}],reviewer_kind:'INDEPENDENT_AGENT_SOURCE_REVIEW',human_acceptance:false,publication:false};
+fs.writeFileSync(path.join(directory,'source-review.json'),JSON.stringify(review,null,2)+'\n',{flag:'wx',mode:0o600});
+require('./append-reviewed-correction-source.cjs').prepare(path.join(root,'.extract-runs/qts-may14-dependency-selected-20261019/config.json'),directory,path.join(root,'.extract-runs/qts-june6-detail-selected-20261019-v2'),'draft-addition.json').then(r=>console.log(JSON.stringify(r))).catch(e=>{console.error(e.stack);process.exitCode=1;});

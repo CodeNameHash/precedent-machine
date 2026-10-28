@@ -11,6 +11,17 @@ const { ScopedDealNarrative, NarrativeAssertions, narrativeStatus,
   shouldPollGeneration, retainedGenerationOperation }
   = require('../components/storylines/ScopedDealNarrative');
 
+test('saved support control is lazy and does not claim a pass before a read', () => {
+  const { NarrativeSupport } = require('../components/storylines/ScopedDealNarrative');
+  let calls = 0;
+  const html = renderToStaticMarkup(React.createElement(NarrativeSupport, {
+    client: { loadSupport: async () => { calls++; } },
+    revision: { narrative_revision_id: 'test-revision', assertions: [] } }));
+  assert.match(html, /Saved wording check/);
+  assert.doesNotMatch(html, /No issues found|Human-reviewed|test-revision/);
+  assert.equal(calls, 0);
+});
+
 test('narrative sources remain lazy, scoped and safely rendered', () => {
   let loads = 0;
   const assertions = [{ assertion_id: 'test-assertion', text: '<script>not executable</script>',

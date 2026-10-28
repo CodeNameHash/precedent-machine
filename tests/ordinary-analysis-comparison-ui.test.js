@@ -190,6 +190,8 @@ test('offers deterministic structured comparison only for the bound corpus relea
   assert.match(html, /Deal Two reviewed/);
   assert.match(html, /Reviewed facts: 2/);
   assert.match(html, /Event type/);
+  assert.match(html, /value="negotiation.event">Negotiations</);
+  assert.doesNotMatch(html, />Negotiating positions</);
   assert.doesNotMatch(html, /eligible positive|corpus|search index|reviewed releases/i);
   assert.match(html, /<button[^>]*>Compare selected deals<\/button>/);
   assert.doesNotMatch(html, /draft|typical|unusual/i);

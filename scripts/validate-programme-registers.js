@@ -238,6 +238,12 @@ const W0A_EVIDENCE_PATHS = {
   recovery: 'docs/reports/w0a-git-recovery-manifest.json',
   seams: 'docs/reports/w0a-seam-inventory.json'
 };
+const W0A_SCHEMA_PATHS = {
+  closeout: 'docs/reports/w0a-baseline-closeout.schema.json',
+  routes: 'docs/reports/w0a-route-inventory.schema.json',
+  recovery: 'docs/reports/w0a-git-recovery-manifest.schema.json',
+  seams: 'docs/reports/w0a-seam-inventory.schema.json'
+};
 const W0A_WORKSPACE_STATUS_COMMAND = 'git status --porcelain=v1 --untracked-files=all';
 const W0A_ALLOWED_ATTESTATION_PATHS = [
   'docs/core/CODEBASE-GUIDE.md',
@@ -247,13 +253,14 @@ const W0A_ALLOWED_ATTESTATION_PATHS = [
   W0A_EVIDENCE_PATHS.seams,
   'docs/reports/w0a-command-logs'
 ];
-const W0A_REQUIRED_FINDING_AXES = [
-  'model_or_network',
-  'pm_coupling',
-  'raw_database_access',
+const W0A_EXPECTED_SEAM_AXES = [
+  'routes',
+  'model_and_network',
+  'precedent_machine_coupling',
+  'raw_and_direct_database',
   'dependency_state',
-  'corpus_wide_in_memory_serving',
-  'git_trash_recovery'
+  'corpus_wide_serving',
+  'git_and_trash_recovery'
 ];
 const W0A_ADMIN_ROUTE_SOURCES = [
   'pages/admin/programme.js',
@@ -262,12 +269,44 @@ const W0A_ADMIN_ROUTE_SOURCES = [
   'pages/api/admin/programme-features.js',
   'pages/api/admin/programme-proposal.js'
 ];
-const W0A_ROUTE_DISCOVERY_COMMAND = 'find pages -type f | sort';
-const W0A_API_ROUTE_DISCOVERY_COMMAND = 'find pages/api -type f | sort';
-const W0A_GENERAL_AUDIT_RG_COMMAND = 'rg -n "fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(" lib pages scripts package.json next.config.* pnpm-lock.yaml';
-const W0A_ADMIN_GATE_RG_COMMAND = 'rg -n "NODE_ENV !== \'development\'|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata" pages/admin pages/api/admin lib/admin';
-const W0A_GIT_RECOVERY_COMMAND = 'git for-each-ref --format=\'%(refname) %(objectname)\' refs/heads refs/remotes refs/archive/trash-unreachable';
+const W0A_EXPECTED_COMMANDS_BY_OUTPUT_PATH = Object.freeze({
+  'docs/reports/w0a-command-logs/api-pages.log': 'find pages/api -type f | sort',
+  'docs/reports/w0a-command-logs/ci-true-pnpm-test.log': 'CI=true pnpm test',
+  'docs/reports/w0a-command-logs/git-diff-cached.log': 'git diff --cached --name-only',
+  'docs/reports/w0a-command-logs/git-diff-check.log': 'git diff --check',
+  'docs/reports/w0a-command-logs/git-diff.log': 'git diff --name-only',
+  'docs/reports/w0a-command-logs/git-head.log': 'git rev-parse HEAD',
+  'docs/reports/w0a-command-logs/git-recovery-refs.log':
+    "git for-each-ref --format='%(refname) %(objectname)' refs/heads refs/remotes refs/archive/trash-unreachable",
+  'docs/reports/w0a-command-logs/git-status.log': 'git status --porcelain=v1 --untracked-files=all',
+  'docs/reports/w0a-command-logs/package-state.log':
+    'node -p "const p=require(\'./package.json\'); JSON.stringify({dependencies:p.dependencies,devDependencies:p.devDependencies},null,2)"',
+  'docs/reports/w0a-command-logs/pages.log': 'find pages -type f | sort',
+  'docs/reports/w0a-command-logs/pnpm-audit-prod.log': 'pnpm audit --prod --json',
+  'docs/reports/w0a-command-logs/pnpm-build.log': 'pnpm build',
+  'docs/reports/w0a-command-logs/pnpm-lint.log': 'pnpm lint',
+  'docs/reports/w0a-command-logs/pnpm-test.log': 'pnpm test',
+  'docs/reports/w0a-command-logs/pnpm-typecheck.log': 'pnpm typecheck',
+  'docs/reports/w0a-command-logs/pnpm-why.log': 'pnpm why next @supabase/supabase-js',
+  'docs/reports/w0a-command-logs/programme-registers.log': 'node scripts/validate-programme-registers.js',
+  'docs/reports/w0a-command-logs/rg-admin-gates.log':
+    "rg -n 'NODE_ENV !== '\\''development'\\''|loopback_only|assertExactRequestOrigin|isLoopbackAddress|requireTrustedFetchMetadata' pages/admin pages/api/admin lib/admin",
+  'docs/reports/w0a-command-logs/rg-surfaces.log':
+    "rg -n 'fetch\\(|axios|got\\(|undici|openai|anthropic|model|LLM|gpt-|Responses|PM_SUPABASE|precedent-machine|deal-terms|edgar|process\\.env|SUPABASE|postgres|new Client\\(|createClient\\(' lib pages scripts package.json next.config.* pnpm-lock.yaml",
+  'docs/reports/w0a-command-logs/w0a-test.log': 'node --test tests/w0a-baseline-closeout.test.js'
+});
+const W0A_REQUIRED_SUCCESSFUL_COMMANDS = ['pnpm test', 'pnpm typecheck', 'pnpm lint', 'pnpm build'];
+const W0A_COMMAND_RECORD_FIELDS = ['command', 'audited_commit', 'executed_head', 'executed_ref', 'executed_at_utc', 'exit_code', 'environment_policy', 'output_path', 'output_sha256'];
+const W0A_EXPECTED_PM_BOUNDARY =
+  'Commit 99d9e952e039b2853320a5faafd1ee710945c41d is design learning only. Producer contract facts may come only from PROTOCOL.md, PINS.md and numbered A records. This closeout asserts no Precedent Machine runtime, database, CI, credential or undocumented-field dependency.';
+const W0A_EXPECTED_RECOVERY_EVIDENCE_BASIS = 'exact captured audit-time git-recovery-refs output';
 const PROGRAMME_PLAN_LOCK_PATH = 'docs/reports/programme-plan-lock.json';
+const PM_HANDOFF_SOURCE_ROOT = 'docs/codex-program/handoffs/deal-terms';
+const PM_HANDOFF_OUTBOX_ROOT = `${PM_HANDOFF_SOURCE_ROOT}/outbox`;
+const PM_HANDOFF_PROTOCOL_PATH = `${PM_HANDOFF_SOURCE_ROOT}/PROTOCOL.md`;
+const PM_HANDOFF_PINS_PATH = `${PM_HANDOFF_SOURCE_ROOT}/PINS.md`;
+const PM_HANDOFF_BRANCH = 'coord/deal-terms';
+const PM_HANDOFF_REMOTE_REF = 'origin/coord/deal-terms';
 
 const PM_HANDOFF_ROW_RULES = {
   'DA-C1': { external_ref: 'Precedent Machine A-0004', message_id: 'A-0004', classification: 'contract_delivery' },
@@ -383,6 +422,66 @@ function routeSurfaceKindAtCommit(rootDir, commit, sourcePath) {
   if (sourcePath.startsWith('pages/api/')) return 'api';
   const source = gitFileBytesAtCommit(rootDir, commit, sourcePath).toString('utf8');
   return /\b(?:getServerSideProps|getInitialProps)\b/.test(source) ? 'server_rendered_page' : 'product_page';
+}
+
+function routeRenderingAtCommit(rootDir, commit, sourcePath) {
+  if (sourcePath.startsWith('pages/api/')) return 'server handler';
+  const source = gitFileBytesAtCommit(rootDir, commit, sourcePath).toString('utf8');
+  return /\bgetServerSideProps\b/.test(source) ? 'server-rendered' : 'client-rendered';
+}
+
+function loadW0ABaselineVerifier(rootDir) {
+  const verifierPath = assertRegularFileInsideRoot(rootDir, 'scripts/verify-w0a-baseline-closeout.js', 'W0A verifier');
+  delete require.cache[verifierPath];
+  const verifier = require(verifierPath);
+  assert(verifier && typeof verifier === 'object', 'W0A verifier module did not load');
+  assert(Array.isArray(verifier.ALLOWED_DIFF_PATTERNS), 'W0A verifier lacks allowed diff patterns');
+  assert(typeof verifier.AUDIT === 'string' && verifier.AUDIT.length === 40, 'W0A verifier lacks the audited commit');
+  assert(typeof verifier.RECOVERY_CAPTURE_COMMAND === 'string' && verifier.RECOVERY_CAPTURE_COMMAND.length > 0, 'W0A verifier lacks the recovery capture command');
+  assert(typeof verifier.RECOVERY_CAPTURE_LOG_REL === 'string' && verifier.RECOVERY_CAPTURE_LOG_REL.length > 0, 'W0A verifier lacks the recovery capture log path');
+  assert(typeof verifier.RECOVERY_CAPTURE_RECORD_REL === 'string' && verifier.RECOVERY_CAPTURE_RECORD_REL.length > 0, 'W0A verifier lacks the recovery capture record path');
+  assert(typeof verifier.parseRecoveryRefLog === 'function', 'W0A verifier lacks the recovery ref parser');
+  assert(typeof verifier.partitionRecoveryRefs === 'function', 'W0A verifier lacks the recovery ref partitioner');
+  return verifier;
+}
+
+function readJsonFileInsideRoot(rootDir, relativePath, label) {
+  const file = assertRegularFileInsideRoot(rootDir, relativePath, `${label} file`);
+  const bytes = fs.readFileSync(file);
+  return {
+    file,
+    bytes,
+    digest: sha256Digest(bytes),
+    value: JSON.parse(bytes.toString('utf8'))
+  };
+}
+
+function assertNoCollectedErrors(errors, label) {
+  assert(Array.isArray(errors), `${label} errors must be an array`);
+  assert(errors.length === 0, `${label}: ${errors.join('; ')}`);
+}
+
+function parseNameOnlyLines(text) {
+  return String(text).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+}
+
+function parseStatusPaths(text) {
+  return String(text)
+    .split(/\r?\n/)
+    .map((line) => line.trimEnd())
+    .filter(Boolean)
+    .map((line) => {
+      const rawPath = line.slice(3);
+      return rawPath.includes(' -> ') ? rawPath.split(' -> ').pop().trim() : rawPath.trim();
+    });
+}
+
+function isAllowedW0AAttestationPath(relativePath, allowedPatterns) {
+  return allowedPatterns.some((pattern) => (
+    pattern.endsWith('/**')
+      ? relativePath.startsWith(pattern.slice(0, -2))
+      : relativePath === pattern
+  ));
 }
 
 function readExactStructuredRows(value, exactFields, label) {
@@ -779,6 +878,15 @@ function validatePlainEnglishDescription(value, label) {
   return description;
 }
 
+function validateRoadmapDescriptionPolicy(roadmap) {
+  for (const workstream of roadmap.workstreams) {
+    if (workstream.work_type === 'internal') validatePlainEnglishDescription(workstream.plain_english_description, workstream.id);
+    for (const child of workstream.children || []) {
+      validatePlainEnglishDescription(child.plain_english_description, `${workstream.id}/${child.id}`);
+    }
+  }
+}
+
 function validateChildRows(workstream, statuses, briefStates, workstreamIds, decisionIds) {
   if (!Array.isArray(workstream.children) || !workstream.children.length) return;
   assert(workstream.children.length >= 2, `${workstream.id} parent with children must have at least two children`);
@@ -791,7 +899,6 @@ function validateChildRows(workstream, statuses, briefStates, workstreamIds, dec
   const childGraph = [];
 
   for (const child of workstream.children) {
-    validatePlainEnglishDescription(child.plain_english_description, `${workstream.id}/${child.id}`);
     assert(statuses.has(child.status), `${workstream.id}/${child.id} has invalid status ${child.status}`);
     assert(briefStates.has(child.brief_review_state), `${workstream.id}/${child.id} has invalid brief review state`);
     assert(validDay(child.min_days) && validDay(child.max_days), `${workstream.id}/${child.id} has invalid day fields`);
@@ -1057,6 +1164,7 @@ function validateExecutableBriefReturnContracts(rootDir, roadmap) {
   for (const row of flattenTaskRows(roadmap)) {
     if (!row.brief_path) continue;
     if (!(row.brief_review_state === 'checked' || row.status === 'in_progress')) continue;
+    if (Array.isArray(row.children) && row.children.length > 0) continue;
     const brief = readJson(path.join(rootDir, row.brief_path));
     assertRoadmapMetadataMatchesBrief(row, brief, row.id);
     assertRowBaseCommitAvailable(rootDir, row, row.id);
@@ -1208,6 +1316,7 @@ function validateRoadmap(roadmap, planText, schema, rootDir = path.resolve(__dir
   const decisionIds = uniqueIds(roadmap.decision_gates, 'ROADMAP decision gates');
   const decisionById = new Map(roadmap.decision_gates.map((decision) => [decision.id, decision]));
   const planRows = parsePlanWorkstreams(planText);
+  validateRoadmapDescriptionPolicy(roadmap);
 
   for (const workstream of roadmap.workstreams) {
     for (const child of workstream.children || []) {
@@ -1220,7 +1329,6 @@ function validateRoadmap(roadmap, planText, schema, rootDir = path.resolve(__dir
 
   for (const workstream of roadmap.workstreams) {
     if (schema) assertRequiredProperties(workstream, schema.properties.workstreams.items.required, workstream.id);
-    if (workstream.work_type === 'internal') validatePlainEnglishDescription(workstream.plain_english_description, workstream.id);
     assert(statuses.has(workstream.status), `${workstream.id} has invalid status ${workstream.status}`);
     assert(briefStates.has(workstream.brief_review_state), `${workstream.id} has invalid brief review state`);
     assert(milestoneIds.has(workstream.gate), `${workstream.id} names missing gate ${workstream.gate}`);
@@ -1847,11 +1955,26 @@ const W1_REQUIRED_CASE_RULES = Object.freeze([
   }
 ]);
 const W1_REQUIRED_APPROVAL_CASE_IDS = Object.freeze(W1_REQUIRED_CASE_RULES.map((row) => row.approval_case_id).sort());
+const W1_MECHANICAL_CASE_IDS = Object.freeze([
+  'metsera-real-internal-sign-in-session'
+]);
+const W1_BEN_REVIEW_CASE_IDS = Object.freeze(
+  W1_REQUIRED_APPROVAL_CASE_IDS.filter((id) => !W1_MECHANICAL_CASE_IDS.includes(id))
+);
+const W1_PROTOTYPE_ARTIFACT_PATHS = Object.freeze([
+  'docs/review/w1-scope-and-interface-demo.md',
+  'pages/admin/programme.js',
+  'pages/admin/programme.module.css',
+  'pages/admin/prototype/deal-workflows.js',
+  'pages/admin/prototype/deal-workflows.module.css',
+  'public/prototypes/metsera-pfizer-overview-preview.html'
+]);
 
 function validateW1WorkedExamplesCandidate(candidate, label = 'candidate manifest') {
   assert(candidate && typeof candidate === 'object' && !Array.isArray(candidate), `${label} must be an object`);
   assert(Array.isArray(candidate.cases) && candidate.cases.length > 0, `${label} cases must be a non-empty array`);
   assert(Array.isArray(candidate.required_case_ids) && candidate.required_case_ids.length > 0, `${label} required_case_ids must be a non-empty array`);
+  assert(Array.isArray(candidate.ben_review_case_ids) && candidate.ben_review_case_ids.length > 0, `${label} ben_review_case_ids must be a non-empty array`);
   const byId = new Map();
   for (const [index, row] of candidate.cases.entries()) {
     assert(row && typeof row === 'object' && !Array.isArray(row), `${label} case ${index + 1} must be an object`);
@@ -1868,8 +1991,12 @@ function validateW1WorkedExamplesCandidate(candidate, label = 'candidate manifes
     seenRequired.add(id);
     return id;
   }).sort();
-  assert(equalSets(requiredCaseIds, W1_REQUIRED_APPROVAL_CASE_IDS), `${label} has the wrong required approval-case set`);
-  assert(equalSets(requiredCaseIds, normalizeRequiredCaseIds(candidate, label)), `${label} required_case_ids must match the required case rows`);
+  assert(equalSets(requiredCaseIds, W1_REQUIRED_APPROVAL_CASE_IDS), `${label} has the wrong technical required-case set`);
+  const benReviewCaseIds = validateExactReferenceList(candidate.ben_review_case_ids, W1_BEN_REVIEW_CASE_IDS, `${label} ben_review_case_ids`);
+  assert(
+    candidate.cases.length === W1_REQUIRED_APPROVAL_CASE_IDS.length && equalSets([...byId.keys()], W1_REQUIRED_APPROVAL_CASE_IDS),
+    `${label} must contain the exact W1 technical case catalogue with no extra rows`
+  );
   for (const rule of W1_REQUIRED_CASE_RULES) {
     const row = byId.get(rule.approval_case_id);
     assert(row, `${label} lacks required worked example case ${rule.approval_case_id}`);
@@ -1877,23 +2004,40 @@ function validateW1WorkedExamplesCandidate(candidate, label = 'candidate manifes
     assertTextContains(row.surface, rule.surface_fragment, `${label} ${rule.approval_case_id} surface`);
     if (rule.expected_fragment) assertTextContains(row.expected_visible_behaviour, rule.expected_fragment, `${label} ${rule.approval_case_id} expected_visible_behaviour`);
     if (rule.pass_fragment) assertTextContains(row.pass_condition, rule.pass_fragment, `${label} ${rule.approval_case_id} pass_condition`);
+    assert(row.approval_required === undefined || typeof row.approval_required === 'boolean', `${label} ${rule.approval_case_id} approval_required must be boolean when present`);
+    assert(
+      (row.approval_required !== false) === !W1_MECHANICAL_CASE_IDS.includes(rule.approval_case_id),
+      `${label} ${rule.approval_case_id} has the wrong Ben-review classification`
+    );
   }
-  return { required_case_ids: requiredCaseIds };
+  const case_catalogue = candidate.cases
+    .map((row) => JSON.parse(JSON.stringify(row)))
+    .sort((left, right) => left.case_id.localeCompare(right.case_id));
+  return { required_case_ids: requiredCaseIds, ben_review_case_ids: benReviewCaseIds, case_catalogue };
 }
 
 function validateW1ProofFeaturesArtifact(rootDir, candidate, label = 'candidate manifest') {
   const artifact = readReferencedJsonArtifact(rootDir, candidate.proof_features_artifact, `${label} proof_features_artifact`);
   assert(artifact.path === 'docs/core/FEATURES.json', `${label} proof_features_artifact path must be docs/core/FEATURES.json`);
+  const proofFeatureStatuses = normalizeProofFeatureStatuses(artifact.value, `${label} proof_features_artifact`);
+  assert(
+    JSON.stringify(candidate.proof_feature_statuses) === JSON.stringify(proofFeatureStatuses),
+    `${label} proof_feature_statuses are stale`
+  );
   return {
     path: candidate.proof_features_artifact.path,
     digest: candidate.proof_features_artifact.digest,
-    proof_feature_statuses: normalizeProofFeatureStatuses(artifact.value, `${label} proof_features_artifact`)
+    proof_feature_statuses: proofFeatureStatuses
   };
 }
 
 function candidateIdFromW1ScopeManifest(rootDir, candidate, label = 'candidate manifest') {
   assert(candidate && typeof candidate === 'object' && !Array.isArray(candidate), `${label} must be an object`);
   assert(Array.isArray(candidate.prototype_artifacts) && candidate.prototype_artifacts.length > 0, `${label} prototype_artifacts must be a non-empty array`);
+  assert(
+    equalSets(candidate.prototype_artifacts.map((artifact) => artifact.path), W1_PROTOTYPE_ARTIFACT_PATHS),
+    `${label} must bind the exact W1-2 review artefact set`
+  );
   const prototypeArtifacts = candidate.prototype_artifacts.map((artifact, index) => {
     readReferencedArtifact(rootDir, artifact, `${label} prototype artifact ${index + 1}`);
     return { path: artifact.path, digest: artifact.digest };
@@ -1907,7 +2051,9 @@ function candidateIdFromW1ScopeManifest(rootDir, candidate, label = 'candidate m
       digest: proofFeaturesArtifact.digest
     },
     proof_feature_statuses: proofFeaturesArtifact.proof_feature_statuses,
-    required_case_ids: workedExamples.required_case_ids
+    required_case_ids: workedExamples.required_case_ids,
+    ben_review_case_ids: workedExamples.ben_review_case_ids,
+    case_catalogue: workedExamples.case_catalogue
   })));
 }
 
@@ -1956,6 +2102,36 @@ function assertString(value, label) {
   assert(typeof value === 'string' && value.length > 0, `${label} must be a non-empty string`);
 }
 
+function decodeCentralReplayBytes(bytes) {
+  return Buffer.from(bytes.toString('utf8'), 'binary');
+}
+
+function pmHandoffSnapshotRoot(relativePath, label) {
+  const match = String(relativePath).match(/^(docs\/reports\/pm-handoff-receipts\/snapshot-[0-9a-f]{40})\//);
+  assert(match, `${label} must live under one sealed snapshot directory`);
+  return match[1];
+}
+
+function pmHandoffMessageBasenameRegex(messageId) {
+  return new RegExp(`^${messageId}(?:-[^/]+)?\\.md$`);
+}
+
+function assertPmHandoffMessageSourcePath(sourcePath, messageId, label) {
+  assert(typeof sourcePath === 'string' && path.posix.dirname(sourcePath) === PM_HANDOFF_OUTBOX_ROOT, `${label} must stay under ${PM_HANDOFF_OUTBOX_ROOT}`);
+  assert(pmHandoffMessageBasenameRegex(messageId).test(path.posix.basename(sourcePath)), `${label} must use the exact ${messageId} basename rule`);
+}
+
+function expectedPmHandoffCommands(receipt) {
+  return [
+    `git fetch origin ${PM_HANDOFF_BRANCH}`,
+    `git rev-parse ${PM_HANDOFF_REMOTE_REF}`,
+    `git ls-tree -r ${receipt.live_capture.fetched_tip_commit_sha} -- ${PM_HANDOFF_PROTOCOL_PATH} ${PM_HANDOFF_PINS_PATH} ${receipt.message.source_path}`,
+    `git cat-file blob ${receipt.protocol.blob_oid}`,
+    `git cat-file blob ${receipt.pins.blob_oid}`,
+    `git cat-file blob ${receipt.message.blob_oid}`
+  ];
+}
+
 function validatePmHandoffReceipt(rootDir, milestoneId, rule, label = `${milestoneId} PM handoff receipt`) {
   const receiptPath = `docs/reports/pm-handoff-receipts/${milestoneId}.json`;
   const absolutePath = path.join(rootDir, receiptPath);
@@ -1968,14 +2144,14 @@ function validatePmHandoffReceipt(rootDir, milestoneId, rule, label = `${milesto
   assert(receipt.milestone_id === milestoneId, `${label} names milestone ${receipt.milestone_id}`);
   assert(receipt.classification === rule.classification, `${label} classification must be ${rule.classification}`);
   assertExactObjectKeys(receipt.live_capture, ['branch', 'remote_ref', 'fetched_tip_commit_sha', 'commit_object_id', 'command_evidence', 'verifier_output'], `${label} live_capture`);
-  assert(receipt.live_capture.branch === 'coord/deal-terms', `${label} branch must be coord/deal-terms`);
-  assert(receipt.live_capture.remote_ref === 'origin/coord/deal-terms', `${label} remote_ref must be origin/coord/deal-terms`);
+  assert(receipt.live_capture.branch === PM_HANDOFF_BRANCH, `${label} branch must be ${PM_HANDOFF_BRANCH}`);
+  assert(receipt.live_capture.remote_ref === PM_HANDOFF_REMOTE_REF, `${label} remote_ref must be ${PM_HANDOFF_REMOTE_REF}`);
   assert(hasExactBaseCommit(receipt.live_capture.fetched_tip_commit_sha), `${label} lacks an exact fetched_tip_commit_sha`);
   assert(receipt.live_capture.commit_object_id === receipt.live_capture.fetched_tip_commit_sha, `${label} commit_object_id must match fetched_tip_commit_sha`);
-  assert(Array.isArray(receipt.live_capture.command_evidence) && receipt.live_capture.command_evidence.length >= 6, `${label} live_capture must include the fetch, rev-parse, ls-tree and cat-file command evidence`);
+  assert(Array.isArray(receipt.live_capture.command_evidence) && receipt.live_capture.command_evidence.length === 6, `${label} live_capture must include exactly six command-evidence rows`);
   for (const [field, sourcePath] of [
-    ['protocol', 'docs/codex-program/handoffs/deal-terms/PROTOCOL.md'],
-    ['pins', 'docs/codex-program/handoffs/deal-terms/PINS.md']
+    ['protocol', PM_HANDOFF_PROTOCOL_PATH],
+    ['pins', PM_HANDOFF_PINS_PATH]
   ]) {
     const reference = receipt[field];
     assertExactObjectKeys(reference, ['blob_oid', 'byte_count', 'path', 'sha256', 'source_path', 'tree_path'], `${label} ${field}`);
@@ -1987,42 +2163,52 @@ function validatePmHandoffReceipt(rootDir, milestoneId, rule, label = `${milesto
   }
   assertExactObjectKeys(receipt.message, ['blob_oid', 'byte_count', 'id', 'path', 'sha256', 'source_path', 'tree_path'], `${label} message`);
   assert(receipt.message.id === rule.message_id, `${label} must bind ${rule.message_id}`);
-  assert(
-    typeof receipt.message.source_path === 'string'
-      && receipt.message.source_path.startsWith(`docs/codex-program/handoffs/deal-terms/outbox/${rule.message_id}`)
-      && receipt.message.source_path.endsWith('.md'),
-    `${label} message source_path must stay under the deal-terms outbox for ${rule.message_id}`
-  );
+  assertPmHandoffMessageSourcePath(receipt.message.source_path, rule.message_id, `${label} message source_path`);
   assert(receipt.message.tree_path === receipt.message.source_path, `${label} message tree_path must match source_path`);
   const messageArtifact = readReferencedArtifact(rootDir, { path: receipt.message.path, digest: `sha256:${receipt.message.sha256}` }, `${label} message`);
   assert(receipt.message.byte_count === messageArtifact.bytes.length, `${label} message byte_count does not match file bytes`);
   assert(receipt.message.blob_oid === gitBlobOid(messageArtifact.bytes), `${label} message blob_oid does not match file bytes`);
   const liveCommands = new Map();
+  const liveCommandList = [];
   for (const [index, row] of receipt.live_capture.command_evidence.entries()) {
     assertExactObjectKeys(row, ['command', 'exit_code', 'stdout', 'stderr'], `${label} live_capture command ${index}`);
     assertString(row.command, `${label} live_capture command ${index} command`);
+    assert(!liveCommands.has(row.command), `${label} live_capture command set must not repeat ${row.command}`);
     assert(row.exit_code === 0, `${label} live_capture command ${index} must exit 0`);
     const stdout = readReferencedArtifact(rootDir, row.stdout, `${label} live_capture command ${index} stdout`);
     const stderr = readReferencedArtifact(rootDir, row.stderr, `${label} live_capture command ${index} stderr`);
+    liveCommandList.push(row.command);
     liveCommands.set(row.command, {
-      stdout: stdout.bytes.toString('utf8'),
-      stderr: stderr.bytes.toString('utf8')
+      stdout: stdout.bytes,
+      stderr: stderr.bytes,
+      stdout_text: stdout.bytes.toString('utf8'),
+      stderr_text: stderr.bytes.toString('utf8')
     });
   }
   const liveOutput = readReferencedJsonArtifact(rootDir, receipt.live_capture.verifier_output, `${label} live_capture verifier_output`);
   assertExactObjectKeys(liveOutput.value, ['remote_ref', 'fetched_tip_commit_sha', 'protocol', 'pins', 'message'], `${label} live_capture verifier_output payload`);
   assert(liveOutput.value.remote_ref === receipt.live_capture.remote_ref, `${label} live_capture verifier_output remote_ref is stale`);
   assert(liveOutput.value.fetched_tip_commit_sha === receipt.live_capture.fetched_tip_commit_sha, `${label} live_capture verifier_output fetched_tip_commit_sha is stale`);
-  const liveFetch = [...liveCommands.entries()].find(([command]) => command.startsWith('git fetch '));
-  const liveRevParse = [...liveCommands.entries()].find(([command]) => command.startsWith('git rev-parse ') && command.endsWith(receipt.live_capture.remote_ref));
-  const liveLsTree = [...liveCommands.entries()].find(([command]) => command.startsWith(`git ls-tree -r ${receipt.live_capture.fetched_tip_commit_sha} -- `));
-  const liveCatFiles = [...liveCommands.entries()].filter(([command]) => command.startsWith('git cat-file blob '));
-  assert(liveFetch, `${label} live_capture is missing git fetch evidence`);
-  assert(liveRevParse, `${label} live_capture is missing git rev-parse evidence`);
-  assert(liveLsTree, `${label} live_capture is missing git ls-tree evidence`);
-  assert(liveCatFiles.length === 3, `${label} live_capture must include exactly three git cat-file blob commands`);
-  assertTextContains(liveRevParse[1].stdout, receipt.live_capture.fetched_tip_commit_sha, `${label} live rev-parse stdout`);
-  const treeRows = liveLsTree[1].stdout.trim().split('\n').filter(Boolean).map((line) => {
+  const snapshotRoot = pmHandoffSnapshotRoot(receipt.protocol.path, `${label} protocol path`);
+  assert(snapshotRoot === `docs/reports/pm-handoff-receipts/snapshot-${receipt.live_capture.fetched_tip_commit_sha}`, `${label} snapshot root must encode fetched_tip_commit_sha`);
+  for (const [artifactLabel, relativePath] of [
+    ['pins path', receipt.pins.path],
+    ['message path', receipt.message.path],
+    ['live verifier output path', receipt.live_capture.verifier_output.path],
+    ['offline verifier output path', receipt.offline_replay.verifier_output.path]
+  ]) {
+    assert(pmHandoffSnapshotRoot(relativePath, `${label} ${artifactLabel}`) === snapshotRoot, `${label} ${artifactLabel} must share the sealed snapshot root`);
+  }
+  const expectedCommands = expectedPmHandoffCommands(receipt);
+  assert(equalSets(liveCommandList, expectedCommands), `${label} live_capture command set is wrong`);
+  const liveFetch = liveCommands.get(`git fetch origin ${PM_HANDOFF_BRANCH}`);
+  const liveRevParse = liveCommands.get(`git rev-parse ${PM_HANDOFF_REMOTE_REF}`);
+  const liveLsTree = liveCommands.get(`git ls-tree -r ${receipt.live_capture.fetched_tip_commit_sha} -- ${PM_HANDOFF_PROTOCOL_PATH} ${PM_HANDOFF_PINS_PATH} ${receipt.message.source_path}`);
+  assert(liveFetch, `${label} live_capture is missing exact git fetch evidence`);
+  assert(liveRevParse, `${label} live_capture is missing exact git rev-parse evidence`);
+  assert(liveLsTree, `${label} live_capture is missing exact git ls-tree evidence`);
+  assert(liveRevParse.stdout_text.trim() === receipt.live_capture.fetched_tip_commit_sha, `${label} live rev-parse stdout does not match fetched_tip_commit_sha`);
+  const treeRows = liveLsTree.stdout_text.trim().split('\n').filter(Boolean).map((line) => {
     const match = line.match(/^\d+ blob ([0-9a-f]{40})\t(.+)$/);
     assert(match, `${label} live ls-tree stdout contains an invalid tree row`);
     return { blob_oid: match[1], tree_path: match[2] };
@@ -2046,10 +2232,15 @@ function validatePmHandoffReceipt(rootDir, milestoneId, rule, label = `${milesto
     assert(liveOutput.value[field].sha256 === reference.sha256, `${label} live_capture verifier_output ${field} sha256 is stale`);
   }
   for (const reference of [receipt.protocol, receipt.pins, receipt.message]) {
-    const matchingCatFile = liveCatFiles.find(([command]) => command === `git cat-file blob ${reference.blob_oid}`);
+    const matchingCatFile = liveCommands.get(`git cat-file blob ${reference.blob_oid}`);
     assert(matchingCatFile, `${label} live_capture lacks git cat-file evidence for ${reference.tree_path}`);
     const expectedBytes = readReferencedArtifact(rootDir, { path: reference.path, digest: `sha256:${reference.sha256}` }, `${label} ${reference.tree_path}`).bytes;
-    assert(Buffer.compare(matchingCatFile[1].stdout ? Buffer.from(matchingCatFile[1].stdout, 'binary') : Buffer.alloc(0), expectedBytes) === 0, `${label} live cat-file bytes do not match ${reference.tree_path}`);
+    assert(Buffer.compare(decodeCentralReplayBytes(matchingCatFile.stdout), expectedBytes) === 0, `${label} live cat-file bytes do not match ${reference.tree_path}`);
+  }
+  for (const row of receipt.live_capture.command_evidence) {
+    for (const [artifactLabel, reference] of [['stdout', row.stdout], ['stderr', row.stderr]]) {
+      assert(pmHandoffSnapshotRoot(reference.path, `${label} ${artifactLabel} path`) === snapshotRoot, `${label} ${artifactLabel} path must share the sealed snapshot root`);
+    }
   }
   assertExactObjectKeys(receipt.offline_replay, ['verified_at', 'observed_remote_tip_commit_sha', 'verifier_output'], `${label} offline_replay`);
   assertDateTime(receipt.offline_replay.verified_at, `${label} offline_replay verified_at`);
@@ -2063,6 +2254,15 @@ function validatePmHandoffReceipt(rootDir, milestoneId, rule, label = `${milesto
     assert(replayOutput.value[field].byte_count === reference.byte_count, `${label} offline_replay verifier_output ${field} byte_count is stale`);
     assert(replayOutput.value[field].sha256 === reference.sha256, `${label} offline_replay verifier_output ${field} sha256 is stale`);
   }
+  return {
+    milestone_id: milestoneId,
+    fetched_tip_commit_sha: receipt.live_capture.fetched_tip_commit_sha,
+    message_id: receipt.message.id,
+    classification: receipt.classification,
+    snapshot_root: snapshotRoot,
+    protocol_sha256: receipt.protocol.sha256,
+    pins_sha256: receipt.pins.sha256
+  };
 }
 
 function validateEarlyPmHandoffState(rootDir, roadmap) {
@@ -2076,10 +2276,23 @@ function validateEarlyPmHandoffState(rootDir, roadmap) {
     if (row.status === 'complete') validatePmHandoffReceipt(rootDir, milestoneId, rule);
   }
   if (w0p.status !== 'complete') return;
+  assert(byId.get('DA-C1')?.status === 'complete', 'W0P cannot complete before DA-C1 is complete');
+  assert(byId.get('DA-C2')?.status === 'complete', 'W0P cannot complete before DA-C2 is complete');
   assert(byId.get('DA-C3')?.status === 'complete', 'W0P cannot complete before DA-C3 is complete');
   assert(byId.get('DA-A0008')?.status === 'complete', 'W0P cannot complete before DA-A0008 is complete');
-  validatePmHandoffReceipt(rootDir, 'DA-C3', PM_HANDOFF_ROW_RULES['DA-C3'], 'W0P DA-C3 receipt');
-  validatePmHandoffReceipt(rootDir, 'DA-A0008', PM_HANDOFF_ROW_RULES['DA-A0008'], 'W0P DA-A0008 receipt');
+  const requiredReceipts = [
+    validatePmHandoffReceipt(rootDir, 'DA-C1', PM_HANDOFF_ROW_RULES['DA-C1'], 'W0P DA-C1 receipt'),
+    validatePmHandoffReceipt(rootDir, 'DA-C2', PM_HANDOFF_ROW_RULES['DA-C2'], 'W0P DA-C2 receipt'),
+    validatePmHandoffReceipt(rootDir, 'DA-C3', PM_HANDOFF_ROW_RULES['DA-C3'], 'W0P DA-C3 receipt'),
+    validatePmHandoffReceipt(rootDir, 'DA-A0008', PM_HANDOFF_ROW_RULES['DA-A0008'], 'W0P DA-A0008 receipt')
+  ];
+  const [firstReceipt, ...remainingReceipts] = requiredReceipts;
+  for (const receipt of remainingReceipts) {
+    assert(receipt.fetched_tip_commit_sha === firstReceipt.fetched_tip_commit_sha, 'W0P receipts must bind one exact fetched tip snapshot');
+    assert(receipt.snapshot_root === firstReceipt.snapshot_root, 'W0P receipts must share one sealed snapshot root');
+    assert(receipt.protocol_sha256 === firstReceipt.protocol_sha256, 'W0P receipts must bind one exact PROTOCOL.md byte sequence');
+    assert(receipt.pins_sha256 === firstReceipt.pins_sha256, 'W0P receipts must bind one exact PINS.md byte sequence');
+  }
 }
 
 function validateCompletedExternalRows(rootDir, roadmap) {
@@ -4404,30 +4617,54 @@ function validateApprovalRecord(
     assert(approval.authority_ref === authorityRefs[expectedStage], `${label} has the wrong ${authorityLabel} authority_ref`);
   }
   const config = approvalGateConfigForStage(expectedStage);
-  const actualDigest = sha256Digest(candidateBytes);
-  assert(approval.candidate_manifest_digest === actualDigest, `${label} candidate manifest digest is stale: expected ${actualDigest}`);
   assert(typeof candidate.candidate_id === 'string' && candidate.candidate_id.length > 0, `${label} candidate manifest lacks candidate_id`);
   assertExactDigest(candidate.candidate_id, `${label} candidate_id`);
   const actualCandidateId = expectedStage === 'W10_FIXED_50_RELEASE'
     ? config.candidateIdFromManifest(candidateRootDir, candidate, `${label} candidate`, roadmap ?? readJson(path.join(candidateRootDir, 'docs/core/ROADMAP.json')))
     : config.candidateIdFromManifest(candidateRootDir, candidate, `${label} candidate`);
   assert(candidate.candidate_id === actualCandidateId, `${label} candidate ID is stale: expected ${actualCandidateId}`);
-  assert(approval.candidate_id === candidate.candidate_id, `${label} candidate ID does not match the candidate manifest`);
-
   const candidateCases = candidateApprovalCases(candidate, `${label} candidate`);
+  const actualDigest = sha256Digest(candidateBytes);
+  const staleReasons = [];
+  if (approval.candidate_manifest_digest !== actualDigest) staleReasons.push(`candidate manifest digest is stale: expected ${actualDigest}`);
+  if (approval.candidate_id !== candidate.candidate_id) staleReasons.push('candidate ID does not match the candidate manifest');
   const candidateById = new Map(candidateCases.map((row) => [row.id, row]));
   const approvalById = new Map();
+  const obsoleteApprovalCaseIds = [];
+  const allowW1PendingObsoleteMigration = expectedStage === 'W1_SCOPE' && approval.review_status === 'pending' && staleReasons.length > 0;
   for (const disposition of approval.dispositions) {
     assert(!approvalById.has(disposition.approval_case_id), `${label} has duplicate approval_case_id ${disposition.approval_case_id}`);
-    assert(candidateById.has(disposition.approval_case_id), `${label} names unknown approval_case_id ${disposition.approval_case_id}`);
     const candidateCase = candidateById.get(disposition.approval_case_id);
-    assert(disposition.required === candidateCase.required, `${label} changes required state for ${disposition.approval_case_id}`);
+    assert(candidateCase, `${label} names unknown approval_case_id ${disposition.approval_case_id}`);
+    if (!candidateCase.required) {
+      assert(
+        allowW1PendingObsoleteMigration,
+        `${label} names obsolete approval_case_id ${disposition.approval_case_id} outside the Ben-review case set`
+      );
+      obsoleteApprovalCaseIds.push(disposition.approval_case_id);
+      approvalById.set(disposition.approval_case_id, disposition);
+      continue;
+    }
+    assert(disposition.required === true, `${label} changes required state for ${disposition.approval_case_id}`);
     approvalById.set(disposition.approval_case_id, disposition);
   }
   for (const candidateCase of candidateCases.filter((row) => row.required)) {
     assert(approvalById.has(candidateCase.id), `${label} lacks required approval_case_id ${candidateCase.id}`);
   }
-  return { candidateCases, approvalById };
+  if (staleReasons.length > 0) {
+    if (approval.review_status === 'pending') {
+      return {
+        candidateCases,
+        approvalById,
+        stale: true,
+        stale_reasons: staleReasons,
+        obsolete_approval_case_ids: obsoleteApprovalCaseIds
+      };
+    }
+    assert(false, `${label} ${staleReasons.join('; ')}`);
+  }
+  assert(obsoleteApprovalCaseIds.length === 0, `${label} names obsolete approval cases`);
+  return { candidateCases, approvalById, stale: false, stale_reasons: [], obsolete_approval_case_ids: [] };
 }
 
 function approvalCanCloseTask(approval, candidateCases, approvalById) {
@@ -4438,6 +4675,7 @@ function approvalCanCloseTask(approval, candidateCases, approvalById) {
 }
 
 const DECISION_GATE_PATHS = {
+  w1Closeout: 'docs/reports/w1-technical-closeout.json',
   w6iCandidate: 'docs/reports/w6i-expected-document-rules-candidate.json',
   w6iApproval: 'docs/reports/w6i-expected-document-rules-approval.json',
   w6iCloseout: 'docs/reports/w6i-expected-document-rules-closeout.json',
@@ -5410,6 +5648,7 @@ function jsonFilesBelow(directory) {
 
 function validateProgrammeApprovalGates(rootDir, roadmap, approvalSchema, aiEvalSchema) {
   assertApprovalAndAiVocabularySeparation(approvalSchema, aiEvalSchema);
+  const pendingStaleApprovalGates = [];
   const workstreamById = new Map(flattenTaskRows(roadmap).map((row) => [row.id, row]));
   for (const config of approvalGateConfigs) {
     const workstream = workstreamById.get(config.workstreamId);
@@ -5443,6 +5682,14 @@ function validateProgrammeApprovalGates(rootDir, roadmap, approvalSchema, aiEval
       rootDir
     );
     const closes = approvalCanCloseTask(approval, validation.candidateCases, validation.approvalById);
+    if (validation.stale) {
+      pendingStaleApprovalGates.push({
+        stage: config.stage,
+        approval_path: config.approvalPath,
+        state: 'pending_stale',
+        obsolete_approval_case_ids: validation.obsolete_approval_case_ids
+      });
+    }
     if (decision?.status === 'approved') {
       assert(closes, `${config.decisionId} is approved without a current complete direct Ben approval`);
       assert(decision.evidence_ref === config.approvalPath, `${config.decisionId} evidence_ref must name ${config.approvalPath}`);
@@ -5464,6 +5711,181 @@ function validateProgrammeApprovalGates(rootDir, roadmap, approvalSchema, aiEval
   for (const file of jsonFilesBelow(path.join(rootDir, 'docs/reports/ai-evals'))) {
     validateAiEvaluationRecord(readJson(file), aiEvalSchema, path.relative(rootDir, file), rootDir);
   }
+  return pendingStaleApprovalGates;
+}
+
+function countRequiredApprovalDispositions(candidateCases, approvalDispositions = []) {
+  const requiredCaseIds = new Set(candidateCases.filter((row) => row.required).map((row) => row.id));
+  const counts = { approved: 0, rejected: 0, needs_revision: 0, pending: 0 };
+  for (const row of approvalDispositions) {
+    if (!requiredCaseIds.has(row.approval_case_id)) continue;
+    if (row.disposition === 'ben_approved') counts.approved += 1;
+    else if (row.disposition === 'ben_rejected') counts.rejected += 1;
+    else if (row.disposition === 'ben_needs_revision') counts.needs_revision += 1;
+    else if (row.disposition === 'ben_pending') counts.pending += 1;
+  }
+  return counts;
+}
+
+function deriveW1ApprovalInputState(validation, approval) {
+  if (!approval) {
+    return {
+      state: 'missing',
+      overall_disposition: null,
+      stale_reasons: [],
+      obsolete_approval_case_ids: [],
+      required_case_counts: { approved: 0, rejected: 0, needs_revision: 0, pending: 0 }
+    };
+  }
+  const required_case_counts = countRequiredApprovalDispositions(validation.candidateCases, approval.dispositions);
+  if (validation.stale) {
+    return {
+      state: 'pending_stale',
+      overall_disposition: approval.overall_disposition,
+      stale_reasons: validation.stale_reasons,
+      obsolete_approval_case_ids: validation.obsolete_approval_case_ids,
+      required_case_counts
+    };
+  }
+  if (approval.review_status === 'pending') {
+    return {
+      state: 'pending_current',
+      overall_disposition: approval.overall_disposition,
+      stale_reasons: [],
+      obsolete_approval_case_ids: [],
+      required_case_counts
+    };
+  }
+  if (approval.overall_disposition === 'ben_approved') {
+    return {
+      state: 'approved_current',
+      overall_disposition: approval.overall_disposition,
+      stale_reasons: [],
+      obsolete_approval_case_ids: [],
+      required_case_counts
+    };
+  }
+  if (approval.overall_disposition === 'ben_rejected') {
+    return {
+      state: 'rejected_current',
+      overall_disposition: approval.overall_disposition,
+      stale_reasons: [],
+      obsolete_approval_case_ids: [],
+      required_case_counts
+    };
+  }
+  return {
+    state: 'needs_revision_current',
+    overall_disposition: approval.overall_disposition,
+    stale_reasons: [],
+    obsolete_approval_case_ids: [],
+    required_case_counts
+  };
+}
+
+function expectedW1CloseoutState(approvalInputState) {
+  if (approvalInputState.state === 'pending_stale') return 'stale';
+  if (approvalInputState.state === 'pending_current') return 'ready_for_ben_approval';
+  return 'blocked';
+}
+
+function validateW1TechnicalCloseout(rootDir, roadmap) {
+  const w1 = roadmap.workstreams.find((row) => row.id === 'W1');
+  const w14 = w1?.children?.find((row) => row.id === 'W1-4');
+  const closeout = optionalDecisionArtifact(rootDir, DECISION_GATE_PATHS.w1Closeout, 'W1 technical closeout');
+  if (!closeout) {
+    assert(w14?.status !== 'complete' && w1?.status !== 'complete', `W1 completion requires ${DECISION_GATE_PATHS.w1Closeout}`);
+    return null;
+  }
+  validateWithSchema(readJson(path.join(rootDir, 'docs/reports/w1-technical-closeout.schema.json')), closeout.value, 'W1 technical closeout');
+
+  const candidate = optionalDecisionArtifact(rootDir, 'docs/reports/w1-worked-examples.json', 'W1 technical closeout candidate');
+  assert(candidate, 'W1 technical closeout requires docs/reports/w1-worked-examples.json');
+  validateW1WorkedExamplesCandidate(candidate.value, 'W1 technical closeout candidate');
+  validateW1ProofFeaturesArtifact(rootDir, candidate.value, 'W1 technical closeout candidate');
+  const actualCandidateId = candidateIdFromW1ScopeManifest(rootDir, candidate.value, 'W1 technical closeout candidate');
+  assert(candidate.value.candidate_id === actualCandidateId, `W1 technical closeout candidate_id is stale: expected ${actualCandidateId}`);
+  assertSameArtifactReference(closeout.value.candidate, artifactReference(candidate), 'W1 technical closeout candidate');
+  assert(closeout.value.candidate_id === candidate.value.candidate_id, 'W1 technical closeout candidate_id differs from the live candidate');
+  assert(closeout.value.candidate_manifest_digest === candidate.digest, 'W1 technical closeout candidate_manifest_digest is stale');
+
+  const approvalSchema = readJson(path.join(rootDir, 'docs/core/APPROVAL-RECORD.schema.json'));
+  const approval = optionalDecisionArtifact(rootDir, 'docs/reports/w1-approval-gate.json', 'W1 technical closeout approval');
+  const validation = approval
+    ? validateApprovalRecord(approval.value, candidate.value, candidate.bytes, 'W1_SCOPE', approvalSchema, 'W1 technical closeout approval', rootDir, roadmap)
+    : {
+        candidateCases: candidateApprovalCases(candidate.value, 'W1 technical closeout candidate'),
+        approvalById: new Map(),
+        stale: false,
+        stale_reasons: ['approval input is missing: expected docs/reports/w1-approval-gate.json']
+      };
+  const approvalInput = deriveW1ApprovalInputState(validation, approval && approval.value);
+  const expectedApprovalDigest = approval ? approval.digest : null;
+  assert(closeout.value.approval_input.path === 'docs/reports/w1-approval-gate.json', 'W1 technical closeout approval_input path must be canonical');
+  assert(closeout.value.approval_input.digest === expectedApprovalDigest, 'W1 technical closeout approval_input digest is stale');
+  assert(closeout.value.approval_input.state === approvalInput.state, `W1 technical closeout approval_input state must be ${approvalInput.state}`);
+  assert(closeout.value.approval_input.overall_disposition === approvalInput.overall_disposition, 'W1 technical closeout approval_input overall_disposition is stale');
+  assert(
+    JSON.stringify(closeout.value.approval_input.stale_reasons) === JSON.stringify(approvalInput.stale_reasons),
+    'W1 technical closeout approval_input stale_reasons are stale'
+  );
+  assert(
+    JSON.stringify(closeout.value.approval_input.obsolete_approval_case_ids) === JSON.stringify(approvalInput.obsolete_approval_case_ids),
+    'W1 technical closeout approval_input obsolete_approval_case_ids are stale'
+  );
+  for (const field of ['approved', 'rejected', 'needs_revision', 'pending']) {
+    assert(
+      closeout.value.approval_input.required_case_counts[field] === approvalInput.required_case_counts[field],
+      `W1 technical closeout approval_input required_case_counts.${field} is stale`
+    );
+  }
+
+  const policyPath = 'docs/core/PROOF-QUALITY-POLICY.json';
+  const policyFile = assertRegularFileInsideRoot(rootDir, policyPath, 'W1 technical closeout proof-quality policy');
+  const policyBytes = fs.readFileSync(policyFile);
+  const policy = JSON.parse(policyBytes.toString('utf8'));
+  const proofQualityDecision = roadmap.decision_gates.find((row) => row.id === 'D-PROOF-QUALITY');
+  const w1Decision = roadmap.decision_gates.find((row) => row.id === 'D-W1-SCOPE-INTERFACE');
+  const w0a = roadmap.workstreams.find((row) => row.id === 'W0A');
+  assert(proofQualityDecision, 'ROADMAP lacks D-PROOF-QUALITY');
+  assert(w1Decision, 'ROADMAP lacks D-W1-SCOPE-INTERFACE');
+  assert(w0a, 'ROADMAP lacks W0A');
+  assert(closeout.value.proof_quality_policy.path === policyPath, 'W1 technical closeout proof_quality_policy path must be canonical');
+  assert(closeout.value.proof_quality_policy.digest === sha256Digest(policyBytes), 'W1 technical closeout proof_quality_policy digest is stale');
+  assert(closeout.value.proof_quality_policy.decision_status === proofQualityDecision.status, 'W1 technical closeout proof_quality_policy decision_status is stale');
+  assert(closeout.value.proof_quality_policy.policy_status === policy.status, 'W1 technical closeout proof_quality_policy policy_status is stale');
+
+  assert(closeout.value.closure_requirements.w0a_status === w0a.status, 'W1 technical closeout closure_requirements.w0a_status is stale');
+  assert(closeout.value.closure_requirements.scope_decision_status === w1Decision.status, 'W1 technical closeout closure_requirements.scope_decision_status is stale');
+  assert(closeout.value.closure_requirements.proof_quality_decision_status === proofQualityDecision.status, 'W1 technical closeout closure_requirements.proof_quality_decision_status is stale');
+
+  const validationErrors = [];
+  if (approvalInput.state === 'missing') validationErrors.push('Direct Ben approval input is missing at docs/reports/w1-approval-gate.json.');
+  for (const reason of approvalInput.stale_reasons) validationErrors.push(`Direct Ben approval input is stale: ${reason}.`);
+
+  const closureBlockers = [];
+  if (w0a.status !== 'complete') closureBlockers.push(`W0A remains ${w0a.status}.`);
+  if (w1Decision.status !== 'approved') closureBlockers.push(`D-W1-SCOPE-INTERFACE remains ${w1Decision.status}.`);
+  if (proofQualityDecision.status !== 'approved') closureBlockers.push(`D-PROOF-QUALITY remains ${proofQualityDecision.status}.`);
+
+  assert(
+    JSON.stringify(closeout.value.validation_errors) === JSON.stringify(validationErrors),
+    'W1 technical closeout validation_errors are stale'
+  );
+  assert(
+    JSON.stringify(closeout.value.closure_blockers) === JSON.stringify(closureBlockers),
+    'W1 technical closeout closure_blockers are stale'
+  );
+  assertDateTime(closeout.value.verified_at, 'W1 technical closeout verified_at');
+  assert(closeout.value.validator_run === 'node scripts/validate-programme-registers.js', 'W1 technical closeout validator_run is stale');
+
+  const expectedState = expectedW1CloseoutState(approvalInput);
+  assert(closeout.value.state === expectedState, `W1 technical closeout state must be ${expectedState}`);
+  if (closeout.value.state === 'ready_for_ben_approval') {
+    assert(closeout.value.validation_errors.length === 0, 'W1 technical closeout cannot claim ready_for_ben_approval with validation errors');
+    assert(closeout.value.approval_input.state === 'pending_current', 'W1 technical closeout ready_for_ben_approval requires a current pending direct Ben approval input');
+  }
+  return closeout;
 }
 
 function validateProgramme(rootDir) {
@@ -5493,9 +5915,15 @@ function validateProgramme(rootDir) {
   const { featureIds, externalIds } = validateFeatures(features, workstreamIds, featuresSchema, assignedLocalProducerIds);
   validateProgrammeW10Contracts(rootDir, roadmap);
   validateW1CloseState(rootDir, roadmap, approvalSchema);
+  validateW1TechnicalCloseout(rootDir, roadmap);
   validateW2RCloseout(rootDir, roadmap);
-  validateProgrammeApprovalGates(rootDir, roadmap, approvalSchema, aiEvalSchema);
-  return { workstreams: workstreamIds.size, features: featureIds.size, externalDependencies: externalIds.size };
+  const pendingStaleApprovalGates = validateProgrammeApprovalGates(rootDir, roadmap, approvalSchema, aiEvalSchema);
+  return {
+    workstreams: workstreamIds.size,
+    features: featureIds.size,
+    externalDependencies: externalIds.size,
+    pending_stale_approval_gates: pendingStaleApprovalGates
+  };
 }
 
 if (require.main === module) {
@@ -5535,6 +5963,8 @@ module.exports = {
   validateApprovalRecord,
   validateFeatures,
   validateW1WorkedExamplesCandidate,
+  validateW1TechnicalCloseout,
+  validateProgrammeApprovalGates,
   validateGeneratedChildrenCompletion,
   validateGeneratedChildrenMetadata,
   validateProgramme,
@@ -5563,6 +5993,10 @@ module.exports = {
   validateProofCorpusProposal,
   validateW1CloseState,
   W1_REQUIRED_APPROVAL_CASE_IDS,
+  W1_BEN_REVIEW_CASE_IDS,
+  W1_MECHANICAL_CASE_IDS,
+  W1_PROTOTYPE_ARTIFACT_PATHS,
   validateRoadmap,
+  validateRoadmapDescriptionPolicy,
   validatePlainEnglishDescription
 };

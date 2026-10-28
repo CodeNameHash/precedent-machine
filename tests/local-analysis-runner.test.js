@@ -29,6 +29,170 @@ const { createFileCodexCliResponseJournal }
 const profile = { ...ORDERED_SECTION_EXTRACTION_PROFILE, profile_id: 'local-runner-test',
   concepts: { 'test.fact': { required_value_fields: ['label'] } } };
 
+test('persistent source selection survives local cold status and zero-call reopen; omitted or changed selection refuses', async t => {
+  const { directory, bundle } = await setup(t);
+  const extractionProfile = require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE;
+  const unit = bundle.source_units[0];
+  const selection = { version: require('../lib/storylines/persistent-source-evidence').VERSION,
+    sources: [{ transaction_id: bundle.transaction_id, admission_set_id: bundle.admission_set_id,
+      ...Object.fromEntries(['document_id', 'source_unit_id', 'start_byte', 'end_byte', 'text_sha256'].map(k => [k, unit[k]])) }] };
+  const requests = [];
+  const provider = createModelProvider({ provider: 'offline', model: 'none', complete: async request => {
+    requests.push(request); return { candidates: [], unresolved_references: [], proposed_coverage: { state: 'COMPLETE', concept_ids: [] } };
+  } });
+  const input = { directory, extractionProfile, extractionPromptVersion: '1.3.0', persistentSourceEvidence: selection, provider };
+  const result = await runLocalStorylineAnalysis(input);
+  assert.equal(result.status, 'ready');
+  const saved = createFilePhase1AStore({ directory: path.join(directory, 'analysis'), readOnly: true });
+  const run = saved.getRun(result.analysis_run_id);
+  const { contentId } = require('../lib/storylines/phase0-analysis');
+  const identity = { source_bundle_id: bundle.bundle_id, extraction_profile: extractionProfile,
+    extraction_prompt_version: '1.3.0', persistent_source_evidence: selection };
+  assert.equal(run.idempotency_key, contentId('local-analysis-input', identity));
+  const absent = { ...identity }; delete absent.persistent_source_evidence;
+  assert.notEqual(run.idempotency_key, contentId('local-analysis-input', absent));
+  assert(requests.length > 1);
+  assert.equal(requests[0].section_context.prior_source_evidence, undefined);
+  assert.equal(requests.at(-1).section_context.prior_source_evidence.sources[0].evidence.quotation, unit.text);
+  assert.equal(readLocalStorylineStatus({ directory }).runs[0].status, 'ready');
+  const count = provider.callCount;
+  assert.equal((await runLocalStorylineAnalysis(input)).analysis_snapshot_id, result.analysis_snapshot_id);
+  assert.equal(provider.callCount, count);
+  await assert.rejects(runLocalStorylineAnalysis({ ...input, persistentSourceEvidence: undefined }), /SELECTION_CONFLICT/);
+  const changed = structuredClone(selection); changed.sources[0].text_sha256 = '0'.repeat(64);
+  await assert.rejects(runLocalStorylineAnalysis({ ...input, persistentSourceEvidence: changed }), /SELECTION_CONFLICT/);
+  assert.equal(provider.callCount, count);
+  assert.deepEqual(argumentsFrom(['--persistent-source-evidence', '/selection.json']), { 'persistent-source-evidence': '/selection.json' });
+});
+
+test('extraction-only boundary leaves source audit pending and normal resume still audits', async t => {
+  const { directory } = await setup(t);
+  const extractionProfile = require('../lib/storylines/phase2-aggregate-process-profile').AGGREGATE_PROCESS_PROFILE;
+  const emptyProvider = () => createModelProvider({ provider: 'offline-test', model: 'empty',
+    complete: async () => ({ candidates: [], unresolved_references: [],
+      proposed_coverage: { state: 'COMPLETE', concept_ids: [] } }) });
+  const result = await runLocalStorylineAnalysis({ directory, extractionProfile,
+    provider: emptyProvider(), stopBeforeSourceAudit: true });
+  assert.equal(result.status, 'partial');
+  assert.equal(result.analysis_status, 'ready');
+  assert.equal(result.source_audit_pending, true);
+  assert.equal(fs.existsSync(path.join(directory, 'analysis', 'candidate-source-audit.json')), false);
+  const cold = readLocalStorylineStatus({ directory }).runs[0];
+  assert.equal(cold.saved_status, 'ready');
+  assert.equal(cold.status, 'partial');
+  assert.equal(cold.source_audit_pending, true);
+  const resumed = await runLocalStorylineAnalysis({ directory, extractionProfile, provider: emptyProvider() });
+  assert.equal(resumed.source_audit.status, 'ready');
+  await assert.rejects(runLocalStorylineAnalysis({ directory, extractionProfile,
+    provider: emptyProvider(), stopBeforeSourceAudit: 'yes' }), /LOCAL_RUN_AUDIT_STOP_INVALID/);
+});
+
+for (const extractionProfile of [require('../lib/storylines/phase2-aggregate-process-profile').AGGREGATE_PROCESS_PROFILE,
+  require('../lib/storylines/phase2-reported-calculation-profile').REPORTED_CALCULATION_PROCESS_PROFILE,
+  require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE,
+  require('../lib/storylines/phase2-reported-occurrence-profile').REPORTED_OCCURRENCE_PROCESS_PROFILE])
+for (const extractionPromptVersion of ['1.2.0', '1.3.0', '1.4.0']) test(`process ${extractionProfile.version} ${extractionPromptVersion} new run selects concept-fit audit and cold reopens without calls`, async t => {
+  const { directory } = await setup(t);
+  const emptyProvider = () => createModelProvider({ provider: 'offline-test', model: 'empty',
+    complete: async request => {
+      assert.equal(request.prompt_template.version, extractionPromptVersion);
+      assert.deepEqual(request.extraction_profile, extractionProfile);
+      return { candidates: [], unresolved_references: [],
+        proposed_coverage: { state: 'COMPLETE', concept_ids: [] } };
+    } });
+  const result = await runLocalStorylineAnalysis({ directory, extractionProfile,
+    extractionPromptVersion, provider: emptyProvider() });
+  assert.equal(result.status, 'ready');
+  assert.equal(result.source_audit.status, 'ready');
+  const saved = createFilePhase1AStore({ directory: path.join(directory, 'analysis') });
+  assert.deepEqual(saved.getSnapshot(result.analysis_snapshot_id).extraction_profile, extractionProfile);
+  const replay = emptyProvider();
+  const reopened = await runLocalStorylineAnalysis({ directory, extractionProfile,
+    extractionPromptVersion, provider: replay });
+  assert.equal(reopened.source_audit.audit_run_id, result.source_audit.audit_run_id);
+  assert.equal(replay.callCount, 0);
+  await assert.rejects(runLocalStorylineAnalysis({ directory, extractionProfile,
+    extractionPromptVersion, sourceAuditProfile: CANDIDATE_SOURCE_AUDIT_REFERENCE_PROFILE,
+    provider: replay }), /SOURCE_AUDIT_PROCESS_PROFILE_SELECTION_REQUIRED/);
+});
+
+test('currency prompt survives local cold status and reopens without transport',async t=>{
+  const {directory}=await setup(t),requests=[];
+  const result=await runLocalStorylineAnalysis({directory,extractionProfile:profile,extractionPromptVersion:'1.3.0',
+    provider:provider(request=>requests.push(request))});
+  assert.equal(result.status,'ready');assert(requests.length>0);
+  assert(requests.every(request=>request.prompt_template.version==='1.3.0'));
+  assert.equal(readLocalStorylineStatus({directory,extractionPromptVersion:'1.3.0'}).runs[0].extraction_prompt_version,'1.3.0');
+  const replay=provider();
+  const reopened=await runLocalStorylineAnalysis({directory,extractionProfile:profile,extractionPromptVersion:'1.3.0',provider:replay});
+  assert.equal(reopened.analysis_snapshot_id,result.analysis_snapshot_id);assert.equal(replay.callCount,0);
+  assert.throws(()=>readLocalStorylineStatus({directory,extractionPromptVersion:'1.2.0'}),/PROMPT_SELECTION_CONFLICT/);
+  await assert.rejects(runLocalStorylineAnalysis({directory,extractionProfile:profile,extractionPromptVersion:'1.2.0',provider:replay}),/PROMPT_SELECTION_CONFLICT/);
+  assert.equal(replay.callCount,0);
+});
+
+test('explicit prompt selection reaches new requests and survives cold status and zero-call reopen', async t => {
+  const {directory,bundle}=await setup(t,{governed:true}),requests=[];
+  const result=await runLocalStorylineAnalysis({directory,extractionProfile:profile,extractionPromptVersion:'1.2.0',
+    provider:provider(request=>requests.push(request))});
+  assert.equal(result.status,'ready');assert(requests.length>0);
+  assert(requests.every(request=>request.prompt_template.version==='1.2.0'));
+  const legacyDirectory=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'storylines-local-prompt-legacy-')));
+  t.after(()=>fs.rmSync(legacyDirectory,{recursive:true,force:true}));
+  saveLocalSourceBundle({directory:legacyDirectory,bundle});const legacyRequests=[];
+  await runLocalStorylineAnalysis({directory:legacyDirectory,extractionProfile:profile,provider:provider(request=>legacyRequests.push(request))});
+  assert.deepEqual(requests[0],require('../lib/storylines/phase1a-field-support-prompt').reviseSectionFieldSupportRequest(legacyRequests[0]).request);
+  const store=createFilePhase1AStore({directory:path.join(directory,'analysis'),readOnly:true});
+  const run=store.getRun(result.analysis_run_id);
+  assert.equal(run.extraction_prompt_version,'1.2.0');
+  assert.equal(run.extraction_prompt_start_input.extraction_prompt_version,'1.2.0');
+  assert.equal(readLocalStorylineStatus({directory}).runs[0].analysis_run_id,result.analysis_run_id);
+  assert.equal(readLocalStorylineStatus({directory}).runs[0].extraction_prompt_version,'1.2.0');
+  assert.equal(readLocalStorylineStatus({directory,extractionPromptVersion:'1.2.0'}).runs[0].analysis_run_id,result.analysis_run_id);
+  const replay=provider();const reopened=await runLocalStorylineAnalysis({directory,extractionProfile:profile,
+    extractionPromptVersion:'1.2.0',provider:replay});
+  assert.equal(reopened.analysis_snapshot_id,result.analysis_snapshot_id);assert.equal(replay.callCount,0);
+  const before=fs.readFileSync(path.join(directory,'analysis/phase1a-analysis.json'));
+  await assert.rejects(runLocalStorylineAnalysis({directory,extractionProfile:profile,provider:replay}),/PROMPT_SELECTION_CONFLICT/);
+  assert.equal(replay.callCount,0);assert.deepEqual(fs.readFileSync(path.join(directory,'analysis/phase1a-analysis.json')),before);
+});
+
+test('omitted prompt retains original identity and an existing directory cannot silently opt in', async t => {
+  const {directory,bundle}=await setup(t),requests=[];
+  const result=await runLocalStorylineAnalysis({directory,extractionProfile:profile,provider:provider(request=>requests.push(request))});
+  const store=createFilePhase1AStore({directory:path.join(directory,'analysis'),readOnly:true});
+  const run=store.getRun(result.analysis_run_id),{contentId}=require('../lib/storylines/phase0-analysis');
+  assert.equal(Object.hasOwn(run,'extraction_prompt_version'),false);
+  assert.equal(Object.hasOwn(readLocalStorylineStatus({directory}).runs[0],'extraction_prompt_version'),false);
+  assert.throws(()=>readLocalStorylineStatus({directory,extractionPromptVersion:'1.2.0'}),/PROMPT_SELECTION_CONFLICT/);
+  assert.equal(run.idempotency_key,contentId('local-analysis-input',{source_bundle_id:bundle.bundle_id,extraction_profile:profile}));
+  assert(requests.every(request=>request.prompt_template.version==='1.0.0'));
+  const calls=provider(),before=fs.readFileSync(path.join(directory,'analysis/phase1a-analysis.json'));
+  await assert.rejects(runLocalStorylineAnalysis({directory,extractionProfile:profile,extractionPromptVersion:'1.2.0',provider:calls}),/PROMPT_SELECTION_CONFLICT/);
+  assert.equal(calls.callCount,0);assert.deepEqual(fs.readFileSync(path.join(directory,'analysis/phase1a-analysis.json')),before);
+  const selected=require('../lib/storylines/phase1a-field-support-prompt').reviseSectionFieldSupportRequest(requests[0]).request;
+  assert.equal(selected.prompt_template.version,'1.2.0');assert.notEqual(selected.request_digest,requests[0].request_digest);
+});
+
+test('invalid local prompt selectors fail before provider or analysis-store creation', async t => {
+  const {directory}=await setup(t),calls=provider();
+  for(const extractionPromptVersion of ['1.0.0','9',null,{},[]]){
+    await assert.rejects(runLocalStorylineAnalysis({directory,extractionProfile:profile,extractionPromptVersion,provider:calls}),/PROMPT_VERSION_INVALID/);
+    assert.throws(()=>readLocalStorylineStatus({directory,extractionPromptVersion}),/PROMPT_VERSION_INVALID/);
+  }
+  assert.equal(calls.callCount,0);assert.equal(fs.existsSync(path.join(directory,'analysis')),false);
+});
+
+test('cold status refuses orphan prompt metadata on a legacy run', async t => {
+  for(const patch of [{extraction_prompt_binding:'injected'},{extraction_prompt_start_input:{}}]){
+    const {directory}=await setup(t);
+    const result=await runLocalStorylineAnalysis({directory,extractionProfile:profile,provider:provider()});
+    const store=createFilePhase1AStore({directory:path.join(directory,'analysis')});
+    store.updateRun(result.analysis_run_id,'ready',patch);
+    assert.throws(()=>readLocalStorylineStatus({directory}),/STATUS_SCOPE_MISMATCH/);
+  }
+});
+
 test('status refuses an explicit incompatible audit on ready non-process and partial process runs', async t => {
   for (const [extractionProfile, budget, expected] of [
     [profile, Infinity, /LOCAL_RUN_AUDIT_PROFILE_REQUIRES_PROCESS/],

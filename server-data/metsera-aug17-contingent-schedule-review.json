@@ -1,0 +1,119 @@
+{
+  "schema": "reviewed-contingent-schedule-display/1",
+  "reading_revision": "46663538a72a49ab6cea28d4b8754ea9b3a99fd380616b79a25673bccd5d5845",
+  "detail_id": "combined-event-detail:9af73cfbdb8c63c85587b173efc29dd91c3e9761e390bca2481fe31d25bfc7f3",
+  "event_id": "occurrence:77b727fb6d80ccdb58fa4c5b76b0a1520cb35970d81dcfbc930ee03aa16cb9f9",
+  "reviewer_kind": "AGENT_SOURCE_REVIEW",
+  "human_review": "NOT_REVIEWED",
+  "fact_acceptance": false,
+  "claim": {
+    "claim_id": "combined-event-claim:75b7d96cf99ed2f26ecfad49fdf95392d7f9b4d0dd4ea3169da6eae903152796",
+    "text": "The non-tradeable contingent value right provided these payments per share in Party 2 stock: $2.50 upon first dosing in a registration trial for weekly MET-097i by December 31, 2026; $10.00 upon first dosing in a registrational trial for monthly MET-097i by March 31, 2027; $10.00 upon first dosing in a registrational trial for a combination product by March 31, 2028; $10.00 upon BLA approval of MET-097i by March 31, 2030; and $15.00 upon BLA approval of MET-097o by December 31, 2030.",
+    "placement": {
+      "detail_section": "terms",
+      "card_role": "NONE",
+      "term_label": null,
+      "claim_id": "combined-event-claim:75b7d96cf99ed2f26ecfad49fdf95392d7f9b4d0dd4ea3169da6eae903152796"
+    },
+    "references": [
+      {
+        "record_ref": {
+          "occurrence_id": "occurrence:0471bd7e02a739b6a290610c4469583266c345a9a685f4643c59aa777426653f",
+          "concept_id": "process.consideration_calculation",
+          "record_kind": "DRAFT_PROPOSAL",
+          "record_id": "candidate:c0af8e6a5b2762ad3fa06399f48414241e66a3cd4ef3cd04ea363514afdcf38f",
+          "selected_revision_id": "revision:c0e3cf8dbc8a9a8196f5242f0d67e01b38281d7936dc02fc49eb61aa5aac3f38"
+        },
+        "evidence_span_ids": [
+          "evidence-span:2b9eca2ed47e9999914a40e6a78e10d5debc8e2c509d5e5189fcd06ea28a8a2a",
+          "evidence-span:314fd4802bb496a380fcde22c785a5d50afc3d65d3e81d23333dea49a306d0a0",
+          "evidence-span:b5a83bd3a497b6e7f6f54e8ac9b6b4200b305391460bef7d6f4b383182dfaee9"
+        ],
+        "source_indices": [
+          27,
+          35
+        ],
+        "owner_event_id": "occurrence:77b727fb6d80ccdb58fa4c5b76b0a1520cb35970d81dcfbc930ee03aa16cb9f9"
+      }
+    ],
+    "owner_event_id": "occurrence:77b727fb6d80ccdb58fa4c5b76b0a1520cb35970d81dcfbc930ee03aa16cb9f9",
+    "status": "PROPOSED_SOURCE_BOUND_CLAIM"
+  },
+  "schedule": {
+    "event_id": "occurrence:77b727fb6d80ccdb58fa4c5b76b0a1520cb35970d81dcfbc930ee03aa16cb9f9",
+    "detail_id": "combined-event-detail:9af73cfbdb8c63c85587b173efc29dd91c3e9761e390bca2481fe31d25bfc7f3",
+    "calculation_record_id": "candidate:c0af8e6a5b2762ad3fa06399f48414241e66a3cd4ef3cd04ea363514afdcf38f",
+    "subject": "Maximum per-share consideration under the August 17 Party 2 Proposal, including the revised CVR milestone schedule.",
+    "formula": "$47.50 upfront in Party 2 stock plus up to $47.50 in Party 2 stock under the CVR equals up to $95.00 per share; the revised CVR schedule specifies $2.50, $10.00, $10.00, $10.00 and $15.00 milestone payments.",
+    "components": [
+      {
+        "label": "Party 2 stock under the non-tradeable CVR upon first dosing in a registration trial for MET-097i for weekly dosing by December 31, 2026",
+        "amount": "2.50",
+        "amount_basis": "PER_SHARE",
+        "currency": "$",
+        "input_role": "CONSIDERATION_COMPONENT",
+        "payment_timing": "CONTINGENT"
+      },
+      {
+        "label": "Party 2 stock under the non-tradeable CVR upon first dosing in a registrational trial for MET-097i for monthly dosing by March 31, 2027",
+        "amount": "10.00",
+        "amount_basis": "PER_SHARE",
+        "currency": "$",
+        "input_role": "CONSIDERATION_COMPONENT",
+        "payment_timing": "CONTINGENT"
+      },
+      {
+        "label": "Party 2 stock under the non-tradeable CVR upon first dosing in a registrational trial for a combination product by March 31, 2028",
+        "amount": "10.00",
+        "amount_basis": "PER_SHARE",
+        "currency": "$",
+        "input_role": "CONSIDERATION_COMPONENT",
+        "payment_timing": "CONTINGENT"
+      },
+      {
+        "label": "Party 2 stock under the non-tradeable CVR upon BLA approval of MET-097i by March 31, 2030",
+        "amount": "10.00",
+        "amount_basis": "PER_SHARE",
+        "currency": "$",
+        "input_role": "CONSIDERATION_COMPONENT",
+        "payment_timing": "CONTINGENT"
+      },
+      {
+        "label": "Party 2 stock under the non-tradeable CVR upon BLA approval of MET-097o by December 31, 2030",
+        "amount": "15.00",
+        "amount_basis": "PER_SHARE",
+        "currency": "$",
+        "input_role": "CONSIDERATION_COMPONENT",
+        "payment_timing": "CONTINGENT"
+      }
+    ],
+    "references": [
+      {
+        "record_ref": {
+          "occurrence_id": "occurrence:0471bd7e02a739b6a290610c4469583266c345a9a685f4643c59aa777426653f",
+          "concept_id": "process.consideration_calculation",
+          "record_kind": "DRAFT_PROPOSAL",
+          "record_id": "candidate:c0af8e6a5b2762ad3fa06399f48414241e66a3cd4ef3cd04ea363514afdcf38f",
+          "selected_revision_id": "revision:c0e3cf8dbc8a9a8196f5242f0d67e01b38281d7936dc02fc49eb61aa5aac3f38"
+        },
+        "evidence_span_ids": [
+          "evidence-span:b5a83bd3a497b6e7f6f54e8ac9b6b4200b305391460bef7d6f4b383182dfaee9",
+          "evidence-span:2b9eca2ed47e9999914a40e6a78e10d5debc8e2c509d5e5189fcd06ea28a8a2a",
+          "evidence-span:314fd4802bb496a380fcde22c785a5d50afc3d65d3e81d23333dea49a306d0a0",
+          "evidence-span:d494e48dc96af6aa9f6dab2d3f764856aac4ddf752fac33093bcdc5bd8c88840",
+          "evidence-span:e10285e1510bdb8d393b0d485c779f4ca30634d9f28d88f824023d3deaf305fa"
+        ],
+        "source_indices": [
+          27,
+          30,
+          35
+        ],
+        "owner_event_id": "occurrence:77b727fb6d80ccdb58fa4c5b76b0a1520cb35970d81dcfbc930ee03aa16cb9f9"
+      }
+    ],
+    "original_claim_ids": [
+      "combined-event-claim:75b7d96cf99ed2f26ecfad49fdf95392d7f9b4d0dd4ea3169da6eae903152796"
+    ],
+    "claim_association": "SHARED_RECORD_REFERENCE_NOT_FIELD_IDENTITY"
+  }
+}

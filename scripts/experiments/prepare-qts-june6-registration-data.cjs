@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../..'),read=p=>JSON.parse(fs.readFileSync(path.join(root,p))),sha=v=>crypto.createHash('sha256').update(v).digest('hex');
+const preview='.extract-runs/qts-june6-quotation-preview-20261019-v2',compiled='.extract-runs/qts-june6-quotation-compiled-20261019-v2',search='.extract-runs/qts-june6-quotation-search-20261019-v2';
+const registration=read(preview+'/registration.json'),receipt=read(compiled+'/receipt.json');assert.equal(receipt.registration_id,registration.registration_id);
+const folders=fs.readdirSync(path.join(root,search));assert.equal(folders.length,1);const preparation=read(search+'/'+folders[0]+'/preparation.json'),index=read(search+'/'+folders[0]+'/search-index.json');
+assert.equal(index.fact_account_id,registration.fact_account_id);assert.equal(index.event_account_id,registration.event_account_id);assert.equal(index.events.length,107);assert.equal(index.background_passages.length,74);
+const binding={registration_id:registration.registration_id,reading_revision:registration.reading_revision,preparation_id:preparation.preparation_id,index_id:index.index_id,canonical_sha256:preparation.basis.canonical_sha256,source_count:index.background_passages.length,source_set_sha256:sha(JSON.stringify(index.background_passages.map(row=>({source_index:row.source_index,source_unit_id:row.source_unit_id,text_sha256:sha(row.text)}))))};
+require('./prepare-reviewed-board-labels.cjs').prepare({compiled_path:path.join(root,receipt.compiled.path),compiled_sha256:receipt.compiled.sha256,labels_path:path.join(root,'.extract-runs/qts-may14-restored-board-labels-20261019.json'),output_path:path.join(root,'server-data/qts-june6-detail-board-topic-review-20261019.json')});
+fs.writeFileSync(path.join(root,'server-data/qts-june6-detail-search-binding.json'),JSON.stringify(binding,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({registration,compiled:receipt.compiled,binding}));

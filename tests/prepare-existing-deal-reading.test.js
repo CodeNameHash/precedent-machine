@@ -1,0 +1,90 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {createHash}=require('node:crypto');
+const {assertPlannedPacket,assertFilesUnchanged,requireComplete}=require('../scripts/experiments/prepare-existing-deal-reading.cjs');
+test('saved audited Inphi selection replays without falling back to an unrelated recorded import',
+ {skip:!fs.existsSync('.extract-runs/inphi-grouping-config-20261019-v2.json')},async()=>{
+  const config=JSON.parse(fs.readFileSync('.extract-runs/inphi-grouping-config-20261019-v2.json'));
+  const preparation_file='.extract-runs/inphi-audited-grouping-preparation-20261019-v2/packets/combined-event-grouping-request:f0bf9040a1b63fc9e3df99af0fbe39cc135b184c68c1b029fa4ae098d6514d5d/reviewed-preparation.json';
+  const {audit}=require('../scripts/experiments/prepare-existing-deal-reading.cjs');
+  const result=await audit({config,preparation_file});
+  assert.equal(result.steps.length,1);assert.equal(result.preparation.event_account.events.length,11);
+  assert.equal(result.loaded.basis.snapshot.analysis_snapshot_id,config.saved_read_scope.analysis_snapshot_id);
+  assert(result.loaded.basis.source_audit_holds);
+  assert.throws(()=>requireComplete(result.coverage,result.loaded.plan.packets.length));
+  await assert.rejects(audit({config:{...config,selected_audit:{...config.selected_audit,receipt_sha256:'0'.repeat(64)}},preparation_file}));
+ });
+
+function fixture() {
+  const packet={packet_id:'packet',owned_source_indices:[2,3],
+    input:{owned_record_ids:['owned'],context_only_record_ids:['context']}};
+  const selected_case={case_id:'packet',record_ids:['owned'],source_indices:[2,3]};
+  const reference_limitations={items:[],unbound_items:[]};
+  return {packet,plan_id:'plan',reference_limitations,
+    meta:{packet_index:1,plan_id:'plan',planner_packet_id:'packet',
+      original_planner_owned_record_ids:['owned'],selected_case,
+      requested_context_record_ids:['context'],filtered_reviewed_record_ids:[],reviewed_reuse_provenance:null},
+    verified:{frozen:{packet_index:1},request:{owned_record_ids:['owned']},
+      packet_input:{cases:[structuredClone(selected_case)],context_record_ids:['context'],
+        activity_scope:'OCCURRENCES_AND_ONGOING_ACTIVITY',reference_limitations:structuredClone(reference_limitations),
+        semantic_review:null}}};
+}
+
+test('planned packet retains exact ownership, source window and context',()=>{
+  assert.doesNotThrow(()=>assertPlannedPacket(fixture()));
+});
+
+test('changed plan, case, context, scope or review inputs fail',()=>{
+  const changes=[
+    x=>x.meta.packet_index++,
+    x=>x.meta.plan_id='other',
+    x=>x.meta.planner_packet_id='other',
+    x=>x.meta.original_planner_owned_record_ids.push('extra'),
+    x=>x.verified.request.owned_record_ids.push('extra'),
+    x=>x.meta.selected_case.source_indices.push(4),
+    x=>x.verified.packet_input.cases[0].source_indices.push(4),
+    x=>x.meta.requested_context_record_ids.push('extra'),
+    x=>x.verified.packet_input.context_record_ids.push('extra'),
+    x=>x.meta.filtered_reviewed_record_ids.push('owned'),
+    x=>x.meta.reviewed_reuse_provenance={},
+    x=>x.verified.packet_input.activity_scope='OCCURRENCES_ONLY',
+    x=>x.verified.packet_input.reference_limitations.items.push({id:'new'}),
+    x=>x.verified.packet_input.semantic_review={field_holds:[]},
+  ];
+  for(const change of changes) {
+    const input=fixture();change(input);
+    assert.throws(()=>assertPlannedPacket(input));
+  }
+});
+
+test('complete preparation requires every chronological packet and no pending records',()=>{
+  const coverage={disposition_coverage:'COMPLETE',counts:{PENDING:0},packet_steps:[{packet_index:0},{packet_index:1}]};
+  assert.doesNotThrow(()=>requireComplete(coverage,2));
+  for(const value of [
+    {...coverage,disposition_coverage:'PARTIAL'},
+    {...coverage,counts:{PENDING:1}},
+    {...coverage,packet_steps:[{packet_index:1},{packet_index:0}]},
+    {...coverage,packet_steps:[{packet_index:0},{packet_index:0}]},
+    {...coverage,packet_steps:[{packet_index:0}]},
+  ])assert.throws(()=>requireComplete(value,2));
+});
+
+test('input recheck refuses changed file bytes and symbolic links',()=>{
+  const directory=fs.mkdtempSync(path.resolve('.extract-runs/reading-recheck-test-'));
+  const file=path.join(directory,'input.json'),link=path.join(directory,'link.json');
+  try {
+    fs.writeFileSync(file,'{"value":1}');
+    const binding={file,sha256:createHash('sha256').update(fs.readFileSync(file)).digest('hex')};
+    assert.doesNotThrow(()=>assertFilesUnchanged([binding]));
+    fs.writeFileSync(file,'{"value":2}');
+    assert.throws(()=>assertFilesUnchanged([binding]),/Reading input changed/);
+    fs.symlinkSync(file,link);
+    assert.throws(()=>assertFilesUnchanged([{...binding,file:link}]),/symbolic link/);
+  } finally {
+    if(fs.existsSync(link))fs.unlinkSync(link);
+    fs.unlinkSync(file);fs.rmdirSync(directory);
+  }
+});

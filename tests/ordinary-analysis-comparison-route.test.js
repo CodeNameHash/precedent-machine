@@ -43,6 +43,24 @@ test('serves private availability and a same-origin deterministic comparison req
   assert.equal(cross.statusCode, 403);
 });
 
+test('page and GET await checked collection availability and POST remains refused', async () => {
+  const checked = { ...availability, state: 'INSUFFICIENT_ELIGIBLE_DEALS' };
+  const runtime = { getAvailability: async () => checked,
+    compare: async () => { throw Error('ORDINARY_ANALYSIS_COMPARISON_RUNTIME_NOT_AVAILABLE'); } };
+  const runtimeProvider = () => runtime;
+  const handler = createOrdinaryAnalysisComparisonHandler({ env, runtimeProvider });
+  const get = await invoke(handler, { method: 'GET', query: {}, body: '', headers: { authorization: auth } });
+  assert.deepEqual(get.body, checked);
+  assert.equal(get.headers['Cache-Control'], 'private, no-store, max-age=0');
+  const page = await loadOrdinaryAnalysisComparisonPage({ req: { headers: { authorization: auth } },
+    res: response(), env, runtimeProvider });
+  assert.deepEqual(page.props.initialAvailability, checked);
+  const post = await invoke(handler, { method: 'POST', query: {}, body: {}, headers: {
+    authorization: auth, 'content-type': 'application/json', origin: 'https://preview.example',
+    host: 'preview.example', 'x-forwarded-proto': 'https', 'sec-fetch-site': 'same-origin' } });
+  assert.equal(post.statusCode, 409);
+});
+
 test('returns a private page state and does not expose the tool in production', async () => {
   const res = response();
   const loaded = await loadOrdinaryAnalysisComparisonPage({

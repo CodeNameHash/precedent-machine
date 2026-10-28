@@ -436,6 +436,67 @@ async function reviewStoreFor(fx) {
   return store;
 }
 
+for (const [promptVersion, profile] of [['1.2.0', null], ['1.3.0', null],
+  ['1.4.0', require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE],
+  ['1.4.0', require('../lib/storylines/phase2-reported-occurrence-profile').REPORTED_OCCURRENCE_PROCESS_PROFILE]]) test(`read scope binds instructions ${promptVersion}/${profile?.version || 'legacy'} to the original run and refuses incomplete prompt metadata`, async () => {
+  const fx = fixture();
+  if (profile) {
+    fx.run.extraction_profile=structuredClone(profile);fx.run.extraction_profile_id=profile.profile_id;
+    fx.run.occurrence_identity_version=profile.occurrence_identity_version;
+  }
+  const input = Object.fromEntries(['transaction_id', 'admission_set_id', 'extraction_profile_id',
+    'idempotency_key', 'source_bundle_id', 'ordered_section'].map(key => [key, fx.run[key]]));
+  input.extraction_prompt_version = promptVersion;
+  const run = { ...structuredClone(fx.run), ...input, status: 'queued', analysis_snapshot_id: null };
+  run.analysis_run_id = contentId('analysis-run', {
+    contract_version: run.contract_version, ...input,
+    extraction_profile_version: run.extraction_profile.version,
+    extraction_profile_digest: contentId('extraction-profile', run.extraction_profile),
+    occurrence_identity_version: run.occurrence_identity_version,
+    section_manifest_id: run.section_manifest.section_manifest_id
+  });
+  run.extraction_prompt_start_input = structuredClone(input);
+  run.extraction_prompt_binding = contentId('analysis-extraction-prompt', {
+    analysis_run_id: run.analysis_run_id, version: run.extraction_prompt_version
+  });
+  const reviewStore = await reviewStoreFor(fx);
+  const read = value => createStorylineReadScopeReader({
+    analysisStore: { getRun: () => value, getSnapshot: () => { throw new Error('NO_SNAPSHOT'); } },
+    reviewStore, loadCanonicalSource: async () => { throw new Error('NO_SOURCE'); }
+  }).read({ analysis_run_id: value.analysis_run_id });
+  assert.equal((await read(run)).status, 'queued');
+  if(profile){
+    for(const selected of [require('../lib/storylines/phase2-reported-calculation-profile').REPORTED_CALCULATION_PROCESS_PROFILE,
+      {...structuredClone(profile),limits:{...profile.limits,max_candidates_per_source_unit:999}}]){
+      const wrong=structuredClone(run);wrong.extraction_profile=selected;
+      wrong.extraction_profile_id=selected.profile_id;wrong.extraction_prompt_start_input.extraction_profile_id=selected.profile_id;
+      wrong.analysis_run_id=contentId('analysis-run',{contract_version:wrong.contract_version,...wrong.extraction_prompt_start_input,
+        extraction_profile_version:selected.version,extraction_profile_digest:contentId('extraction-profile',selected),
+        occurrence_identity_version:wrong.occurrence_identity_version,section_manifest_id:wrong.section_manifest.section_manifest_id});
+      wrong.extraction_prompt_binding=contentId('analysis-extraction-prompt',{analysis_run_id:wrong.analysis_run_id,version:promptVersion});
+      await assert.rejects(read(wrong),/READ_SCOPE_ANALYSIS_RUN_IDENTITY_INVALID/);
+    }
+  }
+  for (const mutate of [
+    row => { delete row.extraction_prompt_start_input; },
+    row => { delete row.extraction_prompt_binding; },
+    row => { row.extraction_prompt_start_input.idempotency_key = 'changed'; },
+    row => { row.extraction_prompt_start_input.contract_version = row.contract_version; },
+    row => { row.extraction_prompt_binding = 'changed'; },
+    row => { row.extraction_prompt_version = '9.0.0'; },
+    row => { row.extraction_prompt_start_input.prior_source_window = { max_units: 3 }; },
+    row => { row.prior_source_window = { max_units: 3 }; },
+    row => { delete row.extraction_prompt_version; }
+  ]) {
+    const changed = structuredClone(run); mutate(changed);
+    await assert.rejects(read(changed), /READ_SCOPE_ANALYSIS_RUN_IDENTITY_INVALID/);
+  }
+  for (const patch of [{ extraction_prompt_binding: 'injected' }, { extraction_prompt_start_input: {} }]) {
+    await assert.rejects(read({ ...fx.run, ...patch, status: 'queued', analysis_snapshot_id: null }),
+      /READ_SCOPE_ANALYSIS_RUN_IDENTITY_INVALID/);
+  }
+});
+
 test('ReadScope is exact and an analysis run returns immutable proposals, not facts', async () => {
   const fx = fixture();
   const calls = {};

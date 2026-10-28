@@ -33,8 +33,10 @@
   "decision_requires": [],
   "core_documents_to_update": [],
   "adversarial_review_required": false,
-  "return_contract": "Return the branch name, head commit SHA, the demo surfaces created or updated, the workflows covered, and the exact acceptance commands with pass or fail status.",
-  "review_state": "drafted",
+  "return_contract": "Return the pushed branch, exact head commit SHA, the demo surfaces created or updated, the workflows covered, every acceptance command with pass or fail status, any remaining risk or blocker, and one exact blocker or legal question only if work cannot continue.",
+  "review_state": "checked",
+  "reviewed_by": "codex",
+  "reviewed_commit": "dd3405dc1365d5b51cdecc58289e1f5a6198a30c",
   "required_outputs": [
     "Machine-readable W1-2 brief checked against docs/workstreams/BRIEF-SCHEMA.json.",
     "A Ben-visible scope and interface demonstration with the local prototype, worked Metsera example and each required lawyer workflow.",
@@ -57,7 +59,8 @@
     "pages/admin/prototype/deal-workflows.js",
     "pages/admin/prototype/deal-workflows.module.css",
     "public/prototypes/metsera-pfizer-overview-preview.html",
-    "docs/review/w1-scope-and-interface-demo.md"
+    "docs/review/w1-scope-and-interface-demo.md",
+    "tests/w1-2-prototype.test.js"
   ],
   "files_read_only": [
     "docs/workstreams/W1.json",
@@ -77,6 +80,6 @@
   ],
   "acceptance_commands": [
     "node scripts/validate-programme-registers.js",
-    "CI=true pnpm test tests/programme-registers.test.js"
+    "NODE_OPTIONS='--require=./tests/helpers/ci-no-network-guard.cjs' node --test tests/w1-2-prototype.test.js"
   ]
 }

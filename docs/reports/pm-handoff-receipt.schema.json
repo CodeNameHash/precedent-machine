@@ -1,0 +1,493 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deal-storylines.local/schemas/pm-handoff-receipt-v2.json",
+  "title": "Precedent Machine handoff receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "receipt_type",
+    "milestone_id",
+    "classification",
+    "protocol",
+    "pins",
+    "message",
+    "live_capture",
+    "offline_replay"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "receipt_type": {
+      "const": "PM_HANDOFF_RECEIPT/V2"
+    },
+    "milestone_id": {
+      "enum": [
+        "DA-C1",
+        "DA-C2",
+        "DA-C3",
+        "DA-A0008"
+      ]
+    },
+    "classification": {
+      "enum": [
+        "contract_delivery",
+        "informational_only"
+      ]
+    },
+    "protocol": {
+      "$ref": "#/$defs/sourceArtifact"
+    },
+    "pins": {
+      "$ref": "#/$defs/sourceArtifact"
+    },
+    "message": {
+      "$ref": "#/$defs/messageArtifact"
+    },
+    "live_capture": {
+      "$ref": "#/$defs/liveCapture"
+    },
+    "offline_replay": {
+      "$ref": "#/$defs/offlineReplay"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "milestone_id": {
+            "const": "DA-C1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "classification": {
+            "const": "contract_delivery"
+          },
+          "message": {
+            "properties": {
+              "id": {
+                "const": "A-0004"
+              },
+              "source_path": {
+                "pattern": "^docs/codex-program/handoffs/deal-terms/outbox/A-0004(?:-[^/]+)?\\.md$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "milestone_id": {
+            "const": "DA-C2"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "classification": {
+            "const": "contract_delivery"
+          },
+          "message": {
+            "properties": {
+              "id": {
+                "const": "A-0006"
+              },
+              "source_path": {
+                "pattern": "^docs/codex-program/handoffs/deal-terms/outbox/A-0006(?:-[^/]+)?\\.md$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "milestone_id": {
+            "const": "DA-C3"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "classification": {
+            "const": "contract_delivery"
+          },
+          "message": {
+            "properties": {
+              "id": {
+                "const": "A-0007"
+              },
+              "source_path": {
+                "pattern": "^docs/codex-program/handoffs/deal-terms/outbox/A-0007(?:-[^/]+)?\\.md$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "milestone_id": {
+            "const": "DA-A0008"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "classification": {
+            "const": "informational_only"
+          },
+          "message": {
+            "properties": {
+              "id": {
+                "const": "A-0008"
+              },
+              "source_path": {
+                "pattern": "^docs/codex-program/handoffs/deal-terms/outbox/A-0008(?:-[^/]+)?\\.md$"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "hex40": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "repoPath": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._/-]+$"
+    },
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/repoPath"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "sourceArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blob_oid",
+        "byte_count",
+        "path",
+        "sha256",
+        "source_path",
+        "tree_path"
+      ],
+      "properties": {
+        "blob_oid": {
+          "$ref": "#/$defs/hex40"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "path": {
+          "$ref": "#/$defs/repoPath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/hex64"
+        },
+        "source_path": {
+          "$ref": "#/$defs/repoPath"
+        },
+        "tree_path": {
+          "$ref": "#/$defs/repoPath"
+        }
+      }
+    },
+    "messageArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blob_oid",
+        "byte_count",
+        "id",
+        "path",
+        "sha256",
+        "source_path",
+        "tree_path"
+      ],
+      "properties": {
+        "blob_oid": {
+          "$ref": "#/$defs/hex40"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "id": {
+          "pattern": "^A-[0-9]{4}$"
+        },
+        "path": {
+          "$ref": "#/$defs/repoPath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/hex64"
+        },
+        "source_path": {
+          "$ref": "#/$defs/repoPath"
+        },
+        "tree_path": {
+          "$ref": "#/$defs/repoPath"
+        }
+      }
+    },
+    "commandEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "exit_code",
+        "stdout",
+        "stderr"
+      ],
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exit_code": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stdout": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "stderr": {
+          "$ref": "#/$defs/artifactRef"
+        }
+      }
+    },
+    "liveOutputArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tree_path",
+        "blob_oid",
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "tree_path": {
+          "$ref": "#/$defs/repoPath"
+        },
+        "blob_oid": {
+          "$ref": "#/$defs/hex40"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "liveMessageOutputArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tree_path",
+        "blob_oid",
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^A-[0-9]{4}$"
+        },
+        "tree_path": {
+          "$ref": "#/$defs/repoPath"
+        },
+        "blob_oid": {
+          "$ref": "#/$defs/hex40"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "offlineOutputArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "offlineMessageOutputArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "byte_count",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "pattern": "^A-[0-9]{4}$"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "liveCapture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch",
+        "remote_ref",
+        "fetched_tip_commit_sha",
+        "commit_object_id",
+        "command_evidence",
+        "verifier_output"
+      ],
+      "properties": {
+        "branch": {
+          "const": "coord/deal-terms"
+        },
+        "remote_ref": {
+          "const": "origin/coord/deal-terms"
+        },
+        "fetched_tip_commit_sha": {
+          "$ref": "#/$defs/hex40"
+        },
+        "commit_object_id": {
+          "$ref": "#/$defs/hex40"
+        },
+        "command_evidence": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/commandEvidence"
+          }
+        },
+        "verifier_output": {
+          "$ref": "#/$defs/artifactRef"
+        }
+      }
+    },
+    "offlineReplay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verified_at",
+        "observed_remote_tip_commit_sha",
+        "verifier_output"
+      ],
+      "properties": {
+        "verified_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "observed_remote_tip_commit_sha": {
+          "$ref": "#/$defs/hex40"
+        },
+        "verifier_output": {
+          "$ref": "#/$defs/artifactRef"
+        }
+      }
+    },
+    "liveOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "remote_ref",
+        "fetched_tip_commit_sha",
+        "protocol",
+        "pins",
+        "message"
+      ],
+      "properties": {
+        "remote_ref": {
+          "const": "origin/coord/deal-terms"
+        },
+        "fetched_tip_commit_sha": {
+          "$ref": "#/$defs/hex40"
+        },
+        "protocol": {
+          "$ref": "#/$defs/liveOutputArtifact"
+        },
+        "pins": {
+          "$ref": "#/$defs/liveOutputArtifact"
+        },
+        "message": {
+          "$ref": "#/$defs/liveMessageOutputArtifact"
+        }
+      }
+    },
+    "offlineOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed_remote_tip_commit_sha",
+        "protocol",
+        "pins",
+        "message"
+      ],
+      "properties": {
+        "observed_remote_tip_commit_sha": {
+          "$ref": "#/$defs/hex40"
+        },
+        "protocol": {
+          "$ref": "#/$defs/offlineOutputArtifact"
+        },
+        "pins": {
+          "$ref": "#/$defs/offlineOutputArtifact"
+        },
+        "message": {
+          "$ref": "#/$defs/offlineMessageOutputArtifact"
+        }
+      }
+    }
+  }
+}

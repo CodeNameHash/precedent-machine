@@ -11,6 +11,8 @@ const { compileOrdinaryAnalysisTypedSearch }
   = require('../../lib/client/ordinary-analysis-typed-search');
 const { ORDINARY_SEARCH_EVENTS }
   = require('../../lib/storylines/ordinary-analysis-search-vocabulary');
+const { OrdinaryAnalysisSemanticSearch } = require('./OrdinaryAnalysisSemanticSearch');
+const { ReviewedSearchFinding } = require('./ReviewedSearchFinding');
 
 const h = React.createElement;
 const EVENTS = Object.freeze([Object.freeze(['', 'All events']),
@@ -112,7 +114,7 @@ function SearchResults({ result, styles = {}, fetcher }) {
     h('p', { className: styles.coverage },
       `${coverage.matched_occurrence_count} matching saved ${
         coverage.matched_occurrence_count === 1 ? 'event' : 'events'} across ${
-        coverage.examined_occurrence_count} examined events.`),
+        coverage.examined_occurrence_count} saved event records searched.`),
     coverage.excluded_unknown_date_count > 0 && h('p', { className: styles.notice },
       `${coverage.excluded_unknown_date_count} saved events without an exact date were excluded by the date filter.`),
     result.query?.response_category && coverage.matched_occurrence_count === 0
@@ -151,6 +153,7 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
   const [typedInput, setTypedInput] = React.useState('');
   const [typedState, setTypedState] = React.useState(null);
   const [responseCategory, setResponseCategory] = React.useState('');
+  const [resultMode, setResultMode] = React.useState('STRUCTURED');
   const generation = React.useRef(0);
   function syncVisibleQuery(query) {
     setSelected(query.scope_keys); setBidder(query.bidder || ''); setEvent(query.event || '');
@@ -172,10 +175,10 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
   React.useEffect(() => {
     if (!catalogue || typeof window === 'undefined') return undefined;
     function applyQuery(query) {
-      syncVisibleQuery(query); clearTyped(); setResult(null); setError('');
+      syncVisibleQuery(query); clearTyped(); setResultMode('STRUCTURED'); setResult(null); setError('');
     }
     function refuseLocation() {
-      generation.current += 1; clearTyped(); setResult(null); setBusy(false);
+      generation.current += 1; clearTyped(); setResultMode('STRUCTURED'); setResult(null); setBusy(false);
       setError('The saved search link could not be verified. No search was run.');
     }
     async function restoreLocation(search) {
@@ -188,6 +191,7 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
         setBidder(''); setEvent(''); setText(''); setTopic(''); setResponseCategory('');
         setDateFrom(''); setDateTo('');
         clearTyped(); setResult(null); setBusy(false); setError('');
+        if (!new URLSearchParams(search).has('semantic')) setResultMode('STRUCTURED');
         return;
       }
       applyQuery(query); setBusy(true);
@@ -218,13 +222,14 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
       ...(responseQuery ? { response_category: responseCategory || null } : {}) };
   }
   function change(setter, value) {
-    generation.current += 1; clearTyped(); setter(value); setResult(null); setBusy(false); setError('');
+    generation.current += 1; clearTyped(); setResultMode('STRUCTURED'); setter(value);
+    setResult(null); setBusy(false); setError('');
   }
   async function runSearch(cursor = null, priorQuery = null, directQuery = null) {
     if (selected.length === 0 || busy) return;
     const token = ++generation.current;
     const submitted = directQuery || (priorQuery ? { ...priorQuery, cursor } : makeQuery(cursor));
-    setBusy(true); setError('');
+    setResultMode('STRUCTURED'); setBusy(true); setError('');
     try {
       const next = await searchOrdinaryAnalyses({ query: submitted, catalogue, fetcher });
       if (generation.current === token) {
@@ -245,11 +250,11 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
     const compilation = compileOrdinaryAnalysisTypedSearch({ input: typedInput,
       scopeKeys: selected });
     if (!compilation.ok) {
-      generation.current += 1; setResult(null); setBusy(false); setError('');
+      generation.current += 1; setResultMode('STRUCTURED'); setResult(null); setBusy(false); setError('');
       setTypedState({ mode: 'REFUSED', compilation });
       return;
     }
-    syncVisibleQuery(compilation.query); setResult(null); setError('');
+    syncVisibleQuery(compilation.query); setResultMode('STRUCTURED'); setResult(null); setError('');
     setTypedState({ mode: 'COMPILED', compilation });
     void runSearch(null, null, compilation.query);
   }
@@ -257,12 +262,13 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
     if (busy || typedState?.mode !== 'REFUSED') return;
     const query = typedState.compilation.broader_search?.query;
     if (!query) return;
-    syncVisibleQuery(query); setResult(null); setError('');
+    syncVisibleQuery(query); setResultMode('STRUCTURED'); setResult(null); setError('');
     setTypedState({ mode: 'BROADER', compilation: typedState.compilation });
     void runSearch(null, null, query);
   }
   function toggle(key) {
-    generation.current += 1; clearTyped(); setResult(null); setBusy(false); setError('');
+    generation.current += 1; clearTyped(); setResultMode('STRUCTURED');
+    setResult(null); setBusy(false); setError('');
     setSelected(values => values.includes(key) ? values.filter(value => value !== key)
       : [...values, key]);
   }
@@ -284,7 +290,7 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
       h('p', null, 'Ask one supported ordinary question about a saved event type. You can name one bidder, use an inclusive date range and put search words in quotation marks. All quoted words must appear, but their order can differ.'),
       h('p', null, 'Example: Which Board decisions involve Pfizer between 2025-01-01 and 2025-09-30 mentioning "closing certainty"?'),
       h('p', null, 'You can also use exact filters: Proposal responses; response category: conditional refusal; bidder: Pfizer'),
-      h('p', null, 'All saved events means all saved Background events in the selected filings.'),
+      h('p', null, 'Search includes the saved Background event records. It may omit events not captured in those records.'),
       h('p', null, 'Search can filter a saved response category. It cannot classify a response as a rejection from other wording.'),
       h('label', null, h('span', null, 'Typed filters or ordinary question'), h('input', { value: typedInput,
         maxLength: 512, onChange: value => { setTypedInput(value.target.value); setTypedState(null); },
@@ -334,11 +340,18 @@ function OrdinaryAnalysisSearch({ initialCatalogue = null, initialResult = null,
       'For this category filter, bidder means a bidder on the same linked proposal. Words must appear in that same response\'s saved action, reason or conditions.'),
     h('button', { type: 'submit', className: styles.primary,
       disabled: busy || selected.length === 0 }, busy ? 'Checking saved deals…' : 'Search saved deals')),
+    catalogue?.scopes.filter(scope=>scope.lane==='REVIEWED'&&selected.includes(scope.scope_key)).map(scope=>
+      h(ReviewedSearchFinding,{key:JSON.stringify(scope),scope,styles,fetcher})),
     error && h('p', { role: 'alert', className: styles.error }, error),
-    h(SearchResults, { result, styles, fetcher }),
-    result?.next_cursor && h('button', { type: 'button', className: styles.primary,
+    resultMode === 'STRUCTURED' && h(SearchResults, { result, styles, fetcher }),
+    resultMode === 'STRUCTURED' && result?.next_cursor && h('button', { type: 'button', className: styles.primary,
       disabled: busy, onClick: () => void runSearch(result.next_cursor, result.query) },
-    busy ? 'Loading…' : 'Load more results'));
+    busy ? 'Loading…' : 'Load more results'),
+    h(OrdinaryAnalysisSemanticSearch, { catalogue, selected, active: resultMode === 'SEMANTIC',
+      styles, fetcher, onActivate: scopeKeys => {
+        generation.current += 1; setSelected([...scopeKeys]); setResult(null); setBusy(false);
+        setError(''); clearTyped(); setResultMode('SEMANTIC');
+      } }));
 }
 
 module.exports = { OrdinaryAnalysisSearch, SearchResults, SearchSource, EVENTS,

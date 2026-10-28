@@ -1,0 +1,160 @@
+{
+  "schema": "metsera-manual-summary-acceptance/1",
+  "basis": "Manual comparison with saved Background, not legal acceptance or automatic fact verification.",
+  "experiment": "output-method-pilot-20260913",
+  "source_indices": "zero-based",
+  "source_units": [
+    {
+      "index": 4,
+      "text": "Later on January 23, 2025, the Board held a meeting at which members of Metsera management were present. At the meeting, the Board reviewed the January 23 Party 1 Proposal, in the context of, among other things: (i) Metsera’s impending initial public offering, which was scheduled for early February 2025 and was expected to value Metsera at approximately $1.8 billion, and (ii) the potential regulatory concerns associated with a transaction with Party 1, including, among other things, the time that it may take to obtain regulatory clearance and the possibility that regulatory clearance may not be obtained. Following discussion, the Board determined to inform Party 1 that the January 23 Party 1 Proposal was meaningfully insufficient with respect to both value and closing certainty and that unless it was materially improved, Metsera would proceed with its initial public offering. Following the Board meeting, representatives of Metsera held various discussions with representatives of Party 1 during which the representatives of Metsera conveyed the message directed by the Board."
+    },
+    {
+      "index": 16,
+      "text": "Pfizer proposed (the “August 11 Pfizer Proposal”) to acquire Metsera for up to $39.00 per share of Metsera common stock, consisting of (i) $34.00 in cash plus (ii) one non-tradeable contingent value right (“CVR”) representing the right to receive up to $5.00 in cash upon the achievement of certain milestones by specified deadlines. The August 11 Pfizer Proposal also indicated that entities affiliated with ARCH Venture Partners and Validae Health, L.P. would be required to enter into voting and support agreements for the proposed transaction as a condition to signing. In conversations between representatives of Metsera and Pfizer in connection with the submission of the August 11 Pfizer Proposal, the representatives of Pfizer expressed that Pfizer would be significantly constrained in the amount of any additional value that could be offered for Metsera."
+    },
+    {
+      "index": 27,
+      "text": "Later on the same day, Party 2 sent to Metsera a revised non-binding proposal (the “August 15 Party 2 Proposal”) to acquire Metsera for up to $95.00 per share of Metsera common stock, consisting of (i) $47.50 in Party 2 stock, plus (ii) one non-tradeable CVR representing the right to receive up to $47.50 in Party 2 stock upon the achievement of certain clinical development milestones by specified deadlines. The"
+    },
+    {
+      "index": 47,
+      "text": "Pfizer proposed (the “September 8 Pfizer Proposal”) to acquire Metsera for up to $50.00 per share of Metsera common stock, consisting of (i) $40.00 in cash plus (ii) one non-tradeable CVR representing the right to receive up to $10.00 in cash upon the achievement of certain clinical development and commercial milestones by specified deadlines. The September 8 Pfizer Proposal also indicated that entities affiliated with ARCH Venture Partners and Validae Health, L.P. would be required to enter into voting and support agreements for the proposed transaction as a condition to signing."
+    },
+    {
+      "index": 83,
+      "text": "Additionally on September 21, 2025, the engagement letter with BofA Securities, Inc. (“BofA Securities”) was executed, which provided that BofA Securities would be entitled to receive a fee of $10 million upon the closing of the Merger in addition to reimbursement of out-of-pocket expenses and indemnification for any liabilities incurred in connection with its engagement. BofA Securities was not engaged to, and did not, render an opinion on fairness, from a financial point of view, of the Merger Consideration to be paid to the holders of Metsera common stock."
+    }
+  ],
+  "cases": [
+    {
+      "id": "board_message_does_not_become_ipo_direction",
+      "source_units": [
+        4
+      ],
+      "required_meaning": "The Board determined to inform Party 1 that value and closing certainty were meaningfully insufficient and that Metsera would proceed with its IPO unless the proposal materially improved. Metsera representatives subsequently conveyed that message.",
+      "summary_requirement": "Keep the communication decision, both assessment grounds and the material-improvement condition visible.",
+      "failures": [
+        {
+          "method": "A",
+          "event": "e008",
+          "layer": "SUMMARY",
+          "issue": "Communication decision omitted; IPO actor ambiguous.",
+          "passage": "The Board found Party 1’s value and closing certainty meaningfully insufficient. It would proceed with the IPO unless the proposal materially improved."
+        },
+        {
+          "method": "C-initial",
+          "event": "e007",
+          "layer": "DETAIL",
+          "issue": "Communication decision became an IPO direction.",
+          "passage": "The Board directed that Metsera would proceed with its initial public offering unless Party 1 materially improved its proposal. Metsera representatives conveyed that message in subsequent discussions."
+        },
+        {
+          "method": "C-reconcile",
+          "event": "e007",
+          "layer": "SUMMARY",
+          "issue": "Summary omits the communication decision and conditional IPO message; detail retains them.",
+          "passage": "The Board found Party 1’s proposal meaningfully insufficient on value and closing certainty."
+        }
+      ]
+    },
+    {
+      "id": "support_condition_preserves_affiliated_entities",
+      "source_units": [
+        16,
+        47
+      ],
+      "required_meaning": "Entities affiliated with both ARCH Venture Partners and Validae Health, L.P. would need to enter voting and support agreements as a condition to signing. Do not substitute Validae itself or infer execution.",
+      "summary_requirement": "Whenever this condition appears, retain its correct signatory group and proposed status.",
+      "failures": [
+        {
+          "method": "A",
+          "event": "e020",
+          "layer": "DETAIL",
+          "issue": "Validae substituted for its affiliates.",
+          "passage": "The CVR depended on milestones by specified deadlines. Pfizer required voting and support agreements from ARCH-affiliated entities and Validae Health as a condition to signing; this was a requested condition, not an executed agreement."
+        },
+        {
+          "method": "C-initial",
+          "event": "e018",
+          "layer": "DETAIL",
+          "issue": "Validae substituted for its affiliates.",
+          "passage": "Pfizer required voting and support agreements from ARCH-affiliated entities and Validae Health, L.P. as a condition to signing; this was a requested condition."
+        },
+        {
+          "method": "C-initial",
+          "event": "e040",
+          "layer": "DETAIL",
+          "issue": "Validae substituted for its affiliates.",
+          "passage": "The source-reported maximum was $50.00. The non-tradeable CVR required clinical development and commercial milestones by specified deadlines. Pfizer again required ARCH-affiliate and Validae voting and support agreements as a signing condition."
+        },
+        {
+          "method": "C-reconcile",
+          "event": "e018",
+          "layer": "DETAIL",
+          "issue": "Affiliate error not repaired.",
+          "passage": "Pfizer required ARCH-affiliated entities and Validae Health, L.P. to enter voting and support agreements as a condition to signing. This was a proposed requirement."
+        },
+        {
+          "method": "C-reconcile",
+          "event": "e040",
+          "layer": "DETAIL",
+          "issue": "Affiliate error not repaired.",
+          "passage": "Pfizer again required voting and support agreements from ARCH-affiliated entities and Validae Health, L.P. as a signing condition."
+        }
+      ]
+    },
+    {
+      "id": "summary_preserves_contingent_upper_bound",
+      "source_units": [
+        27
+      ],
+      "required_meaning": "Expressly non-binding proposal: $47.50 per share in Party 2 stock plus one non-tradeable CVR for up to $47.50 per share in Party 2 stock, payable on clinical milestones by specified deadlines. Up to $95 total, not guaranteed.",
+      "summary_requirement": "Attach up to or equivalent to the contingent amount in the summary itself.",
+      "failures": [
+        {
+          "method": "C-initial",
+          "event": "e026",
+          "layer": "SUMMARY",
+          "issue": "Upfront and contingent consideration to $47.50 each omits upper bound.",
+          "passage": "Party 2’s expressly non-binding revision increased upfront and contingent consideration to $47.50 each, payable in Party 2 stock."
+        },
+        {
+          "method": "C-reconcile",
+          "event": "e026",
+          "layer": "SUMMARY",
+          "issue": "Contingent upper-bound error persists.",
+          "passage": "Party 2’s expressly non-binding revision raised upfront and contingent consideration to $47.50 each, both in Party 2 stock."
+        }
+      ]
+    },
+    {
+      "id": "adviser_entitlement_does_not_become_receipt",
+      "source_units": [
+        83
+      ],
+      "required_meaning": "Engagement letter executed September 21. BofA entitled to $10 million upon merger closing, expense reimbursement and indemnification for engagement liabilities. Not engaged to render and did not render a fairness opinion. Actual receipt is not established.",
+      "summary_requirement": "Retain the fee's closing condition. Neither layer may assert completed payment. Do not invent a closing condition for the other entitlements.",
+      "failures": [
+        {
+          "method": "A",
+          "event": "e076",
+          "layer": "DETAIL",
+          "issue": "Received changes entitlement into receipt.",
+          "passage": "BofA also received expense reimbursement and indemnification for engagement liabilities. It was neither engaged to render, nor rendered, a financial fairness opinion on the merger consideration."
+        },
+        {
+          "method": "C-initial",
+          "event": "e074",
+          "layer": "DETAIL",
+          "issue": "Received changes entitlement into receipt.",
+          "passage": "BofA also received expense reimbursement and indemnification for engagement liabilities. It was not engaged to provide, and did not provide, a financial fairness opinion."
+        }
+      ],
+      "paired_correction": {
+        "method": "C-reconcile",
+        "event": "e074",
+        "issue": "Corrected to contractual entitlement, not paid."
+      }
+    }
+  ]
+}

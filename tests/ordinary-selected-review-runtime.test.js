@@ -98,7 +98,7 @@ test('runtime creates, reads and decides only one selected DEVELOPMENT batch', a
     'editNarrative', 'getNarrativeGenerationStatus',
     'getNegativeDisclosurePublicationSummary', 'getNegativeDisclosureStatus', 'getPublicationSummary',
     'listReviewGroups', 'prepareNarrativeGeneration', 'prepareNegativeDisclosure', 'publishNegativeDisclosureReviewedVersion',
-    'publishReviewedVersion', 'readAuthoringWorkspace', 'readBatch', 'readNarrative', 'readNegativeDisclosureResult',
+    'publishReviewedVersion', 'readAuthoringWorkspace', 'readBatch', 'readNarrative', 'readNarrativeSupport', 'readNegativeDisclosureResult',
     'readNegativeDisclosureSource', 'replayCorrection', 'retryNegativeDisclosure']);
   assert.deepEqual(await f.runtime.listReviewGroups({ job_id: f.saved.job.ordinary_analysis_job_id,
     after_selected_review_batch_id: null, limit: 10 }, reviewer), {
@@ -306,6 +306,74 @@ test('closed public and authenticated inputs reject accessors without invoking t
     /ORDINARY_SELECTED_REVIEW_RUNTIME_INPUT_INVALID/);
   assert.equal(invoked, 0);
   assert.equal(f.opens, 0);
+});
+
+test('selected 1.2 instructions permit a DEVELOPMENT review group without accepting or publishing facts', async t => {
+  const f = await setup(t, { extractionPromptVersion: '1.2.0' });
+  assert.equal(f.saved.job.schema, 'storylines-ordinary-analysis-job/1.4.0');
+  assert.equal(f.receipt.request_binding.extraction_prompt_version, '1.2.0');
+  const originalSnapshot = structuredClone(f.snapshot);
+  const created = await f.runtime.createBatch(createInput(f), reviewer);
+  const batch = created.result.batch;
+  assert.equal(batch.assessment_partition, 'DEVELOPMENT');
+  assert.equal(batch.qualification_effect, 'NONE');
+  assert.equal(batch.ordinary_analysis_job_id, f.saved.job.ordinary_analysis_job_id);
+  assert.equal(batch.result_package_receipt_id, f.receipt.receipt_id);
+  const read = await f.createRuntime().readBatch({ job_id: f.saved.job.ordinary_analysis_job_id,
+    selected_review_batch_id: batch.selected_review_batch_id }, reviewer);
+  assert.deepEqual(read, created);
+  const workspace = await f.memory.readVersioned(f.snapshot.analysis_snapshot_id);
+  assert.deepEqual(workspace.state.analysis_snapshot, originalSnapshot);
+  assert.deepEqual(workspace.state.review_overlays, []);
+  assert.deepEqual(workspace.state.releases, {});
+  assert.deepEqual(workspace.state.release_pointer, { active_release_id: null, former_release_id: null });
+  assert.equal(f.opens, f.releases);
+});
+
+test('selected1.5 role-source review checks exact canonical selection and saved run without acceptance',async t=>{
+ for(const sourceText of ['Jane was Chief Executive Officer.','Representatives met.']){
+  const f=await setup(t,{extractionPromptVersion:'1.3.0',roleSourceSelection:true,sourceText,
+   extractionProfile:require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE,
+   sourceAuditProfile:require('../lib/server/ordinary-analysis-profile-resolver').BOUNDED_SIX_96K_CONCEPT_FIT_SOURCE_AUDIT_PROFILE});
+  assert.equal(f.saved.job.schema,'storylines-ordinary-analysis-job/1.5.0');
+  const created=await f.runtime.createBatch(createInput(f),reviewer);assert.equal(created.result.batch.assessment_partition,'DEVELOPMENT');assert.equal(created.result.batch.qualification_effect,'NONE');
+  assert.equal(created.result.batch.schema,'storylines-ordinary-selected-review-batch/1.1.0');
+  assert.deepEqual(created.result.batch.role_source_selection,f.saved.job.request.binding.role_source_selection);
+  const {assertSelectedReviewBatch}=require('../lib/storylines/ordinary-selected-review-batch');
+  const exactSnapshot=createFilePhase1AStore({directory:path.join(f.saved.root,'selected-review-runtime-package','analysis')}).getSnapshot(f.saved.job.outcome.analysis_snapshot_id);
+  for(const change of [batch=>{batch.assessment_partition='EVALUATION';},batch=>{delete batch.role_source_selection;},batch=>{batch.schema='storylines-ordinary-selected-review-batch/1.0.0';},batch=>{batch.role_source_selection.persistent_source_evidence={version:'forged'};}]){
+   const changed=structuredClone(created.result.batch);change(changed);
+   assert.throws(()=>assertSelectedReviewBatch(changed,exactSnapshot));
+  }
+  if(exactSnapshot.audit_extraction_context){
+   const changed=structuredClone(exactSnapshot);changed.audit_extraction_context.selection.sources[0].text_sha256='0'.repeat(64);
+   assert.throws(()=>assertSelectedReviewBatch(created.result.batch,changed));
+  }
+  const workspace=await f.memory.readVersioned(f.snapshot.analysis_snapshot_id);assert.deepEqual(workspace.state.review_overlays,[]);assert.deepEqual(workspace.state.releases,{});
+  const item=created.result.items[0];
+  const decided=await f.runtime.appendDecision({job_id:f.saved.job.ordinary_analysis_job_id,
+   selected_review_batch_id:created.result.batch.selected_review_batch_id,candidate_id:item.candidate_id,
+   decision_request_id:'22222222-2222-4222-8222-222222222222',expected_displayed_revision_id:item.current_displayed_revision_id,
+   expected_displayed_value_id:item.current_displayed_value_id,expected_overlay_head_id:null,decision:'DEFER',reason:'Needs source review.'},reviewer);
+  assert.equal(decided.result.overlay.review_state,'DEFERRED');
+  const reopened=await f.createRuntime().readBatch({job_id:f.saved.job.ordinary_analysis_job_id,
+   selected_review_batch_id:created.result.batch.selected_review_batch_id},reviewer);
+  assert.equal(reopened.result.items[0].current_review_state,'DEFERRED');
+  const packageStore=createFilePhase1AStore({directory:path.join(f.saved.root,'selected-review-runtime-package','analysis')});
+  const run=packageStore.getRun(f.saved.job.outcome.analysis_run_id),option=f.saved.job.request.binding.role_source_selection.persistent_source_evidence;
+  assert.deepEqual(run.persistent_source_evidence,option??undefined);assert.equal(Object.hasOwn(run,'persistent_source_evidence'),option!==null);
+  packageStore.updateRun(run.analysis_run_id,'ready',{persistent_source_evidence:{version:'forged'}});
+  await assert.rejects(f.createRuntime().readBatch({job_id:f.saved.job.ordinary_analysis_job_id,selected_review_batch_id:created.result.batch.selected_review_batch_id},reviewer),/PACKAGE_INVALID/);
+  assert.equal(f.opens,f.releases);
+ }
+});
+
+test('selected 1.2 EVALUATION input cannot create a development review group', async t => {
+  const f = await setup(t, { assessmentPartition: 'EVALUATION', extractionPromptVersion: '1.2.0' });
+  await assert.rejects(f.runtime.createBatch(createInput(f), reviewer),
+    /ORDINARY_SELECTED_REVIEW_RUNTIME_JOB_NOT_DESIGNATED/);
+  assert.equal(await f.memory.readVersioned(f.snapshot.analysis_snapshot_id), null);
+  assert.equal(f.opens, f.releases);
 });
 
 test('immutable job designation is required only for creating a batch', async t => {

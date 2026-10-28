@@ -513,7 +513,7 @@ function indexRow(deal) {
  *   reaching into module state.
  */
 function DealIndex({ deals, unavailable = false, initialColumns = F.DEFAULT_VISIBLE_KEYS }) {
-  const rows = deals || [];
+  const rows = useMemo(() => deals || [], [deals]);
 
   const [ready, setReady] = useState(false);
   const [queryText, setQueryText] = useState('');

@@ -2,18 +2,5475 @@
 
 Date: 2026-09-13
 
+## Goal reconciliation, 18 October 2026
+
+### Current checkpoint, 28 October 2026
+
+Current Inphi final-path status, superseding the earlier same-day checkpoints
+below: all 12 of 12 fixed reading requests completed once. Together they cover
+106 events, 342 generated claims and 26 limitations. The saved independent
+source reviews cover all 106 events and record zero findings. This means that
+the separate reviews found no unsupported generated meaning. It does not change
+the saved outputs' `source_semantics: NOT_CHECKED`, `human_review: NOT_REVIEWED`
+or `fact_acceptance: false` states. The immutable measurement is
+`.extract-runs/inphi-final-assembly-measurement-20261027-v1/measurement.json`,
+SHA256 `5da34c82e6161031bb4403de2d54a053c1d097ccc2cf5a810c8fcbbeb1fb8bd9`.
+It records 12 calls, 12 attempts, zero configured or observed retries, 1,316,025
+ms elapsed, 847,591 input tokens, 75,392 cached input tokens, 114,287 output
+tokens, 598 reasoning output tokens, unknown unreported dollar cost and no
+measured lawyer time.
+
+The complete raw reading is committed at
+`.extract-runs/inphi-raw-full-reading-20261027-v2`. It preserves the version 1
+basis and reading byte for byte and replaces only the connected-view worklist
+through the normal current constructor. Its receipt SHA256 is
+`9386103a4a6e94f5576c429bb5554a6d9aca6752109a57b359192a59d1ccbddc`.
+The connected-view source decisions retain 17 Process candidates, five Document
+candidates and 16 Adviser candidates, including the exact unresolved items.
+They are agent source-review decisions with no provider call, no human review
+and no fact acceptance. The fixed final input package contains the exact 15
+pins required by the final assembler. Its manifest ID is
+`inphi-reviewed-connected-reading-input-manifest:8b964eca016859f9b02dd946ac759ba8cc996ec16d536e20e1ecda67ce166527`;
+the manifest SHA256 is
+`846a09d3c989223f4d19121d5795b9afe69f5f9588f757e60a3e1b80cd37ce3c`.
+It applies no review, registration or default change.
+
+The zero-provider final assembly is complete at
+`.extract-runs/inphi-reviewed-connected-reading-final-20261027-v1`. Its final
+save ID is
+`inphi-reviewed-connected-reading-final-save:e000ff7b92d5f2065b8ff04807240fd73297b8210b9e0e04684c9f1bd7bf8cf9`.
+Its assembly receipt ID is
+`inphi-reviewed-connected-reading:bbcab987da3f7c26100cd639bffe5e5aad037818bc2f1a96850e83d6e1d61da9`.
+The final reading revision is
+`f968922dd8625da134a5ed1d63e3b8473e917777a5b7fa0d272e9c0120f0098b`.
+The immutable preview ID is
+`combined-lawyer-reading-preview:18753555596ae16c13665a290e84cadde03a2976eca8cb6f15dce5d83f0b1ca4`.
+The local registration ID is
+`registered-combined-reading:aeb342dbdf45ad64349c802dc9c19b909de93aba569769f89dcbde0457586520`.
+The installed compatible search preparation and index IDs are
+`combined-search-preparation:ad1d5544dc246eb8bb26f4f1cd31e63ae7cde5d12f30210c6bca82d6234de22e`
+and
+`combined-search-index:052a2caf032dab1bcba4311675023a21d096fd4d554e692eb2cc228b5a2fb231`.
+The final search-binding ID is
+`inphi-combined-search-binding:90f81fd42b3b5dc2268d4d21857b6fe15b0f9d7d3f40d711cc970684159203f6`.
+
+The assembly derives the normal Process, Documents and Advisers views, applies
+the agent source-review decisions, applies all 15 display preferences and
+rebuilds search. It records `fact_acceptance: false` and does not claim human
+review. The 2,400 visible-word figure was an indicative concision target, not
+an acceptance gate for this completed zero-provider assembly. The frozen
+concision preparation at
+`.extract-runs/inphi-final-account-concision-preparation-20261027-v1` is
+superseded preparation evidence. It was not executed and no provider result was
+used.
+
+The explicit private package is installed at
+`.extract-runs/inphi-reviewed-connected-private-20261028-v1`. Its install ID is
+`inphi-reviewed-connected-private-install:52cf148f6034678e3e9e260792153fe958b5721c89f618382ab90e6ca3957596`.
+The authenticated local URL is
+`http://localhost:3000/storylines/deals/abfdb4f5c776c89e00b5d2e2c669bada6951aaaec7d50aad0f3880da3d1e25df?selection_kind=COMBINED_READING&registration_key=inphi-reviewed-connected-20261027&reading_revision=f968922dd8625da134a5ed1d63e3b8473e917777a5b7fa0d272e9c0120f0098b`.
+The install is explicit and local only. It made zero provider calls and changed
+no default, latest pointer, `current-private-readings` entry, production state
+or deployment. Focused verification passed 23 of 23 checks. It covered 106
+events, 76 sources, the three connected views, 15 `DETAIL_ONLY` events, detail
+and source access, search metadata, query and links, authenticated access,
+wrong-revision 404, unauthenticated 401, production 404 and unchanged defaults
+and latest pointers.
+
+The following same-day entries are retained as history. Their statements that
+requests 003-011 were pending no longer describe the current state.
+
+Intake restriction: no additional deals may be ingested until Ben supplies the
+list. Continue only existing retained-deal work and system fixes. The 50-deal
+run remains deferred.
+
+The shared detail display fix now hides38 reviewed repeated rows across18
+Metsera sidebars without changing timeline cards or source facts. The normal
+save and compile path passes. All119 event comparisons and10 presentation
+reviews are retained. The explicit local registration is
+`metsera-board-detail-consolidated-local-20261027`, revision
+`353ca0d494d08745017e90cc0413f6300fa73262e328b9d2008bca7248ce5ddf`.
+Local browser verification confirms the August12 sidebar and its six open
+items. Other interactions still need browser checks. No default or online
+version has changed. The63-file reading test group passes385tests with no failures or
+skips and with network access blocked. Sidebar histories now load with the
+selected event. The measured initial response is11.3% smaller, but hosted speed
+has not been measured. No checklist item is closed by these checks alone.
+
+The goal remains incomplete. No production change or new deployment occurred.
+Update: requests001 and002 have also completed once each. Separate source
+reviews found support for all28 claims/four limitations in001 and26 claims/one
+limitation in002. Request003 completed structural checks; source review remains
+pending. These are existing Inphi batches, not
+new deal intake. The complete reading and its connected views remain unfinished.
+One existing Inphi reading request has now run once, with no retries. Its ten
+event outputs pass structural validation. A separate agent review checked all31
+claims and4 limitations against the selected source passages and found no
+material unsupported meaning. The original output remains NOT_CHECKED for
+source semantics and NOT_REVIEWED by a human; no fact has been accepted.
+The separate review is saved in
+`.extract-runs/inphi-reading-request000-20261027-v1/source-review.json`.
+The other96 event groups have not been generated by this request. This is not
+a complete Inphi reading or a completed extraction comparison.
+The local checklist parser reports 15 remaining tasks and 24 deferred tasks.
+All 17 launch-plan tests pass, including reconciliation and explicit deferrals.
+This verifies local document-to-page consistency, not the current online copy
+or the underlying completion evidence for every checked task.
+
+The saved Inphi batch35 finished at job version414 with processing status READY.
+All4,332 saved-file hashes and three batch-file hashes match its receipt:
+`c3e361659a94db00616a0ab20f5d514efc9c3292d5e5e42a6d3520266038c537`.
+Its60 audit groups cover341 candidate assessments and propose eight changes.
+Coverage and field support remain PARTIAL. READY is not factual acceptance.
+The final audit correctly removes the invalid source citation from verified
+support for candidate `ee0a0894...` and records both FIELD_SUPPORT_INCOMPLETE
+and SOURCE_AUDIT_FINDING_INVALID. Raw evidence remains unchanged.
+
+The final measurement initially refused the historical execution policy because
+the filesystem device number changed. A read-only reporting fix now verifies
+the original policy, requests, source history and byte hashes without requiring
+the old filesystem identity to execute today. Live execution checks are unchanged.
+The actual final report passes: 138 completed calls, zero transport failures and
+77 planned pauses that made no call. It reports 5,383,214 input tokens and 461,157
+output tokens. Cached input and reasoning tokens are included, not additive.
+Overall semantic accuracy remains unmeasured. No source was accepted or changed.
+Report: `docs/handoff/INPHI-FINAL-MEASUREMENT-2026-10-27.json`, SHA256
+`5130049739d039cba5a4e7b3914c699a2929a2446e3e588d8b3290aa6f68235a`.
+
+QTS grouping packet5 terminated with CALL_FAILED after one call and no retries.
+Its saved transport explicitly reports the account usage limit. There is no
+successful packet5 result. Preserve its reservation, failure and transport.
+The latest account check reports 58% weekly usage. No repeat call has been made
+on 27 October.
+The20October handoff's active-process statements below are historical.
+
+Current source-correction work preserves all historical output. A separate
+diagnostic explains incomplete proposed values without changing saved audit
+identifiers. Prospective profile 2.15 permits an unknown written-confirmation
+date for an oral opinion later confirmed in writing. It is not activated for
+extraction and does not rebind old audits. The two unchanged Inphi opinion
+proposals pass its structural completeness check; source acceptance remains
+separate. Existing 2.14 behaviour is unchanged.
+
+The description-only correction path now reconstructs the actual audit 2.7
+request and checks the original extraction records. One actual Inphi correction
+passes read-only preparation and independent source review. It removes processing
+commentary, not a source fact. The two opinion corrections have since been
+applied to a separate local draft. Four additional selections are saved and
+independently checked: three whole-value corrections and that description
+correction. A new draft combining all six is saved and independently verified.
+It changes exactly six records; 331 others and four structural holds remain
+unchanged. Original extraction
+output is unchanged. The September 30 timing proposal remains disputed, and
+the correction with an unresolved meeting owner remains excluded.
+The full separately reviewed Inphi grouping is now saved and independently
+verified: 106 groups, 325 grouped records, zero unprocessed records, 12 explicitly
+unassigned records and four structural holds. All 86 previously grouped records
+remain unchanged. Fifteen groups describe ongoing activity and must use the
+checked detail-only preference in a future reading, not a dated timeline card.
+Grouped draft SHA256:
+`8b8e5e5a0015ebe5afc24ba9bdcf5ccb323c21915ff89e019efe69cc562969b2`.
+Receipt SHA256:
+`7702d1da1deed62531f5edc80fe6f746b7240ac36c1128741a2ee2bed0dbd6b6`.
+The earlier save attempt failed on an empty-field assertion and is preserved.
+The separately reviewed resume completed without extraction model calls.
+No narrative was generated or accepted. Reading preparation is next; grouping
+completion does not establish factual acceptance or a usable full-deal product.
+Root's combined correction/grouping checks pass 79 tests and type checking.
+The actual retained QTS conversion check also passes without a new extraction
+call. It preserves all 26 decisions, seven unresolved records and one context
+edge, removing only a duplicate citation in a separate result. The original
+failed result remains unchanged. This does not close a plan task or qualify
+a full deal.
+Current handoff: `docs/handoff/CURRENT-HANDOFF-2026-10-27.txt`.
+
+The repeated Board-sidebar wording now has a shared, reviewed detail-selection
+transform. It creates a new reading revision, keeps original claims and sources,
+and refuses stale, foreign, held or protected calculation participants. Actual
+current Metsera verification removes two reviewed repetitions while preserving
+the IPO/regulatory qualifications, valuation links and complete search index.
+Seven focused checks passed independently; 41 related checks and type checking
+passed. A separate local successor is saved and its file hashes independently
+checked. All ten existing display reviews now have explicit checked inputs.
+All 119 sidebars were compared: only the two intended January 23 omissions
+differ. The successor is available through the explicit local registration
+`metsera-detail-consolidated-local-20261027`, revision
+`81bec558ef71353d6aa928b00ba44cc6c376dd68f05046aee2d863dd86d1cc2e`.
+The default registration and online product are unchanged. Local browser checks
+confirm January 23 detail and its inline source, plus August 11 consideration,
+conditions and both current/prior comparison sources. A temporary test login
+in the URL initially blocked browser fetch; a clean URL with the authenticated
+session resolves that test setup issue. August 12's structured advice and
+August 17's five milestone payments remain available. Literal search for
+"closing certainty" returns two facts and one Background passage; expansion
+shows the original quotations and links to the exact successor revision.
+August 12 still has repeated descriptive and decision paragraphs. It requires
+further exact source-reviewed consolidation, not broad text deduplication.
+The development server warns that the
+initial page data is 248 kB. Hosted performance remains unverified. No plan item
+is closed by these checks. This is not automatic semantic acceptance.
+
+The pending event-detail loading defect now has a local fix and independent
+review. Page and sidebar callers share an in-flight event request without
+sharing cancellation. The focused demand suite passes 58 tests. Root's combined
+UI, client, prospective-correction, split-opinion and catalogue check passes
+60 tests. This change is not deployed. Hosted latency remains unverified beyond
+the separate application sign-in. No performance completion is claimed.
+
+### Historical checkpoint, 20 October 2026
+
+The goal is not complete. Work remains limited to the agreed five pilots.
+The live preview is unchanged by the current work.
+
+Latest verified local results: the complete regression run finished with 5,305
+passes, eight skips and no failures across 19 groups. Log:
+`/tmp/ds-root-owner214-final-regression2.log`. The 20 new database compatibility
+tests passed separately and were not included in that already-running suite.
+No database change has been applied online.
+The subsequent complete suite finished with 5,337 passes, eight skips and no
+failures across 19 groups:
+`/tmp/ds-root-owner214-measurement-complete-regression.log`.
+It includes the database tests and initial measurement tests. Later measurement
+changes and the new read-only command passed 27 separate root checks in
+`/tmp/ds-root-local-ordinary-measurement-review.log`. Those checks include
+actual synthetic worker-to-audit execution, cold command reopening and refusal
+of changed or advancing data. They do not qualify source meaning.
+Fresh QTS configuration 2.14 completed batch seven at 28 of 74 passages, with
+28 reserved calls and a clean pause at job version 84. Root verified all 1,544
+saved-file hashes and all five batch-file hashes. Root also checked all 28
+native responses: each final answer matches the sole completed agent message,
+both text hashes match, exit status is zero and parser 1.2 accepted the response.
+Source 27 correctly records readiness to propose, not an actual priced bid.
+The stated funding source appears as a condition, which still needs semantic
+review rather than an assumption that it is a condition to signing.
+All three parallel reviewers then reported a usage limit. A later account
+check reported available capacity, and an independent reviewer resumed
+successfully. Its batch-seven checks passed, including unchanged prior history.
+All three reviewers have now resumed bounded checks. Batch eight finished at
+32 of 74 passages and job version 96. Root verified all 1,731 saved-file hashes
+and the five batch-file hashes. Both source reviews preserve the $75 cash offer,
+its two distinct 19% comparison bases and the separate May 7 closing price.
+May 8 communication and May 10 diligence discussion remain separate. The May 12
+meeting retains its incomplete continuation instead of inventing discussion.
+No complete fresh pilot is claimed.
+Batch nine then completed at 36 of 74 passages, job version 108, with no retry.
+Root and independent checks verify 1,912 saved files and the five batch files.
+The May 12 meeting owns its continued discussion, while May 5 remains only a
+historical reference. Both source reviews confirm all three requirements in
+the subsequent communication: improved price, quarterly dividends through
+closing and a go-shop. Adviser joining order, discussion qualifiers placed in
+conditions and loss of explicit Board-belief attribution remain review issues.
+Batch ten is running under the same four-call limit.
+Batch ten subsequently completed at 40 of 74 passages and job version 120.
+Root and independent checks verify 2,066 saved files and five batch files.
+Both source reviews distinguish draft NDA delivery from execution on May 13,
+and preserve extension of the agreement term and standstill through May 13,
+2022. Batch eleven completed at 44 of 74 passages and job version 132.
+Independent checks verify 2,288 saved files and five batch files. The root
+read-only measurement command also verified this saved result. The May 13
+meeting now passes the earlier processing failure. Its May 12 reference does
+not become a second meeting owner. Both May 14 premium records remain held.
+The incomplete remedy clause remains unresolved until its continuation.
+There have been 44 completed calls, no provider failures and no retries.
+Two additional saved-meeting tests and the test-list check passed locally.
+Batch twelve completed at 48 of 74 passages and job version 144. Root and
+independent checks verify 2,475 saved files and five batch files. The continued
+May 14 proposal preserves the 9% equity-value reverse fee and the request to
+contact four banks. The May 15 instruction retains all required non-price
+terms. The May 16 negotiation preserves its terms but omits links to the prior
+proposal and Board instruction. This remains a recorded review issue.
+Batch thirteen completed at 52 of 74 passages and job version 156. Root and
+independent checks verify 2,667 saved files and five batch files. The May 16
+meeting permits three non-exclusive bank contacts. Continuing diligence and
+updates remain aggregate activity with unknown counts. The May 21 document
+remains a draft with a 45-day go-shop and the stated 15-day tail. Additional
+extraction commentary and missing related-event links remain recorded issues.
+Batch fourteen completed at 56 of 74 passages and job version 168. Root and
+independent checks verify 2,827 saved files and five batch files. The May 25
+Blackstone draft preserves the 40-day go-shop and 10-day tail without changing
+the fee percentages. Proposed rollover rights and the Company's deferral
+remain distinct, with no invented agreement. Missing document-history links
+remain a review concern. Batch fifteen completed at 60 of 74 passages and
+job version 180. Root verified 3,000 saved files and five batch files.
+Independent content review preserves topic-only negotiation, three May 31
+drafts, continuing progress rather than completion, and the restriction on
+partnership discussions before the June 4 market-close cutoff. That negative
+timing statement must not be presented as a completed meeting.
+Batch sixteen completed at 64 of 74 passages and job version 192. Root
+verified 3,188 saved files and five batch files. Independent content review
+preserves agreement on material deal terms separately from signing, the
+June 3 listen-only permission and the restriction through June 4 market close.
+The expected $140–150 million distribution retains its assumptions and an
+unknown disclosure date, rather than becoming a June 3 payment agreement.
+Batch seventeen completed at 68 of 74 passages and job version 204. Root
+verified 3,382 saved files and five batch files. Independent review preserves
+the June 4–6 negotiation period, exact retained/cashed-out unit counts, the
+qualified estimated tax payment and the extended tax-protection dates.
+The June 6 joint financial analysis remains reported-only, with no invented
+fairness conclusion before the next passage.
+Batch eighteen completed at 72 of 74 passages and job version 216. Root
+verified 3,573 saved files and five batch files. The final Board passage
+preserves separate qualified bank opinions, management exclusion from the
+executive session and June 6 approval. Three early-June-7 signings remain
+separate from announcement arrangements and the start of go-shop outreach.
+Minor discussion coverage and missing historical links remain review limits.
+Batch nineteen has saved all 74 passages. The current snapshot contains 279
+candidates: 259 mechanically resolved, 13 held for review and seven unknown
+concepts. These counts do not establish source accuracy. Section-reference
+reconciliation is running before the source audit. The last passages retain
+seven contacted plus one inbound party, the two/six cohort composition,
+one shared NDA/diligence participant and zero bids. The July 17 expiry is
+clear in the source but remains structurally held because no actor is stated.
+No saved answer has been rewritten.
+Batch nineteen then paused cleanly at job version 228. It used two extraction
+calls and two reference-checking calls, bringing the total to 76. Independent
+checks verified 3,758 saved files, five batch files and all 76 native responses.
+The reference checks added three supported historical links. They did not
+resolve the recorded wording or missing document-history concerns. Batch
+twenty is running with a maximum of four further calls and no retries.
+The generic local reading compiler passed all three root tests, plus the
+active-test-list check. It binds the page, search and source files by exact
+hashes and reopens the result in a separate process. Changed inputs, foreign
+records, held facts and unsafe paths are refused. These are synthetic
+integration tests, not a claim that the fresh QTS page is complete.
+Two further synthetic document-history tests passed with the test-list check.
+They retain three draft instrument names in one transmission row, without
+creating three executed documents. Existing history links can support this
+presentation. Real QTS links still require review against the checked records.
+Source checking targets original extracted candidates. The downstream trace
+confirms that reading defaults to the original value and marks later revisions
+as not audited. A changed revision needs separate checked selection. No
+automatic approval of revised values was found. In particular, the repaired
+May 21 continuation is not yet qualified merely because it was reconciled.
+The first two source-check batches have completed. In the second batch the
+checker incorrectly supported the full Alinda description, including added
+commentary that the source text was cut off. Root and independent review
+confirm that the citation is exact but does not support that commentary as a
+deal fact. This is a semantic audit failure, not a transport or format failure.
+It remains in the retained results. No automatic qualification is claimed.
+The compiler's additional fresh-2.14 proof test passed in the root's seven-test
+group. Full saved proof inputs are now required for that input form, even
+when the displayed page has no calculation that would otherwise request them.
+Batch twenty paused cleanly at job version 240. Root and independent checks
+verified 3,801 saved files, five batch files and all 80 native outputs.
+The 80 calls comprise 74 passage extractions, three reference checks and
+three of 52 planned source-check groups. No provider failure or retry occurred.
+The read-only measurement command also passed at this exact saved checkpoint:
+2,844,886 ms in completed model operations, 3,392,060 reported input tokens
+and 123,174 output tokens. Token counters are not additive billing totals;
+dollar cost remains unknown. Batch twenty-one is running with four calls.
+An isolated prose-support diagnostic is prepared. Its five tests and the
+test-list check pass. The baseline request and prompt are unchanged; a
+versioned comparison prompt adds only a general rule requiring support for
+every assertion in a factual field. Source-stated uncertainty is preserved.
+Preparation also passed against the actual saved failing audit request.
+Independent no-call capture from the frozen provider matches the reconstructed
+baseline byte for byte. This does not prove that the original dispatched prompt
+was retained. The separate two-call experiment is now frozen at
+`d00e3028da145e0632f5cab56a40a8cfced0aeadce62e80160f2962b0431bfb7`.
+Its baseline call completed and independently reproduced the original prose
+support error. The other five comparison facts retain their proper distinctions.
+The revised-instruction call completed. It marks the mixed factual description
+unsupported while retaining the valid event classification. Root and independent
+content review confirm the other five comparison facts retain their outcomes.
+The proposed shorter description does not invent the missing object, but it
+does not reconstruct the continuation either. It remains an unapplied proposal.
+This one paired test supports the instruction on this case only.
+Thirteen preparation/execution tests and the test-list check pass. Each arm
+permits one call, with no retry. Both calls have been used.
+The normal frozen audit remains unchanged.
+Both native responses and exact prompts passed independent verification:
+two calls total, one per arm, no retries. Baseline result hash:
+`11e6ab8b0ea7a189453313c411e86712aad5e9a22c94aff342ea304283b88195`.
+Revised-instruction result hash:
+`3fab0f998e2e6f5d4cfa55832737ad161e336922b3e4a65f7e8fcf7bf8f554ff`.
+No facts were accepted and no broader accuracy claim is made.
+The complete filing does contain the missing word: source 2 ends with
+"50% interest in the unconsolidated", sources 3 and 4 are page furniture,
+and source 5 begins "entity." The tested audit request contains only sources
+0–4. The word is unavailable to that request, not missing from the filing.
+Source 5 links the joint-venture event but its record covers a future development
+opportunity. No later revision repairs the original ownership description.
+Context selection across page furniture therefore remains a separate issue.
+An unselected audit profile 2.6 now addresses that context-selection issue.
+It verifies original model records before treating a bare page number or
+contents marker with no extracted records as page furniture. Crossed source
+units remain in the request unchanged. It retains explicit limits of 16 source
+units, six candidates and 98,304 batch bytes, with a 12-unit scan bound per
+direction. Missing or changed original records and context overflow refuse.
+Root review corrected inherited limits and added checks of the saved record's
+own request and response identities. All 32 focused checks pass:
+`/tmp/ds-root-furniture-context-review.log`.
+Root also planned all 279 actual QTS candidates with the full prompt renderer:
+52 batches, at most 14 source units and six candidates, with the largest
+rendered prompt 123,814 bytes under the 131,072-byte limit.
+The target batch includes the exact source 5 continuation.
+No model calls, selected-setting changes or changes to the frozen run occurred.
+Independent review of audit group 19 found the same prose-support error in
+another record: a condition describing where the supplied passage ends was
+treated as source-supported. This remains a recorded failure in the original
+audit. The separate instruction test has not replaced that result.
+The context selector now passes original records through ordinary execution,
+pause/resume, recovery, bundle reconstruction and saved-result reopening.
+Missing or changed originals refuse before a write or provider call; reopening
+a completed synthetic run makes no further call and preserves unsupported-field
+holds. Root's 96 affected tests pass:
+`/tmp/ds-root-furniture-runner-review.log`.
+It remains unselected. No real audit has run under profile 2.6.
+The separate opt-in profile 2.7 adds the tested prose-support instruction with
+its own prompt identity. It preserves the existing 2.1 and 2.6 prompt bytes.
+Root reviewed the implementation and passed 16 focused checks, including
+pause/resume, saved-result reopening and exact native prompt sizing:
+`/tmp/ds-root-prose-support-profile-review.log`.
+Independent full-input planning fits all 279 QTS candidates into 52 batches,
+with a largest rendered prompt of 125,265 bytes. These are implementation
+checks, not proof of improved meaning. The positive uncertainty test checks
+unchanged text and instructions, not actual model behaviour on that clause.
+No real calls, default changes or acceptance use profile 2.7.
+Independent review found that the new selector also needed to verify the
+saved passage-order record against its content identity. Both new profiles now
+refuse a changed body or order before a store write or model call. Root's 18
+focused checks pass in `/tmp/ds-root-prose-manifest-review.log`. Root repeated
+full QTS planning after this fix: 279 candidates, 52 batches, at most 14 source
+units and 125,265 rendered bytes. No source text changed.
+Both new profiles now pass complete original extraction records through the
+local runner, its status reader and the saved-audit reader. Their actual input
+keys bind the selected prompt identity. Root verified 20 focused tests and 103
+existing runner, recovery and reader tests:
+`/tmp/ds-root-prose-local-reader-review.log` and
+`/tmp/ds-root-prose-local-legacy-regressions.log`.
+The ordinary worker's existing configuration remains unchanged. Profile 2.7
+is not yet selectable through that worker or used for a real audit.
+The next-stage package, grouping, compilation and role-boundary checks passed
+14 tests in `/tmp/ds-root-next-stage-readiness-tests.log`. These use synthetic
+test data and do not claim a finished QTS reading.
+The root's combined 20-test check passed with no failures:
+`/tmp/ds-root-extraction-integration-20261020.log`. This includes the separate
+experiment controls, local reading preparation and document-history checks.
+The subsequent complete regression run passed 5,384 tests with eight skips
+and no failures across 19 groups:
+`/tmp/ds-root-current-extraction-complete-regression.log`.
+The new unselected page-furniture context selector is later work and is not
+claimed as verified by this already-started run.
+Two consecutive source-check groups also expose inconsistent treatment of
+ongoing bilateral activity: several months of Party A diligence is held,
+while two periodic-discussion records for the same party are supported.
+All three use an unknown count and OTHER count unit. The source facts remain
+available, and the hold is not overridden. The recurring-activity rule needs
+general clarification, without turning a period of activity into one event.
+Batch twenty-one paused cleanly at job version 252 and 84 calls, with seven
+of 52 source-check groups complete. Root verified all 3,821 saved files and
+five batch files before starting batch twenty-two. The independent review
+reached mutable worker state after the next batch started, so its later check
+must not be described as independent verification of that prior live state.
+Original call and immutable-file checks remain separate.
+Batch twenty-two paused at job version 264 and 88 calls, with 11 of 52
+source-check groups complete. Root and independent checks verified all 3,841
+saved files and five batch files before batch twenty-three started. All 88
+native answers match their saved outputs; prior immutable records are
+unchanged. Batch twenty-three has a four-call limit and no retries.
+Batch twenty-three completed at job version 276 and 92 calls. Root and
+independent checks passed all 3,861 saved files, five batch files and all
+92 native answers before the next batch. The source audit is 15 of 52 groups
+complete. Batch twenty-four is running with four calls and no retries.
+Batch twenty-four completed at job version 288 and 96 calls. Root and
+independent checks passed all 3,881 saved files, five batch files and all
+96 native answers before the next batch. The source audit is 19 of 52 groups
+complete. Batch twenty-five is running with four calls and no retries.
+Batch twenty-five completed at job version 300 and 100 calls. Root and
+independent checks passed all 3,901 saved files, five batch files and all
+100 native answers before the next batch. The source audit is 23 of 52 groups
+complete. Batch twenty-six is running with four calls and no retries.
+Batch twenty-six completed at job version 312 and 104 calls. Root and
+independent checks passed all 3,921 saved files, five batch files and all
+104 native answers before the next batch. The source audit is 27 of 52 groups
+complete. Batch twenty-seven is running with four calls and no retries.
+Batch twenty-seven completed at job version 324 and 108 calls. Root and
+independent checks passed all 3,941 saved files, five batch files and all
+108 native answers before the next batch. The source audit is 31 of 52 groups
+complete. Batch twenty-eight is running with four calls and no retries.
+Batch twenty-eight completed at job version 336 and 112 calls. Root and
+independent checks passed 3,961 saved files, five batch files and all 112
+native answers before batch twenty-nine started. The audit is 35 of 52
+groups complete. One raw answer contains an invalid source identifier.
+The unchanged validator excludes that field's support and marks its evidence
+partial. The original answer is retained, with no retry or silent repair.
+Batch twenty-nine has the same four-call limit.
+Batch twenty-nine completed at job version 348 and 116 calls. Root and
+independent checks passed all 3,981 saved files, five batch files and all
+116 native answers before batch thirty. Audit progress is 39 of 52 groups.
+Batch thirty has a four-call limit and no retries.
+Batch thirty has completed at job version 360 and 120 calls. Root verified
+all 4,001 saved files and five batch files. Independent final controls also
+passed, including all 120 native responses. The audit is 43 of 52 groups
+complete. Batch thirty-one is running with the same four-call limit.
+Batch thirty-one completed at version 372 and 124 calls. Root verified
+4,021 saved files and five batch files; independent controls also passed all
+124 native responses. The audit is 47 of 52 groups complete. Batch thirty-two
+is running with four calls and no retries.
+Batch thirty-two completed at version 384 and 128 calls. Root verified
+4,041 saved files and five batch files. Independent checks confirmed all
+128 native responses and unchanged prior results. The audit is 51 of 52
+groups complete. Batch thirty-three is running for the remaining group.
+Batch thirty-three completed at version 387 with READY status and 129 calls.
+Root and independent checks passed 4,046 saved files, two batch files and all
+129 native responses. All 52 audit groups have finished. The source review
+found 279 findings, 2,103 exact citations and one invalid citation. Audit field
+coverage remains partial: 273 supported and six partial findings. Nine proposed
+corrections remain unapplied. READY means processing finished, not that all
+facts passed. A separate local package is being checked before timeline work.
+The five-file QTS package passed root and independent cold reopening checks.
+Its report is
+`.extract-runs/qts-ordinary214-ready-package-20261020.verification.json`.
+The separate grouping input retains 19 source-audit holds and adds the two
+independent negative observations, without changing extracted values. Twelve
+grouping packets are prepared. The first actual grouping call is running;
+no new complete reading or online product is claimed.
+The first grouping call was received but failed exact evidence validation.
+It duplicated a valid context-link citation in the individual decision.
+Read-only replay through the existing frozen format converter removes exactly
+that duplicate and passes validation. The source review retains seven
+unresolved records and supports the other 19 grouping decisions. The original
+failure and raw output remain unchanged. A separate checked consumption path
+is being tested; there has been no retry, new fact acceptance or fabricated
+successful call result.
+The final read-only QTS measurement also passed:
+`/tmp/ds-root-qts-ordinary214-final-measurement.json`.
+It records 129 completed calls, zero transport failures and 76 planned pauses
+that made no call. Model-operation time totals about 41 minutes for extraction,
+two minutes for reconciliation and 103 minutes for source audit. These figures
+exclude later grouping and reading. Billing cost and semantic accuracy are not
+inferred from token counts or completion status.
+The independent review identified a downstream gap: an error missed by the
+source audit had no negative hold in the later reading. A new optional importer
+and package-grouping path are being tested. They bind independent observations
+to exact source bytes, selected values and original producer records. They
+only add conservative negative holds, with no fact acceptance or field repair.
+The integration test exposed a separate display invariant: a held meeting
+detail was still required to belong to a visible meeting group. A small
+reproduction now passes after excluding only unassigned, negatively held
+meeting details from that display requirement. Root verification now passes
+57 tests, including full package preparation and reopening, in
+`/tmp/ds-root-independent-holds-integration.log`. An independent populated
+package test also passed. The optional importer runs in a fresh process with
+checked code files, rejects changed observations and cannot add positive
+support. This does not update the old frozen QTS runtime. Its meeting-detail
+compatibility is being checked before any actual package uses these holds.
+The actual two-record observation input is saved separately at
+`.extract-runs/qts-independent-negative-observations-20261020.json`, SHA-256
+`231b6ae89407779f2446595bcae85871c5f71bbe66b524633e102a2688c09d8b`.
+A read-only check verifies both original values, producer records and source
+quotations. It proposes two unresolved holds, with no fact acceptance.
+The frozen display code cannot yet process the second held meeting detail.
+A separate checked reading-code copy is being added, without changing the
+original extraction or its audit inputs.
+The actual source check also verifies that references cannot resolve to the
+two held records and that all 277 other selected records remain unchanged.
+An independent reviewer confirmed both source findings. The new explicit
+reading-code option passed a populated package test with separate extraction
+and reading code, including changed-code refusal and saved-call reopening.
+Full generated-reading assembly with that option is still being tested.
+That assembly now passes. Root's final ten-test group also passes all old
+and new package paths, isolated saved-call reopening, changed-code refusal
+and the test-list check:
+`/tmp/ds-root-reading-runtime-final-integration.log`.
+The separate QTS reading-code copy is
+`.extract-runs/qts-observation-reading-runtime-20261020-v1`, with 1,120 checked
+files and receipt hash
+`02ebca52d5c42ebb489c90f4267243464ce2501a43c2dfb323db3d35aa640e04`.
+Creating it made no model call and did not change the extraction runtime.
+It has not yet generated an actual QTS reading.
+The improved audit instructions are also being connected as a separate
+DEVELOPMENT-only option: ordinary job 1.10, audit 2.7 and result package 1.6.
+Extraction 2.14 and its prompt stay unchanged. Existing job 1.9 continues to
+use audit 2.1. No setting, database or frozen run has been switched.
+Root's two empty/populated package-to-reading tests now pass for that option:
+`/tmp/ds-root-prose27-package-grouping.log`. Four further root tests pass for
+exact policy selection, normal pause/resume, saved field-support review and
+rejection of old or changed bindings:
+`/tmp/ds-root-prose27-policy-selected-review-final.log`.
+Thirteen older package tests and independent older review checks also pass.
+The complete suite found two older tests that still required a held meeting
+detail to stop all grouping. The tests now require the record to remain in
+the request as unresolved and reject an attempt to assign it to an event.
+All 31 grouping tests pass; unheld ownership checks remain unchanged.
+The complete suite is running again in
+`/tmp/ds-root-prose27-complete-regression-v2.log`. These use synthetic local responses, not
+fresh model results on a pilot. Failed-run retry recovery is not supported
+by the new option, and has not been added.
+The new compiled-reading integration also passed two root checks in
+`/tmp/ds-root-prose27-compiled-integration.log`. It covers all eight pages,
+detail loading and search, with held records excluded from coded results
+but source passages still available as literal matches. It uses synthetic
+responses, not a completed pilot reading.
+Fresh Inphi preparation then stopped before any model call because its
+governed source bundle still binds the original intake, while the runner
+created a new intake. The failed partial directory is preserved. The source
+check has not been weakened; a compatible handoff is under investigation.
+The compatible handoff now passes eight new and existing harness checks,
+two independent root checks and typecheck. It requires the original admitted
+source file and its exact hash, derives a new intake-bound bundle without
+changing source text or ranges, and checks that derivation when reopened.
+Fresh Inphi run `inphi-ordinary214-audit27-20261020-v2` is prepared with zero
+model calls. Its frozen hash is
+`73cdfae0b0fa168ae53ce13d644ca8874b6a5a37f7cf0c4ca1dfc667da5c3f13`.
+The failed first preparation remains separate and unchanged.
+Root cold reopening and independent preparation checks passed. The latter
+verified all 1,120 runtime files, original source and admission files, exact
+policy selection, and zero prior calls or imported analysis. Inphi batch one
+is now running with a four-call limit and no retries, alongside QTS's
+remaining source audit. QTS remains the first new reading delivery.
+Inphi batch one completed at 4 of 76 passages and version 12. Root and
+independent checks verify 305 saved files, five batch files and all four
+native responses. The two relative-date meeting review holds remain. Batch
+two is running with the same four-call limit. The actual measurement shows
+four completed calls, four planned zero-call pauses, no transport failures
+and no quotation-location errors. This is not semantic acceptance.
+Inphi batches two and three completed at 12 of 76 passages and version 36.
+Root verified all 703 saved files and five batch files for batch three.
+Independent checks confirmed the 12 native responses and 47 exact source
+quotations. Source four still contains extraction commentary and an incomplete
+position; source five separately contains the full qualified position.
+These remain source-review issues, not accepted facts. Batch four is running
+for passages 12–15, with four calls and no retries.
+Inphi batches four and five completed at 20 of 76 passages and version 60.
+Root checked 1,086 saved files and five batch files for batch five. Independent
+source review checked all 76 quotations across 20 passages. It preserves the
+draft NDA, the later execution, the conditional request for future amendments,
+and three distinct Board or management meetings. No new concrete content
+defect was identified in these passages; the earlier issues remain for audit.
+Batch six completed at 24 of 76 passages and version 72. Root verified 1,265
+saved files and five batch files. Root and independent read-only measurements
+both passed, with 24 completed native calls, 24 planned pauses and no transport
+failure. All 87 source quotations match. Three records remain structurally
+held, including an undated follow-up contact. Batch seven is running.
+Batch seven completed at 28 of 76 passages and version 84. Root checked
+1,490 saved files and five batch files. Root and independent measurements
+confirm 28 completed calls, 28 planned pauses and no transport failures.
+All 112 quotations match source text. Five records remain held, including a
+source-reported premium and advice without disclosed substance. The Board
+instruction retains higher value, at least 40% cash and the restriction on
+exclusivity unless an acceptable proposal arrives. Batch eight is running.
+Batch eight completed at 32 of 76 passages and version 96. Root checked
+1,693 saved files and five batch files, plus unchanged prior immutable files.
+Independent verification confirms 32 native calls and no transport failures.
+All 131 quotations match. Source 30 adds source-completeness commentary to
+deal prose, which is retained as a specific test for audit 2.7. Its $175 target
+counterposition must appear in price history without becoming a bidder offer.
+The five existing holds remain. Batch nine is running.
+The read-only measurement command now supports the exact new job and audit
+versions. It also rechecks governed-source lineage through the frozen run's
+validator before and after measurement. Seven root checks pass in
+`/tmp/ds-root-prose27-governed-measurement-review.log`, including refusal of
+changed original admission evidence and separate counting of planned pauses.
+No pilot accuracy or dollar-cost estimate has been inferred from these tests.
+The complete regression rerun finished: 5,414 passes, eight skips and no
+failures across 19 groups in
+`/tmp/ds-root-prose27-complete-regression-v2.log`. The later compiled-reading,
+governed-admission and measurement additions also passed their separate root
+checks noted above; they were added after this suite started. The eight
+existing missing-fixture skips remain, not new passes.
+Independent preparation for the actual QTS document page is saved in
+`.extract-runs/qts-ordinary214-document-history-readiness-20261020.json`.
+It identifies 15 original records and their source passages, distinguishes
+existing links from proposed links, and retains incomplete audit status.
+It does not apply links or infer execution from document delivery.
+The next Inphi run's source inputs are verified in
+`.extract-runs/inphi-next-ordinary-readiness-20261020.json`: all 76 Background
+passages and the original merger-agreement transaction anchor match.
+No Inphi run has been prepared or called, and no old answers will be imported.
+
+The independent-observation comparison helper passed nine new tests and the
+root's 14-test focused group. It checks exact saved candidate, source, producer
+and field identities, retains original and validated findings, and labels
+unmatched or ambiguous entries for review. It does not decide semantic
+equivalence or produce an accuracy score. A historical 56-batch Tiffany audit
+also passed the format check with all 15 proposals retained. No fresh QTS
+audit result is implied by that compatibility check.
+Independent diagnosis of missing document links found that the relevant
+earlier drafts were supplied in context. The existing reference format also
+permits links between a transmission, its terms and a response. Empty arrays
+were therefore not caused by missing context or an unavailable reference
+type. Current instructions expressly require price-to-proposal links, but do
+not expressly require these non-price document links. A later general
+instruction change needs positive and unrelated-same-date negative tests.
+The current frozen run remains unchanged. A related-event link alone must
+not be treated as proof that two records belong to the same event.
+Two test-only audit-boundary cases now preserve the demonstrated limitation:
+an empty link list has no field-support leaf to mark unsupported, and a
+structurally valid proposed link does not establish source meaning or clear
+an existing issue. The root's 12-test comparison and boundary group passed.
+These tests expose the gap; they do not fix or qualify relationship completeness.
+
+The new local measurement function has 11 passing tests, including refusal of
+changed answers, missing or duplicate calls and mismatched model settings.
+It also processed the actual 28-call QTS records without making calls or changing
+saved data. It reports 922,890 ms in completed model operations, separately from
+2,009,376 ms elapsed including pauses. There are 133 candidates: 125 resolved by
+mechanical processing, two held for inadequate proof and six unknown concepts.
+These are not semantic accuracy scores. Source review has not run for this
+fresh result. Actual model identity and dollar cost remain unreported.
+Two independently recorded source observations are saved in
+`.extract-runs/qts-ordinary214-root-source-observations-20261020.json`.
+Both match the unchanged candidate fields and source quotation hashes. Keep
+them outside the automated audit input so its ability to detect these errors
+can be measured. They concern extraction commentary in factual fields, not
+whether the underlying joint venture or board discussion occurred.
+The status field used by `/admin/launch-plan` now separates the latest partial
+fresh run from the older extraction checkpoint. All 16 checklist tests pass,
+including rendered status and preservation of incomplete Phase 4 tasks.
+This is a local page check, not an online deployment.
+
+The five local readers use historical extraction results with explicit source
+corrections. They are not proof that a fresh ordinary job completes without
+developer intervention. The next system work is to combine the tested fixes,
+connect that exact configuration through the ordinary job and saved-result
+reader, and measure one complete pilot before repeating across the five.
+The repaired QTS source audit continues separately. Do not substitute further
+manual preview repairs for this end-to-end requirement.
+
+The explicit new configuration now passes local tests from extraction through
+saved results, the compiled reading and review. It combines complete
+parenthesised comparisons with the recent-meeting context fix. These are
+synthetic integration tests, not a completed fresh pilot. Retry checkpoint
+support also passes focused and recovery tests. The complete regression result
+is recorded above. No installed setting
+or hosted version has changed. Operation-local verification reuse also passes
+isolation and changed-input tests; full-pilot performance remains unmeasured.
+The next real pilot must use the ordinary coordinator and worker, not just
+the local extraction runner. The private file-backed development test path now
+passes tests through the actual coordinator and worker. Its explicit policy
+includes the tested startup-notice parser. The old installed policy is unchanged.
+The four-call limit, separate-process continuation, changed-file refusal and
+single-attempt launcher pass root and independent checks. Runtime code and
+dependencies are copied and pinned for each run. This does not test the hosted
+database. Fresh QTS was prepared with zero imported answers and zero calls:
+`qts-ordinary-profile213-parser12-20261020-v1`, frozen hash
+`901726cd1c78c61c0523c554358e3fcac48c1993a0d9a5bb5cc3cbac59ab8193`.
+Preparation preserves the agreement-based transaction identity and the separate
+proxy source identity. The new regression test refuses substituting the proxy
+for the transaction anchor. Root's seven focused tests pass. The first four-call
+batch saved sources 0–3 and passed root and independent checks. The second batch
+also passed, saving sources 4–7. The third passed, saving sources 8–11. The fourth
+saved sources 12–15 and passed root and independent checks. The fifth also passed,
+saving sources 16–19. The sixth saved sources 20–23 and passed root and
+independent checks with the source-22 issue recorded below. The seventh saved
+sources 24–27 and passed the same checks with a condition-wording issue recorded.
+The eighth saved sources 28–31 and passed root and independent checks. Both
+source-reported 19% premium comparisons retain their separate bases and pass
+numeric checks, subject to semantic audit. The ninth saved sources 32–35 and
+passed root and independent checks. It keeps the May 12 meeting owner across
+the page break and all three requirements for further engagement. The tenth
+saved sources 36–39 and passed root and independent checks. Draft NDA delivery
+remains distinct from May 13 execution, with the agreement term and standstill
+extension retained. The eleventh batch made two calls, saved source 40 and
+retained the source-41 response, then failed with
+`MEETING_DETAIL_CONTEXT_OWNER_AMBIGUOUS`. Only 41 of 74 units are committed.
+The source-41 response correctly identifies the May 13 owning meeting and
+separately refers back to May 12. The validator rejects any related meeting,
+contrary to the distinction expressed in the instructions. Removing only that
+historical reference makes the saved response pass the narrow validation test.
+No raw response was changed and no continuation is claimed. The failed run is
+preserved. A separate explicit configuration will distinguish ownership from
+historical context across processing, grouping and display, with old versions
+unchanged. Both source-40 premiums, including the parenthesised 20.5% comparison,
+passed numeric checks and still require source-meaning review.
+The explicit 2.14 correction now passes the worker test with both meeting links
+retained across a separate-process restart. Earlier versions retain their old
+behaviour. Tests also refuse missing, conflicting or unrelated meeting owners.
+The matching saved-result package now passes the nonempty integration test,
+including cold reopen, review preparation and meeting grouping. Integration
+tests exposed its missing version support before any new real extraction was
+started. Root's six coordinator, worker and cold-package tests pass for both
+the old default and the explicit new configuration. The 79 focused package and
+review regressions also pass. All four full timeline-generation test cases pass,
+with a further privacy check on the new nonempty case. A fresh QTS run is now
+prepared with zero imported answers. Its first batch saved sources 0–3 and
+passed root and independent control checks, with the source-2 page-break
+commentary retained as a source-audit issue. The second batch saved sources 4–7
+and passed root and independent source and control checks. Eight calls, no
+retries. The approximately 30 contacted providers and approximately 30 providers
+in discussions describe stages of the same population, not 60 distinct parties.
+The third batch saved sources 8–11 and passed source and control checks. Twelve
+calls, no retries. Source 8's recurring introductory discussions are labelled as
+a contact and remain a granularity check for the source audit. The continuation
+in source 11 retains Party B without borrowing Party A's meetings. The fourth
+batch saved sources 12–15 and passed root and independent source, saved-file,
+transport and unchanged-history checks. Batch five saved sources 16–19. Root
+hash, source and independent transport checks pass. Batch six saved sources
+20–23. Root hash checks, independent source review and transport checks are
+complete. Batch seven is running. Twenty-four calls, no retries. Source 17 preserves the unfinished presenter
+name as unresolved instead of guessing across the page break:
+`qts-ordinary-profile214-parser12-20261020-v1`, frozen hash
+`4ba8f2de5a1960a08ba42b3c0e30471b33fdf8cbf1d7423cdfd9f7763decd059`.
+Source 20 correctly joins both presenters to the March 4 meeting. Its approval
+also repeats the separate expedite instruction in a conditions field. Preserve
+this classification issue for audit: the source does not expressly make approval
+conditional on that instruction, and the reader must not count it twice.
+Source 21's recurring management/director updates are typed as contacts. Their
+wording is supported, but discrete-event classification remains an audit item.
+Source 22 again places extraction-boundary commentary in a conditions field.
+That is not a factual condition and must be checked separately from concept
+support. Counsel attended, but the extracted attendance omits the fact that
+they joined after the initial update. Do not imply attendance throughout.
+Root and independent checks verify the source and 1,112 copied runtime files.
+The latest complete regression attempt stopped on one older expanded-role
+audit-timeout test: recovery found no audit store. The case passes alone. Its
+one-second synthetic-provider allowance can expire before extraction finishes,
+so the test now permits ten seconds and asserts that the deliberate audit call
+actually started before recovery. The simulated audit still exceeds that limit.
+Production limits are unchanged. All 12 cases in the affected file now pass,
+including normal operation and actual timed-out audit recovery across all six
+configurations. The subsequent complete run passed, as recorded above. The
+earlier failed run is retained.
+The following issues describe the historical 2.13 run, not the new run's progress.
+The source-2 joint-venture
+description still contains a page-break comment, and source 6 classifies a period
+without progress as an individual event. Both are recorded for audit and reader
+checks rather than manually edited. Source 8's plural-contact classification is
+also a watch item; source 11 correctly uses the earlier Party B evidence.
+Source 22 adds a page-break note to a board-discussion condition. This is
+extraction metadata, not a substantive condition, and remains an explicit audit
+and reading check. No raw answer has been changed to hide these issues.
+Source 26's condition attaches “only after” to the restrictions rather than the
+permitted discussions. The action and both prerequisites are retained, but the
+condition cannot safely stand alone. This remains a semantic audit issue.
+Forty-two calls, no retries, no imported answers. Source 12's general NDA drafting
+has no stated negotiating position and correctly remains under review.
+An earlier complete test run finished with 5,293 passes, eight skips and no
+failures across 19 groups. It started before the final 2.14 integration edits,
+and is superseded as current regression evidence by the 5,305-pass run above.
+Focused results above are separate. Source 20 in the sixth batch
+retains both presenters across the page break and the correct March 4 meeting.
+No completed fresh pilot result is claimed yet.
+The new package-aware grouping and reading wrapper passes a synthetic complete
+path, including independent source-review input, parser 1.2, unchanged executable
+checks and refusal of missing or duplicate output. Root's three focused tests
+pass after the final changes. No real grouping or reading call has run against
+this fresh QTS result, which is still incomplete.
+Seven focused root tests now cover unsupported factual fields through grouping
+and reading, including extraction commentary and altered condition meaning.
+They preserve the raw answers and refuse promotion despite a supported concept
+classification. A separate control records the limit: an exact quotation cannot
+deterministically detect a semantically false supported judgement. Observe the
+fresh source audit before deciding whether new instructions are required.
+Neutral negotiation labels now avoid presenting every disclosed negotiation
+activity as a directional position. Root's 45 focused tests pass. The source
+values, references and unknown agreement state are unchanged. These changes
+were included in the complete passing regression run recorded above.
+An additional preparation test found that temporary empty grouping checks
+reject otherwise valid meeting details before ownership can be prepared.
+The shared preparation fix passes 69 focused root tests without weakening
+final ownership validation. This is separate from the source-41 historical
+reference failure. The new 2.14 configuration and ordinary job 1.9 integration
+are being tested. The failed 2.13 run and old installed defaults remain unchanged.
+
+Hosted operation remains a separate unfinished requirement. The latest SQL
+supports ordinary jobs only through 1.7 and review batches through 1.3. It does
+not admit job 1.9, review 1.5 or the matching result package 1.5. Local success
+does not prove hosted admission, private storage upload or a hosted read-back.
+Additive SQL and refusal tests must precede any separately authorised preview
+database or worker change. No shared database or hosted settings changed here.
+The additive local migration `20261020060206_ordinary_meeting_owner_context.sql`
+passes 20 root-run disposable-database tests. It admits only the exact new
+configuration, preserves old supported versions and refuses mixed versions,
+unbound review batches and conflicting saved packages. Its rollback refuses
+retained new-version rows. The live database has not received this migration.
+The new test is catalogued; the current full-suite process started before its
+addition, so its 20 results are reported separately.
+At the committed sixth batch, 24 actual calls used 951,280 reported input tokens,
+146,432 cached input tokens, 35,152 output tokens and 1,245 reasoning-output
+tokens. These are separate provider counters, not additive billing categories.
+Completed-call elapsed time totals 781,838 ms; run elapsed includes review and
+idle periods. Actual model reporting and dollar cost are unavailable from the
+CLI. Eight of 118 extracted records are held, not eight confirmed semantic
+errors. A generic checked measurement helper is being prepared for this path.
+
+- The separate QTS two-passage test completed with two calls and no retries.
+  It carried the fresh offer into the Board discussion and kept the disputed
+  premium under review. This is not whole-deal qualification.
+- A fresh normal QTS run now starts at passage zero with all 74 Background
+  passages, without imported responses or a simulated prefix. First batch
+  completed with four calls and no retries; independent source and transport
+  checks passed with recorded source limitations. Fifteen batches completed
+  with four calls each and no retries. Batch16 retained four more responses
+  but stopped after 63 of 74 source units were saved. The source63 response
+  normalises successfully offline; planning source64 exceeds the required
+  context limit before source63 can be committed. This is not a planned pause.
+  Preserve all 64 responses and the failure. No batch17 call is authorised by
+  the normal continuation check. Fix current-result saving and next-context
+  failure attribution separately; do not remove required context to continue.
+  The main-code save-order fix now retains a valid current answer before a
+  later context-planning failure. Offline replay recovers all 64 saved answers
+  without another model call. A separate explicit 2.11 profile raises only the
+  request-size limit from 96 KiB to 128 KiB, with new version identifiers.
+  Source64 then retains all 28 unresolved references and four complete role
+  passages. The old profile and proof hashes remain unchanged. Saved-response
+  reuse under the new version now has a separate checked reconstruction and
+  source-audit path. Ordinary verification refuses these reused answers.
+  A fresh in-memory reconstruction checks every saved response and retains
+  numeric proof holds even when the later semantic audit reports support.
+  The separate continuation has passed independent frozen-runtime replay and
+  its first four-call batch completed and passed independent source review.
+  It saved sources64–67, including two empty page-furniture units, without
+  retries. The second batch saved sources68–71 with four calls and no retries.
+  The third batch retained the source72 response but stopped on two adviser
+  values that each repeat the named adviser in the other-speakers list.
+  It made one call, saved no new source unit, and is not a resumable pause:
+  `qts-capacity-profile211-prompt14-proof-processing-20261019-v1`, frozen hash
+  `bc6eaf0b1a3529a102251acfd70da8c7bfcb3034e1663f8a21e3c98b2d98f0dc`.
+  Its first request is source64, 116,514 bytes, with all 28 unresolved references,
+  four whole earlier role passages and zero required items omitted. It uses
+  the original context selector, not the experimental selectors below.
+  The native input is 120,171 bytes. No retries are allowed. The final source
+  audit remains a separate required stage after extraction and reconciliation.
+  Source68 still lacks the eligible June6 meeting owner in its request, although
+  the earlier passage is visible as context. Its meeting links remain unresolved.
+  The larger request limit does not fix this separate context-selection issue.
+  All 72 completed units and the rejected source72 response are preserved.
+  An exact, separate two-field attribution repair completed with one call and
+  no retry. Only the two self-labels were removed; both other-adviser labels
+  and every other output field remain unchanged. Offline reconstruction now
+  reproduces the failed parent and all 75 saved model records. Applying only
+  that correction preserves the earlier 72 unit results and captures source73
+  without a model call. Its request is 115,510 bytes. The separate continuation
+  `qts-capacity-joint-repaired-continuation-20261019-v2` now saved source73,
+  completing all 74 extraction units. Root and independent source checks agree
+  that the go-shop expiry date and time are retained without invented facts.
+  All five reconciliation batches are now complete. The whole saved run,
+  failed parent, repair selection and snapshot pass separate version3
+  reconstruction checks with zero model calls. The source audit has started
+  in its own directory; its first nine batches completed 36 calls without
+  retries and checked 208 candidates. All passed independent source and saved
+  artefact checks. The tenth batch checked 24 more candidates with four calls,
+  no retries and 230 exact quotations. It preserves three unapplied corrections,
+  including an unsupported page-break condition and an exact date inferred from
+  “as of”. A topics-only negotiation also exposes
+  an ambiguity in the existing broad negotiation category. It is not a proven
+  audit failure, but must not be displayed as an agreed or directional position.
+  The eleventh batch checked 23 more candidates, bringing the total to 255,
+  with four calls, no retries and 142 exact quotations. Two further proposals
+  remain unapplied. The twelfth batch finished: all 274 candidates have an
+  assessment, all 74 source passages were checked, and no candidates are
+  missing. There are 18 unapplied correction proposals, issues on 17 candidates
+  and one dependent candidate. Field support and normalisation remain partial;
+  completion of the audit does not mean the extraction is clean. Final receipt:
+  `d33fe422217c4820ee3c0b444c1c756b2b08d845e8547936cc5094eddd2522f7`.
+  Independent final checks pass across 48 calls, 274 unique targets and 2,119
+  exact source citations, with no retries or replayed calls. All candidate
+  values still match the extraction snapshot. The final independent receipt is
+  `.extract-runs/qts-capacity-repaired-audit-final-independent-review-20261020.json`.
+  No correction or acceptance was applied. The audit proposed completing
+  one description cut off at a page break, changing one uncounted discussion
+  classification, and adding a joint speaker omitted across another page break.
+  The fifth batch also proposed restoring omitted acquirer-capacity context,
+  removing an unsupported plural meeting count, and correcting a condition
+  that reversed the source prohibition. None of those proposals has been
+  applied. The sixth batch also proposes two missing meeting links; those
+  remain unapplied and their existing review holds remain. The seventh batch
+  proposed two more meeting links and removal of an unsupported causal reason
+  from a Board instruction. Those are also unapplied. One numeric
+  proof issue remains unresolved independently of that
+  audit. This is repaired development work, not
+  fresh normal-run success or qualification. Its frozen hash is
+  `4678fdc54df5da61dccd2fba701c717f603206c9d911ceb676d6b95ae6c68151`.
+  The separate audit-only driver passes cold-resume and failure-refusal tests.
+  A prospective, separately versioned check now recognises a premium clause
+  ending at its enclosing parenthesis. Adversarial checks pass and all four
+  saved QTS legacy results remain identical. Explicit version2.12 now passes
+  the normal engine, saved-result reconstruction and semantic audit tests.
+  A clipped comparison stays under review even when the audit reports support.
+  Independent checks pass. No saved hold or default is changed. Explicit
+  version2.13 combines this check with the newer meeting-context selector and
+  prompt1.5. Its job1.8, result-package1.4 and selected-review1.4 path now pass
+  local integration tests, including preservation of held comparisons.
+  Code and source are frozen
+  separately in `qts-normal-profile210-prompt14-proof-processing-20261019-v1`.
+  The frozen input hash is
+  `ffa1561934a5b06128af32230db5f423fd476c58dd9318d3605a913fbb8388a2`.
+  Source review and unchanged saved-state checks must precede each next batch.
+  The 16-source audit setting limits audit batch size; audit follows complete
+  extraction and reconciliation, not each 16 extracted passages. Track joined
+  passages, activity periods wrongly labelled as single events, and drafting
+  activity without a stated negotiating position through that later audit.
+- Separate opt-in context selectors now test linked-record grouping and a
+  relevant offer/meeting coverage rule. The original saved requests still
+  reproduce exactly. Offline comparisons retain the missing meeting at
+  source34 and prior offer at source41 within the existing request size limit.
+  These are context-delivery tests, not evidence of improved model output.
+  No default or historical frozen run uses the new selectors. The explicit
+  new version2.13 configuration uses selector3.2 in local integration tests.
+  Explicit selector3.2 now prioritises meeting owners from the immediately
+  preceding substantive passage, crossing only verified page furniture.
+  It supplies tied owners without choosing one or creating a relationship.
+  The actual source68 test includes the unchanged June6 owner within the
+  existing context limit. All earlier selector outputs still match their
+  frozen versions. One targeted source68 model call returned a native answer,
+  but the transport parser refused a changed command-line startup warning.
+  The answer is retained as rejected diagnostic evidence only. No retry,
+  result selection or ordinary-run activation followed. A separate explicit
+  parser compatibility change passed 94 tests and is used explicitly by the
+  new repaired continuation. The old parser and refused diagnostic stay
+  unchanged. The compatibility check still refuses tool use, changed warning
+  text, repeated warnings, warnings during a turn and missing final output.
+  An isolated prompt1.5 test on source72 completed one call without retries.
+  It preserved the go-shop counts and conditions and represented the joint
+  adviser update once, without either adviser naming itself as another speaker.
+  All six candidates passed output validation. The adviser update still has
+  an inadequate-proof review hold. This is a targeted diagnostic, not a full
+  run, default change or accepted result.
+  A presentation-only fix now retains all explicitly named joint speakers.
+  It preserves the primary adviser's role without treating management as a
+  professional adviser. On the saved QTS run only the two joint-advice
+  displays change; the other 272 displays are identical. Saved accounts and
+  their review states are unchanged.
+- Saved extraction results now pass the offline package-to-reader checks,
+  including exact proposal links and isolation of ambiguous premium links.
+  The additive KCS four-source preview is available locally under registration
+  `kcs-four-source-details-draft-20261019`, revision
+  `b0d271cdab4575f2b16a3b25949eb1cfe42a2f48d789154c9e6d6d221ecb234f`.
+  It preserves all 180 timeline cards and 179 complete event readings, adds
+  the checked May13 collective financial-analysis detail, and retains seven
+  separately sourced activity periods. Search is bound to the same final
+  accounts. All eight views pass root desktop/320px checks with no browser
+  errors. Twenty negative model checks remain. Earlier previews and hosted
+  output are unchanged; these checks do not establish acceptance.
+  A separate KCS September1 correction now removes one invalid empty-field
+  audit row after an exact source review. The other 531 records are unchanged.
+  Its separate local reading now contains 181 events and 2,399 summary words,
+  revision `ca71f9fc13949cf69825e9c702a4daf31dd3282549960bffe7e5efce3b579eb0`.
+  All eight pages, exact sources and search pass desktop/mobile checks.
+  Earlier registrations remain unchanged; 19 negative model checks remain.
+  Five separate Tiffany corrections preserve a conditional November6 inquiry
+  as negotiation, not a confirmed offer, and repair four later references.
+  All other 404 records are unchanged. Negative model checks fall from 50 to 45.
+  The separate saved reading now has 194 events and 2,400 grouped summary words.
+  It preserves 191 earlier cards. The additive local registration is
+  `tiffany-communicated-positions-draft-20261019`, revision
+  `cde7f9f9eea1f454360df2e3e5541e7164663a6ee5e328db8ec0a042c7f54a4f`.
+  All eight pages pass root browser checks at desktop and 320-pixel widths,
+  with no browser errors. The original conditional-offer link remains marked
+  unresolved rather than becoming a confirmed price point.
+  A further additive Tiffany reading retains two October18 recurring-contact
+  records without inventing two individual events. All 194 complete event
+  readings remain unchanged; the matching source text is displayed once in
+  Process while both records remain searchable. Its local registration is
+  `tiffany-oct18-activities-draft-20261019`, revision
+  `937c3830d2cc1c4c7f59728f68986aacfed7e4802a4490cc9e33d54bad872bc3`.
+  All eight pages pass root desktop/320px checks, with no browser errors.
+  Negative model checks fall from45 to43. Prior previews remain unchanged.
+  Two Inphi recurring-contact records now retain their exact source periods
+  and unknown counts. The other 340 records and the separate director-advice
+  hold are unchanged. The additive local registration is
+  `inphi-two-aggregate-activities-20261019`, revision
+  `3bdfa35cc6307c0678500e4c706d9410ee517950d9617873a7bfb21bf20caa78`.
+  Its 101 timeline events remain unchanged. All eight pages, source links and
+  search pass desktop/mobile checks, including root checks at 320 pixels.
+- The new candidate-proof processing behaviour is still development-only.
+  Its original-response replay and review holds are connected to explicit job1.7,
+  package1.3 and selected-review1.3 versions. Verification rebuilds the complete
+  saved result from admitted sources and original model responses. Normal and
+  timeout-recovery worker tests, package-to-reader tests and independent altered-
+  result checks pass. Existing defaults remain unchanged. The fresh complete
+  active test run exited successfully (`/tmp/ds-root-stable-full-active-suite.log`).
+  It reported 5,085 passing tests, eight skipped tests and zero failures.
+  The skips concern older Metsera saved fixtures, not successful validation.
+  New aggregate-activity and normal-run controls are also tested separately.
+  The earlier overlapping failed run is retained.
+  A later run exposed the initial-context failure contract. The fix restores
+  that contract while retaining valid later answers when planning the next
+  passage fails. The earlier groups and the rerun from extraction onwards
+  total 5,165 passing tests and eight skips, with no remaining failures in
+  those groups. New repaired-continuation and context-selection checks also
+  pass separately. This is regression evidence, not five-deal qualification.
+  The latest complete active run also passed: 5,197 passing tests, eight
+  skips and zero failures in `/tmp/ds-root-current-active-suite.log`.
+  New correction, Tiffany registration, parenthesis-proof and reader-preflight
+  checks added during that run pass separately. Type checking also passes.
+- Before enabling this behaviour for interactive review, measure a complete
+  pilot. The new selected-review path currently repeats original-response
+  verification at package opening and field-origin checks. Registered compiled
+  deal pages do not run that verification on each card click. Do not remove
+  source checks to hide this cost.
+- Current-five browser checks pass for all eight views per deal, using the
+  latest KCS March16, QTS June6, Inphi October7 contacts, Taleo reported-quotation
+  and Tiffany activity-periods registrations. Each timeline opens an exact
+  source passage by keyboard. All 40 views fit a 320-pixel screen without
+  horizontal overflow or browser errors. Local loads were 0.8–1.6 seconds.
+  This is navigation and layout evidence, not complete content acceptance or
+  hosted performance evidence. QTS still shows several company aliases in its
+  party filter. Log: `/tmp/ds-current-five-browser-check.log`.
+  Literal browser search for “proposal” also returns facts and source passages
+  for all five exact versions: KCS147 facts, QTS26, Inphi49, Taleo34 and
+  Tiffany64. These are match counts, not accuracy scores or completeness claims.
+- The same five current fact accounts are draft selections, not reviewed
+  releases. Their records are still marked PROPOSED and NOT_REVIEWED. The saved
+  negative model checks total KCS30, QTS23, Inphi19, Taleo0 and Tiffany50.
+  Zero negative checks does not prove complete or correct extraction. Do not
+  use these accounts as accepted comparison or narrative evidence. Closing
+  the corresponding Phase 4 items still requires the declared eligibility and
+  independent accuracy work, not merely working pages.
+- No shared database changes, production activation or larger deal run occur
+  as part of this integration.
+- A separate local KCS source33 reading retains four source-quoted process
+  activities without adding timeline events. The original 180 timeline rows,
+  nine Documents histories, nine adviser entries and three Process lanes are
+  unchanged. All eight browser views, keyboard source opening, literal search
+  and narrow-screen layout pass. Registration:
+  `kcs-source33-activities-draft-20261019`, revision
+  `0d8e214c37209f18423b68801b2afc832f08539aee4b407e3009a6b21c2e5ebf`.
+  It has 506 searchable records and 99 source passages. The remaining 26
+  negative checks still need review. Original records and the existing KCS
+  registration remain unchanged; this is not human acceptance or publication.
+- A further separate local KCS reading corrects the August10 reimbursement
+  terms and September23 investor-feedback discussion from exact source text.
+  March3 financing context appears only as a source quotation, not a newly
+  accepted fact. Of 532 facts, only two change; the other 530 are unchanged
+  apart from their link to the new saved version. It retains 180 timeline
+  events and 24 negative checks. Registration:
+  `kcs-three-source-details-draft-20261019`, revision
+  `6fa68670ad218b026af86fae84d5f93a629f2f3b8665e2a2aba6ec8c15e0d76d`.
+  Independent checks confirm the corrected saved-history order does not change
+  the reviewed text. All eight browser views and 320-pixel layout pass locally.
+  Earlier registrations and the live preview remain unchanged.
+
+### Run holds released, 19 October 2026
+
+Ben explicitly replied "Released" to the request to release KCS/QTS full-run
+testing, Inphi source review, and Taleo/Tiffany testing. Those specific holds are
+now released. Earlier hold statements below remain historical evidence, not
+current prohibitions. Continue in the agreed order within the named five-deal
+evaluation set. Preserve original failures, timeouts and source captures. Changed
+instructions require separate run identities; do not rewrite historical runs.
+Complete source and request checks before calls, retain durable call records,
+and inspect failures before any further attempt. This does not authorise
+production changes, a 50-deal expansion, fabricated human acceptance or automatic
+qualification. The full goal remains incomplete.
+
+First released work: separate KCS and QTS runs preserve their historical failed
+runs. QTS profile2.5 requires the existing concept-fit source review; its missing
+audit connection was repaired and tested without weakening older profiles. The
+first QTS run stopped on a structural count-type defect after two of74 source
+units and three model calls. Its results also repeat the known unsupported USD
+inference. Keep this failure; use the tested explicit currency instructions only
+in a separate run after the count-type repair. Inphi now has a separate45-batch
+source-review plan covering all342 existing candidates, eight per batch at most.
+It preserves the original timed-out batch. This is candidate review, not proof
+that extraction omitted nothing.
+
+Taleo and Tiffany source captures are now local and unchanged. Taleo's verified
+filing is DEFM14A `0001193125-12-099365`, not the tender offer assumed in the
+original proposal. Tiffany's original and amended proxies are separate captures,
+`0001193125-20-001590` and `0001193125-20-304075`. Source-range review found that
+the existing heading matcher skips a peer heading when its top margin resets
+at a page break. Taleo and amended Tiffany therefore include later sections and
+must not be extracted from those initial bundles. Their failures remain saved;
+corrected selections must have separate identities. Original Tiffany's78-unit
+Background ends at the expected Reasons heading. No extraction calls have been
+made for either new deal at this checkpoint.
+
+The shared page-top boundary repair now selects40 Taleo passages and145 amended
+Tiffany passages, ending before their Reasons sections. It requires matching
+heading structure, named anchors and a preceding contents link; only the top
+margin may reset to zero. Changed hierarchy and non-linked contents text do not
+qualify. Twenty-three parser checks and independent negative-case review pass.
+The corrected bundles have separate identities; original bytes are unchanged.
+KCS's original183-unit bundle was initially retained; the later correction below
+supersedes that selection. The QTS count repair now
+accepts nonnegative whole-number counts while rejecting negative, fractional,
+string and unsafe values. Its previously failed response replays through the
+shared validator without editing the response or making a model call. Fresh
+KCS/QTS runs use instruction1.3 in frozen local code copies; earlier1.2 results
+remain distinct. These are engineering repairs, not accuracy qualification.
+
+KCS boundary review found that its 183-unit selection also included Board reasons
+and post-transaction Board composition. The corrected Background has 99 passages
+and ends before “Recommendation of the KCS Board; KCS’s Reasons for the Transaction”.
+The reverse page-top spacing repair requires the same heading structure, named
+anchors and a contents link before the Background heading. All 99 passages match
+the original prefix exactly. The 23 received responses remain unchanged. A separate
+offline run has reused them with explicit original-response records and checked
+reference-ID mappings, with no new model calls. All 114 candidate identities are
+mapped by exact source, value and evidence. Normal selection resumes at passage
+24. The original 183-unit run and earlier failed replay attempts remain saved.
+Evidence: `.extract-runs/kcs-background-v15-20261019/boundary-review.json` and
+`.extract-runs/kcs-corrected-prefix-replay-20261019-v4/replay-proof.json`.
+Seven replay tests and the ordinary-provider cold-reopen check pass. This proves
+safe reuse, not factual acceptance or full extraction quality.
+
+Earlier released-run checkpoint: Taleo had saved34 of40 passages and amended Tiffany28
+of145. The shared request-size defect is repaired and tested: the planner can
+reduce context before enforcing the final request limit. Earlier received
+responses were reused without repeat calls. QTS had saved26 of74 passages;
+response27 lacks two required field-evidence declarations. A separate correction
+must preserve every value and quotation, retain the original response and bind
+the corrected response explicitly before extraction resumes.
+Those two QTS field declarations and a later duplicate-speaker issue now have
+separately recorded corrections. Extraction has resumed with the original
+responses preserved. The later Phase 5 checkpoint below gives current progress.
+Inphi's separate candidate review continues. Unsupported recurring-event claims
+and proposed corrections remain open. The proposed restoration of a Cavium
+condition remains unapplied and unaccepted. A separate omission review will
+check all76 source passages against the342 extracted candidates. Completion
+counts are not acceptance.
+For Tiffany, use the corrected amended Background for the first extraction. It
+contains the original transaction history and later renegotiation. Retain the
+original proxy separately for comparison, without counting repeated history as
+new events or paying to extract both full histories by default.
+
+### Current reconciliation
+
+Current local position, 19 October 2026, superseding the intermediate checkpoints
+below: KCS178-event, QTS106-event and Tiffany192-event drafts are registered for
+local review. KCS displays2,360 card-text words including178 controls after26
+source-checked short subject labels. No detail or saved card was removed. QTS's
+checked concise draft has2,104 saved card words; independent comparison confirms
+all436 current detailed claim texts, references and checks remain unchanged after
+the May12 bid and its negotiated conditions were grouped. Its existing
+typed view builder now supplies seven Documents, two Adviser identities and four
+Process groups. Tiffany's two oral opinions and approval recusal are restored;
+duplicate signing and relative-price sequences are grouped, and all four later
+November24 attendee groups are restored. Desktop and320px browser checks pass,
+including exact source links and keyboard use. Its192 events appear in190 rows;
+61 negative source checks remain excluded. These are not new online deployments.
+
+Inphi's Board page now counts14 meetings, excluding three checked standalone
+Board decisions that remain on its timeline. This uses the saved record type,
+not wording or date inference. The browser confirms the14-meeting count and no
+excluded action in that list. Sixteen focused runtime/filter tests pass, after
+29 earlier account/runtime checks. The full active suite has finished with4,545
+passes, eight skips and no failures. Later changes receive separate checks.
+The separate unchanged-value October6 bid composition check supports $152 with
+25% cash and75% stock, without inferred currency or computed cash amounts.
+Its new99-event local preview retains the date, NDA and attendance corrections,
+with98 unchanged readings. A checked display change exposes the bid owned by its
+October6 call on the proposal page without adding a duplicate timeline event.
+Browser checks of that page pass, as detailed below. The goal and active plan remain incomplete.
+
+KCS local search is now bound to the same checked reading:472 records,178 events
+and all99 Background passages, with zero new AI calls. Browser search for
+"March 15" returns five fact results and two source passages, including the
+March6 Board direction to request final proposals and agreement markups.
+Thirteen registered-search checks pass, including rejection of a different
+reading version. KCS Documents expand correctly but repeated rows and separate
+signature histories still need review. Thirty-six focused Board classification,
+reading and subject-label checks pass. No new online deployment has been made.
+
+QTS search now uses the final grouped reading:244 eligible records and all74
+Background passages. Browser search for "May 12" returns15 facts in six results
+and three source passages; the bid result retains price, dividend, both fees,
+matching rights and the exclusive-remedy condition. Two separately checked KCS
+May8 date corrections reduce its selected negative checks from60 to58. They are
+not yet in the reader. Their meeting ownership is being checked against the
+complete adjacent passages, not inferred from the shared date.
+
+Later KCS preparation now contains ten separately reviewed successor records:
+the two May8 directions, five unchanged-value formatting repairs and three saved
+cross-page corrections. Fifty unrelated negative checks remain. The original
+model outputs are unchanged. The new May8 details describe proposed requests,
+not agreed terms; the timeline item describes review, not adoption. This package
+is now a separate local registered reader, with desktop, mobile, source-link and
+all-view checks passed. The older reader remains available. Two additional bounded source checks address
+the December31 proposal and four September2-related records, not a full-deal
+rerun. Their results require separate source review before use.
+
+All five current local search bindings have passed held-record exclusion checks.
+Held original facts cannot enter structured answers; complete raw passages remain
+separately available. Two existing search test files were missing from the active
+runner and are now included. The repeat full suite found a local search lookup
+that omitted newer registered readers. The lookup now uses the canonical reader
+list with exact version matching. Fourteen focused checks passed, with one
+optional live-server check skipped. Twenty-two correction, checklist and test-list
+checks also passed. The repeat full suite passed:4,633 tests,4,625 passes and
+eight skips across19 groups. Log:`/tmp/ds-released-fixed-active-tests-20261019.log`.
+Three known page-continuation examples are
+recorded in `.extract-runs/page-continuation-development-cases-20261019.json`.
+They are development cases, not unseen accuracy tests. Inphi September30 and
+Tiffany October16 were reviewed separately. Tiffany's new local reader now includes
+the checked discussion, preserves192 events and145 passages, and passes desktop,
+mobile and all-view checks. Its matching search has348 selected records. Inphi's
+September17 continuation and its two linked events are now in a separate local
+reader, with99 events,318 searchable records and76 source passages. Desktop,
+mobile and source/search checks pass. Taleo's repeated quotation has a separately reviewed unique
+source span; the full application test restores only that structurally held advice
+record, without changing its value or accepting it. KCS's next separate source
+package contains17 corrections and43 remaining negative checks. Its new local
+reader has180 events,489 searchable records and99 source passages, with176 prior
+readings preserved. Desktop/mobile and exact source/search checks pass. KCS Process
+and Advisers remain unavailable and require work; this is not full feature coverage.
+These are local draft improvements, not
+production changes or completion of the five-deal evaluation. Ten focused
+source-correction checks and thirteen shared reader/attachment checks pass.
+The Taleo regression now verifies that every previous selected record remains
+unchanged, apart from its source-account link, and that the original ambiguous
+quotation remains in the saved history. Type checking passes. The full suite
+does not cover edits made after it started; newer changes have separate focused
+checks and still need a final combined run once the current edits are stable.
+The next combined run found two integration regressions: Process validation did
+not recognise explicitly named aggregate participants, and an older search test
+still expected the index without those participants. Both are corrected.
+Sixteen connected-view checks and six search checks pass. The search regression
+also reconstructs the old index and proves that only the named-participant lookup
+changed. The next full run failed a real child-process shutdown test:
+`/tmp/ds-released-search-fixed-active-tests-20261019.log`. The test allowed only
+30 milliseconds for operating-system shutdown. It now uses the application's
+one-second limit and still requires confirmed shutdown. All nine focused tests
+pass. This does not count as a passing full run.
+KCS's missing Process and Advisers data can now be derived separately without
+replacing its reviewed Documents view. Local registration and adviser identity
+checks remain in progress. Tiffany October28 and KCS September2 have separate
+source-reviewed meeting updates, preserving191 and179 other events respectively.
+These updates are not production changes or accepted facts.
+The separate KCS September2 activity reader is now registered locally, with all180
+events, three Process rows, nine Documents rows and nine Adviser rows. Eight exact
+attendance links connect the two banks to their formal engagements; earlier roles
+remain separate. All180 timeline readings are preserved. The undated communication
+is searchable as separate activity, not assigned an invented date or event owner.
+Desktop/mobile, source and search checks pass;41 other negative checks remain.
+Tiffany October28 is now registered locally, with192 events,349 searchable records
+and145 passages. Taleo's reported quotation is also registered separately, with61
+events and154 selected records. It appears as a matter considered, not invented
+advice. Original held records and earlier reader versions remain available.
+QTS's May14 response and revised offer are now registered locally, with107 events
+and74 source passages. All105 unchanged readings are preserved. Desktop/mobile,
+source and matching-search checks pass;23 other negative checks remain.
+Tiffany's two negotiation-reference
+repairs have passed source-account checks, but event integration is not complete.
+The next full test run passed: 4,706 tests across 19 groups, 4,698 passed,
+eight skipped and zero failures. Evidence:
+`/tmp/ds-released-shutdown-fixed-active-tests-20261019.log` (exit 0).
+This includes the real child-process shutdown test with the application's
+one-second limit. It does not cover later edits made while the run was active.
+The selected-generation path checks and unchanged-reading reference checks also
+pass separately: four tests in
+`/tmp/ds-root-reading-execution-path-check-20261019.log`.
+Inphi's October 23 summary has been checked against its complete source paragraph.
+It separates the diligence update, management meetings, agreement negotiations
+and Board direction without inventing the open issues or reasons. Its other 98
+readings are preserved. Local registration, desktop and 320-pixel browser checks,
+all 16 view loads, exact source display and matching search now pass. The reader
+has 99 events, 76 source passages, 320 searchable records and 22 remaining negative
+checks. Evidence:
+`.extract-runs/inphi-oct23-reports-preview-20261019/local-verification-receipt.json`.
+The four saved verification inputs match their recorded hashes.
+The next Inphi reader restores the later October 7 conditional higher-price
+response as one contact with its negotiating position. It has 100 events and
+preserves all 99 prior readings and views. Its 76 passages, 20 remaining negative
+checks and 2,178 rendered card words are recorded in
+`.extract-runs/inphi-oct7-response-preview-20261019/local-verification-receipt.json`.
+All 16 desktop/mobile view checks and exact-source/search checks pass. The four
+verification file hashes were independently checked. This is local only.
+Tiffany's November 15 and October 24 summaries have also been checked
+against their complete source paragraphs. They preserve the higher-price and
+no-exclusivity position, and the settlement discussions alongside continuing
+litigation. Final local reader verification remains in progress.
+Later focused checks pass: 24 correction-integration tests, 12 collective
+meeting-selection/application tests, and 10 contact-pairing/QTS regression tests.
+The collective tests include refusal when the selected predecessor or meeting
+owner changes. Evidence: `/tmp/ds-root-current-correction-integration-20261019.log`,
+`/tmp/ds-root-collective-owner-application-check-20261019.log`, and
+`/tmp/ds-root-contact-pairing-qts-regression-20261019.log`.
+Type checking passes in `/tmp/ds-root-post-full-suite-typecheck-20261019.log`.
+These results do not cover subsequent edits that are still in progress.
+
+The next local Inphi reader includes the earlier October 7 Qatalyst call as a
+separate contact, not another proposal. It preserves the previous 100 readings
+and has 101 events and 19 remaining negative checks. Its exact source, both
+October 7 detail panels and all eight views pass at desktop and 320-pixel widths.
+Evidence: `.extract-runs/inphi-oct7-contacts-preview-20261019/browser-verification.json`.
+Tiffany's qualified Centerview opinion is now in its October 28 meeting, with
+subsequent written confirmation and the excluded-share qualification retained.
+The separate Goldman opinion and its different exclusion remain unchanged.
+The local reader has 192 events, 353 searchable records and 145 passages.
+All eight views pass at 390 pixels; source and search checks pass in
+`.extract-runs/tiffany-centerview-local-browser-check-20261019.json`.
+Eleven focused existing-offer-reference and complete-meeting-window tests pass
+in `/tmp/ds-root-source-window-check-20261019.log`. The next full active run
+failed a saved-reading assembly check in
+`/tmp/ds-released-current-active-tests-20261019.log`.
+All retained runtime files and the original record hash match. The failure was
+comparison with the current runner code during a read-only assembly. Saved-input
+verification now checks the original files without requiring today's runner or
+an installed historical executable. New execution retains both requirements.
+The original failure is preserved. Five regression checks, including unchanged
+Taleo assembly, changed-input refusal and refusal of new execution with older
+code, pass in `/tmp/ds-retained-runner-final-check-20261019.log`.
+Thirty-five shared correction tests also pass in
+`/tmp/ds-root-shared-correction-regressions-20261019.log`.
+The same saved-input verification now applies to all eight reading assemblers.
+Eleven assembly and correction checks pass in
+`/tmp/ds-retained-readers-integration-20261019.log`. Five automation-refusal tests
+also pass: source-supported draft facts remain excluded from automatic acceptance
+without a qualified policy. Evidence: `/tmp/ds-root-automation-refusal-20261019.log`.
+Tiffany's November 3 reader now includes the rejected $120 proposal, continued
+discussion authority and one jointly attributed adviser summary. It preserves
+191 other readings, all 145 passages and the qualification that advisers attended
+only portions of the meeting. Mobile, exact-source and matching-search checks pass
+in `.extract-runs/tiffany-nov3-local-browser-check-20261019.json`.
+Literal raw-passage search does not join a phrase across the page break; the saved
+facts do match. This limitation is retained, not counted as complete raw search.
+Three bounded Inphi extraction tests preserve the source-reported approximate
+premiums of 30, 33 and 38 per cent, with their comparison dates. They do not invent
+the missing comparison prices or formulas. Original source bytes and all three
+complete passages were independently checked. Evidence:
+`.extract-runs/inphi-reported-premium-development-20261019/completion-receipt.json`
+and `canonical-source-review.json` in the same directory. These are development
+tests, not accepted facts or a complete accuracy result. The second test also
+classified the seller's requested $168 price as a buyer proposal. That output
+remains unselected. Reader support and a shared proposal-origin check are still
+in progress. No additional model retry was used.
+The next Tiffany reader includes the November 21 diligence discussion and
+conditional withdrawal statement. It preserves 191 other readings, has 192
+events and 2,345 summary words, and adds no proposal card. All eight views pass
+at 390 pixels. Exact-source and search checks pass in
+`.extract-runs/tiffany-nov21-local-browser-check-20261019.json`.
+The larger KCS correction package now has a private file-per-selection storage
+format. It reconstructs the original application and selections exactly before
+the existing source checks. Original file hashes match independently. Individual
+files remain limited to 64 MiB and cumulative input to 512 MiB; browser output
+limits are unchanged. This does not accept facts or remove remaining holds.
+The next full active run passes: 4,795 tests, 4,787 passed, eight skipped and no
+failures across 19 groups. Evidence:
+`/tmp/ds-released-retained-reader-fixed-active-tests-20261019.log`.
+This run overlaps later edits; it does not certify every subsequent change.
+Twenty-six focused profile, reader, contact-condition and checklist checks pass
+in `/tmp/ds-root-new-profile-and-source-checks-20261019.log`.
+One prospective extraction test now separates the $152 buyer offer from the
+$168 target counterproposal and retains the reported approximate 33 per cent
+premium against the former. Its exact source and four returned records were
+independently reviewed. Evidence:
+`.extract-runs/inphi-proposal-origin-development-20261019/source-review.json`.
+Both the instructions and supplied speaker-role context changed. This is not a
+controlled comparison of instruction versions. The saved model response passed
+offline validation after an executor source-path failure; no call was repeated.
+The failed execution and earlier misclassification remain saved. A separate
+source audit supports all four revised records. One synthetic negative test
+correctly rejects the earlier $168 target position as a buyer offer while
+retaining support for its stated economics. Both actual responses were
+independently reviewed. Evidence:
+`.extract-runs/inphi-proposal-origin-source-audit-20261019/source-review.json`
+and `.extract-runs/inphi-proposal-origin-negative-audit-20261019/source-review.json`.
+These are development checks, not qualification. No candidate is selected.
+The normal extraction paths still need verification of speaker-role context.
+That check found that the normal context selector can omit the earlier passage
+which states a speaker's company and role. Shared evidence delivery is being
+repaired; the isolated Inphi result does not prove that path is fixed.
+The shared delivery change now passes focused tests. An optional selector finds
+complete earlier passages containing speaker roles and delivers their exact
+text. It does not create role facts. Future passages are excluded, and required
+evidence that exceeds the size limit causes a refusal, not silent omission.
+The prepared Inphi source 33 diagnostic uses this path, with empty test results
+for earlier steps. It is not a complete historical run or an accuracy result.
+Evidence: `.extract-runs/inphi-automatic-role-delivery-diagnostic-20261019`.
+Its one model call now passes mechanical validation. Independent inspection of
+all four returned records confirms the $152 buyer offer, the separate $168
+target response and the source-reported approximate 33 per cent premium.
+The unspecified prior Board direction remains unresolved. This test does not
+select records or prove complete role coverage. No retry was used.
+An independent audit supports all four records and makes no correction
+proposals. It explicitly uses the earlier speaker-role passage for buyer
+attribution, and the complete current passage for the contact subject.
+The actual findings were independently inspected. Evidence:
+`.extract-runs/inphi-automatic-role-source-audit-20261019/source-review.json`.
+Ordinary intake still uses the earlier extraction settings. The next shared
+integration must carry the selected source passages through source preparation,
+job identity, both worker paths and the independent source audit. The audit's
+default nearby-passage window omitted earlier role evidence in preparation;
+that refusal was retained before any call. A development-only integration will
+be tested without changing installed defaults or historical run identities.
+Diagnosis: `.extract-runs/ordinary-29-integration-diagnosis-20261019.json`.
+The audit-context prerequisite now passes offline engine-to-audit checks. It
+retains the exact earlier source passages used by each extraction request,
+checks the original request identity, and refuses missing, altered or future
+evidence. Common request fields are stored once. Measured saved pilot examples
+remain below the existing file limit; these measurements are not new runs.
+Evidence: `.extract-runs/audit-context-storage-measurement-20261019.json` and
+`/tmp/ds-root-audit-context-profile-checks-20261019.log` (12 passing tests).
+A separate development-only intake policy and source-selection helper are now
+implemented. The old policy is unchanged. Root checks pass for the helper
+(four tests), registry (25 tests), and profile/route boundary (15 tests).
+The normal worker, recovery worker and source-worker configuration checks now
+pass independently: 77 worker tests and 12 source-worker tests. Evidence:
+`/tmp/ds-root-development-worker-paths-20261019.log` and
+`/tmp/ds-root-source-worker-runtime-current-20261019.log`.
+Local support now includes database validation and saved-job readers, as tested
+below. No installed configuration has been switched and no live analysis job
+has been started by this integration.
+The offline end-to-end test now passes both ordinary execution and interrupted
+source-review recovery. It uses the real local transport and saved request
+records with a temporary program that returns test responses, not a model.
+Exact role evidence reaches the saved extraction and independent source review;
+recovery repeats the same audit request. Root independently ran both tests.
+Evidence: `/tmp/ds-root-development-role-e2e-20261019.log`.
+The earlier type check passed; later edits require fresh checks.
+The additive database change now passes 16 local SQL tests, including both
+role-selection versions, exact retries, old-format compatibility and refusal
+of browser-role access. It has not been applied to a database service.
+Seventy-nine review/checkpoint tests pass independently. The READY-page path
+now receives the required context settings. Thirty independent checks cover
+that fix and the title-display changes. These checks do not qualify extracted
+facts for use. Evidence: `/tmp/ds-root-title-ready-verification-20261019.log`,
+`/tmp/ds-root-role-sql-v2-20261019.log` and
+`/tmp/ds-root-selected-review15-20261019.log`.
+Eight source-only buyer-offer/target-response cases are prepared across KCS,
+QTS, Tiffany and Taleo. Root read their complete source passages and separate
+expected distinctions. Their later model results are recorded below. Evidence:
+`.extract-runs/proposal-origin-source-cases-20261019/`. Expected answers are
+separate from model input. This is test preparation, not an accuracy result.
+All eight cases now have ordinary-engine requests prepared without model calls.
+They use empty simulated earlier results, not a full historical run. Requests
+are 53,330 to 62,991 encoded bytes. The Tiffany later-price case exposes a
+source-selection gap: the earlier passage defining Belloni as Group Managing
+Director of Parent is not selected. Existing role rules do not match that title
+or the unqualified Chairman title. No instruction-only fix or hand-added
+Tiffany context is counted as a systemic solution. Evidence:
+`.extract-runs/proposal-origin-ordinary-requests-20261019/receipt.json`.
+An explicit retrieval-rule version 1.1 adds general leadership titles. The
+original version 1.0 and its saved identities remain unchanged. All five pilot
+source bundles fit existing selection limits, and Tiffany's role passage is
+now included. Eighteen role, binding and audit-context tests pass:
+`/tmp/ds-root-role-boundary-regression-20261019.log`.
+The new rule is not yet the installed intake setting or a model accuracy result.
+Explicit ordinary selection version 2 now selects the new rule; version 1 keeps
+the original rule. Fifty-two focused registry, job, source-worker and end-to-end
+tests pass independently. Four end-to-end cases cover both versions with normal
+and interrupted review. Evidence:
+`/tmp/ds-root-v2-full-integration-20261019.log`.
+All eight separately saved version-2 diagnostic requests returned, with one
+call per case and no retries. Independent reconstruction matched the actual
+requests and confirmed that expected answers were excluded. Focused source
+review supports the eight offer/request attributions and qualifications. Seven
+outputs pass mechanical validation. QTS's two reported 19 per cent premiums
+fail the single-result-sentence check. That original failure remains saved.
+The Tiffany later proposal's bidder is correct, but its field-evidence label
+does not cite the earlier speaker-role source. A separate audit is being
+prepared. The QTS premium records also omit their proposal links. These results
+are not whole-field or whole-deal qualification. No record is selected.
+Evidence: `.extract-runs/proposal-origin-eight-case-independent-review-20261019.json`
+and `.extract-runs/proposal-origin-ordinary-requests-v2-independent-isolation-20261019.json`.
+The extended five-pilot offline size check passes all 434 requests with 2,113
+exact earlier-source deliveries and no future-source delivery or refusal.
+The largest encoded request is 70,279 bytes. This remains an empty-prefix
+lower-bound test, not a full run with prior extracted facts. Evidence:
+`.extract-runs/automatic-role-context-size-preflight-20261019-v2.json`.
+A separate development-only 16-passage source-review setting now resolves by
+its own saved identity. The original 12-passage setting is unchanged. Nine
+resolver tests pass, including refusal outside development and exact reopening.
+Evidence: `/tmp/ds-root-sixteen-source-green-20261019.log`. This setting is not
+installed. The Tiffany diagnostic required 13 passages and retained all earlier
+role evidence; the original 12-passage refusal remains saved.
+The opt-in source-worker policy now supports this setting through a separate
+version 1.4 policy. Root ran 61 resolver, registry, worker and end-to-end tests:
+all pass, including normal execution and interrupted review with 13 passages.
+The original 12-passage setting refuses that same input. Evidence:
+`/tmp/ds-root-sixteen-source-integration-20261019.log`.
+That diagnostic returned once, with no retry. The standard validator reports
+source support for all five candidates. The bidder field cites both the current
+Belloni proposal and the earlier passage naming him as Parent's Group Managing
+Director. Root inspected both exact quotations. This supports the bidder value,
+but disagrees with extraction's current-passage-only evidence label. The separate
+discussion with an unknown party remains incomplete. Nothing was selected or
+accepted. Evidence:
+`.extract-runs/tiffany-ordinary-role-source-audit-20261019-16source-v1/checked.json`.
+The new repeated-premium helper passes root checks, but remains separate from
+normal extraction. It proves only which exact percentage occurrence was used.
+It does not prove that the comparison subject, inputs or basis are correct.
+A new explicit extraction version and separate semantic checks are in progress;
+old validators and the saved QTS failure remain unchanged.
+Extraction version 2.10 is now implemented for development checks. It requires
+exact clause and comparison text for reported percentage premiums. Code derives
+the source positions; the model does not supply byte positions or hashes.
+Missing text leaves the candidate incomplete. Ambiguous clause boundaries are
+refused. Separate audit fields must cover the subject and comparison; the number
+proof cannot make those fields supported. Sixteen independent profile, proof and
+adversarial tests pass: `/tmp/ds-root-profile210-adversarial-current-20261019.log`.
+The ordinary job format and installed extraction policy still use version 2.9.
+One QTS 2.10 request is prepared from the source-only packet, with three earlier
+role passages and 60,530 encoded bytes. It uses simulated empty earlier results,
+not a full-deal run. No previous QTS response was changed.
+That QTS request returned six candidates in one call, without retry. Both
+reported premiums now have separate exact occurrence proofs. The closing-price
+comparison retains 6 May and $63.10; the other retains trailing 90-day VWAP
+without inventing its amount. Root inspected both returned values and proofs.
+Both still omit their proposal links. A separate six-candidate source review
+is prepared with seven full passages and 86,445 encoded bytes. This is not an
+accepted result or a whole-deal accuracy claim. Evidence:
+`.extract-runs/proposal-origin-ordinary-requests-20261019-v2-profile210-qts-01/qts-01/`
+and `.extract-runs/qts-profile210-role-source-audit-20261019/`.
+The independent QTS review returned once without retry. All six values have
+source support; five classifications are supported. The separate closing-price
+classification remains uncertain. Both premium comparisons are supported, but
+their missing proposal links remain. No accepted facts or page data changed.
+Evidence: `.extract-runs/qts-profile210-role-source-audit-20261019/source-review.json`.
+An opt-in detail helper can now recompute a version 2.10 proof against its exact
+saved analysis, source bytes and fact account. Existing semantic holds still
+apply. The normal detail caller is not switched. Thirteen current prompt/detail
+tests and the type check pass: `/tmp/ds-root-prompt14-rendering-final-20261019.log`
+and `/tmp/ds-root-final-current-typecheck-20261019.log`.
+The active product suite completed with 4,948 tests: 4,940 passed, eight skipped,
+none failed. Evidence: `/tmp/ds-root-integrated-current-active-suite-20261019.log`.
+The run overlapped development edits; the focused checks above separately cover
+the new paths. This is software regression evidence, not extraction qualification.
+Prompt version 1.4 is explicit and preserves version 1.3. It requires exact
+source-stated proposal links and earlier-source evidence for speaker-role-based
+attribution. Ordinary policies and defaults are unchanged. Two prepared requests
+match clean source-only engine reconstructions: QTS 61,664 bytes and Tiffany
+68,371 bytes. Their original responses and expected answers are not inputs.
+Evidence: `.extract-runs/proposal-origin-profile210-qts-01-prompt14-independent-isolation-20261019.json`
+and `.extract-runs/proposal-origin-tiffany-02-prompt14-independent-isolation-20261019.json`.
+Both prompt 1.4 extractions returned once, without retries, and passed structural
+validation. QTS's two premiums now link to the exact returned proposal evidence.
+Tiffany's bidder now cites the earlier speaker-role passage. Unknown party and
+open-world classification limits remain. Root inspected the new values and
+source references. Earlier outputs, including the failed QTS 2.9 result and the
+incorrect Tiffany evidence label, remain unchanged. Independent reviews of the
+new outputs are separate calls, not acceptance or publication.
+Both 2.9 and 2.10 also pass the five-pilot prompt 1.4 size preflight: 434 positions
+each, 2,113 exact earlier-source deliveries, no future-source delivery or refusal.
+For 2.10 the maximum request is 69,280 raw bytes against 98,304, and 72,937 encoded
+bytes against 262,144. Empty prior results mean these are lower bounds, not proof
+that full accumulated history fits. Evidence:
+`.extract-runs/automatic-role-context-size-preflight-20261019-profile210-prompt14.json`.
+Both prompt 1.4 independent reviews returned once with no validation errors.
+QTS's six values have source support; the closing-price classification remains
+uncertain. Both exact proposal references are supported. Tiffany's five values
+and classifications have source support; the unknown-owner discussion remains
+incomplete. Its earlier role citation was checked against the independent
+review's actual quotation. The origin comparison found no covered current-versus-
+earlier disagreement; this is not a claim that it checks every evidence label.
+Evidence: `.extract-runs/qts-profile210-role-source-audit-20261019-prompt14/source-review.json`
+and `.extract-runs/tiffany-ordinary-role-source-audit-20261019-prompt14/source-review.json`.
+These two checks used different extraction versions: QTS used 2.10 and Tiffany
+used 2.9, both with prompt 1.4. Only the QTS case is prospective model evidence
+for the full new 2.10/1.4 combination. The earlier eight cases used 2.9/1.3.
+Neither those cases nor the synthetic workflow tests establish complete
+current-version semantic coverage across the five pilots.
+Normal development integration is now in progress for the exact combination:
+extraction 2.10, prompt 1.4, role selection 2 and the 16-passage audit. It uses new
+policy 1.5, job/request 1.6 and selected-review batch 1.2 formats. Earlier formats
+remain unchanged. The resolver passes ten tests. SQL preparation must also cover
+the older review batch 1.1, which current JavaScript supports but the existing
+database append function does not. No database or installed policy has changed.
+The new SQL preparation now covers both review formats and exact job bindings.
+Root independently ran its ten local database tests, with no failures or skips:
+`/tmp/ds-root-new-development-sql.log`. These tests use an isolated in-memory
+database, not the shared database. Twelve source-origin comparison and saved
+audit read tests also pass: `/tmp/ds-root-field-origin-final-check.log`.
+Normal worker and recovery checks pass in the implementer's tests. Full review
+integration remains in progress: the real reader exposed an older prompt-version
+restriction, which must be fixed and tested before this path is complete.
+Root also ran 103 selected-review client, route and batch regression tests, with
+no failures or skips: `/tmp/ds-root-review-boundary-regression.log`. A cold saved
+package check found that normal audit model records were not retained. The new
+job format now opts into private retention so source-origin warnings can be
+recreated after reopening. Old packages remain unchanged. Verification of this
+new package path and the actual warning display is still in progress.
+The current saved-review path now passes 74 independent root checks, including
+the real package, HTTP route, client state and browser flow:
+`/tmp/ds-root-occurrence-complete-review.log`. Forty-four read-scope and rendered
+review tests also pass: `/tmp/ds-root-occurrence-review-current.log`. Type checking
+passes in `/tmp/ds-root-occurrence-integrated-typecheck.log`. These do not activate
+the new policy or accept any facts. A separate registered deal-page diagnostic
+found that its detail loader did not receive the exact source context needed for
+version 2.10 proofs. The shared loader repair remains in progress; it must bind
+the complete admitted Background and normal completed analysis, not promote a
+single-passage diagnostic into full-deal evidence.
+Root's eight full offline workflow cases also pass, including normal completion
+and timeout recovery for the new exact policy:
+`/tmp/ds-root-occurrence-normal-recovery.log`. They use a synthetic provider and
+make no external model calls. Independent review found no concrete defect in
+the worker or private proof packaging. Normal development execution and saved
+review are implemented; registered product detail support is the next open link.
+Three further source-only requests are prepared, not dispatched, for QTS May 13,
+Tiffany November 24 and KCS May 21. Root verified all 25 saved file hashes and
+the separate evaluator hash in
+`.extract-runs/continuation-profile210-prompt14-preparation-20261019/verification.json`.
+Their empty candidate history omits relevant antecedents. This is not proof of
+a normal-workflow context defect: the saved older QTS request already contained
+its prior bid candidate, and Tiffany contained its earlier meeting candidate.
+Older outputs cannot be relabelled as current-profile history. A bounded test
+must produce its own new antecedent output before testing the continuation.
+The registered detail path now accepts explicitly pinned full-run source context.
+Root's five new source/run/compiler cases and 44 older registered-reader cases
+pass: `/tmp/ds-root-complete-run-consistency.log` and
+`/tmp/ds-root-registered-old-path-regression.log`. Independent review found and
+prompted a fix for missing per-unit results. The new check compares the saved
+run's results and reconciliation with its saved snapshot; it does not claim to
+replay or authenticate the original provider response. Semantic holds remain.
+The percentage display now shortens only complete standalone premium statements.
+Comparisons, conditions and ambiguous qualifiers retain their full saved text.
+Root's 30 presentation tests pass: `/tmp/ds-root-premium-positive-rule.log`.
+The bounded QTS sequential diagnostic was dispatched from a copied, hash-checked
+runtime. It stopped after one call with `REPORTED_OCCURRENCE_NEXT_CLAUSE`; no
+second request or retry occurred. The raw response retained five candidates.
+Independent source review found the May 12 offer and terms represented; the
+22% proof passes, while the 20.5% clause ends before a separate dividend
+agreement in the same sentence and is refused. May 13 and new prior-candidate
+delivery are therefore untested. The failure remains unchanged in
+`.extract-runs/qts-sequential-profile210-prompt14-preparation-20261019-v2/result.json`.
+Root verified the one-call result and absent second request. All runtime/source
+pins remained unchanged. A general candidate-level treatment is under review;
+no source-specific phrase patch or acceptance bypass is authorised by this test.
+The normal product bridge now retains the original full run and snapshot in a
+private five-file package for job 1.6. An offline integration test runs from an
+engine-created result through saved facts, reading preparation and compilation.
+Root independently ran this test, four local database package tests and three
+candidate-proof processing tests: eight passed, none skipped. Evidence:
+`/tmp/ds-root-latest-bridges.log`. No shared database or live page changed.
+The strict QTS failure remains unchanged. A separate development-only processing
+choice retains its valid candidates while keeping the disputed premium under
+review without a numeric proof. Checks of later context and restart integrity
+continue. This choice is not enabled in ordinary jobs.
+One product gap remains under repair: premium references to a proposal in the
+same response can be omitted from proposal details. The existing earlier-
+candidate link passes the bridge test; that does not establish the same-response
+link. Independent bridge review and the separate link fix continue.
+Independent review found and fixed a package boundary gap: changing the job's
+source-selection identity could previously retain an unrelated saved result.
+Preparation and reopening now recreate that selection from the admitted source.
+They also reject diagnostic processing fields in the run, snapshot, start input
+and per-passage results. Root's six package, compiler and catalogue checks pass:
+`/tmp/ds-root-package-boundary-current.log`. Two earlier test runs exposed a
+test-fixture mutation error, not a product pass; those logs remain unchanged.
+The current proof and role-selection regression has 38 passes, and ordinary job,
+registry and policy regression has 42 passes, with no skips or failures:
+`/tmp/ds-root-proof-role-regression.log` and
+`/tmp/ds-root-ordinary-boundary-current.log`. Current same-response premium
+link tests pass, but isolation of ambiguous links from unrelated proposals is
+still being checked. No new external extraction call has run.
+The later separate two-passage QTS diagnostic has now been dispatched from
+`.extract-runs/qts-sequential-profile210-prompt14-proof-processing-20261019-v1`.
+Root verified 1,054 copied code files, ten inputs, five external dependencies
+and the executable hash before dispatch. The frozen configuration permits at
+most two calls, no retries and no passage after 41. It uses the explicit
+development processing choice and does not reuse the earlier failed response.
+Thirteen control and candidate-processing tests pass:
+`/tmp/ds-root-diagnostic-controls-final.log`. Results remain pending. The first
+40 passages have empty synthetic outputs, so this cannot establish full-deal
+coverage or qualification.
+That bounded run completed both passages with exactly two received responses,
+no retries and no request after passage 41. Passage 40 retained five candidates:
+four entered the next request, while the 20.5% premium stayed under review
+without a numeric proof. Passage 41 retained ten candidates and linked its
+discussion and Board direction to the newly returned prior offer. Independent
+post-output source inspection found no material omission or concrete
+misstatement in these two passages. It preserved the conditional $78 request,
+regular dividends through closing, limited non-exclusive financing access and
+the need to discuss other terms. This inspection is not a saved provider audit
+or acceptance. The original failed diagnostic remains unchanged.
+The result is in the new diagnostic directory's `result.json`; execution log:
+`/tmp/ds-root-qts-proof-processing-execution.log`. All copied runtime and input
+hashes remained unchanged. The processing option remains excluded from normal
+jobs and product packages pending explicit integration and its own checks.
+The same-response premium product link and its ambiguity isolation now pass
+17 independent root checks, including both actual package-to-compiler paths:
+`/tmp/ds-root-anchor-privacy-final.log`. Rejected references expose only checked
+identifiers, not arbitrary input fields. Reviewed display links cannot override
+uncertain source references. No live preview changed.
+The independent source and control reviews are retained outside the frozen
+inputs in
+`.extract-runs/qts-sequential-profile210-prompt14-proof-processing-independent-review-20261019.json`
+and `.extract-runs/qts-sequential-proof-processing-control-review-20261019.json`.
+Normal development integration is now being implemented separately: policy 1.6,
+job/request 1.7, result package 1.3 and selected-review batch 1.3. Earlier formats
+and defaults remain unchanged. The required check is replay of original
+extraction responses against their saved requests, context and source, not trust
+in a saved proof-decision label. New private packages must retain those original
+records. Semantic support must not clear a numeric-proof hold. No installed
+policy, shared database or production setting is being changed.
+The Tiffany Documents and Process views now show the separate original and
+amended agreement drafting periods, with expandable source-linked descriptions.
+All 192 timeline entries remain unchanged. A fresh mobile browser check reports
+no overflow or errors. The compiled file hash was independently verified.
+Evidence: `.extract-runs/tiffany-activity-periods-browser-check-20261019.json`.
+The QTS June 6 detail is now present in a separate local reader. It adds only
+the exact negotiation-status update beneath the existing meeting. All 107
+cards remain unchanged; the reader has 2,136 card words and 74 passages. The
+source button and separate saved-fact/raw-passage search results pass mobile
+browser checks. The compiled file hash was independently verified. The new
+claim remains unreviewed, and all 23 negative source assessments remain.
+Evidence: `.extract-runs/qts-june6-browser-verification-20261019.json`.
+Sixteen current activity/context tests and 45 checklist, proposal-origin and
+detail-view tests pass. The current type check passes. Evidence:
+`/tmp/ds-root-latest-activity-context-checks-20261019.log`,
+`/tmp/ds-root-latest-plan-origin-ui-20261019.log` and
+`/tmp/ds-root-current-delivery-typecheck-20261019.log`.
+The final KCS offer's acceptance window and prerequisites are now present in
+the local reader. The September 11 transmission and September 12 letter date
+remain distinct. The compiled file and four saved descriptors were independently
+hashed, and 18 desktop/mobile browser checks pass with no overflow or errors:
+`.extract-runs/kcs-final-window-preview-20261019/browser-verification.json`.
+Its 35 held records remain held. This is not approval of the incomplete bid.
+Later focused checks pass: 48 extraction/correction tests, 26 document/detail
+tests and 24 saved-reader integration tests. The current type check also passes.
+Evidence is in `/tmp/ds-root-current-six-module-checks-20261019.log`,
+`/tmp/ds-root-document-context-checks-20261019.log`,
+`/tmp/ds-root-current-reader-integration-20261019.log` and
+`/tmp/ds-root-latest-typecheck-20261019.log`. Further edits need their own checks.
+None of these local checks changes the online preview or establishes complete
+five-deal coverage.
+The later full active run completed all 19 groups: 4,881 tests, 4,872 passed,
+nine skipped and no failures. Evidence:
+`/tmp/ds-root-current-active-suite-20261019.log`.
+The KCS March 16 title-savings check has since run: all 12 source-reviewed
+meeting tests pass with no skips. The new KCS and QTS reader checks also pass
+(four tests, no skips). Evidence:
+`/tmp/ds-root-march16-title-recheck-20261019.log` and
+`/tmp/ds-root-final-kcs-qts-readers-20261019.log`.
+The other eight full-run skips remain saved Metsera source/reader checks.
+This run overlaps newer worker and
+intake edits, which require separate checks. It is not complete certification
+of all current edits.
+
+The pinned five-deal evidence receipt is
+`.extract-runs/five-deal-completion-compact-20261019.json`. All selected source
+units have been processed, but all five saved candidate-review reports still
+have partial coverage. Completed batches do not establish complete field support
+or extraction accuracy. The receipt records the exact source and remaining
+limitations. No phase is closed by these counts alone.
+
+The six additional QTS topics from the earlier source-topic diagnostic are all
+present in the current May13 meeting detail. Four current claims cover them,
+including the all-closing-conditions qualification on specific performance.
+The exact source and claim mapping is saved in
+`.extract-runs/source-topic-coverage-development-v2-20261019/current-qts-six-detail-review.json`.
+No additional event, source call or factual acceptance was needed. This closes
+those six diagnostic questions only, not whole-deal completeness.
+
+Inphi's new proposal page and search passed browser checks: all five proposals,
+99 timeline events,14 Board meetings,316 searchable records and76 original
+Background passages. The $152 offer remains owned by its October6 call. No
+duplicate event was added. The mobile390px view has no horizontal overflow.
+Nineteen focused checks and typecheck pass. These remain local results.
+
+The separate programme-register validator still fails: the historical W0A route
+inventory contains `derived_by`, which its strict validator does not permit.
+This is separate from the passing active test suite. The inventory and validator
+were left unchanged; the failure is retained in
+`/tmp/ds-released-programme-validation-20261019.log`. Do not report all programme
+checks as passing.
+
+Latest local review checkpoint, 19 October 2026: all11 Inphi reading batches,
+99 events, have been checked against their selected source passages. This is not
+product completion. A separately recorded opinion-summary correction preserves
+the exclusion of both Marvell and its affiliates. An NDA summary correction failed
+because it still labelled signing as a standstill term; retain that failure and
+correct the underlying agreement detail. A separate one-call date correction
+supports the October27 revised draft delivery from adjoining passages, without
+changing other fields. KCS grouping now preserves178 groups after two separately
+checked opinion records were restored with meeting context. Its original groups
+are unchanged. Tiffany reading review and QTS correction integration continue.
+None of these local checkpoints changes the online preview or closes a plan item.
+
+Later local correction checkpoint: the Inphi99-event draft assembles with two
+source-checked non-Board meeting classifications. A separate correction now puts
+the complete October10 NDA terms in the signing record's existing conditions
+field, including both page fragments of the standstill trigger. Independent
+source review passed. This and the October27 date correction are selected in
+`.extract-runs/inphi-corrections-selected-20261019/`; all28 negative record checks
+are retained. Both corrections are now integrated into a separate99-event local
+preview, with97 unchanged event texts reused and two source-checked replacements.
+The preview has1,905 card words. Its prepared reader matches all99 event details
+and76 source passages. The failed NDA
+summary attempt remains saved. A tested display rule also prevents a follow-up
+statement from appearing as a standstill term. Tiffany has19 of19 reading batches
+source-reviewed; missing meeting members are recorded for correction, not treated
+as complete. QTS's two affected events have a new checked reading, with the other
+105 readings reused unchanged. These remain local review results, not publication
+or factual acceptance. The full active test run finished with4,480 passes,
+eight skips and no failures; later added tests require their own checks.
+
+Later source-check update: Inphi's separate attendance-format correction retains
+the original failed audit and creates an unchanged-value, independently reviewed
+Hogan Lovells attendance record. Only one meeting is regenerated;98 event texts
+are unchanged. The99-event local preview has1,948 card words, verifies all76
+source passages, and returns200 for authenticated page/detail/source requests
+and401 without credentials. The other27 negative audit results remain. KCS has
+all18 original reading batches reviewed; its March6 deadline wording is corrected
+in a separate one-event result. Tiffany has a192-event revised draft restoring
+three meeting points, with190 event texts unchanged. Two opinion links remain
+unresolved. QTS summary compression still fails the2,400-word product limit;
+overstated or expanded edits are declined, not published. None closes a plan item.
+
+Further local checks: Inphi's corrected meeting opens from the timeline and its
+source control expands the matching Background passage. Desktop and390-pixel
+checks show no horizontal overflow; browser error list is empty. Seventeen
+source-checked short Board topic labels replace long subject lists in the cards,
+without changing the99 cards or their full details. Browser card text falls from
+2,647 to2,074 words including99 chevrons. A reusable rendered-text check measures
+1,975 words excluding those controls, versus1,948 saved card words. Do not use
+saved card word count alone as proof of readable page length. Shared attendee
+labels no longer repeat the same management role. The45 shared reader checks,
+six Board-topic checks and TypeScript check pass. QTS's separately recorded
+concision run is still being source-reviewed. Tiffany's two oral opinions now
+have checked membership in the later November24 meeting; their later written
+delivery timing remains unknown. Its approval-recusal correction and exact
+meeting link are being checked separately. No plan item is closed by these checks.
+
+Latest verification update, 19 October 2026: Taleo's corrected61-event reading
+now has a separate local search index covering153 records and all40 Background
+passages. Search rebuilds the checked correction selection before using successor
+records. Missing or forged correction evidence is refused; the verification
+object is not saved in the index. Twenty-four search/reference checks pass.
+Evidence: `.extract-runs/taleo-reading-61-search-20261019/`.
+The later index `52e7110a...` also accepts complete written calendar dates,
+without converting ranges or relative timing into exact dates. January13 status
+search returns the corrected report; adviser-advice search on that date does not.
+The earlier index remains saved. Date-filter and typed-value checks pass.
+Six source-checked Qatalyst attendance links are also saved separately in
+`.extract-runs/taleo-adviser-links-20261019/`; they do not invent an engagement date.
+Local derived views and the source-reviewed merger-agreement negotiation history
+are saved in `.extract-runs/taleo-reading-61-documents-20261019/`. They retain all
+61 events and original facts. Generic unmatched-view candidates are diagnostics,
+not proof that each candidate belongs in every view. Further view review remains.
+These results are local and have not changed the online preview.
+
+Inphi's13 reviewed grouping packets now assemble99 events. All342 selected
+records have a recorded outcome:301 owned,9 context-only and32 held unresolved.
+No records are pending or unexplained. All13 saved responses and source reviews
+replay successfully. Eleven bounded reading requests are prepared, with no new
+generation calls at this checkpoint. The shared meeting checks now support a checked
+duplicate description of the same meeting, but do not combine meetings merely
+because they share a date. Actual Inphi and Tiffany regressions pass. KCS and
+Tiffany grouping calls and QTS reviewed grouping continue. No completion count
+here establishes qualification or human acceptance.
+
+Later checkpoint, 19 October: Inphi reading generation is running serially from
+the frozen eleven-request set. The first seven returned batches, 64 events, have
+been compared with their source passages. This found specific selected-evidence
+gaps, including the executed NDA's standstill terms, and presentation cases where
+a proposal is owned by a contact event. These remain explicit repair work, not
+accepted omissions. Tiffany has completed all nineteen grouping calls: 408 records,
+316 owned, 15 context-only and 77 unresolved, with none pending or unexplained.
+Its reading calls have started. QTS has assembled 106 reading events; May 12 price
+composition and May 13 Board coverage still need checked corrections. KCS remains
+in its final grouping packets. None of these local results is published or accepted.
+
+The corrected Taleo reading now passes a local registered-page test covering all
+61 event details. The source-correction verification object is preserved during
+detail preparation, but is not saved in the page response. Saved previews bind
+the source-origin identifier to the reading version. Changed or missing identifiers
+are refused. All 47 preview, saved-reading and detail tests pass. The portable
+Taleo copy now contains all61 checked event details and all40 source passages.
+Nine compiler tests pass, including unchanged legacy readings and refusal when
+correction evidence changes. Local server timings were20ms for a cold page and
+16ms for a cold detail response; these are not browser or network measurements.
+The live preview is unchanged.
+
+The local Taleo descendant is registered with58 visible timeline cards and all61
+stored events. Three recurring background items remain accessible through
+Background passage1 and its Linked events section. Browser checks verified the
+timeline, January13 detail and source, all40 Background passages, and Qatalyst
+search results. The authenticated page returned200; unauthenticated access
+returned401. The local browser reported no page errors. Its search links use the
+new reading version. These checks do not establish live deployment performance.
+The full active test run passed4,452 tests across19 groups, with8 skipped and no
+failures. Subsequent focused tests cover the Taleo registration/search and Inphi
+saved-audit reading preparation. Evidence:
+`/tmp/ds-root-tests-20261019-preview-followup-v2.log`.
+
+The Taleo browser check then found duplicate NDA groups for Parties B and D.
+The shared documents component now combines the NDA card with later references
+only when the current checked document identity matches. It retains every selected
+claim and refuses stale identities. The browser now shows three NDAs, not five;
+all 24 document tests pass. The advisers page still needs completeness review.
+
+Latest local checkpoint, 19 October 2026: Taleo now has61 source-checked event
+summaries. One separate call replaced the held January13 adviser report summary;
+the other60 outputs were reused unchanged. The early-March board discussion and
+two directions appear together for reading, without inventing a formal meeting
+or changing their underlying records. Original drafts remain saved. Evidence:
+`.extract-runs/taleo-status-reading-assembled-20261019/receipt.json` and
+`.extract-runs/taleo-reading-61-grouped-20261019/receipt.json`.
+Tiffany's16-packet omission review is complete and proposed no additional records.
+Its existing uncertain and unsupported findings remain open. Inphi's source-only
+outline has been checked against all76 passages; merger-agreement draft changes
+must not be treated as price proposals. Its13 prepared grouping packets retain
+all342 records and28 negative audit holds. These results are local, not published
+previews or completed qualification. The full software test checkpoint passed
+4,371 checks, with further focused checks for subsequent changes. Evidence:
+`.extract-runs/root-test-checkpoint-20261019.json`.
+
+Reader compatibility checkpoint, 19 October 2026: all five saved instruction1.3
+extractions now load through the existing read-only reader: Inphi342, Taleo154,
+QTS265, Tiffany408 and KCS532 draft proposals. None is an accepted fact.
+The reader and source-package path retain the exact saved run and prompt checks;
+experimental prior-source-window runs remain refused. The combined grouping input
+now verifies the original ordered Background bundle and rebuilds its exact source
+manifest without inserting selected-range metadata into frozen snapshots. All
+five accounts assemble in memory; Taleo retains153 draft records and holds its one
+ambiguous quotation. The other accounts retain all their draft records. This does
+not establish semantic support; source-review selection and event grouping remain
+separate work. Evidence: `.extract-runs/pilot-reader-compatibility-20261019.json`.
+No checklist item is completed by this compatibility result.
+
+The current local software test runs passed (sessions50963 and81688). A separate24-test
+check also passed for original-record grouping, meeting-owned detail and NDA
+conditions. The two-source QTS development test used exactly two new calls. Its
+saved responses now pass the corrected shared input checks without further calls;
+four discussion records attach to the May13 meeting. The original failed replay
+and frozen code remain unchanged. This is a bounded development result, not a
+full-deal rerun or qualification. Evidence:
+`.extract-runs/root-local-suite-reader-grouping-result-20261019.json` and
+`.extract-runs/qts-meeting-detail-development-replay-20261019`.
+Taleo's grouping preparation retains all154 original draft records, including
+one held record. Dropped, duplicated or foreign records fail the check. All six
+grouping calls and their source reviews are complete, without retries. Each of
+the153 included records has one recorded result:61 separate,32 attached to an
+event,4 context-only and56 unresolved. The61 event anchors include10 ongoing
+activities, not10 invented dated events. A separate replay will test checked
+meeting references without changing these original results. Evidence:
+`.extract-runs/taleo-grouping-prepared-20261019-v2/completion-review.json`.
+A separate no-call replay now attaches52 meeting records and3 revised-bid records
+through their exact selected references. It preserves all61 anchors, one unresolved
+record and the separately held quotation. Changed membership remains machine-unchecked;
+this is a reference repair, not new semantic approval. The original182 input files
+still match their saved hashes. Evidence:
+`.extract-runs/taleo-selected-ownership-replay-20261019/receipt.json`.
+The next Taleo reading preparation now applies the saved source-review holds.
+It prepares60 events in seven requests and retains one full original meeting as
+requiring review. An adviser status report was classified as advice; this must
+be resolved before that meeting receives a new summary. All153 selected values
+remain unchanged. An invalid proposed correction does not itself invalidate the
+original record. Independent checks verified184 input files and reproduced the
+preparation exactly. All seven summary calls and their source checks are now
+complete. A separate local assembly contains60 summaries and retains the one
+held meeting. Primary source positions now control ordering, rather than the
+earliest prior proposal mentioned by an event. No online preview changed.
+Evidence: `.extract-runs/taleo-reading-prepared-20261019/receipt.json` and
+`.extract-runs/taleo-reading-assembled-20261019/receipt.json`.
+Inphi and Taleo now also have separate portable source packages. Fresh-process
+reads preserve their original audit identities (45/45 and21/21 groups) and report
+zero accepted facts. The package reader requires an explicit selection receipt;
+it rejects changed files, a wrong snapshot or a missing receipt. Fifteen focused
+tests pass, including relocation and mutation during preparation. No source
+records changed and no provider calls were made. Evidence:
+`.extract-runs/pilot-selected-audit-packages-20261019.json`. These packages are
+local preparation, not new online previews or completed pilot qualification.
+QTS's completed36-group review also opens through a separate portable package,
+verified in a fresh process with the exact original snapshot. No proposed correction
+was applied. Evidence: `.extract-runs/qts-selected-audit-package-verification-20261019.json`.
+Tiffany's completed56-group review also passes the same package and fresh-process
+checks, retaining408 findings and the original audit identity. Evidence:
+`.extract-runs/tiffany-selected-audit-package-verification-20261019.json`.
+
+Released-test checkpoint, 19 October 2026: Inphi candidate review completed
+45/45 groups and omission review completed 12/12 groups covering 76 passages.
+No additional candidate was proposed by omission review. That does not clear
+the nine unsupported or eight uncertain existing candidates, or apply any of
+the 28 proposed corrections. Taleo has processed 40/40 passages and completed
+reconciliation; its separate 21-group candidate review completed all 154 candidates,
+with two proposed repairs not applied. A primary quotation remains ambiguous
+despite a supported classification. Taleo omission review completed all 40
+passages in seven groups without proposing another candidate. QTS has
+processed 74/74 passages and completed reconciliation; its separate 36-group
+candidate review is complete for265 candidates:250 supported,8 uncertain and7
+unsupported concept labels, with12 unapplied normalisation proposals. A separate
+nine-call topic review has completed: eight responses passed the format checks
+and one remains refused, with its original response preserved. Its observations
+require source review and do not establish new facts. Two separately checked
+field corrections remain proposed, not accepted or published. Tiffany has processed 145/145 passages
+and all five reconciliation groups; its56-group source review is complete for408
+candidates:371 supported,29 uncertain and8 unsupported concept labels. A separate
+16-packet omission review has started after removing repeated request-format text,
+without removing source passages or existing candidate records.
+KCS has processed99/99 passages and completed reconciliation. Its
+source review had completed56/72 groups at its latest counted checkpoint,
+covering407/532 candidates:390 supported,6 unsupported and11 uncertain.
+Further groups are running. Proposed corrections remain unapplied.
+All remain unaccepted. These counts measure
+processed work, not accuracy or automatic-processing qualification.
+
+Cross-passage tests have isolated two different defects: the context selector
+can omit the earlier qualification, and the model can ignore a supplied meeting
+reference. Tiffany's November 24 approval continuation demonstrates both:
+Trapani's recusal was absent from the request, while its meeting reference was
+present. Separate tests also confirm that the existing input-reference rule
+rejects a proposal-response category before converting its checked prior-bid
+reference. Prospective fixes must preserve frozen earlier runs and be tested
+across deals. No individual summary has been accepted to conceal these defects.
+
+The local test catalogue passes after a compatibility repair: saved source
+bundles reopen with the exact section-boundary rules used to create them. New
+captures still use the corrected rules. This does not validate historical
+over-broad selections. A separate version 2.6 test checks whether a response to
+a proposal can refer to the preceding checked proposal. The earlier extraction
+versions and saved results remain unchanged. The two-source version 2.6 test
+now links the response to the exact prior proposal and retains all three
+conditions. It still omits discussion of standalone prospects and disruption
+risk, despite reporting complete coverage. A separate omission diagnostic
+also missed that discussion. The omission check therefore needs repair; this
+is not full-source qualification. A bounded prior-passage helper
+also passes local tests, including intervening page furniture; it is not yet
+used by an active extraction run.
+
+- Status: In progress. Private preview delivered; full agreed plan incomplete.
+- Reconciliation: The combined-reading checklist below is an implementation subset,
+  not the programme completion test. Section 7 remains the delivery checklist.
+  Phase 4 narrative, cross-deal comparison and evaluation requirements remain open.
+  Phase 5 pilot measurement remains open. Phase 6 and the three explicitly marked
+  Phase 5 expansion tasks are deferred, not completed. The earlier goal-complete
+  declaration was incorrect and has been withdrawn.
+- Forecast: No completion date asserted until the remaining evaluation work is measured.
+- Latest verified product result: Private deployment 6b9cf35 serves the Metsera and
+  SecureWorks readers. Saved comments and a cited question reopen; wrong-version
+  reads are refused. These checks do not prove five-deal acceptance, narrative
+  review or automation qualification. Authenticated live browser checks confirm
+  party filters, Process party/stage controls and bidder-grouped document headings.
+  The latest private build also retains completed detail requests when changing
+  views; authenticated page, event and connected-view reads pass. The three-fact
+  saved narrative and disabled one-member comparison page are also verified
+  online. Neither is full-deal or cross-deal qualification. Production is unchanged.
+- Current-reader repair check: private deployment `10ec3d7` restores the September
+  14 Pfizer counterproposal and September 20 Party 1 cash minimum to the correct
+  recipient filters without changing Metsera's authorship. Source-checked text
+  fills 17 Process entries; distinct participation counts remain eight groups,
+  seven NDA entries and three bidders. Compact document summaries retain full
+  records under Details. NDA standstill provisions remain visible in the event
+  panel. Browser checks at 1280, 390 and 320 pixels confirm navigation and document
+  layout without horizontal overflow. Read-only hosted access, event detail and
+  all three connected views pass. These repairs do not close chronology acceptance:
+  the 36 original saved comments are being mapped to this exact reader, including
+  the partial withdrawal. Historical checks of the older 218-event reader do not
+  establish acceptance of this 119-event saved reader.
+- Saved-comment reconciliation: the original 36 comments were read without
+  mutation from the private comment store and retained in
+  `.extract-runs/metsera-saved-comments-review-20261018/`. Comment 2 withdraws
+  only the missing-bidders part of comment 1, not its NDA naming request.
+  The initial audit found price ordering and two adviser-scope disclosures
+  shown as events; the verified repair below addresses those defects. Comment
+  21's exact-topic hover history is verified in the later `f811e74` repair below.
+  The current
+  September 22 endpoint does not satisfy comment 27's requested November 8
+  endpoint: the separately preserved November supplement is not part of this
+  95-passage reading. No comment has been migrated, resolved or accepted by
+  this comparison. Source-text correspondence is not identity of saved records.
+- Verified presentation repair at private deployment `7b8b2fe`: a shared price-order helper moves complete
+  source-backed per-share clauses before aggregate clauses in Timeline and
+  Proposals. It preserves qualifiers and uses the original wording when ownership
+  or values are ambiguous. A checked record rule moves only undated adviser-role
+  disclosures into collapsed background, preserving their identifiers and actions.
+  Eighteen source-reviewed short Board topic labels replace repeated detailed
+  subject lists; every original key point and full detail remains unchanged.
+  Local chronology text falls from 3,326 to 2,501 words, excluding two collapsed
+  adviser rows. This is a presentation measurement, not accuracy or user acceptance.
+  Independent source review and failure-case tests pass. Live browser checks
+  verify both price orders in Timeline and Proposals, all 18 short topic labels,
+  the four separate risk-adjusted valuations and qualified fairness opinions.
+  Adviser direct links open the collapsed background section; Source and Comments
+  still read the exact event and closing restores keyboard focus. No comment was
+  saved by the test. Desktop and 320-pixel checks have no overflow or page errors.
+- Further verified presentation repair at private deployment `84c82db`: the
+  proposal graph counts 16 checked bidder proposals, not a negotiation as a
+  seventeenth offer. Exact defined proposal names appear once after consideration.
+  Seven source-backed meeting timing labels appear below unchanged dates.
+  The August 17 Party 2 panel separates five contingent milestones and retains
+  the full original description and sources. Independent source and live browser
+  checks pass. The focused shipping suite has 67 passes and three private-fixture
+  skips. Seven hosted views have no page errors, writes or horizontal overflow;
+  this measured navigation run took 1.0–3.9 seconds, with the tested panel opening
+  in 120 ms. This is not a general performance guarantee or extraction acceptance.
+  The active and deferred checklist counts remain 18 and 24.
+- Further verified saved-feedback repair at private deployment `f811e74`: six
+  exact August 12 open-item clauses replace the dense paragraph, with full
+  original wording retained. Source-checked Forecasts and preliminary financial
+  analysis filters select the August 13 meeting and expose the same sources in
+  its panel. Three requested exclusivity periods show calculated calendar-date
+  differences in their existing terms rows; unknown dates remain unknown and
+  the calculation does not imply agreed exclusivity. The August 16 Party 2
+  CVR-efforts item previews earlier discussion and pins it in the existing
+  sidebar, with exact source passages and event links. Desktop and touch-width
+  live tests verify preview bounds, Escape, Back, links and focus return, with
+  no application errors or writes. Forty-nine focused shipping tests pass.
+  These are presentation repairs, not new extraction or acceptance of facts.
+- Further verified presentation repair at private deployment `41f5c04`: the
+  existing January 23 cash word has a compact badge, and calculated price changes
+  have a dotted underline without marking stated amounts as calculated. Thirteen
+  Metsera earlier-offer histories retain original consideration and sources;
+  they do not assert a revision relationship. Three SecureWorks histories use
+  explicit saved prior-offer links. Live desktop and 320-pixel checks verify
+  preview, pin, source, prior-event links and Back, with no errors or writes.
+  Seventy-nine focused shipping checks pass, with two private-fixture skips;
+  the fuller local subset has 67 passes with no skips. The active test runner
+  now includes the source-checked presentation regressions. Original comments
+  remain untouched; the new post-repair observation receipt records live checks,
+  not user acceptance. The November endpoint remains outside the saved reading.
+- Saved extraction verification: 38 offline checks pass and three historical
+  execution guards refuse changed code. Those failures remain recorded; no
+  frozen request, source, result or guard was changed to obtain a pass. Three
+  separately labelled current-validator checks pass on unchanged saved Inphi
+  and Metsera outputs. This is not a replay using the historical code. A further
+  55 narrative and comparison checks pass, including stale wording and changed
+  source rejection; real comparison still has only one eligible deal. No new
+  model call, full-deal rerun, publication or fact acceptance occurred.
+- Retained-run measurement repair: a versioned read-only summary separates
+  source-unit extraction, exact quotation-location checks and source-check
+  batches. It records KCS 81/183 units and 441 quotation checks, QTS proxy 68/74
+  and 263, and Inphi 76/76 and 342 with 0/15 source-check batches. Zero quotation
+  failures is not semantic accuracy. Unknown accuracy, costs and lawyer review
+  time stay unknown. Sixteen helper and integration checks pass, including
+  foreign or duplicate populations, changed audit snapshots and contradictory
+  cost records. Historical metrics and terminal failures are unchanged. This
+  diagnostic change is local, not an activation of held runs or hosted ingestion.
+  An offline request inventory also records 333 exact source units and the
+  original Inphi audit batch identifiers. Fresh request counts depend on later
+  model outputs; historical unfinished-unit counts are not new-run call budgets.
+- Proposal-panel concision at private deployment `e72cf26`: an exact reviewed
+  presentation rule keeps the named signing condition and a compact CVR-condition
+  row visible. Repeated price wording and the generic duplicate condition move
+  into Full description, with their original anchors and source links. Numeric
+  comparison retains the $39 maximum, $34 cash and up-to-$5 CVR; when comparison
+  is absent the original maximum remains visible. Altered, held or foreign data
+  keeps the uncondensed display. Twenty-two focused checks and live 1440/320-pixel
+  browser checks pass. Read-only page, checklist, event and connected-view checks
+  pass; authentication is unchanged. This changes presentation, not saved facts.
+- Last verified: 2026-10-18
+- Saved-analysis display: Private commit `70d3f49` identifies the exact KCS,
+  QTS proxy and Inphi jobs by their verified deal labels. Browser checks confirm
+  the title and source label, no start button, no writes and no page errors.
+  Archived labels remain separate from startable sources. Failed and recovery
+  statuses are unchanged. This does not complete their extraction or review.
+- Extraction test result: 27 October: Inphi has finished processing all 76
+  Background passages and 60 audit groups. The audit assessed 341 candidates
+  and proposed eight changes. Coverage and field support remain PARTIAL.
+  The final saved files and historical call measurement pass: 138 completed
+  calls, no transport failures and no additional extraction calls. Overall
+  semantic accuracy remains unmeasured. QTS grouping packet five failed at the account usage limit after
+  one call, with no retry or successful result. Its failure is preserved.
+  No new result is accepted or published. Fifteen plan tasks remain open and
+  24 are deferred. Local checklist tests pass; the online copy is not reverified.
+
+- Historical extraction checkpoint, 20 October: fresh QTS configuration 2.14 has saved
+  all 74 Background passages in 74 extraction calls, without retries or imported
+  answers. Saved files and original responses pass root checks. Source-meaning
+  review is incomplete and known issues remain. All three parallel reviewers
+  stopped at a usage limit, then resumed after capacity returned and the
+  independent checks passed. Batch eleven passed the previous meeting-owner
+  failure point. Two premium records remain held, and a later negotiation
+  record lacks prior-event links. Repeated extraction commentary remains a
+  source-review issue. Section-reference reconciliation is running before the
+  source audit. Later calls remain under the same independent checks.
+  The full regression run passed 5,337 tests with eight skips and no
+  failures. This does not complete a fresh pilot, five-deal acceptance or the
+  plan. No new result is accepted or published.
+
+- Historical extraction checkpoint, 19 October: all five selected
+  Backgrounds have completed their passage extraction. Inphi and Taleo have
+  completed candidate and omission checks, with unresolved findings retained.
+  QTS and Tiffany candidate checks and KCS event-link checks continue.
+  A fresh two-passage QTS test fixes the prior-proposal link but misses Board
+  discussion details. The separate omission check also misses those details.
+  We are repairing that shared check, not treating its no-omission answer as
+  proof of complete coverage. No result is accepted and the plan remains open.
+  Earlier results: The first two KCS and QTS passage tests failed source
+  review and remain preserved. Two separately approved tests of corrected
+  instructions now pass the bounded source review, with no retries. KCS cites
+  the earlier source and resolves five same-unit links. QTS distinguishes an
+  existing requirement from the date it was first made. This is agent review
+  of two known examples, not full-deal accuracy or automation qualification.
+  No test result was accepted or published. Ben released the named full-deal
+  testing holds on 19 October. KCS, QTS, Inphi, Taleo and Tiffany work has resumed.
+  Separate development work now preserves QTS's stated group counts without
+  inventing individual events. One Inphi eight-fact check completed without retry;
+  independent source review preserved two separate meetings and correctly flagged
+  recurring discussion as unsuitable for one contact event. Neither result closes
+  a full-deal run or proves accuracy on unseen deals. The released runs found a
+  shared request-size defect. Offline tests prove saved QTS/Taleo responses can
+  be retained while the next request is reduced to the limit. Separate frozen
+  copies now continue KCS/QTS/Taleo; historical failed runs are unchanged.
+  Tiffany uses the corrected amended Background, with the original filing kept
+  separately. All results remain unaccepted pending complete review.
+
+- Further development check, 18 October: two fresh August 11 Metsera proposal
+  calls used profile 2.3.0 and instruction version 1.2.0, with explicit prior
+  source text. Both preserve unknown payment timing, CVR limits, bidder identity
+  and conditions. Both pass mechanical validation but FAIL source review:
+  the supplied text uses `$`, while the outputs add `USD` without explicit
+  source support. The earlier source-review pass was corrected and retained
+  in the review record. Both original responses remain unchanged. Exactly two
+  calls ran, without retries or acceptance. This is not an intake-profile 2.1
+  test, a paired prompt comparison, or qualification. Results are retained in
+  `.extract-runs/metsera-proposal-development-execution-20261018/`.
+- Currency follow-up: two separate fresh calls with instruction version 1.3.0
+  preserve `$` in all six calculation currency fields. Mechanical checks and
+  source review pass for the two supplied passages, including prices, CVR
+  restrictions, signing conditions, bidder ownership and proposed exclusivity.
+  Exactly two calls ran without retries. The previous failures remain unchanged.
+  Results are in `.extract-runs/metsera-currency-development-execution-20261018/`.
+  This is profile 2.3 development evidence, not unseen qualification or a
+  completed intake run. Cross-passage resolution to a stored prior Pfizer
+  proposal remains unproved by these isolated tests.
+- Sequential follow-up: one fresh Party 2 call used the actual earlier Pfizer
+  candidate and evidence identifiers. Replay of both responses resolves the
+  collective proposal reference, with no unresolved references. Source review
+  checks currency, CVR terms, requested exclusivity and bidder ownership.
+  Five regression tests include missing and incorrect prior evidence and
+  unsupported currency. The generic format validator still accepts `USD` as a
+  valid shape; separate source review rejects that unsupported substitution.
+  Results are in `.extract-runs/metsera-sequential-currency-execution-20261018/`.
+  There was one call and no retry, acceptance or full-deal qualification.
+- Source-currency enforcement is now available locally as an explicit profile
+  option, `currency_source_validation_version: literal-currency/1.0.0`.
+  It checks direct amount/currency wording in the exact current quotation or
+  cited prior spans before candidate identifiers are created. Bare `$` cannot
+  support `USD`; uncited context and inferred currency declarations cannot
+  supply support. Decimal, grouped-number, punctuation and explicit scale tests
+  include hyphenated million amounts. Unsupported evidence stops the source
+  extraction for review while preserving its response. The option is not
+  activated; existing profiles and historical results are unchanged. Tests cover
+  real Metsera currency mutations and cited-span isolation. This is a narrow
+  source check, not proof of every amount's meaning or full-deal qualification.
+- The private [saved narrative preview](https://deal-storylines-n8k8tq3c7-codenamehashs-projects.vercel.app/storylines/summary)
+  is online and browser-verified. Its read-only adapter reconstructs the genuine
+  generated and edited drafts from exactly three reviewed Metsera facts and
+  their saved wording check. It does not invent a parent analysis job or approve
+  the wording. This is not a complete-deal narrative.
+- The private [comparison readiness page](https://deal-storylines-ki02t69v1-codenamehashs-projects.vercel.app/storylines/compare)
+  is online and browser-verified at commit `4745834`. It shows one checked deal
+  and three eligible facts. It does not offer cross-deal results. SecureWorks
+  has not been made eligible merely to provide a second member. The source
+  files are checked on each read; the prepared result matches full verification.
+  Local reads take about 50-70 ms instead of a measured 24-second full rebuild.
+  The authenticated hosted API check took 1.06 seconds including network time.
+  Reader, checklist, event access and connected-view checks pass. No Phase 4
+  task is closed and no production configuration changed.
+
+### Reader feedback, 18 October 2026
+
+Ben's nine feedback items remain part of Phase 4 acceptance, not a separate
+completion claim. Local changes add party filters, adjacent bidder/consideration
+fields, source-checked Board subject context, compact proposal cards, party/stage
+process views and document-name headings. Local browser checks pass for party
+filtering, proposal layout, mobile panel width, same-page view navigation and
+zero-request return to Documents. Hosted checks pass for reader access, saved-answer
+and comment isolation, and same-page Timeline/Process/Documents navigation.
+
+Performance diagnosis reproduced 3,392 ms for a cold Metsera page. Source
+verification took about 1,767 ms and detail preparation about 1,497 ms. The Process
+view then made 21 sequential requests totalling 2.97 MB. Local fixes reuse exact
+version details and completed view membership, run at most three event requests
+at once, and retain the reader when changing views. Cancellation and version
+isolation tests pass. Per-call reuse of the checked semantic projection reduced
+a paired local cold-page measurement from 3,606 to 2,741 ms, with detail preparation
+falling from 1,553 to 713 ms. The entire returned page and revision were unchanged.
+Source checks were retained while cold server preparation was improved.
+The user-facing loading text is not itself the cause. Initial hosted browser checks
+found a 14.4-second first Process request and two event batches taking 17.5 and
+12.1 seconds, despite later requests taking about 110-266 ms. Performance is NOT
+closed by those initial measurements. A compiled private reader package now avoids rebuilding
+the verified reading on each cold server instance while retaining exact source,
+package, registration and revision checks. The compiled path now returns an exactly
+equal page for Metsera in 49 ms versus 2,639 ms and SecureWorks in 33 ms versus
+1,789 ms locally. Every event, source, Process/Documents/Advisers view and comment
+target is compared with the original full verifier. Tampering and replaced-source
+checks pass. Hosted read-only checks on 365013a pass: Metsera page 344 ms, first
+Process membership request 1,544 ms, event 190 ms and source 157 ms. SecureWorks
+page 453 ms, Process 546 ms, event 162 ms and source 137 ms. These are individual
+request measurements, not end-to-end browser or universal cold-start guarantees.
+Saved answers and comments reopen; wrong-target reads still fail. No new question
+or comment was created by verification.
+
+The prior live Board summaries needed clearer language beyond the added subject. Compact
+proposal history and the Process overview now pass local tests and desktop/mobile
+checks. Proposal rows retain exact terms and event links. Process separates
+participation and bidding counts, opens stage histories from activity tiles and
+shows exclusivity chronology. Hosted checks on 2c6b675 confirm 20 proposal history
+rows, seven activity tiles, completed Process loading and no horizontal overflow.
+Saved-answer and comment isolation still pass. These UI changes await Ben's review;
+they do not establish complete Phase 4 acceptance.
+
+A separate Board-summary revision, 559898e, passes source review and local browser
+checks. Eighteen Board cards now name the relevant proposals and separate decisions
+from conditions. All 101 other cards and 443 existing detail rows are preserved.
+The revised account contains 2,398 card words. The complete reader matches its
+fully checked source preparation for all 119 events and 95 passages. Mixed-version
+requests fail. This is agent review, not lawyer acceptance. Hosted verification of
+this new version now passes on 6b6a2e7: the reader and all four checked-answer
+requests return successfully, including seven findings, three fixed questions and
+the separate September 21 assessment. An old hosted question cannot be loaded
+under the new version. The existing 5da reading remains accessible. The same
+read-only checks pass on the final 3971fa5 deployment. Its mobile saved-question
+selector is width-constrained; local and live 390px checks and two regression tests
+pass. The live page remains 390px wide before and after the saved answer opens.
+No new question or comment was created by these checks.
+
+The next private reader, 54e55a3, preserves all 119 cards and the complete source
+record. It links the source-reported 53 per cent upfront and 205 per cent nominal
+premiums to Party 2's August 16 proposal. The comparison is against the August 15
+closing price. Unknown calculation inputs remain unknown. Local full-source and
+compiled-reader comparisons, all four checked answers, and desktop/mobile source
+inspection pass. This is not new extraction or lawyer acceptance. Private Deals
+now has explicit links to the current Metsera and SecureWorks readers; earlier
+analyses load only on request. Hosted verification passes on 2d62d0d, including
+both deal links, desktop and mobile widths, the two premium sources, four checked
+answers, and old comment/answer isolation. No question or comment was created.
+The full proposal audit still finds a missing September 9 counterproposal in the
+readable history and aggregate-first wording in two earlier offers. These are
+presentation defects, not grounds to close the complete Proposals requirement.
+Local follow-up now retains the September 9 counterproposal once, with its original
+source and unknown amount basis, and orders the two earlier offer values without
+repeating amounts or dropping qualifications. All 119 saved cards remain unchanged.
+Hosted read-only checks on 666e717 confirm the 21-entry history, separately checked
+Pfizer counterparty, four saved Search answers and the current checklist.
+The proposal item still needs four September 21 Board valuation links: two adviser
+values for the September 14 Pfizer proposal and two for the defined September 20
+Party 1 proposal. These are risk-adjusted present values based on the Forecasts,
+not offer prices. They must not be linked to an earlier same-day indication merely
+because the date matches.
+The source-reviewed successor `46663538` now links all four values locally.
+It preserves all 119 cards, 31 proposal term rows and 71 detailed term claims.
+The audit reconciles all 46 calculation records: 41 proposal-related records
+and five separate IPO or market comparisons. History has 21 entries, with 16
+headline chart points and three checked upfront points. The four new values
+remain reported Board valuations, not offer prices. Both source witnesses,
+adviser identity, Forecasts and report date pass desktop/mobile checks. Private
+deployment verification remains required before closing the Proposals item.
+Read-only hosted checks on 7c1748d now pass for the four reported valuations,
+21 history entries, current deal selection, four checked Search answers and
+old comment/answer isolation. No question, comment or model call was created.
+Live desktop and mobile browser checks also pass: all four valuation Source
+controls open both the offer identity and Board valuation passages. History
+has 16 headline points and three checked upfront points. There is no overflow
+at 1440 or 390 pixels and no browser error. The specific Proposals implementation
+item is complete. This is not lawyer acceptance or completion of Phase 4 or 5.
+
+Ben separately approved exactly two development extraction calls on 18 October:
+one failed KCS passage and one failed QTS passage, using the frozen V2 requests.
+This permits no retries, original-run resumption, publication or fact acceptance.
+The other run holds and the Taleo/Tiffany hold remain. Both calls returned without
+retries: KCS in 36.320 seconds and QTS in 68.465 seconds. Both pass the narrow
+mechanical source-use checks, but neither is a full source-review pass. KCS has
+a subject attribution issue and four unresolved meeting-source links. QTS risks
+confusing the time counsel reported a requirement with the time it was negotiated.
+Original outputs remain unchanged, unaccepted and unpublished. These development
+cases do not establish extraction accuracy or qualification.
+
+The next offline prompt revision addresses prior-only field details, report time
+versus underlying event time, and complete target quotations. It does not change
+the historical prompts or increase the request limit. Ben separately approved
+two further calls using these frozen requests. Both returned without retries:
+KCS in 49.186 seconds and QTS in 81.858 seconds. All eight KCS and twelve QTS
+quotations match the supplied current source exactly. Agent source review passes
+within the frozen checks. Five KCS references resolve to unique correct target
+quotations. QTS emits no same-unit references, so it does not demonstrate repair
+of that reference class. Its coverage remains partial and meeting/date links
+remain unresolved. The review is saved in
+`.extract-runs/kcs-qts-field-support-development-execution-20261018/source-review.json`.
+The two further calls are consumed. No full run, acceptance, publication or
+qualification follows from this result. The earlier failed results are unchanged.
+Separately, an explicit
+offline replay resolves the four uniquely matched KCS meeting quotations under
+an existing opt-in rule. That replay leaves the original output and its failed
+source review intact. Neither change establishes model accuracy.
+
+Saved-evidence work now provides local diagnostic pages for KCS, QTS and Inphi,
+including exact source expansion, paging, and hash-checked time/token totals.
+KCS processed 81/183 source units; QTS proxy 68/74; Inphi processed 76/76 but
+completed 0/15 source checks. These are incomplete runs, not completed deal results
+or accuracy measurements. Lawyer-review time, independent inventory and dollar
+cost remain unavailable. The QTS supplement remains separate; all holds remain.
+
+The exact historical Metsera source admission was recovered from retained bytes,
+without replacing its identity or expanding its two governed passages. One local
+narrative-generation call produced three assertions from its three accepted facts.
+Saved replay uses zero further calls and yields the same draft. No human acceptance,
+semantic-check status or hosted READY parent was fabricated. Hosted narrative use
+and the complete-deal narrative requirements remain open.
+
+Narrative support review now has a separate local request and recorded-result
+check. It binds the exact draft revision, eligible facts and saved quotations.
+Every assertion needs a support result; every eligible fact needs a coverage
+result, including an explained choice to omit nonmaterial detail from the summary.
+Changed revisions, incomplete results, mismatched references and reviews dated
+before their draft are refused. The 47 focused regression checks pass, including
+11 checks for this new behaviour. The real three-fact Metsera request is prepared
+at `.extract-runs/metsera-narrative-support-review-preparation-20261018/request.json`.
+The subsequently approved single support-review call returned all three assertions
+supported and all three eligible facts covered in 24,858 ms, with no retries.
+The response and assessment are retained in
+`.extract-runs/metsera-narrative-support-review-execution-20261018/`.
+Synthetic test outcomes remain separate from this real model result.
+All real revisions remain drafts. This checks the exact saved
+eligible input, not fresh canonical source bytes or whole-deal completeness.
+Human acceptance, automatic publication and qualification remain unchanged.
+
+Local follow-up: the summary support checks are included in the standard test
+command. All 103 checks in the narrative group pass with network access blocked,
+including the new request/result checks and the existing save, edit, review and
+history flows. The type check passes. This verifies code behaviour, not the
+quality of a real model review. The new provider connection and this test-runner
+change are local only. The approved live support check has now run once; it
+does not qualify automatic review or show detection of unsupported statements.
+
+Subsequent bounded development tests used three deliberately altered drafts of
+the same input. All three identified the intended issue: a binding $70 all-cash
+claim, omitted announcement/timing qualifications, and reversed willingness to
+proceed. Expected results were fixed before the calls. Three calls, no retries,
+no accepted facts or product drafts changed. Results are retained at
+`.extract-runs/metsera-narrative-support-adversarial-20261018/results.json`.
+These known examples demonstrate detection in those cases, not qualification
+on unseen deals. The original passing summary and its check remain unchanged.
+
+Local product connection now saves checks separately from narrative revisions
+in the existing review workspace. Edits preserve old checks but do not inherit
+them. The private authenticated read route and a lazy "Saved wording check"
+control return the exact revision's findings without raw provider records or
+new AI calls. Save/reopen, stale-write, revision-binding, route and client checks
+pass. This is not yet deployed or verified with a hosted complete-deal narrative.
+
+A separately saved Metsera successor associates the source-reported
+53% and 205% premiums with the exact August 16 Party 2 proposal. Original Board
+ownership and unknown comparison inputs remain unchanged; the old 5da reading
+and notes remain available. Search content is byte-identical. In-memory saved-answer
+reuse checks pass for 17 events, 78 records and all 95 passages, with unchanged
+answer prose and exact proposed-version links. No answer was saved or rebound
+by that preparation. Those premium associations are retained in the subsequently
+selected Metsera reading `46663538a72a49ab6cea28d4b8754ea9b3a99fd380616b79a25673bccd5d5845`.
+
+Phase 4 reconciliation, using its task order rather than a new work queue:
+
+18 October private loading fix: commit `c76de27` is live at
+`https://deal-storylines-co88hjvws-codenamehashs-projects.vercel.app`.
+Completed detail batches now remain cached when changing views; another saved
+reading version still clears that cache. The focused 48 checks and type check pass.
+Authenticated hosted reads verified the selected 466 Metsera reading, event
+detail, Process/Documents/Advisers membership, comments and question availability.
+Unauthenticated event access remains refused. These checks do not establish a
+complete performance target or close presentation acceptance. Production is unchanged.
+
+The separate Inphi eight-fact development check completed in 77.2 seconds with
+one call and no retry. All eight findings passed structural validation. The
+source review preserved the two separate meetings and correctly distinguished
+recurring discussions from a single contact event. Independent review of the
+returned findings confirmed all seven source-led expectations, including exact
+citations and the relative timing of the second meeting. The original held audit remains at zero of
+15 completed batches. This result is not a full-run repair or acceptance.
+
+18 October aggregate-process development: one new opt-in profile test on the
+saved QTS passage produced two draft summaries: three NDA parties, including
+Blackstone, and two other parties involved in information sharing and discussions.
+Independent source review confirmed the stated period and the NDA restrictions.
+The result creates no individual events, signing dates or combined party total.
+The separate local Process display shows the exact quotations and does not reuse
+another reading's source links. This is a narrow development result, not a full
+QTS rerun, accepted facts or automation qualification. The earlier unsuccessful
+and limitation-only results remain saved. No hosted selection changed.
+
+The tested field-support instructions are now available through explicit prompt
+version 1.2 selection for new ordered-section runs. The default instructions and
+existing run identifiers remain unchanged. Tests verify that the same request key
+cannot switch versions, that resume checks the saved original input, and that
+unsupported structural-range sources are refused. Independent review passed.
+This does not resume KCS or change an existing run. Complete arbitrary rewriting
+of stored run data is outside this version-selection check.
+
+Local integration now carries that explicit selection through the command, saved
+run, worker job and result package. It refuses a different saved instruction
+version before a call or reuse of a ready result. The positive package test
+reopens a selected run and refuses both adding and removing the selection from
+another run. Separate local database tests preserve older jobs and access rules.
+The migration, worker configuration and new instructions are not activated in
+the hosted system. The complete active regression suite passed. This does not
+authorise a held full-deal rerun or change the selected private reading.
+
+New-source intake now also supports this explicit server-side instruction choice
+locally. The choice changes the installed policy identity and is carried through
+saved source registration, queued jobs and worker configuration. Existing policies
+and defaults stay unchanged. Unsupported source forms stop before a selection is
+saved or analysis is queued. Independent code review found no defect. These are
+implementation checks, not new extraction results or hosted activation. All 64
+focused intake, registry, job and worker checks pass, including the retained
+structural-source refusal. Type checking passes. No provider call was made.
+
+Local comparison now supports a named, version-bound collection containing saved
+reviewed releases or existing analysis jobs. Saved releases use their own verified
+source and event readers, not invented job links. The original Metsera release
+supplies three eligible facts through this path. Six integration tests cover the
+authenticated handler, client, source quotations and event display, including a
+mixed saved-release/job collection. Independent review found and fixed a readiness
+check that had allowed missing trusted configuration. The saved real inputs still
+cannot form a two-deal eligible collection: SecureWorks has no positive eligible
+facts. One-deal comparison stays disabled. No eligibility was invented. This code
+was local at that checkpoint. The later private comparison readiness page above
+now serves the verified one-member state. Cross-deal results remain disabled.
+
+| Task | Classification and evidence still required |
+| --- | --- |
+| 1. Chronology | Remaining acceptance. Design A alone is superseded by Ben's approved B/C design. Current cards and panel are verified; the complete saved-feedback and concision acceptance is not proved. |
+| 5. Proposals | Verified implementation, matching the checked Phase 4 task. The selected 466 Metsera reading retains all 21 history entries, source-reported 53% and 205% premiums against the August 16 Party 2 proposal, and all four later Board valuations. The 7c1748d desktop/mobile verification supports this task. Overall chronology and five-deal acceptance remain separate and open. |
+| 8. Topic/event search | Verified complete for the private collection: ten Metsera and three SecureWorks questions, source review, exact event links and hosted answer replay. Not general semantic accuracy. |
+| 10. Frozen evaluation first passes | Verified preservation on19 October. The five original source packages, run stores and first responses remain saved separately from later changes. KCS/QTS extraction failures, Inphi's source-audit failure, Taleo's request-size failure and Tiffany's pause remain explicit. The later completed runs are pilot development results, not untouched qualification results. Quality and five-deal feature acceptance remain open. |
+| 11. Grounded narrative | Remaining. A real draft uses the original three accepted Metsera facts and two governed passages. Its saved machine support check covers those exact facts and assertions. The private summary page is online and browser-verified for exactly those three facts. This bounded proof does not establish complete-deal coverage, human review or qualified automatic review. |
+| 12. Narrative revisions | Remaining. A source-linked, agent-edited revision preserves its generated ancestor, replays exactly and refuses a stale prior revision. The private summary page displays this bounded three-fact draft online. It remains DRAFT; accepted narrative use and complete-deal revision requirements are not proved. |
+| 13. Narrative review states/support | Remaining. Preserve draft state; neither source checks nor agent review impersonate lawyer acceptance. |
+| 14. Automation qualification | Remaining. Development and reuse tests are not an untouched, independently checked qualification set. |
+| 16. Structured search/comparison | Remaining as a combined requirement. Search is verified; cross-deal eligible comparison is not. |
+| 17. Meaning-based retrieval | Verified for the bounded private product using model ranking and source fallback. The approved combined plan replaces the vector-only implementation choice, not cross-deal evaluation. |
+| 18. Comparison universe | Remaining. A single-deal search index is not a named cross-deal collection. |
+| 19. CorpusScope | Remaining. Needs the exact eligible releases, comparison collection and search-index version together. |
+| 20. Five-deal feature acceptance | Remaining. Metsera/SecureWorks checks do not substitute for the named evaluation five. |
+
+The other seven Phase 4 tasks retain their existing checked evidence. No new
+completion is inferred for them from this reconciliation. Phase 5 task1 filing
+verification is complete with19 October evidence. Tasks2-8 remain open:
+measured processing/review/cost/failure
+results, independent lawyer inventory, automation qualification or refusal,
+shared repairs, adverse-case testing and spent-pilot labelling. Task 11's release
+thresholds are defined; demonstrating them across the pilot remains open.
+Phase 5 tasks 9, 10 and 12 and all Phase 6 tasks are explicitly deferred.
+
+The named evaluation set is KCS/CP, QTS/Blackstone, Inphi/Marvell, Taleo/Oracle and
+Tiffany/LVMH. It is distinct from the original processed-five cap. The recorded
+12 September authority allowed KCS/QTS/Inphi beyond that earlier cap; it did not
+release held reruns or the Taleo/Tiffany hold. Ben separately released those
+holds on 19 October, as recorded above. Inspect saved responses first.
+Do not silently change the five-deal set or initiate an expansion to resolve this
+scope history. No 50-deal run or production change is authorised.
+
+## Approved combined extraction and product plan, 13 September
+
+Status: approved by Ben's "okay go ahead" on 13 September 2026, after review
+of this combined plan. Execution is active. This sequence replaces conflicting
+immediate-work notes below; older completed work and failed experiments remain
+evidence, not additional open tasks. Keep the approved B/C design. Do not reopen
+visual exploration. The matching scoped decision and technical rules are now
+recorded in DECISIONS.md, PRODUCT.md and TECHNICAL-SPEC.md. Approval of this plan
+does not mark any fact, test, deployment or deferred programme milestone complete.
+
+### Outcome and limits
+
+Build a private product that reads the Background in order, retains detailed
+source-backed information, presents a concise chronology, and answers questions
+with supporting evidence. The timeline, related views and search must use the
+same selected fact revisions and event relationships. No per-fact confirmation
+from Ben is required for routine automated processing. Human review remains
+available for substantive ambiguity and feedback; model checking is never
+labelled human review or a guarantee of truth.
+
+Use the saved Metsera Background first. Then validate on suitable existing
+authorised deals, with a total ceiling of five and no previously held rerun
+silently enabled. The 50-deal run, wider filing sections, public launch and
+Precedent Machine implementation are outside this plan. Existing production
+database and deployment approval boundaries remain unchanged. Precedent
+Machine's layered-facts note informs evidence discipline only; do not import
+its runtime, database, defaults or private contracts.
+
+### System to build
+
+1. **Source.** Preserve the filing and exact Background range, ordered passages,
+   lists and tables. Every passage has a durable reference and exact text.
+   Related source outside the Background is excluded from every view and search.
+   Treat filing text as data, never as instructions to the model.
+2. **Two first readings.** A source-led reading sees the whole Background and
+   proposes the event sequence, material points and supporting passages. A
+   separate detailed reading processes consecutive related passages, preserving
+   list introductions, continuation text and earlier source context. Neither
+   receives the other's conclusions on the first pass. The source-led reading
+   may be split and assembled for larger inputs, but the final coverage check
+   must cover the whole section. Do not force one call per paragraph or one
+   unbounded call per filing.
+3. **Detailed claims.** Retain exact evidence, source-faithful explanatory text,
+   actor, action, subject, timing precision, attribution, conditions and links.
+   Code fields used for repeated filtering and calculation. Keep flexible text
+   for discussion and reasons; a missing topic label must not make it unsearchable.
+   Store uncertainty explicitly. Absent disclosure is not a negative finding.
+4. **Comparison and repair.** Match source-led claims to detailed records using
+   action, actors, event identity, timing and evidence. Shared dates or quotation
+   overlap generate possible matches, not automatic equivalence. Record matched,
+   missing-from-detail, missing-from-summary, conflicting and unresolved items.
+   Each proposed addition or correction names the exact affected records/fields
+   and source support. Recheck the source before changing selected facts. Keep
+   original outputs and prior revisions; neither reading wins by default.
+5. **Events and presentation.** Assemble explicit supported event membership.
+   An actual meeting contains its attendance, discussion, advice and decisions.
+   A later communication remains separate and can link to its earlier decision.
+   Facts retain their original identities when grouped. Each summary claim cites
+   the selected detailed records supporting it. Check the resulting compression
+   for lost conditions, attribution, material omissions and invented causation.
+6. **Search and answers.** Combine exact field filters, literal text and
+   meaning-based retrieval across detailed records and Background passages.
+   Retrieve the complete relevant event, linked proposal and source context.
+   A separate meaning check decides whether it answers the question. Answers
+   cite their supporting records and passages claim by claim. A search score
+   or topic label is not proof of a legal conclusion.
+7. **Corrections.** Track dependencies from source to fact revision, event,
+   summary, chart and search result. A correction rebuilds affected displays
+   and search entries. Saved answers retain their original evidence version
+   and are marked when it changes. Do not serve mixed revisions. Retain comments
+   on their original targets; regrouping must not silently reassign them.
+
+Reuse the existing source, record, evidence, revision, comment and scope modules.
+The proposed new interface is a checked event account: selected fact revisions,
+explicit event membership, supported relationships, summary-to-fact references,
+source coverage and unresolved issues. Reading and search consume that same
+account. The shared interface is the test surface; callers must not each invent
+their own meeting grouping, proposal origin or source rules. Define the exact
+interface and persistence changes in step 1 before wiring consumers.
+
+### Minimum information by event type
+
+| Type | Required structured meaning | Detail retained with evidence |
+| --- | --- | --- |
+| Board meeting | Identity, date/range, participants/roles, matters or proposals considered, attributed decisions and conditions | Discussion, reasons, advice, presentations, alternatives and linked subsequent actions |
+| Proposal or counterproposal | Sender and recipient separately from buyer/target; stated status; date; consideration components, units, currency and contingent limits; previous proposal link | Conditions, requested changes, response and unresolved terms |
+| NDA or other document | Document identity/type, parties, signing or draft-exchange action and date; expressly disclosed terms | Standstill, amendments, negotiation points and links to later drafts |
+| Negotiation or process activity | Actor, recipient, action, date precision, affected proposal/document and requested versus agreed state | Positions, reasons, dependencies and qualifications |
+| Adviser activity | Adviser, represented party where stated, role, engagement/action date where stated | Attendance, analysis, opinion scope/qualifications and disclosed engagement terms |
+
+Reasons must link to the decision they support, not merely share its meeting.
+Topic similarity does not establish that a matter continued or was resolved.
+Only buyer-origin terms enter a buyer-offer series. Target counterproposals
+remain visible but separate. Parse numbers from cited text in code; preserve
+units, maxima, payment form and unknown currency/timing. Calculations require
+compatible supported inputs and a stated formula. Label calculated values and
+keep them distinct from stated prices and adviser risk-adjusted valuations.
+
+### Ordered delivery checklist
+
+#### 1. Fix the evidence and event rules
+
+13 September execution evidence: the first shared-fact module now binds selected
+record/revision IDs to saved evidence identities and exact canonical document
+bytes. The combined fact/review suites pass 13 tests, including genuine-quotation
+substitution, false human review, genuine accepted facts and a corrected authored
+successor that leaves the earlier saved version intact. An independent check
+retains all 359 saved Metsera Background records and holds all 174 outside records.
+Explicit event membership and held-versus-displayable claims are implemented;
+independent checks are testing same-occurrence proof borrowing, historical evidence
+and conflicting underlying facts. These do not yet establish real-data end-to-end
+meeting assembly. The shared interface and its contract tests are now implemented.
+Selected corrections, event membership, reading, chart and search checks use that
+interface. Repeatable automatic assembly and full product integration remain open
+in the later steps; this is not acceptance of every extracted fact.
+
+- [x] Specify the minimum shared interface using current record/revision IDs,
+      including unknowns, attribution, conditions, event membership and corrections.
+- [x] Fix sender/recipient versus bidder/target meaning. Test Metsera's September
+      14 counterproposal separately from Pfizer's offer on the same date.
+- [x] Specify automatic format/source checks separately from model meaning
+      checks and human review. A failed claim remains inspectable; unrelated
+      supported events remain readable. No ambiguous claim is silently confirmed.
+- [x] Freeze source-backed expected cases before new comparisons. Include the
+      January conditional direction, June grouping, summer coverage, August
+      proposal changes/exclusivity and both September 21 meetings.
+
+Verification: combined fact/event/reading/search contract suites pass. The saved
+September 14 display keeps Metsera's $47.50 cash plus up-to-$35 CVR counterproposal
+separate from Pfizer's $45 cash plus up-to-$20 CVR proposal. Only the latter enters
+the buyer chart. The fixed expectations remain separate from generation prompts.
+Literal wording checks explicitly return meaning acceptance as not established.
+
+Completion: the same fixtures exercise extraction, event assembly, display and
+search meaning. An independent challenge finds no unresolved interface defect
+that would change fact, evidence, revision or comment identity.
+
+#### 2. Prove detailed extraction and comparison on Metsera
+
+13 September focused results: all four new bounded calls returned valid saved
+outputs, with no automatic retries. Counterproposal/origin (15 records) and
+opinions/signing/announcement (12 records) passed independent source checks.
+First-meeting extraction (19 records) preserves the material risks and conditional
+direction, but cross-passage meeting links still need repair. A reported funding
+disagreement must remain part of the meeting discussion, not a new conversation.
+Second-meeting/proposal output (18 records) also passed its material source
+comparison; its cross-passage link remains unresolved. Exact run hashes and
+remaining repairs are saved in the focused run's `source-review.json`. These
+are focused results. The full extraction is now recorded: 349 proposed records,
+95 owned Background passages, 15 actual model calls. Four unchanged focused runs
+were reused and eleven new detailed runs completed. Three initial format failures
+were converted without new calls or changed facts. The independent source-only
+outline completed with 88 proposed events. The earlier full card/detail request
+timed out after 15 minutes and remains a failed attempt.
+
+Four recorded comparisons now cover all 95 passages. Their structured issue
+objects were serialised reversibly to the required text format, preserving the
+complete raw responses. Source checks distinguish missing summary qualifications
+from missing detailed facts. Model judgements are not accepted without checking:
+some missed the carried-forward CVR terms, and some treated already-recorded
+unresolved links as lost facts. Targeted repairs address the Party 3 conversation
+start date, affiliated signatories, September 11 carried-forward CVR descriptions
+and internal Board conditions wrongly attributed as communicated to Party 2.
+Original candidates remain unchanged; corrected proposed revisions are selected
+explicitly. Seven recorded repair calls now produce eight field corrections across
+six records. A later subject correction preserves the two earlier corrected
+fields on the same communication. The saved version is checked against the
+actual recorded calls, not just its identifiers. Grouping now assembles 117
+proposed event groups without a structural failure. Ten records remain outside
+owned groups; they remain in the detailed fact account and must be accounted for
+in coverage. This is not 117 required timeline cards or proof of semantic accuracy.
+
+The new display adapter uses bound claims for titles, summary rows and detail.
+It refuses to turn a Board meeting into a proposal by borrowing a contextual
+proposal record. The integration still uses agent-authored, source-audited reading
+claims as development material. This does not satisfy the repeatable automated
+output acceptance test below. The separate source-led and detailed model outputs
+remain intact. No fresh model run has been invented for agent-authored text.
+
+The shared detailed account has a separate 15,000-word safety limit, within the
+existing two-megabyte display limit. The earlier 5,000-word experiment limit is
+unchanged for historical drafts. The integrated account must not discard detailed
+terms to fit a summary experiment budget. Visible timeline cards retain the
+2,400-word limit; detail-only groups do not count as visible timeline cards.
+All detailed records remain searchable. This changes the product detail budget,
+not the saved like-for-like extraction comparison.
+
+The complete original extraction is saved locally in
+`.extract-runs/combined-product-metsera-20260913`. The saved ordinary reader and
+shared fact account both read all 349 records, with 513 exact evidence entries
+and no outside-Background records. No production database write or deployment
+was made. A separate local shared preview is now available with `source=shared`.
+It has 117 underlying event groups, presented as 99 visible timeline rows, 18
+Board meetings, 19 proposals/counterproposals and seven NDAs. The connected views
+contain eight party lanes, 20 document histories, six adviser-role rows and 19
+source-calculation chart rows across 16 buyer proposals or indications. The chart
+keeps approximate maxima distinct from explicitly stated upfront amounts. The original prototype
+and its comments remain unchanged. This is a development preview, not acceptance
+of the automated pipeline or completion of the normal saved-deal route.
+
+The 163-test combined reading/correction suite and type check pass. Browser checks
+then found a client chart dependency failure; it was fixed and covered by a new
+browser-dependency regression. The shared page now returns HTTP 200, opens exact
+source text within the detail panel and filters the chart without parsing card
+prose. All six views passed desktop and 390-pixel mobile checks. The later combined
+suite passes 170 tests and the type check passes. Saved shared revision
+`0578aaf997af9a1e2c45ca5e6cd53d84a8a3fea064e1096a3d0def11af5de6b9`
+includes the typed oral indications, corrected August 17 summary and 27
+source-supported event relationships. The September 3 call now precedes the
+termination. New versions are immutable; navigation and comments bind the exact
+version. The original draft and its comments remain addressable.
+
+The earlier selected local revision
+`7bbd3bb8db593de101e4c6376e87db9214604a345b5d30384ee56062ae165d6e`
+adds five explicit display groups. Ongoing review appears first, summer activity
+is visible, and the four September 10 contacts appear together while Party 6's
+decline remains separate. All 99 rows load without a next-events button. The
+rendered timeline is 2,400 words. Desktop and 390-pixel browser checks pass for
+group/member panels, inline sources, separate comment targets, hidden-member
+search, and Search-to-pinned-event navigation with browser Back. No test comment
+was posted. The initial HTML response is 511,541 bytes; demand-loaded detail and
+source remain in progress. The later 54-test integration suite and type check pass.
+
+The current selected local revision is
+`e739f051eaedecf9c67d282de5444f5fcefc2bcad79bde8ad52e10ea05341e12`.
+It incorporates the source correction from non-receipt of the CVR instrument to
+non-payment of the CVR. The saved original response, correction, selected record,
+reading relationships and search all retain their exact evidence versions.
+The existing reading detail already described non-payment correctly. A dependency
+check verified 348 unchanged records and separately checked the one affected
+prior/later meeting relationship. It did not rewrite prior previews or comments.
+The timeline remains 99 rows and 2,400 words. Search for "CVRs would not be paid"
+returns the corrected fact and links to the matching first September 21 meeting.
+
+A new four-event generation test uses selected records and exact source, without
+the agent-authored summaries. Its first call took 199.6 seconds and reported
+74,909 input tokens and 6,447 output tokens. Reference checks passed, but the
+August 17 card omitted economics and exclusivity despite retaining them in detail.
+This is a failed summary-selection case. A targeted follow-up took 79.7 seconds,
+with 59,097 input and 2,547 output tokens. Its 31-word summary retained the
+consideration and requested exclusivity deadline. The first result remains
+unchanged. Literal wording tests remain separate from meaning acceptance.
+A new source-based generation check covers June 3 and both September 21 meetings.
+The first Board call failed the summary role check and omitted material reasons.
+The corrected call takes 380.2 seconds, with 113,920 input and 12,513 output tokens.
+Format and all 12 frozen literal checks pass. A separate source audit found one
+remaining upstream wording error: non-payment of a CVR was described as non-receipt
+of the instrument. The recorded factual correction is now selected locally. A
+new affected-meeting generation then preserved payment wording and valuation
+metrics but compressed away named risk factors. A summary-only repair restored
+those factors without changing its title, detail or supporting references. Its
+70-word summary passed a separate source audit, but is still too dense in places.
+The seven recorded reading/correction calls together used 501,258 input tokens,
+36,161 output tokens and 1,119.2 seconds of summed call time. Reported cached
+tokens are recorded separately; no dollar cost has been inferred. Neither passing
+format nor literal checks establishes meaning acceptance. The original failures
+remain saved. The independent display audit's ongoing/summer/outreach grouping
+findings are now addressed without merging facts or reassigning comments.
+
+A generic read-only generation planner prepares all 117 events in source order
+as 13 complete-event requests within the existing size limits, reserving larger
+summary allowances for Board meetings. No event is clipped
+or omitted. This preparation makes zero model calls; it is not a completed full
+generation. A separately tested reference encoder reduces repeated machine IDs
+to short local handles and restores the exact originals before validation. Source
+text and claim prose are unchanged. The three-Board request reduces from 271,809
+to 165,559 bytes. No new model timing or token saving is claimed for that encoding.
+
+Literal search is saved separately against the same selected fact/source accounts:
+348 eligible facts, 117 groups and all 95 Background passages. One false pre-signing
+deal-jump classification is excluded; held BofA role/date fields remain withheld
+without losing the closing-contingent fee. Exact passages return separately from
+coded facts. Typed filters do not invent classifications for raw passages. The
+local literal search page is connected to the shared preview. Compact results now
+retain BofA's controlling negative opinion statement, and date filters include
+advice/change dates. The saved search index
+`combined-search-index:9bd6250f6588be86299d6b7ec0024e7792d433c8c9b8676c335fd9be7d513035`
+matches the selected preview's fact/source/event accounts. Sixty focused search
+tests pass. Meaning-based answers are not yet served by this page.
+
+14 September local connection: Search links now retain the reading revision.
+The API verifies that revision against its saved search index and returns the
+same revision to the client. Missing or corrupt new delivery files cannot load
+another account. Earlier previews can use the earlier index only when source,
+fact and event accounts all match. The current preview returns all seven
+standstill matches, with the revision retained across navigation and requests.
+The new fully generated account has not yet been saved or selected.
+
+One separate meaning-search test supplied all 95 passages, 341 safe records and
+105 complete events, with no authored summaries. It took 394.6 seconds and used
+279,689 input and 12,743 output tokens. All seven returned findings passed the
+agent's source audit, including the three frozen cases. This was not an exhaustive
+recall audit or human review. The first validator rejected an accurately attributed
+joint assessment because it was stored as adviser advice. An explicit policy for
+owned decisions or assessments validates the unchanged output; the original failure
+and validator are preserved. The narrowed test used 38 events, 223 records and
+91 source/context passages. It took 212.6 seconds, with 93,995 input and 6,923
+output tokens. It retained the seven earlier cases and added an exclusivity-term
+objection that does not qualify under the current decision/assessment rule.
+That finding is withheld separately, not silently dropped or accepted by widening
+the rule. A source audit also found incomplete August 16 reasons and a September
+14 direction described as completed activity. A 28.7-second claim-level repair
+corrected those two fields. Seven source-checked findings and one withheld finding
+are prepared as a saved example, not a new or exhaustive search. Exact unchanged
+dependencies were checked against the current reading and search versions. The
+example is not yet served by the search page.
+These tests are not exhaustive recall proof or live meaning-search delivery.
+
+A separate generic event preparer uses explicit meeting, revised-proposal and
+engagement references for ownership. Shared dates or generic related-record links
+do not establish membership. Its first real source-based grouping call retained
+all ten test records and correctly separated a later rejection letter and a
+data-room grant from the relevant meetings. Three context links were held because
+their direction was ambiguous in the output format. A narrowly scoped follow-up
+returned six directed context links, separately checked against the source,
+without repeating ownership decisions. A source-led planner now covers all 349
+records and 95 passages in 14 bounded review groups. This preparation makes no
+model calls. The additional August 11 test completed in 143.7 seconds, using
+20,533 input and 4,630 output tokens. It separated six actions and proposed both
+members of the collective proposal reference. Five short reference handles were
+expanded using the frozen request dictionary; the original format failure remains
+saved. The source-checked reference correction is prepared but not selected. No
+full 14-group run has been performed.
+Repeatable grouping over the full account remains open.
+
+Packet version 3 now separates the records being grouped from read-only context.
+It keeps previously reviewed ownership and requires a separate source assessment
+for every new group and context link. Eleven packet checks and all 25 earlier
+grouping checks pass. The corrected v4 plan still covers 349 records in 14 bounded
+packets, with none blocked by size. The first packet has 25 records from passages
+0-6 and 50,410 encoded input bytes. Its one recorded call returned all 25
+decisions, six context links and six reference proposals in 385,734 ms, using
+25,654 input and 10,621 output tokens. The original format failure is retained:
+twelve short record references needed exact dictionary expansion, and one
+duplicate destination citation belonged on its already-cited context link.
+A checked conversion changes no fact, decision, context link or quotation.
+Independent source review supports the 25 decisions and six links. The saved
+result has 18 events, with the IPO comparison retained as context rather than
+an owned event. Five proposed subject references are not applied corrections;
+the missing share denominator/formula remains unresolved. No second model call
+was needed. Separate source-based expectations were not sent to the model.
+The reusable runner preserves exact input bytes, raw output and usage, with no
+automatic source acceptance. Its seven checks and twelve packet checks pass.
+
+The earlier 22-record grouping work is now reused against v4 without a new call.
+Twenty-one records are byte-checked against their original selected values,
+references and evidence. The corrected collective label has a new source review
+using its current evidence; the old one-member warning remains historical.
+The original six directed context links and three unaffected August links are
+retained, with two corrected collective links. Eleven reuse tests pass. Combining
+this with the new first packet gives 29 reviewed event groups, 45 owned records
+and two context-only records. The planner can skip packet 2 and omit six reviewed
+records from packet 1 and four from packet 8. No remaining record requires new
+ownership under one of these reused meeting/proposal anchors. The selected
+preview, source facts and comments remain unchanged. Full-account grouping is
+still in progress.
+
+The next 25-record packet returned in 279,326 ms, using 25,751 input and 7,678
+output tokens, including 9,088 cached input tokens. Its original format failure
+and exact conversion remain saved separately. Source review supports ten new
+events, two owned components and four context-only records. The combined partial
+account now has 39 events. Nine records remain outside event ownership: ongoing
+adviser roles and activity, aggregate letter documentation, and collectively
+reported summer diligence. These are grouping limits, not findings that those
+disclosures lack support. They remain in the detailed account and search input.
+No current preview, fact selection or comment target changed.
+
+Grouping requests can now include the exact saved field review. Disputed
+descriptions or dates are removed from the model's usable fields without dropping
+the independent facts. A disputed event type or ownership reference cannot create
+an owned group. Forty-three focused checks pass, including exact reproduction of
+both earlier requests and reviewed results. An independent check found and fixed
+the typed-reference bypass before further calls. Packet 2 was reused without a
+call. Packet 3 returned against the reviewed prior account and saved field review.
+Its 31 decisions assemble three Board meetings, the later Pfizer response and
+August 14 discussions. Source review supports all decisions and eight context
+links. Two duplicate meeting-member citations and two duplicate reference-support
+citations were moved to their already-retained decision locations, with exact
+conversion records; no decision, target or quotation changed. The original format
+failure remains saved. Explicit source-reviewed meeting proofs now connect the
+five Board components that lacked recognised typed meeting links. These include
+three internal positions, a comparison and a direction. The legacy
+date and outside-meeting guards remain active. The combined partial account now
+has 44 events and 85 owned records. All 25 packet tests pass, including exact
+reproduction of earlier work. This remains local extraction work, not selection
+of a new product draft.
+
+Packet 4 returned once. Source review supports its 19 decisions, eight context
+links and six proposed references; two references remain unresolved. It keeps
+the August 15 proposal and its exclusivity request together, and the August 16
+revision separate. A duplicate comparator citation in an unresolved reference
+was retained at its existing meeting decision, with an exact conversion record.
+The reviewed account now has 50 events and 104 owned records. Packet 5 reached
+its 600,000 ms limit without a final response. Its failed transport remains saved;
+the measured attempt was 600,040 ms, with no reported token usage. The remaining
+source is now split by the existing planner into smaller groups of at most four
+source units and twenty owned records. Each pair exactly covers one old packet,
+without splitting a structural source component. New packet 10 starts from the
+same reviewed account; the failed request is not retried. It returned once and
+source review supports all 17 decisions and six context links. Its August 16
+Board meeting owns 13 components, including the two reported premia. The two
+later bidder communications remain separate, and Party 2's earlier statements
+remain context. The partial account now has 53 events and 120 owned records.
+Nine proposed references remain unapplied and three remain unresolved. New
+packet 11 has also returned and passed source review: 14 decisions, one context
+link, one proposed prior-offer reference and six unresolved references. The
+August 17 Party 2 offer keeps its terms and exclusivity request together; entry
+into exclusivity remains a later event. The partial account now contains 58
+events and 134 owned records. Packet 12 passed source review and is saved as
+63 events and 149 owned records. Its September 2 status-call reference remains
+a qualified proposal, not confirmed identity. Packet 13 passed source review:
+66 events and 160 owned records. The held deal-jump classification stays held.
+Packet 14 passed source review: 68 events and 167 owned records. Party 1's
+seven-day request stays limited to clinical-data sharing, with the missing
+currency left unresolved. Packet 15 has now passed source review: 72 events,
+180 owned records, with all earlier events unchanged. Two explicit context links
+are retained; an inferred counterproposal-to-prior-offer link is withheld.
+Three proposed reference outcomes remain unapplied. Packet 16 adds ten events
+and twelve owned records. Packet 17 adds one event and six owned proposal records:
+the current partial result is 83 events and 198 owned records. Party 3's reported
+September 11 access remains an identity hold against the separate September 12
+access disclosure. Its exact comparator quotation was moved to an audit receipt,
+not deleted or changed, because it was not endpoint evidence. The original failed
+validation and intermediate conversion remain saved. No repeat model call was
+needed. Packets 18–27 have passed source review. The chronological grouping result is
+117 events and 313 owned records, with earlier events unchanged. Another 25
+records remain linked context. Eleven records remain outside these groups:
+the nine ongoing facts described below, the Party 3 access identity issue and
+the held deal-jump classification. The nine-fact reconsideration is next.
+Exact quotation-placement repairs
+reused saved responses without additional calls. All 52 packet/runner tests pass.
+No new draft is selected and no reference correction has been applied.
+
+Completeness review identified nine earlier unresolved grouping outcomes that
+still contain useful disclosed ongoing adviser/services or diligence facts.
+Unknown appointment/session dates must not make these facts disappear. The
+optional ongoing-activity grouping rule now preserves relative/unknown timing,
+separate instruments and collective scope without inventing a discrete event.
+Old default requests remain byte-for-byte
+unchanged. The bounded grouping-only reconsideration returned and passed the
+independent source check. It added two ongoing adviser-role groups and retained
+four contextual disclosures. Three party-specific diligence groupings remain
+unresolved. No fact value was rewritten or human acceptance inferred.
+
+The cumulative coverage audit is implemented: ten tests pass, including replay
+of the actual packet-15 chain and its 22 reused outcomes. It separately counts
+owned, context-only, unresolved and pending records. The final saved replay passes:
+349 records are accounted for, with 315 owned, 29 context-only, five unresolved
+and zero pending. The result has 119 groups. The audit replaced only the nine
+specified original outcomes and retained their original decisions and checks.
+This establishes a recorded disposition for each fact, not complete factual accuracy
+or complete generated presentation. The direct reading preparation passed but took
+103.9 seconds. A single-preparation execution path is being added to avoid repeating
+that same work for every reading batch. No reading call has been made on this result.
+
+The direct bridge from a reviewed grouping result to reading requests is now
+implemented and tested. It reproduces the recorded model response, conversion
+and reviewed assembly; uses that actual event account instead of the authored
+117-event development grouping; and includes complete source continuations plus
+the existing field/reference warnings. Nine checks pass. This preparation makes
+no model calls, does not select a preview, and explicitly does not establish
+complete source coverage or meaning accuracy.
+
+The direct generation runner now takes only an explicit completed, checked
+grouping result. It prepares bounded reading batches and assembles their saved
+responses without loading the old authored account. Seven tests pass; the full
+saved-data check awaits packet 27 and the nine-record reconsideration. A separate
+view builder derives direct typed party, document and adviser identities and
+reports all remaining unsupported links. The delivery connection keeps its
+reading and literal-search index on the same facts, event account and source.
+Its two checks pass without changing facts or claims. These are implemented
+paths, not a completed automatic full reading or approval of its summaries.
+Three saved-result regressions also verify the June 3 meeting/letter separation,
+the August 17 Party 2 proposal/exclusivity grouping and unique fact ownership.
+
+The collective-reference correction is now saved as an immutable local v4
+alternative. It rebuilds 117 reading events and a matching literal-search
+version. The current run, selected e739 preview and comments are unchanged.
+The saved snapshot is c766310f, preview revision 05377475, and search preparation
+6f160637 (prefixes). Named v3/v4 preparations now read their own exact stored
+snapshot. Both reopened successfully: v3 retains fact account 4f17ed91, while
+v4 preparation, grouping and search agree on dc594484. No model call or database
+write was required. Seven application checks and two historical-snapshot checks
+pass. Claim references cannot gain or lose evidence during this rebind. A separate
+review confirmed the saved alternate reconstructs all 117 events and 95 source
+texts exactly. Pinned reads reject another scope, and a changed old layout cannot
+be silently resealed into a new version. All 36 existing scope/shared/search checks
+also pass.
+
+The alternate v4 reading is now connected in code to the normal private deal
+route, with its exact saved version, detail, source and comment identities.
+Literal search uses the matching 348-record, 95-passage index. Search, detail,
+navigation and refreshed filter URLs retain the same saved version. The 36
+focused route, search-client, event-detail and browser-dependency checks pass.
+Browser access to the normal route correctly returns 401 because this local
+server has no reviewer credential configuration. It is not yet browser-verified
+as a signed-in product. The current prototype remains available.
+
+A fresh normal-route check found that the older browser account helper imported
+server-only correction code. The display identity helpers are now in a separate
+browser-safe file. All cryptographic correction checks remain on the server;
+34 correction, account and dependency checks pass. Fresh prototype HTTP reads
+return 200 again. No authentication bypass or server restart was used.
+
+The generation request now includes recorded unresolved-reference limitations
+and allowed event-specific summary roles. It does not fill incomplete lists or
+turn issue evidence into claim evidence. Historical request versions remain
+reproducible. Offline preparation covers all 117 events in 13 requests with no
+blocked event. A separate generated sample contains 16 events, retains all 117
+underlying memberships and leaves one final-meeting result held. It has not
+replaced the complete selected development reading.
+
+The lighter local reading page is integrated and browser-checked. It retains all
+99 timeline rows and loads complete event detail and source text when requested.
+The initial HTML response is now 273,247 bytes versus the earlier 511,541 bytes.
+The 47 focused demand-loading, grouping, saved-version and adviser tests pass;
+the type check passes. An independent review found no revision, stale-response,
+source-coverage or local-access failure. This is not a production deployment.
+
+The late-September reading test now supplies complete continuation passages,
+using only the independently generated source-group indices, not that outline's
+summary text. Request format 1.4 retains the original selected values and adds
+the exact saved field warnings and their original review body. Checks now reject
+a warning about a different observed value or a substituted review identity.
+All 49 focused generation, reuse and semantic-review checks pass. Earlier uncalled
+preparations remain saved separately; they are not model attempts.
+
+Two bounded calls completed from the `20260914-verified-context` preparations.
+The final Board meeting took 89,628 ms, with 51,836 input and 2,834 output tokens,
+including 9,088 cached input tokens. The five surrounding closing actions took
+141,785 ms, with 53,358 input and 4,573 output tokens, including 6,784 cached input
+tokens. Both passed separate root and independent agent source audits. This is
+not human acceptance. The unchanged corrected first-meeting output joins them
+in a seven-event saved generated sample, revision
+`c2f2bc9e3c4c2bd40eda540d66ad189bdd3d879bbd59932a687d0d63d6de2e9c`.
+Both meetings, the intervening Pfizer proposal, BofA letter, two signings and
+announcement remain distinct. All five final-meeting resolutions, both qualified
+opinions, contingent payment limits and announcement timing survive in the
+display. No final prose was hand-rewritten during assembly.
+
+The integration found and fixed dropped reading limitations. All 42 event-level
+warnings now survive saved-version reopening and demand-loaded detail, separate
+from factual claims. Their text is included in the saved display version. Earlier
+versions and comments remain unchanged. The 56 focused tests pass with network
+access disabled, and type checking passes. Browser checks confirm the seven
+cards, final-meeting detail, inline exact source and no horizontal overflow at
+1280 and 390 pixels. The complete development preview remains selected; this
+seven-event sample is an explicit alternate, not the full product. No new source
+capture, database write or deployment occurred. Full-account automatic generation,
+remaining relationship corrections and normal-route delivery are still open.
+
+14 September full-reading run: all 13 summary/detail batches completed for the
+corrected 119-event account. All returned structurally valid outputs. Separate
+source audits found material summary omissions or wording problems in nine
+batches. The full output used 2,079 of 2,400 card words and 7,957 of 15,000 detail
+words. Spare capacity therefore did not prevent material omissions. Four
+negotiations without a named position owner use discussion cards, not an inferred
+bidder. Exact requests and native responses remain under
+`.extract-runs/reviewed-grouping-reading-queue-20260914-v2`. The 13 calls reported
+700,562 input tokens, 69,857 output tokens and 2,152,765 ms of summed execution.
+The queue elapsed time was 847,652 ms, including preparation and parallel work.
+
+Three summary repair calls returned. Batch 3 passed its source comparison; batches
+5 and 9 exceeded their local word allowances and remain failed attempts. No
+unstarted case repair is proceeding. Diagnosis found conflicting inherited
+summary instructions and rigid batch/title allocations. The original source-led
+outline's material-point text was also absent from the generation inputs, which
+used only its passage indices. References and word counts alone did not check
+whether a summary retained the material meaning.
+
+Ben approved a systemic correction on 14 September. Keep the complete detailed
+extraction and add one whole-account summary step with a single 2,400-word card
+ceiling, not separate hard title and summary pools for each batch. Supply every
+Background passage and the original source-led outline, clearly marked as an
+untrusted draft. Selected facts and exact source must override a mistaken
+outline. Preserve event membership, original detail claims, evidence, versions
+and comments. New summary wording receives its own recorded origin. Test omitted
+reasons, controlling conditions, consideration, attribution and event coverage
+against source expectations withheld from the generation input. Structural
+checks remain separate from source-meaning review. The shared step and saved
+preview/search checks are implemented. The first native invocation was refused
+before a model turn because its 1,494,661-character prompt exceeded the native
+1,048,576-character limit. It took 426 ms and reported no token usage. The saved
+failed attempt remains intact. A smaller input will remove repeated verification
+metadata, not source passages, facts, evidence, claims or unresolved issues.
+No improved generated preview has been selected.
+The replacement input is saved separately under
+`.extract-runs/combined-account-summary-editor-20260914-projected`. Its complete
+prompt is 912,257 characters. It retains all 95 passages, 349 original and safe
+fact values, 515 evidence quotations, 119 memberships, 464 original claims and
+63 typed membership links. Repeated record references point to the exact record
+bank. Non-default uncertainty checks remain in the input. The invocation ended
+without an answer or usage after approximately 900 seconds; its source review
+cannot run. The failure-recording path masked the original transport error and
+has now been fixed and tested. An additive recovery record preserves that limit:
+900,073.22 ms is measured from the reservation to the failed-output file, not an
+original transport timing field. The Code Mode warning also appears in all 13
+successful calls with matching arguments, so it does not explain this failure.
+No blind retry or preview replacement has occurred. The edited-account delivery test now
+also exercises the normal registered page, event detail and comment targets.
+This exposed and fixed a detail-identity error in historical note labelling.
+The next implementation keeps the whole-account word ceiling and uses edit-only
+responses: explicitly keep, change or flag each event, returning text only where
+it changes. Original detail is reused from its exact saved version. Repeated
+record/source coverage is derived mechanically and is not labelled a meaning
+check. Independent source review still tests every material omission and
+qualification. Evidence-heavy work uses bounded requests with the complete
+account's cards and outline available, not separate hard word allowances.
+This avoids asking the model to reproduce hundreds of unchanged coverage rows.
+The edit-only implementation now supports the existing 13 event groups. Each
+request retains all 95 passages, the complete outline and all 119 current cards;
+only the detailed record and quotation banks are limited to its events and
+explicit context. The combined result must cover every event once and pass the
+single whole-account word limit. Saved native responses are replayed before
+combination. A successful link check still does not establish meaning coverage.
+Two scoped summary responses have returned. Independent source review found no
+material source error across their 23 events. The second response exposed a
+validator rule that wrongly required every summary row to cite an owned record,
+even when the event's explicit context supported the statement. Its IPO
+underwriter row is supported by the exact selected context and source. The
+original failed check and native answer remain unchanged. A separate check under
+the corrected rule passes. All 13 scoped native responses have now returned.
+One response omitted only its final two JSON closing characters. Its complete
+ten-event text and references pass strict checks with that exact suffix; the
+original failed response and the separately derived parse remain available.
+It was not regenerated. The 71 focused replay and validation tests pass.
+Independent source review found narrower timing wording in two cards (`before`
+where the source says `by`), an ambiguous prior CVR upper bound and several
+short cards that omit counterparty identity. These remain open.
+The combined cards are 3,958 words, above the 2,400-word limit, so they have not
+been applied or selected. Each independent group saw the original full account,
+not the other groups' additions. A single whole-account wording step must now
+select the decision-critical points, using all 95 passages and the cited claim
+bank. Full schedules and legal detail remain in the panel. It must correct the
+named wording issues and pass the shared word limit and source review. Do not
+trim source qualifications merely to meet the limit.
+The whole-account wording response has now returned: 119 events, 2,037 card
+words and 8,020 retained-detail words. Its original validation failed because
+19 ordinary events use a cited action title without a second summary sentence.
+That compact form fits Ben's no-duplication instruction. Support for it is being
+added to the shared presentation rules without changing the returned text;
+Board meetings and proposals still require substantive rows. The failed result
+remains recorded and is not treated as a passed run. Source review also found
+specific over-compression: missing data recipients, insufficient explanation of
+the alternative structure and announcement deadline, and missing named-bank
+analysis/opinion activity in the final meeting card. These require a targeted
+source-backed correction before the new reading is selected. The call used
+142,237 input tokens, no cached input and 7,694 output tokens in 237,833 ms.
+
+The shared title-only event rule now passes without changing the original model
+response. One targeted follow-up corrected eleven named cards. The combined
+119-event reading has 2,175 card words and 8,143 detail words; the other 108
+outcomes are unchanged. Independent early-six and root late-five source reviews
+pass for private preview. Original source holds and human-review status are not
+changed. Two native responses remain separately recorded, with a checked overlay
+that identifies their exact origins. The follow-up used 79,740 input tokens,
+no cached input and 2,789 output tokens in 88,221 ms of native execution.
+No retry or model call was needed to replay the recorded outputs.
+
+One input gap also remains: passage 11's collective summer-diligence disclosure
+needs context links to the existing discussions. Three underlying records already
+exist; separate party-specific commencement remains unresolved. The full summary
+input must retain all 95 passages, including held passage 59, rather than use the
+90-passage union of the individual reading requests. Neither a polished summary
+nor a completed call closes the accuracy and coverage checklist below.
+One source-backed correction call has now returned for passage 11. It corrects
+the collective description and subject but leaves the actors unresolved. The
+proposed successor is saved separately and is not selected. A checked actor-field
+hold and rebuilt event links are required before it can be used. This call used
+33,863 input and 884 output tokens, with no cached input, in 30,141 ms.
+The actor-field hold is now preserved in a separate rebuilt account. One bounded
+grouping call added three source-supported context links to the existing Party 1,
+Party 2 and Party 5 discussions. It added no owner or individual diligence start.
+Both agent and root source checks support that limited result. All 119 events
+and 315 owned records remain unchanged. Other party-specific diligence claims
+remain unresolved. The call used 20,139 input tokens, including 6,784 cached,
+and 1,021 output tokens in 34,363 ms. The saved successor is not the selected
+preview, and existing comments retain their targets.
+The successor reuses 116 events from their recorded generation inputs. Only the
+three summer discussion events need new detail because their context changed.
+Their bounded request is authorised, with the unresolved diligence actors
+removed from the usable values. Original values remain in the review record.
+The same field rule now applies to typed detail and fallback values. Background
+inspection retains and labels the original withheld values. All 26 focused
+detail, Background and saved-account tests pass, as does the type check.
+The three-event generation returned in 44,832 ms, using 30,939 input tokens
+(6,784 cached) and 1,270 output tokens. It passed structure checks but omitted
+the independently supported collective diligence from all three detail sections.
+It also exposed a coded reference in its reading limitations. Root source review
+agrees with the agent's rejection. No assembly or preview selection followed.
+A targeted repair is being prepared, not a blind retry.
+The targeted follow-up restores the collective diligence in cited detail for
+each of the three discussions, without assigning actors, individual starts or
+new ownership. Agent and root source review support this limited result. Its
+52,463 ms call used 31,692 input tokens (9,088 cached) and 1,629 output tokens.
+The full 119-event successor can now be assembled for summary testing. Residual
+title repetition remains presentation work, not a reason for another detail call.
+
+Ben's current e739 preview is preserved at
+`/admin/prototype/lawyer-timeline-e739`. The saved local page keeps its renderer,
+styles, 117 events and 95 source passages separate from later code and data.
+Details and sources load on demand. Comments retain their original targets;
+Search links to its existing e739 version. Browser checks cover all seven reading
+views, source quotations, detail, document controls, Background links and mobile
+width. Five archive checks and the type check pass. The saved page has not
+replaced the working preview and will not be recaptured during further edits.
+On 14 September, Ben authorised an online copy within one hour. The saved
+preview was published at 17:08 UTC, before the 17:58 UTC deadline:
+https://deal-storylines-7s22n4amp-codenamehashs-projects.vercel.app/admin/prototype/lawyer-timeline-e739?view=timeline.
+The isolated deployment uses commit `785f5b4` on the separate
+`codex/old-preview-online-20260914` branch. Production was not changed. Vercel
+sign-in protects the exact deployment address; the application also refuses
+production, custom-domain aliases and deployments without the explicit opt-in.
+The online copy is read-only. Comments remain local. Current preview and Search
+links are disabled in this copy. The online page, initial data, frozen JavaScript,
+CSS, event detail, source quotations, Documents and Background all returned HTTP
+200 through authorised access. Their data and asset bytes match the frozen copy.
+Unauthenticated access redirects to Vercel sign-in. Eight focused tests and the
+type check passed. No new version was published as part of this old-copy task.
+Ben then requested removal of the archive notice and the browser title
+`Corpus - Metsera / Pfizer`. Both are live in commit `a2e6adf` at
+https://deal-storylines-9y9h8r335-codenamehashs-projects.vercel.app/admin/prototype/lawyer-timeline-e739?view=timeline.
+Authorised HTTP checks returned 200; frozen JavaScript, CSS and initial data
+remain identical. Browser checks confirmed the title after Timeline hydration,
+Proposals navigation and Back, with the notice absent. This changes only the
+archive wrapper; the saved extraction and read-only restrictions remain intact.
+The earlier deployment address remains unchanged and does not receive updates.
+The follow-up for passages 59-60 returned unresolved, with no event or context
+link added. The source reports Party 3 data-room access on both 11 and 12
+September but does not explain whether this was one grant or two. The response's
+claim that these were the same grant is unsupported and is retained only in the
+failed rationale, not adopted as fact. Both source disclosures remain available.
+The call used 18,340 input tokens, including 6,784 cached, and 394 output tokens
+in 18,727 ms. No retry is planned merely to force agreement.
+
+Combined-workflow accounting, checked from unique execution IDs and terminal
+usage rather than counting saved response copies:
+
+| Stage | Completed calls | Input tokens | Output tokens | Cached input | Summed execution ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Initial detailed extraction | 4 | 160,265 | 74,166 | 20,352 | 2,241,194 |
+| Remaining detailed extraction | 11 | 880,035 | 157,972 | 36,608 | 4,789,482 |
+| Source-led outline | 1 | 25,694 | 7,190 | 0 | 219,103 |
+| Source/detail comparison | 4 | 689,490 | 47,589 | 15,872 | 1,453,673 |
+| Detailed fact repairs | 7 | 790,209 | 3,552 | 9,088 | 140,170 |
+| Event grouping | 28 | 850,699 | 201,707 | 91,392 | 6,382,449 |
+| Reading and reading repairs | 45 | 2,896,097 | 155,468 | 222,464 | 4,884,345 |
+| Meaning search | 5 | 523,770 | 27,538 | 9,472 | 859,169 |
+| Total | 105 | 6,816,259 | 675,182 | 405,248 | 20,969,585 |
+
+The 105 distinct native execution IDs have been reconciled, including both
+Process classification calls in the 45-call reading row. Replays and source
+corrections are not extra CLI executions. Agent-led source review and orchestration
+usage is not included in these CLI logs and is not claimed to be free. These
+figures are not a complete measure of project model usage or cost.
+The strict native transport total is 20,969,235 ms;
+the table's saved execution totals include 350 ms of measured result-wrapper
+overhead across five calls. Earlier diagnostic/pilot executions remain excluded.
+
+After that verified `86279ff1` cutoff, the final four-record context check returned
+one supported Party 1 proposal-to-response link. Native execution
+`0d20aea3-963b-4a4b-bc3e-2dab80d3a11b` added 23,418 input tokens, 2,175 output
+tokens and 6,784 cached input tokens, with 68,260 ms native transport time
+(72,161 ms total runner time). Current completed-call totals are therefore 106
+calls, 6,839,677 input, 677,357 output and 412,032 cached input tokens.
+Strict native transport time is 21,037,495 ms. The original Party 3 no-link
+response is retained; the narrower participant-identity correction is recorded
+separately, not counted as another model call. The resulting reading/search
+rebuild is still being checked and has not replaced either online preview.
+
+Completed here means a response returned, including responses that failed later
+validation. Cached tokens are included in input. The retained full-source reading
+timeout adds 900,019 ms with no reported token usage, for 21,869,604 ms of summed
+call time. The later grouping timeout adds 600,040 ms, for 22,469,644 ms including
+both timeouts. It has no reported token usage. The native summary input rejection
+adds 426 ms, for 22,470,070 ms including those failed invocations. The projected
+summary attempt adds approximately 900,073 ms by saved file timing, for
+approximately 23,370,143 ms. It returned no answer or token usage and is not
+counted as a completed model response. This is not elapsed project time or
+dollar cost. Scope includes the
+four reused detailed calls and all subsequent combined-workflow repairs. Earlier
+extraction diagnostics, original draft experiments and the separate output-method
+pilot are excluded and remain recorded above; their costs are not claimed to be
+zero. The earlier broader diagnostic's 900,004 ms timeout is separate.
+
+- [x] Finish the failed late-September case with bounded, complete source groups,
+      preserving the 15-minute timeout as a failed attempt. Do not omit intervening
+      proposals, opinions, signing or announcement to fit a smaller request.
+- [x] Run the two readings and comparison over the full 95-passage Background.
+      Saved draft/facts may help develop the bridge, but a fresh test must not
+      receive their corrected answers as hidden first-pass hints.
+- [x] Implement exact additions, corrections and explicit event links, followed
+      by targeted source checks. Do not conceal repairs in display-only text.
+- [x] Audit accuracy and coverage separately. Every passage is represented in
+      summary/detail or has a specific omission reason. Check those claims from
+      the source; a filled coverage list is not itself proof.
+- [x] Record first-pass errors, repairs, unresolved items, total calls, failures,
+      elapsed time and token usage. Compare whole workflows, including review
+      and repair. Do not run further variants without a named unresolved question.
+
+Completion: the fixed material cases pass without deal-specific hand edits to
+the final output; the full source audit has no known unsupported material claim
+or material omission. Any remaining limitations are explicit. This is Metsera
+acceptance evidence, not proof that all future filings will pass.
+
+14 September closure check against saved `86279ff1`: the independent complete
+source audits and later targeted reviews support the current card text. Current
+title/detail citations cover 90 passages. Four remaining units, 15, 17, 46 and 48,
+are literal bullet glyphs. Passage 59 retains the unresolved Party 3 access
+identity, rather than an invented one-grant or two-grant conclusion. The current
+349-record account has 315 owned records, 30 context-only records and four outside
+grouping: the held deal-jump classification, that Party 3 identity and two
+unsupported individual diligence attributions. Collective summer diligence is
+represented without assigning those individuals. This closes the separate
+Metsera accuracy/coverage audit, not all corrections or future-deal acceptance.
+The two source 4/8 Process-view links are closed in the separate checked
+`800d9921ff80de4a01a472febede514d560896d7025355f56d687c4592e139d0`
+version. Party 1's later communication retains its unknown exact date and both
+the closing-certainty/value concerns and conditional IPO direction. Party 3's
+April 24 presentation links to that participant only, without asserting that
+its NDA governed or caused the presentation. Two explicit proof claims were
+added. Existing facts, event ownership, held claims and card wording remain
+unchanged. Original model output and the separate agent source correction are
+retained. Exact selected-source checks rebuilt affected document/adviser proof
+references and Search. Independent source review and browser checks pass.
+The two bank letters now show their September 21 documentation dates without
+inventing adviser commencement dates. Neither online preview was changed.
+
+Verification is saved in
+`.extract-runs/combined-context-product-successor-20260914/verification.json`.
+The 59 named current-product/archive checks and type checking pass. Root's
+additional run of the older `final-view-successor.test.js` also confirmed five
+historical replays refuse `FROZEN_CODE_CHANGED`, because the old extraction's
+captured runtime is not the current document-date runtime. Those historic code
+hash checks were not weakened. Current delivery is checked by the separate
+saved-800d/default-loader tests, not by relabelling those old replays as passing.
+
+#### 3. Deliver the first integrated reading product
+
+14 September normal-route delivery preparation: the isolated candidate contains
+the exact `800d9921` reading and Search files, with both frozen previews retained.
+Its source includes only the required reader/server files and three browser-safe
+import repairs in older consumers. Type checking and 29 candidate tests pass.
+The private hosting environment already has reviewer credentials; an authenticated
+read of the existing hosted checklist succeeds with the saved reviewer login.
+Before comment storage is enabled, the normal reader displays a precise disabled
+state without opening an editor or making comment requests. Enabled hosted saves
+use server-storage wording; local notes keep their existing wording and targets.
+The preview database still returns `Project not found` through the connected
+database tool. No migration, storage setting or real comment has changed.
+The isolated normal route passes all seven view checks, exact source opening,
+Search-to-event and browser Back, retained query/version, and 390-pixel layout.
+No browser errors were observed. Nine further tests exercise actual `800d9921`
+authentication, Search and temporary SQL note saving/reopening/conflict refusal.
+All pass without skips or real comment writes. The first normal-reader deployment
+(`e9ee0ipiq`, commit `019f92c`) completed its build, but the authenticated normal
+page returns 503. It is not accepted as a working online reader. Both frozen
+preview routes on that deployment pass browser checks for the exact title
+`Corpus - Metsera / Pfizer` and removal of the archive warning banner. The normal
+reader's safe server log identifies a missing file. The deployment's actual
+uploaded-source listing contains only the 20 older archive files, not the 37
+approved normal-reader data files. The local Git ignore-rule test did not catch
+the hosting uploader's different handling. The actual installed uploader prunes
+directories before reaching individual files. Its check reproduces zero of 37
+files with the old rules and all 37 after removing trailing slashes from eight
+directory exceptions. All 43 unauthorised sibling, environment and CLI probes
+remain excluded; the upload contains exactly 37 normal files plus 20 archive files.
+Actual uploaded-file and route verification remain open. No source verification
+rule or authentication was bypassed, and no extracted fact was changed.
+
+The corrected private deployment is now verified:
+`https://deal-storylines-lna8xey0l-codenamehashs-projects.vercel.app`, commit
+`e54378f`. All 37 uploaded data files match their expected sizes and SHA256 values
+(43,653,986 bytes). The authenticated normal route loads 119 events. All seven
+views, event detail, sources, the final Background passage, document/process/adviser
+detail, Search and Search-to-event links return the expected exact `800d9921`
+version. Unauthenticated access returns 401, the stale saved answer returns 409,
+and disabled comment storage returns 503. Both frozen archive pages remain available
+with the requested title and no archive warning banner. The first cold reader and
+detail requests took about 17 seconds each; subsequent checks took about 1-2 seconds
+including the hosting CLI. This is usable private reading and literal Search,
+not completed comment saving or arbitrary-question answering.
+
+Latest local checked version: `800d9921` at
+`/admin/prototype/lawyer-timeline?source=shared&revision=800d9921ff80de4a01a472febede514d560896d7025355f56d687c4592e139d0`.
+Its separate normal-route key is
+`metsera-combined-reading-context-product-20260914`; its rebuilt Search index is
+`e0490a59d761e6e5b5d98d3671b82229ccbb152c643f5d03c8ca78bac82457a5`.
+The actual registered loader and literal/field Search work. Browser navigation
+keeps this exact version and opens the requested event. Normal access without
+reviewer sign-in correctly returns 401. The existing seven-finding saved answer
+is unavailable on this version: its Party 1 communication dependency now has
+the additional checked proposal context. All 78 answer records and 95 sources
+are unchanged, but that event's context is different. The old answer remains
+available against its original checked version; no new answer was generated or
+presented as current. This is the required stale-answer behaviour, not completion
+of the renewed meaning-answer check.
+
+14 September saved version: the source-checked 119-event reading is available at
+`/admin/prototype/lawyer-timeline?source=shared&revision=5d25b8d9accf133656257968a9f475d0ed4919c12accd10132af637da11261fd`.
+The explicit normal-route registration and exact matching search index are also
+saved. Both model origins, original detail and review records remain available.
+The prior preview and its original comments are retained separately at
+`/admin/prototype/lawyer-timeline-e739`; its layout and data are frozen. No latest
+selection or comment target was changed. Root verified the new timeline and
+archive return HTTP 200 after recovery of the local development build cache.
+The new timeline has no page errors in a fresh desktop browser. Its saved basis
+is 11,928,510 bytes; initial page data is 111,676 bytes. Full view checks continue.
+The current local server has no reviewer credential configured, so the normal
+route requires sign-in and is not yet available for Ben's browser review. Real
+authentication checks pass with test credentials, but this does not close the
+actual private-login requirement. An attempted isolated browser server ignored
+its custom cache setting in this Next version and disturbed the development
+cache. It was stopped; the old cache was retained separately and the original
+server restarted. No source, saved reading, comment or authentication data changed.
+
+14 September hosting preparation now includes the exact checked `86279ff1`
+normal-route reader, search and saved seven-finding answer. The isolated copy
+contains 33 private data files (42,840,490 bytes) and its checked server code.
+It reopens 119 events and 95 passages without using the original checkout or
+starting a model. This is a tested hosting package, not a new live deployment.
+
+Permanent comment storage is prepared locally in
+`20260914183727_registered_reading_note_versions.sql` and
+`registered-reading-note-store.js`. It retains each revision/event comment
+version, records the server-verified reviewer and prevents simultaneous writes
+from replacing one another. Browser database roles have no access; server access
+can only read and append. Local SQL and route tests cover history, conflicting
+edits, wrong targets, malformed responses and forged reviewer identity. Existing
+machine comments remain untouched. Hosted use requires the explicit preview-only
+storage setting and the existing restricted database credentials; it never falls
+back to machine files. No migration, environment change or online write has been
+performed. Database activation and actual reviewer sign-in remain open delivery
+requirements. The two frozen online copies remain read-only.
+The 27 local note/route tests pass, including the exact `86279ff1` registration,
+real reviewer authentication and temporary SQL storage. They are included in the
+active test runner. Type checking passes. Read-only remote preflight returned
+`Project not found` for the configured preview project `ioszocoyphyxbgsugumg`.
+Remote table existence, migration history and actual grants remain unknown.
+Restore access to that exact preview project before applying the migration;
+do not substitute the production project. Ben has been asked for the narrow
+preview-storage activation approval. No remote change was attempted.
+17 October later preflight: exact-project read-only SQL now succeeds, although
+the project-details API still says Project not found. The comments table and
+migration are absent. The expected service/browser roles exist. No remote write
+was made. The real API plus temporary SQL integration test now also covers current
+5da709e4: save, reopen, next version, stale edit refusal, foreign revision/event
+refusal and server-owned reviewer identity all pass. Ben has been asked to approve
+the table, private-preview flag and one labelled live test comment. That flag
+enables registered readings on this preview, not the frozen archives.
+
+- [x] Connect the checked event account to the approved B/C cards in the normal
+      saved-deal route. Keep the prototype and its comments addressable during
+      transition. Do not relabel its draft IDs as existing fact IDs.
+- [x] Show a concise, complete vertical timeline. One block per actual meeting;
+      no duplicate proposal headers; ranges start at their first disclosed date;
+      broad ongoing context stays out of the event timeline but remains available
+      to source, process and search views. Material conditions remain in the summary.
+- [x] Use the adjacent right panel for structured detail, inline source expansion
+      and comments. Preserve keyboard access, position and unsaved text.
+- [x] Load all summary events without a Load next button. Fetch heavy detail and
+      source on demand. Test real long output and mobile layout, not only fixtures.
+
+Completion and first product review: Ben can open the real Metsera account, read
+the chronology, inspect reasons and terms, follow exact evidence and save comments.
+The same fact corrections appear in cards and detail. Verify the ordinary route
+with existing authorised authentication; prototype checks do not substitute for it.
+
+#### 4. Complete the connected detailed views
+
+17 October private delivery verified: commit `ede458c` is available at
+`https://deal-storylines-gtc2tnhez-codenamehashs-projects.vercel.app` with explicit
+registration `metsera-combined-reading-board-topics-20261017`, revision `20b7`.
+Authenticated live checks pass all seven views, event/source/Background reads,
+Search-to-event, exact return-link evidence and both retained archive pages.
+Unauthenticated reader access returns 401; stale answers return 409; unactivated
+comments return 503. The first deployment lacked the archive-only opt-in and its
+archive pages returned 404. The replacement uses the same commit with only
+`STORYLINES_SAVED_PREVIEW_ENABLED=1` set for that preview deployment. No persistent
+project setting, production alias, database or saved archive bytes changed.
+
+Process correction is implemented and independently source-checked locally.
+Seven participant-only proofs and one existing direct claim add exactly eight
+missing party/event pairs. Candidate `27980727` retains all facts, event claims,
+ownership, timeline text, 89 Board topics and all non-Process views. Three real
+saved-data tests pass, including stale fields, ownership and source substitution.
+This candidate is not yet registered or verified as a live product version.
+
+17 October continuation: local Vercel CLI access is restored and resolves the
+exact private project; the connected plugin still returns 403. Candidate commit
+`ede458c` is pushed on `codex/private-reader-20261017` and its private preview
+build is running. Production and both saved previews are unchanged. The actual
+uploader includes all 42 required normal-reader data files and 20 archive files,
+with all 48 excluded-file probes refused. Local normal-route checks pass all
+seven views, source/detail loading, Search-to-event, matching return links,
+authentication and stale-answer refusal. Online verification remains pending.
+
+The recorded Process context call completed in 61092 ms, using 25833 input,
+6784 cached input and 3491 output tokens. Its one proposed activity-context link
+is supported by source 38, but it does not establish any of the five intended
+participant links. Independent review found a request/interface mismatch:
+participant identity does not require proof that an NDA governed later activity.
+Keep the native result unchanged. The next correction is a checked Process-only
+participant link, tied to exact actor fields and source evidence. It must not
+change event ownership, add NDA context, infer causation or change dates.
+
+17 October Process continuation: root authorises one tools-disabled recorded
+context call for request `combined-event-context-request:9a96726a4ee662076613dc33b2ff564cfdce16e9a84721fd94447e172ef5336f`.
+It uses saved 20b7, eight existing records and five complete Background passages,
+36299 bytes, to propose five participant-identity links. Concurrency one,
+600 seconds and no automatic retry. Independent source review is required.
+No new deal or wider filing section is included. Application must preserve all
+89 checked Board topics and existing adviser/document reviews through exact
+dependency checks; no stale review or missing topic may be silently accepted.
+
+17 October local successor: revision `20b7de5b91f8f6b55af6bf70df6182d896d6223a644f2c24adb6650c9f06ab82`
+retains all 119 events, 95 sources, original facts and timeline wording. It adds
+89 source-checked Board-topic assignments (86 native plus three separately
+recorded source-review corrections), two adviser-work links and two BofA letter
+provisions. BofA role/date holds remain unchanged. Ten document-history tests
+and 29 Board/reader tests pass; type checking passes. Independent replay confirms
+unchanged Search content and preserved 800d files. Desktop browser checks verify
+topic/attendance intersection and inline source expansion. New private deployment
+is not yet available: CLI authentication is invalid and the connected Vercel app
+returns 403 for the existing team/project. Access restoration is required; no
+deployment, database, production alias or old preview was changed. Remaining
+Process coverage and document grouping work can proceed locally.
+
+17 October Board-topic result: the recorded call completed in 357044 ms and
+returned structurally valid assignments for all 18 meetings. Independent source
+comparison is in progress. The output distinguishes requested analyses from
+delivered opinions and keeps unspecified meeting updates unclassified. No topic
+has yet been selected or deployed. Two missing adviser-work links are prepared
+from existing source-backed claims, without changing facts or event summaries.
+
+17 October resumption: the previous Board-topic recovery process is absent.
+Its retained transport file contains only a started turn and no final response.
+No topics were applied. Current usage is available. Under Ben's continuing
+model-call authority, root authorises one recorded attempt in
+`combined-board-topics-20261017` against the same saved 800d request, 18 meetings
+and 95 Background passages. No automatic retry or wider source/deal scope.
+Topic application remains subject to independent source comparison. Existing
+online readings remain unchanged. Board, Process and other Step 4 items remain
+open until their complete behaviour is verified.
+
+14 September Board topics, in progress: six targeted source/ownership tests pass.
+The source-boundary integer check and context-without-owned-claim check are fixed.
+Root authorises one recorded Astra medium, tools-disabled call for request
+`combined-board-topic-request:b411d4115374fdcf33e2b16c6a1e811736652d75edb3e4cdc8f9ad9607ac1a8c`.
+It uses the saved 800d reading only: all 18 Board meetings and 95 Background
+passages, 794090 input bytes. Concurrency one, 600 seconds, no request or stream
+retry. Independent source expectations are saved outside the prompt. Keep the
+response and usage; independently compare meaning before applying any topic.
+This is not a new deal run, fact acceptance, human review or completed UI item.
+
+The first Board-topic call ended with a network response-decoding failure after
+156450 ms. It returned no model result and nothing was applied. The terminal
+response is retained. Root authorises one separate manual recovery attempt in
+`combined-board-topics-recovery-20260914`, with the same exact source request and
+settings, a new recorded call identity and no automatic retries. The updated
+review, application and UI code passes 40 targeted tests. These tests do not
+prove topic meaning or complete the Board-view checklist item.
+
+14 September attendance browsing: the Board view now has a separate
+`Attendee contains` field. It matches only saved attendee names and roles, not
+discussion or advice. The actual `800d9921` account returns three Goldman meetings
+against four full-text mentions, and fifteen Paul, Weiss meetings. It intersects
+with discussion search, clears on version/view changes and closes a detail panel
+when its meeting is excluded. The actual local normal-route browser check passes
+those cases and 390-pixel layout. Fourteen focused tests and type checking pass.
+No participant identity, fact, source or saved archive changed. The broader Board
+checkbox remains open for theme browsing and bidirectional supported event links.
+The attendance version is online at
+`https://deal-storylines-9kfqea8t5-codenamehashs-projects.vercel.app`, commit
+`93b56ae`. Authenticated checks pass for all seven pages, Search-to-event,
+source detail and both retained archives. No-auth and stale-answer refusals remain
+in place, and comments remain disabled pending preview database approval/access.
+
+14 September return-link implementation: event detail now has a separate
+`Referenced by` section derived only from the selected saved relationships.
+The September 14 Party 1 counsel feedback links back to the Board meeting that
+discussed it. The original Board-owned claim and both source 67 references remain
+unchanged. Incoming links do not become reverse proposal-change instructions or
+prior offers. Duplicate document-title claims retain one source anchor. Focused
+tests cover unchanged ownership/evidence, missing relationships, detail-content
+validation and the actual registered `800d9921` route. Thirty-nine focused tests
+and type checking pass. Browser checks pass for both relationship directions,
+inline source 67, a single claim anchor, exact URL updates, Back/Forward, copied
+event URLs and panel closing. Documents Back/Forward stays in Documents; direct
+Source opening keeps its tab. History restores an event on Detail, not its prior
+Source/Comments tab. Background passages remain open. The return-link version is
+verified online at `https://deal-storylines-e31ia0mlf-codenamehashs-projects.vercel.app`,
+commit `289b51e`. All seven views, both exact relationship directions and their
+original claim/source bindings, Search-to-event, authentication, stale-answer
+refusal and disabled comments pass. Both retained archives have the exact title
+`Corpus - Metsera / Pfizer`. No fact, claim, source or archive content was changed.
+
+The next Board browsing work should first use existing codes for opinions,
+valuation calculations and conditional exclusivity authorisations, preserving
+their states and conditions. Broader themes such as regulatory risk need checked
+classification; free-text subjects do not justify a keyword-based theme count.
+This is preparation only, not completed theme browsing.
+
+Ben's further direction on 13 September: advisers sit beneath their respective
+client headings in cards, with one card per adviser/client and all disclosed
+roles retained. Detail panels must be specific to the event type, not generic
+discussion/terms sections. Proposals show consideration, supported changes from
+the prior offer, calculated premia with their basis, and equally prominent terms
+and conditions. Related links describe the event, such as a Board discussion.
+Board panels separate attendees, matters, reasons/advice, decisions and conditional
+actions. Document panels show parties, provisions, supported draft changes and
+open points. Negotiation panels distinguish positions, changes, agreement and
+requests. Silence does not mean unchanged terms. These presentation changes run
+alongside the approved extraction work; they do not replace it.
+
+Ben's 14 September refinements are implemented in the local saved reader:
+compact horizontal event banners; consideration before grouped conditions;
+one joined proposal table for consideration and terms; small inline grey Source
+controls; short adviser names and no repeated attendee labels. Client cards sit
+side by side, with adviser detail closed until requested. Documents are grouped
+under collapsible party headings, with individual document controls and grey
+Expand all / Collapse all buttons. Standalone proposals and counterproposals are
+excluded from Documents. Duplicate NDA display rows are hidden only where their
+wording and evidence are already represented. Ordinary links are neutral grey;
+event category colours remain.
+
+The Process overview shows eight selected participants, seven NDAs, three
+bidders and six comparable headline increases. It discloses excluded comparisons
+and links the supporting events. Thirteen saved exclusivity activities are shown
+without inventing continuous exclusive periods. The raw Background view presents
+all 95 passages in order and loads each passage's selected facts and event links
+on demand. Its saved version does not contain the full unresolved-reference list;
+the panel states that limit. Following Ben's further direction, the Background
+panel shows actual timeline cards first, then separate linked events, then
+extracted records. It uses the same visible timeline rows and opens detail beside
+the original source. The 28 Background/demand checks pass, including saved-version
+changes and comment separation. These views still use the saved development account,
+not the unfinished automatic grouping result. They do not close the ordinary-route
+or automatic relationship work below.
+
+Adviser-card implementation is available locally in both readers. The shared
+account now shows three distinct advisers under Metsera and one under Pfizer.
+Repeated disclosed roles are combined within the same adviser/client card, with
+their original wording, work and exact attendance retained. Unknown clients stay
+in a separate neutral section. Twelve related tests and the type check pass.
+Desktop and 390-pixel browser checks pass, including attendance-to-event opening;
+a fresh browser session has no page or console errors.
+
+The newer 119-event automatic account exposed a separate omission: selected
+adviser roles disappeared when no generated relationship sentence existed. The
+shared builder now accepts the safe recorded adviser, client and role directly.
+An unresolved appointment date does not erase those independent fields. Nineteen
+explicit source-checked identity links connect Paul, Weiss to 15 meetings,
+Goldman Sachs to three and Guggenheim Securities to one. Underwriter capacity is
+kept separate. Wachtell Lipton remains under Pfizer without inferred Board
+attendance. Agent and root checked the supporting attendance disclosures. The
+66 focused tests and type check pass. This new account change is not yet selected
+in the preview and has not received a browser check.
+The edited-account save/reopen test also preserves these adviser links, summary
+history and original facts. The broader programme validator is not green: its
+older route-inventory check rejects `derived_by`, although the current inventory
+schema requires that field. This separate existing validator/schema mismatch is
+not counted as a passing product check and has not been changed during this work.
+The complete 119-event successor now passes an unchanged-summary save/reopen
+test with both checked adviser and document histories retained. This is a
+delivery test, not acceptance of its summaries. It exposed two 10 MB saved-data
+limits. New large versions can use compact JSON without dropping any field or
+history; old saved bytes remain unchanged. Both loaders now reject files above
+16 MB before parsing. The tested complete saved basis is 11,439,890 bytes.
+The normal registered disk-loader path returns an initial 103,761-byte page
+payload without full detail, source or generation history. Its measured cold
+load was 1,174.6 ms. All 23 focused tests and the type check pass. No selected
+preview, live comments or database records changed. The established direct save
+path is sufficient; the older convenience wrapper has not been expanded.
+
+Search now supports an explicit saved index for each registered reading version,
+instead of assuming every version uses the old Metsera index. It checks the
+saved source, facts, event set and file contents before returning results. Tests
+exercise two saved versions, their separate caches and normal-route event links.
+No new reading registration or search selection has yet been added.
+
+The blank graph on the 119-event account was a missing chart selection, not
+missing headline values. Nineteen previously checked selections still match the
+current source records exactly: 16 headline values and three explicit upfront
+values. A checked reuse step restores those links and refuses changed or withheld
+inputs. Thirteen other upfront values remain unselected because their timing or
+value basis is not explicit in the selected fields. It does not turn a price
+change, CVR component, risk-adjusted value or target counterproposal into a bidder
+offer. Root independently reran the chart, archive and registered-search checks:
+19 passed. The chart selection is not yet applied to the new saved reading.
+
+Documents diagnosis on the same automatic account found 106 candidate omissions,
+not 106 missing documents. Eight source-backed gaps concern draft exchanges,
+initial versus execution-version terms, exclusivity termination and separate
+adviser letters. Earlier Pfizer positions already exist as context in the
+negotiation records. The remaining work is to connect those supported histories,
+not create duplicate facts or timeline events. Preserve unnamed instruments,
+collective draft intervals and the distinction between execution versions and
+actual signing. Documentation of adviser appointments does not establish when
+the advisers began work.
+
+Event-specific detail panels are now integrated in the local shared reader.
+Proposals show current consideration, explicitly linked earlier offers and
+supported changes, with terms and conditions in a primary section. Available
+premia retain their reported or calculated basis and inputs. Board meetings
+separate attendance, matters, advice and decisions; leading conditional words
+are highlighted. NDAs and document exchanges retain their source-supported
+provisions. Related-event headings identify the event type and date. Full saved
+record detail remains expandable rather than repeating every representation in
+the main panel. All 117 events retain all 592 saved claim anchors exactly once.
+The 94 focused reader, detail, source, grouping and saved-version tests pass;
+the type check passes. Desktop and 390-pixel checks confirm no horizontal
+overflow. Inline source expansion, comment controls and four source-backed event
+examples were checked without saving test comments. The fresh browser reports
+no page errors. This local work does not close the normal-route or complete
+connected-views step above.
+
+The generated-reading comparison connection is now implemented as a separately
+reviewed layout change. It uses an existing claim with owned evidence from both
+events, rather than matching dates or rewriting fact references. Eighteen focused
+checks pass, including wrong-bidder rejection, held events, document changes and
+unchanged facts. This code is not yet applied to the new full grouped reading.
+
+14 September follow-up: the Process bidder count now uses checked proposal
+origins, not every displayed proposal-related event. It shows three bidders and
+keeps the joint Metsera/Party 1 milestone negotiation out of that count. Party 7's
+contact was already extracted from passage 56 but lacked a Process identity link.
+One bounded classification call supported that link without treating contact as
+a bid or commitment. Strict validation refused a mistyped occurrence reference;
+the other four identity fields and the claim's complete reference identify the
+single exact supplied option. A one-field conversion is being prepared to restore
+that exact reference, preserving the original failure and model output. Root
+source review supports the classification. The call used 20,501 input tokens
+(9,088 cached), 593 output tokens and 21,829 ms native execution. No retry was made.
+Separate checked links attach the existing final analyses and each firm's own
+qualified opinion to Goldman Sachs and Guggenheim Securities as Metsera's
+financial advisers. They do not change facts, meeting attendance or IPO roles.
+These attachments are being assembled into a new saved version, not substituted
+into the preserved online preview.
+The next bounded Process call examined six missing history links using complete
+supporting passages. Five cross-record links passed independent and root source
+checks: two Pfizer responses, one Party 1 response and the Party 6 and Party 7
+withdrawals. The Party 2 response identified the company through its CEO but did
+not link the existing Party 2 identity. The first application left that unresolved;
+its label was not silently shortened or treated as a new participant. The native
+response remains unchanged. Its explanation incorrectly described separately
+owned context as shared ownership; that explanation is not adopted. Existing
+owners, summary claims and source records remain intact. The call used 152,111
+input tokens, 5,369 output tokens and 166,049 ms, with no retry. A separate agent
+source correction now selects the existing Party 2 identity, supported by complete
+passages 37 and 42. Its original response, failed application, corrected output
+and correction receipt remain distinct. This is a source correction, not a format
+conversion or human acceptance. The six supported links and four adviser work
+links are saved in revision
+`3b1069e72079e3bfc779096e37d484ef73d17e59231adbe85854183e97378947`.
+The rebuilt search contains 348 usable records and all 95 passages. The initial
+page data is 123,646 bytes. Existing facts, card text, membership and comment
+targets are unchanged. Browser review found a same-day ordering error: the
+September 3 exclusivity termination precedes the withdrawal call in Process.
+An existing source-backed claim states the opposite. The new online copy is held
+until that explicit relationship controls the order; the old online copy remains
+unchanged. Two separately reviewed ordering links now correct that sequence and
+put Party 1 counsel's earlier feedback before the September 14 Board update.
+The latter keeps its unknown date and exact relative timing; it does not assert
+that the feedback preceded the start of the meeting. The final separate version is
+`86279ff10eaccaa57d9062510a41d48878052768814b66eb5d6d67850a8e582a`.
+Source and fact accounts, event ownership, all claim text and the search index
+remain unchanged. All seven views pass browser checks, including the two sequences.
+The saved-answer dependencies also remain exact. A frozen read-only online copy
+is prepared with 119 events, 95 passages and 112,776 bytes of initial page data.
+It is now online at
+https://deal-storylines-oht4govfg-codenamehashs-projects.vercel.app/admin/preview/metsera-pfizer?view=timeline.
+The isolated preview deployment is READY at commit `39973bc`. Authorised HTTP
+checks return 200 for the page, initial data, assets, event detail, source,
+Documents and Background. Returned data and assets match the frozen capture
+exactly. Unauthenticated access redirects to Vercel sign-in. Browser checks
+confirm all seven views, the exact `Corpus - Metsera / Pfizer` title, both corrected
+sequences, NDA detail and source, and no comment editor or unavailable Search link. The
+old archive remains separately available and its frozen files are unchanged.
+The online copy has no global search or writable comments. This delivery does
+not close normal authenticated product-route integration or the remaining
+extraction coverage checks.
+Two further absent links, the January response and Party 3 presentation, need
+explicit source-backed context first. A current-account request adapter passes
+four tests without changing the selected account or inventing old review records.
+The complete four-passage request is prepared, but no call has been made.
+
+The saved Board-reasons answer is now available through a fixed-question control
+in the local search page. Seven checked findings and one withheld term-level
+objection retain full supporting passages. Exact factual dependencies are checked
+before reuse with a newer reading. Local event links open the matching saved
+revision; normal authenticated routes remain unchanged. This is a saved example,
+not an arbitrary-question service or evidence of exhaustive recall.
+
+- [x] Proposals: comparable term rows, explicit changes, source-supported value
+      chart, separate target counterproposals and direct event links.
+      17 October acceptance: saved 800d has 16 bidder offers, 13 comparable
+      prior-offer pairs and 3 first offers. Four target/joint positions stay out
+      of bidder comparisons. The chart has 16 headline and 3 separately checked
+      upfront values. Non-price changes include revised CVR milestones/shorter
+      exclusivity, a reduced termination fee and a proposed reverse fee. The
+      joined table and source/prior-event controls use the selected records.
+      Independent review ran 39 focused tests with no skips. Existing private
+      normal-route verification covers the view and event/source links. This
+      closes this view item, not overall extraction accuracy or Step 4.
+- [x] Process: party participation, NDA/diligence activity, negotiations, document
+      exchanges and exits; no inferred activity between unsupported dates.
+      17 October audit: eight existing activities are absent from participant
+      histories: c36e0043, 8317b5bc, d71e41f7, e0c40bce, 2842c48e, f011e836,
+      344e613b and d0db2d54 (unique selected event prefixes). Source passages
+      6/23/38/44/69/75 support the activities. Three can use existing exact party
+      context; five require supported participant links. Do not normalise
+      representative or counsel names into party identities without evidence.
+      Completion: the checked 27980727 participant links restore these eight
+      activities and are retained in 5da709e4. Normal-route live verification
+      on deployment dpl_6PmXHvP7nT61Wa7zQEPCJjod4fBM passes Process loading,
+      selected event detail and exact source access. Existing source intervals
+      remain unchanged; no continuous activity is inferred between them.
+- [x] Board meetings: collapsed concise meetings, structured full detail,
+      attendance and theme browsing; evidence for prior/later relationships.
+      17 October acceptance: all 18 meetings start collapsed; 89 source-checked
+      topic assignments support 12 topic filters. Attendance/topic intersections,
+      reset, exact source opening and supported return links pass local desktop
+      and mobile checks. The exact saved version passes normal-route live checks.
+      No source correction, human acceptance or exhaustive future-deal claim.
+- [x] Documents: document types, parties, signatures, successive drafts and
+      points negotiated. Keep unreported terms unknown.
+      17 October verification: saved 5da709e4 adds source-reviewed party labels
+      for Pfizer, Party 2, Party 1 and BofA document histories. The separate
+      Goldman and Guggenheim letters now have separate collapsible headings.
+      All 46 selected claims remain intact: 32 displayed table rows and 14 exact
+      NDA duplicates suppressed within seven NDA cards. Full source passages,
+      execution-versus-draft distinctions and the BofA negative opinion statement
+      are unchanged. Local normal-route checks, desktop/mobile expansion and
+      exact source opening pass. Deployment dpl_6PmXHvP7nT61Wa7zQEPCJjod4fBM
+      now passes the normal-route live checks for Documents, selected detail and
+      sources. Loading no longer displays false empty document groups.
+- [x] Advisers: who represents whom, disclosed engagement dates, attendance,
+      analyses and opinions. Do not infer engagement from first appearance.
+      17 October coverage: all 14 adviser-view tests pass, including actual20b7
+      rendering. Goldman preliminary and both final analyses, separate qualified
+      opinions and Paul Weiss advice retain their complete text and source links.
+      Attendance is 3/1/15 for Goldman/Guggenheim/Paul Weiss. Wachtell remains
+      Pfizer counsel, and unknown appointment dates remain unknown. BofA's
+      negative opinion disclosure stays in Documents, not a delivered opinion.
+      Completion check: exact event/source callbacks, each bank's separate
+      qualified opinion and the full BofA negative statement pass the actual
+      saved-data render tests. The 27980727 successor retains identical adviser
+      selections and returns them through the normal registered route. Prior
+      desktop/mobile checks and the live 20b7 route cover the same view. This
+      closes the Metsera view, not general extraction accuracy or Step 4.
+- [x] Replace the prototype's hand-selected view memberships with checked shared
+      relationships. All views use the same navigation, panel, evidence and comments.
+      17 October: the current 5da709e4 four-view test passes actual Timeline,
+      Process, Documents and Adviser callbacks to the same event, complete source
+      and registered comment target. Live HTTP checks pass all views, detail,
+      source and reverse links. The current in-app browser rejected existing
+      authentication. A subsequent authenticated Chrome check on the exact
+      bkv2x9sv3 deployment and5da709e4 revision now passes live click/Back/Forward/
+      Close composition in all four views. Timeline, Process and Documents open
+      the same NDA event; Advisers opens Goldman's public-offering work event.
+      Panel and URL state agree throughout. Credentials remained in memory and
+      scoped to that deployment; all non-GET/HEAD requests were blocked. No
+      comment or remote data was changed. The prior browser-auth limitation is
+      resolved for this check, not proof of comment persistence.
+      The same live browser also passes Proposals, Board meetings and Background
+      at1440px and390px: exact source2/source4 and Background passage2, inline
+      expansion/collapse/reopen, linked-event navigation, Back to the prior view
+      and panels within the viewport. All six view/viewport checks report zero
+      page errors and zero attempted writes. These close the outstanding browser
+      composition checks; shared online comments remain the separate dependency.
+      Online comment activation is separately outstanding under Steps 3 and 6.
+      18 October closeout: online comments now save and reopen against their
+      exact original registered event and reading. Live mismatched-target reads
+      are refused. Current cross-view tests confirm the same event, source and
+      comment targets. Shared derivation, participant, document and adviser tests
+      pass (47 together, plus the repaired temporary-registration test). That
+      test needed its explicit saved-file locations, not weaker runtime checks.
+      Source-reviewed manual relationship additions remain recorded; completion
+      here does not claim fully automatic relationship selection.
+
+Completion: every listed view is useful with real records; links work in both
+directions, no orphan records or conflicting values, no second fact store per page.
+
+#### 5. Deliver evidence-based search and answers
+
+The 14 September current-version meaning search returned eight findings after
+receiving all 95 Background passages and 34 candidate events. The original
+validation failure remains saved: one term-level exclusivity finding used a
+negotiation record rather than an owned decision record. Existing checks retain
+seven supported findings and explicitly withhold that eighth finding. Independent
+source review found no material false claim in the seven, but found omitted
+context and a missing coded proposal reference. The result is not selected or
+presented as complete. Supplying all passages does not prove that all were examined.
+The single call used 86,897 input and 5,972 output tokens, with 184,503 ms native
+execution and 184,551 ms including failed validation. No retry was made. Evidence:
+`.extract-runs/meaning-search-current-metsera-20260914/source-audit.json`.
+One bounded follow-up changed only the two reasons fields with missing context.
+It restored the Board's wider Party 2 choice and market-window discussion, and
+the risk of Pfizer pursuing another acquisition. The wording distinguishes
+discussion context from a direct reason for rejection. Independent and root
+checks against complete passages 32, 58 and 67 found all eight replacement
+statements supported. The five other findings, non-target fields, original
+failure and withheld term-level finding remain unchanged. This call used 29,126
+input and 1,162 output tokens, with 38,842 ms native execution and no retry.
+The original short quotations do not cover every added factor; the answer must
+also make the complete cited passages available. A fixed-question control now
+serves the checked saved answer locally, with the full passages and working
+version-specific event links. Exact source, record and event dependencies must
+match before reuse. It makes no new model call. Normal-route authentication is
+unchanged. Arbitrary-question answering and exhaustive recall remain open.
+
+- [x] Exact filters for supported event type, party, date, attendance and values.
+      17 October: fixed attendance/date intersection locally. Goldman attendance
+      now returns September 2 and 21 for September and August 13 for August.
+      Date lookup requires the explicit meeting reference, identical selected
+      evidence and both records as members of the same event. Missing, held,
+      stale or unrelated references remain unknown. Current registered Search
+      and core regression tests pass; saved index bytes are unchanged. This fix
+      is now deployed in private preview commit 023a02f. Live attendance/date
+      Search returns both September meetings.
+      Continued implementation: exact decimal ranges now support typed results,
+      consideration components, comparison prices and adviser fees, with explicit
+      money/percentage, currency, basis and timing. All dimensions match one item.
+      Checked proposal references support bidder/date intersections and expose
+      their evidence. Numeric URL reload, Back, pagination and clear controls are
+      tested. Candidate typecheck and focused tests pass. Deployment
+      dpl_u8j1bxR9bM6nGm1HSKarsKxxz8pA passes live numeric Search and URL reload:
+      Pfizer's September 21 $70 headline result retains its explicit proposal
+      reference. Current d1a49d4 private deployment verifies the same exact
+      filters on 5da709e4. Local event-type/party/date tests and live attendance,
+      numeric intersection and reload checks pass. This closes supported-field
+      filtering only; broader question coverage and extraction recall remain open.
+- [x] Literal and meaning-based retrieval over detailed facts plus Background
+      text. Coded types narrow relevant searches but do not exclude a source
+      fallback that could reveal a missed or misclassified event.
+      17 October: explicit Background fallback now searches the submitted words
+      without clearing fact filters or replacing fact results. Source matches
+      are labelled unfiltered and not answers. Local client checks cover unsent
+      edits, pagination and late responses. General meaning retrieval remains open.
+      Private deployment dpl_8iB765AQ9HQSM4ztxG2vxEAAiNTP (d1a49d4) now passes
+      filtered-fact and unfiltered-source requests: “alternative acquisition”
+      retrieves Background passage 67 without changing the fact query.
+      Similarity ranking preparation is local only: 346 eligible saved records
+      and all 95 raw passages, with two held records excluded from fact ranking.
+      Seven mechanical tests pass. Ten source-reviewed retrieval cases are frozen
+      before tuning. No real embedding call or retrieval-quality claim yet.
+      Vercel project-identity authentication was subsequently verified by a
+      successful read-only Gateway credits request. No separate provider key is
+      required, but the returned balance is zero. Ben was asked to fund Gateway
+      credits. No purchase, billing setting or database change was made. Temporary
+      downloaded credentials were removed after the read-only check.
+      18 October read-only recheck through the preview environment returned
+      HTTP 200, balance 0 and total used 0. No model call or purchase was made.
+      The local registered runtime now accepts separately injected cached
+      similarity results only after validating the exact reading and index.
+      Fact links retain the registered event; raw passages have no invented owner.
+      Unknown models, changed evidence, stale queries and mixed cursors are refused.
+      This path remains disabled by default and has not been deployed or measured
+      with real embeddings. Live query encoding and the user control remain open.
+      Gateway-compatible encoding is now implemented locally with a distinct
+      provider/model identity and the existing bounded request journal. Index
+      encoding uses batches of at most 32 inputs and stops on the first failure.
+      Local provider, ranking and registered-route checks pass. A new evaluation
+      module measures full-passage retrieval against the ten frozen questions,
+      separately from fact citation overlap and related context. Empty evidence
+      expectations are not scored as successful absence findings. These are
+      synthetic-vector checks, not measured real-model retrieval quality; no paid
+      request, deployment or database change was made for this addition.
+      The saved-vector evaluation command reports passage recall at 5, 10 and
+      20 results, with nine scored evidence cases and a separate Party 3 related
+      source check. The execution command checks both request authorities before
+      sending inputs, saves each completed batch, and never retries automatically.
+      Its no-call preparation reports 441 index inputs / 159,488 UTF-8 bytes
+      and ten questions / 831 bytes, across 14 index requests and one query request.
+      A local search control now shows facts and passages separately with more-
+      results controls and stale-response checks. It remains hidden unless a
+      compatible saved package and query encoder are configured. Type checking
+      and focused local tests pass. Live model quality and deployment remain open.
+      A separate bounded Codex shortlist test completed against the same
+      441 inputs and ten frozen questions, without Gateway funding. Expected
+      sources and answer labels are excluded from its prompt. This is model-
+      ranked retrieval, not an embedding measurement or live arbitrary-question
+      search. Three tests verify question isolation, invalid result refusal and
+      separate passage recall versus fact citation overlap. The saved request
+      pins the runner and imported call controls; one call, no automatic retry.
+      Evidence: .extract-runs/combined-cli-shortlist-20261017.
+      The actual call took87,821ms and used71,723 input/5,228 output tokens.
+      All nine scored required-passage cases found every required passage within
+      five results. The separate Party3 case found its required related passage;
+      this is not proof of absence. R09 missed supporting passages84/85 even at20.
+      R02 ranked later August16 reasons ahead of some August15 evidence, so recall
+      alone does not establish a correct answer. Native ranks remain unchanged.
+      A local evidence assembler now adds complete owning events, explicit linked
+      proposals and their full cited passages. Actual R09 expansion restores84/85
+      through meeting membership, not an expected-answer rule. Ranked matches
+      and added context remain distinct. Five evidence-assembly tests pass,
+      including stale/unknown result refusal and changed event context refusal.
+      A separate recorded question check now produces ten answers from the
+      retrieved and expanded evidence, without expected answers in its prompt.
+      It took 125,402ms. Independent source review found no material unsupported
+      claim in these ten answers. R02 refuses to borrow later Board reasons;
+      R04 does not turn a retrieved subset into a whole-Background absence claim.
+      All 18 cited-record links overlap the actual supporting evidence. A new
+      validator rejects different-sentence record citations even within the same
+      passage; seven focused tests and replay of the actual answers pass. Exact
+      quotation checks are not automatic proof of meaning. R10's source display
+      now retains passages88/90 as quoted sources and89 as supporting record
+      context, not an invented quotation. A generic question builder produces
+      exactly the tested shortlist request without requiring an evaluation
+      fixture; its three tests and independent replay pass. Evidence is saved in
+      .extract-runs/combined-question-check-20261017. General query execution,
+      answer display and live general search remain open.
+      The shared question pipeline now runs retrieval followed by evidence
+      checking, retaining exact cited record owners rather than borrowing context
+      meetings. Five focused tests cover actual saved evidence, a non-catalogue
+      question, stale readings, invalid retrieval, source-only claims and mutation
+      of a provider response after validation. The local CLI adapter reuses the
+      existing response journal: ten tests prove response reuse, concurrent
+      duplicate refusal, request isolation, executable binding, bounded native
+      output reads, signal retention and no automatic retry after failure.
+      A saved-job module now retains results against the exact question, reading
+      and index. Three tests verify refresh/reopen reuse, changed-reading refusal,
+      result tampering refusal and no automatic repeat after failure.
+      A local-only question route now separates submission from saved-result
+      reads. Four route tests verify read-only polling and refusal of external,
+      cross-origin, stale and malformed requests. It is unavailable in production.
+      The local Search page now includes an explicit question form with cited
+      quotations, full source context and exact event links. Status refresh is
+      read-only; unknown execution status is not described as running. A component
+      test prevents duplicate submissions. Type checking passes. Real browser
+      and new-question execution checks remain open; nothing is deployed here.
+      A real new question has now completed through the local HTTP route:
+      "What made waiting for a higher Party 1 offer risky on September 21?"
+      Retrieval took34,212ms and evidence checking22,236ms. It returned three
+      cited claims, retained the possible-not-certain Pfizer withdrawal and
+      even-if qualification, and rejected unrelated closing and opinion records.
+      Repeated submission returned the same saved answer with two total provider
+      responses, not another call. Exact job614bb38 and answerdd81b89 are saved
+      under .extract-runs/combined-question-jobs. Browser interaction remains
+      unverified because the Mac is locked; the page serves the question form.
+      Independent review and exact native-output replay pass for all three
+      claims, seven displayed source passages and exact event owners. Earlier
+      value-constraint discussion is consistent with the final Board's express
+      reasoning, not substituted later context. Three component tests cover
+      exact source rendering, duplicate submission and late responses after
+      revision change/unmount. All32 focused question-flow tests pass.
+      General online questions remain open: CLI credentials stay on the local
+      worker, not in the hosted reader. The separate preview question queue is
+      implemented locally but remote activation is not approved. Existing
+      online checked answers remain available; local general answers are distinct.
+      No new provider call was made for those tests. The form, saved-job delivery
+      and funded online execution remain open; this is not a live search claim.
+      18 October local saved-answer delivery: submitting a question now retains
+      its saved job in the URL without clearing filters. Search lists up to20
+      recent verified questions for the exact reading and index. Opening a link
+      reads the saved result only; failed and unknown-status jobs are distinct
+      from running work. Altered answers and other reading/index versions are
+      excluded. Twelve focused tests and type checking pass. Actual local HTTP
+      checks return200 for Search and the saved September21 question; all three
+      existing completed answers appear in the list. No model call was made.
+      This improves local delivery only; hosted general questions and browser
+      interaction remain open.
+      18 October hosted delivery implementation: an opt-in authenticated question
+      route, persistent queue adapter, local CLI worker and registered Search form
+      are now connected in code. Each question binds the reviewer, deal version,
+      Search index and worker host. Queued submissions and result reads never run
+      a model in the web server. The worker has a continuous --serve mode, claims
+      each job once and performs at most four model stages. No worker is currently
+      started for this feature. Saved stage outputs replay through the existing
+      source and scope checks on reads and duplicate submissions without model
+      calls. A local checked-result file permits recovery after a failed database
+      save. Interrupted jobs are never automatically rerun; after45 minutes the
+      page reports unknown status rather than claiming work is still running.
+      Fifty-four focused and regression tests pass, including real local database permissions and
+      competing claims, recorded Metsera evidence replay, altered answer/source
+      refusal, interrupted workers and completion-save recovery. Existing UI and
+      registered route tests also pass. Type checking and diff checks pass.
+      Remote activation, new online-question
+      execution and browser checks remain open. This is not completion of Step5.
+      Approval requested for preview project ioszocoyphyxbgsugumg only: apply
+      20261018161612_combined_question_jobs.sql, enable
+      STORYLINES_HOSTED_QUESTIONS_ENABLED=1 with STORYLINES_QUESTION_WORKER_HOST,
+      run the local worker and verify one question on an existing deal. No
+      production change, additional deal or credit purchase is included. Comments
+      storage approval remains a separate outstanding request.
+      Full local delivery verification now also passes through the authenticated
+      handler, real local database, worker and recorded Metsera evidence. Reopening
+      and repeated submission preserve the same answer without another model
+      call; stale readings and altered event links are refused. This exposed and
+      fixed a JSON storage mismatch for stages without their own request ID:
+      every saved stage now has an identifier computed from its full request.
+      The actual local HTTP endpoint returns404 while activation is disabled.
+      No remote write or new model execution was used for this verification.
+      18 October activation authority: Ben approved both preview tables, private
+      deployment with questions/comments enabled, the local worker, one test
+      question and one labelled test comment. Both migrations are now installed
+      on storylines-review-preview (ioszocoyphyxbgsugumg). Remote readback confirms
+      row-level security, no anonymous/authenticated table access, append-only
+      comments and no service-role delete permission. Production was not changed.
+      Live activation verified on private deployment e7dc5be:
+      `https://deal-storylines-re05hnjtf-codenamehashs-projects.vercel.app`.
+      One labelled Metsera test comment saved and reopened at version 1. One
+      question completed with three cited claims and five source passages.
+      Repeating that question returned the same saved answer without another
+      model call. Unauthenticated access returned 401. Receipt:
+      `.extract-runs/hosted-activation-20261018.json`. The local question worker
+      remains running on this Mac; new questions require it to remain available.
+      This verifies the approved activation, not the whole product checklist.
+      A separate automated browser reached Vercel login despite the scoped
+      development identity header. HTTP verification passed through the existing
+      authorised Vercel CLI. Visual/mobile checks on this deployment remain open;
+      deployment protection was not changed.
+      Later browser verification resolved the test-tool header setup: live saved
+      answers reopen with their exact event links. The protected reader opens
+      without changing access controls. Private commits 14d61b2 and 853665e fix
+      direct-link keyboard focus and label source-only answer findings. The latter
+      is READY at `https://deal-storylines-qwyffwzap-codenamehashs-projects.vercel.app`.
+      Read-only checks on that deployment reopen the same saved answer/comment
+      and refuse both wrong-reading and wrong-index requests with 409. No new
+      question, comment, extraction or database change was made for these checks.
+- [x] Assemble evidence packages and check whether results satisfy the question.
+      Distinguish outright rejection, conditional refusal, requests for improved
+      terms and concern discussed without a rejection.
+      18 October closeout: ten Metsera questions and three SecureWorks questions
+      were checked against their sources. Meaning retrieval uses model ranking,
+      not a claim of measured embedding quality. Metsera R09 initially missed
+      passages 84/85; shared event expansion restored them. Evidence is in
+      `.extract-runs/combined-cli-shortlist-20261017/`,
+      `.extract-runs/combined-question-check-20261017/` and
+      `.extract-runs/secureworks-question-check-20261018/source-review.json`.
+      This closes the bounded private-collection test, not arbitrary-question
+      accuracy or exhaustive recall on other deals.
+- [x] Produce cited answers and event links. Source-only findings remain labelled
+      until checked; query-time interpretation does not silently amend stored facts.
+      17 October: current 5da709e4 can serve the seven unchanged checked Board
+      findings with full passages and current links, while retaining withheld
+      m003. Explicit reuse permits only additive context already cited by the same
+      finding, with unchanged selected facts, sources, owners and prior context.
+      One such addition is recorded in answer lineage. Actual current-reader and
+      adversarial tests pass. No new model call or answer prose. Deployment
+      dpl_u8j1bxR9bM6nGm1HSKarsKxxz8pA serves the seven findings and refuses a
+      stale index. A separate source-reviewed September 21 assessment is now
+      live against exact passages 89/90. It is not an express rejection or a
+      replacement for the original saved answer. Its source links use each
+      cited record's actual owning event, not the event using it as context.
+      Current private deployment dpl_HnQBK28xGyAP3tWDGBD6PBvaqjrG (8bdd62b)
+      passes all seven normal-route views, source/detail links, numeric and
+      attendance Search, seven findings plus this assessment, stale-index refusal
+      and both preserved archives. Comments remain unavailable pending approval.
+      Further local coverage: three fixed questions distinguish the Pfizer NDA's
+      express negative, the undisclosed reason for the August 15 Party 1 decision,
+      and no Board rejection of Party 3 disclosed in the complete 95-passage
+      Background. The last answer binds the independently reviewed full source
+      set; its related September 19 passage is not used alone as absence proof.
+      Twenty-two focused tests and fourteen additional adversarial cases pass.
+      Three client tests verify search navigation and discard late answers/errors
+      after switching questions or leaving the page. These additions are
+      deployed in dpl_9HcDiR7pE3eHuxRZPZ4Aut8r8JMU and retained in d1a49d4.
+      All three answers and their source-event links pass live checks. They do not
+      establish arbitrary-question retrieval.
+      SecureWorks' existing reviewed negative disclosure was fetched read-only
+      from its exact saved release. Its separate Search control retains all 121
+      examined source-unit references and does not infer absence from zero hits.
+      Actual saved-release tests pass; no extraction or database write was made.
+      Live d1a49d4 verification returns the exact saved SecureWorks response:
+      release 93c1bdff, accepted negative cfb00405, 121 distinct examined units,
+      complete Background scope but not the whole filing. Response bytes match
+      the saved verified control. No new finding or acceptance was created.
+- [x] Compare shortlist results against a complete source-backed reading of the
+      small test collection. Fix missing matches as well as wrong inclusions.
+      18 October: the next unchanged-method test is SecureWorks, not a new deal.
+      An independent review of all 121 passages fixed three questions and expected
+      sources before execution: October11–18 price revisions, October18 Board
+      sign-and-consent reasoning, and the express NDA standstill negative. The
+      frozen request contains 417 source/fact inputs and no expected answers.
+      Evidence is in .extract-runs/secureworks-question-shortlist-20261018;
+      all three questions retrieved every required passage within the first five
+      results, with no extraction or prompt tuning to the test outputs. The
+      separate evidence check produced three cited answers from 43 records and
+      17 passages. Independent full-source review and root source checks found no
+      material omission or unsupported claim. All seven rejected near-matches
+      are sound. The answers preserve mixed-holder prices, offer/report timing,
+      the Board's actual rationale and express-negative scope. Two replay tests
+      pass against the frozen inputs and native outputs. Source review is saved
+      beside .extract-runs/secureworks-question-check-20261018. Together with the
+      earlier ten Metsera cases, this closes the bounded two-deal comparison,
+      not general question accuracy or human acceptance. Online execution remains
+      open separately.
+- [x] For all/count questions, disclose scope and coverage. Exact counts require
+      a complete scan with consistent definitions, not a count of top search hits.
+      18 October follow-up: R01–R10 do not include an enumeration/count question.
+      Next required case: "How many distinct Party 1 proposals are disclosed in
+      the complete Background? List all of them." A synthetic response using
+      saved citations can claim an exact whole-Background count while passing
+      the present format/citation checks. The answer's incomplete-coverage flag
+      and display warning do not prevent that unsupported claim. This is a
+      demonstrated validation gap, not an error observed in a saved native
+      answer. Do not treat partial retrieval as an exhaustive count. Resolve
+      scope handling and test the case before closing this item; no further
+      ten-case retrieval run is needed merely to repeat existing recall results.
+      A local complete-Background inventory module now requires every ordered
+      passage, an explicit counting rule, exact item citations and a separate
+      full-source omission/duplicate review. The server derives the count from
+      distinct returned items only when both reviews have no unresolved issues.
+      Missing coverage, changed requests, invented citations and excessive input
+      are refused; no fallback to a partial shortlist is permitted. Six synthetic
+      tests pass, including zero only after both complete checks. Local question
+      routing and CLI stages now support complete review. The answer display shows
+      the counting rule, examined passage count and either a total or an explicit
+      withheld count. Explicit all/count requests cannot be routed to selected
+      evidence. A separate answer-scope check examines both claims and limitations
+      and withholds exhaustive prose from selected evidence. Twenty-six focused
+      routing, answer, CLI and display tests pass, including a malicious exact
+      count with genuine quotations. The independent audit also checks whether
+      the counting rule changes the question's scope.
+      The first native Metsera scan found the same six identifiable offer packages
+      as an independent 95-passage review, but failed the required citation mapping
+      for repeated mentions. It was not accepted. A second run with explicit
+      citation instructions completed both full-source checks. Both found the
+      oral-offer boundary ambiguous, so the product correctly withheld a total.
+      Six candidates and twelve relevant passages remain available for review,
+      without being presented as accepted or exhaustive. The saved local question
+      page returns HTTP 200 and renders the withheld count, candidate review
+      section and sources. No additional call was made to save that answer.
+      The positive-control question counting expressly date-named proposals also
+      completed both full-source checks and returned the four names independently
+      found at source indices 2,49,58,81. This distinct, narrower question does not
+      replace the ambiguous broad question. Both native results pass recorded
+      request/citation/coverage tests and were saved through the normal question
+      service with new model calls forbidden. The local saved-answer pages return
+      HTTP 200: the precise question displays Count: 4 and 95-passage coverage;
+      the broad question withholds the count. Unknown saved question links return
+      404. Local implementation and verification are complete; online question
+      delivery remains separate and is not enabled by this checklist completion.
+
+Completion: fixed questions return the expected supported examples and exclude
+near-matches; each substantive answer claim has checked evidence. Include unknown,
+negative, ambiguous and no-match questions. No claim of exhaustive coverage from
+ranked retrieval. Broader question performance remains measured, not assumed.
+
+#### 6. Verify reuse, correction and private delivery
+
+- [x] Test unchanged extraction rules on suitable existing authorised deals not
+      used to tune the Metsera wording. Freeze expected checks before tuning to
+      their outputs. Record failures and re-evaluate after general fixes.
+      18 October bounded reuse closeout: all 14 original SecureWorks calls replay
+      with exact recorded input/output checks and unchanged Metsera extraction
+      instructions, profile and contract. Source review covers 296 records and
+      all 121 Background passages. The five expected source checks pass. The
+      original wrong joinder signers remain recorded separately from the
+      source-reviewed Dell-only repair. Evidence includes
+      `.extract-runs/secureworks-combined-reuse-20261017-v2/full-extraction-review-status.json`
+      and the original/repaired source-58-65 results and source reviews.
+      The expected-check file predates the first call in local file history,
+      but was not captured in an immutable pre-call record. Do not describe this
+      as stronger held-out proof than that evidence supports. This closes the
+      existing-deal reuse trial, not general extraction accuracy or a larger run.
+      17 October preparation: SecureWorks' verified 121-passage Background is
+      prepared in 14 chronological windows using the unchanged extraction profile,
+      instructions and output contract. Window ends extend past unfinished
+      statements and page markers; the split October 15 statement stays together.
+      A source-bound layout record also keeps the shared August 20 introduction
+      with all four Initial IOIs. This is source-window preparation, not a new
+      fact rule or a claim that arbitrary filing layouts are solved.
+      Every source is owned once, with preceding
+      context retained. Preparation and scope tests pass, with no model call.
+      Expected checks are frozen in secureworks-background-extraction-cases.json:
+      distinct opinion deliveries, engagement timing, the split October 15 meeting
+      and exclusion of adviser fees disclosed outside the Background. Historical
+      fee/opinion fixtures outside that range are exclusion checks, not positive
+      evidence for this run. This does not yet close extraction reuse testing.
+      The first independent source-outline call completed in
+      .extract-runs/secureworks-combined-reuse-20261017, using all 121 exact
+      passages and no previous facts, expected checks or draft. Request size:
+      61,919 bytes. One Astra medium call, with no automatic retry, took 127,683 ms
+      and reported 24,885 input / 6,785 output tokens. It produced 79 proposed
+      events and 31 stated omissions. Exact source/request/recorded-output binding
+      and format checks pass. Full independent source review is complete and
+      identified six omission or precision findings, saved in the run's
+      source-outline.source-review.json. Root rechecked each cited passage and
+      event. These include consent-structure reasons, competing-offer availability,
+      financial presentations, non-binding status and timing qualifications.
+      No fact has been accepted. The independent first detailed window, source0–7,
+      completed with 20 candidates in 124,120 ms, without receiving this outline;
+      its separate source review found no material error. Source8–15 subsequently
+      completed with 42 candidates in 234,673 ms. Exact recorded request/output
+      binding and independent source review pass, subject to explicit display
+      limits: the June25 start of advisory work is not engagement-letter signing,
+      and meeting/contact records for the same occurrence must not duplicate cards.
+      Both reviews are saved beside their original results; neither is human
+      acceptance. Source16–23 completed with 27 candidates in 170,451 ms;
+      independent source review and exact recorded-output checks pass. Its
+      indemnification letters remain distinct from adviser appointment dates,
+      and bank attendance excludes the executive session. Sources24–39,40–47
+      and48–57 have also completed, with 15,22 and16 candidates respectively.
+      Their independent source reviews found no material error; recorded timing,
+      attribution and grouping limits remain explicit. Six windows now cover
+      source0–57 with142 proposed candidates. The continued August23 meeting's
+      typed links remain unresolved and must be proved during event assembly.
+      Source58–65 is running independently. The first comparison, source0–15,
+      is running with all121 passages and the two original first-pass outputs,
+      without expected cases or review answers. The comparison builder retains
+      the unchanged rules, with an explicit121-passage count; truncated sources
+      and out-of-range references remain refused. Recorded-call reuse validates
+      exact request/response/normalisation and refuses changed saved results.
+      Thirteen focused preparation/comparison tests pass.
+      Later progress: nine detailed windows through source81 completed with205
+      proposed candidates. Source62 contained three unsupported joinder signer
+      attributions. One bounded repair call changed only those parties fields to
+      Dell; root and independent review verified the original document names,
+      evidence, all other fields and coverage unchanged. The correction is saved,
+      not yet selected into a product account. The generic display now calls a
+      joinder "Joinder signed", not a new NDA. Local regression tests pass.
+      Comparisons0–15 and16–39 completed. Two reported omissions stemmed from
+      comparison input excluding retained outline scope and unresolved-reference
+      metadata. Later requests can include both exact arrays, with old recorded
+      requests preserved. The four Initial IOI links remain unresolved for checked
+      assembly, not falsely labelled conflicting facts. A genuine outline error
+      broadens the awards assumption from signing-to-closing to before-closing;
+      the detailed records retain the correct interval. Summary correction remains
+      required. Thirteen detailed windows through source117 have now completed,
+      with290 proposed candidates. Exact recorded-output checks and independent
+      source reviews pass for sources82–117. The outputs preserve October18
+      consent-structure reasons, competing-offer risk, separate financial analyses
+      and qualified opinions, October19 engagement approval versus October20
+      execution, and the continued October20 resolutions. The final source118–120
+      window and all six comparisons have now completed. All 121 passages have
+      independent source checks across 296 proposed candidates. Comparison40–65
+      had one recorded provider failure; a separate explicit recovery completed,
+      preserving the failed attempt. Original first readings remain unchanged.
+      The generic importer now saves all 14 actual extraction calls in a new
+      local SecureWorks product account. A separate recorded repair selects the
+      three Dell-only signer corrections while retaining original candidates and
+      revisions. No existing preview, remote database or accepted fact changed.
+      The saved account has 296 records and 15 actual model records. Event assembly
+      is prepared in 16 bounded packets. Cross-window proposal links, Initial IOI
+      membership and summary qualifications still require checked assembly and
+      presentation. This is extraction/import progress, not complete-deal accuracy
+      or general automation qualification.
+      The original/corrected selection proofs now use the existing grouping
+      runner without changing its extraction or event rules. Packet0 completed
+      in140511ms. Exact recorded replay, root review and independent source review
+      support all20 membership decisions and five context links. It assembles
+      eight underlying event/activity groups, retaining two distinct Board
+      meetings, the aggregate NDA disclosure, ongoing advisory work and separate
+      transformation/completion timing. These are not eight required timeline
+      cards. The five reference outcomes remain separate proposals/unknowns;
+      grouping does not mutate selected facts. Packet1 uses the exact reviewed
+      predecessor rather than starting again without earlier context. The repair
+      replay fault is fixed;27 extraction/import/repair tests,19 existing grouping
+      runner tests, two new real-source proof tests and the type check pass.
+      Packets1 and2 subsequently passed exact replay and independent source
+      checks. Their reviewed preparations now contain24 cumulative event/activity
+      groups. July10 and its July12 resumed session remain distinct dated parts;
+      July21 bank attendance excludes executive session. One discussion retains
+      conflicting selected meeting references pending source-backed correction.
+      This is not source ambiguity or grounds to drop the discussion. Packet3
+      is running with the exact reviewed predecessor and Initial IOI continuation
+      records, without changing their ownership or selected facts.
+      Packet3 subsequently passed source review for all20 decisions and three
+      context links. The cumulative preparation has34 underlying groups. It
+      proposes all four exact Initial IOI members without treating the aggregate
+      as one joint bid, confusing PartyB's implied-price calculations with price
+      changes, or adding PartyD. Packets4 and5 have now passed independent source
+      review and assembly, producing45 cumulative underlying groups. PartyD's
+      Dell-only bid remains separate from the subsequent equal-treatment
+      communication; repeated financing warnings are not labelled rejections.
+      Three context links remain to add: the Initial IOIs introduction for PartyC
+      and Thoma Bravo/Sophos, and PartyA's initial bid for financing assistance.
+      No selected facts are lost. Packet6 subsequently passed all26 decisions,
+      nine context links and11 proposed reference outcomes, producing53 cumulative
+      groups. The August23 Board report stays separate from earlier financing
+      discussions and requests. PartyD's revised price remains9 per acquired
+      share, not an additive18. Its stale prior-price limitation remains flagged
+      for correction, not accepted. Packet7 is running against that exact
+      reviewed predecessor, covering sources52–59 and earlier proposal context.
+      Packet7 has now passed seven decisions, five context links and four
+      reference outcomes, producing60 cumulative groups. Data Room withholding
+      for PartyD stays separate from later period-based information access; the
+      latter does not establish a first access date. Packet8 passed20 decisions
+      and three context links, producing71 cumulative groups while retaining the
+      corrected Dell-only joinder facts. Its Initial PartyD link is historical
+      context, not the immediately preceding proposal. Packet9 passed28 decisions,
+      five context links and eight reference outcomes, producing79 cumulative
+      groups. September30 Board directions remain separate from October1/4/9
+      meetings and the October1 preliminary term-sheet delivery. The different
+      October18/20 activity endpoints remain intact. Packet10 passed all18
+      decisions, five context links and six reference outcomes, producing91
+      cumulative groups. The October11 differential offer and October14 uniform
+      price remain distinct, with a mixed change rather than an across-the-board
+      increase. Skadden's disclosed role does not invent an appointment date.
+      Packet11 passed23 decisions, five context links and seven reference outcomes,
+      producing98 cumulative groups. October15 meeting reports are not new offers;
+      October16 discussions, offer and subsequent encouragement retain distinct
+      roles. Party A's October17 preferred-equity terms remain proposed, with
+      missing timetable and draft submissions explicit. Packet12 passed15
+      decisions, four context links and ten reference outcomes, producing103
+      cumulative groups. The October18 Board's acceptance of the consent
+      structure remains distinct from transaction approval; earlier counsel
+      positions remain separate from their report to that meeting. Packet13
+      passed27 decisions, four context links and nine reference outcomes,
+      producing114 cumulative groups. It preserves October18's final offer,
+      October19's meeting and October20's separate engagement-letter executions.
+      One packet-boundary limitation remains: the October18 best-and-final
+      direction is linked as context to its existing meeting and needs explicit
+      ownership repair before product completion. Packet14 passed13 decisions,
+      four context links and five reference outcomes, producing118 cumulative
+      groups. Oral opinions remain linked to the October20 meeting while later
+      written confirmations retain unknown dates. Packet15 passed seven decisions,
+      one context link and four reference outcomes, producing124 cumulative groups.
+      Signing, Dell's consent, announcement and November6 ratification remain
+      distinct. The October20 resolutions also need the explicit cross-packet
+      ownership repair. All16 grouping calls and source reviews are complete;
+      product assembly and ownership repairs remain open. These remain local
+      proposed groups, not accepted facts.
+      The full16-packet replay now accounts for all296 selected records with
+      zero pending records. Four separately source-reviewed ownership amendments
+      attach the July12 discussion, September25 unchanged-price record,
+      October18 direction and October20 resolutions to their existing events.
+      Original outputs, historical references and selected facts remain unchanged.
+      The amended result has276 owned records,20 context-only records and124
+      underlying groups. Full reading preparation passes with13 bounded batches
+      and no blocked event. Five amendment tests cover preserved claim holds,
+      a coherently cited wrong historical meeting and the two-fragment resolutions.
+      The type check passes. Reading generation and product verification remain open.
+      All13 reading requests are now frozen against that amended account. The
+      existing queue supports explicit existing-deal inputs, prepares the account
+      once per queue and rechecks the source/code files before each dispatch.
+      Ten queue tests pass, including changed authority and input-change refusal.
+      All13 calls completed in414.8 seconds with at most three concurrent calls,
+      no failed batch and no retry. Source review covered all124 generated events.
+      It found one ongoing-versus-completed detail error, three narrow title or
+      summary wording errors, one attribution error and material summary omissions
+      caused by local batch word limits. Original outputs remain unchanged;
+      `.extract-runs/secureworks-reading-20261017/source-review-findings.json`
+      records the required corrections. Assembly exposed a shared presentation
+      defect: a confidentiality joinder with one stated signer was forced into a
+      two-party NDA card. The adapter now keeps that as a joining event without
+      inventing signers or standstill terms. The38 adapter/draft tests pass,
+      including the previously failing one-signer case. Full assembly replay
+      now succeeds with124 events at revision23b0704f. The first account editor
+      completed in140.6 seconds but was refused:2594 card words exceeded2400.
+      Source review also found lost per-share units, over-compressed financing
+      qualifications, unchanged inaccurate titles and an ambiguous Party A alias.
+      Its original response is preserved and is not selected for the product.
+      Two separately recorded detail corrections retain the ongoing transformation
+      and remove the unsupported sponsor alias assignment without inferring the
+      opposite identity. Chained corrections replay to the original generations.
+      The shared display rule now accepts a meeting's owned, source-backed Board
+      decision as classification evidence: July10 retains its four attendees;
+      July12 imports none. Facts, claims and membership remain unchanged.
+      The second account edit completed in142.7 seconds with the explicit
+      source-review findings frozen as input. Its2442 rendered card words exceed
+      the original2400-word limit, so it was not selected. Source review of that
+      exact response is now checking fidelity before any concise revision.
+      Shared reader verification passed66 tests, including the actual121-passage
+      SecureWorks source, changed-source refusal and separate deal folders without
+      fallback to Metsera. SecureWorks product registration, chart completion and
+      final page verification remain open.
+      Source-reviewed text revisions now produce2366 card words, preserving all
+      124 events and original detailed claims. Adding the two July Board cards
+      produces2399 words. Native model responses remain unchanged;56 explicit
+      text edits are saved separately and replay against their exact originals.
+      Revisionfdb731aa is registered locally as SecureWorks / Sophos. The normal
+      reader verifies its first and last source passages and loads11 initial
+      document groups,12 adviser-role rows and7 process groups. The latter include
+      two collective NDA groups, not seven individual bidders. Detailed document
+      exchanges, adviser-work links and the proposal chart remain incomplete.
+      The local HTTP route requires authentication (401 without credentials);
+      authenticated browser verification and online deployment remain open.
+      The online Metsera product remains unchanged.
+      The next saved local candidate, revisionebe108ec, adds eight source-linked
+      merger-draft history claims and four financial-adviser work links. Morgan
+      Stanley and Piper Sandler each retain their own qualified opinion and the
+      shared final analysis summary. The normal reader loads all three views and
+      first/last sources. Direct comparison confirms the adviser addition leaves
+      the timeline, documents, process, facts and event ownership unchanged.
+      This candidate is not yet selected by the live route or deployed online.
+      Revision685e6101 now adds21 source-bound price rows covering all14 offers:
+      stated ranges, four source-adjusted endpoints and separate shareholder
+      prices remain distinct. No upfront timing is inferred. The v3 selector
+      rejects comparison inputs, incomplete ranges and changed ownership while
+      preserving older chart formats. The default local reader now registers
+      this candidate. Render checks show17 offered-price points for14 offers;
+      five other negotiation entries are not counted as additional bidder offers.
+      Adviser client headings combine only the exact generic labels Company and
+      the Company. Browser verification remains blocked at existing local HTTP
+      authentication; no protection was changed. Online deployment remains open.
+      Authenticated HTTP verification on the existing private staging server now
+      passes for revision685e6101: correct SecureWorks title,124 events and21 chart
+      rows. Normal registered demand also opens Documents, Advisers, Process,
+      final Board detail and source passages. Process counts five checked bidders
+      and14 offers despite the October16 offer's unstated target; collective NDA
+      entries are not labelled as individual participants or agreement counts.
+      The private shipping branch now contains commitaef5c82. Upload verification
+      includes55 exact runtime files plus20 preserved archive files, with58
+      unauthorised-path probes refused. Preview deployment is building; live
+      verification has not yet completed. No production cutover or database write.
+      Deploymentdpl_3A3o7PxPNhhsekCYz5KvnMYWr9Bv is now READY at
+      https://deal-storylines-4o8yhar4m-codenamehashs-projects.vercel.app.
+      Authenticated live HTTP checks pass for all seven SecureWorks reading pages,
+      final Board opinions, sources112/120 and Documents/Advisers/Process demand.
+      Unauthenticated access returns401. The saved live verification receipt is
+      `.extract-runs/secureworks-product-chart-20261018/live-verification.json`.
+      Search is not enabled for SecureWorks; browser interaction and Ben's product
+      review remain distinct from these successful HTTP checks. Step6 remains open.
+      The first aef5c82 deployment omitted the archive-only runtime opt-in, so
+      saved archives returned404 despite intact uploaded files. Replacement
+      dpl_21pt6uC7QwE7dWjkaXpGjv9AaosQ uses the same commit with only the existing
+      deployment-scoped STORYLINES_SAVED_PREVIEW_ENABLED=1 restored, at
+      https://deal-storylines-8h7h9o31c-codenamehashs-projects.vercel.app.
+      Both archive pages and their exact pinned initial data now return200.
+      Full SecureWorks and Metsera HTTP verification passes, including Metsera
+      Search, checked answers, stale-index refusal and unauthenticated401.
+      The SecureWorks live verifier now requires both archives before success.
+      No persistent environment setting, production alias or database changed.
+      All five frozen SecureWorks extraction cases pass independent source review
+      and saved-output regression checks: fee exclusion, approval versus letter
+      execution, separate qualified Morgan Stanley and Piper Sandler opinions,
+      and the split October15 Board discussion. Exact source fingerprint matches
+      the pre-extraction fixture. This proves these five cases, not general
+      extraction accuracy or completion of correction-to-Search testing.
+      Regression checks also verify all selected evidence quotations against
+      their exact source bytes and reject page-marker sources87/88. Typed opinion
+      delivery states and dates remain separate from prose. The Dell joinder's
+      single signer reaches registered detail and Documents without inventing a
+      second signer; older preview identities are refused. Full reading assembly
+      refuses changed price inputs, selected revisions or evidence under the old
+      account identity. These checks pass; SecureWorks Search and comment
+      correction paths remain unverified and are not marked complete.
+      SecureWorks Search is now deployed in commit0ccbb05 at
+      https://deal-storylines-vqc0tm9pq-codenamehashs-projects.vercel.app.
+      Authenticated live checks pass for its121 Background passages and296
+      proposed facts, opinion/party/date and attendance searches, per-share
+      price filters, unresolved-reference warnings and exact event links.
+      Raw Background matches retain no invented event owner; changed search
+      versions return409. Both saved archives and the full Metsera reader,
+      Search and saved answers also pass on this deployment. These are HTTP
+      checks, not browser-interaction or human legal review. SecureWorks has
+      no general AI answer service or copied Metsera saved answers. Search
+      retains proposed status and unresolved references rather than inventing
+      semantic acceptance. Scoped-warning tests preserve unaffected fields
+      and withhold only the affected field; concept holds exclude the record.
+      Comment correction, mobile use and broader reuse remain open.
+      The next saved revision2050a7de restores the September25 Thoma Bravo/Sophos
+      and September27 Party A merger-agreement exchanges to Documents. Both
+      remain owned by their original proposal events. The general history rule
+      now permits a reviewed document claim under a proposal event while still
+      excluding proposals/counters as document identities. Ten history rows retain
+      all eight original rows, exact source65 and66/69 links, unchanged facts,
+      ownership, timeline, chart, Advisers and Process. Independent source review,
+      27 document tests and six registered-reader/Search tests pass. New-version
+      Search links use the new reading while retaining the unchanged fact index;
+      old-version detail requests are refused. Private preview commit30996d0 is
+      now READY at https://deal-storylines-1wqqn3m2g-codenamehashs-projects.vercel.app.
+      Live authenticated HTTP verification passes for revision2050a7de, both
+      restored document rows, all seven views, Search and both saved archives.
+      The real note API also passes local temporary-database save/reopen/version,
+      stale-write, foreign-target and server-owned-reviewer checks for2050a7de,
+      alongside800d and5da7. No online comment was written. Browser control is
+      available again, but opening the protected preview returns
+      ERR_INVALID_AUTH_CREDENTIALS; browser interaction remains unverified.
+      Preview-only comment activation approval was requested again with the exact
+      project, table, flag and labelled test-comment scope. No approval is assumed.
+      Local revision0b5748e9 corrects nine obsolete summary-omission warnings,
+      preserving genuine source limitations, original model outputs and every
+      fact, event and view selection. Independent review found
+      that retained note fragments could remove a negation. A failing regression
+      reproduced this; retained text now must be a complete original note or
+      sentence. A second failing regression reproduced summary reconstruction
+      after note correction. Both fixes pass the 33-test note/summary suite.
+      The real saved-version check exposed an older display-preference
+      reconstruction mismatch, also present before the note correction. The fix
+      restores the exact preceding document layout, replays its saved review and
+      requires the same receipt and resulting layout before checking the earlier
+      display. Both saved versions now pass summary reconstruction. Fifty focused
+      tests pass, including altered history/receipt refusal; 38 reader/document
+      tests also pass. Preview commit7935803 is READY at
+      https://deal-storylines-7ek4cfzlk-codenamehashs-projects.vercel.app.
+      Live authenticated HTTP checks verify all nine corrected notes, all seven
+      views, exact source detail, Search and stale-version refusal. Metsera's
+      119-event reader, literal Search and saved cited answers pass on the same
+      deployment. Both frozen archives remain available. No online comments or
+      model calls were made. Browser interaction remains separately unverified.
+      Follow-up source review prepared three SecureWorks prior-offer link repairs:
+      October14 to October11, October16 to October14, and October18 to October16.
+      One bounded call reused five saved records and seven Background passages;
+      no extraction was rerun. Its original response is retained. The runner
+      omitted the existing reference-object expansion step; replay through that
+      step validates the same response without a second call. Independent source
+      review supports both new links. The October14 link reuses the earlier
+      recorded response. Successor snapshota0cb18c2
+      retains every original record and warning, adds only three prior-reference
+      revisions, preserves mixed October14 economics and separate October18
+      offer/October19 report timing, and leaves the missing target name unresolved.
+      The prepared package is in
+      `.extract-runs/secureworks-prior-bid-corrections-20261018-v2`.
+      The first prepared successor omitted selected supporting citations;
+      the shared correction path now preserves them all. That first version
+      was never selected or deployed. The corrected reader and Search are saved
+      in `.extract-runs/secureworks-prior-bid-reading-20261018`, revisiond40ef111.
+      Local checks retain124 events,296 facts and121 Background passages,
+      unchanged summary text and event ownership, and exact offer-price changes
+      of0.10 and0.15 without inferring cash or payment timing. A regression test
+      reproduced an uncertain prior link falling back to date order. The shared
+      comparison now refuses that fallback;39 focused tests pass.
+      The normal registered reader now verifies the unchanged historical parent
+      and a fixed correction receipt. Altered receipts and missing history are
+      refused. All seven local views, exact sources, current Search links and
+      stale-version refusal pass. October14 opens October11 without a single
+      delta for its two holder prices. October16 and18 preserve0.10/0.15 changes.
+      Old0b574 reader and Search still open. Preview commite9623c3 is READY at
+      https://deal-storylines-3pjopm2q4-codenamehashs-projects.vercel.app.
+      Authenticated live checks pass all seven views, all three prior links,
+      source details, literal/typed Search, stale-index refusal and both archives.
+      Unauthenticated access returns401. Temporary-database tests pass comment
+      save/reopen, stale edit, foreign version and authentication refusal for
+      d40ef111. Online comments remain disabled pending approval. Production
+      and database state are unchanged. Later summary/detail edits still need
+      exact parent-history replay support; original generations must not be
+      relabelled as corrected generations. Browser interaction remains unverified.
+      Follow-up local work now replays the unchanged parent's summary and maps
+      all183 original detail claims across124 events before preparing another
+      summary request. Missing parent trust is refused. No new model call was
+      made. A subsequent replay test found that the verifier undid note reviews
+      even when they already existed before the new summary request. It now
+      distinguishes those reviews from reviews applied after the request.
+      The unchanged 124-event corrected account applies and replays successfully.
+      The launcher also binds the history verifier, trusted registration and
+      five downstream review modules to its saved code checks. All 42 focused
+      history, note, detail and launcher tests pass. These follow-up changes are
+      local, not deployed; no model calls or database writes were made.
+      Detail edits now carry unchanged adviser and warning-note reviews forward
+      only after validating their unchanged claims, facts and sources. Receipts
+      retain both versions and restore the exact parent; edited review targets
+      remain refused. The actual corrected SecureWorks account passes an
+      in-memory detail edit, launcher preparation, exact restoration and normal
+      registered page/event loading from temporary files. Original document
+      reviews and model outputs remain unchanged. All 82 focused tests pass.
+      This is local verification, not a newly published correction. Remaining
+      cross-view, Search, answer and browser checks below remain open.
+      Extended successor checks now open Documents, Advisers and Process through
+      the normal registered runtime, resolve exact Background/source text and
+      version-bound comment targets, and refuse old reading revisions. Search
+      refuses to load an old index for the edited version. Twenty focused
+      history/search/saved-answer tests pass, including unchanged current
+      Metsera findings and late-response refusal. This does not prove a rebuilt
+      successor search index, live comment storage or interactive browser use.
+      The real d40 detail-successor test now rebuilds Search from the exact
+      corrected snapshot. The unchanged parent reproduces its saved index and
+      preparation exactly; the successor has a new index, retains all296 facts
+      and121 passages, and links results to the new reading. Original detail
+      claim IDs disappear from the rebuilt event; replacements remain either
+      visible or explicitly withheld under the existing evidence rules. No
+      semantic acceptance is inferred. Old-index requests are refused. A labelled
+      test-only saved answer still opens on its original version, but is refused
+      with either the new reading or the new index. This is not a genuine saved
+      SecureWorks answer or online question delivery.
+      The normal Search preparation command now accepts an explicit corrected
+      snapshot file. Existing content-identity, fact-binding and Background-byte
+      checks apply before any output is saved. Invalid or missing explicit inputs
+      do not fall back to the original snapshot store. CLI replay reproduces the
+      saved d40 index with no model call; malformed flags and altered snapshots
+      are refused. Seven focused correction/CLI tests pass locally.
+      The in-app browser
+      still returns ERR_INVALID_AUTH_CREDENTIALS for the new URL; its supported
+      controls do not expose request headers. HTTP verification is not recorded
+      as interactive-browser or mobile verification.
+      The reusable reading launcher now reconstructs the selected existing-deal
+      account, verifies every planned packet and original recorded response, and
+      refuses incomplete coverage before generation. It binds input and code
+      hashes and rechecks source, reviews and selected facts before returning
+      requests. Seven new tests and the eight existing runner tests pass;
+      an earlier thirteen-packet replay passed with47 records still pending.
+      That intermediate state is superseded by the complete16-packet and13-call
+      results above.
+      The scoped summary editor now states the actual source count rather than
+      hard-coding95 passages. Regression checks retain all121 SecureWorks-sized
+      source inputs and preserve the95-passage wording; all24 editor tests pass.
+      The general display rule now supports an explicit, source-reviewed meeting
+      owner separately from historical meeting context, on each new proof only.
+      Old proofs retain their prior rules. Tests reject unproved sibling records,
+      stale evidence, different dedicated owners, conflicting dates and post-meeting
+      actions. July12 ownership is applied through the separately source-reviewed
+      amendment in the current d40ef account.
+      18 October follow-up: new existing-deal grouping requests now explicitly
+      select the reviewed-owner policy. Only a dedicated meeting reference
+      constrains ownership; generic historical references do not create competing
+      owners. Legacy preparation failures are reconsidered only for one exact
+      dedicated pair, only for the two relevant meeting-reference reasons, and
+      only when unchanged facts pass the existing membership checks under the
+      new policy. No trial proof is saved or accepted. Final pair proofs still
+      require supported source review. Held facts, wrong dates, post-meeting
+      actions and conflicting dedicated owners remain refused. Old requests and
+      saved assembly retain their original rules. The launcher saves/reproduces
+      the policy and binds its code dependencies. Twenty-three launcher and
+      historical replay tests pass; no new model request has been made.
+      Sixty-five grouping/reference tests also pass, including unchanged saved
+      packet replay and same-occurrence typed membership. Type checking passes.
+      This is local pipeline implementation, not a rerun or newly published data.
+      Reuse exposed a general display defect: a dated start of advisory work
+      was rendered as "was engaged". The local renderer now says "disclosed role"
+      and the Advisers date label is "Role timing", preserving the source-backed
+      role text without inferring appointment or letter execution. All 43 focused
+      presentation/adviser tests pass. Shipping inspection confirms both renderers
+      were included in commitaef5c82 and remain unchanged in7935803. The earlier
+      statement that this renderer change was not deployed was stale.
+      Subsequent windows
+      will use the source-layout correction retaining the October18 meeting header
+      with its continued direction; already-running requests remain unchanged.
+- [x] Test corrections through timeline, every detailed view, chart, search,
+      saved answers and comments, including stale sessions and mixed revisions.
+      18 October: correction-history support is deployed in private preview
+      commit0e34cbb at
+      https://deal-storylines-8iup81u7a-codenamehashs-projects.vercel.app.
+      Authenticated HTTP verification passes current Metsera and SecureWorks,
+      all seven views, exact sources, Search, stale-version refusal and preserved
+      archives. Metsera's saved cited answers pass; online comments remain disabled.
+      The initial same-commit deployment omitted the archive opt-in and returned
+      archive404. The replacement sets STORYLINES_SAVED_PREVIEW_ENABLED=1 for that
+      deployment only. No production alias or database changed.
+      Local successor checks now fetch all124 event details through the normal
+      registered API, preserve timeline cards and all14 plotted offers, and retain
+      both October11 holder prices. The first expanded test incorrectly requested
+      Board/Proposals through the separate three-view detail endpoint. The test
+      now uses the normal event endpoint; no product API was broadened.
+      Seven focused correction/Search CLI tests pass, including real API calls
+      against temporary SQL storage for both parent and edited versions. Separate
+      comments reopen unchanged; stale edits, mixed reading/registration pairs
+      and unauthenticated writes are refused. The two audit rows retain exact
+      reading versions and server-owned reviewer identity. No remote write was
+      made. Evidence for the current deployment is saved in
+      `.extract-runs/secureworks-prior-bid-reading-20261018/live-verification-0e34cbb.json`.
+      Earlier interactive verification was blocked by the locked Mac.
+      18 October closeout on 853665e: parent and corrected SecureWorks readings
+      both show the 16 October $8.35 offer. The corrected reading links to the
+      14 October $8.25 offer and shows a $0.10 increase. Browser Back/Forward
+      preserves the exact reading and correct event. Evidence:
+      `.extract-runs/correction-browser-20261018.json`. Hosted saved-answer and
+      comment reads also refuse mixed versions. No additional saved writes.
+- [x] Verify authentication, Background-only scope, direct links, mobile use,
+      loading behaviour and restart/recovery on the actual product route.
+      18 October bounded private-product closeout: fb5 browser evidence verifies
+      inline sources, unsaved text across full view reload and a 390px panel
+      without overflow. qwy verifies direct-link focus, Escape/Enter, unsaved
+      close/reopen and position preservation within 60px. The intervening commit
+      changes only answer labelling, not panel behaviour. Receipts:
+      `.extract-runs/panel-browser-20261018.json` and
+      `.extract-runs/correction-browser-20261018.json`. Authentication and exact
+      version refusal also pass live HTTP checks. Restart/recovery is verified
+      by local tests, not a live worker-kill test. Latest cross-view browser
+      navigation hit Vercel sign-in; do not claim that specific check passed.
+      18 October recovery audit: 20 focused tests pass. After 45 minutes without
+      completion, a question shows unknown execution status, not a claim that
+      work is still running. Restart never automatically repeats an uncertain
+      model call. `--recover-saved` restores a checked local answer if saving its
+      completion failed. Death before that local save still needs inspection.
+      This is bounded recovery, not automatic recovery of every interruption.
+      Browser checks confirmed direct-link focus, inline sources and unsaved
+      text across panel close/reopen. Full page navigation on the latest preview
+      reached Vercel sign-in; remaining interactive checks are not yet closed.
+- [x] Prepare the exact remaining private deployment/database approval package
+      if required. Deploy only within explicit authority and verify the live URL.
+      18 October: Ben approved all four actions. Preview comment/question tables,
+      private deployment, local worker and one labelled comment/live question
+      are complete. Receipt: `.extract-runs/hosted-activation-20261018.json`.
+      Latest private deployment 853665e reopens both saved results and refuses
+      wrong reading/index requests. No production settings changed.
+
+Completion: a working private product on the agreed small collection, with visible
+limits, measured extraction/search quality and repeatable verification. Passing
+one method test or showing a polished prototype does not complete this checklist.
+
+### Parallel work and stop rules
+
+After the shared interface is agreed and independently challenged, extraction
+and comparison can advance alongside reading/view integration and search tests.
+Use separate file ownership. Search preparation can proceed before extraction
+is finished; claims of working evidence-based answers cannot. Do not spend
+another round on unrelated colours, universal legal coding, retry infrastructure
+or new deals. Any experiment must answer a named failure or acceptance question.
+Ben's approval starts implementation. Root owns shared rules, integration and
+verification. Independent read-only reviews run alongside useful implementation;
+new implementer assignments use visible tasks as Ben requested.
+
+Current baseline: the full source-led preview and related views exist, including
+inline sources and local comments. Ordinary-record cards are coded but not fully
+browser-verified. Source/evidence/revision foundations and parts of search exist.
+Detailed extraction tests show gains and remaining failures: January passed its
+fixed checks; September 14 retained counterproposal wording but misclassified
+its origin; the final September window timed out. Explicit reconciliation,
+automatic shared event assembly and the complete grounded-answer path remain
+unfinished. Reuse those foundations; do not count them as this plan's completion.
+
+## Prior authority and implementation evidence
+
+Latest model-call authority, 13 September: Ben said, "do as many as you need -
+I just want a working product" after the seven-call test approval request.
+Necessary model calls for the product are now authorised without repeated
+call-count approval requests. Start with the prepared extraction diagnostic,
+record actual calls and outcomes, and use further calls only where they advance
+the named checklist. Prior numerical allowances below remain historical records,
+not current model-call blockers. No expansion beyond five deals, 50-deal run,
+production database change or deployment is authorised by this call approval.
+
+## Current instruction: approved reading design and output-method verification
+
+Extraction-method clarification, 13 September: the full local reading preview
+is an experimental source-led account. One call received all 95 Background
+passages plus C's previously checked draft, followed by source review and
+correction. It does not consume the existing extracted-fact records as its
+main product input. The existing ingestion and extraction pipeline remains
+unchanged. Neither the preview nor the earlier output-method pilot proves
+that whole-Background extraction should replace it. Do not treat the preview
+as completion of the extraction comparison or existing-data product integration.
+The extraction comparison below is still required before choosing that method.
+
+Latest decision, 13 September: Ben accepted the refined B prototype ("Perfect").
+Use B's layout with C's labelled proposal term rows. The coloured identity
+columns are 25 per cent narrower; proposal parties sit above their term rows.
+Board attendees sit in the coloured column. The meeting body has Subject,
+Determinations and Assessment rows. Keep C's quiet standstill treatment.
+Board detail is separated into attendance,
+discussion, advice/opinions, decisions/directions and subsequent actions.
+The 17 August Party 2 sample compares cumulatively against 11 August,
+including changes first disclosed on 15 and 16 August. The regulatory
+exception remains expected and conditional, not confirmed. Its exact source
+passages accompany the comparison. B is now the default local prototype.
+This is not approval of the final product or authority to deploy it.
+
+Round 2 correction: Ben rejected all three first-round prototypes. They were
+too closely directed and did not give proposals, Board meetings and NDAs
+their own distinctive visual structures. The same local route now compares
+three new event-box designs. Each type has separate internal layouts rather
+than sharing a generic card. Clicking anywhere on a box opens its right-hand
+detail panel. Hover, keyboard focus and selection indicate that behaviour.
+No Details/Source/Comments controls appear under the date, and no separate
+"Read alongside" link remains. Those controls belong inside the panel only.
+The first-round recommendation is withdrawn. The refined B/C combination
+above is the accepted design reference.
+Round 2 browser checks: A/B/C render; whole-box selection opens the adjacent
+panel; Source displays the selected event's saved passage; Escape closes and
+keyboard Enter opens. The desktop panel ends at the viewport edge. No event
+boxes were clipped at the checked desktop width, and the old left controls
+and "Read alongside" copy are absent. The review sample remains local only.
+
+Ben rejected the current reading output and detailed views on 13 September.
+This instruction supersedes the implementation order below. Visual review
+is complete for these recurring event boxes; output-method verification and
+the detailed-page designs remain unfinished. Earlier delivery notes remain a
+record of work done, not evidence that Ben accepted the product.
+
+Approved exploration:
+
+1. Keep the current black deal-name sidebar. Use the Deal Corpus reference
+   for typography, colours and small visual elements only. Its review-page
+   code uses Inter, white surfaces, fine grey rules and tinted rectangular
+   labels. Do not copy its provision-table page structure.
+2. Compare three visibly different vertical timelines using identical,
+   source-checked examples: editorial rows, structured event panels and a
+   timeline with a persistent adjacent reading panel. Dates stay on the left.
+   Keep proposals, NDAs and each actual Board meeting distinct. Combine
+   source passages about the same meeting, not all meetings on the same day.
+   Ben approved showing every Board meeting, with routine meetings kept short.
+   Routine contacts and diligence can be grouped into source-supported ranges.
+3. Separately read the saved Background in order and check event coverage,
+   material points, conditions, actors, timing and summary/detail separation.
+   Compare source-led summaries, summaries assembled from extracted facts,
+   and a combined approach before choosing the product method. A local source
+   audit is not a completed model experiment or permission to rerun extraction.
+4. Use the accepted visual choice. Challenge the design and output method for omissions,
+   misleading compression and broken navigation before live implementation.
+5. Rewrite the remaining implementation sequence after that review. It must
+   cover Timeline, Proposals, Process, Board meetings, Documents and Advisers,
+   with common source/comment controls and working links between views.
+
+Local exploration uses `/admin/prototype/lawyer-reading?variant=A` (also B/C).
+The route is development-only, uses selected saved Background passages and
+does not change saved facts or comments. Its temporary comment fields are
+explicitly not persistent. It is not the complete Metsera chronology.
+
+Search work is parked and preserved. No live deployment, data migration,
+new extraction call, fact acceptance, new deal or deferred 50-deal run is
+authorised by this design exploration. Existing budget and publication holds
+remain unchanged.
+
+Exploration evidence: all 95 saved Background units were read in source order.
+There are separate Board meetings on both 15 August and 21 September. The
+12 August meeting spans three source units; the final 21 September meeting
+spans four. Summer diligence and week-of-4-August outreach must not disappear.
+The recommended method for comparison is a source-led event account checked
+against structured facts, not a timeline whose event boundaries are set by
+extraction records. The five-call comparison below is complete. It informs the
+next implementation but does not establish an accepted product method.
+
+The local prototype renders A/B/C and supports sources, temporary comments,
+party filtering and proposal-to-event navigation. Browser checks found no
+error overlay or desktop horizontal overflow. The repository-wide type check
+is still blocked by the parked `OrdinaryAnalysisSearch.js` syntax error at
+line 351; the prototype route itself compiles. This is not deployment-ready
+code or authority to deploy it.
+
+### Immediate work: output quality, not another visual design round
+
+- [x] Record Ben's acceptance of the refined B/C event boxes.
+- [x] Read the 95 saved Background units and identify coverage/grouping failures.
+- [x] Record source-referenced acceptance cases before generating alternatives.
+- [x] Specify the output-method comparison and independently challenge its design.
+- [x] Freeze exact source, legacy candidate values and flags, prompts and output limits.
+- [x] Run the approved five-call Metsera output-method comparison.
+- [x] Inspect every reported material omission and unsupported meaning. Preserve failed
+      outputs; do not select a winner merely because it is shorter or faster.
+- [ ] Test the chosen method on the complete Background and check that detailed
+      facts remain available for Board themes, proposal changes and documents.
+- [ ] Prepare the separate end-to-end extraction comparison. Test chronological
+      groups and a later relationship pass against the current extraction path.
+      Compare first-pass capture and final output, not just generated summaries.
+- [ ] Apply the accepted event boxes to the product's existing-data reading path,
+      then verify the related views, source/comment controls and navigation.
+  - [x] Build the shared full-account reader, its structured right panel and
+        source-bound local loader. Verify the reader with explicit test content.
+  - [x] Supply and verify the full Metsera structured result. Test content is
+        not a substitute for this completion item.
+
+The five-call comparison is complete. Ben's later 13 September "yes" now
+authorises the separate four-call reading draft allowance below. Database writes,
+deployment and other model calls remain held; those limits do not prevent local
+preparation, audits or approved UI work.
+The deferred 50-deal run is not part of this work.
+
+Output-method pilot: use all 95 saved Background units (56,972 text bytes),
+the same pinned extracted-fact set restricted to that Background, the same
+model/settings, and a common output shape. Compare (A) a source-led event
+account, (B) a summary assembled from the fixed extracted facts, and (C) a
+source-led account checked against those facts in a separate second pass.
+Retain concise timeline text, queryable detail, exact source links, event
+identity, conditions and reasons in each result. Score complete event coverage,
+unsupported meaning, lost qualifications, grouping, dates, actors, proposal
+changes, unnecessary repetition, length, elapsed time and token usage.
+Count reconciliation costs in C. Blind the independent review to method names.
+This pilot compares output methods, not equal-cost end-to-end extraction.
+The earlier 36-unit extraction experiment remains separate evidence; it did
+not establish an accuracy winner. Measured pilot results are recorded below.
+
+Independent method review completed locally. Treat A/B/C as three workflows,
+not a matched extraction test. B and C receive the unchanged legacy candidate
+inventory with its support and classification flags, not a repaired set labelled
+verified facts. Only supported meaning may enter their summaries, including
+qualifications, dates and attribution. Source is available to B for checking
+existing values, not for adding facts absent from its inventory. Keep the same
+final sections and summary limit for all methods. Preserve C's intermediate
+account and score it alongside its final account to isolate reconciliation.
+Use anonymous, randomly ordered outputs for review; hide generation costs.
+Every alleged error needs a source reference and the affected output text.
+Report source omissions separately from omissions of facts actually supplied
+to B. Test queryable detail with fixed factual questions, not its mere presence.
+One deal and one run per workflow cannot establish general superiority.
+
+Approved execution allowance, granted 13 September: four generation calls (A, B,
+C initial account, C reconciliation) and one independent review call, five
+total, with no automatic retries. Preserve all responses and count failed
+attempts. Do not reset or evade the existing call accounting. This is not the
+older 182-call ordinary rerun request and does not authorise it. Dollar cost
+is not established by the saved CLI records; report actual token/time usage
+and do not describe subscription calls as free.
+
+Execution started 13 September: A, B and C's first pass ran concurrently.
+Inputs and prompts are frozen under `.extract-runs/output-method-pilot-20260913`.
+The original 533-candidate snapshot supplies exactly 359 Background candidates;
+174 outside records are excluded. All 95 passages match the fixed bundle on
+text, byte positions and hashes. Candidate values are unchanged. Full original
+audit flags accompany B and the reconciliation input. The forensic raw companion
+is not passed to a model. Summary and detail limits are 1,800 and 5,000 words;
+each call uses Astra at medium reasoning. C's second pass and the anonymous
+review remain within the same five-call allowance. Ben then directed the
+manager to stop spending time on retry mechanics and get the comparison done.
+No ordinary-service count or saved product record was changed.
+
+Four drafts and the fifth, anonymous review are saved. Actual
+results, before source acceptance:
+
+| Draft | Events | Summary words | Detail words | Input tokens | Output tokens | Elapsed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A: source-led | 81 | 1,353 | 2,500 | 39,553 | 17,192 | 8m 40s |
+| B: existing extraction | 85 | 1,260 | 3,395 | 200,920 | 20,405 | 10m 19s |
+| C: source-led first pass | 80 | 1,159 | 2,859 | 39,562 | 17,714 | 8m 55s |
+| C: after reconciliation | 81 | 1,191 | 3,243 | 218,491 | 18,624 | 9m 26s additional |
+
+C's workflow uses both calls, not just the last row. B's prior extraction is
+outside these measured costs. C's initial input includes 6,784 cached tokens;
+other generation calls report zero cached input. Dollar cost is not reported.
+All four drafts pass separate structural checks, not factual acceptance.
+The review took 7m 26s, with 112,235 input and 14,726 output tokens. All five
+calls total 610,761 input and 88,661 output tokens. The review contains four
+distinct drafts, 48 question answers and 25 source-referenced findings.
+Manual source review finds materially better grouping and restored summer
+coverage, but also meaning errors. C's second pass corrects BofA entitlement
+versus receipt, signing-date precision and negotiating willingness. It does
+not correct the Validae-affiliate identity or the missing contingent upper
+bound in the 15 August summary. The 23 January conditional IPO message moves
+out of the summary into detail. The cumulative 11-to-17 August comparison is
+still not presented as requested. Preserve these failures in
+`tests/fixtures/metsera-summary-regressions.json`; these are manual source
+acceptance cases, not automated proof of meaning.
+
+The frozen question about January calls the decision an "IPO direction".
+That is imprecise: the source records a decision to communicate a conditional
+message. Do not alter the running experiment, but correct this wording in the
+next prompt and do not rely on the blind reviewer to catch that distinction.
+
+Local product work completed during the calls:
+
+- `LawyerEventBody` now renders the accepted B/C layouts from explicit supplied
+  fields. Sample-only facts remain in the prototype adapter. Seven tests retain
+  conditional directions, contingent limits, prior terms and unknown standstill
+  status. The renderer does not interpret or verify source meaning.
+- The existing reading page no longer chooses the first Board determination
+  as the only visible action. All saved determinations keep their conditions,
+  review notices and exact occurrence links. This is an interim visibility fix,
+  not completion of the approved whole-card product design. The seven focused
+  existing reading suites pass 101 tests after this change.
+- `/admin/prototype/output-comparison` displays the four saved generated drafts
+  without repairing or regrouping them. It remains a development-only audit
+  view, not the promised final product. Source text stays within Background.
+  Comments remain in the current browser tab across method changes and reloads;
+  they are not stored on the server or sent to the project. Browser verification
+  confirmed note persistence across method changes, the exact cited passages,
+  no horizontal overflow at 390px and 1440px, and a panel ending at the viewport
+  edge. The accepted sample retains the January conditional direction and all
+  17 August term rows after renderer extraction. Browser error log was empty.
+
+Next implementation remains the accepted full reading path. The generation
+format must supply actual proposal term rows and Board Subject/Determinations/
+Assessment fields. The current experiment allowed empty labels and produces
+mostly single prose rows, so merely applying card colours is insufficient.
+The fifth review's concrete findings have been checked against source and
+output. It missed the contingent upper bound and the distinction between a
+decision to communicate and an IPO direction. It also supplied one answer
+from the source rather than from the draft. Do not treat its aggregate
+assessment as automatic acceptance. Findings about facts retained in detail
+but absent from cards are placement failures, not missing extraction. Do not
+respond by copying every detailed risk and valuation into the summary.
+
+Implementation decision: use the checked source-led account as the next
+Metsera starting draft. Do not reuse the full legacy candidate inventory in
+every drafting call or claim a general accuracy winner from this one deal.
+The paired check improved detail but did not finish the summary. Use concise
+typed card fields and a separate source check, with material conditions on
+the card and full qualifications retained in detail.
+
+Next exact work:
+
+1. Produce the full Metsera account in the accepted card shape, using all 95
+   Background passages, the checked draft and the recorded failure cases.
+   `scripts/experiments/lawyer-reading-output-contract.cjs` prepares that
+   request without making a call. Rebuild the request from the frozen inputs
+   after the clarified date, detail-ID and field-citation rules. Its
+   limit is 2,400 card words including labels/attendees, and 5,000 detail words.
+   This is a product-format revision, not a new equal-limit method comparison.
+2. Independently check every material claim, source boundary, meeting grouping,
+   visible condition and cumulative proposal change. Preserve failed outputs.
+   Allow one correction and one final check only if separately authorised.
+3. Connect those explicit fields to the shared accepted renderer and structured
+   right panel, keeping source/comment identities and draft status. Verify the
+   complete local timeline before deploying or making detailed views depend on it.
+4. Continue Proposals, Process, Board meetings, Documents and Advisers from the
+   same source-linked event account. Keep the separate extraction comparison
+   and all previous holds visible; no new deals or 50-deal run.
+
+Reading draft allowance, approved by Ben's later "yes", 13 September: up to
+four Metsera-only calls, structured generation, independent review, and, only
+if needed, one correction plus final review. This is separate from the completed
+five-call comparison. It is not authority for a full extraction rerun, production
+writes or deployment. Each role can run once; failures count and outputs remain
+saved. Execution uses `scripts/experiments/run-metsera-lawyer-reading.cjs`.
+
+Local implementation progress, 13 September:
+
+- `LawyerReadingAccount` now renders all supplied events using the accepted
+  shared cards. The date column has no extra controls. The right panel shows
+  attendance, discussion, advice/opinions, decisions/directions, terms and
+  subsequent actions separately. Source buttons open the cited Background
+  passages. Related events open their own card and detail.
+- Draft comments now save locally on this machine, separated by exact
+  draft/source revision and event ID. Each save retains earlier versions and
+  rejects a stale concurrent save. Unsaved text remains recoverable in the
+  browser. A fresh browser session recovered a saved synthetic test comment.
+  These are not production comments and are not attached to old extraction records.
+- The local route is `/admin/prototype/lawyer-timeline`. It reads only the fixed
+  reading-run paths, preferring `correction.result.json` over the initial result.
+  The result must contain `output` plus `source_bundle_sha256`, computed with
+  `sourceBundleHash` over the exact original ordered source-unit objects.
+  Missing, mismatched or invalid output is not displayed. Production returns 404.
+  `?fixture=1` is explicitly synthetic engineering test content, not Metsera.
+- Structural checks cover unique event/detail IDs, local detail references,
+  citation bounds, coverage including contextual references, valid dates,
+  supported card forms, payload size and separate card/detail word limits.
+  These checks do not establish factual accuracy.
+- Browser checks passed for card opening, keyboard open/close and focus return,
+  specific source passages, related-event navigation and comments across reload.
+  At 390 and 1440 pixels there was no horizontal overflow; the desktop panel
+  ended at the viewport edge. The focused reader/card/contract regression suite
+  passed its focused checks. The full Metsera result is now connected and was
+  opened for Ben on 13 September. The existing saved-comment connection and
+  deployment remain open. Test counts below name the exact current scope.
+
+Four-call reading allowance completed, with all original outputs preserved:
+
+| Call | Input tokens | Output tokens | Elapsed |
+| --- | ---: | ---: | ---: |
+| Structured generation | 60,570 | 25,748 | 12m 57s |
+| Independent review | 66,722 | 1,621 | 52s |
+| Correction | 69,203 | 26,595 | 13m 22s |
+| Final review | 67,611 | 1,445 | 48s |
+
+All four completed without reported transport errors. Dollar cost is not
+reported. No fifth call or ordinary-service rerun was made. The final result
+contains 82 events, 18 Board meetings, 18 proposals/indications and seven NDAs.
+The independent final review reported no material omission or unsupported
+material claim. Separate source audits covered all 95 passages and all 12
+related-event links. This is one Metsera product draft, not proof of general
+extraction accuracy or automated generation of the remaining detailed views.
+
+The manager confirmed two residual wording compressions against source:
+the 3 September withdrawal explanation needs CEO attribution; the 13 September
+Board assessment concerns the complete alternative structure, not only its
+early dividend. `manual-review.json` records those exact replacements, bound
+to the original correction output and source hashes. The loader leaves the
+model output unchanged. Keep this review file immutable once Ben comments;
+any future reviewed revision must preserve this version and its note identity.
+
+The local full timeline has all events with no load-next control. Clicking a
+card opens the structured right panel. The Board meetings view now offers
+literal search across subjects, assessments, attendance, advice and decisions;
+matching detailed entries open the same meeting and record. This is not yet
+semantic theme search. Proposals now has all 18 proposal cards and a chart of
+15 bidder proposals/indications, excluding three Metsera-origin counterproposals.
+The chart retains stated amounts, contingent maxima, payment forms and source
+limitations. It does not calculate missing totals or per-share components.
+Browser checks verified distinct 17 August targets, the initial-value switch,
+18-meeting navigation and no page overflow at 390 pixels. The eight focused
+reader/chart/notes/contract test files pass 31 tests. Process, Documents and
+Advisers are now connected to the same local draft, right panel and event notes.
+Long process lanes, document histories and adviser attendance start collapsed;
+all saved items remain available. Six-view browser checks passed at 390 and
+1440 pixels, including exact source selection, comment identity, focus return
+and no page overflow. Their revision-bound selection map is manually checked,
+not automatic extraction. This does not close ordinary saved-job integration.
+
+Ben's latest sidebar feedback is implemented: each detail citation expands its
+exact source directly underneath. The later visual revision replaces long
+Show source / Hide source labels with small grey Source controls. Open controls
+have a darker state; context stays available to assistive technology and on
+hover. The same treatment applies to source controls in the detailed views
+and search results.
+Attendee and relationship citations use the same interaction. The Source tab
+remains available for the event's complete source set, but individual detail
+citations no longer switch tabs or move the reader to the panel top.
+
+The proposal detail panel now reuses the main proposal card's labelled rows,
+blue identity header and flat borders. It says Bidder for a verified bidder
+offer and Target counterproposal for a target-origin proposal. The nested
+rounded comparison boxes are removed. Prior proposals, changes, terms, premia
+and related events retain their source links. Browser checks on the selected
+e739 preview confirmed inline source expansion and no overflow at 390 pixels.
+The 28 focused detail/prepared-detail checks and the type check pass. All 117
+events retain their 592 original detail claims exactly once.
+
+The proposal sidebar now replaces Supporting record detail with a compact bid
+history using the saved bidder process membership. It includes proposals,
+target counterproposals, Board discussions and explicitly linked responses.
+Each entry opens its event and expands its exact source. Terms and further Board
+directions remain expandable. The consideration row links to the immediately
+prior disclosed same-bidder proposal and shows calculated differences only
+where saved numeric fields are comparable. It preserves contingent-value and
+approximation qualifications; date ambiguity and missing amounts do not produce
+invented differences. Current and prior details load together on demand, not
+with the initial page. Value qualifications remain available inside Value basis.
+The selected e739 preview, facts and comments are unchanged. The 75 focused
+checks and type check pass; the August 11 Pfizer comparison and bid history
+were browser-checked at 1280 and 390 pixels without overflow.
+
+14 September, revised local layout: meetings, proposals and NDAs now use horizontal
+event banners. Meetings put attendance immediately beneath the banner and key
+points below. Consideration spans the full panel width, with Total, Cash and CVR
+comparison rows beneath its own banner. Each comparable change names the earlier
+proposal date; missing components do not become zero. Source chips are small,
+grey and inline. The duplicate Timeline card wording section is removed. An
+independent check of all 117 events proves that only 117 exact title copies and
+seven exact standstill copies were omitted from detail; all 592 saved claims and
+their source access remain intact. The 88 focused checks and type check pass.
+Desktop and 390-pixel browser checks pass, including inline source expansion;
+the table is no longer nested inside a definition row. No saved preview selection,
+extracted fact or comment identity changed.
+
+Ordinary saved-job integration is now in code: the server supplies a display
+card from existing typed values, and the accepted event forms open one right
+panel. Original occurrence, record, evidence, revision and comment identities
+remain unchanged. Existing Background filtering remains in place. Unpriced
+structural proposal introductions stay in detail but do not duplicate the priced
+card. Source conditions and named advice stay attributed. Bidder is not labelled
+as the proposal sender because saved counterproposals can use the buyer's name
+in that field. Focused integration tests pass. Browser verification of this
+ordinary route is still blocked by its existing Basic authentication in the
+separate verification session; the local prototype is not a substitute for it.
+
+Separate extraction diagnostic, prepared scope only:
+
+Preparation implemented in
+`scripts/experiments/prepare-metsera-extraction-diagnostic.cjs`. It verifies the
+original source bytes and actual HTML groups, retains the saved extraction
+profile 2.1.0 unchanged, and prepares typed group requests rather than summaries.
+The five groups are [45], [46-47], [48-49], [63], [64]. Each request can use
+only exact earlier source within its test window. Baseline candidates are held
+separately for comparison and never supplied to the extraction requests.
+Primary-source baseline counts are nine and two, not all records that happen
+to cite the selected passages. Later Board records are excluded.
+Offline tests exercise all five request paths with explicitly controlled
+partial results. This proves request construction, not successful extraction.
+The local input file is prepared without any provider call or production write.
+Ben has now authorised necessary model calls as recorded at the top of this plan.
+The five-group execution wrapper is now prepared in
+`scripts/experiments/run-metsera-extraction-diagnostic.cjs`. It requires a
+separate approval record bound to the saved input, code and model settings.
+An approval record now binds the first five grouped calls. Controlled offline
+tests cover all five groups, missing/changed approval, changed source input,
+group order, raw output retention, invalid final-group output and repeat refusal.
+Each earlier result is checked against its saved raw response before use as
+context. A changed result is refused before the next call is reserved.
+The two preparation/runner test files pass six tests, with no skipped tests.
+This is execution preparation, not evidence of extraction accuracy.
+
+The two later relationship checks are now recorded against the actual first-pass
+candidates. The existing correction runner requires saved snapshot revisions and
+cannot directly consume these group results. The diagnostic-only check uses unchanged
+typed value definitions, exact source evidence and explicitly named editable
+fields. Do not relabel group results as a production analysis snapshot or invent
+candidates to carry source text. If a required target or referenced fact was not
+extracted, record that omission instead of borrowing a baseline candidate. Two
+targeted checks are not a general repair of every omission in both windows.
+
+Keep full Metsera reader completion first. The smallest proposed diagnostic uses
+the current pilot's zero-based units 45-49 (five passages in three structural
+groups) and 63-64 (two passages in two groups). Exact source-unit IDs, text,
+hashes and byte coordinates match the fixed 95-unit Background. Reuse the
+existing list and split-negotiation fixtures. Test date/non-binding scope,
+consideration limits, affiliate signatories, signing conditions and cross-passage
+party/proposal references. Keep first-pass output unchanged; inspect additions,
+omissions and changed meaning after a targeted relationship check separately.
+Compare against unchanged saved ordinary results only as a diagnostic, not a
+controlled method winner. The initial batch was five group extractions and two
+targeted relationship checks. Necessary calls are now authorised by Ben's latest
+instruction, not limited to that batch. Keep them separate from the completed
+four-call reading draft. The broader 22-unit, 54-call proposal is not the
+immediate plan. Do not run new summaries merely to avoid measuring fact capture.
+
+Execution evidence: the first diagnostic trial made three calls. Unit 63
+normalised as partial with no invented completed fact. The unit 45 and unit 64
+responses were rejected because the request's descriptive contract did not
+specify the exact nested citation shape required by the existing validator.
+They used `kind` instead of `origin` and empty support for unknown values. This
+is a request-format defect, not evidence favouring either extraction method.
+All raw responses and the original runner remain saved. A separate
+`extraction-diagnostic-20260913-explicit-evidence` trial adds the precise wire
+format without changing the extraction profile, source or validator. All five
+calls normalised. They retain duplicate proposal headers and an incomplete
+Pfizer negotiation, and omit the two structured consideration calculations.
+Three correct proposal-condition links improve on the baseline. Two subsequent
+targeted checks fill the Pfizer proposal terms and complete its negotiation
+reference without changing the first pass. They do not solve every omission
+or deduplicate the proposal headers. Original raw outputs remain unchanged.
+
+A separate chronological-window comparison reads each complete related set
+before assigning facts to the last structural group needed to support them.
+The September 13-14 case yields two complete negotiations in one call, without
+a phantom incomplete event. The September 8 first attempt returned malformed
+JSON, not a timeout or output-limit error; it remains recorded as a failure.
+A separately recorded second attempt yields two full proposals, two typed
+calculations and two negotiations with correct proposal links. Cash timing
+stays unknown instead of an inferred upfront value. However, unsigned 56.50
+is still coded as USD, and the reverse-fee position and clinical-data request
+are combined into one negotiation record. These are failures, not accepted
+facts. This comparison is promising but does not justify replacing extraction.
+
+The next bounded comparison prepares three untouched first-attempt cases:
+units 2-5 (conditional Board direction), 65-68 (counterproposal attribution),
+and 83-94 (two meetings, intervening proposal, opinions, signing and announcement).
+Same fixed Metsera source and profile, no new deal, old-fact hints or draft input.
+Measure failures and detailed fact retention as well as summary readability.
+
+The visible task `Deal Storylines card design choices` delivered the related-view
+components and ordinary-card adapter, and is now preparing the three broader
+comparison inputs in its own worktree. Root retains model execution, shared
+reader, navigation, comments, integration and verification ownership.
+
+Acceptance cases, zero-based indices in the fixed 95-unit source bundle:
+
+1. Units 1: all seven NDA parties/dates and express absence of standstills.
+2. Units 2-5: January proposal separate from meeting; value and closing
+   certainty; decision to communicate the IPO message retains "unless materially improved"; next-day
+   refusal to revise is not permanent withdrawal.
+3. Units 7-8: IPO, management presentation and data-room access remain present;
+   IPO price is not closing market price; advisory involvement is not dated
+   solely by later engagement letters.
+4. Units 11-13, 22-24, 31-34, 38-39: summer activity, August outreach and later
+   meetings survive summarisation; no invented dates for undated activity.
+5. Units 14-18: August 11 economics retain cash/stock forms, CVR contingency
+   and signing conditions; maximum consideration is not guaranteed payment.
+6. Units 19-22: three paragraphs describe one August 12 meeting; August 13
+   is separate. Preserve CVR/exclusivity concerns and the analyses direction.
+7. Units 24-28: two August 15 meetings remain distinct around Party 1's call;
+   do not turn a phone indication into a written proposal.
+8. Units 18-19, 27-30, 35: August 17 carries forward August 15's changed
+   economics; preserve the comparison without misdating the increases.
+9. Units 18-19, 27-30, 33-37: proposal and exclusivity terms remain together;
+   distinguish requested terms from the later actual agreement, retain the
+   conditional regulatory exception and absent CVR efforts commitment.
+10. Units 40-44: Party 2 withdrawal, its stated stock-issuance reason,
+    exclusivity termination and renewed outreach have correct sequence.
+11. Units 53, 65-66, 78-81, 88: distinguish Metsera counterproposals from
+    Pfizer offers; risk-adjusted present value is not a nominal CVR cap.
+12. Units 84-94: earlier and final September 21 meetings remain distinct;
+    final-meeting advice/opinions stay within that meeting; approval, signing
+    and next-day announcement remain distinct actions.
+
+Score extraction retention and displayed meaning separately. Record material
+false claims independently, so an aggregate score cannot conceal them.
+
+## Previous implementation order (paused for this review)
+
 Status: Rebuilt around the lawyer-facing product on 2026-09-12. The source-to-review path is delivered, but the final reading experience, detailed views, grounded narrative and search are not complete. Existing-data product work and search proceed in parallel. New runs and the 50-deal expansion remain held.
 
 ## Current product work order
 
-This is the current execution order approved by Ben on 12 September 2026.
-It supersedes earlier layout deferrals and manager-order notes where they
-conflict. The detailed phase checklist remains the completion record. Prior
+This product work order was approved by Ben on 12 September 2026.
+The approved combined plan of 13 September supersedes it where they conflict,
+including the earlier Design A selection. The detailed phase checklist remains
+the completion record. Prior
 implementation notes below are evidence of past work, not additional tasks.
 
 1. Correct the current reading product while retaining the saved evidence.
    Use the original Metsera Merger Brief for concise chronology, with the
-   selected Design A visual style. Address the saved comments: Background
+   approved B/C visual style. Address the saved comments: Background
    boundaries, meeting grouping, repeated proposal labels, adviser definitions
    misread as events, contact direction, and readable source context. Do not
    silently repair or accept saved facts through a display change.
@@ -47,8 +5504,10 @@ implementation notes below are evidence of past work, not additional tasks.
    review distinct. Do not mark the product complete from narrow tests.
 6. Close remaining evaluation and automation items in their existing order
    once the exact required authority and evidence are available. Preserve
-   failed attempts. Do not retry KCS, QTS or Inphi, process Taleo or Tiffany,
-   expand the corpus, or perform the deferred 50-deal run under this rewrite.
+   failed attempts. The 19 October release now authorises KCS/QTS full-run
+   testing, Inphi source review and Taleo/Tiffany testing. Use saved responses
+   when continuing after a mechanical repair. Do not expand the corpus or
+   perform the deferred 50-deal run.
 
 Design rule: concise by default, complete on request. Use natural sentences,
 dates, parties, values and conditions. Show key outcomes in the timeline.
@@ -81,9 +5540,12 @@ attempt, not a completion guarantee. One DEVELOPMENT selection can point to
 that saved directory without recapture or a dynamic source-policy change.
 The stopped worker's four old static selections contain outdated provider
 bindings, so appending the new selection and restarting is not safe. An
-isolated configuration is being checked. It must retain the existing total
-reservation accounting and worker lock; a fresh state directory must not reset
-the budget or allow concurrent work. No old selection may be silently rebound.
+isolated one-row configuration passes the canonical read-only configuration
+check while reusing the same state directory, worker/host identity and kernel
+lock. The saved accounting remains 371 ordinary plus 22 negative calls, 393
+total. The state-tree content is unchanged. Do not create a fresh state
+directory that resets the budget or allows concurrent work. No old selection
+may be silently rebound.
 The proposed absolute ceiling is 575 against 393 calls already reserved.
 Ben's explicit approval is pending. No configuration, job or service was changed.
 Queue
@@ -115,7 +5577,7 @@ Execution view:
   more than five distinct deals. Metsera and SecureWorks count towards five.
   Pause expansion before the sixth deal until Ben has seen the five-deal version.
   Work on the first five and their shared product continues in the existing order.
-- Latest verified product result: Design A provides the compact dated timeline. Each
+- Historical verified product result, 12 September: Design A provides the compact dated timeline. Each
   saved deal has Proposal history, Documents and Advisers views, with links
   to the exact event. Shared navigation preserves the saved job and reviewed
   version. Review issue and Inspection now show the saved extraction reason,
@@ -435,7 +5897,7 @@ Execution view:
   and opens checked source text separately. The largest result page is 223,676
   bytes. The excluded model row and partial coverage remain visible. Routine
   automation is not yet qualified
-- Last verified: 2026-09-12
+- Historical verification date: 2026-09-12
 
 This file is the single executable checklist for the build. Update it in
 place. Do not create another plan, status ledger, work-order tree, authority,
@@ -9088,7 +14550,7 @@ Work status: In progress
 
 Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
 
-- [ ] Deliver the concise original-style deal chronology with Design A cards.
+- [ ] Deliver the concise original-style deal chronology with the approved B/C cards.
       One actual event appears once. Keep qualifications visible where needed
       for meaning. Put full saved detail, sources and comments behind the event.
       Validate against Ben's 36 saved Metsera comments, including withdrawals.
@@ -9177,7 +14639,7 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       negotiated and other agreements: compact party positions by date and
       topic, supported changes, full details, source context and event links.
       Distinguish disclosed terms from possession of an actual document.
-- [ ] Finish Proposals as a compact value history with readable charts,
+- [x] Finish Proposals as a compact value history with readable charts,
       per-share then aggregate value, cash/stock/CVR components, premiums,
       conditions and exact event links. Label calculations and contingent
       amounts. Keep economics with the relevant proposal, not separate events.
@@ -9194,7 +14656,14 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       and removes the repeated source-origin label. The 7cb7c8b browser check
       confirms that all eight raw calculation-detail disclosures start
       collapsed, with no desktop overflow. The exact premium
-      association is still missing, so this item remains open.
+      association was still missing at that point. On 18 October, successor
+      46663538 and private deployment 7c1748d complete the source-reviewed
+      premium and Board valuation associations. The full audit preserves all
+      31 term rows and 71 detailed term claims, accounts for 41 proposal-related
+      calculations plus five separate market/IPO comparisons, and retains
+      21 history entries. Live desktop/mobile checks confirm exact event links,
+      all four added valuation source pairs, 16 headline chart points and three
+      checked upfront points. This closes this implementation item only.
 - [x] Finish Advisers and parties with disclosed roles, fees, advice and
       interests. Do not turn a defined role or attendance into an engagement
       event. Retain source, date and qualification detail where disclosed.
@@ -9203,7 +14672,7 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       source context, retained comments, keyboard use, narrow screens and
       bounded initial loading. All events remain reachable without a manual
       load-next-events button.
-- [ ] Add useful topic and event search over existing saved details, starting
+- [x] Add useful topic and event search over existing saved details, starting
       with reasons for rejecting a bid. Distinguish actual rejection from
       conditional refusal and a concern without a rejection. Show the proposal,
       stated reason, Board action and source. Explain the match, keep draft and
@@ -9224,8 +14693,10 @@ Current lawyer-facing acceptance checklist, rebuilt 12 September 2026:
       Background. Synthetic browser checks cover all categories, unclassified
       and reviewed results, exact quotations, Back/refresh and 390-pixel layout.
       No manual-only assessment workflow, model call, default-profile activation
-      or saved-data write is authorised. Real classified results are not yet
-      available, so this checklist item remains open. Independent review is
+      or saved-data write is authorised. At that historical checkpoint, real
+      classified results were not yet available and this item remained open.
+      The 18 October reconciliation above records completion for the bounded
+      private collection, not general semantic accuracy. Independent review is
       clear after adding record-level type validation for mixed meetings.
       The full active offline suite and type check pass on clean 1c59a82.
       Private 5542e94 HTTP checks pass: wider response search returns 20 saved
@@ -9819,8 +15290,18 @@ or saved legal acceptance was written during verification.
       because existing rules, fixtures or expected values already use them.
       This is a deliberate variety sample, not a statistical sample. Results
       describe these five deals only. The 50-deal execution remains deferred.
-- [ ] Freeze their source inputs and record first-pass extraction results
+- [x] Freeze their source inputs and record first-pass extraction results
       before any tuning against them.
+      Closed narrowly on19 October after independent preservation review:
+      `.extract-runs/five-first-pass-preservation-review-20261019.json`.
+      All five original stores reopened with their hash checks. Root separately
+      rechecked all17 saved file pins. Original source bundles, request/response
+      identities and profiles remain separate from later corrected descendants.
+      The Taleo continuation also retains254 original analysis/journal files.
+      KCS/QTS failures, Inphi's separate audit failure, Taleo's request-size failure
+      and Tiffany's pause are not relabelled successful. This closes preservation
+      only, not accuracy, unseen qualification, cost measurement or acceptance.
+      The following paragraphs retain the earlier checkpoints.
       Ben approved the next three on 2026-09-12 after the existing-deal page
       was shown: Kansas City Southern, QTS and Inphi. Preserve their source
       inputs and first-pass results before tuning. Keep Taleo and Tiffany
@@ -9933,9 +15414,12 @@ or saved legal acceptance was written during verification.
       batches. Neither worker nor supervisor remains active, and neither
       lock is held. No retry, lock change or source modification occurred.
       The three jobs remain separate from the ready, flagged QTS supplement.
-      Exact linked status pages show the correct saved job status but currently
-      use the generic source label "Saved analysis". They are status evidence,
-      not a completed three-deal summary preview. Taleo and Tiffany stay held.
+      Exact linked status pages initially used the generic source label
+      "Saved analysis". Private commit `70d3f49` now shows each exact saved
+      deal label, verified in the browser without writes or a start button.
+      Failed and recovery statuses are unchanged. These pages are status
+      evidence, not a completed three-deal summary preview. Taleo and Tiffany
+      stay held.
 - [ ] Generate a Storyline narrative only from eligible occurrences and cited
       passages.
 - [ ] Preserve generated, edited and accepted narrative revisions.
@@ -9984,7 +15468,22 @@ or saved legal acceptance was written during verification.
       regression, not claimed as a live saved-data case. Browser verification
       passes: 45/359 Board results, exact source context, and the original
       job and occurrence retained in the event link. No page errors or writes.
-- [ ] Add labelled semantic retrieval for differently worded passages.
+- [x] Add labelled semantic retrieval for differently worded passages.
+      18 October: completed using the approved combined plan's model-ranked
+      retrieval over facts and raw Background, not the older vector-only route.
+      Ten Metsera and three SecureWorks question/source checks and the hosted
+      new-question path are verified. Missing or mismatched reading/index
+      versions are refused. This does not qualify automatic legal meaning or
+      complete cross-deal comparison. The following older vector implementation
+      record is retained as history, not an assertion that it was deployed.
+      Implementation now proceeds in the visible tasks. Keep the existing
+      reviewed comparison scope unchanged. A separate retrieval scope pins
+      every selected draft or reviewed version, complete Background membership,
+      exact evidence bytes, encoder and index version. Missing or changed data
+      refuses the whole selected search. The product must accept a new typed
+      query, not only previously prepared strings. Query encoding requires an
+      explicit durable, expiring call budget; no configuration or model call is
+      authorised here. Similarity is not legal classification or fact approval.
 - [ ] Create a named, versioned comparison universe before showing unusual
       findings.
 - [ ] Build an immutable `CorpusScope` from exact eligible release IDs,
@@ -10000,11 +15499,190 @@ restatement.
 
 ### Phase 5. Measure the retained five-deal pilot
 
-- [ ] Verify the correct filings manually. Do not wait for automated EDGAR
-      discovery.
+Work status: In progress
+
+- [x] Verify the correct filings manually. Do not wait for automated EDGAR
+      discovery. Completed 19 October through SEC filing indexes/submissions and
+      source-boundary review: KCS `0001193125-21-318604`; QTS
+      `0001104659-21-094232` with separate supplement `0001104659-21-107336`;
+      Inphi `0001193125-21-077324`; Taleo `0001193125-12-099365`; Tiffany
+      amended proxy `0001193125-20-304075`, retaining original
+      `0001193125-20-001590` separately. Corrected Background selections exclude
+      later Reasons sections. Evidence: `filing-index-verification.json` and
+      `later-filings-review.json` under `.extract-runs/kcs-background-v15-20261019`,
+      QTS `filing-index-verification.json` under
+      `.extract-runs/qts-field-evidence-correction-20261019`, Inphi
+      `source-selection-review.json` under `.extract-runs/inphi-full-source-review-20261019`,
+      and `filing-selection-review.json` under the corrected Taleo/Tiffany
+      Background directories. KCS target proxy is the selected scope; CP's
+      separate circular is identified but not silently merged. This closes
+      filing selection only, not extraction quality, lawyer acceptance or
+      complete coverage of all transaction disclosures.
 - [ ] Measure selection time, machine time, review-queue size, reviewer time,
       model cost, error rate, rerun rate, correction replay and long-tail
       failures.
+      Current 20 October checkpoint: all 74 QTS passages and three event-link
+      checks and all 52 source-checking groups have completed. Batch 33 is
+      READY with 129 completed model calls and no transport failures.
+      The final measurement is saved at
+      `/tmp/ds-root-qts-ordinary214-final-measurement.json`; permanent controls
+      are in `.extract-runs/qts-ordinary214-batch33-independent-controls-20261020.json`.
+      READY does not mean accepted facts: six fields remain partially supported,
+      eight concepts uncertain and five unsupported. No semantic accuracy score,
+      dollar cost or human-review-time measurement is established.
+      The new Inphi audit-2.7 run completed all76 passages in batch nineteen,
+      with76 completed extraction calls and no transport failures. Batch20
+      completed two reconciliation responses and two of60 audit groups.
+      Twelve original candidates were checked, eleven concept-supported and
+      one uncertain. Four clarification proposals remain held and unapplied.
+      All77 audit citation occurrences match the source; this is not a
+      semantic accuracy score. The next batch is running. Its first saved
+      response correctly flags source4 processing commentary as unsupported
+      and proposes a correction that restores both acquisition and integration
+      prerequisites. This correction is not selected or accepted.
+      Batch22 later completed ten of60 audit groups. Its24 targets include one
+      unsupported classification and157 exact citation occurrences. No proposed
+      correction or automatic reclassification resulted from this batch.
+      Batch23 completed fourteen of60 groups, with23 targets and129 exact
+      citation occurrences in that batch. No new negative finding.
+      Batch25 has now completed22 of60 audit groups. Its4142 saved-file hashes
+      and five batch-file hashes pass. Audit21 identifies source30 processing
+      commentary and proposes removal without inventing a Board-decision date.
+      The proposed change remains unselected.
+      Batch26 then completed26 of60 audit groups.4162 saved-file hashes and
+      five batch-file hashes pass. Measurement verifies104 completed calls
+      and no model or transport failures. Batch27 is running.
+      Batch27 completed30 of60 groups,22targets/164exactcitations and no new
+      negative findings.4182 saved hashes plus five batch hashes pass.
+      Measurement verifies108 completed calls,0failures. Batch28 is running.
+      Batch28 completed34 of60 groups,20targets/195exactcitations,no new
+      negative findings.4202saved+5batchhashes pass.112calls/0failures measured.
+      Batch29 is running.
+      Batch29 completed38 of60 groups,24targets/180exactcitations. Audit34
+      catches source45 cutoff commentary and proposes full condition from
+      source46; correction remains unselected.4222saved+5batchhashes pass,
+      116calls/0failures measured. Batch30 is running.
+      Batch30 completed42 of60 groups,24targets/119exactcitations,no negative
+      fields.4242saved+5batchhashes pass.120calls/0failures measured.
+      Batch31 is running.
+      Batch31 completed46 of60 groups,24targets/133exactcitations,no negative
+      fields.4262saved+5batchhashes pass.124calls/0failures measured.
+      Batch32 is running.
+      QTS grouping packet1's saved failed response has now been converted
+      by removing only two duplicate citations retained on their context links.
+      Its independent agent source review is attached, with four unresolved
+      records kept and231 later records pending. Full v4 continuation tests
+      passed, but took26m18s. Packet2 completed once without retries.
+      Independent review checked19 decisions and28 exact quotations. Review
+      attachment completed. The separate v5 verification path passed its
+      compact continuation test, including changed-file refusals, in10m18s.
+      Packet3 preparation passed usingv5. Its actual run failed once, without
+      retries: an exact meeting-detail quotation was used on a link for which
+      only endpoint evidence is allowed. This is not covered by the duplicate
+      citation conversion. Failure preserved; diagnosis in progress.
+      Diagnosis confirmed an exact proof copy retained on its locked-owned
+      meeting detail. The existing frozen converter supports that duplicate
+      direction. New strict adapter3/v6 passed independent review and two
+      tests, including full reading assembly and rejection of altered proof.
+      Actual format-only conversion is running with no new model call.
+      Actual conversion completed with one duplicate removal only, retained
+      exact proof and no model call. Independent source review passes:
+      29decisions,2unresolved,5contextedges,183pending. Review attachment runs.
+      Attachment completed. Packet4 then failed once on seven redundant
+      citations, no retry. Frozen conversion passes in memory, but adapter3
+      correctly rejects two unsupported duplicate-context-member operations.
+      Strict adapter4/v7 now covers the existing six removal-only forms,
+      with retained exact proof and unchanged decisions/holds/owners. All
+      MOVE/EXPAND excluded. Independent review passed. Nine focused tests
+      passed, including final reading assembly and unchanged proof checks.
+      Actual packet4 format conversion passed, with no new model call.
+      Source review passed:30decisions,3context links,2holds,153pending.
+      Review attachment and packet5 preparation completed. Packet5 runs.
+      No fact acceptance or publication.
+      Inphi batch32 completes50/60audit groups:128 completed model calls,
+      zero failures. Its24targets and145source quotations passed review.
+      Batch33 then completed54/60groups,132completed calls,zero failures.
+      Its24targets/171quotations retain one uncertainty and no repair proposal.
+      Batch34 processed58/60groups,136completed calls,zero model failures.
+      One of148raw citations has a truncated source ID. Raw response retained.
+      Validator drops affected support and records an error. Confirm the
+      final result projects its invalid-finding issue. No confirmed bypass.
+      Added unknown-source-ID regression,22tests pass, runtime unchanged.
+      Batch35 continues. Earlier holds and proposed corrections remain open.
+      The current handoff and exact restart
+      identifiers are in `docs/handoff/HANDOFF-2026-10-20.txt`.
+      Earlier measured checkpoint: the fresh QTS 2.14 job completed 28 of 74 passages.
+      Original call records verify 28 completed calls, no provider failures
+      and 28 zero-call pause markers. Completed model operations took
+      922,890 ms; elapsed time including pauses was 2,009,376 ms. The 133
+      candidates comprise 125 mechanically resolved records, two proof holds
+      and six unknown concepts. These counts do not measure semantic accuracy.
+      Dollar cost and human review time remain unknown. The generic local
+      measurement function verifies request, response and original-call
+      identities and refuses changed or duplicate records. Eleven focused
+      tests pass. The next four-passage batch is in progress; these figures
+      describe the committed batch-seven checkpoint, not a full-deal result.
+      Later 19 October checkpoint: all five passage extractions and their
+      event-link stages are complete. The exact saved populations are Inphi
+      342 candidates from 76 passages, Taleo 154 from 40, QTS 265 from 74,
+      Tiffany 408 from 145, and KCS 532 from 99. Taleo has one primary quotation
+      that is not an exact unique match. The other four have no such quotation
+      failures. This is not a semantic accuracy measurement. Evidence:
+      `.extract-runs/five-pilot-extraction-checkpoint-20261019.json`, checked
+      against the exact retained runs without calls or writes. Dollar cost and
+      lawyer review time remain unknown. Recorded elapsed run times include
+      pauses, so they are not model execution times. Inphi and Taleo omission
+      checks are complete; QTS, Tiffany and KCS source reviews continue.
+      Selected-store accounting now separates pause markers from failures:
+      Inphi83, Taleo9, QTS16, Tiffany37 and KCS25 records are pauses before a
+      call, not failed provider calls. Completed records also include reused
+      responses, so neither record totals nor elapsed run time can substitute
+      for new-call cost. Evidence:
+      `.extract-runs/pilot-selected-model-record-accounting-20261019.json`.
+      Historical attempts outside those selected stores remain separate.
+      A new topic-by-topic diagnostic found the two known QTS discussion
+      omissions that the earlier omission check missed. Its positive and
+      no-omission controls both passed. Six further detail proposals remain
+      unaccepted. The first diagnostic attempt failed an ambiguous pointer
+      contract and is retained separately from the revised three-call test.
+      Evidence: `.extract-runs/source-topic-coverage-development-v2-20261019/`.
+      No full-deal completeness or automatic acceptance is established.
+      19 October checkpoint: Inphi's separate candidate review completed all
+      45 groups, covering 342 unique candidate facts. The model reported 325
+      supported, nine unsupported and eight uncertain classifications, with
+      28 proposed corrections not applied. Whole-source omission review is
+      still required and has started. This does not establish lawyer acceptance
+      or complete extraction. Taleo completed all 40 selected source passages
+      and section reconciliation; its candidate source review is next.
+      Tiffany reached 52/145 passages, corrected KCS 47/99 and corrected QTS
+      46/74 at this checkpoint. Earlier failed runs and measurements below
+      remain historical evidence, not current successful results.
+      18 October read-only journal reconciliation: KCS completed 81/183 source
+      units and retained 82 provider responses. Summed provider time is
+      4,823,799ms; analysis elapsed time including pauses is 9,757,708ms.
+      Recorded tokens: 3,523,505 input (653,312 cached), 137,735 output.
+      QTS proxy completed 68/74 units and retained 69 provider responses.
+      Summed provider time is 3,210,650ms; elapsed analysis time is 4,696,598ms.
+      Recorded tokens: 2,823,899 input (543,232 cached), 90,391 output.
+      Inphi completed 76/76 source units and eight relationship batches, with
+      84 received responses and one timed-out attempt without a final response.
+      Completed-call time is 4,446,059ms; recorded analysis elapsed time is
+      7,154,770ms. Recorded tokens for received responses: 3,617,318 input
+      (675,456 cached), 123,446 output. Cached tokens are included in input,
+      not added again. Usage for the timed-out attempt is unknown. None of the
+      15 source-check batches completed, so this is not a completed deal review.
+      These figures match the exact saved-run diagnostic reader and its pinned
+      run, model-record, response-journal and audit hashes. Its journal root is
+      `.extract-runs/inphi-marvell-2020-source-evaluation-yxLSxI`.
+      Dollar cost is unknown (NOT_REPORTED_BY_CLI), not zero. The additional
+      81 KCS and 68 QTS pause markers are not provider calls. Original final
+      outputs still fail CONTEXT_FIELD_SUPPORT_INVALID under the current
+      validator: negotiation/meeting dates cite passages marked CONTEXT_ONLY.
+      Exact journal roots are `.extract-runs/kcs-cp-2021-source-evaluation-aDsnJ7`
+      and `.extract-runs/qts-blackstone-2021-evaluation-first-pass-source-v1/prepared-two-run-v1/prior-source`.
+      No held run was resumed and no failed result was relabelled successful.
+      Reviewer time, independent inventory and complete five-deal measurements
+      remain missing; this task is not complete.
 - [ ] Compare proposals and narratives with an independent atomic lawyer
       inventory.
 - [ ] Measure automatic-processing rate, exception-review rate, falsely
@@ -10019,18 +15697,32 @@ restatement.
       amendments, partial conflicts, incomplete coverage, changed evidence,
       stale review writes, mixed-support narrative sentences, wrong-concept
       semantic matches and missing expected source roles.
-- [ ] After these deals inform fixes, describe them as the pilot set, not as
+- [x] After these deals inform fixes, describe them as the pilot set, not as
       held-out evaluation data.
+      Current Phase5 heading and retained measurement receipts identify these
+      five deals as the pilot. The first-pass preservation review explicitly
+      states that they now inform development and cannot qualify unseen accuracy.
+      The separate qualification requirement remains open. Historical descriptions
+      of the original unseen hold remain historical, not current claims.
 - [ ] DEFERRED: Freeze the exact 50 transaction identities as necessary product input.
       The manager chooses them. Do not create a separate approval record.
 - [ ] DEFERRED: Choose five retained validation deals from the remaining 43 after pilot
       fixes are complete. Use source metadata only: include at least three
       merger-proxy deals, one tender, one material supplement or amendment, and
       different issuers. Do not run or tune against them yet.
-- [ ] Set release thresholds: zero unsupported eligible or published assertions,
+- [x] Set release thresholds: zero unsupported eligible or published assertions,
       whether human-accepted or machine-checked, zero false
       absence claims, exact evidence for every eligible fact, and every
       material omission corrected or visible as unresolved.
+      These four limits are defined, not demonstrated across the pilot.
+      The local read-only release-threshold assessment reports supplied review
+      observations against exact source scope, model settings and output. Missing
+      independent inventory or review stays NOT_EVALUATED; an empty assertion
+      set cannot pass. Thirteen assessment/automation checks pass, including
+      malformed inventories. This helper grants no eligibility, fact acceptance
+      or publication. The KCS/QTS development responses have no selected successor
+      records or independent lawyer inventory, so no assessment was invented for
+      them. Pilot qualification and measurement remain open above.
 - [ ] DEFERRED: Publish the remaining-43 estimate from measured throughput. Add a 20 per
       cent engineering repair reserve. Keep lawyer-review time separate.
 

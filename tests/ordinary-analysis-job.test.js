@@ -31,6 +31,44 @@ const CATALOGUE_BINDING = Object.freeze({
 const DESIGNATED_BINDING = Object.freeze({ ...CATALOGUE_BINDING,
   assessment_partition: 'DEVELOPMENT' });
 
+test('explicit prompt selection uses only schema 1.4 and retries preserve its exact binding', () => {
+  for (const promptVersion of ['1.2.0', '1.3.0']) for (const combined of [false, true]) {
+    const binding = { ...DESIGNATED_BINDING, extraction_prompt_version: promptVersion,
+      ...(combined ? { combined_source_bundle_id: `combined-local-source-bundle:${'e'.repeat(64)}` } : {}) };
+    const parent = structuredClone(createOrdinaryAnalysisJob({
+      request: { ...PUBLIC_REQUEST, selection_key: `intake/${'a'.repeat(64)}` },
+      catalogue: { resolve: () => binding } }));
+    assert.equal(parent.schema, 'storylines-ordinary-analysis-job/1.4.0');
+    assert.equal(parent.request.schema, 'storylines-ordinary-analysis-job-request/1.4.0');
+    parent.status = 'FAILED'; parent.outcome = { code: 'ORDINARY_ANALYSIS_RUN_FAILED' };
+    const retry = createOrdinaryAnalysisRetryJob({ parent,
+      ordinary_source_intake_id: `ordinary-source-intake:${'a'.repeat(64)}`,
+      request_nonce: '22222222-2222-4222-8222-222222222222' });
+    assert.equal(retry.schema, parent.schema);
+    assert.deepEqual(retry.request.binding, binding);
+    for (const version of ['1.0.0', '1.1.0', '1.2.0', '1.3.0']) {
+      const changed = structuredClone(retry);
+      changed.schema = `storylines-ordinary-analysis-job/${version}`;
+      changed.request.schema = `storylines-ordinary-analysis-job-request/${version}`;
+      changed.ordinary_analysis_job_id = contentId('ordinary-analysis-job', changed.request);
+      assert.throws(() => assertOrdinaryAnalysisJob(changed), /JOB_INVALID/);
+    }
+    for (const value of [undefined, null, '1.0.0', '1.4.0']) {
+      const changed = structuredClone(retry);
+      if (value === undefined) delete changed.request.binding.extraction_prompt_version;
+      else changed.request.binding.extraction_prompt_version = value;
+      changed.ordinary_analysis_job_id = contentId('ordinary-analysis-job', changed.request);
+      assert.throws(() => assertOrdinaryAnalysisJob(changed), /JOB_(?:BINDING_)?INVALID/);
+    }
+  }
+  assert.throws(() => createOrdinaryAnalysisJob({ request: PUBLIC_REQUEST,
+    catalogue: { resolve: () => ({ ...CATALOGUE_BINDING, extraction_prompt_version: '1.2.0' }) } }),
+  /JOB_BINDING_INVALID/);
+  assert.throws(() => createOrdinaryAnalysisJob({ request: { ...PUBLIC_REQUEST,
+    extraction_prompt_version: '1.2.0' }, catalogue: { resolve: () => DESIGNATED_BINDING } }),
+  /JOB_REQUEST_INVALID/);
+});
+
 test('combined source identity changes the queued request without changing legacy jobs', () => {
   const make = combined_source_bundle_id => createOrdinaryAnalysisJob({ request: PUBLIC_REQUEST,
     catalogue: { resolve: () => ({ ...DESIGNATED_BINDING, combined_source_bundle_id }) } });

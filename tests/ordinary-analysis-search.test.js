@@ -53,6 +53,19 @@ function query(changes = {}) {
     date_from: null, date_to: null, cursor: null, limit: 20, ...changes };
 }
 
+test('meeting-owned discussion remains searchable as a draft detail with its original record link',()=>{
+  const row=occurrence('7','process.material_event',{occurrence_scope:'MEETING_DETAIL',
+    meeting_reference:{kind:'CANDIDATE',concept_id:'meeting.occurrence',candidate_id:id('candidate','8'),
+      evidence_span_id:id('evidence-span','8')},subject:'Business prospects',
+    description:'The directors discussed independent prospects and customer disruption.'},
+    {state:'EXACT_DATE',label:'2025-09-08',sort_key:'2025-09-08'});
+  const result=searchOrdinaryAnalysis({scopes:[scope('DRAFT',[row])],
+    query:query({schema:'storylines-ordinary-analysis-search-query/1.2.0',text:'customer disruption',topic:null,response_category:null})});
+  assert.equal(result.lanes.draft.length,1);
+  assert.equal(result.lanes.draft[0].eligible_for_precedent,false);
+  assert.match(JSON.stringify(result.lanes.draft[0]),/7777777777777777/);
+});
+
 test('response category search uses saved per-decision values, never matching words', () => {
   const proposal = structuredClone(exact);
   const categories = ['OUTRIGHT_REJECTION', 'CONDITIONAL_REFUSAL', 'CONCERN_WITHOUT_REJECTION'];

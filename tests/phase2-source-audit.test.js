@@ -85,6 +85,45 @@ test('Phase 2 rejects malformed and incomplete new-concept normalisations', () =
   assert.ok(partial.validation_errors.includes('SOURCE_AUDIT_PROPOSAL_VALUE_INVALID'));
 });
 
+test('read-only opinion diagnostics distinguish incomplete values without changing historical validation or IDs', () => {
+  const { DEDICATED_MEETING_OWNER_PROCESS_PROFILE: profile } = require('../lib/storylines/phase2-dedicated-meeting-owner-profile');
+  const value = { opinion_date: '2020-10-28', relative_time: null, adviser: 'Adviser', recipient: 'Board',
+    subject: 'Merger consideration', disclosed_conclusion: 'Fair from a financial point of view',
+    opinion_form: 'ORAL_CONFIRMED_IN_WRITING', written_opinion_date: null,
+    delivery_state: 'EXPRESSLY_DELIVERED', qualifications: [], advice_reference: null };
+  const input = batch('adviser.opinion', value);
+  input.target_process_profile_binding = { profile_id: profile.profile_id, version: profile.version,
+    process_contract_version: profile.process_contract_version, occurrence_identity_version: profile.occurrence_identity_version,
+    concepts_digest: crypto.createHash('sha256').update(JSON.stringify(stable(profile.concepts))).digest('hex') };
+  for (const [proposed, expected] of [[value, 'INCOMPLETE'],
+    [{ ...value, opinion_form: 'INVENTED' }, 'MALFORMED']]) {
+    const before = structuredClone(proposed);
+    const proposal = validateProposal(input, proposed);
+    assert.deepEqual(proposal.proposed_value, before);
+    assert.equal(proposal.proposal_state, 'MACHINE_PROPOSED');
+    assert.deepEqual(proposal.validation_errors, ['FIELD_SUPPORT_INCOMPLETE', 'SOURCE_AUDIT_PROPOSAL_VALUE_INVALID']);
+    const savedProposal = structuredClone(proposal);
+    const savedIdentity = contentId('candidate-source-audit', { audit_proposals: [proposal] });
+    assert.deepEqual(audit.describeSourceAuditProposalValue({ concept_id: 'adviser.opinion',
+      proposed_value: proposed, target_process_profile_binding: input.target_process_profile_binding }),
+    { schema: 'source-audit-proposal-value-diagnostic/1', state: expected,
+      source_support: 'NOT_ASSESSED', acceptance: 'NOT_ASSESSED' });
+    assert.deepEqual(proposal, savedProposal);
+    assert.deepEqual(proposed, before);
+    assert.deepEqual(validateProposal(input, proposed), savedProposal);
+    assert.equal(contentId('candidate-source-audit', { audit_proposals: [proposal] }), savedIdentity);
+    const projection = audit.projectCandidateSourceAuditIssues({ candidates: input.candidates,
+      audit_proposals: [proposal], field_support_assessments: [] });
+    assert(projection.candidate_issues[0].issue_codes.includes('SOURCE_AUDIT_PROPOSAL_INVALID'));
+  }
+  assert.equal(audit.describeSourceAuditProposalValue({ concept_id: 'adviser.opinion',
+    proposed_value: { ...value, written_opinion_date: '2020-10-29' },
+    target_process_profile_binding: input.target_process_profile_binding }).state, 'COMPLETE');
+  assert.throws(() => audit.describeSourceAuditProposalValue({ concept_id: 'adviser.opinion',
+    proposed_value: value, target_process_profile_binding: { ...input.target_process_profile_binding,
+      concepts_digest: '0'.repeat(64) } }), /SOURCE_AUDIT_PROCESS_PROFILE_BINDING_INVALID/);
+});
+
 test('unbound legacy batches do not reinterpret Phase 2 concept names as known', () => {
   const proposal = validateProposal(batch('contact.event', {}, false), { invented: true });
   assert.equal(proposal.validation_errors.includes('SOURCE_AUDIT_PROPOSAL_VALUE_INVALID'), false);

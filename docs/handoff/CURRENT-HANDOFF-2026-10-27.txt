@@ -1,0 +1,696 @@
+DEAL STORYLINES: CURRENT HANDOFF
+28 October 2026. Read this first.
+
+CURRENT OVERRIDE, READ BEFORE ALL EARLIER CHECKPOINTS
+All 12 of 12 fixed Inphi reading requests completed once. They cover 106 events,
+342 generated claims and 26 limitations. Independent source review covers all
+106 events and records zero findings. This is separate review evidence, not an
+acceptance change. Saved generation remains source_semantics NOT_CHECKED, human
+review NOT_REVIEWED and fact_acceptance false.
+
+Immutable measurement:
+.extract-runs/inphi-final-assembly-measurement-20261027-v1/measurement.json
+SHA256 5da34c82e6161031bb4403de2d54a053c1d097ccc2cf5a810c8fcbbeb1fb8bd9.
+It records 12 calls, 12 attempts, zero retries, 1,316,025ms elapsed, 847,591
+input tokens, 75,392 cached input tokens, 114,287 output tokens and 598 reasoning
+output tokens. Dollar cost is UNKNOWN_UNREPORTED. Lawyer time is NOT_MEASURED.
+
+The committed raw successor is
+.extract-runs/inphi-raw-full-reading-20261027-v2.
+Receipt SHA256 9386103a4a6e94f5576c429bb5554a6d9aca6752109a57b359192a59d1ccbddc.
+It reuses the version 1 basis and reading byte for byte, rebuilds only the
+connected-view worklist, makes zero provider calls and performs no registration.
+The connected-view decision set contains 17 Process, five Document and 16
+Adviser candidates. It preserves the exact unresolved items. The decisions are
+agent source review, not human review or fact acceptance.
+
+The fixed 15-pin final input package is
+.extract-runs/inphi-reviewed-connected-reading-input-20261027-v1.
+Manifest ID:
+inphi-reviewed-connected-reading-input-manifest:8b964eca016859f9b02dd946ac759ba8cc996ec16d536e20e1ecda67ce166527.
+Manifest SHA256 846a09d3c989223f4d19121d5795b9afe69f5f9588f757e60a3e1b80cd37ce3c.
+It performs no application or registration and changes no latest or default.
+
+The zero-provider final assembly is complete at
+.extract-runs/inphi-reviewed-connected-reading-final-20261027-v1.
+Final save ID:
+inphi-reviewed-connected-reading-final-save:e000ff7b92d5f2065b8ff04807240fd73297b8210b9e0e04684c9f1bd7bf8cf9.
+Assembly receipt ID:
+inphi-reviewed-connected-reading:bbcab987da3f7c26100cd639bffe5e5aad037818bc2f1a96850e83d6e1d61da9.
+Reading revision:
+f968922dd8625da134a5ed1d63e3b8473e917777a5b7fa0d272e9c0120f0098b.
+Preview ID:
+combined-lawyer-reading-preview:18753555596ae16c13665a290e84cadde03a2976eca8cb6f15dce5d83f0b1ca4.
+Registration ID:
+registered-combined-reading:aeb342dbdf45ad64349c802dc9c19b909de93aba569769f89dcbde0457586520.
+Installed search preparation:
+combined-search-preparation:ad1d5544dc246eb8bb26f4f1cd31e63ae7cde5d12f30210c6bca82d6234de22e.
+Installed search index:
+combined-search-index:052a2caf032dab1bcba4311675023a21d096fd4d554e692eb2cc228b5a2fb231.
+Final search binding:
+inphi-combined-search-binding:90f81fd42b3b5dc2268d4d21857b6fe15b0f9d7d3f40d711cc970684159203f6.
+
+The assembly derives Process, Documents and Advisers, applies the agent
+source-review decisions and all 15 display preferences, and rebuilds search.
+fact_acceptance remains false. No human review is claimed. The 2,400 visible-
+word figure was an indicative concision target, not an acceptance gate. The
+frozen preparation at
+.extract-runs/inphi-final-account-concision-preparation-20261027-v1 is
+superseded and was not executed. No provider result was used.
+
+The explicit private package is installed at
+.extract-runs/inphi-reviewed-connected-private-20261028-v1.
+Install ID:
+inphi-reviewed-connected-private-install:52cf148f6034678e3e9e260792153fe958b5721c89f618382ab90e6ca3957596.
+Authenticated local URL:
+http://localhost:3000/storylines/deals/abfdb4f5c776c89e00b5d2e2c669bada6951aaaec7d50aad0f3880da3d1e25df?selection_kind=COMBINED_READING&registration_key=inphi-reviewed-connected-20261027&reading_revision=f968922dd8625da134a5ed1d63e3b8473e917777a5b7fa0d272e9c0120f0098b
+
+This install is explicit and local only. It made zero provider calls. It changed
+no default, latest pointer, current-private-readings entry, production state or
+deployment. Focused verification passed 23 of 23 checks. Coverage includes 106
+events, 76 sources, all three connected views, 15 DETAIL_ONLY events, detail and
+source access, search metadata/query/link, authenticated access, wrong-revision
+404, unauthenticated 401, production 404 and unchanged default/latest state.
+
+The LIVE CHECKPOINT below is preserved as history. Its pending-request queue is
+stale and must not be resumed.
+
+LIVE CHECKPOINT, READ BEFORE HISTORICAL QUEUE
+The goal is incomplete. No new deals until Ben provides the list.
+Request003 completed in session13960, exit0 STRUCTURE_VALID, eight events.
+Generation cb83ea62-1577-4e37-a568-b73af6101311. One call, no retries.
+Source review remains pending. No live generation process remains at handoff.
+Frozen SHA596a6df6c2226ae3a6e2ae8c755314415324a47474a210124230792ab98d442f.
+Directory:.extract-runs/inphi-reading-request003-20261027-v1.
+004 source preflight passed, but no freeze or call yet.004-011 remain unrun.
+Do not confuse earlier batch-specific call limits below with this active003.
+Fresh lead should first review003, then proceed with remaining retained batches.
+Connected-view selection inventory is saved as
+docs/handoff/INPHI-CONNECTED-VIEW-SELECTION-INVENTORY-2026-10-27.json,
+SHA982ea73701e34128db87fb1757a1b9328b100ef1fe8e09bdf12716a4cd26504c.
+It is preparation only, not applied relationships or completed views.
+Actual Inphi request002 finished in root session59959, exit0 STRUCTURE_VALID.
+Independent source review found no material unsupported meaning in all26 claims
+and one limitation across11 events. All26 claim references matched selected
+evidence and exact source quotation bytes. The potential adviser engagements,
+unknown Qatalyst notification date and separate NDA draft/email/signing stages
+retain their qualifications. No other source40 proposal or exclusivity terms
+were imported into its selected NDA-delivery event.
+Directory: .extract-runs/inphi-reading-request002-20261027-v1.
+Result SHA674d73092c31dad8a469aba7104b575c5ad9b4f10adde2f9f94bd9306a3c54ce.
+Separate source-review.json SHA:
+5f87d0696f3695e281bc3ef0dc28d07a5e37ab8c9b7bcd78c33014e775a587f7.
+Original result remains unchanged. No acceptance, publication or new call.
+Request002 is not included in the request000 partial reading below.
+Actual Inphi request000 finished successfully in session35062. Its separate
+source review found no material unsupported meaning in31 claims/4 limitations.
+The local partial-reading assembly finished in session44053 and was independently
+verified. No assembly freeze remains. Saved directory:
+.extract-runs/inphi-reading-request000-partial-draft-20261027-v1.
+Receipt SHA aca60865d8321ec773e5d0344595ab08efac6684e415b074021c57ed953846c8.
+Reading revision begins34fdb2ec. Ten generated events retain106 containers,
+96 ungenerated events,325 owned records,12 unassigned and four structural holds.
+Four DETAIL_ONLY preferences applied;11 others remain unapplied. No acceptance,
+publication or registration. A cold reopen still requires real correction context.
+Caller:/tmp/assemble-inphi-request000-partial-reading-20261027.cjs.
+SHA6a751d9b9a1a57d5d599209913ef97c4547f74e232a0e94e7ea253181bf74841.
+Actual request001 finished in root session40780, exit0 STRUCTURE_VALID,
+one call, zero retries. Independent source review found no material unsupported
+meaning in all28 claims and four limitations across ten events. All30 claim
+references match selected evidence and source quotation bytes.
+Result SHA3309c206e43dabf2121d808f8e49656b44ccd402ad7f5e5e83d0abe5eb1c05ad.
+Separate source-review.json SHA:
+0c1d165c65b0190d5cda3c0d7c33ac826ad1bd8bf5d4aa66c5563b4c09469a07.
+Both files are in .extract-runs/inphi-reading-request001-20261027-v1.
+Frozen SHA df914b81a13eeb9843ef88a4e050d3399b792fcd2a9c0bbcbb51fe7da069dc84.
+No automatic retry or other batch call is authorised by this checkpoint.
+Its ten-event/27-record source checklist is saved separately:
+INPHI-READING-REQUEST001-SOURCE-CHECKLIST-2026-10-27.txt,
+SHA c74c8c0d9b9067e52cac6839e5e5e446906e0603ef1d26378a21cf6f8f42b9b7.
+This agent review does not change source_semantics NOT_CHECKED, human review,
+fact acceptance, publication or the original result. Request001 is not yet
+included in the saved request000 partial reading described above.
+Local Metsera browser check confirmed the August12 sidebar and six open items.
+Temporary test server98764 was stopped. Other browser checks remain pending.
+Current tests:385 reading tests,17 checklist tests and type checking pass.
+The next sections preserve earlier evidence. Their old process statements do
+not override this live checkpoint.
+
+WORKSPACE AND LIMITS
+/Users/bengoodchild/Documents/Claude/deal-storylines
+Branch codex/baseline-audit-20260903, HEAD 8953384.
+The working folder contains substantial uncommitted work. GitHub alone is not
+a complete handoff. Preserve this folder, including .extract-runs. Do not reset,
+clean, blanket-stage, overwrite saved runs or expose credentials.
+No production changes are authorised. No new deployment occurred this turn.
+Stay within the five pilots. The 50-deal run remains deferred.
+Latest user restriction: do not ingest any additional deals until Ben supplies
+the list. Existing retained-deal work and system fixes may continue. This
+restriction overrides any earlier general authority to expand intake.
+
+USER INSTRUCTION
+Continue the agreed plan. Keep a clean handoff and code guide available before
+usage runs out. Latest account check: 63% weekly usage, 37% remaining. Earlier 100% warnings
+belong to the previous window. No automatic reset credit was used.
+
+WHERE THE PLAN STANDS
+docs/core/PLAN.md is the checklist source. lib/admin/launch-plan.js reads it.
+15 tasks remain open, 24 are deferred. Phase 4 and Phase 5 remain incomplete.
+17 local checklist tests pass. The online checklist has not been reverified.
+Checked boxes are not independent proof of every underlying requirement.
+Do not mark the goal complete based on one preview or one passing test group.
+
+LIVE WORK QUEUE
+1. Resume TTY84485 completed with exit0. No proof process remains active.
+   START was sent once after cheap checks passed. No provider calls or new intake.
+   Preserve the original caller and saved packet. No automatic retry.
+   /tmp/preflight-inphi-full-regroup.cjs
+   SHA e78d25a381080b32cacbd09069b1dba25e446f8f3ece93002182c6944d30d880.
+   /tmp/prepare-inphi-full-regroup.cjs
+   SHA 39702c9eedc2417b9338117426ec1be34b2bea6781380541c655ce4bbe82b241.
+   Root and Raman cleared source preparations and the complete caller.
+   One case contains all337 normal records:86 previously grouped plus251 new.
+   Saved result:325 assigned,12 reviewed-unassigned,0 unprocessed,
+   106 containers including15 ongoing anchors.774 exact quotes checked.
+   Four structural holds remain excluded. Seven additions belong to the existing
+   Inphi afternoon opinion meeting. Unknown written opinion dates remain null.
+   All prior accounts and3,776 originals stay unchanged. New sibling outputs:
+   .extract-runs/inphi-six-reviewed-full-regroup-packet-20261027-v1
+   .extract-runs/inphi-six-reviewed-full-regroup-draft-20261027-v1
+   The337-row packet passed normal validation and is saved. Packet receipt SHA:
+   3867d76dea516e5894be7a125dedd4f7236f3a3a9374c81be13057f03ad43e46.
+   Raman passed the exact saved packet. Root approved its review hash, submitted
+   once:9f38671b70243b5765b836297390b1bc73f274e1176541418d55f86ada156797.
+   Historical failure52397:normal assembly returned, but its caller asserted
+   an absent pending field equals[]. The API intentionally omits that field for zero pending records.
+   No output was saved by that failed run. Exact325-member assertion passed.
+   See INPHI-FULL-REGROUP-FAILED-52397-2026-10-27.txt. A separate resume caller
+   passed Raman's independent review and later completed successfully:
+   /tmp/resume-inphi-full-regroup-assembly.cjs
+   SHA4dfa8269fd63ef5574d7a20eda48f533131417d2d12ace8d5279b7b879aa90d1.
+   Root's shared display changes passed16 tests and typecheck. Root authorised
+   one resume run. TTY84485 completed after START was sent once. No provider
+   calls. All saved packet bytes matched. Caller preservation checks passed.
+   Raman independently passed the final saved output. Proof freeze ended.
+   Prior failure52397 and all saved packet/review bytes remain preserved.
+   Historical first no-provider batch caller passed review but then failed:
+   /tmp/prepare-inphi-full-reading-batches.cjs
+   SHAb616c2ffcc90efe9063a81ccfe0ec715c09788bb9d33b838ea197ecfd0a0cfdd.
+   Authorised run73568 failed before writes. Normal batching returned, but its
+   caller checked request IDs at the top level instead of request.binding.
+   Log:/tmp/inphi-full-reading-batches-20261027.log. At that failure,no destination existed.
+   No retry or model call. Independent caller review missed this shape error.
+   The separately authorised v2 corrected only those assertion field paths.
+   Separate corrected v2 ran85413 and completed exit0. Singer independently
+   verified all saved inputs,files,request IDs and exact account values.
+   Successful caller:/tmp/prepare-inphi-full-reading-batches-v2.cjs
+   SHA2013f4d777518a21d50af249f138db35924103981c4aaada2621a98f6da92789.
+   .extract-runs/inphi-six-full-reading-batches-20261027-v1
+   Receipt88d73151b07d3c25a86d83b161294b2a7c34b9f1f424172f03bb5dcb6132ed43.
+   Preparationb4cccd94bdbd3b085499c558781900170eb400ac1c8695aa62534f2297f1a081.
+   Twelve requests cover106 unique groups once,zero blocked. Total1,864,519
+   request bytes,maximum201,091. Twelve unassigned records and four holds stay
+   unchanged.15 DETAIL_ONLY settings remain plans,not applied settings.
+   No model calls,reading claims,acceptance or correction replay occurred.
+   Root requires the system generation path,not a handcrafted deal-specific
+   substitute. No manual reading draft is authorised. Raman reviews execution;
+   Singer checked actual request fields and the claim-validator boundary.
+   Requests contain330 unique records:325 owned plus five context,all NOT_CHECKED.
+   Nulls remain for18 advice substances,five negotiation owners/positions,two
+   written-opinion dates and ten aggregate counts. Eight unbound reference issues
+   remain explicit. Valid citations do not prove claim meaning. Normal validation
+   returns source_semantics NOT_CHECKED. Independent source review remains needed.
+   Final reading assembly still requires the genuine checked correction context.
+   Root authorised and started exactly one existing Inphi request000 generation.
+   Session35062 completed exit0,STRUCTURE_VALID. Frozen SHA:
+   1115a59053e3cb27b7730ea03fe4af0a36ed9561e68269295ae0ec2cd2077cc5.
+   Scope:ten events,23 records,requestdd250c931a5636e54f770f2012211556ab090364c83500d13744b27f33414283.
+   One attempt,zero retries,no other batch,no acceptance or new intake.
+   Saved result .extract-runs/inphi-reading-request000-20261027-v1/generation.result.json
+   SHA6bee129e3a55979cf6bd18adba68cc607f4b3eb1ca72e165a945c1fb47e9dd10.
+   First-call review is in INPHI-FIRST-READING-REQUEST-CHECKLIST-2026-10-27.txt.
+   Singer reviewed all31 claims and four limitations against exact records and
+   sources. No material unsupported meaning found. Ratio2.323 and five-day
+   basis retained; limitation rejects guaranteed97-dollar payment. Held premiums
+   and unowned NDA acts were not restored. Unknown dates/counts remain unknown.
+   Goodall separately checked the four proposal events. These source reviews
+   do not change saved source_semantics NOT_CHECKED or constitute acceptance.
+   Separate actual000/source-review.json SHA:
+   7b3878ac395fb5fbb87b4404669efbe7ff5129de68312a674f512e8905b06e73.
+   It binds exact request,result and frozen files with ten per-event reasons.
+   Usage:66,344 input tokens including6,656 cached;10,221 output including42
+   reasoning tokens.116,916ms. Cost not reported. No further batch authorised.
+   Recommended next scope only:unchanged saved request001,ten events/27 records,
+   sources4-9. SHAcd686d9ea9ac90b7eac7c1b74b1087bec8721154f1ac6fc149024c8a524e24af.
+   No freeze or call for001 is authorised by this note.
+   Ongoing activities require the later bound DETAIL_ONLY display preference.
+   The activity_scope setting alone does not remove them from the timeline.
+2. Metsera explicit local registration is complete. All ten reviews are retained.
+   The38-detail successor is wired as an explicit local reading,not the default:
+   .extract-runs/metsera-board-detail-consolidated-local-20261027-v1
+   Receipt fabb5fcc656abfe3f41f7836b4c90423e8c78c7baf3e4c2e4db2791fb0c2ea20.
+   Revision353ca0d494d08745017e90cc0413f6300fa73262e328b9d2008bca7248ce5ddf.
+   Singer independently checked22 output hashes and all ten retained input
+   artefacts. Complete prior/new basis differs only in layout and consolidation
+   review. Facts,claims,sources,evidence and other metadata remain exact.
+   Two current code files differ from captured592 input pins because root then
+   changed performance code. Saved output/source verification passed; historical
+   code identity is not a claim that current code is unchanged. No default change.
+   No deployment or default registration change. Browser verification of this
+   new353ca0d revision is pending. Earlier local browser checks covered the prior
+   Jan23-only successor:Jan23 source/detail,Aug11 dual-source table,Aug12 advice,
+   Aug17 five payments and closing-certainty facts. Those checks do not verify
+   the new38-detail successor. Earlier test server14989 stopped with exit130.
+   Performance patch reviewed:sidebar histories now travel only with requested
+   events,explicit null prevents stale fallback,and exact prior context remains.
+   Local payload test:246,432 to218,523 bytes,27,909 fewer. This remains above
+   the131,072-byte framework warning level. Server and hosted speed improvements
+   are not established. Root reports66 tests plus five new checks passed.
+   No credentials saved. No online or production state changed.
+3. Preserved failure history:TTY29307 refused the two-case request before saving.
+   The corrected one-case run63180 completed and independently passed. Latest
+   previous verified grouping was86 records/251 pending. The new full-regroup
+   output is saved with hashes below and independently passed.
+   Malformed sources29-33 preparation v1/hashcac8798e remains preserved. Never use it.
+   Root maintains PLAN and CODE-AND-STATUS-GUIDE. This file records live state.
+
+LATEST VERIFIED GROUPING
+New saved full regroup, independent final check passed:
+.extract-runs/inphi-six-reviewed-full-regroup-draft-20261027-v1
+Grouped SHA8b8e5e5a0015ebe5afc24ba9bdcf5ccb323c21915ff89e019efe69cc562969b2.
+Receipt SHA7702d1da1deed62531f5edc80fe6f746b7240ac36c1128741a2ee2bed0dbd6b6.
+106 containers,325 unique members,12 reviewed-unassigned,0 unprocessed.
+15 anchors represent ongoing activity. They need later DETAIL_ONLY display.
+Four structural holds unchanged. All prior86 members and seven Inphi meeting
+additions passed exact checks. All3,776 originals and prior artefacts unchanged.
+No generated claims, model calls, human acceptance or publication.
+
+Previous independently verified account, retained unchanged:
+.extract-runs/inphi-six-sources34-41-partial-grouped-draft-20261027-v1
+Grouped SHA256:
+2e1f3cf0b5148253554314b1d94e55a53ac5e90ba43488c0a7dfdeebf6931c73
+Receipt SHA256:
+28740726b304f3887180ab6279dcae6ffa2a059963f4dc825b03f46d43c5301f
+18 groups: 17 discrete occurrences and one ongoing activity.
+86 unique grouped records, 251 pending and four unchanged structural holds.
+All eight earlier groups are unchanged. Source29 remains periodic updates with
+a period and unknown count, not an invented dated meeting. The later reading
+must use the existing bound DETAIL_ONLY display preference for this activity.
+The activity_scope setting alone does not remove it from the timeline.
+At that historical checkpoint,full reading was blocked by pending grouping.
+The new full regroup above removes that pending-work blocker. Raman checked prior
+groups, original source files and prior artefacts. All3,776 originals unchanged.
+
+RECENT VERIFICATION
+QTS historical conversion: actual retained check passed once, 26 decisions,
+seven unresolved records and one context edge preserved. Only one duplicate
+citation removed. Original failure unchanged. No new extraction or packet5 run.
+Measurement tests42/42, portable conversion4/4 and typecheck pass.
+Current UI/history tests104/104; search/chart/comparison tests60/60.
+These verify local behaviour, not online performance or legal meaning.
+See PRODUCT-FEEDBACK-COVERAGE-2026-10-27.txt for scope and exact test files.
+The 35 original Inphi holds are mapped in
+INPHI-HELD-RECORD-READING-ROUTE-2026-10-27.txt. Twenty-four have existing limited
+presentation support, not factual acceptance. Do not invent missing substance.
+Caller failures and reviewed next-run efficiency changes are recorded in
+INPHI-LOCAL-GROUPING-CALLER-2026-10-27.txt. Do not repeat proof work per record.
+
+LATEST SAVED DRAFT
+.extract-runs/inphi-six-corrections-derived-draft-20261027-v1
+Receipt SHA256:
+5f23bdd6bbdf1af31e15eef228891c7db1efa408539a44b1800c7550dc73cd57
+Derived account:
+combined-fact-account:4c56b92c73550372a251511243220396429d192e91b60536719fcc5e5ca044c3
+Root checked the receipt hash and recorded counts. Raman independently verified
+all 3,776 original files, 30 prior preparation/output files and four new content
+hashes. All six original values/checks remain in history; both opinion written
+dates remain null. No grouping reused, model calls, acceptance or publication.
+
+READING THIS HANDOFF
+The queue above is current. The sections below record the order of the work.
+Statements such as "not yet applied" describe their checkpoint, not a reversal
+of later saved results. Use the latest exact receipt and its independent check.
+The full architecture and restart guide is CODE-AND-STATUS-GUIDE-2026-10-20.txt.
+Do not repeat extraction merely to recreate a historical checkpoint.
+
+INPHI: FINISHED PROCESSING, NOT ACCEPTED
+Run: .extract-runs/inphi-ordinary214-audit27-20261020-v2
+Frozen SHA256:
+73cdfae0b0fa168ae53ce13d644ca8874b6a5a37f7cf0c4ca1dfc667da5c3f13
+Final batch 35 result SHA256:
+c3e361659a94db00616a0ab20f5d514efc9c3292d5e5e42a6d3520266038c537
+Job version 414, processing status READY. All 76 passages extracted.
+4,332 saved-file hashes and three final batch-file hashes verified.
+60 audit groups, 341 assessments, eight proposed corrections.
+Coverage and field support remain PARTIAL. 35 extraction holds remain.
+The invalid source ID in candidate ee0a0894... is excluded from verified field
+support. The final issues include FIELD_SUPPORT_INCOMPLETE and
+SOURCE_AUDIT_FINDING_INVALID. Raw output is preserved.
+The Qatalyst opinion split across passages 73/74 is one opinion, not two.
+Two proposed whole-value corrections fail the old profile's completeness rule.
+They later passed prospective checks and were applied only to the separate
+six-correction draft identified above. Original audit errors remain unchanged.
+Read INPHI-FINAL-AUDIT-2026-10-27.txt for exact source findings.
+
+FINAL MEASUREMENT: VERIFIED WITHOUT RERUNNING EXTRACTION
+The initial reporting attempt failed because the filesystem device changed.
+The same launcher bytes no longer had the original device identity.
+The repair separates historical reporting from permission to execute now.
+It verifies original policy, request, journal, source history and byte hashes.
+Live executable identity checks remain strict. Frozen files are unchanged.
+Actual report: INPHI-FINAL-MEASUREMENT-2026-10-27.json in this directory.
+SHA256: 5130049739d039cba5a4e7b3914c699a2929a2446e3e588d8b3290aa6f68235a
+138 completed calls, zero transport failures, 77 planned no-call pauses.
+5,383,214 input tokens; 461,157 output tokens. Included cached/reasoning counters
+must not be added again. Model operation time 9,165,513 ms, about 153 minutes.
+This is not page latency or measured lawyer-review time. Dollar cost unknown.
+Overall semantic and linkage error rates remain unmeasured.
+
+REPAIR CODE AND VERIFICATION
+lib/storylines/codex-cli-model-provider.js:
+  shared pure describeCodexCliRequest; live provider still checks current file.
+lib/storylines/retained-run-call-measurement.js:
+  optional historicalInvocationBase, exact original identity and request checks.
+lib/server/ordinary-source-execution-registry.js:
+  readPinnedOrdinarySourceSelection, read-only result without execution methods.
+scripts/experiments/measure-local-ordinary-development.cjs:
+  pinned frozen-file hash, saved source selection and admission history checks,
+  before/after inventories, no executable provider or model call.
+scripts/experiments/run-local-ordinary-development.cjs:
+  exports existing pure source-history helpers for the reporting command.
+Tests: provider/helper 126 pass; caller six pass; registry 35 pass;
+launch-plan 17 pass. Independent review found no blocker.
+Root reran these together: 184 passed, zero failures/skips, 25.33 seconds.
+The caller tests replace a synthetic launcher with identical bytes/new inode:
+live execution verification refuses, historical reporting passes, zero new calls.
+Changed bytes and changed source admission still refuse.
+No fresh full-suite pass is claimed. Earlier full-suite counts are historical.
+
+QTS: FAILED PACKET PRESERVED
+All 74 passages and 52 audit groups finished in the earlier extraction run.
+The later grouping workflow has reviewed packets 0-4. Packet 5 failed quota.
+Directory: .extract-runs/qts-pending-grouping-20261020-v1/grouping-5-v7
+Frozen SHA256:
+db7a247be626a84d7ba440a16d113032a9c2c0f37427f85988efdaf5bd9d3978
+One call, zero retries, no final answer, no successful result.
+All five frozen input-file hashes still match.
+The existing runner cannot safely rerun that reservation or use another suffix.
+Do not delete, rename or overwrite it. No new attempt has been made this turn.
+Do not spend effort on a chain of retry wrappers. Continue independent safe work.
+
+HISTORICAL CORRECTION CHECKPOINTS, NOT THE CURRENT QUEUE
+The first audit diagnostic change passed 78 focused tests, but review found it
+would alter reconstructed historical audit identifiers. That change is removed.
+The original validator function is byte-identical to the frozen Inphi version.
+A separate describeSourceAuditProposalValue helper explains incomplete versus
+malformed values without changing saved errors or identifiers. 98 tests pass.
+Root checked the actual two opinions: INCOMPLETE diagnostics, unchanged audit
+bytes and old VALUE_INVALID codes. No hold was removed.
+The written-confirmation date remains null. No date is inferred from oral delivery.
+Explicit prospective profile 2.15 now permits an unstated written date without
+weakening oral timing, recipient or proof requirements. It has generic validator
+routing, not default execution activation. Old profiles remain unchanged.
+Focused tests and independent review pass. Both actual unchanged opinion values
+pass its completeness check while remaining incomplete under 2.14. This is not
+source acceptance. See INPHI-OPINION-PROFILE-CHECK-2026-10-27.txt.
+The new test is included in scripts/run-active-tests.js.
+A narrow prospective correction module now qualifies exact old 2.14 opinion
+proposals under explicit 2.15 without rewriting their original audit. It retains
+original errors, dispositions and source findings. Independent code review and
+19 focused tests pass. Root's catalogue-inclusive check passes 20 tests.
+Root prepared both actual proposals in memory, using the unique BASE revision
+from revision-lineage, not an arbitrary later clarification. Both pass with
+11 evidence spans each, written date null and SOURCE_REVIEW_REQUIRED:
+prospective-audit-proposal-correction:2b360746e9dd57a4e77e352607412a98fe15a82cc3e472dbbeec8ea648a52332
+prospective-audit-proposal-correction:728a32acab8c0b21c7c09096945cd120403ac56c5781ce8e14b23d9d43f09fdb
+At this checkpoint,no correction had been selected or applied. Source review
+supports both exact proposed values. They describe ONE opinion across two
+passages, not two deliveries. See
+INPHI-PROSPECTIVE-OPINION-SOURCE-REVIEW-2026-10-27.txt.
+No written date is invented. The second record's missing advice link remains a
+linkage omission. Normal reviewed grouping must prevent double-counting before
+any reader is built from these draft corrections.
+An initial read-only preparation refused multiple revisions before lineage was
+resolved. No data changed. These are offline checks, not repeat model calls.
+The description-only correction helper now reconstructs the selected audit
+profile's actual request and verifies original extraction records. Exact request
+checks and description-only restrictions remain. Independent review and tests
+pass. Root's combined audit/profile/correction/catalogue run passes 68 tests.
+Actual preparation first refused all model rows, correctly excluding pauses and
+reconciliation from original extraction evidence. A second read-only preparation
+using the 76 completed source-unit-extraction records passed. It produced:
+valid-source-audit-proposal-correction:6a8e8e0609f1157c2a49d644d55742263371b6f8fef8326dad8c062f91c9e243
+Five exact evidence spans; SOURCE_REVIEW_REQUIRED; zero provider calls;
+application, human acceptance and publication false. It was prepared in memory,
+not saved/applied as a new fact account. The original audit hash stayed:
+25f6fee10b6d7d0446c3e9de61bcda9ef2b271c72c0da1a551eb57e90d615055
+The independent description review supports only the precise deletion of
+processing commentary. See INPHI-DESCRIPTION-CORRECTION-REVIEW-2026-10-27.txt.
+The September 30 timing proposal is disputed. The source explicitly dates the
+Board discussion. Do not remove its relative timing merely because an audit
+proposed removal. See INPHI-CORRECTION-REVIEW-2026-10-27.txt.
+
+PERFORMANCE CHECK
+COMPILED-READER-PERFORMANCE-2026-10-27.txt records actual local Metsera checks.
+Checked data loader: about 40-51 ms cold. Page handler: 64 ms cold, 4.6 ms warm.
+Event sidebar handler: 0.69 ms. Warm access reads no original files.
+These checks do not explain seconds-long browser delays. Keep source verification;
+no new cache authority or skipped checks are justified by this evidence.
+The initial hosted 401 responses were not useful application timings. Root
+verified Vercel CLI project deal-storylines/codenamehashs-projects and checked
+the exact preview with existing Vercel authentication. Header inspection then
+confirmed the APP's separate HTTP Basic sign-in: realm "Deal Storylines review".
+No current app credential was established. No auth setting or secret changed.
+Hosted browser/page/sidebar latency remains unverified past this boundary.
+Local handler tests use explicit fixture authentication, not bypassed live auth.
+
+LOCAL FOLLOW-UP CHECKS
+The prospective correction consumer now passes 20 focused tests, including a
+fresh-process synthetic application. Actual Inphi records remain unchanged.
+tests/combined-split-opinion-reading.test.js adds five synthetic checks through
+normal grouping and reading. One joined opinion statement retains both source
+records. Distinct opinions remain separate. This supplies a source-correct
+generation response; it does not prove automatic duplicate detection or count
+opinions from fact rows. A hostile two-opinion response with valid references
+passes structural checks but remains source_semantics NOT_CHECKED and
+fact_acceptance false. Citations alone are not meaning verification. It is now
+in the active test catalogue.
+The page and sidebar could request the same pending event twice. The local fix
+in components/storylines/useLawyerReadingDemand.js shares pending requests while
+keeping each caller's cancellation separate. Goodall reports 58 focused tests
+and type checking pass. Independent review found no concrete defect and reran
+the 58 focused checks successfully. Root's combined UI/client/correction/grouping
+and catalogue run passes 60 tests, zero failures or skips. This is not deployed
+and is not yet proof of the hosted delay's cause. The three-request limit covers
+event details, not membership, source or search requests.
+The full active regression attempt stopped in group two: 628 passed, five failed.
+Its temporary log is /tmp/ds-root-current-regression-20261027.log. Four portable
+tests detected code changing while they ran. Root ran this suite concurrently
+with profile integration edits, so these need a stable-code rerun. One retained
+QTS test failed first on the changed session PATH; running its child with the
+verified old environment then reached the old durable-identity policy refusal.
+No frozen runtime or test expectation was weakened. Later groups did not run.
+The independently checked census is complete:
+INPHI-DISPOSITION-CENSUS-2026-10-27.json and its matching .txt.
+JSON SHA256: 0c3dc19a5ea60aaf50839b79e6ebd77f145b87bb933232fe1b181958fc3fb349.
+All 341 identities reconcile: 35 extraction holds, four structural numeric
+holds, 11 negative imported model checks and 44 ordinary diagnostic flags.
+These populations overlap. All 341 remain UNQUALIFIED and excluded from
+automation. Zero revisions are eligible. This is not a semantic accuracy rate.
+The acceptance trace in GENERATED-READING-ACCEPTANCE-CHECK-2026-10-27.txt found
+no automatic promotion of unchecked generated claims to accepted facts. Its
+43 tests pass. This does not establish factual accuracy or completed release
+qualification. The next shared fix under development is an explicit new proof
+for source wording such as "premium of approximately 30% over ...". Three
+existing premium records fail the old word-order rule. Old proof versions and
+actual holds must remain unchanged. No new profile is active for extraction.
+The explicit premium proof v3 and profile 2.16 now pass 28 root checks including
+the active catalogue. Actual unchanged values and admitted bytes now pass for
+all three premiums; old proof IDs pass 108 compatibility comparisons. See
+INPHI-PREMIUM-PROOF-CHECK-2026-10-27.txt. Explicit development-engine integration
+then exposed missing exact-version routes. Those existing routes are now wired
+for 2.16, requiring prompt 1.5; no ordinary job/provider/default activation.
+The engine, audit and cold reconstruction regression now passes. Raman's
+combined integration/legacy suite passes 56 tests; independent review passes.
+Root reran type checking after the route edits; it passes.
+Code was held stable for the four affected immutable tests. They now pass.
+The remaining groups also ran; outcomes and known failures are below.
+Logs: /tmp/ds-root-stable-continuations-20261027.log and
+/tmp/ds-root-remaining-groups-20261027.log. No full-suite pass yet.
+The 18 reported-only advice rows already have a safe presentation path. They
+can say that advice occurred without claiming its undisclosed substance.
+Do not build a new representation merely to clear their completeness holds.
+The two exact independently source-reviewed opinion selections are prepared
+and verified as separate local draft artefacts. Separate draft application is
+complete and independently verified. Partial reviewed grouping is now saved,
+with the remainder explicitly pending, as detailed below.
+Original runs remain immutable. The remaining contact and meeting holds have
+been reviewed against adjacent Background passages, as described below.
+No model call or publication is part of these tasks.
+Contact/meeting review is saved in
+INPHI-CONTACT-MEETING-HOLD-REVIEW-2026-10-27.txt. Only the missing Tamer-Ignatin
+meeting-owner link is a clear mechanical omission. The other three cases do
+not support adding exact dates or participants from adjacent passages.
+The two opinion selection artefacts are saved at the new
+path .extract-runs/inphi-opinion-prospective215-draft-selections-20261027-v1.
+Preparation and independent verification passed. preparation.json SHA256:
+f3fcc8d69f3722ff5571a64a4f4901c2ea7a03cc41f3b9db61c9a5879404e97f.
+All 3,776 original source files are unchanged. Both selections retain eleven
+evidence spans and null written dates, with NOT_CHECKED/NOT_REVIEWED states.
+Root authorised application only into a separate NEW local derived draft,
+followed by normal actual meeting grouping and independent verification before
+display/count. No original store, registration or published reading may change.
+Four other supported whole-value audit proposals cannot use the current
+description-only correction helper. A shared explicit version of that existing
+helper is implemented after the regression freeze ended.
+It must preserve original PARTIAL/UNCERTAIN findings and dependency
+holds, require independent whole-value review and never clear numeric holds.
+The test-first whole-value work currently leaves intentional failing tests in
+tests/valid-source-audit-proposal-correction.test.js. Initial result: 11 pass,
+five expected failures. These now pass after implementation. Do not report
+the whole working tree as green: the historical QTS conversion issue remains.
+The independent reviewer requested stronger coherently bound negative fixtures.
+Those refinements are complete and independently reviewed. Singer owns the
+production change; Raman independently reviewed it. The combined root check
+passes 79 tests across correction, consumer, prospective correction, packet
+grouping and split-opinion suites. Type checking also passes. Both /1 correction
+IDs remain unchanged. Application refuses audit-held or structurally held
+reference targets even if their original extraction disposition was resolved.
+Three actual /2 preparations completed in session 99260, with exactly the
+76 COMPLETED source-unit-extraction model records, not failed/pause or
+reconciliation records. The first caller chose a later standstill revision
+instead of BASE and refused before writes. Unique BASE selection is now used.
+Root checked the saved fact account selects standstill revision4cca2750...,
+not later3e97.... At this checkpoint,no actual /2 application had occurred.
+Saved directory: .extract-runs/inphi-whole-value-correction-selections-20261027-v1.
+Preparation SHA256: a94a40488a414ea659c7db8c495d50d092b49b50194f696b537f72b17ffc11d2.
+The three selections have four, eight and ten evidence spans respectively.
+All 3,776 original files remain unchanged. Raman verifies saved artefacts.
+Actual opinion draft application completed in session 28183 and passed
+independent verification. It used the existing proof-verification session
+around all reads and checks. An earlier
+preparation failed before writes because its caller used audit.profile rather
+than audit.audit_profile. The corrected caller's required IDs, profile and
+selection inputs passed a separate cheap check. No model call is involved.
+The saved destination is
+.extract-runs/inphi-opinion-prospective215-derived-draft-20261027-v1.
+Receipt SHA256: ba02ba19ebf40e93bad6e45818631a29d8160c2f9bf7f634826e028544db5755.
+337 records: exactly two replacements; 335 unrelated records and four
+structural held rows unchanged. Original checks remain in correction history.
+The grouping request uses the Inphi October 28 afternoon meeting and both
+Qatalyst records. Request ID:
+3157a76f3c4f1206ac84fb7754fedb217613fa36dbd6bd594128fca533c3f4b9.
+That first preparation contains no grouping output. No model call, accepted
+opinion count or publication exists.
+All 3,776 original files and eight prior-preparation files remain unchanged.
+An agent-authored ownership draft was subsequently prepared separately at
+.extract-runs/inphi-opinion-agent-grouping-draft-20261027-v1, explicitly not a
+native provider response. Its three decisions have independent semantic
+support, but the first request lacks the explicit selected-meeting policy
+needed for normal verified assembly. A NEW explicit-policy request is saved at
+.extract-runs/inphi-opinion-agent-grouping-policy-draft-20261027-v1.
+Receipt SHA256: dfe76ed049ee527e689c17fceb3537ff230cd25a91a71aa157e88cda797890f5.
+Request ID: ede97bcc686440bbd20ae268e7f34dae99d5703fcbd26e6efd0e334afbc4cc8f.
+Policy: VERIFIED_SELECTED_MEETING_OWNER_V2. The derived draft reproduced
+exactly; original and prior-preparation inventories are unchanged. Independent
+binding-specific review passed. Source-review SHA256:
+5ae3f00e6e81baa8a8788fd1b3d59e12e7b58aaf48cf1be649924c7303cda028.
+Normal whole-account /1 assembly then refused before writes with
+ORDINARY_READING_DISPLAY_GROUPS_INVALID: the other meeting-detail records in
+the 337-record account are unassigned. This is a correct scope refusal, not
+an opinion evidence failure. The grouped-output directory does not exist.
+All original and derived hashes remain unchanged. The existing packet /3
+path can preserve other records explicitly pending. Preparation is assigned,
+with cheap downstream prerequisite checks before costly reconstruction.
+Even a partial grouping result cannot generate a full reading while pending
+records remain. Do not present this three-record check as full-deal readiness.
+Cheap packet preflight found a shared code defect before another reconstruction:
+combined-event-grouping-packet emits ordinary meeting-anchor schema 1.2 for
+selected correction children, while display validation correctly requires the
+existing draft-correction schema 1.3. Whole-account assembly already selects
+1.3 when correction input exists. The new test reproduced the failure, and
+the narrow existing-schema selection fix now passes all 47 packet tests and
+independent review, including captured legacy packet identity checks. The
+display validator is unchanged. Actual partial packet assembly completed through
+the normal APIs. Independent source review SHA256:
+c5a6ff76f74d5abe0429b1c1ca6023e5251f836333aad41bc34793de5433fc13.
+Saved directory: .extract-runs/inphi-opinion-agent-partial-grouped-draft-20261027-v1.
+Grouped SHA256: a07e3750367300a78dd7acb74f6f5144c8beaea0d122200fa7252818a120d5d9.
+Receipt SHA256: 842bc4ad01002e30df056b7c7c1a9fbfc182b6289a72fd916049a9452e64510f.
+One event, three grouped fact records, 334 pending, four structural holds,
+zero generated claims. Reading generation refuses GROUPING_INCOMPLETE.
+Root separately checked saved hashes, review/receipt bindings and counts.
+All original source files remain unchanged. No provider call or acceptance.
+The temporary caller exited; its temporary localhost debugger is closed.
+The historical remaining-suite run stopped in group 11: 3,587 passed, four failed and
+eight skipped across groups 2-11. Three failures compare historical invocation
+identity with today's changed filesystem device. One historical omission test
+requires a missing temporary runtime. Four test-only fixes now pass, preserving
+the complete original invocation/request and full omission packet checks.
+Independent review subsequently passed. Files: meeting-detail-profile.test.js,
+reported-calculation-profile.test.js and qts-two-source-omission.test.js.
+No live execution checks or frozen files changed. No full-suite pass claimed.
+The historical test repair now covers six cases across five test files, adding
+narrative-support-provider.test.js and metsera-narrative-support-result.test.js.
+All six pass independent review and execution. Journal attempt/response hashes
+and exact full historical invocation/prompt identity are checked. Binary hashes
+are checked where retained; the old Metsera execution never saved a binary SHA,
+so that case verifies retained response integrity, not current executable bytes.
+Root ran the five affected files in full: 41 pass, zero failures or skips.
+Log: /tmp/ds-root-historical-test-fixes-20261027.log.
+Groups 12-17 finished in session 58609, log
+/tmp/ds-root-final-groups-20261027.log: 1,212 pass, two fail. Those two are
+historical narrative tests using current invocation identity for saved proof
+(narrative-support-provider and metsera-narrative-support-result). Diagnosis
+and test-only repair are assigned, with strict journal integrity review.
+Final group 18 ran separately: 48 pass, zero fail,
+/tmp/ds-root-trust-release-20261027.log. The four immutable tests still run in
+session 99507 completed: four pass, zero failures/skips, 2,097 seconds.
+The production-code freeze is released. Singer owns existing correction-helper
+/2 and its selection consumer; Goodall owns the packet anchor-schema fix.
+Raman independently reviews both. No new full-suite pass is claimed while
+these changes and the historical QTS conversion-test issue remain open.
+
+Test runtime diagnosis, read-only: package-bound-grouping-duplicate-continuation
+uses the preserved v3/v4 path. At 26m48s, four grouping packets were complete,
+reading batches 0 and 1 had saved results, and batch 2 of six was prepared.
+The test process waits for synchronous child processes. An active descendant
+was using 103.7% CPU in pending-bridge verification. The observed chain was
+v4 action -> duplicate converter -> v4 reopen -> pending bridge. Each child
+starts a new verification session, so its cache cannot reuse checks from its
+parent. Each reading freeze/run checks the same four-packet history again.
+This is finite progress through test lines 307-312, not evidence of a retry or
+unbounded loop. Final assembly remains required. No process was stopped or
+restarted, no profiler was attached, and no production/test file was changed
+for this diagnosis. The run subsequently completed successfully and the freeze
+was released. This paragraph records the cause of its 35-minute duration.
+
+1. Classify final Inphi proposed corrections. Separate invalid response shape
+   from genuine source uncertainty. Fix shared causes, not deal-specific text.
+2. Preserve and verify any derived correction independently. Never equate a
+   successful source audit or processing status with factual acceptance.
+3. Continue the remaining plan in order. Phase 4 includes chronology, readable
+   summaries, revision handling, source-state display, automated qualification,
+   structured search/comparison and complete five-deal feature evaluation.
+   Phase 5 includes measured quality, independent review, shared failure fixes
+   and adversarial examples. Do not silently defer these.
+4. Reconcile and verify the online checklist when a scoped private update is
+   ready. No live update has been performed during this reporting repair.
+
+FULL CODE GUIDE AND HISTORY
+CODE-AND-STATUS-GUIDE-2026-10-20.txt, sections 1 onward, contains architecture,
+entry points, product views, exact QTS source/package identities and workflows.
+HANDOFF-2026-10-20.txt retains the detailed historical work log.
+Statements there that a process is running or usage is exhausted are historical.
+Use this file for current state. Temporary /tmp logs may disappear on restart.
+The final Inphi report and audit review are saved here, not only in /tmp.
+All 64 code-file references in the full guide were checked and exist locally.
+Verification supplement:
+No additional deal intake until Ben supplies the list. Existing work only.
+The63-file reading group passes385tests,0failures,0skips.
+The corrected-reading synthetic integration passes3tests, independently reviewed.
+Actual request000 generation completed once. See the live checkpoint above.
+Local browser check of revision353ca0d confirms August12 sidebar: six open items,
+retained qualifications and advice. Other interactions remain to be checked.
+Temporary local server98764 was stopped after this check. No saved credentials
+or online deployment changed. The initial page still warns at221kB.

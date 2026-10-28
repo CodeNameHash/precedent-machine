@@ -124,7 +124,7 @@
       "max_days": 3,
       "estimate_basis": "Source-derived code, route and Git recovery audit with durable evidence closeout.",
       "external_date": null,
-      "status": "not_started",
+      "status": "complete",
       "start_after": [
         "W0"
       ],
@@ -149,7 +149,7 @@
       "max_days": 1,
       "estimate_basis": "One live coord/deal-terms tip snapshot that binds copied PROTOCOL.md, PINS.md, A-0007 and A-0008 bytes to the fetched tip commit and source paths. Optional A-0004 and A-0006 history may be copied from the same snapshot, but only verified DA-C3 gates W2.",
       "external_date": null,
-      "status": "not_started",
+      "status": "complete",
       "start_after": [
         "W0"
       ],
@@ -174,7 +174,7 @@
       "max_days": 8,
       "estimate_basis": "Workshop and screen-state design. Ben decision delay is separate.",
       "external_date": null,
-      "status": "not_started",
+      "status": "in_progress",
       "start_after": [
         "W0"
       ],
@@ -191,7 +191,7 @@
          "name": "Proof-scope documents and decision lock",
           "plain_english_description": "Puts the product scope, feature list, proposed 50 transactions and unresolved decisions into one consistent set.",
           "summary": "Align the proof scope, feature register, corpus proposal and open decision record.",
-          "status": "not_started",
+          "status": "complete",
           "min_days": 1,
           "max_days": 2,
           "start_after": ["W0"],
@@ -208,34 +208,34 @@
          "name": "Prototype and programme demo surfaces",
           "plain_english_description": "Gives the product owner a working example of every agreed user task.",
           "summary": "Provide the repository-hosted prototype and Ben-visible programme demo surfaces for the fixed W1 workflow pack.",
-          "status": "not_started",
+          "status": "complete",
           "min_days": 2,
           "max_days": 3,
           "start_after": ["W1-1"],
           "completion_requires": [],
           "decision_requires": [],
           "brief_path": "docs/workstreams/W1-2.json",
-          "owner": null,
-          "branch": null,
-          "base_commit": null,
-          "brief_review_state": "drafted"
+          "owner": "prototype demo agent",
+          "branch": "workstream/w1-2-prototype-demo-surfaces",
+          "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+          "brief_review_state": "checked"
         },
         {
           "id": "W1-3",
          "name": "W1 candidate and validator binding",
           "plain_english_description": "Creates one fixed product version for approval whose contents cannot change unnoticed.",
           "summary": "Freeze the demonstrated W1 candidate and bind every required approval case, artefact and proof-feature status by digest.",
-          "status": "not_started",
+          "status": "complete",
           "min_days": 1,
           "max_days": 2,
           "start_after": ["W1-1", "W1-2"],
           "completion_requires": [],
           "decision_requires": [],
           "brief_path": "docs/workstreams/W1-3.json",
-          "owner": null,
-          "branch": null,
-          "base_commit": null,
-          "brief_review_state": "drafted"
+          "owner": "candidate binding agent",
+          "branch": "workstream/w1-3-candidate-validator-binding",
+          "base_commit": "4ee4dcbc716e555b455e39d55734fd9b5d2d89bb",
+          "brief_review_state": "checked"
         },
         {
           "id": "W1-4",
@@ -512,9 +512,9 @@
       "estimate_kind": "external",
       "min_days": null,
       "max_days": null,
-      "estimate_basis": "A-0004 remains historical PM contract context only. It may be copied from the same W0P live snapshot, but it does not gate W2 closure.",
+      "estimate_basis": "A-0004 is historical PM contract context. W0P preserves its exact bytes because it is the first record in the verified contract-delivery chain; it does not separately gate W2 closure.",
       "external_date": null,
-      "status": "external",
+      "status": "complete",
       "start_after": [],
       "completion_requires": [],
       "gate": "M0",
@@ -534,9 +534,9 @@
       "estimate_kind": "external",
       "min_days": null,
       "max_days": null,
-      "estimate_basis": "A-0006 remains historical PM contract context only. It may be copied from the same W0P live snapshot, but it does not gate W2 closure.",
+      "estimate_basis": "A-0006 is historical PM contract context. W0P preserves its exact bytes because DA-C3 depends on this earlier contract-delivery record; it does not separately gate W2 closure.",
       "external_date": null,
-      "status": "external",
+      "status": "complete",
       "start_after": [
         "DA-C1"
       ],
@@ -560,7 +560,7 @@
       "max_days": null,
       "estimate_basis": "A-0007 remains external until W0P records one live content-bound snapshot receipt for the fetched coord/deal-terms tip, PROTOCOL.md, PINS.md and A-0007 bytes.",
       "external_date": null,
-      "status": "external",
+      "status": "complete",
       "start_after": [
         "DA-C2"
       ],
@@ -586,7 +586,7 @@
       "estimate_basis": "A-0008 remains external until W0P records one live content-bound snapshot receipt for the fetched coord/deal-terms tip, PROTOCOL.md, PINS.md and A-0008 bytes. A-0008 remains informational only: Deal Storylines still owns target CIK, transaction anchor and ordinal, and A-0008 is not a corpus admission or Ben approval.",
       "external_date": null,
       "external_ref": "Precedent Machine A-0008",
-      "status": "external",
+      "status": "complete",
       "start_after": [
         "DA-C3"
       ],

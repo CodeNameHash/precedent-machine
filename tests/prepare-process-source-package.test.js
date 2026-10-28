@@ -20,6 +20,59 @@ const root = path.resolve(__dirname, '..');
 const script = path.join(root, 'scripts/prepare-process-source-package.js');
 const networkGuard = path.join(root, 'tests/helpers/ci-no-network-guard.cjs');
 
+for (const promptVersion of ['1.2.0', '1.3.0']) test(`selected ${promptVersion} source packages retain the exact prompt proof and refuse incomplete sets`, async t => {
+  const { createOrdinaryAnalysisResultFixture } = require('./helpers/ordinary-analysis-result-fixture');
+  const { prepareProcessSourcePackage } = require('../lib/server/phase1c-preview-source-package');
+  const { PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE } = require('../lib/storylines/phase1c-candidate-source-audit');
+  const saved = await createOrdinaryAnalysisResultFixture(t, {
+    assessmentPartition: 'DEVELOPMENT', extractionPromptVersion: promptVersion, storeFormat: 'legacy-v1' });
+  const store = createFilePhase1AStore({ directory: path.join(saved.sourceDirectory, 'analysis') });
+  const original = store.getRun(saved.job.outcome.analysis_run_id);
+  const snapshot = store.getSnapshot(saved.job.outcome.analysis_snapshot_id);
+  const options = { sourceDirectory: saved.sourceDirectory, analysisSnapshot: snapshot,
+    sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE };
+  const outputDirectory = path.join(saved.root, 'prompt-package');
+  await prepareProcessSourcePackage({ ...options, outputDirectory });
+  const copied = createFilePhase1AStore({ directory: path.join(outputDirectory, 'analysis'), readOnly: true })
+    .getRun(original.analysis_run_id);
+  const fields = ['extraction_prompt_version', 'extraction_prompt_binding', 'extraction_prompt_start_input'];
+  for (const field of fields) assert.deepEqual(copied[field], original[field]);
+  const file = path.join(saved.sourceDirectory, 'analysis/phase1a-analysis.json');
+  const state = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const field of fields) {
+    const changed = structuredClone(state);
+    delete changed.runs[original.analysis_run_id][field];
+    fs.writeFileSync(file, JSON.stringify(changed));
+    const invalidOutput = path.join(saved.root, `missing-${field}`);
+    await assert.rejects(prepareProcessSourcePackage({ ...options, outputDirectory: invalidOutput }),
+      /PROCESS_SOURCE_PACKAGE_ANALYSIS_RUN_INVALID|READ_SCOPE_ANALYSIS_RUN_IDENTITY_INVALID/);
+    assert.equal(fs.existsSync(invalidOutput), false);
+  }
+  for (const field of ['extraction_prompt_binding', 'extraction_prompt_start_input']) {
+    const changed = structuredClone(state);
+    changed.runs[original.analysis_run_id][field] = null;
+    fs.writeFileSync(file, JSON.stringify(changed));
+    const invalidOutput = path.join(saved.root, `malformed-${field}`);
+    await assert.rejects(prepareProcessSourcePackage({ ...options, outputDirectory: invalidOutput }),
+      /READ_SCOPE_ANALYSIS_RUN_IDENTITY_INVALID/);
+    assert.equal(fs.existsSync(invalidOutput), false);
+  }
+  for (const [label, mutate] of [
+    ['changed-version', run => { run.extraction_prompt_version = promptVersion === '1.2.0' ? '1.3.0' : '1.2.0'; }],
+    ['changed-binding', run => { run.extraction_prompt_binding = 'analysis-extraction-prompt:changed'; }],
+    ['changed-start-input', run => { run.extraction_prompt_start_input.idempotency_key = 'changed'; }],
+    ['experimental-window', run => { run.prior_source_window = { version: '1.0.0', max_prior_units: 1, max_window_bytes: 1000 }; }],
+    ['experimental-input-window', run => { run.extraction_prompt_start_input.prior_source_window = { version: '1.0.0', max_prior_units: 1, max_window_bytes: 1000 }; }]
+  ]) {
+    const changed = structuredClone(state); mutate(changed.runs[original.analysis_run_id]);
+    fs.writeFileSync(file, JSON.stringify(changed));
+    const invalidOutput = path.join(saved.root, label);
+    await assert.rejects(prepareProcessSourcePackage({ ...options, outputDirectory: invalidOutput }),
+      /PROCESS_SOURCE_PACKAGE_ANALYSIS_RUN_INVALID|READ_SCOPE_ANALYSIS_RUN_IDENTITY_INVALID/);
+    assert.equal(fs.existsSync(invalidOutput), false);
+  }
+});
+
 async function savedSource(t, { storeFormat } = {}) {
   const fixture = await createBackgroundSourceFixture();
   const section = buildBackgroundSection(fixture);

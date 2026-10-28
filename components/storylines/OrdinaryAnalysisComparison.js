@@ -3,7 +3,7 @@
 const React = require('react');
 const { SourceEvidence } = require('./SourceEvidence');
 const { decodeOrdinaryAnalysisComparisonAvailability, compareOrdinaryAnalyses,
-  loadOrdinaryComparisonEvidence, decodeOrdinaryAnalysisComparisonLocation,
+  loadOrdinaryComparisonEvidence, loadOrdinaryComparisonEvent, decodeOrdinaryAnalysisComparisonLocation,
   observeOrdinaryAnalysisComparisonLocation, pushOrdinaryAnalysisComparisonLocation,
   replaceOrdinaryAnalysisComparisonLocation }
   = require('../../lib/client/ordinary-analysis-comparison');
@@ -12,7 +12,7 @@ const h = React.createElement;
 const CONCEPTS = Object.freeze([
   ['governance.decision', 'Board decisions'], ['bid.proposal', 'Proposals'],
   ['bid.change', 'Changes to proposals'], ['meeting.occurrence', 'Meetings'],
-  ['contact.event', 'Calls and other contacts'], ['negotiation.event', 'Negotiating positions'],
+  ['contact.event', 'Calls and other contacts'], ['negotiation.event', 'Negotiations'],
   ['process.material_event', 'Material process events'],
   ['process.important_event', 'Other important events'], ['process.signing', 'Signing'],
   ['process.deal_jump', 'Deal jumps'], ['exclusivity.request', 'Exclusivity requests'],
@@ -55,6 +55,35 @@ function ComparisonSource({ release, fact, link, index, fetcher }) {
         : h('p', { role: 'status' }, 'Loading saved source…'));
 }
 
+function SavedComparisonEvent({ release, fact, fetcher }) {
+  const [state, setState] = React.useState({ status: 'IDLE', result: null });
+  const loading = React.useRef(false);
+  async function load() {
+    if (loading.current || state.status === 'READY') return;
+    loading.current = true; setState({ status: 'LOADING', result: null });
+    try {
+      const result = await loadOrdinaryComparisonEvent({ release, fact, fetcher });
+      setState({ status: 'READY', result });
+    } catch { setState({ status: 'ERROR', result: null }); }
+    finally { loading.current = false; }
+  }
+  return h('details', { onToggle: event => { if (event.currentTarget.open) void load(); } },
+    h('summary', null, 'Open saved event'),
+    state.status === 'READY' ? h('section', { 'aria-label': 'Saved reviewed event facts' },
+      h('p', null, 'Reviewed facts in this saved set. This is not a full account of the event.'),
+      state.result.facts.map(row => h('article', { key: row.record_id },
+        h('p', null, row.date || 'Exact timing not stated'), h('h4', null, row.heading),
+        row.lead && h('p', null, row.lead),
+        row.details.length > 0 && h('ul', null,
+          row.details.map((detail, index) => h('li', { key: index }, detail))),
+        row.source_links.map((link, index) => h(ComparisonSource,
+          { key: link.evidence_span_id, release, fact: row, link, index, fetcher })))))
+      : state.status === 'ERROR' ? h('div', null,
+        h('p', { role: 'alert' }, 'This saved event could not be verified.'),
+        h('button', { type: 'button', onClick: () => void load() }, 'Retry event'))
+        : h('p', { role: 'status' }, 'Loading saved event…'));
+}
+
 function ComparisonResults({ result, availability, styles, fetcher }) {
   if (!result) return null;
   const members = new Map(availability.eligible_releases
@@ -81,13 +110,30 @@ function ComparisonResults({ result, availability, styles, fetcher }) {
       h('h3', null, fact.heading), fact.lead && h('p', null, fact.lead),
       fact.details.length > 0 && h('ul', { 'aria-label': 'Saved details and qualifications' },
         fact.details.map((detail, index) => h('li', { key: `${fact.record_id}:${index}` }, detail))),
-      h('div', { className: styles.links }, h('a', { href: fact.event_href }, 'Open saved event'),
+      h('div', { className: styles.links },
+        members.get(release.storyline_release_id).member_kind === 'SAVED_RELEASE'
+          ? h(SavedComparisonEvent, { key: `${release.storyline_release_id}:${fact.record_id}`,
+            release: members.get(release.storyline_release_id), fact, fetcher })
+          : h('a', { href: fact.event_href }, 'Open saved event'),
         fact.source_links.map((link, index) => h(ComparisonSource, {
           key: link.evidence_span_id, release: members.get(release.storyline_release_id),
           fact, link, index, fetcher }))))))));
 }
 
-function BlockedComparison({ styles }) {
+function BlockedComparison({ styles, availability }) {
+  if (availability.state === 'INSUFFICIENT_ELIGIBLE_DEALS') {
+    const release = availability.eligible_releases[0];
+    return h('section', null,
+      h('h2', null, `${availability.comparison_universe.name}, version ${availability.comparison_universe.version}`),
+      h('p', null, 'One deal is eligible. Comparison needs at least two eligible deals.'),
+      h('h3', null, release.label),
+      h('p', null, `${release.eligible_positive_fact_count} eligible reviewed facts are included. Selected source processing: ${release.release_coverage.status.toLowerCase().replaceAll('_', ' ')}.`),
+      h('p', null, 'This processing status does not mean the reviewed facts cover the complete deal history.'),
+      h('p', null, release.release_coverage.source_gaps_present ? 'Source gaps are recorded.' : 'No source gaps are recorded. This is not a finding that other events did not occur.'),
+      h('p', null, `Saved version: ${release.storyline_release_id}`),
+      h('p', null, `Search index version: ${availability.search_index.version}`),
+      h('p', null, 'No cross-deal result or absence finding has been produced.'));
+  }
   return h(React.Fragment, null,
     h('p', { className: styles.notice }, 'Comparison is not available yet.'),
     h('p', null, 'Comparison will become available after at least two reviewed deals have been checked and fixed into one saved comparison set.'),
@@ -192,7 +238,7 @@ function OrdinaryAnalysisComparison({ initialAvailability, styles = {}, fetcher 
     h('header', { className: styles.header }, h('p', { className: styles.eyebrow },
       'Deal storylines'), h('h1', null, 'Compare reviewed deal histories'),
     h('p', null, 'Compare reviewed facts from a fixed set of saved deal versions.')),
-    !availability.comparison_enabled ? h(BlockedComparison, { styles })
+    !availability.comparison_enabled ? h(BlockedComparison, { styles, availability })
       : h(React.Fragment, null,
         h('p', { className: styles.coverage }, `${availability.comparison_universe.name}, version ${
           availability.comparison_universe.version}.`),

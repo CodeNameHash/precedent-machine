@@ -199,6 +199,25 @@ function completionFixture(options = {}) {
     analysisStore, executionRegistry, completion, savedAnalysis: () => clone(savedAnalysis) };
 }
 
+test('completion preserves explicitly selected extraction instructions in the queued job', async () => {
+  const binding = { ...analysisBinding(), assessment_partition: 'DEVELOPMENT',
+    extraction_prompt_version: '1.2.0' };
+  const fixture = completionFixture({ installBinding: binding, resolveBinding: binding });
+  await fixture.completion.completeSaved(fixture.claimed);
+  const saved = fixture.savedAnalysis();
+  assert.equal(saved.schema, 'storylines-ordinary-analysis-job/1.4.0');
+  assert.deepEqual(saved.request.binding, binding);
+});
+
+test('an unsupported instruction/source combination ends intake without enqueue or retry', async () => {
+  const fixture = completionFixture({ registryError: new Error(
+    'ORDINARY_SOURCE_EXECUTION_REGISTRY_PROMPT_SOURCE_UNSUPPORTED') });
+  await fixture.completion.completeSaved(fixture.claimed);
+  assert.equal(fixture.intakes.current().status, 'SOURCE_UNSUPPORTED');
+  assert.equal(fixture.savedAnalysis(), null);
+  assert.equal(fixture.calls.includes('enqueue'), false);
+});
+
 test('saved pending package is confirmed, prepared, installed and enqueued with the same nonce', async () => {
   const claimed = reservedJob();
   const intakes = intakeStore(claimed);

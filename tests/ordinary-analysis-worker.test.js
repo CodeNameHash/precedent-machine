@@ -103,8 +103,10 @@ function jsonl(output) {
 async function setup(t, { transport, afterStage, afterClaim, changedBinding = {},
   providerOptions = {}, extractionProfile = DISCLOSURE_PROCESS_PROFILE,
   sourceAuditProfile = PHASE2_CANDIDATE_SOURCE_AUDIT_PROFILE,
-  assessmentPartition = null, combinedFixture = null } = {}) {
-  const fixture = await createBackgroundSourceFixture();
+  assessmentPartition = null, combinedFixture = null, extractionPromptVersion,
+  roleSourceSelection = false, roleSourceSelectionVersion, candidateProofProcessing, sourceText } = {}) {
+  const fixture = await createBackgroundSourceFixture(sourceText ? {html:require('./helpers/background-section-structure-fixture')
+    .defaultHtml().replace('The board met and discussed several paths.',sourceText)} : {});
   const section = buildBackgroundSection(fixture);
   const bundle = combinedFixture?.primary.bundle || createLocalSourceBundle({ transactionId: fixture.transactionId,
     admissionSetId: fixture.admissionSetId, packageDocument: [...fixture.core.store.documents.values()][0],
@@ -115,6 +117,9 @@ async function setup(t, { transport, afterStage, afterClaim, changedBinding = {}
   const combined = combinedFixture
     ? await writeCombinedFixture(directory, combinedFixture.primary, combinedFixture.prior) : null;
   if (!combinedFixture) saveLocalSourceBundle({ directory, bundle });
+  const role = roleSourceSelection ? require('../lib/storylines/ordinary-role-source-selection')
+    .deriveOrdinaryRoleSourceSelection({directory,extractionProfile,extractionPromptVersion,assessmentPartition,
+      ...(roleSourceSelectionVersion ? {selectionVersion:roleSourceSelectionVersion} : {})}).binding : null;
   const stateDirectory = path.join(parent, 'worker-state');
   const output = { candidates: [], unresolved_references: [],
     proposed_coverage: { state: 'COMPLETE', concept_ids: [] } };
@@ -133,6 +138,9 @@ async function setup(t, { transport, afterStage, afterClaim, changedBinding = {}
     runner_version: LOCAL_ANALYSIS_RUNNER_VERSION,
     provider_settings_digest: ordinaryAnalysisProviderSettingsDigest(identity, options),
     ...(assessmentPartition === null ? {} : { assessment_partition: assessmentPartition }),
+    ...(extractionPromptVersion === undefined ? {} : { extraction_prompt_version: extractionPromptVersion }),
+    ...(role ? {role_source_selection:role} : {}),
+    ...(candidateProofProcessing ? {candidate_proof_processing:candidateProofProcessing} : {}),
     ...changedBinding };
   const catalogue = { resolve: () => clone(binding) };
   const queued = createOrdinaryAnalysisJob({ request: { selection_key: 'fixture',
@@ -143,7 +151,10 @@ async function setup(t, { transport, afterStage, afterClaim, changedBinding = {}
     source_audit_profile: sourceAuditProfile,
     runner_version: LOCAL_ANALYSIS_RUNNER_VERSION, durable_invocation_identity: clone(identity),
     provider_options: options,
-    ...(assessmentPartition === null ? {} : { assessment_partition: assessmentPartition }) };
+    ...(assessmentPartition === null ? {} : { assessment_partition: assessmentPartition }),
+    ...(extractionPromptVersion === undefined ? {} : { extraction_prompt_version: extractionPromptVersion }),
+    ...(role ? {role_source_selection:role} : {}),
+    ...(candidateProofProcessing ? {candidate_proof_processing:candidateProofProcessing} : {}) };
   const make = overrides => createOrdinaryAnalysisWorker({ store, catalogue,
     executionCatalogue: { resolve: () => execution }, hostId: 'test-host', workerId: 'worker-one',
     providerTimeoutMs: 60_000, leaseMs: 120_000, stateDirectory,
@@ -153,9 +164,77 @@ async function setup(t, { transport, afterStage, afterClaim, changedBinding = {}
   return { bundle, combined, directory, execution, identity, make, parent, stateDirectory, store };
 }
 
-test('one native response produces a clean durable pause and a cold reopen makes no call', async t => {
+for (const promptVersion of ['1.2.0', '1.3.0']) test('selected prompt reaches the local runner and refuses a changed execution: '+promptVersion, async t => {
   let transports = 0;
-  const fixture = await setup(t, { transport: async () => {
+  const fixture = await setup(t, { assessmentPartition: 'DEVELOPMENT', extractionPromptVersion: promptVersion,
+    transport: async () => { transports += 1; assert.fail('this test must remain offline'); } });
+  let runners = 0;
+  const worker = fixture.make({ runAnalysis: async input => {
+    runners += 1; assert.equal(input.extractionPromptVersion, promptVersion);
+    return { status: 'partial', analysis_status: 'partial', paused: true,
+      completed_source_units: 0, total_source_units: fixture.bundle.source_units.length,
+      interrupted_call_requires_recovery: false };
+  } });
+  const result = await worker.runOneIteration();
+  assert.equal(result.status, 'PAUSED');
+  assert.equal(runners, 1); assert.equal(transports, 0);
+  const drift = await setup(t, { assessmentPartition: 'DEVELOPMENT', extractionPromptVersion: promptVersion,
+    transport: async () => { transports += 1; assert.fail('must refuse before transport'); } });
+  drift.execution.extraction_prompt_version = promptVersion === '1.2.0' ? '1.3.0' : '1.2.0';
+  const refused = await drift.make().runOneIteration();
+  assert.equal(refused.status, 'FAILED');
+  assert.equal(refused.outcome.code, 'ORDINARY_ANALYSIS_BINDING_DRIFT');
+  assert.equal(transports, 0);
+});
+
+test('development role selection reaches normal runner and cold status refuses changed evidence',async t=>{
+ for(const sourceText of ['Jane was Chief Executive Officer.','Representatives met.']){
+  const options={assessmentPartition:'DEVELOPMENT',extractionPromptVersion:'1.3.0',roleSourceSelection:true,sourceText,
+   extractionProfile:require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE,sourceAuditProfile:PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE};
+  const fixture=await setup(t,options);let runners=0;
+  const expected=fixture.execution.role_source_selection.persistent_source_evidence;
+  const result=await fixture.make({runAnalysis:async input=>{runners++;assert.deepEqual(input.persistentSourceEvidence,expected===null?undefined:expected);assert.equal(Object.hasOwn(input,'persistentSourceEvidence'),expected!==null);return {status:'partial',analysis_status:'partial',paused:true,completed_source_units:0,total_source_units:fixture.bundle.source_units.length,interrupted_call_requires_recovery:false};}}).runOneIteration();
+  assert.equal(result.status,'PAUSED');assert.equal(runners,1);
+  const drift=await setup(t,options);const refused=await drift.make({readStatus:()=>({writer_lock_present:false,runs:[{saved_status:'ready',status:'ready',extraction_prompt_version:'1.3.0',persistent_source_evidence:{version:'forged'}}]}),runAnalysis:()=>assert.fail('changed cold selection must not run')}).runOneIteration();
+  assert.equal(refused.status,'RECOVERY_REQUIRED');
+ }
+});
+
+test('new role-source retry refuses historical-parser compatibility',async t=>{
+ const fixture=await setup(t,{assessmentPartition:'DEVELOPMENT',extractionPromptVersion:'1.3.0',roleSourceSelection:true,
+  extractionProfile:require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE,sourceAuditProfile:PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE});
+ const job=fixture.store.job;job.request.public.retry_of_job_id='ordinary-analysis-job:'+'a'.repeat(64);
+ job.request.binding.provider_settings_digest=ordinaryAnalysisProviderSettingsDigest(fixture.identity,{...fixture.execution.provider_options,parserVersion:'storylines-codex-cli-jsonl/1.0.0'});
+ assert(isHistoricalParserBinding(job.request.binding.provider_settings_digest,fixture.identity,fixture.execution.provider_options));
+ job.ordinary_analysis_job_id=contentId('ordinary-analysis-job',job.request);
+ const result=await fixture.make({catalogue:{resolve:()=>clone(job.request.binding)},runAnalysis:()=>assert.fail('new selection must not use historical parser')}).runOneIteration();
+ assert.equal(result.status,'FAILED');assert.equal(result.outcome.code,'ORDINARY_ANALYSIS_BINDING_DRIFT');
+});
+
+test('worker refuses saved status from a different prompt before running or claiming READY', async t => {
+  for (const selected of [false, true]) {
+    const fixture = await setup(t, selected ? { assessmentPartition: 'DEVELOPMENT',
+      extractionPromptVersion: '1.2.0' } : {});
+    let runners = 0;
+    const result = await fixture.make({
+      readStatus(input) {
+        assert.equal(input.extractionPromptVersion, selected ? '1.2.0' : undefined);
+        return { writer_lock_present: false, runs: [{ saved_status: 'ready', status: 'ready',
+          ...(selected ? {} : { extraction_prompt_version: '1.2.0' }) }] };
+      },
+      runAnalysis() { runners += 1; assert.fail('wrong prompt must not run'); }
+    }).runOneIteration();
+    assert.equal(result.status, 'RECOVERY_REQUIRED');
+    assert.equal(runners, 0);
+  }
+});
+
+for (const extractionPromptVersion of [undefined, '1.2.0']) {
+test(`one native response produces a clean durable pause and a cold reopen makes no call (${extractionPromptVersion || 'legacy'})`, async t => {
+  let transports = 0;
+  const fixture = await setup(t, {
+    ...(extractionPromptVersion ? { assessmentPartition: 'DEVELOPMENT', extractionPromptVersion } : {}),
+    transport: async () => {
     transports += 1;
     const output = { candidates: [], unresolved_references: [],
       proposed_coverage: { state: 'COMPLETE', concept_ids: [] } };
@@ -175,9 +254,17 @@ test('one native response produces a clean durable pause and a cold reopen makes
   assert.equal(transports, 1);
   assert.deepEqual(fs.readFileSync(path.join(fixture.directory, 'cli-responses', journalFiles[0])), rawResponse);
 });
+}
 
-test('timed-out audit recovery reconciles one lifecycle and reserves only one bounded retry', async t => {
-  const fixture = await setup(t);
+for (const selectionMode of [undefined, '1.2.0', 'ROLE_SOURCE', 'ROLE_NO_MATCH']) {
+const roleMode=['ROLE_SOURCE','ROLE_NO_MATCH'].includes(selectionMode);
+const extractionPromptVersion=roleMode?'1.3.0':selectionMode;
+test(`timed-out audit recovery reconciles one lifecycle and reserves only one bounded retry (${selectionMode || 'legacy'})`, async t => {
+  const fixture = await setup(t, extractionPromptVersion ? {
+    assessmentPartition: 'DEVELOPMENT', extractionPromptVersion,
+    ...(roleMode?{roleSourceSelection:true,sourceText:selectionMode==='ROLE_SOURCE'?'Jane was Chief Executive Officer.':'Representatives met.',
+      extractionProfile:require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE,
+      sourceAuditProfile:PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE}:{}) } : {});
   const worker = fixture.make();
   const stateFile = worker.stateFile;
   const baseClaim = { claim_token: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -238,7 +325,9 @@ test('timed-out audit recovery reconciles one lifecycle and reserves only one bo
         }
         return {};
       } }),
-    runAnalysis: async ({ provider, maxModelCalls, sourceAuditRecovery }) => {
+    runAnalysis: async ({ provider, maxModelCalls, sourceAuditRecovery, extractionPromptVersion: forwarded, persistentSourceEvidence }) => {
+      assert.equal(forwarded, extractionPromptVersion);
+      assert.deepEqual(persistentSourceEvidence,fixture.execution.role_source_selection?.persistent_source_evidence ?? undefined);
       assert.equal(maxModelCalls, 1);
       assert.equal(sourceAuditRecovery.failed_attempt_id,
         `codex-cli-attempt:${'1'.repeat(64)}`);
@@ -408,6 +497,8 @@ test('timed-out audit recovery reconciles one lifecycle and reserves only one bo
     phase: null, terminal_result: null, active_record_reserved_call: false,
     total_durable_reserved_calls: 2 });
 });
+
+}
 
 test('timed-out audit recovery accepts the exact already-finalised provider-uncertain pair', async t => {
   const fixture = await setup(t);
@@ -879,7 +970,8 @@ test('a failed job successor replays saved work with an aborted provider and pau
 });
 
 function preAuditProof(parent, retry, binding) {
-  const body = { version: 'storylines-ordinary-analysis-pre-audit-checkpoint/1.0.0',
+  const body = { version: require('../lib/storylines/ordinary-analysis-pre-audit-checkpoint')
+    .completedExtractionCheckpointVersion(binding),
     checkpoint_kind: 'COMPLETED_EXTRACTION_PRE_AUDIT',
     parent_job_id: parent.ordinary_analysis_job_id, parent_job_version: parent.version,
     parent_outcome: clone(parent.outcome), retry_job_id: retry.ordinary_analysis_job_id,
@@ -901,11 +993,12 @@ function installPreAuditSuccessor(fixture, failedParent = null) {
   const parent = failedParent ? clone(failedParent) : { ...queued, status: 'FAILED', version: 747,
     updated_at: '2026-09-06T12:00:00.000Z',
     outcome: { code: 'ORDINARY_ANALYSIS_RUN_FAILED' } };
-  const request = { schema: 'storylines-ordinary-analysis-job-request/1.2.0',
+  const recent = parent.schema === 'storylines-ordinary-analysis-job/1.8.0';
+  const request = { schema: recent ? 'storylines-ordinary-analysis-job-request/1.8.0' : 'storylines-ordinary-analysis-job-request/1.2.0',
     public: { selection_key: parent.request.public.selection_key,
       request_nonce: '22222222-2222-4222-8222-222222222222',
       retry_of_job_id: parent.ordinary_analysis_job_id }, binding: clone(parent.request.binding) };
-  const retry = { schema: 'storylines-ordinary-analysis-job/1.2.0',
+  const retry = { schema: recent ? 'storylines-ordinary-analysis-job/1.8.0' : 'storylines-ordinary-analysis-job/1.2.0',
     ordinary_analysis_job_id: contentId('ordinary-analysis-job', request), request,
     status: 'QUEUED', version: 0, created_at: '2026-09-06T12:00:02.000Z',
     updated_at: '2026-09-06T12:00:02.000Z', claim: null, outcome: null };
@@ -918,8 +1011,12 @@ function installPreAuditSuccessor(fixture, failedParent = null) {
   return { parent, retry };
 }
 
-test('completed extraction checkpoint pauses with no provider, journal, reservation or transport', async t => {
-  const fixture = await setup(t, { assessmentPartition: 'DEVELOPMENT' });
+for (const recent of [false,true]) test('completed extraction checkpoint pauses with no provider, journal, reservation or transport recent='+recent, async t => {
+  const fixture = await setup(t, { assessmentPartition: 'DEVELOPMENT',
+    ...(recent ? {extractionProfile:require('../lib/storylines/phase2-recent-meeting-occurrence-profile').RECENT_MEETING_OCCURRENCE_PROCESS_PROFILE,
+      sourceAuditProfile:require('../lib/server/ordinary-analysis-profile-resolver').DEVELOPMENT_SIXTEEN_SOURCE_AUDIT_PROFILE,
+      extractionPromptVersion:'1.5.0',roleSourceSelection:true,roleSourceSelectionVersion:'ordinary-role-source-selection/2',
+      candidateProofProcessing:{version:'reported-occurrence-candidate-disposition/1',mode:'DEVELOPMENT'}} : {}) });
   const { parent } = installPreAuditSuccessor(fixture);
   let providers = 0;
   let prepared = 0;
@@ -929,6 +1026,10 @@ test('completed extraction checkpoint pauses with no provider, journal, reservat
   const overrides = {
     readStatus: () => ({ writer_lock_present: false, runs: [{ saved_status: 'ready',
       processed_source_units: 229, total_source_units: 229,
+      ...(recent ? {extraction_prompt_version:'1.5.0',
+        candidate_proof_processing:fixture.execution.candidate_proof_processing,
+        ...(fixture.execution.role_source_selection.persistent_source_evidence
+          ? {persistent_source_evidence:fixture.execution.role_source_selection.persistent_source_evidence} : {})} : {}),
       source_audit: { status: 'partial' } }] }),
     preparePreAuditCheckpoint(input) {
       prepared += 1;
@@ -967,7 +1068,9 @@ test('completed extraction checkpoint pauses with no provider, journal, reservat
     value => { value.retry_job_id = `ordinary-analysis-job:${'4'.repeat(64)}`; },
     value => { value.binding.provider_settings_digest = '4'.repeat(64); },
     value => { value.analysis_snapshot_id = `analysis-snapshot:${'4'.repeat(64)}`; },
-    value => { value.completed_source_units += 1; value.total_source_units += 1; }
+    value => { value.completed_source_units += 1; value.total_source_units += 1; },
+    value => { value.version = recent ? 'storylines-ordinary-analysis-pre-audit-checkpoint/1.0.0'
+      : 'storylines-ordinary-analysis-pre-audit-checkpoint/1.2.0'; }
   ]) {
     const invalid = clone(state);
     mutate(invalid.continuation);

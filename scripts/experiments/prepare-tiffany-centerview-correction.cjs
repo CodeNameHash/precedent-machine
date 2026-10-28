@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../..'),dir=path.join(root,'.extract-runs/tiffany-centerview-bounded-review-20261019'),pins={};
+const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'),read=name=>{const file=path.join(dir,name);pins[file]=hash(file);return JSON.parse(fs.readFileSync(file));};
+const frozen=read('frozen.json');require('./run-bounded-original-source-review.cjs').verify(dir,pins[path.join(dir,'frozen.json')]);
+const input=read('input.json'),request=read('request.json'),response=read('response.json'),review=read('review.json');
+const candidate_id='candidate:685a26c4816b9c3afaf499ada53232ead20df307e9f9c3a81a163c90c7678bf7',revision_id='revision:66fff05c3bbe01965dd0150588a39385b04f382f3aa259d50ed16c6611f25541';
+const correction=require('../../lib/server/bounded-source-review-correction').prepareBoundedSourceReviewCorrection({snapshot:input.snapshot,request,output:response.output,candidate_id,revision_id});
+assert.deepEqual(correction.review,review);assert.deepEqual(correction.original_value,correction.proposed_value);assert.equal(correction.proposal_id,null);
+for(const [file,sha]of Object.entries(pins))assert.equal(hash(file),sha);
+const destination=path.join(root,'.extract-runs/tiffany-centerview-correction-20261019');assert(!fs.existsSync(destination));fs.mkdirSync(destination,{mode:0o700});
+for(const [name,value]of Object.entries({correction,'input-hashes':pins}))fs.writeFileSync(path.join(destination,name+'.json'),JSON.stringify(value,null,2)+'\n',{flag:'wx',mode:0o600});
+console.log(JSON.stringify({correction_id:correction.correction_id,unchanged_value:true,evidence_count:correction.evidence.length,provider_calls:0}));

@@ -1,0 +1,21 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const {contentId}=require('../../lib/storylines/phase0-analysis');
+const root=path.resolve(__dirname,'../..'),at=name=>path.join(root,'.extract-runs',name),read=file=>JSON.parse(fs.readFileSync(file));
+const priorDir=at('tiffany-reference-only-member-rebind-20261019'),selection=at('tiffany-negotiation-reference-selected-20261019-v2/source');
+const prior=read(path.join(priorDir,'extension.json')),facts=read(path.join(selection,'application.json')).fact_account;
+const rebindFile=path.join(priorDir,'extension.json');
+const body={schema:'checked-rebound-event-preparation/1',event_account:prior.event_account,event_draft:prior.event_draft,meeting_anchors:prior.meeting_anchors,membership_links:prior.membership_links,assessments:prior.assessments,original_rebind_file:rebindFile,original_rebind_sha256:crypto.createHash('sha256').update(fs.readFileSync(rebindFile)).digest('hex')};
+const preparation_id=contentId('combined-reviewed-grouping-packet-preparation',body);
+const child=facts.records.find(r=>r.draft_correction_lineage?.original_record_ref.record_id==='candidate:e0e68c0f2818869be6050df5287bb5ace739394cc953ea8d059865023864ce5e');assert(child);
+const owner=facts.records.find(r=>r.record_ref.record_id==='candidate:315dd6a93ed03831c6e7726aeb230af9c535f6cec79b6f31d6bd7ad4ae9cc5bf');assert(owner);
+const bundle=require('../../lib/storylines/local-source-bundle').loadLocalSourceBundle({directory:read(path.join(selection,'config.json')).product_directory});
+const source=bundle.bundle.source_units.find(u=>u.source_unit_id==='source-unit:890b8fab50f295e0455df978934c796141511cc04e32f662d861a3623aac82b7');assert(source);
+const reviewBody={schema:'reviewed-extension-meeting-owners/4',fact_account_id:facts.account_id,preparation_id,reviewer_kind:'AGENT_SOURCE_REVIEW',human_review:'NOT_REVIEWED',fact_acceptance:false,entries:[{
+ child_record_id:child.record_ref.record_id,owner_record_id:owner.record_ref.record_id,action_evidence_span_id:'evidence-span:1c0e114c21cdff4de271913019ed66fe2b726fc16b17561d64b48d661933dc30',meeting_evidence_span_id:owner.selected_evidence_span_ids[0],source_units:[source],single_meeting_passage_review:'FULL_PASSAGE_CHECKED_NO_INTERVENING_MEETING_OR_DATE_HEADING',rationale:'The complete November 15 passage describes one Board meeting. Its opening identifies that meeting. The subsequent Board direction follows the presentations and discussion without an intervening meeting or date heading. The separate November 11 conditional negotiating position remains a checked reference, not a new bid or a second meeting.'}]};
+const review={review_id:contentId('reviewed-extension-meeting-owners',reviewBody),...reviewBody};
+const reviewFile=at('tiffany-negotiation-meeting-owner-review-20261019.json');
+const deferred=facts.records.find(r=>r.draft_correction_lineage?.original_record_ref.record_id==='candidate:e42d7191353d492d2a8ead262bcb55042cb81484859d0f64826c1bb1eaa6b3a6');assert(deferred);
+const config={original_basis_file:path.join(priorDir,'basis.json'),original_rebind_file:rebindFile,selection_directory:selection,destination:at('tiffany-negotiation-decision-extension-20261019'),meeting_owner_review_file:reviewFile,expected_meeting_owner_review_id:review.review_id,deferred_record_ids:[deferred.record_ref.record_id],expected_changed_event_ids:['occurrence:eeec7d309da9960f1304491de688d6a0a1b6bfde6ba7ddf1fd9b6d1c41ab615a','occurrence:867e034a219da3c79cd3f2c44323bf17decb9b199a247c38fb6d9f501c46124e'],expected_new_event_ids:[]};
+for(const [file,value]of [[reviewFile,review],[at('tiffany-negotiation-decision-extension-config-20261019.json'),config]])fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n',{flag:'wx',mode:0o600});
+console.log(JSON.stringify({review_id:review.review_id,source:source.text,config_file:at('tiffany-negotiation-decision-extension-config-20261019.json')}));

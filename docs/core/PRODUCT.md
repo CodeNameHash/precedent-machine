@@ -4,6 +4,27 @@ Status: provisional until the remaining implementation contracts close. Product
 scope authority already fixes public launch to the 2010-present US public M&A
 universe with Deal Terms coverage.
 
+## Current private Sale Process delivery, approved 2026-09-13
+
+The immediate product is the Background-only system in `docs/core/PLAN.md`:
+Metsera first, then suitable existing authorised deals, no more than five.
+The 50-deal and public programme sections below describe later scope, not
+prerequisites to this private product. Existing held runs remain held.
+
+Use one source-backed event account for the concise timeline, Proposals, Process,
+Board meetings, Documents, Advisers and search. Preserve full supporting detail
+and the original source order behind the short reading view. Use the approved
+B/C event forms with the shared right panel, inline sources and persistent
+comments. Do not substitute a polished source-led draft for the integrated product.
+
+Combine independent source-led event reading and detailed related-passage
+extraction. Resolve differences against exact evidence. Search uses coded fields,
+detailed text and Background passages; summaries are not the only search input.
+Answers distinguish disclosed facts from interpretations and unknowns. Counts
+and exhaustive claims require a complete defined scope, not ranked search hits.
+Routine model checks do not require per-fact Ben confirmation and do not count
+as human review. Genuine unresolved claims remain visible and qualified.
+
 ## Product promise
 
 The product is one system for US public-company M&A deals. A user starts with a

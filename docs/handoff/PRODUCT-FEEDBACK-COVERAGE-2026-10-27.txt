@@ -1,0 +1,93 @@
+PRODUCT FEEDBACK COVERAGE
+27 October 2026. Initial read-only inspection, followed by the tests below.
+No browser, deployment or model call.
+
+Subsequent root verification, 27 October
+Exact saved Board-content check: the current compiled Metsera reading's first
+Board event is 23 January 2025, occurrence801af09b63511473301f4359b94d526197229e338bec51a2822398ccd8b6d010.
+Its visible determination names Party 1's January 23 proposal and retains the
+conditional IPO direction, not a claim that the IPO had already occurred.
+Root compared it with full saved Background passage4. The subject review names
+the same proposal and planned IPO. June3 similarly names Pfizer's June2 offer.
+This narrows item6's open evidence gap for these two cards. It does not establish
+all Board summaries or the hosted page. The six combined-board-topic-presentation
+tests also passed, no failures/skips, including the actual registered runtime.
+
+The seven mapped test files now passed together: 104 tests, zero failures or
+skips, 19.9 seconds. Files: current-private-readings, lawyer-reading-views,
+lawyer-event-body, lawyer-proposal-history, lawyer-process-view,
+lawyer-documents-view and combined-document-history (all under tests/, .test.js).
+This supersedes the original inspection-only test status below. It includes
+saved Metsera/SecureWorks cases as well as synthetic cases. No browser,
+deployment, source acceptance or model call occurred. Online speed, visual
+quality and complete summary meaning remain unverified.
+An additional five-file check passed 60 tests, zero failures/skips, 30.2 seconds:
+lawyer-proposal-chart, lawyer-proposal-comparison, combined-reading-search,
+combined-reading-search-client and registered-combined-reading-search.
+This covers source-bound cash/CVR comparisons, graph counts, exact saved search
+versions, exclusions of held facts and retention of raw Background. Its saved
+Inphi/QTS registrations are older selected readings, not the new unregistered
+27 October drafts. No live model answers or automatic legal meaning were tested.
+
+Scope and evidence limits
+This maps the nine feedback items recorded in PLAN.md under Reader feedback, 18 October 2026. Page loading and sidebar loading are separate items. Current route: pages/storylines/deals/[dealId].js, registeredCombinedReading branch at 332, renders LawyerReadingAccount with registered draft, revision, presentation, demand loader and route. The older prototype page is not evidence here. Some current components reuse a CSS file under prototype; the product route itself uses checked registered data.
+Test files below were inspected, not rerun. Historical PLAN browser/deployment results are dated evidence, not verification of today's online code. Current handoff says the latest pending-request fix is local only. No item is newly accepted by this note.
+
+1. Link to the 18 October Metsera reading
+IMPLEMENTED LOCALLY. lib/server/current-private-readings.js binds the Metsera entry explicitly to METSERA_BOARD_VALUATIONS_20261018, not array position. It builds the URL from selectionOf(registration). pages/storylines/deals/index.js renders these links; pages/storylines/index.js uses the private entry redirect. Reviewer authentication, preview/development flag and production exclusion remain.
+Evidence: tests/current-private-readings.test.js checks exact selected registration, authentication, explicit earlier-catalogue link and no production exposure.
+NOT VERIFIED ONLINE NOW. Next step: check authenticated Deals -> Metsera -> expected revision on the authorised hosted environment. No code gap identified.
+
+2. Slow initial page
+IMPLEMENTED LOCAL OPTIMISATION, END-TO-END SPEED NOT CLOSED. lib/server/registered-combined-reading-page.js and registered-combined-reading-runtime.js serve the checked registered reading. The compiled-reader path avoids rebuilding all original data for each request. docs/handoff/COMPILED-READER-PERFORMANCE-2026-10-27.txt records local handler measurements and unchanged output comparisons; PLAN records older hosted measurements separately.
+NOT VERIFIED ONLINE NOW. The current sign-in boundary prevented a full hosted check. Next step is an authorised browser trace of page request, response size, hydration and first usable render, with exact reading/version recorded. Do not infer page latency from handler time alone or add a cache before identifying the slow stage.
+
+3. Slow sidebar
+IMPLEMENTED LOCALLY, LATEST FIX NOT DEPLOYED. components/storylines/useLawyerReadingDemand.js shares an in-flight event request between page and sidebar callers while keeping cancellation separate. The reading component uses this demand path. Cached reads remain tied to revision/preview identity.
+Evidence: tests/lawyer-reading-demand-ui.test.js covers cancellation, new preview/revision, pinned event links and current/prior proposal demand; current handoff records 58 focused tests and independent review. This note does not rerun them.
+Next: after code freeze and authorised deployment, measure first and repeated sidebar clicks. Confirm one request for overlapping page/sidebar demand and no stale detail. A faster local handler does not prove the reported online delay fixed.
+
+4. Party filters
+IMPLEMENTED LOCALLY. LawyerReadingAccount.js builds partyEventOptions from explicit event identities, supplied process membership and proposal parties/counterparties. It filters matching events by the selected party's event IDs. State is tied to reading revision and view. It does not search arbitrary prose to invent participation.
+Evidence: lib/storylines/lawyer-reading-views.js; tests/lawyer-reading-views.test.js checks explicit membership, attendance versus mentions and stable event identities. The current account renders the party selector for timeline, Board and proposal views.
+NOT VERIFIED ONLINE NOW. Next: check one named party across those views, including target counterproposal authorship and reset on a new revision. No bounded code gap found.
+
+5. Proposal layout similar to NDA layout
+IMPLEMENTED LOCALLY. components/storylines/LawyerEventBody.js uses compact horizontal bodies, places consideration first and keeps conditional terms separately. It preserves contingent amounts rather than deriving an extra price. LawyerReadingAccount supplies these bodies on actual timeline cards.
+Evidence: tests/lawyer-event-body.test.js checks consideration-first order, shared repeated-condition rows, initial/contingent order, compact bodies and no nested click targets. These assertions are stronger evidence than the component name.
+NOT VERIFIED ONLINE NOW. Next: visually compare a proposal and NDA at desktop and touch width, including long cash/stock/CVR terms. No new layout code justified by this inspection alone.
+
+6. Ambiguous Board summary
+IMPLEMENTED FOR CHECKED SUBJECT CONTEXT, GENERAL MEANING ACCEPTANCE OPEN. lib/server/combined-board-topic-presentation.js and registered-combined-reading-runtime.js supply source-linked board_subjects. LawyerEventBody renders the subject separately from the saved assessment/determinations. It does not rewrite the original decision or invent an assessment.
+Evidence: tests/lawyer-event-body.test.js renders 'Response to January 23 Party 1 Proposal' with source unit 4 while preserving 'Value was insufficient'; tests also prevent missing assessment invention and distinguish discussion/advice from determinations.
+Next: inspect the exact originally ambiguous Board card and its source in the current reading. The synthetic rendering test does not establish every Board summary is clear or legally accurate. No automatic broad rewrite.
+
+7. Lower section of Proposals
+IMPLEMENTED LOCALLY. LawyerReadingAccount.js:331 renders the value chart, then :347 renders LawyerProposalHistory rather than generic timeline cards. LawyerProposalHistory groups literal saved party identities, displays consideration separately from conditions, retains prior values/notes and opens the existing exact event/sidebar.
+Evidence: tests/lawyer-proposal-history.test.js asserts party grouping without alias inference/date sorting; all saved consideration, conditions, previous values and notes; keyboard opening and exact event IDs. It does not infer increases from narrative wording.
+NOT VERIFIED ONLINE NOW. Next: check the lower history's compactness, order and detail access against the exact user feedback. The implementation exists; subjective layout acceptance remains unproved.
+
+8. Process funnel, by party and by stage
+Later source check: the blanket implication that no common cohort is supported
+is too broad. Current Metsera registration metsera-board-valuations-20261018,
+revision46663538a72a49ab6cea28d4b8754ea9b3a99fd380616b79a25673bccd5d5845,
+retains passage1 naming Pfizer and Parties1–6, their seven NDAs and subsequent
+access to certain diligence materials. All nine relevant record references and
+typed details match the earlier documents reading. This supports a description
+of those seven named counterparties, not an exhaustive market funnel, completed
+diligence or inferred elimination. Party7 appears later and is outside that
+named group. Existing participant links do not encode a complete sequential
+cohort. Keep the distinction when improving the participation table. No current
+code or presentation change was made by this source check.
+
+BY-PARTY AND BY-STAGE IMPLEMENTED LOCALLY; A STRICT FUNNEL IS NOT IMPLEMENTED AND MUST NOT BE CLAIMED. LawyerProcessView.js renders both controls. processStages uses current typed, owned records and retains unknown/unclassified events. The UI explicitly says 'Overlapping activity groups, not a funnel.' Source-reported totals are separately labelled as potentially overlapping, not unique bidder totals. This is a source constraint, not merely a missing graphic.
+Evidence: tests/lawyer-process-view.test.js checks overlapping stages, chronology, unknowns, target negotiation versus bidder offers, exact source/event actions, checked unique participants and current-scope exclusions. It includes saved Metsera/SecureWorks cases, some fixture-dependent. No run performed here.
+Next: verify the current activity map/control behaviour online. Keep stage counts separate. If a funnel is still required, add it only for a source-supported common cohort with explicit stage membership; otherwise keep the overlap explanation. Do not add CONTACTED plus INFORMATION_AND_DISCUSSIONS as distinct parties.
+
+9. Documents grouped by document identity
+IMPLEMENTED LOCALLY FOR CHECKED SELECTED HISTORIES, NOT ARBITRARY NAME-BASED MERGING. LawyerDocumentsView.js documentIdentity requires current detail binding, exactly one matching history per selected claim and a consistent typed record reference. It rejects held/stale/foreign/ambiguous identities. documentSections renders selected histories within party headings; it does not treat each negotiation event as a newly executed document. Full wording remains in the selected details.
+Evidence: tests/lawyer-documents-view.test.js checks checked names replacing signing-sentence headings, distinct parties remaining separate, stale/held identity refusal, counterpart signers without invented joint signing dates, and exact retained rows. lib/server/combined-reading-classifications.js exports the reviewed document-history create/validate/apply APIs exercised by tests/combined-document-history.test.js.
+NOT VERIFIED ONLINE NOW. Next: inspect one multi-turn agreement and an NDA, checking all selected turns, signers, sources and dates. The outer party grouping remains; source identity determines a document history. Do not collapse distinct documents merely because their titles match.
+
+Recommended next bounded action
+After the stable-code freeze, perform one authorised current-route browser check covering these nine items, with exact deployed commit and selected reading revision. The only definite implementation delivery gap identified here is the latest local sidebar request-sharing fix not yet deployed. End-to-end speed, visual acceptance and exact Board meaning remain unverified, not automatically missing code. Preserve the current source safeguards and avoid another prototype or wrapper. Five-pilot extraction/semantic acceptance is a separate open requirement.

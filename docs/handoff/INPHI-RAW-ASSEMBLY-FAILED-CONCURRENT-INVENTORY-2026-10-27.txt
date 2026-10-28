@@ -1,0 +1,27 @@
+INPHI RAW ASSEMBLY FAILURE: CONCURRENT INVENTORY RACE
+27 October 2026
+
+Command:
+node scripts/experiments/assemble-inphi-raw-full-reading.cjs
+.extract-runs/inphi-final-reading-input-manifest-20261027-v1/manifest.json
+.extract-runs/inphi-raw-full-reading-20261027-v1
+
+Result: exit 1 before any assembly output was written.
+
+Error:
+ENOENT during lstat of a temporary local-compiled-test directory under
+.extract-runs. The full active test runner was creating and deleting temporary
+.extract-runs/local-compiled-test-* directories while the assembly preflight
+was taking its global byte inventory.
+
+This is a concurrent directory-inventory race. It is not a source, generation,
+source-review, correction-context or account-validation failure.
+
+Preserved state:
+- .extract-runs/inphi-raw-full-reading-20261027-v1 does not exist.
+- No expected raw assembly output file exists.
+- No assembly process remains.
+- No provider call, registration, default change, acceptance or publication occurred.
+
+The next attempt must run only after the active test runner and other temporary
+.extract-runs writers have stopped. Do not weaken the preservation check.

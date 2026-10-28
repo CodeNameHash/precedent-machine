@@ -9,6 +9,7 @@ const { loadAllReadingPages, loadReadingPage }
   = require('../../lib/client/ordinary-reading-client');
 const { ProposalHistory, proposalHistoryRows, isStructuralProposalIntroduction } = require('./ProposalHistory');
 const { InspectionIssueDetail } = require('./InspectionIssueDetail');
+const { OrdinaryLawyerTimeline } = require('./OrdinaryLawyerTimeline');
 const h = React.createElement;
 const EMPTY_FILTER = { bidder: '', event: '', topic: '' };
 const MAX_HISTORY_PREVIEWS = 6;
@@ -185,8 +186,6 @@ function MeetingCard({ group, renderMember, styles }) {
   const meeting = group.members.find(member => member.concept_id === 'meeting.occurrence');
   const attendees = group.members.filter(member => member.concept_id === 'meeting.attendance');
   const actions = group.members.filter(member => member.concept_id === 'governance.decision');
-  const primaryAction = actions[0] || null;
-  const furtherActions = actions.slice(1);
   const discussions = group.members.filter(member => !['meeting.occurrence', 'meeting.attendance',
     'governance.decision'].includes(member.concept_id));
   function section(label, children) {
@@ -203,10 +202,7 @@ function MeetingCard({ group, renderMember, styles }) {
       tabIndex: 0, title: name }, label));
   }
   const count = (number, singular) => `${number} ${singular}${number === 1 ? '' : 's'}`;
-  const disclosureItems = [
-    discussions.length && count(discussions.length, 'discussion'),
-    furtherActions.length && count(furtherActions.length, 'further action')
-  ].filter(Boolean);
+  const disclosureItems = [discussions.length && count(discussions.length, 'discussion')].filter(Boolean);
   const disclosureLabel = `Meeting details: ${disclosureItems.join(', ')
     .replace(/, ([^,]+)$/, ' and $1')}`;
   const hasDetail = disclosureItems.length > 0;
@@ -219,12 +215,10 @@ function MeetingCard({ group, renderMember, styles }) {
     renderMember(meeting, discussions.length === 0 && meeting.reading.lead
         && !/^(?:board\s+)?meeting\.?$/i.test(meeting.reading.lead)
         ? h('p', { className: styles.accountLead }, meeting.reading.lead) : null),
-    primaryAction && renderMember(primaryAction),
+    actions.length > 0 && section('Determinations', actions.map(member => renderMember(member))),
     hasDetail && h('details', { className: styles.meetingMore },
       h('summary', null, disclosureLabel),
-      discussions.length > 0 && section('Discussion', discussions.map(member => renderMember(member))),
-      furtherActions.length > 0 && section('Further actions',
-        furtherActions.map(member => renderMember(member)))));
+      section('Discussion', discussions.map(member => renderMember(member)))));
 }
 
 function BidEconomics({ members, styles }) {
@@ -449,7 +443,8 @@ function ReadingEventGroup({ group, styles, draft, readScope, detailLoader, evid
 
 function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOpenInspection,
   inspectionLoader, styles, displayMetadata, loadComments, saveComment, initialReadingPage = null,
-  backgroundTimeline = false, sourcePurposeLoader = null, sourcePurposeScopeKey = null }) {
+  backgroundTimeline = false, sourcePurposeLoader = null, sourcePurposeScopeKey = null,
+  lawyerStyles = null }) {
   const backgroundAvailable = ['ANALYSIS_RUN', 'STORYLINE_RELEASE'].includes(account.scope_kind);
   const startsInBackground = backgroundAvailable && backgroundTimeline;
   const timelineScope = startsInBackground ? 'background' : null;
@@ -587,14 +582,16 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
     styles, displayMetadata, loadComments, saveComment, sourcePurposeLoader,
     sourcePurposeScopeKey });
   return h('main', { className: `${styles.account} ${styles.readingAccount}`, 'data-testid': 'grouped-deal-account' },
-    h('nav', { className: styles.timelineSkips, 'aria-label': 'Timeline shortcuts' },
+    !lawyerStyles && h('nav', { className: styles.timelineSkips, 'aria-label': 'Timeline shortcuts' },
       h('a', { href: '#deal-timeline' }, 'Skip to events'),
       h('a', { href: '#deal-timeline-end' }, 'Skip past events')),
     h('header', { className: styles.overviewHeader },
       h('p', { className: styles.overviewEyebrow }, 'Deal Storylines'), h('h1', null, identity.title),
-      h('p', { className: styles.releaseIdentity }, draft ? 'Machine draft' : 'Reviewed account')),
-    h('section', { className: styles.readingStatus, 'aria-label': 'Account status and scope' },
-      h('p', null, draft ? 'These machine-proposed events have not been accepted as facts.'
+      !lawyerStyles && h('p', { className: styles.releaseIdentity }, draft ? 'Machine draft' : 'Reviewed account')),
+    h(lawyerStyles ? 'details' : 'section', { className: styles.readingStatus, 'aria-label': 'Account status and scope' },
+      lawyerStyles && h('summary', null, 'Source and review status'),
+      h('p', null, draft ? lawyerStyles ? 'This draft has not been verified. Flagged items need review.'
+        : 'These machine-proposed events have not been accepted as facts.'
         : 'This saved account contains accepted facts.'),
       partial && h('p', null, 'Source coverage is partial. A missing event does not prove it did not occur.'),
       timelineScope === 'background' && h('p', null,
@@ -625,7 +622,13 @@ function ReadingDealAccount({ account, jobId, detailLoader, evidenceLoader, onOp
       onClick: () => void load(filter, Boolean(matchingFilter)) }, 'Retry')),
     h('div', { className: activeTopic ? styles.readingWorkspaceWithSidebar : styles.readingWorkspace },
       h('section', { id: 'deal-timeline', tabIndex: -1, className: styles.readingTimeline, 'aria-label': 'Chronological deal account',
-        'aria-busy': busy }, eventGroups?.map(group => renderGroup(group))),
+        'aria-busy': busy }, lawyerStyles && eventGroups
+          ? h(OrdinaryLawyerTimeline, { groups: eventGroups, styles, cardStyles: lawyerStyles,
+            draft, readScope: account.read_scope, detailLoader: scopedDetails, evidenceLoader,
+            inspectionLoader: scopedInspection, onOpenInspection, loadComments, saveComment,
+            onTopic: openTopic, onSelect: () => setActiveTopic(null), sourceContext: timelineScope === 'background',
+            sourcePurposeLoader, sourcePurposeScopeKey })
+          : eventGroups?.map(group => renderGroup(group))),
       activeTopic && h(RelatedHistory, { key: activeTopic.key, topic: activeTopic, binding,
         styles, onClose: () => setActiveTopic(null), onJump: jump })),
     eventGroups?.length === 0 && !page.next_cursor

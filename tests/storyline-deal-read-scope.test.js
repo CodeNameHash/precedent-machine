@@ -411,7 +411,9 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.doesNotMatch(draftHtml, /Pfizer made a proposal/);
   assert.match(draftHtml, /Open saved analysis/);
   assert.match(draftHtml, new RegExp(`/admin/storyline-analysis\\?job_id=${encodeURIComponent(jobId)}`));
-  assert.match(draftHtml, /Machine draft/);
+  assert.match(draftHtml, /Source and review status/);
+  assert.match(draftHtml, /This draft has not been verified\. Flagged items need review\./);
+  assert.doesNotMatch(draftHtml, /This saved account contains accepted facts/);
   assert.doesNotMatch(draftHtml, /Immutable reviewed release/);
   const releaseHtml = renderToStaticMarkup(React.createElement(ScopedSaleProcessView,
     { jobId, scopeView: view(true), storylineReleaseId: releaseId,
@@ -419,7 +421,8 @@ test('saved draft account is primary while release and draft inspection remain a
   assert.match(releaseHtml, />Overview</);
   assert.match(releaseHtml, />Inspection</);
   assert.match(releaseHtml, /aria-current="page">Timeline</);
-  assert.match(releaseHtml, /Reviewed account/);
+  assert.match(releaseHtml, /This saved account contains accepted facts\./);
+  assert.doesNotMatch(releaseHtml, /This draft has not been verified/);
   assert.match(releaseHtml, /Loading Background events/);
   assert.match(releaseHtml, new RegExp(`/admin/storyline-analysis\\?job_id=${
     encodeURIComponent(jobId)}&amp;storyline_release_id=${encodeURIComponent(releaseId)}`));

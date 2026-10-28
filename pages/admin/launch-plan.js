@@ -6,13 +6,15 @@ import ProductNavigation from '../../components/chrome/ProductNavigation.js';
 const STATE_LABEL = {
   complete: 'Complete',
   in_progress: 'In progress',
-  not_started: 'Not started'
+  not_started: 'Not started',
+  deferred: 'Deferred'
 };
 
 const STATE_CLASS = {
   complete: styles.completeState,
   in_progress: styles.inProgressState,
-  not_started: styles.notStartedState
+  not_started: styles.notStartedState,
+  deferred: styles.notStartedState
 };
 
 export default function LaunchPlan({ plan, authenticationRequired = false }) {
@@ -65,8 +67,9 @@ export default function LaunchPlan({ plan, authenticationRequired = false }) {
               <strong>{plan.currentPhase || 'Not recorded'}</strong>
             </article>
             <article>
-              <span>Tasks complete</span>
-              <strong>{plan.counts.completeTasks} / {plan.counts.tasks}</strong>
+              <span>Active tasks complete</span>
+              <strong>{plan.counts.completeTasks} / {plan.counts.activeTasks}</strong>
+              <small>{plan.counts.remainingTasks} remaining. {plan.counts.deferredTasks} explicitly deferred.</small>
             </article>
             <article>
               <span>Phases complete</span>
@@ -82,6 +85,16 @@ export default function LaunchPlan({ plan, authenticationRequired = false }) {
             <span>Recent observed product result</span>
             <p>{plan.observedResult || 'No verified product result recorded.'}</p>
           </section>
+
+          {plan.reconciliation && <section className={styles.observed} aria-label="Plan reconciliation">
+            <span>What remains</span>
+            <p>{plan.reconciliation}</p>
+          </section>}
+
+          {plan.extractionTestResult && <section className={styles.observed} aria-label="Extraction test result">
+            <span>Latest extraction tests</span>
+            <p>{plan.extractionTestResult}</p>
+          </section>}
 
           {plan.productWorkOrder?.length > 0 && (
             <section className={styles.savedResults} aria-label="Current product work order">
@@ -144,7 +157,7 @@ export default function LaunchPlan({ plan, authenticationRequired = false }) {
                         <ol className={styles.tasks}>
                           {phase.tasks.map((task, index) => (
                             <li className={task.complete ? styles.taskComplete : ''} key={`${phase.id}-${index}`}>
-                              <span>{task.complete ? 'Done' : String(index + 1).padStart(2, '0')}</span>
+                              <span>{task.complete ? 'Done' : task.state === 'deferred' ? 'Deferred' : String(index + 1).padStart(2, '0')}</span>
                               <p>{task.text}</p>
                             </li>
                           ))}

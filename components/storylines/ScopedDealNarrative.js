@@ -32,6 +32,38 @@ function NarrativeAssertions({ assertions, scopeView, evidenceLoader }) {
   }));
 }
 
+function NarrativeSupport({ client, revision }) {
+  const [value, setValue] = React.useState(null);
+  const [status, setStatus] = React.useState('idle');
+  const alive = React.useRef(true);
+  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  async function load() {
+    if (status === 'loading') return;
+    setStatus('loading'); setValue(null);
+    try {
+      const result = await client.loadSupport(revision.narrative_revision_id);
+      if (alive.current) { setValue(result); setStatus('ready'); }
+    } catch { if (alive.current) setStatus('error'); }
+  }
+  const labels = { SUPPORTED_WITHIN_ELIGIBLE_INPUT: 'No issues found in the checked facts',
+    ISSUES_FOUND: 'Issues found', UNCERTAIN: 'Needs review' };
+  return h('section', { className: styles.note },
+    h('button', { type: 'button', onClick: load, disabled: status === 'loading' },
+      status === 'loading' ? 'Loading check…' : 'Saved wording check'),
+    status === 'error' && h('p', { role: 'alert' }, 'The saved check could not be loaded.'),
+    value && h(React.Fragment, null,
+      !value.is_current_head && h('p', null, 'This check is for an earlier version.'),
+      value.assessments.length === 0 ? h('p', null, 'No machine check is saved for this version.')
+        : value.assessments.map(row => h('details', { key: row.assessment_id },
+          h('summary', null, labels[row.outcome]),
+          h('p', null, 'Checks the saved facts only. Not human approval or a complete Background review.'),
+          h('ul', null, row.assertion_checks.map(check => h('li', { key: check.assertion_id },
+            h('p', null, revision.assertions.find(a => a.assertion_id === check.assertion_id)?.text),
+            h('p', null, check.explanation)))),
+          row.fact_coverage.filter(check => check.outcome !== 'COVERED').map(check =>
+            h('p', { key: check.occurrence_id }, check.explanation))))));
+}
+
 function ScopedDealNarrative({ jobId, scopeView, evidenceLoader, client: suppliedClient = null }) {
   const client = React.useMemo(() => suppliedClient || createOrdinaryNarrativeClient({ jobId, scopeView }),
     [suppliedClient, jobId, scopeView]);
@@ -140,6 +172,8 @@ function ScopedDealNarrative({ jobId, scopeView, evidenceLoader, client: supplie
   return h('section', { className: styles.panel, 'aria-label': 'Deal summary' },
     h('header', { className: styles.header }, h('h2', null, 'Deal summary'),
       head && h('span', { className: styles.badge }, narrativeStatus(head))),
+    head && typeof client.loadSupport === 'function' && h(NarrativeSupport, {
+      key: head.narrative_revision_id, client, revision: head }),
     !history && !error && h('p', { className: styles.note, role: 'status' }, 'Loading saved summary…'),
     history && !head && h('p', { className: styles.note },
       'No narrative has been saved for this reviewed version. The reviewed facts are shown below.'),
@@ -166,7 +200,7 @@ function ScopedDealNarrative({ jobId, scopeView, evidenceLoader, client: supplie
     head && h(React.Fragment, null,
       h('p', { className: styles.note }, head.support_status === 'HUMAN_REVIEWED'
         ? 'This wording has been reviewed by a person. It covers only the facts in this saved version.'
-        : 'Draft wording, not checked for meaning. Source links alone do not confirm that the wording is supported.'),
+        : 'Draft wording, not human-reviewed. Any saved machine check is shown separately. Source links alone do not confirm that the wording is supported.'),
       h(NarrativeAssertions, { assertions: head.assertions, scopeView, evidenceLoader }),
       editing && h('div', null,
         h('p', { className: styles.note }, 'Edit the wording only. Each point keeps its existing source links. Saving creates a draft, not an approval.'),
@@ -213,5 +247,5 @@ function ScopedDealNarrative({ jobId, scopeView, evidenceLoader, client: supplie
       onClick: reload }, 'Load latest version')));
 }
 
-module.exports = { ScopedDealNarrative, NarrativeAssertions, narrativeStatus,
+module.exports = { ScopedDealNarrative, NarrativeAssertions, NarrativeSupport, narrativeStatus,
   shouldPollGeneration, retainedGenerationOperation };

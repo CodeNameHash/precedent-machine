@@ -113,7 +113,8 @@ test('shows bounded question guidance, exact-filter fallback and the exact Backg
   assert.match(html, /All quoted words must appear, but their order can differ/i);
   assert.match(html, /cannot classify a response as a rejection/i);
   assert.match(html, /Proposal responses; response category: conditional refusal; bidder: Pfizer/);
-  assert.match(html, /All saved events.*all saved Background events/i);
+  assert.match(html, /Search includes the saved Background event records\./);
+  assert.match(html, /It may omit events not captured in those records\./);
   assert.match(html, /verified Background sections/i);
   assert.match(html, /Other filing sections and later disclosures that have not been processed are not included/);
 });

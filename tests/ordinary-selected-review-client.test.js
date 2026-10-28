@@ -89,6 +89,28 @@ async function createdClient({ storage = memoryStorage(), candidates = [CANDIDAT
   return { client, storage, options };
 }
 
+test('source-location notices survive browser cold read but refuse foreign, stale or private fields',async()=>{
+ const notice = {schema:'ordinary-field-origin-notices/1',selected_review_batch_id:BATCH,analysis_snapshot_id:SNAPSHOT,
+  candidate_source_audit_id:'candidate-source-audit:'+'1'.repeat(64),comparison_read_id:'development-source-audit-field-origin-read:'+'2'.repeat(64),
+  completed_batch_count:1,total_batch_count:1,scope:'AUDIT_ASSERTED_SUPPORT_LOCATION_ONLY',automatic_changes:false,acceptance_effect:'NONE',
+  notices:[{candidate_id:CANDIDATE,revision_id:REVISION,value_id:VALUE,json_pointer:'/subject',code:'CURRENT_EVIDENCE_AUDITED_AS_OTHER_UNIT'}]};
+ const fetcher=async(_url,options={})=>({status:200,async json(){
+  const request=options.body?JSON.parse(options.body):{mode:'CALIBRATION',selected_candidate_ids:[CANDIDATE]};
+  const result=groupResponse(request);result.result.replay_issues=[];result.result.field_origin_comparison=structuredClone(notice);return result;
+ }});
+ const {client,options}=await createdClient({fetcher});
+ const scope={job_id:JOB,selected_review_batch_id:BATCH};
+ assert.deepEqual((await client.refreshBatch(scope)).server_view.field_origin_comparison,notice);
+ const cold=createOrdinarySelectedReviewClient(options);
+ assert.deepEqual((await cold.refreshBatch(scope)).server_view.field_origin_comparison,notice);
+ for(const change of [value=>{value.notices[0].candidate_id=SECOND_CANDIDATE;},value=>{value.notices[0].value_id='ordinary-draft-value:'+'0'.repeat(64);},
+  value=>{value.persistent_source_evidence={private:true};}]){
+  const original=structuredClone(notice);change(notice);
+  await assert.rejects(cold.refreshBatch(scope),/RESPONSE_INVALID/);
+  for(const key of Object.keys(notice))delete notice[key];Object.assign(notice,original);
+ }
+});
+
 function decisionResponse(request) {
   const reviewedValue = request.decision === 'EDIT' ? request.edited_value : { subject: 'Board discussion' };
   return { state: 'READY', ordinary_analysis_job_id: JOB, analysis_snapshot_id: SNAPSHOT,

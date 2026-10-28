@@ -30,15 +30,89 @@ function profileIdentity(profile) {
     digest: contentId('ordinary-analysis-profile', profile).split(':')[1] };
 }
 
-function fixture(t, mutateSnapshot = null, combinedSourceBundleId = null) {
+for (const recent of [false, true]) test(`proof-processing checkpoint binds exact original run and cold retry, recent=${recent}`, async t => {
+  const extractionProfile = recent
+    ? require('../lib/storylines/phase2-recent-meeting-occurrence-profile').RECENT_MEETING_OCCURRENCE_PROCESS_PROFILE
+    : require('../lib/storylines/phase2-reported-occurrence-profile').REPORTED_OCCURRENCE_PROCESS_PROFILE;
+  const sourceAuditProfile = require('../lib/server/ordinary-analysis-profile-resolver').DEVELOPMENT_SIXTEEN_SOURCE_AUDIT_PROFILE;
+  const candidateProofProcessing = { version: 'reported-occurrence-candidate-disposition/1', mode: 'DEVELOPMENT' };
+  const extractionPromptVersion = recent ? '1.5.0' : '1.4.0';
+  const saved = await require('./helpers/ordinary-analysis-result-fixture').createOrdinaryAnalysisResultFixture(t, {
+    extractionProfile, sourceAuditProfile, extractionPromptVersion, candidateProofProcessing,
+    roleSourceSelection: true, roleSourceSelectionVersion: 'ordinary-role-source-selection/2',
+    assessmentPartition: 'DEVELOPMENT', sourceText: 'Jane was Chief Executive Officer.'
+  });
+  const binding = saved.job.request.binding;
+  const queued = createOrdinaryAnalysisJob({ request: { selection_key: `intake/${'c'.repeat(64)}`,
+    request_nonce: crypto.randomUUID() }, catalogue: { resolve: () => binding } });
+  const parent = { ...structuredClone(queued), status: 'FAILED', version: 4,
+    outcome: { code: 'ORDINARY_ANALYSIS_RUN_FAILED' } };
+  const retry = createOrdinaryAnalysisRetryJob({ parent,
+    ordinary_source_intake_id: `ordinary-source-intake:${'c'.repeat(64)}`, request_nonce: crypto.randomUUID() });
+  assert.equal(retry.schema, `storylines-ordinary-analysis-job/${recent ? '1.8.0' : '1.7.0'}`);
+  const directory = saved.sourceDirectory;
+  const verifiedStatus = require('../lib/storylines/local-analysis-runner').readLocalStorylineStatus({
+    directory, sourceAuditProfile, extractionPromptVersion, candidateProofProcessing
+  });
+  const input = { directory, parent, retry, binding,
+    verifiedSourceBundleId: binding.source_bundle_id, verifiedStatus };
+  const auditFile = path.join(directory, 'analysis', 'candidate-source-audit.json');
+  const completedBytes = fs.readFileSync(auditFile);
+  const state = JSON.parse(completedBytes);
+  const runs = Object.values(state.runs);
+  assert.equal(runs.length, 1);
+  const original = runs[0];
+  const queuedAudit = { ...original, version: 0, status: 'queued', batch_ids: [],
+    completed_batch_ids: [], batch_outputs: {}, batch_output_derivations: {}, batch_claims: {},
+    candidate_source_audit_id: null };
+  delete queuedAudit.pause_reason;
+  delete queuedAudit.failure;
+  fs.writeFileSync(auditFile, `${JSON.stringify({ ...state, runs: { [original.audit_run_id]: queuedAudit },
+    audits: {}, model_runs: {}, model_run_order: [] })}\n`);
+  const calls = saved.provider.callCount;
+  const checkpoint = prepareCompletedExtractionCheckpoint(input);
+  assert.equal(checkpoint.version, `storylines-ordinary-analysis-pre-audit-checkpoint/${recent ? '1.2.0' : '1.0.0'}`);
+  assert.deepEqual(checkpoint.binding, binding);
+  assert.equal(verifyCompletedExtractionCheckpoint({ ...input, checkpoint }), true);
+  for (const change of [
+    value => { value.binding.extraction_prompt_version = recent ? '1.4.0' : '1.5.0'; },
+    value => { value.binding.candidate_proof_processing.mode = 'EVALUATION'; },
+    value => { value.binding.role_source_selection.selection_id = 'role-source-retrieval:' + '0'.repeat(64); },
+    value => { value.verifiedStatus.runs[0].persistent_source_evidence = { version: 'forged' }; }
+  ]) {
+    const altered = structuredClone(input); change(altered);
+    assert.throws(() => prepareCompletedExtractionCheckpoint(altered), /UNVERIFIED/);
+  }
+  const { checkpoint_id: omitted, ...body } = checkpoint;
+  const downgrade = { ...body, version: recent
+    ? 'storylines-ordinary-analysis-pre-audit-checkpoint/1.0.0'
+    : 'storylines-ordinary-analysis-pre-audit-checkpoint/1.2.0' };
+  const resealed = { ...downgrade, checkpoint_id: contentId('ordinary-analysis-pre-audit-checkpoint', downgrade) };
+  assert.throws(() => verifyCompletedExtractionCheckpoint({ ...input, checkpoint: resealed }), /UNVERIFIED/);
+  fs.writeFileSync(auditFile, completedBytes);
+  assert.equal(verifyAppliedCompletedExtractionCheckpoint({ ...input, checkpoint }), true);
+  assert.throws(() => verifyAppliedCompletedExtractionCheckpoint({ ...input, checkpoint: resealed }), /UNVERIFIED/);
+  assert.equal(saved.provider.callCount, calls);
+});
+
+function fixture(t, mutateSnapshot = null, combinedSourceBundleId = null, extractionPromptVersion, roleBundle = null) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'pre-audit-checkpoint-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const analysis = path.join(directory, 'analysis');
-  const extraction = { profile_id: 'process', version: '2.1.0',
-    process_contract_version: 'process/2.1.0' };
-  const audit = { profile_id: 'audit', version: '2.1.0',
+  const occurrence = extractionPromptVersion === '1.4.0';
+  const extraction = roleBundle ? occurrence
+    ? require('../lib/storylines/phase2-reported-occurrence-profile').REPORTED_OCCURRENCE_PROCESS_PROFILE
+    : require('../lib/storylines/phase2-proposal-origin-profile').PROPOSAL_ORIGIN_PROCESS_PROFILE
+    : { profile_id: 'process', version: '2.1.0', process_contract_version: 'process/2.1.0' };
+  let role;
+  if(roleBundle){require('../lib/storylines/local-source-bundle').saveLocalSourceBundle({directory,bundle:roleBundle});
+    role=require('../lib/storylines/ordinary-role-source-selection').deriveOrdinaryRoleSourceSelection({directory,extractionProfile:extraction,extractionPromptVersion,assessmentPartition:'DEVELOPMENT',
+      ...(occurrence?{selectionVersion:'ordinary-role-source-selection/2'}:{})}).binding;}
+  const audit = occurrence ? require('../lib/server/ordinary-analysis-profile-resolver').DEVELOPMENT_SIXTEEN_SOURCE_AUDIT_PROFILE : { profile_id: 'audit', version: '2.1.0',
     contract_version: 'audit/2.1.0', candidate_selector: 'ALL_SNAPSHOT_CANDIDATES' };
-  const binding = { host_id: 'host', source_bundle_id: `local-source-bundle:${'1'.repeat(64)}`,
+  const binding = { host_id: 'host', source_bundle_id: roleBundle?.bundle_id || `local-source-bundle:${'1'.repeat(64)}`,
+    ...(role ? {role_source_selection:role} : {}),
+    ...(extractionPromptVersion ? { extraction_prompt_version: extractionPromptVersion } : {}),
     ...(combinedSourceBundleId ? { combined_source_bundle_id: combinedSourceBundleId } : {}),
     extraction_profile_identity: profileIdentity(extraction),
     source_audit_profile_identity: profileIdentity(audit),
@@ -56,7 +130,7 @@ function fixture(t, mutateSnapshot = null, combinedSourceBundleId = null) {
     request_nonce: '22222222-2222-4222-8222-222222222222',
     clock: () => '2026-09-07T12:02:00.000Z' });
   const runId = `analysis-run:${'4'.repeat(64)}`;
-  const unitIds = [`source-unit:${'5'.repeat(64)}`, `source-unit:${'6'.repeat(64)}`];
+  const unitIds = roleBundle?.ordered_section.source_unit_ids || [`source-unit:${'5'.repeat(64)}`, `source-unit:${'6'.repeat(64)}`];
   const snapshotBody = { analysis_run_id: runId, status: 'completed',
     execution_coverage: { status: 'COMPLETE', processed_source_unit_ids: unitIds,
       failed_source_unit_ids: [], source_gaps: [] }, reconciliation_batches: [{}, {}] };
@@ -64,6 +138,8 @@ function fixture(t, mutateSnapshot = null, combinedSourceBundleId = null) {
   const snapshotId = contentId('analysis-snapshot', snapshotBody);
   const store = createFilePhase1AStore({ directory: analysis, format: 'legacy-v1' });
   store.putRun({ analysis_run_id: runId, source_bundle_id: binding.source_bundle_id,
+    ...(extractionPromptVersion ? { extraction_prompt_version: extractionPromptVersion } : {}),
+    ...(role?.persistent_source_evidence ? {persistent_source_evidence:role.persistent_source_evidence} : {}),
     ...(combinedSourceBundleId ? { combined_source_bundle_id: combinedSourceBundleId } : {}),
     extraction_profile_id: extraction.profile_id, extraction_profile: extraction,
     status: 'ready', ordered_section: { source_unit_ids: unitIds },
@@ -95,14 +171,49 @@ function fixture(t, mutateSnapshot = null, combinedSourceBundleId = null) {
   fs.writeFileSync(auditFile, `${JSON.stringify({
     schema: 'storylines-candidate-source-audit-store/1.0.0', runs: { [auditRunId]: auditRun },
     audits: {}, model_runs: {}, model_run_order: [] })}\n`, { mode: 0o600 });
-  const verifiedStatus = { source_bundle_id: binding.source_bundle_id, total_source_units: 2,
+  const verifiedStatus = { source_bundle_id: binding.source_bundle_id, total_source_units: unitIds.length,
     ...(combinedSourceBundleId ? { combined_source_bundle_id: combinedSourceBundleId } : {}),
     writer_lock_present: false, runs: [{ analysis_run_id: runId,
-      analysis_snapshot_id: snapshotId, saved_status: 'ready', processed_source_units: 2,
-      total_source_units: 2, source_audit: { status: 'queued', audit_run_id: auditRunId } }] };
+      ...(extractionPromptVersion ? { extraction_prompt_version: extractionPromptVersion } : {}),
+      ...(role?.persistent_source_evidence ? {persistent_source_evidence:role.persistent_source_evidence} : {}),
+      analysis_snapshot_id: snapshotId, saved_status: 'ready', processed_source_units: unitIds.length,
+      total_source_units: unitIds.length, source_audit: { status: 'queued', audit_run_id: auditRunId } }] };
   return { directory, parent, retry, binding, runId, snapshotId, auditRunId,
     verifiedSourceBundleId: binding.source_bundle_id, verifiedStatus };
 }
+
+for(const occurrence of [false,true])test(`role-source checkpoint preserves exact version and refuses changed selection, run or cold status, occurrence=${occurrence}`,async t=>{
+ for(const text of ['Jane was Chief Executive Officer.','Representatives met.']){
+  const {createBackgroundSourceFixture,defaultHtml}=require('./helpers/background-section-structure-fixture');
+  const source=await createBackgroundSourceFixture({html:defaultHtml().replace('The board met and discussed several paths.',text)}),section=require('../lib/storylines/background-section-source').buildBackgroundSection(source);
+  const bundle=require('../lib/storylines/local-source-bundle').createLocalSourceBundle({transactionId:source.transactionId,admissionSetId:source.admissionSetId,packageDocument:[...source.core.store.documents.values()][0],sourceUnits:section.source_units,orderedSection:section.ordered_section});
+  const f=fixture(t,null,null,occurrence?'1.4.0':'1.3.0',bundle),checkpoint=prepareCompletedExtractionCheckpoint(f);assert(checkpoint);assert.equal(f.retry.schema,occurrence?'storylines-ordinary-analysis-job/1.6.0':'storylines-ordinary-analysis-job/1.5.0');assert.deepEqual(checkpoint.binding.role_source_selection,f.binding.role_source_selection);
+  const status=structuredClone(f.verifiedStatus);status.runs[0].persistent_source_evidence={version:'forged'};assert.throws(()=>prepareCompletedExtractionCheckpoint({...f,verifiedStatus:status}));
+  const binding=structuredClone(f.binding);binding.role_source_selection.selection_id='role-source-retrieval:'+'0'.repeat(64);assert.throws(()=>prepareCompletedExtractionCheckpoint({...f,binding}));
+  const store=createFilePhase1AStore({directory:path.join(f.directory,'analysis')});store.updateRun(f.runId,'ready',{persistent_source_evidence:{version:'forged'}});assert.throws(()=>prepareCompletedExtractionCheckpoint(f));
+ }
+});
+
+test('prompt-selected checkpoint preserves schema 1.4 and refuses a different run or status prompt', t => {
+  for (const combined of [null, `combined-local-source-bundle:${'e'.repeat(64)}`]) {
+    const f = fixture(t, null, combined, '1.2.0');
+    assert.equal(f.parent.schema, 'storylines-ordinary-analysis-job/1.4.0');
+    assert.equal(f.retry.schema, f.parent.schema);
+    const checkpoint = prepareCompletedExtractionCheckpoint(f);
+    assert.equal(checkpoint.binding.extraction_prompt_version, '1.2.0');
+    assert.ok(verifyCompletedExtractionCheckpoint({ ...f, checkpoint }));
+    const status = structuredClone(f.verifiedStatus);
+    delete status.runs[0].extraction_prompt_version;
+    assert.throws(() => prepareCompletedExtractionCheckpoint({ ...f, verifiedStatus: status }), /UNVERIFIED/);
+    const store = createFilePhase1AStore({ directory: path.join(f.directory, 'analysis') });
+    store.updateRun(f.runId, 'ready', { extraction_prompt_version: null });
+    assert.throws(() => prepareCompletedExtractionCheckpoint(f), /UNVERIFIED/);
+  }
+  const legacy = fixture(t);
+  const store = createFilePhase1AStore({ directory: path.join(legacy.directory, 'analysis') });
+  store.updateRun(legacy.runId, 'ready', { extraction_prompt_version: '1.2.0' });
+  assert.throws(() => prepareCompletedExtractionCheckpoint(legacy), /UNVERIFIED/);
+});
 
 function progressiveFixture(t) {
   const directory = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pre-audit-progress-')));

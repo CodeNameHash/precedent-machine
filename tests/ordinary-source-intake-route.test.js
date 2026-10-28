@@ -221,6 +221,27 @@ test('browser input is closed and reuses exact SEC URL rules before runtime acce
   assert.equal(getterCalls, 0);
 });
 
+test('intake client cannot select development policy or supply role context', async () => {
+  let calls = 0;
+  const handler = createOrdinarySourceIntakeHandler({ env,
+    runtimeProvider: () => { calls += 1; throw Error('must not load'); } });
+  for (const [key, value] of Object.entries({
+    extraction_profile: { version: '2.9.0' }, extraction_profile_identity: { version: '2.9.0' },
+    extractionProfileKey: 'phase2-proposal-origin/2.9', extraction_prompt_version: '1.3.0',
+    assessment_partition: 'DEVELOPMENT', execution_policy: { version: '1.2.0' },
+    role_source_policy: { version: 'ordinary-role-source-selection/1' },
+    role_source_selection: { version: 'ordinary-role-source-selection/1', persistent_source_evidence: null },
+    persistent_source_evidence: { sources: [{ quotation: 'Client-supplied role claim.' }] },
+    section_context: { text: 'Client-supplied context.' }, context_text: 'Client-supplied context.'
+  })) {
+    const result = await invoke(handler, request({ method: 'POST', body: { ...body, [key]: value } }));
+    assert.equal(result.statusCode, 400, key);
+    assert.deepEqual(result.body, { error: 'invalid_request' });
+    assert.equal((await invoke(handler, request({ query: { [key]: value } }))).statusCode, 400, key);
+  }
+  assert.equal(calls, 0);
+});
+
 test('unknown selection and private failures are redacted and create no source fetch', async () => {
   const f = fixture();
   const unknown = await invoke(f.handler, request({ method: 'POST',

@@ -17,6 +17,7 @@ const { prepareOrdinaryAnalysisResultPackage, reopenOrdinaryAnalysisResultPackag
   deriveOrdinaryAnalysisResultReceiptId }
   = require('../lib/server/ordinary-analysis-result-package');
 const { migratePhase1AStore } = require('../scripts/migrate-phase1a-store');
+const { createFilePhase1AStore } = require('../lib/storylines/phase1a-store');
 
 function reseal(receipt) {
   const body = Object.fromEntries(Object.entries(receipt).filter(([key]) => key !== 'receipt_id'));
@@ -80,6 +81,38 @@ test('READY result becomes one content-addressed private three-file receipt and 
     assert.ok(row.byte_length > 0 && row.byte_length <= 64 * 1024 * 1024);
     assert.match(row.sha256, /^[a-f0-9]{64}$/);
     assert.equal(fs.statSync(path.join(outputDirectory, row.relative_path)).mode & 0o777, 0o600);
+  }
+});
+
+test('selected instructions survive result packaging and cannot be added or removed from a different run', async t => {
+  for (const extractionPromptVersion of [undefined, '1.2.0']) {
+    const saved = await createOrdinaryAnalysisResultFixture(t, {
+      assessmentPartition: 'DEVELOPMENT', extractionPromptVersion });
+    const options = { job: saved.job, sourceDirectory: saved.sourceDirectory,
+      outputDirectory: path.join(saved.root, 'selected-package'),
+      extractionProfile: DISCLOSURE_PROCESS_PROFILE,
+      sourceAuditProfile: PHASE2_CONCEPT_FIT_SOURCE_AUDIT_PROFILE };
+    const receipt = await prepareOrdinaryAnalysisResultPackage(options);
+    assert.equal(receipt.request_binding.extraction_prompt_version, extractionPromptVersion);
+    await reopenOrdinaryAnalysisResultPackage({ ...options, directory: options.outputDirectory, receipt });
+    const changed = structuredClone(saved.job);
+    if (extractionPromptVersion) {
+      delete changed.request.binding.extraction_prompt_version;
+      changed.schema = 'storylines-ordinary-analysis-job/1.1.0';
+    } else {
+      changed.request.binding.extraction_prompt_version = '1.2.0';
+      changed.schema = 'storylines-ordinary-analysis-job/1.4.0';
+    }
+    changed.request.schema = changed.schema.replace('-job/', '-job-request/');
+    changed.ordinary_analysis_job_id = contentId('ordinary-analysis-job', changed.request);
+    await assert.rejects(prepareOrdinaryAnalysisResultPackage({ ...options, job: changed,
+      outputDirectory: path.join(saved.root, 'wrong-package') }), /RESULT_PACKAGE_ANALYSIS_MISMATCH/);
+    if (extractionPromptVersion) {
+      const store = createFilePhase1AStore({ directory: path.join(saved.sourceDirectory, 'analysis') });
+      store.updateRun(saved.job.outcome.analysis_run_id, 'ready', { extraction_prompt_binding: null });
+      await assert.rejects(prepareOrdinaryAnalysisResultPackage({ ...options,
+        outputDirectory: path.join(saved.root, 'unbound-package') }), /READ_SCOPE_ANALYSIS_RUN_IDENTITY_INVALID/);
+    }
   }
 });
 

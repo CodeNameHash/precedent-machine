@@ -266,7 +266,7 @@ test('a tracked topic exposes a hover and focus preview while click still select
   assert.ok(!html.includes('role="dialog"'));
 });
 
-test('one compact meeting keeps its saved discussion, actions and attendees behind one disclosure', () => {
+test('one meeting exposes determinations and attendees while keeping discussion in one disclosure', () => {
   const meeting = member(1, 'meeting.occurrence', 'Board meeting', 'Board meeting.');
   const attendee = { ...member(2, 'meeting.attendance', 'Attendance', null),
     attendance: { name: 'Goldman Sachs', role: 'Financial adviser' } };
@@ -292,7 +292,7 @@ test('one compact meeting keeps its saved discussion, actions and attendees behi
     ['Discussion']);
   assert.equal($('[data-event-kind="board"] > header [role="group"][aria-label="Attendees"]').length, 1);
   assert.equal(disclosure.text().includes('Authorised discussions.'), false);
-  assert.equal($('[data-event-kind="board"] > .readingSummary').text().includes(
+  assert.equal($('[data-event-kind="board"] > [aria-label="Determinations"]').text().includes(
     'Authorised discussions.'), true);
   assert.match(html, /role="group" aria-label="Event review controls"/);
   assert.match(html, /href="#deal-timeline">Skip to events<\/a>/);

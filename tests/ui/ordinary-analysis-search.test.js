@@ -38,17 +38,31 @@ test('search form uses readable deal names and useful filters', () => {
   assert.match(html, /Consideration calculations/);
   assert.match(html, /From date/);
   assert.doesNotMatch(html, /ordinary-analysis-job:/);
+  assert.match(html, /may omit events not captured in those records/);
 });
 
 test('results visibly separate draft from reviewed facts and disclose unknown-date exclusions', () => {
   const html = renderToStaticMarkup(React.createElement(SearchResults, { result, styles: {} }));
   assert.match(html, /Draft, not precedent/);
   assert.match(html, /Reviewed precedent/);
+  assert.match(html, /533 saved event records searched/);
   assert.match(html, /4 saved events without an exact date were excluded/);
   assert.match(html, /Pfizer proposed cash and a CVR/);
   assert.match(html, /Open saved event/);
   assert.match(html, /Open source in saved event 1/);
   assert.match(html, /This saved event has an unresolved issue\. Do not treat it as confirmed\./);
+});
+
+test('similar-passage results never claim complete Background examination', () => {
+  const { SemanticResults } = require('../../components/storylines/OrdinaryAnalysisSemanticSearch');
+  for (const matched of [0, 1]) for (const nextCursor of [null, 'next']) {
+    const semantic = { state: 'READY', coverage: { complete: true, matched_passage_count: matched,
+      indexed_passage_count: 12 }, lanes: { reviewed: [], draft: [] }, next_cursor: nextCursor };
+    const html = renderToStaticMarkup(React.createElement(SemanticResults,
+      { result: semantic, availability: {}, styles: {} }));
+    assert.match(html, /not a complete examination of the Background/);
+    assert.match(html, /Matches may omit relevant events/);
+  }
 });
 
 test('empty lanes do not imply that later result pages are empty', () => {

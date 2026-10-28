@@ -3,6 +3,39 @@
 Status: draft for the W2 structural gate. No implementation branch may treat a
 draft field name as approved. The invariants below are current requirements.
 
+## Approved private combined-reading amendment, 2026-09-13
+
+The decision in `DECISIONS.md#2026-09-13-combined-private-sale-process-product`
+and active `docs/core/PLAN.md` govern the immediate Background-only private work.
+They supersede the one-source-unit-per-model-call restriction below for this
+scope only. A call may read an explicit ordered set of related admitted passages.
+Every evidence quotation still binds to one exact original passage and byte
+range. Multiple supporting passages remain separate references. No source-unit
+identity, quote verification, correction identity or legal-trust state is weakened.
+
+Source-led and detailed first readings are independent. Their comparison produces
+explicit proposed fact changes and event relationships. It does not overwrite
+original outputs or infer matching identity from a date or source overlap alone.
+The existing occurrence/revision/evidence identities remain authoritative; a
+display event groups them without becoming a replacement comment owner. Summary
+claims and query answers retain references to exact selected fact revisions.
+
+Meaning-based search and source-grounded question answering are permitted alongside
+the existing typed-query path. These are separate capabilities, not a typed
+query compiler guessing an unsupported concept. Preserve reviewed/draft and
+unknown/failed distinctions. A model meaning-check result is evaluation evidence,
+not a human approval. Search does not silently write extracted facts. A fact
+correction invalidates affected derived views and marks saved answers stale.
+
+In the initial existing-profile experiment, buyer-origin offers use `bid.proposal`.
+Target-origin requested terms use `negotiation.event` with explicit position owner
+and recipient in its actors/position text, plus supported calculation records.
+Do not treat the saved `bidder` field as evidence of who sent the proposal. This
+is a newly explicit extraction instruction, not a rule the old validator enforced.
+The shared event account must retain both directions distinctly. Any richer
+profile revision requires its own compatibility tests and cannot silently change
+the interpretation of saved profile 2.1.0/2.4.0 records.
+
 ## System boundary
 
 This repository owns the shared product shell, Sale Process, module
@@ -375,18 +408,28 @@ explicitly ordered normalised object:
 
 - W1, `W1_SCOPE`: one ordered object with:
   - `prototype_artifacts`, the ordered array of `{ path, digest }` pairs for
-    the demonstrated prototype artefacts. Order is preserved as written in the
+    the demonstrated W1-2 review package. It must contain exactly the review
+    note, the programme page and stylesheet, the workflow route and stylesheet,
+    and the static Metsera preview. Order is preserved as written in the
     manifest.
   - `proof_features_artifact`, exactly `{ path, digest }`, and the path must be
     `docs/core/FEATURES.json`.
   - `proof_feature_statuses`, the sorted proof-horizon feature `{ id, status }`
-    rows from the referenced `FEATURES.json`.
+    rows from the referenced `FEATURES.json`. The manifest records this same
+    sorted list. The validator recomputes it from live register bytes and
+    rejects a mismatch.
+  - `required_case_ids`, the sorted fixed set of 17 technical W1 cases.
+  - `ben_review_case_ids`, the sorted set of 16 scope and interface cases that
+    require a direct Ben disposition. The real internal sign-in and session
+    boundary remains in `required_case_ids` as a mechanical team requirement,
+    but it is not a Ben product judgement.
 
   Every referenced path must be a normal repository-relative path to a regular
   file. The validator rejects absolute paths, path escape, symbolic links and
   missing files. It recomputes every artefact digest from the current file
-  bytes before it computes the candidate ID. It rejects any proof-horizon
-  feature whose status is not `approved` or `retired`.
+  bytes before it computes the candidate ID. W1-3 may freeze the live status
+  set, including `proposed` rows, as review input. W1 and W1-4 close only when
+  every proof-horizon feature is `approved` or `retired`.
 - W8, `W8_FIVE_DEAL`: an object with:
   - `deal_ids`, sorted ascending, exactly five unique deal IDs;
   - `workflows_artifact`, exactly `{ path, digest }`;
@@ -500,13 +543,23 @@ the source or model output contains approval language. Records validate against
 W1, W8 and W10 use separate candidate manifests and approval records. The
 candidate ID is stage-specific. It is the content-addressed identity of the
 demonstrated build or release input for that stage. For W1, it binds the ordered
-repository artefact paths and their recomputed file digests. For W8 and W10, it
-binds the canonical stage fields listed above. It is not the digest of the
+repository artefact paths and their recomputed file digests, the live
+proof-feature bytes and status rows, and the full sorted case catalogue content.
+For W8 and W10, it binds the canonical stage fields listed above. It is not the digest of the
 entire candidate manifest. The candidate manifest digest separately binds the
 full file bytes, including authority references and required demonstrated
 cases. A changed manifest byte creates a new candidate manifest digest. A
 changed canonical identity payload creates a new candidate ID. Either change
-makes the earlier approval binding stale.
+makes the earlier approval binding stale. For W1, a pending direct record that
+binds earlier bytes is reported as `pending_stale`. It remains a visible block
+on W1-4 and cannot close the decision. It does not make the programme invalid
+before Ben reviews the new candidate. A non-pending direct record with either
+stale binding fails closed. Pending W1 records still validate every current
+Ben-review case and its required flag. A row for a current mechanical-only
+case is reported by exact ID as an obsolete migration row only while the record
+is pending and stale. Any invented row, missing Ben-review row or changed
+required flag fails validation. Ben must replace the direct record before it
+can become current.
 
 Only a direct Ben decision recorded in `docs/core/DECISIONS.md` can populate a
 `ben_approval` record. Delivery agents produce worked examples, readiness

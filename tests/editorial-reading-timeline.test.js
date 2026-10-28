@@ -141,14 +141,24 @@ test('the editorial timeline keeps NDA, proposal and Board groups concise withou
   const boardDisclosure = $('[data-event-kind="board"] > details.meetingMore');
   assert.equal(boardDisclosure.length, 1);
   assert.equal(boardDisclosure.children('summary').text(),
-    'Meeting details: 1 discussion and 4 further actions');
-  assert.equal(boardDisclosure.find('.meetingSection').length, 2);
+    'Meeting details: 1 discussion');
+  assert.equal(boardDisclosure.find('.meetingSection').length, 1);
   assert.equal($('[data-event-kind="board"] > header [aria-label="Attendees"]').text(),
     'Financial adviser (Goldman Sachs)');
-  assert.equal($('[data-event-kind="board"] > .readingSummary .readingCondition').text(),
+  assert.equal($('[aria-label="Determinations"] .readingCondition').text(),
     'unless the proposal was materially improved.');
   assert.equal(boardDisclosure.html().includes('unless the proposal was materially improved.'), false);
   assert.ok(html.includes('Saved decision 5.'));
+  assert.equal($('[aria-label="Determinations"] .readingSummary').length, 5);
+  assert.equal($('[aria-label="Determinations"]').closest('details').length, 0);
+  assert.equal(boardDisclosure.text().includes('Saved decision'), false);
+  const flaggedDecisions = decisions.map((decision,index)=>({...decision,has_review_issue:index===decisions.length-1}));
+  const reversed = { ...groups[2], members: [meeting, attendee, discussion, ...flaggedDecisions.toReversed()] };
+  const reversePage = cheerio.load(render([reversed]));
+  assert.equal(reversePage('[aria-label="Determinations"] .readingSummary').length, 5);
+  assert.match(reversePage('[aria-label="Determinations"]').text(), /unless the proposal was materially improved/);
+  assert.match(reversePage('[aria-label="Determinations"] .accountMaterialNotice').text(), /Unconfirmed/);
+  assert.equal(reversePage('[aria-label="Determinations"] button').filter((_i,element)=>reversePage(element).text()==='Review issue').length,1);
   assert.equal((html.match(/aria-label="Event review controls"/g) || []).length, 3);
   assert.equal((html.match(/data-occurrence-id=/g) || []).length, 10);
 });

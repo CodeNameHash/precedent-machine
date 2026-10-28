@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'../..'),at=p=>path.join(root,p),read=p=>JSON.parse(fs.readFileSync(at(p))),hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+const registration=read('.extract-runs/tiffany-activity-periods-preview-20261019/registration.json'),receipt=read('.extract-runs/tiffany-activity-periods-compiled-20261019/receipt.json');
+assert.equal(registration.registration_id,receipt.registration_id);assert.equal(registration.reading_revision,receipt.reading_revision);
+assert.equal(hash(fs.readFileSync(at(receipt.compiled.path))),receipt.compiled.sha256);assert.equal(receipt.event_count,192);assert.equal(receipt.source_count,145);assert.equal(receipt.all_events_sources_and_paragraphs_equal,true);
+require('./prepare-reviewed-board-labels.cjs').prepare({compiled_path:at(receipt.compiled.path),compiled_sha256:receipt.compiled.sha256,labels_path:at('.extract-runs/tiffany-nov3-board-labels-20261019.json'),output_path:at('server-data/tiffany-activity-periods-board-topic-review-20261019.json')});
+const prior=require('../../lib/server/registered-tiffany-drafting-document-reading').registration,binding=read('server-data/tiffany-drafting-document-search-binding.json');
+for(const key of ['fact_account_id','event_account_id','analysis_snapshot_id','source_bundle_id'])assert.equal(registration[key],prior[key]);
+assert.equal(binding.registration_id,prior.registration_id);assert.equal(binding.reading_revision,prior.reading_revision);
+fs.writeFileSync(at('server-data/tiffany-activity-periods-search-binding.json'),JSON.stringify({...binding,registration_id:registration.registration_id,reading_revision:registration.reading_revision},null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({registration_id:registration.registration_id,provider_calls:0}));

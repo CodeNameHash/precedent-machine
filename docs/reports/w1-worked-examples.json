@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "report_id": "w1-worked-examples",
-  "candidate_id": "sha256:eb4f77e9485bc0e91673cf9b7a59e9d7c306575d8e74fb0e53f8446132d2b7c8",
+  "candidate_id": "sha256:ec106c54bf1c339c5c68fb488596e75174f99aecb25017f53e36851fe09540e6",
   "status": "pending_ben_review",
-  "updated_on": "2026-09-03",
-  "local_date": "2026-09-03",
+  "updated_on": "2026-09-04",
+  "local_date": "2026-09-04",
   "workstream_id": "W1",
   "authority_ref": "docs/core/DECISIONS.md#w1-scope-and-interface-approval",
   "prototype_subject": "Metsera / Pfizer development-only static deal preview and workflow prototype",
@@ -13,18 +13,57 @@
     "path": "docs/core/FEATURES.json",
     "digest": "sha256:0247b9ec8c59fe72b07bf0f018a2f423bab20af10ae33aa5759c3b0fc78c25e7"
   },
+  "proof_feature_statuses": [
+    {"id": "CORE-001", "status": "approved"},
+    {"id": "CORE-002", "status": "approved"},
+    {"id": "CORE-003", "status": "approved"},
+    {"id": "CORE-004", "status": "approved"},
+    {"id": "CORE-005", "status": "approved"},
+    {"id": "CORE-006", "status": "approved"},
+    {"id": "CORE-007", "status": "approved"},
+    {"id": "CORE-010", "status": "proposed"},
+    {"id": "CORE-011", "status": "proposed"},
+    {"id": "CORE-012", "status": "proposed"},
+    {"id": "DA-001", "status": "approved"},
+    {"id": "DA-002", "status": "approved"},
+    {"id": "DA-003", "status": "approved"},
+    {"id": "EE-001", "status": "approved"},
+    {"id": "FA-001", "status": "approved"},
+    {"id": "FA-002", "status": "approved"},
+    {"id": "OPS-001", "status": "proposed"},
+    {"id": "OPS-004", "status": "proposed"},
+    {"id": "ST-001", "status": "approved"},
+    {"id": "ST-002", "status": "approved"},
+    {"id": "ST-003", "status": "approved"},
+    {"id": "ST-004", "status": "approved"},
+    {"id": "ST-005", "status": "approved"},
+    {"id": "ST-006", "status": "approved"},
+    {"id": "ST-007", "status": "approved"}
+  ],
   "prototype_artifacts": [
     {
+      "path": "docs/review/w1-scope-and-interface-demo.md",
+      "digest": "sha256:d0018fe7759da98dab932a895afd6b8fd8ac3525c450589cba86683afb074271"
+    },
+    {
+      "path": "pages/admin/programme.js",
+      "digest": "sha256:7b388efdc45f5155475326d610ec4cbeef1ef3c0b5fbbe57c072b2770f86499b"
+    },
+    {
+      "path": "pages/admin/programme.module.css",
+      "digest": "sha256:bf77c209bca58f2819fce5dc56c175c9b92066ffa0b8cc8624e0a1f64a1c9ee1"
+    },
+    {
       "path": "pages/admin/prototype/deal-workflows.js",
-      "digest": "sha256:fe52a7172fcb11584a81414d4485f842a6fc383571ad8dbcbf7a90cabc9d8f50"
+      "digest": "sha256:39fec6c2a1883733340fce9fce76385736a2995e16780683772daff3a18b0ce5"
     },
     {
       "path": "pages/admin/prototype/deal-workflows.module.css",
-      "digest": "sha256:a07a410178f184f7be6bc8fe5f85a67e59b19677d8ae144ad7f69100710a413b"
+      "digest": "sha256:7b3bf3da72e1a08e50ce88890162c2c23af14bd996302715ee448752db04eca9"
     },
     {
       "path": "public/prototypes/metsera-pfizer-overview-preview.html",
-      "digest": "sha256:7dbf3611963c761be0626f44120532c4c94de919ac4f940b5381a4daf363f55a"
+      "digest": "sha256:9cf8a707603b6357d8b8a766e7c9e0a6cbb94df7c159f8f96c9631bac4b9ae22"
     }
   ],
   "required_case_ids": [
@@ -46,11 +85,30 @@
     "metsera-shell-frame",
     "metsera-signed-not-closed-tracker"
   ],
+  "ben_review_case_ids": [
+    "metsera-correction-routing",
+    "metsera-cross-deal-search-and-comparison",
+    "metsera-deal-terms-entry",
+    "metsera-details-summaries",
+    "metsera-documents-and-amendment-chain",
+    "metsera-evidence-preview-shape",
+    "metsera-left-nav-and-module-destinations",
+    "metsera-management-and-interests-destination",
+    "metsera-masthead-and-status-line",
+    "metsera-opinions-and-projections-destination",
+    "metsera-overview-attention-facts",
+    "metsera-overview-hierarchy",
+    "metsera-sale-process-disclosure-reader",
+    "metsera-sale-process-summary-contract",
+    "metsera-shell-frame",
+    "metsera-signed-not-closed-tracker"
+  ],
   "notes": [
     "This manifest records W1 scope and interface examples only.",
     "This is a candidate-bound approval input. Ben approval remains separate in docs/reports/w1-approval-gate.json.",
-    "The candidate identity binds both the demonstrated prototype artefacts and the exact proof-feature register bytes and proof-feature status set.",
-    "Fixture-only content and manual pending checks are truthful placeholders. They do not claim live data, admitted evidence, auth or module implementation.",
+    "The candidate identity binds the demonstrated prototype artefacts, exact proof-feature register bytes and status set, and the full sorted case catalogue content.",
+    "Fixture-only content and manual pending checks are truthful placeholders. They do not claim live data, admitted evidence or module implementation.",
+    "Real internal sign-in and session is a required mechanical team boundary. It is a technical candidate case, not a Ben product disposition.",
     "W1 approval is for scope, workflow and interface shape only. It is not factual accuracy approval and it is not corpus admission approval."
   ],
   "cases": [
@@ -60,8 +118,8 @@
       "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
       "module": "core",
       "case_class": "worked_example",
-      "what_ben_sees": "One calm lawyer-facing page shell for the Metsera / Pfizer prototype, with equal prominence for target and acquirer and no administration controls inside the static deal preview.",
-      "expected_visible_behaviour": "The static deal preview has one reading order, one left navigation and no programme controls inside the deal surface.",
+      "what_ben_sees": "One calm lawyer-facing static Overview for Metsera / Pfizer, with equal party prominence, no administration controls and a rich Overview-first reading order.",
+      "expected_visible_behaviour": "The static preview keeps one reading order and one left navigation, then separates Overview from its Details modules without programme controls inside the deal surface.",
       "pass_condition": "The repository-served static preview shows target and acquirer at equal weight, one left navigation, and no competing top-level navigation or administration controls.",
       "automated_status": "manual_visual_check_pending",
       "source_or_evidence_shown": {
@@ -111,8 +169,8 @@
       "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
       "module": "core",
       "case_class": "worked_example",
-      "what_ben_sees": "One collapsible Overview with the lawyer-facing group structure Economics, Structure and Legal Deal Points.",
-      "expected_visible_behaviour": "Overview is one collapsible parent with Economics, Structure and Legal Deal Points inside it.",
+      "what_ben_sees": "One collapsible static Overview with Economics, Structure and Legal Deal Points before the detailed module summaries.",
+      "expected_visible_behaviour": "Overview is one collapsible parent with Economics, Structure and Legal Deal Points inside it, distinct from the Details section below.",
       "pass_condition": "The Overview parent opens and closes as one unit and retains the three required groups without duplicate summary sections elsewhere.",
       "automated_status": "manual_interaction_check_pending",
       "source_or_evidence_shown": {
@@ -162,9 +220,9 @@
       "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
       "module": "core",
       "case_class": "worked_example",
-      "what_ben_sees": "A Details section below the Overview with collapsible Deal Terms and Sale Process summary previews.",
-      "expected_visible_behaviour": "Details shows compact summaries only for available modules and lets the user expand or collapse each summary.",
-      "pass_condition": "Deal Terms and Sale Process summaries expand and collapse independently, and an unavailable future module is absent rather than shown as an empty card.",
+      "what_ben_sees": "A Details section below Overview with six useful collapsible module summaries: Deal Terms, Sale Process, Opinions and Projections, Management and Interests, Closing and Documents.",
+      "expected_visible_behaviour": "Details shows six compact useful summaries and lets the user expand or collapse each module independently.",
+      "pass_condition": "The static preview contains the six named Details modules, each with an independently expandable summary and no empty future-module card.",
       "automated_status": "manual_interaction_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],
@@ -173,9 +231,7 @@
         "fixture_only_note": "Summary items and unavailable-module states are fixture-only. Full module pages and live module outputs are not part of W1."
       },
       "fixture_only_boundary": [
-        "Deal Terms summary content",
-        "Sale Process summary content",
-        "Unavailable-module examples",
+        "All six Details module summaries",
         "Collapsed and expanded summary states"
       ],
       "approval_question": "Are these the right summary previews below Overview, or do they feel too long, too short, or wrongly placed?",
@@ -215,8 +271,8 @@
       "module": "core",
       "case_class": "worked_example",
       "what_ben_sees": "One stable left navigation with Overview first, and module destinations that behave like full destinations rather than summary scroll anchors.",
-      "expected_visible_behaviour": "Overview stays first. A module item opens its full destination and can expose a restrained submenu when that module needs one.",
-      "pass_condition": "Activating Deal Terms or Sale Process changes the selected destination state and does not scroll to its Overview summary.",
+      "expected_visible_behaviour": "Overview stays first. The static shell lists the six module destinations, and the workflow prototype supplies eight full destination views.",
+      "pass_condition": "The static preview keeps Overview first and its module destinations distinct from Details; the workflow route exposes its eight named destination views rather than summary anchors.",
       "automated_status": "manual_interaction_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],
@@ -270,9 +326,9 @@
       "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=documents&variant=A",
       "module": "core",
       "case_class": "worked_example",
-      "what_ben_sees": "A proposed documents workflow that should show the source-document set, filing or instrument version history, amendment relationships and duplicate-byte distinctions for the Metsera proof deal.",
-      "expected_visible_behaviour": "The user can inspect the document set and its amendment chain without treating amendments as new transactions.",
-      "pass_condition": "The prototype must show one document list, one amendment chain or equivalent lineage view, and clear separation between filing amendments, instrument amendments and duplicate bytes.",
+      "what_ben_sees": "A fixture-only Documents workflow with a document set, merger-agreement lineage, proxy filing amendments and duplicate-byte examples for the Metsera / Pfizer prototype.",
+      "expected_visible_behaviour": "The user can inspect the fixture document set and amendment chains without treating amendments or duplicate bytes as new transactions.",
+      "pass_condition": "The workflow prototype shows document lineage and clear separation between filing amendments, instrument amendments and duplicate bytes.",
       "automated_status": "manual_interaction_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],
@@ -295,9 +351,9 @@
       "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=sale-process&variant=A",
       "module": "sale_process",
       "case_class": "worked_example",
-      "what_ben_sees": "A proposed full Sale Process destination that should preserve source order, disclosure wording, structured event links and exact evidence access rather than collapsing the story into a loose summary.",
-      "expected_visible_behaviour": "The full Sale Process page opens as its own destination and keeps the filed disclosure text first, with linked facts and evidence alongside it.",
-      "pass_condition": "The prototype must show source-text-first reading, exact disclosure order, one route into linked structured facts, and no AI restatement replacing the disclosure reader.",
+      "what_ben_sees": "A fixture-only full Sale Process destination that keeps disclosure passages first, with bounded markers and a mock evidence drawer alongside them.",
+      "expected_visible_behaviour": "The workflow opens as its own destination and keeps fixture disclosure text first, without an AI restatement replacing the reader.",
+      "pass_condition": "The workflow prototype shows source-text-first reading, disclosure order, bounded structured markers and mock evidence without an AI restatement.",
       "automated_status": "manual_interaction_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],
@@ -320,9 +376,9 @@
       "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=deal-terms&variant=A",
       "module": "deal_terms",
       "case_class": "worked_example",
-      "what_ben_sees": "A proposed Deal Terms destination entry from the shared shell, leading to Terms Summary, Provision Analysis, Compare Deals and Search Precedents as full module pages rather than Overview-only repeats.",
-      "expected_visible_behaviour": "The left navigation opens the full Deal Terms destination and makes the module the owner of terms, evidence, correction and comparison logic.",
-      "pass_condition": "The prototype must show Deal Terms as a full destination entry, with the first module items visible and no suggestion that Overview owns the deeper term logic.",
+      "what_ben_sees": "A fixture-only Deal Terms destination with Terms Summary, Provision Analysis, Compare Deals and Search Precedents subnavigation, plus a mock correction handoff.",
+      "expected_visible_behaviour": "The workflow opens Deal Terms as a full destination and makes the module the owner of terms, evidence, correction and comparison logic.",
+      "pass_condition": "The workflow prototype shows Deal Terms as a full destination with its four named subnavigation items and no suggestion that Overview owns deeper term logic.",
       "automated_status": "manual_interaction_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],
@@ -342,12 +398,12 @@
     {
       "case_id": "metsera-opinions-and-projections-destination",
       "surface": "Opinions and Projections full-module destination",
-      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=opinions-projections&variant=A",
       "module": "opinions_projections",
       "case_class": "worked_example",
-      "what_ben_sees": "A proposed full Opinions and Projections destination that keeps adviser, fee, opinion, analysis and projection-version content inside one owned module rather than inside Overview.",
-      "expected_visible_behaviour": "The left navigation opens the full Opinions and Projections destination and keeps evidence, comparison and later correction ownership with that module.",
-      "pass_condition": "The workflow pack must show Opinions and Projections as a full destination with adviser, fee, opinion, analysis and projection-version scope, and must not collapse that scope into Overview or a summary card.",
+      "what_ben_sees": "A fixture-only full Opinions and Projections destination with adviser and fee, opinion and analysis, and projection-version sections owned by one module.",
+      "expected_visible_behaviour": "The workflow opens the full Opinions and Projections destination and keeps its evidence, comparison and later correction ownership with that module.",
+      "pass_condition": "The workflow prototype shows Opinions and Projections as a full destination with adviser, fee, opinion, analysis and projection-version scope, not an Overview card.",
       "automated_status": "manual_scope_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],
@@ -367,12 +423,12 @@
     {
       "case_id": "metsera-management-and-interests-destination",
       "surface": "Management and Interests full-module destination",
-      "route": "http://127.0.0.1:4174/prototypes/metsera-pfizer-overview-preview.html",
+      "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=management-interests&variant=A",
       "module": "management_interests",
       "case_class": "worked_example",
-      "what_ben_sees": "A proposed full Management and Interests destination that keeps award treatment, rollover, retention, employment, parachute and person-level interest content inside one owned module.",
-      "expected_visible_behaviour": "The left navigation opens the full Management and Interests destination and keeps evidence, comparison and later correction ownership with that module.",
-      "pass_condition": "The workflow pack must show Management and Interests as a full destination with treatment, payments, arrangements and interests scope, and must not collapse that scope into Overview or a summary card.",
+      "what_ben_sees": "A fixture-only full Management and Interests destination with treatment, payments, arrangements and person-level interests owned by one module.",
+      "expected_visible_behaviour": "The workflow opens the full Management and Interests destination and keeps evidence, comparison and later correction ownership with that module.",
+      "pass_condition": "The workflow prototype shows Management and Interests as a full destination with treatment, payments, arrangements and interests scope, not an Overview card.",
       "automated_status": "manual_scope_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],
@@ -392,12 +448,12 @@
     {
       "case_id": "metsera-cross-deal-search-and-comparison",
       "surface": "Cross-deal search and comparison workflow",
-      "route": "http://127.0.0.1:4174/query",
+      "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=cross-deal&variant=A",
       "module": "search",
       "case_class": "worked_example",
-      "what_ben_sees": "One required workflow that searches and compares across deals and modules without dropping evidence, module ownership or typed missing states.",
-      "expected_visible_behaviour": "Cross-deal search and comparison are first-class proof workflows rather than optional admin tooling or a module-local extra.",
-      "pass_condition": "The workflow pack must name one cross-deal search and comparison workflow with exact evidence, typed missing states and module-owned answers.",
+      "what_ben_sees": "A fixture-only cross-deal search and comparison view with a local query field, module ownership, mock source links and a typed missing state.",
+      "expected_visible_behaviour": "Cross-deal search and comparison are first-class fixture workflows, not admin tooling or a module-local extra, and do not run a live query.",
+      "pass_condition": "The workflow prototype shows cross-deal search and comparison with module ownership, mock evidence links and a typed missing state without a network request.",
       "automated_status": "manual_scope_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],
@@ -417,12 +473,13 @@
     {
       "case_id": "metsera-real-internal-sign-in-session",
       "surface": "Real internal sign-in and session boundary",
-      "route": "http://127.0.0.1:4174/query",
+      "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=access-boundary&variant=A",
       "module": "auth",
-      "case_class": "worked_example",
-      "what_ben_sees": "One required boundary that says protected proof routes use a real internal sign-in and session, not a fixture toggle, public link or browser-only state flag.",
-      "expected_visible_behaviour": "Protected proof routes depend on a real internal sign-in and session boundary before any private read or mutation work starts.",
-      "pass_condition": "The workflow pack must require a real internal sign-in and session and must not treat a fixture toggle, public link or browser-only state flag as equivalent.",
+      "case_class": "mechanical_team_requirement",
+      "approval_required": false,
+      "what_ben_sees": "An explicit fixture-only access-boundary prototype with no sign-in button, token, cookie, role switch or simulated session.",
+      "expected_visible_behaviour": "Protected proof routes require real internal sign-in and a server-verified session before private reads or mutations; this prototype does not fake that implementation.",
+      "pass_condition": "The workflow prototype explicitly rejects fixture toggles, public URLs and browser-only state as sign-in equivalents, and W3C remains the real auth implementation owner.",
       "automated_status": "manual_scope_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],
@@ -435,7 +492,7 @@
         "All session cookies and tokens",
         "All role and permission checks"
       ],
-      "approval_question": "Is it clear that the proof product needs a real internal sign-in and session boundary before protected work?",
+      "approval_question": "Mechanical team requirement only. No Ben product disposition is requested.",
       "ai_evaluation_reference": null,
       "approval_case_id": "metsera-real-internal-sign-in-session"
     },
@@ -445,9 +502,9 @@
       "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=deal-terms&variant=A",
       "module": "core",
       "case_class": "worked_example",
-      "what_ben_sees": "A proposed correction-boundary control that shows the shell can hand work to the owning Deal Terms route rather than letting the core rewrite the legal answer.",
-      "expected_visible_behaviour": "The shell can open a mock correction-boundary control, but ownership stays with the originating module and the user can see that boundary clearly.",
-      "pass_condition": "The prototype must show one mock correction-boundary control, one clear handoff to the owning module or route, and no in-place core edit of the legal answer.",
+      "what_ben_sees": "A fixture-only correction-boundary control that hands an Overview fact to the owning Deal Terms route rather than rewriting the legal answer in the shell.",
+      "expected_visible_behaviour": "The workflow can open a mock correction handoff, while ownership remains with the originating module and no in-place legal edit occurs.",
+      "pass_condition": "The workflow prototype shows a mock correction handoff to Deal Terms, with no POST, review queue, persistence or in-place core edit.",
       "automated_status": "manual_interaction_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],
@@ -467,12 +524,12 @@
     {
       "case_id": "metsera-signed-not-closed-tracker",
       "surface": "Closing Status full-module destination",
-      "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=pending&variant=A",
+      "route": "http://127.0.0.1:4174/admin/prototype/deal-workflows?view=closing-status&variant=A",
       "module": "closing_status",
       "case_class": "worked_example",
-      "what_ben_sees": "A proposed full Closing Status destination that shows the signed-but-not-closed tracker with observable milestone states only, including required SEC process filings, shareholder or tender path, HSR, named regulatory approvals and stale-state warning.",
-      "expected_visible_behaviour": "The full Closing Status destination reports last disclosed status, source date and stale-state warning without asserting unknowable actual satisfaction of general closing conditions.",
-      "pass_condition": "The prototype must show a full Closing Status destination with observable milestone rows, source date, stale-state warning and clear separation from general closing conditions that stay in Deal Terms.",
+      "what_ben_sees": "A historical fixture snapshot as at 30 September 2025 of a full signed-but-not-closed Closing Status destination, with disclosed filing, vote, HSR and named-regulatory milestone rows.",
+      "expected_visible_behaviour": "The full Closing Status destination reports last disclosed status, source date and stale-state warning without asserting actual satisfaction of general closing conditions.",
+      "pass_condition": "The workflow prototype shows a full Closing Status destination for the 30 September 2025 historical snapshot, with observable milestone rows, source dates, a stale-state warning and separation from general closing conditions in Deal Terms.",
       "automated_status": "manual_interaction_check_pending",
       "source_or_evidence_shown": {
         "source_labels": [],

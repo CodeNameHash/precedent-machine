@@ -1,0 +1,31 @@
+{
+  "schema": "combined-meaning-retrieval-cases/1",
+  "index_id": "combined-search-index:1759f2a2690d681fe60b8a71bb37ae9645d6640a406b71130c36c37179f89507",
+  "source_units_sha256": "f1c865d58aa417146f85221649b405632a1d7349bf90fa68553aa417aa0bea36",
+  "review_basis": "Independent review of all 121 Background passages before retrieval execution; not human acceptance.",
+  "cases": [
+    {
+      "id": "SW01",
+      "question": "How did Thoma Bravo/Sophos change its per-share offer from October 11 to October 18, 2024, and what assumption accompanied its final offer?",
+      "required_source_indices": [81, 83, 90, 101],
+      "context_source_indices": [103],
+      "expected_claims": ["October 11: $7.50 for Dell shares and $9.00 for others.", "October 14: $8.25 for all shares. October 16: $8.35. October 18: $8.50, best and final.", "Final offer assumed full information and management access to finalise, sign and announce before market opening on October 21."],
+      "excluded_claims": ["Uniform October 11 price", "October 19 report is another offer", "Earlier offers were all cash without supporting disclosure"]
+    },
+    {
+      "id": "SW02",
+      "question": "Why did the Board accept a sign-and-consent structure on October 18, 2024, despite its effect on superior proposals?",
+      "required_source_indices": [96, 99],
+      "expected_claims": ["Majority-stockholder written consent immediately after signing would prevent acceptance of a superior proposal.", "Both bidders required the structure; Board accepted it in light of broad outreach and their refusal of an alternative."],
+      "excluded_claims": ["Competing proposals were impossible throughout the process", "This was a standstill", "October 20 financing concerns were the October 18 reason"]
+    },
+    {
+      "id": "SW03",
+      "question": "Did the confidentiality agreements described in the Background prevent potential counterparties from making competing proposals through standstill restrictions?",
+      "required_source_indices": [4, 14],
+      "context_source_indices": [62],
+      "expected_claims": ["Both described groups expressly lacked standstills and did not prevent competing proposals as of execution or the reporting time."],
+      "excluded_claims": ["Undisclosed terms inferred from silence", "Later joinders establish NDA standstill terms", "Later sign-and-consent restriction is an NDA restriction"]
+    }
+  ]
+}

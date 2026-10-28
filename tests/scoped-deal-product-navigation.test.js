@@ -46,6 +46,11 @@ function loadPage() {
   const aliases = {
     'next/head': component('head'), 'next/link': Link,
     '@/components/chrome/ProductNavigation': ProductNavigation,
+    '@/components/storylines/LawyerReadingAccount': { LawyerReadingAccount: dummy },
+    '@/components/storylines/CombinedReadingSearch': { CombinedReadingSearch: dummy },
+    '@/components/storylines/prototype/EventConcepts.module.css': {},
+    '@/components/storylines/LawyerEventDetails.module.css': {},
+    '@/components/storylines/CombinedReadingSearch.module.css': {},
     '@/components/storylines/ScopedSaleProcessView': {
       ScopedSaleProcessView: component('scoped-sale-process'),
       scopedSaleProcessViewKey: value => `${value.jobId}:${value.storylineReleaseId || 'draft'}`
@@ -100,7 +105,9 @@ test('the scoped machine-draft deal page carries its exact context through Produ
   const navigation = $('[aria-label="Product navigation"]');
   assert.equal(navigation.length, 1);
   assert.deepEqual(navigation.find('a').map((_index, node) => $(node).text()).get(),
-    ['Deals', 'Search', 'Intake', 'Launch checklist', 'Current deal', 'Saved analysis']);
+    ['Deals', 'Search', 'Compare', 'Intake', 'Launch checklist', 'Current deal', 'Saved analysis']);
+  assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Compare')
+    .attr('href'), '/storylines/compare');
   assert.equal(navigation.find('[aria-current="page"]').text(), 'Current deal');
   assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Current deal')
     .attr('href'), `/storylines/deals/${encodeURIComponent(dealId)}?job_id=${encodeURIComponent(jobId)}`);

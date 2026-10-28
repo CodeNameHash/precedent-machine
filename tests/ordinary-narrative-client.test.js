@@ -12,6 +12,26 @@ const fact = { occurrence_id: makeId('occurrence', '3'), revision_id: makeId('re
 const scopeView = { scope_kind: 'STORYLINE_RELEASE', read_scope: { storyline_release_id: releaseId },
   analysis_snapshot_id: makeId('analysis-snapshot', '6'), transaction_id: 'transaction:test', facts: [fact] };
 const binding = { jobId, scopeView };
+
+test('support client makes one read for the exact revision and rejects rebound or private results', async () => {
+  const revisionId = makeId('narrative-revision', '8'), calls = [];
+  let body = { schema: 'storylines-narrative-support-view/1.0.0', storyline_release_id: releaseId,
+    narrative_revision_id: revisionId, is_current_head: true,
+    source_scope: 'SUPPLIED_ELIGIBLE_FACTS_ONLY', assessments: [] };
+  const client = createOrdinaryNarrativeClient({ ...binding, fetcher: async (url, options) => {
+    calls.push({ url, options }); return { ok: true, json: async () => body };
+  } });
+  assert.deepEqual(await client.loadSupport(revisionId), body);
+  assert.deepEqual(Object.fromEntries(new URL(calls[0].url, 'https://example.test').searchParams), {
+    job_id: jobId, storyline_release_id: releaseId, narrative_revision_id: revisionId, view: 'support' });
+  assert.equal(calls[0].options.method, undefined);
+  body = { ...body, narrative_revision_id: makeId('narrative-revision', '9') };
+  await assert.rejects(client.loadSupport(revisionId), /SUPPORT_VIEW_INVALID/);
+  body = { ...body, narrative_revision_id: revisionId, provider: 'private' };
+  await assert.rejects(client.loadSupport(revisionId), /SUPPORT_VIEW_INVALID/);
+  await assert.rejects(client.loadSupport('wrong'), /REQUEST_INVALID/);
+  assert.equal(calls.length, 3);
+});
 const assertion = { assertion_id: makeId('narrative-assertion', '7'),
   text: 'Synthetic summary text.', references: [fact] };
 const revision = { narrative_revision_id: makeId('narrative-revision', '8'),

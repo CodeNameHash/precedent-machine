@@ -1,0 +1,32 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const available=fs.existsSync(path.join(__dirname,'../.extract-runs/qts-extraction-completion-20261019/local-source-bundle.json'));
+test('two-source preparation uses exact May12 bytes, no old candidates or expected answer hints',{skip:!available},async()=>{
+  const {plan}=require('../scripts/experiments/run-qts-checked-response-development.cjs');
+  const result=await plan(0),fixture=require('./fixtures/qts-proposal-response-reference.json');
+  assert.equal(result.request.source_unit.text,fixture.prior_source.text);
+  assert.equal(result.request.extraction_profile.version,'2.6.0');
+  assert.equal(result.request.prompt_template.version,'1.3.0');
+  assert.deepEqual(result.request.section_context.candidates,[]);
+  assert.equal(result.request.sequence_index,0);
+  assert.equal(result.input.ordered_section.source_unit_ids.length,2);
+  assert.equal(result.completed_source_unit_ids.length,0);
+  assert.doesNotMatch(JSON.stringify(result.request),/78\.00|CONDITIONAL_REFUSAL.*May 13/);
+});
+test('saved two-call 2.6 result converts only the exact fresh reference and preserves conditions',{skip:!fs.existsSync(path.join(__dirname,'../.extract-runs/qts-checked-response-development-20261019/saved-output-validation.json'))},()=>{
+  const dir=path.join(__dirname,'../.extract-runs/qts-checked-response-development-20261019');
+  const read=n=>JSON.parse(fs.readFileSync(path.join(dir,n)));
+  const raw=read('stage-1-response.json').output.candidates.find(c=>c.concept_id==='governance.decision');
+  const saved=read('saved-output-validation.json').snapshot.candidates.find(c=>c.concept_id==='governance.decision');
+  const bid=read('stage-1-request.json').section_context.candidates.find(c=>c.concept_id==='bid.proposal');
+  assert.equal(raw.value.related_event_references[0].kind,'PRIOR_CONTEXT');
+  assert.equal(saved.value.related_event_references[0].kind,'CANDIDATE');
+  assert.equal(saved.value.related_event_references[0].candidate_id,bid.candidate_id);
+  assert.equal(bid.reference_eligibility.status,'ELIGIBLE');
+  assert.equal(saved.value.proposal_response_category,'CONDITIONAL_REFUSAL');
+  const expected=structuredClone(raw.value);expected.related_event_references[0].kind='CANDIDATE';
+  assert.deepEqual(saved.value,expected);
+  for(const text of ['78.00','regular quarterly dividends','non-exclusive','Other deal terms'])assert(JSON.stringify(saved.value.conditions).includes(text));
+  assert.equal(read('stage-0-result.json').calls+read('stage-1-result.json').calls,2);
+  assert.equal(read('saved-output-validation.json').provider_calls,0);
+  assert.match(read('stage-1-source-review.json').remaining_material_omission,/standalone/);
+});

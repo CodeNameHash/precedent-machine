@@ -40,7 +40,15 @@ module.exports = {
       '/admin/storyline-review': processSourceFiles,
       '/api/storylines/review': processSourceFiles,
       '/storylines/compare': [comparisonPackageFile],
+      '/storylines/summary': ['server-data/saved-narrative/**'],
+      '/storylines/deals/[dealId]': [
+        'server-data/inphi-reviewed-connected-private-20261028-v1/**',
+      ],
       '/api/storylines/analysis-comparison': [comparisonPackageFile],
+      '/api/storylines/analysis-semantic-search': [
+        'server-data/ordinary-analysis-semantic/semantic-package.json',
+        'server-data/ordinary-analysis-semantic/query-authority.json',
+      ],
     },
   },
 };

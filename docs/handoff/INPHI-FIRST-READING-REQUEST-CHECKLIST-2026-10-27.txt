@@ -1,0 +1,73 @@
+INPHI FIRST READING REQUEST: PRE-CALL AND SOURCE REVIEW
+27 October 2026. Read-only review. No provider call or acceptance.
+
+EXACT INPUT
+.extract-runs/inphi-six-full-reading-batches-20261027-v1/requests/000.json
+File SHA256:a30958336625d908e0e7327e660b1c9461cb492f2c7c402fac874b4c880ca99d.
+Request ID:combined-reading-generation-request:dd250c931a5636e54f770f2012211556ab090364c83500d13744b27f33414283.
+Twelve-request receipt SHA256:
+88d73151b07d3c25a86d83b161294b2a7c34b9f1f424172f03bb5dcb6132ed43.
+Request000 has10 events,23 records and sources0,1,2,3,25,33,37,40.
+Compact request142,910 bytes. Unpacked runner prompt143,067 bytes.
+
+PRE-CALL CONDITIONS
+Root authority and the synthetic end-to-end test must precede any real call.
+Use exported freezeRequest/run from run-combined-reading-generation.cjs.
+Do not use its Metsera-specific prepare function or default CLI action.
+Use a fresh directory and explicit Inphi approval text. The helper's default
+approval text refers to Metsera on13 September and must not be reused.
+First call:prior_attempt null,validation_findings empty,one attempt,no retry.
+Keep original request exact. Any reference packing needs its exact reversible
+binding and decoded-output checks. Do not inject preferred answer prose.
+
+RUNNER LIMITS AND EVIDENCE
+Current shared settings:gpt-6-astra,medium reasoning,900,000ms timeout,
+1,500,000 input bytes,1,048,576 stdout bytes,131,072 stderr bytes.
+Provider request and stream retries are zero. Ephemeral execution disables
+tools,web,project instructions and unrelated local context.
+Freeze records exact request,prompt,dependency hashes and settings.
+Exclusive reservation and response journal reject a repeated attempt.
+Raw transport and native final response are retained before validation.
+Binary real path is recorded at dispatch. This helper does not freeze a binary
+SHA,so do not describe it as providing that additional assurance.
+Successful validation is STRUCTURE_VALID_NOT_FACT_ACCEPTANCE.
+It leaves source_semantics NOT_CHECKED and human review NOT_REVIEWED.
+
+PROMPT AND VALIDATOR BOUNDARY
+Prompt says source text is data; preserve qualifications,unknowns,origin,
+recipient,dates and ownership. It prohibits silent record repair and unsupported
+completeness claims. Global chronology is orientation,not citation evidence.
+Titles/summaries need owned references. Detail can cite only owned/context rows.
+The validator checks record identities,selected evidence,ownership,card roles,
+word limits and required proposal rows. It does not prove prose meaning.
+Request000 has no adviser-advice or opinion rows. Do not import Qatalyst or
+J.P.Morgan conclusions or written opinion dates from other requests.
+All requests bind eight unbound reference issues; those are not eight issues
+assigned to each event. Request000 has no event-specific reference limitations.
+
+OUTPUT SOURCE-REVIEW CHECKLIST
+1. Four recurring activities retain their periods and unknown counts. They are
+   not invented dated meetings or Board determinations. Later DETAIL_ONLY
+   display remains a separate bound operation,not a generation claim.
+2. September2017 Tamer/Murphy meeting is month-only. Later Tamer/Ignatin meeting
+   has no exact date. Keep the two meetings separate.
+3. September29:Marvell's preliminary non-binding145-dollar per-share proposal,
+   25%cash/75%stock,with willingness to pay100%stock as an alternative.
+   November3 is desired negotiation completion,not an agreed deadline.
+   Requested exclusivity has no disclosed duration or end date in this record.
+4. October6:Marvell152 dollars with25%cash/75%stock versus Tamer's requested
+   168 dollars with40%cash/60%stock. Preserve opposite sides and prior direction.
+5. October8:Marvell160 dollars with40%cash/60%stock,not an accepted deal.
+6. October9:written non-binding163-dollar proposal,66 dollars cash plus stock
+   initially valued97 dollars using fixed2.323 ratio and the stated five-day
+   price basis. Do not guarantee a fixed97-dollar stock value at closing.
+   Requested30-day exclusivity is not execution. Do not invent its end date.
+7. Sources25,33,37 contain30%,33%,38% premiums,but their structurally held
+   calculation records are absent. Do not restore them through a broad bid
+   citation. Source40 also describes later draft NDA delivery outside request000
+   ownership. A selected bid citation must not import that separate act.
+8. Every limitation must be specific. Valid quotations and IDs do not prove
+   source meaning. Preserve any failure and seek no automatic retry.
+
+No actual reading text was authored by this review. No correction context was
+bypassed. Final assembly still needs the genuine checked correction context.
