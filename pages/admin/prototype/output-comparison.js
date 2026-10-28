@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import Link from 'next/link';
 import {useEffect, useRef, useState} from 'react';
 import s from '../../../components/storylines/prototype/EventConcepts.module.css';
 import p from './output-comparison.module.css';
@@ -58,7 +59,7 @@ export default function OutputComparison({method, result, sources, available}) {
   const displayedSources = fullSource ? sources : sources.filter(u=>(focusedSources || selectedIndices).includes(u.index));
   return <div className={`${s.root} ${current?s.withPanel:''}`}>
     <Head><title>Output comparison · Metsera / Pfizer</title></Head>
-    <aside className={s.navigation}><div className={s.dealName}>Metsera / Pfizer</div><a href="/admin/prototype/lawyer-reading?variant=B">Approved design sample</a><div className={s.currentNav}>Timeline</div><div className={s.navigationFoot}>LOCAL COMPARISON<br/>Generated drafts</div></aside>
+    <aside className={s.navigation}><div className={s.dealName}>Metsera / Pfizer</div><Link href="/admin/prototype/lawyer-reading?variant=B">Approved design sample</Link><div className={s.currentNav}>Timeline</div><div className={s.navigationFoot}>LOCAL COMPARISON<br/>Generated drafts</div></aside>
     <main className={s.main}>
       <header className={s.pageHeader}><div><small>BACKGROUND OF THE MERGER</small><h1>Timeline</h1></div><span>{methods[method]}<br/><small>Generated draft, not fact-checked</small></span></header>
       <nav className={p.methods} aria-label="Output methods">{Object.entries(methods).map(([key,label])=><a key={key} href={'?method='+key} aria-current={method===key?'page':undefined}>{label}{!available.includes(key)&&<small>Running / pending</small>}</a>)}</nav>

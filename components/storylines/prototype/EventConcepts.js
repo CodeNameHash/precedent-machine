@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {useRouter} from 'next/router';
 import Head from 'next/head';
+import Link from 'next/link';
 import s from './EventConcepts.module.css';
 import {LawyerEventBody} from '../LawyerEventBody';
 
@@ -109,7 +110,7 @@ export default function EventConcepts({events}){
   useEffect(()=>{if(selected&&!shown.some(e=>e.id===selected))setSelected(null);},[type,query]);
   return <div className={`${s.root} ${current?s.withPanel:''}`}>
     <Head><title>Event design concepts · Metsera / Pfizer</title></Head>
-    <aside className={s.navigation}><div className={s.dealName}>Metsera / Pfizer</div><a href="/storylines/deals">All deals</a><a href="/storylines/search">Search</a><div className={s.currentNav}>Timeline</div><div className={s.navigationFoot}>DESIGN REVIEW<br/>Round 2 · selected examples</div></aside>
+    <aside className={s.navigation}><div className={s.dealName}>Metsera / Pfizer</div><Link href="/storylines/deals">All deals</Link><Link href="/storylines/search">Search</Link><div className={s.currentNav}>Timeline</div><div className={s.navigationFoot}>DESIGN REVIEW<br/>Round 2 · selected examples</div></aside>
     <main className={s.main}>
       <header className={s.pageHeader}><div><small>BACKGROUND OF THE MERGER</small><h1>Timeline</h1></div><span>Metsera / Pfizer<br/><small>Selected source-checked events</small></span></header>
       <div className={s.filters}><div>{['All events','Proposal','Board meeting','NDA'].map(t=><button key={t} aria-pressed={type===t} onClick={()=>setType(t)}>{t==='Proposal'?'Proposals':t==='Board meeting'?'Board meetings':t==='NDA'?'NDAs':t}</button>)}</div><input aria-label="Filter events" placeholder="Find a party or event…" value={query} onChange={e=>setQuery(e.target.value)}/></div>

@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import Link from 'next/link';
 import {LawyerReadingAccount} from '../../../components/storylines/LawyerReadingAccount';
 import {VIEW_NAMES} from '../../../lib/storylines/lawyer-reading-views';
 import {GeneratedReadingNotice} from '../../../components/storylines/GeneratedReadingNotice';
@@ -17,7 +18,7 @@ export default function LawyerTimeline({draft,sourceUnits,revision,fixture,issue
         <aside className={styles.navigation}><div className={styles.dealName}>{dealName}</div><div className={styles.currentNav}>Timeline</div></aside>
         <main className={styles.main}><h1>Timeline</h1><p>The full structured draft is not ready to review.</p>
           <p>The approved design sample remains available. This page will not substitute test content for the deal.</p>
-          <a href="/admin/prototype/lawyer-reading?variant=B">Open approved design sample</a>
+          <Link href="/admin/prototype/lawyer-reading?variant=B">Open approved design sample</Link>
           {issues.length>0&&<details><summary>Draft file issues</summary><ul>{issues.map((issue,index)=><li key={index}>{issue.path}: {issue.message}</li>)}</ul></details>}
         </main>
       </div>}
