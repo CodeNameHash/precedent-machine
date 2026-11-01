@@ -28,9 +28,10 @@ test('connected views use one draft and collapse long histories without removing
     assert.equal($('nav a[aria-current=page]').attr('href'),'/admin/prototype/lawyer-timeline?view='+view);
     assert.equal($('input[aria-label="Find a party or topic"]').length,0);
     assert.equal($('article[role=button]').length,0);
-    assert($('button[data-action]').length>0);
-    if(view==='process')assert.equal($('details.lane:not([open]) li').length,2);
-    if(view==='documents')assert.equal($('details.section:not([open]) [data-document-kind=selected-record]').length,1);
+    if(view!=='advisers')assert($('button').length>0);
+    if(view==='process')assert.equal($('h3').filter((_index,node)=>$(node).text()==='Process chronology').length,1);
+    if(view==='documents')assert($('table.provisions tbody tr').length>=1);
+    if(view==='advisers')assert.equal($('table.matrix').length,1);
   }
 });
 

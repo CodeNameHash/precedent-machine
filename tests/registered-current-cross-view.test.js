@@ -25,11 +25,8 @@ test('current Timeline, Process, Documents and Advisers share exact event, sourc
   assert.equal(adviser.client,'Pfizer');
   assert.equal(adviser.identity_item.event_id,eventId);
   assert.deepEqual(adviser.identity_item.source_units,[69]);
-  const opened=[],sources=[];
-  const tree=LawyerAdvisersView({draft:saved.draft,selections:[adviser],onOpen:(...args)=>opened.push(args),onSource:(...args)=>sources.push(args)});
-  for(const action of nodes(tree,node=>['open-record','source-record'].includes(node.props?.['data-action'])))action.props.onClick();
-  assert(opened.some(args=>args[0]===eventId));
-  assert(sources.some(args=>args[0]===eventId&&JSON.stringify(args[1])==='[69]'));
+  const tree=LawyerAdvisersView({draft:saved.draft,selections:[adviser],targetName:'Metsera',partyNames:['Metsera','Pfizer']});
+  assert(nodes(tree,node=>node.type==='strong'&&node.props?.children==='Wachtell, Lipton, Rosen & Katz').length>0);
   const page=await runtime.readPage(selection);
   const demand={revision:registration.reading_revision,preview_id:registration.preview_id};
   for(const view of ['process','documents']){

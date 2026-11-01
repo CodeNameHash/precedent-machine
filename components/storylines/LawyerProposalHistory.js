@@ -2,10 +2,10 @@
 const React=require('react');
 const styles=require('./LawyerProposalHistory.module.css');
 const h=React.createElement;
+const {orderedConsiderationTerm}=require('../../lib/storylines/proposal-consideration-order');
+const {proposalSummary}=require('./LawyerEventBody');
+const {ConsiderationWord}=require('./ConsiderationWord');
 const consideration=term=>/^(?:(?:initial|upfront|contingent) )?consideration$/i.test(term.label);
-const space=(left,right)=>!left||!right||/\s$/.test(left)||/^[\s,.;:!?)]/.test(right)?'':' ';
-
-const {orderedConsiderationTerm,proposalDefinedName}=require('../../lib/storylines/proposal-consideration-order');
 
 function proposalHistoryPresentation(events,presentation,revision){
   if(!revision||presentation?.reading_revision!==revision||!Array.isArray(presentation.entries))return new Map();
@@ -26,59 +26,53 @@ function proposalHistoryGroups(events,entries=new Map()){
   }
   return [...groups.values()];
 }
-function Term({term,original=term,badge,eventId,revision}){
-  return h('div',{className:styles.term,'data-record-ids':term.record_ids?.join(' '),'data-source-units':term.source_units?.join(',')},
-    h('dt',null,term.label),h('dd',null,term.prefix,space(term.prefix,term.emphasis),
-      term.emphasis&&h('strong',null,term.emphasis),space(term.emphasis||term.prefix,term.text),
-      badge?h(require('./ConsiderationWord').ConsiderationWord,{original,rendered:term,badge,eventId,revision}):term.text,
-      term.previous&&h('small',{className:styles.previous},term.previous)));
+function compactTerm(term){return [term.prefix,term.emphasis,term.text].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();}
+function numericTotal(term){
+  const total=proposalSummary(term).total;
+  return total&&/per share/i.test(total)?Number(total.replace(/[^\d.]/g,'')):null;
 }
-function LawyerProposalHistory({events=[],selectedEventId=null,onOpen,loading=false,error=null,entries=new Map(),mode='all',onModeChange}){
-  const groups=proposalHistoryGroups(events,entries);
-  return h('section',{className:styles.history,'data-mode':mode,'aria-label':'Proposal history by party'},
-    h('header',{className:styles.historyHeader},h('div',null,h('small',null,'BID COMPARISON'),
+function changeLabel(current,prior){
+  const now=numericTotal(current),before=numericTotal(prior);
+  if(!Number.isFinite(now)||!Number.isFinite(before))return null;
+  const delta=now-before;
+  return `${delta>=0?'+':'−'}$${Math.abs(delta).toFixed(2)} vs row above`;
+}
+function LawyerProposalHistory({events=[],selectedEventId=null,onOpen,loading=false,error=null,entries=new Map()}){
+  const rows=events.filter(event=>event.card.kind==='proposal'||entries.has(event.id));
+  const cell=(content,note)=>h('td',null,content||h('span',{className:styles.emptyCell},'Not stated'),
+    note&&h('small',{className:styles.previous},note));
+  return h('section',{className:styles.history,'aria-label':'Chronological proposal history'},
+    h('header',{className:styles.historyHeader},h('div',null,h('small',null,'BID AND TERMS COMPARISON'),
       h('h2',{className:styles.heading},'Proposal history'),
-      h('p',null,'Each row is a proposal in chronological order. Changes are measured against the prior proposal from the same bidder.')),
-      h('div',{className:styles.mode,role:'group','aria-label':'Proposal detail'},
-        [['all','Price and terms'],['price','Price only']].map(([value,label])=>h('button',{key:value,type:'button',
-          'aria-pressed':mode===value,onClick:()=>onModeChange?.(value)},label)))),
-    groups.map((group,index)=>h('section',{key:group.party||'unknown',className:styles.group,'aria-labelledby':'proposal-party-'+index},
-      h('header',{className:styles.groupHeading},h('h3',{id:'proposal-party-'+index},group.party||'Party not stated'),
-        h('span',null,`${group.events.length} ${group.events.length===1?'bid':'bids'}`)),
-      h('div',{className:styles.columnHead,'aria-hidden':true},h('span',null,'Date'),h('span',null,'Proposal'),
-        h('span',null,'Consideration'),mode==='all'&&h('span',null,'Key terms'),h('span',null,'Change')),
-      group.events.map((event,eventIndex)=>{
-        const card=event.card,entry=entries.get(event.id),savedTerms=card.terms||entry?.terms||[];
-        const definedName=proposalDefinedName(card,entry,event.id);
-        const values=savedTerms.filter(consideration).map(term=>orderedConsiderationTerm(term,entry?.values)),terms=savedTerms.filter(term=>!consideration(term));
-        const party=card.party||entry?.party,partyLabel=card.partyLabel||entry?.party_label;
-        const firstNonBinding=eventIndex===0&&/^non-binding proposal$/i.test(card.title||'');
-        const displayTitle=firstNonBinding?`First · ${card.title}`:card.title;
-        const changes=[...values,...terms].map(term=>term.previous).filter(Boolean);
-        return h('article',{key:event.id,id:'lawyer-event-'+event.id,className:styles.item,
-          role:'button',tabIndex:0,'aria-label':`${event.date.label}: ${displayTitle}${party?', '+party:''}. Open detail`,
+      h('p',null,'Every proposal and draft position, in order. Small notes show changes from the row above.'))),
+    h('div',{className:styles.tableWrap},h('table',{className:styles.table},
+      h('thead',null,h('tr',null,h('th',{rowSpan:2},'Date'),h('th',{rowSpan:2},'Proposing party'),
+        h('th',{colSpan:3},'Consideration'),h('th',{rowSpan:2},'Key terms'),h('th',{rowSpan:2},'Exclusivity')),
+        h('tr',null,h('th',null,'Total'),h('th',null,'Form'),h('th',null,'Other items'))),
+      h('tbody',null,rows.map((event,eventIndex)=>{
+        const card=event.card,entry=entries.get(event.id),savedTerms=(card.terms?.length?card.terms:entry?.terms)||[];
+        const values=savedTerms.filter(consideration).map(term=>orderedConsiderationTerm(term,entry?.values));
+        const primary=values[0],summary=proposalSummary(primary),terms=savedTerms.filter(term=>!consideration(term));
+        const originalPrimary=savedTerms.find(consideration);
+        const exclusivity=terms.filter(term=>/exclusiv/i.test(`${term.label} ${term.text}`));
+        const keyTerms=terms.filter(term=>!exclusivity.includes(term));
+        const priorTerm=(rows[eventIndex-1]?.card?.terms||[]).find(consideration);
+        const delta=primary&&priorTerm?changeLabel(primary,priorTerm):null;
+        const party=card.party||entry?.party||'Not stated';
+        const list=items=>items.length?h('ul',null,items.map((term,index)=>h('li',{key:index,'data-record-ids':term.record_ids?.join(' '),
+          'data-source-units':term.source_units?.join(',')},term.label&&h('strong',null,term.label+': '),compactTerm(term),
+          term.previous&&h('small',{className:styles.previous},term.previous)))):null;
+        const part=text=>text&&entry?.consideration_badge&&text.split(entry.consideration_badge.word).length===2
+          ?h(ConsiderationWord,{original:originalPrimary,rendered:{...originalPrimary,prefix:'',emphasis:'',text},badge:entry.consideration_badge,eventId:event.id,revision:entry.reading_revision}):text;
+        return h('tr',{key:event.id,id:'lawyer-event-'+event.id,className:styles.item,role:'button',tabIndex:0,
+          'aria-label':`${event.date.label}: proposal from ${party}. Open detail`,
           'aria-expanded':selectedEventId===event.id,'aria-controls':'lawyer-reading-panel',
           'data-event-kind':card.kind,'data-selected':selectedEventId===event.id||undefined,
           onClick:()=>onOpen?.(event),onKeyDown:key=>{if(key.key==='Enter'||key.key===' '){key.preventDefault();onOpen?.(event);}}},
-          h('div',{className:styles.date},h('time',null,event.date.label)),
-          h('div',{className:styles.body},h('header',{className:styles.itemHeading},
-            h('div',null,partyLabel&&partyLabel!=='FROM'&&h('small',null,partyLabel),h('h4',null,displayTitle)),h('span',{'aria-hidden':true},'›')),
-            values.length>0&&h('dl',{className:styles.consideration},values.map((term,i)=>h(Term,{key:i,term,
-              original:savedTerms.filter(consideration)[i],badge:entry?.consideration_badge,eventId:event.id,
-              revision:entry?.reading_revision}))),
-            definedName&&h('small',{className:styles.note,'data-record-ids':definedName.record_ids.join(' '),
-              'data-source-units':definedName.source_units.join(',')},`(${definedName.quoted_text})`),
-            mode==='all'&&terms.length>0&&h('dl',{className:styles.conditions},terms.map((term,i)=>h(Term,{key:i,term}))),
-            h('div',{className:styles.change},changes.length?changes.map((change,i)=>h('span',{key:i},change)):
-              h('span',null,eventIndex===0?'Opening position':'No comparable change stated')),
-            card.kind!=='proposal'&&!entry?.terms.length&&card.points?.map((point,i)=>h('p',{key:i,className:styles.note},point.text)),
-            card.kind!=='proposal'&&!entry?.note&&entry?.values.some(value=>value.amount_basis===null)
-              &&h('p',{className:styles.note},'Amount basis not stated. See detail for qualifications.'),
-            entry?.note&&h('p',{className:styles.note},entry.note),
-            card.note&&h('p',{className:styles.note},card.note)));
-      }))),
-    loading&&h('p',{role:'status'},'Searching complete saved detail…'),
-    error&&h('p',{role:'alert'},error),
-    !groups.length&&!loading&&!error&&h('p',{role:'status'},'No matching proposals or indications.'));
+          h('th',{scope:'row'},h('time',null,event.date.label)),h('td',{className:styles.party},party),
+          cell(part(summary.total),delta||primary?.previous),cell(part(summary.form)),cell(part(summary.other)||entry?.note||card.note),cell(list(keyTerms)),cell(list(exclusivity)));
+      })))),
+    loading&&h('p',{role:'status'},'Searching complete saved detail…'),error&&h('p',{role:'alert'},error),
+    !rows.length&&!loading&&!error&&h('p',{role:'status'},'No matching proposals or indications.'));
 }
 module.exports={LawyerProposalHistory,proposalHistoryGroups,proposalHistoryPresentation,orderedConsiderationTerm};

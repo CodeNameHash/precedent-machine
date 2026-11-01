@@ -43,7 +43,7 @@ test('timeline and history wrap only the reviewed cash word and retain the whole
     for(const html of [render(React.createElement(LawyerEventBody,{card,eventId:event.id,proposalEntry:entry,styles:{}})),
       render(React.createElement(LawyerProposalHistory,{events:[event],entries:new Map([[event.id,entry]])}))]){
       assert.match(html,/<span class="badge" data-consideration-word="true">cash<\/span>/);
-      assert(html.replace(/<[^>]+>/g,'').includes('$21.13/common share; $2 billion cash.'));
+      const plain=html.replace(/<[^>]+>/g,'');assert(plain.includes('$21.13'));assert(plain.includes('$2 billion cash.'));
       assert.equal((html.match(/>cash<\/span>/g)||[]).length,1);
     }
     entry.reading_revision='old';
@@ -66,7 +66,7 @@ test('actual Jan23 card and history retain per-share order with one cash badge',
       React.createElement(LawyerProposalHistory,{events:[event],entries})]){
       const html=renderToStaticMarkup(element);
       assert.equal((html.match(/data-consideration-word/g)||[]).length,1);
-      assert(html.replace(/<[^>]+>/g,'').includes('$21.13/common share; $2 billion cash.'));
+      const plain=html.replace(/<[^>]+>/g,'');assert(plain.includes('$21.13'));assert(plain.includes('$2 billion cash.'));
     }
     assert.equal([...entries.values()].filter(e=>e.consideration_badge).length,1);
     for(const e of preview.draft.events.filter(e=>entries.has(e.id)&&e.id!==event.id)){

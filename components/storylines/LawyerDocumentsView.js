@@ -226,39 +226,64 @@ function setAllDocuments(event,open) {
   root?.querySelectorAll('details[data-document-section], details[data-document-party], details[data-document-details]').forEach(section=>{section.open=open;});
 }
 
+function documentFamilyName(title='') {
+  if(/non-?disclosure|\bnda\b|confidentiality/i.test(title))return 'Non-disclosure agreement';
+  if(/exclusiv|not to solicit/i.test(title))return 'Exclusivity agreement';
+  if(/merger agreement|revised draft|initial .*draft|termination fee/i.test(title))return 'Merger agreement';
+  if(/engagement letter/i.test(title))return 'Engagement letter';
+  return documentHeading(title);
+}
+function documentFamilies(events,selections,readingRevision,targetName) {
+  const families=new Map(),add=(name,row)=>{
+    if(!families.has(name))families.set(name,[]);
+    const rows=families.get(name),key=row.key||`${row.event?.id}:${row.recordId||row.text}`;
+    if(!rows.some(item=>item.key===key))rows.push({...row,key});
+  };
+  for(const group of documentSections(events,selections,readingRevision,targetName))for(const document of group.documents){
+    const name=documentFamilyName(`${document.title} ${document.nda?.card?.title||''}`);
+    if(document.nda)add(name,{event:document.nda,date:document.nda.date.label,sender:document.nda.card.parties.join(' ↔ '),
+      text:`Standstill: ${document.nda.card.standstill||'Not stated'}`,sourceUnits:document.nda.source_units});
+    for(const entry of document.selected||[])add(name,{event:entry.event,date:entry.documentDate?.label||entry.event.date.label,
+      sender:entry.identityLabel||entry.event.card.party||group.party,text:[entry.documentSubject,entry.row.topic,entry.row.text].filter(Boolean).join(' · '),
+      recordId:entry.row.id,sourceUnits:[...new Set([...(entry.row.source_units||[]),...(entry.documentDate?.source_units||[])])]});
+    for(const context of document.discussionContexts||[]){
+      const event=events.find(row=>row.id===context.event_id);
+      if(event)add(name,{event,date:context.period||event.date.label,sender:group.party,
+        text:`Topics discussed during drafting · ${context.text}`,recordId:context.record_id,sourceUnits:context.source_units});
+    }
+  }
+  for(const event of events.filter(event=>event.card.kind==='proposal'&&/merger agreement|revised draft|initial .*draft|termination fee/i.test(event.card.title))){
+    const terms=(event.card.terms||[]).map(term=>[term.label,term.prefix,term.emphasis,term.text].filter(Boolean).join(' '));
+    add('Merger agreement',{event,date:event.date.label,sender:event.card.party||'Not stated',text:terms.join(' · ')||event.card.title,
+      sourceUnits:event.source_units});
+  }
+  return [...families].map(([name,rows])=>({name,rows:rows.sort((left,right)=>{
+    const a=events.indexOf(left.event),b=events.indexOf(right.event);return a-b;
+  })}));
+}
+
 function LawyerDocumentsView({draft,selections,onOpen,onSource,detailRequired=false,detailReady=false,readingRevision,targetName}) {
   if(detailRequired&&!detailReady)return null;
   const events = Array.isArray(draft?.events) ? draft.events : [];
-  const parties=documentSections(events,selections,readingRevision,targetName);
+  const families=documentFamilies(events,selections,readingRevision,targetName);
   const hasSelections = Array.isArray(selections) && selections.length > 0;
+  const sections=families.map(family=>{
+    const rows=family.rows.map(row=>h('tr',{key:row.key},h('td',null,h('time',null,row.date)),h('td',null,row.sender),
+      h('td',null,row.text),h('td',null,h(Actions,{eventId:row.event.id,recordId:row.recordId,
+        sourceUnits:row.sourceUnits,onOpen,onSource}))));
+    return h('section',{key:family.name,className:styles.family,'data-document-family':family.name},
+      h('header',{className:styles.familyHeader},h('h3',null,family.name),
+        h('span',null,`${family.rows.length} ${family.rows.length===1?'entry':'entries'}`)),
+      h('div',{className:styles.tableWrap},h('table',{className:styles.provisions},
+        h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'Sending party'),
+          h('th',null,'Key terms or change'),h('th',null,'Evidence'))),h('tbody',null,...rows))));
+  });
   return h('div',{className:styles.root,'data-documents-view':true},
-    h('div',{className:styles.toolbar},
-      h('div',null,h('button',{type:'button',onClick:event=>setAllDocuments(event,true)},'Expand all'),
-        h('button',{type:'button',onClick:event=>setAllDocuments(event,false)},'Collapse all'))),
-    ...parties.map(({party,documents})=>h('details',{key:party,className:styles.partySection,'data-document-party':party,open:true},
-      h('summary',{className:styles.partyHeader},h('h2',null,party),
-        h('span',null,`${documents.length} document ${documents.length===1?'group':'groups'}`)),
-      ...documents.map(({key,groupIndex,title,selected,nda,signing,discussionContexts=[]})=>h('details',{key,className:styles.section,
-        'data-document-section':key,'data-document-group-index':groupIndex},
-        h('summary',{className:styles.sectionHeader},h('small',null,nda?'NDA':'DOCUMENT HISTORY'),h('h3',null,title),
-          h('span',null,nda?nda.date.label:`${selected.length} ${selected.length===1?'record':'records'}`)),
-        nda&&h('div',{className:styles.records},h(NdaCard,{event:nda,onOpen,onSource})),
-        !nda&&signing&&h('div',{'data-document-signing':true},h('dl',{className:styles.ndaFacts},
-          h('div',null,h('dt',null,'Parties'),h('dd',null,signing.parties.join(' / ')||'Not stated')),
-          h('div',null,h('dt',null,'Signed'),h('dd',null,signing.signingDate||signing.relativeTime||'Date not stated')),
-          signing.signingDate&&signing.relativeTime&&h('div',null,h('dt',null,'Timing'),h('dd',null,signing.relativeTime))),
-          h(Actions,{eventId:selected[0].event.id,recordId:selected[0].row.id,sourceUnits:signing.sourceUnits,onOpen,onSource})),
-        selected.some(entry=>!duplicateNdaField(entry,nda)&&!duplicateSigningField(entry,signing))?h(nda||signing?'details':React.Fragment,
-          nda||signing?{'data-document-details':true}:null,
-          (nda||signing)&&h('summary',null,'Details'),h('table',{className:styles.provisions},
-          h('thead',null,h('tr',null,h('th',null,'Event or discussion date'),h('th',null,'Key terms and negotiation points'),h('th',null,'Evidence'))),
-          h('tbody',null,selected.filter(entry=>!duplicateNdaField(entry,nda)&&!duplicateSigningField(entry,signing)).map(entry=>h(RecordCard,{key:entry.row.id,entry,onOpen,onSource})))))
-          :!nda&&h('p',{className:styles.empty},'No selected records are available.'),
-        discussionContexts.map(context=>h('details',{key:context.record_id,'data-document-discussion-context':context.record_id,'data-document-details':true,className:styles.records},
-          h('summary',null,'Topics discussed during drafting'),h('p',null,context.text),
-          h('button',{type:'button',onClick:()=>onSource?.(context.event_id,context.source_units)},'Source'))))))),
-    !parties.length&&h('p',{className:styles.empty},'No documents are recorded in this draft.'),
+    h('header',{className:styles.viewHeader},h('small',null,'DOCUMENT NEGOTIATION'),h('h2',null,'Document history'),
+      h('p',null,'Each agreement appears once. Its drafts and changes run in date order.')),
+    ...sections,
+    !families.length&&h('p',{className:styles.empty},'No documents are recorded in this draft.'),
     !hasSelections&&h('section',{className:styles.empty,role:'status'},'Document selections are unavailable for this draft.'));
 }
 
-module.exports = {LawyerDocumentsView,documentSections,documentIdentity,documentHeading,duplicateNdaField,duplicateSigningField,standaloneProposalDocument};
+module.exports = {LawyerDocumentsView,documentSections,documentFamilies,documentFamilyName,documentIdentity,documentHeading,duplicateNdaField,duplicateSigningField,standaloneProposalDocument};

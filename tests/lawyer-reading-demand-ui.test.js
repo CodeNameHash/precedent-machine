@@ -958,7 +958,9 @@ test('saved first bid and target counterproposal show no bidder numeric comparis
     const ui=harness(Component,{...base,initialEventId:first.id});ui.render();ui.flush();ui.render();
     assert.deepEqual(new URL(requests[0].url,'http://local').searchParams.getAll('event_id'),[first.id]);
     await resolve(0);let tree=ui.render();assert.equal(nodes(tree,node=>node.props['data-detail-section']==='prior-bid-delta').length,0);
-    nodes(tree,node=>node.props.id==='lawyer-event-'+counter.id)[0].props.onClick();await resolve(1);tree=ui.render();
+    nodes(tree,node=>node.props.id==='lawyer-event-'+counter.id)[0].props.onClick();
+    const counterRequest=requests.findIndex((request,index)=>index>0&&new URL(request.url,'http://local').searchParams.getAll('event_id').includes(counter.id));
+    assert(counterRequest>0);await resolve(counterRequest);tree=ui.render();
     assert.equal(nodes(tree,node=>node.props.id==='lawyer-event-'+counter.id)[0].props['aria-expanded'],true);
     assert.equal(nodes(tree,node=>node.props['data-detail-section']==='prior-bid-delta').length,0);
     ui.unmount();

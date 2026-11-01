@@ -331,7 +331,7 @@ export default function StorylinesDealPage({ scopedSaleProcess = null,
   </>;
   if (registeredCombinedReading) return <>
     <Head><title>{`Corpus - ${registeredCombinedReading.dealName}`}</title></Head>
-    <ProductNavigation pathname="/storylines/deals/[dealId]" privateTools
+    <ProductNavigation pathname="/storylines/deals/[dealId]" privateTools reading
       dealId={registeredCombinedReading.binding.transaction_id} />
     <LawyerReadingAccount draft={registeredCombinedReading.draft}
       presentation={registeredCombinedReading.presentation}

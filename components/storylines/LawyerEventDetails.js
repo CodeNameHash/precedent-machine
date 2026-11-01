@@ -392,6 +392,9 @@ function ProposalComparison({event,proposal,claims,comparison,termsSection,expan
 }
 
 function SupplementaryTypedDetail({prepared,styles:s,detailStyles:d,inlineSource,onJump}) {
+  const hasContent=(prepared.process?.exclusivity||[]).length>0
+    ||(prepared.board?.calculations||[]).length>0||(prepared.documents?.signings||[]).length>0;
+  if(!hasContent)return null;
   return h('details',{'data-detail-section':'supplementary-typed'},h('summary',null,'Supporting record detail'),
     PreparedProposal({proposal:prepared.proposal?{...prepared.proposal,calculations:prepared.proposal.calculations.filter(row=>!isVisiblePremium(row))}:null,
       styles:s,detailStyles:d,inlineSource,onJump}),

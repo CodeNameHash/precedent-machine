@@ -67,7 +67,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   const [tab,setTab] = React.useState('Detail');
   const [kind,setKind] = React.useState('all');
   const [query,setQuery] = React.useState('');
-  const [proposalMode,setProposalMode]=React.useState('all');
+  React.useState('all');
   const [party,setParty] = React.useState({revision,view,key:''});
   const partyKey=party.revision===revision&&party.view===view?party.key:'';
   const proposalEntries=proposalHistoryPresentation(draft.events,presentation?.proposal_history,revision);
@@ -284,13 +284,23 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
         topicAffordance:claimId=>h(require('./ReviewedTopicHistory').ReviewedTopicHistory,{history,eventId:event.id,
           claimId,revision,onPin:value=>{setPinnedHistory(value);panel.current?.focus({preventScroll:true});}})}));
   }
-  const detail=current&&(!demandClient||eventDetails[current.id])&&eventDetail(current);
+  const detail=current&&eventDetail(current);
   const groupDetail=currentGroup&&h('div',{className:s.structuredDetail},groupMembers.map(member=>h('section',{
     key:member.id,'data-group-member':member.id},h('h3',null,member.date.label),
     h(LawyerEventBody,{card:member.card,eventId:member.id,proposalEntry:proposalEntries.get(member.id),presentation:member.presentation||presentation?.events?.[member.id],styles:s}),(!demandClient||eventDetails[member.id])&&eventDetail(member),
     inlineSource(eventSourceIndices(member),'this member'),h('button',{type:'button',className:s.related,onClick:()=>openComments(member)},
       'Open this event and its comments'))));
-  function renderTimelineRow(row) {
+  function periodMarker(row,index,rows) {
+    const event=row.type==='event'?row.event:null;
+    if(!event?.date?.start)return null;
+    const current=event.date.start.slice(0,7);
+    const priorRow=rows[index-1];
+    const prior=priorRow?.type==='event'?priorRow.event?.date?.start?.slice(0,7):null;
+    if(index>0&&current===prior)return null;
+    const [year,month]=current.split('-'),monthName=Number(month)?new Intl.DateTimeFormat('en',{month:'long',timeZone:'UTC'}).format(new Date(`${year}-${month}-01T00:00:00Z`)):null;
+    return h('div',{className:s.periodMarker},h('strong',null,year),monthName&&h('span',null,monthName));
+  }
+  function renderTimelineRow(row,index,rows) {
     if(row.type==='group')return h('section',{className:s.eventRow,key:row.group.group_id},
       h('div',{className:s.date,'data-relative-date':row.group.date_label.length>35||undefined},h('time',null,row.group.date_label)),
       h('article',{id:'lawyer-group-'+row.group.group_id,className:`${s.eventBox} ${selected?.type==='group'&&selected.id===row.group.group_id?s.selected:''}`,
@@ -303,8 +313,11 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
     const event=row.event;
     const dateQualifier=(event.presentation||presentation?.events?.[event.id])?.date_qualifier;
     const matches=demandClient?(searchLoad.detailMatches.get(event.id)||[]):detailMatches(event,query);
+    const previous=event.card.kind==='proposal'?priorProposalEvent(event,draft.events):null;
+    const priorCard=previous?.status==='PRIOR_AVAILABLE'?previous.prior_event?.card:null;
+    const boardExpanded=view==='board';
     return h('section',{className:s.eventRow,key:event.id},
-      h('div',{className:s.date,'data-relative-date':event.date.label.length>35||undefined},h('time',null,event.date.label),
+      h('div',{className:s.date,'data-relative-date':event.date.label.length>35||undefined},periodMarker(row,index,rows),h('time',null,event.date.label),
         dateQualifier&&h('small',{'data-date-qualifier':true,style:{display:'block',fontWeight:400},
           'data-source-units':dateQualifier.source_units.join(','),'data-record-ids':dateQualifier.record_ids.join(' ')},dateQualifier.text)),
       h('article',{id:'lawyer-event-'+event.id,className:`${s.eventBox} ${selected?.type==='event'&&selected.id===event.id?s.selected:''}`,
@@ -314,7 +327,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
         onKeyDown:key=>{if(key.key==='Enter'||key.key===' '){key.preventDefault();open(event);}}},
         h('span',{className:s.openCue,'aria-hidden':true},'›'),
         h('div',{id:'lawyer-body-'+event.id},h(LawyerEventBody,{card:event.card,eventId:event.id,proposalEntry:proposalEntries.get(event.id),presentation:event.presentation||presentation?.events?.[event.id],styles:s,
-          onAttendee:openAdvisers,boardExpanded:view==='board'}))),
+          onAttendee:openAdvisers,priorCard,boardExpanded}))),
       view==='board'&&query.trim()&&matches.length>0&&h('div',{className:s.searchMatches},
         matches.map(match=>h('button',{key:match.id,type:'button',onClick:()=>openMatch(event,match.id)},
           h('small',null,headings[match.section]),h('strong',null,match.topic),h('span',null,match.text),
@@ -357,10 +370,9 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
       view==='documents'?h(require('./LawyerDocumentsView').LawyerDocumentsView,{draft:hydratedDraft,selections:viewSelections?.documents,readingRevision:revision,targetName:dealName.split(' / ')[0],
         detailRequired:Boolean(demand),detailReady:viewLoad.loaded===true,onOpen:openFromView,onSource:sourceFromView}):
       view==='advisers'?h(require('./LawyerAdvisersView').LawyerAdvisersView,{draft:hydratedDraft,selections:viewSelections?.advisers,
-        targetName:dealName.split(' / ')[0],onOpen:openFromView,onSource:sourceFromView}):
+        targetName:dealName.split(' / ')[0],partyNames:dealName.split(' / ').map(value=>value.trim()),onOpen:openFromView,onSource:sourceFromView}):
       view==='proposals'?h(LawyerProposalHistory,{events:shown,entries:proposalEntries,
         selectedEventId:selected?.type==='event'?selected.id:null,onOpen:open,
-        mode:proposalMode,onModeChange:setProposalMode,
         loading:Boolean(demandClient&&query.trim()&&searchLoad.loading),error:demandClient&&query.trim()?searchLoad.error:null}):
       h('div',{className:s.timeline},(view==='timeline'?timelineSections.chronological:displayRows).map(renderTimelineRow),
         view==='timeline'&&timelineSections.background.length>0&&h('details',{ref:adviserBackground,

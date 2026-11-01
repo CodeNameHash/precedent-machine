@@ -76,22 +76,61 @@ const considerationTerm=term=>/^(?:(?:initial|upfront|contingent) )?consideratio
 function normalText(value) {
   return String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 }
-function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAttendee,boardExpanded=false}) {
+const fillerWords=new Set('a an and are as at be between by for from had has have he her his in into is it its later may met mr ms dr of on or respective she that the their they this to was were with'.split(' '));
+const monthWords=new Set('january february march april may june july august september october november december'.split(' '));
+function informativePoints(card) {
+  const title=new Set(normalText(card.title).split(' ').filter(Boolean));
+  return (card.points||[]).filter(point=>{
+    const text=normalText(point.text);
+    if(!text||text===normalText(card.title))return false;
+    const novel=text.split(' ').filter(word=>word.length>2&&!title.has(word)&&!fillerWords.has(word)
+      &&!monthWords.has(word)&&!/^(?:19|20)\d\d$/.test(word));
+    return novel.length>5;
+  });
+}
+function proposalSummary(term) {
+  const text=[term?.prefix,term?.emphasis,term?.text].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  const total=text.match(/(?:up to\s+|approximately\s+|approx\.\s+)?\$[\d,.]+(?:\s*(?:\/|per\s+(?:[\w-]+\s+){0,2})share)?/i)?.[0]||null;
+  const form=text.match(/(?:\d+(?:\.\d+)?%\s+(?:cash|stock)(?:\s+(?:and|\/)\s+\d+(?:\.\d+)?%\s+(?:cash|stock))?|\$[\d,.]+\s+cash(?:\s+(?:plus|and)\s+[\d.]+\s+shares?)?|[\d.]+\s+shares?(?:\s+of\s+[^.;]+)?|all-stock|in\s+(?:cash|stock))/i)?.[0]||null;
+  const other=text.replace(total||'','').replace(form||'','').replace(/\b(?:consisting of|comprised of)\b\s*(?=[,;]|$)/gi,'')
+    .replace(/^[\s,;:()\-]+|[\s,;:()\-]+$/g,'').replace(/^;\s*|\s*;$/g,'').trim();
+  return {total,form,other,text};
+}
+function comparableProposalDelta(card,priorCard) {
+  const current=proposalSummary((card.terms||[]).find(considerationTerm)).total;
+  const prior=proposalSummary((priorCard?.terms||[]).find(considerationTerm)).total;
+  const amount=value=>value&&/per share/i.test(value)?Number(value.replace(/[^\d.]/g,'')):null;
+  const now=amount(current),before=amount(prior);
+  if(now===null||before===null||!Number.isFinite(now)||!Number.isFinite(before))return null;
+  const change=now-before;
+  return `${change>=0?'+':'−'}$${Math.abs(change).toFixed(2)} vs prior offer`;
+}
+function ConsiderationPart({text,original,badge,eventId,revision}) {
+  if(!text)return null;
+  return badge&&text.split(badge.word).length===2?h(require('./ConsiderationWord').ConsiderationWord,
+    {original,rendered:{...original,prefix:'',emphasis:'',text},badge,eventId,revision}):text;
+}
+function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAttendee,boardExpanded=false,priorCard=null}) {
   const definedName=card.kind==='proposal'?proposalDefinedName(card,proposalEntry,eventId):null;
   if(card.kind==='nda') return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
-    h(Identity,{kind:'nda',title:card.title,styles:s}),
-    h('div',{className:s.ndaBodyB},h('div',null,h('small',null,'BETWEEN'),
-      h('h3',null,card.parties.map((name,index)=>h(React.Fragment,{key:index},
-        index>0&&h('span',null,' / '),name)))),
+    h(Identity,{kind:'nda',title:/\bamend/i.test(card.title)?'NDA amended':'NDA signed',styles:s}),
+    h('div',{className:s.ndaBodyB},h('div',null,h('small',null,'PARTIES'),
+      h('h3',null,card.parties.join(' ↔ '))),
     h('div',{className:s.quietStandstill},h('small',null,'STANDSTILL'),h('span',null,card.standstill??'Not stated'))));
   if(card.kind==='proposal') return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
-    h(Identity,{kind:'proposal',title:card.title,styles:s}),
+    h(Identity,{kind:'proposal',title:/preliminary non-binding proposal/i.test(card.title)?'First non-binding proposal':card.title,styles:s}),
     h('div',{className:`${s.offerC} ${s.proposalRowsB}`},
       h('div',{className:s.offerSummary},
         h('header',null,h('span',null,card.partyLabel),h('span',{className:s.party},card.party)),
-        h('div',{className:s.offerConsideration},h(ProposalTerms,{terms:card.terms.filter(considerationTerm)
-          .map(term=>orderedConsiderationTerm(term,proposalEntry?.values)),styles:s,
-          badge:proposalEntry?.consideration_badge,eventId,revision:proposalEntry?.reading_revision,originalTerms:card.terms}),
+        h('div',{className:s.offerConsideration},card.terms.filter(considerationTerm).map((term,index)=>{
+          const summary=proposalSummary(orderedConsiderationTerm(term,proposalEntry?.values));
+          const delta=index===0?comparableProposalDelta(card,priorCard):null;
+          return h('div',{key:index,className:s.proposalHero,...termIdentity(term)},
+            h('div',null,h('small',null,term.label.replace(/^Initial consideration$/i,'Consideration')),
+              h('strong',null,h(ConsiderationPart,{text:summary.total||summary.text,original:term,badge:proposalEntry?.consideration_badge,eventId,revision:proposalEntry?.reading_revision})),
+              summary.form&&h('span',null,h(ConsiderationPart,{text:summary.form,original:term,badge:proposalEntry?.consideration_badge,eventId,revision:proposalEntry?.reading_revision})),
+              summary.other&&h('small',null,h(ConsiderationPart,{text:summary.other,original:term,badge:proposalEntry?.consideration_badge,eventId,revision:proposalEntry?.reading_revision}))),delta&&h('em',null,delta));
+        }),
       definedName&&h('small',{className:s.revisionFootnote,'data-record-ids':definedName.record_ids.join(' '),
         'data-source-units':definedName.source_units.join(',')},`(${definedName.quoted_text})`))),
       card.terms.some(term=>!considerationTerm(term))&&h(ProposalTerms,{terms:card.terms.filter(term=>!considerationTerm(term)),styles:s}),
@@ -100,8 +139,8 @@ function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAtt
     const subjects=card.subject?[{text:card.subject}]:presentation?.board_subjects||[];
     return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
       h(Identity,{kind:'board',title:card.title,attendees:card.attendees,styles:s,onAttendee}),
-      h('div',{className:s.boardMore,'data-expanded':boardExpanded||undefined},
-        !boardExpanded&&h('span',{className:s.boardMoreCue},'Open the meeting for discussion points and directions'),
+      h('details',{className:s.boardMore,open:boardExpanded||undefined},
+        h('summary',{className:s.boardMoreCue,onClick:event=>event.stopPropagation()},'See more detail'),
         h('div',{className:s.unifiedBody},subjects.length>0&&h('div',{className:s.boardRowB},
           h('span',null,'Discussion points'),h('ul',{className:s.discussionList},subjects.map((row,index)=>
             h('li',{key:index,'data-source-units':row.source_units?.join(',')},h('strong',null,row.text))))),
@@ -114,8 +153,8 @@ function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAtt
   }
   if(card.kind==='event') return h('div',{className:`${s.otherB} ${s.horizontalCard} ${s.timelineCardBody}`},
     h(Identity,{kind:'event',title:card.title,styles:s}),
-    h('div',{className:s.ordinaryEventPoints},card.points.filter(point=>normalText(point.text)!==normalText(card.title))
+    h('div',{className:s.ordinaryEventPoints},informativePoints(card)
       .map((point,index)=>h('p',{key:index},point.text))));
   throw new Error('LAWYER_EVENT_KIND_UNSUPPORTED');
 }
-module.exports = {LawyerEventBody,attendeeLabel};
+module.exports = {LawyerEventBody,attendeeLabel,informativePoints,proposalSummary,comparableProposalDelta};

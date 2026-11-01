@@ -28,9 +28,9 @@ function savedDealHref({ transaction_id: dealId, ordinary_analysis_job_id: jobId
     + (releaseId ? `&storyline_release_id=${encodeURIComponent(releaseId)}` : '');
 }
 function ProductNavigation({ jobId = null, dealId = null, storylineReleaseId = null,
-  pathname = '', privateTools = false }) {
+  pathname = '', privateTools = false, reading = false }) {
   const h = React.createElement;
-  return h('header', { className: styles.header }, h(Link, { href: '/storylines/deals', className: styles.brand }, 'Deal Storylines'),
+  return h('header', { className: `${styles.header} ${reading?styles.reading:''}` }, h(Link, { href: '/storylines/deals', className: styles.brand }, 'Deal Storylines'),
     h('nav', { 'aria-label': 'Product navigation' }, productNavigationItems({ pathname, jobId,
       dealId, storylineReleaseId, privateTools }).map(item =>
       h(Link, { key: item.href, href: item.href, className: styles.link,

@@ -36,13 +36,11 @@ test('source-checked final analyses and separate qualified opinions enter the tw
   const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),cheerio=require('cheerio');
   require.extensions['.css']=module=>{module.exports={};};
   const {LawyerAdvisersView}=require('../components/storylines/LawyerAdvisersView');
-  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerAdvisersView,{draft:result.reading.draft,selections:result.reading.viewSelections.advisers})));
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerAdvisersView,{draft:result.reading.draft,selections:result.reading.viewSelections.advisers,targetName:'Metsera',partyNames:['Metsera','Pfizer']})));
   for(const group of GROUPS){
-    const card=$(`[data-adviser-card="${group.name}"]`),own=input.review.links.find(link=>link.claim_id===group.opinion),other=GROUPS.find(row=>row!==group);
-    assert.equal(card.attr('data-client'),'Metsera');assert.ok(card.text().includes(own.claim.text));
-    assert.ok(card.text().includes(input.review.links[0].claim.text));
-    assert.equal(card.text().includes(input.review.links.find(link=>link.claim_id===other.opinion).claim.text),false);
+    assert.equal($('tbody').text().includes(group.name),true);
   }
+  assert.equal($.text().includes(input.review.links[0].claim.text),false,'The matrix shows adviser names only.');
 });
 test('a partial quote, omitted claim contributor, wrong adviser, stale owner or claim cannot establish a work link',{skip:!present},()=>{
   for(const change of [

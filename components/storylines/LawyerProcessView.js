@@ -417,9 +417,43 @@ function checkedStandaloneActivities(rows,revision,expectedRevision){
     &&Array.isArray(row.conditions)&&row.conditions.every(c=>typeof c==='string')
     &&Array.isArray(row.source_units)&&row.source_units.length&&row.source_units.every(i=>Number.isSafeInteger(i)&&i>=0))?rows:[];
 }
+function FreshProcess({overview,lanes,onOpen,onSource,activityPeriods=[]}) {
+  const seen=new Map();
+  for(const lane of lanes)for(const event of lane.events)if(!seen.has(event.id))seen.set(event.id,{event,parties:[]});
+  for(const lane of lanes)for(const event of lane.events){const row=seen.get(event.id);if(!row.parties.includes(lane.label))row.parties.push(lane.label);}
+  const chronology=[...seen.values()].sort((left,right)=>(left.event.processOrder??0)-(right.event.processOrder??0));
+  const metric=(label,value,detail)=>h('div',{key:label},h('dt',null,label),h('dd',null,value??'Not available'),detail&&h('small',null,detail));
+  const hero=h('section',{className:styles.processHero},h('div',null,h('small',null,'SALE PROCESS'),h('h2',null,'Process overview'),
+      h('p',null,'Recorded participation, bidding and exclusivity in one chronological view.')),
+      h('dl',null,metric('Recorded process groups',overview.participants.length,'Collective groups remain grouped'),
+        metric('NDA entries',overview.ndas.length),metric('Bidder proposals',overview.proposalCount),
+        metric('Price increases',overview.increases?.length??null)));
+  const bidder=overview.bidderStats.length>0&&h('section',{className:styles.freshSection},h('header',null,h('h3',null,'Bidder movement'),
+      h('p',null,'Opening and latest recorded consideration for each bidder.')),
+      h('div',{className:styles.freshTableWrap},h('table',null,h('thead',null,h('tr',null,
+        ['Bidder','Bids','Opening','Latest','Movement'].map(label=>h('th',{key:label},label)))),
+        h('tbody',null,overview.bidderStats.map(row=>h('tr',{key:row.party},h('th',{scope:'row'},row.party),h('td',null,row.bids),
+          h('td',null,row.first?`${row.first.currency}${row.first.value}`:'Not available'),
+          h('td',null,row.latest?`${row.latest.currency}${row.latest.value}`:'Not available'),
+          h('td',null,row.delta===null?'Not comparable':`${row.delta>=0?'+':''}${row.latest?.currency||''}${row.delta}`)))))));
+  const exclusivity=overview.exclusivity.length>0&&h('section',{className:styles.freshSection},h('header',null,h('h3',null,'Exclusivity'),
+      h('p',null,'Requests, changes and agreements are kept in date order.')),
+      h('ol',{className:styles.exclusivityStrip},overview.exclusivity.map(row=>h('li',{key:row.event.id},
+        h('time',null,row.event.date.label),h('strong',null,row.event.card.title),h('button',{type:'button',onClick:()=>onOpen?.(row.event.id)},'Open')))));
+  const chronologySection=h('section',{className:styles.freshSection},h('header',null,h('h3',null,'Process chronology'),
+      h('p',null,'Every saved process event, without separate party lanes.')),
+      h('div',{className:styles.freshTableWrap},h('table',null,h('thead',null,h('tr',null,
+        ['Date','Party or group','Event','Type','Evidence'].map(label=>h('th',{key:label},label)))),
+        h('tbody',null,chronology.map(({event,parties})=>h('tr',{key:event.id},h('td',null,h('time',null,event.date.label)),
+          h('td',null,parties.join(' / ')),h('td',null,h('button',{type:'button',onClick:()=>onOpen?.(event.id)},event.card.title)),
+          h('td',null,processKind(event)==='nda'?'NDA':processKind(event)==='proposal'?'Proposal':'Process'),
+          h('td',null,h('button',{type:'button',onClick:()=>onSource?.(event.id,event.source_units)},'Source'))))))));
+  return h('div',{className:styles.freshProcess},hero,bidder,exclusivity,chronologySection,
+    activityPeriods.length>0&&h(ActivityPeriods,{rows:activityPeriods,onSource}));
+}
 function LawyerProcessView({draft,selections,onOpen,onSource,chartRows,targetName,readingRevision,typedDataRequired,typedDataReady,processSummaryReading,activityPeriods,activityPeriodRevision,standaloneActivities,standaloneActivityRevision,onStandaloneSource}) {
   const standalone=(!typedDataRequired||typedDataReady)?checkedStandaloneActivities(standaloneActivities,standaloneActivityRevision,readingRevision):[];
-  const events = Array.isArray(draft?.events) ? draft.events.map(event=>({...event,
+  const events = Array.isArray(draft?.events) ? draft.events.map((event,index)=>({...event,processOrder:index,
     processDetailRows:typedDataRequired&&!typedDataReady?[]:checkedProcessRows(event,readingRevision)})) : [];
   const order = new Map(events.map((event,index) => [event.id,index]));
   const byId = new Map(events.map(event => [event.id,event]));
@@ -442,14 +476,13 @@ function LawyerProcessView({draft,selections,onOpen,onSource,chartRows,targetNam
       .sort((left,right) => order.get(left.id)-order.get(right.id)) : [];
     return {id:laneIndex,label:lane?.party||'Unnamed participant',events:selected};
   });
-  const stages=processStages(events,selections,{readingRevision,typedDataRequired,typedDataReady});
   const periods=activityPeriodRevision===readingRevision&&readingRevision&&(!typedDataRequired||typedDataReady)
     &&Array.isArray(activityPeriods)&&activityPeriods.every(row=>typeof row?.period==='string'&&row.period.trim()
       &&typeof row.text==='string'&&row.text.trim()&&byId.has(row.event_id)&&Array.isArray(row.source_units)
       &&row.source_units.length&&row.source_units.every(Number.isSafeInteger))?activityPeriods:[];
-  return h('div',{className:styles.root},h(ReportedProcessTotals,{reading:processSummaryReading,readingRevision}),h(Overview,{overview,onOpen,onSource}),h(StandaloneActivities,{rows:standalone,onSourceIndex:onStandaloneSource}),h(ProcessBrowser,{
-    key:readingRevision||'process',lanes:partyLanes,stages,onOpen,onSource,activityPeriods:periods
-  }));
+  return h('div',{className:styles.root},h(ReportedProcessTotals,{reading:processSummaryReading,readingRevision}),
+    h(FreshProcess,{overview,lanes:partyLanes,onOpen,onSource,activityPeriods:periods}),
+    h(StandaloneActivities,{rows:standalone,onSourceIndex:onStandaloneSource}));
 }
 
 module.exports = {LawyerProcessView,processOverview,processStages,ReportedProcessTotals,checkedProcessRows,StandaloneActivities,checkedStandaloneActivities,groupStandaloneActivities};
