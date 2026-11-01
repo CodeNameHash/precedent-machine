@@ -28,14 +28,15 @@ test('NDA and board cards use concise identity and inline detail controls',()=>{
   assert.equal(board('.boardMore').attr('open'),undefined);
 });
 
-test('Inphi proposals are one chronological comparison table',{skip:!saved},()=>{
+test('Inphi proposals separate consideration and non-price comparison',{skip:!saved},()=>{
   const events=saved.draft.events.filter(event=>event.card.kind==='proposal');
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events})));
-  assert.equal($('tbody tr').length,10);
-  assert.deepEqual($('thead th').map((_index,node)=>$(node).text()).get(),
-    ['Date','Proposing party','Consideration','Other terms','Exclusivity','Total / fixed amount','Form / exchange ratio']);
+  assert.equal($('.priceTable tbody tr').length,6);
+  assert.equal($('.feeTable tbody tr').length,4);
+  assert.deepEqual($('.priceTable thead th').map((_index,node)=>$(node).text()).get(),
+    ['Date','Proposing party','Consideration','Total / fixed amount','Form / exchange ratio']);
   assert.equal($('section.group').length,0);
-  assert.match($('tbody tr').first().text(),/September 29, 2020.*Marvell.*\$145\.00 per share.*25% cash and 75% stock/);
+  assert.match($('.priceTable tbody tr').first().text(),/September 29, 2020.*Marvell.*\$145\.00 per share.*25% cash and 75% stock/);
 });
 
 test('Inphi advisers render as a role-by-party matrix',{skip:!saved},()=>{

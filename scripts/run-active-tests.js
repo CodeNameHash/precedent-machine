@@ -234,6 +234,8 @@ const groups = [
       'tests/lawyer-reading-account.test.js',
       'tests/lawyer-reading-views.test.js',
       'tests/lawyer-event-body.test.js',
+      'tests/event-card-copy.test.js',
+      'tests/inphi-card-copy.test.js',
       'tests/reading-presentation-measure.test.js',
       'tests/lawyer-event-details-metsera.test.js',
       'tests/combined-event-detail.test.js',

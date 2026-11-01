@@ -5,8 +5,8 @@ const h=React.createElement;
 const {orderedConsiderationTerm}=require('../../lib/storylines/proposal-consideration-order');
 const {proposalSummary}=require('./LawyerEventBody');
 const {ConsiderationWord}=require('./ConsiderationWord');
-const {structuredTerms,eventTerms,communicatedCounterproposal,communicatedDraftPosition}=require('../../lib/storylines/negotiation-display');
-const consideration=term=>/^(?:(?:initial|upfront|contingent) )?consideration$/i.test(term.label);
+const {termText,communicatedCounterproposal,communicatedDraftPosition}=require('../../lib/storylines/negotiation-display');
+const {proposalTermReview,isConsideration,isPriceContext}=require('../../lib/storylines/proposal-term-review');
 
 function proposalHistoryPresentation(events,presentation,revision){
   if(!revision||presentation&&(presentation.reading_revision!==revision||!Array.isArray(presentation.entries)))return new Map();
@@ -31,7 +31,6 @@ function proposalHistoryGroups(events,entries=new Map()){
   }
   return [...groups.values()];
 }
-function compactTerm(term){return [term.prefix,term.emphasis,term.text].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();}
 function numericTotal(term){
   const total=proposalSummary(term).total;
   return total&&/per (?:[\w’'-]+ )*share/i.test(total)?Number(total.replace(/[^\d.]/g,'')):null;
@@ -42,45 +41,92 @@ function changeLabel(current,prior){
   const delta=now-before;
   return `${delta>=0?'+':'−'}$${Math.abs(delta).toFixed(2)} vs row above`;
 }
-function LawyerProposalHistory({events=[],selectedEventId=null,onOpen,loading=false,error=null,entries=new Map()}){
-  const rows=events.filter(event=>event.card.kind==='proposal'||entries.has(event.id));
-  const cell=(content,note)=>h('td',null,content||h('span',{className:styles.emptyCell},'Not stated'),
-    note&&h('small',{className:styles.previous},note));
-  return h('section',{className:styles.history,'aria-label':'Chronological proposal history'},
-    h('div',{className:styles.tableWrap},h('table',{className:styles.table},
-      h('colgroup',null,[90,110,165,180,240,145].map((width,index)=>h('col',{key:index,style:{width}}))),
+function rowAction(row,selectedEventId,onOpen,id) {
+  const {event,party}=row;
+  return {key:event.id,id,className:styles.item,role:'button',tabIndex:0,
+    'aria-label':`${event.date.label}: ${party}. Open detail`,
+    'aria-expanded':selectedEventId===event.id,'aria-controls':'lawyer-reading-panel',
+    'data-event-kind':event.card.kind,'data-event-id':event.id,'data-selected':selectedEventId===event.id||undefined,
+    onClick:()=>onOpen?.(event),onKeyDown:key=>{if(key.key==='Enter'||key.key===' '){key.preventDefault();onOpen?.(event);}}};
+}
+function SourceText({term}) {
+  return h('p',{'data-record-ids':term.record_ids?.join(' '),'data-source-units':term.source_units?.join(',')},termText(term));
+}
+function PriceTerms({rows,selectedEventId,onOpen}) {
+  return h('section',{'aria-labelledby':'proposal-price-title','data-proposal-section':'price'},
+    h('header',{className:styles.sectionHeader},h('h2',{id:'proposal-price-title'},'Price terms'),h('span',null,`${rows.length} proposals / revisions`)),
+    h('div',{className:styles.tableWrap,tabIndex:0,'aria-label':'Price terms table'},h('table',{className:`${styles.table} ${styles.priceTable}`},
+      h('colgroup',null,[130,150,240,350].map((width,index)=>h('col',{key:index,style:{width}}))),
       h('thead',null,h('tr',null,h('th',{rowSpan:2},'Date'),h('th',{rowSpan:2},'Proposing party'),
-        h('th',{colSpan:2},'Consideration'),h('th',{rowSpan:2},'Other terms'),h('th',{rowSpan:2},'Exclusivity')),
+        h('th',{colSpan:2},'Consideration')),
         h('tr',null,h('th',null,'Total / fixed amount'),h('th',null,'Form / exchange ratio'))),
-      h('tbody',null,rows.map((event,eventIndex)=>{
-        const card=event.card,entry=entries.get(event.id),savedTerms=card.kind==='event'?eventTerms(event,entry):(card.terms?.length?card.terms:entry?.terms)||[];
-        const values=savedTerms.filter(consideration).map(term=>orderedConsiderationTerm(term,entry?.values));
-        const primary=values[0],summary=proposalSummary(primary),terms=savedTerms.filter(term=>!consideration(term));
-        const originalPrimary=savedTerms.find(consideration);
-        const exclusivity=terms.filter(term=>/exclusiv/i.test(`${term.label} ${term.text}`));
-        const keyTerms=structuredTerms(terms.filter(term=>!exclusivity.includes(term)));
-        const prior=rows[eventIndex-1];
-        const priorTerm=prior&&eventTerms(prior,entries.get(prior.id)).find(consideration);
-        const delta=primary&&priorTerm?changeLabel(primary,priorTerm):null;
-        const party=(card.party||entry?.party||'Not stated').replace(/^representatives of /i,'');
-        const list=(items,labels=true)=>items.length?h('dl',{className:styles.termComparison},items.map((term,index)=>h('div',{key:index,'data-record-ids':term.record_ids?.join(' '),
-          'data-source-units':term.source_units?.join(',')},labels&&term.label&&h('dt',null,term.label),h('dd',null,compactTerm(term),
-          term.previous&&h('small',{className:styles.previous},term.previous))))):null;
+      h('tbody',null,rows.map((row,index)=>{
+        const {event,entry,terms,party}=row,card=event.card;
+        const originalPrimary=terms.find(isConsideration),primary=orderedConsiderationTerm(originalPrimary,entry?.values),summary=proposalSummary(primary);
+        const priorTerm=rows[index-1]?.terms.find(isConsideration),delta=primary&&priorTerm?changeLabel(primary,priorTerm):null;
+        const context=terms.filter(term=>!isConsideration(term)&&isPriceContext(term));
         const part=text=>text&&entry?.consideration_badge&&text.split(entry.consideration_badge.word).length===2
           ?h(ConsiderationWord,{original:originalPrimary,rendered:{...originalPrimary,prefix:'',emphasis:'',text},badge:entry.consideration_badge,eventId:event.id,revision:entry.reading_revision}):text;
-        return h('tr',{key:event.id,id:'lawyer-event-'+event.id,className:styles.item,role:'button',tabIndex:0,
-          'aria-label':`${event.date.label}: proposal from ${party}. Open detail`,
-          'aria-expanded':selectedEventId===event.id,'aria-controls':'lawyer-reading-panel',
-          'data-event-kind':card.kind,'data-selected':selectedEventId===event.id||undefined,
-          onClick:()=>onOpen?.(event),onKeyDown:key=>{if(key.key==='Enter'||key.key===' '){key.preventDefault();onOpen?.(event);}}},
+        return h('tr',rowAction(row,selectedEventId,onOpen,'lawyer-event-'+event.id),
           h('th',{scope:'row'},h('time',null,event.date.label)),h('td',{className:styles.party},party),
           h('td',{colSpan:2,className:styles.considerationCell},h('div',{className:styles.considerationGrid},
-            h('div',null,part(summary.total)||h('span',{className:styles.emptyCell},'Not stated'),(delta||primary?.previous)&&h('small',{className:styles.previous},delta||primary.previous)),
+            h('div',null,part(summary.total)||h('span',{className:styles.emptyCell},'Not stated'),
+              (delta||primary?.previous)&&h('small',{className:styles.previous},delta||primary.previous)),
             h('div',null,part(summary.form)||h('span',{className:styles.emptyCell},'Not stated')),
-            (summary.other||entry?.note||card.note)&&h('p',{className:styles.considerationNote},part(summary.other)||entry?.note||card.note))),
-          cell(list(keyTerms)),cell(list(exclusivity,false)));
-      })))),
-    loading&&h('p',{role:'status'},'Searching complete saved detail…'),error&&h('p',{role:'alert'},error),
-    !rows.length&&!loading&&!error&&h('p',{role:'status'},'No matching proposals or indications.'));
+            (summary.other||entry?.note||card.note||context.length>0)&&h('div',{className:styles.considerationNote},
+              (summary.other||entry?.note||card.note)&&h('p',null,part(summary.other)||entry?.note||card.note),
+              context.map((term,index)=>h(SourceText,{key:index,term}))))));
+      })))),!rows.length&&h('p',{className:styles.emptyCell},'No price terms are stated in the matching events.'));
+}
+function FeeComparison({rows,columns,priceEventIds,selectedEventId,onOpen}) {
+  if(!rows.length)return null;
+  const triggers=rows.filter(row=>row.notes.length);
+  return h('section',{className:styles.feeSection,'aria-labelledby':'proposal-fees-title'},
+    h('div',{className:styles.topicHeader},h('h3',{id:'proposal-fees-title'},'Termination fees'),h('span',null,`${rows.length} draft exchanges`)),
+    h('div',{className:styles.tableWrap,tabIndex:0,'aria-label':'Termination fee comparison table'},
+      h('table',{className:`${styles.table} ${styles.feeTable}`},
+        h('thead',null,h('tr',null,['Date / draft from',...columns.map(column=>column.label)].map(label=>h('th',{key:label},label)))),
+        h('tbody',null,rows.map(row=>h('tr',rowAction(row,selectedEventId,onOpen,(priceEventIds.has(row.event.id)?'proposal-fee-':'lawyer-event-')+row.event.id),
+          h('th',{scope:'row'},h('time',null,row.event.date.label),h('strong',{className:styles.sender},row.party)),
+          row.cells.map((cell,index)=>h('td',{key:index,'data-term-label':columns[index].label},
+            cell.text?h(React.Fragment,null,cell.terms.map((term,index)=>h(SourceText,{key:index,term})),
+              cell.prior&&h('small',{className:styles.previous},h('span',null,`Previously · ${cell.prior.date}`),cell.prior.text),
+              cell.repeated&&h('small',{className:styles.samePosition},'Same stated position'))
+              :h('span',{className:styles.emptyCell},'Not stated in this draft')))))))),
+    triggers.length>0&&h('details',{className:styles.feeTriggers},h('summary',null,'Fee triggers'),
+      triggers.map(row=>h('div',{key:row.event.id},h('strong',null,row.event.date.label),
+        row.notes.map((term,index)=>h(SourceText,{key:index,term}))))));
+}
+function TopicHistory({topic,selectedEventId,onOpen,open}) {
+  return h('details',{className:styles.topicHistory,open,'data-term-history':topic.label},
+    h('summary',null,h('span',null,topic.label),h('small',null,`${topic.rows.length} stated ${topic.rows.length===1?'position':'positions'}`)),
+    h('div',{className:styles.tableWrap,tabIndex:0,'aria-label':`${topic.label} history table`},
+      h('table',{className:`${styles.table} ${styles.topicTable}`},
+        h('thead',null,h('tr',null,['Date / party','Status','Stated position'].map(label=>h('th',{key:label},label)))),
+        h('tbody',null,topic.rows.map(row=>h('tr',rowAction(row,selectedEventId,onOpen,`proposal-term-${topic.label}-${row.event.id}`),
+          h('th',{scope:'row'},h('time',null,row.event.date.label),h('strong',{className:styles.sender},row.party)),
+          h('td',{className:styles.positionStatus},row.status),h('td',null,row.terms.map((term,index)=>h(SourceText,{key:index,term})))))))));
+}
+function NonPriceTerms({review,selectedEventId,onOpen}) {
+  return h('section',{'aria-labelledby':'proposal-non-price-title','data-proposal-section':'non-price'},
+    h('header',{className:styles.sectionHeader},h('h2',{id:'proposal-non-price-title'},'Non-price terms')),
+    h('p',{className:styles.readingNote},'Read down each column to follow a term. “Not stated” does not mean it was agreed or unchanged.'),
+    h(FeeComparison,{rows:review.feeRows,columns:review.feeColumns,priceEventIds:new Set(review.priceRows.map(row=>row.event.id)),selectedEventId,onOpen}),
+    review.topics.map((topic,index)=>h(TopicHistory,{key:topic.label,topic,selectedEventId,onOpen,open:index===0})),
+    !review.feeRows.length&&!review.topics.length&&h('p',{className:styles.emptyCell},'No non-price terms are stated in the matching events.'));
+}
+function LawyerProposalHistory({events=[],contextEvents=events,selectedEventId=null,onOpen,loading=false,error=null,entries=new Map(),initialMode='both'}){
+  const [mode,setMode]=React.useState(['price','non-price','both'].includes(initialMode)?initialMode:'both');
+  const review=React.useMemo(()=>proposalTermReview(events,entries,contextEvents),[events,entries,contextEvents]);
+  return h('section',{className:styles.history,'aria-label':'Chronological proposal history','data-mode':mode},
+    h('div',{className:styles.reviewToolbar},h('div',{className:styles.mode,role:'group','aria-label':'Terms to show'},
+      [['price','Price terms'],['non-price','Non-price terms'],['both','Both']].map(([value,label])=>
+        h('button',{type:'button',key:value,'aria-pressed':mode===value,'aria-controls':'proposal-review-tables',onClick:()=>setMode(value)},label))),
+      h('span',null,'Select any row for detail and sources')),
+    h('div',{id:'proposal-review-tables',className:styles.reviewSections},
+      mode!=='non-price'&&h(PriceTerms,{rows:review.priceRows,selectedEventId,onOpen}),
+      mode!=='price'&&h(NonPriceTerms,{review,selectedEventId,onOpen})),
+    loading&&h('p',{role:'status'},'Loading proposal terms…'),error&&h('p',{role:'alert'},error),
+    !review.proposalRows.length&&!loading&&!error&&h('p',{role:'status'},'No matching proposals or indications.'));
 }
 module.exports={LawyerProposalHistory,proposalHistoryGroups,proposalHistoryPresentation,orderedConsiderationTerm};

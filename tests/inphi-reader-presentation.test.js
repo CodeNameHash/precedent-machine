@@ -98,6 +98,44 @@ test('lightweight October 17 draft retains both exact 7.5% terms and source link
   }
 });
 
+test('initial non-price comparison retains source-bound timetable, protections and governance positions', () => {
+  const before = JSON.stringify(saved);
+  const thin = { ...saved.draft, events: saved.draft.events.map(event => ({ ...event,
+    detail: Object.fromEntries(Object.keys(event.detail).map(section => [section, []])) })) };
+  const presented = lightweightInphiDraftTerms(thin, saved.draft);
+  const expected = [
+    ['49e43557', 'a48b6f67', /not a stated exclusivity expiry/],
+    ['6554668e', '50d1ebf7', /No standstill or employee non-solicitation/],
+    ['94b55869', 'bd379f75', /considering a superior offer/],
+    ['cd43ff52', 'cdf2e40d', /180-day standstill/],
+    ['cd43ff52', '08da61cb', /at least 20%/],
+    ['e447616e', 'b15fe6dc', /request to appoint an Inphi director/],
+    ['a3e0e0ae', '800b1e7d', /debt financing efforts/],
+    ['4e9574ee', '96ead92a', /chief executive officer to join the HoldCo Board/],
+  ];
+  for (const [eventPrefix, claimPrefix, pattern] of expected) {
+    const event = presented.events.find(row => row.id.startsWith('occurrence:' + eventPrefix));
+    const point = event.card.points.find(row => row.record_ids[0].startsWith('combined-event-claim:' + claimPrefix));
+    const original = saved.draft.events.find(row => row.id === event.id);
+    const claim = Object.values(original.detail).flat().find(row => row.id === point.record_ids[0]);
+    assert.match(point.text, pattern);
+    assert.deepEqual(point, { text: claim.text, record_ids: [claim.id], source_units: claim.source_units });
+    assert(Object.values(event.detail).every(rows => rows.length === 0));
+    for (const mutate of [
+      row => { row.card.title = 'Different event'; },
+      row => { row.date.start = '2021-01-01'; },
+      row => { Object.values(row.detail).flat().find(value => value.id === claim.id).text = 'Different position'; },
+      row => { Object.values(row.detail).flat().find(value => value.id === claim.id).source_units = [0]; },
+    ]) {
+      const changed = structuredClone(saved.draft);
+      mutate(changed.events.find(row => row.id === event.id));
+      assert.throws(() => lightweightInphiDraftTerms(thin, changed), /INPHI_NON_PRICE_EVIDENCE_CHANGED/);
+    }
+  }
+  assert.deepEqual(lightweightInphiDraftTerms(presented, saved.draft), presented);
+  assert.equal(JSON.stringify(saved), before);
+});
+
 test('hydrated process displays no recorded proposal for the two added participants', async () => {
   process.env.VERCEL_ENV = 'preview';
   const { inphiReviewedConnectedPrivateRuntimes } = require('../lib/server/inphi-reviewed-connected-private-runtime');

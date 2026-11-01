@@ -82,7 +82,7 @@ test('registered current page exposes both recipients, old registration stays un
       const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,{
         ...page.preview,sourceUnits:[],view:'proposals',sourceMode:'shared',dealName:'Metsera / Pfizer',styles:{}})));
       const row=$('[id="lawyer-event-'+relation.event_id+'"]');assert.equal(row.length,1);
-      assert.equal(row.closest('section').children('header').find('h3').text(),'Metsera');
+      assert.equal(row.children('td').first().text(),'Metsera');
     }
   }finally{React.useState=useState;}
   const old=(await fast.readPage(R.selectionOf(R.METSERA_BOARD_PREMIUMS_20261018))).preview.presentation.proposal_history;

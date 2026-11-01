@@ -5,6 +5,7 @@ const {LawyerEventBody} = require('./LawyerEventBody');
 const {DraftNoteEditor} = require('./DraftNoteEditor');
 const {ProposalValueChart} = require('./ProposalValueChart');
 const {LawyerProposalHistory,proposalHistoryPresentation}=require('./LawyerProposalHistory');
+const {inphiProposalContext}=require('../../lib/storylines/inphi-proposal-context');
 const {LawyerBackgroundView,LawyerBackgroundDetails}=require('./LawyerBackgroundView');
 const {renderLawyerEventDetails} = require('./LawyerEventDetails');
 const {SECTIONS,eventSourceIndices} = require('../../lib/storylines/lawyer-reading-draft');
@@ -72,6 +73,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   const partyKey=party.revision===revision&&party.view===view?party.key:'';
   const proposalEntries=proposalHistoryPresentation(draft.events,presentation?.proposal_history,revision);
   const proposalEventIds=new Set(draft.events.filter(event=>event.card.kind==='proposal'||proposalEntries.has(event.id)).map(event=>event.id));
+  const proposalContextIds=new Set(draft.events.filter(event=>inphiProposalContext(event)?.length).map(event=>event.id));
   const partyOptions=partyEventOptions(draft.events,[...(viewSelections?.process||[]),
     ...[...proposalEntries.values()].flatMap(row=>[row.party,row.counterparty].filter(Boolean)
       .map(party=>({party,event_ids:[row.event_id]})))]);
@@ -133,6 +135,9 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   const shown=view==='board'?filterBoardAttendance(meetingMatches,attendanceKey)
     .filter(event=>!topicKey||topicEvents.has(event.id))
     :view==='timeline'&&kind==='board'?meetingMatches:partyMatches;
+  const proposalContextEvents=view==='proposals'?selectEvents(hydratedDraft.events.filter(event=>
+    (proposalEventIds.has(event.id)||proposalContextIds.has(event.id))&&(!partyKey||partyIds.has(event.id))),{query:demandClient?'':query})
+    .filter(event=>!demandClient||!query.trim()||searchLoad.key===searchKey&&!searchLoad.loading&&!searchLoad.error&&searchLoad.eventIds.includes(event.id)):[];
   const displayRows=view==='timeline'?timelineRows(shown,timelineGroups,{kind,query}):shown.map(event=>({type:'event',event}));
   const timelineSections=adviserBackgroundRows(displayRows,view==='timeline'?presentation:null);
   React.useEffect(()=>{
@@ -212,7 +217,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   function jump(eventId,recordHistory=true) {
     const event=draft.events.find(row=>row.id===eventId);
     if(!event)return;
-    if(!['timeline','board','proposals'].includes(view)||(view==='board'&&!filterBoardMeetings([event],presentation).length)||(view==='proposals'&&!proposalEventIds.has(event.id))) {
+    if(!['timeline','board','proposals'].includes(view)||(view==='board'&&!filterBoardMeetings([event],presentation).length)||(view==='proposals'&&!proposalEventIds.has(event.id)&&!proposalContextIds.has(event.id))) {
       window.location.assign(route?routeHref('timeline',eventId):
         `/admin/prototype/lawyer-timeline?view=timeline&event=${encodeURIComponent(eventId)}${fixture?'&fixture=1':''}${sharedReference}`);
       return;
@@ -378,7 +383,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
         detailRequired:Boolean(demand),detailReady:viewLoad.loaded===true,onOpen:openFromView,onSource:sourceFromView}):
       view==='advisers'?h(require('./LawyerAdvisersView').LawyerAdvisersView,{draft:hydratedDraft,selections:viewSelections?.advisers,
         targetName:dealName.split(' / ')[0],partyNames:dealName.split(' / ').map(value=>value.trim()),onOpen:openFromView,onSource:sourceFromView}):
-      view==='proposals'?h(LawyerProposalHistory,{events:shown,entries:proposalEntries,
+      view==='proposals'?h(LawyerProposalHistory,{events:shown,contextEvents:proposalContextEvents,entries:proposalEntries,
         selectedEventId:selected?.type==='event'?selected.id:null,onOpen:open,
         loading:Boolean(demandClient&&query.trim()&&searchLoad.loading),error:demandClient&&query.trim()?searchLoad.error:null}):
       h('div',{className:s.timeline},(view==='timeline'?timelineSections.chronological:displayRows).map(renderTimelineRow),

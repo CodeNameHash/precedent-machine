@@ -11,6 +11,7 @@ const { createRegisteredCombinedReadingRuntime, selectionOf }
   = require('../lib/server/registered-combined-reading-runtime');
 const { processParticipantSelections, documentEventIds, chronologicalInphiDraft, lightweightInphiDraftTerms, withInphiPresentationDemand }
   = require('../lib/server/inphi-reader-presentation');
+const { inphiDraftCardCopy, inphiEventCardCopy } = require('../lib/server/inphi-card-copy');
 const selection = selectionOf(registration);
 const common = { revision: registration.reading_revision, preview_id: registration.preview_id };
 const DIRECTORY = 'server-data/inphi-compiled-reader-20261031';
@@ -44,12 +45,14 @@ test('compiled Inphi reading preserves every saved event, paragraph and view', a
   expectedPage.preview.presentation.document_event_ids = documentEventIds(original.preview.draft);
   expectedPage.preview.draft = chronologicalInphiDraft(expectedPage.preview.draft);
   expectedPage.preview.draft = lightweightInphiDraftTerms(expectedPage.preview.draft, original.preview.draft);
+  expectedPage.preview.draft = inphiDraftCardCopy(expectedPage.preview.draft);
   const actualPage = await fast.readPage(selection);
   assert.deepEqual(actualPage, expectedPage);
   assert(Object.isFrozen(actualPage.preview.draft.events));
   for (const event of actualPage.preview.draft.events) {
     const query = { ...common, mode: 'events', event_id: event.id };
-    assert.deepEqual(await fast.demand(selection, query), await dynamic.demand(selection, query));
+    const expected=await dynamic.demand(selection, query);
+    assert.deepEqual(await fast.demand(selection, query),{...expected,events:expected.events.map(inphiEventCardCopy)});
   }
   for (let index = 0; index < actualPage.preview.demand.source_count; index++) {
     const query = { ...common, mode: 'background', index: String(index) };
@@ -70,6 +73,7 @@ test('compiled Inphi reading preserves every saved event, paragraph and view', a
       }
       expected.events = expected.event_ids.map(id => byId.get(id));
     }
+    if(Array.isArray(expected.events))expected.events=expected.events.map(inphiEventCardCopy);
     assert.deepEqual(await fast.demand(selection, query), expected);
   }
   for (const view of ['timeline', 'board', 'proposals', 'documents', 'process', 'advisers']) {

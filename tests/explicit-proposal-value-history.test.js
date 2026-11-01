@@ -132,7 +132,7 @@ test('registered Metsera supplies thirteen histories and renders a source-linked
       index=0;
       assert(!cheerio.load(render(React.createElement(LawyerReadingAccount,explicitNull)))('[data-detail-section="proposal-consideration"]').text().includes('Earlier consideration'));
       index=0;
-      React.useState=initial=>{const n=index++;return original(n===0?{type:'event',id:history.event_id}:n===11?history:initial);};
+      React.useState=initial=>{const n=index++;return original(n===0?{type:'event',id:history.event_id}:n===12?history:initial);};
       const pinned=cheerio.load(render(React.createElement(LawyerReadingAccount,props)));
       const section=pinned('section[aria-label="'+history.label+'"]');
       assert.equal(section.length,1);assert.equal(section.find('h4').length,2);

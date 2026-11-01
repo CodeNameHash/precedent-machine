@@ -4,6 +4,7 @@ const React = require('react');
 const h = React.createElement;
 const {orderedConsiderationTerm,proposalDefinedName}=require('../../lib/storylines/proposal-consideration-order');
 const {structuredTerms}=require('../../lib/storylines/negotiation-display');
+const {informativePoints}=require('../../lib/storylines/event-card-copy');
 
 function fragmentSpace(left,right) {
   return !left||!right||/\s$/.test(left)||/^[\s,.;:!?)]/.test(right)?'':' ';
@@ -81,21 +82,6 @@ function ProposalTerms({terms,styles:s,badge,eventId,revision,originalTerms=[]})
   }));
 }
 const considerationTerm=term=>/^(?:(?:initial|upfront|contingent) )?consideration$/i.test(term.label);
-function normalText(value) {
-  return String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-}
-const fillerWords=new Set('a an and are as at be between by for from had has have he her his in into is it its later may met mr ms dr of on or respective she that the their they this to was were with'.split(' '));
-const monthWords=new Set('january february march april may june july august september october november december'.split(' '));
-function informativePoints(card) {
-  const title=new Set(normalText(card.title).split(' ').filter(Boolean));
-  return (card.points||[]).filter(point=>{
-    const text=normalText(point.text);
-    if(!text||text===normalText(card.title))return false;
-    const novel=text.split(' ').filter(word=>word.length>2&&!title.has(word)&&!fillerWords.has(word)
-      &&!monthWords.has(word)&&!/^(?:19|20)\d\d$/.test(word));
-    return novel.length>5;
-  });
-}
 function proposalSummary(term) {
   const text=[term?.prefix,term?.emphasis,term?.text].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
   const combined=text.match(/((?:(?:up to|approximately)\s+)?\$[\d,.]+)\s+(?:in\s+)?cash\s+(?:plus|and|\+)\s+([\d.]+)\s+((?:[A-Z][\w.-]*\s+)?shares?)(\s+per\s+(?:[\w.-]+\s+)?share)?/i);
