@@ -84,7 +84,7 @@ test('does not bridge an unstated price when counting increases or claim the las
   assert.equal(row.lastPriced.event.id,'c');assert.equal(row.pricedChange.delta,20);
   const $=cheerio.load(renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows:[row]})));
   assert.match($('.bidderCaution').text(),/ends on 2025-01-03.*final proposal on 2025-01-04/);
-  assert.equal($('[data-bid-event=d] td').first().text(),'Total not stated$66 cash plus 2.323 Bidder shares per Target share');
+  assert.equal($('[data-bid-event=d] td').eq(2).text(),'Not stated$66 cash plus 2.323 Bidder shares per Target share');
 });
 test('extracts only explicit source-linked totals and never sums consideration components',()=>{
   assert.equal(statedTotal(offer('a','2025-01-01','$163.00 per Inphi share: $66.00 cash plus stock valued at $97.00 using a fixed 2.323 exchange ratio.')).value,163);

@@ -48,6 +48,37 @@
   gap: 12px;
 }
 
+.dealSubviewTabs {
+  border-bottom: 1px solid #9b9b92;
+  display: flex;
+  overflow-x: auto;
+}
+
+.dealSubviewTabs button {
+  background: #f3f3ef;
+  border: 1px solid #b8b8af;
+  border-bottom: 0;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 14px;
+}
+
+.dealSubviewTabs button + button {
+  border-left: 0;
+}
+
+.dealSubviewTabs button[aria-selected="true"] {
+  background: #202020;
+  color: #fff;
+}
+
+.dealSubviewSection[hidden] {
+  display: none;
+}
+
 .dealSubviewLinks {
   display: flex;
   flex-wrap: wrap;

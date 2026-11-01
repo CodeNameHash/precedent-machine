@@ -108,6 +108,17 @@ test('pattern queries have durable validated links and saved filters', () => {
   assert.deepEqual(readSavedQueries(storage)[0].filters, filters);
 });
 
+test('event chains resolve to a supported ordered pattern and keep optional filters', () => {
+  const filters = parseFilters({ event1: 'exclusivity_resisted', event2: 'exclusivity_granted',
+    party: 'Buyer', q: 'board', from: '2025-01-01', to: '2025-02-01' });
+  assert.equal(filters.pattern, key);
+  assert.equal(filters.party, 'Buyer'); assert.equal(filters.q, 'board');
+  assert(searchHref(filters).includes('event1=exclusivity_resisted'));
+  assert.throws(() => parseFilters({ event1: 'exclusivity_resisted' }), /QUERY_INVALID/);
+  assert.throws(() => parseFilters({ event1: 'exclusivity_granted', event2: 'exclusivity_resisted' }), /QUERY_INVALID/);
+  assert.throws(() => parseFilters({ event2: 'exclusivity_granted', event3: 'bid_raised' }), /QUERY_INVALID/);
+});
+
 const runValue = (patternKey, records, filters = {}) => queryOrderedPattern({ index: { records }, patternKey, deal, filters });
 const rejectedBid = () => record('a', '2025-01-01', 'Target rejected the proposal from Buyer at $120.00 per share.');
 function bid(id = 'b', date = '2025-01-11', consideration = '$135.00 per share in cash', party = 'Buyer') {

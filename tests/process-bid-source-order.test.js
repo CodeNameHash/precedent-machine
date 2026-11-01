@@ -45,6 +45,20 @@ test('bound undated increases use source order without changing dates, and separ
   const compact=report(events.map(processViewSummary));
   assert.deepEqual(compact.steps.map(step=>[step.value,step.change,step.sourceOrderOnly]),row.steps.map(step=>[step.value,step.change,step.sourceOrderOnly]));
 });
+test('bidder comparison separates upfront, CVR and total values and compares each component',()=>{
+  const event=offer('components',9,'$45 upfront plus a CVR'),prior=offer('prior-components',8,'$42 upfront plus a CVR');
+  const row={party:'Bidder',bids:2,allBids:2,first:{metric:'MAXIMUM',label:'Up to $50.00 per share'},latest:{metric:'MAXIMUM',label:'Up to $55.00 per share'},
+    firstEvent:prior,lastEvent:event,increases:[],unquantifiedIncreases:[],uncompared:0,earlier:[],undated:[],orderingUncertain:false,
+    change:{delta:5,label:'+$5.00 per share',percent:10},steps:[
+      {event:prior,value:{label:'Up to $50.00 per share'},point:{initial:{value:42,currency:'$',basis:'PER_SHARE',qualifier:'STATED',label:'$42.00 per share'},maximum:{value:50,currency:'$',basis:'PER_SHARE',qualifier:'UP_TO',label:'Up to $50.00 per share'}}},
+      {event,value:{label:'Up to $55.00 per share'},change:{delta:5},point:{initial:{value:45,currency:'$',basis:'PER_SHARE',qualifier:'STATED',label:'$45.00 per share'},maximum:{value:55,currency:'$',basis:'PER_SHARE',qualifier:'UP_TO',label:'Up to $55.00 per share'}},priorPoint:{initial:{value:42,currency:'$',basis:'PER_SHARE',qualifier:'STATED',label:'$42.00 per share'},maximum:{value:50,currency:'$',basis:'PER_SHARE',qualifier:'UP_TO',label:'Up to $50.00 per share'}}}
+    ]};
+  const html=renderToStaticMarkup(React.createElement(ProcessBidderMovement,{rows:[row]}));
+  assert.match(html,/Bidder price comparison/);
+  assert.match(html,/Opening upfront.*Opening CVR.*Opening total.*Latest upfront.*Latest CVR.*Latest total.*Total change/);
+  assert.match(html,/Upfront.*CVR.*Total/);assert.match(html,/Up to \$10\.00 per share/);
+  assert.match(html,/Upfront \+\$3\.00.*CVR \+\$2\.00.*Total \+\$5\.00/);
+});
 test('source-ordered opening must lie within the current known process, not an older or unbound source',()=>{
   const earliest=offer('other',1,'$20.00 per share',{date:'2008-10-03',party:'Other'}),opening=offer('opening',2,'$28.00 per share',{date:null});
   const formal=offer('formal',3,'$37.00 per share',{date:'2009-02-19'});

@@ -88,40 +88,68 @@ function PatternMatches({ deal }) {
 }
 
 export default function ExplorePage({ authenticationRequired = false, catalogue, filters = {}, result }) {
-  const [pattern, setPattern] = useState(filters.pattern || '');
-  useEffect(() => { setPattern(filters.pattern || ''); }, [filters.pattern]);
+  const selectedPattern = patternCatalogue.getOrderedPattern(filters.pattern);
+  const initialEvents = [filters.event1, filters.event2].filter(Boolean);
+  const [events, setEvents] = useState(initialEvents.length ? initialEvents
+    : selectedPattern?.stages.map(stage => stage.eventType) || ['', '']);
+  useEffect(() => {
+    const nextPattern = patternCatalogue.getOrderedPattern(filters.pattern);
+    const nextEvents = [filters.event1, filters.event2].filter(Boolean);
+    setEvents(nextEvents.length ? nextEvents : nextPattern?.stages.map(stage => stage.eventType) || ['', '']);
+  }, [filters.pattern, filters.event1, filters.event2]);
+  const pattern = patternCatalogue.getPatternForEvents(events.filter(Boolean));
+  const firstEventOptions = patternCatalogue.PATTERNS.map(item => item.stages[0]);
+  const secondEventOptions = events[0] ? patternCatalogue.PATTERNS
+    .filter(item => item.stages[0].eventType === events[0]).map(item => item.stages[1]) : [];
   return <><Head><title>Search across deals | Deal Storylines</title><meta name="robots" content="noindex,nofollow" /></Head>
     <ProductNavigation pathname="/storylines/explore" privateTools />
-    <main className={styles.shell}>
+    <div className={styles.searchLayout}><aside className={styles.searchSidebar} aria-label="Deal navigation">
+      <p className={styles.sidebarTitle}>Deals</p>
+      <Link className={styles.sidebarAll} href="/storylines/deals">All deals</Link>
+      <nav>{catalogue?.deals?.filter(deal => deal.state === 'ready').map(deal =>
+        <Link key={deal.key} href={deal.href} prefetch={false}>{deal.label}</Link>)}</nav>
+    </aside><main className={styles.shell}>
       <div className={styles.heading}><h1>{authenticationRequired ? 'Reviewer access required' : 'Search across deals'}</h1></div>
       {authenticationRequired ? <p>Reload this page with the saved review credentials.</p> : <>
         <form action="/storylines/explore" method="get" className={styles.form}>
-          <div className={styles.filters}><label>Find<select name="pattern" value={pattern} onChange={event => setPattern(event.target.value)}>
-            <option value="">Words or phrase</option>{patternCatalogue.PATTERNS.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
-          </select></label>
+          <div className={styles.sequenceBuilder}><p className={styles.filterHeading}>Events in order <span>optional</span></p>
+            <div className={styles.eventChain}>
+              <label>Event 1<select name="event1" value={events[0] || ''} onChange={event => setEvents([event.target.value, ''])}>
+                <option value="">Choose a starting event</option>{firstEventOptions.map(item => <option key={item.eventType} value={item.eventType}>{item.label}</option>)}
+              </select></label>
+              <span className={styles.then} aria-hidden="true">then</span>
+              <label>Event 2<select name="event2" value={events[1] || ''} disabled={!events[0]}
+                onChange={event => setEvents([events[0], event.target.value])}>
+                <option value="">Choose the next event</option>{secondEventOptions.map(item => <option key={item.eventType} value={item.eventType}>{item.label}</option>)}
+              </select></label>
+            </div>
+            <input type="hidden" name="pattern" value={pattern?.key || ''} />
+          </div>
+          <div className={styles.filters}>
             <label>Deal<select name="deal" defaultValue={filters.deal}><option value="">All available deals</option>
               {catalogue.deals.map(deal => <option key={deal.key} value={deal.key}>{deal.label}{deal.state !== 'ready' ? ' (unavailable)' : ''}</option>)}
             </select></label>
-            <label>{pattern ? 'Additional phrase (optional)' : 'Words or phrase'}<input name="q" type="search" defaultValue={filters.q} maxLength={300} placeholder={pattern ? 'Optional words in the matched sequence' : 'For example, exclusivity or best and final'} /></label>
+            <label>{pattern ? 'Phrase in the sequence (optional)' : 'Words or phrase'}<input name="q" type="search" defaultValue={filters.q} maxLength={300} placeholder={pattern ? 'Optional words in the matched sequence' : 'For example, exclusivity or best and final'} /></label>
           </div>
           <details className={styles.extra} open={!!(filters.party || filters.from || filters.to)}><summary>Party and dates</summary><div>
             <label>Party<input name="party" defaultValue={filters.party} maxLength={300} /></label>
             <label>From<input name="from" type="date" defaultValue={filters.from} /></label>
             <label>To<input name="to" type="date" defaultValue={filters.to} /></label>
           </div></details>
-          <button className={styles.button} type="submit">Search</button>
+          <button className={styles.button} type="submit" disabled={!!events[0] && !pattern}>Search</button>
         </form>
         <p className={styles.notice}>{pattern
-          ? `${patternCatalogue.getOrderedPattern(pattern)?.description || ''} The date range must include both steps.`
+          ? `${pattern.description} The date range must include both steps.`
           : 'Searches saved facts and original Background text by literal words. Party and date filters apply to facts. Matches are evidence to read, not a legal conclusion.'}</p>
         <SavedSearches filters={filters} result={result} catalogue={catalogue} />
-        {!result && <p className={styles.notice}>Choose a pattern, or enter words, a party or a date range. Search links reopen these filters against the latest available readings.</p>}
+        {!result && <p className={styles.notice}>Build an event sequence or enter words, a party or a date range. No search runs until you select Search.</p>}
         {result && <>
-          <p className={styles.count}>{result.searchedCount} deals searched{result.unavailableCount ? ` · ${result.unavailableCount} unavailable` : ''}.
+          <p className={styles.count}>{result.matchedCount} matching {result.matchedCount === 1 ? 'deal' : 'deals'} from {result.searchedCount} searched{result.unavailableCount ? ` · ${result.unavailableCount} unavailable` : ''}.
             {' '}{result.mode === 'pattern' ? 'Every saved fact is checked for the selected sequence.'
               : 'Up to 10 fact results and 10 source passages per deal. Open a deal’s search for all matches.'}</p>
           {result.mode === 'pattern' && <p className={styles.notice}>{result.pattern.limitation}</p>}
           {catalogue.unavailableCount > 0 && <p className={styles.notice}>{catalogue.unavailableCount} saved readings could not be verified and are outside the available search scope.</p>}
+          {result.deals.length === 0 && <p className={styles.emptyResult}>No matches in the searched saved material.</p>}
           {result.deals.map(deal => <section className={styles.group} key={deal.key}>
             <h2>{deal.label}</h2>
             {deal.unavailable ? <p role="status">This saved reading could not be searched.</p> : <>
@@ -146,5 +174,5 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
           </section>)}
         </>}
       </>}
-    </main></>;
+    </main></div></>;
 }

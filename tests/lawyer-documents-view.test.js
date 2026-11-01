@@ -30,6 +30,8 @@ test('document view is a chronological table with exact evidence controls',{skip
   const tree=React.createElement(LawyerDocumentsView,{draft:saved.draft,selections:saved.viewSelections.documents,
     readingRevision:saved.viewSelections.draft_revision,targetName:'Inphi',onOpen:(...args)=>opened.push(args),onSource:(...args)=>sourced.push(args)});
   const $=cheerio.load(renderToStaticMarkup(tree));assert.equal($('[data-document-family="Exclusivity agreement"]').length,1);
+  assert.equal($('[role="tablist"][aria-label="Document instruments"] [role="tab"]').length,5);
+  assert.equal($('[role="tabpanel"][hidden]').length,4);
   assert.deepEqual($('[data-document-family="Merger agreement"] .mergerComparison thead th').map((_index,node)=>$(node).text()).get(),['Date / draft from','Inphi fiduciary fee','Marvell fiduciary fee','Marvell regulatory fee','Marvell shareholder rejection fee','Evidence']);
   assert.match($('[data-document-family="Merger agreement"]').text(),/Hogan Lovells.*4%.*Pillsbury.*7\.5%/i);
   assert.match($('[data-document-family="Merger agreement"]').text(),/October 23, 2020.*3%.*6%.*October 27, 2020.*390.*October 28, 2020.*300.*400.*460/i);
@@ -44,6 +46,8 @@ test('document versions consolidate repeated claims and compare only actual draf
     readingRevision:saved.viewSelections.draft_revision,targetName:'Inphi'})));
   const matrix=$('[data-document-family="Merger agreement"] .mergerComparison');
   assert.equal(matrix.find('tbody tr').length,7);
+  assert.equal(matrix.find('tbody tr[data-version-change="initial"]').length,1);
+  assert(matrix.find('tbody tr[data-version-change="changed"]').length>=1);
   for(const day of [18,20,24,29])assert.doesNotMatch(matrix.text(),new RegExp(`October ${day}, 2020`));
   assert.match(matrix.find('tbody tr').eq(2).text(),/October 22.*300 millionPreviously: Reduced.*300 millionPreviously: Increased/);
   assert.match(matrix.find('tbody tr').eq(4).text(),/October 27.*390 millionPreviously: 3%.*390 millionPreviously: 6%/);

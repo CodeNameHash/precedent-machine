@@ -21,6 +21,8 @@ test('process overview keeps groups, NDAs and bidder offers as separate measures
 test('process view leads with participation and keeps the event list in a closed disclosure',()=>{
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,{draft:{events},selections,targetName:'Target'})));
   assert.equal($('h2').length,0);assert.equal($('h3').filter((_index,node)=>$(node).text()==='Participation and progress').length,1);
+  assert.equal($('[role="tablist"][aria-label="Process parties"]').length,1);
+  assert.match($('nav[aria-label="Process section navigation"]').text(),/Party history.*All recorded events/);
   assert.equal($('.supportingChronology tbody tr').length,3);assert.equal($('.supportingChronology').attr('open'),undefined);
   assert.equal($('.viewSwitch,.activityTiles,[data-process-stage]').length,0);
 });

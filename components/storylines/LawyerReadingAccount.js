@@ -354,7 +354,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
       draft.limitations.length>0&&h('details',{className:s.healthWarnings},h('summary',null,'Health warnings'),
         h('ul',null,readingLimitationsForDisplay(draft.limitations).map((value,index)=>h('li',{key:index},value))))),
     h('main',{className:s.main},
-      h('header',{className:s.pageHeader},h('div',null,h('small',null,'BACKGROUND OF THE MERGER'),h('h1',null,VIEW_NAMES[view]||'Timeline'))),
+      h('header',{className:s.pageHeader},h('div',null,h('h1',null,VIEW_NAMES[view]||'Timeline'))),
       ['timeline','board','proposals'].includes(view)&&h('div',{className:s.filters},view==='timeline'?h('div',null,filters.map(([value,label])=>h('button',{
         key:value,type:'button','aria-pressed':kind===value,onClick:()=>setKind(value)},label)))
         :h('span',{className:s.resultCount},`${shown.length} ${view==='board'?(shown.length===1?'meeting':'meetings'):'proposals and draft positions'}`),

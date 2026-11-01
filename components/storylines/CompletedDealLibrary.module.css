@@ -13,12 +13,21 @@
 .deal { font-size: 19px; font-weight: 650; }
 .status { font-size: 12px; }
 .form { padding: 22px; border: 1px solid #c7c0b5; background: #faf8f3; }
+.sequenceBuilder { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid #d8d2c8; }
+.filterHeading { margin: 0 0 10px; font-size: 13px; font-weight: 650; }
+.filterHeading span { margin-left: 6px; color: #66615a; font-weight: 400; }
+.eventChain { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: end; }
+.eventChain label { display: grid; gap: 6px; font-size: 13px; }
+.eventChain select { width: 100%; min-height: 42px; padding: 9px 10px; border: 1px solid #aaa49a; background: white; font: inherit; }
+.eventChain select:disabled { background: #eeeae3; color: #77716a; }
+.then { padding-bottom: 12px; color: #66615a; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 .filters { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
 .filters label, .extra label { display: grid; gap: 6px; font-size: 13px; }
 .filters input, .filters select, .extra input { width: 100%; min-height: 42px; padding: 9px 10px; border: 1px solid #aaa49a; background: white; font: inherit; }
 .extra { margin: 18px 0; }
 .extra > div { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; margin-top: 16px; }
 .notice { font-size: 13px; color: #66615a; margin: 16px 0; line-height: 1.55; }
+.emptyResult { margin: 30px 0 0; padding: 22px; border: 1px solid #d8d2c8; font-size: 16px; }
 .saved { padding: 16px 0; border-bottom: 1px solid #d8d2c8; }
 .saved ul { display: flex; flex-wrap: wrap; gap: 12px 24px; list-style: none; padding: 0; }
 .saved li { display: flex; gap: 10px; align-items: center; }
@@ -43,7 +52,8 @@
 .stepHeading time { font-variant-numeric: tabular-nums; }
 @media (max-width: 660px) {
   .shell { padding: 28px 16px 56px; }
-  .filters, .extra > div { grid-template-columns: 1fr; }
+  .filters, .extra > div, .eventChain { grid-template-columns: 1fr; }
+  .then { padding: 0; }
   .table th:nth-child(2), .table td:nth-child(2) { display: none; }
   .table td { padding: 16px 7px; }
   .actions { gap: 8px; }
@@ -55,8 +65,14 @@
   .result { break-inside: avoid; }
 }
 .shell{color:#03203d;background:#fff;font-family:'Inter Tight',Inter,Arial,sans-serif}
+.searchLayout{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 62px);background:#fff}
+.searchSidebar{padding:44px 24px;border-right:1px solid #dce3e1;background:#f1f4f8;color:#03203d;font-family:'Inter Tight',Inter,Arial,sans-serif}
+.sidebarTitle{margin:0 0 14px;font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+.sidebarAll,.searchSidebar nav a{display:block;padding:9px 0;color:inherit;text-decoration:none;border-bottom:1px solid #dce3e1;font-size:14px;line-height:1.25}
+.sidebarAll{font-weight:700}.searchSidebar nav a:hover,.sidebarAll:hover{color:#0b3d71}
 .heading{padding-bottom:22px;border-bottom:10px solid #b9c8da}.heading h1{font-size:clamp(44px,6vw,72px);font-weight:750;letter-spacing:-.05em;line-height:1;text-wrap:balance}
-.actions a,.button,.search,.filters input,.filters select,.extra input{color:#03203d;border-color:#b9c8da}.actions a:hover,.button:hover{background:#d5dfea;color:#0b3d71}
+.actions a,.button,.search,.filters input,.filters select,.extra input,.eventChain select{color:#03203d;border-color:#b9c8da}.actions a:hover,.button:hover{background:#d5dfea;color:#0b3d71}
 .count,.meta,.notice,.remove,.fields dt{color:#6b7785}.form{background:#f1f4f8;border-color:#b9c8da}.table th,.group{border-top-color:#03203d}.table th,.table td,.saved,.result{border-bottom-color:#dce3e1}
 .passage blockquote,.sequence li{border-left-color:#b9c8da}.passage blockquote,.sequence li p:not(.meta),.notice{font-family:'Source Serif 4',Georgia,serif;color:#33475e}
 .shell a:hover{color:#0b3d71}.shell a:focus-visible,.shell button:focus-visible,.shell summary:focus-visible,.shell input:focus-visible,.shell select:focus-visible{outline:3px solid #5d7da3;outline-offset:3px}
+@media(max-width:860px){.searchLayout{grid-template-columns:1fr}.searchSidebar{padding:16px;border-right:0;border-bottom:1px solid #dce3e1}.searchSidebar nav{display:flex;gap:8px;overflow-x:auto}.searchSidebar nav a{flex:0 0 auto;padding:8px 10px;border:1px solid #dce3e1;background:#fff}.sidebarAll{display:inline-block;padding:0 0 8px;border:0}}

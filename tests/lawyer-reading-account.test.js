@@ -22,6 +22,13 @@ test('a disclosed month and year receives a period heading without an exact save
   assert.equal(range('.periodMarker').first().find('span').text(),'April');
 });
 
+test('page headings omit the repeated background tagline',()=>{
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,{
+    ...readingFixture(),styles,revision:'revision',dealName:'Example',view:'timeline'})));
+  assert.equal($('.pageHeader small').length,0);
+  assert.doesNotMatch($('.pageHeader').text(),/Background of the Merger/i);
+});
+
 test('event hold counts do not claim complete source-review coverage or mutate saved limitations',()=>{
   const {readingLimitationsForDisplay}=require('../components/storylines/LawyerReadingAccount');
   const limits=['0 facts are withheld.','1 fact is withheld.','42 facts are withheld.','Complete source examination is not established.'];

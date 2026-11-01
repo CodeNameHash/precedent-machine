@@ -119,12 +119,36 @@ function DocumentRow({ row, styles, onOpenTimeline, timelineHref,
     } } }, 'Return to event and sources'));
 }
 
+class DocumentSectionTabs extends React.Component {
+  constructor(props){super(props);this.state={active:props.sections[0]?.key||null};}
+  render(){
+    const {sections,styles}=this.props;
+    const active=sections.some(section=>section.key===this.state.active)?this.state.active:sections[0]?.key;
+    return h(React.Fragment,null,
+      h('div',{className:styles.dealSubviewTabs,role:'tablist','aria-label':'Document instruments'},sections.map((section,index)=>h('button',{
+        type:'button',role:'tab',id:`deal-document-tab-${index}`,key:section.key,'aria-selected':section.key===active,
+        'aria-controls':`deal-document-panel-${index}`,onClick:()=>this.setState({active:section.key})},section.title))),
+      sections.map((section,index)=>h('section',{className:styles.dealSubviewSection,key:section.key,id:`deal-document-panel-${index}`,
+        role:'tabpanel','aria-labelledby':`deal-document-tab-${index}`,hidden:section.key!==active},section.content)));
+  }
+}
+
 function DocumentsView({ groups = [], complete = false, styles = {},
   onOpenTimeline = null, timelineHref = null }) {
   const sections = documentSections(groups);
   const topics = negotiatedTopics(sections.terms);
   const definitions = [['agreements', 'Other signed agreements and exclusivity'],
     ['ndas', 'NDAs and confidentiality agreements']];
+  const tabSections=[];
+  if(topics.length>0)tabSections.push({key:'terms',title:'Negotiated terms',content:h(React.Fragment,null,
+    h('h2', null, 'Key negotiated points and party positions'),
+    h('nav', { 'aria-label': 'Negotiated point navigation' },
+      h('p', null, 'Jump to a disclosed subject'),
+      h('ul', null, topics.map(topic => h('li', { key: topic.key },h('a', { href: `#${encodeURIComponent(topic.anchor)}` }, topic.label))))),
+    topics.map(topic => h('section', { id: topic.anchor, key: topic.key },h('h3', null, topic.label), topic.rows.map(row => h(DocumentRow, {
+      key: row.occurrenceId, row, styles, onOpenTimeline, timelineHref,headingLevel: 'h4', heading: termRecordLabel(row) })))))});
+  for(const [key,title] of definitions)if(sections[key].length>0)tabSections.push({key,title,content:h(React.Fragment,null,
+    h('h2',null,title),sections[key].map(row=>h(DocumentRow,{key:row.occurrenceId,row,styles,onOpenTimeline,timelineHref})))});
   const count = Object.values(sections).reduce((sum, rows) => sum + rows.length, 0);
   return h('section', { className: styles.dealSubview, 'aria-labelledby': 'documents-title' },
     h('header', { className: styles.dealSubviewHeader },
@@ -133,20 +157,7 @@ function DocumentsView({ groups = [], complete = false, styles = {},
       h('p', null, 'Disclosed agreement information. A source disclosure does not mean that the signed document is held.'),
       topics.length > 0 && h('p', null,
         'Matching subjects organise this view only. Each row remains a separate saved disclosure.')),
-    topics.length > 0 && h('section', { className: styles.dealSubviewSection },
-      h('h2', null, 'Key negotiated points and party positions'),
-      h('nav', { 'aria-label': 'Negotiated point navigation' },
-        h('p', null, 'Jump to a disclosed subject'),
-        h('ul', null, topics.map(topic => h('li', { key: topic.key },
-          h('a', { href: `#${encodeURIComponent(topic.anchor)}` }, topic.label))))),
-      topics.map(topic => h('section', { id: topic.anchor, key: topic.key },
-        h('h3', null, topic.label), topic.rows.map(row => h(DocumentRow, {
-          key: row.occurrenceId, row, styles, onOpenTimeline, timelineHref,
-          headingLevel: 'h4', heading: termRecordLabel(row) }))))),
-    definitions.map(([key, title]) => sections[key].length > 0 && h('section', {
-      className: styles.dealSubviewSection, key }, h('h2', null, title),
-    sections[key].map(row => h(DocumentRow, { key: row.occurrenceId, row, styles,
-      onOpenTimeline, timelineHref })))),
+    tabSections.length>0&&h(DocumentSectionTabs,{sections:tabSections,styles}),
     !complete && h('p', { className: styles.dealSubviewStatus, role: 'status' },
       'More verified document and term disclosures are loading.'),
     complete && count === 0 && h('p', { className: styles.dealSubviewStatus, role: 'status' },

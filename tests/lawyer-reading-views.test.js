@@ -24,6 +24,16 @@ test('party options use explicit identities and checked membership, not text men
   assert(!partyEventOptions([board]).length);
 });
 
+test('party options split clear joint labels and map one event to each individual party',()=>{
+  const event={id:'joint',card:{kind:'proposal',party:'Metsera and Party 1'}};
+  const options=partyEventOptions([event]);
+  assert.deepEqual(options,[{party:'Metsera',event_ids:['joint']},{party:'Party 1',event_ids:['joint']}]);
+  assert.deepEqual(partyEventOptions([{...event,card:{...event.card,party:'Sarah and Sarah'}}]),
+    [{party:'Sarah',event_ids:['joint']}]);
+  assert.deepEqual(partyEventOptions([{...event,card:{...event.card,party:'Research and Development LLC'}}]),
+    [{party:'Research and Development LLC',event_ids:['joint']}]);
+});
+
 test('attendance filters use exact saved attendees, not discussion mentions',()=>{
   const {draft}=readingFixture(), meeting=draft.events.find(row=>row.card.kind==='board');
   const attendee={name:'Goldman Sachs',role:'Financial adviser',source_units:[1]};

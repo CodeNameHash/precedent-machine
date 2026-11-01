@@ -312,22 +312,35 @@ function documentVersions(family) {
 }
 
 function DocumentVersions({family,onOpen,onSource}) {
+  const versions=documentVersions(family);
   return h('div',{className:styles.tableWrap},h('table',{className:styles.provisions},
-    h('thead',null,h('tr',null,['Date','Sending party','Key terms or change','Evidence'].map(label=>h('th',{key:label},label)))),
-    h('tbody',null,documentVersions(family).map(row=>h('tr',{key:row.event.id,'data-document-version':row.event.id},
+    h('thead',null,h('tr',null,['Date','Sending party','Key terms','Change from previous version','Evidence'].map(label=>h('th',{key:label},label)))),
+    h('tbody',null,versions.map((row,index)=>{
+      const previous=versions[index-1];
+      const currentText=row.texts.join(' | '),previousText=previous?.texts.join(' | ');
+      const changed=Boolean(previous&&currentText!==previousText);
+      return h('tr',{key:row.event.id,'data-document-version':row.event.id,'data-version-change':!previous?'initial':changed?'changed':'unchanged'},
       h('td',null,h('time',null,row.date)),h('td',null,row.sender),h('td',null,row.texts.map((text,index)=>h('p',{key:index},text))),
-      h('td',null,h(Actions,{eventId:row.event.id,recordId:row.recordId,sourceUnits:row.sourceUnits,onOpen,onSource})))))));
+      h('td',null,h('strong',{className:styles.changeLabel},!previous?'Initial recorded version':changed?'Changed':'No stated change'),
+        changed&&h('p',{className:styles.previousVersion},`Previously: ${previousText}`)),
+      h('td',null,h(Actions,{eventId:row.event.id,recordId:row.recordId,sourceUnits:row.sourceUnits,onOpen,onSource})));
+    }))));
 }
 
 function MergerComparison({family,onOpen,onSource,targetName}) {
   const {columns,rows}=mergerPositions(family,targetName);
   return h('div',{className:styles.tableWrap},h('table',{className:`${styles.provisions} ${styles.mergerComparison}`},
     h('thead',null,h('tr',null,['Date / draft from',...columns,'Evidence'].map(label=>h('th',{key:label},label)))),
-    h('tbody',null,rows.map((row,index)=>h('tr',{key:row.event.id},
-      h('th',{scope:'row'},h('time',null,row.date),h('strong',null,(row.event.card.party||row.event.card.title.match(/^(.+?) (?:sends|delivers)/i)?.[1]||row.sender).replace(/^representatives of /i,''))),
+    h('tbody',null,rows.map((row,index)=>{
+      const previous=rows[index-1];
+      const changed=Boolean(previous&&row.values.some((value,column)=>value!==previous.values[column]));
+      return h('tr',{key:row.event.id,'data-version-change':!previous?'initial':changed?'changed':'unchanged'},
+      h('th',{scope:'row'},h('time',null,row.date),h('strong',null,(row.event.card.party||row.event.card.title.match(/^(.+?) (?:sends|delivers)/i)?.[1]||row.sender).replace(/^representatives of /i,'')),
+        h('small',{className:styles.changeLabel},!previous?'Initial recorded draft':changed?'Changed from prior draft':'No stated change from prior draft')),
       row.values.map((value,column)=>h('td',{key:column},value||h('span',{className:styles.notStated},'Not stated in this draft summary'),
         value&&rows[index-1]?.values[column]&&value!==rows[index-1].values[column]&&h('small',{className:styles.priorPosition},'Previously: '+rows[index-1].values[column]))),
-      h('td',null,h(Actions,{eventId:row.event.id,recordId:row.recordId,sourceUnits:row.sourceUnits,onOpen,onSource})))))));
+      h('td',null,h(Actions,{eventId:row.event.id,recordId:row.recordId,sourceUnits:row.sourceUnits,onOpen,onSource})));
+    }))));
 }
 
 function ndaVersions(family) {
@@ -359,6 +372,20 @@ function NdaVersions({family,onOpen,onSource}) {
       h('td',null,h(Actions,{eventId:row.event.id,sourceUnits:row.sourceUnits,onOpen,onSource})))))));
 }
 
+class DocumentTabs extends React.Component {
+  constructor(props){super(props);this.state={active:props.families[0]?.name||null};}
+  render(){
+    const {families,sections}=this.props;
+    const active=families.some(family=>family.name===this.state.active)?this.state.active:families[0]?.name;
+    return h(React.Fragment,null,
+      h('div',{className:styles.instrumentTabs,role:'tablist','aria-label':'Document instruments'},families.map((family,index)=>h('button',{
+        type:'button',role:'tab',id:`document-tab-${index}`,key:family.name,'aria-selected':family.name===active,
+        'aria-controls':`document-panel-${index}`,onClick:()=>this.setState({active:family.name})},family.name))),
+      sections.map((section,index)=>React.cloneElement(section,{id:`document-panel-${index}`,role:'tabpanel',
+        'aria-labelledby':`document-tab-${index}`,hidden:families[index].name!==active})));
+  }
+}
+
 function LawyerDocumentsView({draft,selections,onOpen,onSource,detailRequired=false,detailReady=false,readingRevision,targetName}) {
   if(detailRequired&&!detailReady)return null;
   const events = Array.isArray(draft?.events) ? draft.events : [];
@@ -377,7 +404,7 @@ function LawyerDocumentsView({draft,selections,onOpen,onSource,detailRequired=fa
         h(DocumentVersions,{family:{...family,rows:otherRows},onOpen,onSource})));
   });
   return h('div',{className:styles.root,'data-documents-view':true},
-    ...sections,
+    families.length>0&&h(DocumentTabs,{families,sections}),
     !families.length&&h('p',{className:styles.empty},'No documents are recorded in this draft.'),
     !hasSelections&&h('section',{className:styles.empty,role:'status'},'Document selections are unavailable for this draft.'));
 }
