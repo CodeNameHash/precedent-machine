@@ -216,7 +216,31 @@ function processOverview(events,selections,{chartRows,targetName,readingRevision
     events:selected.filter(event=>selections.some(lane=>lane.party===party&&lane.event_ids?.includes(event.id))),
     ndas:ndas.filter(event=>event.card.parties.includes(party)),
     offers:useTyped&&completeOrigins?proposals.filter((event,index)=>origins[index].is_bidder_proposal&&origins[index].actor===party):null}));
+  let bidderStats=[];
+  if(Array.isArray(chartRows)&&targetName){
+    const {points}=proposalChart(events,targetName,chartRows);
+    const primary=point=>{
+      if(!point)return null;
+      const scoped=Array.isArray(point.scoped)?point.scoped:[];
+      return point.maximum
+        ||point.equivalent
+        ||point.initial
+        ||scoped.find(row=>row?.metric==='OFFERED_PRICE'&&row?.range_role==='POINT')
+        ||scoped.find(row=>row?.metric==='SOURCE_ADJUSTED_PRICE'&&row?.range_role==='POINT')
+        ||null;
+    };
+    bidderStats=(bidders||[]).map(party=>{
+      const rows=points.filter(point=>point.party===party).sort((left,right)=>left.date.localeCompare(right.date));
+      const first=primary(rows[0]),latest=primary(rows.at(-1));
+      const comparable=first&&latest&&first.currency===latest.currency&&first.basis===latest.basis
+        &&['STATED','UP_TO'].includes(first.qualifier)&&['STATED','UP_TO'].includes(latest.qualifier);
+      const delta=comparable?latest.value-first.value:null;
+      return {party,bids:participantRows.find(row=>row.party===party)?.offers?.length??rows.length,
+        first,latest,delta};
+    });
+  }
   return {participants,participantRows,ndas,bidders,proposalCount,increases,uncompared,compared,exclusivity,
+    bidderStats,
     bidderState:useTyped?(completeOrigins?'TYPED':'UNAVAILABLE'):'SAVED_CARD_WORDING',
     exclusivityState:useTyped?(typedComplete&&preparedEvents.length?'TYPED':'UNAVAILABLE'):'SAVED_CARD_WORDING'};
 }
@@ -249,6 +273,14 @@ function Overview({overview,onOpen,onSource}) {
         h('div',{className:styles.overviewLinks},overview.ndas.map(event=>openEvent(event,`${event.card.parties.join(' / ')} · ${event.date.label}`))))),
       metric('Distinct bidders',overview.bidders?.length??null,h('span',null,overview.bidders?.join(', ')||
         (overview.bidderState==='UNAVAILABLE'?'Complete checked proposal identities are not yet available.':overview.bidders?'No bidder proposals in these lanes.':'Target identity is required.'))))),
+    overview.bidderStats.length>0&&h('section',{className:styles.bidderMovement,'aria-label':'Bidder movement'},
+      h('h3',{className:styles.metricHeading},'Bidder movement'),
+      h('div',{className:styles.bidderTableWrap},h('table',null,
+        h('thead',null,h('tr',null,['Bidder','Bids','First stated value','Latest stated value','Change'].map(label=>h('th',{key:label},label)))),
+        h('tbody',null,overview.bidderStats.map(row=>h('tr',{key:row.party},
+          h('th',{scope:'row'},row.party),h('td',null,row.bids),h('td',null,row.first?.label||'Not comparable'),
+          h('td',null,row.latest?.label||'Not comparable'),h('td',{className:row.delta>0?styles.positive:undefined},
+            row.delta===null?'Not comparable':row.delta===0?'No change':`${row.delta>0?'+':''}$${row.delta.toFixed(2)} per share`))))))),
     h('section',{className:styles.bidding,'aria-label':'Bidding activity'},
     h('h3',{className:styles.metricHeading},'Bidding activity'),
     h('dl',{className:styles.biddingMetrics},

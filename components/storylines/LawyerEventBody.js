@@ -26,14 +26,17 @@ function attendeeLabel(person) {
   if(/^board$/i.test(role)&&/board$/i.test(name))role='';
   return {name,role};
 }
-function Identity({kind,title,attendees,styles:s}) {
+function Identity({kind,title,attendees,styles:s,onAttendee}) {
   return h('div',{className:s.identityB,'data-kind':kind},
     h('div',{className:s.identityHeading},kind!=='event'&&h(EventIcon,{kind}),h('strong',null,title)),
     attendees?.length>0&&h('div',{className:s.attendanceStrip},h('span',null,'ATTENDEES'),
       attendees.map((person,index)=>{
         const label=attendeeLabel(person);
-        return h('span',{className:s.attendeeBadge,key:index},
-          label.role&&h('small',null,label.role),label.name&&h('b',null,label.name));
+        const content=h(React.Fragment,null,label.role&&h('small',null,label.role),label.name&&h('b',null,label.name));
+        return onAttendee&&label.name?h('button',{type:'button',className:s.attendeeBadge,key:index,
+          onClick:event=>{event.stopPropagation();onAttendee(label.name);},
+          onKeyDown:event=>event.stopPropagation(),'aria-label':`Open advisers for ${label.name}`},content)
+          :h('span',{className:s.attendeeBadge,key:index},content);
       })));
 }
 function Statement({item,styles:s}) {
@@ -70,7 +73,10 @@ function ProposalTerms({terms,styles:s,badge,eventId,revision,originalTerms=[]})
   }));
 }
 const considerationTerm=term=>/^(?:(?:initial|upfront|contingent) )?consideration$/i.test(term.label);
-function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s}) {
+function normalText(value) {
+  return String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+}
+function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAttendee,boardExpanded=false}) {
   const definedName=card.kind==='proposal'?proposalDefinedName(card,proposalEntry,eventId):null;
   if(card.kind==='nda') return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
     h(Identity,{kind:'nda',title:card.title,styles:s}),
@@ -90,21 +96,26 @@ function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s}) {
         'data-source-units':definedName.source_units.join(',')},`(${definedName.quoted_text})`))),
       card.terms.some(term=>!considerationTerm(term))&&h(ProposalTerms,{terms:card.terms.filter(term=>!considerationTerm(term)),styles:s}),
       card.note&&h('p',{className:s.revisionFootnote},card.note)));
-  if(card.kind==='board') return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
-    h(Identity,{kind:'board',title:card.title,attendees:card.attendees,styles:s}),
-    h('div',{className:s.unifiedBody},
-      (card.subject||presentation?.board_subjects?.length>0)&&h('div',{className:s.boardRowB},h('span',null,'Subject'),
-        card.subject?h('strong',null,card.subject):h('div',null,presentation.board_subjects.map((row,index)=>
-          h('div',{key:index,'data-source-units':row.source_units.join(',')},h('strong',null,row.text))))),
-      card.determinations.length>0&&h('div',{className:s.boardRowB},h('span',null,card.summary_label||'Determinations'),
-        card.determinations.length>1
-          ?h('ul',{className:s.determinationList},card.determinations.map((item,index)=>h('li',{key:index},h(Statement,{item,styles:s}))))
-          :h(Statement,{item:card.determinations[0],styles:s})),
-      card.assessment&&h('div',{className:`${s.boardRowB} ${s.boardAssessment}`},
-        h('span',null,'Assessment'),h('p',null,card.assessment))));
+  if(card.kind==='board') {
+    const subjects=card.subject?[{text:card.subject}]:presentation?.board_subjects||[];
+    return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
+      h(Identity,{kind:'board',title:card.title,attendees:card.attendees,styles:s,onAttendee}),
+      h('div',{className:s.boardMore,'data-expanded':boardExpanded||undefined},
+        !boardExpanded&&h('span',{className:s.boardMoreCue},'Open the meeting for discussion points and directions'),
+        h('div',{className:s.unifiedBody},subjects.length>0&&h('div',{className:s.boardRowB},
+          h('span',null,'Discussion points'),h('ul',{className:s.discussionList},subjects.map((row,index)=>
+            h('li',{key:index,'data-source-units':row.source_units?.join(',')},h('strong',null,row.text))))),
+        card.determinations.length>0&&h('div',{className:s.boardRowB},h('span',null,card.summary_label||'Decision and direction'),
+          card.determinations.length>1
+            ?h('ul',{className:s.determinationList},card.determinations.map((item,index)=>h('li',{key:index},h(Statement,{item,styles:s}))))
+            :h(Statement,{item:card.determinations[0],styles:s})),
+        card.assessment&&h('div',{className:`${s.boardRowB} ${s.boardAssessment}`},
+          h('span',null,'Assessment'),h('p',null,card.assessment)))));
+  }
   if(card.kind==='event') return h('div',{className:`${s.otherB} ${s.horizontalCard} ${s.timelineCardBody}`},
     h(Identity,{kind:'event',title:card.title,styles:s}),
-    h('div',{className:s.ordinaryEventPoints},card.points.map((point,index)=>h('p',{key:index},point.text))));
+    h('div',{className:s.ordinaryEventPoints},card.points.filter(point=>normalText(point.text)!==normalText(card.title))
+      .map((point,index)=>h('p',{key:index},point.text))));
   throw new Error('LAWYER_EVENT_KIND_UNSUPPORTED');
 }
 module.exports = {LawyerEventBody,attendeeLabel};

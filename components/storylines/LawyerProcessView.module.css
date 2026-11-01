@@ -10,3 +10,21 @@
 .root .participationMetrics>div:nth-child(2){border-top-color:#487a61;background:#f3f8f5}
 .root .participationMetrics>div:nth-child(3){border-top-color:#416d9c;background:#f3f6fa}
 @media(max-width:430px){.root .participationMetrics>div,.root .participationMetrics>div+div{padding:12px}}
+
+.root{gap:38px;max-width:1180px;color:#03203d;font-family:'Inter Tight',Arial,sans-serif}
+.overview{border:0;border-top:10px solid #b9c8da;padding:28px;background:#fff}
+.overview h2{font-size:clamp(32px,4vw,54px);font-weight:750;letter-spacing:-.05em;line-height:1;margin-bottom:24px}
+.overviewIntro,.metricScope,.overviewNote,.stageDescription,.viewNote,.activityMap>p{color:#33475e;font-family:'Source Serif 4',Georgia,serif}
+.overview .metricHeading{color:#0b3d71;font-size:11px;letter-spacing:.11em}
+.root .participationMetrics>div,.root .participationMetrics>div+div{border:0;border-top:8px solid #b9c8da;padding:18px;background:#f1f4f8}
+.root .participationMetrics>div:nth-child(2),.root .participationMetrics>div:nth-child(3){border-top-color:#5d7da3;background:#f1f4f8}
+.participationMetrics dd>strong,.biddingMetrics dd>strong{color:#03203d;font-size:42px;font-weight:750;letter-spacing:-.05em}
+.bidding{margin-top:22px;background:#03203d;border:0;padding:22px;color:#fff}
+.bidding .metricHeading,.bidding dt,.bidding dd>span,.bidding .overviewNote,.bidding summary{color:#b9c8da}.biddingMetrics dd>strong{color:#fff}
+.bidderMovement{margin:25px 0 0;border-top:8px solid #b9c8da;padding-top:18px}
+.bidderTableWrap{overflow-x:auto}.bidderMovement table{width:100%;min-width:720px;border-collapse:collapse;text-align:left;font-size:12px}.bidderMovement th,.bidderMovement td{padding:12px;border-bottom:1px solid #dce3e1;vertical-align:top}.bidderMovement thead th{color:#5d7da3;font-size:10px;letter-spacing:.07em;text-transform:uppercase}.bidderMovement tbody th{font-size:14px}.positive{color:#0b3d71;font-weight:700}
+.activityMap{border-top:10px solid #b9c8da;padding-top:25px}.activityMap h2{font-size:clamp(28px,3vw,42px);font-weight:750;letter-spacing:-.045em}
+.activityTiles{gap:0;border:1px solid #dce3e1}.activityTiles button{border:0;border-right:1px solid #dce3e1;border-top:8px solid #b9c8da;border-radius:0;background:#fff;color:#03203d}.activityTiles button:last-child{border-right:0}.activityTiles button:hover,.activityTiles button[aria-pressed=true]{background:#f1f4f8;border-color:#03203d}.activityTiles strong{font-size:32px;font-weight:750;letter-spacing:-.04em}
+.viewSwitch{border:1px solid #b9c8da;border-radius:0}.viewSwitch button{border-radius:0;color:#03203d}.viewSwitch button[aria-pressed=true]{background:#03203d;color:#fff}
+.laneHeader{border-top:8px solid #b9c8da;padding:18px 28px 14px 0}.laneHeader h2{font-size:24px;letter-spacing:-.035em}.laneHeader small{color:#0b3d71}.card{border-radius:0}.identity{background:#f1f4f8}.actions button,.overview button{color:#03203d;text-decoration-color:#b9c8da}
+@media(max-width:700px){.overview{padding:20px 0}.activityTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.activityTiles button:nth-child(2n){border-right:0}.participationMetrics dd>strong,.biddingMetrics dd>strong{font-size:34px}}

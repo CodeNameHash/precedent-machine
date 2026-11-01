@@ -18,11 +18,11 @@ function render(card) {
   return result;
 }
 
-test('verified Board subjects explain the summary without altering its saved wording',()=>{
+test('verified Board discussion points explain the summary without altering its saved wording',()=>{
   const card=freeze({kind:'board',title:'Board meeting',subject:null,attendees:[],determinations:[{text:'Value was insufficient.'}]});
   const presentation={board_subjects:[{text:'Response to January 23 Party 1 Proposal',source_units:[4]}]};
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerEventBody,{card,presentation,styles})));
-  assert.match($.text(),/SubjectResponse to January 23 Party 1 Proposal/);
+  assert.match($.text(),/Discussion pointsResponse to January 23 Party 1 Proposal/);
   assert.equal($('[data-source-units="4"]').text(),'Response to January 23 Party 1 Proposal');
   assert.equal(card.subject,null);assert.match($.text(),/Value was insufficient/);
 });
@@ -75,7 +75,7 @@ test('Board banner keeps an attendance sub-banner and every conditional determin
   assert.match($('.identityB').text(),/ATTENDEESManagementLegal adviserPaul, Weiss/);
   assert.equal($('.horizontalCard > .identityB > .identityHeading').text(),'Board meeting');
   assert.equal($('.identityHeading + .attendanceStrip').length,1);
-  assert.deepEqual($('.boardRowB>span').map((_i,node)=>$(node).text()).get(),['Subject','Determinations','Assessment']);
+  assert.deepEqual($('.boardRowB>span').map((_i,node)=>$(node).text()).get(),['Discussion points','Decision and direction','Assessment']);
   assert.equal($('.boardDirection').text(),'Inform Party 1:');
   assert.equal($('.boardCondition').text(),'Metsera would proceed with its IPOUNLESSThe proposal materially improved');
   assert.match($.text(),/Seek improved closing certainty/);

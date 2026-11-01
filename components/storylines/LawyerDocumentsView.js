@@ -137,6 +137,7 @@ function documentHeading(title) {
     [/\bvoting and support agreements?\b/i,'Voting and support agreements'],
     [/\bdefinitive transaction documents?\b/i,'Transaction documents'],
     [/\bconfidentiality agreement\b/i,'Confidentiality agreement'],
+    [/\bexclusivity (?:agreement|letter)s?\b/i,'Exclusivity agreement'],
     [/\bengagement letter\b/i,'Engagement letter']].filter(([pattern])=>pattern.test(title));
   if(names.length)return names.map(([,name])=>name).join(' / ');
   if(title.length>100&&/\b(?:drafts|negotiations)\b/i.test(title))return 'Document negotiations';
@@ -164,7 +165,9 @@ function documentSections(events,selections,readingRevision,targetName) {
     return (specific.length?specific:stated).join(' / ')||'Other documents';
   }
   function add(section) {
-    const name=section.party||heading(section.title,section.nda);
+    const raw=section.party||heading(section.title,section.nda);
+    const matched=[...bidders].filter(name=>raw.includes(name));
+    const name=matched.length===1?matched[0]:raw;
     if(!parties.has(name))parties.set(name,[]);
     parties.get(name).push(section);
   }
@@ -200,7 +203,22 @@ function documentSections(events,selections,readingRevision,targetName) {
     }
   }
   for(const nda of ndas)if(!usedNdas.has(nda.id))add({key:'nda-'+nda.id,title:'Nondisclosure agreement',selected:[],nda});
-  return [...parties].map(([party,documents])=>({party,documents}));
+  return [...parties].map(([party,documents])=>{
+    const merged=new Map();
+    for(const document of documents){
+      const title=documentHeading(document.title);
+      const family=/\b(?:confidentiality|non-?disclosure) (?:agreement|letter)s?\b|\bNDAs?\b/i.test(title)?'nondisclosure agreement':title.toLowerCase();
+      const key=(document.nda?'nda:':'document:')+family;
+      if(!merged.has(key)){merged.set(key,{...document});continue;}
+      const prior=merged.get(key);
+      prior.key+=`-${document.key}`;
+      prior.selected=[...new Map([...(prior.selected||[]),...(document.selected||[])].map(entry=>[entry.row.id,entry])).values()];
+      prior.discussionContexts=[...new Map([...(prior.discussionContexts||[]),...(document.discussionContexts||[])]
+        .map(entry=>[entry.record_id,entry])).values()];
+      if(!prior.signing&&document.signing)prior.signing=document.signing;
+    }
+    return {party,documents:[...merged.values()]};
+  });
 }
 
 function setAllDocuments(event,open) {

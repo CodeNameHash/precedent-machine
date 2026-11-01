@@ -37,10 +37,10 @@ function Actions({eventId,recordId,sourceUnits,onOpen,onSource,kind='record'}) {
       onClick:()=>onSource?.(eventId,sourceUnits)},'Source'));
 }
 
-function adviserGroups(selections) {
+function adviserGroups(selections,targetName='Company') {
   const clients=new Map();
   for(const selection of selections) {
-    const client=selection.client==='the Company'?'Company':selection.client||null;
+    const client=selection.client==='the Company'?targetName:selection.client||null;
     if(!clients.has(client))clients.set(client,new Map());
     const advisers=clients.get(client);
     const key=JSON.stringify([selection.kind==='ATTENDANCE_ONLY'?'ATTENDANCE_ONLY':'ENGAGEMENT',selection.adviser]);
@@ -116,17 +116,17 @@ function AdviserCard({adviser,client,events,records,onOpen,onSource}) {
         relationship:relationshipIds.has(entry.row.id),onOpen,onSource}))))));
 }
 
-function LawyerAdvisersView({draft,selections,onOpen,onSource}) {
+function LawyerAdvisersView({draft,selections,targetName,onOpen,onSource}) {
   const events=Array.isArray(draft?.events)?draft.events:[];
   if(!Array.isArray(selections)||!selections.length)return h('section',{
     className:styles.empty,role:'status'
   },'Adviser selections are unavailable for this draft.');
   const records=indexRecords(events);
-  return h('div',{className:styles.root},adviserGroups(selections).map(({client,advisers},index)=>h('section',{
+  return h('div',{className:styles.root},adviserGroups(selections,targetName).map(({client,advisers},index)=>h('section',{
     className:styles.clientGroup,key:client||'undisclosed','data-client-group':client||'undisclosed',
     'aria-labelledby':`adviser-client-${index}`},
     h('header',{className:styles.clientHeader},h('div',null,
-      h('small',null,client?'CLIENT':'DISCLOSED ADVISER ROLES'),
+      h('small',null,client?'PARTY':'DISCLOSED ADVISER ROLES'),
       h('h2',{id:`adviser-client-${index}`},client||'Client not stated')),
       h('span',null,`${advisers.length} adviser${advisers.length===1?'':'s'}`)),
     h('div',{className:styles.cardGrid},advisers.map(adviser=>h(AdviserCard,{

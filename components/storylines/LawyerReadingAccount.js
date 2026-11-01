@@ -67,6 +67,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   const [tab,setTab] = React.useState('Detail');
   const [kind,setKind] = React.useState('all');
   const [query,setQuery] = React.useState('');
+  const [proposalMode,setProposalMode]=React.useState('all');
   const [party,setParty] = React.useState({revision,view,key:''});
   const partyKey=party.revision===revision&&party.view===view?party.key:'';
   const proposalEntries=proposalHistoryPresentation(draft.events,presentation?.proposal_history,revision);
@@ -147,6 +148,11 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   const panelSourceLoad=sourceStatus(fullSource?'all':(citation||selectionSources));
   React.useEffect(()=>{if(!routeEventId||!byId.has(routeEventId)){setSelected(null);resetPanelRequests();}},[view]);
   React.useEffect(()=>{if(view==='background')loadSourceRows('all');},[view,demandClient]);
+  React.useEffect(()=>{
+    if(!demandClient||!Number.isSafeInteger(demand?.source_count)||demand.source_count>512)return undefined;
+    const timer=setTimeout(()=>loadSourceRows('all'),120);
+    return()=>clearTimeout(timer);
+  },[demandClient,demand?.source_count]);
   function focusPanel() {requestAnimationFrame(()=>{panel.current?.focus({preventScroll:true});panel.current?.scrollTo({top:0});});}
   function openParagraph(index){
     recordRequest.current++;setRecordTarget(null);
@@ -223,6 +229,10 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
     if(!route||!router?.isReady||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();
     router.push(routeHref(nextView),undefined,{shallow:true,scroll:true});
+  }
+  function openAdvisers() {
+    if(route&&router?.isReady)router.push(routeHref('advisers'),undefined,{shallow:true,scroll:true});
+    else window.location.assign(`/admin/prototype/lawyer-timeline?view=advisers${sharedReference}`);
   }
   function writeNote(value) {
     if(readonlyNotes)return;
@@ -303,7 +313,8 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
         'aria-controls':'lawyer-reading-panel','data-event-kind':event.card.kind,onClick:()=>open(event),
         onKeyDown:key=>{if(key.key==='Enter'||key.key===' '){key.preventDefault();open(event);}}},
         h('span',{className:s.openCue,'aria-hidden':true},'›'),
-        h('div',{id:'lawyer-body-'+event.id},h(LawyerEventBody,{card:event.card,eventId:event.id,proposalEntry:proposalEntries.get(event.id),presentation:event.presentation||presentation?.events?.[event.id],styles:s}))),
+        h('div',{id:'lawyer-body-'+event.id},h(LawyerEventBody,{card:event.card,eventId:event.id,proposalEntry:proposalEntries.get(event.id),presentation:event.presentation||presentation?.events?.[event.id],styles:s,
+          onAttendee:openAdvisers,boardExpanded:view==='board'}))),
       view==='board'&&query.trim()&&matches.length>0&&h('div',{className:s.searchMatches},
         matches.map(match=>h('button',{key:match.id,type:'button',onClick:()=>openMatch(event,match.id)},
           h('small',null,headings[match.section]),h('strong',null,match.topic),h('span',null,match.text),
@@ -314,7 +325,9 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
       h('nav',{className:s.viewNavigation,'aria-label':'Deal views'},Object.entries(VIEW_NAMES).map(([key,label])=>h('a',{
         key,href:route?routeHref(key):`/admin/prototype/lawyer-timeline?view=${key}${fixture?'&fixture=1':''}${sharedReference}`,
         onClick:event=>navigateView(event,key),className:view===key?s.currentNav:undefined,'aria-current':view===key?'page':undefined},label)),
-        sourceMode==='shared'&&!hideSearch&&h('a',{href:route?routeHref('search'):'/admin/prototype/combined-search?'+new URLSearchParams({revision})},'Search'))),
+        sourceMode==='shared'&&!hideSearch&&h('a',{href:route?routeHref('search'):'/admin/prototype/combined-search?'+new URLSearchParams({revision})},'Search')),
+      draft.limitations.length>0&&h('details',{className:s.healthWarnings},h('summary',null,'Health warnings'),
+        h('ul',null,readingLimitationsForDisplay(draft.limitations).map((value,index)=>h('li',{key:index},value))))),
     h('main',{className:s.main},
       h('header',{className:s.pageHeader},h('div',null,h('small',null,'BACKGROUND OF THE MERGER'),h('h1',null,VIEW_NAMES[view]||'Timeline'))),
       ['timeline','board','proposals'].includes(view)&&h('div',{className:s.filters},view==='timeline'?h('div',null,filters.map(([value,label])=>h('button',{
@@ -343,9 +356,11 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
         chartRows:viewSelections?.proposal_chart,targetName:dealName.split(' / ')[0],onOpen:openFromView,onSource:sourceFromView}):
       view==='documents'?h(require('./LawyerDocumentsView').LawyerDocumentsView,{draft:hydratedDraft,selections:viewSelections?.documents,readingRevision:revision,targetName:dealName.split(' / ')[0],
         detailRequired:Boolean(demand),detailReady:viewLoad.loaded===true,onOpen:openFromView,onSource:sourceFromView}):
-      view==='advisers'?h(require('./LawyerAdvisersView').LawyerAdvisersView,{draft:hydratedDraft,selections:viewSelections?.advisers,onOpen:openFromView,onSource:sourceFromView}):
+      view==='advisers'?h(require('./LawyerAdvisersView').LawyerAdvisersView,{draft:hydratedDraft,selections:viewSelections?.advisers,
+        targetName:dealName.split(' / ')[0],onOpen:openFromView,onSource:sourceFromView}):
       view==='proposals'?h(LawyerProposalHistory,{events:shown,entries:proposalEntries,
         selectedEventId:selected?.type==='event'?selected.id:null,onOpen:open,
+        mode:proposalMode,onModeChange:setProposalMode,
         loading:Boolean(demandClient&&query.trim()&&searchLoad.loading),error:demandClient&&query.trim()?searchLoad.error:null}):
       h('div',{className:s.timeline},(view==='timeline'?timelineSections.chronological:displayRows).map(renderTimelineRow),
         view==='timeline'&&timelineSections.background.length>0&&h('details',{ref:adviserBackground,
@@ -354,7 +369,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
         demandClient&&query.trim()&&searchLoad.loading&&h('p',{role:'status'},'Searching complete saved detail…'),
         demandClient&&query.trim()&&searchLoad.error&&h('p',{role:'alert'},searchLoad.error),
         shown.length===0&&!searchLoad.loading&&!searchLoad.error&&h('p',{role:'status'},'No matching events.')),
-      draft.limitations.length>0&&h('details',null,h('summary',null,'Draft limitations'),
+      draft.limitations.length>0&&h('details',{className:s.healthWarningsMobile},h('summary',null,'Health warnings'),
         h('ul',null,readingLimitationsForDisplay(draft.limitations).map((value,index)=>h('li',{key:index},value))))),
     panelRecord&&h('aside',{id:'lawyer-reading-panel',ref:panel,tabIndex:-1,className:s.panel,'aria-label':panelRecord.type==='source'?'Passage detail':'Event detail'},
       h('header',null,h('small',null,panelRecord.dateLabel),h('button',{type:'button','aria-label':panelRecord.type==='source'?'Close passage detail':'Close event detail',onClick:close},'×'),
