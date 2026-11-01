@@ -160,6 +160,24 @@ test('prepared target position is not labelled as a bidder proposal',()=>{
   assert.match(html,/Target counterproposal/);assert.doesNotMatch(html,/>Bidder</);
 });
 
+test('a counsel merger draft is labelled Draft from, not a target counterproposal',()=>{
+  const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+  const {LawyerEventDetails}=require('../components/storylines/LawyerEventDetails'),event=proposal();
+  event.card.title='Hogan Lovells sends initial merger agreement draft to Pillsbury';
+  const detail=preparedProposal(event,event);detail.proposal.origin={actor:'Hogan Lovells',is_bidder_proposal:false,references:[reference(0)]};
+  const html=renderToStaticMarkup(React.createElement(LawyerEventDetails,{event,events:[event],preparedDetail:detail,styles:{},inlineSource:()=>null,onJump(){}}));
+  assert.match(html,/Draft from/);assert.doesNotMatch(html,/Target counterproposal/);
+});
+
+test('same-party exact per-share summary prices supply a checked arithmetic delta',()=>{
+  const {summaryConsiderationDelta}=require('../components/storylines/LawyerEventDetails');
+  const prior=proposal(),current=proposal();
+  prior.card.terms=[{label:'Consideration',text:'$160.00 per share, payable 40% in cash and 60% in stock.',source_units:[37]}];
+  current.card.terms=[{label:'Consideration',text:'$163.00 per Inphi share: $66.00 cash plus stock valued at $97.00 using a fixed 2.323 exchange ratio.',source_units:[40]}];
+  assert.deepEqual(summaryConsiderationDelta(current,prior),{value:3,source_units:[40,37]});
+  current.card.party='Another party';assert.equal(summaryConsiderationDelta(current,prior),null);
+});
+
 function renderPrepared(event,detail) {
   const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
   const {LawyerEventDetails}=require('../components/storylines/LawyerEventDetails');

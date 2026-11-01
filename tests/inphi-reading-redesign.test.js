@@ -33,7 +33,7 @@ test('Inphi proposals are one chronological comparison table',{skip:!saved},()=>
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events})));
   assert.equal($('tbody tr').length,10);
   assert.deepEqual($('thead th').map((_index,node)=>$(node).text()).get(),
-    ['Date','Proposing party','Consideration','Key terms','Exclusivity','Total','Form','Other items']);
+    ['Date','Proposing party','Consideration','Other terms','Exclusivity','Total / fixed amount','Form / exchange ratio']);
   assert.equal($('section.group').length,0);
   assert.match($('tbody tr').first().text(),/September 29, 2020.*Marvell.*\$145\.00 per share.*25% cash and 75% stock/);
 });
@@ -53,14 +53,15 @@ test('Inphi documents merge exclusivity and expose merger draft history',{skip:!
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerDocumentsView,{draft:saved.draft,
     selections:saved.viewSelections.documents,readingRevision:saved.viewSelections.draft_revision,targetName:'Inphi'})));
   assert.equal($('[data-document-family="Exclusivity agreement"]').length,1);
-  assert.match($('[data-document-family="Merger agreement"]').text(),/Hogan Lovells.*Pillsbury.*termination fee/i);
+  assert.match($('[data-document-family="Merger agreement"]').text(),/Hogan Lovells.*4%.*Pillsbury.*7\.5%/i);
 });
 
-test('Inphi process uses one overview and chronology, not party lanes',{skip:!saved},()=>{
+test('Inphi process shows participation and keeps the complete chronology expandable',{skip:!saved},()=>{
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,{draft:saved.draft,
     selections:saved.viewSelections.process,readingRevision:saved.viewSelections.draft_revision,
     targetName:'Inphi',chartRows:saved.viewSelections.proposal_chart})));
-  assert.equal($('h2').first().text(),'Process overview');
-  assert.equal($('h3').filter((_index,node)=>$(node).text()==='Process chronology').length,1);
+  assert.equal($('h2').length,0);
+  assert.equal($('h3').filter((_index,node)=>$(node).text()==='Participation and progress').length,1);
+  assert.equal($('.supportingChronology').length,1);assert.equal($('.supportingChronology').attr('open'),undefined);
   assert.equal($('[data-process-stage], .viewSwitch, .activityTiles').length,0);
 });

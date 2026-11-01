@@ -23,6 +23,69 @@ const selection = { selection_kind: 'COMBINED_READING',
 const query = { dealId: transactionId, selection_kind: selection.selection_kind,
   registration_key: selection.registration_key, reading_revision: revision };
 const env = { NODE_ENV: 'development' };
+
+test('anonymous preview access is limited to the exact Inphi GET selection', async () => {
+  const { registration } = require('../lib/server/registered-inphi-reviewed-connected-reading');
+  const { createRegisteredCombinedReadingSearchHandler }
+    = require('../lib/server/registered-combined-reading-search-api');
+  const inphi = { selection_kind: registration.selection_kind,
+    registration_key: registration.registration_key, transaction_id: registration.transaction_id,
+    reading_revision: registration.reading_revision };
+  const preview = { VERCEL_ENV: 'preview' };
+  const cases = [
+    { selection, env: preview, method: 'GET', status: 401 },
+    ...Object.keys(inphi).flatMap(key => [
+      { selection: { ...inphi, [key]: 'other' }, env: preview, method: 'GET', status: 401 },
+      { selection: { ...inphi, [key]: [inphi[key]] }, env: preview, method: 'GET', status: 401 },
+    ]),
+    { selection: inphi, env, method: 'GET', status: 401 },
+    { selection: inphi, env: { VERCEL_ENV: 'production' }, method: 'GET', status: 404 },
+    ...['POST', 'PUT', 'DELETE', 'HEAD'].map(method =>
+      ({ selection: inphi, env: preview, method, status: 401 })),
+  ];
+  for (const candidate of cases) {
+    let reads = 0;
+    const options = { environment: () => candidate.env,
+      runtimeProvider() { reads++; throw Error('MUST_NOT_READ'); } };
+    const { transaction_id: dealId, ...selector } = candidate.selection;
+    const res = response();
+    const result = await resolveRegisteredCombinedReadingPage({
+      req: { method: candidate.method }, res, params: { dealId },
+      query: { dealId, ...selector }, env: candidate.env }, options);
+    if (candidate.status === 404) assert.deepEqual(result, { notFound: true });
+    else assert.equal(res.statusCode, candidate.status);
+    for (const create of [createRegisteredCombinedReadingDemandHandler,
+      createRegisteredCombinedReadingSearchHandler]) {
+      const apiResponse = response();
+      await create(options)({ method: candidate.method, query: candidate.selection }, apiResponse);
+      assert.equal(apiResponse.statusCode, candidate.status);
+    }
+    assert.equal(reads, 0);
+  }
+  for (const method of ['GET', 'PUT']) {
+    let stores = 0;
+    const res = response();
+    await createRegisteredCombinedReadingNotesHandler({ environment: () => preview,
+      storeProvider() { stores++; } })({ method, query: { ...inphi, eventId },
+      body: { ...inphi, eventId, text: 'Unauthorised', version: 0 } }, res);
+    assert.equal(res.statusCode, 401);
+    assert.equal(stores, 0);
+  }
+});
+
+test('anonymous Inphi search offers saved reading only, without protected action calls', async () => {
+  const { registration } = require('../lib/server/registered-inphi-reviewed-connected-reading');
+  const result = await resolveRegisteredCombinedReadingPage({ req: { method: 'GET' },
+    res: response(), params: { dealId: registration.transaction_id },
+    query: { dealId: registration.transaction_id, selection_kind: registration.selection_kind,
+      registration_key: registration.registration_key, reading_revision: registration.reading_revision,
+      view: 'search' }, env: { VERCEL_ENV: 'preview', STORYLINES_HOSTED_QUESTIONS_ENABLED: '1',
+      STORYLINES_QUESTION_WORKER_HOST: 'local' } },
+  { searchRuntimeProvider: () => ({ metadata: async () => ({ indexId: 'saved' }) }) });
+  assert.equal(result.props.registeredCombinedSearch.metadata.savedMeaningAvailable, false);
+  assert.equal(result.props.registeredCombinedSearch.metadata.hostedQuestionsAvailable, undefined);
+});
+
 test('hosted saved-question URL reloads only on Search and form remains opt-in',async()=>{
  const resolve=(extra={},settings=env)=>resolveRegisteredCombinedReadingPage({req:{},res:response(),params:{dealId:transactionId},query:{...query,view:'search',question_job:'hosted-combined-question-job:'+'a'.repeat(64),...extra},env:settings},
   {authenticate(){},searchRuntimeProvider:()=>({metadata:async()=>({indexId:'saved'})})});

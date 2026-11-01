@@ -8,6 +8,7 @@ const render=(card,props={})=>cheerio.load(renderToStaticMarkup(React.createElem
 test('ordinary events suppress a restated subtitle but retain material extra facts',()=>{
   const repeated={kind:'event',title:'Tamer and Murphy discuss a possible strategic transaction',points:[{text:'In September 2017, Dr. Tamer and Mr. Murphy met to discuss their respective businesses and the possibility of a strategic transaction between Marvell and Inphi.'}]};
   assert.equal(informativePoints(repeated).length,0);assert.equal(render(repeated)('.ordinaryEventPoints p').length,0);
+  assert.equal(render(repeated)('.ordinaryEventPoints').length,0);assert.equal(render(repeated)('[data-title-only]').length,1);
   const detailed={...repeated,points:[{text:'Murphy said Marvell had to complete two pending transactions before proceeding. No price was discussed.'}]};
   assert.equal(informativePoints(detailed).length,1);
 });
@@ -33,5 +34,25 @@ test('proposal summary separates total, form and other terms without changing wo
 test('proposal delta is shown only for comparable per-share totals',()=>{
   const current={terms:[{label:'Consideration',text:'$152 per share in stock'}]},prior={terms:[{label:'Consideration',text:'$145 per share in stock'}]};
   assert.equal(comparableProposalDelta(current,prior),'+$7.00 vs prior offer');
+  assert.equal(comparableProposalDelta({terms:[{label:'Consideration',text:'$163.00 per Inphi share: $66.00 cash plus stock valued at $97.00 using a fixed 2.323 exchange ratio.'}]},
+    {terms:[{label:'Consideration',text:'$160.00 per share, 40% cash and 60% stock'}]}),'+$3.00 vs prior offer');
   assert.equal(comparableProposalDelta({terms:[{label:'Consideration',text:'$4 billion aggregate'}]},prior),null);
+});
+test('fixed cash plus shares never becomes an all-cash proposal or a cash-only total',()=>{
+  const summary=proposalSummary({text:'The proposal contemplated acquiring all outstanding Inphi shares for $66.00 cash plus 2.323 Marvell shares per Inphi share.'});
+  assert.equal(summary.total,'$66.00 cash + 2.323 Marvell shares');assert.equal(summary.form,'Per Inphi share');
+  assert.doesNotMatch(JSON.stringify(summary),/all cash/i);
+  const written=proposalSummary({text:'$163.00 per Inphi share: $66.00 cash plus stock valued at $97.00 using a fixed 2.323 exchange ratio.'});
+  assert.equal(written.total,'$163.00 per Inphi share');assert.equal(written.form,'$66.00 cash + 2.323 shares');
+});
+test('communication cards show a source-bound counterproposal in the same structure',()=>{
+  const $=render({kind:'event',title:'Tamer communicates Inphi’s counterproposal to Murphy',points:[]},{proposalEntry:{party:'Inphi',terms:[
+    {label:'Consideration',text:'$175.00 per share, 55% cash and 45% stock',record_ids:['counterproposal'],source_units:[30]}]}});
+  assert.match($('.proposalHero').text(),/175\.00.*55% cash and 45% stock/);assert.equal($('.party').text(),'Inphi');
+});
+test('draft fees are structured by term and preserve the trigger',()=>{
+  const $=render({kind:'proposal',title:'Hogan Lovells sends initial merger agreement draft',party:'representatives of Hogan Lovells',terms:[
+    {label:'Other term',text:'Proposed reciprocal fiduciary termination fees each equalled 4% of Inphi’s enterprise value, payable upon agreement termination following a recommendation change by the paying party’s Board.'}]});
+  assert.match($('dt').first().text(),/Fiduciary fee/);assert.equal($('dd').first().text(),'4% of Inphi’s enterprise value');assert.match($('dd').last().text(),/recommendation change/);
+  assert.equal($('.party').text(),'Hogan Lovells');assert.equal($('.party').attr('title'),'representatives of Hogan Lovells');
 });

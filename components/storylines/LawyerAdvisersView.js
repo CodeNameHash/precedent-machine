@@ -54,8 +54,6 @@ function LawyerAdvisersView({selections,targetName,partyNames=[]}) {
       return h('td',{key:party},names.length?names.map(name=>h('strong',{key:name},name)):h('span',null,'Not stated'));
     }))));
   return h('section',{className:styles.root,'aria-label':'Advisers by party'},
-    h('header',{className:styles.header},h('small',null,'DEAL TEAMS'),h('h2',null,'Advisers'),
-      h('p',null,'The firms advising each party, aligned by role.')),
     h('div',{className:styles.tableWrap},h('table',{className:styles.matrix},head,body)));
 }
 module.exports={LawyerAdvisersView,adviserGroups,adviserMatrix,adviserType};

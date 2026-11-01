@@ -78,6 +78,44 @@ test('client stops an oversized streamed response before buffering the whole bod
   assert.equal(reads,2);assert.equal(cancelled,true);
 });
 
+test('a complete view returns checked event detail in one response and supports membership-only readers',async()=>{
+  const event={id:eventId,preparedDetail:{schema:'combined-event-detail/1',event:{event_id:eventId},binding:{reading_revision:revision}}};
+  const load=extra=>createLawyerReadingDemandClient({revision,previewId,fetcher:async()=>reply({
+    ...common('view'),view:'documents',event_ids:[eventId],...extra})}).viewDetails('documents');
+  assert.deepEqual(await load({events:[event]}),{eventIds:[eventId],events:[event]});
+  assert.deepEqual(await load({}),{eventIds:[eventId],events:[]});
+  await assert.rejects(load({events:[]}),/invalid/i);
+  await assert.rejects(load({events:[{...event,id:'occurrence:'+'9'.repeat(64)}]}),/invalid/i);
+  await assert.rejects(load({events:[{...event,preparedDetail:{...event.preparedDetail,binding:{reading_revision:'9'.repeat(64)}}}]}),/invalid/i);
+});
+
+test('reopening a checked source paragraph reuses only this reading client and respects cancellation',async()=>{
+  let calls=0;
+  const fetcher=async url=>{calls++;const index=Number(new URL(url,'http://local').searchParams.get('index'));
+    return reply({...common('background'),index,availability:'SAVED_BASIS',paragraph:{index,reading_revision:revision,
+      source_unit_id:'source-unit:'+'7'.repeat(64),events:[],records:[],issues:[]}});};
+  const client=createLawyerReadingDemandClient({revision,previewId,fetcher});
+  const first=await client.background(0);assert.equal(await client.background(0),first);assert.equal(calls,1);
+  const cancelled=new AbortController();cancelled.abort();
+  await assert.rejects(client.background(0,{signal:cancelled.signal}),{name:'AbortError'});assert.equal(calls,1);
+  await createLawyerReadingDemandClient({revision,previewId,fetcher}).background(0);assert.equal(calls,2);
+  for(let index=1;index<=8;index++)await client.background(index);
+  await client.background(0);assert.equal(calls,11,'only eight recent passages are retained');
+});
+
+test('a Process summary is explicit and cannot masquerade as full event detail or a document',async()=>{
+  const event={id:eventId,detail_scope:'PROCESS_VIEW',preparedDetail:{schema:'combined-event-detail/1',event:{event_id:eventId},binding:{reading_revision:revision}}};
+  const clientFor=(mode='view',extra={})=>createLawyerReadingDemandClient({revision,previewId,fetcher:async()=>reply({
+    ...common(mode),view:'process',event_ids:[eventId],events:[event],detail_scope:'PROCESS_VIEW',...extra})});
+  assert.deepEqual(await clientFor().viewDetails('process'),{eventIds:[eventId],events:[event],detailScope:'PROCESS_VIEW'});
+  await assert.rejects(clientFor('events').events([eventId]),/invalid/);
+  await assert.rejects(clientFor('events',{detail_scope:undefined}).events([eventId]),/invalid/);
+  await assert.rejects(clientFor('view',{view:'documents'}).viewDetails('documents'),/invalid/);
+  await assert.rejects(clientFor('view',{detail_scope:undefined}).viewDetails('process'),/invalid/);
+  await assert.rejects(clientFor('view',{events:undefined}).viewDetails('process'),/invalid/);
+  await assert.rejects(clientFor('view',{events:[{...event,detail_scope:undefined}]}).viewDetails('process'),/invalid/);
+});
+
 test('prepared detail cannot borrow another event or reading version',async()=>{
   const detail={schema:'combined-event-detail/1',event:{event_id:eventId},binding:{reading_revision:revision}};
   const run=preparedDetail=>createLawyerReadingDemandClient({revision,previewId,

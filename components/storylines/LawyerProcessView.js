@@ -423,11 +423,10 @@ function FreshProcess({overview,lanes,onOpen,onSource,activityPeriods=[]}) {
   for(const lane of lanes)for(const event of lane.events){const row=seen.get(event.id);if(!row.parties.includes(lane.label))row.parties.push(lane.label);}
   const chronology=[...seen.values()].sort((left,right)=>(left.event.processOrder??0)-(right.event.processOrder??0));
   const metric=(label,value,detail)=>h('div',{key:label},h('dt',null,label),h('dd',null,value??'Not available'),detail&&h('small',null,detail));
-  const hero=h('section',{className:styles.processHero},h('div',null,h('small',null,'SALE PROCESS'),h('h2',null,'Process overview'),
-      h('p',null,'Recorded participation, bidding and exclusivity in one chronological view.')),
+  const hero=h('section',{className:styles.processHero},
       h('dl',null,metric('Recorded process groups',overview.participants.length,'Collective groups remain grouped'),
-        metric('NDA entries',overview.ndas.length),metric('Bidder proposals',overview.proposalCount),
-        metric('Price increases',overview.increases?.length??null)));
+        metric('NDA entries',overview.ndas.length),metric('Bidders with proposals',overview.bidders?.length??null),
+        metric('Bidder proposals',overview.proposalCount)));
   const bidder=overview.bidderStats.length>0&&h('section',{className:styles.freshSection},h('header',null,h('h3',null,'Bidder movement'),
       h('p',null,'Opening and latest recorded consideration for each bidder.')),
       h('div',{className:styles.freshTableWrap},h('table',null,h('thead',null,h('tr',null,
@@ -436,19 +435,29 @@ function FreshProcess({overview,lanes,onOpen,onSource,activityPeriods=[]}) {
           h('td',null,row.first?`${row.first.currency}${row.first.value}`:'Not available'),
           h('td',null,row.latest?`${row.latest.currency}${row.latest.value}`:'Not available'),
           h('td',null,row.delta===null?'Not comparable':`${row.delta>=0?'+':''}${row.latest?.currency||''}${row.delta}`)))))));
-  const exclusivity=overview.exclusivity.length>0&&h('section',{className:styles.freshSection},h('header',null,h('h3',null,'Exclusivity'),
-      h('p',null,'Requests, changes and agreements are kept in date order.')),
+  const exclusivity=overview.exclusivity.length>0&&h('section',{className:styles.freshSection},h('header',null,h('h3',null,'Exclusivity: request to agreement')),
       h('ol',{className:styles.exclusivityStrip},overview.exclusivity.map(row=>h('li',{key:row.event.id},
-        h('time',null,row.event.date.label),h('strong',null,row.event.card.title),h('button',{type:'button',onClick:()=>onOpen?.(row.event.id)},'Open')))));
-  const chronologySection=h('section',{className:styles.freshSection},h('header',null,h('h3',null,'Process chronology'),
-      h('p',null,'Every saved process event, without separate party lanes.')),
+        h('time',null,row.event.date.label),h('strong',null,row.claims[0]?.text?.split('. ')[0]||row.event.card.title),
+        h('p',null,row.supportingClaims?.[0]?.text||row.claims[0]?.text),h('button',{type:'button',onClick:()=>onOpen?.(row.event.id)},'Open')))));
+  const participation=h('section',{className:styles.freshSection},h('header',null,h('h3',null,'Participation and progress')),
+    h('div',{className:styles.freshTableWrap},h('table',null,h('thead',null,h('tr',null,
+      ['Party or group','First recorded activity','NDA','Proposals','Latest recorded activity'].map(label=>h('th',{key:label},label)))),
+      h('tbody',null,overview.participantRows.map(row=>{
+        const first=row.events[0],last=row.events.at(-1);
+        const activity=event=>event&&h('button',{type:'button',onClick:()=>onOpen?.(event.id)},h('time',null,event.date.label),h('span',null,event.card.title));
+        return h('tr',{key:row.party},h('th',{scope:'row'},row.party),h('td',null,activity(first)),
+          h('td',null,row.ndas.length?row.ndas.map(event=>h('button',{type:'button',key:event.id,onClick:()=>onOpen?.(event.id)},event.date.label)):'None recorded'),
+          h('td',null,row.offers===null?'Not available':row.offers.length?row.offers.map(event=>h('button',{type:'button',key:event.id,onClick:()=>onOpen?.(event.id)},event.date.label)):'None recorded'),
+          h('td',null,activity(last)));
+      })))));
+  const chronologySection=h('details',{className:styles.supportingChronology},h('summary',null,`Recorded events (${chronology.length})`),
       h('div',{className:styles.freshTableWrap},h('table',null,h('thead',null,h('tr',null,
         ['Date','Party or group','Event','Type','Evidence'].map(label=>h('th',{key:label},label)))),
         h('tbody',null,chronology.map(({event,parties})=>h('tr',{key:event.id},h('td',null,h('time',null,event.date.label)),
           h('td',null,parties.join(' / ')),h('td',null,h('button',{type:'button',onClick:()=>onOpen?.(event.id)},event.card.title)),
           h('td',null,processKind(event)==='nda'?'NDA':processKind(event)==='proposal'?'Proposal':'Process'),
           h('td',null,h('button',{type:'button',onClick:()=>onSource?.(event.id,event.source_units)},'Source'))))))));
-  return h('div',{className:styles.freshProcess},hero,bidder,exclusivity,chronologySection,
+  return h('div',{className:styles.freshProcess},hero,bidder,participation,exclusivity,chronologySection,
     activityPeriods.length>0&&h(ActivityPeriods,{rows:activityPeriods,onSource}));
 }
 function LawyerProcessView({draft,selections,onOpen,onSource,chartRows,targetName,readingRevision,typedDataRequired,typedDataReady,processSummaryReading,activityPeriods,activityPeriodRevision,standaloneActivities,standaloneActivityRevision,onStandaloneSource}) {

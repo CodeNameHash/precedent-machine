@@ -105,14 +105,11 @@ test('the scoped machine-draft deal page carries its exact context through Produ
   const navigation = $('[aria-label="Product navigation"]');
   assert.equal(navigation.length, 1);
   assert.deepEqual(navigation.find('a').map((_index, node) => $(node).text()).get(),
-    ['Deals', 'Search', 'Compare', 'Intake', 'Launch checklist', 'Current deal', 'Saved analysis']);
-  assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Compare')
-    .attr('href'), '/storylines/compare');
+    ['Deals', 'Current deal']);
   assert.equal(navigation.find('[aria-current="page"]').text(), 'Current deal');
   assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Current deal')
     .attr('href'), `/storylines/deals/${encodeURIComponent(dealId)}?job_id=${encodeURIComponent(jobId)}`);
-  assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Saved analysis')
-    .attr('href'), `/admin/storyline-analysis?job_id=${encodeURIComponent(jobId)}`);
+  assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Saved analysis').length,0);
   assert.equal($('[data-component="scoped-sale-process"]').length, 1);
 });
 
@@ -125,8 +122,7 @@ test('the scoped reviewed deal page keeps the exact release in both navigation d
     + `&storyline_release_id=${encodeURIComponent(releaseId)}`;
   assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Current deal')
     .attr('href'), current);
-  assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Reviewed analysis')
-    .attr('href'), review);
+  assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Reviewed analysis').length,0);
   assert.equal(navigation.find('[aria-current="page"]').text(), 'Current deal');
   assert.equal(navigation.find('a').filter((_index, node) => $(node).text() === 'Saved analysis').length, 0);
 });

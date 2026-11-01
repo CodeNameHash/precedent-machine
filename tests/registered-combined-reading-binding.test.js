@@ -290,6 +290,27 @@ test('unregistered events, sources and details from another reading are rejected
     event_id: EVENT_ID }), /_EVENT_DETAIL_MISMATCH$/);
 });
 
+test('repeated event reads reuse the validated immutable detail and reject a different selection first', async () => {
+  const fixture=setup();let calls=0;
+  fixture.values.prepared.getEventDetail=()=>{calls++;return fixture.values.detail;};
+  const input={...fixture.input,event_id:EVENT_ID};
+  const [first,second]=await Promise.all([fixture.resolver.resolveEventDetail(input),fixture.resolver.resolveEventDetail(input)]);
+  assert.equal(calls,1);assert.equal(first,second);deeplyFrozen(first);
+  fixture.values.detail.event.event_id='mutated-loader-data';
+  assert.equal((await fixture.resolver.resolveEventDetail(input)).event_detail.event.event_id,EVENT_ID);
+  await assert.rejects(fixture.resolver.resolveEventDetail({...input,reading_revision:'a'.repeat(64)}),/_SELECTION_MISMATCH$/);
+  assert.equal(calls,1);
+});
+
+test('invalid event detail is never retained and a corrected preparation can retry', async () => {
+  const fixture=setup(),correct=structuredClone(fixture.values.detail);let calls=0;
+  fixture.values.prepared.getEventDetail=()=>{calls++;return calls===1?{...correct,detail_id:'changed'}:correct;};
+  const input={...fixture.input,event_id:EVENT_ID};
+  await assert.rejects(fixture.resolver.resolveEventDetail(input),/_EVENT_DETAIL_MISMATCH$/);
+  assert.equal((await fixture.resolver.resolveEventDetail(input)).event_detail.detail_id,correct.detail_id);
+  assert.equal(calls,2);
+});
+
 test('registration identity and catalogue conflicts fail during construction', () => {
   const fixture = setup();
   assert.throws(() => createRegisteredCombinedReadingResolver({ registrations: [

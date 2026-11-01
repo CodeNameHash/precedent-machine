@@ -9,13 +9,20 @@ const events=[
   {id:'talk',date:{start:'2025-01-03',label:'3 January'},source_units:[3],card:{kind:'event',title:'Discussion',points:[]}}
 ];
 const selections=[{party:'Party A',event_ids:['nda','bid','talk']}];
+test('process layout shrinks beside the detail panel and confines table overflow to its scroll wrapper',()=>{
+  const css=fs.readFileSync(require.resolve('../components/storylines/LawyerProcessView.module.css'),'utf8');
+  assert.match(css,/\.freshProcess\{grid-template-columns:minmax\(0,1fr\);min-width:0;width:100%;max-width:100%\}/);
+  assert.match(css,/\.freshProcess>\*\s*,\.processHero dl>div,\.exclusivityStrip>li\{min-width:0;max-width:100%\}/);
+  assert.match(css,/\.freshTableWrap\{min-width:0;width:100%;max-width:100%;overflow-x:auto\}/);
+});
 test('process overview keeps groups, NDAs and bidder offers as separate measures',()=>{
   const overview=processOverview(events,selections,{targetName:'Target'});assert.equal(overview.participants.length,1);assert.equal(overview.ndas.length,1);assert.equal(overview.proposalCount,1);
 });
-test('process view uses one overview and one chronology without party lanes or stage tiles',()=>{
+test('process view leads with participation and keeps the event list in a closed disclosure',()=>{
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,{draft:{events},selections,targetName:'Target'})));
-  assert.equal($('h2').first().text(),'Process overview');assert.equal($('h3').filter((_index,node)=>$(node).text()==='Process chronology').length,1);
-  assert.equal($('tbody tr').length,3);assert.equal($('.viewSwitch,.activityTiles,[data-process-stage]').length,0);
+  assert.equal($('h2').length,0);assert.equal($('h3').filter((_index,node)=>$(node).text()==='Participation and progress').length,1);
+  assert.equal($('.supportingChronology tbody tr').length,3);assert.equal($('.supportingChronology').attr('open'),undefined);
+  assert.equal($('.viewSwitch,.activityTiles,[data-process-stage]').length,0);
 });
 test('chronology retains event and source controls',()=>{
   const opened=[],sourced=[],tree=LawyerProcessView({draft:{events},selections,targetName:'Target',onOpen:id=>opened.push(id),onSource:(...args)=>sourced.push(args)});
@@ -33,5 +40,5 @@ const inphi='.extract-runs/inphi-reviewed-connected-private-20261028-v1/f968922d
 test('current Inphi process renders its saved chronology in one table',{skip:!fs.existsSync(inphi)},()=>{
   const saved=JSON.parse(fs.readFileSync(inphi));const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,{draft:saved.draft,
     selections:saved.viewSelections.process,readingRevision:saved.viewSelections.draft_revision,targetName:'Inphi',chartRows:saved.viewSelections.proposal_chart})));
-  assert.equal($('h3').filter((_index,node)=>$(node).text()==='Process chronology').length,1);assert($('tbody tr').length>=10);
+  assert.equal($('h3').filter((_index,node)=>$(node).text()==='Participation and progress').length,1);assert($('.supportingChronology tbody tr').length>=10);
 });

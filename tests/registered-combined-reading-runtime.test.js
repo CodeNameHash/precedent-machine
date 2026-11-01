@@ -26,7 +26,7 @@ const documentId = 'd'.repeat(64);
 const canonical = 'e'.repeat(64);
 const rangeHash = 'f'.repeat(64);
 
-function fixture({exclusivity=false,subjects=null,concept=null}={}) {
+function fixture({exclusivity=false,subjects=null,concept=null,detailBytes=0}={}) {
   const sourceAccount = { schema: 'storylines-ordinary-chronological-account/1.0.0',
     transaction_id: transactionId, analysis_snapshot_id: snapshotId,
     read_scope: { analysis_run_id: runId }, dated_occurrences: [],
@@ -69,7 +69,8 @@ function fixture({exclusivity=false,subjects=null,concept=null}={}) {
     fact_account_id: factId, event_account_id: eventAccountId,
     source_index_id: sourceIndexId, layout_id: layoutId, reading_revision: revision };
   const detailBody = { schema: 'combined-event-detail/1', binding: detailBinding,
-    event: { event_id: eventId,...(subjects?{subjects}:{}),...(concept?{concept_id:concept}:{}) }, display_claims: [],...(exclusivity?{process:{exclusivity:[{kind:'REQUESTED'}]}}:{}) };
+    event: { event_id: eventId,...(subjects?{subjects}:{}),...(concept?{concept_id:concept}:{}) },
+    display_claims: detailBytes?[{text:'x'.repeat(detailBytes)}]:[],...(exclusivity?{process:{exclusivity:[{kind:'REQUESTED'}]}}:{}) };
   const detail = { ...detailBody, detail_id: contentId('combined-event-detail', detailBody) };
   const registration = createRegisteredCombinedReadingRegistration({
     schema: 'storylines-registered-combined-reading/1.0.0',
@@ -115,7 +116,7 @@ test('verified Board subjects are additive presentation context without changing
   assert.equal(page.preview.draft.events[0].card.subject,null);
   assert.deepEqual(f.preview,before);assert.equal(page.preview.revision,revision);assert.equal(page.preview.previewId,f.registration.preview_id);
   const result=await f.runtime.demand(f.selection,{mode:'events',revision,preview_id:f.registration.preview_id,event_id:[eventId]});
-  assert.deepEqual(result.events[0].presentation,expected);assert.deepEqual(result.events[0].related,[]);
+  assert.deepEqual(result.events[0].presentation,{...expected,proposal_value_history:null,topic_history:null});assert.deepEqual(result.events[0].related,[]);
   assert.deepEqual(f.preview,before);assert.equal(result.events[0].preparedDetail.detail_id,f.detail.detail_id);
 });
 
@@ -149,6 +150,13 @@ test('page and demand use one registered binding and exact prepared detail', asy
   assert.equal(result.binding_id, page.binding.binding_id);
   assert.deepEqual(result.events[0].preparedDetail, value.detail);
 });
+
+test('completed page presentation is immutable and reused after exact selection checks',async()=>{
+  const value=fixture(),first=await value.runtime.readPage(value.selection);
+  assert.equal(first,await value.runtime.readPage(value.selection));
+  assert(Object.isFrozen(first.preview));assert(Object.isFrozen(first.preview.draft.events));
+  await assert.rejects(value.runtime.readPage({...value.selection,reading_revision:'0'.repeat(64)}),/SELECTION_MISMATCH/);
+});
 test('Process view discovers typed owners from the pinned account without event_ids in the request',async()=>{
   const value=fixture({exclusivity:true}),query={mode:'view',view:'process',revision,preview_id:value.registration.preview_id};
   const result=await value.runtime.demand(value.selection,query);
@@ -156,9 +164,20 @@ test('Process view discovers typed owners from the pinned account without event_
   assert.equal(result.registration_id,value.registration.registration_id);
   const loaded=await value.runtime.demand(value.selection,{mode:'events',revision,preview_id:value.registration.preview_id,event_id:result.event_ids[0]});
   assert.deepEqual(loaded.events[0].preparedDetail,value.detail);
+  assert.equal(result.detail_scope,'PROCESS_VIEW');
+  assert.deepEqual(result.events,loaded.events.map(require('../lib/server/lawyer-process-view-summary').processViewSummary));
+  assert.equal(loaded.events[0].detail_scope,undefined,'full sidebar detail remains separate from a view summary');
+  assert.equal((await value.runtime.demand(value.selection,query)).events,result.events,'verified view payload is reused');
   assert.equal(loaded.binding_id,result.binding_id);
   await assert.rejects(value.runtime.demand(value.selection,{...query,revision:'0'.repeat(64)}),/REVISION_CHANGED/);
   await assert.rejects(value.runtime.demand(value.selection,{...query,event_id:eventId}),/QUERY_INVALID/);
+});
+
+test('a view larger than the response limit retains bounded membership for the batch reader',async()=>{
+  const value=fixture({exclusivity:true,detailBytes:2000000});
+  const result=await value.runtime.demand(value.selection,{mode:'view',view:'process',revision,preview_id:value.registration.preview_id});
+  assert.deepEqual(result.event_ids,[eventId]);assert.equal(Object.hasOwn(result,'events'),false);
+  assert(Buffer.byteLength(JSON.stringify(result))<2000000);
 });
 
 test('sources and comment targets remain inside the registered revision', async () => {

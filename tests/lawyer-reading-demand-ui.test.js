@@ -91,6 +91,67 @@ test('view and sidebar share pending event detail and finish from one response',
   assert.equal(ui.render().viewLoad.loaded,true);
 }));
 
+test('a complete view renders and opens its sidebar without further detail requests',()=>demandHookScenario(async({requests,mount,answer})=>{
+  const base={...props,kind:'all',query:''},ui=mount({view:'documents'});
+  await answer(0,{view:'documents',event_ids:ids,events:full});
+  assert.equal(requests.length,1);assert.equal(ui.render().viewLoad.loaded,true);
+  await ui.render().loadPanelEvents([ids[0]]);
+  assert.equal(requests.length,1);assert.equal(ui.render().eventDetails[ids[0]].card.title,'First event');
+  ui.setProps({...base,view:'timeline'});ui.render();ui.flush();
+  ui.setProps({...base,view:'documents'});ui.render();ui.flush();await tick();
+  assert.equal(ui.render().viewLoad.loaded,true);assert.equal(requests.length,1);
+}));
+
+test('an abandoned complete view cannot populate the event cache',()=>demandHookScenario(async({requests,mount,answer})=>{
+  const base={...props,kind:'all',query:''},ui=mount({view:'documents'});
+  ui.setProps({...base,view:'timeline'});ui.render();ui.flush();
+  await answer(0,{view:'documents',event_ids:ids,events:full});
+  assert.deepEqual(ui.render().eventDetails,{});
+  const panel=ui.render().loadPanelEvents([ids[0]]);
+  assert.equal(requests.length,2);await answer(1,{events:[full[0]]});await panel;
+}));
+
+test('an old source callback reuses completed source text instead of loading Background twice',()=>demandHookScenario(async({requests,mount,answer})=>{
+  const ui=mount({view:'background'}),load=ui.render().loadSourceRows;
+  const pending=load('all');assert.equal(requests.length,1);
+  const units=Array.from({length:3},(_,index)=>({index,text:`Source ${index}`}));
+  await answer(0,{all:false,source_units:units});await pending;
+  await load('all');assert.equal(requests.length,1,'delayed callback sees the completed source cache');
+  assert.deepEqual(Object.values(ui.render().loadedSources),units);
+  ui.setProps({...props,kind:'all',query:'',view:'background',revision:'9'.repeat(64)});ui.render();ui.flush();
+  await load('all');assert.equal(requests.length,1,'an old callback cannot request its previous reading');
+  const fresh=ui.render().loadSourceRows('all');assert.equal(requests.length,2);
+  await answer(1,{all:false,source_units:units});await fresh;
+}));
+
+test('Advisers uses initial checked selections without fetching unused full event detail',()=>demandHookScenario(async({requests,mount})=>{
+  const ui=mount({view:'advisers'});await tick();
+  assert.equal(requests.length,0);assert.deepEqual(ui.render().eventDetails,{});
+}));
+
+test('Process summaries use one view request but never fill the full sidebar cache',()=>demandHookScenario(async({requests,mount,answer})=>{
+  const base={...props,kind:'all',query:''},ui=mount({view:'process'});
+  const projected=summaries.map(event=>({...event,detail_scope:'PROCESS_VIEW'}));
+  await answer(0,{view:'process',event_ids:ids,events:projected,detail_scope:'PROCESS_VIEW'});
+  let state=ui.render();assert.equal(requests.length,1);assert.equal(state.viewLoad.loaded,true);
+  assert.deepEqual(state.eventDetails,{});assert.deepEqual(Object.values(state.viewEventDetails),projected);
+  const panel=state.loadPanelEvents([ids[0]]);assert.equal(requests.length,2);
+  await answer(1,{events:[full[0]]});await panel;
+  assert.deepEqual(ui.render().eventDetails[ids[0]],full[0]);
+  ui.setProps({...base,view:'timeline'});state=ui.render();ui.flush();assert.deepEqual(state.viewEventDetails,{});
+  ui.setProps({...base,view:'process'});ui.render();ui.flush();await tick();
+  assert.equal(ui.render().viewLoad.loaded,true);assert.equal(requests.length,2);
+}));
+
+test('an abandoned Process summary cannot populate either event cache',()=>demandHookScenario(async({requests,mount,answer})=>{
+  const ui=mount({view:'process'});
+  ui.setProps({...props,kind:'all',query:'',view:'timeline'});ui.render();ui.flush();
+  await answer(0,{view:'process',event_ids:ids,events:summaries.map(event=>({...event,detail_scope:'PROCESS_VIEW'})),detail_scope:'PROCESS_VIEW'});
+  assert.deepEqual(ui.render().viewEventDetails,{});assert.deepEqual(ui.render().eventDetails,{});
+  ui.setProps({...props,kind:'all',query:'',view:'process'});ui.render();ui.flush();
+  assert.equal(requests.length,2,'a cancelled summary cannot mark the view complete');
+}));
+
 for(const first of ['view','panel'])for(const cancelled of ['view','panel'])
 test(`${first}-started shared detail survives cancelling only the ${cancelled}`,()=>demandHookScenario(async({requests,mount,answer})=>{
   const base={...props,kind:'all',query:''};

@@ -5,6 +5,11 @@ const processSourceFiles = [
 ];
 const comparisonPackageFile
   = 'server-data/ordinary-analysis-comparison/comparison-package.json';
+const inphiReaderFiles = [
+  'server-data/inphi-reviewed-connected-private-20261028-v1/**',
+  'server-data/inphi-compiled-reader-20261031/**',
+  'server-data/inphi-compiled-reader-pin.json',
+];
 
 /** @type {import('next').NextConfig} */
 module.exports = {
@@ -41,9 +46,10 @@ module.exports = {
       '/api/storylines/review': processSourceFiles,
       '/storylines/compare': [comparisonPackageFile],
       '/storylines/summary': ['server-data/saved-narrative/**'],
-      '/storylines/deals/[dealId]': [
-        'server-data/inphi-reviewed-connected-private-20261028-v1/**',
-      ],
+      '/storylines/deals/[dealId]': inphiReaderFiles,
+      '/api/storylines/registered-combined-reading-demand': inphiReaderFiles,
+      '/api/storylines/registered-combined-reading-search': inphiReaderFiles,
+      '/api/storylines/registered-combined-reading-notes': inphiReaderFiles,
       '/api/storylines/analysis-comparison': [comparisonPackageFile],
       '/api/storylines/analysis-semantic-search': [
         'server-data/ordinary-analysis-semantic/semantic-package.json',

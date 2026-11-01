@@ -21,7 +21,8 @@ test('source-bound consideration ordering remains lossless',()=>{
 test('proposal history is one chronological table with changes inside term cells',()=>{
   const opened=[],$=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:fixture(),onOpen:event=>opened.push(event)})));
   assert.equal($('tbody tr').length,2);assert.equal($('section.group').length,0);
-  assert.deepEqual($('thead th').map((_index,node)=>$(node).text()).get(),['Date','Proposing party','Consideration','Key terms','Exclusivity','Total','Form','Other items']);
+  assert.deepEqual($('thead th').map((_index,node)=>$(node).text()).get(),['Date','Proposing party','Consideration','Other terms','Exclusivity','Total / fixed amount','Form / exchange ratio']);
+  assert.equal($('h2').length,0);assert.equal($('.considerationCell').first().attr('colspan'),'2');
   assert.match($('tbody tr').first().text(),/Up to \$20 per share.*Previously \$18.*in stock.*Requested/);
 });
 const inphi='.extract-runs/inphi-reviewed-connected-private-20261028-v1/f968922dd8625da134a5ed1d63e3b8473e917777a5b7fa0d272e9c0120f0098b.json';
@@ -29,5 +30,26 @@ test('current Inphi reading renders every proposal and draft in source order',{s
   const saved=JSON.parse(fs.readFileSync(inphi)),events=saved.draft.events.filter(event=>event.card.kind==='proposal');
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events})));
   assert.equal($('tbody tr').length,10);assert.match($('tbody tr').first().text(),/September 29, 2020.*Marvell.*\$145\.00 per share/);
-  assert.match($('tbody tr').last().text(),/October 28, 2020.*Pillsbury.*termination/i);
+  assert.match($('tbody tr').last().text(),/October 28, 2020.*Pillsbury.*Fiduciary fee.*\$300 million.*\$400 million.*Regulatory fee.*\$460 million/i);
+});
+test('source-bound communication counterproposal is present without optional presentation metadata',{skip:!fs.existsSync(inphi)},()=>{
+  const saved=JSON.parse(fs.readFileSync(inphi)),entries=proposalHistoryPresentation(saved.draft.events,null,saved.revision);
+  const counter=saved.draft.events.find(event=>/Tamer communicates/.test(event.card.title));
+  assert.equal(entries.get(counter.id).party,'Inphi');
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:saved.draft.events,entries})));
+  assert.match($(`[id="lawyer-event-${counter.id}"]`).text(),/175\.00.*55% cash and 45% stock/);
+  const revised=saved.draft.events.find(event=>event.date.start==='2020-10-23'&&/revised draft/.test(event.card.title));
+  assert.match($(`[id="lawyer-event-${revised.id}"]`).text(),/3%.*6%.*6%/);
+});
+test('Inphi proposal comparison preserves per-Inphi-share price changes and explicit Oct 17 fees',{skip:!fs.existsSync(inphi)},()=>{
+  const saved=JSON.parse(fs.readFileSync(inphi)),entries=proposalHistoryPresentation(saved.draft.events,null,saved.revision);
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProposalHistory,{events:saved.draft.events,entries})));
+  const offer=saved.draft.events.find(event=>event.card.title==='Marvell delivers written non-binding proposal to Inphi');
+  assert.match($(`[id="lawyer-event-${offer.id}"]`).text(),/163\.00 per Inphi share\+\$3\.00 vs row above/);
+  const draft=saved.draft.events.find(event=>event.card.title==='Pillsbury sends revised merger agreement draft to Hogan Lovells');
+  const row=$(`[id="lawyer-event-${draft.id}"]`).text();
+  assert.match(row,/Fiduciary fee · InphiReduced; amount not stated.*Fiduciary fee · MarvellIncreased; amount not stated/);
+  assert.match(row,/Shareholder rejection fee · Marvell7\.5% of Inphi’s enterprise value/);
+  assert.match(row,/Regulatory fee · Marvell7\.5% of Inphi’s enterprise value \+ additional fee in specified circumstances/);
+  assert.doesNotMatch(row,/Other proposed fees/);
 });

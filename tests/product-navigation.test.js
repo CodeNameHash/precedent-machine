@@ -23,32 +23,24 @@ test('product navigation has truthful primary routes and exact saved context', (
   const jobId = `ordinary-analysis-job:${'a'.repeat(64)}`;
   const items = productNavigationItems({ pathname: '/storylines/deals/[dealId]', dealId: 'deal/one', jobId,
     privateTools: true });
-  assert.deepEqual(items.slice(0, 5).map(item => [item.label, item.href]), [
-    ['Deals', '/storylines/deals'], ['Search', '/storylines/search'],
-    ['Compare', '/storylines/compare'],
-    ['Intake', '/admin/storyline-ingest'], ['Launch checklist', '/admin/launch-plan']]);
+  assert.deepEqual(items.map(item => item.label), ['Deals','Current deal']);
   assert.equal(items.find(item => item.label === 'Current deal').href,
     `/storylines/deals/deal%2Fone?job_id=${encodeURIComponent(jobId)}`);
-  assert.equal(items.find(item => item.label === 'Saved analysis').href,
-    `/admin/storyline-analysis?job_id=${encodeURIComponent(jobId)}`);
   assert.equal(items.filter(item => item.current).length, 1);
   const saved = productNavigationItems({ pathname: '/admin/storyline-analysis', jobId, privateTools: true });
-  assert.equal(saved.filter(item => item.current).length, 1);
-  assert.equal(saved.find(item => item.current).label, 'Saved analysis');
+  assert.equal(saved.filter(item => item.current).length, 0);
   const releaseId = `storyline-release:${'b'.repeat(64)}`;
   const reviewed = productNavigationItems({ pathname: '/admin/storyline-analysis', jobId,
     storylineReleaseId: releaseId, privateTools: true });
-  assert.equal(reviewed.find(item => item.current).label, 'Reviewed analysis');
-  assert.equal(reviewed.find(item => item.current).href,
-    `/admin/storyline-analysis?job_id=${encodeURIComponent(jobId)}&storyline_release_id=${encodeURIComponent(releaseId)}`);
+  assert.deepEqual(reviewed.map(item=>item.label),['Deals']);
   assert.deepEqual(productNavigationItems({ pathname: '/storylines/deals' }).map(item => item.label),
-    ['Deals', 'Phrasebook']);
+    ['Deals']);
   assert.equal(savedDealHref({ transaction_id: 'deal/one', ordinary_analysis_job_id: jobId,
     storyline_release_id: `storyline-release:${'b'.repeat(64)}` }),
   `/storylines/deals/deal%2Fone?job_id=${encodeURIComponent(jobId)}`
     + `&storyline_release_id=${encodeURIComponent(`storyline-release:${'b'.repeat(64)}`)}`);
   const compare = productNavigationItems({ pathname: '/storylines/compare', privateTools: true });
-  assert.deepEqual(compare.filter(item => item.current).map(item => item.label), ['Compare']);
+  assert.deepEqual(compare.filter(item => item.current).map(item => item.label), []);
 });
 
 test('both review entry paths use the shared navigation without inventing a current deal', () => {

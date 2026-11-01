@@ -2,7 +2,8 @@
 
 const React=require('react');
 const {compareProposalConsideration}=require('../../lib/storylines/lawyer-proposal-comparison');
-const {attendeeLabel}=require('./LawyerEventBody');
+const {attendeeLabel,ConsiderationSummary,proposalSummary}=require('./LawyerEventBody');
+const {communicatedCounterproposal}=require('../../lib/storylines/negotiation-display');
 let h=React.createElement;
 const GENERIC_TOPICS=new Set(['Discussion','Advice or opinion','Decision or direction','Term','Follow-up','After the event']);
 
@@ -88,7 +89,8 @@ function conditionalText(text,enabled) {
   return lead?[h('span',{'data-condition-lead':true,key:'condition'},lead[0]),text.slice(lead[0].length)]:text;
 }
 
-function proposalPartyLabel(proposal) {
+function proposalPartyLabel(proposal,card) {
+  if(/\bdraft\b|merger agreement/i.test(card?.title||''))return 'Draft from';
   if(proposal?.origin?.is_bidder_proposal===true)return 'Bidder';
   if(proposal?.origin?.is_bidder_proposal===false)return 'Target counterproposal';
   return 'Proposing party';
@@ -336,7 +338,17 @@ function cardClaimIds(event,preparedDetail) {
   return ids;
 }
 
-function ProposalDelta({comparison,detailStyles:d,inlineSource,onJump}) {
+function summaryConsiderationDelta(event,prior) {
+  if(!event||!prior||event.card.kind!=='proposal'||prior.card.kind!=='proposal'||event.card.party!==prior.card.party)return null;
+  const currentTerm=event.card.terms.find(term=>term.label==='Consideration'),priorTerm=prior.card.terms.find(term=>term.label==='Consideration');
+  const amount=term=>proposalSummary(term).total?.match(/^\$([\d,.]+) per (?:\w+ )?share$/i)?.[1];
+  const current=amount(currentTerm),previous=amount(priorTerm);
+  if(!current||!previous)return null;
+  const value=Number(current.replace(/,/g,''))-Number(previous.replace(/,/g,''));
+  return Number.isFinite(value)?{value,source_units:[...new Set([...(currentTerm.source_units||[]),...(priorTerm.source_units||[])])]}:null;
+}
+
+function ProposalDelta({comparison,event,events,detailStyles:d,inlineSource,onJump}) {
   if(!comparison?.prior_event)return null;
   const prior=comparison.prior_event;
   const date=/^\d{4}-\d{2}-\d{2}$/.test(prior.date?.start||'')
@@ -345,6 +357,7 @@ function ProposalDelta({comparison,detailStyles:d,inlineSource,onJump}) {
   const deltas=[comparison.offered_price,comparison.nominal_maximum,...(!components.some(row=>row.kind==='CASH')?[comparison.upfront]:[])].filter(Boolean);
   const rows=[...deltas.map(delta=>({label:delta.metric==='OFFERED_PRICE'?'Offer price':delta.metric==='UPFRONT'?'Upfront':'Total',current:delta.current,delta})),
     ...components.map(row=>({...row,label:row.kind==='CASH'?'Cash':'CVR'}))];
+  const savedDelta=!rows.length&&summaryConsiderationDelta(event,events?.find(row=>row.id===(prior.event_id||prior.id)));
   const money=value=>value.currency+Number(value.amount).toLocaleString('en-US',{maximumFractionDigits:4});
   const amount=value=>(value.qualifier.includes('APPROXIMATE')?'Approx. ':'')+
     (value.qualifier.includes('UP_TO')?'Up to ':'')+money(value);
@@ -359,7 +372,10 @@ function ProposalDelta({comparison,detailStyles:d,inlineSource,onJump}) {
             ' vs '+date+' proposal'):'No comparable amount in '+date+' proposal'),
           inlineSource([...new Set([...(row.delta?.source_indices||row.current.source_indices),
             ...referenceSources(comparison.prior_consideration)])].sort((a,b)=>a-b),'current and prior proposal')))))),
-    !rows.length&&h(React.Fragment,null,h('button',{type:'button',className:d.historyTitle,onClick:()=>onJump(prior.event_id||prior.id)},
+    savedDelta&&h('button',{type:'button',className:d.comparisonLink,onClick:()=>onJump(prior.event_id||prior.id)},
+      h('strong',{'data-calculated-value':true},`${savedDelta.value>=0?'+':'−'}$${Math.abs(savedDelta.value).toFixed(2)} per share`),` vs ${date} proposal`,
+      inlineSource(savedDelta.source_units,'current and prior consideration')),
+    !rows.length&&!savedDelta&&h(React.Fragment,null,h('button',{type:'button',className:d.historyTitle,onClick:()=>onJump(prior.event_id||prior.id)},
       'Compare with '+date+' proposal'),h('small',null,comparison.prior_consideration?.value||'Open the prior bid to compare its terms.',
       ' A numeric change is not available from the comparable saved amounts.')));
 }
@@ -369,7 +385,7 @@ function displayDate(label) {
     ?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(label+'T00:00:00Z')):label;
 }
 
-function ProposalComparison({event,proposal,claims,comparison,termsSection,expandedClaimIds=[],styles:s,detailStyles:d,inlineSource,onJump,considerationAffordance}) {
+function ProposalComparison({event,events,proposal,claims,comparison,termsSection,expandedClaimIds=[],styles:s,detailStyles:d,inlineSource,onJump,considerationAffordance}) {
   if(!proposal)return null;
   const hasTable=Boolean(comparison?.prior_event&&(comparison.offered_price||comparison.nominal_maximum||comparison.upfront||comparison.components?.length));
   return h('section',{'data-detail-section':'proposal-comparison',className:`${s.offerC} ${s.proposalRowsB} ${d.proposalCard||''}`},
@@ -380,8 +396,10 @@ function ProposalComparison({event,proposal,claims,comparison,termsSection,expan
       h('h3',null,'Consideration',considerationAffordance&&h('span',{style:{marginInlineStart:'0.5rem'}},considerationAffordance()),...(hasTable?claims.filter(row=>!expandedClaimIds.includes(row.id)):[]).map(row=>h('span',{
         key:row.id,id:'lawyer-record-'+row.id,'data-condensed-claim':true}))),
       ...(!hasTable?claims:[]).map(row=>h('div',{key:row.id,className:d.considerationStatement},
-        PreparedClaim({claim:{claim_id:row.id,text:row.text,references:[{source_indices:row.source_units}]},styles:s,inlineSource}))),
-      ProposalDelta({comparison,detailStyles:d,inlineSource,onJump})),
+        h(ConsiderationSummary,{term:{label:'Consideration',text:row.text,record_ids:[row.id],source_units:row.source_units},styles:s}),
+        h('details',null,h('summary',null,'Full consideration wording'),
+          PreparedClaim({claim:{claim_id:row.id,text:row.text,references:[{source_indices:row.source_units}]},styles:s,inlineSource})))),
+      ProposalDelta({comparison,event,events,detailStyles:d,inlineSource,onJump})),
     termsSection,
     h('dl',null,
       ...proposal.prior_offers.map(row=>h('div',{key:row.event.event_id,className:s.termRow},
@@ -455,6 +473,8 @@ function renderLawyerEventDetails({event,events,preparedDetail=null,styles:s,det
   const previous=h;h=createElement;
   try {
     const prepared=preparedDetail?adaptCombinedEventDetail(preparedDetail,event.id):null;
+    const communicated=communicatedCounterproposal(event,preparedDetail?.binding?.reading_revision);
+    const communicatedIds=new Set(communicated?.terms.flatMap(term=>term.record_ids)||[]);
     const comparison=preparedDetail?.binding&&preparedDetail.proposal?.origin?.status==='STATED'
       ?compareProposalConsideration({current_event_id:event.id,summary_events:events,
         proposals:events.map(row=>row.id===event.id?preparedDetail:row.preparedDetail).filter(Boolean)}):null;
@@ -464,7 +484,7 @@ function renderLawyerEventDetails({event,events,preparedDetail=null,styles:s,det
     const displayedCurrentIds=new Set(currentClaims.map(row=>row.id));
     const {schedule,adviceList,termCollapse}=require('../../lib/storylines/reviewed-detail-presentation').reviewedDetailPresentation({
       detail:preparedDetail,event,reviews:event.presentation?.detail_reviews});
-    const plan=buildEventDetailPlan(event,{preparedClaimIds:new Set([...(prepared?.relationshipClaimIds||[]),...cardIds,...displayedCurrentIds,
+    const plan=buildEventDetailPlan(event,{preparedClaimIds:new Set([...(prepared?.relationshipClaimIds||[]),...cardIds,...displayedCurrentIds,...communicatedIds,
       ...(schedule?[schedule.claim.claim_id]:[])])});
     const priorIds=new Set(prepared?.proposal?.prior_offers.map(row=>row.event.event_id)||[]);
     const changeProofs=new Set(prepared?.relationships.filter(row=>row.relationship==='CHANGES'&&priorIds.has(row.event_id)).map(row=>row.proof.claim_id)||[]);
@@ -487,8 +507,13 @@ function renderLawyerEventDetails({event,events,preparedDetail=null,styles:s,det
       event.reading_limitations?.length>0&&h('section',{'data-detail-section':'reading-limitations'},
         h('details',null,h('summary',null,`${preparedDetail?.reading_notes_origin==='EARLIER_GENERATION'?'Earlier generation notes':'Reading limitations'} (${event.reading_limitations.length})`),
           h('ul',null,...event.reading_limitations.map((text,index)=>h('li',{key:index},text))))),
+      communicated&&h('section',{'data-detail-section':'communicated-counterproposal'},h('h3',null,`${communicated.party} counterproposal`),
+        ...communicated.terms.map(term=>h(ConsiderationSummary,{key:term.record_ids.join(),term,styles:s})),
+        h('details',null,h('summary',null,'Full proposal context'),
+          ...Object.values(event.detail).flat().filter(row=>communicatedIds.has(row.id)).map(row=>
+            PreparedClaim({claim:{claim_id:row.id,text:row.text,references:[{source_indices:row.source_units}]},styles:s,inlineSource})))),
       !prepared?.proposal&&(!prepared?.nda||!prepared?.documents?.histories?.length)&&EventIdentity({event,styles:s,inlineSource}),
-      prepared?.proposal&&ProposalComparison({event,proposal:prepared.proposal,claims:currentClaims,comparison,
+      prepared?.proposal&&ProposalComparison({event,events,proposal:prepared.proposal,claims:currentClaims,comparison,
         termsSection:documentsSection,expandedClaimIds:[...collapsedIds],styles:s,detailStyles:d,inlineSource,onJump,considerationAffordance}),
       proposalChanges.length>0&&PreparedRelationships({relationships:proposalChanges,title:'Changes from earlier proposals',styles:s,detailStyles:d,inlineSource,onJump}),
       !prepared?.proposal&&documentsSection,
@@ -513,4 +538,4 @@ function renderLawyerEventDetails({event,events,preparedDetail=null,styles:s,det
 }
 function LawyerEventDetails(props) {return renderLawyerEventDetails(props);}
 
-module.exports={LawyerEventDetails,renderLawyerEventDetails,adaptCombinedEventDetail,buildEventDetailPlan,referenceSources,relatedEventLabel};
+module.exports={LawyerEventDetails,renderLawyerEventDetails,adaptCombinedEventDetail,buildEventDetailPlan,referenceSources,relatedEventLabel,summaryConsiderationDelta};

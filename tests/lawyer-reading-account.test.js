@@ -11,6 +11,17 @@ const {readingFixture}=require('./fixtures/lawyer-reading-account.cjs');
 const {loadLawyerReadingPreview,sourceBundleHash,inspectPreviewSource,applyReviewedChanges}=require('../lib/server/lawyer-reading-preview');
 const styles=new Proxy({},{get:(_object,key)=>key});
 
+test('a disclosed month and year receives a period heading without an exact saved day',()=>{
+  const fixture=readingFixture();fixture.draft.events[0].date={label:'September 2017',start:null,end:null,precision:'UNKNOWN'};
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,{...fixture,styles,revision:'revision'})));
+  assert.equal($('.periodMarker').first().find('strong').text(),'2017');
+  assert.equal($('.periodMarker').first().find('span').text(),'September');
+  assert.equal($('.date time').first().text(),'September 2017');
+  fixture.draft.events[0].date.label='April and May 2020';
+  const range=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,{...fixture,styles,revision:'revision'})));
+  assert.equal(range('.periodMarker').first().find('span').text(),'April');
+});
+
 test('event hold counts do not claim complete source-review coverage or mutate saved limitations',()=>{
   const {readingLimitationsForDisplay}=require('../components/storylines/LawyerReadingAccount');
   const limits=['0 facts are withheld.','1 fact is withheld.','42 facts are withheld.','Complete source examination is not established.'];

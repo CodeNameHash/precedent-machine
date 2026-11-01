@@ -23,6 +23,8 @@ const groups = [
     files: [
       'tests/ordered-background-record-scope.test.js',
       'tests/compiled-registered-reading.test.js',
+      'tests/inphi-compiled-reading.test.js',
+      'tests/inphi-reader-presentation.test.js',
       'tests/local-compiled-reading-preparation.test.js',
       'tests/combined-draft-transmission-history.test.js',
       'tests/registered-reported-occurrence-gap.test.js',
@@ -223,6 +225,12 @@ const groups = [
     name: 'Lawyer reading and connected views',
     prevents: 'lost source links, mixed saved versions, duplicated document rows or broken reading controls',
     files: [
+      'tests/deal-page-loading.test.js',
+      'tests/registered-combined-reading-binding.test.js',
+      'tests/registered-combined-reading-runtime.test.js',
+      'tests/registered-compiled-runtime.test.js',
+      'tests/lawyer-reading-demand-client.test.js',
+      'tests/lawyer-process-view-summary.test.js',
       'tests/lawyer-reading-account.test.js',
       'tests/lawyer-reading-views.test.js',
       'tests/lawyer-event-body.test.js',

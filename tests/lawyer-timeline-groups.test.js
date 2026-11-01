@@ -163,7 +163,7 @@ test('group boxes stay concise while Process retains every member event',()=>{
     assert.doesNotMatch(real('article[data-event-kind=group]').first().text(),/RELATED ACTIVITY|related events?/);
     assert.match(real('article[data-event-kind=group]').first().text(),/Counterparty discussions/);
     const process=cheerio.load(renderToStaticMarkup(React.createElement(LawyerReadingAccount,{...props,view:'process'})));
-    assert.equal(process('li[data-event-kind]').length,4);
+    assert.equal(process('.supportingChronology tbody tr').length,4);
   } finally {if(cssLoader)require.extensions['.css']=cssLoader;else delete require.extensions['.css'];}
 });
 

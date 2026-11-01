@@ -97,7 +97,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   const [recordTarget,setRecordTarget]=React.useState(null);
   const recordRequest=React.useRef(0);
   React.useEffect(()=>()=>{recordRequest.current++;},[]);
-  const {demandClient,eventDetails,loadedSources,panelLoad,sourceStatus,viewLoad,searchLoad,searchKey,
+  const {demandClient,eventDetails,viewEventDetails,loadedSources,panelLoad,sourceStatus,viewLoad,searchLoad,searchKey,
     loadPanelEvents,loadSourceRows,resetPanelRequests}=useLawyerReadingDemand({demand,revision,sourceUnits,view,kind,query});
   const timelineGroups=Array.isArray(viewSelections?.timeline_groups)?viewSelections.timeline_groups:[];
   const byId=new Map(draft.events.map(event=>[event.id,event]));
@@ -119,7 +119,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
   },[recordTarget,current,selected,tab,revision,view,demandClient,panelLoad.loading,panelLoad.error]);
   const currentGroup=selected?.type==='group'?timelineGroups.find(group=>group.group_id===selected.id):null;
   const groupMembers=currentGroup?currentGroup.event_ids.map(mergedEvent):[];
-  const hydratedDraft={...draft,events:draft.events.map(event=>eventDetails[event.id]||event)};
+  const hydratedDraft={...draft,events:draft.events.map(event=>eventDetails[event.id]||viewEventDetails?.[event.id]||event)};
   const matchingEvents=demandClient&&query.trim()
     ?(searchLoad.key===searchKey&&!searchLoad.loading&&!searchLoad.error
       ?searchLoad.eventIds.map(id=>byId.get(id)).filter(event=>event&&(view!=='proposals'||proposalEventIds.has(event.id))):[])
@@ -291,18 +291,25 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
     inlineSource(eventSourceIndices(member),'this member'),h('button',{type:'button',className:s.related,onClick:()=>openComments(member)},
       'Open this event and its comments'))));
   function periodMarker(row,index,rows) {
-    const event=row.type==='event'?row.event:null;
-    if(!event?.date?.start)return null;
-    const current=event.date.start.slice(0,7);
-    const priorRow=rows[index-1];
-    const prior=priorRow?.type==='event'?priorRow.event?.date?.start?.slice(0,7):null;
+    const period=item=>{
+      const date=item?.type==='event'?item.event?.date:item?.members?.[0]?.date;
+      if(date?.start)return date.start.slice(0,7);
+      const label=date?.label||item?.group?.date_label||'';
+      const monthNames='January|February|March|April|May|June|July|August|September|October|November|December';
+      const match=label.match(new RegExp(`\\b(${monthNames})(?:\\s+(?:and|to|[–-])\\s+(?:${monthNames}))?\\s+(\\d{4})\\b`,'i'));
+      if(match)return `${match[2]}-${String(new Date(`${match[1]} 1, 2000`).getMonth()+1).padStart(2,'0')}`;
+      return label.match(/^(?:In |During )?((?:19|20)\d{2})$/)?.[1]||null;
+    };
+    const current=period(row);
+    if(!current)return null;
+    const prior=[...rows.slice(0,index)].reverse().map(period).find(Boolean);
     if(index>0&&current===prior)return null;
     const [year,month]=current.split('-'),monthName=Number(month)?new Intl.DateTimeFormat('en',{month:'long',timeZone:'UTC'}).format(new Date(`${year}-${month}-01T00:00:00Z`)):null;
     return h('div',{className:s.periodMarker},h('strong',null,year),monthName&&h('span',null,monthName));
   }
   function renderTimelineRow(row,index,rows) {
     if(row.type==='group')return h('section',{className:s.eventRow,key:row.group.group_id},
-      h('div',{className:s.date,'data-relative-date':row.group.date_label.length>35||undefined},h('time',null,row.group.date_label)),
+      h('div',{className:s.date,'data-relative-date':row.group.date_label.length>35||undefined},periodMarker(row,index,rows),h('time',null,row.group.date_label)),
       h('article',{id:'lawyer-group-'+row.group.group_id,className:`${s.eventBox} ${selected?.type==='group'&&selected.id===row.group.group_id?s.selected:''}`,
         role:'button',tabIndex:0,'aria-label':`${row.group.date_label}: ${row.group.title}. Open grouped detail`,
         'aria-describedby':'lawyer-body-'+row.group.group_id,'aria-expanded':selected?.type==='group'&&selected.id===row.group.group_id,
@@ -323,7 +330,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
       h('article',{id:'lawyer-event-'+event.id,className:`${s.eventBox} ${selected?.type==='event'&&selected.id===event.id?s.selected:''}`,
         role:'button',tabIndex:0,'aria-label':`${event.date.label}: ${event.card.title}${event.card.party?', '+event.card.party:''}. Open detail`,
         'aria-describedby':'lawyer-body-'+event.id,'aria-expanded':selected?.type==='event'&&selected.id===event.id,
-        'aria-controls':'lawyer-reading-panel','data-event-kind':event.card.kind,onClick:()=>open(event),
+        'aria-controls':'lawyer-reading-panel','data-event-kind':proposalEntries.has(event.id)?'proposal':event.card.kind,onClick:()=>open(event),
         onKeyDown:key=>{if(key.key==='Enter'||key.key===' '){key.preventDefault();open(event);}}},
         h('span',{className:s.openCue,'aria-hidden':true},'›'),
         h('div',{id:'lawyer-body-'+event.id},h(LawyerEventBody,{card:event.card,eventId:event.id,proposalEntry:proposalEntries.get(event.id),presentation:event.presentation||presentation?.events?.[event.id],styles:s,
@@ -345,7 +352,7 @@ function LawyerReadingAccount({draft,sourceUnits,revision,dealName,styles:s,pers
       h('header',{className:s.pageHeader},h('div',null,h('small',null,'BACKGROUND OF THE MERGER'),h('h1',null,VIEW_NAMES[view]||'Timeline'))),
       ['timeline','board','proposals'].includes(view)&&h('div',{className:s.filters},view==='timeline'?h('div',null,filters.map(([value,label])=>h('button',{
         key:value,type:'button','aria-pressed':kind===value,onClick:()=>setKind(value)},label)))
-        :h('span',{className:s.resultCount},`${shown.length} ${view==='board'?(shown.length===1?'meeting':'meetings'):'proposals and indications'}`),
+        :h('span',{className:s.resultCount},`${shown.length} ${view==='board'?(shown.length===1?'meeting':'meetings'):'proposals and draft positions'}`),
         view==='board'&&h('input',{'aria-label':'Attendee contains',placeholder:'Attendee contains…',value:attendanceKey,
           onChange:event=>setAttendance({revision,view,key:event.target.value})}),
         view==='board'&&topicOptions.length>0&&h('select',{'aria-label':'Board topic',value:topicKey,
