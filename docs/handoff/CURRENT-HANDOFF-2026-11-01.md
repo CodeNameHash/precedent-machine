@@ -129,3 +129,15 @@ Documents now use instrument tabs and retain chronological version rows and exac
 Explore opens blank and does not run a query until Search is selected. Its left deal navigation remains visible. It supports the three evidence-defined ordered event pairs listed above. Search results omit deals without matches. Existing exact pattern links remain valid.
 
 The focused comparison, document, search and duplicate-copy checks pass. The typecheck, whitespace check and server-bundle trace pass. The full historical suite has six failures that reproduce unchanged at baseline commit `5e3a43d`: four stale rendered-word totals, one stale presentation-word delta and one test that attempts to mutate a frozen review object. They are not caused by this refinement and were not rewritten to conceal the baseline state.
+
+## 1 November party identity, offers and lawyer research search
+
+Generic extraction roles are now resolved only in the display layer. `Parent` and `Affiliate of Parent` display as the named buyer. `Company`, `Company Board` and equivalent generic target roles display as the named target. The saved facts and source quotations are unchanged. Momenta therefore shows Johnson & Johnson in offer cards and Process tabs. Its adviser matrix has only Momenta and Johnson & Johnson columns. Latham & Watkins appears under Momenta. Cravath appears under Johnson & Johnson.
+
+Timeline offers now use explicit rows for From, Total consideration and Conditions. Conditions embedded in a consideration sentence are separated into their own source-bound row. CVR offers use a Consideration row with Total, Cash, CVR and Milestones subrows when those values are stated. NDA party headings also collapse a generic parent affiliate into the named buyer.
+
+The product navigation calls the cross-deal tool General search. The reader calls its scoped tool Search this deal.
+
+General search has four modes: Language, Event types, Fact patterns and Event sequences. It starts blank. The navy sidebar includes a deal-name filter. Event-type and sequence controls expose 27 supported saved fact types, covering all event types currently present in the installed packages. Generic sequences require separate events, different exact dates and the same explicitly recorded bidder. Existing exclusivity, bid-change and fee-change pattern URLs remain valid.
+
+Results display source wording without another click, include copy controls and link to each source event. Submission hides stale results and shows an in-progress indicator. Empty and no-match states are explicit. A verified Momenta proposal-to-proposal sequence returns the successive proposal language. The focused search, offer, adviser, Process, navigation and installed-reading checks pass 50/50. Typecheck, whitespace check, production build and completed-reading bundle trace pass.

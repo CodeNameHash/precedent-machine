@@ -5,6 +5,8 @@ const h = React.createElement;
 const {orderedConsiderationTerm,proposalDefinedName}=require('../../lib/storylines/proposal-consideration-order');
 const {structuredTerms}=require('../../lib/storylines/negotiation-display');
 const {informativePoints}=require('../../lib/storylines/event-card-copy');
+const {presentationPartyName}=require('../../lib/storylines/presentation-party-name');
+const {considerationBreakdown}=require('../../lib/storylines/consideration-breakdown');
 
 function fragmentSpace(left,right) {
   return !left||!right||/\s$/.test(left)||/^[\s,.;:!?)]/.test(right)?'':' ';
@@ -107,6 +109,11 @@ function comparableProposalDelta(card,priorCard) {
   const change=now-before;
   return `${change>=0?'+':'−'}$${Math.abs(change).toFixed(2)} vs prior offer`;
 }
+function embeddedCondition(term){
+  const value=[term?.prefix,term?.emphasis,term?.text].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  const match=value.match(/\b(?:subject(?:, among other things,)? to|conditioned on|required)\s+(.+?)(?:\.|$)/i);
+  return match?.[1]?.trim()||null;
+}
 function ConsiderationPart({text,original,badge,eventId,revision}) {
   if(!text)return null;
   return badge&&text.split(badge.word).length===2?h(require('./ConsiderationWord').ConsiderationWord,
@@ -114,34 +121,51 @@ function ConsiderationPart({text,original,badge,eventId,revision}) {
 }
 function ConsiderationSummary({term,original=term,styles:s,badge,eventId,revision,delta}) {
   const summary=proposalSummary(term);
+  const breakdown=considerationBreakdown(term);
+  const condition=embeddedCondition(term);
+  if(breakdown.cvr)return h('div',{className:s.proposalHero,...termIdentity(term)},
+    h('div',null,
+      h('dl',{className:s.considerationBreakdown},
+        h('div',null,h('dt',null,'Total'),h('dd',null,breakdown.total||'Not separately stated')),
+        h('div',null,h('dt',null,'Cash'),h('dd',null,breakdown.upfront||'Not separately stated')),
+        h('div',null,h('dt',null,'CVR'),h('dd',null,breakdown.cvr)),
+        breakdown.cvrDetail&&h('div',null,h('dt',null,'Milestones'),h('dd',null,breakdown.cvrDetail))),
+      delta&&h('em',null,delta)));
   return h('div',{className:s.proposalHero,...termIdentity(term)},
-    h('div',null,h('small',null,(term.label||'Consideration').replace(/^Initial consideration$/i,'Consideration')),
+    h('div',null,
       h('strong',null,h(ConsiderationPart,{text:summary.total||summary.text,original,badge,eventId,revision})),
       summary.form&&h('span',{className:s.considerationForm},' ',h(ConsiderationPart,{text:summary.form,original,badge,eventId,revision})),
-      summary.other&&h('small',null,' ',h(ConsiderationPart,{text:summary.other,original,badge,eventId,revision}))),
+      summary.other&&!condition&&h('small',null,' ',h(ConsiderationPart,{text:summary.other,original,badge,eventId,revision}))),
     delta&&h('em',null,delta));
 }
-function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAttendee,boardExpanded=false,priorCard=null}) {
+function LawyerEventBody({card,presentation,proposalEntry,eventId,styles:s,onAttendee,boardExpanded=false,priorCard=null,dealName=''}) {
   if(card.kind==='event'&&proposalEntry?.terms?.length)card={...card,kind:'proposal',partyLabel:'FROM',party:proposalEntry.party,terms:proposalEntry.terms,note:proposalEntry.note};
   const definedName=card.kind==='proposal'?proposalDefinedName(card,proposalEntry,eventId):null;
   if(card.kind==='nda') return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
     h(Identity,{kind:'nda',title:/\bamend/i.test(card.title)?'NDA amended':'NDA signed',styles:s}),
     h('div',{className:s.ndaBodyB},h('div',null,h('small',null,'PARTIES'),
-      h('h3',null,card.parties.join(' ↔ '))),
+      h('h3',null,card.parties.map(party=>presentationPartyName(party,dealName)).join(' ↔ '))),
     h('div',{className:s.quietStandstill},h('small',null,'STANDSTILL'),h('span',null,card.standstill??'Not stated'))));
   if(card.kind==='proposal') return h('div',{className:`${s.unifiedB} ${s.horizontalCard} ${s.timelineCardBody}`},
     h(Identity,{kind:'proposal',title:/preliminary non-binding proposal/i.test(card.title)?'First non-binding proposal':card.title,styles:s}),
     h('div',{className:`${s.offerC} ${s.proposalRowsB}`},
       h('div',{className:s.offerSummary,'data-proposal-summary':true},
-        h('header',null,h('span',null,card.partyLabel),h('span',{className:s.party,title:card.party},card.party?.replace(/^representatives of /i,''))),
-        h('div',{className:s.offerConsideration},card.terms.filter(considerationTerm).map((term,index)=>{
+        h('div',{className:s.termRow},h('dt',null,'From'),h('dd',{className:s.party,title:card.party},presentationPartyName(card.party?.replace(/^representatives of /i,''),dealName))),
+        ...card.terms.filter(considerationTerm).map((term,index)=>{
+          const breakdown=considerationBreakdown(term);
           const delta=index===0?comparableProposalDelta(card,priorCard):null;
-          return h(ConsiderationSummary,{key:index,term:orderedConsiderationTerm(term,proposalEntry?.values),original:term,styles:s,
-            badge:proposalEntry?.consideration_badge,eventId,revision:proposalEntry?.reading_revision,delta});
+          return h('div',{className:s.termRow,key:index},h('dt',null,breakdown.cvr?'Consideration':'Total consideration'),h('dd',null,
+            h(ConsiderationSummary,{term:orderedConsiderationTerm(term,proposalEntry?.values),original:term,styles:s,
+              badge:proposalEntry?.consideration_badge,eventId,revision:proposalEntry?.reading_revision,delta})));
         }),
       definedName&&h('small',{className:s.revisionFootnote,'data-record-ids':definedName.record_ids.join(' '),
-        'data-source-units':definedName.source_units.join(',')},`(${definedName.quoted_text})`))),
-      card.terms.some(term=>!considerationTerm(term))&&h(ProposalTerms,{terms:card.terms.filter(term=>!considerationTerm(term)),styles:s}),
+        'data-source-units':definedName.source_units.join(',')},`(${definedName.quoted_text})`)),
+      (card.terms.some(term=>!considerationTerm(term))||card.terms.some(term=>embeddedCondition(term)))&&h(ProposalTerms,{terms:[
+        ...card.terms.filter(term=>!considerationTerm(term)),
+        ...(!card.terms.some(term=>/^conditions?$/i.test(term.label))?card.terms.filter(considerationTerm).map(term=>{
+          const condition=embeddedCondition(term);return condition?{label:'Conditions',text:condition,record_ids:term.record_ids,source_units:term.source_units}:null;
+        }).filter(Boolean):[])
+      ],styles:s}),
       card.note&&h('p',{className:s.revisionFootnote},card.note)));
   if(card.kind==='board') {
     const subjects=card.subject?[{text:card.subject}]:presentation?.board_subjects||[];

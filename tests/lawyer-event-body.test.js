@@ -31,6 +31,29 @@ test('proposal summary separates total, form and other terms without changing wo
   assert.equal($('.identityHeading').text(),'First non-binding proposal');assert.match($('.proposalHero').text(),/\$145\.00 per share.*25% cash and 75% stock/);
   assert.match($.text(),/ExclusivityRequested, not agreed/);
 });
+test('proposal cards resolve generic buyer labels and use fact rows',()=>{
+  const $=render({kind:'proposal',title:'Proposal',partyLabel:'FROM',party:'Parent',terms:[
+    {label:'Consideration',text:'$50 per share in cash'},
+    {label:'Conditions',text:'Due diligence and a mutually acceptable definitive agreement'}
+  ]},{dealName:'Momenta / Johnson & Johnson'});
+  assert.match($.text(),/FromJohnson & Johnson/);
+  assert.match($.text(),/Total consideration\$50 per share in cash/);
+  assert.match($.text(),/ConditionsDue diligence and a mutually acceptable definitive agreement/);
+});
+test('proposal cards separate conditions embedded in consideration wording',()=>{
+  const $=render({kind:'proposal',title:'Initial Proposal',party:'Parent',terms:[
+    {label:'Consideration',text:'$50 per share in cash for all outstanding shares, subject, among other things, to due diligence and a mutually acceptable definitive agreement.'}
+  ]},{dealName:'Momenta / Johnson & Johnson'});
+  assert.match($.text(),/Total consideration\$50 per share in cash/);
+  assert.match($.text(),/Conditionsdue diligence and a mutually acceptable definitive agreement/);
+  assert.equal(($('.proposalHero').text().match(/due diligence/g)||[]).length,0);
+});
+test('proposal cards give cash, CVR, total and milestones equal structure',()=>{
+  const $=render({kind:'proposal',title:'Proposal',partyLabel:'FROM',party:'Pfizer',terms:[
+    {label:'Consideration',text:'Per share: $47.50 cash plus CVR for up to $22.50 based on clinical milestones without deadlines'}
+  ]},{dealName:'Metsera / Pfizer'});
+  assert.match($.text(),/ConsiderationTotalUp to \$70 per shareCash\$47.50 cashCVRup to \$22.50Milestonesbased on clinical milestones without deadlines/);
+});
 test('proposal delta is shown only for comparable per-share totals',()=>{
   const current={terms:[{label:'Consideration',text:'$152 per share in stock'}]},prior={terms:[{label:'Consideration',text:'$145 per share in stock'}]};
   assert.equal(comparableProposalDelta(current,prior),'+$7.00 vs prior offer');
@@ -53,6 +76,6 @@ test('communication cards show a source-bound counterproposal in the same struct
 test('draft fees are structured by term and preserve the trigger',()=>{
   const $=render({kind:'proposal',title:'Hogan Lovells sends initial merger agreement draft',party:'representatives of Hogan Lovells',terms:[
     {label:'Other term',text:'Proposed reciprocal fiduciary termination fees each equalled 4% of Inphi’s enterprise value, payable upon agreement termination following a recommendation change by the paying party’s Board.'}]});
-  assert.match($('dt').first().text(),/Fiduciary fee/);assert.equal($('dd').first().text(),'4% of Inphi’s enterprise value');assert.match($('dd').last().text(),/recommendation change/);
+  assert.match($('dt').eq(1).text(),/Fiduciary fee/);assert.equal($('dd').eq(1).text(),'4% of Inphi’s enterprise value');assert.match($('dd').last().text(),/recommendation change/);
   assert.equal($('.party').text(),'Hogan Lovells');assert.equal($('.party').attr('title'),'representatives of Hogan Lovells');
 });

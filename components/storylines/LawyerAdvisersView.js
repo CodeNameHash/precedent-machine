@@ -3,6 +3,7 @@ const React=require('react');
 const styles=require('./LawyerAdvisersView.module.css');
 const h=React.createElement;
 const {attendeeLabel}=require('./LawyerEventBody');
+const {presentationPartyName,collapsePresentationParties}=require('../../lib/storylines/presentation-party-name');
 
 function adviserGroups(selections,targetName='Company') {
   const clients=new Map();
@@ -24,14 +25,14 @@ function adviserType(role='') {
   if(/strategic advis(?:er|or)/i.test(role))return 'Strategic adviser';
   return 'Other adviser';
 }
-function adviserMatrix(selections,targetName,partyNames=[]) {
-  const parties=[...new Set([targetName,...partyNames].filter(Boolean))];
+function adviserMatrix(selections,targetName,partyNames=[],dealName=`${targetName||''} / ${partyNames.find(name=>name!==targetName)||''}`) {
+  const parties=collapsePresentationParties([targetName,...partyNames],dealName);
   const rows=new Map();
   for(const selection of selections){
     if(selection.kind==='ATTENDANCE_ONLY')continue;
     const name=attendeeLabel({name:selection.adviser}).name;
     if(!name||/^(?:(?:.+[’']s?|the)\s+)?(?:legal|financial) advis(?:er|or)s?$/i.test(name))continue;
-    const party=selection.client==='the Company'?targetName:selection.client;
+    const party=presentationPartyName(selection.client==='the Company'?targetName:selection.client,dealName);
     if(party&&!parties.includes(party))parties.push(party);
     const type=adviserType(selection.role);
     if(!rows.has(type))rows.set(type,new Map());
@@ -44,10 +45,10 @@ function adviserMatrix(selections,targetName,partyNames=[]) {
     const a=order.indexOf(left),b=order.indexOf(right);return (a<0?99:a)-(b<0?99:b)||left.localeCompare(right);
   }).map(([type,values])=>({type,values}))};
 }
-function LawyerAdvisersView({selections,targetName,partyNames=[]}) {
+function LawyerAdvisersView({selections,targetName,partyNames=[],dealName=`${targetName||''} / ${partyNames.find(name=>name!==targetName)||''}`}) {
   if(!Array.isArray(selections)||!selections.length)return h('section',{className:styles.empty,role:'status'},
     'Adviser selections are unavailable for this draft.');
-  const matrix=adviserMatrix(selections,targetName,partyNames);
+  const matrix=adviserMatrix(selections,targetName,partyNames,dealName);
   const head=h('thead',null,h('tr',null,h('th',{scope:'col'},'Adviser type'),
     ...matrix.parties.map(party=>h('th',{key:party,scope:'col'},party))));
   const body=h('tbody',null,...matrix.rows.map(row=>h('tr',{key:row.type},h('th',{scope:'row'},row.type),

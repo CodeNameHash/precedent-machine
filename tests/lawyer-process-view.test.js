@@ -18,6 +18,14 @@ test('process layout shrinks beside the detail panel and confines table overflow
 test('process overview keeps groups, NDAs and bidder offers as separate measures',()=>{
   const overview=processOverview(events,selections,{targetName:'Target'});assert.equal(overview.participants.length,1);assert.equal(overview.ndas.length,1);assert.equal(overview.proposalCount,1);
 });
+test('process view merges parent and parent affiliate under the named buyer',()=>{
+  const duplicate=[{party:'Parent',event_ids:['bid']},{party:'Affiliate of Parent',event_ids:['talk']}];
+  const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,{draft:{events},selections:duplicate,
+    targetName:'Target',dealName:'Target / Johnson & Johnson'})));
+  const tabs=$('[role="tablist"][aria-label="Process parties"] button').map((_i,node)=>$(node).text()).get();
+  assert.deepEqual(tabs,['Johnson & Johnson']);
+  assert.doesNotMatch($.text(),/Affiliate of Parent|\bParent\b/);
+});
 test('process view leads with participation and keeps the event list in a closed disclosure',()=>{
   const $=cheerio.load(renderToStaticMarkup(React.createElement(LawyerProcessView,{draft:{events},selections,targetName:'Target'})));
   assert.equal($('h2').length,0);assert.equal($('h3').filter((_index,node)=>$(node).text()==='Participation and progress').length,1);

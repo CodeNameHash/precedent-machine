@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import Router from 'next/router';
 import ProductNavigation from '../../components/chrome/ProductNavigation';
 import styles from '../../components/storylines/CompletedDealLibrary.module.css';
 import queries from '../../lib/client/completed-deal-queries';
 import patternCatalogue from '../../lib/storylines/ordered-query-patterns';
+import vocabulary from '../../lib/storylines/completed-search-vocabulary';
 
 export async function getServerSideProps(context) {
   return require('../../lib/server/completed-deal-search').loadCompletedDealSearchPage(context);
@@ -25,7 +27,9 @@ function SavedSearches({ filters, result, catalogue }) {
   function save() {
     try {
       const dealLabel = filters.deal ? catalogue.deals.find(deal => deal.key === filters.deal)?.label : null;
-      const label = [patternCatalogue.getOrderedPattern(filters.pattern)?.label, filters.q, filters.party,
+      const label = [patternCatalogue.getOrderedPattern(filters.pattern)?.label,
+        filters.concept && vocabulary.eventLabel(filters.concept),
+        !filters.pattern && filters.event1 && `${vocabulary.eventLabel(filters.event1)} then ${vocabulary.eventLabel(filters.event2)}`, filters.q, filters.party,
         filters.from && `From ${filters.from}`, filters.to && `To ${filters.to}`, dealLabel].filter(Boolean).join(' · ');
       setSaved(queries.saveQuery(window.localStorage, filters, label)); setNotice('Saved in this browser.');
     } catch { setNotice('Browser storage is unavailable. Bookmark this page to keep the search.'); }
@@ -62,15 +66,9 @@ function PatternMatches({ deal }) {
           const disclosedValue = queries.distinctDisclosedValue(step);
           return <li key={step.record_id}>
           <div className={styles.stepHeading}><time dateTime={step.date}>{step.date}</time><strong>{step.label}</strong></div>
-          <p>{step.statement}</p>
           {disclosedValue && <p><strong>Disclosed value: </strong>{disclosedValue}</p>}
-          <p className={styles.meta}>Named participants: {step.participants.length ? step.participants.join('; ') : `${match.target}; ${match.party}`}</p>
-          <details className={styles.passage}><summary>Source quotations</summary>
-            {step.evidence.map(source => <blockquote key={source.evidence_span_id}>{source.quotation}</blockquote>)}
-            <details><summary>Supporting date and party context</summary>{step.supportingSources
-              .filter(source => !step.evidence.some(evidence => evidence.evidence_span_id === source.evidence_span_id))
-              .map(source => <blockquote key={source.evidence_span_id}>{source.quotation}</blockquote>)}</details>
-          </details>
+          {step.evidence.map(source => <SourceQuotation key={source.evidence_span_id} text={source.quotation} />)}
+          <p className={styles.meta}>{step.participants.length ? step.participants.join(' · ') : `${match.target} · ${match.party}`}</p>
           <Link href={step.href} prefetch={false}>Open source event</Link>
         </li>;
         })}</ol>
@@ -87,69 +85,116 @@ function PatternMatches({ deal }) {
   </>;
 }
 
+function SourceQuotation({ text, label = 'Source wording' }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
+  }
+  return <div className={styles.quotation}>
+    <div className={styles.quotationHeading}><span>{label}</span><button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy wording'}</button></div>
+    <blockquote>{text}</blockquote>
+  </div>;
+}
+
 export default function ExplorePage({ authenticationRequired = false, catalogue, filters = {}, result }) {
-  const selectedPattern = patternCatalogue.getOrderedPattern(filters.pattern);
-  const initialEvents = [filters.event1, filters.event2].filter(Boolean);
-  const [events, setEvents] = useState(initialEvents.length ? initialEvents
-    : selectedPattern?.stages.map(stage => stage.eventType) || ['', '']);
+  const [mode, setMode] = useState(vocabulary.searchMode(filters));
+  const [events, setEvents] = useState([filters.event1 || '', filters.event2 || '']);
+  const [patternKey, setPatternKey] = useState(filters.pattern || '');
+  const [dealQuery, setDealQuery] = useState('');
+  const [pending, setPending] = useState(false), [searchError, setSearchError] = useState('');
   useEffect(() => {
-    const nextPattern = patternCatalogue.getOrderedPattern(filters.pattern);
-    const nextEvents = [filters.event1, filters.event2].filter(Boolean);
-    setEvents(nextEvents.length ? nextEvents : nextPattern?.stages.map(stage => stage.eventType) || ['', '']);
-  }, [filters.pattern, filters.event1, filters.event2]);
-  const pattern = patternCatalogue.getPatternForEvents(events.filter(Boolean));
-  const firstEventOptions = patternCatalogue.PATTERNS.map(item => item.stages[0]);
-  const secondEventOptions = events[0] ? patternCatalogue.PATTERNS
-    .filter(item => item.stages[0].eventType === events[0]).map(item => item.stages[1]) : [];
-  return <><Head><title>Search across deals | Deal Storylines</title><meta name="robots" content="noindex,nofollow" /></Head>
+    setMode(vocabulary.searchMode(filters)); setEvents([filters.event1 || '', filters.event2 || '']);
+    setPatternKey(filters.pattern || ''); setPending(false); setSearchError('');
+  }, [filters]);
+  useEffect(() => {
+    const start = url => { if (url.startsWith('/storylines/explore')) { setPending(true); setSearchError(''); } };
+    const complete = () => setPending(false);
+    const failed = error => { setPending(false); if (!error.cancelled) setSearchError('Search could not finish. Please try again.'); };
+    Router.events.on('routeChangeStart', start); Router.events.on('routeChangeComplete', complete); Router.events.on('routeChangeError', failed);
+    return () => { Router.events.off('routeChangeStart', start); Router.events.off('routeChangeComplete', complete); Router.events.off('routeChangeError', failed); };
+  }, []);
+  async function submit(event) {
+    event.preventDefault(); setPending(true); setSearchError('');
+    const next = Object.fromEntries(new FormData(event.currentTarget));
+    try { await Router.push(queries.searchHref(next)); } catch { setSearchError('Search could not finish. Please try again.'); }
+    finally { setPending(false); }
+  }
+  const activeMode = vocabulary.MODES.find(item => item.key === mode);
+  const pattern = patternCatalogue.getOrderedPattern(patternKey);
+  const deals = catalogue?.deals?.filter(deal => deal.state === 'ready') || [];
+  const visibleDeals = deals.filter(deal => deal.label.toLocaleLowerCase().includes(dealQuery.toLocaleLowerCase()));
+  const canSearch = mode === 'patterns' ? !!pattern : mode === 'sequence' ? events.every(vocabulary.isEvent) : true;
+  return <><Head><title>General search | Deal Storylines</title><meta name="robots" content="noindex,nofollow" /></Head>
     <ProductNavigation pathname="/storylines/explore" privateTools />
     <div className={styles.searchLayout}><aside className={styles.searchSidebar} aria-label="Deal navigation">
-      <p className={styles.sidebarTitle}>Deals</p>
+      <p className={styles.sidebarTitle}>Deal library</p>
       <Link className={styles.sidebarAll} href="/storylines/deals">All deals</Link>
-      <nav>{catalogue?.deals?.filter(deal => deal.state === 'ready').map(deal =>
+      <label className={styles.dealFinder}>Find a deal<input type="search" value={dealQuery}
+        onChange={event => setDealQuery(event.target.value)} placeholder="Company or buyer" /></label>
+      <nav aria-label="Saved deals">{visibleDeals.map(deal =>
         <Link key={deal.key} href={deal.href} prefetch={false}>{deal.label}</Link>)}</nav>
-    </aside><main className={styles.shell}>
-      <div className={styles.heading}><h1>{authenticationRequired ? 'Reviewer access required' : 'Search across deals'}</h1></div>
+      {!visibleDeals.length && <p className={styles.sidebarEmpty}>No deals match that name.</p>}
+    </aside><main className={`${styles.shell} ${styles.exploreShell}`}>
+      <div className={styles.heading}><h1>{authenticationRequired ? 'Reviewer access required' : 'General search'}</h1></div>
       {authenticationRequired ? <p>Reload this page with the saved review credentials.</p> : <>
-        <form action="/storylines/explore" method="get" className={styles.form}>
-          <div className={styles.sequenceBuilder}><p className={styles.filterHeading}>Events in order <span>optional</span></p>
-            <div className={styles.eventChain}>
-              <label>Event 1<select name="event1" value={events[0] || ''} onChange={event => setEvents([event.target.value, ''])}>
-                <option value="">Choose a starting event</option>{firstEventOptions.map(item => <option key={item.eventType} value={item.eventType}>{item.label}</option>)}
+        <div className={styles.searchModes} role="tablist" aria-label="Search type">{vocabulary.MODES.map(item =>
+          <button type="button" role="tab" id={`tab-${item.key}`} aria-selected={mode === item.key}
+            aria-controls="search-controls" key={item.key} onClick={() => setMode(item.key)}>{item.label}</button>)}</div>
+        <form action="/storylines/explore" method="get" className={styles.form} onSubmit={submit}
+          role="tabpanel" id="search-controls" aria-labelledby={`tab-${mode}`}>
+          <input type="hidden" name="mode" value={mode} />
+          <p className={styles.modeDescription}>{activeMode.description}</p>
+          {mode === 'patterns' && <label className={styles.primaryField}>Fact pattern
+            <select name="pattern" value={patternKey} onChange={event => setPatternKey(event.target.value)}>
+              <option value="">Choose a fact pattern</option>{patternCatalogue.PATTERNS.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
+            </select>{pattern && <span className={styles.fieldHelp}>{pattern.description}</span>}
+          </label>}
+          {mode === 'events' && <label className={styles.primaryField}>Event type
+            <select name="concept" defaultValue={filters.concept || ''} required><option value="">Choose an event type</option>
+              {vocabulary.EVENTS.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}</select>
+          </label>}
+          {mode === 'sequence' && <div className={styles.sequenceBuilder}>
+            <div className={styles.eventChain}>{[0, 1].map(index => <React.Fragment key={index}>
+              {index > 0 && <span className={styles.then} aria-hidden="true">then</span>}
+              <label>Event {index + 1}<select name={`event${index + 1}`} value={vocabulary.isEvent(events[index]) ? events[index] : ''}
+                onChange={event => setEvents(previous => previous.map((value, position) => position === index ? event.target.value : value))} required>
+                <option value="">Choose an event type</option>{vocabulary.EVENTS.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
               </select></label>
-              <span className={styles.then} aria-hidden="true">then</span>
-              <label>Event 2<select name="event2" value={events[1] || ''} disabled={!events[0]}
-                onChange={event => setEvents([events[0], event.target.value])}>
-                <option value="">Choose the next event</option>{secondEventOptions.map(item => <option key={item.eventType} value={item.eventType}>{item.label}</option>)}
-              </select></label>
-            </div>
-            <input type="hidden" name="pattern" value={pattern?.key || ''} />
-          </div>
+            </React.Fragment>)}</div>
+            <p className={styles.fieldHelp}>Both events need an exact date and the same named bidder. Use Fact patterns for rejection, increases and other changes in position.</p>
+          </div>}
           <div className={styles.filters}>
-            <label>Deal<select name="deal" defaultValue={filters.deal}><option value="">All available deals</option>
-              {catalogue.deals.map(deal => <option key={deal.key} value={deal.key}>{deal.label}{deal.state !== 'ready' ? ' (unavailable)' : ''}</option>)}
-            </select></label>
-            <label>{pattern ? 'Phrase in the sequence (optional)' : 'Words or phrase'}<input name="q" type="search" defaultValue={filters.q} maxLength={300} placeholder={pattern ? 'Optional words in the matched sequence' : 'For example, exclusivity or best and final'} /></label>
+            <label>{mode === 'language' ? 'Words or exact phrase' : 'Words or phrase (optional)'}<input name="q" type="search" defaultValue={filters.q} maxLength={300}
+              placeholder={mode === 'language' ? 'For example, mutually acceptable definitive agreement' : 'Narrow the matching source wording'} /></label>
+            <label>Search within<select name="deal" defaultValue={filters.deal || ''}><option value="">All available deals</option>
+              {deals.map(deal => <option key={deal.key} value={deal.key}>{deal.label}</option>)}</select></label>
           </div>
           <details className={styles.extra} open={!!(filters.party || filters.from || filters.to)}><summary>Party and dates</summary><div>
             <label>Party<input name="party" defaultValue={filters.party} maxLength={300} /></label>
             <label>From<input name="from" type="date" defaultValue={filters.from} /></label>
             <label>To<input name="to" type="date" defaultValue={filters.to} /></label>
           </div></details>
-          <button className={styles.button} type="submit" disabled={!!events[0] && !pattern}>Search</button>
+          <div className={styles.searchActions}><button className={styles.searchButton} type="submit" disabled={!canSearch || pending}>
+            {pending && <span className={styles.spinner} aria-hidden="true" />}{pending ? 'Searching…' : 'Search'}</button>
+            <span className={styles.fieldHelp}>Source wording is shown with each result.</span></div>
         </form>
-        <p className={styles.notice}>{pattern
-          ? `${pattern.description} The date range must include both steps.`
-          : 'Searches saved facts and original Background text by literal words. Party and date filters apply to facts. Matches are evidence to read, not a legal conclusion.'}</p>
+        {searchError && <p role="alert" className={styles.emptyResult}>{searchError}</p>}
+        {pending && <div className={styles.searching} role="status" aria-live="polite"><span className={styles.spinner} aria-hidden="true" />
+          <div><strong>Searching the selected deals…</strong><p>Checking saved events and source wording. Results will appear here.</p></div></div>}
+        {!pending && <>
         <SavedSearches filters={filters} result={result} catalogue={catalogue} />
-        {!result && <p className={styles.notice}>Build an event sequence or enter words, a party or a date range. No search runs until you select Search.</p>}
+        {!result && <div className={styles.searchEmpty}><h2>Find language for the facts in front of you.</h2>
+          <p>Choose a search type above, then select Search. Nothing runs automatically.</p>
+          <div className={styles.examples}><div><strong>Language</strong><p>“clinical milestones” or “best and final”</p></div>
+            <div><strong>Fact patterns</strong><p>Exclusivity resisted, then granted</p></div>
+            <div><strong>Event sequences</strong><p>Exclusivity request, then a proposal</p></div></div></div>}
         {result && <>
-          <p className={styles.count}>{result.matchedCount} matching {result.matchedCount === 1 ? 'deal' : 'deals'} from {result.searchedCount} searched{result.unavailableCount ? ` · ${result.unavailableCount} unavailable` : ''}.
+          <p className={styles.count} role="status">{result.matchedCount} matching {result.matchedCount === 1 ? 'deal' : 'deals'} from {result.searchedCount} searched{result.unavailableCount ? ` · ${result.unavailableCount} unavailable` : ''}.
             {' '}{result.mode === 'pattern' ? 'Every saved fact is checked for the selected sequence.'
               : 'Up to 10 fact results and 10 source passages per deal. Open a deal’s search for all matches.'}</p>
-          {result.mode === 'pattern' && <p className={styles.notice}>{result.pattern.limitation}</p>}
+          {result.mode === 'pattern' && result.pattern && <details className={styles.scope}><summary>How this search matches events</summary><p>{result.pattern.limitation}</p></details>}
           {catalogue.unavailableCount > 0 && <p className={styles.notice}>{catalogue.unavailableCount} saved readings could not be verified and are outside the available search scope.</p>}
-          {result.deals.length === 0 && <p className={styles.emptyResult}>No matches in the searched saved material.</p>}
+          {result.deals.length === 0 && <div className={styles.emptyResult}><h2>No matches found</h2><p>Try fewer words, a different event type or a wider date range.</p></div>}
           {result.deals.map(deal => <section className={styles.group} key={deal.key}>
             <h2>{deal.label}</h2>
             {deal.unavailable ? <p role="status">This saved reading could not be searched.</p> : <>
@@ -159,19 +204,25 @@ export default function ExplorePage({ authenticationRequired = false, catalogue,
                 {' '}<Link href={deal.href} prefetch={false}>Open this deal’s search</Link></p>
               {deal.results.map(row => <article className={styles.result} key={row.id}>
                 <h3>{row.preview_link ? <Link href={row.preview_link} prefetch={false}>{row.title}</Link> : row.title}</h3>
+                {[...new Map(row.matched_records.flatMap(record => record.source || [])
+                  .map(source => [source.evidence_span_id || source.quotation, source])).values()]
+                  .map(source => <SourceQuotation key={source.evidence_span_id} text={source.quotation} />)}
+                <details className={styles.factDetails}><summary>Saved event details</summary>
                 {row.matched_records.map(record => <dl className={styles.fields} key={record.record_ref.record_id}>
                   {record.fields.map(([key, value]) => <React.Fragment key={key}><dt>{humanLabel(key)}</dt><dd>{visible(value)}</dd></React.Fragment>)}
                 </dl>)}
+                </details>
               </article>)}
-              {deal.passages?.state === 'AVAILABLE' && deal.passages.results.map(passage => <details className={styles.passage} key={passage.passage_id}>
-                <summary>Source passage {passage.source_index + 1}</summary><blockquote>{passage.text}</blockquote>
+              {deal.passages?.state === 'AVAILABLE' && deal.passages.results.map(passage => <article className={styles.result} key={passage.passage_id}>
+                <SourceQuotation text={passage.text} label={`Source passage ${passage.source_index + 1}`} />
                 <Link href={deal.href} prefetch={false}>Open saved source search</Link>
-              </details>)}
+              </article>)}
               {!deal.results.length && !deal.passages?.results?.length && <p className={styles.notice}>No matches in the searched saved material.</p>}
               </>}
               <details className={styles.meta}><summary>Reading version</summary><code>{deal.revision}</code></details>
             </>}
           </section>)}
+        </>}
         </>}
       </>}
     </main></div></>;

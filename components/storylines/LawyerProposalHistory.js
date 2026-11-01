@@ -7,6 +7,7 @@ const {proposalSummary}=require('./LawyerEventBody');
 const {ConsiderationWord}=require('./ConsiderationWord');
 const {termText,communicatedCounterproposal,communicatedDraftPosition}=require('../../lib/storylines/negotiation-display');
 const {proposalTermReview,isConsideration,isPriceContext}=require('../../lib/storylines/proposal-term-review');
+const {considerationBreakdown}=require('../../lib/storylines/consideration-breakdown');
 
 function proposalHistoryPresentation(events,presentation,revision){
   if(!revision||presentation&&(presentation.reading_revision!==revision||!Array.isArray(presentation.entries)))return new Map();
@@ -43,47 +44,6 @@ function changeLabel(current,prior){
   if(!Number.isFinite(now)||!Number.isFinite(before))return null;
   const delta=now-before;
   return `${delta>=0?'+':'−'}$${Math.abs(delta).toFixed(2)} vs row above`;
-}
-function considerationText(term) {
-  return [term?.prefix,term?.emphasis,term?.text].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-}
-function moneyToken(text) {
-  const match=text?.match(/(?:approximately\s+|at least\s+|up to\s+)?(?:[$£€]\s*)?\d[\d,.]*(?:\s*(?:bn|billion|m|million))?/i);
-  return match?.[0]?.replace(/\s+/g,' ').trim()||null;
-}
-function considerationBreakdown(term) {
-  const text=considerationText(term);
-  if(!text)return {upfront:null,cvr:null,total:null,cvrDetail:null,full:text};
-  const cvrStart=text.search(/\b(?:non[- ]trad(?:e)?able\s+)?(?:CVR|contingent value right|right to (?:receive|up to)|contingent cash)\b/i);
-  const before=cvrStart>=0?text.slice(0,cvrStart).replace(/\s*(?:plus|and|\+)\s*$/i,'').trim():text;
-  const after=cvrStart>=0?text.slice(cvrStart).trim():'';
-  const upfrontMatch=before.match(/(?:Per share:\s*)?(.+?)(?=\s+(?:plus|and|\+)\s*$|$)/i);
-  let upfront=upfrontMatch?.[1]?.replace(/^Up to approximately\s+[$£€]?[\d,.]+\s*\/share:\s*/i,'')
-    .replace(/^Up to\s+[$£€]?[\d,.]+\s+per\s+[^:]+:\s*/i,'').trim()||null;
-  if(upfront&&!/[\d]/.test(upfront))upfront=null;
-  const cvrAmount=after.match(/(?:for\s+|right to receive\s+)?((?:up to\s+)?(?:[$£€]\s*)?\d[\d,.]*(?:\s*(?:bn|billion|m|million))?(?:\s+(?:cash|stock))?)/i)?.[1]
-    ||after.match(/((?:up to\s+)?(?:[$£€]\s*)?\d[\d,.]*\s+contingent cash)/i)?.[1]||null;
-  const cvr=cvrAmount?.replace(/\s+/g,' ').trim()||null;
-  const statedTotal=text.match(/^(Up to approximately\s+[$£€]?\d[\d,.]*\s*\/share)/i)?.[1]
-    ||text.match(/\b(?:reported as|representing)\s+((?:[$£€]\s*)?\d[\d,.]*(?:\s+(?:cash|stock))?\s*(?:\/\s*(?:[\w’'-]+\s+)*share|per\s+(?:[\w’'-]+\s+)*share))/i)?.[1]
-    ||(!cvrAmount?text.match(/((?:(?:up to|approximately)\s+)?(?:[$£€]\s*)?\d[\d,.]*(?:\s+(?:cash|stock))?\s*(?:\/\s*(?:[\w’'-]+\s+)*share|per\s+(?:[\w’'-]+\s+)*share))/i)?.[1]:null)
-    ||(!cvrAmount?text.match(/((?:(?:up to|approximately)\s+)?(?:[$£€]\s*)?\d[\d,.]*\s*(?:bn|billion|m|million)\b)/i)?.[1]:null)||null;
-  let total=statedTotal?.replace(/\s+/g,' ').trim()||null;
-  if(!total&&upfront&&cvr&&(/\/(?:common\s+)?share|per\s+(?:[\w’'-]+\s+)*share/i.test(upfront)||/^Per share:/i.test(text))){
-    const first=moneyToken(upfront),second=moneyToken(cvr);
-    const currency=value=>value?.match(/[$£€]/)?.[0]||null;
-    const amount=value=>Number(value?.replace(/[^\d.]/g,''));
-    if(first&&second&&currency(first)&&currency(first)===currency(second)
-      &&Number.isFinite(amount(first))&&Number.isFinite(amount(second))
-      &&!/\b(?:bn|billion|m|million)\b/i.test(first+second))
-      total=`Up to ${currency(first)}${(amount(first)+amount(second)).toFixed(2).replace(/\.00$/,'')} per share`;
-  }
-  let cvrDetail=after;
-  if(cvrDetail&&cvr)cvrDetail=cvrDetail.replace(cvr,'')
-    .replace(/^(?:non[- ]trad(?:e)?able\s+)?(?:CVR|contingent value right|right)(?:,?\s*a conditional payment right,?)?\s*(?:for\s*)?/i,'')
-    .replace(/^[\s,;:.-]+|[\s,;:.-]+$/g,'').trim();
-  if(cvrDetail&&!/milestone|deadline|condition|timely|payment form|clearance|approval/i.test(cvrDetail))cvrDetail=null;
-  return {upfront,cvr,total,cvrDetail,full:text};
 }
 function rowAction(row,selectedEventId,onSelect,id) {
   const {event,party}=row;

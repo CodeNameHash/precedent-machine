@@ -7,6 +7,7 @@ const {proposalChart}=require('../../lib/storylines/lawyer-proposal-chart');
 const {priorProposalEvent}=require('../../lib/storylines/lawyer-proposal-comparison');
 const {bidderMovement}=require('../../lib/storylines/process-bid-movement');
 const {ProcessBidderMovement}=require('./ProcessBidderMovement');
+const {presentationPartyName}=require('../../lib/storylines/presentation-party-name');
 
 function words(...parts) {
   return parts.filter(value => typeof value === 'string' && value).join(' ');
@@ -458,7 +459,7 @@ function FreshProcess({overview,lanes,onOpen,onSource,activityPeriods=[]}) {
   return h('div',{className:styles.freshProcess},hero,navigation,bidder,participation,exclusivity,chronologySection,
     activityPeriods.length>0&&h(ActivityPeriods,{rows:activityPeriods,onSource}));
 }
-function LawyerProcessView({draft,selections,onOpen,onSource,chartRows,targetName,readingRevision,typedDataRequired,typedDataReady,processSummaryReading,activityPeriods,activityPeriodRevision,standaloneActivities,standaloneActivityRevision,onStandaloneSource}) {
+function LawyerProcessView({draft,selections,onOpen,onSource,chartRows,targetName,dealName=targetName,readingRevision,typedDataRequired,typedDataReady,processSummaryReading,activityPeriods,activityPeriodRevision,standaloneActivities,standaloneActivityRevision,onStandaloneSource}) {
   const standalone=(!typedDataRequired||typedDataReady)?checkedStandaloneActivities(standaloneActivities,standaloneActivityRevision,readingRevision):[];
   const events = Array.isArray(draft?.events) ? draft.events.map((event,index)=>({...event,processOrder:index,
     processDetailRows:typedDataRequired&&!typedDataReady?[]:checkedProcessRows(event,readingRevision)})) : [];
@@ -471,9 +472,10 @@ function LawyerProcessView({draft,selections,onOpen,onSource,chartRows,targetNam
   if (!Array.isArray(selections) || selections.length === 0) return h('section',{
     className:styles.empty,role:'status'
   },'Process selections are unavailable for this draft.');
-  const overview=processOverview(events,selections,{chartRows,targetName,readingRevision,typedDataRequired,typedDataReady});
+  const presentedSelections=selections.map(lane=>({...lane,party:presentationPartyName(lane.party,dealName)}));
+  const overview=processOverview(events,presentedSelections,{chartRows,targetName,readingRevision,typedDataRequired,typedDataReady});
   const lanes=new Map();
-  for(const lane of selections){
+  for(const lane of presentedSelections){
     const key=lane.party,prior=lanes.get(key);
     if(prior)prior.event_ids=[...new Set([...prior.event_ids,...(lane.event_ids||[])])];
     else lanes.set(key,{party:key,event_ids:[...new Set(lane.event_ids||[])]});

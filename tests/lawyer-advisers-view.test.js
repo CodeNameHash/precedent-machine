@@ -39,6 +39,16 @@ test('advisers render as role rows and party columns with names only',()=>{
   assert.deepEqual($('thead th').map((_index,node)=>$(node).text()).get(),['Adviser type','Target','Buyer']);
   assert.match($('tbody').text(),/Financial adviserBank ABank B.*Legal adviserFirm A/);assert.equal($('details').length,0);
 });
+test('advisers collapse generic company, board, parent and parent affiliate labels',()=>{
+  const matrix=adviserMatrix([
+    {adviser:'Latham & Watkins',client:'Company Board',role:'legal adviser'},
+    {adviser:'Cravath',client:'Parent',role:'legal adviser'},
+    {adviser:'Cravath',client:'Affiliate of Parent',role:'legal adviser'}
+  ],'Momenta',['Momenta','Johnson & Johnson'],'Momenta / Johnson & Johnson');
+  assert.deepEqual(matrix.parties,['Momenta','Johnson & Johnson']);
+  assert.deepEqual(matrix.rows[0].values.get('Momenta'),['Latham & Watkins']);
+  assert.deepEqual(matrix.rows[0].values.get('Johnson & Johnson'),['Cravath']);
+});
 test('missing selections do not infer advisers',()=>{assert.match(renderToStaticMarkup(React.createElement(LawyerAdvisersView,{selections:[]})),/unavailable/);});
 const inphi='.extract-runs/inphi-reviewed-connected-private-20261028-v1/f968922dd8625da134a5ed1d63e3b8473e917777a5b7fa0d272e9c0120f0098b.json';
 test('Inphi matrix aligns Qatalyst and J.P. Morgan without appointment rationale',{skip:!fs.existsSync(inphi)},()=>{
